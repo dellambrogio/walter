@@ -3,7 +3,7 @@ import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature } from
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Protocol } from 'pmtiles'
 import { formatHours, STAGE_TILES, type BBox, type HikeCollection, type LiftCollection, type LiftProperties, type LonLat, type WeatherPoints, type PlannedCollection, type StageDetail, type TrailRoute } from './api'
-import { BASE_MAPS, OVERLAYS, SWISS_BOUNDS, TERRAIN, type LayerChoice } from './layers'
+import { BASE_MAPS, OVERLAYS, RELIEF, SWISS_BOUNDS, TERRAIN, type LayerChoice } from './layers'
 import { LEVELS } from './levels'
 import { LIFT_COLOR, liftOverlay, liftStations, liftTooltip } from './lifts'
 import { SKIES, sky, summary, temp, type Sky } from './weather'
@@ -28,6 +28,8 @@ const LIFTS = 'lifts'
 const LIFT_STATIONS = 'lift-stations'
 const WEATHER = 'weather'
 const LIFT_LINES = ['lifts-casing', 'lifts'] // 2D only: in 3D deck.gl draws the cables
+// The paint property that makes each kind of vector layer transparent
+const OPACITY: Record<string, string> = { background: 'background-opacity', fill: 'fill-opacity', line: 'line-opacity', 'fill-extrusion': 'fill-extrusion-opacity', raster: 'raster-opacity' }
 const EMPTY = { type: 'FeatureCollection' as const, features: [] }
 
 const levelColor: ExpressionSpecification = [
@@ -92,7 +94,8 @@ export function MapView(props: Props) {
   const onViewRef = useRef(onView)
   const planningRef = useRef(planning)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
-  const styleLayers = useRef<{ id: string; label: boolean }[]>([]) // the vector base map's own layers
+  const styleLayers = useRef<{ id: string; label: boolean; type: string }[]>([]) // the vector base map's own layers
+  const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -122,7 +125,7 @@ export function MapView(props: Props) {
 
     map.on('load', () => {
       const style = map.getStyle().layers
-      styleLayers.current = style.map((l) => ({ id: l.id, label: l.type === 'symbol' }))
+      styleLayers.current = style.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type }))
       const beforeLabels = style.find((l) => l.type === 'symbol')?.id
       // Raster base maps, then overlays, all hidden until chosen; the stage lines go on top of them
       for (const base of BASE_MAPS) {
@@ -438,6 +441,28 @@ export function MapView(props: Props) {
     for (const o of OVERLAYS) if (o.tiles) show(`overlay-${o.id}`, layers.overlays.includes(o.id))
     for (const id of HIKE_LAYERS) show(id, layers.overlays.includes('hikes'))
     for (const id of PLANNED_LAYERS) show(id, layers.overlays.includes('planned'))
+
+    // With relief: the relief goes under the base map, and the base map is half transparent over it
+    const relief = layers.overlays.includes(RELIEF)
+    const bottom = map.getStyle().layers[0]?.id
+    if (relief && bottom && bottom !== `overlay-${RELIEF}`) map.moveLayer(`overlay-${RELIEF}`, bottom)
+    if (!relief) {
+      // Back to its place among the overlays, above the base maps
+      const after = OVERLAYS.slice(OVERLAYS.findIndex((o) => o.id === RELIEF) + 1).find((o) => o.tiles)
+      map.moveLayer(`overlay-${RELIEF}`, after ? `overlay-${after.id}` : undefined)
+    }
+    for (const b of BASE_MAPS) if (b.tiles) map.setPaintProperty(`base-${b.id}`, 'raster-opacity', relief ? 0.5 : 1)
+    // The vector base map: its fills and lines (labels stay opaque)
+    for (const l of styleLayers.current) {
+      if (l.label) continue
+      const prop = OPACITY[l.type]
+      if (!prop) continue
+      if (!(l.id in vectorOpacity.current)) vectorOpacity.current[l.id] = map.getPaintProperty(l.id, prop)
+      const original = vectorOpacity.current[l.id]
+      // Zoom expressions can't be wrapped in arithmetic: those become a flat 0.5
+      const half = typeof original === 'number' ? original / 2 : 0.5
+      map.setPaintProperty(l.id, prop, relief ? half : original)
+    }
   }, [layers, ready])
 
   // 3D: terrain plus a tilted view and a sky above the horizon; 2D: flat and straight down again
