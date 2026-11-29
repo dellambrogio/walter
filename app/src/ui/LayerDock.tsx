@@ -14,6 +14,7 @@ type Props = {
   weatherDates: string[] | null // forecast days, null while loading
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
+  onSettings: () => void // start station and your data
 }
 
 type Stack = 'day' | 'base' | 'hikes'
@@ -36,7 +37,7 @@ const QUICK: { id: string; label: string; icon: ReactNode }[] = [
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
  */
-export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay }: Props) {
+export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings }: Props) {
   const [open, setOpen] = useState<Stack | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
@@ -134,18 +135,21 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </DockItem>
         )
       })}
+      <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>
+        <GearIcon />
+      </DockItem>
     </div>
   )
 }
 
-type ItemProps = { label: string; on: boolean; pressed?: boolean; expanded?: boolean; onClick: () => void; children: ReactNode }
+type ItemProps = { label: string; on: boolean; dot?: boolean; pressed?: boolean; expanded?: boolean; onClick: () => void; children: ReactNode }
 
 /** One dock icon: its name shows on hover, a dot below while it is on, greyed out while off. */
-function DockItem({ label, on, pressed, expanded, onClick, children }: ItemProps) {
+function DockItem({ label, on, dot = true, pressed, expanded, onClick, children }: ItemProps) {
   return (
     <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} data-tip={label} onClick={onClick}>
       {children}
-      <span className={`dock-dot${on ? ' on' : ''}`} aria-hidden="true" />
+      <span className={`dock-dot${on && dot ? ' on' : ''}`} aria-hidden="true" />
     </button>
   )
 }
@@ -211,6 +215,15 @@ function CalendarIcon({ day }: { day: string }) {
         </g>
       )}
     </svg>
+  )
+}
+function GearIcon() {
+  return (
+    <Icon bg="#6b6a66">
+      <circle cx="16" cy="16" r="3.6" />
+      <path d="M16 6.5v3M16 22.5v3M6.5 16h3M22.5 16h3M9.3 9.3l2.1 2.1M20.6 20.6l2.1 2.1M9.3 22.7l2.1-2.1M20.6 11.4l2.1-2.1" />
+      <circle cx="16" cy="16" r="7" />
+    </Icon>
   )
 }
 function SunIcon() {

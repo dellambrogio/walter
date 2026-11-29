@@ -29,11 +29,10 @@ type Props = {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
-  onSettings: () => void
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, onSettings }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather }: Props) {
   const narrow = () => window.innerWidth <= 720
   const [open, setOpen] = useState(() => !narrow()) // search and results; on phones closed until asked for
   const [filtersOpen, setFiltersOpen] = useState(false) // the query filters start collapsed
@@ -74,9 +73,6 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <p className="muted">{count}</p>
         </div>
         <div className="header-actions">
-          <button className="settings" onClick={onSettings} aria-label="Settings" title="Start station and your data">
-            ⚙
-          </button>
           <button className="toggle" onClick={toggleFilters} aria-expanded={filtersOpen}>
             {filtersOpen ? 'Hide filters' : isDefault(filters) ? 'Filters' : 'Filters •'}
           </button>

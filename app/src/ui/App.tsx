@@ -303,7 +303,6 @@ function App() {
         onHover={setHighlightId}
         originName={origin?.name ?? null}
         weather={weather}
-        onSettings={() => setSettingsOpen(true)}
       />
       {FEATURES.photos && current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
       {draft && (
@@ -354,6 +353,7 @@ function App() {
         weatherDates={weather?.dates ?? null}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
+        onSettings={() => setSettingsOpen(true)}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

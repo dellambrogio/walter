@@ -456,7 +456,6 @@ button.danger { color: var(--err); }
 .settings-message { margin-top: 10px; color: var(--fg-2); }
 .danger { color: var(--err); }
 .filters header .header-actions { display: flex; gap: 6px; }
-.filters .settings { font-size: 14px; padding: 2px 8px; }
 .station-hint { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-left: 3px solid #3d5a80; border-radius: 6px; background: var(--hover); }
 .station-hint h3 { margin: 0 0 4px; }
 .station-hint p { margin: 0 0 10px; font-size: 13px; }
