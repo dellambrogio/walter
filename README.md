@@ -1,26 +1,41 @@
 # Walter
 
-Turn a Google Maps Timeline history into a personal hiking map: find the hikes in it, show them over
-swisstopo maps, and track how much of the Swiss hiking network (SchweizMobil routes, swissTLM3D trails)
-has been covered.
+Find and plan day hikes in Switzerland on swisstopo maps: every SchweizMobil hiking stage, filtered by
+distance, time, ascent and difficulty, with the weather and the train connections for the day you pick.
 
-Status: data validation (M0) and the web app skeleton (W0).
+**Live: https://dellambrogio.github.io/walter/**
 
-![Walter in 3D: Via Alpina stage 11, Grindelwald → Lauterbrunnen, with lifts, elevation profile, weather and photos](assets/screenshot-3d.jpg)
+![Walter: search, filter, pick a hike, see it in 3D, choose the hiking day](assets/walter.gif)
 
-## The app
+[Video (MP4)](assets/walter.mp4)
 
-A static site with no server of its own, on GitHub Pages: **https://dellambrogio.github.io/walter/**.
-Everything runs in the browser: the stage list and filters, routing a drawn hike on the trails, the weather
-per stage. Connections (transport.opendata.ch) and photos (Wikimedia Commons) are asked by the browser.
-Planned hikes and the start station stay in the visitor's browser.
+![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, with the elevation profile and the weather](assets/screenshot-3d.jpg)
+
+## What it does
+
+- **Search and filter** (top left): hikes and places, with filter chips for distance, time, ascent, fitness,
+  technique, and the distance and journey from your start station; the results list opens below the search.
+- **A hike's details** (right): stats, elevation profile, the MeteoSwiss forecast for the coming days, the
+  connections there and back on the hiking day, and a plan of the whole day.
+- **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level, weather, hiking
+  trails, public transport stops, lifts, settings and map credits.
+- **2D / 3D** and zoom (bottom right).
+
+## How it runs
+
+A static site with no server of its own, on GitHub Pages. Everything runs in the browser: the hike list and
+filters, the weather per stage. Connections (transport.opendata.ch) and photos (Wikimedia Commons) are asked
+by the browser. The start station stays in the visitor's browser.
 
 ```
 your machine                         GitHub                                browser
 data scripts + PostGIS  ─ export ─►  Release (data bundle)  ─┐
                                      Actions: deploy.yml  ◄──┘  ────────►  Pages /walter/
-                                       push, manual                         ◄── MeteoSwiss (weather)
+                                       push to main                         ◄── MeteoSwiss (weather)
 ```
+
+It started as a personal hiking map from a Google Maps Timeline history; that part (finding the hikes in it,
+the "My hikes" layer) stays local and never goes on the site.
 
 ## Quick start
 
@@ -29,7 +44,8 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 ```bash
 just export-static     # build database -> data/processed/static (add --personal for my hikes and travel times)
 just dev               # the app on http://localhost:5173/walter/ with hot reload
-just publish-data      # upload the bundle as a GitHub Release; commit data/release.txt and push to deploy
+just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)
+just deploy            # merge the branch into main, push, and follow the Pages deploy
 just test              # vitest + pytest
 just                   # list all tasks
 ```
