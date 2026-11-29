@@ -33,10 +33,6 @@ ps:
 export-static *flags: db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
-# The latest MeteoSwiss forecast to data/processed/weather.json, for `just dev` (the site gets it from Actions)
-weather:
-    python3 -I data/weather/digest.py data/processed/weather.json
-
 # Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
 publish-data:
     #!/usr/bin/env bash

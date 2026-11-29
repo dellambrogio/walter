@@ -11,7 +11,7 @@ https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks 
 | Stage list, stage details, routes, lifts | static JSON in the data bundle | `src/data_providers/swissmobility/api.ts`, `bundle.ts` |
 | Stage lines on the map | `stages.pmtiles` in the bundle, read in parts (HTTP range requests) | `MapView.tsx` |
 | Drawing a hike on the trails | trail graph tiles in the bundle (5 km cells), A* in a Web Worker | `src/data_providers/swisstopo/router/` |
-| Weather per stage, per drawn hike, map symbols | `weather.json`, written by the workflow every 3 hours | `weather.ts`, `data/weather/digest.py` |
+| Weather per stage, per drawn hike, map symbols | MeteoSwiss's open data, fetched by the browser, cached 3 hours | `data_providers/meteoswiss/` |
 | Public transport connections | transport.opendata.ch, asked by the browser | `transport.ts` |
 | Photos along a stage | Wikimedia Commons, asked by the browser, cached 30 days | `photos.ts` |
 | Start station, planned hikes | the visitor's browser (localStorage, IndexedDB), export/import as a file | `store.ts`, `SettingsDialog.tsx` |
@@ -19,21 +19,18 @@ https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks 
 
 The data bundle is built on this machine from the build database (`just export-static`, see
 `data/export/export_static.py`) and published as a GitHub Release (`just publish-data`, which writes the tag
-to `data/release.txt`). The workflow downloads the Release named there, builds the app, adds the current
-weather and deploys. It runs on every push to `main`, by hand, and every 3 hours; a monthly job keeps GitHub
-from switching the schedule off after 60 days without activity. If MeteoSwiss can't be reached, the site
-keeps the forecast it was serving.
+to `data/release.txt`). The workflow downloads the Release named there, builds the app and deploys. It
+runs on every push to `main` and by hand.
 
 ## Local development
 
 ```bash
 just export-static              # bundle -> data/processed/static (starts the build database)
 just export-static --personal   # also data/processed/personal: my hikes and travel times (personal)
-just weather                    # data/processed/weather.json
 just dev                        # http://localhost:5173/walter/, hot reload
 ```
 
-`just dev` serves `data/processed/static` as `/walter/data/`, the forecast as `/walter/data/weather.json`, and
+`just dev` serves `data/processed/static` as `/walter/data/`, and
 the personal bundle as `/walter/data/personal/`. With the personal bundle the app shows
 the travel-time filters; without it (as on the site) they are hidden. (`hikes.geojson` is still exported but
 the app no longer shows it.)

@@ -19,7 +19,7 @@ Planned hikes and the start station stay in the visitor's browser.
 your machine                         GitHub                                browser
 data scripts + PostGIS  ─ export ─►  Release (data bundle)  ─┐
                                      Actions: deploy.yml  ◄──┘  ────────►  Pages /walter/
-                                       push, manual, every 3 h (weather)
+                                       push, manual                         ◄── MeteoSwiss (weather)
 ```
 
 ## Quick start
@@ -28,7 +28,6 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 
 ```bash
 just export-static     # build database -> data/processed/static (add --personal for my hikes and travel times)
-just weather           # the current forecast, for local use
 just dev               # the app on http://localhost:5173/walter/ with hot reload
 just publish-data      # upload the bundle as a GitHub Release; commit data/release.txt and push to deploy
 just test              # vitest + pytest
@@ -54,7 +53,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | `data/ref/otp/graph/gtfs.zip`, trimmed to the reference weekend, and the OTP graph |
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
-| `data/weather/digest.py` (`just weather`; Actions every 3 h) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: every forecast point, 9 days |
+| `data/weather/digest.py` (not used now) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: kept for a possible scheduled Action later; the browser reads MeteoSwiss itself |
 | `experimental/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
 To get the Timeline export: on Android, *Settings → Location → Location services → Timeline → Export
@@ -75,7 +74,7 @@ experimental/   prototype/ (standalone Leaflet map)
 data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
 data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle
-data/weather/   the forecast digest the deploy workflow runs
+data/weather/   a forecast digest for a scheduled Action (not used now)
 data/ingest/    import personal data (Timeline, GPX)
 data/preprocessing/  prepare public Swiss data
 data/raw/       personal exports       ┐

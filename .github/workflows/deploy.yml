@@ -1,6 +1,6 @@
 # Builds and deploys the client-only site to GitHub Pages (https://dellambrogio.github.io/walter/).
 #
-# - on push to main, by hand, and every 3 hours for a fresh weather forecast (MeteoSwiss runs every 3 h)
+# - on push to main, and by hand (the browser fetches the weather from MeteoSwiss itself)
 # - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`)
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
@@ -9,9 +9,6 @@ name: Deploy
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 */3 * * *" # forecast refresh
-    - cron: "41 4 1 * *" # monthly keepalive (GitHub disables schedules after 60 days without activity)
   workflow_dispatch:
 
 permissions:
@@ -23,7 +20,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event.schedule != '41 4 1 * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,11 +49,6 @@ jobs:
           gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
           mkdir -p app/dist/data
           tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
-
-      - name: Add the weather forecast
-        run: |
-          python3 -I data/weather/digest.py app/dist/data/weather.json \
-            --fallback https://dellambrogio.github.io/walter/data/weather.json
 
       - name: Check that no personal data is in the site
         run: |

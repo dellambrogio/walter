@@ -1,5 +1,5 @@
 // The visitor's own data, kept in this browser only: settings in localStorage, planned hikes and the
-// photo cache in IndexedDB. Nothing here is sent anywhere.
+// photo and forecast caches in IndexedDB. Nothing here is sent anywhere.
 
 import type { Station } from '../data_providers/sbb/types'
 
@@ -20,9 +20,10 @@ export function saveOrigin(station: Station | null): void {
 }
 
 const DB_NAME = 'walter'
-const VERSION = 1
+const VERSION = 2
 export const PLANNED = 'planned'
 export const PHOTOS = 'photos'
+export const CACHE = 'cache' // downloaded data kept for a while, e.g. the weather forecast
 
 let db: Promise<IDBDatabase> | null = null
 
@@ -33,6 +34,7 @@ function open(): Promise<IDBDatabase> {
       const d = request.result
       if (!d.objectStoreNames.contains(PLANNED)) d.createObjectStore(PLANNED, { keyPath: 'id', autoIncrement: true })
       if (!d.objectStoreNames.contains(PHOTOS)) d.createObjectStore(PHOTOS)
+      if (!d.objectStoreNames.contains(CACHE)) d.createObjectStore(CACHE)
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)

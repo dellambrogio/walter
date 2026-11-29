@@ -3,13 +3,12 @@ import { toWgs84 } from '../swisstopo/geo'
 import { lineWeather, stagePoints, stageWeather } from './weather'
 import type { ForecastFile, StagePoint } from './types'
 
-// Two made-up forecast points, one made-up day (20 July 1969): [sun_h, precip_mm, tmin, tmax, zero_m]
+// Two made-up forecast points, one made-up day (20 July 1969): [symbol, precip_mm, tmin, tmax]
 const file: ForecastFile = {
   run: '1969-07-20T00:00:00+00:00',
   dates: ['1969-07-20'],
-  fields: ['sun_h', 'precip_mm', 'tmin', 'tmax', 'zero_m'],
   points: [
-    { kind: 2, id: 100, name: '3818 Grindelwald', height_m: 1000, x: 2645000, y: 1164000, days: [[8, 0, 10, 20, 3500]] },
+    { kind: 2, id: 100, name: '3818 Grindelwald', height_m: 1000, x: 2645000, y: 1164000, days: [[1, 0, 10, 20]] },
     { kind: 3, id: 200, name: 'Testhorn', height_m: 3000, x: 2650000, y: 1160000, days: [null] },
   ],
 }
@@ -19,7 +18,7 @@ describe('weather', () => {
   it('shifts temperatures to the stage top and low point', () => {
     const w = stageWeather(file, [stage]).stages['1.11']
     expect(w.point).toBe('3818 Grindelwald')
-    expect(w.days[0]).toEqual({ sun_h: 8, precip_mm: 0, tmin: 3.5, tmax: 21.3, zero_m: 3500 })
+    expect(w.days[0]).toEqual({ symbol: 1, precip_mm: 0, tmin: 3.5, tmax: 21.3 })
   })
 
   it('falls back to the point nearest the stage start when its point is gone', () => {

@@ -1,5 +1,9 @@
 """Condense the latest MeteoSwiss local forecast into one small weather.json for the static site.
 
+Not used now: the browser reads MeteoSwiss's daily files itself (app/src/data_providers/meteoswiss/source.ts).
+Kept for a scheduled GitHub Action later, which would also allow sunshine hours and the freezing level
+(hourly files, too big for the browser).
+
 Usage: python3 data/weather/digest.py OUT.json [--fallback URL]
 
 MeteoSwiss local forecasts (open data, "Source: MeteoSwiss"): ~5,800 points (weather stations, postcode

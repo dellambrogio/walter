@@ -14,13 +14,11 @@ export function WeatherSection({ weather, dates, run, highlight }: { weather: St
       <ol>
         {dates.map((date, i) => {
           const d = weather.days[i]
-          const frost = d?.zero_m != null && d.zero_m <= top_m
           return (
             <li key={date} className={date === highlight ? 'selected' : undefined}>
               <span className="weather-day">{shortDay(date)}</span>
               <span>
                 {d ? summary(d) : <span className="muted">no forecast</span>}
-                {frost && <span className="err"> · freezing from {m(d.zero_m!)}</span>}
               </span>
             </li>
           )

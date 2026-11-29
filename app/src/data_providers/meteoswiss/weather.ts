@@ -1,16 +1,14 @@
 import type { DayWeather, ForecastDay, ForecastFile, ForecastPoint, LineWeather, StagePoint, StageWeather, Weather, WeatherPoints } from './types'
 
-export type Condition = 'dry' | 'sunny' | 'thaw'
+export type Condition = 'dry' | 'sunny'
 export const CONDITIONS: { id: Condition; label: string; title: string }[] = [
   { id: 'dry', label: 'Dry', title: 'Less than 1 mm of rain or snow' },
-  { id: 'sunny', label: 'Sunny', title: 'At least 5 hours of sunshine' },
-  { id: 'thaw', label: 'No frost on top', title: 'Freezing level above the highest point all day' },
+  { id: 'sunny', label: 'Sunny', title: 'Sunny or mostly sunny (MeteoSwiss symbol)' },
 ]
 
-const test: Record<Condition, (d: DayWeather, s: StageWeather) => boolean> = {
+const test: Record<Condition, (d: DayWeather) => boolean> = {
   dry: (d) => d.precip_mm !== null && d.precip_mm < 1,
-  sunny: (d) => d.sun_h !== null && d.sun_h >= 5,
-  thaw: (d, s) => d.zero_m !== null && d.zero_m > s.top_m,
+  sunny: (d) => sky(d) === 'sun',
 }
 
 /** The stage's forecast on `date`, or null if there is none */
@@ -22,16 +20,20 @@ export function dayFor(weather: Weather | null, stageId: string, date: string): 
 export function meets(conditions: Condition[], weather: Weather, stageId: string, date: string): boolean {
   const s = weather.stages[stageId]
   const d = dayFor(weather, stageId, date)
-  return !!s && !!d && conditions.every((c) => test[c](d, s))
+  return !!s && !!d && conditions.every((c) => test[c](d))
 }
 
-/** Our own weather type from rain and sunshine (MeteoSwiss's pictograms are proprietary) */
+/**
+ * Our own weather type (MeteoSwiss's pictograms may not be reused, their numbers may): rain or snow from the
+ * precipitation; otherwise from the pictogram number, 1-2 sunny, 3 partly sunny, anything else cloudy (fog,
+ * overcast, the showery and stormy ones without much rain).
+ */
 export type Sky = 'sun' | 'partly' | 'cloud' | 'rain' | 'snow'
 export const SKIES: Sky[] = ['sun', 'partly', 'cloud', 'rain', 'snow']
 export function sky(d: DayWeather): Sky | null {
   if (d.precip_mm !== null && d.precip_mm >= 1) return d.tmax !== null && d.tmax < 2 ? 'snow' : 'rain'
-  if (d.sun_h === null) return null
-  return d.sun_h >= 5 ? 'sun' : d.sun_h >= 2 ? 'partly' : 'cloud'
+  if (d.symbol === null) return null
+  return d.symbol <= 2 ? 'sun' : d.symbol === 3 ? 'partly' : 'cloud'
 }
 const EMOJI: Record<Sky, string> = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧', snow: '🌨' }
 export function icon(d: DayWeather): string {
@@ -41,10 +43,9 @@ export function icon(d: DayWeather): string {
 
 export const temp = (t: number) => `${Math.round(t)}`.replace('-', '−')
 
-/** "☀️ 6.5 h sun · 0 mm · −1…16 °C" */
+/** "☀️ 0 mm · −1…16 °C" */
 export function summary(d: DayWeather): string {
   const parts = [icon(d)]
-  if (d.sun_h !== null) parts.push(`${d.sun_h} h sun`)
   if (d.precip_mm !== null) parts.push(`${d.precip_mm < 0.1 ? 0 : d.precip_mm.toFixed(1)} mm`)
   if (d.tmin !== null && d.tmax !== null) parts.push(`${temp(d.tmin)}…${temp(d.tmax)} °C`)
   return `${parts[0]} ${parts.slice(1).join(' · ')}`
@@ -54,7 +55,7 @@ export function summary(d: DayWeather): string {
 export const shortDay = (iso: string) =>
   new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })
 
-// --- The forecast from weather.json (data/weather/digest.py), worked out per stage or line here ---
+// --- The forecast (source.ts), worked out per stage or line ---
 
 const LAPSE_C_PER_M = 0.0065 // standard atmosphere: 0.65 °C colder per 100 m up
 const round1 = (v: number) => Math.round(v * 10) / 10
@@ -62,8 +63,8 @@ const atHeight = (t: number | null, pointM: number, heightM: number) => (t === n
 
 function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lowM: number): DayWeather | null {
   if (!values) return null
-  const [sun_h, precip_mm, tmin, tmax, zero_m] = values
-  return { sun_h, precip_mm, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM), zero_m }
+  const [symbol, precip_mm, tmin, tmax] = values
+  return { symbol, precip_mm, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM) }
 }
 
 function forPoint(p: ForecastPoint, topM: number, lowM: number): StageWeather {

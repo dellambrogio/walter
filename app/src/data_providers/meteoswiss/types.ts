@@ -1,20 +1,18 @@
-// What comes out of the MeteoSwiss local forecast (open data, "Source: MeteoSwiss"), condensed every 3 hours
-// into weather.json by data/weather/digest.py
+// What comes out of the MeteoSwiss local forecast (open data, "Source: MeteoSwiss"), read by the browser
+// straight from MeteoSwiss's files (source.ts)
 
 import type { XY } from '../swisstopo/types'
 
 /** One day's forecast; any value null where MeteoSwiss has none */
 export type DayWeather = {
-  /** Hours of sunshine */
-  sun_h: number | null
+  /** MeteoSwiss's daily weather pictogram number (daytime), e.g. 1 sunny, 4 overcast; we draw our own icons */
+  symbol: number | null
   /** Rain and snow, mm */
   precip_mm: number | null
   /** °C, at the hike's highest point (coldest night up there) */
   tmin: number | null
   /** °C, at its lowest point (warmest it gets on the way) */
   tmax: number | null
-  /** Lowest freezing level between 08:00 and 18:00, metres above sea level */
-  zero_m: number | null
 }
 
 /** The forecast for one stage or hike, from its nearest forecast point */
@@ -46,10 +44,10 @@ export type LineWeather = { run: string; dates: string[]; weather: StageWeather 
 export type PointWeather = { name: string; height_m: number; lon: number; lat: number; days: (DayWeather | null)[] }
 export type WeatherPoints = { run: string; dates: string[]; points: PointWeather[] }
 
-// --- weather.json as data/weather/digest.py writes it ---
+// --- The forecast as source.ts condenses MeteoSwiss's files (and caches it in the browser) ---
 
-/** The values of a day in the order of `fields`: [sun_h, precip_mm, tmin, tmax, zero_m] at the point's height */
-export type ForecastDay = [sun_h: number | null, precip_mm: number | null, tmin: number | null, tmax: number | null, zero_m: number | null]
+/** The values of a day at the point's own height */
+export type ForecastDay = [symbol: number | null, precip_mm: number | null, tmin: number | null, tmax: number | null]
 
 /** One MeteoSwiss forecast point (station, postcode centre or mountain point) */
 export type ForecastPoint = {
@@ -64,8 +62,8 @@ export type ForecastPoint = {
   days: (ForecastDay | null)[]
 }
 
-/** weather.json */
-export type ForecastFile = { run: string; dates: string[]; fields: string[]; points: ForecastPoint[] }
+/** Every forecast point; `dates` are local days from today, `run` when MeteoSwiss computed it */
+export type ForecastFile = { run: string; dates: string[]; points: ForecastPoint[] }
 
 /** Which forecast point a stage uses (nearest to its line), and its highest and lowest point: in stages.json */
 export type StagePoint = {

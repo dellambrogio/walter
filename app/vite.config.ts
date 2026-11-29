@@ -16,14 +16,13 @@ const TYPES: Record<string, string> = {
 }
 
 /**
- * In dev, <base>/data/ is the local bundle (`just export-static`) and the forecast (`just weather`), and
+ * In dev, <base>/data/ is the local bundle (`just export-static`), and
  * <base>/data/personal/ the personal one (`just export-static --personal`), which never goes to the site.
  * Range requests are answered, as GitHub Pages does, for the PMTiles file.
  */
 function localData(): Plugin {
   const folders: [string, string][] = [
     [`${BASE}data/personal/`, join(PROCESSED, 'personal')],
-    [`${BASE}data/weather.json`, join(PROCESSED, 'weather.json')],
     [`${BASE}data/`, join(PROCESSED, 'static')],
   ]
   return {
