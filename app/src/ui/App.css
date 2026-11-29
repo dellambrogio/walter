@@ -15,33 +15,82 @@ button:hover { background: var(--hover); }
 a { color: inherit; }
 
 /* Title + level toggles */
-/* Filters + results: left column on desktop, collapsible card on top on phone */
-.filters {
+/* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
+.sidebar {
   position: absolute;
   top: 12px;
   left: 12px;
+  bottom: 12px;
   width: 300px;
-  max-height: calc(100% - 24px);
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
+  gap: 8px;
+  pointer-events: none; /* the map stays usable between and below the cards */
+}
+.sidebar > * { pointer-events: auto; }
+/* The search cards: a bottom sheet that slides up when the dock's search button opens it; the docks ride on its top edge */
+:root { --sheet-h: min(48vh, 360px); --sheet-move: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sidebar > .sidebar-cards {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: var(--sheet-h);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px 14px 0 0;
   background: var(--panel);
   box-shadow: var(--shadow);
+  transform: translateY(calc(100% + 16px));
+  transition: transform var(--sheet-move);
 }
+.sidebar-cards.shown { transform: none; }
+.sidebar-cards .card { border-radius: 0; background: none; box-shadow: none; }
+/* Filters on the left in a two-column grid, all visible at once without scrolling; the results fill the rest */
+.sidebar > .sidebar-cards { flex-direction: row; }
+.sidebar-cards .filters {
+  flex: none;
+  width: 440px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  align-content: start;
+  align-items: end;
+  padding: 14px 16px;
+  border-right: 1px solid var(--border);
+}
+.sidebar-cards .filters fieldset { margin: 0; }
+.sidebar-cards .filters .search { grid-column: 1 / -1; margin: 0; }
+.sidebar-cards .filters .in-view, .sidebar-cards .filters .sort { display: flex; align-items: center; gap: 5px; align-self: center; font-size: 12px; color: var(--fg-2); }
+.sidebar-cards .filters .in-view input { margin: 0; }
+.sidebar-cards .filters .sort select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.sidebar-cards .filters .reset { justify-self: start; align-self: center; }
+.sidebar-cards .results { flex: 1; min-width: 0; min-height: 0; }
+.sidebar-cards .results-head { padding: 12px 16px 8px; }
+.sidebar-cards .results-head p { margin: 0 auto 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sidebar-cards .results ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); align-content: start; gap: 6px; padding: 0 12px 12px; }
+.sidebar-cards .results li button { height: 100%; border: 1px solid var(--border); border-radius: 8px; }
 @media (max-width: 720px) {
-  .filters { right: 12px; width: auto; }
-  .filters.open { max-height: 60vh; }
+  .sidebar > .sidebar-cards { flex-direction: column; overflow-y: auto; }
+  .sidebar-cards .filters { width: auto; gap: 6px 14px; border-right: none; border-bottom: 1px solid var(--border); }
+  .sidebar-cards .results ol { overflow: visible; }
 }
-.filters header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
-.filters h1 { margin: 0; font-size: 16px; }
-.filters header p { margin: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
-.filters .toggle { font-size: 12px; padding: 4px 8px; }
+.layer-dock, .map-dock { transition: bottom var(--sheet-move); }
+.search-open .layer-dock, .search-open .map-dock { bottom: calc(var(--sheet-h) + 12px); }
+@media (prefers-reduced-motion: reduce) { .sidebar-cards, .layer-dock, .map-dock { transition: none !important; } }
+.sidebar .card { border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.brand { align-self: flex-start; margin: 0; padding: 0 4px; font-size: 22px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel), 0 0 10px var(--panel); }
+.filters { position: relative; flex: none; padding: 10px 12px; }
+.filters fieldset { border: none; margin: 0 0 10px; padding: 0; min-width: 0; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 720px) {
+  .sidebar { right: 12px; width: auto; bottom: auto; max-height: 60vh; }
+}
 
-.filter-body { padding: 0 14px 10px; border-bottom: 1px solid var(--border); }
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
-.filter-body fieldset { border: none; margin: 0 0 10px; padding: 0; min-width: 0; }
-.filter-body legend { padding: 0; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
-.filter-body legend .muted { font-weight: 400; margin-left: 4px; }
+.filters legend { padding: 0; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.filters legend .muted { font-weight: 400; margin-left: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; color: var(--muted); }
 .chip[aria-pressed='true'] { color: var(--fg); border-color: var(--fg-2); background: var(--hover); }
@@ -85,7 +134,7 @@ a { color: inherit; }
 }
 .range-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--fg); outline-offset: 2px; }
 
-.results { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.results { display: flex; flex-direction: column; min-height: 0; }
 .results-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: 12px; color: var(--fg-2); }
 .results-head .in-view { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .results-head .in-view input { margin: 0; }
@@ -455,7 +504,6 @@ button.danger { color: var(--err); }
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .settings-message { margin-top: 10px; color: var(--fg-2); }
 .danger { color: var(--err); }
-.filters header .header-actions { display: flex; gap: 6px; }
 .station-hint { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-left: 3px solid #3d5a80; border-radius: 6px; background: var(--hover); }
 .station-hint h3 { margin: 0 0 4px; }
 .station-hint p { margin: 0 0 10px; font-size: 13px; }

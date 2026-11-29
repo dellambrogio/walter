@@ -51,6 +51,11 @@ function App() {
   }, [])
   const [layers, setLayers] = useState<LayerChoice>(loadLayers)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false) // the search, filters and results cards
+  // A class on <html>, so the docks can move up above the search sheet
+  useEffect(() => {
+    document.documentElement.classList.toggle('search-open', searchOpen)
+  }, [searchOpen])
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
@@ -303,6 +308,7 @@ function App() {
         onHover={setHighlightId}
         originName={origin?.name ?? null}
         weather={weather}
+        visible={searchOpen}
       />
       {FEATURES.photos && current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
       {draft && (
@@ -354,6 +360,8 @@ function App() {
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         onSettings={() => setSettingsOpen(true)}
+        searchOpen={searchOpen}
+        onSearch={() => setSearchOpen(!searchOpen)}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
