@@ -1,4 +1,5 @@
-import { formatHours, type Trip } from '../data_providers/api'
+import { formatHours } from './format'
+import type { Trip } from '../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../data_providers/sbb/clock'
 
 // The day as a calendar's day view: an hour grid, a block per trip (its legs as bands inside, walks

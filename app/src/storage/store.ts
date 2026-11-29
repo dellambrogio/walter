@@ -1,7 +1,7 @@
 // The visitor's own data, kept in this browser only: settings in localStorage, planned hikes and the
 // photo cache in IndexedDB. Nothing here is sent anywhere.
 
-import type { Station } from '../data_providers/sbb/transport'
+import type { Station } from '../data_providers/sbb/types'
 
 const ORIGIN_KEY = 'walter.origin'
 
@@ -60,3 +60,7 @@ export const put = (store: string, value: unknown, key?: IDBValidKey) =>
   run<IDBValidKey>(store, 'readwrite', (s) => (key === undefined ? s.put(value) : s.put(value, key)))
 export const remove = (store: string, key: IDBValidKey) => run<undefined>(store, 'readwrite', (s) => s.delete(key))
 export const clear = (store: string) => run<undefined>(store, 'readwrite', (s) => s.clear())
+
+/** The station trips start and end at (chosen in the settings), or null */
+export type Origin = Station
+export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()

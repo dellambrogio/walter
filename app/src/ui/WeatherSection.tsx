@@ -1,4 +1,4 @@
-import type { StageWeather } from '../data_providers/api'
+import type { StageWeather } from '../data_providers/meteoswiss/api'
 import { shortDay, summary } from '../data_providers/meteoswiss/weather'
 
 const m = (v: number) => `${v.toLocaleString('de-CH')} m`

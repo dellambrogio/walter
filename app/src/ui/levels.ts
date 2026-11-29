@@ -1,4 +1,4 @@
-import type { Level } from '../data_providers/api'
+import type { Level } from '../data_providers/swissmobility/api'
 
 // Categorical slots 1-3 of the dataviz reference palette, validated all-pairs (map) on the light
 // swisstopo basemap. No 4th hue passes, so barrier-free routes are a dashed neutral line instead.

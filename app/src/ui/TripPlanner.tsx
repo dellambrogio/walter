@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { formatHours, type Connections, type DayWeather, type Trip } from '../data_providers/api'
+import { formatHours } from './format'
+import type { Connections, Trip } from '../data_providers/sbb/api'
+import type { DayWeather } from '../data_providers/meteoswiss/api'
 import { hhmm, minutesOf } from '../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { TripLegs } from './TripLegs'

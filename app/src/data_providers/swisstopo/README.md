@@ -21,6 +21,7 @@ The base map tiles are swisstopo too, but the map loads them itself (`../../base
 
 ## Files
 
+- `api.ts`: `routeTrails`, `fetchLifts`
 - `geo.ts`: coordinate conversion and distances
 - `router/route.ts`: the router (snapping, A*, summary, profile)
 - `router/tiles.ts`: decodes the trail graph tiles

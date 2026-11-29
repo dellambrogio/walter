@@ -8,14 +8,14 @@ https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks 
 
 | Part | Where it comes from | Code |
 |---|---|---|
-| Stage list, stage details, routes, lifts | static JSON in the data bundle | `src/data_providers/api.ts`, `swissmobility/data.ts` |
+| Stage list, stage details, routes, lifts | static JSON in the data bundle | `src/data_providers/swissmobility/api.ts`, `bundle.ts` |
 | Stage lines on the map | `stages.pmtiles` in the bundle, read in parts (HTTP range requests) | `MapView.tsx` |
 | Drawing a hike on the trails | trail graph tiles in the bundle (5 km cells), A* in a Web Worker | `src/data_providers/swisstopo/router/` |
 | Weather per stage, per drawn hike, map symbols | `weather.json`, written by the workflow every 3 hours | `weather.ts`, `data/weather/digest.py` |
 | Public transport connections | transport.opendata.ch, asked by the browser | `transport.ts` |
 | Photos along a stage | Wikimedia Commons, asked by the browser, cached 30 days | `photos.ts` |
 | Start station, planned hikes | the visitor's browser (localStorage, IndexedDB), export/import as a file | `store.ts`, `SettingsDialog.tsx` |
-| My hikes, travel times from my station | the local personal bundle only (see below) | `api.ts` (`personal/`) |
+| Travel times from my station | the local personal bundle only (see below) | `swissmobility/api.ts` (`personal/`) |
 
 The data bundle is built on this machine from the build database (`just export-static`, see
 `data/export/export_static.py`) and published as a GitHub Release (`just publish-data`, which writes the tag
@@ -34,8 +34,9 @@ just dev                        # http://localhost:5173/walter/, hot reload
 ```
 
 `just dev` serves `data/processed/static` as `/walter/data/`, the forecast as `/walter/data/weather.json`, and
-the personal bundle as `/walter/data/personal/`. With the personal bundle the app shows the "My hikes" layer
-and the travel-time filters; without it (as on the site) they are hidden.
+the personal bundle as `/walter/data/personal/`. With the personal bundle the app shows
+the travel-time filters; without it (as on the site) they are hidden. (`hikes.geojson` is still exported but
+the app no longer shows it.)
 
 **Build database:** PostGIS in docker compose (`just db-up`), only for the data scripts and the export.
 Tables in `data/db/schema.sql`, created by `just db-up`; no migrations: to change a table, edit the file,

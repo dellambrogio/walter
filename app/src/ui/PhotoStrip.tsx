@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchPhotos, type Photo } from '../data_providers/api'
+import { fetchPhotos, type Photo } from '../data_providers/wikimedia/api'
 
 type Props = { stageId: string; onHover: (photo: Photo | null) => void }
 type State = { id: string; photos: Photo[] | null; error: boolean }

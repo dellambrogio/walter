@@ -1,6 +1,6 @@
 // The trail router in a Web Worker, so the map stays smooth while tiles load and paths are searched.
 
-import { DATA } from '../../swissmobility/data'
+import { DATA } from '../../bundle'
 import type { LonLat } from '../geo'
 import { Router, RouteError } from './route'
 

@@ -1,9 +1,17 @@
-// Overlays drawn on the base map: swisstopo trails, stops (Federal Office of Transport), and our own data
-// layers (planned and my hikes, lifts, weather); plus the visitor's choice of base map and overlays
+// The overlays the visitor can switch on over the base map, in the order of the layers widget, and their
+// saved choice. Each overlay is its own file here: map tiles (trails, stops) or our own data layers
+// (planned hikes, lifts, weather). The stages are always on (stages.ts).
 
-import { BASE_MAPS, RELIEF_TILES, wmts } from '../basemap/basemaps'
+import type maplibregl from 'maplibre-gl'
+import { BASE_MAPS, RELIEF_TILES, SWISS_BOUNDS } from '../basemap/basemaps'
+import type { LayerContext } from './common'
+import { LIFTS } from './lifts'
+import { PLANNED_HIKES } from './plannedHikes'
+import { STOPS } from './stops'
+import { TRAILS } from './trails'
+import { WEATHER } from './weather'
 
-// An overlay is either swisstopo raster tiles, or (no tiles) one of our own data layers, e.g. my hikes
+// An overlay is either raster map tiles, or (no tiles) one of our own data layers
 export type Overlay = {
   id: string
   label: string
@@ -13,36 +21,39 @@ export type Overlay = {
   attribution?: string // default © swisstopo
 }
 
-export const OVERLAYS: Overlay[] = [
-  // Our own hikes first, side by side at the top of the layers widget
-  { id: 'planned', label: 'Planned hikes', minzoom: 0, opacity: 1 },
-  { id: 'hikes', label: 'My hikes', minzoom: 0, opacity: 1 },
-  // Relief is switched in the base map picker, not the overlay list
-  {
-    id: 'relief',
-    label: 'Relief',
-    tiles: RELIEF_TILES,
-    minzoom: 0,
-    opacity: 0.5,
-  },
-  {
-    id: 'trails',
-    label: 'Hiking trails',
-    tiles: wmts('ch.swisstopo.swisstlm3d-wanderwege', 'png'),
-    minzoom: 11,
-    opacity: 0.7,
-  },
-  {
-    id: 'stops',
-    label: 'ÖV stops',
-    tiles: wmts('ch.bav.haltestellen-oev', 'png'),
-    minzoom: 11,
-    opacity: 1,
-    attribution: '© FOT (BAV)',
-  },
-  { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 },
-  { id: 'weather', label: 'Weather', minzoom: 0, opacity: 1, attribution: 'Weather: MeteoSwiss' },
-]
+// Relief is switched in the base map picker, not the overlay list; it's drawn like a tile overlay
+const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, minzoom: 0, opacity: 0.5 }
+
+export const OVERLAYS: Overlay[] = [PLANNED_HIKES, RELIEF, TRAILS, STOPS, LIFTS, WEATHER]
+
+/** The tile overlays (relief, trails, stops), hidden until chosen, under the base map's labels */
+export function addTileOverlays({ map, beforeLabels }: LayerContext) {
+  for (const overlay of OVERLAYS) {
+    if (!overlay.tiles) continue
+    map.addSource(`overlay-${overlay.id}`, {
+      type: 'raster',
+      tiles: [overlay.tiles],
+      tileSize: 256,
+      bounds: SWISS_BOUNDS,
+      attribution: overlay.attribution ?? '© swisstopo',
+    })
+    map.addLayer(
+      {
+        id: `overlay-${overlay.id}`,
+        type: 'raster',
+        source: `overlay-${overlay.id}`,
+        minzoom: overlay.minzoom,
+        layout: { visibility: 'none' },
+        paint: { 'raster-opacity': overlay.opacity },
+      },
+      beforeLabels,
+    )
+  }
+}
+
+export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
+  for (const o of OVERLAYS) if (o.tiles) map.setLayoutProperty(`overlay-${o.id}`, 'visibility', chosen.includes(o.id) ? 'visible' : 'none')
+}
 
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
 export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails'], terrain: false }

@@ -1,5 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { formatHours, type Grade, type Level, type StageSummary, type Weather } from '../data_providers/api'
+import { formatHours } from './format'
+import type { Grade, Level, StageSummary } from '../data_providers/swissmobility/api'
+import type { Weather } from '../data_providers/meteoswiss/api'
 import { BOUNDS, DEFAULT_FILTERS, GRADES, isDefault, type Filters, type Range } from './filters'
 import { LEVELS, levelColor } from './levels'
 import { CONDITIONS, dayFor, shortDay, summary, type Condition } from '../data_providers/meteoswiss/weather'

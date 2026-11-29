@@ -28,5 +28,6 @@ What goes in:
 
 ## Files
 
+- `api.ts`: `fetchWeather` (every stage), `fetchLineWeather` (a drawn hike), `fetchWeatherPoints` (the map)
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`,
   `thaw`), our own weather symbols (`Sky`; MeteoSwiss's pictograms may not be reused), text summaries

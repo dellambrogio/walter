@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { exportPlanned, importPlanned, type Origin } from '../data_providers/api'
+import { exportPlanned, importPlanned } from '../storage/plannedHikes'
+import type { Origin } from '../storage/store'
 import { clear, PHOTOS, PLANNED, saveOrigin } from '../storage/store'
 import { findStations, type Station } from '../data_providers/sbb/transport'
 

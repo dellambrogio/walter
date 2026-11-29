@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { exportPlanned, fetchPlanned, fetchPlannedHike, importPlanned, type PlannedHike } from '../data_providers/api'
+import { exportPlanned, fetchPlanned, fetchPlannedHike, importPlanned, type PlannedHike } from './plannedHikes'
 import { getAll, PLANNED, put } from './store'
 
 const hike = (name: string): Omit<PlannedHike, 'id'> => ({

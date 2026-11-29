@@ -15,8 +15,7 @@ names, distances, times, ratings, elevation profiles.
   - `RouteDetail`: a route with its stages in order
   - `Level` (national, regional, local, barrier-free), `Grade` (easy, medium, difficult)
   - `StageRow`, `StageFile`: `stages.json` and `stages/<id>.json` as stored in the bundle
-- `data.ts`: loads JSON files from the static bundle (each file once per page load). The other providers
-  use it too, for their parts of the bundle.
+- `api.ts`: `fetchStages`, `fetchStage`, `fetchRoute`, `STAGE_TILES`; `stageRows` for the forecast
 
 ## Files in the bundle
 

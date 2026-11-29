@@ -1,33 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
-import {
-  deletePlanned,
-  fetchHikes,
-  fetchLifts,
-  fetchOrigin,
-  fetchPlanned,
-  fetchPlannedHike,
-  fetchRoute,
-  fetchStage,
-  fetchStages,
-  fetchWeather,
-  fetchWeatherPoints,
-  type BBox,
-  type Connections,
-  type HikeCollection,
-  type LiftCollection,
-  type Origin,
-  type Photo,
-  type PlannedCollection,
-  type PlannedHike,
-  routeTrails,
-  savePlanned,
-  type StageDetail,
-  type StageSummary,
-  type TrailRoute,
-  type Weather,
-  type WeatherPoints,
-} from '../data_providers/api'
+import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
+import { fetchLifts, type BBox, type LiftCollection, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
+import { fetchOrigin, type Origin } from '../storage/store'
+import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
+import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import type { Connections } from '../data_providers/sbb/api'
+import type { Photo } from '../data_providers/wikimedia/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { LayersControl } from './LayersControl'
@@ -61,8 +40,6 @@ function App() {
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
   const [layers, setLayers] = useState<LayerChoice>(loadLayers)
-  const [hikes, setHikes] = useState<HikeCollection | null>(null)
-  const [hasHikes, setHasHikes] = useState(false) // only with the local personal bundle
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
@@ -86,10 +63,6 @@ function App() {
 
   useEffect(() => {
     fetchOrigin().then(setOrigin) // optional: without it there are no station distances or connections
-    fetchHikes().then((h) => {
-      setHikes(h)
-      setHasHikes(h !== null)
-    })
   }, [])
 
   // The stages again when the start station changes: their distance from it
@@ -288,7 +261,6 @@ function App() {
         routeNr={current?.route.nr ?? null}
         focus={focus}
         layers={layers}
-        hikes={hikes}
         lifts={lifts}
         weather={weatherPoints}
         weatherDate={weatherDate}
@@ -366,7 +338,7 @@ function App() {
       {showWeather && weatherPoints && weatherDate && (
         <WeatherDays dates={weatherPoints.dates} value={weatherDate} onChange={(d) => setFilters({ ...filters, wxDay: d })} />
       )}
-      <LayersControl value={layers} onChange={changeLayers} onZoom={zoom} drawing={draft !== null} onDraw={() => (draft ? leaveDraft() : newDraft())} bearing={bearing} onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })} hidden={hasHikes ? [] : ['hikes']} />
+      <LayersControl value={layers} onChange={changeLayers} onZoom={zoom} drawing={draft !== null} onDraw={() => (draft ? leaveDraft() : newDraft())} bearing={bearing} onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })} />
       {settingsOpen && (
         <SettingsDialog origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
       )}

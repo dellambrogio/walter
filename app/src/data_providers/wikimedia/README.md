@@ -14,4 +14,5 @@ stage. Results are cached in the browser (IndexedDB, `../../storage/`) for 30 da
 
 ## Files
 
+- `api.ts`: `fetchPhotos`
 - `photos.ts`: the search, filtering, spreading along the stage, caching

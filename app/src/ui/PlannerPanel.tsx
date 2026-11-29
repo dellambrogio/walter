@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import {
-  fetchLineConnections,
-  fetchLineWeather,
-  formatHours,
-  type Connections,
-  type LineWeather,
-  type LonLat,
-  type PlannedCollection,
-  type Stop,
-  type TrailRoute,
-} from '../data_providers/api'
+import { fetchLineConnections, type Connections, type Stop } from '../data_providers/sbb/api'
+import { fetchLineWeather, type LineWeather } from '../data_providers/meteoswiss/api'
+import { formatHours } from './format'
+import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
+import type { PlannedCollection } from '../storage/plannedHikes'
 import { ElevationProfile } from './ElevationProfile'
 import { StationHint } from './StagePanel'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
 import { WeatherSection } from './WeatherSection'
+import { PLANNED_COLOR } from '../layers/plannedHikes'
 
-export const PLANNED_COLOR = '#a8329b' // magenta: apart from the level hues and the yellow of my hikes
 
 /** The hike being drawn: unsaved (id null) or a planned hike being edited */
 export type Draft = { id: number | null; name: string; waypoints: LonLat[] }

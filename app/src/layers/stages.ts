@@ -1,0 +1,169 @@
+// The SchweizMobil stages: always on, coloured by level (national, regional, local; barrier-free dashed),
+// the selected stage outlined and its whole route as a soft halo. Hover shows a tooltip, click selects.
+
+import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
+import { Protocol } from 'pmtiles'
+import { formatHours } from '../ui/format'
+import { STAGE_TILES } from '../data_providers/swissmobility/api'
+import { LEVELS } from '../ui/levels'
+import { INK, ROUND, tip, type LayerContext } from './common'
+
+// The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
+maplibregl.addProtocol('pmtiles', new Protocol().tile)
+
+const SOURCE = 'stages'
+const SOURCE_LAYER = 'sm_stage' // table name, kept as the layer name by martin-cp
+/** The lowest stage layer: the other overlays go under it, so the stages stay clickable */
+export const STAGES_BOTTOM = 'route-halo'
+const HIT = 'stages-hit'
+
+const levelColor: ExpressionSpecification = [
+  'match',
+  ['get', 'level'],
+  ...LEVELS.flatMap((l) => [l.id, l.color]),
+  '#888',
+] as unknown as ExpressionSpecification
+// Higher levels draw on top where routes share a trail
+const sortKey: ExpressionSpecification = ['match', ['get', 'level'], 'national', 3, 'regional', 2, 1]
+// Hovered on the map, or highlighted from the results list
+const hovered: ExpressionSpecification = [
+  'any',
+  ['boolean', ['feature-state', 'hover'], false],
+  ['boolean', ['feature-state', 'highlight'], false],
+]
+// Line width by zoom and level, plus `hoverBoost` px while hovered. MapLibre allows one zoom
+// interpolate per expression, so the hover case lives inside the stops.
+const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecification => {
+  const stop = (w: number): ExpressionSpecification => [
+    '+',
+    ['match', ['get', 'level'], 'national', w + 1, 'regional', w + 0.5, w],
+    ['case', hovered, hoverBoost, 0],
+  ]
+  return ['interpolate', ['linear'], ['zoom'], 7, stop(low), 13, stop(high)]
+}
+
+export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void }) {
+  const { map, popup, planning, beforeLabels } = ctx
+  map.addSource(SOURCE, {
+    type: 'vector',
+    url: `pmtiles://${new URL(STAGE_TILES, window.location.href).href}`,
+    promoteId: { [SOURCE_LAYER]: 'id' },
+    attribution: '© FEDRO / SchweizMobil',
+  })
+  const line = { type: 'line' as const, source: SOURCE, 'source-layer': SOURCE_LAYER }
+  const round = { ...ROUND, 'line-sort-key': sortKey }
+  const layers: maplibregl.AddLayerObject[] = [
+    // Whole route of the selected stage, as a soft halo
+    {
+      ...line,
+      id: STAGES_BOTTOM,
+      filter: ['==', ['get', 'route_nr'], ''],
+      layout: round,
+      paint: { 'line-color': levelColor, 'line-opacity': 0.3, 'line-width': width(8, 12) },
+    },
+    {
+      ...line,
+      id: 'stages-casing',
+      filter: ['!=', ['get', 'level'], 'handicap'],
+      layout: round,
+      paint: { 'line-color': '#ffffff', 'line-opacity': 0.9, 'line-width': width(3.5, 6, 2) },
+    },
+    {
+      ...line,
+      id: 'stages',
+      filter: ['!=', ['get', 'level'], 'handicap'],
+      layout: round,
+      paint: { 'line-color': levelColor, 'line-width': width(1.5, 4, 2) },
+    },
+    {
+      ...line,
+      id: 'stages-handicap',
+      filter: ['==', ['get', 'level'], 'handicap'],
+      paint: { 'line-color': levelColor, 'line-width': width(1.5, 3, 1.5), 'line-dasharray': [2, 1.5] },
+    },
+    {
+      ...line,
+      id: 'selected-casing',
+      filter: ['==', ['get', 'id'], ''],
+      layout: round,
+      paint: { 'line-color': INK, 'line-width': width(6, 9) },
+    },
+    {
+      ...line,
+      id: 'selected',
+      filter: ['==', ['get', 'id'], ''],
+      layout: round,
+      paint: { 'line-color': levelColor, 'line-width': width(3.5, 6) },
+    },
+    // Invisible, wider than the lines: the hit target for hover and click
+    { ...line, id: HIT, layout: round, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } },
+  ]
+  layers.forEach((layer) => map.addLayer(layer, beforeLabels))
+
+  // Hover: highlight + tooltip (route, from → to, distance, time)
+  let hoverId: string | null = null
+  const setHover = (id: string | null) => {
+    if (hoverId) map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE_LAYER, id: hoverId }, { hover: false })
+    hoverId = id
+    if (id) map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE_LAYER, id }, { hover: true })
+  }
+  map.on('mousemove', HIT, (e) => {
+    if (planning()) return // drawing: no stage tooltips in the way
+    const feature = topFeature(e.features)
+    if (!feature) return
+    map.getCanvas().style.cursor = 'pointer'
+    setHover(String(feature.id))
+    popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties)).addTo(map)
+  })
+  map.on('mouseleave', HIT, () => {
+    map.getCanvas().style.cursor = planning() ? 'crosshair' : ''
+    setHover(null)
+    popup.remove()
+  })
+  map.on('click', (e) => {
+    if (planning()) return
+    const feature = stageAt(map, e.point)
+    // A click on a planned hike alone opens it (plannedHikes.ts)
+    if (!feature && map.queryRenderedFeatures(e.point, { layers: ['planned-hikes-hit'] }).length) return
+    events.onSelect(feature ? String(feature.id) : null)
+  })
+}
+
+/** The stage under a point, if any: other layers' tooltips give way to it */
+export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map.queryRenderedFeatures(point, { layers: [HIT] }))
+
+/** Which stages show (the route halo and the selected stage stay visible regardless) */
+export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification) {
+  map.setFilter('stages-casing', ['all', ['!=', ['get', 'level'], 'handicap'], filter])
+  map.setFilter('stages', ['all', ['!=', ['get', 'level'], 'handicap'], filter])
+  map.setFilter('stages-handicap', ['all', ['==', ['get', 'level'], 'handicap'], filter])
+  map.setFilter(HIT, filter)
+}
+
+export function selectStage(map: maplibregl.Map, stageId: string | null, routeNr: string | null) {
+  map.setFilter('selected-casing', ['==', ['get', 'id'], stageId ?? ''])
+  map.setFilter('selected', ['==', ['get', 'id'], stageId ?? ''])
+  map.setFilter(STAGES_BOTTOM, ['==', ['get', 'route_nr'], routeNr ?? ''])
+}
+
+/** Highlight a stage (from the results list); returns the undo */
+export function highlightStage(map: maplibregl.Map, id: string) {
+  const target = { source: SOURCE, sourceLayer: SOURCE_LAYER, id }
+  map.setFeatureState(target, { highlight: true })
+  return () => {
+    // The map may already be removed when the component unmounts
+    if (map.getStyle()) map.setFeatureState(target, { highlight: false })
+  }
+}
+
+/** Several stages can share a trail: prefer the highest level. */
+function topFeature(features: MapGeoJSONFeature[] | undefined): MapGeoJSONFeature | undefined {
+  const rank = { national: 0, regional: 1, local: 2, handicap: 3 } as Record<string, number>
+  return features?.slice().sort((a, b) => rank[a.properties.level] - rank[b.properties.level])[0]
+}
+
+function tooltip(p: Record<string, string | number>): HTMLElement {
+  const title = Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)
+  const stats = `${p.km} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`
+  return tip(title, `${p.from_name} → ${p.to_name}`, stats)
+}

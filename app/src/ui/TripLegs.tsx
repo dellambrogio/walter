@@ -1,4 +1,4 @@
-import type { Leg, Trip } from '../data_providers/api'
+import type { Leg, Trip } from '../data_providers/sbb/api'
 
 const MODE: Record<string, string> = {
   BUS: 'Bus',

@@ -1,5 +1,6 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
-import type { Grade, Level, StageSummary, Weather } from '../data_providers/api'
+import type { Grade, Level, StageSummary } from '../data_providers/swissmobility/api'
+import type { Weather } from '../data_providers/meteoswiss/api'
 import { DEFAULT_LEVELS } from './levels'
 import { CONDITIONS, meets, type Condition } from '../data_providers/meteoswiss/weather'
 
