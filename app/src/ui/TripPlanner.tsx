@@ -99,7 +99,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
           <>
             <Direction
               title={`There: ${originName} → ${data.start_stop?.name ?? 'start'}`}
-              name="out"
               trips={data.out}
               selected={out}
               onPick={pickOut}
@@ -108,7 +107,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
             />
             <Direction
               title={`Back: ${data.end_stop?.name ?? 'end'} → ${originName}`}
-              name="back"
               trips={data.back}
               selected={back}
               onPick={pickBack}
@@ -198,7 +196,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
 
 type DirectionProps = {
   title: string
-  name: string
   trips: Trip[]
   selected: Trip | null
   onPick: (trip: Trip) => void
@@ -206,7 +203,7 @@ type DirectionProps = {
   missing: string
 }
 
-function Direction({ title, name, trips, selected, onPick, sbb, missing }: DirectionProps) {
+function Direction({ title, trips, selected, onPick, sbb, missing }: DirectionProps) {
   return (
     <div className="direction">
       <p className="trip-head">
