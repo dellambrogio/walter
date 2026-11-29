@@ -9,14 +9,15 @@ import type { Connections } from '../data_providers/sbb/api'
 import type { Photo } from '../data_providers/wikimedia/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
-import { LayersControl } from './LayersControl'
+import { LayerDock } from './LayerDock'
+import { MapControls } from './MapControls'
 import { matches, readParams, toExpression, writeParams, type Filters } from './filters'
 import { MapView, type StopWalk } from './MapView'
 import { PhotoStrip } from './PhotoStrip'
+import { FEATURES } from './features'
 import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { StagePanel } from './StagePanel'
-import { WeatherDays } from './WeatherDays'
 import './App.css'
 
 // The selected stage and the filters live in the URL hash (#stage=1.02&km=5-15), so reloads and
@@ -39,6 +40,15 @@ function App() {
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
+  // The map dock's height, so the stage panel above it stops short of it
+  const dockRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const dock = dockRef.current
+    if (!dock) return
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--dock-h', `${dock.offsetHeight}px`))
+    observer.observe(dock)
+    return () => observer.disconnect()
+  }, [])
   const [layers, setLayers] = useState<LayerChoice>(loadLayers)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
@@ -55,7 +65,7 @@ function App() {
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
   const showWeather = layers.overlays.includes('weather')
-  const showPlanned = layers.overlays.includes('planned') || draft !== null
+  const showPlanned = FEATURES.plannedHikes && (layers.overlays.includes('planned') || draft !== null)
   const changeLayers = (choice: LayerChoice) => {
     setLayers(choice)
     saveLayers(choice)
@@ -295,7 +305,7 @@ function App() {
         weather={weather}
         onSettings={() => setSettingsOpen(true)}
       />
-      {current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
+      {FEATURES.photos && current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
       {draft && (
         <PlannerPanel
           draft={draft}
@@ -335,12 +345,28 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
         />
       )}
-      {showWeather && weatherPoints && weatherDate && (
-        <WeatherDays dates={weatherPoints.dates} value={weatherDate} onChange={(d) => setFilters({ ...filters, wxDay: d })} />
-      )}
-      <LayersControl value={layers} onChange={changeLayers} onZoom={zoom} drawing={draft !== null} onDraw={() => (draft ? leaveDraft() : newDraft())} bearing={bearing} onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })} />
+      <LayerDock
+        value={layers}
+        onChange={changeLayers}
+        levels={filters.levels}
+        onLevels={(levels) => setFilters({ ...filters, levels })}
+        weatherDates={weather?.dates ?? null}
+        wxDay={filters.wxDay}
+        onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
+      />
+      <div className="map-dock" ref={dockRef}>
+        <MapControls
+          terrain={layers.terrain}
+          onTerrain={(terrain) => changeLayers({ ...layers, terrain })}
+          bearing={bearing}
+          onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })}
+          drawing={draft !== null}
+          onDraw={FEATURES.drawHike ? () => (draft ? leaveDraft() : newDraft()) : undefined}
+          onZoom={zoom}
+        />
+      </div>
       {settingsOpen && (
-        <SettingsDialog origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog plannedHikes={FEATURES.plannedHikes} origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
       )}
     </>
   )

@@ -1,9 +1,9 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatHours } from './format'
-import type { Grade, Level, StageSummary } from '../data_providers/swissmobility/api'
+import type { Grade, StageSummary } from '../data_providers/swissmobility/api'
 import type { Weather } from '../data_providers/meteoswiss/api'
 import { BOUNDS, DEFAULT_FILTERS, GRADES, isDefault, type Filters, type Range } from './filters'
-import { LEVELS, levelColor } from './levels'
+import { levelColor } from './levels'
 import { CONDITIONS, dayFor, shortDay, summary, type Condition } from '../data_providers/meteoswiss/weather'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
@@ -34,7 +34,15 @@ type Props = {
 }
 
 export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, onSettings }: Props) {
-  const [open, setOpen] = useState(() => window.innerWidth > 720)
+  const narrow = () => window.innerWidth <= 720
+  const [open, setOpen] = useState(() => !narrow()) // search and results; on phones closed until asked for
+  const [filtersOpen, setFiltersOpen] = useState(false) // the query filters start collapsed
+  const toggleFilters = () => {
+    const next = !filtersOpen
+    setFiltersOpen(next)
+    if (next) setOpen(true)
+    else if (narrow()) setOpen(false)
+  }
   const [sort, setSort] = useState<Sort>('km')
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -69,8 +77,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <button className="settings" onClick={onSettings} aria-label="Settings" title="Start station and your data">
             ⚙
           </button>
-          <button className="toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-            {open ? 'Hide filters' : 'Filters'}
+          <button className="toggle" onClick={toggleFilters} aria-expanded={filtersOpen}>
+            {filtersOpen ? 'Hide filters' : isDefault(filters) ? 'Filters' : 'Filters •'}
           </button>
         </div>
       </header>
@@ -81,21 +89,9 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             <input className="search" type="search" placeholder="Search routes and places" aria-label="Search routes and places"
               value={filters.text} onChange={(e) => set('text', e.target.value)} />
 
-            <fieldset>
-              <legend>Level</legend>
-              <div className="chips">
-                {LEVELS.map((l) => (
-                  <Chip
-                    key={l.id}
-                    pressed={filters.levels.includes(l.id)}
-                    onClick={() => set('levels', toggle<Level>(filters.levels, l.id))}
-                  >
-                    <LineSample color={l.color} dashed={l.dashed} />
-                    {l.label}
-                  </Chip>
-                ))}
-              </div>
-            </fieldset>
+            {filtersOpen && (
+              <>
+
 
             <RangeField label="Distance" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)}
               format={(v) => `${v} km`} />
@@ -158,6 +154,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             <button className="reset" onClick={() => onChange(DEFAULT_FILTERS)} disabled={isDefault(filters)}>
               Reset filters
             </button>
+              </>
+            )}
           </div>
 
           <div className="results">
@@ -230,15 +228,6 @@ function Chip({ pressed, onClick, title, children }: { pressed: boolean; onClick
     <button className="chip" aria-pressed={pressed} onClick={onClick} title={title}>
       {children}
     </button>
-  )
-}
-
-function LineSample({ color, dashed }: { color: string; dashed?: boolean }) {
-  return (
-    <svg width="18" height="8" aria-hidden="true">
-      <line x1="2" x2="16" y1="4" y2="4" stroke={color} strokeWidth="3" strokeLinecap="round"
-        strokeDasharray={dashed ? '3 3' : undefined} />
-    </svg>
   )
 }
 

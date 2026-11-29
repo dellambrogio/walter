@@ -1,0 +1,252 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../basemap/basemaps'
+import type { Level } from '../data_providers/swissmobility/api'
+import type { LayerChoice } from '../layers/overlays'
+import { FEATURES } from './features'
+import { LEVELS } from './levels'
+
+type Props = {
+  value: LayerChoice
+  onChange: (value: LayerChoice) => void
+  levels: Level[] // SchweizMobil hike levels drawn (and listed)
+  onLevels: (levels: Level[]) => void
+  weatherDates: string[] | null // forecast days, null while loading
+  wxDay: string // the day the weather layer shows
+  onWxDay: (day: string) => void
+}
+
+type Stack = 'base' | 'hikes' | 'weather'
+
+const HIKES = 'Hiking Switzerland Mobility'
+const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
+const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
+const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
+
+// The overlays that are one click on or off, in dock order
+const QUICK: { id: string; label: string; icon: ReactNode }[] = [
+  { id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> },
+  { id: 'stops', label: 'Public transport stops', icon: <BusIcon /> },
+  { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
+  ...(FEATURES.plannedHikes ? [{ id: 'planned', label: 'Planned hikes', icon: <PinIcon /> }] : []),
+]
+
+/**
+ * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
+ * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
+ */
+export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay }: Props) {
+  const [open, setOpen] = useState<Stack | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
+  const relief = value.overlays.includes(RELIEF)
+  const weatherOn = value.overlays.includes('weather')
+  const day = weatherDates?.includes(wxDay) ? wxDay : (weatherDates?.[0] ?? '')
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => ref.current?.contains(e.target as Node) || setOpen(null)
+    // Capture phase, so Escape closes the popover and not the whole stage panel
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(null)
+      e.stopImmediatePropagation()
+    }
+    document.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [open])
+
+  const stack = (id: Stack) => () => setOpen(open === id ? null : id)
+  const setWeather = (on: boolean) =>
+    onChange({ ...value, overlays: on ? [...value.overlays.filter((o) => o !== 'weather'), 'weather'] : value.overlays.filter((o) => o !== 'weather') })
+
+  return (
+    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers">
+      <div className="dock-stack">
+        <DockItem label={`Base map: ${base.label}${relief ? " + relief" : ""}`} on expanded={open === 'base'} onClick={stack('base')}>
+          <BaseMapIcon />
+        </DockItem>
+        {open === 'base' && (
+          <Popover title="Base map">
+            <div className="tiles" role="radiogroup" aria-label="Base map">
+              {BASE_MAPS.map((b) => (
+                <TileButton key={b.id} role="radio" checked={value.base === b.id} label={b.label} onClick={() => onChange({ ...value, base: b.id })}>
+                  <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
+                </TileButton>
+              ))}
+            </div>
+            <div className="tiles">
+              <TileButton checked={relief} label="Relief" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
+                <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
+              </TileButton>
+            </div>
+          </Popover>
+        )}
+      </div>
+
+      <span className="dock-divider" aria-hidden="true" />
+
+      <div className="dock-stack">
+        <DockItem label={HIKES} on={levels.length > 0} expanded={open === 'hikes'} onClick={stack('hikes')}>
+          <HikerIcon />
+        </DockItem>
+        {open === 'hikes' && (
+          <Popover title={HIKES}>
+            <div className="tiles">
+              {LEVELS.map((l) => (
+                <TileButton key={l.id} checked={levels.includes(l.id)} label={l.label} onClick={() => onLevels(toggle(levels, l.id))}>
+                  <span className="tile tile-line">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path d="M6 38 C16 34 14 22 24 20 S36 14 42 8" fill="none" stroke={l.color} strokeWidth="5" strokeLinecap="round"
+                        strokeDasharray={l.dashed ? '6 6' : undefined} />
+                    </svg>
+                  </span>
+                </TileButton>
+              ))}
+            </div>
+          </Popover>
+        )}
+      </div>
+
+      <div className="dock-stack">
+        <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} expanded={open === 'weather'} onClick={stack('weather')}>
+          <SunIcon />
+        </DockItem>
+        {open === 'weather' && (
+          <Popover title="Weather · MeteoSwiss forecast">
+            {weatherDates ? (
+              <div className="tiles" role="radiogroup" aria-label="Weather day">
+                <TileButton role="radio" checked={!weatherOn} label="Off" onClick={() => setWeather(false)}>
+                  <span className="tile tile-day off">–</span>
+                </TileButton>
+                {weatherDates.map((d) => (
+                  <TileButton key={d} role="radio" checked={weatherOn && d === day} label={weekday(d)}
+                    onClick={() => {
+                      onWxDay(d)
+                      setWeather(true)
+                    }}>
+                    <span className="tile tile-day">{dayOfMonth(d)}</span>
+                  </TileButton>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">Loading the forecast…</p>
+            )}
+          </Popover>
+        )}
+      </div>
+
+      <span className="dock-divider" aria-hidden="true" />
+
+      {QUICK.map((q) => {
+        const on = value.overlays.includes(q.id)
+        return (
+          <DockItem key={q.id} label={q.label} on={on} pressed={on} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, q.id) })}>
+            {q.icon}
+          </DockItem>
+        )
+      })}
+    </div>
+  )
+}
+
+type ItemProps = { label: string; on: boolean; pressed?: boolean; expanded?: boolean; onClick: () => void; children: ReactNode }
+
+/** One dock icon: its name shows on hover, a dot below while it is on, greyed out while off. */
+function DockItem({ label, on, pressed, expanded, onClick, children }: ItemProps) {
+  return (
+    <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} data-tip={label} onClick={onClick}>
+      {children}
+      <span className={`dock-dot${on ? ' on' : ''}`} aria-hidden="true" />
+    </button>
+  )
+}
+
+/** A popover above its dock icon: a title, then rows of tiles. */
+function Popover({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="dock-popover" role="dialog" aria-label={title}>
+      <h4>{title}</h4>
+      <div className="dock-popover-body">{children}</div>
+    </div>
+  )
+}
+
+type TileProps = { checked: boolean; label: string; role?: 'radio'; onClick: () => void; children: ReactNode }
+
+/** A square tile with its label below, the same in every popover. */
+function TileButton({ checked, label, role, onClick, children }: TileProps) {
+  return (
+    <button className="tile-button" role={role} aria-checked={role ? checked : undefined} aria-pressed={role ? undefined : checked} onClick={onClick}>
+      {children}
+      {label}
+    </button>
+  )
+}
+
+/** Base map: the swisstopo app icon (used with their authorization). */
+function BaseMapIcon() {
+  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/swisstopo.png`} alt="" />
+}
+
+// App-style icons: a white glyph on a coloured rounded square
+const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
+  <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill={bg} />
+    <g fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </g>
+  </svg>
+)
+/** The SchweizMobil logo mark, the red square (used with their authorization). */
+function HikerIcon() {
+  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
+}
+function SunIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="dock-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3aa0ef" />
+          <stop offset="1" stopColor="#1f6fc9" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#dock-sky)" />
+      <circle cx="13" cy="13" r="5" fill="#ffcc33" />
+      <path d="M11 24h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 11 24z" fill="#fff" />
+    </svg>
+  )
+}
+/** Hiking trails: one big yellow trail sign on dark grey, after the Schweizer Wanderwege signpost. */
+function TrailIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#4a4a48" />
+      <path d="M3 9.5H22.5L29 16l-6.5 6.5H3Z" fill="#f2d21b" />
+    </svg>
+  )
+}
+/** Public transport stops: the SBB app icon (used with their authorization). */
+function BusIcon() {
+  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/sbb.png`} alt="" />
+}
+function LiftIcon() {
+  return (
+    <Icon bg="#4a4a48">
+      <path d="M5 8l22-4M16 6v5" />
+      <rect x="10" y="11" width="12" height="13" rx="2.5" />
+      <path d="M10 17h12" />
+    </Icon>
+  )
+}
+function PinIcon() {
+  return (
+    <Icon bg="#a8329b">
+      <path d="M16 26s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z" />
+      <circle cx="16" cy="14" r="2.3" />
+    </Icon>
+  )
+}

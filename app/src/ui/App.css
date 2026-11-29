@@ -277,85 +277,75 @@ a { color: inherit; }
 .lightbox-nav.next { right: 16px; }
 .lightbox-close { position: absolute; top: 12px; right: 12px; font-size: 24px; width: 40px; height: 40px; border-radius: 50%; padding: 0; }
 
-/* Map layers + zoom: always-open widget at the bottom right; on desktop it shares the stage panel's column */
-:root { --layers-h: 136px; } /* the photo strip's height: 104px thumbnails + credit line */
-.layers {
+/* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
+:root { --dock-h: 136px; }
+.map-dock { position: absolute; right: 12px; bottom: 12px; z-index: 3; }
+/* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
+   each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
+.layer-dock { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+.dock-stack { position: relative; }
+.dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 46px; padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
+.dock-item:hover { background: var(--hover); }
+.dock-icon, .dock-tile { display: block; width: 34px; height: 34px; border-radius: 8px; }
+.dock-item.off .dock-icon { filter: grayscale(1); opacity: 0.5; }
+.dock-dot { width: 4px; height: 4px; border-radius: 50%; }
+.dock-dot.on { background: var(--fg); }
+.dock-item[data-tip]:hover::after {
+  content: attr(data-tip);
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  width: 228px;
-  height: var(--layers-h);
-  padding: 8px;
-  border-radius: 12px;
-  display: flex;
-  gap: 8px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-}
-.layers-main { flex: 1; min-width: 0; }
-.layers-zoom { display: flex; flex-direction: column; gap: 4px; }
-.layers-zoom button { flex: 1; width: 32px; padding: 0; font-size: 18px; line-height: 1; border-radius: 6px; }
-.layers-zoom .draw[aria-pressed='true'] { color: #fff; background: var(--planned); border-color: var(--planned); }
-/* 2D | 3D switch: one rounded segment in the zoom column, the active half filled */
-.layers-mode { flex: 2; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.layers-zoom .layers-mode button { border: none; border-radius: 0; font-size: 11px; font-weight: 600; color: var(--muted); background: none; }
-.layers-zoom .layers-mode button + button { border-top: 1px solid var(--border); }
-.layers-zoom .layers-mode button[aria-checked='true'] { color: var(--fg); background: var(--hover); }
-.compass { display: inline-block; font-size: 13px; color: var(--err); transition: transform 0.1s; } /* points north */
-/* Base map picker: the current map as a tile, opening every base map and the relief above the widget */
-.basepick { position: relative; }
-.tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
-.tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
-.basepick-current { position: relative; width: 100%; height: 36px; padding: 0; display: flex; align-items: flex-end; overflow: hidden; }
-.basepick-current:hover { border-color: var(--fg-2); }
-.basepick-current .tile { position: absolute; inset: 0; border: none; border-radius: 0; }
-.basepick-label { position: relative; margin: 3px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--fg); background: var(--panel); }
-.basepick-menu {
-  position: absolute;
-  bottom: calc(100% + 16px);
-  left: -8px;
-  z-index: 4;
-  display: flex;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-}
-.basepick-bases { display: flex; gap: 4px; padding-right: 8px; border-right: 1px solid var(--border); }
-.basepick-menu button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 56px; padding: 0 0 2px; border: none; background: none; font-size: 11px; color: var(--muted); }
-.basepick-menu .tile { width: 52px; height: 52px; border-width: 2px; border-color: transparent; }
-.basepick-menu button:hover .tile { border-color: var(--fg-2); }
-.basepick-menu button[aria-checked='true'], .basepick-menu button[aria-pressed='true'] { color: var(--fg); font-weight: 600; }
-.basepick-menu button[aria-checked='true'] .tile, .basepick-menu button[aria-pressed='true'] .tile { border-color: var(--fg); }
-.layers-overlays { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; padding: 0 2px; }
-.layers-overlays label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--fg-2); cursor: pointer; }
-.layers-overlays input { margin: 0; }
-.weather-days {
-  position: absolute;
-  top: 12px;
+  bottom: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--fg);
   background: var(--panel);
   box-shadow: var(--shadow);
-  max-width: calc(100% - 32px);
-  overflow-x: auto;
+  pointer-events: none;
 }
-.weather-days button { flex: none; padding: 4px 10px; font-size: 12px; border: none; border-radius: 999px; color: var(--muted); white-space: nowrap; }
-.weather-days button[aria-pressed='true'] { color: var(--fg); background: var(--hover); font-weight: 600; }
+.dock-item[aria-expanded='true']::after { display: none; }
+.dock-divider { align-self: stretch; width: 1px; margin: 4px 4px 8px; background: var(--border); }
+/* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
+.dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.dock-popover h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dock-popover-body { display: flex; gap: 8px; }
+.dock-popover-body .tiles + .tiles { padding-left: 8px; border-left: 1px solid var(--border); }
+.dock-popover p { margin: 0; font-size: 12px; white-space: nowrap; }
+.tiles { display: flex; gap: 4px; }
+.tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
+.tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
+.tile-button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 56px; padding: 0 0 2px; border: none; background: none; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tile-button:hover { background: none; }
+.tile-button .tile { width: 52px; height: 52px; border-width: 2px; border-color: transparent; }
+.tile-button:hover .tile { border-color: var(--fg-2); }
+.tile-button[aria-checked='true'], .tile-button[aria-pressed='true'] { color: var(--fg); font-weight: 600; }
+.tile-button[aria-checked='true'] .tile, .tile-button[aria-pressed='true'] .tile { border-color: var(--fg); }
+.tile-line { display: grid; place-items: center; background: #f4f3ef; }
+.tile-line svg { width: 44px; height: 44px; }
+.tile-day { display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(#3aa0ef, #1f6fc9); }
+.tile-day.off { color: var(--muted); background: var(--hover); }
+/* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */
+.map-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.map-controls button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
+.map-controls button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); } /* the hover tint is see-through: keep the panel under it */
+.map-controls .zoom button { background: none; }
+.map-controls .zoom button:hover { background: var(--hover); }
+.map-controls .compass svg { transition: transform 0.1s; }
+.map-controls .mode { font-size: 13px; font-weight: 700; }
+.map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.map-controls .zoom button { border-radius: 0; box-shadow: none; }
+.map-controls .zoom button + button { border-top: 1px solid var(--border); }
+.map-controls .draw[aria-pressed='true'] { color: #fff; background: var(--planned); }
 @media (min-width: 721px) {
-  .layers { width: 360px; }
-  .photos { height: var(--layers-h); }
-  .panel { max-height: calc(100% - var(--layers-h) - 32px); } /* as tall as its content, stopping above the layers widget */
+  .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
 }
 @media (max-width: 720px) {
-  .panel ~ .layers { display: none; } /* the bottom sheet takes the full width */
+  .layer-dock { left: 12px; transform: none; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  .dock-item { width: 36px; }
+  .dock-divider { margin: 4px 2px 8px; }
+  .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
 }
 
 /* Drawing a planned hike: waypoints on the map, the planner in the stage panel's place */

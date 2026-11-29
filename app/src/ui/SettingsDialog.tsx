@@ -8,11 +8,12 @@ type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
   onPlannedChanged: () => void // after an import or delete
+  plannedHikes: boolean // show the planned hikes export/import
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ origin, onOrigin, onPlannedChanged, onClose }: Props) {
+export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChanged, onClose }: Props) {
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
@@ -124,6 +125,8 @@ export function SettingsDialog({ origin, onOrigin, onPlannedChanged, onClose }: 
           </label>
         )}
 
+        {plannedHikes && (
+        <>
         <h3>Planned hikes</h3>
         <p className="muted">Kept in this browser only. Save them to a file to keep a copy or move them to another device.</p>
         <div className="settings-actions">
@@ -131,6 +134,8 @@ export function SettingsDialog({ origin, onOrigin, onPlannedChanged, onClose }: 
           <button onClick={() => file.current?.click()}>Import…</button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
         </div>
+        </>
+        )}
 
         <h3>Your data</h3>
         <p className="muted">

@@ -66,3 +66,4 @@ export const clear = (store: string) => run<undefined>(store, 'readwrite', (s) =
 /** The station trips start and end at (chosen in the settings), or null */
 export type Origin = Station
 export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()
+
