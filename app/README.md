@@ -1,6 +1,6 @@
 # Walter app
 
-A static site (React + MapLibre, `frontend/`) with no server of its own, deployed to GitHub Pages at
+A static site (React + MapLibre) with no server of its own, deployed to GitHub Pages at
 https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks are in the repo-root
 `justfile`; run `just` to list them.
 
@@ -8,9 +8,9 @@ https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks 
 
 | Part | Where it comes from | Code |
 |---|---|---|
-| Stage list, stage details, routes, lifts | static JSON in the data bundle | `frontend/src/api.ts`, `data.ts` |
+| Stage list, stage details, routes, lifts | static JSON in the data bundle | `src/data_providers/api.ts`, `swissmobility/data.ts` |
 | Stage lines on the map | `stages.pmtiles` in the bundle, read in parts (HTTP range requests) | `MapView.tsx` |
-| Drawing a hike on the trails | trail graph tiles in the bundle (5 km cells), A* in a Web Worker | `frontend/src/router/` |
+| Drawing a hike on the trails | trail graph tiles in the bundle (5 km cells), A* in a Web Worker | `src/data_providers/swisstopo/router/` |
 | Weather per stage, per drawn hike, map symbols | `weather.json`, written by the workflow every 3 hours | `weather.ts`, `data/weather/digest.py` |
 | Public transport connections | transport.opendata.ch, asked by the browser | `transport.ts` |
 | Photos along a stage | Wikimedia Commons, asked by the browser, cached 30 days | `photos.ts` |

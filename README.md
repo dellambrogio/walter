@@ -55,7 +55,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
 | `data/weather/digest.py` (`just weather`; Actions every 3 h) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: every forecast point, 9 days |
-| `app/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
+| `experimental/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
 To get the Timeline export: on Android, *Settings → Location → Location services → Timeline → Export
 Timeline data*; on iOS, *Google Maps → Settings → Personal content → Export Timeline data*.
@@ -70,7 +70,8 @@ keeps it in the browser.
 ## Repo layout
 
 ```
-app/            web app: frontend/ (React, the static site), prototype/
+app/            web app: the static site (React)
+experimental/   prototype/ (standalone Leaflet map)
 data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
 data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle

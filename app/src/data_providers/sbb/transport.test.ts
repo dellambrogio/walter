@@ -1,0 +1,75 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Stop, Trip } from '../api'
+import { dayConnections, finishTime, toLeg } from './transport'
+
+const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
+  journey,
+  departure: { station: { name: start }, departure: '1969-07-20T09:02:00+0100', delay: 3 },
+  arrival: { station: { name: end }, arrival: '1969-07-20T09:58:00+0100' },
+})
+
+describe('legs', () => {
+  it("use the client's modes and lines", () => {
+    const bus = toLeg(section({ category: 'B', number: '21' }))
+    expect([bus.mode, bus.line, bus.depart, bus.arrive, bus.delay]).toEqual(['BUS', '21', '09:02', '09:58', 3])
+    expect(toLeg(section({ category: 'IC', number: '001303' })).line).toBe('IC') // train number: not shown
+    expect(toLeg(section({ category: 'R', number: '000061' })).line).toBe('R 61')
+    expect(toLeg(section({ category: 'PB', number: '' })).mode).toBe('CABLE_CAR')
+    expect(toLeg(section({ category: 'EV', number: '3' })).line).toBe('Rail replacement bus')
+    expect(toLeg(section(null)).mode).toBe('WALK')
+  })
+})
+
+describe('finish time', () => {
+  const trip: Trip = { depart: '1969-07-20T08:10:00+01:00', arrive: '1969-07-20T10:20:00+01:00', transfers: 1, legs: [] }
+  const start: Stop = { id: '1', name: 'a', distance_m: 300, walk_min: 5, lon: null, lat: null }
+  const end: Stop = { id: '2', name: 'b', distance_m: 50, walk_min: 1, lon: null, lat: null }
+  it('adds the walks and the hiking time to the first arrival', () => {
+    expect(finishTime([trip], 8.0, start, end)).toBe('18:26')
+    expect(finishTime([trip], 8.0, start, end, 45)).toBe('19:11')
+    expect(finishTime([], 8.0, start, end)).toBe('15:00')
+  })
+})
+
+describe('day connections', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('asks for stops near both ends, the way there and back, and links sbb.ch', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = new URL(input)
+      asked.push(`${url.pathname} ${url.searchParams.get('from') ?? url.searchParams.get('x')}`)
+      if (url.pathname.endsWith('/locations')) {
+        const near = url.searchParams.get('x') === '46.6'
+        return Response.json({
+          stations: [
+            { id: null, name: 'Some address', distance: 10 },
+            { id: near ? '8507492' : '8507390', name: near ? 'Lauterbrunnen' : 'Grindelwald', distance: 200, coordinate: { x: 46.6, y: 7.9 } },
+          ],
+        })
+      }
+      const from = url.searchParams.get('from')
+      const out = from === 'Bern'
+      return Response.json({
+        connections: [
+          {
+            from: { departure: out ? '1969-07-20T08:04:00+0100' : '1969-07-20T17:30:00+0100' },
+            to: { arrival: out ? '1969-07-20T09:40:00+0100' : '1969-07-20T19:00:00+0100' },
+            transfers: 1,
+            sections: [section({ category: 'IR', number: '15' })],
+          },
+          { from: { departure: '1969-07-21T00:10:00+0100' }, to: { arrival: '1969-07-21T01:00:00+0100' }, transfers: 0, sections: [] },
+        ],
+      })
+    })
+    const result = await dayConnections({ name: 'Bern', lon: 7.44, lat: 46.95 }, [7.9, 46.6], [8.03, 46.62], 6, '1969-07-20', null, 30)
+    expect(result.start_stop?.name).toBe('Lauterbrunnen')
+    expect(result.start_stop?.walk_min).toBe(3)
+    expect(result.end_stop?.name).toBe('Grindelwald')
+    expect(result.out).toHaveLength(1) // the one after midnight is dropped
+    expect(result.out[0].depart).toBe('1969-07-20T08:04:00+01:00')
+    expect(result.back_after).toBe('16:16') // 09:40 + 3 + 3 min walks + 6 h + 30 min
+    expect(result.sbb_out).toContain('von=Bern&nach=Lauterbrunnen&datum=20.07.1969&zeit=08%3A00')
+    expect(asked).toContain('/v1/connections Bern')
+  })
+})

@@ -1,0 +1,63 @@
+// Base maps: the map always underneath everything (swisstopo light, national, grey, aerial; relief
+// shading on top of them), and the 3D terrain they are draped on
+
+// swisstopo WMTS answers 400 for tiles far outside Switzerland: sources stay within this (WGS84)
+export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.48, 48.23]
+
+export const wmts = (layer: string, format: 'jpeg' | 'png') =>
+  `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${format}`
+
+export type BaseMap = {
+  id: string
+  label: string
+  // Raster base maps are drawn over the (hidden) vector map; without tiles the vector map itself shows
+  tiles?: string
+  maxzoom?: number
+  keepLabels?: boolean // show the vector map's place names on top (aerial)
+  preview: string // one tile (Reichenbach im Kandertal) for the base map's icon in the layers widget
+}
+
+const preview = (layer: string, format: 'jpeg' | 'png' = 'jpeg') =>
+  wmts(layer, format).replace('{z}/{x}/{y}', '13/4271/2893')
+
+export const BASE_MAPS: BaseMap[] = [
+  // The light vector map has no raster tile: its icon is the grey map, lightened in CSS
+  { id: 'light', label: 'Light', preview: preview('ch.swisstopo.pixelkarte-grau') },
+  {
+    id: 'color',
+    label: 'National',
+    tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
+    maxzoom: 19,
+    preview: preview('ch.swisstopo.pixelkarte-farbe'),
+  },
+  {
+    id: 'grey',
+    label: 'Grey',
+    tiles: wmts('ch.swisstopo.pixelkarte-grau', 'jpeg'),
+    maxzoom: 19,
+    preview: preview('ch.swisstopo.pixelkarte-grau'),
+  },
+  {
+    id: 'aerial',
+    label: 'Aerial',
+    tiles: wmts('ch.swisstopo.swissimage', 'jpeg'),
+    maxzoom: 20,
+    keepLabels: true,
+    preview: preview('ch.swisstopo.swissimage'),
+  },
+]
+
+export const RELIEF = 'relief'
+export const RELIEF_PREVIEW = preview('ch.swisstopo.leichte-basiskarte_reliefschattierung', 'png')
+
+export const RELIEF_TILES = wmts('ch.swisstopo.leichte-basiskarte_reliefschattierung', 'png')
+
+// 3D terrain: AWS Open Data terrain tiles (Mapzen terrarium encoding, ~30 m in Switzerland)
+export const TERRAIN = {
+  tiles: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  maxzoom: 15,
+  attribution: 'Terrain © Mapzen, AWS Open Data',
+  exaggeration: 1.2, // a little more relief reads better at hiking scales
+  pitch: 60, // tilt when switching 3D on
+}
+

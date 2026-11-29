@@ -1,6 +1,6 @@
 # Walter tasks. `just` lists them.
 #
-# The app is a static site (app/frontend) on GitHub Pages. Locally: a PostGIS build database (docker compose,
+# The app is a static site (app) on GitHub Pages. Locally: a PostGIS build database (docker compose,
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
 compose := "docker compose -f data/infra/docker-compose.yml"
@@ -10,7 +10,7 @@ default:
 
 # The app with hot reload on http://localhost:5173/walter/, reading data/processed (needs `just export-static`)
 dev:
-    cd app/frontend && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
+    cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
 # Start the build database and create its tables if missing (data/db/schema.sql; data is kept in the db-data volume)
 db-up:
@@ -53,14 +53,14 @@ publish-data:
 
 # Tests: the app (vitest; the router comparison runs when the bundle exists) and the data scripts (pytest)
 test:
-    cd app/frontend && npm test
+    cd app && npm test
     .venv/bin/python -m pytest -q data
 
 # Lint the app and the data scripts
 lint:
     .venv/bin/ruff check data config.py
     .venv/bin/ruff format --check data config.py
-    cd app/frontend && npx tsc -b && npm run lint
+    cd app && npx tsc -b && npm run lint
 
 # Type-check the data scripts with pyrefly
 typecheck:

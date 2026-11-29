@@ -32,10 +32,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: app/frontend/package-lock.json
+          cache-dependency-path: app/package-lock.json
 
       - name: Build the app
-        working-directory: app/frontend
+        working-directory: app
         run: |
           npm ci --no-fund --no-audit
           npm test
@@ -51,24 +51,24 @@ jobs:
           fi
           tag="$(tr -d '[:space:]' < data/release.txt)"
           gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
-          mkdir -p app/frontend/dist/data
-          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/frontend/dist/data
+          mkdir -p app/dist/data
+          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
 
       - name: Add the weather forecast
         run: |
-          python3 -I data/weather/digest.py app/frontend/dist/data/weather.json \
+          python3 -I data/weather/digest.py app/dist/data/weather.json \
             --fallback https://dellambrogio.github.io/walter/data/weather.json
 
       - name: Check that no personal data is in the site
         run: |
-          if [ -e app/frontend/dist/data/personal ]; then
-            echo "::error::app/frontend/dist/data/personal exists: personal data must never be deployed"
+          if [ -e app/dist/data/personal ]; then
+            echo "::error::app/dist/data/personal exists: personal data must never be deployed"
             exit 1
           fi
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app/frontend/dist
+          path: app/dist
 
   deploy:
     needs: build
