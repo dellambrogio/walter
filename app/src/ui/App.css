@@ -135,6 +135,13 @@ a { color: inherit; }
 }
 .panel h2 { margin: 2px 0 2px; font-size: 20px; }
 .panel h3 { margin: 18px 0 4px; font-size: 13px; color: var(--fg-2); font-weight: 600; }
+.panel .fold { border-top: 1px solid var(--border); margin-top: 14px; }
+.panel .fold-head { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 0 6px; font-size: 15px; font-weight: 700; color: var(--fg); letter-spacing: 0.01em; }
+.fold-toggle { display: flex; align-items: center; gap: 6px; flex: 1; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: none; cursor: pointer; }
+.fold-toggle:hover { color: var(--fg-2); }
+.fold-chevron { display: inline-block; width: 12px; font-size: 12px; color: var(--fg-2); transition: transform 0.15s; }
+.fold.open .fold-chevron { transform: rotate(90deg); }
+.connections .fold-toggle { flex: none; }
 .eyebrow { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
@@ -306,12 +313,27 @@ a { color: inherit; }
   pointer-events: none;
 }
 .dock-item[aria-expanded='true']::after { display: none; }
-.dock-divider { align-self: stretch; width: 1px; margin: 4px 4px 8px; background: var(--border); }
 /* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
 .dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-popover h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .dock-popover-body { display: flex; gap: 8px; }
 .dock-popover-body .tiles + .tiles { padding-left: 8px; border-left: 1px solid var(--border); }
+.month-cal { width: 232px; }
+.month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+.month-cal-head button { width: 28px; height: 28px; font-size: 18px; line-height: 1; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }
+.month-cal-head button:hover:not(:disabled) { background: var(--hover); }
+.month-cal-head button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
+.month-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.month-cal-wd { padding: 2px 0 4px; font-size: 10px; font-weight: 600; text-align: center; color: var(--muted); }
+.month-cal-grid button { position: relative; height: 30px; padding: 0; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fg); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.month-cal-grid button:hover:not(:disabled) { background: var(--hover); }
+.month-cal-grid button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
+.month-cal-grid button.today { box-shadow: inset 0 0 0 1px var(--fg-2); }
+.month-cal-grid button.marked::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #1f6fc9; }
+.month-cal-grid button.selected { color: #fff; background: #e5322d; font-weight: 700; }
+.month-cal-grid button.selected::after { background: #fff; }
+.month-cal-note { margin: 6px 0 0 !important; font-size: 11px !important; color: var(--muted); }
+.month-cal-note::first-letter { color: #1f6fc9; }
 .dock-popover p { margin: 0; font-size: 12px; white-space: nowrap; }
 .tiles { display: flex; gap: 4px; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
@@ -344,8 +366,7 @@ a { color: inherit; }
 @media (max-width: 720px) {
   .layer-dock { left: 12px; transform: none; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
   .dock-item { width: 36px; }
-  .dock-divider { margin: 4px 2px 8px; }
-  .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
+    .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
 }
 
 /* Drawing a planned hike: waypoints on the map, the planner in the stage panel's place */

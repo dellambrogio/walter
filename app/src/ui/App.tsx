@@ -17,7 +17,7 @@ import { PhotoStrip } from './PhotoStrip'
 import { FEATURES } from './features'
 import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
-import { StagePanel } from './StagePanel'
+import { RoutePanel } from './RoutePanel'
 import './App.css'
 
 // The selected stage and the filters live in the URL hash (#stage=1.02&km=5-15), so reloads and
@@ -331,7 +331,7 @@ function App() {
         />
       )}
       {selected && !draft && (
-        <StagePanel
+        <RoutePanel
           stage={current}
           stationKm={stages?.find((s) => s.id === current?.id)?.station_km ?? null}
           originName={origin?.name ?? null}
@@ -343,6 +343,7 @@ function App() {
           onSelect={selectAndFly}
           onShowRoute={showRoute}
           onSettings={() => setSettingsOpen(true)}
+          onDay={(wxDay) => setFilters({ ...filters, wxDay })}
         />
       )}
       <LayerDock

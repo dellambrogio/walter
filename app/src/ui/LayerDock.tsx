@@ -4,6 +4,7 @@ import type { Level } from '../data_providers/swissmobility/api'
 import type { LayerChoice } from '../layers/overlays'
 import { FEATURES } from './features'
 import { LEVELS } from './levels'
+import { MonthCalendar } from './MonthCalendar'
 
 type Props = {
   value: LayerChoice
@@ -15,12 +16,13 @@ type Props = {
   onWxDay: (day: string) => void
 }
 
-type Stack = 'base' | 'hikes' | 'weather'
+type Stack = 'day' | 'base' | 'hikes'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
+const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 // The overlays that are one click on or off, in dock order
 const QUICK: { id: string; label: string; icon: ReactNode }[] = [
@@ -66,6 +68,17 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers">
       <div className="dock-stack">
+        <DockItem label={wxDay ? `Hiking day: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === 'day'} onClick={stack('day')}>
+          <CalendarIcon day={wxDay} />
+        </DockItem>
+        {open === 'day' && (
+          <Popover title={wxDay ? `Hiking day · ${longDay(wxDay)}` : 'Hiking day'}>
+            <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
+          </Popover>
+        )}
+      </div>
+
+      <div className="dock-stack">
         <DockItem label={`Base map: ${base.label}${relief ? " + relief" : ""}`} on expanded={open === 'base'} onClick={stack('base')}>
           <BaseMapIcon />
         </DockItem>
@@ -86,8 +99,6 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </Popover>
         )}
       </div>
-
-      <span className="dock-divider" aria-hidden="true" />
 
       <div className="dock-stack">
         <DockItem label={HIKES} on={levels.length > 0} expanded={open === 'hikes'} onClick={stack('hikes')}>
@@ -111,35 +122,9 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
         )}
       </div>
 
-      <div className="dock-stack">
-        <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} expanded={open === 'weather'} onClick={stack('weather')}>
-          <SunIcon />
-        </DockItem>
-        {open === 'weather' && (
-          <Popover title="Weather · MeteoSwiss forecast">
-            {weatherDates ? (
-              <div className="tiles" role="radiogroup" aria-label="Weather day">
-                <TileButton role="radio" checked={!weatherOn} label="Off" onClick={() => setWeather(false)}>
-                  <span className="tile tile-day off">–</span>
-                </TileButton>
-                {weatherDates.map((d) => (
-                  <TileButton key={d} role="radio" checked={weatherOn && d === day} label={weekday(d)}
-                    onClick={() => {
-                      onWxDay(d)
-                      setWeather(true)
-                    }}>
-                    <span className="tile tile-day">{dayOfMonth(d)}</span>
-                  </TileButton>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">Loading the forecast…</p>
-            )}
-          </Popover>
-        )}
-      </div>
-
-      <span className="dock-divider" aria-hidden="true" />
+      <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} pressed={weatherOn} onClick={() => setWeather(!weatherOn)}>
+        <SunIcon />
+      </DockItem>
 
       {QUICK.map((q) => {
         const on = value.overlays.includes(q.id)
@@ -205,6 +190,29 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
 function HikerIcon() {
   return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
 }
+/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen. */
+function CalendarIcon({ day }: { day: string }) {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
+      <path d="M0 8a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v3H0z" fill="#e5322d" />
+      {day ? (
+        <>
+          <text x="16" y="8.6" textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">
+            {weekday(day).toUpperCase()}
+          </text>
+          <text x="16" y="27" textAnchor="middle" fontSize="15" fontWeight="700" fill="#1a1a1a" fontFamily="system-ui, sans-serif">
+            {dayOfMonth(day)}
+          </text>
+        </>
+      ) : (
+        <g fill="#c9c7c0">
+          {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={6 + c * 5.5} y={14 + r * 5} width="3.5" height="3" rx="0.8" />))}
+        </g>
+      )}
+    </svg>
+  )
+}
 function SunIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -233,14 +241,9 @@ function TrailIcon() {
 function BusIcon() {
   return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/sbb.png`} alt="" />
 }
+/** Lifts: the cable-car logo from zebi.ch. */
 function LiftIcon() {
-  return (
-    <Icon bg="#4a4a48">
-      <path d="M5 8l22-4M16 6v5" />
-      <rect x="10" y="11" width="12" height="13" rx="2.5" />
-      <path d="M10 17h12" />
-    </Icon>
-  )
+  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/lifts.jpg`} alt="" />
 }
 function PinIcon() {
   return (

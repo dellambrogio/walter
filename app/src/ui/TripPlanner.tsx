@@ -1,3 +1,4 @@
+import { Section } from './Section'
 import { useEffect, useState } from 'react'
 import { formatHours } from './format'
 import type { Connections, Trip } from '../data_providers/sbb/api'
@@ -34,6 +35,7 @@ type Props = {
   date: string
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
+  onDate?: (day: string) => void // the date picked here becomes the hiking day everywhere; without it, it holds only here
 }
 
 /**
@@ -41,7 +43,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecastFor, date, originName, onConnections }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecastFor, date, originName, onConnections, onDate }: Props) {
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
   // A date typed here holds until the weather day changes
@@ -88,15 +90,17 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
   const forecast = forecastFor(day)
   return (
     <>
-      <section className="plan">
-        <h3 className="plan-head">
-          Plan Overview
-          {out && (
+      <Section
+        className="plan"
+        title="Plan Overview"
+        extra={
+          out && (
             <span className="plan-time-of-day">
               Start <strong>{time(out.depart)}</strong> {originName}
             </span>
-          )}
-        </h3>
+          )
+        }
+      >
         {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
         {current?.error && <p className="err">Could not load connections ({current.error}).</p>}
         {data && (
@@ -155,13 +159,13 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
             public transport {formatHours(hoursBetween(out.depart, out.arrive) + hoursBetween(back.depart, back.arrive))}
           </p>
         )}
-      </section>
+      </Section>
 
-      <section className="travel connections">
-        <h3>
-          Connections on{' '}
-          <input type="date" value={day} min={today} onChange={(e) => e.target.value && setTyped({ for: date, day: e.target.value })} />
-        </h3>
+      <Section
+        className="travel connections"
+        title="Connections on"
+        extra={<input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />}
+      >
         {data && (
           <>
             <Direction
@@ -187,7 +191,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
             </p>
           </>
         )}
-      </section>
+      </Section>
     </>
   )
 }

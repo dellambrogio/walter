@@ -8,6 +8,7 @@ import { levelColor, levelLabel } from './levels'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
 import { dayFor } from '../data_providers/meteoswiss/weather'
 import { WeatherSection } from './WeatherSection'
+import { Section } from './Section'
 
 type Props = {
   stage: StageDetail | null
@@ -21,9 +22,10 @@ type Props = {
   onSelect: (id: string) => void
   onShowRoute: () => void
   onSettings: () => void
+  onDay: (day: string) => void // choose the hiking day
 }
 
-export function StagePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings }: Props) {
+export function RoutePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay }: Props) {
   return (
     <aside className="panel" aria-live="polite">
       <button className="close" onClick={onClose} aria-label="Close details">
@@ -31,7 +33,7 @@ export function StagePanel({ stage, stationKm, originName, weather, wxDay, loadi
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} stationKm={stationKm} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} />}
+      {stage && <Details stage={stage} stationKm={stationKm} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} />}
     </aside>
   )
 }
@@ -45,7 +47,8 @@ function Details({
   onSelect,
   onShowRoute,
   onSettings,
-}: Pick<Props, 'stationKm' | 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings'> & { stage: StageDetail }) {
+  onDay,
+}: Pick<Props, 'stationKm' | 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const connections = useCallback<FetchConnections>(
@@ -100,8 +103,9 @@ function Details({
         )}
       </dl>
 
-      <h3>Elevation</h3>
-      <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} />
+      <Section title="Elevation">
+        <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} />
+      </Section>
 
       {weather?.stages[stage.id] && (
         <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} run={weather.run} highlight={wxDay} />
@@ -116,6 +120,7 @@ function Details({
           forecast={forecast}
           date={wxDay}
           originName={originName}
+          onDate={onDay}
         />
       )}
 
