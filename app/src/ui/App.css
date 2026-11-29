@@ -50,26 +50,29 @@ a { color: inherit; }
 .sidebar-cards .results-head .in-view, .sidebar-cards .results-head .sort select { font-size: 12px; }
 .sidebar-cards .results-head p { margin: 0 auto 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
-.search-bar { position: relative; display: flex; gap: 6px; }
+.search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: 32px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
+.search-bar:focus-within { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
+/* Walter, merged with the menu button: toggles the results; a divider separates it from the search text */
+.brand-toggle { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
+.brand-toggle:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.brand-icon { width: 12px; font-size: 14px; font-weight: 400; color: var(--fg-2); text-align: center; }
 /* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
 .filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 36px - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chip-wrap { position: relative; }
-.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; margin-top: 3px; font: inherit; font-size: 13px; white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; font: inherit; font-size: 13px; white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
 .filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
 .filter-chip[aria-pressed='true']:hover:not(:disabled) { background: #c92a25; }
 .filter-clear:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-.drawer-toggle:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
 .filter-chip:disabled { opacity: 0.55; cursor: default; }
 .filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: #e5322d; border-color: #e5322d; }
 .filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
-.filter-clear { height: 32px; margin-top: 3px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
+.filter-clear { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 @media (max-width: 720px) { .filter-row { position: static; max-width: none; flex-wrap: nowrap; overflow-x: auto; } }
-.search-bar .search { flex: 1; margin: 0; height: 38px; padding: 0 12px; font-size: 14px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
-.drawer-toggle { position: relative; flex: none; width: 38px; height: 38px; padding: 0; font-size: 18px; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); cursor: pointer; }
-.drawer-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; font-weight: 700; line-height: 16px; color: #fff; background: #e5322d; border-radius: 8px; }
+.search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: 13px; background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
+.search-bar .search:focus { outline: none; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
 .filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
@@ -393,6 +396,7 @@ a { color: inherit; }
 .month-cal-grid button.selected::after { background: #fff; }
 .month-cal-note { margin: 6px 0 0 !important; font-size: 11px !important; color: var(--muted); }
 .month-cal-note::first-letter { color: #1f6fc9; }
+.credits { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-popover p { margin: 0; font-size: 12px; white-space: nowrap; }
 .tiles { display: flex; gap: 4px; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
@@ -505,3 +509,6 @@ button.danger { color: var(--err); }
 .station-hint p { margin: 0 0 10px; font-size: 13px; }
 .station-hint button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border: none; border-radius: 6px; background: #3d5a80; color: #fff; cursor: pointer; }
 .station-hint button:hover { filter: brightness(1.15); }
+/* Scale bar bottom right, just left of the navigation buttons */
+.maplibregl-ctrl-bottom-right { right: 60px; bottom: 12px; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }

@@ -15,9 +15,10 @@ type Props = {
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
   onSettings: () => void // start station and your data
+  credits: string[] // data credits of what the map shows
 }
 
-type Stack = 'day' | 'base' | 'hikes'
+type Stack = 'day' | 'base' | 'hikes' | 'info'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -37,7 +38,7 @@ const QUICK: { id: string; label: string; icon: ReactNode }[] = [
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
  */
-export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings }: Props) {
+export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, credits }: Props) {
   const [open, setOpen] = useState<Stack | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
@@ -138,6 +139,21 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
       <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>
         <GearIcon />
       </DockItem>
+      <div className="dock-stack">
+        <DockItem label="Map data and credits" on dot={false} expanded={open === 'info'} onClick={stack('info')}>
+          <InfoIcon />
+        </DockItem>
+        {open === 'info' && (
+          <Popover title="Map data">
+            <ul className="credits">
+              {[...new Set(['© swisstopo', ...credits])].map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+              <li>MapLibre</li>
+            </ul>
+          </Popover>
+        )}
+      </div>
     </div>
   )
 }
@@ -215,6 +231,15 @@ function CalendarIcon({ day }: { day: string }) {
         </g>
       )}
     </svg>
+  )
+}
+function InfoIcon() {
+  return (
+    <Icon bg="#6b6a66">
+      <circle cx="16" cy="16" r="9" />
+      <path d="M16 15v6" />
+      <circle cx="16" cy="11" r="0.6" fill="#fff" />
+    </Icon>
   )
 }
 function GearIcon() {

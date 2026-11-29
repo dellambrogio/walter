@@ -87,12 +87,13 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   return (
     <div className="sidebar">
       <div className="search-bar">
+        <button className="brand-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
+          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
+          <span className="brand-icon" aria-hidden="true">{visible ? '‹' : '☰'}</span>
+          Walter
+        </button>
         <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places"
           value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
-        <button className="drawer-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
-          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
-          {visible ? '‹' : '☰'}
-        </button>
       </div>
 
       <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">

@@ -249,9 +249,23 @@ function App() {
   const close = useCallback(() => setSelected(null), [])
   const map = useRef<maplibregl.Map | null>(null)
   const [bearing, setBearing] = useState(0)
+  const [credits, setCredits] = useState<string[]>([])
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
     m.on('rotate', () => setBearing(m.getBearing()))
+    // The data credits of the sources that visible layers draw, for the dock's info popover
+    const update = () => {
+      const style = m.getStyle()
+      const used = new Set(style.layers.filter((l) => 'source' in l && l.layout?.visibility !== 'none').map((l) => (l as { source: string }).source))
+      const text = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? ''
+      const list = Object.entries(style.sources)
+        .filter(([id, s]) => used.has(id) && 'attribution' in s && s.attribution)
+        .map(([, s]) => text((s as { attribution: string }).attribution))
+      const next = [...new Set(list.filter(Boolean))]
+      setCredits((prev) => (prev.join('|') === next.join('|') ? prev : next))
+    }
+    m.on('styledata', update)
+    m.on('sourcedata', update)
   }, [])
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
   const showRoute = () => current && fetchRoute(current.route.nr).then((route) => setFocus(route.bbox))
@@ -354,6 +368,7 @@ function App() {
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         onSettings={() => setSettingsOpen(true)}
+        credits={credits}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

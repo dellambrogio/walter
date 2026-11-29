@@ -82,12 +82,11 @@ export function MapView(props: Props) {
       style: SWISSTOPO_STYLE,
       center: [8.23, 46.8],
       zoom: 7.3,
-      attributionControl: false, // added bottom-left: the layers widget owns the bottom-right corner
+      attributionControl: false, // the credits are listed behind the dock's info button
       maxPitch: 75,
     })
     mapRef.current = map
-    map.addControl(new maplibregl.ScaleControl(), 'bottom-left')
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')
+    map.addControl(new maplibregl.ScaleControl(), 'bottom-right')
 
     map.on('load', () => {
       const style = map.getStyle().layers
