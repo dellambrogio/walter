@@ -91,8 +91,40 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
   return (
     <>
       <Section
+        className="travel connections"
+        title="Connections on"
+        extra={<input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />}
+      >
+        {data && (
+          <>
+            <Direction
+              title={`There: ${originName} → ${data.start_stop?.name ?? 'start'}`}
+              name="out"
+              trips={data.out}
+              selected={out}
+              onPick={pickOut}
+              sbb={data.sbb_out}
+              missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
+            />
+            <Direction
+              title={`Back: ${data.end_stop?.name ?? 'end'} → ${originName}`}
+              name="back"
+              trips={data.back}
+              selected={back}
+              onPick={pickBack}
+              sbb={data.sbb_back}
+              missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
+            />
+            <p className="muted source">
+              Ways back from {data.back_after} · current timetable, live where available · Data: transport.opendata.ch
+            </p>
+          </>
+        )}
+      </Section>
+
+      <Section
         className="plan"
-        title="Plan Overview"
+        title="Plan"
         extra={
           out && (
             <span className="plan-time-of-day">
@@ -160,38 +192,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
           </p>
         )}
       </Section>
-
-      <Section
-        className="travel connections"
-        title="Connections on"
-        extra={<input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />}
-      >
-        {data && (
-          <>
-            <Direction
-              title={`There: ${originName} → ${data.start_stop?.name ?? 'start'}`}
-              name="out"
-              trips={data.out}
-              selected={out}
-              onPick={pickOut}
-              sbb={data.sbb_out}
-              missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
-            />
-            <Direction
-              title={`Back: ${data.end_stop?.name ?? 'end'} → ${originName}`}
-              name="back"
-              trips={data.back}
-              selected={back}
-              onPick={pickBack}
-              sbb={data.sbb_back}
-              missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
-            />
-            <p className="muted source">
-              Ways back from {data.back_after} · current timetable, live where available · Data: transport.opendata.ch
-            </p>
-          </>
-        )}
-      </Section>
     </>
   )
 }
@@ -218,25 +218,33 @@ function Direction({ title, name, trips, selected, onPick, sbb, missing }: Direc
         )}
       </p>
       {!trips.length && <p className="trip-empty muted">{missing}</p>}
-      {trips.map((t) => (
-        <details key={tripKey(t)} className={t === selected ? 'chosen' : undefined}>
-          <summary>
-            <input
-              type="radio"
-              name={name}
-              checked={t === selected}
-              onChange={() => onPick(t)}
-              onClick={(e) => e.stopPropagation()} // pick without opening the legs
-              aria-label={`Use ${time(t.depart)}–${time(t.arrive)}`}
-            />
-            {time(t.depart)}–{time(t.arrive)}{' '}
-            <span className="muted">
-              {formatHours(hoursBetween(t.depart, t.arrive))} · {changes(t.transfers)}
-            </span>
+      {trips.length > 0 && (
+        <div className="trip-choices" role="radiogroup" aria-label={title}>
+          {trips.map((t) => (
+            <button
+              type="button"
+              key={tripKey(t)}
+              role="radio"
+              aria-checked={t === selected}
+              className={t === selected ? 'chosen' : undefined}
+              onClick={() => onPick(t)}
+              title={`${formatHours(hoursBetween(t.depart, t.arrive))} · ${changes(t.transfers)}`}
+            >
+              <strong>{time(t.depart)}</strong>
+              <span>→ {time(t.arrive)}</span>
+              <small>{changes(t.transfers)}</small>
+            </button>
+          ))}
+        </div>
+      )}
+      {selected && (
+        <details className="trip-legs">
+          <summary className="muted">
+            {time(selected.depart)}–{time(selected.arrive)} · {formatHours(hoursBetween(selected.depart, selected.arrive))} · details
           </summary>
-          <TripLegs trip={t} />
+          <TripLegs trip={selected} />
         </details>
-      ))}
+      )}
     </div>
   )
 }

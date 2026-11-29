@@ -1,6 +1,6 @@
 import type { StageWeather } from '../data_providers/meteoswiss/api'
 import { Section } from './Section'
-import { shortDay, summary } from '../data_providers/meteoswiss/weather'
+import { icon, temp } from '../data_providers/meteoswiss/weather'
 
 const m = (v: number) => `${v.toLocaleString('de-CH')} m`
 const runTime = (iso: string) =>
@@ -11,15 +11,27 @@ export function WeatherSection({ weather, dates, run, highlight }: { weather: St
   const { top_m, low_m } = weather
   return (
     <Section className="weather" title="Weather">
-      <ol>
+      <ol className="weather-days">
         {dates.map((date, i) => {
           const d = weather.days[i]
+          const at = new Date(`${date}T12:00`)
           return (
             <li key={date} className={date === highlight ? 'selected' : undefined}>
-              <span className="weather-day">{shortDay(date)}</span>
-              <span>
-                {d ? summary(d) : <span className="muted">no forecast</span>}
+              <span className="weather-day">
+                {at.toLocaleDateString('en-GB', { weekday: 'short' })} <b>{at.getDate()}</b>
               </span>
+              {d ? (
+                <>
+                  <span className="weather-icon">{icon(d)}</span>
+                  <span className="weather-temp">
+                    {d.tmax !== null ? `${temp(d.tmax)}°` : '–'}
+                    <small>{d.tmin !== null ? `${temp(d.tmin)}°` : ''}</small>
+                  </span>
+                  <span className="weather-rain">{d.precip_mm === null ? '' : `${d.precip_mm < 0.1 ? 0 : d.precip_mm.toFixed(1)} mm`}</span>
+                </>
+              ) : (
+                <span className="muted">–</span>
+              )}
             </li>
           )
         })}

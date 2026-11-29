@@ -61,47 +61,35 @@ function Details({
       <p className="eyebrow">
         <span className="swatch" style={{ background: color }} />
         {levelLabel(route.level)} route {route.nr}
+        {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
       </p>
-      <h2>{route.name}</h2>
-      <p className="stage-line">
-        {stage.nr > 0 && <span className="muted">Stage {stage.nr} of {route.stage_count} · </span>}
-        {stage.from_name} → {stage.to_name}
-      </p>
-
-      <dl className="stats">
-        <div>
-          <dt>Distance</dt>
-          <dd>{stage.km} km</dd>
-        </div>
-        <div>
-          <dt>Time</dt>
-          <dd>{formatHours(stage.time_h)}</dd>
-          <small className="muted">back {formatHours(stage.time_back_h)}</small>
-        </div>
-        <div>
-          <dt>Ascent</dt>
-          <dd>{stage.ascent.toLocaleString('de-CH')} m</dd>
-        </div>
-        <div>
-          <dt>Descent</dt>
-          <dd>{stage.descent.toLocaleString('de-CH')} m</dd>
-        </div>
-        <div>
-          <dt>Fitness</dt>
-          <dd>{stage.fitness}</dd>
-        </div>
-        <div>
-          <dt>Technique</dt>
-          <dd>{stage.technique}</dd>
-        </div>
-        {stationKm !== null && (
+      <Section className="route-head" title={route.name}>
+        <p className="stage-line">
+          {stage.from_name} → {stage.to_name}
+        </p>
+        <dl className="stats">
           <div>
-            <dt>From {originName ?? 'station'}</dt>
-            <dd>{Math.round(stationKm)} km</dd>
-            <small className="muted">straight line</small>
+            <dt>Distance</dt>
+            <dd>{stage.km} km</dd>
           </div>
-        )}
-      </dl>
+          <div title={`back ${formatHours(stage.time_back_h)}`}>
+            <dt>Time</dt>
+            <dd>{formatHours(stage.time_h)}</dd>
+          </div>
+          <div>
+            <dt>Ascent</dt>
+            <dd>↑{stage.ascent.toLocaleString('de-CH')} m</dd>
+          </div>
+          <div>
+            <dt>Descent</dt>
+            <dd>↓{stage.descent.toLocaleString('de-CH')} m</dd>
+          </div>
+        </dl>
+        <p className="stats-more muted">
+          Back {formatHours(stage.time_back_h)} · fitness {stage.fitness} · technique {stage.technique}
+          {stationKm !== null && ` · ${Math.round(stationKm)} km from ${originName ?? 'station'} (straight line)`}
+        </p>
+      </Section>
 
       <Section title="Elevation">
         <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} />

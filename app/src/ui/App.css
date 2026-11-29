@@ -146,10 +146,14 @@ a { color: inherit; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
 
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; margin: 16px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin: 6px 0 0; }
 .stats div { display: flex; flex-direction: column; }
-.stats dt { font-size: 12px; color: var(--muted); }
-.stats dd { margin: 0; font-size: 16px; font-weight: 600; }
+.stats dt { font-size: 11px; color: var(--muted); }
+.stats dd { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.stats-more { margin: 4px 0 0; font-size: 11px; }
+.panel .route-head { border-top: none; margin-top: 2px; }
+.panel .route-head .fold-head { padding-top: 2px; font-size: 19px; }
+.route-head .stage-line { font-size: 13px; }
 .stats small { font-size: 12px; }
 
 .profile { position: relative; touch-action: pan-y; }
@@ -223,17 +227,27 @@ a { color: inherit; }
 .cal-block.spare { border: 1px dashed var(--muted); color: var(--muted); padding: 1px 6px; }
 .plan .plan-note { font-size: 12px; margin: 6px 0 0; }
 .plan .plan-total { font-size: 12px; margin: 6px 0 0; }
-.connections summary input[type='radio'] { margin: 0 6px 0 0; vertical-align: -2px; }
-.connections details.chosen > summary { font-weight: 600; }
+.trip-choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
+.trip-choices button { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.trip-choices button strong { font-size: 14px; color: var(--fg); }
+.trip-choices button small { font-size: 10px; color: var(--muted); }
+.trip-choices button:hover { border-color: var(--fg-2); }
+.trip-choices button.chosen { border-color: #e5322d; box-shadow: inset 0 0 0 1px #e5322d; background: color-mix(in srgb, #e5322d 8%, var(--surface)); }
+.trip-legs { margin-top: 4px; font-size: 12px; }
+.trip-legs > summary { cursor: pointer; font-size: 11px; }
 .connections h3 { display: flex; align-items: center; gap: 6px; }
 .connections input[type='date'] { font: inherit; font-size: 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; }
 .connections .direction { margin-top: 8px; }
 .connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; }
 .connections .direction .trip-head a { flex: none; font-size: 12px; }
-.weather ol { list-style: none; margin: 0; padding: 0; font-size: 12px; }
-.weather li { display: flex; gap: 8px; padding: 2px 4px; border-radius: 4px; }
-.weather li.selected { background: var(--hover); box-shadow: inset 2px 0 0 var(--fg); }
-.weather .weather-day { flex: none; width: 48px; color: var(--fg-2); }
+.weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: 11px; text-align: center; }
+.weather-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; }
+.weather-days li.selected { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--fg-2); }
+.weather-days .weather-day { color: var(--fg-2); white-space: nowrap; }
+.weather-days .weather-icon { font-size: 20px; line-height: 1.2; }
+.weather-days .weather-temp { font-weight: 600; font-size: 12px; white-space: nowrap; }
+.weather-days .weather-temp small { margin-left: 3px; font-weight: 400; color: var(--muted); }
+.weather-days .weather-rain { color: #1f6fc9; white-space: nowrap; }
 .weather .source { font-size: 11px; margin: 6px 0 0; }
 .weather-conditions { margin-top: 6px; }
 
