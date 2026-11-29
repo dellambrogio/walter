@@ -33,6 +33,24 @@ ps:
 export-static *flags: db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
+# Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -z "$(git status --porcelain)" || { echo "uncommitted changes: commit them first" >&2; exit 1; }
+    branch="$(git branch --show-current)"
+    (cd app && npx tsc -b && npx vite build --logLevel warn) # fail here rather than in the Action
+    git fetch -q origin main
+    if [ "$branch" != main ]; then
+        git checkout -q main
+        git merge -q --ff-only origin/main
+        git merge --no-edit "$branch"
+    fi
+    git push origin main
+    [ "$branch" = main ] || git checkout -q "$branch"
+    sleep 5
+    gh run watch "$(gh run list --workflow deploy.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
+
 # Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
 publish-data:
     #!/usr/bin/env bash
