@@ -2,7 +2,7 @@
 // the browser. SchweizMobil's own photos are copyrighted (view-only on their site), so they are not used.
 // Only stage coordinates (public data) go to Commons. Results are cached in IndexedDB for CACHE_DAYS.
 
-import type { Photo } from '../api'
+import type { Photo } from './types'
 import { locate, toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
 

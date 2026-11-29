@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toWgs84 } from '../swisstopo/geo'
-import { lineWeather, stagePoints, stageWeather, type ForecastFile, type StagePoint } from './weather'
+import { lineWeather, stagePoints, stageWeather } from './weather'
+import type { ForecastFile, StagePoint } from './types'
 
 // Two made-up forecast points, one made-up day (20 July 1969): [sun_h, precip_mm, tmin, tmax, zero_m]
 const file: ForecastFile = {

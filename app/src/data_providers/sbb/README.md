@@ -1,0 +1,28 @@
+# Swiss public transport
+
+How to get to a hike and back: the stops nearest both trail ends, and live connections on a chosen date
+from the visitor's start station (winter timetable, closed lifts and rail replacement buses included).
+
+**Source:** [transport.opendata.ch](https://transport.opendata.ch), asked live by the browser. It serves the
+Swiss timetable (SBB and all other operators). Only stop names, the start station and public trail-end
+coordinates are sent. Answers are cached for 5 minutes. Each result also has a link to the same search on
+sbb.ch, to buy a ticket.
+
+The personal bundle can also hold precomputed travel times per stage (`personal/travel.json`, computed with
+OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` format.
+
+## Types (`types.ts`)
+
+- `Connections`: everything for one hike on one date: the stops, the trips out and back, when the way back
+  starts (`back_after`), sbb.ch links
+- `Trip`: one connection (depart, arrive, transfers, legs)
+- `Leg`: one vehicle or walk (`Mode`, line, from, to, times, delay)
+- `Stop`: a stop near a trail end, with the walk to it
+- `Station`: the visitor's start station
+- `DayTravel`, `Day`: the precomputed travel on a reference Saturday or Sunday
+
+## Files
+
+- `transport.ts`: the queries (`findStations`, `nearestStop`, `dayConnections`) and the translation of the
+  service's JSON into the types above
+- `clock.ts`: times of day as minutes ("HH:MM" and back)

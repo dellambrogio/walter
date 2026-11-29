@@ -1,98 +1,31 @@
+// The one entry point the UI asks for data: each provider's data, combined where needed (a stage with its
+// forecast, travel times or photos), and the visitor's own hikes. The types of each provider's data are in
+// its types.ts and re-exported here.
+
 import { DATA, getJson, getOptionalJson } from './swissmobility/data'
 import { toLv95, toWgs84 } from './swisstopo/geo'
 import { stagePhotos } from './wikimedia/photos'
 import { route as routeInWorker } from './swisstopo/router/client'
 import { getAll, getOne, loadOrigin, PLANNED, put, remove } from '../storage/store'
 import { dayConnections } from './sbb/transport'
-import { lineWeather, stagePoints, stageWeather, type ForecastFile, type StagePoint } from './meteoswiss/weather'
+import { lineWeather, stagePoints, stageWeather } from './meteoswiss/weather'
+import type { ForecastFile, LineWeather, Weather, WeatherPoints } from './meteoswiss/types'
+import type { Connections, DayTravel, Station } from './sbb/types'
+import type { RouteDetail, StageDetail, StageFile, StageRow, StageSummary } from './swissmobility/types'
+import type { LiftCollection, LonLat, TrailRoute } from './swisstopo/types'
 
-export type Level = 'national' | 'regional' | 'local' | 'handicap'
-export type Grade = 'easy' | 'medium' | 'difficult'
-export type BBox = [number, number, number, number]
-export type Day = 'sat' | 'sun'
-
-export type Leg = {
-  mode: string
-  line: string | null
-  from: string
-  to: string
-  depart: string
-  arrive: string
-  delay?: number | null // minutes, live connections only
-}
-export type Trip = { depart: string; arrive: string; transfers: number; legs: Leg[] }
-export type DayTravel = {
-  day: Day
-  date: string
-  out: Trip | null
-  back: Trip | null
-  travel_h: number | null
-  day_h: number | null
-}
-
-export type StageRef = { id: string; nr: number; from_name: string; to_name: string }
-
-export type StageSummary = StageRef & {
-  route_nr: string
-  route_name: string
-  level: Level
-  km: number
-  time_h: number
-  ascent: number
-  descent: number
-  fitness: Grade
-  technique: Grade
-  bbox: BBox // west, south, east, north: which stages are in the map view
-  station_km: number | null // straight line from the start station to the nearer end; null without one
-  // Public transport on the better reference day, from the local personal bundle (OTP travel times from my
-  // station); null on the public site, if not computed, or no connection there and back
-  travel_h: number | null // each way: the longer of out and back
-  day_h: number | null // leaving the station to back there, hike included
-  travel_day: Day | null
-}
-
-export type StageDetail = StageRef & {
-  km: number
-  ascent: number
-  descent: number
-  time_h: number
-  time_back_h: number
-  fitness: Grade
-  technique: Grade
-  url: string
-  route: { nr: string; name: string; level: Level; stage_count: number; url: string }
-  prev: StageRef | null
-  next: StageRef | null
-  bbox: BBox
-  start: [number, number]
-  end: [number, number]
-  profile: { step_m: number; elevations: number[] }
-  travel: DayTravel[] // from the personal bundle; empty without it
-  line: [number, number][] // LV95 metres, simplified: for the photo search
-  photo_boxes: [number, number, number, number][]
-}
-
-export type RouteDetail = {
-  nr: string
-  name: string
-  level: Level
-  km: number
-  bbox: BBox
-  stages: (StageRef & { km: number; time_h: number })[]
-}
-
-
-
-/** A stage in stages.json: the summary plus what the browser works out from (both ends, forecast point) */
-type StageRow = Omit<StageSummary, 'station_km' | 'travel_h' | 'day_h' | 'travel_day'> & StagePoint
-type StageFile = Omit<StageDetail, 'travel'> & { travel?: DayTravel[] }
+export type * from './meteoswiss/types'
+export type * from './sbb/types'
+export type * from './swissmobility/types'
+export type * from './swisstopo/types'
+export type * from './wikimedia/types'
 
 const stageRows = (signal?: AbortSignal) => getJson<StageRow[]>('stages.json', signal)
 // The personal bundle (`just export-static --personal`): only on a local build, never on the public site
 const personalTravel = () => getOptionalJson<Record<string, DayTravel[]>>('personal/travel.json')
 
 /** The station trips start and end at (chosen in the settings, kept in this browser), or null */
-export type Origin = { name: string; lon: number; lat: number; departure?: string }
+export type Origin = Station
 export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()
 
 const bestDay = (days: DayTravel[] | undefined) =>
@@ -118,21 +51,6 @@ export async function fetchStages(signal?: AbortSignal): Promise<StageSummary[]>
 export async function fetchStage(id: string, signal?: AbortSignal): Promise<StageDetail> {
   const [stage, travel] = await Promise.all([getJson<StageFile>(`stages/${encodeURIComponent(id)}.json`, signal), personalTravel()])
   return { ...stage, travel: travel?.[id] ?? [] }
-}
-
-export type Photo = {
-  title: string
-  thumb: string
-  large: string
-  page: string // Commons file page: credits, full resolution
-  lon: number
-  lat: number
-  author: string
-  licence: string
-  licence_url: string | null
-  description: string
-  position: number // 0 = stage start, 1 = end
-  distance_m: number
 }
 
 export const fetchPhotos = async (id: string, signal?: AbortSignal) => stagePhotos(await fetchStage(id, signal), signal)
@@ -166,18 +84,6 @@ export function formatHours(h: number): string {
   return `${Math.floor(total / 60)} h${minutes ? ` ${String(minutes).padStart(2, '0')}` : ''}`
 }
 
-/** A line along the swissTLM3D hiking trails through the waypoints, snapped to the nearest junctions */
-export type LonLat = [number, number]
-export type TrailRoute = {
-  waypoints: LonLat[] // snapped
-  geometry: { type: 'LineString'; coordinates: [number, number, number][] } // lon, lat, elevation
-  km: number
-  ascent: number
-  descent: number
-  time_h: number // DIN 33466
-  bbox: BBox
-  profile: { step_m: number; elevations: number[] }
-}
 /** Routed in the browser (router/), on the trail tiles of the static bundle */
 export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(waypoints, signal)
 
@@ -231,24 +137,12 @@ export async function importPlanned(file: Blob): Promise<number> {
   return count
 }
 
-/** MeteoSwiss local forecast per stage (nearest forecast point), one entry per date; null where missing */
-export type DayWeather = {
-  sun_h: number | null
-  precip_mm: number | null
-  tmin: number | null // at the stage's highest point
-  tmax: number | null // at its lowest point
-  zero_m: number | null // lowest freezing level during the day
-}
-export type StageWeather = { point: string; point_m: number; top_m: number; low_m: number; days: (DayWeather | null)[] }
-export type Weather = { run: string; dates: string[]; stages: Record<string, StageWeather> }
 /** weather.json is refreshed by the deploy workflow every 3 hours; it isn't part of the data bundle */
 const forecast = (signal?: AbortSignal) => getJson<ForecastFile>('weather.json', signal)
 export async function fetchWeather(signal?: AbortSignal): Promise<Weather> {
   const [file, rows] = await Promise.all([forecast(signal), stageRows(signal)])
   return stageWeather(file, rows)
 }
-/** The same for any line, e.g. a planned hike while it's drawn: from the forecast point nearest to it */
-export type LineWeather = { run: string; dates: string[]; weather: StageWeather }
 export async function fetchLineWeather(coordinates: TrailRoute['geometry']['coordinates'], signal?: AbortSignal): Promise<LineWeather> {
   const file = await forecast(signal)
   const line = coordinates.map(([lon, lat, z]) => [...toLv95([lon, lat]), z] as [number, number, number])
@@ -257,38 +151,13 @@ export async function fetchLineWeather(coordinates: TrailRoute['geometry']['coor
   return weather
 }
 
-/** Cable cars, gondolas, chairlifts and lifts (swissTLM3D), GeoJSON with the cable height as third coordinate */
-export type LiftKind = 'cable_car' | 'gondola' | 'chairlift' | 'lift'
-export type LiftProperties = { id: number; kind: LiftKind; name: string | null; bottom_m: number; top_m: number; length_m: number }
-export type LiftFeature = {
-  type: 'Feature'
-  geometry: { type: 'LineString'; coordinates: [number, number, number][] }
-  properties: LiftProperties
-}
-export type LiftCollection = { type: 'FeatureCollection'; features: LiftFeature[] }
 export const fetchLifts = (signal?: AbortSignal) => getJson<LiftCollection>('lifts.geojson', signal)
 
-/** The forecast points the stages use, for the weather symbols on the map; temperatures at the point's height */
-export type PointWeather = { name: string; height_m: number; lon: number; lat: number; days: (DayWeather | null)[] }
-export type WeatherPoints = { run: string; dates: string[]; points: PointWeather[] }
 export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherPoints> {
   const [file, rows] = await Promise.all([forecast(signal), stageRows(signal)])
   return stagePoints(file, rows, toWgs84)
 }
 
-/** Live connections for one stage on a date (transport.opendata.ch), with the same search on sbb.ch */
-export type Stop = { id: string; name: string; distance_m: number; walk_min: number; lon: number | null; lat: number | null }
-export type Connections = {
-  date: string
-  origin: string
-  start_stop: Stop | null // null: no stop near the stage end
-  end_stop: Stop | null
-  out: Trip[]
-  back: Trip[] // leaving after back_after
-  back_after: string // HH:MM: the given one, or the first arrival plus walks and the hiking time
-  sbb_out: string | null
-  sbb_back: string | null
-}
 function station(): Origin {
   const origin = loadOrigin()
   if (!origin) throw new Error('Choose a start station first')

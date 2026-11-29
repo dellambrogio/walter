@@ -2,8 +2,9 @@
 // LV95 (CH1903+), accurate to about 1 m inside Switzerland ("Approximate formulas for the transformation
 // between Swiss projection coordinates and WGS84", swisstopo).
 
-export type LonLat = [number, number]
-export type XY = [number, number] // LV95 east, north in metres
+import type { LonLat, XY } from './types'
+
+export type { LonLat, XY }
 
 export function toLv95([lon, lat]: LonLat): XY {
   const p = (lat * 3600 - 169028.66) / 10000

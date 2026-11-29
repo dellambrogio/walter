@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Photo } from '../api'
+import type { Photo } from './types'
 import { MAX_PHOTOS, plain, spread, toPhoto } from './photos'
 
 const photo = (position: number, distance_m: number): Photo => ({

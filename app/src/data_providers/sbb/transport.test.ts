@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Stop, Trip } from '../api'
+import type { Stop, Trip } from './types'
 import { dayConnections, finishTime, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({

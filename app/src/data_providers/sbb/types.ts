@@ -1,0 +1,84 @@
+// What comes out of the Swiss public transport timetable (transport.opendata.ch, on SBB/opentransportdata.swiss
+// data; OTP for the precomputed travel times of the personal bundle)
+
+/** How a leg is travelled (OTP's names; 'EV' is a rail replacement bus) */
+export type Mode = 'WALK' | 'RAIL' | 'BUS' | 'COACH' | 'TRAM' | 'FERRY' | 'GONDOLA' | 'CABLE_CAR' | 'FUNICULAR' | 'SUBWAY' | 'EV'
+
+/** One part of a trip: one vehicle, or a walk */
+export type Leg = {
+  mode: Mode
+  /** "IC", "S 5", "Rail replacement bus", a bus number; null for walks */
+  line: string | null
+  /** Stop names */
+  from: string
+  to: string
+  /** "HH:MM", Swiss local time */
+  depart: string
+  arrive: string
+  /** Delay at departure in minutes, live connections only */
+  delay?: number | null
+}
+
+/** A connection from one stop to another */
+export type Trip = {
+  /** ISO timestamps with offset, Swiss local time: "2026-10-31T08:10:00+01:00" */
+  depart: string
+  arrive: string
+  transfers: number
+  legs: Leg[]
+}
+
+/** The reference days of the precomputed travel times */
+export type Day = 'sat' | 'sun'
+/** Travel to a stage and back on a reference day (personal bundle, OTP from my station) */
+export type DayTravel = {
+  day: Day
+  /** "YYYY-MM-DD" */
+  date: string
+  out: Trip | null
+  back: Trip | null
+  /** Each way, the longer of out and back, in hours; null without a connection */
+  travel_h: number | null
+  /** Leaving the station to back there, hike included, in hours */
+  day_h: number | null
+}
+
+/** A public transport stop near a trail end (any mode, lift stations too) */
+export type Stop = {
+  /** The timetable's stop id (e.g. "8507492") */
+  id: string
+  name: string
+  /** Straight line to the trail end, and the walk there on the flat */
+  distance_m: number
+  walk_min: number
+  lon: number | null
+  lat: number | null
+}
+
+/** The station trips start and end at, chosen in the settings */
+export type Station = {
+  name: string
+  lon: number
+  lat: number
+  /** Earliest departure "HH:MM"; 08:00 if not set */
+  departure?: string
+}
+
+/** Live connections for one hike on a date: there to the stop at the start, back from the one at the end */
+export type Connections = {
+  /** "YYYY-MM-DD" */
+  date: string
+  /** The start station's name */
+  origin: string
+  /** null: no stop within 1.5 km of that end */
+  start_stop: Stop | null
+  end_stop: Stop | null
+  out: Trip[]
+  /** Leaving after back_after */
+  back: Trip[]
+  /** "HH:MM": the given one, or the first arrival plus walks, hiking time and pause */
+  back_after: string
+  /** The same searches on sbb.ch, to buy a ticket */
+  sbb_out: string | null
+  sbb_back: string | null
+}

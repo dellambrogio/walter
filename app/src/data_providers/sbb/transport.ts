@@ -3,7 +3,7 @@
 // chosen date (so it knows the winter timetable, closed lifts and rail replacement buses).
 // Only stop names, coordinates of public trail ends and the start station go to the service.
 
-import type { Connections, Leg, Stop, Trip } from '../api'
+import type { Connections, Leg, Mode, Station, Stop, Trip } from './types'
 import { hhmm } from './clock'
 import type { LonLat } from '../swisstopo/geo'
 
@@ -15,7 +15,7 @@ export const MAX_STOP_M = 1500 // a stop further than this from the trailhead is
 const WALK_M_PER_MIN = 4000 / 60 // between the stop and the trailhead, on the flat
 
 // transport.opendata.ch categories -> the modes the client knows (OTP's names, from the travel times)
-const MODES: Record<string, string> = {
+const MODES: Record<string, Mode> = {
   ...Object.fromEntries(['B', 'BUS', 'NFB', 'KB', 'BN', 'BP'].map((c) => [c, 'BUS'])),
   ...Object.fromEntries(['T', 'TRAM', 'NFT'].map((c) => [c, 'TRAM'])),
   ...Object.fromEntries(['BAT', 'BAV', 'FAE'].map((c) => [c, 'FERRY'])),
@@ -24,7 +24,7 @@ const MODES: Record<string, string> = {
   M: 'SUBWAY',
 }
 
-export type Station = { name: string; lon: number; lat: number; departure?: string }
+export type { Station }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the service's JSON, read defensively
 type Json = Record<string, any>
@@ -79,7 +79,7 @@ export function toLeg(section: Json): Leg & { platform: string | null } {
   const journey = section.journey
   const start = section.departure
   const end = section.arrival
-  let mode = 'WALK'
+  let mode: Mode = 'WALK'
   let line: string | null = null
   if (journey) {
     const category: string = journey.category ?? ''

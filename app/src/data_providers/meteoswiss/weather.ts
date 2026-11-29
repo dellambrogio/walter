@@ -1,4 +1,4 @@
-import type { DayWeather, LineWeather, StageWeather, Weather, WeatherPoints } from '../api'
+import type { DayWeather, ForecastDay, ForecastFile, ForecastPoint, LineWeather, StagePoint, StageWeather, Weather, WeatherPoints } from './types'
 
 export type Condition = 'dry' | 'sunny' | 'thaw'
 export const CONDITIONS: { id: Condition; label: string; title: string }[] = [
@@ -56,17 +56,11 @@ export const shortDay = (iso: string) =>
 
 // --- The forecast from weather.json (data/weather/digest.py), worked out per stage or line here ---
 
-/** weather.json: every MeteoSwiss forecast point, days as [sun_h, precip_mm, tmin, tmax, zero_m] at its height */
-export type ForecastPoint = { kind: number; id: number; name: string; height_m: number; x: number; y: number; days: (Array<number | null> | null)[] }
-export type ForecastFile = { run: string; dates: string[]; fields: string[]; points: ForecastPoint[] }
-/** Which forecast point a stage uses (nearest to its line) and its highest and lowest point, from stages.json */
-export type StagePoint = { id: string; wx: { kind: number; point: number; top_m: number; low_m: number }; ends: [number, number][] }
-
 const LAPSE_C_PER_M = 0.0065 // standard atmosphere: 0.65 °C colder per 100 m up
 const round1 = (v: number) => Math.round(v * 10) / 10
 const atHeight = (t: number | null, pointM: number, heightM: number) => (t === null ? null : round1(t - LAPSE_C_PER_M * (heightM - pointM)))
 
-function dayWeather(values: Array<number | null> | null, pointM: number, topM: number, lowM: number): DayWeather | null {
+function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lowM: number): DayWeather | null {
   if (!values) return null
   const [sun_h, precip_mm, tmin, tmax, zero_m] = values
   return { sun_h, precip_mm, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM), zero_m }

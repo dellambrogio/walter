@@ -5,6 +5,7 @@
 
 import { round, toLv95, toWgs84, type LonLat } from '../geo'
 import { decodeTile, inflate, type Tile } from './tiles'
+import type { TrailRoute } from '../types'
 
 export const MAX_SNAP_M = 1000
 export const MARGINS_M = [3000, 20000]
@@ -13,16 +14,8 @@ const LONG_EDGE_M = 2000 // edges belong to their source's cell: load this much 
 // Walking costs at least 0.9 s per metre (4 km/h on the flat); a bit less keeps A* exact despite rounding
 const MIN_S_PER_DM = 0.089
 
-export type Route = {
-  waypoints: LonLat[] // snapped to the nearest trail junction
-  geometry: { type: 'LineString'; coordinates: [number, number, number][] } // lon, lat, elevation
-  km: number
-  ascent: number
-  descent: number
-  time_h: number
-  bbox: [number, number, number, number]
-  profile: { step_m: number; elevations: number[] }
-}
+/** A routed hike: see TrailRoute */
+export type Route = TrailRoute
 
 export class RouteError extends Error {}
 
