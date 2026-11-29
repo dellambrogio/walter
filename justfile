@@ -48,8 +48,15 @@ deploy:
     fi
     git push origin main
     [ "$branch" = main ] || git checkout -q "$branch"
-    sleep 5
-    gh run watch "$(gh run list --workflow deploy.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
+    sha="$(git rev-parse origin/main)"
+    run=""
+    for _ in $(seq 30); do # GitHub takes a few seconds to list the run for the push
+        run="$(gh run list --workflow deploy.yml --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId')"
+        [ -n "$run" ] && break
+        sleep 2
+    done
+    [ -n "$run" ] || { echo "no deploy run found for $sha" >&2; exit 1; }
+    gh run watch "$run" --exit-status
 
 # Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
 publish-data:
