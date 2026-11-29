@@ -38,16 +38,11 @@ the personal bundle as `/walter/data/personal/`. With the personal bundle the ap
 and the travel-time filters; without it (as on the site) they are hidden.
 
 **Build database:** PostGIS in docker compose (`just db-up`), only for the data scripts and the export.
-Schema in `data/db` (Alembic): `just migration "add stages"` to autogenerate, `just migrate` to apply.
+Tables in `data/db/schema.sql`, created by `just db-up`; no migrations: to change a table, edit the file,
+`just nuke`, and reload the data.
 
 **Public transport travel times** (personal, one-off, see `infra/otp/README.md`): `just otp-build` (once per
 timetable), `just otp`, `just travel-times`, then `just otp-stop` (OTP holds ~6 GB of RAM).
-
-**Moving from the API version:** planned hikes used to be stored by the API in the `planned_hike` table.
-`.venv/bin/python data/db/export_planned.py` writes them to `data/processed/personal/planned-hikes.json`;
-import that file in the app (⚙ Settings, Planned hikes, Import). Migration 0009 then drops the table; it
-refuses while the table still has rows, unless run with `WALTER_DROP_PLANNED=1`. Rebuild the database image
-(`docker compose -f app/infra/docker-compose.yml build db`) only after that: it no longer includes pgRouting.
 
 ## Checks
 

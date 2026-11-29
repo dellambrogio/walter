@@ -1,3 +1,2 @@
-# The build database: PostGIS. (pgRouting was only needed while the API routed on the server; routing now
-# runs in the browser. Rebuild this image only after migration 0009 has dropped the pgrouting extension.)
+# The build database: PostGIS (tables in data/db/schema.sql, created by `just db-up`)
 FROM postgis/postgis:18-3.6

@@ -6,11 +6,6 @@ rasterio>=1.5
 shapely>=2.2
 psycopg[binary]>=3.3
 
-# Build database schema (`just migrate`, data/db)
-alembic>=1.14
-sqlalchemy>=2.0.36
-geoalchemy2>=0.16
-
 # Tests (`just test`)
 pytest>=8
 

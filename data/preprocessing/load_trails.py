@@ -1,8 +1,8 @@
 """Load the swissTLM3D hiking trails into PostGIS as a routing graph: trail_vertex, trail_edge.
 
 Usage: .venv/bin/python data/preprocessing/load_trails.py   (or `just load-trails`)
-Source: data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.shp (`just download-tlm`). Needs the stack running
-(tables are created by the API's migrations). Replaces whatever was loaded before.
+Source: data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.shp (`just download-tlm`). Needs the build database
+(`just db-up`, which creates the tables). Replaces whatever was loaded before.
 
 - Only segments on the official hiking network (WANDERWEGE set: Wanderweg / Bergwanderweg /
   Alpinwanderweg), ~67,000 km. TLM segments already end at junctions, so junctions are the shared

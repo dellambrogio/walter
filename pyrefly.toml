@@ -2,4 +2,4 @@
 project-includes = ["config.py", "data/**/*.py"]
 python-interpreter-path = ".venv/bin/python"
 # Scripts that import their neighbours (sys.path) are searched from their own folder too
-search-path = [".", "data/db", "data/export", "data/weather"]
+search-path = [".", "data/export", "data/weather"]

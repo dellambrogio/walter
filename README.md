@@ -55,7 +55,6 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
 | `data/weather/digest.py` (`just weather`; Actions every 3 h) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: every forecast point, 9 days |
-| `data/db/export_planned.py` | the old `planned_hike` table | a file to import in the app's Settings (one-off, see app/README.md) |
 | `app/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
 To get the Timeline export: on Android, *Settings → Location → Location services → Timeline → Export
@@ -72,7 +71,7 @@ keeps it in the browser.
 
 ```
 app/            web app: frontend/ (React, the static site), infra/ (compose: build database, OTP), prototype/
-data/db/        build database schema (Alembic)
+data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle
 data/weather/   the forecast digest the deploy workflow runs
 data/ingest/    import personal data (Timeline, GPX)

@@ -1,8 +1,8 @@
 """Load SchweizMobil (Wanderland) routes and stages into PostGIS: sm_route, sm_stage, sm_stage_profile.
 
 Usage: .venv/bin/python data/preprocessing/load_schweizmobil.py   (or `just load-schweizmobil`)
-Source: data/ref/wanderland_2056.gpkg (geo.admin STAC, ch.astra.wanderland). Needs the stack running
-(tables are created by the API's migrations). Replaces whatever was loaded before.
+Source: data/ref/wanderland_2056.gpkg (geo.admin STAC, ch.astra.wanderland). Needs the build database (`just
+db-up`, which creates the tables). Replaces whatever was loaded before.
 
 - Barrier-free routes (Typ_TR = handicap) are kept; the app hides them by default.
 - Routes 28, 42, 73 come as Hinweg + Rückweg variants that differ by < 100 m: only the Hinweg is kept.

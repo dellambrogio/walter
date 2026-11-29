@@ -1,8 +1,8 @@
 """Load cable cars, gondolas, chairlifts and lifts from swissTLM3D into PostGIS (table lift).
 
 Usage: .venv/bin/python data/preprocessing/load_lifts.py   (or `just load-lifts`)
-Source: data/ref/swisstlm3d/swissTLM3D_TLM_UEBRIGE_BAHN.shp (`just download-tlm`). Needs the stack
-running (the table is created by the API's migrations). Replaces whatever was loaded before.
+Source: data/ref/swisstlm3d/swissTLM3D_TLM_UEBRIGE_BAHN.shp (`just download-tlm`). Needs the build database
+(`just db-up`, which creates the tables). Replaces whatever was loaded before.
 
 - Only what hikers can ride: Luftseilbahn, Gondelbahn, Sesselbahn, Lift. Left out: material ropeways
   (Transportseil), ski lifts, conveyor belts, service-only lines (BETRIEBSBA) and ones out of service.

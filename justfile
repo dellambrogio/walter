@@ -4,7 +4,6 @@
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
 compose := "docker compose -f app/infra/docker-compose.yml"
-alembic := "cd data/db && " + justfile_directory() + "/.venv/bin/python -m alembic"
 
 default:
     @just --list
@@ -13,9 +12,10 @@ default:
 dev:
     cd app/frontend && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
-# Start the build database (data is kept in the db-data volume)
+# Start the build database and create its tables if missing (data/db/schema.sql; data is kept in the db-data volume)
 db-up:
     {{compose}} up -d --wait db
+    {{compose}} exec -T db psql -U walter -q -v ON_ERROR_STOP=1 < data/db/schema.sql
 
 # Stop the build database (data is kept; `just nuke` deletes it)
 down:
@@ -30,7 +30,7 @@ ps:
     {{compose}} ps
 
 # Write the data bundle to data/processed/static (`--personal`: also my hikes and travel times, git-ignored)
-export-static *flags: db-up migrate
+export-static *flags: db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
 # The latest MeteoSwiss forecast to data/processed/weather.json, for `just dev` (the site gets it from Actions)
@@ -66,16 +66,8 @@ lint:
 typecheck:
     .venv/bin/pyrefly check
 
-# New Alembic migration for the build database, e.g. `just migration "add stages"`
-migration message: db-up
-    {{alembic}} revision --autogenerate -m "{{message}}"
-
-# Apply pending migrations to the build database
-migrate: db-up
-    {{alembic}} upgrade head
-
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
-load-schweizmobil: migrate
+load-schweizmobil: db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py
 
 # Download the swissTLM3D roads/paths and lifts (~530 MB; only TLM_STRASSE and TLM_UEBRIGE_BAHN from the national zip)
@@ -83,15 +75,15 @@ download-tlm:
     .venv/bin/python data/preprocessing/download_tlm_strassen.py
 
 # Load the swissTLM3D hiking trails as a routing graph, for drawing planned hikes (needs `just download-tlm`)
-load-trails: migrate
+load-trails: db-up
     .venv/bin/python data/preprocessing/load_trails.py
 
 # Load cable cars, gondolas, chairlifts and lifts for the "Lifts" layer (needs `just download-tlm`)
-load-lifts: migrate
+load-lifts: db-up
     .venv/bin/python data/preprocessing/load_lifts.py
 
 # Load my detected hikes (data/processed/walks.geojson from detect_hikes.py), for the personal bundle
-load-hikes: migrate
+load-hikes: db-up
     .venv/bin/python data/ingest/load_hikes.py
 
 # Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see app/infra/otp/README.md)
@@ -110,7 +102,7 @@ otp-stop:
     {{compose}} --profile otp stop otp
 
 # Public transport times home <-> every stage, for the personal bundle (needs `just otp`); optional stage ids
-travel-times *stages: migrate
+travel-times *stages: db-up
     .venv/bin/python data/preprocessing/travel_times.py {{stages}}
 
 _wait-for url timeout:
