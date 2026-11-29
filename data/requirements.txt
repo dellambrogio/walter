@@ -6,6 +6,14 @@ rasterio>=1.5
 shapely>=2.2
 psycopg[binary]>=3.3
 
+# Build database schema (`just migrate`, data/db)
+alembic>=1.14
+sqlalchemy>=2.0.36
+geoalchemy2>=0.16
+
+# Tests (`just test`)
+pytest>=8
+
 # Lint and type checking (`just lint`, `just typecheck`)
 ruff==0.17.2
 pyrefly==1.3.2

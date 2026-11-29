@@ -9,10 +9,11 @@ type Props = {
   onDraw: () => void
   bearing: number // map rotation in degrees, for the compass
   onNorth: () => void
+  hidden?: string[] // overlays without data here, e.g. My hikes without the local personal bundle
 }
 
 /** Map layers widget, always open in the bottom-right corner: one base map, any overlays, the draw tool, zoom. */
-export function LayersControl({ value, onChange, onZoom, drawing, onDraw, bearing, onNorth }: Props) {
+export function LayersControl({ value, onChange, onZoom, drawing, onDraw, bearing, onNorth, hidden = [] }: Props) {
   const toggle = (id: string) =>
     onChange({
       ...value,
@@ -24,7 +25,7 @@ export function LayersControl({ value, onChange, onZoom, drawing, onDraw, bearin
       <div className="layers-main">
         <BasePicker value={value} onChange={onChange} onRelief={() => toggle(RELIEF)} />
         <div className="layers-overlays">
-          {OVERLAYS.filter((o) => o.id !== RELIEF).map((o) => (
+          {OVERLAYS.filter((o) => o.id !== RELIEF && !hidden.includes(o.id)).map((o) => (
             <label key={o.id} className={o.id} title={o.minzoom > 8 ? 'Shown when zoomed in' : undefined}>
               <input type="checkbox" checked={value.overlays.includes(o.id)} onChange={() => toggle(o.id)} />
               {o.label}

@@ -17,9 +17,10 @@ type Props = {
   onClose: () => void
   onSelect: (id: string) => void
   onShowRoute: () => void
+  onSettings: () => void
 }
 
-export function StagePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute }: Props) {
+export function StagePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings }: Props) {
   return (
     <aside className="panel" aria-live="polite">
       <button className="close" onClick={onClose} aria-label="Close details">
@@ -27,7 +28,7 @@ export function StagePanel({ stage, stationKm, originName, weather, wxDay, loadi
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} stationKm={stationKm} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} />}
+      {stage && <Details stage={stage} stationKm={stationKm} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} />}
     </aside>
   )
 }
@@ -40,7 +41,8 @@ function Details({
   wxDay,
   onSelect,
   onShowRoute,
-}: Pick<Props, 'stationKm' | 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute'> & { stage: StageDetail }) {
+  onSettings,
+}: Pick<Props, 'stationKm' | 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const connections = useCallback<FetchConnections>(
@@ -102,6 +104,7 @@ function Details({
         <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} run={weather.run} highlight={wxDay} />
       )}
 
+      {!originName && <StationHint onSettings={onSettings} />}
       {originName && (
         <TripPlanner
           planKey={`stage:${stage.id}`}
@@ -137,5 +140,14 @@ function Details({
         </a>
       </div>
     </>
+  )
+}
+
+/** Shown instead of the trip planner until a start station is chosen */
+export function StationHint({ onSettings }: { onSettings: () => void }) {
+  return (
+    <p className="hint muted">
+      For public transport connections, <button onClick={onSettings}>choose your start station</button>.
+    </p>
   )
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { formatHours, type BBox, type HikeCollection, type LiftCollection, type LiftProperties, type LonLat, type WeatherPoints, type PlannedCollection, type StageDetail, type TrailRoute } from './api'
+import { Protocol } from 'pmtiles'
+import { formatHours, STAGE_TILES, type BBox, type HikeCollection, type LiftCollection, type LiftProperties, type LonLat, type WeatherPoints, type PlannedCollection, type StageDetail, type TrailRoute } from './api'
 import { BASE_MAPS, OVERLAYS, SWISS_BOUNDS, TERRAIN, type LayerChoice } from './layers'
 import { LEVELS } from './levels'
 import { LIFT_COLOR, liftOverlay, liftStations, liftTooltip } from './lifts'
@@ -11,7 +12,10 @@ import { PLANNED_COLOR } from './PlannerPanel'
 
 const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 const SOURCE = 'stages'
-const SOURCE_LAYER = 'sm_stage' // Martin table name
+const SOURCE_LAYER = 'sm_stage' // table name, kept as the layer name by martin-cp
+
+// The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
+maplibregl.addProtocol('pmtiles', new Protocol().tile)
 const INK = '#0b0b0b'
 const HIKES = 'my-hikes'
 const HIKE_COLOR = '#f5c518' // yellow, with a dark outline so it reads on light maps and differs from orange routes
@@ -168,8 +172,7 @@ export function MapView(props: Props) {
       })
       map.addSource(SOURCE, {
         type: 'vector',
-        tiles: [`${window.location.origin}/tiles/${SOURCE_LAYER}/{z}/{x}/{y}`],
-        maxzoom: 14,
+        url: `pmtiles://${new URL(STAGE_TILES, window.location.href).href}`,
         promoteId: { [SOURCE_LAYER]: 'id' },
         attribution: '© FEDRO / SchweizMobil',
       })

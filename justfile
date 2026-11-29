@@ -1,61 +1,80 @@
 # Walter tasks. `just` lists them.
+#
+# The app is a static site (app/frontend) on GitHub Pages. Locally: a PostGIS build database (docker compose,
+# only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
-dev := "docker compose -f app/infra/docker-compose.yml"
-prod := dev + " -f app/infra/docker-compose.prod.yml"
+compose := "docker compose -f app/infra/docker-compose.yml"
+alembic := "cd data/db && " + justfile_directory() + "/.venv/bin/python -m alembic"
 
 default:
     @just --list
 
-# Dev stack with hot reload, open http://localhost:5173 when ready
-preview:
-    {{dev}} up -d --build --wait
-    @just _wait-for http://localhost:5173 180
-    xdg-open http://localhost:5173 >/dev/null 2>&1 &
+# The app with hot reload on http://localhost:5173/walter/, reading data/processed (needs `just export-static`)
+dev:
+    cd app/frontend && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
-# Production-style stack on this machine (built bundle via nginx), http://localhost:8080
-deploy:
-    {{prod}} up -d --build --wait --remove-orphans
-    @just _wait-for http://localhost:8080/api/health 60
-    @echo "Deployed: http://localhost:8080"
+# Start the build database (data is kept in the db-data volume)
+db-up:
+    {{compose}} up -d --wait db
 
-# Stop the stack (database is kept; `just nuke` deletes it)
+# Stop the build database (data is kept; `just nuke` deletes it)
 down:
-    {{dev}} down
+    {{compose}} down
 
-# Stop the stack and delete the database volume
+# Stop and delete the build database volume
 nuke:
-    {{dev}} down -v
+    {{compose}} down -v
 
 # Container status
 ps:
-    {{dev}} ps
+    {{compose}} ps
 
-# Follow logs, e.g. `just logs api`
-logs *services:
-    {{dev}} logs -f {{services}}
+# Write the data bundle to data/processed/static (`--personal`: also my hikes and travel times, git-ignored)
+export-static *flags: db-up migrate
+    .venv/bin/python data/export/export_static.py {{flags}}
 
-# Backend tests (needs the stack running)
+# The latest MeteoSwiss forecast to data/processed/weather.json, for `just dev` (the site gets it from Actions)
+weather:
+    python3 -I data/weather/digest.py data/processed/weather.json
+
+# Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
+publish-data:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
+    if [ -e data/processed/static/personal ]; then echo "personal data in the bundle: refusing" >&2; exit 1; fi
+    tag="data-$(date +%Y%m%d-%H%M)"
+    archive="$(mktemp -d)/walter-data.tar.gz"
+    tar -czf "$archive" -C data/processed/static .
+    gh release create "$tag" "$archive" --title "Data $tag" \
+        --notes "Static data bundle for the site (public Swiss data only: SchweizMobil, swissTLM3D). See data/export/export_static.py."
+    echo "$tag" > data/release.txt
+    echo "Published $tag. Commit data/release.txt and push to main to deploy it."
+
+# Tests: the app (vitest; the router comparison runs when the bundle exists) and the data scripts (pytest)
 test:
-    {{dev}} exec api pytest -q
+    cd app/frontend && npm test
+    .venv/bin/python -m pytest -q data
 
-# Lint backend, data scripts and frontend
+# Lint the app and the data scripts
 lint:
-    {{dev}} exec api ruff check .
-    {{dev}} exec api ruff format --check .
     .venv/bin/ruff check data config.py
     .venv/bin/ruff format --check data config.py
-    {{dev}} exec web sh -c "npx tsc -b && npm run lint"
+    cd app/frontend && npx tsc -b && npm run lint
 
-# Type-check Python with pyrefly: backend (in the API container) and data scripts (project .venv)
+# Type-check the data scripts with pyrefly
 typecheck:
-    {{dev}} exec api pyrefly check
     .venv/bin/pyrefly check
 
-# New Alembic migration, e.g. `just migration "add stages"`
-migration message:
-    {{dev}} exec api alembic revision --autogenerate -m "{{message}}"
+# New Alembic migration for the build database, e.g. `just migration "add stages"`
+migration message: db-up
+    {{alembic}} revision --autogenerate -m "{{message}}"
 
-# Load SchweizMobil routes + stages into PostGIS (needs the stack running and data/ref/wanderland_2056.gpkg)
+# Apply pending migrations to the build database
+migrate: db-up
+    {{alembic}} upgrade head
+
+# Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
 load-schweizmobil: migrate
     .venv/bin/python data/preprocessing/load_schweizmobil.py
 
@@ -71,7 +90,7 @@ load-trails: migrate
 load-lifts: migrate
     .venv/bin/python data/preprocessing/load_lifts.py
 
-# Load my detected hikes (data/processed/walks.geojson from detect_hikes.py) for the "My hikes" layer
+# Load my detected hikes (data/processed/walks.geojson from detect_hikes.py), for the personal bundle
 load-hikes: migrate
     .venv/bin/python data/ingest/load_hikes.py
 
@@ -79,24 +98,20 @@ load-hikes: migrate
 otp-build:
     python3 -I data/preprocessing/trim_gtfs.py
     cp app/infra/otp/build-config.json app/infra/otp/router-config.json data/ref/otp/graph/
-    {{dev}} --profile otp run --rm otp --build --save
+    {{compose}} --profile otp run --rm otp --build --save
 
 # Serve the OTP graph on http://localhost:8090
 otp:
-    {{dev}} --profile otp up -d otp
+    {{compose}} --profile otp up -d otp
     @just _wait-for http://localhost:8090/otp/ 300
 
 # Stop OTP (it holds ~6 GB of RAM)
 otp-stop:
-    {{dev}} --profile otp stop otp
+    {{compose}} --profile otp stop otp
 
-# Public transport times home <-> every stage (needs `just otp`); optional stage ids, e.g. `just travel-times 1.05`
+# Public transport times home <-> every stage, for the personal bundle (needs `just otp`); optional stage ids
 travel-times *stages: migrate
     .venv/bin/python data/preprocessing/travel_times.py {{stages}}
-
-# Apply pending migrations
-migrate:
-    {{dev}} exec api alembic upgrade head
 
 _wait-for url timeout:
     #!/usr/bin/env bash

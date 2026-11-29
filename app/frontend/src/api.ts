@@ -1,3 +1,11 @@
+import { DATA, getJson, getOptionalJson } from './data'
+import { toLv95, toWgs84 } from './geo'
+import { stagePhotos } from './photos'
+import { route as routeInWorker } from './router/client'
+import { getAll, getOne, loadOrigin, PLANNED, put, remove } from './store'
+import { dayConnections } from './transport'
+import { lineWeather, stagePoints, stageWeather, type ForecastFile, type StagePoint } from './weather'
+
 export type Level = 'national' | 'regional' | 'local' | 'handicap'
 export type Grade = 'easy' | 'medium' | 'difficult'
 export type BBox = [number, number, number, number]
@@ -36,7 +44,8 @@ export type StageSummary = StageRef & {
   technique: Grade
   bbox: BBox // west, south, east, north: which stages are in the map view
   station_km: number | null // straight line from the start station to the nearer end; null without one
-  // Public transport on the better reference day; null if not computed or no connection there and back
+  // Public transport on the better reference day, from the local personal bundle (OTP travel times from my
+  // station); null on the public site, if not computed, or no connection there and back
   travel_h: number | null // each way: the longer of out and back
   day_h: number | null // leaving the station to back there, hike included
   travel_day: Day | null
@@ -58,7 +67,9 @@ export type StageDetail = StageRef & {
   start: [number, number]
   end: [number, number]
   profile: { step_m: number; elevations: number[] }
-  travel: DayTravel[]
+  travel: DayTravel[] // from the personal bundle; empty without it
+  line: [number, number][] // LV95 metres, simplified: for the photo search
+  photo_boxes: [number, number, number, number][]
 }
 
 export type RouteDetail = {
@@ -70,18 +81,45 @@ export type RouteDetail = {
   stages: (StageRef & { km: number; time_h: number })[]
 }
 
-async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal })
-  if (!response.ok) throw new Error(`${path}: ${response.status}`)
-  return response.json()
+
+
+/** A stage in stages.json: the summary plus what the browser works out from (both ends, forecast point) */
+type StageRow = Omit<StageSummary, 'station_km' | 'travel_h' | 'day_h' | 'travel_day'> & StagePoint
+type StageFile = Omit<StageDetail, 'travel'> & { travel?: DayTravel[] }
+
+const stageRows = (signal?: AbortSignal) => getJson<StageRow[]>('stages.json', signal)
+// The personal bundle (`just export-static --personal`): only on a local build, never on the public site
+const personalTravel = () => getOptionalJson<Record<string, DayTravel[]>>('personal/travel.json')
+
+/** The station trips start and end at (chosen in the settings, kept in this browser), or null */
+export type Origin = { name: string; lon: number; lat: number; departure?: string }
+export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()
+
+const bestDay = (days: DayTravel[] | undefined) =>
+  (days ?? []).filter((d) => d.travel_h !== null).sort((a, b) => a.travel_h! - b.travel_h! || a.day_h! - b.day_h!)[0] ?? null
+
+export async function fetchStages(signal?: AbortSignal): Promise<StageSummary[]> {
+  const [rows, travel] = await Promise.all([stageRows(signal), personalTravel()])
+  const origin = loadOrigin()
+  const station = origin ? toLv95([origin.lon, origin.lat]) : null
+  return rows.map(({ wx: _wx, ends, ...s }) => {
+    const best = bestDay(travel?.[s.id])
+    const km = station ? Math.min(...ends.map(([x, y]) => Math.hypot(x - station[0], y - station[1]))) / 1000 : null
+    return {
+      ...s,
+      station_km: km === null ? null : Math.round(km * 10) / 10,
+      travel_h: best?.travel_h ?? null,
+      day_h: best?.day_h ?? null,
+      travel_day: best?.day ?? null,
+    }
+  })
 }
 
-/** The station trips start and end at (config `travel.from_station`), or null; used for labels */
-export type Origin = { name: string; lon: number; lat: number }
-export const fetchOrigin = (signal?: AbortSignal) => get<Origin | null>('/api/origin', signal)
-export const fetchStages = (signal?: AbortSignal) => get<StageSummary[]>('/api/stages', signal)
-export const fetchStage = (id: string, signal?: AbortSignal) =>
-  get<StageDetail>(`/api/stages/${encodeURIComponent(id)}`, signal)
+export async function fetchStage(id: string, signal?: AbortSignal): Promise<StageDetail> {
+  const [stage, travel] = await Promise.all([getJson<StageFile>(`stages/${encodeURIComponent(id)}.json`, signal), personalTravel()])
+  return { ...stage, travel: travel?.[id] ?? [] }
+}
+
 export type Photo = {
   title: string
   thumb: string
@@ -97,9 +135,9 @@ export type Photo = {
   distance_m: number
 }
 
-export const fetchPhotos = (id: string, signal?: AbortSignal) =>
-  get<Photo[]>(`/api/stages/${encodeURIComponent(id)}/photos`, signal)
-/** My past hikes (personal, from the Google Timeline), GeoJSON */
+export const fetchPhotos = async (id: string, signal?: AbortSignal) => stagePhotos(await fetchStage(id, signal), signal)
+
+/** My past hikes (personal, from the Google Timeline), GeoJSON: only with the local personal bundle */
 export type HikeProperties = {
   id: number
   date: string
@@ -113,31 +151,19 @@ export type HikeCollection = {
   type: 'FeatureCollection'
   features: { type: 'Feature'; geometry: { type: 'LineString'; coordinates: [number, number][] }; properties: HikeProperties }[]
 }
-export const fetchHikes = (signal?: AbortSignal) => get<HikeCollection>('/api/me/hikes', signal)
+export const fetchHikes = async (): Promise<HikeCollection | null> => getOptionalJson<HikeCollection>('personal/hikes.geojson')
 
-export const fetchRoute = (nr: string, signal?: AbortSignal) =>
-  get<RouteDetail>(`/api/routes/${encodeURIComponent(nr)}`, signal)
+export const fetchRoute = async (nr: string, signal?: AbortSignal): Promise<RouteDetail> => {
+  const routes = await getJson<Record<string, RouteDetail>>('routes.json', signal)
+  if (!routes[nr]) throw new Error(`route ${nr} not found`)
+  return routes[nr]
+}
 
 /** 4.5 → "4 h 30" */
 export function formatHours(h: number): string {
   const total = Math.round(h * 60)
   const minutes = total % 60
   return `${Math.floor(total / 60)} h${minutes ? ` ${String(minutes).padStart(2, '0')}` : ''}`
-}
-
-async function send<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, {
-    method,
-    signal,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  if (!response.ok) {
-    // FastAPI explains 4xx in `detail` (e.g. "Point 2 is more than 1000 m from a hiking trail")
-    const detail = await response.json().then((b: { detail?: unknown }) => b.detail, () => null)
-    throw new Error(typeof detail === 'string' ? detail : `${path}: ${response.status}`)
-  }
-  return response.status === 204 ? (undefined as T) : response.json()
 }
 
 /** A line along the swissTLM3D hiking trails through the waypoints, snapped to the nearest junctions */
@@ -152,23 +178,58 @@ export type TrailRoute = {
   bbox: BBox
   profile: { step_m: number; elevations: number[] }
 }
-export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal) =>
-  send<TrailRoute>('POST', '/api/trails/route', { waypoints }, signal)
+/** Routed in the browser (router/), on the trail tiles of the static bundle */
+export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(waypoints, signal)
 
-/** My planned hikes (personal): drawn on the map, stored by the API */
+/** My planned hikes (personal): drawn on the map, kept in this browser (IndexedDB) */
 export type PlannedHike = TrailRoute & { id: number; name: string; updated_at: string }
 export type PlannedProperties = Pick<PlannedHike, 'id' | 'name' | 'km' | 'ascent' | 'descent' | 'time_h' | 'updated_at'>
 export type PlannedCollection = {
   type: 'FeatureCollection'
   features: { type: 'Feature'; geometry: { type: 'LineString'; coordinates: LonLat[] }; properties: PlannedProperties }[]
 }
-export const fetchPlanned = (signal?: AbortSignal) => get<PlannedCollection>('/api/me/planned-hikes', signal)
-export const fetchPlannedHike = (id: number, signal?: AbortSignal) => get<PlannedHike>(`/api/me/planned-hikes/${id}`, signal)
-export const savePlanned = (id: number | null, name: string, waypoints: LonLat[]) =>
-  id === null
-    ? send<PlannedHike>('POST', '/api/me/planned-hikes', { name, waypoints })
-    : send<PlannedHike>('PUT', `/api/me/planned-hikes/${id}`, { name, waypoints })
-export const deletePlanned = (id: number) => send<void>('DELETE', `/api/me/planned-hikes/${id}`)
+export async function fetchPlanned(): Promise<PlannedCollection> {
+  const hikes = (await getAll<PlannedHike>(PLANNED)).sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+  return {
+    type: 'FeatureCollection',
+    features: hikes.map(({ id, name, km, ascent, descent, time_h, updated_at, geometry }) => ({
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: geometry.coordinates.map(([lon, lat]) => [lon, lat] as LonLat) },
+      properties: { id, name, km, ascent, descent, time_h, updated_at },
+    })),
+  }
+}
+export async function fetchPlannedHike(id: number): Promise<PlannedHike> {
+  const hike = await getOne<PlannedHike>(PLANNED, id)
+  if (!hike) throw new Error('Planned hike not found')
+  return hike
+}
+/** Routes the waypoints again (the line always follows the trails) and stores the hike. */
+export async function savePlanned(id: number | null, name: string, waypoints: LonLat[]): Promise<PlannedHike> {
+  const route = await routeTrails(waypoints)
+  const hike = { ...route, name: name.trim(), updated_at: new Date().toISOString(), ...(id === null ? {} : { id }) }
+  const key = await put(PLANNED, hike)
+  return { ...hike, id: Number(key) }
+}
+export const deletePlanned = (id: number) => remove(PLANNED, id)
+
+/** All planned hikes as a JSON file to keep or move to another browser */
+export async function exportPlanned(): Promise<Blob> {
+  const hikes = await getAll<PlannedHike>(PLANNED)
+  return new Blob([JSON.stringify({ walter: 'planned-hikes', version: 1, hikes }, null, 1)], { type: 'application/json' })
+}
+/** Adds the hikes of an exported file (as new hikes: ids are this browser's own); returns how many */
+export async function importPlanned(file: Blob): Promise<number> {
+  const data = JSON.parse(await file.text())
+  if (data?.walter !== 'planned-hikes' || !Array.isArray(data.hikes)) throw new Error('Not a Walter planned hikes file')
+  let count = 0
+  for (const { id: _id, ...hike } of data.hikes as PlannedHike[]) {
+    if (typeof hike.name !== 'string' || !Array.isArray(hike.waypoints) || hike.geometry?.type !== 'LineString') continue
+    await put(PLANNED, hike)
+    count++
+  }
+  return count
+}
 
 /** MeteoSwiss local forecast per stage (nearest forecast point), one entry per date; null where missing */
 export type DayWeather = {
@@ -180,11 +241,21 @@ export type DayWeather = {
 }
 export type StageWeather = { point: string; point_m: number; top_m: number; low_m: number; days: (DayWeather | null)[] }
 export type Weather = { run: string; dates: string[]; stages: Record<string, StageWeather> }
-export const fetchWeather = (signal?: AbortSignal) => get<Weather>('/api/weather', signal)
+/** weather.json is refreshed by the deploy workflow every 3 hours; it isn't part of the data bundle */
+const forecast = (signal?: AbortSignal) => getJson<ForecastFile>('weather.json', signal)
+export async function fetchWeather(signal?: AbortSignal): Promise<Weather> {
+  const [file, rows] = await Promise.all([forecast(signal), stageRows(signal)])
+  return stageWeather(file, rows)
+}
 /** The same for any line, e.g. a planned hike while it's drawn: from the forecast point nearest to it */
 export type LineWeather = { run: string; dates: string[]; weather: StageWeather }
-export const fetchLineWeather = (coordinates: TrailRoute['geometry']['coordinates'], signal?: AbortSignal) =>
-  send<LineWeather>('POST', '/api/weather/line', { coordinates }, signal)
+export async function fetchLineWeather(coordinates: TrailRoute['geometry']['coordinates'], signal?: AbortSignal): Promise<LineWeather> {
+  const file = await forecast(signal)
+  const line = coordinates.map(([lon, lat, z]) => [...toLv95([lon, lat]), z] as [number, number, number])
+  const weather = lineWeather(file, line)
+  if (!weather) throw new Error('no forecast')
+  return weather
+}
 
 /** Cable cars, gondolas, chairlifts and lifts (swissTLM3D), GeoJSON with the cable height as third coordinate */
 export type LiftKind = 'cable_car' | 'gondola' | 'chairlift' | 'lift'
@@ -195,12 +266,15 @@ export type LiftFeature = {
   properties: LiftProperties
 }
 export type LiftCollection = { type: 'FeatureCollection'; features: LiftFeature[] }
-export const fetchLifts = (signal?: AbortSignal) => get<LiftCollection>('/api/lifts', signal)
+export const fetchLifts = (signal?: AbortSignal) => getJson<LiftCollection>('lifts.geojson', signal)
 
 /** The forecast points the stages use, for the weather symbols on the map; temperatures at the point's height */
 export type PointWeather = { name: string; height_m: number; lon: number; lat: number; days: (DayWeather | null)[] }
 export type WeatherPoints = { run: string; dates: string[]; points: PointWeather[] }
-export const fetchWeatherPoints = (signal?: AbortSignal) => get<WeatherPoints>('/api/weather/points', signal)
+export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherPoints> {
+  const [file, rows] = await Promise.all([forecast(signal), stageRows(signal)])
+  return stagePoints(file, rows, toWgs84)
+}
 
 /** Live connections for one stage on a date (transport.opendata.ch), with the same search on sbb.ch */
 export type Stop = { id: string; name: string; distance_m: number; walk_min: number; lon: number | null; lat: number | null }
@@ -215,11 +289,15 @@ export type Connections = {
   sbb_out: string | null
   sbb_back: string | null
 }
-export const fetchConnections = (id: string, date: string, pauseMin: number, backAfter: string | null, signal?: AbortSignal) =>
-  get<Connections>(
-    `/api/stages/${encodeURIComponent(id)}/connections?date=${date}&pause_min=${pauseMin}${backAfter ? `&back_after=${backAfter}` : ''}`,
-    signal,
-  )
+function station(): Origin {
+  const origin = loadOrigin()
+  if (!origin) throw new Error('Choose a start station first')
+  return origin
+}
+export async function fetchConnections(id: string, date: string, pauseMin: number, backAfter: string | null, signal?: AbortSignal): Promise<Connections> {
+  const stage = await fetchStage(id, signal)
+  return dayConnections(station(), stage.start, stage.end, stage.time_h, date, backAfter, pauseMin, signal)
+}
 /** The same for any hike from `start` to `end` taking `timeH`, e.g. a planned one while it's drawn */
 export const fetchLineConnections = (
   start: LonLat,
@@ -229,8 +307,7 @@ export const fetchLineConnections = (
   pauseMin: number,
   backAfter: string | null,
   signal?: AbortSignal,
-) =>
-  get<Connections>(
-    `/api/connections?start=${start.join(',')}&end=${end.join(',')}&time_h=${timeH}&date=${date}&pause_min=${pauseMin}${backAfter ? `&back_after=${backAfter}` : ''}`,
-    signal,
-  )
+) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal)
+
+/** Where the static bundle is served from, e.g. for the stage tiles */
+export const STAGE_TILES = `${DATA}stages.pmtiles`

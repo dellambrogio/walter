@@ -1,0 +1,309 @@
+// Routing on the swissTLM3D hiking trails in the browser: snap clicked points to the trail junctions and
+// join them with the quickest walk. Same rules as the former pgRouting endpoint (the API's trails.py, now removed):
+// junctions within MAX_SNAP_M, directed walking-time costs (DIN 33466 both ways), the search limited to the
+// waypoints' box plus a margin, wider when that finds nothing.
+
+import { round, toLv95, toWgs84, type LonLat } from '../geo'
+import { decodeTile, inflate, type Tile } from './tiles'
+
+export const MAX_SNAP_M = 1000
+export const MARGINS_M = [3000, 20000]
+export const PROFILE_STEP_M = 25
+const LONG_EDGE_M = 2000 // edges belong to their source's cell: load this much more to catch long ones
+// Walking costs at least 0.9 s per metre (4 km/h on the flat); a bit less keeps A* exact despite rounding
+const MIN_S_PER_DM = 0.089
+
+export type Route = {
+  waypoints: LonLat[] // snapped to the nearest trail junction
+  geometry: { type: 'LineString'; coordinates: [number, number, number][] } // lon, lat, elevation
+  km: number
+  ascent: number
+  descent: number
+  time_h: number
+  bbox: [number, number, number, number]
+  profile: { step_m: number; elevations: number[] }
+}
+
+export class RouteError extends Error {}
+
+type Index = { version: number; cell_m: number; cells: [number, number][] }
+export type TileSource = { index: () => Promise<Index>; tile: (cx: number, cy: number) => Promise<ArrayBuffer> }
+
+/** DIN 33466: 4 km/h on the flat, 300 m/h up, 500 m/h down; the smaller part counts half. */
+export function hikingHours(km: number, ascent: number, descent: number): number {
+  const flat = km / 4
+  const climb = ascent / 300 + descent / 500
+  return Math.max(flat, climb) + Math.min(flat, climb) / 2
+}
+
+/** Distance, height gained and lost, time and profile of a line in LV95 metres with heights. */
+export function summarize(waypoints: LonLat[], lv95: [number, number, number][], geometry: Route['geometry']): Route {
+  const dist = [0]
+  let ascent = 0
+  let descent = 0
+  for (let i = 1; i < lv95.length; i++) {
+    const [x1, y1, z1] = lv95[i - 1]
+    const [x2, y2, z2] = lv95[i]
+    dist.push(dist[i - 1] + Math.hypot(x2 - x1, y2 - y1))
+    ascent += Math.max(z2 - z1, 0)
+    descent += Math.max(z1 - z2, 0)
+  }
+  const km = dist[dist.length - 1] / 1000
+  const lons = geometry.coordinates.map((c) => c[0])
+  const lats = geometry.coordinates.map((c) => c[1])
+  return {
+    waypoints,
+    geometry,
+    km: round(km, 2),
+    ascent: Math.round(ascent),
+    descent: Math.round(descent),
+    time_h: round(hikingHours(km, ascent, descent), 2),
+    bbox: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)],
+    profile: { step_m: PROFILE_STEP_M, elevations: resample(dist, lv95.map((c) => c[2])) },
+  }
+}
+
+/** Heights every PROFILE_STEP_M along the line, plus the end point. */
+export function resample(dist: number[], z: number[]): number[] {
+  const out: number[] = []
+  const total = dist[dist.length - 1]
+  let i = 0
+  for (let k = 0; k <= Math.floor(total / PROFILE_STEP_M); k++) {
+    const d = k * PROFILE_STEP_M
+    while (i < dist.length - 2 && dist[i + 1] < d) i++
+    const span = dist[i + 1] - dist[i]
+    const t = span ? (d - dist[i]) / span : 0
+    out.push(Math.round(z[i] + t * (z[i + 1] - z[i])))
+  }
+  if (total % PROFILE_STEP_M) out.push(Math.round(z[z.length - 1]))
+  return out
+}
+
+/** A min-heap of (priority, value) pairs. */
+class Heap {
+  private keys: number[] = []
+  private values: number[] = []
+  get size() {
+    return this.keys.length
+  }
+  push(key: number, value: number) {
+    const { keys, values } = this
+    let i = keys.length
+    keys.push(key)
+    values.push(value)
+    while (i > 0) {
+      const parent = (i - 1) >> 1
+      if (keys[parent] <= key) break
+      keys[i] = keys[parent]
+      values[i] = values[parent]
+      i = parent
+    }
+    keys[i] = key
+    values[i] = value
+  }
+  pop(): number {
+    const { keys, values } = this
+    const top = values[0]
+    const lastKey = keys.pop()!
+    const lastValue = values.pop()!
+    if (keys.length) {
+      let i = 0
+      for (;;) {
+        let child = 2 * i + 1
+        if (child >= keys.length) break
+        if (child + 1 < keys.length && keys[child + 1] < keys[child]) child++
+        if (keys[child] >= lastKey) break
+        keys[i] = keys[child]
+        values[i] = values[child]
+        i = child
+      }
+      keys[i] = lastKey
+      values[i] = lastValue
+    }
+    return top
+  }
+}
+
+type EdgeRef = { tile: Tile; e: number }
+
+/** The graph inside one search box: adjacency by junction id. */
+class Graph {
+  // per junction: outgoing [edge slot, other junction, cost]; edge slots index `edges`
+  readonly out = new Map<number, number[]>()
+  readonly edges: EdgeRef[] = []
+  readonly nodes = new Map<number, [number, number]>() // junction id -> x, y (dm)
+
+  constructor(tiles: Tile[], box: [number, number, number, number]) {
+    const [west, south, east, north] = box
+    for (const tile of tiles) {
+      for (let i = 0; i < tile.nodeId.length; i++) this.nodes.set(tile.nodeId[i], [tile.nodeX[i], tile.nodeY[i]])
+      for (let e = 0; e < tile.edgeId.length; e++) {
+        const b = e * 4
+        // like pgRouting's `geom && envelope`: the edge's box overlaps the search box
+        if (tile.box[b] > east || tile.box[b + 2] < west || tile.box[b + 1] > north || tile.box[b + 3] < south) continue
+        const slot = this.edges.length
+        this.edges.push({ tile, e })
+        this.link(tile.source[e], slot, tile.target[e], tile.cost[e])
+        this.link(tile.target[e], slot, tile.source[e], tile.reverseCost[e])
+      }
+    }
+  }
+
+  private link(from: number, slot: number, to: number, cost: number) {
+    if (cost < 0) return // pgRouting: a negative cost means no way in that direction
+    let list = this.out.get(from)
+    if (!list) this.out.set(from, (list = []))
+    list.push(slot, to, cost)
+  }
+
+  /** The quickest path from `start` to `goal` as edge slots with their direction, or null. */
+  path(start: number, goal: number): { slot: number; forward: boolean }[] | null {
+    const goalXY = this.nodes.get(goal)
+    if (!goalXY) return null
+    const h = (node: number) => {
+      const p = this.nodes.get(node)
+      return p ? Math.hypot(p[0] - goalXY[0], p[1] - goalXY[1]) * MIN_S_PER_DM : 0
+    }
+    const best = new Map<number, number>([[start, 0]])
+    const via = new Map<number, number>() // junction -> edge slot it was reached by
+    const from = new Map<number, number>() // junction -> previous junction
+    const done = new Set<number>()
+    const heap = new Heap()
+    heap.push(h(start), start)
+    while (heap.size) {
+      const node = heap.pop()
+      if (done.has(node)) continue
+      if (node === goal) break
+      done.add(node)
+      const g = best.get(node)!
+      const list = this.out.get(node)
+      if (!list) continue
+      for (let i = 0; i < list.length; i += 3) {
+        const next = list[i + 1]
+        const cost = g + list[i + 2]
+        if (cost < (best.get(next) ?? Infinity)) {
+          best.set(next, cost)
+          via.set(next, list[i])
+          from.set(next, node)
+          heap.push(cost + h(next), next)
+        }
+      }
+    }
+    if (start !== goal && !via.has(goal)) return null
+    const steps: { slot: number; forward: boolean }[] = []
+    for (let node = goal; node !== start; node = from.get(node)!) {
+      const slot = via.get(node)!
+      const { tile, e } = this.edges[slot]
+      steps.push({ slot, forward: tile.target[e] === node })
+    }
+    return steps.reverse()
+  }
+}
+
+export class Router {
+  private index: Promise<Index> | null = null
+  private cells = new Map<string, Promise<Tile | null>>()
+  private readonly source: TileSource
+  constructor(source: TileSource) {
+    this.source = source
+  }
+
+  private async cellsIn([west, south, east, north]: [number, number, number, number]): Promise<Tile[]> {
+    this.index ??= this.source.index()
+    const index = await this.index
+    const known = new Set(index.cells.map(([x, y]) => `${x}_${y}`))
+    const size = index.cell_m * 10 // dm
+    const wanted: Promise<Tile | null>[] = []
+    for (let cx = Math.floor(west / size); cx <= Math.floor(east / size); cx++) {
+      for (let cy = Math.floor(south / size); cy <= Math.floor(north / size); cy++) {
+        const key = `${cx}_${cy}`
+        if (!known.has(key)) continue
+        let tile = this.cells.get(key)
+        if (!tile) {
+          tile = this.source.tile(cx, cy).then(inflate).then(decodeTile)
+          tile.catch(() => this.cells.delete(key)) // try again next time
+          this.cells.set(key, tile)
+        }
+        wanted.push(tile)
+      }
+    }
+    return (await Promise.all(wanted)).filter((t): t is Tile => t !== null)
+  }
+
+  /** The nearest junction within MAX_SNAP_M of a point (dm), or null. */
+  private async snap([x, y]: [number, number]): Promise<{ id: number; x: number; y: number } | null> {
+    const r = MAX_SNAP_M * 10
+    let best: { id: number; x: number; y: number } | null = null
+    let bestD = r
+    for (const tile of await this.cellsIn([x - r, y - r, x + r, y + r])) {
+      for (let i = 0; i < tile.nodeId.length; i++) {
+        const d = Math.hypot(tile.nodeX[i] - x, tile.nodeY[i] - y)
+        if (d <= bestD) {
+          bestD = d
+          best = { id: tile.nodeId[i], x: tile.nodeX[i], y: tile.nodeY[i] }
+        }
+      }
+    }
+    return best
+  }
+
+  async route(waypoints: LonLat[]): Promise<Route> {
+    const snapped: { id: number; x: number; y: number }[] = []
+    for (const [i, point] of waypoints.entries()) {
+      const [x, y] = toLv95(point)
+      const node = await this.snap([x * 10, y * 10])
+      if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a hiking trail`)
+      if (!snapped.length || snapped[snapped.length - 1].id !== node.id) snapped.push(node) // same junction: once
+    }
+    if (snapped.length < 2) throw new RouteError('The points snap to the same place on the trails')
+
+    const xs = snapped.map((s) => s.x)
+    const ys = snapped.map((s) => s.y)
+    for (const margin of MARGINS_M) {
+      const m = margin * 10
+      const box: [number, number, number, number] = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]
+      const extra = LONG_EDGE_M * 10
+      const tiles = await this.cellsIn([box[0] - extra, box[1] - extra, box[2] + extra, box[3] + extra])
+      const graph = new Graph(tiles, box)
+      const steps: { slot: number; forward: boolean }[] = []
+      let ok = true
+      for (let i = 1; i < snapped.length; i++) {
+        const leg = graph.path(snapped[i - 1].id, snapped[i].id)
+        if (!leg) {
+          ok = false // strict, like pgr_dijkstraVia: every leg must connect
+          break
+        }
+        steps.push(...leg)
+      }
+      if (ok && steps.length) return this.line(snapped, graph, steps)
+    }
+    throw new RouteError('No trail connection between these points')
+  }
+
+  private line(snapped: { x: number; y: number }[], graph: Graph, steps: { slot: number; forward: boolean }[]): Route {
+    const dm: [number, number, number][] = []
+    for (const { slot, forward } of steps) {
+      const { tile, e } = graph.edges[slot]
+      const a = tile.first[e]
+      const b = tile.first[e + 1]
+      for (let k = 0; k < b - a; k++) {
+        const v = forward ? a + k : b - 1 - k
+        const point: [number, number, number] = [tile.coords[v * 3], tile.coords[v * 3 + 1], tile.coords[v * 3 + 2]]
+        const last = dm[dm.length - 1]
+        // ST_RemoveRepeatedPoints: drop exact repeats (where one edge ends and the next begins)
+        if (last && last[0] === point[0] && last[1] === point[1] && last[2] === point[2]) continue
+        dm.push(point)
+      }
+    }
+    const lv95 = dm.map(([x, y, z]) => [x / 10, y / 10, z / 10] as [number, number, number])
+    const coordinates = lv95.map(([x, y, z]) => {
+      const [lon, lat] = toWgs84([x, y])
+      return [round(lon, 6), round(lat, 6), z] as [number, number, number]
+    })
+    const waypoints = snapped.map((s) => {
+      const [lon, lat] = toWgs84([s.x / 10, s.y / 10])
+      return [round(lon, 6), round(lat, 6)] as LonLat
+    })
+    return summarize(waypoints, lv95, { type: 'LineString', coordinates })
+  }
+}

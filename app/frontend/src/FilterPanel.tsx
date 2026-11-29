@@ -27,10 +27,11 @@ type Props = {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
+  onSettings: () => void
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, onSettings }: Props) {
   const [open, setOpen] = useState(() => window.innerWidth > 720)
   const [sort, setSort] = useState<Sort>('km')
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
@@ -62,9 +63,14 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <h1>Walter</h1>
           <p className="muted">{count}</p>
         </div>
-        <button className="toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? 'Hide filters' : 'Filters'}
-        </button>
+        <div className="header-actions">
+          <button className="settings" onClick={onSettings} aria-label="Settings" title="Start station and your data">
+            ⚙
+          </button>
+          <button className="toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+            {open ? 'Hide filters' : 'Filters'}
+          </button>
+        </div>
       </header>
 
       {open && (
@@ -161,7 +167,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
               <label>
                 Sort by{' '}
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                  {SORTS.map((s) => (
+                  {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
                     </option>

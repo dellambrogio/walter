@@ -11,6 +11,7 @@ import {
   type TrailRoute,
 } from './api'
 import { ElevationProfile } from './ElevationProfile'
+import { StationHint } from './StagePanel'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
 import { WeatherSection } from './WeatherSection'
 
@@ -28,6 +29,7 @@ type Props = {
   saving: boolean
   planned: PlannedCollection | null
   originName: string | null
+  onSettings: () => void
   wxDay: string // highlighted forecast day
   onConnections: (data: Connections | null) => void // the stops, for the map
   onName: (name: string) => void
@@ -137,7 +139,7 @@ export function PlannerPanel(p: Props) {
       </div>
 
       {route && draft.waypoints.length >= 2 && (
-        <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} />
+        <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onSettings={p.onSettings} />
       )}
 
       <h3 className="planner-list-head">
@@ -169,6 +171,7 @@ export function PlannerPanel(p: Props) {
 type DayPlanProps = {
   route: TrailRoute
   originName: string | null
+  onSettings: () => void
   wxDay: string
   onConnections: (data: Connections | null) => void
 }
@@ -177,7 +180,7 @@ type DayPlanProps = {
  * Like the stage panel: the stops nearest the start and end, the weather and the Plan Overview. Follows the
  * line as it's drawn, saved or not: moving the start or end looks for new stops and connections.
  */
-function DayPlan({ route, originName, wxDay, onConnections }: DayPlanProps) {
+function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPlanProps) {
   const [weather, setWeather] = useState<LineWeather | null>(null)
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
@@ -219,7 +222,8 @@ function DayPlan({ route, originName, wxDay, onConnections }: DayPlanProps) {
   return (
     <>
       <h3>Stops</h3>
-      {!stops && <p className="muted">Looking for stops…</p>}
+      {!originName && <StationHint onSettings={onSettings} />}
+      {originName && !stops && <p className="muted">Looking for stops…</p>}
       {stops && (
         <ul className="planner-stops">
           <StopLine label="Start" stop={stops.start_stop} />

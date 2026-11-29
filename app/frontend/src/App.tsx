@@ -35,6 +35,7 @@ import { matches, readParams, toExpression, writeParams, type Filters } from './
 import { MapView, type StopWalk } from './MapView'
 import { PhotoStrip } from './PhotoStrip'
 import { PlannerPanel, type Draft } from './PlannerPanel'
+import { SettingsDialog } from './SettingsDialog'
 import { StagePanel } from './StagePanel'
 import { WeatherDays } from './WeatherDays'
 import './App.css'
@@ -61,6 +62,8 @@ function App() {
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
   const [layers, setLayers] = useState<LayerChoice>(loadLayers)
   const [hikes, setHikes] = useState<HikeCollection | null>(null)
+  const [hasHikes, setHasHikes] = useState(false) // only with the local personal bundle
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
@@ -73,7 +76,6 @@ function App() {
   const [savedKey, setSavedKey] = useState('') // the draft as last opened or saved, to tell unsaved changes
   const [planStops, setPlanStops] = useState<Connections | null>(null) // the day plan's stops, for the map
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
-  const showHikes = layers.overlays.includes('hikes')
   const showLifts = layers.overlays.includes('lifts')
   const showWeather = layers.overlays.includes('weather')
   const showPlanned = layers.overlays.includes('planned') || draft !== null
@@ -83,28 +85,29 @@ function App() {
   }
 
   useEffect(() => {
+    fetchOrigin().then(setOrigin) // optional: without it there are no station distances or connections
+    fetchHikes().then((h) => {
+      setHikes(h)
+      setHasHikes(h !== null)
+    })
+  }, [])
+
+  // The stages again when the start station changes: their distance from it
+  useEffect(() => {
     const controller = new AbortController()
     fetchStages(controller.signal)
       .then(setStages)
       .catch((e: Error) => e.name !== 'AbortError' && setStagesError(true))
-    fetchOrigin(controller.signal)
-      .then(setOrigin)
-      .catch(() => {}) // optional: without it there are no station labels or marker
+    return () => controller.abort()
+  }, [origin])
+
+  useEffect(() => {
+    const controller = new AbortController()
     fetchWeather(controller.signal)
       .then(setWeather)
       .catch(() => {}) // optional: without it there is no weather filter or forecast
     return () => controller.abort()
   }, [])
-
-  // My hikes are fetched the first time the layer is switched on
-  useEffect(() => {
-    if (!showHikes || hikes) return
-    const controller = new AbortController()
-    fetchHikes(controller.signal)
-      .then(setHikes)
-      .catch(() => {}) // the layer just stays empty
-    return () => controller.abort()
-  }, [showHikes, hikes])
 
   // Lifts too
   useEffect(() => {
@@ -318,6 +321,7 @@ function App() {
         onHover={setHighlightId}
         originName={origin?.name ?? null}
         weather={weather}
+        onSettings={() => setSettingsOpen(true)}
       />
       {current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
       {draft && (
@@ -330,6 +334,7 @@ function App() {
           saving={saving}
           planned={planned}
           originName={origin?.name ?? null}
+          onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
           onConnections={setPlanStops}
           onName={(name) => setDraft((d) => d && { ...d, name })}
@@ -355,12 +360,16 @@ function App() {
           onClose={close}
           onSelect={selectAndFly}
           onShowRoute={showRoute}
+          onSettings={() => setSettingsOpen(true)}
         />
       )}
       {showWeather && weatherPoints && weatherDate && (
         <WeatherDays dates={weatherPoints.dates} value={weatherDate} onChange={(d) => setFilters({ ...filters, wxDay: d })} />
       )}
-      <LayersControl value={layers} onChange={changeLayers} onZoom={zoom} drawing={draft !== null} onDraw={() => (draft ? leaveDraft() : newDraft())} bearing={bearing} onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })} />
+      <LayersControl value={layers} onChange={changeLayers} onZoom={zoom} drawing={draft !== null} onDraw={() => (draft ? leaveDraft() : newDraft())} bearing={bearing} onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })} hidden={hasHikes ? [] : ['hikes']} />
+      {settingsOpen && (
+        <SettingsDialog origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
+      )}
     </>
   )
 }

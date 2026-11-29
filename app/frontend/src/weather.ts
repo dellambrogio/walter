@@ -1,4 +1,4 @@
-import type { DayWeather, StageWeather, Weather } from './api'
+import type { DayWeather, LineWeather, StageWeather, Weather, WeatherPoints } from './api'
 
 export type Condition = 'dry' | 'sunny' | 'thaw'
 export const CONDITIONS: { id: Condition; label: string; title: string }[] = [
@@ -53,3 +53,99 @@ export function summary(d: DayWeather): string {
 /** "Sat 31" */
 export const shortDay = (iso: string) =>
   new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })
+
+// --- The forecast from weather.json (data/weather/digest.py), worked out per stage or line here ---
+
+/** weather.json: every MeteoSwiss forecast point, days as [sun_h, precip_mm, tmin, tmax, zero_m] at its height */
+export type ForecastPoint = { kind: number; id: number; name: string; height_m: number; x: number; y: number; days: (Array<number | null> | null)[] }
+export type ForecastFile = { run: string; dates: string[]; fields: string[]; points: ForecastPoint[] }
+/** Which forecast point a stage uses (nearest to its line) and its highest and lowest point, from stages.json */
+export type StagePoint = { id: string; wx: { kind: number; point: number; top_m: number; low_m: number }; ends: [number, number][] }
+
+const LAPSE_C_PER_M = 0.0065 // standard atmosphere: 0.65 °C colder per 100 m up
+const round1 = (v: number) => Math.round(v * 10) / 10
+const atHeight = (t: number | null, pointM: number, heightM: number) => (t === null ? null : round1(t - LAPSE_C_PER_M * (heightM - pointM)))
+
+function dayWeather(values: Array<number | null> | null, pointM: number, topM: number, lowM: number): DayWeather | null {
+  if (!values) return null
+  const [sun_h, precip_mm, tmin, tmax, zero_m] = values
+  return { sun_h, precip_mm, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM), zero_m }
+}
+
+function forPoint(p: ForecastPoint, topM: number, lowM: number): StageWeather {
+  return {
+    point: p.name,
+    point_m: p.height_m,
+    top_m: Math.round(topM),
+    low_m: Math.round(lowM),
+    days: p.days.map((d) => dayWeather(d, p.height_m, topM, lowM)),
+  }
+}
+
+const key = (kind: number, id: number) => `${kind}/${id}`
+
+function nearestTo(points: ForecastPoint[], [x, y]: [number, number]): ForecastPoint | null {
+  let best: ForecastPoint | null = null
+  let bestD = Infinity
+  for (const p of points) {
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2
+    if (d < bestD) {
+      bestD = d
+      best = p
+    }
+  }
+  return best
+}
+
+/** Forecast for every stage; temperatures shifted to the stage's top (min) and low point (max). */
+export function stageWeather(file: ForecastFile, stages: StagePoint[]): Weather {
+  const byKey = new Map(file.points.map((p) => [key(p.kind, p.id), p]))
+  const result: Record<string, StageWeather> = {}
+  for (const s of stages) {
+    // The point list can change between data exports: then the one nearest the stage start
+    const p = byKey.get(key(s.wx.kind, s.wx.point)) ?? nearestTo(file.points, s.ends[0])
+    if (p) result[s.id] = forPoint(p, s.wx.top_m, s.wx.low_m)
+  }
+  return { run: file.run, dates: file.dates, stages: result }
+}
+
+/** The forecast points the stages use, for the weather symbols on the map (temperatures at the point). */
+export function stagePoints(file: ForecastFile, stages: StagePoint[], toWgs84: (xy: [number, number]) => [number, number]): WeatherPoints {
+  const used = new Set(stages.map((s) => key(s.wx.kind, s.wx.point)))
+  const points = file.points
+    .filter((p) => used.has(key(p.kind, p.id)))
+    .map((p) => {
+      const [lon, lat] = toWgs84([p.x, p.y])
+      return { name: p.name, height_m: p.height_m, lon, lat, days: p.days.map((d) => dayWeather(d, p.height_m, p.height_m, p.height_m)) }
+    })
+  return { run: file.run, dates: file.dates, points }
+}
+
+/** Forecast for any line (LV95 metres with heights), from the point nearest to it. */
+export function lineWeather(file: ForecastFile, line: [number, number, number][]): LineWeather | null {
+  if (!line.length || !file.points.length) return null
+  const xs = line.map((c) => c[0])
+  const ys = line.map((c) => c[1])
+  const [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const toBox = (p: ForecastPoint) => Math.hypot(Math.max(west - p.x, 0, p.x - east), Math.max(south - p.y, 0, p.y - north))
+  // Nearest first by distance to the line's box: stop once the box is further than the best point
+  const candidates = [...file.points].sort((a, b) => toBox(a) - toBox(b))
+  let best = candidates[0]
+  let bestD = Infinity
+  for (const p of candidates) {
+    if (toBox(p) > bestD) break
+    for (let i = 0; i < line.length; i++) {
+      const [ax, ay] = line[i]
+      const [bx, by] = line[Math.min(i + 1, line.length - 1)]
+      const len2 = (bx - ax) ** 2 + (by - ay) ** 2
+      const t = len2 ? Math.max(0, Math.min(1, ((p.x - ax) * (bx - ax) + (p.y - ay) * (by - ay)) / len2)) : 0
+      const d = Math.hypot(p.x - (ax + t * (bx - ax)), p.y - (ay + t * (by - ay)))
+      if (d < bestD) {
+        bestD = d
+        best = p
+      }
+    }
+  }
+  const heights = line.map((c) => c[2])
+  return { run: file.run, dates: file.dates, weather: forPoint(best, Math.max(...heights), Math.min(...heights)) }
+}
