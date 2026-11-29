@@ -15,8 +15,6 @@ type Props = {
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
   onSettings: () => void // start station and your data
-  searchOpen: boolean
-  onSearch: () => void // show or hide the search, filters and results
 }
 
 type Stack = 'day' | 'base' | 'hikes'
@@ -39,7 +37,7 @@ const QUICK: { id: string; label: string; icon: ReactNode }[] = [
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
  */
-export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, searchOpen, onSearch }: Props) {
+export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings }: Props) {
   const [open, setOpen] = useState<Stack | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
@@ -70,9 +68,6 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers">
-      <DockItem label={searchOpen ? 'Hide search' : 'Search hikes'} on={searchOpen} pressed={searchOpen} onClick={onSearch}>
-        <SearchIcon />
-      </DockItem>
       <div className="dock-stack">
         <DockItem label={wxDay ? `Hiking day: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === 'day'} onClick={stack('day')}>
           <CalendarIcon day={wxDay} />
@@ -220,14 +215,6 @@ function CalendarIcon({ day }: { day: string }) {
         </g>
       )}
     </svg>
-  )
-}
-function SearchIcon() {
-  return (
-    <Icon bg="#3d5a80">
-      <circle cx="14" cy="14" r="6.5" />
-      <path d="M19 19l6 6" strokeWidth="2.8" />
-    </Icon>
   )
 }
 function GearIcon() {

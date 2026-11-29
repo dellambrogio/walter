@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatHours } from './format'
 import type { Grade, StageSummary } from '../data_providers/swissmobility/api'
 import type { Weather } from '../data_providers/meteoswiss/api'
@@ -30,10 +30,27 @@ type Props = {
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
-  visible: boolean // the cards are shown (from the dock's search button); the name always is
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, visible }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather }: Props) {
+  const [visible, setVisible] = useState(false) // the results drawer
+  const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
+  const rowRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!chip) return
+    const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setChip(null)
+      e.stopImmediatePropagation()
+    }
+    document.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [chip])
   const [sort, setSort] = useState<Sort>('km')
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -57,80 +74,86 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} hikes`
       : '…'
 
-  const active = CHIPS.some((c) => c.value(filters)) || filters.weather.length > 0
+  const chips = CHIPS.filter((c) => (c.id !== 'station' || hasStation) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel))
+  const activeCount = CHIPS.filter((c) => c.value(filters)).length + (filters.weather.length > 0 ? 1 : 0)
+  const active = activeCount > 0
   const clear = () => {
     const next = { ...filters, weather: DEFAULT_FILTERS.weather }
     for (const c of CHIPS) Object.assign(next, { [c.id]: DEFAULT_FILTERS[c.id] })
     onChange(next)
+    setChip(null)
   }
 
   return (
     <div className="sidebar">
-      <h1 className="brand">Walter</h1>
-      <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
-
-      <section className="card filters" aria-label="Filters">
-        <input className="search" type="search" placeholder="Search routes and places" aria-label="Search routes and places"
-          value={filters.text} onChange={(e) => set('text', e.target.value)} />
-        <RangeField label="Distance" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={(v) => `${v} km`} />
-        <RangeField label="Hiking time" bounds={BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />
-        <RangeField label="Ascent" bounds={BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={(v) => `${v.toLocaleString('de-CH')} m`} />
-        {hasStation && (
-          <RangeField label={`From ${originName ?? 'station'}`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
-        )}
-        {hasTravel && (
-          <>
-            <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />
-            <RangeField label="Whole day" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />
-          </>
-        )}
-        {(['fitness', 'technique'] as const).map((key) => (
-          <fieldset key={key}>
-            <legend>{key === 'fitness' ? 'Fitness' : 'Technique'}</legend>
-            <div className="chips">
-              {GRADES.map((g) => (
-                <Chip key={g} pressed={filters[key].includes(g)} onClick={() => set(key, toggle<Grade>(filters[key], g))}>
-                  {g}
-                </Chip>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        <fieldset>
-          <legend>
-            Weather <span className="muted">{wxDay ? 'on the hiking day' : 'pick a hiking day in the dock'}</span>
-          </legend>
-          <div className="chips">
-            {CONDITIONS.map((c) => (
-              <Chip key={c.id} pressed={filters.weather.includes(c.id)} title={c.title} disabled={!wxDay}
-                onClick={() => set('weather', toggle<Condition>(filters.weather, c.id))}>
-                {c.label}
-              </Chip>
-            ))}
-          </div>
-        </fieldset>
-        <label className="in-view">
-          <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
-          Only in map view
-        </label>
-        <label className="sort">
-          Sort by{' '}
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="reset" onClick={clear} disabled={!active}>
-          Reset filters
+      <div className="search-bar">
+        <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places"
+          value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
+        <button className="drawer-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
+          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
+          {visible ? '‹' : '☰'}
         </button>
-      </section>
+      </div>
 
+      <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+        {chips.map((c) => {
+          const value = c.value(filters)
+          return (
+            <div key={c.id} className="filter-chip-wrap">
+              <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} onClick={() => setChip(chip === c.id ? null : c.id)}>
+                {value ?? c.label} <span className="filter-chip-caret" aria-hidden="true">▾</span>
+              </button>
+              {chip === c.id && (
+                <div className="filter-popover" role="dialog" aria-label={c.label}>
+                  {c.id === 'km' && <RangeField label="Distance" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={(v) => `${v} km`} />}
+                  {c.id === 'time' && <RangeField label="Hiking time" bounds={BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
+                  {c.id === 'ascent' && (
+                    <RangeField label="Ascent" bounds={BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={(v) => `${v.toLocaleString('de-CH')} m`} />
+                  )}
+                  {c.id === 'station' && (
+                    <RangeField label={`From ${originName ?? 'station'} (straight line)`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
+                  )}
+                  {c.id === 'travel' && <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />}
+                  {c.id === 'day' && <RangeField label="Whole day, door to door" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />}
+                  {(c.id === 'fitness' || c.id === 'technique') && (
+                    <GradeField label={c.label} value={filters[c.id]} onChange={(v) => set(c.id as 'fitness' | 'technique', v)} />
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })}
+        {CONDITIONS.map((c) => (
+          <button key={c.id} className="filter-chip" aria-pressed={filters.weather.includes(c.id)} disabled={!wxDay}
+            title={wxDay ? `${c.title} (on the hiking day)` : 'Set a hiking day in the calendar first'}
+            onClick={() => set('weather', toggle<Condition>(filters.weather, c.id))}>
+            {c.label}
+          </button>
+        ))}
+        {active && (
+          <button className="filter-clear" onClick={clear}>
+            Clear
+          </button>
+        )}
+      </div>
+
+      <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
       <section className="card results" aria-label="Results">
             <div className="results-head">
               <p className="muted">{count}</p>
+              <label className="in-view">
+                <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
+                In map view
+              </label>
+              <label className="sort">
+                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
+                  {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             {results?.length === 0 && <p className="muted empty">No hikes match. Try widening a filter.</p>}
             {!!results?.length && listed?.length === 0 && (
@@ -211,6 +234,46 @@ function Chip({ pressed, onClick, title, disabled, children }: { pressed: boolea
   )
 }
 
+/** A filter's value on its label row: "any" while unset; else the value (if any) and × to clear it. */
+function FieldValue({ text, onClear }: { text: string | null; onClear?: () => void }) {
+  if (!onClear) return <span className="field-value any">any</span>
+  return (
+    <span className="field-value">
+      {text}
+      <button type="button" className="field-clear" onClick={onClear} aria-label="Clear" title="Clear">
+        ×
+      </button>
+    </span>
+  )
+}
+
+/** Fitness or technique: nothing picked is any. */
+function GradeField({ label, value, onChange }: { label: string; value: Grade[]; onChange: (v: Grade[]) => void }) {
+  const any = value.length === GRADES.length
+  return (
+    <fieldset className={any ? undefined : 'active'}>
+      <legend>
+        {label}
+        <FieldValue text={null} onClear={any ? undefined : () => onChange(GRADES)} />
+      </legend>
+      <div className="chips">
+        {GRADES.map((g) => (
+          <Chip key={g} pressed={!any && value.includes(g)} onClick={() => onChange(pickGrade(value, g))}>
+            {g}
+          </Chip>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Grades: nothing picked means any; the first click picks only that grade, the last one unpicked goes back to any. */
+function pickGrade(list: Grade[], g: Grade): Grade[] {
+  if (list.length === GRADES.length) return [g]
+  const next = list.includes(g) ? list.filter((x) => x !== g) : [...list, g]
+  return next.length === 0 || next.length === GRADES.length ? GRADES : next
+}
+
 type RangeProps = {
   label: string
   bounds: { min: number; max: number; step: number }
@@ -222,20 +285,21 @@ type RangeProps = {
 /** Two overlapping native range inputs: keyboard and screen-reader friendly. The top end means "and more". */
 function RangeField({ label, bounds, value: [lo, hi], onChange, format }: RangeProps) {
   const pct = (v: number) => ((v - bounds.min) / (bounds.max - bounds.min)) * 100
-  const text =
-    lo <= bounds.min && hi >= bounds.max
-      ? 'any'
-      : hi >= bounds.max
-        ? `${format(lo)} or more`
-        : lo <= bounds.min
-          ? `up to ${format(hi)}`
-          : lo === hi
-            ? format(lo)
-            : `${format(lo)} – ${format(hi)}`
+  const any = lo <= bounds.min && hi >= bounds.max
+  const text = any
+    ? null
+    : hi >= bounds.max
+      ? `${format(lo)}+`
+      : lo <= bounds.min
+        ? `≤ ${format(hi)}`
+        : lo === hi
+          ? format(lo)
+          : `${format(lo)}–${format(hi)}`
   return (
-    <fieldset className="range">
+    <fieldset className={`range${any ? '' : ' active'}`}>
       <legend>
-        {label} <span className="muted">{text}</span>
+        {label}
+        <FieldValue text={text} onClear={any ? undefined : () => onChange([bounds.min, bounds.max])} />
       </legend>
       <div className="range-track" style={{ '--lo': `${pct(lo)}%`, '--hi': `${pct(hi)}%` } as CSSProperties}>
         <input type="range" aria-label={`${label} minimum`} {...bounds} value={lo}
