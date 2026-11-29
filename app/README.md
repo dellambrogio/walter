@@ -41,7 +41,7 @@ and the travel-time filters; without it (as on the site) they are hidden.
 Tables in `data/db/schema.sql`, created by `just db-up`; no migrations: to change a table, edit the file,
 `just nuke`, and reload the data.
 
-**Public transport travel times** (personal, one-off, see `infra/otp/README.md`): `just otp-build` (once per
+**Public transport travel times** (personal, one-off, see `data/infra/otp/README.md`): `just otp-build` (once per
 timetable), `just otp`, `just travel-times`, then `just otp-stop` (OTP holds ~6 GB of RAM).
 
 ## Checks

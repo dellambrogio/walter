@@ -70,7 +70,8 @@ keeps it in the browser.
 ## Repo layout
 
 ```
-app/            web app: frontend/ (React, the static site), infra/ (compose: build database, OTP), prototype/
+app/            web app: frontend/ (React, the static site), prototype/
+data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
 data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle
 data/weather/   the forecast digest the deploy workflow runs

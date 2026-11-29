@@ -3,7 +3,7 @@
 # The app is a static site (app/frontend) on GitHub Pages. Locally: a PostGIS build database (docker compose,
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
-compose := "docker compose -f app/infra/docker-compose.yml"
+compose := "docker compose -f data/infra/docker-compose.yml"
 
 default:
     @just --list
@@ -15,7 +15,7 @@ dev:
 # Start the build database and create its tables if missing (data/db/schema.sql; data is kept in the db-data volume)
 db-up:
     {{compose}} up -d --wait db
-    {{compose}} exec -T db psql -U walter -q -v ON_ERROR_STOP=1 < data/db/schema.sql
+    {{compose}} exec -T db psql -U walter -q -v ON_ERROR_STOP=1 -c "SET client_min_messages = warning" -f - < data/db/schema.sql
 
 # Stop the build database (data is kept; `just nuke` deletes it)
 down:
@@ -86,10 +86,10 @@ load-lifts: db-up
 load-hikes: db-up
     .venv/bin/python data/ingest/load_hikes.py
 
-# Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see app/infra/otp/README.md)
+# Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see data/infra/otp/README.md)
 otp-build:
     python3 -I data/preprocessing/trim_gtfs.py
-    cp app/infra/otp/build-config.json app/infra/otp/router-config.json data/ref/otp/graph/
+    cp data/infra/otp/build-config.json data/infra/otp/router-config.json data/ref/otp/graph/
     {{compose}} --profile otp run --rm otp --build --save
 
 # Serve the OTP graph on http://localhost:8090

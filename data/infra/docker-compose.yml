@@ -4,7 +4,7 @@ name: walter
 # times. The app itself is a static site: `just dev` locally, GitHub Pages online.
 services:
   db:
-    build: db
+    image: postgis/postgis:18-3.6
     environment:
       POSTGRES_USER: walter
       POSTGRES_PASSWORD: walter
