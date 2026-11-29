@@ -149,8 +149,10 @@ function Details({
 /** Shown instead of the trip planner until a start station is chosen */
 export function StationHint({ onSettings }: { onSettings: () => void }) {
   return (
-    <p className="hint muted">
-      For public transport connections, <button onClick={onSettings}>choose your start station</button>.
-    </p>
+    <section className="station-hint">
+      <h3>🚆 Public transport</h3>
+      <p>Choose your start station to see trains and buses there and back, on any day.</p>
+      <button onClick={onSettings}>Choose start station</button>
+    </section>
   )
 }
