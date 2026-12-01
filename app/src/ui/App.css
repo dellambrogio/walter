@@ -535,3 +535,9 @@ button.danger { color: var(--err); }
   .maplibregl-ctrl-bottom-right { bottom: 72px; }
   body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; } /* the bottom sheet covers its place */
 }
+/* Phone: results-list controls big enough to tap */
+@media (max-width: 720px) {
+  .sidebar-cards .results-head .in-view input { width: 20px; height: 20px; }
+  .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: 13px; }
+  .sidebar-cards .results-head .in-view { min-height: 32px; font-size: 13px; white-space: nowrap; }
+}
