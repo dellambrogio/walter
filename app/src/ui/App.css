@@ -230,7 +230,7 @@ a { color: inherit; }
 .fold-chevron { display: inline-block; width: 12px; font-size: 12px; color: var(--fg-2); transition: transform 0.15s; }
 .fold.open .fold-chevron { transform: rotate(90deg); }
 .connections .fold-toggle { flex: none; }
-.eyebrow { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
+.eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
 
@@ -263,7 +263,9 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-.neighbours { display: flex; justify-content: space-between; margin-top: 14px; }
+/* Previous stage, whole route, next stage: at the top, below the route line and the ×, side by side from the left */
+.neighbours { clear: right; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.neighbours button { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }
 .actions > a { margin-left: auto; } /* the link sits right, also alone */
 .actions > * { white-space: nowrap; }

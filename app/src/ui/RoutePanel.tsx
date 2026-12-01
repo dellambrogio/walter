@@ -91,6 +91,23 @@ function Details({
         {levelLabel(route.level)} route {route.nr}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
       </p>
+      {route.stage_count > 1 && (
+        <nav className="neighbours" aria-label="Stages of the route">
+          {stage.prev && (
+            <button onClick={() => onSelect(stage.prev!.id)} title={`${stage.prev.from_name} → ${stage.prev.to_name}`}>
+              ← Stage {stage.prev.nr}
+            </button>
+          )}
+          <button onClick={onShowRoute} title={`All ${route.stage_count} stages on the map`}>
+            Whole route
+          </button>
+          {stage.next && (
+            <button onClick={() => onSelect(stage.next!.id)} title={`${stage.next.from_name} → ${stage.next.to_name}`}>
+              Stage {stage.next.nr} →
+            </button>
+          )}
+        </nav>
+      )}
       <Section className="route-head" title={route.name}>
         <p className="stage-line">
           {stage.from_name} → {stage.to_name}
@@ -154,25 +171,7 @@ function Details({
 
       {FEATURES.photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
 
-      {(stage.prev || stage.next) && (
-        <nav className="neighbours">
-          {stage.prev ? (
-            <button onClick={() => onSelect(stage.prev!.id)} title={`${stage.prev.from_name} → ${stage.prev.to_name}`}>
-              ← Stage {stage.prev.nr}
-            </button>
-          ) : (
-            <span />
-          )}
-          {stage.next && (
-            <button onClick={() => onSelect(stage.next!.id)} title={`${stage.next.from_name} → ${stage.next.to_name}`}>
-              Stage {stage.next.nr} →
-            </button>
-          )}
-        </nav>
-      )}
-
       <div className="actions">
-        {route.stage_count > 1 && <button onClick={onShowRoute}>Show whole route</button>}
         <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
         <a href={stage.url} target="_blank" rel="noreferrer">
           schweizmobil.ch ↗
