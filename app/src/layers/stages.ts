@@ -109,6 +109,8 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
   }
   map.on('mousemove', HIT, (e) => {
     if (planning()) return // drawing: no stage tooltips in the way
+    // Touch: a tap is a mousemove too, but the tooltip would stay stuck over the map; the tapped stage's panel says it all
+    if (!matchMedia('(hover: hover)').matches) return
     const feature = topFeature(e.features)
     if (!feature) return
     map.getCanvas().style.cursor = 'pointer'

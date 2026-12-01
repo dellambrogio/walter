@@ -178,7 +178,11 @@ function App() {
   const currentError = error && error.id === selected?.id ? error.message : null
 
   // Clicking the map doesn't move it; navigating from the panel or the list does
-  const selectFromMap = useCallback((id: string | null) => setSelected(id ? { id, fly: false } : null), [])
+  // A click on the map leaves the view alone, except on a phone (either way up), where the route panel covers much of it
+  const selectFromMap = useCallback(
+    (id: string | null) => setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null),
+    [],
+  )
   const draftKey = (d: Draft) => JSON.stringify([d.name.trim(), d.waypoints])
   const dirty = !!draft && draftKey(draft) !== savedKey
   // Leaving the draft: ask first when that would lose work
