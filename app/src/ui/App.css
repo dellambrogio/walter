@@ -433,7 +433,9 @@ a { color: inherit; }
   .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
 }
 @media (max-width: 720px) {
-  .layer-dock { left: 12px; transform: none; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  .layer-dock { left: 12px; right: 12px; transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  /* the dock takes the full width: navigation and the scale bar ride above it */
+  .map-dock { bottom: 72px; }
   .dock-item { width: 36px; }
     .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
 }
@@ -518,3 +520,4 @@ button.danger { color: var(--err); }
 /* Scale bar bottom right, just left of the navigation buttons */
 .maplibregl-ctrl-bottom-right { right: 60px; bottom: 12px; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
+@media (max-width: 720px) { .maplibregl-ctrl-bottom-right { bottom: 72px; } }
