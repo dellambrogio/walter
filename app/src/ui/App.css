@@ -75,6 +75,7 @@ a { color: inherit; }
 .filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: #e5322d; border-color: #e5322d; }
 .filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
+.filter-chip-icon { flex: none; margin-left: -2px; }
 .filter-clear { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }

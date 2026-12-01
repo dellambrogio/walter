@@ -103,6 +103,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           return (
             <div key={c.id} className="filter-chip-wrap">
               <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} onClick={() => setChip(chip === c.id ? null : c.id)}>
+                <ChipIcon id={c.id} />
                 {value ?? c.label} <span className="filter-chip-caret" aria-hidden="true">▾</span>
               </button>
               {chip === c.id && (
@@ -129,6 +130,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <button key={c.id} className="filter-chip" aria-pressed={filters.weather.includes(c.id)} disabled={!wxDay}
             title={wxDay ? `${c.title} (on the hiking day)` : 'Set a hiking day in the calendar first'}
             onClick={() => set('weather', toggle<Condition>(filters.weather, c.id))}>
+            <ChipIcon id={c.id} />
             {c.label}
           </button>
         ))}
@@ -328,6 +330,35 @@ function SortIcon() {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
+    </svg>
+  )
+}
+
+/** Line icons before the filter chips' text, 14 px, in the text colour */
+const CHIP_ICONS: Record<ChipId | Condition, ReactNode> = {
+  // a winding path between two points
+  km: <><circle cx="3.5" cy="12.5" r="1.5" /><circle cx="12.5" cy="3.5" r="1.5" /><path d="M5 12.5h4.5a2 2 0 0 0 0-4h-3a2 2 0 0 1 0-4H11" /></>,
+  time: <><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></>,
+  // a rising line with an arrow
+  ascent: <path d="M2 13l4-4.5 3 2.5 5-6M10.5 5H14v3.5" />,
+  fitness: <path d="M8 13.5S2 10 2 6a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.5-6 7.5z" />,
+  // a peak with a rocky ridge
+  technique: <path d="M1.5 13.5 6 5l2.5 4L10 7l4.5 6.5zM6 5l1 2.5" />,
+  // a map pin
+  station: <><path d="M8 14.5s-4.5-4.2-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.3-4.5 7.5-4.5 7.5z" /><circle cx="8" cy="7" r="1.5" /></>,
+  // a train front
+  travel: <><rect x="3.5" y="2" width="9" height="9.5" rx="2" /><path d="M3.5 7.5h9M6 14.5l1-3M10 14.5l-1-3" /><circle cx="6" cy="9.5" r=".4" /><circle cx="10" cy="9.5" r=".4" /></>,
+  // a house: door to door
+  day: <path d="M2.5 7.5 8 2.5l5.5 5M4 6.5v7h3v-4h2v4h3v-7" />,
+  // a drop, crossed out
+  dry: <><path d="M8 2s-4 4.6-4 7.5a4 4 0 0 0 8 0C12 6.6 8 2 8 2z" /><path d="M2.5 2.5l11 11" /></>,
+  sunny: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></>,
+}
+
+function ChipIcon({ id }: { id: ChipId | Condition }) {
+  return (
+    <svg className="filter-chip-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {CHIP_ICONS[id]}
     </svg>
   )
 }
