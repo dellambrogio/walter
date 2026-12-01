@@ -61,16 +61,20 @@ export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails']
 // Remembered per browser (a viewer convenience, so localStorage is enough)
 const KEY = 'walter.layers'
 
+/** A layer choice from storage or a link, with unknown base maps and overlays dropped; null if unusable */
+export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | null {
+  if (!raw || !BASE_MAPS.some((b) => b.id === raw.base) || !Array.isArray(raw.overlays)) return null
+  return {
+    base: raw.base!,
+    overlays: raw.overlays.filter((o) => OVERLAYS.some((x) => x.id === o)),
+    terrain: raw.terrain === true,
+  }
+}
+
 export function loadLayers(): LayerChoice {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as LayerChoice | null
-    if (saved && BASE_MAPS.some((b) => b.id === saved.base) && Array.isArray(saved.overlays)) {
-      return {
-        base: saved.base,
-        overlays: saved.overlays.filter((o) => OVERLAYS.some((x) => x.id === o)),
-        terrain: saved.terrain === true,
-      }
-    }
+    const saved = cleanLayers(JSON.parse(localStorage.getItem(KEY) ?? 'null') as LayerChoice | null)
+    if (saved) return saved
   } catch {
     // storage blocked or corrupt: use the defaults
   }

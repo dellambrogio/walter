@@ -173,11 +173,45 @@ function Details({
 
       <div className="actions">
         {route.stage_count > 1 && <button onClick={onShowRoute}>Show whole route</button>}
+        <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
         <a href={stage.url} target="_blank" rel="noreferrer">
           schweizmobil.ch ↗
         </a>
       </div>
     </>
+  )
+}
+
+/** Shares the page's link (the stage, the filters, the map view, the layers): the phone's share sheet where there is
+ *  one, else copied to the clipboard */
+function ShareButton({ title }: { title: string }) {
+  const [note, setNote] = useState<string | null>(null)
+  const share = async () => {
+    const url = window.location.href
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: `${title} · Walter`, url })
+      } catch {
+        // cancelled
+      }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setNote('Link copied')
+    } catch {
+      setNote('Copy failed')
+    }
+    window.setTimeout(() => setNote(null), 2000)
+  }
+  return (
+    <button className="share" onClick={share} title="Share a link to this hike, as you see it" aria-label={note ?? 'Share'}>
+      {/* a box with an arrow up out of it */}
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 10V2M5 4.5 8 1.5l3 3M5.5 7H4v7.5h8V7h-1.5" />
+      </svg>
+      {note && <span>{note}</span>}
+    </button>
   )
 }
 

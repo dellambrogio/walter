@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { readCamera, readLayers, writeCamera, writeLayers } from './deeplink'
+
+describe('deep links', () => {
+  it('round-trips the map view, with bearing and tilt only when set', () => {
+    const params = new URLSearchParams()
+    writeCamera({ lon: 7.623456789, lat: 47.261234567, zoom: 11.234, bearing: 0, pitch: 0 }, params)
+    expect(params.get('map')).toBe('11.23/47.26123/7.62346')
+    expect(readCamera(params)).toEqual({ lon: 7.62346, lat: 47.26123, zoom: 11.23, bearing: 0, pitch: 0 })
+    writeCamera({ lon: 8, lat: 46.5, zoom: 13, bearing: -29.6, pitch: 60.2 }, params)
+    expect(params.get('map')).toBe('13/46.5/8/-30/60')
+    expect(readCamera(params)?.pitch).toBe(60)
+  })
+
+  it('ignores a broken map view', () => {
+    for (const map of ['', '12/46', '12/abc/8', '30/46/8', '12/95/8']) expect(readCamera(new URLSearchParams({ map }))).toBeNull()
+  })
+
+  it('round-trips the layers and drops unknown ones', () => {
+    const params = new URLSearchParams()
+    writeLayers({ base: 'light', overlays: ['trails', 'lifts'], terrain: true }, params)
+    expect(params.toString()).toBe('base=light&ov=trails%2Clifts&3d=1')
+    expect(readLayers(params)).toEqual({ base: 'light', overlays: ['trails', 'lifts'], terrain: true })
+    expect(readLayers(new URLSearchParams('base=light&ov=trails,nope'))?.overlays).toEqual(['trails'])
+    expect(readLayers(new URLSearchParams('base=light&ov='))?.overlays).toEqual([])
+    expect(readLayers(new URLSearchParams('base=nope'))).toBeNull()
+    expect(readLayers(new URLSearchParams('stage=1.01'))).toBeNull()
+  })
+})

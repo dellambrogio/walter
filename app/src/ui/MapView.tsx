@@ -8,6 +8,7 @@ import type { StageDetail } from '../data_providers/swissmobility/api'
 import type { WeatherPoints } from '../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from '../layers/common'
+import type { Camera } from './deeplink'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
@@ -35,7 +36,8 @@ type Props = {
   lifts: LiftCollection | null // for the 'lifts' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
-  onView: (bounds: BBox) => void // the visible area, after every move or zoom
+  camera: Camera | null // where to start (a deep link), else all of Switzerland
+  onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget
   planned: PlannedCollection | null // my saved planned hikes, for the 'planned' overlay
@@ -53,11 +55,12 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, photoAt, profileAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
+  const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
   const planningRef = useRef(planning)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
@@ -78,11 +81,14 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     if (!container.current) return
+    const start = startCamera.current
     const map = new maplibregl.Map({
       container: container.current,
       style: SWISSTOPO_STYLE,
-      center: [8.23, 46.8],
-      zoom: 7.3,
+      center: start ? [start.lon, start.lat] : [8.23, 46.8],
+      zoom: start?.zoom ?? 7.3,
+      bearing: start?.bearing ?? 0,
+      pitch: start?.pitch ?? 0,
       attributionControl: false, // the credits are listed behind the dock's info button
       maxPitch: 75,
     })
@@ -134,7 +140,14 @@ export function MapView(props: Props) {
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: 'stage-tip' })
     const reportView = () => {
       const b = map.getBounds()
-      onViewRef.current([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()])
+      const c = map.getCenter()
+      onViewRef.current([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], {
+        lon: c.lng,
+        lat: c.lat,
+        zoom: map.getZoom(),
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+      })
     }
     map.on('load', reportView)
     map.on('moveend', reportView)

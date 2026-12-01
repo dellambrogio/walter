@@ -8,6 +8,7 @@ import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } fr
 import type { Connections } from '../data_providers/sbb/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
+import { readCamera, readLayers, writeCamera, writeLayers, type Camera } from './deeplink'
 import { LayerDock } from './LayerDock'
 import { MapControls } from './MapControls'
 import { matches, readParams, toExpression, writeParams, type Filters } from './filters'
@@ -19,16 +20,20 @@ import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
 import './App.css'
 
-// The selected stage and the filters live in the URL hash (#stage=1.02&km=5-15), so reloads and
-// shared links restore them
+// The selected stage, the whole route, the filters, the map view and the layers live in the URL hash
+// (#stage=1.02&route=1&km=5-15&map=11/46.6/8.1&base=light&ov=trails), so reloads and shared links restore them
 const hashParams = () => new URLSearchParams(window.location.hash.slice(1))
+const LINK = hashParams() // as the page was opened
+const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the stage or the route
 
 function App() {
-  const [filters, setFilters] = useState<Filters>(() => readParams(hashParams()))
+  const [filters, setFilters] = useState<Filters>(() => readParams(LINK))
   const [selected, setSelected] = useState<{ id: string; fly: boolean } | null>(() => {
-    const id = hashParams().get('stage')
-    return id ? { id, fly: true } : null
+    const id = LINK.get('stage')
+    return id ? { id, fly: !LINK_CAMERA && !LINK.get('route') } : null
   })
+  const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
+  const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
   const [stagesError, setStagesError] = useState(false)
   const [stage, setStage] = useState<StageDetail | null>(null)
@@ -49,7 +54,7 @@ function App() {
     observer.observe(dock)
     return () => observer.disconnect()
   }, [])
-  const [layers, setLayers] = useState<LayerChoice>(loadLayers)
+  const [layers, setLayers] = useState<LayerChoice>(() => readLayers(LINK) ?? loadLayers())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
@@ -168,11 +173,14 @@ function App() {
   useEffect(() => {
     const params = new URLSearchParams()
     if (selected) params.set('stage', selected.id)
+    if (routeShown) params.set('route', routeShown)
     writeParams(filters, params)
-    const hash = params.toString().replaceAll('%2C', ',') // keep lists readable: fit=easy,medium
+    if (camera) writeCamera(camera, params)
+    writeLayers(layers, params)
+    const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(window.history.state, '', url.current)
-  }, [selected, filters])
+  }, [selected, routeShown, filters, camera, layers])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones
   useEffect(() => {
     const rewrite = () => window.history.replaceState(window.history.state, '', url.current)
@@ -207,7 +215,10 @@ function App() {
   // Clicking the map doesn't move it; navigating from the panel or the list does
   // A click on the map leaves the view alone, except on a phone (either way up), where the route panel covers much of it
   const selectFromMap = useCallback(
-    (id: string | null) => setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null),
+    (id: string | null) => {
+      setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
+      setRouteShown(null)
+    },
     [],
   )
   const draftKey = (d: Draft) => JSON.stringify([d.name.trim(), d.waypoints])
@@ -276,8 +287,15 @@ function App() {
       stop?.lon != null && stop.lat != null ? [{ name: stop.name, stop: [stop.lon, stop.lat], trail: [lon, lat] }] : []
     return [...walk(planStops.start_stop, line[0]), ...walk(planStops.end_stop, line[line.length - 1])]
   }, [planStops, draftRoute])
-  const selectAndFly = (id: string) => leaveDraft() && setSelected({ id, fly: true })
-  const close = useCallback(() => setSelected(null), [])
+  const selectAndFly = (id: string) => {
+    if (!leaveDraft()) return
+    setSelected({ id, fly: true })
+    setRouteShown(null)
+  }
+  const close = useCallback(() => {
+    setSelected(null)
+    setRouteShown(null)
+  }, [])
   const map = useRef<maplibregl.Map | null>(null)
   const [bearing, setBearing] = useState(0)
   const [credits, setCredits] = useState<string[]>([])
@@ -299,7 +317,22 @@ function App() {
     m.on('sourcedata', update)
   }, [])
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
-  const showRoute = () => current && fetchRoute(current.route.nr).then((route) => setFocus(route.bbox))
+  const showRoute = () => {
+    if (!current) return
+    setRouteShown(current.route.nr)
+    fetchRoute(current.route.nr).then((route) => setFocus(route.bbox))
+  }
+  // A link to a whole route (#route=5): its first stage opened, unless the link names one, and the whole route in view
+  useEffect(() => {
+    const nr = LINK.get('route')
+    if (!nr) return
+    fetchRoute(nr)
+      .then((route) => {
+        if (!LINK.get('stage') && route.stages[0]) setSelected({ id: route.stages[0].id, fly: false })
+        if (!LINK_CAMERA) setFocus(route.bbox)
+      })
+      .catch(() => setRouteShown(null)) // no such route
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
@@ -319,7 +352,11 @@ function App() {
         lifts={lifts}
         weather={weatherPoints}
         weatherDate={weatherDate}
-        onView={setView}
+        camera={LINK_CAMERA}
+        onView={(bounds, view) => {
+          setView(bounds)
+          setCamera(view)
+        }}
         photoAt={current ? photoPoint : null}
         profileAt={profilePoint}
         onSelect={selectFromMap}
