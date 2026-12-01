@@ -569,6 +569,9 @@ button.danger { color: var(--err); }
   .sidebar-cards .results-head .in-view input { width: 20px; height: 20px; }
   .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: 13px; }
   .sidebar-cards .results-head .in-view { min-height: 32px; font-size: 13px; white-space: nowrap; }
+  .sidebar-cards .results-head { flex-wrap: wrap; row-gap: 4px; }
+  .sidebar-cards .results-head p { flex-basis: 100%; } /* the count on a line of its own, the controls below */
+  .sidebar-cards .results-head .sort { margin-left: auto; }
 }
 /* Touch: iOS Safari zooms the page into any text field or select under 16px when it gets focus */
 @media (hover: none) and (pointer: coarse) {
