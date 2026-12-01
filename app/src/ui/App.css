@@ -372,6 +372,7 @@ a { color: inherit; }
 .dock-item.off .dock-icon { filter: grayscale(1); opacity: 0.5; }
 .dock-dot { width: 4px; height: 4px; border-radius: 50%; }
 .dock-dot.on { background: var(--fg); }
+@media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
 .dock-item[data-tip]:hover::after {
   content: attr(data-tip);
   position: absolute;
@@ -386,6 +387,7 @@ a { color: inherit; }
   background: var(--panel);
   box-shadow: var(--shadow);
   pointer-events: none;
+}
 }
 .dock-item[aria-expanded='true']::after { display: none; }
 /* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
