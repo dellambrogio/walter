@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { fetchConnections } from '../data_providers/sbb/api'
 import { formatHours } from './format'
 import type { StageDetail } from '../data_providers/swissmobility/api'
@@ -26,8 +26,30 @@ type Props = {
 }
 
 export function RoutePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay }: Props) {
+  // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
+  const [peek, setPeek] = useState(false)
+  const [peekFor, setPeekFor] = useState(stage?.id)
+  if (stage?.id !== peekFor) {
+    setPeekFor(stage?.id)
+    setPeek(false)
+  }
+  const dragY = useRef<number | null>(null)
   return (
-    <aside className="panel" aria-live="polite">
+    <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
+      <button
+        className="sheet-handle"
+        aria-label={peek ? 'Show details' : 'Show more map'}
+        aria-expanded={!peek}
+        onPointerDown={(e) => (dragY.current = e.clientY)}
+        onClick={(e) => {
+          // a swipe sets the state by its direction, a tap toggles it
+          const dy = dragY.current === null ? 0 : e.clientY - dragY.current
+          dragY.current = null
+          const next = dy > 20 ? true : dy < -20 ? false : !peek
+          if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 }) // the peek shows the name, not where the sheet was scrolled to
+          setPeek(next)
+        }}
+      />
       <button className="close" onClick={onClose} aria-label="Close details">
         ×
       </button>

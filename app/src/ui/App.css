@@ -178,6 +178,16 @@ a { color: inherit; }
 @media (max-width: 720px) {
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; border-radius: 14px 14px 0 0; }
 }
+/* The bottom sheet's handle (phone only): tap or swipe to fold the sheet down to a peek and back */
+.sheet-handle { display: none; }
+@media (max-width: 720px) {
+  .panel { transition: max-height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet-handle { display: block; position: sticky; top: -16px; z-index: 3; width: calc(100% + 36px); height: 24px; margin: -16px -18px 0; padding: 0; border: none; border-radius: 0; background: var(--panel); touch-action: none; }
+  .sheet-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--border); }
+  .sheet-handle:hover { background: var(--panel); }
+  .panel.peek { max-height: 150px; overflow: hidden; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 .panel .close {
   position: sticky;
   top: 0;
