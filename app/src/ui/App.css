@@ -522,4 +522,7 @@ button.danger { color: var(--err); }
 /* Scale bar bottom right, just left of the navigation buttons */
 .maplibregl-ctrl-bottom-right { right: 60px; bottom: 12px; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
-@media (max-width: 720px) { .maplibregl-ctrl-bottom-right { bottom: 72px; } }
+@media (max-width: 720px) {
+  .maplibregl-ctrl-bottom-right { bottom: 72px; }
+  body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; } /* the bottom sheet covers its place */
+}

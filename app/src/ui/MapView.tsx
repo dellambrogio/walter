@@ -291,7 +291,11 @@ export function MapView(props: Props) {
     if (!map || !focus) return
     // Leave room for the details panel: right on desktop, bottom on phone
     const wide = window.innerWidth > 720
-    const padding = wide ? { top: 60, bottom: 60, left: 60, right: 380 } : { top: 60, bottom: 360, left: 30, right: 30 }
+    // phone: below the search box and filter chips (~140 px), above the bottom sheet (55vh, .panel in App.css)
+    const h = window.innerHeight
+    const padding = wide
+      ? { top: 60, bottom: 60, left: 60, right: 380 }
+      : { top: Math.min(150, h * 0.18), bottom: Math.round(h * 0.55) + 20, left: 30, right: 30 }
     map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
   }, [focus])
 
