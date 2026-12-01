@@ -92,7 +92,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <span className="brand-icon" aria-hidden="true">{visible ? '‹' : '☰'}</span>
           Walter
         </button>
-        <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places"
+        <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places" enterKeyHint="search"
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /* phone: Search on the keyboard puts it away to show the results */
           value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
       </div>
 
