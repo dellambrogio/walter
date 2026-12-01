@@ -8,7 +8,11 @@ import { hhmm } from './clock'
 import type { LonLat } from '../swisstopo/geo'
 
 const API = 'https://transport.opendata.ch/v1'
-const SBB = 'https://www.sbb.ch/en/buying/pages/fahrplan/fahrplan.xhtml'
+// The sbb.ch timetable, as SBB's deep-linking guide describes it (company.sbb.ch, "Deep Linking SBB Fahrplan"):
+// stops by timetable id, values as JSON. The old fahrplan.xhtml?von=&nach= links still open on a computer, but
+// not on a phone (the mobile site and the SBB app don't read them), so they're only the fallback without ids.
+const SBB = 'https://www.sbb.ch/en'
+const SBB_OLD = 'https://www.sbb.ch/en/buying/pages/fahrplan/fahrplan.xhtml'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
@@ -114,11 +118,16 @@ export function toTrip(connection: Json): Trip | null {
   }
 }
 
-async function search(from: string, to: string, date: string, at: string, signal?: AbortSignal): Promise<Trip[]> {
+type Place = { id: string | null; name: string }
+type Search = { trips: Trip[]; from: Place | null; to: Place | null }
+
+/** The trips, and both ends as the timetable understood them (with their ids, for the sbb.ch link) */
+async function search(from: string, to: string, date: string, at: string, signal?: AbortSignal): Promise<Search> {
   const body = await get('connections', { from, to, date, time: at, isArrivalTime: 0, limit: OPTIONS }, signal)
   const trips = (body.connections ?? []).map(toTrip).filter((t: Trip | null): t is Trip => t !== null)
+  const place = (p: Json): Place | null => (p?.name ? { id: p.id ?? null, name: p.name } : null)
   // Late searches run into the night: a trip leaving after midnight is no way home from a day hike
-  return trips.filter((t: Trip) => t.depart.slice(0, 10) === date)
+  return { trips: trips.filter((t: Trip) => t.depart.slice(0, 10) === date), from: place(body.from), to: place(body.to) }
 }
 
 /**
@@ -133,10 +142,17 @@ export function finishTime(out: Trip[], timeH: number, start: Stop | null, end: 
   return hhmm(arrival + walks + Math.floor(timeH * 60) + pauseMin)
 }
 
-function sbbLink(from: string, to: string, date: string, at: string): string {
+/** The same search on sbb.ch, departing at `at`: by stop ids when both are known, else the old link by name */
+export function sbbLink(from: Place, to: Place, date: string, at: string): string {
+  if (from.id && to.id) {
+    const stop = (p: Place) => ({ value: p.id, type: 'ID', label: p.name })
+    const params: Record<string, unknown> = { stops: [stop(from), stop(to)], date, time: at, moment: 'DEPARTURE' }
+    const query = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(JSON.stringify(v))}`)
+    return `${SBB}?${query.join('&')}`
+  }
   const [y, m, d] = date.split('-')
-  const params = new URLSearchParams({ von: from, nach: to, datum: `${d}.${m}.${y}`, zeit: at, an: 'false', suche: 'true' })
-  return `${SBB}?${params}`
+  const params = new URLSearchParams({ von: from.name, nach: to.name, datum: `${d}.${m}.${y}`, zeit: at, an: 'false', suche: 'true' })
+  return `${SBB_OLD}?${params}`
 }
 
 /** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`. */
@@ -152,9 +168,13 @@ export async function dayConnections(
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
   const [startStop, endStop] = await Promise.all([nearestStop(start, signal), nearestStop(end, signal)])
-  const out = startStop ? await search(station.name, startStop.id, date, departure, signal) : []
+  const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
+  const out = there?.trips ?? []
   const ready = backAfter ?? finishTime(out, timeH, startStop, endStop, pauseMin)
-  const back = endStop ? await search(endStop.id, station.name, date, ready, signal) : []
+  const home = endStop ? await search(endStop.id, station.name, date, ready, signal) : null
+  const back = home?.trips ?? []
+  // The start station's id comes from the search (the settings keep only its name)
+  const origin: Place = { id: there?.from?.id ?? home?.to?.id ?? null, name: station.name }
   return {
     date,
     origin: station.name,
@@ -163,7 +183,7 @@ export async function dayConnections(
     out,
     back,
     back_after: ready,
-    sbb_out: startStop ? sbbLink(station.name, startStop.name, date, departure) : null,
-    sbb_back: endStop ? sbbLink(endStop.name, station.name, date, ready) : null,
+    sbb_out: startStop ? sbbLink(origin, startStop, date, departure) : null,
+    sbb_back: endStop ? sbbLink(endStop, origin, date, ready) : null,
   }
 }

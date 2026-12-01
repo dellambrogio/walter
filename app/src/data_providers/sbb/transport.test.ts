@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Stop, Trip } from './types'
-import { dayConnections, finishTime, toLeg } from './transport'
+import { dayConnections, finishTime, sbbLink, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -50,7 +50,10 @@ describe('day connections', () => {
       }
       const from = url.searchParams.get('from')
       const out = from === 'Bern'
+      const bern = { id: '8507000', name: 'Bern' }
       return Response.json({
+        from: out ? bern : { id: '8507390', name: 'Grindelwald' },
+        to: out ? { id: '8507492', name: 'Lauterbrunnen' } : bern,
         connections: [
           {
             from: { departure: out ? '1969-07-20T08:04:00+0100' : '1969-07-20T17:30:00+0100' },
@@ -69,7 +72,22 @@ describe('day connections', () => {
     expect(result.out).toHaveLength(1) // the one after midnight is dropped
     expect(result.out[0].depart).toBe('1969-07-20T08:04:00+01:00')
     expect(result.back_after).toBe('16:16') // 09:40 + 3 + 3 min walks + 6 h + 30 min
-    expect(result.sbb_out).toContain('von=Bern&nach=Lauterbrunnen&datum=20.07.1969&zeit=08%3A00')
+    // sbb.ch by stop ids, values as JSON: what the mobile site and the SBB app open
+    const link = new URL(result.sbb_out!)
+    expect(link.origin + link.pathname).toBe('https://www.sbb.ch/en')
+    expect(JSON.parse(link.searchParams.get('stops')!)).toEqual([
+      { value: '8507000', type: 'ID', label: 'Bern' },
+      { value: '8507492', type: 'ID', label: 'Lauterbrunnen' },
+    ])
+    expect(link.searchParams.get('date')).toBe('"1969-07-20"')
+    expect(link.searchParams.get('time')).toBe('"08:00"')
+    expect(link.searchParams.get('moment')).toBe('"DEPARTURE"')
+    expect(new URL(result.sbb_back!).searchParams.get('time')).toBe('"16:16"')
     expect(asked).toContain('/v1/connections Bern')
+  })
+
+  it('falls back to the old sbb.ch link by name without stop ids', () => {
+    const link = sbbLink({ id: null, name: 'Bern' }, { id: '8507492', name: 'Lauterbrunnen' }, '1969-07-20', '08:00')
+    expect(link).toContain('fahrplan.xhtml?von=Bern&nach=Lauterbrunnen&datum=20.07.1969&zeit=08%3A00')
   })
 })

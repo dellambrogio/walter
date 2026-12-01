@@ -6,7 +6,9 @@ from the visitor's start station (winter timetable, closed lifts and rail replac
 **Source:** [transport.opendata.ch](https://transport.opendata.ch), asked live by the browser. It serves the
 Swiss timetable (SBB and all other operators). Only stop names, the start station and public trail-end
 coordinates are sent. Answers are cached for 5 minutes. Each result also has a link to the same search on
-sbb.ch, to buy a ticket.
+sbb.ch, to buy a ticket: `https://www.sbb.ch/en?stops=[…]&date=…&time=…&moment=DEPARTURE` with the stops by
+timetable id, as in SBB's deep-linking guide, so it opens on a phone and in the SBB app too (the old
+`fahrplan.xhtml?von=&nach=` link only works on a computer and is kept as the fallback when an id is missing).
 
 The personal bundle can also hold precomputed travel times per stage (`personal/travel.json`, computed with
 OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` format.
