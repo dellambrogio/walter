@@ -473,7 +473,10 @@ a { color: inherit; }
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
   /* the dock takes the full width: navigation and the scale bar ride above it */
   .map-dock { bottom: calc(72px + var(--safe-b)); }
-  .dock-item { width: 36px; }
+  .layer-dock { gap: 2px; }
+  .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
+  .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 0; max-width: 44px; width: auto; } /* share the dock's width: fits any phone */
+  .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
     .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
 }
 
