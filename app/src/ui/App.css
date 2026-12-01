@@ -70,7 +70,13 @@ a { color: inherit; }
 .filter-clear { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
-@media (max-width: 720px) { .filter-row { position: static; max-width: none; flex-wrap: nowrap; overflow-x: auto; } }
+/* Phone: one row of chips under the search box that scrolls sideways (no scrollbar, room for the shadows);
+   the popovers are fixed under it at full width, since the scrolling row would clip them */
+@media (max-width: 720px) {
+  .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-popover { position: fixed; top: 92px; left: 12px; right: 12px; width: auto; box-sizing: border-box; }
+}
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: 13px; background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
 .chip:disabled { opacity: 0.4; cursor: default; }
