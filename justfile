@@ -91,6 +91,10 @@ typecheck:
 load-schweizmobil: db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py
 
+# Load the snowshoe and winter hiking trails (geo.admin, downloaded into data/ref when missing) as one-stage routes
+load-winter: db-up
+    .venv/bin/python data/preprocessing/load_winter.py
+
 # Download the swissTLM3D roads/paths and lifts (~530 MB; only TLM_STRASSE and TLM_UEBRIGE_BAHN from the national zip)
 download-tlm:
     .venv/bin/python data/preprocessing/download_tlm_strassen.py

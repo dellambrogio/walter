@@ -150,7 +150,7 @@ export function readParams(params: URLSearchParams): Filters {
     const raw = params.get(name)
     return raw === null ? null : (raw.split(',').filter((v) => (allowed as readonly string[]).includes(v)) as T[])
   }
-  f.levels = list(PARAM.levels, ['national', 'regional', 'local', 'handicap'] as const) ?? f.levels
+  f.levels = list(PARAM.levels, ['national', 'regional', 'local', 'handicap', 'snowshoe', 'winter'] as const) ?? f.levels
   f.fitness = list(PARAM.fitness, GRADES) ?? f.fitness
   f.technique = list(PARAM.technique, GRADES) ?? f.technique
   f.weather = list(PARAM.weather, CONDITIONS.map((c) => c.id)) ?? f.weather

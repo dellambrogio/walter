@@ -5,8 +5,11 @@ import type { DayTravel } from '../sbb/types'
 import type { BBox, Profile, XY } from '../swisstopo/types'
 import type { StagePoint } from '../meteoswiss/types'
 
-/** Route network: national, regional and local routes, and the barrier-free ones */
-export type Level = 'national' | 'regional' | 'local' | 'handicap'
+/**
+ * Route network: national, regional and local routes and the accessible (barrier-free) ones (summer), and the snowshoe and
+ * winter hiking trails, each a route with one stage
+ */
+export type Level = 'national' | 'regional' | 'local' | 'handicap' | 'snowshoe' | 'winter'
 /** SchweizMobil's ratings for fitness and technique */
 export type Grade = 'easy' | 'medium' | 'difficult'
 
@@ -51,9 +54,10 @@ export type StageDetail = StageRef & {
   time_back_h: number
   fitness: Grade
   technique: Grade
-  /** The stage on schweizmobil.ch */
-  url: string
-  route: { nr: string; name: string; level: Level; stage_count: number; url: string }
+  /** The stage on schweizmobil.ch; null for a cantonal winter trail, which has no page there */
+  url: string | null
+  /** `number`: the one to show (a cantonal winter trail may have none); `nr` is the id */
+  route: { nr: string; number: string | null; name: string; level: Level; stage_count: number; url: string | null }
   prev: StageRef | null
   next: StageRef | null
   bbox: BBox
@@ -72,6 +76,7 @@ export type StageDetail = StageRef & {
 /** A route with its stages in order */
 export type RouteDetail = {
   nr: string
+  number: string | null
   name: string
   level: Level
   km: number

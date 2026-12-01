@@ -43,65 +43,73 @@ def profile(xyz: np.ndarray) -> list[int]:
     return [round(z) for z in np.interp(np.append(samples, dist[-1]), dist, xyz[:, 2])]
 
 
-routes = gpd.read_file(SRC, layer="Route", ignore_geometry=True)
-routes = routes[routes["Abwicklung"] != "Rückweg"]
-stages = gpd.read_file(SRC, layer="Etappe")
-stages = stages[stages["Abwicklung"] != "Rückweg"]
-assert routes["NrR"].is_unique and not stages.duplicated(["NrR", "NrEtappe"]).any()
-routes = routes.set_index("NrR")
-stage_count = stages.groupby("NrR").size().to_dict()
+def main() -> None:
+    routes = gpd.read_file(SRC, layer="Route", ignore_geometry=True)
+    routes = routes[routes["Abwicklung"] != "Rückweg"]
+    stages = gpd.read_file(SRC, layer="Etappe")
+    stages = stages[stages["Abwicklung"] != "Rückweg"]
+    assert routes["NrR"].is_unique and not stages.duplicated(["NrR", "NrEtappe"]).any()
+    routes = routes.set_index("NrR")
+    stage_count = stages.groupby("NrR").size().to_dict()
 
-route_rows = [
-    (
-        nr,
-        r.NameR,
-        r.Typ_TR,
-        r.AOrt,
-        r.ZOrt,
-        r.LaengeR,
-        r.HoeheAufR,
-        r.HoeheAbR,
-        r.KonditionR,
-        r.TechnikR,
-        stage_count[nr],
-    )
-    for nr, r in routes.iterrows()
-]
-stage_rows, profile_rows = [], []
-for s in stages.itertuples():
-    route = routes.loc[s.NrR]
-    stage_id = f"{s.NrR}.{s.NrEtappe:02d}"
-    xyz = join_parts(cast(BaseGeometry, s.geometry))  # itertuples() rows carry no column types
-    line = shapely.LineString(xyz[:, :2])
-    stage_rows.append(
+    route_rows = [
         (
-            stage_id,
-            s.NrR,
-            s.NrEtappe,
-            route.Typ_TR,
-            route.NameR,
-            s.NameS,
-            s.NameZ,
-            s.DistanzE,
-            s.HoeheAufE,
-            s.HoeheAbE,
-            s.ZeitStZiE,
-            s.ZeitZiStE,
-            s.KonditionE,
-            s.TechnikE,
-            line.wkb,
+            nr,
+            r.NameR,
+            r.Typ_TR,
+            r.AOrt,
+            r.ZOrt,
+            r.LaengeR,
+            r.HoeheAufR,
+            r.HoeheAbR,
+            r.KonditionR,
+            r.TechnikR,
+            stage_count[nr],
         )
-    )
-    profile_rows.append((stage_id, PROFILE_STEP_M, json.dumps(profile(xyz))))
+        for nr, r in routes.iterrows()
+    ]
+    stage_rows, profile_rows = [], []
+    for s in stages.itertuples():
+        route = routes.loc[s.NrR]
+        stage_id = f"{s.NrR}.{s.NrEtappe:02d}"
+        xyz = join_parts(cast(BaseGeometry, s.geometry))  # itertuples() rows carry no column types
+        line = shapely.LineString(xyz[:, :2])
+        stage_rows.append(
+            (
+                stage_id,
+                s.NrR,
+                s.NrEtappe,
+                route.Typ_TR,
+                route.NameR,
+                s.NameS,
+                s.NameZ,
+                s.DistanzE,
+                s.HoeheAufE,
+                s.HoeheAbE,
+                s.ZeitStZiE,
+                s.ZeitZiStE,
+                s.KonditionE,
+                s.TechnikE,
+                line.wkb,
+            )
+        )
+        profile_rows.append((stage_id, PROFILE_STEP_M, json.dumps(profile(xyz))))
 
-with psycopg.connect(DB) as conn, conn.cursor() as cur:
-    cur.execute("TRUNCATE sm_route CASCADE")
-    cur.executemany("INSERT INTO sm_route VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", route_rows)
-    cur.executemany(
-        "INSERT INTO sm_stage VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-        " ST_SetSRID(ST_GeomFromWKB(%s), 2056))",
-        stage_rows,
-    )
-    cur.executemany("INSERT INTO sm_stage_profile VALUES (%s, %s, %s)", profile_rows)
+    with psycopg.connect(DB) as conn, conn.cursor() as cur:
+        # Only the summer routes: the winter trails (load_winter.py) stay
+        cur.execute("DELETE FROM sm_route WHERE level NOT IN ('snowshoe', 'winter')")
+        cur.executemany(
+            "INSERT INTO sm_route VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", route_rows
+        )
+        cur.executemany(
+            "INSERT INTO sm_stage VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
+            " ST_SetSRID(ST_GeomFromWKB(%s), 2056))",
+            stage_rows,
+        )
+        cur.executemany("INSERT INTO sm_stage_profile VALUES (%s, %s, %s)", profile_rows)
 
-print(f"{len(route_rows)} routes, {len(stage_rows)} stages loaded into {DB.rsplit('@', 1)[-1]}")
+    print(f"{len(route_rows)} routes, {len(stage_rows)} stages loaded into {DB.rsplit('@', 1)[-1]}")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,19 +4,22 @@
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
--- SchweizMobil (Wanderland), data/preprocessing/load_schweizmobil.py. LV95 (EPSG:2056): lengths in metres.
+-- SchweizMobil (Wanderland), data/preprocessing/load_schweizmobil.py, and the snowshoe and winter hiking
+-- trails, data/preprocessing/load_winter.py (one stage each). LV95 (EPSG:2056): lengths in metres.
 CREATE TABLE IF NOT EXISTS sm_route (
-    nr varchar PRIMARY KEY,  -- NrR, unique across levels
+    nr varchar PRIMARY KEY,  -- NrR, unique across levels; winter trails: S / W + their NrR_ID
     name varchar NOT NULL,
-    level varchar NOT NULL,  -- national / regional / local / handicap (barrier-free)
+    level varchar NOT NULL,  -- national / regional / local / handicap (barrier-free) / snowshoe / winter
     from_name varchar NOT NULL,
     to_name varchar NOT NULL,
-    km integer NOT NULL,
+    km double precision NOT NULL,
     ascent integer NOT NULL,
     descent integer NOT NULL,
     fitness varchar NOT NULL,  -- easy / medium / difficult
     technique varchar NOT NULL,
-    stage_count integer NOT NULL
+    stage_count integer NOT NULL,
+    number varchar,  -- the route number to show; NULL: nr (summer), or none (a cantonal winter trail)
+    url varchar  -- its page on schweizmobil.ch; NULL: the Wanderland pattern (summer), or none (cantonal)
 );
 
 -- One hike: a stage (Etappe) of a route; exported as vector tiles (data/export/martin.yaml)
@@ -28,7 +31,7 @@ CREATE TABLE IF NOT EXISTS sm_stage (
     route_name varchar NOT NULL,
     from_name varchar NOT NULL,
     to_name varchar NOT NULL,
-    km integer NOT NULL,
+    km double precision NOT NULL,
     ascent integer NOT NULL,
     descent integer NOT NULL,
     time_h double precision NOT NULL,

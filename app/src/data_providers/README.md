@@ -10,7 +10,7 @@ connections need the stage and the start station (`../storage`).
 
 | Folder | Source | What comes out | How it gets here |
 |---|---|---|---|
-| [`swissmobility/`](swissmobility/README.md) | SchweizMobil (Wanderland Schweiz) | routes, stages, stage tiles | prepared at build time into the static bundle |
+| [`swissmobility/`](swissmobility/README.md) | SchweizMobil (Wanderland Schweiz; snowshoe and winter hiking trails) | routes, stages, stage tiles | prepared at build time into the static bundle |
 | [`swisstopo/`](swisstopo/README.md) | swisstopo (swissTLM3D) | coordinates, trail routing, lifts | trails and lifts in the static bundle; routing runs in the browser |
 | [`sbb/`](sbb/README.md) | Swiss public transport timetable | stops, live connections | asked live from transport.opendata.ch |
 | [`opentransportdata/`](opentransportdata/README.md) | Open Journey Planner (opentransportdata.swiss) | the line of a picked connection, along the rails and roads | asked live (needs an [API key](https://api-manager.opentransportdata.swiss), in the build) |

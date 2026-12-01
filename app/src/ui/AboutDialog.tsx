@@ -4,7 +4,7 @@ import { FEATURES } from './features'
 type Source = { name: string; url: string; what: string; photos?: boolean }
 
 const SOURCES: Source[] = [
-  { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes' },
+  { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails' },
   { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts' },
   { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },

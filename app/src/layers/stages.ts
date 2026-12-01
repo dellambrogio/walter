@@ -1,11 +1,12 @@
-// The SchweizMobil stages: always on, coloured by level (national, regional, local; barrier-free dashed),
+// The SchweizMobil stages: always on, coloured by level (national, regional, local; accessible dashed; the
+// snowshoe and winter hiking trails violet, winter hiking dashed),
 // the selected stage outlined and its whole route as a soft halo. Hover shows a tooltip, click selects.
 
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
 import { formatHours } from '../ui/format'
 import { STAGE_TILES } from '../data_providers/swissmobility/api'
-import { LEVELS } from '../ui/levels'
+import { DASHED, LEVELS, WINTER } from '../ui/levels'
 import { INK, ROUND, tip, type LayerContext } from './common'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
@@ -16,6 +17,8 @@ const SOURCE_LAYER = 'sm_stage' // table name, kept as the layer name by martin-
 /** The lowest stage layer: the other overlays go under it, so the stages stay clickable */
 export const STAGES_BOTTOM = 'route-halo'
 const HIT = 'stages-hit'
+const isDashed: ExpressionSpecification = ['in', ['get', 'level'], ['literal', DASHED]]
+const solid: ExpressionSpecification = ['!', isDashed]
 
 const levelColor: ExpressionSpecification = [
   'match',
@@ -64,21 +67,21 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     {
       ...line,
       id: 'stages-casing',
-      filter: ['!=', ['get', 'level'], 'handicap'],
+      filter: solid,
       layout: round,
       paint: { 'line-color': '#ffffff', 'line-opacity': 0.9, 'line-width': width(3.5, 6, 2) },
     },
     {
       ...line,
       id: 'stages',
-      filter: ['!=', ['get', 'level'], 'handicap'],
+      filter: solid,
       layout: round,
       paint: { 'line-color': levelColor, 'line-width': width(1.5, 4, 2) },
     },
     {
       ...line,
-      id: 'stages-handicap',
-      filter: ['==', ['get', 'level'], 'handicap'],
+      id: 'stages-dashed',
+      filter: isDashed,
       paint: { 'line-color': levelColor, 'line-width': width(1.5, 3, 1.5), 'line-dasharray': [2, 1.5] },
     },
     {
@@ -136,9 +139,9 @@ export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map
 
 /** Which stages show (the route halo and the selected stage stay visible regardless) */
 export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification) {
-  map.setFilter('stages-casing', ['all', ['!=', ['get', 'level'], 'handicap'], filter])
-  map.setFilter('stages', ['all', ['!=', ['get', 'level'], 'handicap'], filter])
-  map.setFilter('stages-handicap', ['all', ['==', ['get', 'level'], 'handicap'], filter])
+  map.setFilter('stages-casing', ['all', solid, filter])
+  map.setFilter('stages', ['all', solid, filter])
+  map.setFilter('stages-dashed', ['all', isDashed, filter])
   map.setFilter(HIT, filter)
 }
 
@@ -160,12 +163,13 @@ export function highlightStage(map: maplibregl.Map, id: string) {
 
 /** Several stages can share a trail: prefer the highest level. */
 function topFeature(features: MapGeoJSONFeature[] | undefined): MapGeoJSONFeature | undefined {
-  const rank = { national: 0, regional: 1, local: 2, handicap: 3 } as Record<string, number>
+  const rank = { national: 0, regional: 1, local: 2, handicap: 3, snowshoe: 4, winter: 5 } as Record<string, number>
   return features?.slice().sort((a, b) => rank[a.properties.level] - rank[b.properties.level])[0]
 }
 
 function tooltip(p: Record<string, string | number>): HTMLElement {
   const title = Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)
   const stats = `${p.km} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`
-  return tip(title, `${p.from_name} → ${p.to_name}`, stats)
+  const winter = LEVELS.find((l) => l.id === p.level && WINTER.includes(l.id))
+  return tip(title, ...(winter ? [`${winter.label} trail`] : []), `${p.from_name} → ${p.to_name}`, stats)
 }

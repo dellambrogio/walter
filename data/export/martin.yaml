@@ -18,7 +18,7 @@ postgres:
         route_name: varchar
         from_name: varchar
         to_name: varchar
-        km: int4
+        km: float8
         ascent: int4
         descent: int4
         time_h: float8

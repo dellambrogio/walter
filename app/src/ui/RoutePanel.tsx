@@ -5,7 +5,7 @@ import { formatHours } from './format'
 import type { StageDetail } from '../data_providers/swissmobility/api'
 import type { Weather } from '../data_providers/meteoswiss/api'
 import { ElevationProfile } from './ElevationProfile'
-import { levelColor, levelLabel } from './levels'
+import { levelColor, levelLabel, WINTER } from './levels'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { WeatherSection } from './WeatherSection'
@@ -91,7 +91,8 @@ function Details({
     <>
       <p className="eyebrow">
         <span className="swatch" style={{ background: color }} />
-        {levelLabel(route.level)} route {route.nr}
+        {WINTER.includes(route.level) ? `${levelLabel(route.level)} trail` : `${levelLabel(route.level)} route`}
+        {route.number && ` ${route.number}`}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
       </p>
       {route.stage_count > 1 && (
@@ -177,9 +178,11 @@ function Details({
 
       <div className="actions">
         <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
-        <a href={stage.url} target="_blank" rel="noreferrer">
-          schweizmobil.ch ↗
-        </a>
+        {stage.url && (
+          <a href={stage.url} target="_blank" rel="noreferrer">
+            schweizmobil.ch ↗
+          </a>
+        )}
       </div>
     </>
   )

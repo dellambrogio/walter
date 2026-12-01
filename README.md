@@ -17,15 +17,16 @@ distance, time, ascent and difficulty, with the weather and the train connection
   technique, and the distance and journey from your start station; the results list opens below the search.
 - **A hike's details** (right): stats, elevation profile, the MeteoSwiss forecast for the coming days, the
   connections there and back on the hiking day, and a plan of the whole day.
-- **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level, weather, hiking
-  trails, public transport stops, lifts, settings and map credits.
+- **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level (also the snowshoe
+  and winter hiking trails, off by default), weather, hiking trails, public transport stops, lifts, settings
+  and map credits.
 - **2D / 3D** and zoom (bottom right).
 
 ## How it runs
 
 A static site with no server of its own, on GitHub Pages. Everything runs in the browser: the hike list and
-filters, the weather per stage. Connections (transport.opendata.ch) and photos (Wikimedia Commons) are asked
-by the browser. The start station stays in the visitor's browser.
+filters, the weather per stage. Connections (transport.opendata.ch), the trip's line (Open Journey Planner on
+opentransportdata.swiss) and photos (Wikimedia Commons) are asked by the browser. The start station stays in the visitor's browser.
 
 ```
 your machine                         GitHub                                browser
@@ -64,6 +65,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/ingest/swisstopo_tours.py` | swisstopo app GPX exports, `data/raw/swisstopo/` | `data/processed/swisstopo_tours.geojson` |
 | `data/preprocessing/schweizmobil_routes.py` | `data/ref/wanderland_2056.gpkg` (geo.admin STAC, `ch.astra.wanderland`) | `data/processed/schweizmobil_routes.geojson` |
 | `data/preprocessing/load_schweizmobil.py` (`just load-schweizmobil`) | `data/ref/wanderland_2056.gpkg` | PostGIS tables `sm_route`, `sm_stage`, `sm_stage_profile` |
+| `data/preprocessing/load_winter.py` (`just load-winter`) | `data/ref/{schneeschuhwanderwege,winterwanderwege}_2056.gpkg` (geo.admin STAC, `ch.astra.schneeschuhwanderwege`, `ch.astra.winterwanderwege`; downloaded when missing) | the same tables: each snowshoe or winter hiking trail as a route with one stage |
 | `data/preprocessing/download_tlm_strassen.py` (`just download-tlm`) | geo.admin STAC, `ch.swisstopo.swisstlm3d` (shapefile zip) | `data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.*`, only the roads and paths layer |
 | `data/preprocessing/load_trails.py` (`just load-trails`) | `data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.shp` | PostGIS tables `trail_vertex`, `trail_edge`: the hiking trails as a routing graph, for drawing planned hikes |
 | `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | `data/ref/otp/graph/gtfs.zip`, trimmed to the reference weekend, and the OTP graph |
@@ -96,6 +98,26 @@ its token (not the hash) into `.secrets/opentransportdata.swiss` (git-ignored) o
 add it as the repository secret `OJP_API_KEY`. `vite.config.ts` puts it into the build. Requests send it as
 `Authorization: Bearer <key>`. Unlike the MySwitzerland key, the browser calls the API with it, so it is in the
 public bundle. Without it the app works the same, just without the line.
+
+### Secrets
+
+| Key | Local file (git-ignored) | Environment | GitHub repository secret | Used | Public? |
+|---|---|---|---|---|---|
+| MySwitzerland | `.secrets/developer.myswitzerland.io` | `MYSWITZERLAND_API_KEY` | none (the data is built locally) | `just export-static` | no |
+| Open Journey Planner | `.secrets/opentransportdata.swiss` | `OJP_API_KEY` | `OJP_API_KEY` | `vite build` / `just dev` | yes, in the site's JavaScript |
+
+The environment variable wins over the file. The deploy workflow (`.github/workflows/deploy.yml`) passes the
+repository secret `OJP_API_KEY` to the build. To set it, or to replace it after a new key (a key that leaked
+or was revoked on api-manager.opentransportdata.swiss), from the local file:
+
+```bash
+tr -d ' \n\r' < .secrets/opentransportdata.swiss | gh secret set OJP_API_KEY
+gh workflow run deploy.yml   # rebuild the site with it
+```
+
+The OJP key is public by design: the browser sends it with every trip request, so anyone can read it from the
+site. It's a free key for open data, limited by the API's quotas; if it gets misused, revoke it and set a new
+one as above. Without the secret the site still deploys, just without the trip line.
 
 ## Repo layout
 
@@ -133,5 +155,6 @@ start station stay in their browser; only the station name and stop ids go to tr
   with a link to the stage. Their photos keep their own copyright: only those with a copyright holder are shown,
   credited; photos without copyright information are left out, as the terms require.
 - swisstopo base maps, swissTLM3D and swissALTI3D: open government data, attribution "© swisstopo".
-- SchweizMobil routes (`ch.astra.wanderland`) via geo.admin.ch: open use, source must be given,
-  attribution "© FEDRO / SchweizMobil".
+- SchweizMobil routes (`ch.astra.wanderland`) and the snowshoe and winter hiking trails
+  (`ch.astra.schneeschuhwanderwege`, `ch.astra.winterwanderwege`, SchweizMobil's and the cantons') via
+  geo.admin.ch: open use, source must be given, attribution "© FEDRO / SchweizMobil".

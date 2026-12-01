@@ -110,7 +110,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           <Popover title={HIKES}>
             <div className="tiles">
               {LEVELS.map((l) => (
-                <TileButton key={l.id} checked={levels.includes(l.id)} label={l.label} onClick={() => onLevels(toggle(levels, l.id))}>
+                <TileButton key={l.id} checked={levels.includes(l.id)} label={l.short ?? l.label} onClick={() => onLevels(toggle(levels, l.id))}>
                   <span className="tile tile-line">
                     <svg viewBox="0 0 48 48" aria-hidden="true">
                       <path d="M6 38 C16 34 14 22 24 20 S36 14 42 8" fill="none" stroke={l.color} strokeWidth="5" strokeLinecap="round"

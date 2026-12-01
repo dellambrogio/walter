@@ -51,6 +51,7 @@ PMTILES = "protomaps/go-pmtiles:v1.31.2"
 SWISS_BBOX = "5.9,45.8,10.6,47.9"
 
 SCHWEIZMOBIL = "https://schweizmobil.ch/de/wanderland"
+WINTER = ("snowshoe", "winter")  # the levels of the snowshoe and winter hiking trails (load_winter.py)
 METEO_POINTS = (
     "https://data.geo.admin.ch/ch.meteoschweiz.ogd-local-forecasting/ogd-local-forecasting_meta_point.csv"
 )
@@ -63,6 +64,8 @@ LINE_TOLERANCE_M = 5  # stage line simplification for the photo distances
 ATTRIBUTION = """# Data sources
 
 - Stages and routes: SchweizMobil (`ch.astra.wanderland`) via geo.admin.ch, © FEDRO / SchweizMobil.
+- Snowshoe and winter hiking trails: SchweizMobil and the cantons (`ch.astra.schneeschuhwanderwege`,
+  `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
@@ -70,12 +73,21 @@ ATTRIBUTION = """# Data sources
 """
 
 
-def route_url(nr: str) -> str:
-    return f"{SCHWEIZMOBIL}/route-{nr}"
+def route_url(route: dict[str, Any]) -> str | None:
+    """Its schweizmobil.ch page: given for a winter trail (none for a cantonal one), else Wanderland's."""
+    if route["level"] in WINTER:
+        return route["url"]
+    return f"{SCHWEIZMOBIL}/route-{route['nr']}"
 
 
-def stage_url(route_nr: str, nr: int) -> str:
-    return route_url(route_nr) if nr == 0 else f"{route_url(route_nr)}/etappe-{nr}"
+def stage_url(route: dict[str, Any], nr: int) -> str | None:
+    url = route_url(route)
+    return url if nr == 0 or url is None else f"{url}/etappe-{nr}"
+
+
+def route_number(route: dict[str, Any]) -> str | None:
+    """The number to show: the route nr in summer; a winter trail's own number, if it has one."""
+    return route["number"] if route["level"] in WINTER else route["nr"]
 
 
 def write_json(path: Path, value: object) -> None:
@@ -155,7 +167,7 @@ def stage_list(cur: psycopg.Cursor) -> list[dict[str, Any]]:
 
 
 def stage_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
-    routes = {r["nr"]: r for r in rows(cur, "SELECT nr, name, level, stage_count FROM sm_route")}
+    routes = {r["nr"]: r for r in rows(cur, "SELECT nr, name, level, stage_count, number, url FROM sm_route")}
     refs = {
         (r["route_nr"], r["nr"]): {k: r[k] for k in ("id", "nr", "from_name", "to_name")}
         for r in rows(cur, "SELECT id, route_nr, nr, from_name, to_name FROM sm_stage")
@@ -193,13 +205,14 @@ def stage_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
         details[r["id"]] = {
             **{k: r[k] for k in ("id", "nr", "from_name", "to_name", "km", "ascent", "descent", "time_h")},
             **{k: r[k] for k in ("time_back_h", "fitness", "technique")},
-            "url": stage_url(r["route_nr"], r["nr"]),
+            "url": stage_url(route, r["nr"]),
             "route": {
                 "nr": route["nr"],
+                "number": route_number(route),
                 "name": route["name"],
                 "level": route["level"],
                 "stage_count": route["stage_count"],
-                "url": route_url(route["nr"]),
+                "url": route_url(route),
             },
             "prev": refs.get((r["route_nr"], r["nr"] - 1)),
             "next": refs.get((r["route_nr"], r["nr"] + 1)),
@@ -223,7 +236,8 @@ def route_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
         cur,
         """
         SELECT r.nr, r.name, r.level, r.from_name, r.to_name, r.km, r.ascent, r.descent, r.fitness,
-               r.technique, ST_XMin(b) AS w, ST_YMin(b) AS s, ST_XMax(b) AS e, ST_YMax(b) AS n
+               r.technique, r.number, r.url,
+               ST_XMin(b) AS w, ST_YMin(b) AS s, ST_XMax(b) AS e, ST_YMax(b) AS n
         FROM sm_route r
         CROSS JOIN LATERAL (
             SELECT ST_Transform(ST_Envelope(ST_SetSRID(ST_Extent(geom), 2056)), 4326) AS b
@@ -236,7 +250,8 @@ def route_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
         out[nr] = {
             **{k: r[k] for k in ("nr", "name", "level", "from_name", "to_name", "km", "ascent", "descent")},
             **{k: r[k] for k in ("fitness", "technique")},
-            "url": route_url(nr),
+            "number": route_number(r),
+            "url": route_url(r),
             "bbox": [r["w"], r["s"], r["e"], r["n"]],
             "stages": stages.get(nr, []),
         }

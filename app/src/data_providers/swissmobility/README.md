@@ -1,10 +1,12 @@
 # SchweizMobil
 
 The signposted hiking routes of Wanderland Schweiz (national, regional and local) and their stages:
-names, distances, times, ratings, elevation profiles.
+names, distances, times, ratings, elevation profiles. Also the snowshoe and winter hiking trails
+(SchweizMobil's and the cantons'), each as a route with one stage (levels `snowshoe` and `winter`, ids
+`S…` / `W…`); a cantonal trail has no number to show and no schweizmobil.ch page (`number`, `url` null).
 
-**Source:** SchweizMobil, loaded at build time (`data/preprocessing/load_schweizmobil.py`) and exported by
-`data/export/export_static.py`. Nothing is asked from SchweizMobil at runtime, and its photos are not used
+**Source:** SchweizMobil via geo.admin.ch, loaded at build time (`data/preprocessing/load_schweizmobil.py`,
+`load_winter.py`) and exported by `data/export/export_static.py`, into the same bundle files. Nothing is asked from SchweizMobil at runtime, and its photos are not used
 (they are copyrighted, view-only on their site).
 
 ## Files
@@ -13,7 +15,8 @@ names, distances, times, ratings, elevation profiles.
   - `StageSummary`: one stage in the list and on the map (km, time, ascent, ratings, bbox)
   - `StageDetail`: one stage in full (profile, both ends, previous and next stage, link to schweizmobil.ch)
   - `RouteDetail`: a route with its stages in order
-  - `Level` (national, regional, local, barrier-free), `Grade` (easy, medium, difficult)
+  - `Level` (national, regional, local, accessible, snowshoe, winter hiking), `Grade` (easy, medium,
+    difficult; for winter trails from their fitness and snowshoe grades)
   - `StageRow`, `StageFile`: `stages.json` and `stages/<id>.json` as stored in the bundle
 - `api.ts`: `fetchStages`, `fetchStage`, `fetchRoute`, `STAGE_TILES`; `stageRows` for the forecast
 
