@@ -30,6 +30,7 @@ type Props = {
   routeNr: string | null
   focus: BBox | null
   photoAt: [number, number] | null // where the hovered photo was taken
+  profileAt: LonLat | null // the spot hovered in the elevation profile
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
@@ -52,7 +53,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, photoAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, photoAt, profileAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -285,6 +286,18 @@ export function MapView(props: Props) {
       marker.remove()
     }
   }, [photoAt])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !profileAt) return
+    const el = document.createElement('div')
+    el.className = 'profile-pin'
+    el.setAttribute('aria-hidden', 'true')
+    const marker = new maplibregl.Marker({ element: el }).setLngLat(profileAt).addTo(map)
+    return () => {
+      marker.remove()
+    }
+  }, [profileAt])
 
   useEffect(() => {
     const map = mapRef.current

@@ -1,0 +1,72 @@
+import { useEffect } from 'react'
+import { FEATURES } from './features'
+
+type Source = { name: string; url: string; what: string; photos?: boolean }
+
+const SOURCES: Source[] = [
+  { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes' },
+  { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts' },
+  { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather' },
+  { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },
+  { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org', what: 'photos', photos: true },
+  { name: 'Mapzen', url: 'https://registry.opendata.aws/terrain-tiles/', what: '3D terrain' },
+  { name: 'MapLibre', url: 'https://maplibre.org', what: 'map' },
+]
+
+type Props = {
+  credits: string[] // data credits of what the map shows
+  onClose: () => void
+}
+
+/** What Walter is, who made it, and where its data comes from. */
+export function AboutDialog({ credits, onClose }: Props) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
+  return (
+    <div className="dialog-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="dialog about" role="dialog" aria-modal="true" aria-label="About Walter">
+        <header>
+          <h2>Walter</h2>
+          <button className="close" aria-label="Close" onClick={onClose}>
+            ×
+          </button>
+        </header>
+        <p>
+          Developed by <strong>Michele Dell'Ambrogio</strong> and <strong>Isabella Flüeler</strong>.
+        </p>
+
+        <h3>Data providers</h3>
+        <ul className="about-sources">
+          {SOURCES.filter((d) => !d.photos || FEATURES.photos).map((d) => (
+            <li key={d.name}>
+              <a href={d.url} target="_blank" rel="noreferrer">
+                {d.name}
+              </a>{' '}
+              <span className="muted">· {d.what}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">
+          Everything runs in your browser. Your start station, settings and planned hikes stay there; only the station
+          name and stop ids go to transport.opendata.ch to look up connections.
+        </p>
+
+        <h3>Credits for the map as shown</h3>
+        <ul className="credits">
+          {[...new Set(['© swisstopo', ...credits])].map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+          <li>MapLibre</li>
+        </ul>
+      </section>
+    </div>
+  )
+}

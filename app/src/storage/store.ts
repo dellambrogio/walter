@@ -19,6 +19,29 @@ export function saveOrigin(station: Station | null): void {
   else localStorage.removeItem(ORIGIN_KEY)
 }
 
+const LUNCH_KEY = 'walter.lunch'
+export const LUNCH_OPTIONS = [0, 15, 30, 45, 60, 75, 90] // minutes
+const DEFAULT_LUNCH = 45
+const LUNCH_EVENT = 'walter-lunch'
+
+/** The lunch break a day's plan starts with, in minutes (chosen in the settings) */
+export function loadLunch(): number {
+  const value = Number(localStorage.getItem(LUNCH_KEY))
+  return localStorage.getItem(LUNCH_KEY) !== null && LUNCH_OPTIONS.includes(value) ? value : DEFAULT_LUNCH
+}
+
+export function saveLunch(minutes: number | null): void {
+  if (minutes === null) localStorage.removeItem(LUNCH_KEY)
+  else localStorage.setItem(LUNCH_KEY, String(minutes))
+  window.dispatchEvent(new Event(LUNCH_EVENT))
+}
+
+/** Calls `listener` whenever the default lunch break changes (for useSyncExternalStore) */
+export function onLunchChange(listener: () => void): () => void {
+  window.addEventListener(LUNCH_EVENT, listener)
+  return () => window.removeEventListener(LUNCH_EVENT, listener)
+}
+
 const DB_NAME = 'walter'
 const VERSION = 2
 export const PLANNED = 'planned'

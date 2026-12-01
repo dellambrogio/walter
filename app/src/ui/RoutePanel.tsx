@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { toWgs84, type LonLat } from '../data_providers/swisstopo/geo'
 import { fetchConnections } from '../data_providers/sbb/api'
 import { formatHours } from './format'
 import type { StageDetail } from '../data_providers/swissmobility/api'
@@ -12,7 +13,6 @@ import { Section } from './Section'
 
 type Props = {
   stage: StageDetail | null
-  stationKm: number | null
   originName: string | null
   weather: Weather | null
   wxDay: string // highlighted forecast day
@@ -23,9 +23,10 @@ type Props = {
   onShowRoute: () => void
   onSettings: () => void
   onDay: (day: string) => void // choose the hiking day
+  onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
 }
 
-export function RoutePanel({ stage, stationKm, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -55,14 +56,13 @@ export function RoutePanel({ stage, stationKm, originName, weather, wxDay, loadi
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} stationKm={stationKm} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} />}
     </aside>
   )
 }
 
 function Details({
   stage,
-  stationKm,
   originName,
   weather,
   wxDay,
@@ -70,9 +70,11 @@ function Details({
   onShowRoute,
   onSettings,
   onDay,
-}: Pick<Props, 'stationKm' | 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay'> & { stage: StageDetail }) {
+  onProfilePoint,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
+  const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
   const connections = useCallback<FetchConnections>(
     (date, pauseMin, backAfter, signal) => fetchConnections(stage.id, date, pauseMin, backAfter, signal),
     [stage.id],
@@ -107,18 +109,14 @@ function Details({
             <dd>↓{stage.descent.toLocaleString('de-CH')} m</dd>
           </div>
         </dl>
-        <p className="stats-more muted">
-          Back {formatHours(stage.time_back_h)} · fitness {stage.fitness} · technique {stage.technique}
-          {stationKm !== null && ` · ${Math.round(stationKm)} km from ${originName ?? 'station'} (straight line)`}
-        </p>
       </Section>
 
       <Section title="Elevation">
-        <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} />
+        <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} line={line} onPoint={onProfilePoint} />
       </Section>
 
       {weather?.stages[stage.id] && (
-        <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} run={weather.run} highlight={wxDay} />
+        <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} highlight={wxDay} />
       )}
 
       {!originName && <StationHint onSettings={onSettings} />}

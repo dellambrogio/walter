@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportPlanned, importPlanned } from '../storage/plannedHikes'
 import type { Origin } from '../storage/store'
-import { clear, PHOTOS, PLANNED, saveOrigin } from '../storage/store'
+import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, PLANNED, saveLunch, saveOrigin } from '../storage/store'
 import { findStations, type Station } from '../data_providers/sbb/transport'
 
 type Props = {
@@ -17,6 +17,7 @@ export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChange
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
+  const [lunch, setLunch] = useState(loadLunch)
   const file = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -66,9 +67,11 @@ export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChange
     }
   }
   const forget = async () => {
-    if (!window.confirm('Delete your planned hikes, start station and cached photos from this browser?')) return
+    if (!window.confirm('Delete your planned hikes, settings and cached photos from this browser?')) return
     await Promise.all([clear(PLANNED), clear(PHOTOS)])
     choose(null)
+    saveLunch(null)
+    setLunch(loadLunch())
     onPlannedChanged()
     setMessage('Deleted.')
   }
@@ -124,6 +127,25 @@ export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChange
             />
           </label>
         )}
+
+        <h3>Your day</h3>
+        <label className="settings-row">
+          Lunch break, by default
+          <select
+            value={lunch}
+            onChange={(e) => {
+              const minutes = Number(e.target.value)
+              saveLunch(minutes)
+              setLunch(minutes)
+            }}
+          >
+            {LUNCH_OPTIONS.map((m) => (
+              <option key={m} value={m}>
+                {m} min
+              </option>
+            ))}
+          </select>
+        </label>
 
         {plannedHikes && (
         <>

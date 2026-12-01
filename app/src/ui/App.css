@@ -230,7 +230,6 @@ a { color: inherit; }
 .stats div { display: flex; flex-direction: column; }
 .stats dt { font-size: 11px; color: var(--muted); }
 .stats dd { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.stats-more { margin: 4px 0 0; font-size: 11px; }
 .panel .route-head { border-top: none; margin-top: 2px; }
 .panel .route-head .fold-head { padding-top: 2px; font-size: 19px; }
 .route-head .stage-line { font-size: 13px; }
@@ -286,7 +285,6 @@ a { color: inherit; }
 .travel li.walk { color: var(--muted); }
 .travel .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .travel .trip-empty { margin: 6px 0 0 4px; font-size: 12px; }
-.travel .source { font-size: 11px; margin: 6px 0 0; }
 .cal { position: relative; margin: 12px 0 6px; }
 .cal-hour { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
 .cal-hour span { position: absolute; top: -7px; left: 0; width: 36px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
@@ -328,7 +326,6 @@ a { color: inherit; }
 .weather-days .weather-temp { font-weight: 600; font-size: 12px; white-space: nowrap; }
 .weather-days .weather-temp small { margin-left: 3px; font-weight: 400; color: var(--muted); }
 .weather-days .weather-rain { color: #1f6fc9; white-space: nowrap; }
-.weather .source { font-size: 11px; margin: 6px 0 0; }
 .weather-conditions { margin-top: 6px; }
 
 /* Photo strip: along the bottom between the filter column and the stage panel */
@@ -363,6 +360,16 @@ a { color: inherit; }
   background: #0b0b0b;
   border: 2px solid #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.profile-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0b0b0b;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
 }
 
 .lightbox { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0, 0, 0, 0.85); }
@@ -544,6 +551,8 @@ button.danger { color: var(--err); }
 .dialog h2 { margin: 0; font-size: 18px; }
 .dialog h3 { margin: 18px 0 4px; font-size: 13px; color: var(--fg-2); font-weight: 600; }
 .dialog p { margin: 0 0 8px; font-size: 13px; }
+.about-sources { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.dialog.about .credits { white-space: normal; }
 .dialog .close { width: 40px; height: 40px; margin: -8px -10px -8px 0; border: none; border-radius: 50%; font-size: 22px; line-height: 1; padding: 0; }
 .settings-current { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .settings-stations { list-style: none; margin: -6px 0 10px; padding: 0; border: 1px solid var(--border); border-radius: 6px; max-height: 200px; overflow-y: auto; }

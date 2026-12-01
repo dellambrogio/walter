@@ -1,5 +1,6 @@
 import { Section } from './Section'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../storage/store'
 import { formatHours } from './format'
 import type { Connections, Trip } from '../data_providers/sbb/api'
 import type { DayWeather } from '../data_providers/meteoswiss/api'
@@ -12,8 +13,6 @@ const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local tim
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
 const tripKey = (t: Trip) => `${t.depart}/${t.arrive}`
-const LUNCH_OPTIONS = [0, 15, 30, 45, 60] // minutes
-const DEFAULT_LUNCH = 45
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** The coming Saturday (today if it is one) */
@@ -52,7 +51,10 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
   // Choices are kept per plan and day, so moving on to another one starts from the defaults again
   const [choice, setChoice] = useState<{ for: string; out?: string; back?: string; backAfter?: string }>({ for: '' })
   const [result, setResult] = useState<{ key: string; data: Connections | null; error: string | null } | null>(null)
-  const [lunch, setLunch] = useState(DEFAULT_LUNCH)
+  // The lunch break from the settings, unless another one is picked here for this plan
+  const defaultLunch = useSyncExternalStore(onLunchChange, loadLunch)
+  const [pickedLunch, setLunch] = useState<{ for: number; minutes: number } | null>(null)
+  const lunch = pickedLunch?.for === defaultLunch ? pickedLunch.minutes : defaultLunch
 
   const scope = `${planKey}/${day}`
   const picked = choice.for === scope ? choice : { for: scope }
@@ -82,7 +84,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
   const readyAfter = (t: Trip, pause: number) => hhmm(minutesOf(t.arrive, day) + startWalk + hikeMinutes + pause + endWalk)
   const pickOut = (t: Trip) => setChoice({ for: scope, out: tripKey(t), backAfter: readyAfter(t, lunch) })
   const changeLunch = (minutes: number) => {
-    setLunch(minutes)
+    setLunch({ for: defaultLunch, minutes })
     // Without a picked connection there, the server works out the finish from the first one itself
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
@@ -113,9 +115,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
               sbb={data.sbb_back}
               missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
             />
-            <p className="muted source">
-              Ways back from {data.back_after} · current timetable, live where available · Data: transport.opendata.ch
-            </p>
           </>
         )}
       </Section>

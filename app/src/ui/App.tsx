@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
-import { fetchLifts, type BBox, type LiftCollection, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
+import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { fetchOrigin, type Origin } from '../storage/store'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
@@ -17,6 +17,7 @@ import { PhotoStrip } from './PhotoStrip'
 import { FEATURES } from './features'
 import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
+import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
 import './App.css'
 
@@ -37,6 +38,7 @@ function App() {
   const [focus, setFocus] = useState<BBox | null>(null)
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const [hoveredPhoto, setHoveredPhoto] = useState<Photo | null>(null)
+  const [profilePoint, setProfilePoint] = useState<LonLat | null>(null) // hovered in the elevation profile
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
@@ -51,6 +53,7 @@ function App() {
   }, [])
   const [layers, setLayers] = useState<LayerChoice>(loadLayers)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
@@ -283,7 +286,7 @@ function App() {
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
     m.on('rotate', () => setBearing(m.getBearing()))
-    // The data credits of the sources that visible layers draw, for the dock's info popover
+    // The data credits of the sources that visible layers draw, for the About dialog
     const update = () => {
       const style = m.getStyle()
       const used = new Set(style.layers.filter((l) => 'source' in l && l.layout?.visibility !== 'none').map((l) => (l as { source: string }).source))
@@ -320,6 +323,7 @@ function App() {
         weatherDate={weatherDate}
         onView={setView}
         photoAt={current && hoveredPhoto ? [hoveredPhoto.lon, hoveredPhoto.lat] : null}
+        profileAt={profilePoint}
         onSelect={selectFromMap}
         onMap={setMap}
         planned={showPlanned ? planned : null}
@@ -371,12 +375,12 @@ function App() {
           onOpen={openPlanned}
           onNew={newDraft}
           onClose={leaveDraft}
+          onProfilePoint={setProfilePoint}
         />
       )}
       {selected && !draft && (
         <RoutePanel
           stage={current}
-          stationKm={stages?.find((s) => s.id === current?.id)?.station_km ?? null}
           originName={origin?.name ?? null}
           weather={weather}
           wxDay={filters.wxDay}
@@ -387,6 +391,7 @@ function App() {
           onShowRoute={showRoute}
           onSettings={() => setSettingsOpen(true)}
           onDay={(wxDay) => setFilters({ ...filters, wxDay })}
+          onProfilePoint={setProfilePoint}
         />
       )}
       <LayerDock
@@ -398,7 +403,7 @@ function App() {
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         onSettings={() => setSettingsOpen(true)}
-        credits={credits}
+        onAbout={() => setAboutOpen(true)}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
@@ -411,6 +416,7 @@ function App() {
           onZoom={zoom}
         />
       </div>
+      {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog plannedHikes={FEATURES.plannedHikes} origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
       )}

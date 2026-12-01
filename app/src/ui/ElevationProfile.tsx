@@ -1,12 +1,19 @@
-import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { pointAlong, type LonLat } from '../data_providers/swisstopo/geo'
 
 const HEIGHT = 150
 const M = { top: 10, right: 12, bottom: 22, left: 44 }
 
-type Props = { stepM: number; elevations: number[]; color: string }
+type Props = {
+  stepM: number
+  elevations: number[]
+  color: string
+  line?: LonLat[] // the hike on the map, start to end
+  onPoint?: (point: LonLat | null) => void // where the hovered spot lies on the map
+}
 
-/** Single-series area chart of elevation over distance, with a crosshair tooltip. */
-export function ElevationProfile({ stepM, elevations, color }: Props) {
+/** Single-series area chart of elevation over distance, with a crosshair tooltip and the spot on the map. */
+export function ElevationProfile({ stepM, elevations, color, line, onPoint }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(320)
   const [hover, setHover] = useState<number | null>(null)
@@ -53,6 +60,12 @@ export function ElevationProfile({ stepM, elevations, color }: Props) {
   }
 
   const hoverKm = hover === null ? 0 : (hover * stepM) / 1000
+
+  useEffect(() => {
+    if (!onPoint || !line) return
+    onPoint(hover === null ? null : pointAlong(line, hover / Math.max(1, elevations.length - 1)))
+  }, [hover, line, elevations.length, onPoint])
+  useEffect(() => () => onPoint?.(null), [onPoint])
   const hx = chart.x(hoverKm)
 
   return (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchLineConnections, type Connections, type Stop } from '../data_providers/sbb/api'
 import { fetchLineWeather, type LineWeather } from '../data_providers/meteoswiss/api'
 import { formatHours } from './format'
@@ -35,10 +35,12 @@ type Props = {
   onOpen: (id: number) => void
   onNew: () => void
   onClose: () => void
+  onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
 }
 
 export function PlannerPanel(p: Props) {
   const { draft, route } = p
+  const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const others = p.planned?.features.filter((f) => f.properties.id !== draft.id) ?? []
   return (
     <aside className="panel planner" aria-live="polite">
@@ -93,7 +95,7 @@ export function PlannerPanel(p: Props) {
           {route.profile.elevations.length > 1 && (
             <>
               <h3>Elevation</h3>
-              <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={PLANNED_COLOR} />
+              <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={PLANNED_COLOR} line={line} onPoint={p.onProfilePoint} />
             </>
           )}
           <p className="muted planner-note">Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.</p>
@@ -224,7 +226,7 @@ function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPla
           <StopLine label="End" stop={stops.end_stop} />
         </ul>
       )}
-      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} run={weather.run} highlight={wxDay} />}
+      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} />}
       {originName && (
         <TripPlanner
           planKey={planKey}

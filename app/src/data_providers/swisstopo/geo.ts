@@ -24,6 +24,28 @@ export function toWgs84([east, north]: XY): LonLat {
 
 export const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits
 
+/** The point a given fraction of the way along a line (0 = start, 1 = end), by length. */
+export function pointAlong(line: LonLat[], fraction: number): LonLat | null {
+  if (line.length === 0) return null
+  if (line.length === 1) return line[0]
+  // Degrees of longitude shrink with latitude: scale them to be comparable to latitude, enough for a hike
+  const k = Math.cos((line[0][1] * Math.PI) / 180)
+  const seg = (a: LonLat, b: LonLat) => Math.hypot((b[0] - a[0]) * k, b[1] - a[1])
+  let total = 0
+  for (let i = 1; i < line.length; i++) total += seg(line[i - 1], line[i])
+  let left = Math.max(0, Math.min(1, fraction)) * total
+  for (let i = 1; i < line.length; i++) {
+    const d = seg(line[i - 1], line[i])
+    if (left <= d || i === line.length - 1) {
+      const t = d === 0 ? 0 : Math.min(1, left / d)
+      const [a, b] = [line[i - 1], line[i]]
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    }
+    left -= d
+  }
+  return line[line.length - 1]
+}
+
 export const distance = ([x1, y1]: XY, [x2, y2]: XY) => Math.hypot(x2 - x1, y2 - y1)
 
 /** Distance from a point to a polyline and where along it the nearest point lies (0 = start, 1 = end). */
