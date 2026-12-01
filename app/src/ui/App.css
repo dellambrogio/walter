@@ -56,7 +56,7 @@ a { color: inherit; }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
 .sidebar-cards .results-head { padding: 12px 16px 8px; }
 .sidebar-cards .results-head .in-view, .sidebar-cards .results-head .sort select { font-size: 12px; }
-.sidebar-cards .results-head p { margin: 0 auto 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: 12px; font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: 32px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:focus-within { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
@@ -158,6 +158,7 @@ a { color: inherit; }
 .results-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: 12px; color: var(--fg-2); }
 .results-head .in-view { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .results-head .in-view input { margin: 0; }
+.results-head .sort { display: flex; align-items: center; gap: 4px; }
 .results-head select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
 .results .empty { padding: 0 14px; }
 .results ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; }
@@ -583,8 +584,6 @@ button.danger { color: var(--err); }
   .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: 13px; }
   .sidebar-cards .results-head .in-view { min-height: 32px; font-size: 13px; white-space: nowrap; }
   .sidebar-cards .results-head { flex-wrap: wrap; row-gap: 4px; }
-  .sidebar-cards .results-head p { flex-basis: 100%; } /* the count on a line of its own, the controls below */
-  .sidebar-cards .results-head .sort { margin-left: auto; }
 }
 /* Touch: iOS Safari zooms the page into any text field or select under 16px when it gets focus */
 @media (hover: none) and (pointer: coarse) {

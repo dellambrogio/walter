@@ -70,7 +70,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     ? 'Could not load hikes'
     : results
       ? inViewOnly && listed
-        ? `${listed.length.toLocaleString('de-CH')} in view · ${results.length.toLocaleString('de-CH')} match filters`
+        ? `${listed.length.toLocaleString('de-CH')}/${results.length.toLocaleString('de-CH')}`
         : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} hikes`
       : '…'
 
@@ -142,12 +142,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
       <section className="card results" aria-label="Results">
             <div className="results-head">
-              <p className="muted">{count}</p>
-              <label className="in-view">
-                <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
-                In map view
-              </label>
               <label className="sort">
+                <SortIcon />
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
                   {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
                     <option key={s.id} value={s.id}>
@@ -156,6 +152,13 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   ))}
                 </select>
               </label>
+              <label className="in-view">
+                <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
+                Map area only
+              </label>
+              <p className="muted" title={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}>
+                {count}
+              </p>
             </div>
             {results?.length === 0 && <p className="muted empty">No hikes match. Try widening a filter.</p>}
             {!!results?.length && listed?.length === 0 && (
@@ -317,5 +320,14 @@ function RangeField({ label, bounds, value: [lo, hi], onChange, format }: RangeP
           onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo)])} />
       </div>
     </fieldset>
+  )
+}
+
+/** Arrows up and down, before the sort menu */
+function SortIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
+    </svg>
   )
 }
