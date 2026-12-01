@@ -1,3 +1,11 @@
+/* Safe areas (index.html has viewport-fit=cover): the map runs under a phone's notch and home bar, the floating
+   controls stay clear of them. All 0 on devices without. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
 .map { position: absolute; inset: 0; }
 .muted { color: var(--muted); }
 .err { color: var(--err); }
@@ -18,9 +26,9 @@ a { color: inherit; }
 /* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
 .sidebar {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  bottom: 12px;
+  top: calc(12px + var(--safe-t));
+  left: calc(12px + var(--safe-l));
+  bottom: calc(12px + var(--safe-b));
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -76,7 +84,7 @@ a { color: inherit; }
 @media (max-width: 1100px), (max-height: 500px) {
   .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
   .filter-row::-webkit-scrollbar { display: none; }
-  .filter-popover { position: fixed; top: 92px; left: 12px; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; }
+  .filter-popover { position: fixed; top: calc(92px + var(--safe-t)); left: calc(12px + var(--safe-l)); width: min(380px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
 }
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: 13px; background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
@@ -91,7 +99,7 @@ a { color: inherit; }
 .filter-popover .range.active .range-track::after { background: #e5322d; }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: #e5322d; background: #e5322d; }
 @media (max-width: 720px) {
-  .sidebar { right: 12px; width: auto; bottom: auto; max-height: 60vh; }
+  .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -166,8 +174,8 @@ a { color: inherit; }
 /* Stage details: sidebar on desktop, bottom sheet on phone */
 .panel {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: calc(12px + var(--safe-t));
+  right: calc(12px + var(--safe-r));
   width: 360px;
   overflow-y: auto;
   padding: 16px 18px;
@@ -176,7 +184,7 @@ a { color: inherit; }
   box-shadow: var(--shadow);
 }
 @media (max-width: 720px) {
-  .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; border-radius: 14px 14px 0 0; }
+  .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; padding-bottom: calc(16px + var(--safe-b)); border-radius: 14px 14px 0 0; }
 }
 /* The bottom sheet's handle (phone only): tap or swipe to fold the sheet down to a peek and back */
 .sheet-handle { display: none; }
@@ -372,10 +380,10 @@ a { color: inherit; }
 
 /* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
 :root { --dock-h: 136px; }
-.map-dock { position: absolute; right: 12px; bottom: 12px; z-index: 3; }
+.map-dock { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); z-index: 3; }
 /* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
    each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
-.layer-dock { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+.layer-dock { position: absolute; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-stack { position: relative; }
 .dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 46px; padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
 .dock-item:hover { background: var(--hover); }
@@ -455,16 +463,16 @@ a { color: inherit; }
 /* Landscape phone: too short to stop above the docks. The panel takes the full height beside the navigation
    buttons, and the layer dock steps aside while it is open */
 @media (min-width: 721px) and (max-height: 500px) {
-  .panel { right: 64px; max-height: calc(100% - 24px); }
+  .panel { right: calc(64px + var(--safe-r)); max-height: calc(100% - 24px - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
   body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; }
 }
 @media (max-width: 720px) {
-  .layer-dock { left: 12px; right: 12px; transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
   .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
   /* the dock takes the full width: navigation and the scale bar ride above it */
-  .map-dock { bottom: 72px; }
+  .map-dock { bottom: calc(72px + var(--safe-b)); }
   .dock-item { width: 36px; }
     .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
 }
@@ -547,10 +555,10 @@ button.danger { color: var(--err); }
 .station-hint button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border: none; border-radius: 6px; background: #3d5a80; color: #fff; cursor: pointer; }
 .station-hint button:hover { filter: brightness(1.15); }
 /* Scale bar bottom right, just left of the navigation buttons */
-.maplibregl-ctrl-bottom-right { right: 60px; bottom: 12px; }
+.maplibregl-ctrl-bottom-right { right: calc(60px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
 @media (max-width: 720px) {
-  .maplibregl-ctrl-bottom-right { bottom: 72px; }
+  .maplibregl-ctrl-bottom-right { bottom: calc(72px + var(--safe-b)); }
   body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; } /* the bottom sheet covers its place */
 }
 /* Phone: results-list controls big enough to tap */
