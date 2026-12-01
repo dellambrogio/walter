@@ -9,7 +9,7 @@ Terms: https://developer.myswitzerland.io/terms-and-conditions/
   only photos with a copyright holder are kept, with that holder as the credit
 - the API key may not be passed on: it is read here, at build time, and never goes into the bundle
 
-The key: env MYSWITZERLAND_API_KEY, or the file .secrets/https:/developer.myswitzerland.io (git-ignored).
+The key: env MYSWITZERLAND_API_KEY, or the file .secrets/developer.myswitzerland.io (git-ignored).
 Writes myswitzerland.json: {stage id: {text, url, image: {url, credit} | null}}; stages with neither are left
 out.
 """
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY_FILE = ROOT / ".secrets/https:/developer.myswitzerland.io"
+KEY_FILE = ROOT / ".secrets/developer.myswitzerland.io"
 API = "https://opendata.myswitzerland.io/v1/tours/"
 PAGE_SIZE = 50  # the API's maximum
 USER_AGENT = "Walter/0.1 (hiking map data export)"

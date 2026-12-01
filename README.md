@@ -85,7 +85,7 @@ keeps it in the browser.
 
 Stage descriptions and photos from Switzerland Tourism need a free API key: sign up at
 https://developer.myswitzerland.io/sign-up/ (the key comes by email), then put it in
-`.secrets/https:/developer.myswitzerland.io` (git-ignored) or `MYSWITZERLAND_API_KEY`. The key is used only at
+`.secrets/developer.myswitzerland.io` (git-ignored) or `MYSWITZERLAND_API_KEY`. The key is used only at
 build time and never goes into the bundle (the terms forbid passing it on). Without it, `just export-static`
 skips `myswitzerland.json` and the app shows no descriptions.
 

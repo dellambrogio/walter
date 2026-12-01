@@ -5,7 +5,7 @@ data (facets `origin:schweiz-mobil`, `routestypes:hike`).
 
 **Source:** Switzerland Tourism's open data API (`opendata.myswitzerland.io`), asked at build time by
 `data/export/myswitzerland.py` (run by `export_static.py`). It needs a free API key: sign up at
-https://developer.myswitzerland.io/sign-up/ and put the key in `.secrets/https:/developer.myswitzerland.io`
+https://developer.myswitzerland.io/sign-up/ and put the key in `.secrets/developer.myswitzerland.io`
 (git-ignored) or `MYSWITZERLAND_API_KEY`. The key never goes into the bundle: the terms forbid passing it on.
 Nothing is asked from the API at runtime; the browser loads the photos from myswitzerland.com.
 
