@@ -86,6 +86,12 @@ a { color: inherit; }
   .filter-row::-webkit-scrollbar { display: none; }
   .filter-popover { position: fixed; top: calc(92px + var(--safe-t)); left: calc(12px + var(--safe-l)); width: min(380px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
 }
+/* Narrow window, but no phone: room beside the search column, so the chips wrap over it instead of scrolling
+   (clear of the route panel on the right); each popover opens under its own chip again */
+@media (min-width: 721px) and (max-width: 1100px) and (min-height: 501px) {
+  .filter-row { width: calc(100vw - 380px - 36px); flex-wrap: wrap; overflow: visible; }
+  .filter-popover { position: absolute; top: calc(100% + 6px); left: 0; width: 260px; }
+}
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: 13px; background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
 .chip:disabled { opacity: 0.4; cursor: default; }
