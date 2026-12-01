@@ -14,6 +14,8 @@ import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '.
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
 import { addStages, filterStages, highlightStage, selectStage } from '../layers/stages'
 import { addWeather, setWeather } from '../layers/weather'
+import { addTrip, setTrip } from '../layers/trip'
+import type { TripTrack } from '../data_providers/opentransportdata/api'
 
 export type { StopWalk }
 
@@ -51,12 +53,13 @@ type Props = {
   onRemoveWaypoint: (index: number) => void
   onOpenPlanned: (id: number) => void
   stopWalks: StopWalk[] // the planned hike's stops, with a straight line to where the hike starts or ends
+  tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
 }
 
 
 export function MapView(props: Props) {
   const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
-  const { planned, planning, editingId, waypoints, draftLine, stopWalks } = props
+  const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -124,10 +127,11 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (lifts and planned hikes slot in under the stages)
+      // The layers, bottom to top (the trip, lifts and planned hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
+      addTrip(ctx)
       addLifts(ctx)
       addPlannedHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenPlanned(id),
@@ -219,6 +223,11 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) return setStopWalks(map, stopWalks)
   }, [stopWalks, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setTrip(map, tripTrack)
+  }, [tripTrack, ready])
 
   useEffect(() => {
     const map = mapRef.current

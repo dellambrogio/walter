@@ -89,6 +89,14 @@ https://developer.myswitzerland.io/sign-up/ (the key comes by email), then put i
 build time and never goes into the bundle (the terms forbid passing it on). Without it, `just export-static`
 skips `myswitzerland.json` and the app shows no descriptions.
 
+The line of the picked public transport trip on the map (along the rails and roads, not straight lines between
+stops) needs a free key for Open Journey Planner 2.0 (`api.opentransportdata.swiss/ojp20`). To get one, register at
+https://api-manager.opentransportdata.swiss, create an application subscribed to the OJP 2.0 API and copy
+its token (not the hash) into `.secrets/opentransportdata.swiss` (git-ignored) or `OJP_API_KEY`; for the site,
+add it as the repository secret `OJP_API_KEY`. `vite.config.ts` puts it into the build. Requests send it as
+`Authorization: Bearer <key>`. Unlike the MySwitzerland key, the browser calls the API with it, so it is in the
+public bundle. Without it the app works the same, just without the line.
+
 ## Repo layout
 
 ```

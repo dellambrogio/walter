@@ -7,6 +7,7 @@ import type { Weather } from '../data_providers/meteoswiss/api'
 import { ElevationProfile } from './ElevationProfile'
 import { levelColor, levelLabel } from './levels'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
+import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { WeatherSection } from './WeatherSection'
 import { Section } from './Section'
 import { StagePhotos } from './StagePhotos'
@@ -27,9 +28,10 @@ type Props = {
   onDay: (day: string) => void // choose the hiking day
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
+  onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -59,7 +61,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} />}
     </aside>
   )
 }
@@ -75,7 +77,8 @@ function Details({
   onDay,
   onProfilePoint,
   onPhotoPoint,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint'> & { stage: StageDetail }) {
+  onTrack,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -166,6 +169,7 @@ function Details({
           date={wxDay}
           originName={originName}
           onDate={onDay}
+          onTrack={onTrack}
         />
       )}
 

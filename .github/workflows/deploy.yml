@@ -32,6 +32,8 @@ jobs:
 
       - name: Build the app
         working-directory: app
+        env:
+          OJP_API_KEY: ${{ secrets.OJP_API_KEY }} # the trip line on the map (README, Configuration); optional
         run: |
           npm ci --no-fund --no-audit
           npm test

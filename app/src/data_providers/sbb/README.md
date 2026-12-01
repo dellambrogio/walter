@@ -10,6 +10,9 @@ sbb.ch, to buy a ticket: `https://www.sbb.ch/en?stops=[…]&date=…&time=…&mo
 timetable id, as in SBB's deep-linking guide, so it opens on a phone and in the SBB app too (the old
 `fahrplan.xhtml?von=&nach=` link only works on a computer and is kept as the fallback when an id is missing).
 
+Each live trip also keeps the timetable ids of its first and last stop (`from_id`, `to_id`), so
+[`../opentransportdata`](../opentransportdata/README.md) can ask for the same trip's line.
+
 The personal bundle can also hold precomputed travel times per stage (`personal/travel.json`, computed with
 OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` format.
 

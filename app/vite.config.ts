@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
@@ -57,8 +57,14 @@ function localData(): Plugin {
   }
 }
 
+// The opentransportdata.swiss key for the trip tracks (data_providers/sbb/ojp.ts): from the environment (the
+// deploy workflow's secret) or .secrets/ locally. The browser calls the API with it, so it ends up in the site.
+const OJP_SECRET = resolve(import.meta.dirname, '../.secrets/opentransportdata.swiss')
+const OJP_KEY = (process.env.OJP_API_KEY ?? (existsSync(OJP_SECRET) ? readFileSync(OJP_SECRET, 'utf8') : '')).trim()
+
 export default defineConfig({
   base: BASE,
+  define: { __OJP_KEY__: JSON.stringify(OJP_KEY) },
   plugins: [react(), localData()],
   server: { host: true },
 })

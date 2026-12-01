@@ -115,6 +115,8 @@ export function toTrip(connection: Json): Trip | null {
     arrive: isoTime(arrive),
     transfers: connection.transfers ?? 0,
     legs: (connection.sections ?? []).map(toLeg),
+    from_id: connection.from?.station?.id ?? null,
+    to_id: connection.to?.station?.id ?? null,
   }
 }
 

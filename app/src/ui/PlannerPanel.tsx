@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchLineConnections, type Connections, type Stop } from '../data_providers/sbb/api'
+import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../data_providers/meteoswiss/api'
 import { formatHours } from './format'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
@@ -26,6 +27,7 @@ type Props = {
   onSettings: () => void
   wxDay: string // highlighted forecast day
   onConnections: (data: Connections | null) => void // the stops, for the map
+  onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onName: (name: string) => void
   onUndo: () => void
   onReverse: () => void
@@ -135,7 +137,7 @@ export function PlannerPanel(p: Props) {
       </div>
 
       {route && draft.waypoints.length >= 2 && (
-        <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onSettings={p.onSettings} />
+        <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
       )}
 
       <h3 className="planner-list-head">
@@ -170,13 +172,14 @@ type DayPlanProps = {
   onSettings: () => void
   wxDay: string
   onConnections: (data: Connections | null) => void
+  onTrack: (track: TripTrack | null) => void
 }
 
 /**
  * Like the stage panel: the stops nearest the start and end, the weather and the Plan Overview. Follows the
  * line as it's drawn, saved or not: moving the start or end looks for new stops and connections.
  */
-function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPlanProps) {
+function DayPlan({ route, originName, wxDay, onConnections, onTrack, onSettings }: DayPlanProps) {
   const [weather, setWeather] = useState<LineWeather | null>(null)
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
@@ -228,6 +231,7 @@ function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPla
           date={wxDay}
           originName={originName}
           onConnections={changed}
+          onTrack={onTrack}
         />
       )}
     </>

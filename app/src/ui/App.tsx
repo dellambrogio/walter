@@ -6,6 +6,7 @@ import { fetchOrigin, type Origin } from '../storage/store'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections } from '../data_providers/sbb/api'
+import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readCamera, readLayers, writeCamera, writeLayers, type Camera } from './deeplink'
@@ -68,6 +69,7 @@ function App() {
   const [saving, setSaving] = useState(false)
   const [savedKey, setSavedKey] = useState('') // the draft as last opened or saved, to tell unsaved changes
   const [planStops, setPlanStops] = useState<Connections | null>(null) // the day plan's stops, for the map
+  const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
   const showWeather = layers.overlays.includes('weather')
@@ -371,6 +373,7 @@ function App() {
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
         onOpenPlanned={openPlanned}
         stopWalks={stopWalks}
+        tripTrack={tripTrack}
       />
       <FilterPanel
         filters={filters}
@@ -400,6 +403,7 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
           onConnections={setPlanStops}
+          onTrack={setTripTrack}
           onName={(name) => setDraft((d) => d && { ...d, name })}
           onUndo={() => editWaypoints((points) => points.slice(0, -1))}
           onReverse={() => editWaypoints((points) => [...points].reverse())}
@@ -427,6 +431,7 @@ function App() {
           onDay={(wxDay) => setFilters({ ...filters, wxDay })}
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
+          onTrack={setTripTrack}
         />
       )}
       <LayerDock

@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../storage/store'
 import { formatHours } from './format'
 import type { Connections, Trip } from '../data_providers/sbb/api'
+import { fetchTripTrack, hasTrackKey, type TripTrack } from '../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { TripLegs } from './TripLegs'
@@ -32,6 +33,7 @@ type Props = {
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onDate?: (day: string) => void // the date picked here becomes the hiking day everywhere; without it, it holds only here
+  onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
 }
 
 /**
@@ -39,7 +41,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack }: Props) {
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
   // A date typed here holds until the weather day changes
@@ -86,6 +88,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
+  useTripTrack(out, back, onTrack)
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -166,6 +169,30 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
       </Section>
     </>
   )
+}
+
+/** The line of the picked connections there and back, as each one is asked; null while there's none */
+function useTripTrack(out: Trip | null, back: Trip | null, onTrack?: (track: TripTrack | null) => void) {
+  const [track, setTrack] = useState<{ key: string; data: TripTrack | null }>({ key: '', data: null })
+  const key = `${out ? tripKey(out) : ''}|${back ? tripKey(back) : ''}`
+  useEffect(() => {
+    if (!onTrack || !hasTrackKey()) return
+    const controller = new AbortController()
+    const ask = (t: Trip | null, way: 'out' | 'back') =>
+      t?.from_id && t.to_id
+        ? fetchTripTrack(t, t.from_id, t.to_id, controller.signal)
+            .then((track) => (track?.features ?? []).map((f) => ({ ...f, properties: { ...f.properties, way } })))
+            .catch(() => []) // no line: the connections are still there
+        : Promise.resolve([])
+    Promise.all([ask(out, 'out'), ask(back, 'back')]).then(([there, home]) => {
+      const features = [...there, ...home]
+      if (!controller.signal.aborted) setTrack({ key, data: features.length ? { type: 'FeatureCollection', features } : null })
+    })
+    return () => controller.abort()
+  }, [key, out, back, onTrack])
+  const data = track.key === key ? track.data : null
+  useEffect(() => onTrack?.(data), [onTrack, data])
+  useEffect(() => () => onTrack?.(null), [onTrack]) // the line leaves the map with the panel
 }
 
 type DirectionProps = {

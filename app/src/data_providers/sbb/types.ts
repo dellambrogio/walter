@@ -26,6 +26,9 @@ export type Trip = {
   arrive: string
   transfers: number
   legs: Leg[]
+  /** The timetable ids of the first and last stop, live connections only (for the track, ../opentransportdata) */
+  from_id?: string | null
+  to_id?: string | null
 }
 
 /** The reference days of the precomputed travel times */

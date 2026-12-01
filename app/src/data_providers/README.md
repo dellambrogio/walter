@@ -13,6 +13,7 @@ connections need the stage and the start station (`../storage`).
 | [`swissmobility/`](swissmobility/README.md) | SchweizMobil (Wanderland Schweiz) | routes, stages, stage tiles | prepared at build time into the static bundle |
 | [`swisstopo/`](swisstopo/README.md) | swisstopo (swissTLM3D) | coordinates, trail routing, lifts | trails and lifts in the static bundle; routing runs in the browser |
 | [`sbb/`](sbb/README.md) | Swiss public transport timetable | stops, live connections | asked live from transport.opendata.ch |
+| [`opentransportdata/`](opentransportdata/README.md) | Open Journey Planner (opentransportdata.swiss) | the line of a picked connection, along the rails and roads | asked live (needs an [API key](https://api-manager.opentransportdata.swiss), in the build) |
 | [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast | 9-day forecast per stage or hike | asked live from MeteoSwiss's open data (~6 MB), cached 3 h in the browser |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
 | [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages) | stage descriptions, credited photos | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
