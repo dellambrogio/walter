@@ -3,11 +3,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../storage/store'
 import { formatHours } from './format'
 import type { Connections, Trip } from '../data_providers/sbb/api'
-import type { DayWeather } from '../data_providers/meteoswiss/api'
 import { hhmm, minutesOf } from '../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { TripLegs } from './TripLegs'
-import { summary } from '../data_providers/meteoswiss/weather'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -30,7 +28,6 @@ type Props = {
   planKey: string // e.g. "stage:1.05", or a planned hike's start, end and time
   hike: PlanHike
   fetchConnections: FetchConnections
-  forecast: (day: string) => DayWeather | null
   date: string
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
@@ -42,7 +39,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecastFor, date, originName, onConnections, onDate }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate }: Props) {
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
   // A date typed here holds until the weather day changes
@@ -89,18 +86,14 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
-  const forecast = forecastFor(day)
   return (
     <>
-      <Section
-        className="travel connections"
-        title="Connections on"
-        extra={<input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />}
-      >
+      <Section className="travel connections" title="Connections">
         {data && (
           <>
             <Direction
-              title={`There: ${originName} → ${data.start_stop?.name ?? 'start'}`}
+              from={originName}
+              to={data.start_stop?.name ?? 'start'}
               trips={data.out}
               selected={out}
               onPick={pickOut}
@@ -108,7 +101,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
               missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
             />
             <Direction
-              title={`Back: ${data.end_stop?.name ?? 'end'} → ${originName}`}
+              from={data.end_stop?.name ?? 'end'}
+              to={originName}
               trips={data.back}
               selected={back}
               onPick={pickBack}
@@ -122,33 +116,25 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
       <Section
         className="plan"
         title="Plan"
-        extra={
-          out && (
-            <span className="plan-time-of-day">
-              Start <strong>{time(out.depart)}</strong> {originName}
-            </span>
-          )
-        }
       >
+        <div className="plan-grid">
+          <label>
+            Date{' '}
+            <input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />
+          </label>
+          <label>
+            Lunch{' '}
+            <select value={lunch} onChange={(e) => changeLunch(Number(e.target.value))}>
+              {LUNCH_OPTIONS.map((m) => (
+                <option key={m} value={m}>
+                  {m} min
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
         {current?.error && <p className="err">Could not load connections ({current.error}).</p>}
-        {data && (
-          <p className="plan-times">
-            <label>
-              Lunch break{' '}
-              <select value={lunch} onChange={(e) => changeLunch(Number(e.target.value))}>
-                {LUNCH_OPTIONS.map((m) => (
-                  <option key={m} value={m}>
-                    {m} min
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="plan-time-of-day">
-              End <strong>{back ? time(back.arrive) : '–'}</strong> {originName}
-            </span>
-          </p>
-        )}
         {data && !out && <p className="muted">No connection there that morning.</p>}
         {data && out && hikeStart !== null && hikeEnd !== null && (
           <>
@@ -161,11 +147,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
                 end: hikeEnd,
                 lunch: lunch ? { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch } : null, // halfway
                 title: `Hiking ${hike.from_name} → ${hike.to_name}`,
-                detail: `${hike.km} km · ↑${hike.ascent.toLocaleString('de-CH')} m ↓${hike.descent.toLocaleString('de-CH')} m · ${formatHours(hike.time_h)} walking${
-                  lunch ? ` + ${lunch} min lunch` : ''
-                }${
-                  forecast ? ` · ${summary(forecast)}` : ''
-                }`,
+                detail: formatHours(hike.time_h),
               }}
               readyAt={hikeEnd + endWalk}
               origin={originName}
@@ -181,20 +163,14 @@ export function TripPlanner({ planKey, hike, fetchConnections, forecast: forecas
             )}
           </>
         )}
-        {out && back && hikeStart !== null && (
-          <p className="muted plan-total">
-            Whole day {formatHours(hoursBetween(out.depart, back.arrive))} · hiking {formatHours(hike.time_h)}
-            {lunch > 0 && ` + ${lunch} min lunch`} · on
-            public transport {formatHours(hoursBetween(out.depart, out.arrive) + hoursBetween(back.depart, back.arrive))}
-          </p>
-        )}
       </Section>
     </>
   )
 }
 
 type DirectionProps = {
-  title: string
+  from: string
+  to: string
   trips: Trip[]
   selected: Trip | null
   onPick: (trip: Trip) => void
@@ -202,20 +178,24 @@ type DirectionProps = {
   missing: string
 }
 
-function Direction({ title, trips, selected, onPick, sbb, missing }: DirectionProps) {
+function Direction({ from, to, trips, selected, onPick, sbb, missing }: DirectionProps) {
   return (
     <div className="direction">
-      <p className="trip-head">
-        <strong>{title}</strong>
+      <div className="trip-head">
+        <p>
+          <span className="muted">From:</span> <strong>{from}</strong>
+          <br />
+          <span className="muted">To:</span> <strong>{to}</strong>
+        </p>
         {sbb && (
           <a href={sbb} target="_blank" rel="noreferrer">
             SBB ↗
           </a>
         )}
-      </p>
+      </div>
       {!trips.length && <p className="trip-empty muted">{missing}</p>}
       {trips.length > 0 && (
-        <div className="trip-choices" role="radiogroup" aria-label={title}>
+        <div className="trip-choices" role="radiogroup" aria-label={`From ${from} to ${to}`}>
           {trips.map((t) => (
             <button
               type="button"

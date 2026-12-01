@@ -199,13 +199,6 @@ function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPla
       fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal),
     [startLon, startLat, endLon, endLat, timeH],
   )
-  const forecast = useCallback(
-    (day: string) => {
-      const i = weather?.dates.indexOf(day) ?? -1
-      return i < 0 ? null : (weather!.weather.days[i] ?? null)
-    },
-    [weather],
-  )
   const changed = useCallback(
     (data: Connections | null) => {
       // Stops don't change with the day: keep the last ones while another day is asked
@@ -232,7 +225,6 @@ function DayPlan({ route, originName, wxDay, onConnections, onSettings }: DayPla
           planKey={planKey}
           hike={{ from_name: stops?.start_stop?.name ?? 'start', to_name: stops?.end_stop?.name ?? 'end', km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h }}
           fetchConnections={connections}
-          forecast={forecast}
           date={wxDay}
           originName={originName}
           onConnections={changed}

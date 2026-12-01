@@ -257,6 +257,7 @@ a { color: inherit; }
 
 .neighbours { display: flex; justify-content: space-between; margin-top: 14px; }
 .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }
+.actions > a { margin-left: auto; } /* the link sits right, also alone */
 
 /* Map hover tooltip + start/end markers (the map is always light) */
 .stage-tip .maplibregl-popup-content { padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #0b0b0b; }
@@ -286,27 +287,23 @@ a { color: inherit; }
 .travel .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .travel .trip-empty { margin: 6px 0 0 4px; font-size: 12px; }
 .cal { position: relative; margin: 12px 0 6px; }
-.cal-hour { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+.cal-hour { position: absolute; left: 0; right: 0; }
 .cal-hour span { position: absolute; top: -7px; left: 0; width: 36px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
 .cal-block { position: absolute; left: 42px; right: 2px; box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: 11px; line-height: 1.25; }
 .cal-block strong, .cal-block > span, .cal-label > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-block.trip { background: #3d5a80; color: #fff; }
-.cal-leg { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255, 255, 255, 0.45); }
-.cal-leg.walk { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.25) 0 3px, transparent 3px 6px); }
 .cal-label { position: relative; display: block; padding: 3px 6px; }
 .cal-block.hike { padding: 3px 6px; background: color-mix(in srgb, var(--planned) 22%, var(--panel)); border-left: 3px solid var(--planned); color: var(--fg); }
 .cal-block.hike > span { white-space: normal; color: var(--fg-2); }
-.cal-block.hike > .cal-lunch { position: absolute; left: 0; right: 0; padding: 0 6px; font-size: 10px; display: flex; align-items: center; color: var(--fg-2); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--planned) 30%, transparent) 0 4px, transparent 4px 8px); border-block: 1px dashed var(--planned); }
+.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 4px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: 10px; display: flex; align-items: center; color: #5c3d00; background: #f2c14e; border: 1px solid #d9a21b; } /* lunch: its own colour, amber, readable in light and dark */
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-times { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 0; font-size: 12px; color: var(--fg-2); }
-.plan-time-of-day { font-size: 12px; font-weight: 400; color: var(--fg-2); }
-.plan-time-of-day strong { font-size: 16px; color: var(--fg); font-variant-numeric: tabular-nums; }
-.plan-times select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
-.cal-block.spare { border: 1px dashed var(--muted); color: var(--muted); padding: 1px 6px; }
+.plan-grid { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: 12px; color: var(--fg-2); }
+.plan-grid > :nth-child(even) { text-align: right; }
+.plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: 12px; margin: 6px 0 0; }
-.plan .plan-total { font-size: 12px; margin: 6px 0 0; }
 .trip-choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
-.trip-choices button { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.trip-choices button { flex: 1 0 auto; /* fill the row; scroll when they don't fit */ display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
 .trip-choices button strong { font-size: 14px; color: var(--fg); }
 .trip-choices button small { font-size: 10px; color: var(--muted); }
 .trip-choices button:hover { border-color: var(--fg-2); }
@@ -314,10 +311,11 @@ a { color: inherit; }
 .trip-legs { margin-top: 4px; font-size: 12px; }
 .trip-legs > summary { cursor: pointer; font-size: 11px; }
 .connections h3 { display: flex; align-items: center; gap: 6px; }
-.connections input[type='date'] { font: inherit; font-size: 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; }
+.plan-grid input[type='date'] { font: inherit; font-size: 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; }
 .connections .direction { margin-top: 8px; }
-.connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; }
+.connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .connections .direction .trip-head a { flex: none; font-size: 12px; }
+.connections .direction .trip-head p { margin: 0; }
 .weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: 11px; text-align: center; }
 .weather-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; }
 .weather-days li.selected { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--fg-2); }

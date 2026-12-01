@@ -2,9 +2,8 @@ import { formatHours } from './format'
 import type { Trip } from '../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../data_providers/sbb/clock'
 
-// The day as a calendar's day view: an hour grid, a block per trip (its legs as bands inside, walks
-// lighter), the hike, and the time to spare before the way back. Times are minutes since midnight of the
-// day (clock.ts).
+// The day as a calendar's day view: the hours, a block per trip, the hike with its lunch break, and the time
+// to spare before the way back. Times are minutes since midnight of the day (clock.ts).
 const PX_PER_HOUR = 34
 const LABEL_MIN_PX = 26 // shorter blocks show their text on hover only
 
@@ -67,27 +66,13 @@ function TripBlock({ trip, day, top, title }: { trip: Trip; day: string; top: nu
   const start = minutesOf(trip.depart, day)
   const end = minutesOf(trip.arrive, day)
   const px = ((end - start) / 60) * PX_PER_HOUR
-  // Legs carry HH:MM only: place them after the trip's start, wrapping past midnight
-  const leg = (t: string) => {
-    const m = Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-    return m < start % 1440 ? m + 1440 + Math.floor(start / 1440) * 1440 : m + Math.floor(start / 1440) * 1440
-  }
   const summary = `${hhmm(start)}–${hhmm(end)} ${title} · ${formatHours((end - start) / 60)} · ${changes(trip.transfers)}`
   return (
     <div className="cal-block trip" style={{ top, height: Math.max(px, 3) }} title={summary}>
-      {trip.legs
-        .filter((l) => l.depart && l.arrive)
-        .map((l, i) => (
-          <span
-            key={i}
-            className={`cal-leg${l.mode === 'WALK' ? ' walk' : ''}`}
-            style={{ top: ((leg(l.depart) - start) / 60) * PX_PER_HOUR, height: Math.max(((leg(l.arrive) - leg(l.depart)) / 60) * PX_PER_HOUR, 1) }}
-          />
-        ))}
       {px >= LABEL_MIN_PX && (
         <span className="cal-label">
           <strong>
-            {hhmm(start)}–{hhmm(end)} {title}
+            {hhmm(start)}–{hhmm(end)} · {formatHours((end - start) / 60)} {title}
           </strong>
           {px >= LABEL_MIN_PX * 1.6 && <span>{changes(trip.transfers)}</span>}
         </span>

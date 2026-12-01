@@ -7,7 +7,6 @@ import type { Weather } from '../data_providers/meteoswiss/api'
 import { ElevationProfile } from './ElevationProfile'
 import { levelColor, levelLabel } from './levels'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
-import { dayFor } from '../data_providers/meteoswiss/weather'
 import { WeatherSection } from './WeatherSection'
 import { Section } from './Section'
 
@@ -79,7 +78,6 @@ function Details({
     (date, pauseMin, backAfter, signal) => fetchConnections(stage.id, date, pauseMin, backAfter, signal),
     [stage.id],
   )
-  const forecast = useCallback((day: string) => dayFor(weather, stage.id, day), [weather, stage.id])
   return (
     <>
       <p className="eyebrow">
@@ -125,7 +123,6 @@ function Details({
           planKey={`stage:${stage.id}`}
           hike={stage}
           fetchConnections={connections}
-          forecast={forecast}
           date={wxDay}
           originName={originName}
           onDate={onDay}
