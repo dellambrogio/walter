@@ -145,13 +145,39 @@ function App() {
     return () => controller.abort()
   }, [waypoints])
 
+  // Back (a phone's back gesture or button, or the browser's) closes the route panel instead of leaving the site:
+  // an open panel has a history entry of its own, dropped again when the panel is closed in the page.
+  // Declared before the URL effect below, so the stage goes into the panel's entry and not the one before it.
+  // (The back is a tick late, so an effect run again straight away, as StrictMode does, can call it off.)
+  const panelOpen = !!selected
+  const pendingBack = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    if (!panelOpen) return
+    window.clearTimeout(pendingBack.current)
+    if (!window.history.state?.panel) window.history.pushState({ panel: true }, '', window.location.href)
+    const onBack = () => setSelected(null)
+    window.addEventListener('popstate', onBack)
+    return () => {
+      window.removeEventListener('popstate', onBack)
+      pendingBack.current = window.setTimeout(() => window.history.state?.panel && window.history.back()) // closed in the page
+    }
+  }, [panelOpen])
+
+  const url = useRef('')
   useEffect(() => {
     const params = new URLSearchParams()
     if (selected) params.set('stage', selected.id)
     writeParams(filters, params)
     const hash = params.toString().replaceAll('%2C', ',') // keep lists readable: fit=easy,medium
-    window.history.replaceState(null, '', hash ? `#${hash}` : window.location.pathname)
+    url.current = hash ? `#${hash}` : window.location.pathname
+    window.history.replaceState(window.history.state, '', url.current)
   }, [selected, filters])
+  // Back to the entry before the panel: it still has the filters as they were then, so write the current ones
+  useEffect(() => {
+    const rewrite = () => window.history.replaceState(window.history.state, '', url.current)
+    window.addEventListener('popstate', rewrite)
+    return () => window.removeEventListener('popstate', rewrite)
+  }, [])
 
   useEffect(() => {
     if (!selected) return
