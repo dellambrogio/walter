@@ -434,6 +434,8 @@ a { color: inherit; }
 }
 @media (max-width: 720px) {
   .layer-dock { left: 12px; right: 12px; transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
+  .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
   /* the dock takes the full width: navigation and the scale bar ride above it */
   .map-dock { bottom: 72px; }
   .dock-item { width: 36px; }
