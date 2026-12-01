@@ -165,7 +165,14 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 <li key={s.id}>
                   <button
                     className={s.id === selectedId ? 'selected' : undefined}
-                    onClick={() => onSelect(s.id)}
+                    onClick={() => {
+                      onSelect(s.id)
+                      // on a phone the route opens as a bottom sheet: close the list (and the keyboard) so the hike shows between them
+                      if (matchMedia('(max-width: 720px)').matches) {
+                        setVisible(false)
+                        ;(document.activeElement as HTMLElement | null)?.blur()
+                      }
+                    }}
                     onMouseEnter={() => onHover(s.id)}
                     onFocus={() => onHover(s.id)}
                   >
