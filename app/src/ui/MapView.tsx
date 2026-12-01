@@ -294,7 +294,7 @@ export function MapView(props: Props) {
     // phone: below the search box and filter chips (~140 px), above the bottom sheet (55vh, .panel in App.css)
     const h = window.innerHeight
     const padding = wide
-      ? { top: 60, bottom: 60, left: 60, right: 380 }
+      ? { top: 60, bottom: 60, left: 60, right: h <= 500 ? 440 : 380 } // landscape phone: the panel sits left of the navigation buttons
       : { top: Math.min(150, h * 0.18), bottom: Math.round(h * 0.55) + 20, left: 30, right: 30 }
     map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
   }, [focus])

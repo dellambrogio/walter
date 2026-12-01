@@ -70,12 +70,13 @@ a { color: inherit; }
 .filter-clear { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
-/* Phone: one row of chips under the search box that scrolls sideways (no scrollbar, room for the shadows);
-   the popovers are fixed under it at full width, since the scrolling row would clip them */
-@media (max-width: 720px) {
+/* Phone, landscape phone and narrow window (too little room for the chips beside the search box): one row of
+   chips under the search box that scrolls sideways (no scrollbar, room for the shadows); the popovers are fixed
+   under it, as wide as the search column, since the scrolling row would clip them */
+@media (max-width: 1100px), (max-height: 500px) {
   .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
   .filter-row::-webkit-scrollbar { display: none; }
-  .filter-popover { position: fixed; top: 92px; left: 12px; right: 12px; width: auto; box-sizing: border-box; }
+  .filter-popover { position: fixed; top: 92px; left: 12px; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; }
 }
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: 13px; background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
@@ -440,6 +441,13 @@ a { color: inherit; }
 .map-controls .draw[aria-pressed='true'] { color: #fff; background: var(--planned); }
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
+}
+/* Landscape phone: too short to stop above the docks. The panel takes the full height beside the navigation
+   buttons, and the layer dock steps aside while it is open */
+@media (min-width: 721px) and (max-height: 500px) {
+  .panel { right: 64px; max-height: calc(100% - 24px); }
+  .panel ~ .layer-dock { display: none; }
+  body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; }
 }
 @media (max-width: 720px) {
   .layer-dock { left: 12px; right: 12px; transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */

@@ -167,8 +167,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                     className={s.id === selectedId ? 'selected' : undefined}
                     onClick={() => {
                       onSelect(s.id)
-                      // on a phone the route opens as a bottom sheet: close the list (and the keyboard) so the hike shows between them
-                      if (matchMedia('(max-width: 720px)').matches) {
+                      // on a phone (either way up) the route panel leaves little map: close the list (and the keyboard) so the hike shows
+                      if (matchMedia('(max-width: 720px), (max-height: 500px)').matches) {
                         setVisible(false)
                         ;(document.activeElement as HTMLElement | null)?.blur()
                       }
