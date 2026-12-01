@@ -15,6 +15,7 @@ connections need the stage and the start station (`../storage`).
 | [`sbb/`](sbb/README.md) | Swiss public transport timetable | stops, live connections | asked live from transport.opendata.ch |
 | [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast | 9-day forecast per stage or hike | asked live from MeteoSwiss's open data (~6 MB), cached 3 h in the browser |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
+| [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages) | stage descriptions, credited photos | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
 
 The base map tiles (swisstopo WMTS) are not here: the map loads them itself, see `../basemap/`.
 The visitor's own data (start station, planned hikes, photo cache) is in `../storage/`.
@@ -22,5 +23,5 @@ The visitor's own data (start station, planned hikes, photo cache) is in `../sto
 ## The static bundle
 
 The build (`data/export/export_static.py`) writes the bundle the site serves under `<base>/data/`:
-`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`. A local build can add a personal bundle (`personal/hikes.geojson`,
+`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`. A local build can add a personal bundle (`personal/hikes.geojson`,
 `personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load).

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toWgs84, type LonLat } from '../data_providers/swisstopo/geo'
 import { fetchConnections } from '../data_providers/sbb/api'
 import { formatHours } from './format'
@@ -9,6 +9,9 @@ import { levelColor, levelLabel } from './levels'
 import { TripPlanner, type FetchConnections } from './TripPlanner'
 import { WeatherSection } from './WeatherSection'
 import { Section } from './Section'
+import { StagePhotos } from './StagePhotos'
+import { FEATURES } from './features'
+import { fetchStageInfo, type StageInfo } from '../data_providers/myswitzerland/api'
 
 type Props = {
   stage: StageDetail | null
@@ -23,9 +26,10 @@ type Props = {
   onSettings: () => void
   onDay: (day: string) => void // choose the hiking day
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
+  onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -55,7 +59,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} />}
     </aside>
   )
 }
@@ -70,7 +74,8 @@ function Details({
   onSettings,
   onDay,
   onProfilePoint,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint'> & { stage: StageDetail }) {
+  onPhotoPoint,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -78,6 +83,7 @@ function Details({
     (date, pauseMin, backAfter, signal) => fetchConnections(stage.id, date, pauseMin, backAfter, signal),
     [stage.id],
   )
+  const info = useStageInfo(stage.id)
   return (
     <>
       <p className="eyebrow">
@@ -109,6 +115,23 @@ function Details({
         </dl>
       </Section>
 
+      {info?.text && (
+        <p className="stage-text">
+          {info.text}{' '}
+          <span className="muted">
+            Text: SchweizMobil
+            {info.url && (
+              <>
+                {' '}·{' '}
+                <a href={info.url} target="_blank" rel="noreferrer">
+                  MySwitzerland ↗
+                </a>
+              </>
+            )}
+          </span>
+        </p>
+      )}
+
       <Section title="Elevation">
         <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} line={line} onPoint={onProfilePoint} />
       </Section>
@@ -128,6 +151,8 @@ function Details({
           onDate={onDay}
         />
       )}
+
+      {FEATURES.photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
 
       {(stage.prev || stage.next) && (
         <nav className="neighbours">
@@ -154,6 +179,19 @@ function Details({
       </div>
     </>
   )
+}
+
+/** The stage's description and credited photo (Switzerland Tourism), null while loading or when there is none */
+function useStageInfo(id: string): StageInfo | null {
+  const [info, setInfo] = useState<{ id: string; info: StageInfo | null } | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchStageInfo(id, controller.signal)
+      .then((found) => setInfo({ id, info: found }))
+      .catch(() => {}) // aborted: another stage opened
+    return () => controller.abort()
+  }, [id])
+  return info?.id === id ? info.info : null
 }
 
 /** Shown instead of the trip planner until a start station is chosen */

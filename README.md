@@ -69,6 +69,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | `data/ref/otp/graph/gtfs.zip`, trimmed to the reference weekend, and the OTP graph |
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
+| `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (`opendata.myswitzerland.io`), needs an API key (see Configuration) | `data/processed/static/myswitzerland.json`: stage descriptions and credited photos |
 | `data/weather/digest.py` (not used now) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: kept for a possible scheduled Action later; the browser reads MeteoSwiss itself |
 | `experimental/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
@@ -81,6 +82,12 @@ For the local data scripts only (the travel times of the personal bundle): copy 
 `config.local.json` (git-ignored) and set the station trips start and end at (`travel.from_station`), plus
 when you usually travel. `config.py` loads it. The app itself asks for the start station in its settings and
 keeps it in the browser.
+
+Stage descriptions and photos from Switzerland Tourism need a free API key: sign up at
+https://developer.myswitzerland.io/sign-up/ (the key comes by email), then put it in
+`.secrets/https:/developer.myswitzerland.io` (git-ignored) or `MYSWITZERLAND_API_KEY`. The key is used only at
+build time and never goes into the bundle (the terms forbid passing it on). Without it, `just export-static`
+skips `myswitzerland.json` and the app shows no descriptions.
 
 ## Repo layout
 
@@ -113,6 +120,10 @@ start station stay in their browser; only the station name and stop ids go to tr
 
 - MeteoSwiss local forecasts: open data, source "MeteoSwiss".
 - Wikimedia Commons photos: each with its own licence and author, shown with the photo.
+- Stage descriptions from SchweizMobil via Switzerland Tourism's open data
+  ([terms](https://developer.myswitzerland.io/terms-and-conditions/)): CC BY-SA 4.0, credited to SchweizMobil
+  with a link to the stage. Their photos keep their own copyright: only those with a copyright holder are shown,
+  credited; photos without copyright information are left out, as the terms require.
 - swisstopo base maps, swissTLM3D and swissALTI3D: open government data, attribution "© swisstopo".
 - SchweizMobil routes (`ch.astra.wanderland`) via geo.admin.ch: open use, source must be given,
   attribution "© FEDRO / SchweizMobil".

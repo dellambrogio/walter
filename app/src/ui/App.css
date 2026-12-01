@@ -334,29 +334,32 @@ a { color: inherit; }
 .weather-days .weather-rain { color: #1f6fc9; white-space: nowrap; }
 .weather-conditions { margin-top: 6px; }
 
-/* Photo strip: along the bottom between the filter column and the stage panel */
-.photos {
-  position: absolute;
-  left: 324px;
-  right: 384px;
-  bottom: 12px;
-  padding: 8px 8px 4px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-}
-@media (max-width: 1100px) { .photos { left: 12px; bottom: 12px; } }
-@media (max-width: 720px) { .photos { left: 0; right: 0; bottom: 55vh; border-radius: 12px 12px 0 0; } }
-.photos ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-.photos li { flex: none; scroll-snap-align: start; }
-.photos li button { display: block; padding: 0; border: none; border-radius: 8px; overflow: hidden; }
-.photos img { display: block; height: 104px; width: auto; max-width: 220px; object-fit: cover; background: var(--grid); }
-.photos li button:hover img, .photos li button:focus-visible img { outline: 2px solid var(--fg); outline-offset: -2px; }
-.photos-nav { position: absolute; top: 44px; z-index: 1; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); font-size: 18px; line-height: 1; }
-.photos-nav.prev { left: 2px; }
-.photos-nav.next { right: 2px; }
-.photos-note { margin: 4px 6px; font-size: 12px; }
-.photos-credit { margin: 4px 2px 0; font-size: 11px; color: var(--muted); }
+/* Photo carousel in the route panel: one photo at a time, ‹ › and a count over it, its credit under it */
+.carousel { margin: 2px 0 0; }
+.carousel-frame { position: relative; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: var(--grid); }
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--fg-2); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.carousel-placeholder { display: grid; background: var(--grid); }
+.carousel-placeholder svg { width: 100%; height: 100%; }
+.carousel-placeholder .sun { fill: var(--border); }
+.carousel-placeholder .far { fill: color-mix(in srgb, var(--muted) 35%, var(--grid)); }
+.carousel-placeholder .near { fill: color-mix(in srgb, var(--muted) 60%, var(--grid)); }
+.carousel-placeholder .snow { fill: color-mix(in srgb, #fff 70%, var(--grid)); }
+.carousel-photo { display: block; width: 100%; height: 100%; padding: 0; border: none; border-radius: 0; background: none; cursor: zoom-in; }
+.carousel-photo:hover { background: none; }
+.carousel-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.carousel-photo:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.carousel-nav { position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px; padding: 0; border: none; border-radius: 50%; font-size: 20px; line-height: 1; color: #fff; background: rgba(0, 0, 0, 0.45); }
+.carousel-nav:hover { background: rgba(0, 0, 0, 0.65); }
+.carousel-nav.prev { left: 8px; }
+.carousel-nav.next { right: 8px; }
+.carousel-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #fff; background: rgba(0, 0, 0, 0.55); pointer-events: none; }
+.carousel-credit { margin: 4px 2px 0; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carousel-credit a { color: inherit; }
+.stage-text { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg-2); }
+.stage-text .muted { font-size: 11px; white-space: nowrap; }
+.stage-text a { color: inherit; }
 
 .photo-pin {
   width: 18px;

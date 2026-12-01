@@ -13,6 +13,7 @@ go-pmtiles build the stage tiles). Writes:
     lifts.geojson          cable cars and lifts with heights (what /api/lifts returned)
     stages.pmtiles         the stage lines as vector tiles (what Martin served)
     trails/                the hiking trail graph for routing in the browser (graph_tiles.py)
+    myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
     hikes.geojson          my hikes from the Google Timeline (my_hike, from detect_hikes.py + load_hikes.py)
@@ -37,6 +38,7 @@ import psycopg
 
 sys.path.insert(0, str(Path(__file__).parent))
 import graph_tiles  # noqa: E402
+import myswitzerland  # noqa: E402
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
 DOCKER_DB = os.environ.get("WALTER_DOCKER_DB", "postgresql://walter:walter@db:5432/walter")
@@ -63,6 +65,8 @@ ATTRIBUTION = """# Data sources
 - Stages and routes: SchweizMobil (`ch.astra.wanderland`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
+- Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
+  CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
 """
 
 
@@ -327,6 +331,7 @@ def export_static() -> None:
         write_json(STATIC / "lifts.geojson", lifts(cur))
     stats = graph_tiles.write(DB, STATIC)
     stage_tiles(STATIC)
+    myswitzerland.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())
     print(

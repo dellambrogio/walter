@@ -6,14 +6,12 @@ import { fetchOrigin, type Origin } from '../storage/store'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections } from '../data_providers/sbb/api'
-import type { Photo } from '../data_providers/wikimedia/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { LayerDock } from './LayerDock'
 import { MapControls } from './MapControls'
 import { matches, readParams, toExpression, writeParams, type Filters } from './filters'
 import { MapView, type StopWalk } from './MapView'
-import { PhotoStrip } from './PhotoStrip'
 import { FEATURES } from './features'
 import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
@@ -37,7 +35,7 @@ function App() {
   const [error, setError] = useState<{ id: string; message: string } | null>(null)
   const [focus, setFocus] = useState<BBox | null>(null)
   const [highlightId, setHighlightId] = useState<string | null>(null)
-  const [hoveredPhoto, setHoveredPhoto] = useState<Photo | null>(null)
+  const [photoPoint, setPhotoPoint] = useState<LonLat | null>(null)
   const [profilePoint, setProfilePoint] = useState<LonLat | null>(null) // hovered in the elevation profile
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [weather, setWeather] = useState<Weather | null>(null)
@@ -322,7 +320,7 @@ function App() {
         weather={weatherPoints}
         weatherDate={weatherDate}
         onView={setView}
-        photoAt={current && hoveredPhoto ? [hoveredPhoto.lon, hoveredPhoto.lat] : null}
+        photoAt={current ? photoPoint : null}
         profileAt={profilePoint}
         onSelect={selectFromMap}
         onMap={setMap}
@@ -352,7 +350,6 @@ function App() {
         originName={origin?.name ?? null}
         weather={weather}
       />
-      {FEATURES.photos && current && <PhotoStrip key={current.id} stageId={current.id} onHover={setHoveredPhoto} />}
       {draft && (
         <PlannerPanel
           draft={draft}
@@ -392,6 +389,7 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
           onDay={(wxDay) => setFilters({ ...filters, wxDay })}
           onProfilePoint={setProfilePoint}
+          onPhotoPoint={setPhotoPoint}
         />
       )}
       <LayerDock

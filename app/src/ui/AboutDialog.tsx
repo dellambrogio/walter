@@ -8,6 +8,7 @@ const SOURCES: Source[] = [
   { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts' },
   { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },
+  { name: 'MySwitzerland', url: 'https://www.myswitzerland.com', what: 'stage descriptions and photos' },
   { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org', what: 'photos', photos: true },
   { name: 'Mapzen', url: 'https://registry.opendata.aws/terrain-tiles/', what: '3D terrain' },
   { name: 'MapLibre', url: 'https://maplibre.org', what: 'map' },

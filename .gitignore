@@ -11,3 +11,4 @@ config.local.json
 # private planning notes
 .doc/
 .tmp/
+.secrets
