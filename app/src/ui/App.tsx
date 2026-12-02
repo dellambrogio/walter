@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
+import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { fetchOrigin, type Origin } from '../storage/store'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
@@ -59,6 +60,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
+  const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [planned, setPlanned] = useState<PlannedCollection | null>(null)
@@ -72,6 +74,7 @@ function App() {
   const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
+  const showCarSharing = layers.overlays.includes('carsharing')
   const showWeather = layers.overlays.includes('weather')
   const showPlanned = FEATURES.plannedHikes && (layers.overlays.includes('planned') || draft !== null)
   const changeLayers = (choice: LayerChoice) => {
@@ -109,6 +112,16 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showLifts, lifts])
+
+  // The car sharing stations
+  useEffect(() => {
+    if (!showCarSharing || carSharing) return
+    const controller = new AbortController()
+    fetchCarSharing(controller.signal)
+      .then(setCarSharing)
+      .catch(() => {}) // the layer just stays empty
+    return () => controller.abort()
+  }, [showCarSharing, carSharing])
 
   // And the weather points
   useEffect(() => {
@@ -352,6 +365,7 @@ function App() {
         focus={focus}
         layers={layers}
         lifts={lifts}
+        carSharing={carSharing}
         weather={weatherPoints}
         weatherDate={weatherDate}
         camera={LINK_CAMERA}

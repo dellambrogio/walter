@@ -28,10 +28,11 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 
 type Toggle = { id: string; label: string; icon: ReactNode }
 
-// The overlays in the Services stack, one tile each (later: SAC huts, car sharing, webcams)
+// The overlays in the Services stack, one tile each (later: SAC huts, webcams)
 const SERVICES: Toggle[] = [
   { id: 'stops', label: 'Public transport', icon: <BusIcon /> },
   { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
+  { id: 'carsharing', label: 'Car sharing', icon: <CarIcon /> },
 ]
 
 // The overlays that are one click on or off, in dock order
@@ -327,6 +328,22 @@ function BusIcon() {
 /** Lifts: the cable-car logo from zebi.ch. */
 function LiftIcon() {
   return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/lifts.jpg`} alt="" />
+}
+/** Car sharing: a white car on Mobility red, the colour of the stations on the map. */
+function CarIcon() {
+  const red = '#eb0000'
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={red} />
+      <path
+        d="M5 21v-4.2q0-1.6 1.6-2l3.4-.8 3.2-4.2q.8-1 2-1h5.6q1.2 0 2 1l2.8 4.2 1.2.3q1.2.4 1.2 1.8V21z"
+        fill="#fff"
+      />
+      <path d="M14.2 11.4h2.6v3h-3.8zM18.6 11.4h2.2l2.2 3h-4.4z" fill={red} />
+      <circle cx="10.5" cy="21.5" r="3" fill="#fff" stroke={red} strokeWidth="1.4" />
+      <circle cx="21.5" cy="21.5" r="3" fill="#fff" stroke={red} strokeWidth="1.4" />
+    </svg>
+  )
 }
 /** Services: an app folder of what it holds: train, cable car, hut and webcam, each on its own colour. */
 function ServicesIcon() {

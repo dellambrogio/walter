@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import type { CarSharingCollection } from '../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { PlannedCollection } from '../storage/plannedHikes'
 import type { StageDetail } from '../data_providers/swissmobility/api'
@@ -9,6 +10,7 @@ import type { WeatherPoints } from '../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from '../layers/common'
 import type { Camera } from './deeplink'
+import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carSharing'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
@@ -36,6 +38,7 @@ type Props = {
   profileAt: LonLat | null // the spot hovered in the elevation profile
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
+  carSharing: CarSharingCollection | null // for the 'carsharing' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   camera: Camera | null // where to start (a deep link), else all of Switzerland
@@ -58,7 +61,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, weather, weatherDate, onView, onSelect, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, weather, weatherDate, onView, onSelect, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -127,12 +130,13 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts and planned hikes slot in under the stages)
+      // The layers, bottom to top (the trip, lifts, car sharing and planned hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
       addLifts(ctx)
+      addCarSharing(ctx)
       addPlannedHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenPlanned(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -261,6 +265,17 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready && lifts) setLifts(map, lifts)
   }, [lifts, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && carSharing) setCarSharing(map, carSharing)
+  }, [carSharing, ready])
+
+  const carSharingOn = layers.overlays.includes('carsharing')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showCarSharing(map, carSharingOn)
+  }, [carSharingOn, ready])
 
   useEffect(() => {
     const map = mapRef.current
