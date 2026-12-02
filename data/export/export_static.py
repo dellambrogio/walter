@@ -10,7 +10,7 @@ go-pmtiles build the stage tiles). Writes:
                            the travel fields), plus both ends in LV95 and the nearest MeteoSwiss point
     stages/{id}.json       one stage (what /api/stages/{id} returned), plus its line for the photo search
     routes.json            every route with its stages (what /api/routes/{nr} returned)
-    lifts.geojson          cable cars and lifts with heights (what /api/lifts returned)
+    lifts.geojson          cable cars and lifts with heights, and a link: website or timetable (lift_links.py)
     stages.pmtiles         the stage lines as vector tiles (what Martin served)
     trails/                the hiking trail graph for routing in the browser (graph_tiles.py)
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
@@ -39,6 +39,7 @@ import psycopg
 
 sys.path.insert(0, str(Path(__file__).parent))
 import graph_tiles  # noqa: E402
+import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
 import sac_huts  # noqa: E402
 
@@ -72,7 +73,8 @@ ATTRIBUTION = """# Data sources
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
-- SAC huts: OpenStreetMap (Overpass API), © OpenStreetMap contributors, ODbL.
+- SAC huts, lift websites: OpenStreetMap (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
+- Lift timetables: the Swiss public transport timetable (opentransportdata.swiss GTFS).
 """
 
 
@@ -346,7 +348,7 @@ def export_static() -> None:
         for stage_id, detail in stage_details(cur).items():
             write_json(STATIC / "stages" / f"{stage_id}.json", detail)
         write_json(STATIC / "routes.json", route_details(cur))
-        write_json(STATIC / "lifts.geojson", lifts(cur))
+        write_json(STATIC / "lifts.geojson", lift_links.add(lifts(cur)))
     stats = graph_tiles.write(DB, STATIC)
     stage_tiles(STATIC)
     myswitzerland.write(STATIC)

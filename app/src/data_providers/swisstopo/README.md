@@ -8,7 +8,9 @@ The Swiss federal mapping office. Three things come from here:
    swissTLM3D hiking trail network and joined by the quickest walk (A* in a Web Worker). The trail graph
    comes as 5 km tiles in the static bundle (`trails/`, written by `data/export/graph_tiles.py`).
    Hiking times follow DIN 33466, as on the yellow signposts.
-3. **Lifts**: cable cars, gondolas, chairlifts and lifts from swissTLM3D, with heights (`lifts.geojson`).
+3. **Lifts**: cable cars, gondolas, chairlifts and lifts from swissTLM3D, with heights (`lifts.geojson`), and a
+   link where there is one: the lift's website (OpenStreetMap, Wikidata) or its stops in the public timetable,
+   for sbb.ch (`data/export/lift_links.py`).
 
 The base map tiles are swisstopo too, but the map loads them itself (`../../basemap/`).
 

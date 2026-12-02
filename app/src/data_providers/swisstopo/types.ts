@@ -36,6 +36,10 @@ export type LiftProperties = {
   bottom_m: number
   top_m: number
   length_m: number
+  /** Its website (OpenStreetMap, Wikidata), if known */
+  website?: string | null
+  /** Its stops in the public timetable, bottom then top, as sbb.ch takes them ("Name_I8501583~Name_I8531040") */
+  sbb_stops?: string | null
 }
 /** One lift as a GeoJSON line from station to station, the cable height as third coordinate */
 export type LiftFeature = {

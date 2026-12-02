@@ -1,5 +1,6 @@
 // Lifts (swissTLM3D): cable cars, gondolas, chairlifts (dashed) and a dot per station, under the stages.
 // In 2D the lines are draped on the map; in 3D deck.gl hangs the cables in the air at their real height.
+// A click opens the lift's website, else its timetable on sbb.ch (for the hiking day, if one is chosen).
 
 import { MapboxOverlay } from '@deck.gl/mapbox'
 import { PathLayer } from '@deck.gl/layers'
@@ -18,7 +19,7 @@ const SOURCE = 'lifts'
 const STATIONS = 'lift-stations'
 const LINES = ['lifts-casing', 'lifts'] // 2D only: in 3D deck.gl draws the cables
 
-export function addLifts(ctx: LayerContext) {
+export function addLifts(ctx: LayerContext, { hikingDay }: { hikingDay: () => string }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY })
   map.addSource(STATIONS, { type: 'geojson', data: EMPTY })
@@ -52,10 +53,31 @@ export function addLifts(ctx: LayerContext) {
     },
   ]
   layers.forEach((layer) => map.addLayer(layer, STAGES_BOTTOM))
+  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(ctx, ['lifts-hit', STATIONS], (f) => liftTooltip(f.properties as LiftProperties), {
-    skip: (e) => !!stageAt(map, e.point),
+    cursor: 'pointer',
+    skip,
   })
+  for (const layer of ['lifts-hit', STATIONS]) {
+    map.on('click', layer, (e) => {
+      const lift = e.features?.[0]?.properties as LiftProperties | undefined
+      const link = lift && liftLink(lift, hikingDay())
+      if (link && !ctx.planning() && !skip(e)) window.open(link, '_blank', 'noopener')
+    })
+  }
 }
+
+/** Where a click on the lift goes: its website, else its trip up on sbb.ch (on the hiking day if it's one to
+ *  come, else sbb.ch's default, now); null if neither is known */
+export function liftLink({ website, sbb_stops }: LiftProperties, day: string, today = localDay(new Date())): string | null {
+  if (website) return website
+  if (!sbb_stops) return null
+  const params = `stops=${encodeURIComponent(sbb_stops)}`
+  const when = /^\d{4}-\d{2}-\d{2}$/.test(day) && day > today ? `&day=${day}&time=08_00&moment=dep` : ''
+  return `https://www.sbb.ch/en?${params}${when}`
+}
+
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export function setLifts(map: maplibregl.Map, lifts: LiftCollection) {
   setData(map, SOURCE, lifts)
@@ -104,6 +126,13 @@ function liftTooltip(p: LiftProperties): HTMLElement {
   if (p.length_m >= 50) parts.push(p.length_m >= 1000 ? `${(p.length_m / 1000).toFixed(1)} km` : m(p.length_m))
   stats.textContent = parts.join(' · ')
   root.append(title, stats)
+  const action = p.website ? 'click for its website' : p.sbb_stops ? 'click for its timetable (sbb.ch)' : null
+  if (action) {
+    const line = document.createElement('div')
+    line.className = 'muted'
+    line.textContent = action
+    root.append(line)
+  }
   return root
 }
 

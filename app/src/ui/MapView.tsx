@@ -146,7 +146,7 @@ export function MapView(props: Props) {
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
-      addLifts(ctx)
+      addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)

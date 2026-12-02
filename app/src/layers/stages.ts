@@ -131,8 +131,8 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     // A click on a planned hike alone opens it (plannedHikes.ts)
     if (!feature && map.queryRenderedFeatures(e.point, { layers: ['planned-hikes-hit'] }).length) return
     // And one on a webcam opens its panel (webcams.ts), one on an SAC hut its website (sacHuts.ts), one on a
-    // car sharing station mobility.ch (carSharing.ts)
-    const own = ['webcams', 'huts', 'carsharing'].filter((id) => map.getLayer(id))
+    // car sharing station mobility.ch (carSharing.ts), one on a lift its website or timetable (lifts.ts)
+    const own = ['webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations'].filter((id) => map.getLayer(id))
     if (!feature && own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return
     events.onSelect(feature ? String(feature.id) : null)
   })
