@@ -16,6 +16,7 @@ connections need the stage and the start station (`../storage`).
 | [`opentransportdata/`](opentransportdata/README.md) | Open Journey Planner (opentransportdata.swiss) | the line of a picked connection, along the rails and roads | asked live (needs an [API key](https://api-manager.opentransportdata.swiss), in the build) |
 | [`sharedmobility/`](sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy, GBFS) | the Mobility car sharing stations | asked live, cached a day in the browser |
 | [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast and weather cameras | 9-day forecast per stage or hike; the webcams | asked live from MeteoSwiss's open data (~6 MB; webcams ~40 kB), cached 3 h (webcams a day) in the browser |
+| [`openstreetmap/`](openstreetmap/README.md) | OpenStreetMap (Overpass API) | the SAC huts and bivouacs | prepared at build time into the static bundle |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
 | [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages) | stage descriptions, credited photos | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
 
@@ -25,5 +26,5 @@ The visitor's own data (start station, planned hikes, photo cache) is in `../sto
 ## The static bundle
 
 The build (`data/export/export_static.py`) writes the bundle the site serves under `<base>/data/`:
-`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`. A local build can add a personal bundle (`personal/hikes.geojson`,
+`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `sac_huts.geojson`. A local build can add a personal bundle (`personal/hikes.geojson`,
 `personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load).

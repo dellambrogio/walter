@@ -28,13 +28,14 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 
 type Toggle = { id: string; label: string; icon: ReactNode }
 
-// The overlays in the Services stack, one tile each (later: SAC huts)
+// The overlays in the Services stack, one tile each
 const SERVICES: Toggle[] = [
   { id: 'weather', label: 'Weather', icon: <SunIcon /> },
   { id: 'stops', label: 'Public transport', icon: <BusIcon /> },
   { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
   { id: 'carsharing', label: 'Car sharing', icon: <CarIcon /> },
   { id: 'webcams', label: 'Webcams', icon: <WebcamIcon /> },
+  { id: 'huts', label: 'SAC huts', icon: <HutIcon /> },
 ]
 
 // The overlays that are one click on or off, in dock order
@@ -394,5 +395,18 @@ function PinIcon() {
       <path d="M16 26s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z" />
       <circle cx="16" cy="14" r="2.3" />
     </Icon>
+  )
+}
+
+function HutIcon() {
+  const brown = '#9a4e22'
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={brown} />
+      {/* snowy peaks behind, the hut in front */}
+      <path d="M2 21 10 10l4 5 5-8 11 14z" fill="#fff" opacity="0.35" />
+      <path d="M16 11 25 19h-2.5v7h-13v-7H7z" fill="#fff" />
+      <rect x="14.2" y="21" width="3.6" height="5" fill={brown} />
+    </svg>
   )
 }

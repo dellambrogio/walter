@@ -130,8 +130,9 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     const feature = stageAt(map, e.point)
     // A click on a planned hike alone opens it (plannedHikes.ts)
     if (!feature && map.queryRenderedFeatures(e.point, { layers: ['planned-hikes-hit'] }).length) return
-    // And one on a webcam opens its panel (webcams.ts)
-    if (!feature && map.getLayer('webcams') && map.queryRenderedFeatures(e.point, { layers: ['webcams'] }).length) return
+    // And one on a webcam opens its panel (webcams.ts), one on an SAC hut its website (sacHuts.ts)
+    const own = ['webcams', 'huts'].filter((id) => map.getLayer(id))
+    if (!feature && own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return
     events.onSelect(feature ? String(feature.id) : null)
   })
 }

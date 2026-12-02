@@ -12,6 +12,8 @@ import type { LayerContext } from '../layers/common'
 import type { Camera } from './deeplink'
 import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams } from '../layers/webcams'
+import { addSacHuts, setSacHuts, showSacHuts } from '../layers/sacHuts'
+import type { HutCollection } from '../data_providers/openstreetmap/api'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
@@ -41,6 +43,7 @@ type Props = {
   lifts: LiftCollection | null // for the 'lifts' overlay
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
   webcams: WebcamCollection | null // for the 'webcams' overlay
+  huts: HutCollection | null // for the 'huts' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   camera: Camera | null // where to start (a deep link), else all of Switzerland
@@ -64,7 +67,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, weather, weatherDate, onView, onSelect, onWebcam, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, weather, weatherDate, onView, onSelect, onWebcam, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -135,7 +138,7 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts, car sharing, webcams and planned hikes slot in under the stages)
+      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts and planned hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
@@ -143,6 +146,7 @@ export function MapView(props: Props) {
       addLifts(ctx)
       addCarSharing(ctx)
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
+      addSacHuts(ctx)
       addPlannedHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenPlanned(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -293,6 +297,17 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) showWebcams(map, webcamsOn)
   }, [webcamsOn, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && huts) setSacHuts(map, huts)
+  }, [huts, ready])
+
+  const hutsOn = layers.overlays.includes('huts')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showSacHuts(map, hutsOn)
+  }, [hutsOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

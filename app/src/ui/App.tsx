@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
 import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { fetchSacHuts, type HutCollection } from '../data_providers/openstreetmap/api'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { fetchOrigin, type Origin } from '../storage/store'
@@ -65,6 +66,7 @@ function App() {
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
   const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
+  const [huts, setHuts] = useState<HutCollection | null>(null)
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [planned, setPlanned] = useState<PlannedCollection | null>(null)
@@ -80,6 +82,7 @@ function App() {
   const showLifts = layers.overlays.includes('lifts')
   const showCarSharing = layers.overlays.includes('carsharing')
   const showWebcams = layers.overlays.includes('webcams')
+  const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
   const showPlanned = FEATURES.plannedHikes && (layers.overlays.includes('planned') || draft !== null)
   const changeLayers = (choice: LayerChoice) => {
@@ -138,6 +141,16 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showWebcams, webcams])
+
+  // The SAC huts
+  useEffect(() => {
+    if (!showHuts || huts) return
+    const controller = new AbortController()
+    fetchSacHuts(controller.signal)
+      .then(setHuts)
+      .catch(() => {}) // the layer just stays empty (the bundle may not have them yet)
+    return () => controller.abort()
+  }, [showHuts, huts])
 
   // And the weather points
   useEffect(() => {
@@ -392,6 +405,7 @@ function App() {
         lifts={lifts}
         carSharing={carSharing}
         webcams={webcams}
+        huts={huts}
         weather={weatherPoints}
         weatherDate={weatherDate}
         camera={LINK_CAMERA}
