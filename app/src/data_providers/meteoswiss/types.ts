@@ -72,3 +72,16 @@ export type StagePoint = {
   /** Both trail ends, LV95 */
   ends: XY[]
 }
+
+// --- The weather cameras (webcams.ts) ---
+
+/** A MeteoSwiss weather camera: its 3-letter station code, name, height, and its Roundshot camera */
+export type WebcamProperties = {
+  id: string
+  name: string
+  height_m: number | null
+  /** The Roundshot camera id: backend.roundshot.com/cams/<cam>/thumbnail (or /default) is its latest panorama */
+  cam: string
+}
+export type WebcamFeature = GeoJSON.Feature<GeoJSON.Point, WebcamProperties>
+export type WebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, WebcamProperties>

@@ -604,3 +604,12 @@ button.danger { color: var(--err); }
 }
 /* Touch: station suggestions tall enough to tap */
 @media (pointer: coarse) { .settings-stations button { padding: 11px 10px; font-size: 15px; } }
+.webcam-strip { display: block; margin-top: 6px; border-radius: 4px; background: #e8e7e1; max-width: calc(100vw - 48px); height: auto; }
+/* The webcam panel: the 360° panorama at a readable height, scrolled sideways */
+.panel.webcam-panel { width: 520px; max-width: calc(100vw - 24px - var(--safe-r)); }
+@media (max-width: 720px) { .panel.webcam-panel { width: auto; max-width: none; } }
+.webcam-pano { position: relative; margin: 12px -18px 0; min-height: 220px; overflow-x: auto; overscroll-behavior-x: contain; background: #e8e7e1; }
+.webcam-pano img { display: block; height: 220px; width: auto; max-width: none; }
+.webcam-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+.webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: 14px; }
+.webcam-credit { margin: 6px 0 0; font-size: 12px; }

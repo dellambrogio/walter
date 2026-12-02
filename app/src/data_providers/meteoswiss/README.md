@@ -25,6 +25,13 @@ lowest one.
 **Not available** in the browser: sunshine hours and the freezing level only exist as hourly files (30+ MB
 each). `data/weather/digest.py` can condense those for a scheduled GitHub Action, if we want them back later.
 
+## Weather cameras (`webcams.ts`)
+
+MeteoSwiss's ~36 weather cameras (open data, same host: data.geo.admin.ch, one GeoJSON of ~40 kB in LV95),
+cached in the browser for a day. Each is a Roundshot 360° panorama renewed every 10 minutes; the file only
+links to it, so we keep the Roundshot camera id and `webcamImage` builds the link to the latest image (a
+~990×150 strip for the map's tooltip, a large one to open). The images come straight from roundshot.com.
+
 ## Types (`types.ts`)
 
 What comes out:
@@ -33,6 +40,7 @@ What comes out:
 - `Weather`: every stage's forecast, with the forecast's dates and run time
 - `LineWeather`: the same for one drawn hike
 - `WeatherPoints` / `PointWeather`: the points for the weather symbols on the map
+- `WebcamCollection` / `WebcamProperties`: the weather cameras
 
 In between:
 - `ForecastFile` / `ForecastPoint` / `ForecastDay`: the condensed forecast `source.ts` makes and caches

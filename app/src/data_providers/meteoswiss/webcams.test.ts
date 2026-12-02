@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { webcams } from './webcams'
+
+describe('webcams', () => {
+  it('keeps the cameras with a Roundshot panorama, in WGS84', () => {
+    const description = (cam: string) => `<table><tr><td><img src="https://backend.roundshot.com/cams/${cam}/thumbnail" /></td></tr></table>`
+    const file = {
+      features: [
+        {
+          id: 'SMA',
+          geometry: { coordinates: [2685089, 1248090] as [number, number] },
+          properties: { station_name: 'Zürich / Fluntern', altitude: '574.30 m (Height a. ground: 10.00 m)', description: description('c270cf8b') },
+        },
+        { id: 'XXX', geometry: { coordinates: [2600000, 1200000] as [number, number] }, properties: { station_name: 'No image' } },
+      ],
+    }
+    const result = webcams(file).features
+    expect(result).toHaveLength(1)
+    expect(result[0].properties).toEqual({ id: 'SMA', name: 'Zürich / Fluntern', height_m: 574, cam: 'c270cf8b' })
+    const [lon, lat] = result[0].geometry.coordinates
+    expect(lon).toBeCloseTo(8.566, 2)
+    expect(lat).toBeCloseTo(47.378, 2)
+  })
+})

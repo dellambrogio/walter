@@ -28,11 +28,13 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 
 type Toggle = { id: string; label: string; icon: ReactNode }
 
-// The overlays in the Services stack, one tile each (later: SAC huts, webcams)
+// The overlays in the Services stack, one tile each (later: SAC huts)
 const SERVICES: Toggle[] = [
+  { id: 'weather', label: 'Weather', icon: <SunIcon /> },
   { id: 'stops', label: 'Public transport', icon: <BusIcon /> },
   { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
   { id: 'carsharing', label: 'Car sharing', icon: <CarIcon /> },
+  { id: 'webcams', label: 'Webcams', icon: <WebcamIcon /> },
 ]
 
 // The overlays that are one click on or off, in dock order
@@ -50,9 +52,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
-  const weatherOn = value.overlays.includes('weather')
   const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
-  const day = weatherDates?.includes(wxDay) ? wxDay : (weatherDates?.[0] ?? '')
 
   useEffect(() => {
     if (!open) return
@@ -72,8 +72,6 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   }, [open])
 
   const stack = (id: Stack) => () => setOpen(open === id ? null : id)
-  const setWeather = (on: boolean) =>
-    onChange({ ...value, overlays: on ? [...value.overlays.filter((o) => o !== 'weather'), 'weather'] : value.overlays.filter((o) => o !== 'weather') })
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers">
@@ -87,10 +85,6 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </Popover>
         )}
       </div>
-
-      <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} pressed={weatherOn} onClick={() => setWeather(!weatherOn)}>
-        <SunIcon />
-      </DockItem>
 
       <div className="dock-stack">
         <DockItem label={`Base map: ${base.label}${relief ? " + relief" : ""}`} on expanded={open === 'base'} onClick={stack('base')}>
@@ -342,6 +336,20 @@ function CarIcon() {
       <path d="M14.2 11.4h2.6v3h-3.8zM18.6 11.4h2.2l2.2 3h-4.4z" fill={red} />
       <circle cx="10.5" cy="21.5" r="3" fill="#fff" stroke={red} strokeWidth="1.4" />
       <circle cx="21.5" cy="21.5" r="3" fill="#fff" stroke={red} strokeWidth="1.4" />
+    </svg>
+  )
+}
+/** Webcams: a white camera on green, the colour of the cameras on the map. */
+function WebcamIcon() {
+  const green = '#2fa36b'
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={green} />
+      <rect x="5" y="11" width="22" height="14" rx="3" fill="#fff" />
+      <rect x="11" y="8" width="8" height="4" rx="1" fill="#fff" />
+      <circle cx="16" cy="18" r="4.6" fill={green} />
+      <circle cx="16" cy="18" r="2.3" fill="#fff" />
+      <circle cx="23" cy="14.2" r="1.1" fill={green} />
     </svg>
   )
 }

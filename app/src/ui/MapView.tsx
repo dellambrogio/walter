@@ -6,11 +6,12 @@ import type { CarSharingCollection } from '../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { PlannedCollection } from '../storage/plannedHikes'
 import type { StageDetail } from '../data_providers/swissmobility/api'
-import type { WeatherPoints } from '../data_providers/meteoswiss/api'
+import type { WeatherPoints, WebcamCollection, WebcamProperties } from '../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from '../layers/common'
 import type { Camera } from './deeplink'
 import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carSharing'
+import { addWebcams, setWebcams, showWebcams } from '../layers/webcams'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
@@ -39,11 +40,13 @@ type Props = {
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
+  webcams: WebcamCollection | null // for the 'webcams' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
+  onWebcam: (webcam: WebcamProperties) => void // a click on a weather camera
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget
   planned: PlannedCollection | null // my saved planned hikes, for the 'planned' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
@@ -61,11 +64,12 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, weather, weatherDate, onView, onSelect, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, weather, weatherDate, onView, onSelect, onWebcam, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
+  const onWebcamRef = useRef(onWebcam)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
   const planningRef = useRef(planning)
@@ -76,6 +80,7 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     onSelectRef.current = onSelect
+    onWebcamRef.current = onWebcam
     onViewRef.current = onView
     planningRef.current = planning
     planRef.current = props
@@ -130,13 +135,14 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts, car sharing and planned hikes slot in under the stages)
+      // The layers, bottom to top (the trip, lifts, car sharing, webcams and planned hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
       addLifts(ctx)
       addCarSharing(ctx)
+      addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addPlannedHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenPlanned(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -276,6 +282,17 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) showCarSharing(map, carSharingOn)
   }, [carSharingOn, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && webcams) setWebcams(map, webcams)
+  }, [webcams, ready])
+
+  const webcamsOn = layers.overlays.includes('webcams')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showWebcams(map, webcamsOn)
+  }, [webcamsOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

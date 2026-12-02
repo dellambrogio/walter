@@ -1,0 +1,65 @@
+// The MeteoSwiss weather cameras (~36, mostly along the flight paths and on passes), read by the browser from
+// MeteoSwiss's open data on data.geo.admin.ch (one GeoJSON, ~40 kB), cached in this browser for a day.
+//
+// Each camera is a Roundshot 360° panorama, renewed every 10 minutes; the file only links to it (in an HTML
+// description), so we keep the Roundshot id and build the image links ourselves: see webcamImage.
+
+import { CACHE, getOne, put } from '../../storage/store'
+import { toWgs84 } from '../swisstopo/geo'
+import type { WebcamCollection } from './types'
+
+const URL = 'https://data.geo.admin.ch/ch.meteoschweiz.messnetz-webcams/ch.meteoschweiz.messnetz-webcams_en.json'
+const CACHE_KEY = 'meteoswiss-webcams'
+const FRESH_MS = 24 * 3600_000 // cameras rarely move
+const ROUNDSHOT = 'https://backend.roundshot.com/cams'
+
+/** A camera of the file, as much of it as we read: LV95 coordinates, an HTML description with the image */
+type SourceCam = {
+  id: string
+  geometry: { coordinates: [number, number] }
+  properties: { station_name: string; altitude?: string; description?: string }
+}
+type SourceFile = { features: SourceCam[] }
+
+type Cached = { fetched_at: number; webcams: WebcamCollection }
+
+/** The cameras of the file that have a Roundshot panorama, as WGS84 points */
+export function webcams(file: SourceFile): WebcamCollection {
+  const features: WebcamCollection['features'] = []
+  for (const f of file.features) {
+    const cam = f.properties.description?.match(/backend\.roundshot\.com\/cams\/([0-9a-f]+)/)?.[1]
+    const [east, north] = f.geometry.coordinates
+    if (!cam || !Number.isFinite(east) || !Number.isFinite(north)) continue
+    const height = parseFloat(f.properties.altitude ?? '')
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: toWgs84([east, north]).map((v) => Math.round(v * 1e5) / 1e5) },
+      properties: { id: f.id, name: f.properties.station_name, height_m: Number.isFinite(height) ? Math.round(height) : null, cam },
+    })
+  }
+  return { type: 'FeatureCollection', features }
+}
+
+/**
+ * A camera's latest panorama: `thumbnail` is a ~990×150 strip, `default` a few thousand pixels wide.
+ * The link redirects to the newest image; the 10-minute stamp keeps the browser from showing an old one.
+ */
+export function webcamImage(cam: string, size: 'thumbnail' | 'default' = 'thumbnail'): string {
+  return `${ROUNDSHOT}/${cam}/${size}?t=${Math.floor(Date.now() / 600_000)}`
+}
+
+/** The cameras: from this browser's cache while it's fresh, else from data.geo.admin.ch (the old ones if that fails) */
+export async function loadWebcams(signal?: AbortSignal): Promise<WebcamCollection> {
+  const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
+  if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.webcams
+  try {
+    const response = await fetch(URL, { signal })
+    if (!response.ok) throw new Error(`MeteoSwiss webcams: ${response.status}`)
+    const result = webcams((await response.json()) as SourceFile)
+    await put(CACHE, { fetched_at: Date.now(), webcams: result } satisfies Cached, CACHE_KEY).catch(() => undefined)
+    return result
+  } catch (e) {
+    if (cached && (e as Error).name !== 'AbortError') return cached.webcams
+    throw e
+  }
+}

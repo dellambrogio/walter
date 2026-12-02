@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
+import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { fetchOrigin, type Origin } from '../storage/store'
@@ -20,6 +21,7 @@ import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
+import { WebcamPanel } from './WebcamPanel'
 import './App.css'
 
 // The selected stage, the whole route, the filters, the map view and the layers live in the URL hash
@@ -61,6 +63,8 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
+  const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
+  const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [planned, setPlanned] = useState<PlannedCollection | null>(null)
@@ -75,11 +79,13 @@ function App() {
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
   const showCarSharing = layers.overlays.includes('carsharing')
+  const showWebcams = layers.overlays.includes('webcams')
   const showWeather = layers.overlays.includes('weather')
   const showPlanned = FEATURES.plannedHikes && (layers.overlays.includes('planned') || draft !== null)
   const changeLayers = (choice: LayerChoice) => {
     setLayers(choice)
     saveLayers(choice)
+    if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
   }
 
   useEffect(() => {
@@ -122,6 +128,16 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showCarSharing, carSharing])
+
+  // The weather cameras
+  useEffect(() => {
+    if (!showWebcams || webcams) return
+    const controller = new AbortController()
+    fetchWebcams(controller.signal)
+      .then(setWebcams)
+      .catch(() => {}) // the layer just stays empty
+    return () => controller.abort()
+  }, [showWebcams, webcams])
 
   // And the weather points
   useEffect(() => {
@@ -233,6 +249,7 @@ function App() {
     (id: string | null) => {
       setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
       setRouteShown(null)
+      setWebcam(null)
     },
     [],
   )
@@ -306,7 +323,15 @@ function App() {
     if (!leaveDraft()) return
     setSelected({ id, fly: true })
     setRouteShown(null)
+    setWebcam(null)
   }
+  // A weather camera takes the stage panel's place
+  const openWebcam = useCallback((w: WebcamProperties) => {
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(w)
+  }, [])
+  const closeWebcam = useCallback(() => setWebcam(null), [])
   const close = useCallback(() => {
     setSelected(null)
     setRouteShown(null)
@@ -366,6 +391,7 @@ function App() {
         layers={layers}
         lifts={lifts}
         carSharing={carSharing}
+        webcams={webcams}
         weather={weatherPoints}
         weatherDate={weatherDate}
         camera={LINK_CAMERA}
@@ -376,6 +402,7 @@ function App() {
         photoAt={current ? photoPoint : null}
         profileAt={profilePoint}
         onSelect={selectFromMap}
+        onWebcam={openWebcam}
         onMap={setMap}
         planned={showPlanned ? planned : null}
         planning={draft !== null}
@@ -448,6 +475,7 @@ function App() {
           onTrack={setTripTrack}
         />
       )}
+      {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
       <LayerDock
         value={layers}
         onChange={changeLayers}

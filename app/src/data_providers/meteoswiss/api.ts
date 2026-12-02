@@ -31,3 +31,6 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
   const [file, rows] = await Promise.all([forecast(), stageRows(signal)])
   return stagePoints(file, rows, toWgs84)
 }
+
+/** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama */
+export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
