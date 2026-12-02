@@ -463,6 +463,11 @@ a { color: inherit; }
 .tile-button[aria-checked='true'] .tile, .tile-button[aria-pressed='true'] .tile { border-color: var(--fg); }
 .tile-line { display: grid; place-items: center; background: #f4f3ef; }
 .tile-line svg { width: 44px; height: 44px; }
+/* Services tiles: the icon is the whole tile, no border; greyed out while off, like the dock */
+.tile-button .tile-icon { border: none; background: none; }
+.tile-icon .dock-icon { width: 52px; height: 52px; border-radius: 12px; }
+.tile-button[aria-pressed='false'] .tile-icon .dock-icon { filter: grayscale(1); opacity: 0.5; }
+.tile-button:hover .tile-icon .dock-icon { opacity: 1; }
 .tile-day { display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(#3aa0ef, #1f6fc9); }
 .tile-day.off { color: var(--muted); background: var(--hover); }
 /* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */

@@ -18,7 +18,7 @@ type Props = {
   onAbout: () => void // about Walter, its data and credits
 }
 
-type Stack = 'day' | 'base' | 'hikes'
+type Stack = 'day' | 'base' | 'hikes' | 'services'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -26,11 +26,17 @@ const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
-// The overlays that are one click on or off, in dock order
-const QUICK: { id: string; label: string; icon: ReactNode }[] = [
-  { id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> },
-  { id: 'stops', label: 'Public transport stops', icon: <BusIcon /> },
+type Toggle = { id: string; label: string; icon: ReactNode }
+
+// The overlays in the Services stack, one tile each (later: SAC huts, car sharing, webcams)
+const SERVICES: Toggle[] = [
+  { id: 'stops', label: 'Public transport', icon: <BusIcon /> },
   { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
+]
+
+// The overlays that are one click on or off, in dock order
+const QUICK: Toggle[] = [
+  { id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> },
   ...(FEATURES.plannedHikes ? [{ id: 'planned', label: 'Planned hikes', icon: <PinIcon /> }] : []),
 ]
 
@@ -44,6 +50,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
   const weatherOn = value.overlays.includes('weather')
+  const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
   const day = weatherDates?.includes(wxDay) ? wxDay : (weatherDates?.[0] ?? '')
 
   useEffect(() => {
@@ -79,6 +86,10 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </Popover>
         )}
       </div>
+
+      <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} pressed={weatherOn} onClick={() => setWeather(!weatherOn)}>
+        <SunIcon />
+      </DockItem>
 
       <div className="dock-stack">
         <DockItem label={`Base map: ${base.label}${relief ? " + relief" : ""}`} on expanded={open === 'base'} onClick={stack('base')}>
@@ -124,10 +135,6 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
         )}
       </div>
 
-      <DockItem label={weatherOn && day ? `Weather · ${weekday(day)} ${dayOfMonth(day)}` : 'Weather'} on={weatherOn} pressed={weatherOn} onClick={() => setWeather(!weatherOn)}>
-        <SunIcon />
-      </DockItem>
-
       {QUICK.map((q) => {
         const on = value.overlays.includes(q.id)
         return (
@@ -136,6 +143,24 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </DockItem>
         )
       })}
+      <div className="dock-stack">
+        <DockItem label={servicesOn.length ? `Services: ${servicesOn.map((t) => t.label).join(', ')}` : 'Services'} on={servicesOn.length > 0}
+          expanded={open === 'services'} onClick={stack('services')}>
+          <ServicesIcon />
+        </DockItem>
+        {open === 'services' && (
+          <Popover title="Services">
+            <div className="tiles">
+              {SERVICES.map((t) => (
+                <TileButton key={t.id} checked={value.overlays.includes(t.id)} label={t.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, t.id) })}>
+                  <span className="tile tile-icon">{t.icon}</span>
+                </TileButton>
+              ))}
+            </div>
+          </Popover>
+        )}
+      </div>
+
       <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>
         <GearIcon />
       </DockItem>
@@ -263,13 +288,80 @@ function TrailIcon() {
     </svg>
   )
 }
-/** Public transport stops: the SBB app icon (used with their authorization). */
+/** Public transport: train, bus, boat and tram, white on the blue of Swiss transport signs, four to a square. */
 function BusIcon() {
-  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/sbb.png`} alt="" />
+  const blue = '#005ca9'
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={blue} />
+      <path d="M16 3v26M3 16h26" stroke="#fff" strokeOpacity="0.35" strokeWidth="0.8" />
+      <g fill="#fff">
+        {/* train, top left */}
+        <rect x="5" y="3.8" width="6.4" height="8" rx="2" />
+        <rect x="6.2" y="5.2" width="4" height="2.6" rx="0.6" fill={blue} />
+        <circle cx="6.9" cy="9.9" r="0.6" fill={blue} />
+        <circle cx="9.5" cy="9.9" r="0.6" fill={blue} />
+        <path d="M6.3 11.8l-1 1.6M10.1 11.8l1 1.6" stroke="#fff" strokeWidth="0.9" strokeLinecap="round" />
+        {/* bus, top right */}
+        <rect x="20.3" y="4" width="7.4" height="8.2" rx="1.4" />
+        <rect x="21.3" y="5.2" width="5.4" height="3" rx="0.5" fill={blue} />
+        <circle cx="22" cy="10.3" r="0.6" fill={blue} />
+        <circle cx="26" cy="10.3" r="0.6" fill={blue} />
+        <rect x="20.9" y="12" width="1.5" height="1.4" rx="0.4" />
+        <rect x="25.6" y="12" width="1.5" height="1.4" rx="0.4" />
+        {/* boat, bottom left */}
+        <path d="M3.8 23.2h11l-2 3.4H5.6z" />
+        <rect x="6" y="20.6" width="6.2" height="2" rx="0.4" />
+        <rect x="8.3" y="18.6" width="1.6" height="1.6" />
+        <path d="M3.5 28.2q1.2-0.9 2.4 0t2.4 0 2.4 0 2.4 0 2.4 0" fill="none" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
+        {/* tram, bottom right */}
+        <path d="M21.4 18.6h5.2M24 18.6v1.4" fill="none" stroke="#fff" strokeWidth="0.9" strokeLinecap="round" />
+        <rect x="20.8" y="20" width="6.4" height="7.6" rx="1.6" />
+        <rect x="21.9" y="21.3" width="4.2" height="2.6" rx="0.5" fill={blue} />
+        <circle cx="22.6" cy="25.8" r="0.55" fill={blue} />
+        <circle cx="25.4" cy="25.8" r="0.55" fill={blue} />
+      </g>
+    </svg>
+  )
 }
 /** Lifts: the cable-car logo from zebi.ch. */
 function LiftIcon() {
   return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/lifts.jpg`} alt="" />
+}
+/** Services: an app folder of what it holds: train, cable car, hut and webcam, each on its own colour. */
+function ServicesIcon() {
+  const [red, blue, orange, green] = ['#eb0000', '#2f8fe0', '#e8822a', '#2fa36b']
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="dock-services" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a4a5c" />
+          <stop offset="1" stopColor="#232e3a" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#dock-services)" />
+      {/* train, top left */}
+      <rect x="3.5" y="3.5" width="11.5" height="11.5" rx="3" fill={red} />
+      <rect x="6.2" y="5.3" width="6" height="7" rx="1.8" fill="#fff" />
+      <rect x="7.2" y="6.4" width="4" height="2.4" rx="0.5" fill={red} />
+      <path d="M7.4 12.3l-0.9 1.4M11 12.3l0.9 1.4" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
+      {/* cable car, top right */}
+      <rect x="17" y="3.5" width="11.5" height="11.5" rx="3" fill={blue} />
+      <path d="M18 6.6L27.5 4.8M22.7 5.7v1.9" stroke="#fff" strokeWidth="0.8" />
+      <rect x="19.6" y="7.6" width="6.2" height="5.6" rx="1.2" fill="#fff" />
+      <rect x="20.5" y="8.5" width="4.4" height="2" rx="0.4" fill={blue} />
+      {/* hut, bottom left */}
+      <rect x="3.5" y="17" width="11.5" height="11.5" rx="3" fill={orange} />
+      <path d="M5.2 24L9.25 19.6L13.3 24" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M6.6 23.2V26.8H11.9V23.2L9.25 20.4Z" fill="#fff" />
+      <rect x="8.4" y="24.4" width="1.7" height="2.4" fill={orange} />
+      {/* webcam, bottom right */}
+      <rect x="17" y="17" width="11.5" height="11.5" rx="3" fill={green} />
+      <circle cx="22.75" cy="21.9" r="3.1" fill="#fff" />
+      <circle cx="22.75" cy="21.9" r="1.3" fill={green} />
+      <path d="M20.6 26.8h4.3M22.75 25v1.8" stroke="#fff" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  )
 }
 function PinIcon() {
   return (
