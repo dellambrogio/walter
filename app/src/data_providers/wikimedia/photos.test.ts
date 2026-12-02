@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Photo } from './types'
-import { MAX_PHOTOS, plain, spread, toPhoto } from './photos'
+import { MAX_PHOTOS, metres, plain, spread, toPhoto } from './photos'
 
 const photo = (position: number, distance_m: number): Photo => ({
   title: 't', thumb: '', large: '', page: '', lon: 0, lat: 0, author: 'a', licence: 'CC0', licence_url: null, description: '', position, distance_m,
@@ -35,5 +35,13 @@ describe('photos', () => {
     expect([p?.title, p?.author, p?.large.endsWith('/1600px-Alp.jpg')]).toEqual(['Alp', 'Jane', true])
     expect(toPhoto({ ...page, imageinfo: [{ ...page.imageinfo[0], mime: 'image/tiff' }] })).toBeNull()
     expect(toPhoto({ ...page, coordinates: undefined })).toBeNull()
+  })
+})
+
+describe('metres', () => {
+  it('measures short distances on the ground', () => {
+    expect(metres([8.56757, 47.77404], [8.56757, 47.77404])).toBe(0)
+    expect(Math.round(metres([8.56757, 47.77404], [8.56757, 47.77494]))).toBe(100) // 0.0009° north
+    expect(Math.round(metres([8.56757, 47.77404], [8.56891, 47.77404]))).toBe(100) // 0.00134° east at 47.8° N
   })
 })

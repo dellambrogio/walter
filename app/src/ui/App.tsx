@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
 import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
-import { fetchSacHuts, type HutCollection } from '../data_providers/openstreetmap/api'
+import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
+import { PLACES } from '../layers/places'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { fetchOrigin, type Origin } from '../storage/store'
@@ -22,6 +23,7 @@ import { PlannerPanel, type Draft } from './PlannerPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
+import { PlacePanel } from './PlacePanel'
 import { WebcamPanel } from './WebcamPanel'
 import './App.css'
 
@@ -66,7 +68,9 @@ function App() {
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
   const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
+  const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [huts, setHuts] = useState<HutCollection | null>(null)
+  const [places, setPlaces] = useState<Partial<Record<PlaceKind, PlaceCollection>>>({})
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [planned, setPlanned] = useState<PlannedCollection | null>(null)
@@ -89,6 +93,7 @@ function App() {
     setLayers(choice)
     saveLayers(choice)
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
+    setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
   }
 
   useEffect(() => {
@@ -151,6 +156,19 @@ function App() {
       .catch(() => {}) // the layer just stays empty (the bundle may not have them yet)
     return () => controller.abort()
   }, [showHuts, huts])
+
+  // The places along the way, each kind once it's first switched on
+  const placesWanted = PLACES.filter((p) => layers.overlays.includes(p.id) && !places[p.id]).map((p) => p.id).join(',')
+  useEffect(() => {
+    if (!placesWanted) return
+    const controller = new AbortController()
+    for (const kind of placesWanted.split(',') as PlaceKind[]) {
+      fetchPlaces(kind, controller.signal)
+        .then((found) => setPlaces((loaded) => ({ ...loaded, [kind]: found })))
+        .catch(() => {}) // the layer just stays empty (the bundle may not have it yet)
+    }
+    return () => controller.abort()
+  }, [placesWanted])
 
   // And the weather points
   useEffect(() => {
@@ -263,6 +281,7 @@ function App() {
       setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
       setRouteShown(null)
       setWebcam(null)
+      setPlace(null)
     },
     [],
   )
@@ -337,14 +356,24 @@ function App() {
     setSelected({ id, fly: true })
     setRouteShown(null)
     setWebcam(null)
+    setPlace(null)
   }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: WebcamProperties) => {
     setSelected(null)
     setRouteShown(null)
+    setPlace(null)
     setWebcam(w)
   }, [])
   const closeWebcam = useCallback(() => setWebcam(null), [])
+  // So does a place
+  const openPlace = useCallback((p: PlacePick) => {
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(null)
+    setPlace(p)
+  }, [])
+  const closePlace = useCallback(() => setPlace(null), [])
   const close = useCallback(() => {
     setSelected(null)
     setRouteShown(null)
@@ -406,6 +435,7 @@ function App() {
         carSharing={carSharing}
         webcams={webcams}
         huts={huts}
+        places={places}
         weather={weatherPoints}
         weatherDate={weatherDate}
         hikingDay={filters.wxDay}
@@ -418,6 +448,7 @@ function App() {
         profileAt={profilePoint}
         onSelect={selectFromMap}
         onWebcam={openWebcam}
+        onPlace={openPlace}
         onMap={setMap}
         planned={showPlanned ? planned : null}
         planning={draft !== null}
@@ -491,6 +522,7 @@ function App() {
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
+      {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
       <LayerDock
         value={layers}
         onChange={changeLayers}

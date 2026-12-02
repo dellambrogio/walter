@@ -29,7 +29,7 @@ QUERY = """[out:json][timeout:120];
 area["ISO3166-1"="CH"][admin_level=2]->.ch;
 nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](area.ch);
 out center tags;"""
-CLUB = r"SAC|CAS|Schweizer Alpen-?Club|Club Alpin Suisse|Club Alpino Svizzero"
+CLUB = r"SAC|CAS|Schweizer Alpen-?Club|Club Alpin Suisse|Club Alpino Svizzero|Club Alpin Svizzer"
 SAC = re.compile(rf"(?<![A-Za-z])({CLUB})(?![A-Za-z])")
 GENERIC = re.compile(rf"\s*({CLUB})(\s*[-/,]?\s*({CLUB}))*\s*")  # the club, not a section: not worth showing
 SAME_M = 100  # closer than this: the same hut mapped twice, or its winter room mapped apart

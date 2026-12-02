@@ -10,10 +10,16 @@ by the browser: the public Overpass servers are often busy. Kept are the alpine 
 whose operator or name says SAC/CAS, the same hut mapped twice (or its winter room mapped apart) once. They come
 as `sac_huts.geojson` in the static bundle (~60 kB, ~200 huts), loaded once per page.
 
+**Places** along the way, the same way (`data/export/osm_places.py`), one file each in `places/`:
+mountain huts and bivouacs that aren't SAC's, drinking water, viewpoints, picnic sites and fireplaces, and
+shelters (not the ones at bus stops). Each loads when its layer is first switched on (the largest, water,
+~130 kB compressed).
+
 ## Types (`types.ts`)
 
-- `HutCollection` / `HutFeature` / `HutProperties`: the huts as GeoJSON points
+- `HutCollection` / `HutFeature` / `HutProperties`: the SAC huts as GeoJSON points
+- `PlaceKind`, `PlaceCollection` / `PlaceFeature` / `PlaceProperties`: the places
 
 ## Files
 
-- `api.ts`: `fetchSacHuts`
+- `api.ts`: `fetchSacHuts`, `fetchPlaces`

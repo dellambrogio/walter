@@ -132,7 +132,10 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (!feature && map.queryRenderedFeatures(e.point, { layers: ['planned-hikes-hit'] }).length) return
     // And one on a webcam opens its panel (webcams.ts), one on an SAC hut its website (sacHuts.ts), one on a
     // car sharing station mobility.ch (carSharing.ts), one on a lift its website or timetable (lifts.ts)
-    const own = ['webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations'].filter((id) => map.getLayer(id))
+    // and one on a place its website (places.ts)
+    const own = ['webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
+      .concat(map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('place-')))
+      .filter((id) => map.getLayer(id))
     if (!feature && own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return
     events.onSelect(feature ? String(feature.id) : null)
   })

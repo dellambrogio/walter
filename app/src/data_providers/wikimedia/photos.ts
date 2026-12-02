@@ -111,6 +111,67 @@ export async function findPhotos(stage: PhotoStage, signal?: AbortSignal): Promi
 
 type Cached = { fetched: number; photos: Photo[] }
 
+export const NEAR_M = 150 // a place's photos: taken at most this far from it
+const NEAR_MAX = 12
+
+/** Metres between two WGS84 points (equirectangular: fine for short distances) */
+export function metres([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]): number {
+  const x = (lon2 - lon1) * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180))
+  return Math.hypot(x, lat2 - lat1) * 111_195
+}
+
+/** One file's photo by its title ("File:…"), placed at `at` when it has no coordinates of its own */
+async function filePhoto(file: string, at: [number, number], signal?: AbortSignal): Promise<Photo | null> {
+  const params = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    origin: '*',
+    titles: file,
+    prop: 'imageinfo|coordinates',
+    iiprop: 'url|mime|extmetadata',
+    iiurlwidth: String(THUMB_WIDTH),
+    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
+  })
+  const response = await fetch(`${COMMONS}?${params}`, { signal })
+  if (!response.ok) throw new Error(`Wikimedia Commons: ${response.status}`)
+  const page: Page | undefined = (await response.json()).query?.pages?.[0]
+  return page ? toPhoto({ ...page, coordinates: page.coordinates?.length ? page.coordinates : [{ lon: at[0], lat: at[1] }] }) : null
+}
+
+/** Photos of a place: its own (`file`) first, then those taken within NEAR_M, nearest first */
+export async function findPlacePhotos(at: [number, number], file?: string, signal?: AbortSignal): Promise<Photo[]> {
+  const [lon, lat] = at
+  const dLat = NEAR_M / 111_195
+  const dLon = dLat / Math.cos(lat * (Math.PI / 180))
+  const [own, pages] = await Promise.all([
+    file ? filePhoto(file, at, signal).catch(() => null) : null,
+    geosearch([lat + dLat, lon - dLon, lat - dLat, lon + dLon], signal),
+  ])
+  const near = pages
+    .map(toPhoto)
+    .filter((p): p is Photo => !!p && p.title !== own?.title)
+    .map((p) => ({ ...p, distance_m: Math.round(metres(at, [p.lon, p.lat])) }))
+    .filter((p) => p.distance_m <= NEAR_M)
+    .sort((a, b) => a.distance_m - b.distance_m)
+  return [...(own ? [own] : []), ...near].slice(0, NEAR_MAX)
+}
+
+/** The same, from the cache while fresh (like a stage's) */
+export async function placePhotos(at: [number, number], file?: string, signal?: AbortSignal): Promise<Photo[]> {
+  const key = `place:${at[0].toFixed(5)},${at[1].toFixed(5)}`
+  const cached = await getOne<Cached>(PHOTOS, key).catch(() => undefined)
+  if (cached && Date.now() - cached.fetched < CACHE_DAYS * 86_400_000) return cached.photos
+  try {
+    const photos = await findPlacePhotos(at, file, signal)
+    await put(PHOTOS, { fetched: Date.now(), photos } satisfies Cached, key).catch(() => {})
+    return photos
+  } catch (e) {
+    if (cached && (e as Error).name !== 'AbortError') return cached.photos
+    throw e
+  }
+}
+
 /** Photos for a stage: from the cache while fresh, else from Commons (the stale cache if that fails). */
 export async function stagePhotos(stage: PhotoStage, signal?: AbortSignal): Promise<Photo[]> {
   const cached = await getOne<Cached>(PHOTOS, stage.id).catch(() => undefined)

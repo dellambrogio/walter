@@ -19,8 +19,8 @@ export type Photo = {
   licence_url: string | null
   /** Plain text, at most 200 characters */
   description: string
-  /** Along the stage: 0 = start, 1 = end */
+  /** Along the stage: 0 = start, 1 = end (0 for a place's photos) */
   position: number
-  /** From the trail, at most 500 m */
+  /** From the trail, at most 500 m; for a place's photos from the place, at most 150 m */
   distance_m: number
 }

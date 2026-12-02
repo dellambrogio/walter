@@ -13,7 +13,8 @@ import type { Camera } from './deeplink'
 import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams } from '../layers/webcams'
 import { addSacHuts, setSacHuts, showSacHuts } from '../layers/sacHuts'
-import type { HutCollection } from '../data_providers/openstreetmap/api'
+import type { HutCollection, PlaceCollection, PlaceKind, PlacePick } from '../data_providers/openstreetmap/api'
+import { addPlaces, PLACES, setPlaces, showPlaces } from '../layers/places'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
 import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
@@ -44,6 +45,7 @@ type Props = {
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
   webcams: WebcamCollection | null // for the 'webcams' overlay
   huts: HutCollection | null // for the 'huts' overlay
+  places: Partial<Record<PlaceKind, PlaceCollection>> // for the place overlays, the kinds loaded so far
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
@@ -51,6 +53,7 @@ type Props = {
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
   onWebcam: (webcam: WebcamProperties) => void // a click on a weather camera
+  onPlace: (pick: PlacePick) => void // a click on a place
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget
   planned: PlannedCollection | null // my saved planned hikes, for the 'planned' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
@@ -68,12 +71,13 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
   const onWebcamRef = useRef(onWebcam)
+  const onPlaceRef = useRef(onPlace)
   const hikingDayRef = useRef(hikingDay)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
@@ -86,6 +90,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     onSelectRef.current = onSelect
     onWebcamRef.current = onWebcam
+    onPlaceRef.current = onPlace
     hikingDayRef.current = hikingDay
     onViewRef.current = onView
     planningRef.current = planning
@@ -141,7 +146,7 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts and planned hikes slot in under the stages)
+      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts, places and planned hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
@@ -150,6 +155,7 @@ export function MapView(props: Props) {
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
+      addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
       addPlannedHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenPlanned(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -311,6 +317,22 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) showSacHuts(map, hutsOn)
   }, [hutsOn, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const p of PLACES) {
+      const loaded = places[p.id]
+      if (loaded) setPlaces(map, p.id, loaded)
+    }
+  }, [places, ready])
+
+  const placesOn = PLACES.filter((p) => layers.overlays.includes(p.id)).map((p) => p.id).join(',')
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const p of PLACES) showPlaces(map, p.id, placesOn.split(',').includes(p.id))
+  }, [placesOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

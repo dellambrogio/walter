@@ -613,3 +613,13 @@ button.danger { color: var(--err); }
 .webcam-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
 .webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: 14px; }
 .webcam-credit { margin: 6px 0 0; font-size: 12px; }
+
+/* The place panel (PlacePanel.tsx): like the webcam's, with a sideways strip of photos */
+.panel.place-panel { width: 480px; max-width: calc(100vw - 24px - var(--safe-r)); }
+@media (max-width: 720px) { .panel.place-panel { width: auto; max-width: none; } }
+.place-description { margin: 10px 0 0; line-height: 1.45; }
+.place-photos-title { margin: 16px 0 6px; font-size: 14px; }
+.place-photos { display: flex; gap: 10px; margin: 0 -18px; padding: 0 18px 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; }
+.place-photos figure { flex: 0 0 auto; margin: 0; width: 240px; scroll-snap-align: start; }
+.place-photos img { display: block; width: 240px; height: 170px; object-fit: cover; border-radius: 6px; background: #e8e7e1; }
+.place-photos figcaption { margin-top: 4px; font-size: 11px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

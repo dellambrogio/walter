@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../basemap/basemaps'
 import type { Level } from '../data_providers/swissmobility/api'
 import type { LayerChoice } from '../layers/overlays'
+import { PLACES, type Glyph } from '../layers/places'
 import { FEATURES } from './features'
 import { LEVELS } from './levels'
 import { MonthCalendar } from './MonthCalendar'
@@ -18,7 +19,7 @@ type Props = {
   onAbout: () => void // about Walter, its data and credits
 }
 
-type Stack = 'day' | 'base' | 'hikes' | 'services'
+type Stack = 'day' | 'base' | 'hikes' | 'services' | 'places'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -54,6 +55,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
   const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
+  const placesOn = PLACES.filter((p) => value.overlays.includes(p.id))
 
   useEffect(() => {
     if (!open) return
@@ -150,6 +152,26 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
               {SERVICES.map((t) => (
                 <TileButton key={t.id} checked={value.overlays.includes(t.id)} label={t.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, t.id) })}>
                   <span className="tile tile-icon">{t.icon}</span>
+                </TileButton>
+              ))}
+            </div>
+          </Popover>
+        )}
+      </div>
+
+      <div className="dock-stack">
+        <DockItem label={placesOn.length ? `Places: ${placesOn.map((p) => p.label).join(', ')}` : 'Places'} on={placesOn.length > 0}
+          expanded={open === 'places'} onClick={stack('places')}>
+          <PlacesIcon />
+        </DockItem>
+        {open === 'places' && (
+          <Popover title="Places">
+            <div className="tiles">
+              {PLACES.map((p) => (
+                <TileButton key={p.id} checked={value.overlays.includes(p.id)} label={p.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, p.id) })}>
+                  <span className="tile tile-icon">
+                    <GlyphIcon color={p.color} glyph={p.glyph} />
+                  </span>
                 </TileButton>
               ))}
             </div>
@@ -407,6 +429,43 @@ function HutIcon() {
       <path d="M2 21 10 10l4 5 5-8 11 14z" fill="#fff" opacity="0.35" />
       <path d="M16 11 25 19h-2.5v7h-13v-7H7z" fill="#fff" />
       <rect x="14.2" y="21" width="3.6" height="5" fill={brown} />
+    </svg>
+  )
+}
+
+/** A place's glyph in white on its colour, as on the map */
+function GlyphIcon({ color, glyph }: { color: string; glyph: Glyph }) {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={color} />
+      <Glyphs color={color} glyph={glyph} transform="translate(4 4)" />
+    </svg>
+  )
+}
+
+function Glyphs({ color, glyph, transform }: { color: string; glyph: Glyph; transform: string }) {
+  return (
+    <g transform={transform}>
+      {glyph.fill.map((d) => <path key={d} d={d} fill="#fff" />)}
+      {glyph.cut?.map((d) => <path key={d} d={d} fill={color} />)}
+      {glyph.over?.map((d) => <path key={d} d={d} fill="#fff" />)}
+    </g>
+  )
+}
+
+/** Places: a white map pin with a mountain in it, on teal (unlike Services' folder of four) */
+function PlacesIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="dock-places" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1fb0ac" />
+          <stop offset="1" stopColor="#0b6f7a" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#dock-places)" />
+      <path d="M16 4.2c-5.1 0-9 3.9-9 8.9 0 6.4 9 14.7 9 14.7s9-8.3 9-14.7c0-5-3.9-8.9-9-8.9z" fill="#fff" />
+      <path d="M10.8 16.6 14.3 11.4l1.9 2.6 1.6-2 3.4 4.6z" fill="#0f8a8e" />
     </svg>
   )
 }

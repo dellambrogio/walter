@@ -19,3 +19,28 @@ export type HutFeature = {
 }
 
 export type HutCollection = { type: 'FeatureCollection'; features: HutFeature[] }
+
+/** The kinds of places along the way, one file each (places/{kind}.geojson) */
+export type PlaceKind = 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
+
+/** A place; what isn't known is left out */
+export type PlaceProperties = {
+  name?: string // e.g. "Mischabelhütte"
+  height_m?: number
+  detail?: string // e.g. "Mountain hut, 120 beds", "Picnic site with fireplace", "Lean-to"; none for water and viewpoints
+  url?: string // its website
+  description?: string // OSM's description, at most 240 characters
+  wikipedia?: string // its Wikipedia article (URL)
+  commons?: string // a photo of it on Wikimedia Commons, "File:…"
+}
+
+/** A place picked on the map: its kind, what's known of it and where it is */
+export type PlacePick = { kind: PlaceKind; place: PlaceProperties; lon: number; lat: number }
+
+export type PlaceFeature = {
+  type: 'Feature'
+  geometry: { type: 'Point'; coordinates: [lon: number, lat: number] }
+  properties: PlaceProperties
+}
+
+export type PlaceCollection = { type: 'FeatureCollection'; features: PlaceFeature[] }
