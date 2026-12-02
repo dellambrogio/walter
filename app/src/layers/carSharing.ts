@@ -1,4 +1,5 @@
-// Car sharing (sharedmobility.ch): a red dot per Mobility station, under the stages, with its name on hover.
+// Car sharing (sharedmobility.ch): a red dot per Mobility station, under the stages, with its name on hover;
+// a click opens the station on mobility.ch, with its cars and which are free, to book.
 // From zoom 8 a dot, from zoom 11 a dot with a white car in it.
 
 import type maplibregl from 'maplibre-gl'
@@ -15,6 +16,7 @@ const DOTS = 'carsharing'
 const CARS = 'carsharing-car'
 const CAR_IMAGE = 'carsharing-car'
 const ATTRIBUTION = '© sharedmobility.ch (SFOE)'
+const BOOK = 'https://mobility.ch/en/location?stationId=' // Mobility's own station finder
 
 export function addCarSharing(ctx: LayerContext) {
   const { map } = ctx
@@ -52,10 +54,19 @@ export function addCarSharing(ctx: LayerContext) {
     },
     STAGES_BOTTOM,
   )
-  hoverTooltip(ctx, [DOTS], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing'), {
-    skip: (e) => !!stageAt(map, e.point),
+  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
+  hoverTooltip(ctx, [DOTS], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing · click to book'), {
+    cursor: 'pointer',
+    skip,
+  })
+  map.on('click', DOTS, (e) => {
+    const station = e.features?.[0]?.properties as CarSharingProperties | undefined
+    if (station && !ctx.planning() && !skip(e)) window.open(bookingUrl(station), '_blank', 'noopener')
   })
 }
+
+/** The station on mobility.ch: "mobility:69910" -> its finder at station 69910 */
+export const bookingUrl = ({ id }: CarSharingProperties) => BOOK + encodeURIComponent(id.replace(/^mobility:/, ''))
 
 export function setCarSharing(map: maplibregl.Map, stations: CarSharingCollection) {
   setData(map, SOURCE, stations)
