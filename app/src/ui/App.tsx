@@ -408,6 +408,7 @@ function App() {
         huts={huts}
         weather={weatherPoints}
         weatherDate={weatherDate}
+        hikingDay={filters.wxDay}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
           setView(bounds)

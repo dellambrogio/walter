@@ -46,6 +46,7 @@ type Props = {
   huts: HutCollection | null // for the 'huts' overlay
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
+  hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
@@ -67,12 +68,13 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, weather, weatherDate, onView, onSelect, onWebcam, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onMap } = props
   const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
   const onWebcamRef = useRef(onWebcam)
+  const hikingDayRef = useRef(hikingDay)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
   const planningRef = useRef(planning)
@@ -84,6 +86,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     onSelectRef.current = onSelect
     onWebcamRef.current = onWebcam
+    hikingDayRef.current = hikingDay
     onViewRef.current = onView
     planningRef.current = planning
     planRef.current = props
@@ -144,7 +147,7 @@ export function MapView(props: Props) {
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
       addLifts(ctx)
-      addCarSharing(ctx)
+      addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlannedHikes(ctx, {

@@ -1,5 +1,6 @@
 // Car sharing (sharedmobility.ch): a red dot per Mobility station, under the stages, with its name on hover;
-// a click opens the station on mobility.ch, with its cars and which are free, to book.
+// a click opens the station on mobility.ch, with its cars and which are free, to book (on the hiking day, if one
+// is chosen).
 // From zoom 8 a dot, from zoom 11 a dot with a white car in it.
 
 import type maplibregl from 'maplibre-gl'
@@ -16,9 +17,11 @@ const DOTS = 'carsharing'
 const CARS = 'carsharing-car'
 const CAR_IMAGE = 'carsharing-car'
 const ATTRIBUTION = '© sharedmobility.ch (SFOE)'
-const BOOK = 'https://mobility.ch/en/location?stationId=' // Mobility's own station finder
+const BOOK = 'https://mobility.ch/en/location' // Mobility's own station finder
+const RENT_FROM = 8 // on the hiking day, the car from 8:00 to 18:00 (Swiss time)
+const RENT_TO = 18
 
-export function addCarSharing(ctx: LayerContext) {
+export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () => string }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   map.addImage(CAR_IMAGE, carImage(), { pixelRatio: 2 })
@@ -61,12 +64,30 @@ export function addCarSharing(ctx: LayerContext) {
   })
   map.on('click', DOTS, (e) => {
     const station = e.features?.[0]?.properties as CarSharingProperties | undefined
-    if (station && !ctx.planning() && !skip(e)) window.open(bookingUrl(station), '_blank', 'noopener')
+    if (station && !ctx.planning() && !skip(e)) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
   })
 }
 
-/** The station on mobility.ch: "mobility:69910" -> its finder at station 69910 */
-export const bookingUrl = ({ id }: CarSharingProperties) => BOOK + encodeURIComponent(id.replace(/^mobility:/, ''))
+/** The station on mobility.ch: "mobility:69910" -> its finder at station 69910, for the hiking day if it's one to
+ *  come ('' or a past day: Mobility's own default, from now) */
+export function bookingUrl({ id }: CarSharingProperties, day: string, now = new Date()): string {
+  const params = new URLSearchParams({ location: `s${id.replace(/^mobility:/, '')}` })
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(day) ? swissTime(day, RENT_FROM) : null
+  if (start && start > now) {
+    params.set('start', start.toISOString())
+    params.set('return', swissTime(day, RENT_TO).toISOString())
+  }
+  return `${BOOK}?${params}`
+}
+
+/** That hour of that day in Switzerland, summer time or not */
+function swissTime(day: string, hour: number): Date {
+  const noon = new Date(`${day}T12:00:00Z`)
+  const zone = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Zurich', timeZoneName: 'longOffset' })
+    .formatToParts(noon)
+    .find((p) => p.type === 'timeZoneName')!.value // "GMT+01:00"
+  return new Date(`${day}T${String(hour).padStart(2, '0')}:00:00${zone.slice(3) || 'Z'}`)
+}
 
 export function setCarSharing(map: maplibregl.Map, stations: CarSharingCollection) {
   setData(map, SOURCE, stations)
