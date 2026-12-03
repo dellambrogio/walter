@@ -272,19 +272,40 @@ export function MapView(props: Props) {
         alt = e.altKey
         el.style.cursor = cursor(el)
       })
-      const marker = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(point).addTo(map)
+      // Our own drag, from pointer events: the same for a mouse and a finger (MapLibre's draggable markers don't
+      // move under a finger on Android Chrome), and the map doesn't pan under it
+      const marker = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map)
+      el.style.touchAction = 'none'
+      let start: { x: number; y: number } | null = null
       let dragged = false
-      marker.on('dragstart', () => {
+      for (const type of ['mousedown', 'touchstart'] as const) el.addEventListener(type, (e) => e.stopPropagation()) // the map's own handlers
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return
+        e.stopPropagation()
+        el.setPointerCapture(e.pointerId)
+        start = { x: e.clientX, y: e.clientY }
+        dragged = false
+      })
+      el.addEventListener('pointermove', (e) => {
+        if (!start || (!dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4)) return
         dragged = true
         dragging = el
         el.style.cursor = cursor(el)
+        const box = map.getCanvasContainer().getBoundingClientRect()
+        marker.setLngLat(map.unproject([e.clientX - box.left, e.clientY - box.top]))
       })
-      marker.on('dragend', () => {
+      const end = (cancelled: boolean) => {
+        if (!start) return
+        start = null
+        if (!dragged) return
         dragging = null
         el.style.cursor = cursor(el)
+        if (cancelled) return void marker.setLngLat(point)
         const { lng, lat } = marker.getLngLat()
         planRef.current.onMoveWaypoint(i, [lng, lat])
-      })
+      }
+      el.addEventListener('pointerup', () => end(false))
+      el.addEventListener('pointercancel', () => end(true))
       el.addEventListener('click', (e) => {
         e.stopPropagation() // not a map click: that would add a point here
         if (!dragged && (e.altKey || touch)) planRef.current.onRemoveWaypoint(i)

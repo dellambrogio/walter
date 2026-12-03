@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchLineConnections, type Connections, type Stop } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../data_providers/meteoswiss/api'
@@ -11,6 +11,8 @@ import { TripPlanner, type FetchConnections } from './TripPlanner'
 import { WeatherSection } from './WeatherSection'
 import { MY_HIKES_COLOR } from '../layers/myHikes'
 import { hikeLink } from './deeplink'
+
+const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
 /** The hike being drawn: unsaved (id null) or one of My Hikes being edited; name null while it's named automatically */
 export type Draft = { id: number | null; name: string | null; waypoints: LonLat[] }
@@ -47,8 +49,31 @@ export function MyHikesPanel(p: Props) {
   const others = p.myHikes?.features.filter((f) => f.properties.id !== draft.id) ?? []
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
+  // Phone: the bottom sheet folds down to a peek (name and buttons) to leave the map for drawing; a new hike
+  // starts folded, a saved one opens full
+  const [peek, setPeek] = useState(draft.id === null)
+  const [peekFor, setPeekFor] = useState(draft.id)
+  if (draft.id !== peekFor) {
+    setPeekFor(draft.id)
+    setPeek(draft.id === null)
+  }
+  const dragY = useRef<number | null>(null)
   return (
-    <aside className="panel my-hikes-panel" aria-live="polite">
+    <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
+      <button
+        className="sheet-handle"
+        aria-label={peek ? 'Show details' : 'Show more map'}
+        aria-expanded={!peek}
+        onPointerDown={(e) => (dragY.current = e.clientY)}
+        onClick={(e) => {
+          // a swipe sets the state by its direction, a tap toggles it
+          const dy = dragY.current === null ? 0 : e.clientY - dragY.current
+          dragY.current = null
+          const next = dy > 20 ? true : dy < -20 ? false : !peek
+          if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 })
+          setPeek(next)
+        }}
+      />
       <button className="close" onClick={p.onClose} aria-label="Stop drawing">
         ×
       </button>
@@ -66,11 +91,36 @@ export function MyHikesPanel(p: Props) {
         title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
         aria-label="Name"
       />
+      <div className="actions my-hikes-tools">
+        <span>
+          <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
+          <IconButton label="Reverse" onClick={p.onReverse} disabled={draft.waypoints.length < 2} icon={<ReverseIcon />} />
+          <IconButton label="Clear all points" onClick={p.onClear} disabled={!draft.waypoints.length} icon={<ClearIcon />} />
+        </span>
+        <span>
+          <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+        </span>
+        <span>
+          {draft.id !== null && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
+          <IconButton
+            label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : draft.id === null ? 'Save to My Hikes' : 'Save changes'}
+            className="primary"
+            onClick={p.onSave}
+            disabled={p.saving || draft.waypoints.length < 2 || !p.name || (!p.dirty && draft.id !== null)}
+            icon={<SaveIcon />}
+          />
+        </span>
+      </div>
+      {showLink && draft.waypoints.length >= 2 && (
+        <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
+      )}
 
       {draft.waypoints.length < 2 && (
         <p className="muted my-hikes-hint">
-          Click the map to add points: the line follows the hiking trails between them. Drag a point to move it,
-          Alt+click it to remove it.
+          {TOUCH
+            ? 'Tap the map to add points: the line follows the hiking trails between them. Drag a point to move it, tap it to remove it.'
+            : 'Click the map to add points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it.'}
         </p>
       )}
       {p.error && <p className="err">{p.error}</p>}
@@ -109,30 +159,6 @@ export function MyHikesPanel(p: Props) {
         </>
       )}
 
-      <div className="actions my-hikes-tools">
-        <span>
-          <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
-          <IconButton label="Reverse" onClick={p.onReverse} disabled={draft.waypoints.length < 2} icon={<ReverseIcon />} />
-          <IconButton label="Clear all points" onClick={p.onClear} disabled={!draft.waypoints.length} icon={<ClearIcon />} />
-        </span>
-        <span>
-          <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
-        </span>
-        <span>
-          {draft.id !== null && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
-          <IconButton
-            label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : draft.id === null ? 'Save to My Hikes' : 'Save changes'}
-            className="primary"
-            onClick={p.onSave}
-            disabled={p.saving || draft.waypoints.length < 2 || !p.name || (!p.dirty && draft.id !== null)}
-            icon={<SaveIcon />}
-          />
-        </span>
-      </div>
-      {showLink && draft.waypoints.length >= 2 && (
-        <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
-      )}
 
       {route && draft.waypoints.length >= 2 && (
         <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />

@@ -341,6 +341,7 @@ function App() {
       .catch((e: Error) => setPlanError(e.message))
   }
   const editWaypoints = (change: (points: Draft['waypoints']) => Draft['waypoints']) => {
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur() // working on the map: the phone's keyboard goes
     setPlanError(null)
     setDraft((d) => d && { ...d, waypoints: change(d.waypoints) })
   }

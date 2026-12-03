@@ -202,6 +202,7 @@ a { color: inherit; }
   .sheet-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--border); }
   .sheet-handle:hover { background: var(--panel); }
   .panel.peek { max-height: 150px; overflow: hidden; }
+  .panel.my-hikes-panel.peek { max-height: 190px; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 .panel .close {
