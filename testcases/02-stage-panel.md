@@ -1,0 +1,107 @@
+# 02 Stage panel
+
+### SP-01 Open a stage from the map
+1. Click a SchweizMobil stage line on the map.
+
+**Expected:** the panel opens on the right without moving the map (desktop): eyebrow with the level colour,
+`National route 1 · stage 3 of 20`, route name, `From → To`, Distance, Time (tooltip with the time back),
+Ascent ↑, Descent ↓; the stage is highlighted on the map.
+
+### SP-02 Previous, next and whole route
+**Needs:** a stage in the middle of a multi-stage route.
+1. Click **← Stage N**, then **Stage N →**.
+2. Click **Whole route**.
+
+**Expected:** the buttons' tooltips name the neighbour's ends; each opens that stage and flies to it; **Whole
+route** shows all its stages and fits the map to the route. A single-stage route (e.g. a winter trail) has no
+such buttons.
+
+### SP-03 Elevation profile follows the map
+1. Move the pointer along the elevation profile.
+2. Move it off.
+
+**Expected:** a marker moves along the stage on the map at the hovered distance and disappears on leaving.
+
+### SP-04 Description
+**Needs:** a bundle with MySwitzerland data.
+1. Open a SchweizMobil national route stage.
+
+**Expected:** a description under the stats, credited "Text: SchweizMobil · MySwitzerland ↗"; stages without
+one show none.
+
+### SP-05 Weather
+1. Open a stage.
+2. Pick a hiking day in the dock.
+
+**Expected:** a forecast for 7 days side by side; the hiking day is highlighted.
+
+### SP-06 No start station
+**Needs:** no start station.
+1. Open a stage.
+2. Click **Choose start station**.
+
+**Expected:** "🚆 Public transport" with the hint instead of Connections and Plan; the button opens Settings.
+
+### SP-07 Connections and plan
+**Needs:** a start station.
+1. Open a stage near a station.
+2. Wait for the timetable.
+
+**Expected:** Connections lists **From/To** there and back with departure buttons (`08:02 → 09:15`, `1
+change`), the first of each picked; **SBB ↗** links open sbb.ch with the stops and date; **Plan** shows the
+date (the hiking day, else next Saturday), the lunch break and a day plan: trip there, hike with lunch halfway,
+trip back.
+
+### SP-08 Pick another connection
+1. Pick a later connection there.
+2. Pick another connection back.
+
+**Expected:** the plan moves; the ways back are searched again from the new finish time. A way back that leaves
+before the hiking time is up shows "The way back leaves … before the official hiking time is up."
+
+### SP-09 Date and lunch in the plan
+1. Change **Date** in the plan.
+2. Change **Lunch**.
+
+**Expected:** the date becomes the hiking day everywhere (dock calendar, weather highlight, URL); dates before
+today can't be picked; a new lunch break moves the finish and the way back.
+
+### SP-10 No connection
+1. Open a stage far from any stop (or block transport.opendata.ch in devtools).
+
+**Expected:** "No stop within 1.5 km of the start/end" or "No connection that morning"; when the request
+fails: "Could not load connections (…)".
+
+### SP-11 Trip line on the map
+**Needs:** a build with the OJP key.
+1. Open a stage with connections; look at the map around the stops.
+2. Pick another connection.
+
+**Expected:** the picked connections are drawn along rails and roads: trains solid, buses dashed, a red circle
+at each change; the line changes with the pick and leaves the map with the panel. Without the key, no line and
+no error.
+
+### SP-12 Photos
+1. Scroll to **Photos** at the bottom and open it.
+2. Hover a photo.
+
+**Expected:** a loading icon, then a carousel of credited photos (MySwitzerland, Wikimedia Commons); hovering a
+Commons photo marks where it was taken; a stage without photos shows a mountain silhouette.
+
+### SP-13 Share a stage
+1. Click the share icon at the bottom (desktop).
+2. Paste the clipboard into a new tab.
+
+**Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
+**schweizmobil.ch ↗** opens the stage on schweizmobil.ch.
+
+### SP-14 Close
+1. Click **×** (Close details).
+2. Open a stage again and press Escape.
+
+**Expected:** both close the panel and drop `stage=` from the URL.
+
+### SP-15 Stage fails to load
+1. Open `#stage=999.99`.
+
+**Expected:** the panel says "Could not load the stage (…)".

@@ -1,0 +1,45 @@
+# 07 Links and navigation
+
+### LN-01 The URL follows the page
+1. Open a stage, set a Distance filter, pan the map, switch on Lifts, switch to 3D.
+
+**Expected:** the hash reads like `#stage=1.03&km=10-15&map=11.2/46.6/8.1&base=light&ov=lifts&3d=1`
+(readable commas and slashes); bearing and pitch appear in `map=` only when turned or tilted.
+
+### LN-02 Reload keeps everything
+1. After LN-01, reload.
+
+**Expected:** the same stage, filters, view (not flown to the stage), layers and 3D.
+
+### LN-03 A route link
+1. Open `#route=1`.
+2. Open `#route=1&stage=1.05`.
+3. Open `#route=99999`.
+
+**Expected:** 1: the route's first stage opens, the whole route in view; 2: stage 5 opens instead; 3: no route,
+no error.
+
+### LN-04 A bad map view
+1. Open `#map=abc` and `#map=30/100/200`.
+
+**Expected:** ignored: the default view.
+
+### LN-05 Back closes the panel
+1. Open the site, open a stage.
+2. Press the browser's Back.
+3. Open a stage, close it with **×**, press Back.
+
+**Expected:** 2: the panel closes and you stay on Walter; 3: Back leaves to the previous page (no stale entry).
+Filters changed while the panel was open are kept after Back.
+
+### LN-06 Escape
+1. Open a stage, press Escape.
+
+**Expected:** the panel closes.
+
+### LN-07 Map controls
+1. Click + and − (bottom right).
+2. Switch to 3D, turn the map (right-drag or Ctrl+drag), click the compass.
+
+**Expected:** zoom steps; 3D tilts the terrain; the compass turns back north and flat. The scale bar sits bottom
+right, clear of the dock.

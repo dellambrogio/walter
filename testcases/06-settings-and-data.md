@@ -1,0 +1,64 @@
+# 06 Settings and your data
+
+### SD-01 Open and close Settings
+1. Dock → gear. Close with **×**.
+2. Open again, press Escape.
+3. Open again, click outside the dialog.
+
+**Expected:** all three close it; Escape closes only the dialog, not a stage panel behind it. The dialog is
+opaque (nothing shows through, in dark mode too).
+
+### SD-02 Choose a start station
+1. Type `be` in **Search a station**, then `bern`.
+2. Pick **Bern**.
+
+**Expected:** suggestions from two characters; the pick shows as the current station with **Remove** and
+**Usually leaving at 08:00**; the stage list reloads with distances (`NN km away`); **From station** appears
+among the chips; stage panels show connections.
+
+### SD-03 Departure time
+1. Set **Usually leaving at** to 06:30, open a stage.
+
+**Expected:** the connections there start around 06:30.
+
+### SD-04 Remove the start station
+1. Click **Remove**.
+
+**Expected:** distances, the station chip and connections go; panels show the start station hint.
+
+### SD-05 Default lunch break
+1. Set **Lunch break, by default** to 60 min with a stage panel open.
+
+**Expected:** the open plan changes its lunch to 60 min and its finish time; the setting survives a reload. A
+lunch picked in a plan holds only for that plan.
+
+### SD-06 Export My Hikes
+**Needs:** two saved hikes.
+1. Click **Export…**.
+
+**Expected:** `walter-my-hikes-YYYY-MM-DD.json` downloads with both hikes.
+
+### SD-07 Import My Hikes
+1. Delete my data (SD-09), then **Import…** the file from SD-06.
+2. Import a JSON that isn't a Walter file.
+
+**Expected:** "Imported 2 hikes into My Hikes." and they appear on the map and in the results without a reload;
+a wrong file: "Not a Walter My Hikes file".
+
+### SD-08 What leaves the browser
+1. With devtools' network tab open, set a start station and open a stage.
+
+**Expected:** only the station's name and stop ids go to transport.opendata.ch; nothing about My Hikes is sent.
+
+### SD-09 Delete my data
+1. Click **Delete my data**, Cancel; then again, OK.
+
+**Expected:** "Delete My Hikes, your settings and cached photos from this browser?"; OK removes My Hikes, the
+start station and the lunch break, and says "Deleted."
+
+### SD-10 About
+1. Dock → info icon.
+2. Switch the base map to Aerial and open About again.
+
+**Expected:** the developers, the data providers and licences, and the credits of the sources on the map now
+(they change with the base map and overlays).

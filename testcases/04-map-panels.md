@@ -1,0 +1,57 @@
+# 04 Things on the map
+
+### MP-01 Webcam
+**Needs:** Services → Webcams on.
+1. Hover a green camera dot.
+2. Click it.
+3. Scroll the panorama sideways, then click **×** (Close webcam).
+
+**Expected:** the tooltip has the name, height and latest panorama; the panel shows "MeteoSwiss weather camera,
+NNNN m · new panorama every 10 minutes", the 360° panorama (Loading… first), full size and MeteoSwiss links.
+If the image fails: "The panorama could not be loaded."
+
+### MP-02 Place
+**Needs:** Places → Viewpoints (or another kind) on.
+1. Hover a place, then click it.
+
+**Expected:** the panel shows its name, description, Wikipedia, website and OpenStreetMap links where it has
+them, and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
+on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachable)".
+
+### MP-03 Trail closure
+**Needs:** Hiking trails → Closures & detours on, and a reported closure (zoom into a canton that has some).
+1. Click a closure.
+
+**Expected:** the panel shows where, why, how long, the links and "Reported by …"; **×** closes it.
+
+### MP-04 Lift
+**Needs:** Services → Lifts on.
+1. Hover a lift, then click one with a website and one without.
+
+**Expected:** the tooltip names it; a click opens its website in a new tab, else its trip up on sbb.ch from
+8:00 on the hiking day; unlinked lifts (mostly ski chairlifts) do nothing.
+
+### MP-05 SAC hut
+**Needs:** Services → SAC huts on.
+1. Hover a brown hut dot, then click it.
+
+**Expected:** the tooltip has the name, height, beds and section; a click opens the hut's website or booking
+page.
+
+### MP-06 Car sharing
+**Needs:** Services → Car sharing on, a hiking day picked.
+1. Hover a red car dot, then click it.
+
+**Expected:** the tooltip says to click to book; mobility.ch opens at that station for the hiking day 8:00–18:00
+(no times when there's no day or it has begun).
+
+### MP-07 One panel at a time
+1. Open a stage, then click a webcam.
+2. Click a place, then a closure, then a stage.
+
+**Expected:** each pick replaces the panel before it; the stage panel goes and `stage=` leaves the URL.
+
+### MP-08 A stage line wins over things under it
+1. Click where a stage line crosses a place or webcam.
+
+**Expected:** one panel opens, not two; the tooltip doesn't stay stuck on the map.

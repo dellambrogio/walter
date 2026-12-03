@@ -1,0 +1,148 @@
+# 05 My Hikes
+
+### MH-01 Start drawing
+1. Dock → My Hikes → **Draw new hike**.
+
+**Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
+points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it."
+The cursor over the map is a (+); "None saved yet." under **My Hikes** on a fresh browser.
+
+### MH-02 Add points, line along the trails
+1. Click the map at two places on hiking trails a few km apart.
+2. Click a third place.
+
+**Expected:** the start has a green ▶, the end a chequered flag; the line follows the trails and the points
+snap onto them; the hint goes; Distance, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
+note appear; the stats dim while the line is routed again.
+
+### MH-03 Automatic name
+1. After MH-02, look at the name field.
+2. Move the end point to another village.
+
+**Expected:** the name is filled from where it starts and ends (place, peak or hut names of the base map, else
+the nearest stop); its tooltip says it's named automatically; it changes when the ends move.
+
+### MH-04 Typed name
+1. Type a name.
+2. Empty the field and leave it.
+
+**Expected:** the typed name stays when the ends move; emptied, it goes back to the automatic name.
+
+### MH-05 Move and remove points
+1. Hover a point: the cursor is a hand; hold Alt: it's a (−).
+2. Drag a point to another trail.
+3. Alt+click a middle point.
+4. Click a point without Alt.
+
+**Expected:** the line is routed again after the drag and after the removal; a plain click on a point doesn't
+remove it or add one; the map doesn't pan while dragging a point.
+
+### MH-06 Undo, Reverse, Clear
+1. With 3+ points, click **Undo**.
+2. Click **Reverse**.
+3. Click **Clear all points**.
+
+**Expected:** Undo drops the last point; Reverse swaps start and end markers and the line's direction (ascent
+and descent swap); Clear empties it and the hint is back. Undo and Clear are disabled with no points, Reverse
+with fewer than two.
+
+### MH-07 Save
+1. Draw a hike with a name, click **Save to My Hikes**.
+
+**Expected:** "Saving…" briefly, then the panel shows the hike to look at (eyebrow **My Hikes**, a pencil
+instead of Undo/Reverse/Clear, a Delete button); **Show my hikes** gets switched on; the hike is on the map and
+in the results list. Save is disabled with fewer than two points or no name ("Give it a name first").
+
+### MH-08 Stops, weather and plan of a hike
+1. Open a saved hike with and without a start station.
+
+**Expected:** without one, the "Choose start station" hint; with one, **Stops** with the start and end stops,
+distance and walk (`· 350 m, 5 min walk`, or "no stop within 1.5 km"), the walks to them drawn on the map, the
+weather and the same Connections and Plan as a stage (02). Changing the plan's date here doesn't change the
+hiking day.
+
+### MH-09 Open a saved hike
+1. Close the panel. Click the hike on the map.
+2. Close it, open another from the results list.
+3. With one open, click another under **My Hikes** in the panel.
+
+**Expected:** each opens it to look at, flying the map to it; the panel's list shows the others ("No others."
+with just one) and a **New** button.
+
+### MH-10 Rename while looking at it
+1. Open a saved hike, change its name, press Enter.
+2. Reload and open it again.
+
+**Expected:** the new name is saved straight away (no Edit needed) and shows in the list, results and map.
+
+### MH-11 Edit, Done
+1. Open a saved hike and press the pencil.
+2. Move a point.
+3. Press **Done**.
+
+**Expected:** eyebrow **My Hikes · editing**, then **· unsaved changes** after the move; Done's tooltip reads
+"Done: save the changes"; Done saves and goes back to looking at it. Done without changes just stops editing.
+
+### MH-12 Edit, Cancel
+1. Edit a saved hike, move and add points, rename it.
+2. Press **Cancel: back to it as saved**.
+
+**Expected:** points, line and name are as saved; the panel is back to looking at it.
+
+### MH-13 Leaving unsaved work asks first
+1. Draw two points of a new hike, then click a result in the list.
+2. Click Cancel in the dialog; then repeat and click OK.
+3. Same with **×** (Stop drawing) and dock → **Stop drawing**.
+
+**Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
+closes without asking.
+
+### MH-14 Picking on the map replaces a hike being looked at
+1. Open a saved hike (not editing), then click a stage, a webcam, a place or a closure on the map.
+2. Edit a hike and click a stage line.
+
+**Expected:** in step 1 the picked panel takes the hike's place without asking; in step 2 a point is added
+instead and the hike stays.
+
+### MH-15 Export GPX
+1. Open a hike named `Ëiger & co`, click **Export GPX**.
+
+**Expected:** a `.gpx` downloads, named after the hike without unsafe characters; it opens in a GPX viewer
+with the name and the track with elevations. Disabled with fewer than two points.
+
+### MH-16 Share a hike
+1. Desktop: click **Share**.
+2. Open the copied link in a private window.
+3. Click **Save to My Hikes** there.
+
+**Expected:** the icon turns to a tick and the tooltip "Link copied" for 2 s; the link has `#hike=lon,lat/…`
+and `&name=` only for a typed name; it opens the hike as **New hike**, drawn, the map fitted to it, routed
+again; saving keeps it in that browser. If the clipboard is blocked, the panel shows the link in a field to copy
+by hand.
+
+### MH-17 Broken share link
+1. Open `#hike=7.9,46.6` (one point) and `#hike=abc,def/1,2`.
+
+**Expected:** no hike panel; the page opens as usual.
+
+### MH-18 Delete
+1. Open a saved hike, click **Delete**, Cancel; then again, OK.
+
+**Expected:** `Delete “<name>”?`; OK removes it from the map, the list and the results, and closes the panel.
+
+### MH-19 Show my hikes off
+1. Dock → My Hikes → untick **Show my hikes**.
+2. Start drawing.
+
+**Expected:** saved hikes leave the map (still in the results); while a hike is open or drawn they show again.
+
+### MH-20 Hike not routable
+1. Click two points far from any trail (a lake, a glacier), or go offline and add a point.
+
+**Expected:** an error under the buttons; the points stay; a new point or going online again clears it.
+
+### MH-21 Older Walter tab open
+1. Open an old build of Walter in one tab, the current in another, then save a hike.
+
+**Expected:** "Walter is open in another tab with an older version: reload or close that tab, then try
+again", instead of waiting.
