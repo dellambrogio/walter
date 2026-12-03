@@ -1,4 +1,4 @@
-// The visitor's own data, kept in this browser only: settings in localStorage, planned hikes and the
+// The visitor's own data, kept in this browser only: settings in localStorage, My Hikes and the
 // photo and forecast caches in IndexedDB. Nothing here is sent anywhere.
 
 import type { Station } from '../data_providers/sbb/types'
@@ -43,24 +43,51 @@ export function onLunchChange(listener: () => void): () => void {
 }
 
 const DB_NAME = 'walter'
-const VERSION = 2
-export const PLANNED = 'planned'
+const VERSION = 3
+export const MY_HIKES_STORE = 'my-hikes'
 export const PHOTOS = 'photos'
 export const CACHE = 'cache' // downloaded data kept for a while, e.g. the weather forecast
 
 let db: Promise<IDBDatabase> | null = null
+const OPEN_TIMEOUT_MS = 5000
 
 function open(): Promise<IDBDatabase> {
   db ??= new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, VERSION)
+    let gaveUp = false
     request.onupgradeneeded = () => {
       const d = request.result
-      if (!d.objectStoreNames.contains(PLANNED)) d.createObjectStore(PLANNED, { keyPath: 'id', autoIncrement: true })
+      // Stores of earlier versions that aren't used any more go
+      for (const name of [...d.objectStoreNames]) if (![MY_HIKES_STORE, PHOTOS, CACHE].includes(name)) d.deleteObjectStore(name)
+      if (!d.objectStoreNames.contains(MY_HIKES_STORE)) d.createObjectStore(MY_HIKES_STORE, { keyPath: 'id', autoIncrement: true })
       if (!d.objectStoreNames.contains(PHOTOS)) d.createObjectStore(PHOTOS)
       if (!d.objectStoreNames.contains(CACHE)) d.createObjectStore(CACHE)
     }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      if (gaveUp) return request.result.close() // blocked, and given up on, before it opened
+      // Another tab opening a newer version waits until this one lets go: let go, and open again when next needed
+      request.result.onversionchange = () => {
+        request.result.close()
+        db = null
+      }
+      resolve(request.result)
+    }
+    request.onerror = () => {
+      db = null
+      reject(request.error)
+    }
+    // A Walter tab from before this version still holds the database, or waits for it too: say so rather than
+    // wait (opening takes milliseconds otherwise)
+    const giveUp = () => {
+      if (gaveUp) return
+      gaveUp = true
+      db = null
+      reject(new Error('Walter is open in another tab with an older version: reload or close that tab, then try again'))
+    }
+    request.onblocked = giveUp
+    const timer = setTimeout(giveUp, OPEN_TIMEOUT_MS)
+    request.addEventListener('success', () => clearTimeout(timer))
+    request.addEventListener('error', () => clearTimeout(timer))
   })
   return db
 }
@@ -80,7 +107,7 @@ function run<T>(store: string, mode: IDBTransactionMode, action: (s: IDBObjectSt
 
 export const getAll = <T>(store: string) => run<T[]>(store, 'readonly', (s) => s.getAll() as IDBRequest<T[]>)
 export const getOne = <T>(store: string, key: IDBValidKey) => run<T | undefined>(store, 'readonly', (s) => s.get(key))
-/** Stores `value`; returns its key (a new id for planned hikes without one). */
+/** Stores `value`; returns its key (a new id for My Hikes without one). */
 export const put = (store: string, value: unknown, key?: IDBValidKey) =>
   run<IDBValidKey>(store, 'readwrite', (s) => (key === undefined ? s.put(value) : s.put(value, key)))
 export const remove = (store: string, key: IDBValidKey) => run<undefined>(store, 'readwrite', (s) => s.delete(key))

@@ -3,13 +3,11 @@ type Props = {
   onTerrain: (terrain: boolean) => void
   bearing: number // map rotation in degrees, for the compass
   onNorth: () => void
-  drawing: boolean // drawing a planned hike
-  onDraw?: () => void // no draw button without it
   onZoom: (delta: 1 | -1) => void
 }
 
 /** Map navigation, just buttons, top to bottom: compass, 2D/3D, zoom in, zoom out. */
-export function MapControls({ terrain, onTerrain, bearing, onNorth, drawing, onDraw, onZoom }: Props) {
+export function MapControls({ terrain, onTerrain, bearing, onNorth, onZoom }: Props) {
   return (
     <div className="map-controls" role="toolbar" aria-label="Map navigation">
       <button className="compass" aria-label="Reset rotation" title="North up, no tilt" onClick={onNorth}>
@@ -30,11 +28,6 @@ export function MapControls({ terrain, onTerrain, bearing, onNorth, drawing, onD
         <button aria-label="Zoom in" onClick={() => onZoom(1)}>+</button>
         <button aria-label="Zoom out" onClick={() => onZoom(-1)}>−</button>
       </div>
-      {onDraw && (
-        <button className="draw" aria-pressed={drawing} aria-label="Draw a hike" title="Draw a hike on the trails" onClick={onDraw}>
-          ✎
-        </button>
-      )}
     </div>
   )
 }

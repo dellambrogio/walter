@@ -3,11 +3,11 @@
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
 import type { LonLat } from '../swisstopo/types'
-import { dayConnections, findStations } from './transport'
+import { dayConnections, findStations, nearestStop } from './transport'
 import type { Connections, Station } from './types'
 
 export type * from './types'
-export { findStations }
+export { findStations, nearestStop }
 
 function station(): Station {
   const origin = loadOrigin()
@@ -21,7 +21,7 @@ export async function fetchConnections(id: string, date: string, pauseMin: numbe
   return dayConnections(station(), stage.start, stage.end, stage.time_h, date, backAfter, pauseMin, signal)
 }
 
-/** The same for any hike from `start` to `end` taking `timeH`, e.g. a planned one while it's drawn */
+/** The same for any hike from `start` to `end` taking `timeH`, e.g. one of My Hikes while it's drawn */
 export const fetchLineConnections = (
   start: LonLat,
   end: LonLat,

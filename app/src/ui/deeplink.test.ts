@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readCamera, readLayers, writeCamera, writeLayers } from './deeplink'
+import { readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers } from './deeplink'
 
 describe('deep links', () => {
   it('round-trips the map view, with bearing and tilt only when set', () => {
@@ -25,5 +25,16 @@ describe('deep links', () => {
     expect(readLayers(new URLSearchParams('base=light&ov='))?.overlays).toEqual([])
     expect(readLayers(new URLSearchParams('base=nope'))).toBeNull()
     expect(readLayers(new URLSearchParams('stage=1.01'))).toBeNull()
+  })
+
+  it('round-trips a shared hike, its name only when it has one', () => {
+    const params = new URLSearchParams()
+    writeHike({ name: ' Eiger walk ', waypoints: [[7.123456789, 46.5], [8, 46.654321]] }, params)
+    expect(params.get('hike')).toBe('7.12346,46.5/8,46.65432')
+    expect(readHike(params)).toEqual({ name: 'Eiger walk', waypoints: [[7.12346, 46.5], [8, 46.65432]] })
+    const unnamed = new URLSearchParams()
+    writeHike({ name: null, waypoints: [[7, 46], [8, 47]] }, unnamed)
+    expect(unnamed.has('name')).toBe(false)
+    for (const hike of ['', '7,46', '7,46/8', '7,46/8,abc', '7,46/8,', '7,46/200,47']) expect(readHike(new URLSearchParams({ hike }))).toBeNull()
   })
 })

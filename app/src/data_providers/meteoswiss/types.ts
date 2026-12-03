@@ -37,7 +37,7 @@ export type Weather = {
   stages: Record<string, StageWeather>
 }
 
-/** The same for one line, e.g. a planned hike */
+/** The same for one line, e.g. one of My Hikes */
 export type LineWeather = { run: string; dates: string[]; weather: StageWeather }
 
 /** A forecast point for the weather symbols on the map; temperatures at the point's own height */

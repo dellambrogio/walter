@@ -14,7 +14,7 @@ https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks 
 | Weather per stage, per drawn hike, map symbols | MeteoSwiss's open data, fetched by the browser, cached 3 hours | `data_providers/meteoswiss/` |
 | Public transport connections | transport.opendata.ch, asked by the browser | `transport.ts` |
 | Photos along a stage | Switzerland Tourism (in the bundle, `myswitzerland.json`), then Wikimedia Commons, asked by the browser, cached 30 days | `StagePhotos.tsx`, `data_providers/myswitzerland/`, `data_providers/wikimedia/` |
-| Start station, planned hikes | the visitor's browser (localStorage, IndexedDB), export/import as a file | `store.ts`, `SettingsDialog.tsx` |
+| Start station, My Hikes | the visitor's browser (localStorage, IndexedDB), export/import as a file | `store.ts`, `myHikes.ts`, `SettingsDialog.tsx` |
 | Deep links | the URL hash: stage, whole route, filters, map view, layers (`#stage=5.05&route=5&km=5-15&map=11/47.26/7.62&base=light&ov=trails,lifts&3d=1`); the Share button in the route panel sends it | `App.tsx`, `deeplink.ts`, `filters.ts` |
 | Travel times from my station | the local personal bundle only (see below) | `swissmobility/api.ts` (`personal/`) |
 

@@ -67,7 +67,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/load_schweizmobil.py` (`just load-schweizmobil`) | `data/ref/wanderland_2056.gpkg` | PostGIS tables `sm_route`, `sm_stage`, `sm_stage_profile` |
 | `data/preprocessing/load_winter.py` (`just load-winter`) | `data/ref/{schneeschuhwanderwege,winterwanderwege}_2056.gpkg` (geo.admin STAC, `ch.astra.schneeschuhwanderwege`, `ch.astra.winterwanderwege`; downloaded when missing) | the same tables: each snowshoe or winter hiking trail as a route with one stage |
 | `data/preprocessing/download_tlm_strassen.py` (`just download-tlm`) | geo.admin STAC, `ch.swisstopo.swisstlm3d` (shapefile zip) | `data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.*`, only the roads and paths layer |
-| `data/preprocessing/load_trails.py` (`just load-trails`) | `data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.shp` | PostGIS tables `trail_vertex`, `trail_edge`: the hiking trails as a routing graph, for drawing planned hikes |
+| `data/preprocessing/load_trails.py` (`just load-trails`) | `data/ref/swisstlm3d/swissTLM3D_TLM_STRASSE.shp` | PostGIS tables `trail_vertex`, `trail_edge`: the hiking trails as a routing graph, for drawing hikes (My Hikes) |
 | `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | `data/ref/otp/graph/gtfs.zip`, trimmed to the reference weekend, and the OTP graph |
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
@@ -143,7 +143,7 @@ maps (for example `hikes_map.html`) contain personal locations, so don't publish
 
 The site and its data Release hold public Swiss data only. The personal bundle (`data/processed/personal/`:
 my hikes, travel times from my station) is built and served only on this machine by `just dev`; the deploy
-workflow never sees it and fails if a `personal/` folder ends up in the site. A visitor's planned hikes and
+workflow never sees it and fails if a `personal/` folder ends up in the site. A visitor's My Hikes and
 start station stay in their browser; only the station name and stop ids go to transport.opendata.ch.
 
 ## Data and licences

@@ -1,6 +1,7 @@
 // Deep links: the map view, the layers and the whole route in the URL hash, next to the stage and the filters
 // (filters.ts), e.g. #stage=5.05&route=5&map=11.2/47.26/7.62&base=light&ov=trails,lifts&3d=1
 
+import type { LonLat } from '../data_providers/swisstopo/api'
 import { cleanLayers, type LayerChoice } from '../layers/overlays'
 
 /** Where the map looks: centre, zoom, and in 3D its turn and tilt */
@@ -37,4 +38,29 @@ export function writeLayers(l: LayerChoice, params: URLSearchParams): void {
   params.set('base', l.base)
   params.set('ov', l.overlays.join(','))
   if (l.terrain) params.set('3d', '1')
+}
+
+/** A shared hike: its waypoints (the line is routed again from them) and its name when it was given one */
+export type SharedHike = { name: string | null; waypoints: LonLat[] }
+
+/** hike=lon,lat/lon,lat/…&name=…; null without at least two good points */
+export function readHike(params: URLSearchParams): SharedHike | null {
+  const waypoints = (params.get('hike') ?? '').split('/').map((p) => p.split(',').map((v) => (v.trim() ? Number(v) : NaN)))
+  if (waypoints.length < 2 || !waypoints.every((p) => p.length === 2 && p.every(Number.isFinite))) return null
+  if (!waypoints.every(([lon, lat]) => Math.abs(lon) <= 180 && Math.abs(lat) <= 85)) return null
+  return { name: params.get('name')?.trim() || null, waypoints: waypoints as LonLat[] }
+}
+
+/** The hike as a link's params; the link opens it in Walter, e.g. #hike=7.98,46.62/8.01,46.6&name=Eiger+walk */
+export function writeHike({ name, waypoints }: SharedHike, params: URLSearchParams): void {
+  params.set('hike', waypoints.map(([lon, lat]) => `${round(lon, 5)},${round(lat, 5)}`).join('/'))
+  if (name?.trim()) params.set('name', name.trim())
+}
+
+/** The link that opens this hike in Walter */
+export function hikeLink(hike: SharedHike): string {
+  const params = new URLSearchParams()
+  writeHike(hike, params)
+  const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/')
+  return `${window.location.origin}${window.location.pathname}#${hash}`
 }

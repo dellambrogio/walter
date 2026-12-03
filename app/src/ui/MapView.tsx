@@ -4,11 +4,11 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { CarSharingCollection } from '../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../data_providers/swisstopo/api'
-import type { PlannedCollection } from '../storage/plannedHikes'
+import type { MyHikeCollection } from '../storage/myHikes'
 import type { StageDetail } from '../data_providers/swissmobility/api'
 import type { WeatherPoints, WebcamCollection, WebcamProperties } from '../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
-import type { LayerContext } from '../layers/common'
+import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../layers/common'
 import type { Camera } from './deeplink'
 import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams } from '../layers/webcams'
@@ -17,7 +17,7 @@ import type { HutCollection, PlaceCollection, PlaceKind, PlacePick } from '../da
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../layers/places'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
-import { addPlannedHikes, setDraft, setPlannedHikes, setStopWalks, showPlannedHikes, type StopWalk } from '../layers/plannedHikes'
+import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage } from '../layers/stages'
 import { addWeather, setWeather } from '../layers/weather'
 import { addTrip, setTrip } from '../layers/trip'
@@ -55,24 +55,24 @@ type Props = {
   onWebcam: (webcam: WebcamProperties) => void // a click on a weather camera
   onPlace: (pick: PlacePick) => void // a click on a place
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget
-  planned: PlannedCollection | null // my saved planned hikes, for the 'planned' overlay
+  myHikes: MyHikeCollection | null // My Hikes, the saved ones, for the 'my-hikes' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
-  planning: boolean
-  editingId: number | null // the planned hike being edited: drawn as the draft, not in the overlay
+  drawing: boolean
+  editingId: number | null // the hike being edited: drawn as the draft, not in the overlay
   waypoints: LonLat[]
   draftLine: TrailRoute['geometry'] | null
   onAddWaypoint: (point: LonLat) => void
   onMoveWaypoint: (index: number, point: LonLat) => void
   onRemoveWaypoint: (index: number) => void
-  onOpenPlanned: (id: number) => void
-  stopWalks: StopWalk[] // the planned hike's stops, with a straight line to where the hike starts or ends
+  onOpenMyHike: (id: number) => void
+  stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
 }
 
 
 export function MapView(props: Props) {
   const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onMap } = props
-  const { planned, planning, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
+  const { myHikes, drawing, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -81,7 +81,7 @@ export function MapView(props: Props) {
   const hikingDayRef = useRef(hikingDay)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
-  const planningRef = useRef(planning)
+  const drawingRef = useRef(drawing)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
   const styleLayers = useRef<{ id: string; label: boolean; type: string }[]>([]) // the vector base map's own layers
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
@@ -93,7 +93,7 @@ export function MapView(props: Props) {
     onPlaceRef.current = onPlace
     hikingDayRef.current = hikingDay
     onViewRef.current = onView
-    planningRef.current = planning
+    drawingRef.current = drawing
     planRef.current = props
   })
 
@@ -146,8 +146,8 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts, places and planned hikes slot in under the stages)
-      const ctx: LayerContext = { map, popup, planning: () => planningRef.current, beforeLabels }
+      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts, places and My Hikes slot in under the stages)
+      const ctx: LayerContext = { map, popup, drawing: () => drawingRef.current, beforeLabels }
       addTileOverlays(ctx)
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
@@ -156,8 +156,8 @@ export function MapView(props: Props) {
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
-      addPlannedHikes(ctx, {
-        onOpen: (id) => planRef.current.onOpenPlanned(id),
+      addMyHikes(ctx, {
+        onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
       })
       addWeather(ctx)
@@ -191,7 +191,7 @@ export function MapView(props: Props) {
     for (const l of styleLayers.current) show(l.id, !base.tiles || (l.label && !!base.keepLabels))
     for (const b of BASE_MAPS) if (b.tiles) show(`base-${b.id}`, b.id === base.id)
     showTileOverlays(map, layers.overlays)
-    showPlannedHikes(map, layers.overlays.includes('planned'))
+    showMyHikes(map, layers.overlays.includes('my-hikes'))
 
     // With relief: the relief goes under the base map, and the base map is half transparent over it
     const relief = layers.overlays.includes(RELIEF)
@@ -233,10 +233,10 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) setPlannedHikes(map, planned, editingId)
-  }, [planned, editingId, ready])
+    if (map && ready) setMyHikes(map, myHikes, editingId)
+  }, [myHikes, editingId, ready])
 
-  // The hike being drawn: its line, and a draggable marker per waypoint (click one to remove it)
+  // The hike being drawn: its line, and a draggable marker per waypoint (Alt+click one to remove it)
   useEffect(() => {
     const map = mapRef.current
     if (map && ready) setDraft(map, draftLine && waypoints.length >= 2 ? draftLine : null)
@@ -254,31 +254,70 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !planning) return
-    map.getCanvas().style.cursor = 'crosshair'
+    if (!map || !drawing) return
+    // Over a waypoint: a hand to drag it, (−) with Alt held to remove it with a click. A touch has no Alt: a tap removes.
+    const touch = matchMedia('(hover: none)').matches
+    let alt = false
+    let dragging: HTMLElement | null = null
+    const cursor = (el: HTMLElement) => (el === dragging ? 'grabbing' : alt ? REMOVE_CURSOR : 'grab')
+    const last = waypoints.length - 1
     const markers = waypoints.map((point, i) => {
       const el = document.createElement('div')
-      el.className = `waypoint${i === 0 ? ' first' : i === waypoints.length - 1 ? ' last' : ''}`
-      el.title = 'Drag to move, click to remove'
+      // The start (green, a ▶) and the end (a chequered flag) stand out from the points between
+      el.className = `waypoint${i === 0 ? ' start' : i === last ? ' end' : ''}`
+      if (i === 0) el.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
+      el.title = `${i === 0 ? 'Start · ' : i === last ? 'End · ' : ''}${touch ? 'drag to move, tap to remove' : 'drag to move, Alt+click to remove'}`
+      el.style.cursor = cursor(el)
+      el.addEventListener('mousemove', (e) => {
+        alt = e.altKey
+        el.style.cursor = cursor(el)
+      })
       const marker = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(point).addTo(map)
       let dragged = false
-      marker.on('dragstart', () => (dragged = true))
+      marker.on('dragstart', () => {
+        dragged = true
+        dragging = el
+        el.style.cursor = cursor(el)
+      })
       marker.on('dragend', () => {
+        dragging = null
+        el.style.cursor = cursor(el)
         const { lng, lat } = marker.getLngLat()
         planRef.current.onMoveWaypoint(i, [lng, lat])
       })
       el.addEventListener('click', (e) => {
         e.stopPropagation() // not a map click: that would add a point here
-        if (!dragged) planRef.current.onRemoveWaypoint(i)
+        if (!dragged && (e.altKey || touch)) planRef.current.onRemoveWaypoint(i)
         dragged = false
       })
       return marker
     })
-    return () => {
-      markers.forEach((m) => m.remove())
-      map.getCanvas().style.cursor = ''
+    // Alt pressed or let go while the mouse rests on a waypoint
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Alt' || e.altKey === alt) return
+      alt = e.altKey
+      markers.forEach((m) => (m.getElement().style.cursor = cursor(m.getElement())))
     }
-  }, [waypoints, planning])
+    const onBlur = () => onKey(new KeyboardEvent('keyup', { key: 'Alt' }))
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', onBlur)
+      markers.forEach((m) => m.remove())
+    }
+  }, [waypoints, drawing])
+
+  // Drawing: (+) over the whole map, whatever the layers under the mouse or a drag would show (App.css)
+  useEffect(() => {
+    const el = mapRef.current?.getContainer()
+    if (!el || !drawing) return
+    el.style.setProperty('--add-cursor', ADD_CURSOR)
+    el.classList.add('drawing')
+    return () => el.classList.remove('drawing')
+  }, [drawing, ready])
 
   useEffect(() => {
     const map = mapRef.current

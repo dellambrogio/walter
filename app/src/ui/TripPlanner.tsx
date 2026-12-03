@@ -21,12 +21,12 @@ function nextSaturday(): string {
   return iso(d)
 }
 
-/** What the day is planned around: a SchweizMobil stage or one of my planned hikes */
+/** What the day is planned around: a SchweizMobil stage or one of My Hikes */
 export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number }
 export type FetchConnections = (date: string, pauseMin: number, backAfter: string | null, signal: AbortSignal) => Promise<Connections>
 
 type Props = {
-  planKey: string // e.g. "stage:1.05", or a planned hike's start, end and time
+  planKey: string // e.g. "stage:1.05", or one of My Hikes' start, end and time
   hike: PlanHike
   fetchConnections: FetchConnections
   date: string

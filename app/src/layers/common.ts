@@ -6,7 +6,7 @@ import maplibregl, { type MapLayerMouseEvent, type MapGeoJSONFeature } from 'map
 export type LayerContext = {
   map: maplibregl.Map
   popup: maplibregl.Popup
-  planning: () => boolean
+  drawing: () => boolean
   /** The first label layer of the base map: our lines go under the place names */
   beforeLabels: string | undefined
 }
@@ -22,9 +22,19 @@ export const show = (map: maplibregl.Map, id: string, visible: boolean) =>
 export const setData = (map: maplibregl.Map, source: string, data: GeoJSON.GeoJSON) =>
   (map.getSource(source) as maplibregl.GeoJSONSource).setData(data)
 
-/** The cursor when it leaves a feature: a crosshair while drawing a hike */
-export const resetCursor = ({ map, planning }: LayerContext) => {
-  map.getCanvas().style.cursor = planning() ? 'crosshair' : ''
+/** A round cursor with a sign in it (+ or −), in the drawn hike's magenta, hot spot in its centre */
+const signCursor = (sign: string, fallback: string) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#a8329b" stroke="#fff" stroke-width="2"/><path d="${sign}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 12 12, ${fallback}`
+}
+/** Drawing a hike: a click on the map adds a waypoint (App.css shows it over the whole map then) */
+export const ADD_CURSOR = signCursor('M12 7.5v9M7.5 12h9', 'crosshair')
+/** Drawing a hike: Alt+click on a waypoint removes it */
+export const REMOVE_CURSOR = signCursor('M7.5 12h9', 'not-allowed')
+
+/** The cursor when it leaves a feature (while drawing a hike, App.css keeps the (+) whatever this says) */
+export const resetCursor = ({ map }: LayerContext) => {
+  map.getCanvas().style.cursor = ''
 }
 
 /** A tooltip on hover over `layers`; `skip` lets a layer on top (the stages) win */

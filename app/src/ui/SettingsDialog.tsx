@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { exportPlanned, importPlanned } from '../storage/plannedHikes'
+import { exportMyHikes, importMyHikes } from '../storage/myHikes'
 import type { Origin } from '../storage/store'
-import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, PLANNED, saveLunch, saveOrigin } from '../storage/store'
+import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../storage/store'
 import { findStations, type Station } from '../data_providers/sbb/transport'
 
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onPlannedChanged: () => void // after an import or delete
-  plannedHikes: boolean // show the planned hikes export/import
+  onMyHikesChanged: () => void // after an import or delete
+  myHikes: boolean // show the My Hikes export/import
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChanged, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onClose }: Props) {
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
@@ -49,30 +49,30 @@ export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChange
     onOrigin(next)
   }
   const download = async () => {
-    const url = URL.createObjectURL(await exportPlanned())
+    const url = URL.createObjectURL(await exportMyHikes())
     const a = document.createElement('a')
     a.href = url
-    a.download = `walter-planned-hikes-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `walter-my-hikes-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
   const upload = async (f: File | undefined) => {
     if (!f) return
     try {
-      const count = await importPlanned(f)
-      setMessage(`Imported ${count} planned hike${count === 1 ? '' : 's'}.`)
-      onPlannedChanged()
+      const count = await importMyHikes(f)
+      setMessage(`Imported ${count} hike${count === 1 ? '' : 's'} into My Hikes.`)
+      onMyHikesChanged()
     } catch (e) {
       setMessage((e as Error).message)
     }
   }
   const forget = async () => {
-    if (!window.confirm('Delete your planned hikes, settings and cached photos from this browser?')) return
-    await Promise.all([clear(PLANNED), clear(PHOTOS)])
+    if (!window.confirm('Delete My Hikes, your settings and cached photos from this browser?')) return
+    await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
     choose(null)
     saveLunch(null)
     setLunch(loadLunch())
-    onPlannedChanged()
+    onMyHikesChanged()
     setMessage('Deleted.')
   }
 
@@ -147,9 +147,9 @@ export function SettingsDialog({ plannedHikes, origin, onOrigin, onPlannedChange
           </select>
         </label>
 
-        {plannedHikes && (
+        {myHikes && (
         <>
-        <h3>Planned hikes</h3>
+        <h3>My Hikes</h3>
         <p className="muted">Kept in this browser only. Save them to a file to keep a copy or move them to another device.</p>
         <div className="settings-actions">
           <button onClick={download}>Export…</button>

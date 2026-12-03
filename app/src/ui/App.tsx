@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { deletePlanned, fetchPlanned, fetchPlannedHike, type PlannedCollection, type PlannedHike, savePlanned } from '../storage/plannedHikes'
+import { deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
 import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
 import { PLACES } from '../layers/places'
@@ -13,13 +13,14 @@ import type { Connections } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './FilterPanel'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
-import { readCamera, readLayers, writeCamera, writeLayers, type Camera } from './deeplink'
+import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './deeplink'
 import { LayerDock } from './LayerDock'
 import { MapControls } from './MapControls'
 import { matches, readParams, toExpression, writeParams, type Filters } from './filters'
 import { MapView, type StopWalk } from './MapView'
 import { FEATURES } from './features'
-import { PlannerPanel, type Draft } from './PlannerPanel'
+import { MyHikesPanel, type Draft } from './MyHikesPanel'
+import { hikeName } from './hikeName'
 import { SettingsDialog } from './SettingsDialog'
 import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
@@ -32,6 +33,13 @@ import './App.css'
 const hashParams = () => new URLSearchParams(window.location.hash.slice(1))
 const LINK = hashParams() // as the page was opened
 const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the stage or the route
+// A hike someone shared (#hike=…): opened to be drawn, unsaved, until it's saved to this browser's My Hikes
+const SHARED_HIKE = FEATURES.drawHike ? readHike(LINK) : null
+const pointsBox = (points: LonLat[]): BBox => {
+  const lons = points.map((p) => p[0])
+  const lats = points.map((p) => p[1])
+  return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
+}
 
 function App() {
   const [filters, setFilters] = useState<Filters>(() => readParams(LINK))
@@ -45,7 +53,7 @@ function App() {
   const [stagesError, setStagesError] = useState(false)
   const [stage, setStage] = useState<StageDetail | null>(null)
   const [error, setError] = useState<{ id: string; message: string } | null>(null)
-  const [focus, setFocus] = useState<BBox | null>(null)
+  const [focus, setFocus] = useState<BBox | null>(() => (SHARED_HIKE && !LINK_CAMERA ? pointsBox(SHARED_HIKE.waypoints) : null))
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const [photoPoint, setPhotoPoint] = useState<LonLat | null>(null)
   const [profilePoint, setProfilePoint] = useState<LonLat | null>(null) // hovered in the elevation profile
@@ -73,10 +81,11 @@ function App() {
   const [places, setPlaces] = useState<Partial<Record<PlaceKind, PlaceCollection>>>({})
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
-  const [planned, setPlanned] = useState<PlannedCollection | null>(null)
-  const [draft, setDraft] = useState<Draft | null>(null) // drawing a hike when set
+  const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // drawing a hike when set
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [routing, setRouting] = useState(false)
+  const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
   const [planError, setPlanError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [savedKey, setSavedKey] = useState('') // the draft as last opened or saved, to tell unsaved changes
@@ -88,7 +97,7 @@ function App() {
   const showWebcams = layers.overlays.includes('webcams')
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
-  const showPlanned = FEATURES.plannedHikes && (layers.overlays.includes('planned') || draft !== null)
+  const showMyHikes = FEATURES.myHikes && (layers.overlays.includes('my-hikes') || draft !== null)
   const changeLayers = (choice: LayerChoice) => {
     setLayers(choice)
     saveLayers(choice)
@@ -184,15 +193,15 @@ function App() {
     ? (weatherPoints.dates.includes(filters.wxDay) ? filters.wxDay : weatherPoints.dates[0] ?? null)
     : null
 
-  // Planned hikes are fetched the first time the layer is switched on or drawing starts
-  const reloadPlanned = useCallback(() => {
-    fetchPlanned()
-      .then(setPlanned)
+  // My Hikes are fetched the first time the layer is switched on or drawing starts
+  const reloadMyHikes = useCallback(() => {
+    fetchMyHikes()
+      .then(setMyHikes)
       .catch(() => {}) // the layer and the list just stay empty
   }, [])
   useEffect(() => {
-    if (showPlanned && !planned) reloadPlanned()
-  }, [showPlanned, planned, reloadPlanned])
+    if (showMyHikes && !myHikes) reloadMyHikes()
+  }, [showMyHikes, myHikes, reloadMyHikes])
 
   // The draft's line along the trails, re-routed whenever its waypoints change
   const waypoints = draft?.waypoints
@@ -285,7 +294,12 @@ function App() {
     },
     [],
   )
-  const draftKey = (d: Draft) => JSON.stringify([d.name.trim(), d.waypoints])
+  const draftKey = (d: Draft) => JSON.stringify([d.name?.trim() ?? null, d.waypoints])
+  // A stored hike as a draft: an automatic name stays automatic (and stays what it was until the ends move)
+  const hikeDraft = (hike: MyHike): Draft => {
+    if (hike.auto_name) setAutoName({ key: endsKey(hike.geometry.coordinates), name: hike.name })
+    return { id: hike.id, name: hike.auto_name ? null : hike.name, waypoints: hike.waypoints }
+  }
   const dirty = !!draft && draftKey(draft) !== savedKey
   // Leaving the draft: ask first when that would lose work
   const leaveDraft = () => {
@@ -305,14 +319,14 @@ function App() {
   const newDraft = () => {
     if (!leaveDraft()) return
     setSelected(null)
-    openDraft({ id: null, name: '', waypoints: [] }, null)
+    openDraft({ id: null, name: null, waypoints: [] }, null)
   }
-  const openPlanned = (id: number) => {
+  const openMyHike = (id: number) => {
     if (!leaveDraft()) return
-    fetchPlannedHike(id)
-      .then((hike: PlannedHike) => {
+    fetchMyHike(id)
+      .then((hike: MyHike) => {
         setSelected(null)
-        openDraft({ id: hike.id, name: hike.name, waypoints: hike.waypoints }, hike)
+        openDraft(hikeDraft(hike), hike)
         setFocus(hike.bbox)
       })
       .catch((e: Error) => setPlanError(e.message))
@@ -324,22 +338,22 @@ function App() {
   const saveDraft = () => {
     if (!draft) return
     setSaving(true)
-    savePlanned(draft.id, draft.name.trim(), draft.waypoints)
+    saveMyHike(draft.id, draftName, draft.waypoints, draft.name === null)
       .then((hike) => {
-        openDraft({ id: hike.id, name: hike.name, waypoints: hike.waypoints }, hike)
-        reloadPlanned()
-        if (!layers.overlays.includes('planned')) changeLayers({ ...layers, overlays: [...layers.overlays, 'planned'] })
+        openDraft(hikeDraft(hike), hike)
+        reloadMyHikes()
+        if (!layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
       })
       .catch((e: Error) => setPlanError(e.message))
       .finally(() => setSaving(false))
   }
   const deleteDraft = () => {
-    if (!draft || draft.id === null || !window.confirm(`Delete “${draft.name}”?`)) return
+    if (!draft || draft.id === null || !window.confirm(`Delete “${draftName}”?`)) return
     setSaving(true)
-    deletePlanned(draft.id)
+    deleteMyHike(draft.id)
       .then(() => {
-        reloadPlanned()
-        openDraft({ id: null, name: '', waypoints: [] }, null)
+        reloadMyHikes()
+        openDraft({ id: null, name: null, waypoints: [] }, null)
       })
       .catch((e: Error) => setPlanError(e.message))
       .finally(() => setSaving(false))
@@ -379,6 +393,17 @@ function App() {
     setRouteShown(null)
   }, [])
   const map = useRef<maplibregl.Map | null>(null)
+
+  // The draft's automatic name, again whenever its ends move: used until a name is typed (and again once it's left empty)
+  const ends = draft && draftRoute && draft.waypoints.length >= 2 ? endsKey(draftRoute.geometry.coordinates) : null
+  useEffect(() => {
+    if (!ends || !map.current || autoName?.key === ends) return
+    const [start, end] = JSON.parse(ends) as [LonLat, LonLat]
+    const controller = new AbortController()
+    hikeName(map.current, start, end, controller.signal).then((name) => !controller.signal.aborted && setAutoName({ key: ends, name }))
+    return () => controller.abort()
+  }, [ends, autoName])
+  const draftName = (draft?.name ?? (ends && autoName?.key === ends ? autoName.name : null) ?? '').trim()
   const [bearing, setBearing] = useState(0)
   const [credits, setCredits] = useState<string[]>([])
   const setMap = useCallback((m: maplibregl.Map) => {
@@ -450,15 +475,15 @@ function App() {
         onWebcam={openWebcam}
         onPlace={openPlace}
         onMap={setMap}
-        planned={showPlanned ? planned : null}
-        planning={draft !== null}
+        myHikes={showMyHikes ? myHikes : null}
+        drawing={draft !== null}
         editingId={draft?.id ?? null}
         waypoints={draft?.waypoints ?? []}
         draftLine={draftRoute?.geometry ?? null}
         onAddWaypoint={(point) => editWaypoints((points) => [...points, point])}
         onMoveWaypoint={(i, point) => editWaypoints((points) => points.map((p, j) => (j === i ? point : p)))}
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
-        onOpenPlanned={openPlanned}
+        onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
         tripTrack={tripTrack}
       />
@@ -478,14 +503,15 @@ function App() {
         weather={weather}
       />
       {draft && (
-        <PlannerPanel
+        <MyHikesPanel
           draft={draft}
+          name={draftName}
           route={draftRoute}
           routing={routing}
           error={planError}
           dirty={dirty}
           saving={saving}
-          planned={planned}
+          myHikes={myHikes}
           originName={origin?.name ?? null}
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
@@ -497,7 +523,7 @@ function App() {
           onClear={() => editWaypoints(() => [])}
           onSave={saveDraft}
           onDelete={deleteDraft}
-          onOpen={openPlanned}
+          onOpen={openMyHike}
           onNew={newDraft}
           onClose={leaveDraft}
           onProfilePoint={setProfilePoint}
@@ -533,6 +559,8 @@ function App() {
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}
+        drawing={draft !== null}
+        onDraw={FEATURES.drawHike ? () => (draft ? leaveDraft() : newDraft()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
@@ -540,18 +568,19 @@ function App() {
           onTerrain={(terrain) => changeLayers({ ...layers, terrain })}
           bearing={bearing}
           onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })}
-          drawing={draft !== null}
-          onDraw={FEATURES.drawHike ? () => (draft ? leaveDraft() : newDraft()) : undefined}
           onZoom={zoom}
         />
       </div>
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
-        <SettingsDialog plannedHikes={FEATURES.plannedHikes} origin={origin} onOrigin={setOrigin} onPlannedChanged={reloadPlanned} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onClose={() => setSettingsOpen(false)} />
       )}
     </>
   )
 }
+
+/** A line's ends as a key: the automatic name belongs to them */
+const endsKey = (line: number[][]) => JSON.stringify([line[0].slice(0, 2), line[line.length - 1].slice(0, 2)])
 
 const overlaps = ([w1, s1, e1, n1]: BBox, [w2, s2, e2, n2]: BBox) => w1 <= e2 && w2 <= e1 && s1 <= n2 && s2 <= n1
 

@@ -16,7 +16,7 @@ export async function fetchWeather(signal?: AbortSignal): Promise<Weather> {
   return stageWeather(file, rows)
 }
 
-/** The forecast for any line, e.g. a planned hike while it's drawn */
+/** The forecast for any line, e.g. one of My Hikes while it's drawn */
 export async function fetchLineWeather(coordinates: TrailRoute['geometry']['coordinates'], signal?: AbortSignal): Promise<LineWeather> {
   const file = await forecast()
   signal?.throwIfAborted()

@@ -58,7 +58,7 @@ export function AboutDialog({ credits, onClose }: Props) {
           ))}
         </ul>
         <p className="muted">
-          Everything runs in your browser. Your start station, settings and planned hikes stay there; only the station
+          Everything runs in your browser. Your start station, settings and My Hikes stay there; only the station
           name and stop ids go to transport.opendata.ch to look up connections.
         </p>
 

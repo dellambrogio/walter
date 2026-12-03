@@ -7,7 +7,7 @@ import { Protocol } from 'pmtiles'
 import { formatHours } from '../ui/format'
 import { STAGE_TILES } from '../data_providers/swissmobility/api'
 import { DASHED, LEVELS, WINTER } from '../ui/levels'
-import { INK, ROUND, tip, type LayerContext } from './common'
+import { INK, ROUND, resetCursor, tip, type LayerContext } from './common'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
@@ -46,7 +46,7 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
 }
 
 export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void }) {
-  const { map, popup, planning, beforeLabels } = ctx
+  const { map, popup, drawing, beforeLabels } = ctx
   map.addSource(SOURCE, {
     type: 'vector',
     url: `pmtiles://${new URL(STAGE_TILES, window.location.href).href}`,
@@ -111,7 +111,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (id) map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE_LAYER, id }, { hover: true })
   }
   map.on('mousemove', HIT, (e) => {
-    if (planning()) return // drawing: no stage tooltips in the way
+    if (drawing()) return // drawing: no stage tooltips in the way
     // Touch: a tap is a mousemove too, but the tooltip would stay stuck over the map; the tapped stage's panel says it all
     if (!matchMedia('(hover: hover)').matches) return
     const feature = topFeature(e.features)
@@ -121,15 +121,15 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties)).addTo(map)
   })
   map.on('mouseleave', HIT, () => {
-    map.getCanvas().style.cursor = planning() ? 'crosshair' : ''
+    resetCursor(ctx)
     setHover(null)
     popup.remove()
   })
   map.on('click', (e) => {
-    if (planning()) return
+    if (drawing()) return
     const feature = stageAt(map, e.point)
-    // A click on a planned hike alone opens it (plannedHikes.ts)
-    if (!feature && map.queryRenderedFeatures(e.point, { layers: ['planned-hikes-hit'] }).length) return
+    // A click on one of My Hikes alone opens it (myHikes.ts)
+    if (!feature && map.queryRenderedFeatures(e.point, { layers: ['my-hikes-hit'] }).length) return
     // And one on a webcam opens its panel (webcams.ts), one on an SAC hut its website (sacHuts.ts), one on a
     // car sharing station mobility.ch (carSharing.ts), one on a lift its website or timetable (lifts.ts)
     // and one on a place its website (places.ts)

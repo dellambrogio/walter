@@ -17,9 +17,11 @@ type Props = {
   onWxDay: (day: string) => void
   onSettings: () => void // start station and your data
   onAbout: () => void // about Walter, its data and credits
+  drawing: boolean // a hike is being drawn
+  onDraw?: () => void // starts or leaves drawing; no draw item without it
 }
 
-type Stack = 'day' | 'base' | 'hikes' | 'services' | 'places'
+type Stack = 'day' | 'base' | 'hikes' | 'mine' | 'services' | 'places'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -40,22 +42,21 @@ const SERVICES: Toggle[] = [
 ]
 
 // The overlays that are one click on or off, in dock order
-const QUICK: Toggle[] = [
-  { id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> },
-  ...(FEATURES.plannedHikes ? [{ id: 'planned', label: 'Planned hikes', icon: <PinIcon /> }] : []),
-]
+const QUICK: Toggle[] = [{ id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> }]
+const MINE = 'my-hikes' // the My Hikes overlay
 
 /**
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
  */
-export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout }: Props) {
+export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout, drawing, onDraw }: Props) {
   const [open, setOpen] = useState<Stack | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
   const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
   const placesOn = PLACES.filter((p) => value.overlays.includes(p.id))
+  const mineShown = FEATURES.myHikes && value.overlays.includes(MINE)
 
   useEffect(() => {
     if (!open) return
@@ -141,6 +142,29 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
           </DockItem>
         )
       })}
+      {(onDraw || FEATURES.myHikes) && (
+        <div className="dock-stack">
+          <DockItem label={drawing ? 'My Hikes: drawing' : 'My Hikes'} on dot={drawing || mineShown} expanded={open === 'mine'} onClick={stack('mine')}>
+            <MyHikesIcon />
+          </DockItem>
+          {open === 'mine' && (
+            <Popover title="My Hikes">
+              <div className="tiles">
+                {onDraw && (
+                  <TileButton label={drawing ? 'Stop drawing' : 'Draw new hike'} onClick={() => { onDraw(); setOpen(null) }}>
+                    <span className="tile tile-icon"><DrawIcon /></span>
+                  </TileButton>
+                )}
+                {FEATURES.myHikes && (
+                  <TileButton checked={mineShown} label="Show my hikes" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, MINE) })}>
+                    <span className="tile tile-icon"><PinIcon /></span>
+                  </TileButton>
+                )}
+              </div>
+            </Popover>
+          )}
+        </div>
+      )}
       <div className="dock-stack">
         <DockItem label={servicesOn.length ? `Services: ${servicesOn.map((t) => t.label).join(', ')}` : 'Services'} on={servicesOn.length > 0}
           expanded={open === 'services'} onClick={stack('services')}>
@@ -211,9 +235,9 @@ function Popover({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-type TileProps = { checked: boolean; label: string; role?: 'radio'; onClick: () => void; children: ReactNode }
+type TileProps = { checked?: boolean; label: string; role?: 'radio'; onClick: () => void; children: ReactNode } // no checked: an action, never greyed
 
-/** A square tile with its label below, the same in every popover. */
+/** A square tile with its label below, the same in every popover: a switch, a choice, or (unchecked) an action. */
 function TileButton({ checked, label, role, onClick, children }: TileProps) {
   return (
     <button className="tile-button" role={role} aria-checked={role ? checked : undefined} aria-pressed={role ? undefined : checked} onClick={onClick}>
@@ -409,6 +433,26 @@ function ServicesIcon() {
       <circle cx="22.75" cy="21.9" r="1.3" fill={green} />
       <path d="M20.6 26.8h4.3M22.75 25v1.8" stroke="#fff" strokeWidth="1" strokeLinecap="round" />
     </svg>
+  )
+}
+/** My Hikes: a dashed trail to a pin, white on the magenta of my hikes. */
+function MyHikesIcon() {
+  return (
+    <Icon bg="#a8329b">
+      <path d="M6 26c2-4 6-3 8-6s1-6 4-7" strokeDasharray="0.1 3.2" />
+      <path d="M22 17s-4.5-3.8-4.5-7.6a4.5 4.5 0 0 1 9 0C26.5 13.2 22 17 22 17z" />
+      <circle cx="22" cy="9.6" r="1.3" />
+    </Icon>
+  )
+}
+/** Draw a hike: a pencil and the line it leaves, white on the magenta of drawn hikes. */
+function DrawIcon() {
+  return (
+    <Icon bg="#a8329b">
+      <path d="M6 25c3-1 4-5 7-5s3 3 6 2" strokeDasharray="0.1 3.2" />
+      <path d="M19.5 7.5l5 5L14 23l-6 1 1-6z" />
+      <path d="M17 10l5 5" />
+    </Icon>
   )
 }
 function PinIcon() {

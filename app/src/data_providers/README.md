@@ -21,7 +21,7 @@ connections need the stage and the start station (`../storage`).
 | [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages) | stage descriptions, credited photos | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
 
 The base map tiles (swisstopo WMTS) are not here: the map loads them itself, see `../basemap/`.
-The visitor's own data (start station, planned hikes, photo cache) is in `../storage/`.
+The visitor's own data (start station, My Hikes, photo cache) is in `../storage/`.
 
 ## The static bundle
 

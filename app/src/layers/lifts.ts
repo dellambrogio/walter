@@ -62,7 +62,7 @@ export function addLifts(ctx: LayerContext, { hikingDay }: { hikingDay: () => st
     map.on('click', layer, (e) => {
       const lift = e.features?.[0]?.properties as LiftProperties | undefined
       const link = lift && liftLink(lift, hikingDay())
-      if (link && !ctx.planning() && !skip(e)) window.open(link, '_blank', 'noopener')
+      if (link && !ctx.drawing() && !skip(e)) window.open(link, '_blank', 'noopener')
     })
   }
 }
@@ -91,7 +91,7 @@ export function showLifts(map: maplibregl.Map, visible: boolean, terrain: boolea
   show(map, 'lifts-hit', visible)
   show(map, STATIONS, visible)
   if (!visible || !terrain || !lifts) return
-  const overlay = liftOverlay(lifts, TERRAIN.exaggeration)
+  const overlay = liftOverlay(map, lifts, TERRAIN.exaggeration)
   map.addControl(overlay)
   return () => {
     if (map.getStyle()) map.removeControl(overlay)
@@ -142,12 +142,15 @@ function liftTooltip(p: LiftProperties): HTMLElement {
  * Not pickable: hover uses MapLibre's hit line draped under the cable (above), so 2D and 3D share one
  * tooltip. The cable is 10-50 m above the ground at stations and pylons, a few pixels at hiking zooms.
  */
-function liftOverlay(lifts: LiftCollection, exaggeration: number): MapboxOverlay {
+function liftOverlay(map: maplibregl.Map, lifts: LiftCollection, exaggeration: number): MapboxOverlay {
   const path = (f: LiftFeature) =>
     f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
   const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true }
   return new MapboxOverlay({
     interleaved: true,
+    // Interleaved, deck.gl shares the map's canvas and would set its cursor to a hand on every move: keep the
+    // map's own (the layers' pointer, the (+) while drawing a hike)
+    getCursor: () => map.getCanvas().style.cursor,
     layers: [
       // The casing writes no depth, so the black line on top isn't hidden by it
       new PathLayer<LiftFeature>({
