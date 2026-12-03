@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { exportMyHikes, importMyHikes } from '../storage/myHikes'
-import type { Origin } from '../storage/store'
-import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../storage/store'
-import { findStations, type Station } from '../data_providers/sbb/transport'
+import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
+import type { Origin } from '../../storage/store'
+import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import { findStations, type Station } from '../../data_providers/sbb/transport'
 
 type Props = {
   origin: Origin | null

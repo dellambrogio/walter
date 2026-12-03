@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { pointAlong, type LonLat } from '../data_providers/swisstopo/geo'
+import { pointAlong, type LonLat } from '../../data_providers/swisstopo/geo'
 
 const HEIGHT = 150
 const M = { top: 10, right: 12, bottom: 22, left: 44 }

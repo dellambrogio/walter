@@ -3,9 +3,9 @@
 // that name but lie apart, "Hike to Grindelwald" when one end has no name
 
 import type maplibregl from 'maplibre-gl'
-import { placeName } from '../basemap/placeNames'
-import { nearestStop } from '../data_providers/sbb/api'
-import { distance, toLv95, type LonLat } from '../data_providers/swisstopo/geo'
+import { placeName } from '../../basemap/placeNames'
+import { nearestStop } from '../../data_providers/sbb/api'
+import { distance, toLv95, type LonLat } from '../../data_providers/swisstopo/geo'
 
 const LOOP_M = 500
 

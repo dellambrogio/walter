@@ -2,7 +2,7 @@
 // drawn: its line on top of everything, and the walks from the nearest stops to its ends.
 
 import maplibregl from 'maplibre-gl'
-import { formatHours } from '../ui/format'
+import { formatHours } from '../ui/shared/format'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../storage/myHikes'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'

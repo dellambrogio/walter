@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { webcamImage, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { webcamImage, type WebcamProperties } from '../../data_providers/meteoswiss/api'
 
 type Props = { webcam: WebcamProperties; onClose: () => void }
 

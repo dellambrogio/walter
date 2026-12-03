@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../basemap/basemaps'
-import type { Level } from '../data_providers/swissmobility/api'
-import type { LayerChoice } from '../layers/overlays'
-import { PLACES, type Glyph } from '../layers/places'
-import { FEATURES } from './features'
-import { LEVELS } from './levels'
+import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
+import type { Level } from '../../data_providers/swissmobility/api'
+import type { LayerChoice } from '../../layers/overlays'
+import { PLACES, type Glyph } from '../../layers/places'
+import { FEATURES } from '../shared/features'
+import { LEVELS } from '../shared/levels'
 import { MonthCalendar } from './MonthCalendar'
 
 type Props = {

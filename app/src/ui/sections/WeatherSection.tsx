@@ -1,6 +1,6 @@
-import type { StageWeather } from '../data_providers/meteoswiss/api'
+import type { StageWeather } from '../../data_providers/meteoswiss/api'
 import { Section } from './Section'
-import { icon, temp } from '../data_providers/meteoswiss/weather'
+import { icon, temp } from '../../data_providers/meteoswiss/weather'
 
 const DAYS = 7
 

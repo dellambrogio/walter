@@ -4,9 +4,9 @@
 
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
-import { formatHours } from '../ui/format'
+import { formatHours } from '../ui/shared/format'
 import { STAGE_TILES } from '../data_providers/swissmobility/api'
-import { DASHED, LEVELS, WINTER } from '../ui/levels'
+import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, tip, type LayerContext } from './common'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests

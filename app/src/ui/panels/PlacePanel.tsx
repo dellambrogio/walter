@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { PlacePick } from '../data_providers/openstreetmap/api'
-import { fetchPlacePhotos, type Photo } from '../data_providers/wikimedia/api'
-import { PLACES, placeKind } from '../layers/places'
+import type { PlacePick } from '../../data_providers/openstreetmap/api'
+import { fetchPlacePhotos, type Photo } from '../../data_providers/wikimedia/api'
+import { PLACES, placeKind } from '../../layers/places'
 
 type Props = { pick: PlacePick; onClose: () => void }
 

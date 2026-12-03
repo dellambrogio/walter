@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { FEATURES } from './features'
+import { FEATURES } from '../shared/features'
 
 type Source = { name: string; url: string; what: string; photos?: boolean }
 

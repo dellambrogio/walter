@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { fetchPhotos, type Photo } from '../data_providers/wikimedia/api'
-import type { StageInfo } from '../data_providers/myswitzerland/api'
-import type { LonLat } from '../data_providers/swisstopo/geo'
-import { Section } from './Section'
+import { fetchPhotos, type Photo } from '../../data_providers/wikimedia/api'
+import type { StageInfo } from '../../data_providers/myswitzerland/api'
+import type { LonLat } from '../../data_providers/swisstopo/geo'
+import { Section } from '../sections/Section'
 
 /** One photo of the carousel, from either source, with what is needed to credit it */
 type Slide = {

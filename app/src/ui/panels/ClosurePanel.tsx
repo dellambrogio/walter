@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { ClosurePick } from '../layers/trails'
+import type { ClosurePick } from '../../layers/trails'
 
 type Props = { pick: ClosurePick; onClose: () => void }
 

@@ -1,8 +1,8 @@
 // Deep links: the map view, the layers and the whole route in the URL hash, next to the stage and the filters
 // (filters.ts), e.g. #stage=5.05&route=5&map=11.2/47.26/7.62&base=light&ov=trails,lifts&3d=1
 
-import type { LonLat } from '../data_providers/swisstopo/api'
-import { cleanLayers, type LayerChoice } from '../layers/overlays'
+import type { LonLat } from '../../data_providers/swisstopo/api'
+import { cleanLayers, type LayerChoice } from '../../layers/overlays'
 
 /** Where the map looks: centre, zoom, and in 3D its turn and tilt */
 export type Camera = { lon: number; lat: number; zoom: number; bearing: number; pitch: number }
