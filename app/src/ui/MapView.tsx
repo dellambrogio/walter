@@ -14,6 +14,7 @@ import { addCarSharing, setCarSharing, showCarSharing } from '../layers/carShari
 import { addWebcams, setWebcams, showWebcams } from '../layers/webcams'
 import { addSacHuts, setSacHuts, showSacHuts } from '../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick } from '../data_providers/openstreetmap/api'
+import { addClosures, type ClosurePick } from '../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../layers/places'
 import { addLifts, setLifts, showLifts } from '../layers/lifts'
 import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../layers/overlays'
@@ -54,6 +55,7 @@ type Props = {
   onSelect: (id: string | null) => void
   onWebcam: (webcam: WebcamProperties) => void // a click on a weather camera
   onPlace: (pick: PlacePick) => void // a click on a place
+  onClosure: (pick: ClosurePick) => void // a click on a hiking trail closure or detour
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget
   myHikes: MyHikeCollection | null // My Hikes, the saved ones, for the 'my-hikes' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
@@ -71,13 +73,14 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
   const onWebcamRef = useRef(onWebcam)
   const onPlaceRef = useRef(onPlace)
+  const onClosureRef = useRef(onClosure)
   const hikingDayRef = useRef(hikingDay)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
@@ -91,6 +94,7 @@ export function MapView(props: Props) {
     onSelectRef.current = onSelect
     onWebcamRef.current = onWebcam
     onPlaceRef.current = onPlace
+    onClosureRef.current = onClosure
     hikingDayRef.current = hikingDay
     onViewRef.current = onView
     drawingRef.current = drawing
@@ -149,6 +153,7 @@ export function MapView(props: Props) {
       // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts, places and My Hikes slot in under the stages)
       const ctx: LayerContext = { map, popup, drawing: () => drawingRef.current, beforeLabels }
       addTileOverlays(ctx)
+      addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })

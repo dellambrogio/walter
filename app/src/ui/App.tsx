@@ -3,6 +3,7 @@ import type maplibregl from 'maplibre-gl'
 import { deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
 import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
+import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
@@ -25,6 +26,7 @@ import { SettingsDialog } from './SettingsDialog'
 import { AboutDialog } from './AboutDialog'
 import { RoutePanel } from './RoutePanel'
 import { PlacePanel } from './PlacePanel'
+import { ClosurePanel } from './ClosurePanel'
 import { WebcamPanel } from './WebcamPanel'
 import './App.css'
 
@@ -77,6 +79,7 @@ function App() {
   const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
   const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
+  const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
   const [huts, setHuts] = useState<HutCollection | null>(null)
   const [places, setPlaces] = useState<Partial<Record<PlaceKind, PlaceCollection>>>({})
   const [view, setView] = useState<BBox | null>(null)
@@ -103,6 +106,7 @@ function App() {
     saveLayers(choice)
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
+    if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
   }
 
   useEffect(() => {
@@ -300,6 +304,7 @@ function App() {
       setRouteShown(null)
       setWebcam(null)
       setPlace(null)
+      setClosure(null)
     },
     [],
   )
@@ -381,12 +386,14 @@ function App() {
     setRouteShown(null)
     setWebcam(null)
     setPlace(null)
+    setClosure(null)
   }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: WebcamProperties) => {
     setSelected(null)
     setRouteShown(null)
     setPlace(null)
+    setClosure(null)
     setWebcam(w)
   }, [])
   const closeWebcam = useCallback(() => setWebcam(null), [])
@@ -395,9 +402,19 @@ function App() {
     setSelected(null)
     setRouteShown(null)
     setWebcam(null)
+    setClosure(null)
     setPlace(p)
   }, [])
   const closePlace = useCallback(() => setPlace(null), [])
+  // And the trail closures under a click
+  const openClosure = useCallback((c: ClosurePick) => {
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(null)
+    setPlace(null)
+    setClosure(c)
+  }, [])
+  const closeClosure = useCallback(() => setClosure(null), [])
   const close = useCallback(() => {
     setSelected(null)
     setRouteShown(null)
@@ -484,6 +501,7 @@ function App() {
         onSelect={selectFromMap}
         onWebcam={openWebcam}
         onPlace={openPlace}
+        onClosure={openClosure}
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
         drawing={draft !== null}
@@ -560,6 +578,7 @@ function App() {
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
+      {closure && !draft && !selected && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
       <LayerDock
         value={layers}

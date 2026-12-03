@@ -406,14 +406,25 @@ a { color: inherit; }
    each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
 .layer-dock { position: absolute; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-stack { position: relative; }
-.dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 46px; padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
+.dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: calc(var(--dock-icon, 34px) + 12px); padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
 .dock-item:hover { background: var(--hover); }
-.dock-icon, .dock-tile { display: block; width: 34px; height: 34px; border-radius: 8px; }
+.dock-icon, .dock-tile { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
+.layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
+/* The separator before Settings: a thin line in a wider grip, dragged up or down to resize the dock */
+.dock-separator { align-self: stretch; width: 9px; margin: 2px 0; cursor: ns-resize; touch-action: none; position: relative; }
+.dock-separator::before { content: ''; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 1px; background: var(--border); }
+.dock-separator:hover::before, .dock-separator:focus-visible::before { background: var(--muted); }
+.dock-separator:focus-visible { outline: none; }
+/* Resizing is for desktops: on touch screens the separator is just the line, the icons the usual size */
+@media (hover: none), (pointer: coarse) {
+  .layer-dock { --dock-icon: 34px !important; }
+  .dock-separator { cursor: default; pointer-events: none; }
+}
 .dock-item.off .dock-icon { filter: grayscale(1); opacity: 0.5; }
 .dock-dot { width: 4px; height: 4px; border-radius: 50%; }
 .dock-dot.on { background: var(--fg); }
 @media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
-.dock-item[data-tip]:hover::after {
+.dock-item[data-tip]:hover::after, .dock-separator:hover::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 12px);
@@ -499,6 +510,9 @@ a { color: inherit; }
   /* the dock takes the full width: navigation and the scale bar ride above it */
   .map-dock { bottom: calc(72px + var(--safe-b)); }
   .layer-dock { gap: 2px; }
+  .layer-dock { --dock-icon: 34px !important; } /* the size set on a wider screen doesn't apply */
+  .dock-separator { width: 5px; cursor: default; pointer-events: none; } /* no resizing: the dock already fits the width */
+  .dock-separator::before { left: 2px; }
   .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
   .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 0; max-width: 44px; width: auto; } /* share the dock's width: fits any phone */
   .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
@@ -630,3 +644,9 @@ button.danger { color: var(--err); }
 .place-photos figure { flex: 0 0 auto; margin: 0; width: 240px; scroll-snap-align: start; }
 .place-photos img { display: block; width: 240px; height: 170px; object-fit: cover; border-radius: 6px; background: #e8e7e1; }
 .place-photos figcaption { margin-top: 4px; font-size: 11px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A hiking trail closure or detour (ClosurePanel) */
+.closure + .closure { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.closure-kind { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.closure-kind.closed { color: #d0021b; }
+.closure-kind.detour { color: #c77c00; }

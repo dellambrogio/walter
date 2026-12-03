@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../basemap/basemaps'
 import type { Level } from '../data_providers/swissmobility/api'
 import type { LayerChoice } from '../layers/overlays'
@@ -21,7 +21,7 @@ type Props = {
   onDraw?: () => void // starts or leaves drawing; no draw item without it
 }
 
-type Stack = 'day' | 'base' | 'hikes' | 'mine' | 'services' | 'places'
+type Stack = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places'
 
 const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -41,8 +41,13 @@ const SERVICES: Toggle[] = [
   { id: 'huts', label: 'SAC huts', icon: <HutIcon /> },
 ]
 
-// The overlays that are one click on or off, in dock order
-const QUICK: Toggle[] = [{ id: 'trails', label: 'Hiking trails', icon: <TrailIcon /> }]
+// The overlays in the Hiking trails stack (layers/trails.ts), one tile each
+const TRAILS: Toggle[] = [
+  { id: 'trails', label: 'Trails', icon: <TrailIcon /> },
+  { id: 'closures', label: 'Closures & detours', icon: <ClosureIcon /> },
+  { id: 'steep', label: 'Slopes over 30°', icon: <SlopeIcon /> },
+  { id: 'wildlife', label: 'Wildlife areas', icon: <WildlifeIcon /> },
+]
 const MINE = 'my-hikes' // the My Hikes overlay
 
 /**
@@ -51,9 +56,11 @@ const MINE = 'my-hikes' // the My Hikes overlay
  */
 export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout, drawing, onDraw }: Props) {
   const [open, setOpen] = useState<Stack | null>(null)
+  const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
+  const trailsOn = TRAILS.filter((t) => value.overlays.includes(t.id))
   const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
   const placesOn = PLACES.filter((p) => value.overlays.includes(p.id))
   const mineShown = FEATURES.myHikes && value.overlays.includes(MINE)
@@ -78,7 +85,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
   const stack = (id: Stack) => () => setOpen(open === id ? null : id)
 
   return (
-    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers">
+    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers" style={{ '--dock-icon': `${size}px` } as CSSProperties}>
       <div className="dock-stack">
         <DockItem label={wxDay ? `Hiking day: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === 'day'} onClick={stack('day')}>
           <CalendarIcon day={wxDay} />
@@ -134,14 +141,23 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
         )}
       </div>
 
-      {QUICK.map((q) => {
-        const on = value.overlays.includes(q.id)
-        return (
-          <DockItem key={q.id} label={q.label} on={on} pressed={on} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, q.id) })}>
-            {q.icon}
-          </DockItem>
-        )
-      })}
+      <div className="dock-stack">
+        <DockItem label={trailsOn.length ? `Hiking trails: ${trailsOn.map((t) => t.label).join(', ')}` : 'Hiking trails'} on={trailsOn.length > 0}
+          expanded={open === 'trails'} onClick={stack('trails')}>
+          <SignpostIcon />
+        </DockItem>
+        {open === 'trails' && (
+          <Popover title="Hiking trails">
+            <div className="tiles">
+              {TRAILS.map((t) => (
+                <TileButton key={t.id} checked={value.overlays.includes(t.id)} label={t.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, t.id) })}>
+                  <span className="tile tile-icon">{t.icon}</span>
+                </TileButton>
+              ))}
+            </div>
+          </Popover>
+        )}
+      </div>
       {(onDraw || FEATURES.myHikes) && (
         <div className="dock-stack">
           <DockItem label={drawing ? 'My Hikes: drawing' : 'My Hikes'} on dot={drawing || mineShown} expanded={open === 'mine'} onClick={stack('mine')}>
@@ -203,6 +219,7 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
         )}
       </div>
 
+      <DockSeparator size={size} onSize={setSize} />
       <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>
         <GearIcon />
       </DockItem>
@@ -210,6 +227,68 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
         <InfoIcon />
       </DockItem>
     </div>
+  )
+}
+
+// The icons' size, set by dragging the separator, remembered per browser
+const DOCK_SIZE_KEY = 'walter.dockSize'
+const MIN_SIZE = 24
+const MAX_SIZE = 64
+const DEFAULT_SIZE = 34
+const clampSize = (px: number) => Math.round(Math.min(MAX_SIZE, Math.max(MIN_SIZE, px)))
+
+function loadDockSize(): number {
+  try {
+    const saved = Number(localStorage.getItem(DOCK_SIZE_KEY))
+    return saved ? clampSize(saved) : DEFAULT_SIZE
+  } catch {
+    return DEFAULT_SIZE // storage blocked
+  }
+}
+function saveDockSize(px: number) {
+  try {
+    localStorage.setItem(DOCK_SIZE_KEY, String(px))
+  } catch {
+    // storage blocked: the size just isn't remembered
+  }
+}
+
+/** The line before Settings, as in the macOS Dock: drag it up to make the icons bigger, down for smaller
+ *  (or the arrow keys once focused); a double click goes back to the usual size. Desktop only: on touch
+ *  screens it's just the line, at the usual size. */
+function DockSeparator({ size, onSize }: { size: number; onSize: (px: number) => void }) {
+  const drag = useRef<{ y: number; size: number; last: number } | null>(null)
+  const set = (px: number) => {
+    onSize(px)
+    saveDockSize(px)
+  }
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || e.pointerType === 'touch') return // desktop only
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { y: e.clientY, size, last: size }
+  }
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    const px = clampSize(d.size + (d.y - e.clientY) / 2) // half the drag: the icons grow without rushing off
+    if (px !== d.last) onSize((d.last = px))
+  }
+  const onPointerUp = () => {
+    if (drag.current) saveDockSize(drag.current.last)
+    drag.current = null
+  }
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    set(clampSize(size + step))
+  }
+  return (
+    <div className="dock-separator" role="separator" aria-orientation="vertical" aria-label="Dock size: drag up or down"
+      aria-valuemin={MIN_SIZE} aria-valuemax={MAX_SIZE} aria-valuenow={size} tabIndex={0} data-tip="Drag to resize the dock"
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+      onKeyDown={onKeyDown} onDoubleClick={() => set(DEFAULT_SIZE)} />
   )
 }
 
@@ -321,6 +400,33 @@ function SunIcon() {
     </svg>
   )
 }
+/** The Hiking trails group: a Swiss trail signpost (two yellow arrows on a grey pole, the red-white-red band of
+ *  a mountain trail below them) against a sky over green hills. */
+function SignpostIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="dock-trail-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7cc0ef" />
+          <stop offset="1" stopColor="#bfe2f7" />
+        </linearGradient>
+        <clipPath id="dock-trail-clip">
+          <rect width="32" height="32" rx="8" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#dock-trail-clip)">
+        <rect width="32" height="32" fill="url(#dock-trail-sky)" />
+        <path d="M0 25 Q8 19 16 23 T32 21 V32 H0Z" fill="#4f9a3f" />
+        <rect x="14.6" y="5" width="2.8" height="24" rx="0.8" fill="#8d8b85" />
+        <rect x="14.6" y="20" width="2.8" height="1.4" fill="#fff" />
+        <rect x="14.6" y="18.6" width="2.8" height="1.4" fill="#e30613" />
+        <rect x="14.6" y="21.4" width="2.8" height="1.4" fill="#e30613" />
+        <path d="M17.4 6.5H25.5L29 9.5 25.5 12.5H17.4Z" fill="#f2d21b" stroke="#c9a900" strokeWidth="0.6" />
+        <path d="M14.6 12.5H6.5L3 15.5 6.5 18.5H14.6Z" fill="#f2d21b" stroke="#c9a900" strokeWidth="0.6" />
+      </g>
+    </svg>
+  )
+}
 /** Hiking trails: one big yellow trail sign on dark grey, after the Schweizer Wanderwege signpost. */
 function TrailIcon() {
   return (
@@ -328,6 +434,38 @@ function TrailIcon() {
       <rect width="32" height="32" rx="8" fill="#4a4a48" />
       <path d="M3 9.5H22.5L29 16l-6.5 6.5H3Z" fill="#f2d21b" />
     </svg>
+  )
+}
+/** Closures & detours: a red dashed (closed) trail and an orange one around it, a no-entry sign on top. */
+function ClosureIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#f4f3ef" />
+      <path d="M4 22 C10 22 12 12 18 12 S26 10 28 8" fill="none" stroke="#f5a800" strokeWidth="3" strokeLinecap="round" />
+      <path d="M4 26 C12 26 20 24 28 18" fill="none" stroke="#e30613" strokeWidth="3" strokeDasharray="4 3" />
+      <circle cx="21" cy="21" r="6" fill="#e30613" stroke="#fff" strokeWidth="1.2" />
+      <rect x="17.5" y="20" width="7" height="2" rx="0.5" fill="#fff" />
+    </svg>
+  )
+}
+/** Slopes over 30°: a steep orange mountainside under a blue sky. */
+function SlopeIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#cfe4f4" />
+      <path d="M0 26 L12 8 L20 16 L24 12 L32 22 V24a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#8c8a83" />
+      <path d="M12 8 L20 16 L16 24 L4 20Z" fill="#f08a24" />
+      <path d="M12 8 L9 13.5 L12 12 L14 14Z" fill="#fff" />
+    </svg>
+  )
+}
+/** Wildlife areas: a stag's head, white on forest green. */
+function WildlifeIcon() {
+  return (
+    <Icon bg="#3f7d3a">
+      <path d="M16 26c-2.5 0-4-3-4-6.5 0-2 1.6-3.5 4-3.5s4 1.5 4 3.5c0 3.5-1.5 6.5-4 6.5z" fill="#fff" />
+      <path d="M13 16.5C10 14 8 11 8 6M8 10.5 5 9M10.5 13.5 7 14M19 16.5C22 14 24 11 24 6M24 10.5 27 9M21.5 13.5 25 14" />
+    </Icon>
   )
 }
 /** Public transport: train, bus, boat and tram, white on the blue of Swiss transport signs, four to a square. */

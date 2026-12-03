@@ -128,17 +128,19 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
   map.on('click', (e) => {
     if (drawing()) return
     const feature = stageAt(map, e.point)
-    // A click on one of My Hikes alone opens it (myHikes.ts)
-    if (!feature && map.queryRenderedFeatures(e.point, { layers: ['my-hikes-hit'] }).length) return
-    // And one on a webcam opens its panel (webcams.ts), one on an SAC hut its website (sacHuts.ts), one on a
-    // car sharing station mobility.ch (carSharing.ts), one on a lift its website or timetable (lifts.ts)
-    // and one on a place its website (places.ts)
-    const own = ['webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
-      .concat(map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('place-')))
-      .filter((id) => map.getLayer(id))
-    if (!feature && own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return
+    if (!feature && ownFeatureAt(map, e.point)) return
     events.onSelect(feature ? String(feature.id) : null)
   })
+}
+
+/** Whether one of our own features is under a point, which opens on a click instead of a stage: one of My Hikes
+ *  opens it (myHikes.ts), a webcam its panel (webcams.ts), an SAC hut its website (sacHuts.ts), a car sharing
+ *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts) */
+export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
+  const own = ['my-hikes-hit', 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
+    .concat(map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('place-')))
+    .filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
+  return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0
 }
 
 /** The stage under a point, if any: other layers' tooltips give way to it */

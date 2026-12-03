@@ -17,6 +17,7 @@ connections need the stage and the start station (`../storage`).
 | [`sharedmobility/`](sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy, GBFS) | the Mobility car sharing stations | asked live, cached a day in the browser |
 | [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast and weather cameras | 9-day forecast per stage or hike; the webcams | asked live from MeteoSwiss's open data (~6 MB; webcams ~40 kB), cached 3 h (webcams a day) in the browser |
 | [`openstreetmap/`](openstreetmap/README.md) | OpenStreetMap (Overpass API) | the SAC huts; places: mountain huts, water, viewpoints, picnic sites, shelters; lift websites | prepared at build time into the static bundle |
+| [`geoadmin/`](geoadmin/README.md) | geo.admin.ch API (federal geoportal) | the hiking trail closures and detours at a clicked point | asked live from api3.geo.admin.ch |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
 | [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages) | stage descriptions, credited photos | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
 
