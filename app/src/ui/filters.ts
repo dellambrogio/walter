@@ -75,6 +75,17 @@ function matchesText(text: string, s: StageSummary): boolean {
   return query.every((q) => q === s.route_nr || names.some((w) => w.startsWith(q)))
 }
 
+/** Every word typed starts a word of the name ("burg" finds Burglauenen); anything without words */
+export function matchesName(text: string, name: string): boolean {
+  const names = words(name)
+  return words(text).every((q) => names.some((w) => w.startsWith(q)))
+}
+
+/** One of My Hikes in the results: found by its name, and within distance, time and ascent (the rest is the stages') */
+export function matchesMyHike(f: Filters, h: { name: string; km: number; time_h: number; ascent: number }): boolean {
+  return matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
+}
+
 /** Weather conditions only filter once a forecast day is picked (and the forecast has loaded). */
 function matchesWeather(f: Filters, s: StageSummary, weather: Weather | null): boolean {
   return !f.weather.length || !weather?.dates.includes(f.wxDay) || meets(f.weather, weather, s.id, f.wxDay)

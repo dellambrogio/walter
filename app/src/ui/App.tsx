@@ -16,7 +16,7 @@ import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './deeplink'
 import { LayerDock } from './LayerDock'
 import { MapControls } from './MapControls'
-import { matches, readParams, toExpression, writeParams, type Filters } from './filters'
+import { matches, matchesMyHike, readParams, toExpression, writeParams, type Filters } from './filters'
 import { MapView, type StopWalk } from './MapView'
 import { FEATURES } from './features'
 import { MyHikesPanel, type Draft } from './MyHikesPanel'
@@ -193,15 +193,15 @@ function App() {
     ? (weatherPoints.dates.includes(filters.wxDay) ? filters.wxDay : weatherPoints.dates[0] ?? null)
     : null
 
-  // My Hikes are fetched the first time the layer is switched on or drawing starts
+  // My Hikes, for the layer, the results list and the drawing panel's list
   const reloadMyHikes = useCallback(() => {
     fetchMyHikes()
       .then(setMyHikes)
       .catch(() => {}) // the layer and the list just stay empty
   }, [])
   useEffect(() => {
-    if (showMyHikes && !myHikes) reloadMyHikes()
-  }, [showMyHikes, myHikes, reloadMyHikes])
+    if (FEATURES.myHikes && !myHikes) reloadMyHikes()
+  }, [myHikes, reloadMyHikes])
 
   // The draft's line along the trails, re-routed whenever its waypoints change
   const waypoints = draft?.waypoints
@@ -276,6 +276,15 @@ function App() {
   const listed = useMemo(
     () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
     [results, inViewOnly, view],
+  )
+  // My Hikes in the results: by the search, the distance, time and ascent filters, and the map area like the stages
+  const listedMyHikes = useMemo(
+    () =>
+      (myHikes?.features ?? [])
+        .filter((f) => matchesMyHike(filters, f.properties))
+        .filter((f) => !inViewOnly || !view || overlaps(pointsBox(f.geometry.coordinates), view))
+        .map((f) => f.properties),
+    [myHikes, filters, inViewOnly, view],
   )
   const mapFilter = useMemo(() => toExpression(filters, stages, weather), [filters, stages, weather])
 
@@ -501,6 +510,8 @@ function App() {
         onHover={setHighlightId}
         originName={origin?.name ?? null}
         weather={weather}
+        myHikes={listedMyHikes}
+        onOpenMyHike={openMyHike}
       />
       {draft && (
         <MyHikesPanel

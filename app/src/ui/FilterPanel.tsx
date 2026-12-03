@@ -5,6 +5,8 @@ import type { Weather } from '../data_providers/meteoswiss/api'
 import { BOUNDS, DEFAULT_FILTERS, GRADES, type Filters, type Range } from './filters'
 import { levelColor } from './levels'
 import { CONDITIONS, dayFor, summary, type Condition } from '../data_providers/meteoswiss/weather'
+import type { MyHikeProperties } from '../storage/myHikes'
+import { MY_HIKES_COLOR } from '../layers/myHikes'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
@@ -30,9 +32,11 @@ type Props = {
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
+  myHikes: MyHikeProperties[] // those matching the search and filters, listed first
+  onOpenMyHike: (id: number) => void
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
@@ -162,11 +166,32 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 {count}
               </p>
             </div>
-            {results?.length === 0 && <p className="muted empty">No hikes match. Try widening a filter.</p>}
+            {results?.length === 0 && !myHikes.length && <p className="muted empty">No hikes match. Try widening a filter.</p>}
             {!!results?.length && listed?.length === 0 && (
               <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>
             )}
             <ol onMouseLeave={() => onHover(null)}>
+              {myHikes.map((h) => (
+                <li key={`my-${h.id}`}>
+                  <button
+                    onClick={() => {
+                      onOpenMyHike(h.id)
+                      if (matchMedia('(max-width: 720px), (max-height: 500px)').matches) {
+                        setVisible(false)
+                        ;(document.activeElement as HTMLElement | null)?.blur()
+                      }
+                    }}
+                  >
+                    <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+                    <span className="result-text">
+                      <strong>{h.name}</strong>
+                      <span className="muted">
+                        My Hikes · {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent.toLocaleString('de-CH')} m
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
               {sorted.map((s) => (
                 <li key={s.id}>
                   <button
