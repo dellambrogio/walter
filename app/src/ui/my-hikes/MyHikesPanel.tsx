@@ -14,11 +14,12 @@ import { hikeLink } from '../shared/deeplink'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
-/** The hike being drawn: unsaved (id null) or one of My Hikes being edited; name null while it's named automatically */
+/** The hike in the panel: unsaved (id null) or one of My Hikes; name null while it's named automatically */
 export type Draft = { id: number | null; name: string | null; waypoints: LonLat[] }
 
 type Props = {
   draft: Draft // its name is the one typed, null while it's named automatically
+  editing: boolean // drawn on the map; else only looked at (a saved hike, until its pencil is pressed)
   name: string // the name it goes by: the typed one, else the automatic one ('' until there is one)
   route: TrailRoute | null
   routing: boolean
@@ -35,7 +36,10 @@ type Props = {
   onUndo: () => void
   onReverse: () => void
   onClear: () => void
-  onSave: () => void
+  onSave: () => void // a new hike: saved, then looked at
+  onEdit: () => void // a saved hike: drawn on the map
+  onDone: () => void // its changes saved, back to looking at it
+  onCancel: () => void // its changes dropped, back to looking at it
   onDelete: () => void
   onOpen: (id: number) => void
   onNew: () => void
@@ -44,19 +48,22 @@ type Props = {
 }
 
 export function MyHikesPanel(p: Props) {
-  const { draft, route } = p
+  const { draft, route, editing } = p
+  const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const others = p.myHikes?.features.filter((f) => f.properties.id !== draft.id) ?? []
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
-  // Phone: the bottom sheet folds down to a peek (name and buttons) to leave the map for drawing; a new hike
-  // starts folded, a saved one opens full
-  const [peek, setPeek] = useState(draft.id === null)
-  const [peekFor, setPeekFor] = useState(draft.id)
-  if (draft.id !== peekFor) {
-    setPeekFor(draft.id)
-    setPeek(draft.id === null)
+  // Phone: the bottom sheet folds down to a peek (name and buttons) to leave the map for drawing; drawing
+  // starts folded, looking at a hike full
+  const [peek, setPeek] = useState(editing)
+  const sheetKey = `${draft.id}:${editing}`
+  const [peekFor, setPeekFor] = useState(sheetKey)
+  if (sheetKey !== peekFor) {
+    setPeekFor(sheetKey)
+    setPeek(editing)
   }
+  const valid = draft.waypoints.length >= 2 && !!p.name
   const dragY = useRef<number | null>(null)
   return (
     <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
@@ -74,49 +81,71 @@ export function MyHikesPanel(p: Props) {
           setPeek(next)
         }}
       />
-      <button className="close" onClick={p.onClose} aria-label="Stop drawing">
+      <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'}>
         ×
       </button>
       <p className="eyebrow">
         <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-        {draft.id === null ? 'New hike' : 'My Hikes'}
-        {p.dirty && draft.id !== null && <span className="muted">· unsaved changes</span>}
+        {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
+        {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
       </p>
       <input
         className="my-hikes-name"
         value={draft.name ?? p.name}
         onChange={(e) => p.onName(e.target.value)}
-        onBlur={(e) => !e.target.value.trim() && p.onName(null)}
+        onBlur={(e) => {
+          if (!e.target.value.trim()) p.onName(null)
+          else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         placeholder="Name"
         title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
         aria-label="Name"
       />
       <div className="actions my-hikes-tools">
-        <span>
-          <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
-          <IconButton label="Reverse" onClick={p.onReverse} disabled={draft.waypoints.length < 2} icon={<ReverseIcon />} />
-          <IconButton label="Clear all points" onClick={p.onClear} disabled={!draft.waypoints.length} icon={<ClearIcon />} />
-        </span>
+        {editing ? (
+          <span>
+            <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
+            <IconButton label="Reverse" onClick={p.onReverse} disabled={draft.waypoints.length < 2} icon={<ReverseIcon />} />
+            <IconButton label="Clear all points" onClick={p.onClear} disabled={!draft.waypoints.length} icon={<ClearIcon />} />
+          </span>
+        ) : (
+          <span>
+            <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
+          </span>
+        )}
         <span>
           <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
         </span>
         <span>
-          {draft.id !== null && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
-          <IconButton
-            label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : draft.id === null ? 'Save to My Hikes' : 'Save changes'}
-            className="primary"
-            onClick={p.onSave}
-            disabled={p.saving || draft.waypoints.length < 2 || !p.name || (!p.dirty && draft.id !== null)}
-            icon={<SaveIcon />}
-          />
+          {saved && !editing && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
+          {saved && editing && <IconButton label="Cancel: back to it as saved" onClick={p.onCancel} disabled={p.saving} icon={<CancelIcon />} />}
+          {saved && editing && (
+            <IconButton
+              label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : p.dirty ? 'Done: save the changes' : 'Done'}
+              className="primary"
+              onClick={p.onDone}
+              disabled={p.saving || (p.dirty && !valid)}
+              icon={<DoneIcon />}
+            />
+          )}
+          {!saved && (
+            <IconButton
+              label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : 'Save to My Hikes'}
+              className="primary"
+              onClick={p.onSave}
+              disabled={p.saving || !valid}
+              icon={<SaveIcon />}
+            />
+          )}
         </span>
       </div>
       {showLink && draft.waypoints.length >= 2 && (
         <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
       )}
 
-      {draft.waypoints.length < 2 && (
+      {editing && draft.waypoints.length < 2 && (
         <p className="muted my-hikes-hint">
           {TOUCH
             ? 'Tap the map to add points: the line follows the hiking trails between them. Drag a point to move it, tap it to remove it.'
@@ -287,6 +316,22 @@ const DeleteIcon = () => (
     <path d="M10 11v6M14 11v6" />
     <path d="M6 7l1 13h10l1-13" />
     <path d="M9 7V4h6v3" />
+  </Glyph>
+)
+const EditIcon = () => (
+  <Glyph>
+    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+    <path d="M13.5 6.5l4 4" />
+  </Glyph>
+)
+const DoneIcon = () => (
+  <Glyph>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Glyph>
+)
+const CancelIcon = () => (
+  <Glyph>
+    <path d="M6 6l12 12M18 6L6 18" />
   </Glyph>
 )
 const SaveIcon = () => (

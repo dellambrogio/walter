@@ -85,7 +85,9 @@ function App() {
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
-  const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // drawing a hike when set
+  const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // the hike in the My Hikes panel
+  const [editing, setEditing] = useState(true) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed
+  const drawing = draft !== null && editing
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [routing, setRouting] = useState(false)
   const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
@@ -323,7 +325,8 @@ function App() {
     setPlanError(null)
     return true
   }
-  const openDraft = (next: Draft, route: TrailRoute | null) => {
+  const openDraft = (next: Draft, route: TrailRoute | null, edit: boolean) => {
+    setEditing(edit)
     snappedKey.current = JSON.stringify(next.waypoints)
     setSavedKey(draftKey(next))
     setDraft(next)
@@ -333,17 +336,38 @@ function App() {
   const newDraft = () => {
     if (!leaveDraft()) return
     setSelected(null)
-    openDraft({ id: null, name: null, waypoints: [] }, null)
+    openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
   const openMyHike = (id: number) => {
     if (!leaveDraft()) return
     fetchMyHike(id)
       .then((hike: MyHike) => {
         setSelected(null)
-        openDraft(hikeDraft(hike), hike)
+        setWebcam(null)
+        setPlace(null)
+        setClosure(null)
+        openDraft(hikeDraft(hike), hike, false)
         setFocus(hike.bbox)
       })
       .catch((e: Error) => setPlanError(e.message))
+  }
+  // Done with editing a saved hike: saved if it changed; Cancel: back to it as saved
+  const finishEditing = () => (dirty ? saveDraft() : setEditing(false))
+  const cancelEditing = () => {
+    if (draft?.id == null) return
+    fetchMyHike(draft.id)
+      .then((hike) => openDraft(hikeDraft(hike), hike, false))
+      .catch((e: Error) => setPlanError(e.message))
+  }
+  // Looking at a hike, a stage, webcam, place or closure picked on the map takes the panel's place
+  const pickKey = [selected?.id, webcam?.cam, place && `${place.kind}:${place.lon},${place.lat}`, closure && `${closure.lon},${closure.lat}`].join('|')
+  const [pickFor, setPickFor] = useState(pickKey)
+  if (pickKey !== pickFor) {
+    setPickFor(pickKey)
+    if (draft && !editing && (selected || webcam || place || closure)) {
+      setDraft(null)
+      setDraftRoute(null)
+    }
   }
   const editWaypoints = (change: (points: Draft['waypoints']) => Draft['waypoints']) => {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur() // working on the map: the phone's keyboard goes
@@ -355,7 +379,7 @@ function App() {
     setSaving(true)
     saveMyHike(draft.id, draftName, draft.waypoints, draft.name === null)
       .then((hike) => {
-        openDraft(hikeDraft(hike), hike)
+        openDraft(hikeDraft(hike), hike, false) // saved: back to looking at it
         reloadMyHikes()
         if (!layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
       })
@@ -368,7 +392,8 @@ function App() {
     deleteMyHike(draft.id)
       .then(() => {
         reloadMyHikes()
-        openDraft({ id: null, name: null, waypoints: [] }, null)
+        setDraft(null)
+        setDraftRoute(null)
       })
       .catch((e: Error) => setPlanError(e.message))
       .finally(() => setSaving(false))
@@ -504,10 +529,10 @@ function App() {
         onClosure={openClosure}
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
-        drawing={draft !== null}
+        drawing={drawing}
         editingId={draft?.id ?? null}
-        waypoints={draft?.waypoints ?? []}
-        draftLine={draftRoute?.geometry ?? null}
+        waypoints={drawing ? draft.waypoints : []}
+        draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}
         onAddWaypoint={(point) => editWaypoints((points) => [...points, point])}
         onMoveWaypoint={(i, point) => editWaypoints((points) => points.map((p, j) => (j === i ? point : p)))}
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
@@ -535,6 +560,7 @@ function App() {
       {draft && (
         <MyHikesPanel
           draft={draft}
+          editing={editing}
           name={draftName}
           route={draftRoute}
           routing={routing}
@@ -552,6 +578,9 @@ function App() {
           onReverse={() => editWaypoints((points) => [...points].reverse())}
           onClear={() => editWaypoints(() => [])}
           onSave={saveDraft}
+          onEdit={() => setEditing(true)}
+          onDone={finishEditing}
+          onCancel={cancelEditing}
           onDelete={deleteDraft}
           onOpen={openMyHike}
           onNew={newDraft}
@@ -590,8 +619,8 @@ function App() {
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}
-        drawing={draft !== null}
-        onDraw={FEATURES.drawHike ? () => (draft ? leaveDraft() : newDraft()) : undefined}
+        drawing={drawing}
+        onDraw={FEATURES.drawHike ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

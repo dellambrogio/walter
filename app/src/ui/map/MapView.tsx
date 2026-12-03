@@ -60,9 +60,9 @@ type Props = {
   myHikes: MyHikeCollection | null // My Hikes, the saved ones, for the 'my-hikes' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
   drawing: boolean
-  editingId: number | null // the hike being edited: drawn as the draft, not in the overlay
+  editingId: number | null // the hike open in the My Hikes panel: drawn as the draft, not in the overlay
   waypoints: LonLat[]
-  draftLine: TrailRoute['geometry'] | null
+  draftLine: TrailRoute['geometry'] | null // the open hike's line, looked at or drawn
   onAddWaypoint: (point: LonLat) => void
   onMoveWaypoint: (index: number, point: LonLat) => void
   onRemoveWaypoint: (index: number) => void
@@ -244,8 +244,8 @@ export function MapView(props: Props) {
   // The hike being drawn: its line, and a draggable marker per waypoint (Alt+click one to remove it)
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) setDraft(map, draftLine && waypoints.length >= 2 ? draftLine : null)
-  }, [draftLine, waypoints, ready])
+    if (map && ready) setDraft(map, draftLine)
+  }, [draftLine, ready])
 
   useEffect(() => {
     const map = mapRef.current
