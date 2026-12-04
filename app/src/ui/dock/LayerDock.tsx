@@ -116,12 +116,11 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
         ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
         ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
       ]
-      // The folder of My Hikes (wherever the layout puts it) is never faded, and carries the dot while drawing
-      const mine = tiles.includes('draw') || tiles.includes('my-hikes')
+      // Like any folder, faded with nothing on; the one with Draw (wherever the layout puts it) is on while drawing
       const busy = tiles.includes('draw') && drawing
       item = (
         <DockItem label={busy ? `${label}: drawing` : onNames.length ? `${label}: ${onNames.join(', ')}` : label}
-          on={mine || onNames.length > 0} dot={busy || onNames.length > 0} expanded={open === id} onClick={stack(id)}>
+          on={busy || onNames.length > 0} dot={busy || onNames.length > 0} expanded={open === id} onClick={stack(id)}>
           {icon}
         </DockItem>
       )

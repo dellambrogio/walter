@@ -88,10 +88,12 @@ icon's tip `My Hikes: drawing`. Details in 05.
 popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
 now; Modes opens the Modes dialog (09).
 
-### DL-14 My Hikes folder in Summer and Winter (regression: custom modes)
-1. In Summer, look at the My Hikes icon with **Show my hikes** off; start drawing a hike.
-2. Switch to Winter; look at the My Hikes icon with Show my hikes off.
+### DL-14 My Hikes folder in Summer and Winter (regression: custom modes, faded while off)
+1. In Summer, look at the My Hikes icon with **Show my hikes** off; start drawing a hike; stop; turn Show my
+   hikes on.
+2. Switch to Winter; look at the My Hikes icon with Show my hikes off, then on.
 
-**Expected:** in both modes the My Hikes icon is never faded; in Summer it carries the dot while drawing
-(tip `My Hikes: drawing`). The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
+**Expected:** with Show my hikes off (and not drawing) the My Hikes icon is faded like any folder with nothing on;
+while drawing it is full colour with the dot (tip `My Hikes: drawing`); with Show my hikes on, full colour with the
+dot. The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
 Terrain.
