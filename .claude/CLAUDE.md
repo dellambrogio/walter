@@ -17,3 +17,9 @@
   - a regression test after a bug is fixed, so it doesn't come back.
 - Add them to the area's file (a new file for a new area), in the same form as the others (an id, what it
   needs, its steps, what should happen).
+
+## TODO and planning notes
+
+- The TODO list is `.tmp/TODO.md`, next to the other private planning notes (`bugs.md`, `plan.md`). `.tmp/` is
+  gitignored: never put the TODO (or any planning note) at the repo root or anywhere else that gets committed.
+- Tick an item (`- [x]`) when it's done; keep the open ones at the top.
