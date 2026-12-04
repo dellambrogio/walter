@@ -675,6 +675,13 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .modes-empty { padding: 4px; border-radius: 6px; }
 .modes-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .modes-add { align-self: flex-start; }
+/* Phones: an item's name on its own line, its buttons below on the right, so neither is squeezed */
+@media (max-width: 480px) {
+  .modes-items li { flex-wrap: wrap; row-gap: 2px; padding: 4px; }
+  .modes-item { flex-basis: calc(100% - 24px); }
+  .modes-items .modes-buttons { margin-left: auto; }
+  .modes-buttons select { max-width: 140px; }
+}
 @media (pointer: coarse) {
   .modes-buttons button { min-width: 36px; min-height: 36px; }
   .modes-buttons select { min-height: 36px; }

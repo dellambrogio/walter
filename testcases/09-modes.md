@@ -82,8 +82,8 @@ layers Summer has) still works.
 ### MO-12 Phone
 1. On a phone (or device mode at 360 × 740): Modes → Copy Summer → edit.
 
-**Expected:** the dialog scrolls; the ↑ ↓ ✕ buttons and the selects are big enough to tap; every move works with
-the buttons alone (no drag handles shown).
+**Expected:** the dialog scrolls and nothing is wider than the screen; each item's name has its own line, with
+its ↑ ↓ Move to… ✕ below it, big enough to tap; every move works with the buttons alone (no drag handles shown).
 
 ### MO-13 Icon gallery
 1. Edit a custom mode; click the icon left of its name.
