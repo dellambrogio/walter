@@ -105,3 +105,14 @@ Commons photo marks where it was taken; a stage without photos shows a mountain 
 1. Open `#stage=999.99`.
 
 **Expected:** the panel says "Could not load the stage (…)".
+
+### SP-16 A trail only a lift reaches
+**Needs:** a start station (e.g. Bern).
+1. Open `#stage=S69197.00` (Percorso Mornera, snowshoe: it starts at the top of the Monte Carasso–Mornera cable
+   car, which isn't in the timetable).
+
+**Expected:** Connections go to the bus stop by the cable car's valley station (Monte Carasso) and back from it,
+each with "🚡 … the lift Monte Carasso-Mornera …, about 11 min with the wait (not in the timetable …)" and its
+website; the plan starts the hike after the ride. On the map the trip line goes on from the bus stop, dotted to the
+valley station, then up to the trail as a thin red line with white cabin dots (the cable car; trains solid, buses dashed). Not "No stop within 1.5 km of the start".
+

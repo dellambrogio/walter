@@ -1,6 +1,8 @@
 // What comes out of the Swiss public transport timetable (transport.opendata.ch, on SBB/opentransportdata.swiss
 // data; OTP for the precomputed travel times of the personal bundle)
 
+import type { LonLat } from '../swisstopo/geo'
+
 /** How a leg is travelled (OTP's names; 'EV' is a rail replacement bus) */
 export type Mode = 'WALK' | 'RAIL' | 'BUS' | 'COACH' | 'TRAM' | 'FERRY' | 'GONDOLA' | 'CABLE_CAR' | 'FUNICULAR' | 'SUBWAY' | 'EV'
 
@@ -51,12 +53,19 @@ export type Stop = {
   /** The timetable's stop id (e.g. "8507492") */
   id: string
   name: string
-  /** Straight line to the trail end, and the walk there on the flat */
+  /** Straight line to the trail end (to the lift's other station, with a lift), and the time from the stop to the
+   *  trail end: the walk on the flat, plus the ride and the wait with a lift */
   distance_m: number
   walk_min: number
   lon: number | null
   lat: number | null
+  /** The lift between the stop and the trail end, when no stop is near the trail end but a lift station is
+   *  (lifts not in the timetable, e.g. Monte Carasso–Mornera) */
+  lift?: { name: string; website: string | null; kind: string; ride_min: number; line: LonLat[] } | null // line: from the stop's side up to the trail's
 }
+
+/** A lift, for trail ends that only a lift reaches: its line, station to station */
+export type Lift = { name: string; website: string | null; kind: string; length_m: number; line: LonLat[] }
 
 /** The station trips start and end at, chosen in the settings */
 export type Station = {

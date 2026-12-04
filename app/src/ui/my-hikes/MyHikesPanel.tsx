@@ -422,7 +422,9 @@ function StopLine({ label, stop }: { label: string; stop: Stop | null }) {
         <>
           <strong>{stop.name}</strong>{' '}
           <span className="muted">
-            · {stop.distance_m.toLocaleString('de-CH')} m, {stop.walk_min} min walk
+            {stop.lift
+              ? `· ${stop.distance_m.toLocaleString('de-CH')} m to the lift ${stop.lift.name}, ${stop.walk_min} min with the ride`
+              : `· ${stop.distance_m.toLocaleString('de-CH')} m, ${stop.walk_min} min walk`}
           </span>
         </>
       ) : (

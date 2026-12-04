@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Stop, Trip } from './types'
-import { dayConnections, finishTime, sbbLink, toLeg } from './transport'
+import { dayConnections, finishTime, sbbLink, stopFor, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -89,5 +89,24 @@ describe('day connections', () => {
   it('falls back to the old sbb.ch link by name without stop ids', () => {
     const link = sbbLink({ id: null, name: 'Bern' }, { id: '8507492', name: 'Lauterbrunnen' }, '1969-07-20', '08:00')
     expect(link).toContain('fahrplan.xhtml?von=Bern&nach=Lauterbrunnen&datum=20.07.1969&zeit=08%3A00')
+  })
+
+  it('reaches a trail end no stop is near by a lift whose station is there', async () => {
+    // Mornera: the trail starts at the top station of the cable car from Monte Carasso, 2.5 km from any stop
+    const top: [number, number] = [8.9793, 46.2081]
+    const valley: [number, number] = [8.9975, 46.1893]
+    const lift = { name: 'Monte Carasso-Mornera', website: 'https://mornera.ch/', kind: 'cable_car', length_m: 2515, line: [top, valley] }
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = new URL(String(input))
+      const atValley = url.searchParams.get('x') === String(valley[1])
+      return Response.json({
+        stations: [{ id: '8575157', name: 'Monte Carasso, Urènn/Funivia', distance: atValley ? 290 : 2585, coordinate: { x: 46.18994, y: 9.0008 } }],
+      })
+    })
+    const stop = await stopFor([8.97937, 46.20783], [lift])
+    expect(stop?.name).toBe('Monte Carasso, Urènn/Funivia')
+    expect(stop?.lift).toEqual({ name: 'Monte Carasso-Mornera', website: 'https://mornera.ch/', kind: 'cable_car', ride_min: 11, line: [valley, top] }) // 2.5 km at 8 m/s, and 5 min wait
+    expect(stop?.walk_min).toBe(5 + 11) // 290 m on foot, then the ride
+    expect(await stopFor([8.5, 46.5], [lift])).toBeNull() // no lift there either
   })
 })

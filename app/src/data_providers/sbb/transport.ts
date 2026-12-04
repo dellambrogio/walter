@@ -3,7 +3,7 @@
 // chosen date (so it knows the winter timetable, closed lifts and rail replacement buses).
 // Only stop names, coordinates of public trail ends and the start station go to the service.
 
-import type { Connections, Leg, Mode, Station, Stop, Trip } from './types'
+import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
 import { hhmm } from './clock'
 import type { LonLat } from '../swisstopo/geo'
 
@@ -17,6 +17,10 @@ const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
 const WALK_M_PER_MIN = 4000 / 60 // between the stop and the trailhead, on the flat
+export const LIFT_STATION_M = 300 // a lift station this close to a trail end serves it
+// A ride's speed by kind (m/s), and the wait for it: lifts outside the timetable have no times of their own
+const LIFT_SPEED: Record<string, number> = { cable_car: 8, gondola: 5, chairlift: 2.5, lift: 2 }
+const LIFT_WAIT_MIN = 5
 
 // transport.opendata.ch categories -> the modes the client knows (OTP's names, from the travel times)
 const MODES: Record<string, Mode> = {
@@ -71,6 +75,36 @@ export async function nearestStop([lon, lat]: LonLat, signal?: AbortSignal): Pro
         lon: coordinate.y ?? null,
         lat: coordinate.x ?? null,
       }
+    }
+  }
+  return null
+}
+
+const metres = ([lon1, lat1]: LonLat, [lon2, lat2]: LonLat) =>
+  Math.hypot((lon2 - lon1) * 111_320 * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180), (lat2 - lat1) * 110_574)
+
+/** The stop at a trail end: the nearest one, or, with none near, the one at the other end of a lift whose station is
+ *  at the trail end (the ride and the wait counted in its time) */
+export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal): Promise<Stop | null> {
+  const stop = await nearestStop(point, signal)
+  if (stop) return stop
+  const near = lifts
+    .map((lift) => {
+      const [a, b] = [lift.line[0], lift.line[lift.line.length - 1]]
+      const [da, db] = [metres(point, a), metres(point, b)]
+      const up = da <= db ? [...lift.line].reverse() : lift.line // from the far station up to the trail end
+      return { lift, far: up[0], up, d: Math.min(da, db) }
+    })
+    .filter((l) => l.d <= LIFT_STATION_M)
+    .sort((x, y) => x.d - y.d)
+  for (const { lift, far, up } of near) {
+    const below = await nearestStop(far, signal)
+    if (!below) continue
+    const ride = Math.ceil(lift.length_m / (LIFT_SPEED[lift.kind] ?? 4) / 60) + LIFT_WAIT_MIN
+    return {
+      ...below,
+      walk_min: below.walk_min + ride,
+      lift: { name: lift.name, website: lift.website, kind: lift.kind, ride_min: ride, line: up },
     }
   }
   return null
@@ -167,9 +201,10 @@ export async function dayConnections(
   backAfter: string | null,
   pauseMin: number,
   signal?: AbortSignal,
+  lifts: Lift[] = [],
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
-  const [startStop, endStop] = await Promise.all([nearestStop(start, signal), nearestStop(end, signal)])
+  const [startStop, endStop] = await Promise.all([stopFor(start, lifts, signal), stopFor(end, lifts, signal)])
   const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
   const out = there?.trips ?? []
   const ready = backAfter ?? finishTime(out, timeH, startStop, endStop, pauseMin)

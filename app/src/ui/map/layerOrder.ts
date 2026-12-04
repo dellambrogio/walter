@@ -25,6 +25,8 @@ export const LAYER_ORDER = [
   'trip-casing',
   'trip',
   'trip-bus',
+  'trip-lift-cable',
+  'trip-lift',
   'trip-walk',
   'trip-change',
   // Lifts

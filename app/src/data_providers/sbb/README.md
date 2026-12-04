@@ -10,6 +10,11 @@ sbb.ch, to buy a ticket: `https://www.sbb.ch/en?stops=[…]&date=…&time=…&mo
 timetable id, as in SBB's deep-linking guide, so it opens on a phone and in the SBB app too (the old
 `fahrplan.xhtml?von=&nach=` link only works on a computer and is kept as the fallback when an id is missing).
 
+A trail end with no stop within 1.5 km but a lift station within 300 m (a lift outside the timetable, e.g.
+Monte Carasso–Mornera) is reached through the lift: the stop is the one at the lift's other station, and its
+time counts the walk there, the ride (by the lift's length and kind) and 5 minutes' wait. The lifts are swisstopo's
+(`../swisstopo`, `lifts.geojson`).
+
 Each live trip also keeps the timetable ids of its first and last stop (`from_id`, `to_id`), so
 [`../opentransportdata`](../opentransportdata/README.md) can ask for the same trip's line.
 
@@ -22,7 +27,8 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
   starts (`back_after`), sbb.ch links
 - `Trip`: one connection (depart, arrive, transfers, legs)
 - `Leg`: one vehicle or walk (`Mode`, line, from, to, times, delay)
-- `Stop`: a stop near a trail end, with the walk to it
+- `Stop`: a stop near a trail end, with the walk to it (and the lift between, when only a lift reaches the trail)
+- `Lift`: a lift's name, website, kind, length and its two stations, for that
 - `Station`: the visitor's start station
 - `DayTravel`, `Day`: the precomputed travel on a reference Saturday or Sunday
 
@@ -30,6 +36,6 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 
 - `api.ts`: `fetchConnections` (a stage), `fetchLineConnections` (a drawn hike), `findStations`, `nearestStop` (to name a
   drawn hike's end when the map has no name for it)
-- `transport.ts`: the queries (`findStations`, `nearestStop`, `dayConnections`) and the translation of the
+- `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `dayConnections`) and the translation of the
   service's JSON into the types above
 - `clock.ts`: times of day as minutes ("HH:MM" and back)

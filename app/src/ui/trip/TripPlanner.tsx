@@ -2,7 +2,7 @@ import { Section } from '../sections/Section'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
-import type { Connections, Trip } from '../../data_providers/sbb/api'
+import type { Connections, Stop, Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
@@ -88,7 +88,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
-  useTripTrack(out, back, onTrack)
+  useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -102,6 +102,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               onPick={pickOut}
               sbb={data.sbb_out}
               missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
+              lift={data.start_stop?.lift}
+              liftNote="to the start"
             />
             <Direction
               from={data.end_stop?.name ?? 'end'}
@@ -111,6 +113,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               onPick={pickBack}
               sbb={data.sbb_back}
               missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
+              lift={data.end_stop?.lift}
+              liftNote="from the end"
             />
           </>
         )}
@@ -171,25 +175,42 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
   )
 }
 
-/** The line of the picked connections there and back, as each one is asked; null while there's none */
-function useTripTrack(out: Trip | null, back: Trip | null, onTrack?: (track: TripTrack | null) => void) {
+// A lift's kind as OJP names its modes, for the map's tooltip
+const LIFT_MODE: Record<string, string> = { cable_car: 'telecabin', gondola: 'telecabin', chairlift: 'chairlift', lift: 'lift' }
+
+/** A lift outside the timetable between a stop and the trail: the walk from the stop to it, where to change, its line */
+function liftTrack(stop: Stop | null, way: 'out' | 'back'): TripTrack['features'] {
+  const lift = stop?.lift
+  if (!lift || stop.lon == null || stop.lat == null) return []
+  const station = lift.line[0]
+  const props = { mode: null, line: null, to: null, way }
+  return [
+    { type: 'Feature', properties: { ...props, kind: 'walk' }, geometry: { type: 'LineString', coordinates: [[stop.lon, stop.lat], station] } },
+    { type: 'Feature', properties: { ...props, kind: 'pt', mode: LIFT_MODE[lift.kind] ?? 'telecabin', line: lift.name }, geometry: { type: 'LineString', coordinates: lift.line } },
+    { type: 'Feature', properties: { ...props, kind: 'change', to: `the lift ${lift.name}` }, geometry: { type: 'Point', coordinates: station } },
+  ]
+}
+
+/** The line of the picked connections there and back, as each one is asked, and the lifts outside the timetable to
+ *  and from the trail; null while there's none */
+function useTripTrack(out: Trip | null, back: Trip | null, startStop: Stop | null, endStop: Stop | null, onTrack?: (track: TripTrack | null) => void) {
   const [track, setTrack] = useState<{ key: string; data: TripTrack | null }>({ key: '', data: null })
-  const key = `${out ? tripKey(out) : ''}|${back ? tripKey(back) : ''}`
+  const key = `${out ? tripKey(out) : ''}|${back ? tripKey(back) : ''}|${startStop?.lift?.name ?? ''}|${endStop?.lift?.name ?? ''}`
   useEffect(() => {
-    if (!onTrack || !hasTrackKey()) return
+    if (!onTrack) return
     const controller = new AbortController()
     const ask = (t: Trip | null, way: 'out' | 'back') =>
-      t?.from_id && t.to_id
+      hasTrackKey() && t?.from_id && t.to_id
         ? fetchTripTrack(t, t.from_id, t.to_id, controller.signal)
             .then((track) => (track?.features ?? []).map((f) => ({ ...f, properties: { ...f.properties, way } })))
             .catch(() => []) // no line: the connections are still there
         : Promise.resolve([])
     Promise.all([ask(out, 'out'), ask(back, 'back')]).then(([there, home]) => {
-      const features = [...there, ...home]
+      const features = [...there, ...liftTrack(startStop, 'out'), ...home, ...liftTrack(endStop, 'back')]
       if (!controller.signal.aborted) setTrack({ key, data: features.length ? { type: 'FeatureCollection', features } : null })
     })
     return () => controller.abort()
-  }, [key, out, back, onTrack])
+  }, [key, out, back, startStop, endStop, onTrack])
   const data = track.key === key ? track.data : null
   useEffect(() => onTrack?.(data), [onTrack, data])
   useEffect(() => () => onTrack?.(null), [onTrack]) // the line leaves the map with the panel
@@ -203,9 +224,11 @@ type DirectionProps = {
   onPick: (trip: Trip) => void
   sbb: string | null
   missing: string
+  lift?: Stop['lift'] // between the stop and the trail end
+  liftNote?: string // where it goes: "to the start", "from the end"
 }
 
-function Direction({ from, to, trips, selected, onPick, sbb, missing }: DirectionProps) {
+function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, liftNote }: DirectionProps) {
   return (
     <div className="direction">
       <div className="trip-head">
@@ -220,6 +243,20 @@ function Direction({ from, to, trips, selected, onPick, sbb, missing }: Directio
           </a>
         )}
       </div>
+      {lift && (
+        <p className="trip-lift">
+          🚡 {liftNote === 'from the end' ? 'First' : 'Then'} the lift <strong>{lift.name}</strong> {liftNote}, about {lift.ride_min} min with the
+          wait (not in the timetable{lift.website ? ': check it runs' : ''})
+          {lift.website && (
+            <>
+              {' '}
+              <a href={lift.website} target="_blank" rel="noreferrer">
+                website ↗
+              </a>
+            </>
+          )}
+        </p>
+      )}
       {!trips.length && <p className="trip-empty muted">{missing}</p>}
       {trips.length > 0 && (
         <div className="trip-choices" role="radiogroup" aria-label={`From ${from} to ${to}`}>

@@ -2,9 +2,9 @@
 
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
-import type { LonLat } from '../swisstopo/types'
+import { fetchLifts, type LonLat } from '../swisstopo/api'
 import { dayConnections, findStations, nearestStop } from './transport'
-import type { Connections, Station } from './types'
+import type { Connections, Lift, Station } from './types'
 
 export type * from './types'
 export { findStations, nearestStop }
@@ -15,10 +15,30 @@ function station(): Station {
   return origin
 }
 
+/** The lifts with a name, station to station: for trail ends only a lift reaches (none if they can't be loaded) */
+let liftList: Promise<Lift[]> | null = null
+function lifts(): Promise<Lift[]> {
+  liftList ??= fetchLifts()
+    .then((c) =>
+      c.features
+        .filter((f) => f.properties.name && f.geometry.coordinates.length >= 2)
+        .map((f) => {
+          const p = f.properties
+          const line = f.geometry.coordinates.map((c): LonLat => [c[0], c[1]])
+          return { name: p.name!, website: p.website ?? null, kind: p.kind, length_m: p.length_m, line }
+        }),
+    )
+    .catch(() => {
+      liftList = null // try again next time
+      return []
+    })
+  return liftList
+}
+
 /** Connections for one stage on a date */
 export async function fetchConnections(id: string, date: string, pauseMin: number, backAfter: string | null, signal?: AbortSignal): Promise<Connections> {
-  const stage = await fetchStage(id, signal)
-  return dayConnections(station(), stage.start, stage.end, stage.time_h, date, backAfter, pauseMin, signal)
+  const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])
+  return dayConnections(station(), stage.start, stage.end, stage.time_h, date, backAfter, pauseMin, signal, list)
 }
 
 /** The same for any hike from `start` to `end` taking `timeH`, e.g. one of My Hikes while it's drawn */
@@ -30,4 +50,4 @@ export const fetchLineConnections = (
   pauseMin: number,
   backAfter: string | null,
   signal?: AbortSignal,
-) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal)
+) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list))
