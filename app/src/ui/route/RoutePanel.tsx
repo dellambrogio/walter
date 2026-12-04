@@ -29,9 +29,10 @@ type Props = {
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -61,7 +62,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} />}
     </aside>
   )
 }
@@ -78,7 +79,8 @@ function Details({
   onProfilePoint,
   onPhotoPoint,
   onTrack,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack'> & { stage: StageDetail }) {
+  onCopy,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -178,6 +180,7 @@ function Details({
 
       <div className="actions">
         <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
+        {onCopy && <CopyButton key={stage.id} onCopy={() => onCopy(stage)} />}
         {stage.url && (
           <a href={stage.url} target="_blank" rel="noreferrer">
             schweizmobil.ch ↗
@@ -218,6 +221,27 @@ function ShareButton({ title }: { title: string }) {
       </svg>
       {note && <span>{note}</span>}
     </button>
+  )
+}
+
+/** Copies the stage to My Hikes, as a hike of one's own to change */
+function CopyButton({ onCopy }: { onCopy: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  const copy = () => {
+    setBusy(true)
+    setFailed(null)
+    onCopy()
+      .catch((e: Error) => setFailed(e.message))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <>
+      <button onClick={copy} disabled={busy} title="A copy of this stage in My Hikes, to change as you like">
+        {busy ? 'Copying…' : 'Copy to My Hikes'}
+      </button>
+      {failed && <p className="err copy-err">Not copied. {failed}.</p>}
+    </>
   )
 }
 

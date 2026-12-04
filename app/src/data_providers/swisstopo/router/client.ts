@@ -20,7 +20,7 @@ function start(): Worker {
   return w
 }
 
-export function route(waypoints: LonLat[], signal?: AbortSignal): Promise<Route> {
+export function route(waypoints: LonLat[], signal?: AbortSignal, along = false): Promise<Route> {
   worker ??= start()
   const id = nextId++
   return new Promise((resolve, reject) => {
@@ -30,6 +30,6 @@ export function route(waypoints: LonLat[], signal?: AbortSignal): Promise<Route>
       pending.delete(id)
       reject(new DOMException('Aborted', 'AbortError'))
     })
-    worker!.postMessage({ id, waypoints } satisfies Request)
+    worker!.postMessage({ id, waypoints, along } satisfies Request)
   })
 }

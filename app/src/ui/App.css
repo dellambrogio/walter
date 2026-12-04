@@ -271,6 +271,8 @@ a { color: inherit; }
 .actions > a { margin-left: auto; } /* the link sits right, also alone */
 .actions > * { white-space: nowrap; }
 .actions .share { display: inline-flex; align-items: center; gap: 6px; }
+.actions { flex-wrap: wrap; }
+.actions > .copy-err { order: 1; flex-basis: 100%; margin: 0; white-space: normal; } /* below the buttons */
 
 /* Map hover tooltip + start/end markers (the map is always light) */
 .stage-tip .maplibregl-popup-content { padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #0b0b0b; }

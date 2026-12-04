@@ -73,6 +73,40 @@ describe('router', () => {
   })
 })
 
+describe('router along a line', () => {
+  // The line a stage takes, a few metres off the trails as SchweizMobil's lines are
+  const south = [at(0, 5), at(8, -1000), at(1990, -1006), at(2000, 10)]
+  const north = [at(-20, 30), at(1000, 8), at(2010, -6)]
+
+  it('keeps to the line where the quickest way would take another trail', async () => {
+    const route = await router().routeAlong(south)
+    expect(route.km).toBeCloseTo(4, 1) // the detour c, not a and b
+    expect(route.ascent).toBe(100)
+    expect(route.time_h).toBeCloseTo(hikingHours(4, 100, 100), 1)
+  })
+
+  it('takes the quickest way where that is the line', async () => {
+    const route = await router().routeAlong(north)
+    expect(route.km).toBeCloseTo(2, 1)
+    expect(route.waypoints).toHaveLength(2) // the junction on the way is on the quickest way anyway: not kept
+  })
+
+  it('goes there and back again along a line that does', async () => {
+    const route = await router().routeAlong([at(0, 0), at(1000, 0), at(2000, 0), at(1000, 0), at(0, 0)])
+    expect(route.km).toBeCloseTo(4, 1)
+    expect(route.waypoints).toHaveLength(3) // where it turns back is kept
+    expect(route.waypoints[1][0]).toBeCloseTo(at(2000, 0)[0], 4)
+  })
+
+  it('refuses a line that leaves the trails', async () => {
+    await expect(router().routeAlong([at(0, 0), at(500, 800), at(1500, 800), at(2000, 0)])).rejects.toThrow(/^Only \d+% of it is on the hiking trails/)
+  })
+
+  it('explains ends off the trails', async () => {
+    await expect(router().routeAlong([at(0, 0), at(0, 5000)])).rejects.toThrow('The end is more than 1000 m from a hiking trail')
+  })
+})
+
 describe('summary', () => {
   it('follows DIN 33466', () => {
     expect(hikingHours(12, 0, 0)).toBe(3)

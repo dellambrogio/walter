@@ -8,6 +8,8 @@ export type * from './types'
 
 /** The quickest walk on the hiking trails through the waypoints, snapped to the nearest junctions */
 export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(waypoints, signal)
+/** The hiking trails along a line (a SchweizMobil stage), through the junctions on it */
+export const routeAlongTrails = (line: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(line, signal, true)
 
 /** Cable cars, gondolas, chairlifts and lifts */
 export const fetchLifts = (signal?: AbortSignal) => getJson<LiftCollection>('lifts.geojson', signal)

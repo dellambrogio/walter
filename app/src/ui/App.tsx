@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
+import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
 import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
+import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, type Origin } from '../storage/store'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
@@ -386,6 +387,16 @@ function App() {
       .catch((e: Error) => setPlanError(e.message))
       .finally(() => setSaving(false))
   }
+  // A SchweizMobil stage as a hike of one's own, looked at in My Hikes once saved
+  const copyStage = (detail: StageDetail) => {
+    const name = detail.from_name === detail.to_name ? detail.route.name : `${detail.from_name} → ${detail.to_name}`
+    return copyToMyHikes(name, detail.line.map(toWgs84)).then((hike) => {
+      setSelected(null)
+      openDraft(hikeDraft(hike), hike, false)
+      reloadMyHikes()
+      if (!layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
+    })
+  }
   const deleteDraft = () => {
     if (!draft || draft.id === null || !window.confirm(`Delete “${draftName}”?`)) return
     setSaving(true)
@@ -604,6 +615,7 @@ function App() {
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
           onTrack={setTripTrack}
+          onCopy={FEATURES.myHikes ? copyStage : null}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
