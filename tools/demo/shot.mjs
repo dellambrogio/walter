@@ -1,0 +1,11 @@
+// The README's 3D screenshot (assets/screenshot-3d.jpg): Via Alpina stage 11 from the north, towards the Eiger, Mönch
+// and Jungfrau, from the live site in a fresh headless Chrome.
+//   node tools/demo/shot.mjs
+import { writeFileSync } from 'node:fs'
+import { launch, sleep } from './cdp.mjs'
+const b = await launch({ width: 1600, height: 1000 })
+await b.send('Page.navigate', { url: 'https://dellambrogio.github.io/walter/#stage=1.11&map=11.95/46.596/7.962/170/55&base=light&ov=trails&3d=1' })
+await sleep(18000)
+const shot = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })
+writeFileSync(new URL('../../assets/screenshot-3d.jpg', import.meta.url), Buffer.from(shot.data, 'base64'))
+await b.close()

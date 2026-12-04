@@ -5,11 +5,11 @@ distance, time, ascent and difficulty, with the weather and the train connection
 
 **Live: https://dellambrogio.github.io/walter/**
 
-![Walter: search, filter, pick a hike, see it in 3D, choose the hiking day](assets/walter.gif)
+![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
 
 [Video (MP4)](assets/walter.mp4)
 
-![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, with the elevation profile and the weather](assets/screenshot-3d.jpg)
+![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](assets/screenshot-3d.jpg)
 
 ## What it does
 
@@ -18,8 +18,11 @@ distance, time, ascent and difficulty, with the weather and the train connection
 - **A hike's details** (right): stats, elevation profile, the MeteoSwiss forecast for the coming days, the
   connections there and back on the hiking day, and a plan of the whole day.
 - **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level (also the snowshoe
-  and winter hiking trails, off by default), weather, hiking trails, public transport stops, lifts, settings
-  and map credits.
+  and winter hiking trails, off by default), hiking trails (with the closures and detours, slopes over 30° and
+  wildlife areas), My Hikes, services (weather, public transport, lifts, car sharing, webcams, SAC huts),
+  places along the way, settings and map credits. On a computer, drag the line before the settings to resize it.
+- **My Hikes**: draw your own hike on the hiking trails, with the same details as a stage; save it in the
+  browser, edit it with its pencil, share it as a link.
 - **2D / 3D** and zoom (bottom right).
 
 ## How it runs
