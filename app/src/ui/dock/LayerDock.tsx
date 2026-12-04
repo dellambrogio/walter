@@ -5,7 +5,7 @@ import type { LayerChoice } from '../../layers/overlays'
 import { stackIcon, stackLabel, type Capability, type DockStack, type Mode, type OverlayCapability } from '../modes/modes'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
-import { DrawIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, ModesIcon } from './icons'
+import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, ModesIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 
@@ -23,6 +23,8 @@ type Props = {
   onAbout: () => void // about Walter, its data and credits
   drawing: boolean // a hike is being drawn
   onDraw?: () => void // starts or leaves drawing; no draw tile without it
+  looking: boolean // Look at is in use
+  onLookAt?: () => void // starts or leaves Look at; no tile without it
 }
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -36,7 +38,7 @@ const MENU = ' menu' // the app menu: Modes, Settings and About, after the separ
  * switcher is its own button (ModeSwitch); last, after the separator, the app menu of the rarely used Modes, Settings
  * and About.
  */
-export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onModes, onSettings, onAbout, drawing, onDraw }: Props) {
+export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -110,16 +112,17 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
       )
     } else {
       const shown = LEVELS.filter((l) => items.includes(l.id))
-      const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'my-hikes' ? FEATURES.myHikes : true))
+      const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'look-at' ? !!onLookAt : c === 'my-hikes' ? FEATURES.myHikes : true))
       if (!tiles.length) return null
       const onNames = [
         ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
         ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
       ]
-      // Like any folder, faded with nothing on; the one with Draw (wherever the layout puts it) is on while drawing
-      const busy = tiles.includes('draw') && drawing
+      // Like any folder, faded with nothing on; the one with Draw or Look at (wherever the layout puts them) is on
+      // while drawing or looking
+      const busy = (tiles.includes('draw') && drawing) || (tiles.includes('look-at') && looking)
       item = (
-        <DockItem label={busy ? `${label}: drawing` : onNames.length ? `${label}: ${onNames.join(', ')}` : label}
+        <DockItem label={busy ? `${label}: ${drawing ? 'drawing' : 'looking'}` : onNames.length ? `${label}: ${onNames.join(', ')}` : label}
           on={busy || onNames.length > 0} dot={busy || onNames.length > 0} expanded={open === id} onClick={stack(id)}>
           {icon}
         </DockItem>
@@ -140,6 +143,12 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
               return (
                 <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} onClick={() => { onDraw?.(); setOpen(null) }}>
                   <span className="tile tile-icon"><DrawIcon /></span>
+                </TileButton>
+              )
+            if (c === 'look-at')
+              return (
+                <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} onClick={() => { onLookAt?.(); setOpen(null) }}>
+                  <span className="tile tile-icon"><EyeIcon /></span>
                 </TileButton>
               )
             return isOverlay(c) ? overlayTile(c) : null

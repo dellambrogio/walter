@@ -295,6 +295,16 @@ export function DrawIcon() {
     </Icon>
   )
 }
+/** Look at: an eye over a mountain's skyline, white on magenta. */
+export function EyeIcon() {
+  return (
+    <Icon bg="#a8329b">
+      <path d="M5 14s4-6 11-6 11 6 11 6-4 6-11 6S5 14 5 14z" />
+      <circle cx="16" cy="14" r="2.6" />
+      <path d="M5 26l5-3.5 3 2 4.5-4 4 3 2.5-1.5L28 26" />
+    </Icon>
+  )
+}
 export function PinIcon() {
   return (
     <Icon bg="#a8329b">

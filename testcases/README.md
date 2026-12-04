@@ -14,6 +14,7 @@ deep links and data providers; these cover what only shows in the page.
 | [07-links-and-navigation.md](07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
 | [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
 | [09-modes.md](09-modes.md) | Modes: your own, copied from Summer or Winter; their folders, items, drag and drop |
+| [10-look-at.md](10-look-at.md) | Look at: the view from a point with the peaks' names; picking, turning, Move, Back |
 
 ## Setup
 

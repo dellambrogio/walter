@@ -59,7 +59,7 @@ export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () 
   })
   map.on('click', DOTS, (e) => {
     const station = e.features?.[0]?.properties as CarSharingProperties | undefined
-    if (station && !ctx.drawing() && !skip(e)) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
+    if (station && !ctx.busy() && !skip(e)) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
   })
 }
 

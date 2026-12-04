@@ -61,7 +61,7 @@ export function addClosures(ctx: LayerContext, events: { onSelect: (pick: Closur
   map.on('click', (e) => {
     pending?.abort()
     pending = null
-    if (ctx.drawing() || !closuresShown(map) || stageAt(map, e.point) || ownFeatureAt(map, e.point)) return
+    if (ctx.busy() || !closuresShown(map) || stageAt(map, e.point) || ownFeatureAt(map, e.point)) return
     const b = map.getBounds()
     const canvas = map.getCanvas()
     const controller = (pending = new AbortController())

@@ -47,7 +47,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
   map.on('mouseleave', LAYER, () => popup.setMaxWidth(DEFAULT_TIP_WIDTH))
   map.on('click', LAYER, (e) => {
     const webcam = e.features?.[0]?.properties as WebcamProperties | undefined
-    if (webcam && !ctx.drawing() && !skip(e)) events.onSelect(webcam)
+    if (webcam && !ctx.busy() && !skip(e)) events.onSelect(webcam)
   })
 }
 

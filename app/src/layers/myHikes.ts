@@ -23,8 +23,12 @@ const STOP_WALKS = 'stop-walks'
 /** A stop near the drawn hike, with a straight line to where the hike starts or ends */
 export type StopWalk = { name: string; stop: LonLat; trail: LonLat }
 
-export function addMyHikes(ctx: LayerContext, events: { onOpen: (id: number) => void; onAddWaypoint: (point: LonLat) => void }) {
-  const { map, popup, drawing } = ctx
+export function addMyHikes(
+  ctx: LayerContext,
+  events: { onOpen: (id: number) => void; onAddWaypoint: (point: LonLat) => void; drawing: () => boolean },
+) {
+  const { map, popup, busy } = ctx
+  const { drawing } = events
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, promoteId: 'id' })
   const line = { type: 'line' as const, source: SOURCE, layout: { ...HIDDEN, ...ROUND } }
   const layers: maplibregl.AddLayerObject[] = [
@@ -46,10 +50,11 @@ export function addMyHikes(ctx: LayerContext, events: { onOpen: (id: number) => 
   addLayer(map, { id: 'draft-casing', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 8 } })
   addLayer(map, { id: 'draft', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 4.5 } })
 
-  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: () => drawing() })
+  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: () => busy() })
   map.on('click', (e) => {
     // Drawing: a click adds a waypoint
     if (drawing()) return events.onAddWaypoint([e.lngLat.lng, e.lngLat.lat])
+    if (busy()) return // Look at: the clicks are its own
     // Otherwise one of My Hikes opens, also where a stage is under it (stages.ts leaves it be)
     const hike = map.queryRenderedFeatures(e.point, { layers: [HIT] })[0]
     if (!hike) return

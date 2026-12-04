@@ -1,4 +1,5 @@
-// What comes out of OpenStreetMap: the Swiss Alpine Club's huts and bivouacs (sac_huts.geojson)
+// What comes out of OpenStreetMap: the Swiss Alpine Club's huts and bivouacs (sac_huts.geojson), the places along
+// the way (places/) and the peaks (peaks.json)
 
 export type HutProperties = {
   id: string // the OpenStreetMap element, e.g. "way/443455690"
@@ -44,3 +45,6 @@ export type PlaceFeature = {
 }
 
 export type PlaceCollection = { type: 'FeatureCollection'; features: PlaceFeature[] }
+
+/** A named peak with a height: [lon, lat, height in metres, name as mapped], e.g. [8.00547, 46.57763, 3970, "Eiger"] */
+export type Peak = [lon: number, lat: number, height_m: number, name: string]

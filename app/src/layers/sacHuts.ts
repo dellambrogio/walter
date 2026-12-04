@@ -37,7 +37,7 @@ export function addSacHuts(ctx: LayerContext) {
   map.on('click', LAYER, (e) => {
     const hut = e.features?.[0]?.properties as HutProperties | undefined
     const link = hut && (hut.url || hut.booking)
-    if (link && !ctx.drawing() && !skip(e)) window.open(link, '_blank', 'noopener')
+    if (link && !ctx.busy() && !skip(e)) window.open(link, '_blank', 'noopener')
   })
 }
 

@@ -36,6 +36,14 @@ describe('modes', () => {
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
   })
 
+  it('has Look at last in Services, summer and winter, and off in a mode made before it', () => {
+    for (const mode of [summer, winter]) expect(mode.dock.find((s) => s.stack === 'services')!.items.at(-1)).toBe('look-at')
+    expect(isOn(summer, 'look-at') && isOn(winter, 'look-at')).toBe(true)
+    const older = cleanMode({ id: 'c-9', name: 'Older', dock: [{ stack: 'mine', items: ['draw', 'my-hikes'] }] })!
+    expect(isOn(older, 'look-at')).toBe(false)
+    expect(offItems(older)).toContain('look-at')
+  })
+
   it('drops what a mode turns off, and falls back to its usual levels', () => {
     expect(fitToMode(winter, ['national', 'snowshoe'], ['trails', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
     expect(fitToMode(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])

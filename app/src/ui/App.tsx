@@ -34,6 +34,9 @@ import { RoutePanel } from './route/RoutePanel'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
 import { WebcamPanel } from './panels/WebcamPanel'
+import { LookAtBar } from './lookat/LookAtBar'
+import { PeakLabels } from './lookat/PeakLabels'
+import { useLookAt } from './lookat/useLookAt'
 import './App.css'
 
 // The selected stage, the whole route, the filters, the map view and the layers live in the URL hash
@@ -110,6 +113,12 @@ function App() {
   const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // the hike in the My Hikes panel
   const [editing, setEditing] = useState(true) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed
   const drawing = draft !== null && editing
+  const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
+  const lookAt = useLookAt(mapInstance)
+  const looking = lookAt.active
+  // Look at's view: the 3D terrain under the aerial photos, no overlays (at eye level a map's lines smear into
+  // streaks), whatever the layers say and without changing them (nothing of it is kept)
+  const mapLayers = useMemo(() => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : layers), [layers, lookAt.terrain])
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [routing, setRouting] = useState(false)
   const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
@@ -126,6 +135,7 @@ function App() {
   const showWeather = layers.overlays.includes('weather')
   // What the mode allows, of what the build has
   const canDraw = FEATURES.drawHike && isOn(mode, 'draw')
+  const canLookAt = FEATURES.lookAt && isOn(mode, 'look-at')
   const canMyHikes = FEATURES.myHikes && isOn(mode, 'my-hikes')
   const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
   const changeLayers = (choice: LayerChoice, inMode = mode) => {
@@ -403,6 +413,7 @@ function App() {
   }
   const newDraft = () => {
     if (!leaveDraft()) return
+    lookAt.stop() // Draw and Look at exclude each other
     setSelected(null)
     openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
@@ -538,6 +549,7 @@ function App() {
   const [credits, setCredits] = useState<string[]>([])
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
+    setMapInstance(m)
     m.on('rotate', () => setBearing(m.getBearing()))
     // The data credits of the sources that visible layers draw, for the About dialog
     const update = () => {
@@ -585,7 +597,7 @@ function App() {
         stage={current}
         routeNr={current?.route.nr ?? null}
         focus={focus}
-        layers={layers}
+        layers={mapLayers}
         lifts={lifts}
         carSharing={carSharing}
         webcams={webcams}
@@ -596,6 +608,7 @@ function App() {
         hikingDay={filters.wxDay}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
+          if (lookAt.terrain) return // Look at's view: not where the map is, nor for the link
           setView(bounds)
           setCamera(view)
         }}
@@ -608,6 +621,7 @@ function App() {
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
         drawing={drawing}
+        busy={looking}
         editingId={draft?.id ?? null}
         waypoints={drawing ? draft.waypoints : []}
         draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}
@@ -704,6 +718,8 @@ function App() {
         onAbout={() => setAboutOpen(true)}
         drawing={drawing}
         onDraw={canDraw ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
+        looking={looking}
+        onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && lookAt.start()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
@@ -714,6 +730,10 @@ function App() {
           onZoom={zoom}
         />
       </div>
+      {lookAt.step === 'view' && lookAt.seen && lookAt.to && mapInstance && <PeakLabels map={mapInstance} seen={lookAt.seen} to={lookAt.to} />}
+      {lookAt.step && (
+        <LookAtBar step={lookAt.step} hint={lookAt.hint} target={lookAt.target ?? undefined} onCancel={lookAt.stop} onMove={lookAt.move} onLook={lookAt.look} />
+      )}
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}

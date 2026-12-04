@@ -6,7 +6,7 @@ import maplibregl, { type MapLayerMouseEvent, type MapGeoJSONFeature } from 'map
 export type LayerContext = {
   map: maplibregl.Map
   popup: maplibregl.Popup
-  drawing: () => boolean
+  busy: () => boolean // the map is taken by a tool (drawing a hike, Look at): clicks and hovers leave the layers be
 }
 
 export const INK = '#0b0b0b'

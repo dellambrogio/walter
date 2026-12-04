@@ -15,11 +15,17 @@ mountain huts and bivouacs that aren't SAC's, drinking water, viewpoints, picnic
 shelters (not the ones at bus stops). Each loads when its layer is first switched on (the largest, water,
 ~130 kB compressed).
 
+**Peaks** for Look at's labels, the same way (`data/export/osm_peaks.py`): every `natural=peak` with a name and
+a height in Switzerland and a band around it (longitude 5.0–11.6, latitude 45.2–48.2: Mont Blanc, Aosta, the
+Grisons' and Tyrol's Alps, the Black Forest), a peak mapped twice once. They come as `peaks.json`, compact rows
+`[lon, lat, height_m, name]` highest first (~24,000 peaks, ~400 kB compressed), loaded when Look at is first used.
+
 ## Types (`types.ts`)
 
 - `HutCollection` / `HutFeature` / `HutProperties`: the SAC huts as GeoJSON points
 - `PlaceKind`, `PlaceCollection` / `PlaceFeature` / `PlaceProperties`: the places
+- `Peak`: one peak's row
 
 ## Files
 
-- `api.ts`: `fetchSacHuts`, `fetchPlaces`
+- `api.ts`: `fetchSacHuts`, `fetchPlaces`, `fetchPeaks`

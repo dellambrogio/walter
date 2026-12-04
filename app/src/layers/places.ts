@@ -86,7 +86,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
     hoverTooltip(ctx, [id], (f) => tooltip(place, f.properties as PlaceProperties), { cursor: 'pointer', skip })
     map.on('click', id, (e) => {
       const feature = e.features?.[0]
-      if (!feature || ctx.drawing() || skip(e)) return
+      if (!feature || ctx.busy() || skip(e)) return
       const [lon, lat] = (feature.geometry as GeoJSON.Point).coordinates
       events.onSelect({ kind: place.id, place: feature.properties as PlaceProperties, lon, lat })
     })

@@ -63,7 +63,7 @@ export function addLifts(ctx: LayerContext, { hikingDay }: { hikingDay: () => st
     map.on('click', layer, (e) => {
       const lift = e.features?.[0]?.properties as LiftProperties | undefined
       const link = lift && liftLink(lift, hikingDay())
-      if (link && !ctx.drawing() && !skip(e)) window.open(link, '_blank', 'noopener')
+      if (link && !ctx.busy() && !skip(e)) window.open(link, '_blank', 'noopener')
     })
   }
 }

@@ -61,6 +61,7 @@ type Props = {
   myHikes: MyHikeCollection | null // My Hikes, the saved ones, for the 'my-hikes' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
   drawing: boolean
+  busy: boolean // the map is taken by a tool (Look at, or drawing): clicks on the layers do nothing
   editingId: number | null // the hike open in the My Hikes panel: drawn as the draft, not in the overlay
   waypoints: LonLat[]
   draftLine: TrailRoute['geometry'] | null // the open hike's line, looked at or drawn
@@ -75,7 +76,7 @@ type Props = {
 
 export function MapView(props: Props) {
   const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
-  const { myHikes, drawing, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
+  const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -86,6 +87,7 @@ export function MapView(props: Props) {
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
   const onViewRef = useRef(onView)
   const drawingRef = useRef(drawing)
+  const busyRef = useRef(busy)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
   const styleLayers = useRef<{ id: string; label: boolean; type: string }[]>([]) // the vector base map's own layers
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
@@ -99,6 +101,7 @@ export function MapView(props: Props) {
     hikingDayRef.current = hikingDay
     onViewRef.current = onView
     drawingRef.current = drawing
+    busyRef.current = busy
     planRef.current = props
   })
 
@@ -148,7 +151,7 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      const ctx: LayerContext = { map, popup, drawing: () => drawingRef.current }
+      const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
@@ -161,6 +164,7 @@ export function MapView(props: Props) {
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
+        drawing: () => drawingRef.current,
       })
       addWeather(ctx)
       setReady(true)

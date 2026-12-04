@@ -23,6 +23,8 @@ distance, time, ascent and difficulty, with the weather and the train connection
   places along the way, settings and map credits. On a computer, drag the line before the settings to resize it.
 - **My Hikes**: draw your own hike on the hiking trails, with the same details as a stage; save it in the
   browser, edit it with its pencil, share it as a link.
+- **Look at** (in Services): click where you'd stand and what you look at; the map turns to eye level there,
+  with the names of the peaks you can see from it (OpenStreetMap peaks up to 150 km, hidden ones left out).
 - **2D / 3D** and zoom (bottom right).
 
 ## How it runs

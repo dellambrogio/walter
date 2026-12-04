@@ -17,6 +17,7 @@ export const OVERLAY_CAPABILITIES = [
 ] as const
 export const ACTION_CAPABILITIES = [
   'draw', // Draw new hike, in the My Hikes stack
+  'look-at', // Look at: the view from a point, with the peaks' names, in the Services stack
   'copy', // Copy to My Hikes, in the stage panel
   'photos', // the selected stage's photos
 ] as const
@@ -72,7 +73,7 @@ const SUMMER_DOCK: DockLayout = [
   { stack: 'hikes', items: ['national', 'regional', 'local', 'handicap'] },
   { stack: 'trails', items: ['trails', 'closures', 'steep', 'wildlife'] },
   { stack: 'mine', items: ['draw', 'my-hikes'] },
-  { stack: 'services', items: ['weather', 'stops', 'lifts', 'carsharing', 'webcams', 'huts'] },
+  { stack: 'services', items: ['weather', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', 'look-at'] },
   { stack: 'places', items: ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'] },
 ]
 
@@ -81,7 +82,7 @@ const WINTER_DOCK: DockLayout = [
   { stack: 'base', items: ['relief'] },
   { stack: 'hikes', label: 'Snow trails', items: ['snowshoe', 'winter'] },
   { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife'] },
-  { stack: 'services', items: ['weather', 'stops', 'lifts', 'webcams', 'huts'] },
+  { stack: 'services', items: ['weather', 'stops', 'lifts', 'webcams', 'huts', 'look-at'] },
   { stack: 'mine', items: ['my-hikes'] },
   { stack: 'places', items: ['mountainhuts', 'viewpoints', 'shelters'] },
 ]
@@ -137,7 +138,7 @@ export function saveMode(mode: Mode): void {
 /** The actions with a switch of their own in the editor, not a tile in the dock */
 export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
 export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
-/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike */
+/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike, Look at */
 export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => c !== 'relief' && !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
 
 const recompute = (mode: Mode, dock: DockLayout, actions = SWITCH_ACTIONS.filter((a) => isOn(mode, a))): Mode => ({

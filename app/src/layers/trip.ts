@@ -68,11 +68,11 @@ export function addTrip(ctx: LayerContext) {
     const p = f.properties as Props
     const kind = (p.mode && MODES[p.mode]) ?? 'Public transport'
     return tip(p.line ? `${kind} ${p.line}` : kind, way(p))
-  }, { skip: () => ctx.drawing() })
+  }, { skip: () => ctx.busy() })
   hoverTooltip(ctx, ['trip-change'], (f) => {
     const p = f.properties as Props
     return tip(p.to ? `Change at ${p.to}` : 'Change', way(p))
-  }, { skip: () => ctx.drawing() })
+  }, { skip: () => ctx.busy() })
 }
 
 /** The picked connections' line, or none */

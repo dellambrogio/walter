@@ -16,6 +16,7 @@ go-pmtiles build the stage tiles). Writes:
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters (osm_places.py)
+    peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
     hikes.geojson          my hikes from the Google Timeline (my_hike, from detect_hikes.py + load_hikes.py)
@@ -42,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
+import osm_peaks  # noqa: E402
 import osm_places  # noqa: E402
 import sac_huts  # noqa: E402
 
@@ -75,7 +77,7 @@ ATTRIBUTION = """# Data sources
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
-- SAC huts, places (huts, water, viewpoints, picnic sites, shelters), lift websites: OpenStreetMap
+- SAC huts, places (huts, water, viewpoints, picnic sites, shelters), peaks, lift websites: OpenStreetMap
   (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
 - Lift timetables: the Swiss public transport timetable (opentransportdata.swiss GTFS).
 """
@@ -357,6 +359,7 @@ def export_static() -> None:
     myswitzerland.write(STATIC)
     sac_huts.write(STATIC)
     osm_places.write(STATIC)
+    osm_peaks.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())
     print(

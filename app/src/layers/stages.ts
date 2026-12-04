@@ -49,7 +49,7 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
 }
 
 export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void }) {
-  const { map, popup, drawing } = ctx
+  const { map, popup, busy } = ctx
   map.addSource(SOURCE, {
     type: 'vector',
     url: `pmtiles://${new URL(STAGE_TILES, window.location.href).href}`,
@@ -114,7 +114,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (id) map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE_LAYER, id }, { hover: true })
   }
   map.on('mousemove', HIT, (e) => {
-    if (drawing()) return // drawing: no stage tooltips in the way
+    if (busy()) return // drawing or Look at: no stage tooltips in the way
     // Touch: a tap is a mousemove too, but the tooltip would stay stuck over the map; the tapped stage's panel says it all
     if (!matchMedia('(hover: hover)').matches) return
     const feature = topFeature(e.features)
@@ -129,7 +129,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     popup.remove()
   })
   map.on('click', (e) => {
-    if (drawing() || myHikeAt(map, e.point)) return // one of My Hikes is on top: it opens (myHikes.ts)
+    if (busy() || myHikeAt(map, e.point)) return // one of My Hikes is on top: it opens (myHikes.ts)
     const feature = stageAt(map, e.point)
     if (!feature && ownFeatureAt(map, e.point)) return
     events.onSelect(feature ? String(feature.id) : null)

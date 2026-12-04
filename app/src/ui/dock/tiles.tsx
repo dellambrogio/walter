@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { PLACES } from '../../layers/places'
 import type { Capability, OverlayCapability } from '../modes/modes'
 import { LEVELS } from '../shared/levels'
-import { BusIcon, CarIcon, ClosureIcon, DrawIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
+import { BusIcon, CarIcon, ClosureIcon, DrawIcon, EyeIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
 
 export type Tile = { label: string; icon: ReactNode }
 
@@ -30,6 +30,7 @@ export function itemTile(c: Capability): Tile {
   const level = LEVELS.find((l) => l.id === c)
   if (level) return { label: level.label, icon: <LevelLine color={level.color} dashed={level.dashed} /> }
   if (c === 'draw') return { label: 'Draw new hike', icon: <DrawIcon /> }
+  if (c === 'look-at') return { label: 'Look at', icon: <EyeIcon /> }
   if (isOverlay(c)) return OVERLAY_TILES[c]
   return { label: c, icon: null }
 }
