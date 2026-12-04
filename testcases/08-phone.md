@@ -73,3 +73,10 @@ to hit.
 1. Add Walter to the home screen and open it from there.
 
 **Expected:** it opens full screen without browser bars, with the light or dark background.
+
+### PH-13 Markers stay under the sheet
+1. Draw a hike with two points (PH-09) and open the sheet full.
+2. Pan the map so a point, the start's green ▶ or the end's flag, slides under the sheet.
+
+**Expected:** the sheet covers the point; no marker (waypoint, stop pin, stage end) is drawn over the sheet, the
+dock or the buttons.

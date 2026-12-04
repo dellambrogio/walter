@@ -6,7 +6,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
 }
-.map { position: absolute; inset: 0; }
+.map { position: absolute; inset: 0; z-index: 0; } /* its own stacking context: markers and tooltips stay under the panels and docks */
 .muted { color: var(--muted); }
 .err { color: var(--err); }
 
