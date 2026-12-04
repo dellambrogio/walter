@@ -77,6 +77,10 @@ test:
     cd app && npm test
     .venv/bin/python -m pytest -q data
 
+# Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--html]
+qa target="all" *name:
+    node tools/qa/run.mjs {{target}} {{name}}
+
 # Lint the app and the data scripts
 lint:
     .venv/bin/ruff check data config.py

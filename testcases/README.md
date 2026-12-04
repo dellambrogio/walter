@@ -22,6 +22,63 @@ deep links and data providers; these cover what only shows in the page.
 - A fresh profile, or Settings → Delete my data, unless a case says otherwise.
 - Some cases need a start station (Settings → Start station, e.g. Bern) or a hiking day (dock → calendar).
 
+## Run by AI
+
+```
+just qa [desktop|mobile|all] [name] [--html]
+```
+
+For example:
+
+```
+just qa                        # every case, desktop and mobile
+just qa mobile                 # every case on the phone
+just qa desktop SF-01          # one case
+just qa desktop SF-01 --html   # one case, the report opened in the browser
+just qa all SF                 # one area: search and filters, both targets
+just qa desktop "back closes"  # by words of the title (LN-05)
+just qa mobile MH --html       # My Hikes on the phone, the report opened in the browser
+just qa --html                 # every case, both targets, the report opened in the browser
+QA_DRY=1 just qa mobile PH     # list what would run, without running it
+QA_JOBS=6 QA_BUDGET=1 just qa  # six agents at a time, at most $1 a case
+QA_URL=https://dellambrogio.github.io/walter/ just qa desktop LN  # against the live site
+```
+
+Each case goes to its own AI agent: a headless Claude Code (`claude -p`) that reads the case, does the steps in a
+browser, checks the Expected and ends with `PASS`, `FAIL: <what differed>` or `SKIP: <why>`.
+
+- **target**: `desktop` (1280 × 800), `mobile` (360 × 740) or `all` (both, the default). 08 runs on mobile only.
+- **name**: a case (`SF-01`), an area (`SF`) or words of a title (`"back closes"`); left out, all cases run.
+- **The browser**: the agent drives a headless Chrome through the [Chrome DevTools MCP
+  server](https://github.com/ChromeDevTools/chrome-devtools-mcp) (`npx chrome-devtools-mcp --headless --isolated
+  --viewport=…`), its only tools: navigate, click, type, press keys, screenshots and snapshots of the page,
+  evaluate script. `--isolated` gives each agent a fresh profile (no settings, no saved hikes), so cases run side by
+  side without touching each other.
+- **The map** is a canvas: the agent finds stage lines, webcams, huts… through the MapLibre map, which dev builds
+  put at `window.__walterMap` (`queryRenderedFeatures`, then `project` to the pixel to click).
+- **Needs**: the `claude` CLI logged in, Google Chrome, Node (npx fetches the MCP server). The dev server is
+  started when it isn't running.
+- **Report**: `.qa/<time>-<target>.md`, the verdicts and each agent's account; the exit code is 1 when a case
+  fails. Add `--html` for the report as a page too (below).
+- **Settings**: `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a time (3); `QA_BUDGET`
+  dollars at most per case; `QA_URL` another address (e.g. the live site:
+  a production build, so without `window.__walterMap`, and cases that pick things on the map are harder).
+
+### The HTML report
+
+Add `--html` at the end of any `just qa` command. When the run is over, the page is written next to the Markdown
+report, `.qa/<time>-<target>.html`, and opens in the browser (`xdg-open`); its path is printed too, to open it
+again later. It shows:
+
+- the tally: passes, failures, skips, errors;
+- buttons to show only one of them;
+- a row per case: verdict, target, id, title, the agent's one-line note and how long it took. A row opens to the
+  case as written here and the agent's account of the run; failures and errors are open from the start.
+
+The page comes from a run: `QA_DRY=1` with `--html` only says that one would open.
+
+The runner is `tools/qa/run.mjs`.
+
 ## Format
 
 Each case has an id (area prefix and number), what it needs first, the steps and what should happen.

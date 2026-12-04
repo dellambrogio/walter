@@ -120,6 +120,7 @@ export function MapView(props: Props) {
       maxPitch: 75,
     })
     mapRef.current = map
+    if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
     map.addControl(new maplibregl.ScaleControl(), 'bottom-right')
 
     map.on('load', () => {
