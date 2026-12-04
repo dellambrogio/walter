@@ -1,7 +1,7 @@
 # 06 Settings and your data
 
 ### SD-01 Open and close Settings
-1. Dock → gear. Close with **×**.
+1. Dock → ☰ → **Settings**. Close with **×**.
 2. Open again, press Escape.
 3. Open again, click outside the dialog.
 
@@ -13,11 +13,11 @@ opaque (nothing shows through, in dark mode too).
 2. Pick **Bern**.
 
 **Expected:** suggestions from two characters; the pick shows as the current station with **Remove** and
-**Usually leaving at 08:00**; the stage list reloads with distances (`NN km away`); **From station** appears
+**Leaving at 08:00**; the stage list reloads with distances (`NN km away`); **From station** appears
 among the chips; stage panels show connections.
 
 ### SD-03 Departure time
-1. Set **Usually leaving at** to 06:30, open a stage.
+1. Set **Leaving at** to 06:30, open a stage.
 
 **Expected:** the connections there start around 06:30.
 
@@ -54,10 +54,10 @@ a wrong file: "Not a Walter My Hikes file".
 1. Click **Delete my data**, Cancel; then again, OK.
 
 **Expected:** "Delete My Hikes, your settings and cached photos from this browser?"; OK removes My Hikes, the
-start station, the usual weekday and the lunch break, and says "Deleted."
+start station, the weekday and the lunch break, and says "Deleted."
 
 ### SD-10 About
-1. Dock → info icon.
+1. Dock → ☰ → **About**.
 2. Switch the base map to Aerial and open About again.
 
 **Expected:** the developers, the data providers and licences, and the credits of the sources on the map now

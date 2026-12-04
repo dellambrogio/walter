@@ -30,6 +30,8 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 
 type Tile = { label: string; icon: ReactNode }
 
+const MORE = 'more' // the Settings and About group, after the separator
+
 // The overlays' tiles, in whichever stack the mode's layout puts them
 const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> = {
   trails: { label: 'Trails', icon: <TrailIcon /> },
@@ -61,10 +63,10 @@ const STACKS: Record<StackId, Tile> = {
 /**
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * The mode lays it out: which stacks, in which order, each opening a popover of its tiles above it. The mode
- * switcher is its own button (ModeSwitch); Settings and About come last.
+ * switcher is its own button (ModeSwitch); last, after the separator, a group of the rarely used Settings and About.
  */
 export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout, drawing, onDraw }: Props) {
-  const [open, setOpen] = useState<StackId | null>(null)
+  const [open, setOpen] = useState<StackId | typeof MORE | null>(null)
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
@@ -87,7 +89,7 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
     }
   }, [open])
 
-  const stack = (id: StackId) => () => setOpen(open === id ? null : id)
+  const stack = (id: StackId | typeof MORE) => () => setOpen(open === id ? null : id)
   const overlayTile = (id: Exclude<OverlayCapability, 'relief'>) => (
     <TileButton key={id} checked={value.overlays.includes(id)} label={OVERLAY_TILES[id].label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, id) })}>
       <span className="tile tile-icon">{OVERLAY_TILES[id].icon}</span>
@@ -186,12 +188,23 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
       {mode.dock.map(renderStack)}
 
       <DockSeparator size={size} onSize={setSize} />
-      <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>
-        <GearIcon />
-      </DockItem>
-      <DockItem label="About Walter, data and credits" on dot={false} onClick={onAbout}>
-        <InfoIcon />
-      </DockItem>
+      <div className="dock-stack">
+        <DockItem label="Settings and About" on dot={false} expanded={open === MORE} onClick={stack(MORE)}>
+          <MenuIcon />
+        </DockItem>
+        {open === MORE && (
+          <Popover title="Settings and About">
+            <div className="tiles">
+              <TileButton label="Settings" onClick={() => { setOpen(null); onSettings() }}>
+                <span className="tile tile-icon"><GearIcon /></span>
+              </TileButton>
+              <TileButton label="About" onClick={() => { setOpen(null); onAbout() }}>
+                <span className="tile tile-icon"><InfoIcon /></span>
+              </TileButton>
+            </div>
+          </Popover>
+        )}
+      </div>
     </div>
   )
 }
@@ -219,7 +232,7 @@ function saveDockSize(px: number) {
   }
 }
 
-/** The line before Settings, as in the macOS Dock: drag it up to make the icons bigger, down for smaller
+/** The line before Settings and About, as in the macOS Dock: drag it up to make the icons bigger, down for smaller
  *  (or the arrow keys once focused); a double click goes back to the usual size. Desktop only: on touch
  *  screens it's just the line, at the usual size. */
 function DockSeparator({ size, onSize }: { size: number; onSize: (px: number) => void }) {
@@ -331,6 +344,14 @@ function CalendarIcon({ day }: { day: string }) {
         </g>
       )}
     </svg>
+  )
+}
+/** Settings and About: a hamburger menu, white on grey, for the rarely used. */
+function MenuIcon() {
+  return (
+    <Icon bg="#6b6a66">
+      <path d="M9 10.5h14M9 16h14M9 21.5h14" />
+    </Icon>
   )
 }
 function InfoIcon() {

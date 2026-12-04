@@ -65,7 +65,7 @@ layer shows the hiking day's forecast, or today's without one.
 **Expected:** the same choice comes back from the browser; a link with `base=` wins over it.
 
 ### DL-11 Resize the dock (desktop)
-1. Drag the separator before Settings up, then down.
+1. Drag the separator before the ☰ icon up, then down.
 2. Focus it with Tab and press the arrow keys.
 3. Double click it.
 4. Reload.
@@ -80,7 +80,9 @@ usual size; the size is remembered. On a touch screen the separator doesn't resi
 icon's tip `My Hikes: drawing`. Details in 05.
 
 ### DL-13 Settings and About
-1. Click the gear, close; click the info icon.
+1. Click the ☰ icon at the end of the dock.
+2. Click **Settings**, close; open ☰ again and click **About**.
 
-**Expected:** Settings opens (06); About shows the developers, the data providers and the credits of the
+**Expected:** ☰ opens a popover titled "Settings and About" with the two tiles; each closes the popover. Settings
+opens (06); About shows the developers, the data providers and the credits of the
 layers on now.

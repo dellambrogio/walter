@@ -92,7 +92,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
         </header>
 
         <section className="settings-section">
-          <h3>Trips</h3>
+          <h3>Transportation</h3>
           <div className="settings-row">
             <span>Start station</span>
             {origin ? (
@@ -128,9 +128,14 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
               ))}
             </ul>
           )}
+          <p className="settings-hint">For the distance filter and the public transport there and back.</p>
+        </section>
+
+        <section className="settings-section">
+          <h3>Hiking day</h3>
           {origin && (
             <label className="settings-row">
-              Usually leaving at
+              Leaving at
               <input
                 type="time"
                 value={origin.departure ?? '08:00'}
@@ -138,17 +143,12 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
               />
             </label>
           )}
-          <p className="settings-hint">For the distance filter and the public transport there and back.</p>
-        </section>
-
-        <section className="settings-section">
-          <h3>Hiking day</h3>
           <div className="settings-field">
-            <span id="settings-weekday">Usual weekday</span>
+            <span id="settings-weekday">Weekday</span>
             <Segmented
               label="settings-weekday"
               value={weekday}
-              options={[{ value: null, label: 'None', title: 'No usual weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
+              options={[{ value: null, label: 'None', title: 'No weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
               onChange={(day) => {
                 setWeekday(day)
                 onWeekday(day)
@@ -168,7 +168,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
             />
           </div>
           <p className="settings-hint">
-            With a usual weekday, the next one is picked as the hiking day (for the weather and the plans) until you
+            With a weekday, the next one is picked as the hiking day (for the weather and the plans) until you
             pick another in the calendar.
           </p>
         </section>
