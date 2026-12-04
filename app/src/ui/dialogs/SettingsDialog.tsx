@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import type { Origin } from '../../storage/store'
-import { clear, loadLunch, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import { clear, loadLunch, loadWeekday, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import { WEEKDAYS } from '../shared/dates'
 import { findStations, type Station } from '../../data_providers/sbb/transport'
 
 type Props = {
@@ -9,15 +10,17 @@ type Props = {
   onOrigin: (origin: Origin | null) => void
   onMyHikesChanged: () => void // after an import or delete
   myHikes: boolean // show the My Hikes export/import
+  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onClose }: Props) {
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
+  const [weekday, setWeekday] = useState(loadWeekday)
   const file = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -72,6 +75,8 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     choose(null)
     saveLunch(null)
     setLunch(loadLunch())
+    onWeekday(null)
+    setWeekday(null)
     onMyHikesChanged()
     setMessage('Deleted.')
   }
@@ -86,91 +91,128 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           </button>
         </header>
 
-        <h3>Start station</h3>
-        <p className="muted">Where your trips start and end: for the distance filter and the public transport connections.</p>
-        {origin && (
-          <p className="settings-current">
-            <strong>{origin.name}</strong> <button onClick={() => choose(null)}>Remove</button>
-          </p>
-        )}
-        <input
-          className="search"
-          type="search"
-          placeholder="Search a station, e.g. Bern"
-          aria-label="Search a station"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {query.trim().length >= 2 && found.length > 0 && (
-          <ul className="settings-stations">
-            {found.map((s) => (
-              <li key={`${s.name}/${s.lon}`}>
-                <button
-                  onClick={() => {
-                    choose({ ...s, departure: origin?.departure })
-                    setQuery('')
-                  }}
-                >
-                  {s.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {origin && (
-          <label className="settings-row">
-            Usually leaving at
-            <input
-              type="time"
-              value={origin.departure ?? '08:00'}
-              onChange={(e) => e.target.value && choose({ ...origin, departure: e.target.value })}
+        <section className="settings-section">
+          <h3>Trips</h3>
+          <div className="settings-row">
+            <span>Start station</span>
+            {origin ? (
+              <span className="settings-current">
+                <strong>{origin.name}</strong>
+                <button onClick={() => choose(null)}>Remove</button>
+              </span>
+            ) : (
+              <span className="muted">none</span>
+            )}
+          </div>
+          <input
+            className="search"
+            type="search"
+            placeholder={origin ? 'Another station…' : 'Search a station, e.g. Bern'}
+            aria-label="Search a station"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query.trim().length >= 2 && found.length > 0 && (
+            <ul className="settings-stations">
+              {found.map((s) => (
+                <li key={`${s.name}/${s.lon}`}>
+                  <button
+                    onClick={() => {
+                      choose({ ...s, departure: origin?.departure })
+                      setQuery('')
+                    }}
+                  >
+                    {s.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {origin && (
+            <label className="settings-row">
+              Usually leaving at
+              <input
+                type="time"
+                value={origin.departure ?? '08:00'}
+                onChange={(e) => e.target.value && choose({ ...origin, departure: e.target.value })}
+              />
+            </label>
+          )}
+          <p className="settings-hint">For the distance filter and the public transport there and back.</p>
+        </section>
+
+        <section className="settings-section">
+          <h3>Hiking day</h3>
+          <div className="settings-field">
+            <span id="settings-weekday">Usual weekday</span>
+            <Segmented
+              label="settings-weekday"
+              value={weekday}
+              options={[{ value: null, label: 'None', title: 'No usual weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
+              onChange={(day) => {
+                setWeekday(day)
+                onWeekday(day)
+              }}
             />
-          </label>
-        )}
+          </div>
+          <div className="settings-field">
+            <span id="settings-lunch">Lunch break, minutes</span>
+            <Segmented
+              label="settings-lunch"
+              value={lunch}
+              options={LUNCH_OPTIONS.map((m) => ({ value: m, label: String(m), title: m ? `${m} min` : 'No lunch break' }))}
+              onChange={(minutes) => {
+                saveLunch(minutes)
+                setLunch(minutes)
+              }}
+            />
+          </div>
+          <p className="settings-hint">
+            With a usual weekday, the next one is picked as the hiking day (for the weather and the plans) until you
+            pick another in the calendar.
+          </p>
+        </section>
 
-        <h3>Your day</h3>
-        <label className="settings-row">
-          Lunch break, by default
-          <select
-            value={lunch}
-            onChange={(e) => {
-              const minutes = Number(e.target.value)
-              saveLunch(minutes)
-              setLunch(minutes)
-            }}
-          >
-            {LUNCH_OPTIONS.map((m) => (
-              <option key={m} value={m}>
-                {m} min
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {myHikes && (
-        <>
-        <h3>My Hikes</h3>
-        <p className="muted">Kept in this browser only. Save them to a file to keep a copy or move them to another device.</p>
-        <div className="settings-actions">
-          <button onClick={download}>Export…</button>
-          <button onClick={() => file.current?.click()}>Import…</button>
-          <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
-        </div>
-        </>
-        )}
-
-        <h3>Your data</h3>
-        <p className="muted">
-          Nothing you enter leaves this browser, except the start station's name, sent to transport.opendata.ch to look up
-          connections.
-        </p>
-        <div className="settings-actions">
-          <button className="danger" onClick={forget}>
-            Delete my data
-          </button>
-        </div>
+        <section className="settings-section">
+          <h3>Your data</h3>
+          {myHikes && (
+            <div className="settings-row">
+              My Hikes
+              <span className="settings-actions">
+                <button onClick={download}>Export…</button>
+                <button onClick={() => file.current?.click()}>Import…</button>
+                <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
+              </span>
+            </div>
+          )}
+          <div className="settings-row">
+            Everything above
+            <button className="danger" onClick={forget}>
+              Delete my data
+            </button>
+          </div>
+          <p className="settings-hint">
+            Kept in this browser only{myHikes ? ': export My Hikes to keep a copy or move them to another device' : ''}.
+            Nothing leaves it but the start station's name, sent to transport.opendata.ch for the connections.
+          </p>
+        </section>
         {message && <p className="settings-message">{message}</p>}
       </section>
+    </div>
+  )
+}
+
+type Option<T> = { value: T; label: string; title: string }
+
+/** A row of buttons, all the options in view, the chosen one pressed: a radio group */
+function Segmented<T>({ label, value, options, onChange }: { label: string; value: T; options: Option<T>[]; onChange: (value: T) => void }) {
+  return (
+    <div className="segmented" role="radiogroup" aria-labelledby={label}>
+      {options.map((o) => (
+        <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} title={o.title} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
     </div>
   )
 }

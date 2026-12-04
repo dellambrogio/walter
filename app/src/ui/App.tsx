@@ -8,7 +8,8 @@ import { PLACES } from '../layers/places'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
-import { fetchOrigin, type Origin } from '../storage/store'
+import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
+import { nextWeekday, todayIso } from './shared/dates'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections } from '../data_providers/sbb/api'
@@ -52,7 +53,10 @@ function App() {
   const modeLevels = useRef<Record<string, Filters['levels']>>({})
   const [filters, setFilters] = useState<Filters>(() => {
     const f = readParams(LINK)
-    return { ...f, levels: fitToMode(mode, f.levels, []).levels }
+    // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings
+    const weekday = loadWeekday()
+    const wxDay = weekday !== null && !(f.wxDay >= todayIso()) ? nextWeekday(weekday) : f.wxDay
+    return { ...f, wxDay, levels: fitToMode(mode, f.levels, []).levels }
   })
   const [selected, setSelected] = useState<{ id: string; fly: boolean } | null>(() => {
     const id = LINK.get('stage')
@@ -137,6 +141,12 @@ function App() {
     const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)
+  }
+
+  // The usual hiking weekday: saved, and the hiking day moved to the next one
+  const changeWeekday = (day: number | null) => {
+    saveWeekday(day)
+    if (day !== null) setFilters((f) => ({ ...f, wxDay: nextWeekday(day) }))
   }
 
   useEffect(() => {
@@ -676,7 +686,8 @@ function App() {
       </div>
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
-        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
+          onClose={() => setSettingsOpen(false)} />
       )}
     </>
   )

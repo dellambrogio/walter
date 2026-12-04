@@ -1,0 +1,17 @@
+// Dates as the app uses them: YYYY-MM-DD, in Swiss time
+
+/** Today in Switzerland */
+export const todayIso = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+
+/** The next date on a weekday (0 Sunday … 6 Saturday), today included */
+export function nextWeekday(weekday: number, now = new Date()): string {
+  const d = new Date(`${todayIso(now)}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + ((weekday - d.getUTCDay() + 7) % 7))
+  return d.toISOString().slice(0, 10)
+}
+
+/** The weekdays as the settings list them, Monday first */
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0].map((d) => ({
+  day: d,
+  name: new Date(Date.UTC(2024, 0, 7 + d)).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), // 7 Jan 2024 was a Sunday
+}))

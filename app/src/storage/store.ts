@@ -42,6 +42,20 @@ export function onLunchChange(listener: () => void): () => void {
   return () => window.removeEventListener(LUNCH_EVENT, listener)
 }
 
+const WEEKDAY_KEY = 'walter.weekday'
+
+/** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none */
+export function loadWeekday(): number | null {
+  const value = localStorage.getItem(WEEKDAY_KEY)
+  const day = Number(value)
+  return value !== null && Number.isInteger(day) && day >= 0 && day <= 6 ? day : null
+}
+
+export function saveWeekday(day: number | null): void {
+  if (day === null) localStorage.removeItem(WEEKDAY_KEY)
+  else localStorage.setItem(WEEKDAY_KEY, String(day))
+}
+
 const DB_NAME = 'walter'
 const VERSION = 3
 export const MY_HIKES_STORE = 'my-hikes'

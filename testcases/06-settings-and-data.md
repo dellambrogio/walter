@@ -27,7 +27,7 @@ among the chips; stage panels show connections.
 **Expected:** distances, the station chip and connections go; panels show the start station hint.
 
 ### SD-05 Default lunch break
-1. Set **Lunch break, by default** to 60 min with a stage panel open.
+1. Set **Hiking day → Lunch break** to 60 with a stage panel open.
 
 **Expected:** the open plan changes its lunch to 60 min and its finish time; the setting survives a reload. A
 lunch picked in a plan holds only for that plan.
@@ -54,7 +54,7 @@ a wrong file: "Not a Walter My Hikes file".
 1. Click **Delete my data**, Cancel; then again, OK.
 
 **Expected:** "Delete My Hikes, your settings and cached photos from this browser?"; OK removes My Hikes, the
-start station and the lunch break, and says "Deleted."
+start station, the usual weekday and the lunch break, and says "Deleted."
 
 ### SD-10 About
 1. Dock → info icon.
