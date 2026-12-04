@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { GalleryIconView } from '../dock/gallery'
 import { FolderIconView } from '../dock/icons'
+import { ModeBadge } from '../modes/ModeSwitch'
+import { IconGallery } from './IconGallery'
 import { itemTile } from '../dock/tiles'
 import {
-  addFolder, copyMode, deleteFolder, FOLDER_ICONS, isFixed, isOn, moveFolder, moveItem, nameProblem, offItems, removeItem, renameFolder, renameMode,
-  setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack, type FolderIcon,
+  addFolder, copyMode, deleteFolder, isFixed, isOn, moveFolder, moveItem, nameProblem, offItems, removeItem, renameFolder, renameMode,
+  modeIcon, setAction, setFolderIcon, setModeIcon, setRelief, stackIcon, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack,
   type Mode, type SwitchAction,
 } from '../modes/modes'
 import { FEATURES } from '../shared/features'
@@ -21,8 +24,6 @@ const ACTIONS: { id: SwitchAction; label: string }[] = [
   { id: 'copy', label: 'Copy to My Hikes, in the stage panel' },
   { id: 'photos', label: 'The stage’s photos' },
 ]
-// The folders' icons offered (the hiking day's and the base map's are their own)
-const PICKABLE = FOLDER_ICONS.filter((i) => i !== 'day' && i !== 'base')
 
 /** Summer, winter and your own modes: copy one to make your own, then edit its dock and what it turns on. Every
  *  change is saved and applied at once. */
@@ -33,7 +34,7 @@ export function ModesDialog({ modes, current, onChange, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || document.querySelector('.icon-gallery')) return // an open gallery closes first
       e.stopImmediatePropagation()
       onClose()
     }
@@ -99,7 +100,7 @@ function ModeRow({ mode, current, children }: { mode: Mode; current: boolean; ch
   return (
     <div className="settings-row">
       <span className="modes-name">
-        <span className={`modes-dot ${mode.custom ? 'custom' : mode.id}`} aria-hidden="true" />
+        <ModeBadge mode={mode} />
         {mode.name}
         {current && <span className="muted"> · in use</span>}
       </span>
@@ -108,6 +109,8 @@ function ModeRow({ mode, current, children }: { mode: Mode; current: boolean; ch
   )
 }
 
+const MODE = ' mode' // the mode's own icon being picked (a space: never a folder's id)
+
 type Drag = { kind: 'folder'; index: number } | { kind: 'item'; item: Capability }
 
 /** One custom mode: its name, its folders and their items (by buttons, or dragged on a desktop), what's off, and the
@@ -115,6 +118,7 @@ type Drag = { kind: 'folder'; index: number } | { kind: 'item'; item: Capability
 function ModeEditor({ mode, modes, onChange }: { mode: Mode; modes: Mode[]; onChange: (mode: Mode) => void }) {
   const drag = useRef<Drag | null>(null)
   const [over, setOver] = useState<string | null>(null) // where a drop would land, for the highlight
+  const [picking, setPicking] = useState<string | null>(null) // whose icon is being picked: a folder's id, or MODE
   const folders = mode.dock.filter((s) => !isFixed(s.stack))
   const off = offItems(mode).filter(inBuild)
 
@@ -148,7 +152,16 @@ function ModeEditor({ mode, modes, onChange }: { mode: Mode; modes: Mode[]; onCh
 
   return (
     <>
-      <NameField label="Name" value={mode.name} problem={(v) => nameProblem(v, modes, mode.id)} onChange={(v) => onChange(renameMode(mode, v))} />
+      <div className="modes-mode-head">
+        <button className="modes-icon" aria-label="Icon of the mode: change" title="Change the icon" aria-expanded={picking === MODE}
+          onClick={() => setPicking(picking === MODE ? null : MODE)}>
+          <GalleryIconView icon={modeIcon(mode)} />
+        </button>
+        <NameField label="Name" value={mode.name} problem={(v) => nameProblem(v, modes, mode.id)} onChange={(v) => onChange(renameMode(mode, v))} />
+      </div>
+      {picking === MODE && (
+        <IconGallery value={modeIcon(mode)} label="the mode" onPick={(icon) => onChange(setModeIcon(mode, icon))} onClose={() => setPicking(null)} />
+      )}
 
       <section className="settings-section">
         <h3>Dock, left to right</h3>
@@ -162,7 +175,14 @@ function ModeEditor({ mode, modes, onChange }: { mode: Mode; modes: Mode[]; onCh
               onDrop={(e) => drop(e, (d) => onChange(d.kind === 'folder' ? moveFolder(mode, d.index, i) : moveItem(mode, d.item, folder.stack)), (d) => d.kind === 'folder' || !fixed)}>
               <div className="modes-folder-head" draggable onDragStart={(e) => start(e, { kind: 'folder', index: i })} onDragEnd={end}>
                 <span className="modes-grip" aria-hidden="true">⠿</span>
-                {fixed ? <span className="modes-icon"><FolderIconView icon={stackIcon(folder)} /></span> : <IconPicker folder={folder} onPick={(icon) => onChange(setFolderIcon(mode, folder.stack, icon))} />}
+                {fixed ? (
+                  <span className="modes-icon"><FolderIconView icon={stackIcon(folder)} /></span>
+                ) : (
+                  <button className="modes-icon" aria-label={`Icon of ${stackLabel(folder)}: change`} title="Change the icon" aria-expanded={picking === folder.stack}
+                    onClick={() => setPicking(picking === folder.stack ? null : folder.stack)}>
+                    <FolderIconView icon={stackIcon(folder)} />
+                  </button>
+                )}
                 <NameField label="Folder name" bare value={stackLabel(folder)} problem={(v) => (validFolderName(v) ? null : 'A name of 1 to 30 characters')}
                   onChange={(v) => onChange(renameFolder(mode, folder.stack, v))} />
                 <span className="modes-buttons">
@@ -174,6 +194,10 @@ function ModeEditor({ mode, modes, onChange }: { mode: Mode; modes: Mode[]; onCh
                   )}
                 </span>
               </div>
+              {picking === folder.stack && (
+                <IconGallery value={stackIcon(folder)} label={`the folder ${stackLabel(folder)}`} dockIcons
+                  onPick={(icon) => onChange(setFolderIcon(mode, folder.stack, icon))} onClose={() => setPicking(null)} />
+              )}
               {folder.stack === 'day' ? (
                 <p className="settings-hint">The hiking day’s calendar.</p>
               ) : folder.stack === 'base' ? (
@@ -269,29 +293,6 @@ function OffItem({ item, mode, folders, onAdd }: { item: Capability; mode: Mode;
         )}
       </span>
     </li>
-  )
-}
-
-/** The folder's icon; a click shows the others to pick from */
-function IconPicker({ folder, onPick }: { folder: DockStack; onPick: (icon: FolderIcon) => void }) {
-  const [open, setOpen] = useState(false)
-  const current = stackIcon(folder)
-  return (
-    <span className="modes-picker">
-      <button className="modes-icon" aria-label={`Icon of ${stackLabel(folder)}: change`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <FolderIconView icon={current} />
-      </button>
-      {open && (
-        <span className="modes-icons" role="radiogroup" aria-label="Folder icon">
-          {PICKABLE.map((icon) => (
-            <button key={icon} className="modes-icon" role="radio" aria-checked={icon === current} aria-label={icon}
-              onClick={() => { onPick(icon); setOpen(false) }}>
-              <FolderIconView icon={icon} />
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
   )
 }
 

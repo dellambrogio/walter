@@ -116,7 +116,7 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
         ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
         ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
       ]
-      // The folder of My Hikes (wherever the layout puts it) is never greyed out, and carries the dot while drawing
+      // The folder of My Hikes (wherever the layout puts it) is never faded, and carries the dot while drawing
       const mine = tiles.includes('draw') || tiles.includes('my-hikes')
       const busy = tiles.includes('draw') && drawing
       item = (
@@ -249,7 +249,7 @@ function DockSeparator({ size, onSize }: { size: number; onSize: (px: number) =>
 
 type ItemProps = { label: string; on: boolean; dot?: boolean; pressed?: boolean; expanded?: boolean; onClick: () => void; children: ReactNode }
 
-/** One dock icon: its name shows on hover, a dot below while it is on, greyed out while off. */
+/** One dock icon: its name shows on hover, a dot below while it is on, faded while off (in its own colours). */
 function DockItem({ label, on, dot = true, pressed, expanded, onClick, children }: ItemProps) {
   return (
     <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} data-tip={label} onClick={onClick}>

@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react'
 import type { Glyph } from '../../layers/places'
 import type { FolderIcon } from '../modes/modes'
+import { GalleryIconView } from './gallery'
 
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
@@ -353,38 +354,7 @@ export function PlacesIcon() {
   )
 }
 
-// Generic icons for the visitor's own folders
-export function FolderIconGlyph() {
-  return (
-    <Icon bg="#5b7fa6">
-      <path d="M6 10.5a2 2 0 0 1 2-2h5l2 2.5h9a2 2 0 0 1 2 2V22a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
-    </Icon>
-  )
-}
-export function StarIcon() {
-  return (
-    <Icon bg="#e0a400">
-      <path d="M16 6.5l2.9 6 6.5.8-4.8 4.5 1.2 6.5L16 21.1l-5.8 3.2 1.2-6.5-4.8-4.5 6.5-.8z" fill="#fff" />
-    </Icon>
-  )
-}
-export function HeartIcon() {
-  return (
-    <Icon bg="#d6456b">
-      <path d="M16 25s-9-5.6-9-11.6A4.9 4.9 0 0 1 16 10.8a4.9 4.9 0 0 1 9 2.6C25 19.4 16 25 16 25z" fill="#fff" />
-    </Icon>
-  )
-}
-export function FlagIcon() {
-  return (
-    <Icon bg="#3d8a5a">
-      <path d="M10 26V6.5" />
-      <path d="M10 7.5h12.5l-3 4.5 3 4.5H10z" fill="#fff" />
-    </Icon>
-  )
-}
-
-/** A folder's icon, by name (the hiking day's shows the day) */
+/** A folder's icon: one of the dock's own (the hiking day's shows the day), or one from the gallery */
 export function FolderIconView({ icon, day = '' }: { icon: FolderIcon; day?: string }) {
   switch (icon) {
     case 'day': return <CalendarIcon day={day} />
@@ -394,10 +364,7 @@ export function FolderIconView({ icon, day = '' }: { icon: FolderIcon; day?: str
     case 'mine': return <MyHikesIcon />
     case 'services': return <ServicesIcon />
     case 'places': return <PlacesIcon />
-    case 'star': return <StarIcon />
-    case 'heart': return <HeartIcon />
-    case 'flag': return <FlagIcon />
-    default: return <FolderIconGlyph />
+    default: return <GalleryIconView icon={icon} />
   }
 }
 

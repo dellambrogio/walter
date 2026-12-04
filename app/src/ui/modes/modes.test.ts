@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, cleanMode, copyMode, deleteFolder, fitToMode, isOn, moveFolder, moveItem, nameProblem, offItems,
-  OVERLAY_CAPABILITIES, removeItem, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Mode,
+  OVERLAY_CAPABILITIES, recolour, removeItem, setModeIcon, modeIcon, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Mode,
 } from './modes'
 
 const summer = BUILT_IN.find((m) => m.id === 'summer')!
@@ -54,6 +54,10 @@ describe('custom modes', () => {
     expect(mine.name).toBe('Summer copy')
     expect(mine.id).toMatch(/^c-/)
     expect(mine.custom).toBe(true)
+    expect(mine.icon).toBe('sun:violet') // summer's glyph, not its colour
+    expect(copyMode(winter, BUILT_IN).icon).toBe('snowflake:violet')
+    expect(copyMode(setModeIcon(mine, 'tent:teal'), BUILT_IN).icon).toBe('tent:teal')
+    expect(modeIcon(mine)).toBe('sun:violet')
     expect(mine.capabilities).toEqual(summer.capabilities)
     expect(copyMode(summer, [...BUILT_IN, mine]).name).toBe('Summer copy 2')
     mine.dock[2].items.push('snowshoe')
@@ -75,9 +79,10 @@ describe('custom modes', () => {
     let m = addFolder(mine)
     const id = m.dock.at(-1)!.stack
     expect(stackLabel(m.dock.at(-1)!)).toBe('New folder')
-    m = setFolderIcon(renameFolder(m, id, ' Favourites '), id, 'heart')
+    expect(stackIcon(m.dock.at(-1)!)).toBe('folder:slate')
+    m = setFolderIcon(renameFolder(m, id, ' Favourites '), id, 'heart:pink')
     expect(stackLabel(m.dock.at(-1)!)).toBe('Favourites')
-    expect(stackIcon(m.dock.at(-1)!)).toBe('heart')
+    expect(stackIcon(m.dock.at(-1)!)).toBe('heart:pink')
     expect(stackIcon(m.dock[0])).toBe('day') // a built-in stack's own
     m = moveFolder(m, m.dock.length - 1, 0)
     expect(stacks(m)[0]).toBe(id)
@@ -115,6 +120,13 @@ describe('custom modes', () => {
     expect(isOn(moveItem(m, 'webcams', 'places'), 'copy')).toBe(false) // an edit keeps the switches
   })
 
+  it('recolours icons, the dock\'s own into their nearest glyph', () => {
+    expect(recolour('signpost:amber', 'red')).toBe('signpost:red')
+    expect(recolour('services', 'green')).toBe('layout-grid:green')
+    expect(recolour('places', 'blue')).toBe('map-pin:blue')
+    expect(recolour('hikes', 'teal')).toBe('footprints:teal')
+  })
+
   it('suggests the usual folder for an item turned on again', () => {
     expect(suggestFolder(mine, 'carsharing')).toBe('services')
     expect(suggestFolder(mine, 'snowshoe')).toBe('hikes') // winter's
@@ -134,6 +146,13 @@ describe('custom modes', () => {
     expect(holding(m, 'f-1')).toEqual(['webcams'])
     expect(holding(m, 'f-2')).toEqual([])
     expect(m.dock[2].icon).toBeUndefined()
+    const icons = cleanMode({
+      id: 'c-2', name: 'Icons', icon: 'tent:teal',
+      dock: [{ stack: 'a', icon: 'star', items: [] }, { stack: 'b', icon: 'mountain:red', items: [] }, { stack: 'c', icon: 'mountain:plaid', items: [] }, { stack: 'd', icon: 'places', items: [] }],
+    })!
+    expect(icons.icon).toBe('tent:teal')
+    expect(icons.dock.slice(2).map((s) => s.icon)).toEqual(['star:amber', 'mountain:red', undefined, 'places']) // an old one converted, a bad one dropped
+    expect(cleanMode({ id: 'c-3', name: 'Bad', icon: 'unicorn:red', dock: [] })!.icon).toBeUndefined()
     expect(m.capabilities.sort()).toEqual(['copy', 'webcams'])
   })
 })

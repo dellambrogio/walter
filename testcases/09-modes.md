@@ -14,8 +14,8 @@ says "None yet. Copy a mode to make your own…". Escape, × and a click outside
 2. Back (‹), **Copy** Summer again.
 
 **Expected:** the editor opens on "Summer copy" with Summer's dock; the second is "Summer copy 2". Both are listed
-under **Your modes** with Edit, Copy and Delete, and in the mode switcher (bottom left) after Winter, with a violet
-dot.
+under **Your modes** with Edit, Copy and Delete, and in the mode switcher (bottom left) after Winter: a copy of Summer
+with a sun on violet, a copy of Winter a snowflake on violet.
 
 ### MO-03 Name
 1. Edit a copy; clear its name; type `winter`; then `Ticino walks`.
@@ -24,7 +24,7 @@ dot.
 walks` (spaces and all) is saved, in the list and the switcher.
 
 ### MO-04 Folders
-1. In the editor: **+ Add folder**, name it `Favourites`, click its icon and pick the heart.
+1. In the editor: **+ Add folder**, name it `Favourites`, click its icon and pick the heart (MO-13).
 2. Move it with ↑ to just after Hiking Switzerland Mobility.
 3. Delete the Services folder (✕ in its header).
 
@@ -52,7 +52,7 @@ or Base map. The same moves as the buttons, saved at once.
 ### MO-07 Using a custom mode
 1. Switch to the edited mode in the mode switcher.
 
-**Expected:** the round button is violet with a dot; the dock shows its folders in its order, with their names and
+**Expected:** the round button has the mode's icon and colour (MO-13); the dock shows its folders in its order, with their names and
 icons (Favourites with a heart, a tip `Favourites: Webcams` when on); what it turned off isn't in the dock, on the
 map or in the panels (no relief tile without Relief; no Copy to My Hikes in a stage panel without it). The URL says
 `mode=c-…`.
@@ -84,3 +84,27 @@ layers Summer has) still works.
 
 **Expected:** the dialog scrolls; the ↑ ↓ ✕ buttons and the selects are big enough to tap; every move works with
 the buttons alone (no drag handles shown).
+
+### MO-13 Icon gallery
+1. Edit a custom mode; click the icon left of its name.
+2. Pick teal, then type `mount` in the search and pick the snowy mountain.
+3. Click a folder's icon (not Hiking day or Base map); pick the amber signpost; open it again, pick red.
+4. Open a gallery and press Escape; press Escape again.
+5. Reload.
+
+**Expected:** the gallery opens under what it's for: 11 colours, a search box and about 90 icons in the chosen
+colour (the one in use outlined); a folder's also starts with the dock's own icons (SchweizMobil, trails, My Hikes,
+Services, Places). Picking an icon closes it; a new colour recolours the icon in use at once. The mode's icon and
+colour show in the list, in the switcher (the round button in the mode's colour) and the folder's in the dock.
+The first Escape closes only the gallery, the second the dialog. All as left after the reload.
+
+### MO-14 A colour on a dock icon (regression)
+**Needs:** the custom mode in use, its Services folder still with the dock's own icon.
+1. Edit the mode; open the gallery of Services; click green.
+2. Pick the Services icon in the gallery's top row.
+
+**Expected:** at once, in the editor and in the dock, Services becomes a grid glyph on green (the dock's own icons
+have their own colours, so a colour turns them into their nearest glyph: Places a map pin, My Hikes a route,
+SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with the grid marked. Step 2 brings the
+original Services icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
+nothing on is only faded, its colour still showing).

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Mode } from './modes'
+import { GlyphView } from '../dock/gallery'
+import { COLORS, parseGallery } from './gallery'
+import { modeIcon, type Mode } from './modes'
 
 type Props = { modes: Mode[]; mode: Mode; onMode: (mode: Mode) => void } // modes: the built-in ones, then the visitor's own
 
@@ -33,22 +35,41 @@ export function ModeSwitch({ modes, mode, onMode }: Props) {
           {modes.map((m) => (
             <button key={m.id} role="radio" aria-checked={m.id === mode.id} className={`mode-choice ${modeClass(m)}`}
               onClick={() => { onMode(m); setOpen(false) }}>
-              <span className="mode-dot"><ModeIcon id={m.id} /></span>
+              <ModeBadge mode={m} className="mode-dot" />
               {m.name}
             </button>
           ))}
         </div>
       )}
-      <button className={`mode-button ${modeClass(mode)}`} aria-label={`Mode: ${mode.name}`} title={`${mode.name} mode: change`} aria-expanded={open}
-        onClick={() => setOpen(!open)}>
-        <ModeIcon id={mode.id} />
+      <button className={`mode-button ${modeClass(mode)}`} style={modeStyle(mode)} aria-label={`Mode: ${mode.name}`} title={`${mode.name} mode: change`}
+        aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ModeGlyph mode={mode} />
       </button>
     </div>
   )
 }
 
-/** Its colour: summer's, winter's, or the one all custom modes share */
+/** Its colour: summer's or winter's (in the CSS), or a custom mode's own */
 const modeClass = (m: Mode) => (m.custom ? 'custom' : m.id)
+const modeStyle = (m: Mode) => {
+  const icon = m.custom ? parseGallery(modeIcon(m)) : null
+  return icon ? { background: COLORS[icon.color] } : undefined
+}
+
+/** A mode's round badge: its glyph, white on its colour (in the switcher and the Modes dialog) */
+export function ModeBadge({ mode, className = 'mode-dot' }: { mode: Mode; className?: string }) {
+  return (
+    <span className={`${className} ${modeClass(mode)}`} style={modeStyle(mode)} aria-hidden="true">
+      <ModeGlyph mode={mode} />
+    </span>
+  )
+}
+
+/** A custom mode's glyph from the gallery; summer's and winter's own */
+function ModeGlyph({ mode }: { mode: Mode }) {
+  const icon = mode.custom ? parseGallery(modeIcon(mode)) : null
+  return icon ? <GlyphView glyph={icon.glyph} /> : <ModeIcon id={mode.id} />
+}
 
 /** A sun for summer, a snowflake for winter, a dot for any other mode */
 function ModeIcon({ id }: { id: string }) {

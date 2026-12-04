@@ -5,6 +5,7 @@
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
+import { isGallery, parseGallery, galleryIcon, type ColorId, type GalleryIcon, type GlyphId } from './gallery'
 
 // What a mode can turn on or off
 export const OVERLAY_CAPABILITIES = [
@@ -27,13 +28,28 @@ export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), 
 // them; the base map holds relief only, the hiking day nothing.
 export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places' // the built-in stacks
 export const FIXED_STACKS = ['day', 'base'] as const
-export const FOLDER_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places', 'folder', 'star', 'heart', 'flag'] as const
-export type FolderIcon = (typeof FOLDER_ICONS)[number]
+// A folder's icon: one of the dock's own, or one from the gallery (gallery.ts)
+export const DOCK_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places'] as const
+export type FolderIcon = (typeof DOCK_ICONS)[number] | GalleryIcon
+export const isFolderIcon = (icon: unknown): icon is FolderIcon => (DOCK_ICONS as readonly unknown[]).includes(icon) || isGallery(icon)
+const NEW_FOLDER_ICON: GalleryIcon = 'folder:slate'
+// The gallery glyph nearest each dock icon: what a colour turns it into (the dock's own are pictures, not tintable)
+const DOCK_GLYPHS: Record<(typeof DOCK_ICONS)[number], GlyphId> = {
+  day: 'calendar', base: 'map', hikes: 'footprints', trails: 'signpost', mine: 'route', services: 'layout-grid', places: 'map-pin',
+}
+/** The icon in another colour: a gallery glyph keeps its glyph, a dock icon becomes its nearest glyph */
+export function recolour(icon: FolderIcon, color: ColorId): GalleryIcon {
+  const glyph = parseGallery(icon)?.glyph ?? DOCK_GLYPHS[icon as (typeof DOCK_ICONS)[number]] ?? 'folder'
+  return galleryIcon(glyph, color)
+}
+// The first custom modes' folder icons, before the gallery
+const OLD_ICONS: Record<string, GalleryIcon> = { folder: NEW_FOLDER_ICON, star: 'star:amber', heart: 'heart:pink', flag: 'flag:green' }
 // stack: its id (a built-in one, or f-… for a folder made in the editor); label and icon: instead of the stack's own
 export type DockStack = { stack: string; label?: string; icon?: FolderIcon; items: Capability[] }
 export type DockLayout = DockStack[]
 
-export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true }
+// icon: a custom mode's, from the gallery (summer and winter have their own sun and snowflake)
+export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon }
 
 // Each built-in stack's own name and icon
 const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
@@ -47,7 +63,7 @@ const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
 }
 const builtInStack = (id: string): { label: string; icon: FolderIcon } | undefined => STACK_DEFAULTS[id as StackId]
 export const stackLabel = (s: DockStack) => s.label ?? builtInStack(s.stack)?.label ?? 'Folder'
-export const stackIcon = (s: DockStack): FolderIcon => s.icon ?? builtInStack(s.stack)?.icon ?? 'folder'
+export const stackIcon = (s: DockStack): FolderIcon => s.icon ?? builtInStack(s.stack)?.icon ?? NEW_FOLDER_ICON
 export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
 const SUMMER_DOCK: DockLayout = [
@@ -150,8 +166,15 @@ export function nameProblem(name: string, modes: Mode[], self?: string): string 
 export function copyMode(mode: Mode, modes: Mode[]): Mode {
   let name = `${mode.name} copy`.slice(0, NAME_MAX)
   for (let n = 2; !validName(name, modes); n++) name = `${mode.name} copy ${n}`
-  return { id: `c-${randomId()}`, name, custom: true, capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
+  return { id: `c-${randomId()}`, name, custom: true, icon: modeIcon(mode), capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
 }
+
+/** A mode's icon: its own, or for summer and winter their glyph in violet (so a copy doesn't pass for the original) */
+export function modeIcon(mode: Mode): GalleryIcon {
+  if (mode.icon) return mode.icon
+  return galleryIcon(mode.id === 'winter' ? 'snowflake' : mode.id === 'summer' ? 'sun' : 'star', 'violet')
+}
+export const setModeIcon = (mode: Mode, icon: GalleryIcon): Mode => ({ ...mode, icon })
 
 export const renameMode = (mode: Mode, name: string): Mode => ({ ...mode, name: name.trim() })
 
@@ -159,7 +182,7 @@ const mapStack = (mode: Mode, stack: string, f: (s: DockStack) => DockStack) => 
 
 /** A new empty folder at the end */
 export function addFolder(mode: Mode): Mode {
-  return recompute(mode, [...mode.dock, { stack: `f-${randomId()}`, label: 'New folder', icon: 'folder', items: [] }])
+  return recompute(mode, [...mode.dock, { stack: `f-${randomId()}`, label: 'New folder', icon: NEW_FOLDER_ICON, items: [] }])
 }
 export const renameFolder = (mode: Mode, stack: string, label: string): Mode => ({ ...mode, dock: mapStack(mode, stack, (s) => ({ ...s, label: label.trim() })) })
 export const setFolderIcon = (mode: Mode, stack: string, icon: FolderIcon): Mode => ({ ...mode, dock: mapStack(mode, stack, (s) => ({ ...s, icon })) })
@@ -239,12 +262,13 @@ export function cleanMode(raw: unknown): Mode | null {
     dock.push({
       stack,
       ...(typeof label === 'string' && label.trim() ? { label: label.trim().slice(0, NAME_MAX) } : {}),
-      ...(FOLDER_ICONS.includes(icon as FolderIcon) ? { icon } : {}),
+      ...(isFolderIcon(icon) ? { icon } : typeof icon === 'string' && OLD_ICONS[icon] ? { icon: OLD_ICONS[icon] } : {}),
       items: kept,
     })
   }
   if (!seenStacks.has('day')) dock.unshift({ stack: 'day', items: [] })
   if (!seenStacks.has('base')) dock.splice(1, 0, { stack: 'base', items: [] })
   const actions = SWITCH_ACTIONS.filter((a) => Array.isArray(r.capabilities) && r.capabilities.includes(a))
-  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, dock, capabilities: withDock(dock, actions) }
+  const icon = parseGallery(r.icon) ? (r.icon as GalleryIcon) : undefined
+  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, ...(icon ? { icon } : {}), dock, capabilities: withDock(dock, actions) }
 }

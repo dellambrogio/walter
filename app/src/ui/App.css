@@ -410,9 +410,9 @@ a { color: inherit; }
 .mode-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
 .mode-button { box-sizing: border-box; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
 .mode-button:hover { transform: scale(1.08); }
-.mode-button.summer, .mode-choice.summer .mode-dot { background: #f0a81e; }
-.mode-button.winter, .mode-choice.winter .mode-dot { background: #3d8fd6; }
-.mode-button.custom, .mode-choice.custom .mode-dot { background: #8a5cc2; }
+.mode-button.summer, .mode-dot.summer { background: #f0a81e; }
+.mode-button.winter, .mode-dot.winter { background: #3d8fd6; }
+.mode-button.custom, .mode-dot.custom { background: #8a5cc2; }
 .mode-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: mode-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes mode-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .mode-pop { animation: none; } .mode-button { transition: none; } }
@@ -440,7 +440,7 @@ a { color: inherit; }
   .layer-dock { --dock-icon: 34px !important; }
   .dock-separator { cursor: default; pointer-events: none; }
 }
-.dock-item.off .dock-icon { filter: grayscale(1); opacity: 0.5; }
+.dock-item.off .dock-icon { opacity: 0.45; } /* nothing on in it: faded, its colour kept (a colour picked for it shows) */
 .dock-dot { width: 4px; height: 4px; border-radius: 50%; }
 .dock-dot.on { background: var(--fg); }
 @media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
@@ -640,11 +640,18 @@ button.danger { color: var(--err); }
 .dialog.modes header h2 { flex: 1; }
 .dialog .back { width: 36px; height: 36px; margin: -6px 0 -6px -8px; padding: 0; border: none; border-radius: 50%; font-size: 24px; line-height: 1; }
 .modes-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.modes-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--fg-2); }
-.modes-dot.summer { background: #f0a81e; }
-.modes-dot.winter { background: #3d8fd6; }
-.modes-dot.custom { background: #8a5cc2; }
-.modes-name-field { margin-top: 12px; }
+.modes-name .mode-dot { flex: none; width: 24px; height: 24px; }
+.modes-name .mode-dot svg { width: 14px; height: 14px; }
+.modes-name-field { flex: 1; }
+.modes-mode-head { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+.modes-mode-head > .modes-icon { margin-bottom: 1px; }
+.icon-gallery { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--hover); }
+.icon-gallery-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-swatch { width: 22px; height: 22px; padding: 0; border: 2px solid transparent; border-radius: 50%; }
+.icon-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--fg); border-color: var(--panel); }
+.icon-gallery-search { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 13px; color: inherit; background: var(--bg); }
+.icon-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; max-height: 196px; overflow-y: auto; }
+.icon-gallery-grid .modes-icon { width: 32px; height: 32px; }
 .modes-name-field input, .modes-folder-name input { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
 input[aria-invalid='true'] { border-color: var(--err); }
 .modes-error { font-size: 12px; color: var(--err); }
@@ -656,8 +663,6 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .modes-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; }
 .modes-icon .dock-icon, .modes-icon svg { width: 26px; height: 26px; }
 .modes-icon[role='radio'][aria-checked='true'] { outline: 2px solid var(--fg); border-radius: 8px; }
-.modes-picker { position: relative; display: inline-flex; }
-.modes-icons { position: absolute; z-index: 1; top: calc(100% + 4px); left: 0; display: flex; flex-wrap: wrap; gap: 4px; width: 170px; padding: 6px; border-radius: 10px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); }
 .modes-buttons { display: flex; align-items: center; gap: 4px; flex: none; }
 .modes-buttons button { min-width: 28px; padding: 2px 6px; }
 .modes-buttons select { max-width: 110px; font: inherit; font-size: 12px; }

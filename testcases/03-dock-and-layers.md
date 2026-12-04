@@ -4,7 +4,8 @@
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Base map: Light
-+ relief`, `Services: Webcams, Lifts`); groups with something on carry a dot, groups with nothing on are greyed.
++ relief`, `Services: Webcams, Lifts`); groups with something on carry a dot, groups with nothing on are faded
+(in their own colours, not grey).
 
 ### DL-02 Popovers open and close
 1. Click the base map icon, then click on the map.
@@ -91,6 +92,6 @@ now; Modes opens the Modes dialog (09).
 1. In Summer, look at the My Hikes icon with **Show my hikes** off; start drawing a hike.
 2. Switch to Winter; look at the My Hikes icon with Show my hikes off.
 
-**Expected:** in both modes the My Hikes icon is never greyed out; in Summer it carries the dot while drawing
+**Expected:** in both modes the My Hikes icon is never faded; in Summer it carries the dot while drawing
 (tip `My Hikes: drawing`). The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
 Terrain.
