@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -62,9 +63,25 @@ function localData(): Plugin {
 const OJP_SECRET = resolve(import.meta.dirname, '../.secrets/opentransportdata.swiss')
 const OJP_KEY = (process.env.OJP_API_KEY ?? (existsSync(OJP_SECRET) ? readFileSync(OJP_SECRET, 'utf8') : '')).trim()
 
+// The version (package.json) and what it was built from, for the About dialog and storage/version.ts
+const VERSION = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version as string
+function commit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short HEAD', { cwd: import.meta.dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    return ''
+  }
+}
+
 export default defineConfig({
   base: BASE,
-  define: { __OJP_KEY__: JSON.stringify(OJP_KEY) },
+  define: {
+    __OJP_KEY__: JSON.stringify(OJP_KEY),
+    __APP_VERSION__: JSON.stringify(VERSION),
+    __BUILD_COMMIT__: JSON.stringify(commit()),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [react(), localData()],
   server: { host: true },
 })

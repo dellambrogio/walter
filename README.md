@@ -56,6 +56,11 @@ just                   # list all tasks
 
 Details: [app/README.md](app/README.md).
 
+**Versions.** The app's version is `version` in `app/package.json` (shown in About, with the commit and build
+date). Bump it for a release worth noting, and always with a store migration: each browser keeps the newest
+version it ran (`walter.version`), and at start runs the migrations in `app/src/storage/migrations/` that are newer (its README says how to add one)
+(none on a first visit). Migrations must be safe to run twice.
+
 ## Data pipeline
 
 Scripts that turn the raw exports into GeoJSON or load them into PostGIS. Run them from the repo root with the

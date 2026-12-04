@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { APP_VERSION, BUILD_COMMIT, BUILD_DATE } from '../../storage/version'
 import { FEATURES } from '../shared/features'
 
 type Source = { name: string; url: string; what: string; photos?: boolean }
@@ -42,6 +43,20 @@ export function AboutDialog({ credits, onClose }: Props) {
             ×
           </button>
         </header>
+        <p className="about-version">
+          Version {APP_VERSION}
+          <span className="muted">
+            {' '}· built {new Date(BUILD_DATE).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {BUILD_COMMIT && (
+              <>
+                {' '}from{' '}
+                <a href={`https://github.com/dellambrogio/walter/commit/${BUILD_COMMIT}`} target="_blank" rel="noreferrer">
+                  {BUILD_COMMIT}
+                </a>
+              </>
+            )}
+          </span>
+        </p>
         <p>
           Developed by <strong>Michele Dell'Ambrogio</strong> and <strong>Isabella Flüeler</strong>.
         </p>
