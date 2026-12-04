@@ -45,6 +45,12 @@ export function AboutDialog({ credits, onClose }: Props) {
         <p>
           Developed by <strong>Michele Dell'Ambrogio</strong> and <strong>Isabella Flüeler</strong>.
         </p>
+        <p>
+          Source code on{' '}
+          <a href="https://github.com/dellambrogio/walter" target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        </p>
 
         <h3>Data providers</h3>
         <ul className="about-sources">

@@ -11,5 +11,9 @@
 
 ## Test cases
 
-- Every new feature gets manual test cases in `testcases/`: added to the area's file (a new file for a new
-  area), in the same form as the others (an id, what it needs, its steps, what should happen).
+- Add manual test cases in `testcases/` only for:
+  - a big new feature (a new capability, panel, layer group or flow), not for something small (a link, a
+    label, a tweak to an existing behaviour);
+  - a regression test after a bug is fixed, so it doesn't come back.
+- Add them to the area's file (a new file for a new area), in the same form as the others (an id, what it
+  needs, its steps, what should happen).
