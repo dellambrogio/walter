@@ -14,13 +14,15 @@ import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } fr
 import type { Connections } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
-import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
+import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
 import { matches, matchesMyHike, readParams, toExpression, writeParams, type Filters } from './search/filters'
 import { MapView, type StopWalk } from './map/MapView'
 import { FEATURES } from './shared/features'
+import { ModeSwitch } from './modes/ModeSwitch'
+import { fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -45,7 +47,13 @@ const pointsBox = (points: LonLat[]): BBox => {
 }
 
 function App() {
-  const [filters, setFilters] = useState<Filters>(() => readParams(LINK))
+  const [mode, setMode] = useState<Mode>(() => modeById(LINK.get('mode')) ?? loadMode())
+  // The levels each mode had this visit, to go back to them
+  const modeLevels = useRef<Record<string, Filters['levels']>>({})
+  const [filters, setFilters] = useState<Filters>(() => {
+    const f = readParams(LINK)
+    return { ...f, levels: fitToMode(mode, f.levels, []).levels }
+  })
   const [selected, setSelected] = useState<{ id: string; fly: boolean } | null>(() => {
     const id = LINK.get('stage')
     return id ? { id, fly: !LINK_CAMERA && !LINK.get('route') } : null
@@ -72,7 +80,10 @@ function App() {
     observer.observe(dock)
     return () => observer.disconnect()
   }, [])
-  const [layers, setLayers] = useState<LayerChoice>(() => readLayers(LINK) ?? loadLayers())
+  const [layers, setLayers] = useState<LayerChoice>(() => {
+    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? DEFAULT_LAYERS
+    return { ...choice, overlays: fitToMode(mode, [], choice.overlays).overlays }
+  })
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
@@ -103,13 +114,29 @@ function App() {
   const showWebcams = layers.overlays.includes('webcams')
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
-  const showMyHikes = FEATURES.myHikes && (layers.overlays.includes('my-hikes') || draft !== null)
-  const changeLayers = (choice: LayerChoice) => {
+  // What the mode allows, of what the build has
+  const canDraw = FEATURES.drawHike && isOn(mode, 'draw')
+  const canMyHikes = FEATURES.myHikes && isOn(mode, 'my-hikes')
+  const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
+  const changeLayers = (choice: LayerChoice, inMode = mode) => {
     setLayers(choice)
-    saveLayers(choice)
+    saveLayers(inMode.id, choice)
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
     if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
+  }
+
+  // Another mode: its own layers as last left (else these, less what it turns off) and its levels
+  const changeMode = (next: Mode) => {
+    if (next.id === mode.id) return
+    modeLevels.current[mode.id] = filters.levels
+    saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
+    setMode(next)
+    saveMode(next)
+    const choice = loadLayers(next.id) ?? layers
+    const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
+    setFilters({ ...filters, levels: fit.levels })
+    changeLayers({ ...choice, overlays: fit.overlays }, next)
   }
 
   useEffect(() => {
@@ -255,10 +282,11 @@ function App() {
     writeParams(filters, params)
     if (camera) writeCamera(camera, params)
     writeLayers(layers, params)
+    params.set('mode', mode.id)
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(window.history.state, '', url.current)
-  }, [selected, routeShown, filters, camera, layers])
+  }, [selected, routeShown, filters, camera, layers, mode])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones
   useEffect(() => {
     const rewrite = () => window.history.replaceState(window.history.state, '', url.current)
@@ -551,6 +579,7 @@ function App() {
         stopWalks={stopWalks}
         tripTrack={tripTrack}
       />
+      <ModeSwitch mode={mode} onMode={changeMode} />
       <FilterPanel
         filters={filters}
         onChange={setFilters}
@@ -615,13 +644,15 @@ function App() {
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
           onTrack={setTripTrack}
-          onCopy={FEATURES.myHikes ? copyStage : null}
+          onCopy={canMyHikes && isOn(mode, 'copy') ? copyStage : null}
+          photos={FEATURES.photos && isOn(mode, 'photos')}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
       {closure && !draft && !selected && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
       <LayerDock
+        mode={mode}
         value={layers}
         onChange={changeLayers}
         levels={filters.levels}
@@ -632,7 +663,7 @@ function App() {
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}
         drawing={drawing}
-        onDraw={FEATURES.drawHike ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
+        onDraw={canDraw ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

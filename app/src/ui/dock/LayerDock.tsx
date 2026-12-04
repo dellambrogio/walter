@@ -3,11 +3,13 @@ import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
 import { PLACES, type Glyph } from '../../layers/places'
+import type { Capability, DockStack, Mode, OverlayCapability, StackId } from '../modes/modes'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
 import { MonthCalendar } from './MonthCalendar'
 
 type Props = {
+  mode: Mode // decides the stacks, in order, and their tiles
   value: LayerChoice
   onChange: (value: LayerChoice) => void
   levels: Level[] // SchweizMobil hike levels drawn (and listed)
@@ -18,52 +20,55 @@ type Props = {
   onSettings: () => void // start station and your data
   onAbout: () => void // about Walter, its data and credits
   drawing: boolean // a hike is being drawn
-  onDraw?: () => void // starts or leaves drawing; no draw item without it
+  onDraw?: () => void // starts or leaves drawing; no draw tile without it
 }
 
-type Stack = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places'
-
-const HIKES = 'Hiking Switzerland Mobility'
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
-type Toggle = { id: string; label: string; icon: ReactNode }
+type Tile = { label: string; icon: ReactNode }
 
-// The overlays in the Services stack, one tile each
-const SERVICES: Toggle[] = [
-  { id: 'weather', label: 'Weather', icon: <SunIcon /> },
-  { id: 'stops', label: 'Public transport', icon: <BusIcon /> },
-  { id: 'lifts', label: 'Lifts', icon: <LiftIcon /> },
-  { id: 'carsharing', label: 'Car sharing', icon: <CarIcon /> },
-  { id: 'webcams', label: 'Webcams', icon: <WebcamIcon /> },
-  { id: 'huts', label: 'SAC huts', icon: <HutIcon /> },
-]
+// The overlays' tiles, in whichever stack the mode's layout puts them
+const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> = {
+  trails: { label: 'Trails', icon: <TrailIcon /> },
+  closures: { label: 'Closures & detours', icon: <ClosureIcon /> },
+  steep: { label: 'Slopes over 30°', icon: <SlopeIcon /> },
+  wildlife: { label: 'Wildlife areas', icon: <WildlifeIcon /> },
+  weather: { label: 'Weather', icon: <SunIcon /> },
+  stops: { label: 'Public transport', icon: <BusIcon /> },
+  lifts: { label: 'Lifts', icon: <LiftIcon /> },
+  carsharing: { label: 'Car sharing', icon: <CarIcon /> },
+  webcams: { label: 'Webcams', icon: <WebcamIcon /> },
+  huts: { label: 'SAC huts', icon: <HutIcon /> },
+  'my-hikes': { label: 'Show my hikes', icon: <PinIcon /> },
+  ...Object.fromEntries(PLACES.map((p) => [p.id, { label: p.label, icon: <GlyphIcon color={p.color} glyph={p.glyph} /> }])),
+} as Record<Exclude<OverlayCapability, 'relief'>, Tile>
+const isOverlay = (c: Capability): c is Exclude<OverlayCapability, 'relief'> => c in OVERLAY_TILES
 
-// The overlays in the Hiking trails stack (layers/trails.ts), one tile each
-const TRAILS: Toggle[] = [
-  { id: 'trails', label: 'Trails', icon: <TrailIcon /> },
-  { id: 'closures', label: 'Closures & detours', icon: <ClosureIcon /> },
-  { id: 'steep', label: 'Slopes over 30°', icon: <SlopeIcon /> },
-  { id: 'wildlife', label: 'Wildlife areas', icon: <WildlifeIcon /> },
-]
-const MINE = 'my-hikes' // the My Hikes overlay
+// Each stack's own name and icon (a mode's layout may rename one)
+const STACKS: Record<StackId, Tile> = {
+  day: { label: 'Hiking day', icon: null }, // its icon shows the day
+  base: { label: 'Base map', icon: <BaseMapIcon /> },
+  hikes: { label: 'Hiking Switzerland Mobility', icon: <HikerIcon /> },
+  trails: { label: 'Hiking trails', icon: <SignpostIcon /> },
+  mine: { label: 'My Hikes', icon: <MyHikesIcon /> },
+  services: { label: 'Services', icon: <ServicesIcon /> },
+  places: { label: 'Places', icon: <PlacesIcon /> },
+}
 
 /**
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
- * Base map, hikes and weather are stacks that open a popover of tiles above them; the rest toggle with one click.
+ * The mode lays it out: which stacks, in which order, each opening a popover of its tiles above it. The mode
+ * switcher is its own button (ModeSwitch); Settings and About come last.
  */
-export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout, drawing, onDraw }: Props) {
-  const [open, setOpen] = useState<Stack | null>(null)
+export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onSettings, onAbout, drawing, onDraw }: Props) {
+  const [open, setOpen] = useState<StackId | null>(null)
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
-  const trailsOn = TRAILS.filter((t) => value.overlays.includes(t.id))
-  const servicesOn = SERVICES.filter((t) => value.overlays.includes(t.id))
-  const placesOn = PLACES.filter((p) => value.overlays.includes(p.id))
-  const mineShown = FEATURES.myHikes && value.overlays.includes(MINE)
 
   useEffect(() => {
     if (!open) return
@@ -82,142 +87,103 @@ export function LayerDock({ value, onChange, levels, onLevels, weatherDates, wxD
     }
   }, [open])
 
-  const stack = (id: Stack) => () => setOpen(open === id ? null : id)
+  const stack = (id: StackId) => () => setOpen(open === id ? null : id)
+  const overlayTile = (id: Exclude<OverlayCapability, 'relief'>) => (
+    <TileButton key={id} checked={value.overlays.includes(id)} label={OVERLAY_TILES[id].label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, id) })}>
+      <span className="tile tile-icon">{OVERLAY_TILES[id].icon}</span>
+    </TileButton>
+  )
 
-  return (
-    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers" style={{ '--dock-icon': `${size}px` } as CSSProperties}>
-      <div className="dock-stack">
-        <DockItem label={wxDay ? `Hiking day: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === 'day'} onClick={stack('day')}>
+  // One stack of the layout: its icon, and its popover while open
+  const renderStack = ({ stack: id, label = STACKS[id].label, items }: DockStack) => {
+    let item: ReactNode
+    let body: ReactNode
+    let title = label
+    if (id === 'day') {
+      title = wxDay ? `${label} · ${longDay(wxDay)}` : label
+      item = (
+        <DockItem label={wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === id} onClick={stack(id)}>
           <CalendarIcon day={wxDay} />
         </DockItem>
-        {open === 'day' && (
-          <Popover title={wxDay ? `Hiking day · ${longDay(wxDay)}` : 'Hiking day'}>
-            <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
-          </Popover>
-        )}
-      </div>
-
-      <div className="dock-stack">
-        <DockItem label={`Base map: ${base.label}${relief ? " + relief" : ""}`} on expanded={open === 'base'} onClick={stack('base')}>
-          <BaseMapIcon />
+      )
+      body = <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
+    } else if (id === 'base') {
+      const withRelief = items.includes(RELIEF as Capability)
+      item = (
+        <DockItem label={`${label}: ${base.label}${withRelief && relief ? ' + relief' : ''}`} on expanded={open === id} onClick={stack(id)}>
+          {STACKS.base.icon}
         </DockItem>
-        {open === 'base' && (
-          <Popover title="Base map">
-            <div className="tiles" role="radiogroup" aria-label="Base map">
-              {BASE_MAPS.map((b) => (
-                <TileButton key={b.id} role="radio" checked={value.base === b.id} label={b.label} onClick={() => onChange({ ...value, base: b.id })}>
-                  <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
-                </TileButton>
-              ))}
-            </div>
+      )
+      body = (
+        <>
+          <div className="tiles" role="radiogroup" aria-label={label}>
+            {BASE_MAPS.map((b) => (
+              <TileButton key={b.id} role="radio" checked={value.base === b.id} label={b.label} onClick={() => onChange({ ...value, base: b.id })}>
+                <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
+              </TileButton>
+            ))}
+          </div>
+          {withRelief && (
             <div className="tiles">
               <TileButton checked={relief} label="Relief" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
                 <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
               </TileButton>
             </div>
-          </Popover>
-        )}
-      </div>
-
-      <div className="dock-stack">
-        <DockItem label={HIKES} on={levels.length > 0} expanded={open === 'hikes'} onClick={stack('hikes')}>
-          <HikerIcon />
+          )}
+        </>
+      )
+    } else {
+      const shown = LEVELS.filter((l) => items.includes(l.id))
+      const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'my-hikes' ? FEATURES.myHikes : true))
+      if (!tiles.length) return null
+      const onNames = [
+        ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
+        ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
+      ]
+      const busy = id === 'mine' && drawing
+      item = (
+        <DockItem label={busy ? `${label}: drawing` : onNames.length ? `${label}: ${onNames.join(', ')}` : label}
+          on={id === 'mine' || onNames.length > 0} dot={busy || onNames.length > 0} expanded={open === id} onClick={stack(id)}>
+          {STACKS[id].icon}
         </DockItem>
-        {open === 'hikes' && (
-          <Popover title={HIKES}>
-            <div className="tiles">
-              {LEVELS.map((l) => (
-                <TileButton key={l.id} checked={levels.includes(l.id)} label={l.short ?? l.label} onClick={() => onLevels(toggle(levels, l.id))}>
+      )
+      body = (
+        <div className="tiles">
+          {tiles.map((c) => {
+            const level = shown.find((l) => l.id === c)
+            if (level)
+              return (
+                <TileButton key={c} checked={levels.includes(level.id)} label={level.short ?? level.label} onClick={() => onLevels(toggle(levels, level.id))}>
                   <span className="tile tile-line">
                     <svg viewBox="0 0 48 48" aria-hidden="true">
-                      <path d="M6 38 C16 34 14 22 24 20 S36 14 42 8" fill="none" stroke={l.color} strokeWidth="5" strokeLinecap="round"
-                        strokeDasharray={l.dashed ? '6 6' : undefined} />
+                      <path d="M6 38 C16 34 14 22 24 20 S36 14 42 8" fill="none" stroke={level.color} strokeWidth="5" strokeLinecap="round"
+                        strokeDasharray={level.dashed ? '6 6' : undefined} />
                     </svg>
                   </span>
                 </TileButton>
-              ))}
-            </div>
-          </Popover>
-        )}
-      </div>
-
-      <div className="dock-stack">
-        <DockItem label={trailsOn.length ? `Hiking trails: ${trailsOn.map((t) => t.label).join(', ')}` : 'Hiking trails'} on={trailsOn.length > 0}
-          expanded={open === 'trails'} onClick={stack('trails')}>
-          <SignpostIcon />
-        </DockItem>
-        {open === 'trails' && (
-          <Popover title="Hiking trails">
-            <div className="tiles">
-              {TRAILS.map((t) => (
-                <TileButton key={t.id} checked={value.overlays.includes(t.id)} label={t.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, t.id) })}>
-                  <span className="tile tile-icon">{t.icon}</span>
+              )
+            if (c === 'draw')
+              return (
+                <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} onClick={() => { onDraw?.(); setOpen(null) }}>
+                  <span className="tile tile-icon"><DrawIcon /></span>
                 </TileButton>
-              ))}
-            </div>
-          </Popover>
-        )}
-      </div>
-      {(onDraw || FEATURES.myHikes) && (
-        <div className="dock-stack">
-          <DockItem label={drawing ? 'My Hikes: drawing' : 'My Hikes'} on dot={drawing || mineShown} expanded={open === 'mine'} onClick={stack('mine')}>
-            <MyHikesIcon />
-          </DockItem>
-          {open === 'mine' && (
-            <Popover title="My Hikes">
-              <div className="tiles">
-                {onDraw && (
-                  <TileButton label={drawing ? 'Stop drawing' : 'Draw new hike'} onClick={() => { onDraw(); setOpen(null) }}>
-                    <span className="tile tile-icon"><DrawIcon /></span>
-                  </TileButton>
-                )}
-                {FEATURES.myHikes && (
-                  <TileButton checked={mineShown} label="Show my hikes" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, MINE) })}>
-                    <span className="tile tile-icon"><PinIcon /></span>
-                  </TileButton>
-                )}
-              </div>
-            </Popover>
-          )}
+              )
+            return isOverlay(c) ? overlayTile(c) : null
+          })}
         </div>
-      )}
-      <div className="dock-stack">
-        <DockItem label={servicesOn.length ? `Services: ${servicesOn.map((t) => t.label).join(', ')}` : 'Services'} on={servicesOn.length > 0}
-          expanded={open === 'services'} onClick={stack('services')}>
-          <ServicesIcon />
-        </DockItem>
-        {open === 'services' && (
-          <Popover title="Services">
-            <div className="tiles">
-              {SERVICES.map((t) => (
-                <TileButton key={t.id} checked={value.overlays.includes(t.id)} label={t.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, t.id) })}>
-                  <span className="tile tile-icon">{t.icon}</span>
-                </TileButton>
-              ))}
-            </div>
-          </Popover>
-        )}
+      )
+    }
+    return (
+      <div className="dock-stack" key={id}>
+        {item}
+        {open === id && <Popover title={title}>{body}</Popover>}
       </div>
+    )
+  }
 
-      <div className="dock-stack">
-        <DockItem label={placesOn.length ? `Places: ${placesOn.map((p) => p.label).join(', ')}` : 'Places'} on={placesOn.length > 0}
-          expanded={open === 'places'} onClick={stack('places')}>
-          <PlacesIcon />
-        </DockItem>
-        {open === 'places' && (
-          <Popover title="Places">
-            <div className="tiles">
-              {PLACES.map((p) => (
-                <TileButton key={p.id} checked={value.overlays.includes(p.id)} label={p.label} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, p.id) })}>
-                  <span className="tile tile-icon">
-                    <GlyphIcon color={p.color} glyph={p.glyph} />
-                  </span>
-                </TileButton>
-              ))}
-            </div>
-          </Popover>
-        )}
-      </div>
+  return (
+    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers" style={{ '--dock-icon': `${size}px` } as CSSProperties}>
+      {mode.dock.map(renderStack)}
 
       <DockSeparator size={size} onSize={setSize} />
       <DockItem label="Settings: start station and your data" on dot={false} onClick={onSettings}>

@@ -28,7 +28,7 @@ a { color: inherit; }
   position: absolute;
   top: calc(12px + var(--safe-t));
   left: calc(12px + var(--safe-l));
-  bottom: calc(12px + var(--safe-b));
+  bottom: calc(12px + 40px + 10px + var(--safe-b)); /* stops above the mode switcher */
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -404,6 +404,22 @@ a { color: inherit; }
 /* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
 :root { --dock-h: 136px; }
 .map-dock { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); z-index: 3; }
+/* Mode switcher, bottom left (under the search drawer when it's open): a round button in the mode's colour that
+   pops the modes up above it */
+.mode-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
+.mode-button { box-sizing: border-box; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
+.mode-button:hover { transform: scale(1.08); }
+.mode-button.summer, .mode-choice.summer .mode-dot { background: #f0a81e; }
+.mode-button.winter, .mode-choice.winter .mode-dot { background: #3d8fd6; }
+.mode-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: mode-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes mode-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .mode-pop { animation: none; } .mode-button { transition: none; } }
+.mode-choice { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border: none; border-radius: 999px; background: none; font: inherit; font-size: 14px; color: var(--fg); white-space: nowrap; }
+.mode-choice:hover { background: var(--hover); }
+.mode-choice[aria-checked='true'] { font-weight: 700; }
+.mode-dot { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--fg-2); }
+.mode-choice[aria-checked='false'] .mode-dot { opacity: 0.55; }
+.mode-dot svg { width: 18px; height: 18px; }
 /* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
    each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
 .layer-dock { position: absolute; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
@@ -511,6 +527,7 @@ a { color: inherit; }
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
   /* the dock takes the full width: navigation and the scale bar ride above it */
   .map-dock { bottom: calc(72px + var(--safe-b)); }
+  .mode-switch { bottom: calc(72px + var(--safe-b)); }
   .layer-dock { gap: 2px; }
   .layer-dock { --dock-icon: 34px !important; } /* the size set on a wider screen doesn't apply */
   .dock-separator { width: 5px; cursor: default; pointer-events: none; } /* no resizing: the dock already fits the width */
@@ -518,7 +535,7 @@ a { color: inherit; }
   .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
   .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 0; max-width: 44px; width: auto; } /* share the dock's width: fits any phone */
   .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
-    .panel ~ .map-dock, .panel ~ .layer-dock { display: none; } /* the bottom sheet takes the full width */
+    .panel ~ .map-dock, .panel ~ .layer-dock, body:has(.panel) .mode-switch { display: none; } /* the bottom sheet takes the full width */
 }
 
 /* Drawing one of My Hikes: waypoints on the map, the My Hikes panel in the stage panel's place */

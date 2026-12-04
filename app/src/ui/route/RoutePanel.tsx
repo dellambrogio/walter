@@ -11,7 +11,6 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos } from './StagePhotos'
-import { FEATURES } from '../shared/features'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 
 type Props = {
@@ -30,9 +29,10 @@ type Props = {
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
+  photos: boolean // the stage's photos (off in some modes)
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy, photos }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -62,7 +62,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} photos={photos} />}
     </aside>
   )
 }
@@ -80,7 +80,8 @@ function Details({
   onPhotoPoint,
   onTrack,
   onCopy,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy'> & { stage: StageDetail }) {
+  photos,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy' | 'photos'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -176,7 +177,7 @@ function Details({
         />
       )}
 
-      {FEATURES.photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
+      {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
 
       <div className="actions">
         <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />

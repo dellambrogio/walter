@@ -60,8 +60,9 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
 export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails'], terrain: false }
 
-// Remembered per browser (a viewer convenience, so localStorage is enough)
-const KEY = 'walter.layers'
+// Remembered per browser (a viewer convenience, so localStorage is enough), one choice per mode (ui/modes): summer's
+// under the key used before there were modes
+const key = (mode: string) => (mode === 'summer' ? 'walter.layers' : `walter.layers.${mode}`)
 
 /** A layer choice from storage or a link, with unknown base maps and overlays dropped; null if unusable */
 export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | null {
@@ -73,19 +74,18 @@ export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | nul
   }
 }
 
-export function loadLayers(): LayerChoice {
+/** The mode's saved choice; null when there is none */
+export function loadLayers(mode: string): LayerChoice | null {
   try {
-    const saved = cleanLayers(JSON.parse(localStorage.getItem(KEY) ?? 'null') as LayerChoice | null)
-    if (saved) return saved
+    return cleanLayers(JSON.parse(localStorage.getItem(key(mode)) ?? 'null') as LayerChoice | null)
   } catch {
-    // storage blocked or corrupt: use the defaults
+    return null // storage blocked or corrupt
   }
-  return DEFAULT_LAYERS
 }
 
-export function saveLayers(choice: LayerChoice): void {
+export function saveLayers(mode: string, choice: LayerChoice): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(choice))
+    localStorage.setItem(key(mode), JSON.stringify(choice))
   } catch {
     // storage blocked: the choice just isn't remembered
   }

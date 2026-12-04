@@ -3,8 +3,10 @@
 - [ ] Google Analytics
 - [ ] Too many layers: a way to turn capabilities on and off from the UI, some sort of settings
 - [ ] Your own dock: add folders, move them around, add items to a folder, rename a folder, delete a folder…
-- [ ] Modes: summer mode, winter mode. The mode decides which layers and capabilities are on, and the dock
-  changes with it
+- [ ] Modes (e.g. summer, winter). A mode is:
+  - a name
+  - which capabilities are on and which are off
+  - the layout of the dock
 - [x] Copy a SchweizMobil stage to My Hikes: routed along the stage's line on the hiking trails (refused when the
   stage is mostly off them), `routeAlongTrails`
 - [x] Places from OpenStreetMap, a new dock group: mountain huts, drinking water, viewpoints, picnic & fire,
