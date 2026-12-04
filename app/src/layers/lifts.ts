@@ -10,7 +10,8 @@ import type { LiftCollection, LiftFeature, LiftKind, LiftProperties } from '../d
 import { TERRAIN } from '../basemap/basemaps'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { STAGES_BOTTOM, stageAt } from './stages'
+import { stageAt } from './stages'
+import { addLayer } from '../ui/map/layerOrder'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -52,7 +53,7 @@ export function addLifts(ctx: LayerContext, { hikingDay }: { hikingDay: () => st
       },
     },
   ]
-  layers.forEach((layer) => map.addLayer(layer, STAGES_BOTTOM))
+  layers.forEach((layer) => addLayer(map, layer))
   const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(ctx, ['lifts-hit', STATIONS], (f) => liftTooltip(f.properties as LiftProperties), {
     cursor: 'pointer',

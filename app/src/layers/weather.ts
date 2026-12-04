@@ -7,6 +7,7 @@ import { SKIES, sky, summary, temp, type Sky } from '../data_providers/meteoswis
 import { EMPTY, INK, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { drawSky } from './weatherSymbols'
+import { addLayer } from '../ui/map/layerOrder'
 
 export const WEATHER: Overlay = { id: 'weather', label: 'Weather', minzoom: 0, opacity: 1, attribution: 'Weather: MeteoSwiss' }
 
@@ -16,7 +17,7 @@ export function addWeather(ctx: LayerContext) {
   const { map } = ctx
   for (const s of SKIES) map.addImage(`sky-${s}`, drawSky(s, 40, 2), { pixelRatio: 2 })
   map.addSource(ID, { type: 'geojson', data: EMPTY })
-  map.addLayer({
+  addLayer(map, {
     id: ID,
     type: 'symbol',
     source: ID,

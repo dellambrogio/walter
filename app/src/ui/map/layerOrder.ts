@@ -1,0 +1,91 @@
+// The order of the map's layers, bottom to top: the one place that decides what is drawn over what. MapLibre has no
+// z-index: a layer's place is set when it's added, before another layer. Every layer of ours is added with
+// addLayer() below, which puts it under the next layer of this list already on the map, so the order holds
+// whatever order the layers are added in. Move a line here to move a layer on the map.
+
+import type maplibregl from 'maplibre-gl'
+
+/** Stands for the base map's labels (place names, peaks, roads: its symbol layers, in its own order) */
+export const LABELS = 'base-map-labels'
+
+export const LAYER_ORDER = [
+  // (under everything: the base map's fills and lines, in its own order)
+  // Raster base maps (one shown at a time; they hide the vector base map)
+  'base-color',
+  'base-grey',
+  'base-aerial',
+  // geo.admin.ch overlays (the relief moves under the base map while it's on: MapView.tsx)
+  'overlay-relief',
+  'overlay-trails',
+  'overlay-closures',
+  'overlay-steep',
+  'overlay-wildlife',
+  'overlay-stops',
+  // The picked public transport trip
+  'trip-casing',
+  'trip',
+  'trip-bus',
+  'trip-walk',
+  'trip-change',
+  // Lifts
+  'lifts-casing',
+  'lifts',
+  'lifts-hit',
+  'lift-stations',
+  // Car sharing
+  'carsharing',
+  'carsharing-car',
+  // Webcams, SAC huts, places from OpenStreetMap
+  'webcams',
+  'huts',
+  'place-mountainhuts',
+  'place-water',
+  'place-viewpoints',
+  'place-picnic',
+  'place-shelters',
+  // SchweizMobil stages: the whole route's halo, the lines, the selected one, the hit target
+  'route-halo',
+  'stages-casing',
+  'stages',
+  'stages-dashed',
+  'selected-casing',
+  'selected',
+  'stages-hit',
+  // My Hikes: above the stages (and its hike wins a click there: layers/stages.ts)
+  'my-hikes-casing',
+  'my-hikes',
+  'my-hikes-hit',
+  // The base map's labels
+  LABELS,
+  // The hike being drawn and the walks from the stops to its ends
+  'stop-walks',
+  'draft-casing',
+  'draft',
+  // Weather symbols
+  'weather',
+] as const
+
+const ours = new Set<string>(LAYER_ORDER)
+
+/** The layer a layer goes under: the next of LAYER_ORDER on the map (the base map's first label for LABELS), or
+ *  undefined for the top. */
+export function beforeId(map: maplibregl.Map, id: string): string | undefined {
+  const at = LAYER_ORDER.indexOf(id as (typeof LAYER_ORDER)[number])
+  if (at < 0 || id === LABELS) throw new Error(`Layer ${id} is not in LAYER_ORDER (ui/map/layerOrder.ts)`)
+  const style = map.getStyle().layers
+  for (const next of LAYER_ORDER.slice(at + 1)) {
+    if (next === LABELS) {
+      const label = style.find((l) => l.type === 'symbol' && !ours.has(l.id))?.id
+      if (label) return label
+    } else if (map.getLayer(next)) return next
+  }
+  return undefined
+}
+
+/** Adds one of our layers at its place in LAYER_ORDER */
+export function addLayer(map: maplibregl.Map, layer: maplibregl.AddLayerObject) {
+  map.addLayer(layer, beforeId(map, layer.id))
+}
+
+/** Puts a layer back at its place in LAYER_ORDER (after it was moved) */
+export const moveToPlace = (map: maplibregl.Map, id: string) => map.moveLayer(id, beforeId(map, id))

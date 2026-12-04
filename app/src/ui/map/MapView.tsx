@@ -17,12 +17,13 @@ import type { HutCollection, PlaceCollection, PlaceKind, PlacePick } from '../..
 import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
-import { OVERLAYS, addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
+import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import { addTrip, setTrip } from '../../layers/trip'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
+import { addLayer, moveToPlace } from './layerOrder'
 
 export type { StopWalk }
 
@@ -124,8 +125,7 @@ export function MapView(props: Props) {
     map.on('load', () => {
       const style = map.getStyle().layers
       styleLayers.current = style.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type }))
-      const beforeLabels = style.find((l) => l.type === 'symbol')?.id
-      // Raster base maps, then overlays, all hidden until chosen; the stage lines go on top of them
+      // Every layer of ours goes in at its place in layerOrder.ts; the raster base maps and overlays are hidden until chosen
       for (const base of BASE_MAPS) {
         if (!base.tiles) continue
         map.addSource(`base-${base.id}`, {
@@ -136,10 +136,7 @@ export function MapView(props: Props) {
           maxzoom: base.maxzoom,
           attribution: '© swisstopo',
         })
-        map.addLayer(
-          { id: `base-${base.id}`, type: 'raster', source: `base-${base.id}`, layout: { visibility: 'none' } },
-          beforeLabels,
-        )
+        addLayer(map, { id: `base-${base.id}`, type: 'raster', source: `base-${base.id}`, layout: { visibility: 'none' } })
       }
       // 3D terrain, switched on with the layers widget; everything else drapes onto it
       map.addSource('terrain', {
@@ -150,8 +147,7 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      // The layers, bottom to top (the trip, lifts, car sharing, webcams, SAC huts, places and My Hikes slot in under the stages)
-      const ctx: LayerContext = { map, popup, drawing: () => drawingRef.current, beforeLabels }
+      const ctx: LayerContext = { map, popup, drawing: () => drawingRef.current }
       addTileOverlays(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
@@ -203,9 +199,7 @@ export function MapView(props: Props) {
     const bottom = map.getStyle().layers[0]?.id
     if (relief && bottom && bottom !== `overlay-${RELIEF}`) map.moveLayer(`overlay-${RELIEF}`, bottom)
     if (!relief) {
-      // Back to its place among the overlays, above the base maps
-      const after = OVERLAYS.slice(OVERLAYS.findIndex((o) => o.id === RELIEF) + 1).find((o) => o.tiles)
-      map.moveLayer(`overlay-${RELIEF}`, after ? `overlay-${after.id}` : undefined)
+      moveToPlace(map, `overlay-${RELIEF}`) // back to its place among the overlays, above the base maps
     }
     for (const b of BASE_MAPS) if (b.tiles) map.setPaintProperty(`base-${b.id}`, 'raster-opacity', relief ? 0.5 : 1)
     // The vector base map: its fills and lines (labels stay opaque)

@@ -1,5 +1,6 @@
-// My Hikes (kept in this browser): magenta dashed lines; click one to open it. While a hike is
-// drawn: its line on top of everything, and the walks from the nearest stops to its ends.
+// My Hikes (kept in this browser): magenta dashed lines above the SchweizMobil stages (ui/map/layerOrder.ts);
+// click one to open it. While a hike is drawn: its line on top of everything, and the walks from the nearest stops
+// to its ends.
 
 import maplibregl from 'maplibre-gl'
 import { formatHours } from '../ui/shared/format'
@@ -7,14 +8,15 @@ import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../storage/myHikes'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { STAGES_BOTTOM, stageAt } from './stages'
+import { MY_HIKES_HIT } from './stages'
+import { addLayer } from '../ui/map/layerOrder'
 
 export const MY_HIKES: Overlay = { id: 'my-hikes', label: 'My Hikes', minzoom: 0, opacity: 1 }
 export const MY_HIKES_COLOR = '#a8329b' // magenta: apart from the level hues
 
 const SOURCE = 'my-hikes'
 const LAYERS = ['my-hikes-casing', 'my-hikes', 'my-hikes-hit']
-const HIT = 'my-hikes-hit'
+const HIT = MY_HIKES_HIT
 const DRAFT = 'draft'
 const STOP_WALKS = 'stop-walks'
 
@@ -30,10 +32,10 @@ export function addMyHikes(ctx: LayerContext, events: { onOpen: (id: number) => 
     { ...line, id: 'my-hikes', paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 3.5, 'line-dasharray': [2, 1] } },
     { ...line, id: HIT, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 12 } },
   ]
-  layers.forEach((layer) => map.addLayer(layer, STAGES_BOTTOM))
+  layers.forEach((layer) => addLayer(map, layer))
   // The hike being drawn and its stop walks: on top of everything
   map.addSource(STOP_WALKS, { type: 'geojson', data: EMPTY })
-  map.addLayer({
+  addLayer(map, {
     id: STOP_WALKS,
     type: 'line',
     source: STOP_WALKS,
@@ -41,16 +43,16 @@ export function addMyHikes(ctx: LayerContext, events: { onOpen: (id: number) => 
     paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 2, 'line-dasharray': [1, 2] },
   })
   map.addSource(DRAFT, { type: 'geojson', data: EMPTY })
-  map.addLayer({ id: 'draft-casing', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 8 } })
-  map.addLayer({ id: 'draft', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 4.5 } })
+  addLayer(map, { id: 'draft-casing', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 8 } })
+  addLayer(map, { id: 'draft', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 4.5 } })
 
-  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: (e) => drawing() || !!stageAt(map, e.point) })
+  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: () => drawing() })
   map.on('click', (e) => {
     // Drawing: a click adds a waypoint
     if (drawing()) return events.onAddWaypoint([e.lngLat.lng, e.lngLat.lat])
-    // Otherwise one of My Hikes opens, unless a stage is there too (stages.ts selects it)
+    // Otherwise one of My Hikes opens, also where a stage is under it (stages.ts leaves it be)
     const hike = map.queryRenderedFeatures(e.point, { layers: [HIT] })[0]
-    if (!hike || stageAt(map, e.point)) return
+    if (!hike) return
     popup.remove()
     events.onOpen(Number(hike.properties.id))
   })

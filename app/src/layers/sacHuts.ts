@@ -5,7 +5,8 @@ import type maplibregl from 'maplibre-gl'
 import type { HutCollection, HutProperties } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { STAGES_BOTTOM, stageAt } from './stages'
+import { stageAt } from './stages'
+import { addLayer } from '../ui/map/layerOrder'
 
 export const SAC_HUTS: Overlay = { id: 'huts', label: 'SAC huts', minzoom: 0, opacity: 1 }
 
@@ -19,21 +20,18 @@ export function addSacHuts(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   map.addImage(IMAGE, hutImage(), { pixelRatio: 2 })
-  map.addLayer(
-    {
-      id: LAYER,
-      type: 'symbol',
-      source: SOURCE,
-      layout: {
-        ...HIDDEN,
-        'icon-image': IMAGE,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.9, 12, 1.3],
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
-      },
+  addLayer(map, {
+    id: LAYER,
+    type: 'symbol',
+    source: SOURCE,
+    layout: {
+      ...HIDDEN,
+      'icon-image': IMAGE,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.9, 12, 1.3],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
     },
-    STAGES_BOTTOM,
-  )
+  })
   const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as HutProperties), { cursor: 'pointer', skip })
   map.on('click', LAYER, (e) => {

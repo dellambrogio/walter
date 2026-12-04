@@ -7,8 +7,6 @@ export type LayerContext = {
   map: maplibregl.Map
   popup: maplibregl.Popup
   drawing: () => boolean
-  /** The first label layer of the base map: our lines go under the place names */
-  beforeLabels: string | undefined
 }
 
 export const INK = '#0b0b0b'

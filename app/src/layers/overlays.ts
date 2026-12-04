@@ -14,6 +14,7 @@ import { STOPS } from './stops'
 import { TRAIL_OVERLAYS } from './trails'
 import { WEATHER } from './weather'
 import { WEBCAMS } from './webcams'
+import { addLayer } from '../ui/map/layerOrder'
 
 // An overlay is either raster map tiles, or (no tiles) one of our own data layers
 export type Overlay = {
@@ -31,7 +32,7 @@ const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, mi
 export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, ...TRAIL_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER]
 
 /** The tile overlays (relief, the trails group, stops), hidden until chosen, under the base map's labels */
-export function addTileOverlays({ map, beforeLabels }: LayerContext) {
+export function addTileOverlays({ map }: LayerContext) {
   for (const overlay of OVERLAYS) {
     if (!overlay.tiles) continue
     map.addSource(`overlay-${overlay.id}`, {
@@ -41,17 +42,14 @@ export function addTileOverlays({ map, beforeLabels }: LayerContext) {
       bounds: SWISS_BOUNDS,
       attribution: overlay.attribution ?? '© swisstopo',
     })
-    map.addLayer(
-      {
-        id: `overlay-${overlay.id}`,
-        type: 'raster',
-        source: `overlay-${overlay.id}`,
-        minzoom: overlay.minzoom,
-        layout: { visibility: 'none' },
-        paint: { 'raster-opacity': overlay.opacity },
-      },
-      beforeLabels,
-    )
+    addLayer(map, {
+      id: `overlay-${overlay.id}`,
+      type: 'raster',
+      source: `overlay-${overlay.id}`,
+      minzoom: overlay.minzoom,
+      layout: { visibility: 'none' },
+      paint: { 'raster-opacity': overlay.opacity },
+    })
   }
 }
 

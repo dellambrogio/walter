@@ -6,7 +6,8 @@ import type maplibregl from 'maplibre-gl'
 import type { PlaceCollection, PlaceKind, PlacePick, PlaceProperties } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { STAGES_BOTTOM, stageAt } from './stages'
+import { stageAt } from './stages'
+import { addLayer } from '../ui/map/layerOrder'
 
 /** A white glyph in a 24×24 box: `fill` paths in white, `cut` paths in the place's colour, then `over` in white */
 export type Glyph = { fill: string[]; cut?: string[]; over?: string[] }
@@ -68,22 +69,19 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
     const id = layerId(place.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
     map.addImage(id, dotImage(place), { pixelRatio: 2 })
-    map.addLayer(
-      {
-        id,
-        type: 'symbol',
-        source: id,
-        minzoom: place.minzoom,
-        layout: {
-          ...HIDDEN,
-          'icon-image': id,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2],
-          'icon-allow-overlap': true,
-          'icon-ignore-placement': true,
-        },
+    addLayer(map, {
+      id,
+      type: 'symbol',
+      source: id,
+      minzoom: place.minzoom,
+      layout: {
+        ...HIDDEN,
+        'icon-image': id,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
       },
-      STAGES_BOTTOM,
-    )
+    })
     const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
     hoverTooltip(ctx, [id], (f) => tooltip(place, f.properties as PlaceProperties), { cursor: 'pointer', skip })
     map.on('click', id, (e) => {

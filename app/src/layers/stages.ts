@@ -8,6 +8,7 @@ import { formatHours } from '../ui/shared/format'
 import { STAGE_TILES } from '../data_providers/swissmobility/api'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, tip, type LayerContext } from './common'
+import { addLayer } from '../ui/map/layerOrder'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
@@ -16,6 +17,8 @@ const SOURCE = 'stages'
 const SOURCE_LAYER = 'sm_stage' // table name, kept as the layer name by martin-cp
 /** The lowest stage layer: the other overlays go under it, so the stages stay clickable */
 export const STAGES_BOTTOM = 'route-halo'
+/** My Hikes' hit layer (myHikes.ts): its lines lie above the stages and win a click or a hover */
+export const MY_HIKES_HIT = 'my-hikes-hit'
 const HIT = 'stages-hit'
 const isDashed: ExpressionSpecification = ['in', ['get', 'level'], ['literal', DASHED]]
 const solid: ExpressionSpecification = ['!', isDashed]
@@ -46,7 +49,7 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
 }
 
 export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void }) {
-  const { map, popup, drawing, beforeLabels } = ctx
+  const { map, popup, drawing } = ctx
   map.addSource(SOURCE, {
     type: 'vector',
     url: `pmtiles://${new URL(STAGE_TILES, window.location.href).href}`,
@@ -101,7 +104,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     // Invisible, wider than the lines: the hit target for hover and click
     { ...line, id: HIT, layout: round, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } },
   ]
-  layers.forEach((layer) => map.addLayer(layer, beforeLabels))
+  layers.forEach((layer) => addLayer(map, layer))
 
   // Hover: highlight + tooltip (route, from → to, distance, time)
   let hoverId: string | null = null
@@ -115,7 +118,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     // Touch: a tap is a mousemove too, but the tooltip would stay stuck over the map; the tapped stage's panel says it all
     if (!matchMedia('(hover: hover)').matches) return
     const feature = topFeature(e.features)
-    if (!feature) return
+    if (!feature || myHikeAt(map, e.point)) return setHover(null) // one of My Hikes is on top: its tooltip shows
     map.getCanvas().style.cursor = 'pointer'
     setHover(String(feature.id))
     popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties)).addTo(map)
@@ -126,7 +129,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     popup.remove()
   })
   map.on('click', (e) => {
-    if (drawing()) return
+    if (drawing() || myHikeAt(map, e.point)) return // one of My Hikes is on top: it opens (myHikes.ts)
     const feature = stageAt(map, e.point)
     if (!feature && ownFeatureAt(map, e.point)) return
     events.onSelect(feature ? String(feature.id) : null)
@@ -137,11 +140,17 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
  *  opens it (myHikes.ts), a webcam its panel (webcams.ts), an SAC hut its website (sacHuts.ts), a car sharing
  *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts) */
 export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
-  const own = ['my-hikes-hit', 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
+  const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
     .concat(map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('place-')))
     .filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
   return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0
 }
+
+/** Whether one of My Hikes (shown) is under a point */
+export const myHikeAt = (map: maplibregl.Map, point: PointLike) =>
+  !!map.getLayer(MY_HIKES_HIT) &&
+  map.getLayoutProperty(MY_HIKES_HIT, 'visibility') !== 'none' &&
+  map.queryRenderedFeatures(point, { layers: [MY_HIKES_HIT] }).length > 0
 
 /** The stage under a point, if any: other layers' tooltips give way to it */
 export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map.queryRenderedFeatures(point, { layers: [HIT] }))

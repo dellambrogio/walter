@@ -1,0 +1,63 @@
+import type maplibregl from 'maplibre-gl'
+import { describe, expect, it } from 'vitest'
+import { BASE_MAPS } from '../../basemap/basemaps'
+import { OVERLAYS } from '../../layers/overlays'
+import { PLACES } from '../../layers/places'
+import { addLayer, LABELS, LAYER_ORDER, moveToPlace } from './layerOrder'
+
+/** Just enough of a MapLibre map: a style of layers, added and moved before others */
+function fakeMap(style: { id: string; type: string }[]) {
+  const layers = [...style]
+  const insert = (layer: { id: string; type: string }, before?: string) => {
+    const at = before ? layers.findIndex((l) => l.id === before) : layers.length
+    layers.splice(at < 0 ? layers.length : at, 0, layer)
+  }
+  const map = {
+    getStyle: () => ({ layers }),
+    getLayer: (id: string) => layers.find((l) => l.id === id),
+    addLayer: (layer: { id: string; type: string }, before?: string) => insert(layer, before),
+    moveLayer: (id: string, before?: string) => {
+      const [layer] = layers.splice(layers.findIndex((l) => l.id === id), 1)
+      insert(layer, before)
+    },
+  }
+  return { map: map as unknown as maplibregl.Map, ids: () => layers.map((l) => l.id) }
+}
+const baseMap = () => fakeMap([{ id: 'background', type: 'background' }, { id: 'roads', type: 'line' }, { id: 'peaks', type: 'symbol' }, { id: 'towns', type: 'symbol' }])
+const line = (id: string) => ({ id, type: 'line', source: 's' }) as maplibregl.AddLayerObject
+
+describe('layer order', () => {
+  it('lists every raster base map, overlay and place', () => {
+    const ids = [
+      ...BASE_MAPS.filter((b) => b.tiles).map((b) => `base-${b.id}`),
+      ...OVERLAYS.filter((o) => o.tiles).map((o) => `overlay-${o.id}`),
+      ...PLACES.map((p) => `place-${p.id}`),
+    ]
+    expect(ids.filter((id) => !(LAYER_ORDER as readonly string[]).includes(id))).toEqual([])
+  })
+
+  it('puts My Hikes above the stages, under the labels, and the drawn hike above the labels', () => {
+    const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
+    expect(at('my-hikes-casing')).toBeGreaterThan(at('stages-hit'))
+    expect(at(LABELS)).toBeGreaterThan(at('my-hikes-hit'))
+    expect(at('draft')).toBeGreaterThan(at(LABELS))
+  })
+
+  it('places each layer by the list, whatever order they are added in', () => {
+    const { map, ids } = baseMap()
+    for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'lifts']) addLayer(map, line(id))
+    expect(ids()).toEqual(['background', 'roads', 'trip', 'lifts', 'stages', 'my-hikes', 'peaks', 'towns', 'draft', 'weather'])
+  })
+
+  it('moves a layer back to its place', () => {
+    const { map, ids } = baseMap()
+    for (const id of ['overlay-relief', 'overlay-trails', 'stages']) addLayer(map, line(id))
+    map.moveLayer('overlay-relief', 'background')
+    moveToPlace(map, 'overlay-relief')
+    expect(ids()).toEqual(['background', 'roads', 'overlay-relief', 'overlay-trails', 'stages', 'peaks', 'towns'])
+  })
+
+  it('refuses a layer that is not in the list', () => {
+    expect(() => addLayer(baseMap().map, line('mystery'))).toThrow('Layer mystery is not in LAYER_ORDER')
+  })
+})

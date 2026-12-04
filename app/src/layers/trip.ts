@@ -6,7 +6,7 @@
 import type maplibregl from 'maplibre-gl'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import { EMPTY, ROUND, hoverTooltip, setData, tip, type LayerContext } from './common'
-import { STAGES_BOTTOM } from './stages'
+import { addLayer } from '../ui/map/layerOrder'
 
 type Props = Partial<TrackProps>
 
@@ -47,7 +47,7 @@ export function addTrip(ctx: LayerContext) {
       paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': TRIP_COLOR, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'map' },
     },
   ]
-  layers.forEach((layer) => map.addLayer(layer, STAGES_BOTTOM))
+  layers.forEach((layer) => addLayer(map, layer))
   const way = (p: Props) => (p.way === 'back' ? 'The way back' : 'The way there')
   hoverTooltip(ctx, ['trip', 'trip-bus'], (f) => {
     const p = f.properties as Props
