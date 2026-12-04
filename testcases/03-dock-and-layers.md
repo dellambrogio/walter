@@ -79,10 +79,18 @@ usual size; the size is remembered. On a touch screen the separator doesn't resi
 **Expected:** **Draw new hike** and **Show my hikes**; while drawing the first reads **Stop drawing** and the
 icon's tip `My Hikes: drawing`. Details in 05.
 
-### DL-13 Settings and About
+### DL-13 App menu
 1. Click the ☰ icon at the end of the dock.
-2. Click **Settings**, close; open ☰ again and click **About**.
+2. Click **Settings**, close; open ☰ again and click **About**; then ☰ → **Modes**.
 
-**Expected:** ☰ opens a popover titled "Settings and About" with the two tiles; each closes the popover. Settings
-opens (06); About shows the developers, the data providers and the credits of the
-layers on now.
+**Expected:** ☰ opens a popover titled "App menu" with three tiles, Modes, Settings and About; each closes the
+popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
+now; Modes opens the Modes dialog (09).
+
+### DL-14 My Hikes folder in Summer and Winter (regression: custom modes)
+1. In Summer, look at the My Hikes icon with **Show my hikes** off; start drawing a hike.
+2. Switch to Winter; look at the My Hikes icon with Show my hikes off.
+
+**Expected:** in both modes the My Hikes icon is never greyed out; in Summer it carries the dot while drawing
+(tip `My Hikes: drawing`). The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
+Terrain.

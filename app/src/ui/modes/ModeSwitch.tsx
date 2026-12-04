@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { MODES, type Mode } from './modes'
+import type { Mode } from './modes'
 
-type Props = { mode: Mode; onMode: (mode: Mode) => void }
+type Props = { modes: Mode[]; mode: Mode; onMode: (mode: Mode) => void } // modes: the built-in ones, then the visitor's own
 
 /** The mode switcher, bottom left: a round button in the current mode's colour, popping up the modes above it. */
-export function ModeSwitch({ mode, onMode }: Props) {
+export function ModeSwitch({ modes, mode, onMode }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -25,13 +25,13 @@ export function ModeSwitch({ mode, onMode }: Props) {
     }
   }, [open])
 
-  if (MODES.length < 2) return null
+  if (modes.length < 2) return null
   return (
     <div className="mode-switch" ref={ref}>
       {open && (
         <div className="mode-pop" role="radiogroup" aria-label="Mode">
-          {MODES.map((m) => (
-            <button key={m.id} role="radio" aria-checked={m.id === mode.id} className={`mode-choice ${m.id}`}
+          {modes.map((m) => (
+            <button key={m.id} role="radio" aria-checked={m.id === mode.id} className={`mode-choice ${modeClass(m)}`}
               onClick={() => { onMode(m); setOpen(false) }}>
               <span className="mode-dot"><ModeIcon id={m.id} /></span>
               {m.name}
@@ -39,13 +39,16 @@ export function ModeSwitch({ mode, onMode }: Props) {
           ))}
         </div>
       )}
-      <button className={`mode-button ${mode.id}`} aria-label={`Mode: ${mode.name}`} title={`${mode.name} mode: change`} aria-expanded={open}
+      <button className={`mode-button ${modeClass(mode)}`} aria-label={`Mode: ${mode.name}`} title={`${mode.name} mode: change`} aria-expanded={open}
         onClick={() => setOpen(!open)}>
         <ModeIcon id={mode.id} />
       </button>
     </div>
   )
 }
+
+/** Its colour: summer's, winter's, or the one all custom modes share */
+const modeClass = (m: Mode) => (m.custom ? 'custom' : m.id)
 
 /** A sun for summer, a snowflake for winter, a dot for any other mode */
 function ModeIcon({ id }: { id: string }) {

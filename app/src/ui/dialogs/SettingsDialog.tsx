@@ -11,11 +11,12 @@ type Props = {
   onMyHikesChanged: () => void // after an import or delete
   myHikes: boolean // show the My Hikes export/import
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
+  onModesCleared: () => void // Delete my data: your own modes go too
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onModesCleared, onClose }: Props) {
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
@@ -70,13 +71,14 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     }
   }
   const forget = async () => {
-    if (!window.confirm('Delete My Hikes, your settings and cached photos from this browser?')) return
+    if (!window.confirm('Delete My Hikes, your settings, your own modes and cached photos from this browser?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
     choose(null)
     saveLunch(null)
     setLunch(loadLunch())
     onWeekday(null)
     setWeekday(null)
+    onModesCleared()
     onMyHikesChanged()
     setMessage('Deleted.')
   }

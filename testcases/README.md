@@ -13,6 +13,7 @@ deep links and data providers; these cover what only shows in the page.
 | [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break, My Hikes import/export, Delete my data; About |
 | [07-links-and-navigation.md](07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
 | [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
+| [09-modes.md](09-modes.md) | Modes: your own, copied from Summer or Winter; their folders, items, drag and drop |
 
 ## Setup
 
@@ -20,7 +21,7 @@ deep links and data providers; these cover what only shows in the page.
 - Desktop: a current Chrome or Firefox, window at least 1280 × 800.
 - Phone: Android Chrome and iOS Safari, or the browser's device mode (360 × 740) for a first pass.
 - A fresh profile, or Settings → Delete my data, unless a case says otherwise.
-- Some cases need a start station (dock → ☰ → Settings → Start station, e.g. Bern) or a hiking day (dock → calendar).
+- Some cases need a start station (dock → ☰ App menu → Settings → Start station, e.g. Bern) or a hiking day (dock → calendar).
 
 ## Run by AI
 

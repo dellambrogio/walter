@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { OVERLAYS } from '../../layers/overlays'
-import { CAPABILITIES, fitToMode, isOn, MODES, OVERLAY_CAPABILITIES } from './modes'
+import {
+  addFolder, BUILT_IN, CAPABILITIES, cleanMode, copyMode, deleteFolder, fitToMode, isOn, moveFolder, moveItem, nameProblem, offItems,
+  OVERLAY_CAPABILITIES, removeItem, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Mode,
+} from './modes'
 
-const summer = MODES.find((m) => m.id === 'summer')!
-const winter = MODES.find((m) => m.id === 'winter')!
+const summer = BUILT_IN.find((m) => m.id === 'summer')!
+const winter = BUILT_IN.find((m) => m.id === 'winter')!
 
 describe('modes', () => {
   it('turns on only known capabilities, and has each stack once', () => {
-    for (const mode of MODES) {
+    for (const mode of BUILT_IN) {
       expect(mode.capabilities.filter((c) => !CAPABILITIES.includes(c))).toEqual([])
       const stacks = mode.dock.map((s) => s.stack)
       expect(new Set(stacks).size).toBe(stacks.length)
@@ -17,7 +20,7 @@ describe('modes', () => {
   })
 
   it('has a tile in the dock for every overlay it turns on', () => {
-    for (const mode of MODES) {
+    for (const mode of BUILT_IN) {
       const inDock = mode.dock.flatMap((s) => s.items)
       expect(OVERLAY_CAPABILITIES.filter((c) => isOn(mode, c) && !inDock.includes(c))).toEqual([])
     }
@@ -38,5 +41,99 @@ describe('modes', () => {
     expect(fitToMode(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
     expect(fitToMode(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local'])
     expect(fitToMode(summer, [], []).levels).toEqual([]) // none chosen stays none
+  })
+})
+
+const stacks = (m: Mode) => m.dock.map((s) => s.stack)
+const holding = (m: Mode, stack: string) => m.dock.find((s) => s.stack === stack)!.items
+
+describe('custom modes', () => {
+  const mine = copyMode(summer, BUILT_IN)
+
+  it('copies a mode under a new name and id', () => {
+    expect(mine.name).toBe('Summer copy')
+    expect(mine.id).toMatch(/^c-/)
+    expect(mine.custom).toBe(true)
+    expect(mine.capabilities).toEqual(summer.capabilities)
+    expect(copyMode(summer, [...BUILT_IN, mine]).name).toBe('Summer copy 2')
+    mine.dock[2].items.push('snowshoe')
+    expect(summer.dock[2].items).not.toContain('snowshoe') // a deep copy
+    mine.dock[2].items.pop()
+  })
+
+  it('checks names', () => {
+    expect(validName('  Ticino ', BUILT_IN)).toBe('Ticino')
+    expect(validName('summer', BUILT_IN)).toBeNull()
+    expect(validName('Summer', BUILT_IN, 'summer')).toBe('Summer') // its own
+    expect(validName('   ', BUILT_IN)).toBeNull()
+    expect(validName('x'.repeat(31), BUILT_IN)).toBeNull()
+    expect(nameProblem('WINTER', BUILT_IN)).toBe('Another mode has this name')
+    expect(nameProblem('', BUILT_IN)).toBe('A name is needed')
+  })
+
+  it('adds, renames, moves and deletes folders', () => {
+    let m = addFolder(mine)
+    const id = m.dock.at(-1)!.stack
+    expect(stackLabel(m.dock.at(-1)!)).toBe('New folder')
+    m = setFolderIcon(renameFolder(m, id, ' Favourites '), id, 'heart')
+    expect(stackLabel(m.dock.at(-1)!)).toBe('Favourites')
+    expect(stackIcon(m.dock.at(-1)!)).toBe('heart')
+    expect(stackIcon(m.dock[0])).toBe('day') // a built-in stack's own
+    m = moveFolder(m, m.dock.length - 1, 0)
+    expect(stacks(m)[0]).toBe(id)
+    m = moveItem(m, 'webcams', id)
+    m = deleteFolder(m, id)
+    expect(stacks(m)).not.toContain(id)
+    expect(isOn(m, 'webcams')).toBe(false) // what it held is off
+    expect(deleteFolder(m, 'day')).toBe(m) // the hiking day and base map stay
+    expect(deleteFolder(m, 'base')).toBe(m)
+  })
+
+  it('moves items, and turns them on and off with the folders', () => {
+    let m = moveItem(mine, 'huts', 'places', 0)
+    expect(holding(m, 'places')[0]).toBe('huts')
+    expect(holding(m, 'services')).not.toContain('huts')
+    m = moveItem(m, 'huts', 'places', 2) // within its folder
+    expect(holding(m, 'places').indexOf('huts')).toBe(2)
+    m = removeItem(m, 'carsharing')
+    expect(isOn(m, 'carsharing')).toBe(false)
+    expect(offItems(m)).toContain('carsharing')
+    m = moveItem(m, 'snowshoe', 'hikes')
+    expect(isOn(m, 'snowshoe')).toBe(true)
+    expect(moveItem(m, 'webcams', 'day')).toBe(m) // nothing into the hiking day or the base map
+    expect(moveItem(m, 'relief', 'places')).toBe(m)
+    expect(moveItem(m, 'copy', 'places')).toBe(m) // a switch, not a tile
+  })
+
+  it('switches relief and the actions', () => {
+    let m = setRelief(mine, false)
+    expect(isOn(m, 'relief')).toBe(false)
+    m = setAction(setRelief(m, true), 'copy', false)
+    expect(isOn(m, 'relief')).toBe(true)
+    expect(isOn(m, 'copy')).toBe(false)
+    expect(isOn(m, 'photos')).toBe(true)
+    expect(isOn(moveItem(m, 'webcams', 'places'), 'copy')).toBe(false) // an edit keeps the switches
+  })
+
+  it('suggests the usual folder for an item turned on again', () => {
+    expect(suggestFolder(mine, 'carsharing')).toBe('services')
+    expect(suggestFolder(mine, 'snowshoe')).toBe('hikes') // winter's
+    expect(suggestFolder(deleteFolder(mine, 'services'), 'carsharing')).toBe('hikes') // the first folder
+  })
+
+  it('reads stored modes safely', () => {
+    expect(cleanMode(JSON.parse(JSON.stringify(mine)))).toEqual(mine)
+    expect(cleanMode(null)).toBeNull()
+    expect(cleanMode({ id: 'summer', name: 'Summer', dock: [] })).toBeNull() // not a custom id
+    expect(cleanMode({ id: 'c-1', name: ' ', dock: [] })).toBeNull()
+    const m = cleanMode({
+      id: 'c-1', name: 'Odd', capabilities: ['copy', 'teleport'],
+      dock: [{ stack: 'f-1', icon: 'unicorn', items: ['webcams', 'teleport', 'relief', 'webcams'] }, { stack: 'f-2', items: ['webcams'] }, 'junk'],
+    })!
+    expect(stacks(m)).toEqual(['day', 'base', 'f-1', 'f-2'])
+    expect(holding(m, 'f-1')).toEqual(['webcams'])
+    expect(holding(m, 'f-2')).toEqual([])
+    expect(m.dock[2].icon).toBeUndefined()
+    expect(m.capabilities.sort()).toEqual(['copy', 'webcams'])
   })
 })

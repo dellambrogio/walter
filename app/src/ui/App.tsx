@@ -23,7 +23,9 @@ import { matches, matchesMyHike, readParams, toExpression, writeParams, type Fil
 import { MapView, type StopWalk } from './map/MapView'
 import { FEATURES } from './shared/features'
 import { ModeSwitch } from './modes/ModeSwitch'
-import { fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
+import { allModes, DEFAULT_MODE, fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
+import { clearCustomModes, deleteCustomModeData, loadCustomModes, saveCustomModes } from './modes/customModes'
+import { ModesDialog } from './dialogs/ModesDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -48,7 +50,10 @@ const pointsBox = (points: LonLat[]): BBox => {
 }
 
 function App() {
-  const [mode, setMode] = useState<Mode>(() => modeById(LINK.get('mode')) ?? loadMode())
+  const [customModes, setCustomModes] = useState<Mode[]>(loadCustomModes) // the visitor's own, made in the Modes dialog
+  const modes = allModes(customModes)
+  // A link's mode, if this browser has it; else the one last used here
+  const [mode, setMode] = useState<Mode>(() => modeById(LINK.get('mode'), modes) ?? loadMode(modes))
   // The levels each mode had this visit, to go back to them
   const modeLevels = useRef<Record<string, Filters['levels']>>({})
   const [filters, setFilters] = useState<Filters>(() => {
@@ -89,6 +94,7 @@ function App() {
     return { ...choice, overlays: fitToMode(mode, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [modesOpen, setModesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
@@ -131,16 +137,39 @@ function App() {
   }
 
   // Another mode: its own layers as last left (else these, less what it turns off) and its levels
-  const changeMode = (next: Mode) => {
+  const changeMode = (next: Mode, leaving: 'keep' | 'deleted' = 'keep') => {
     if (next.id === mode.id) return
     modeLevels.current[mode.id] = filters.levels
-    saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
+    if (leaving === 'keep') saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setMode(next)
     saveMode(next)
     const choice = loadLayers(next.id) ?? layers
     const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)
+  }
+
+  // The custom modes changed in the Modes dialog: saved; the current one, if edited, applied at once (what it turns
+  // off dropped from the map), and if deleted, left for summer
+  const changeModes = (next: Mode[]) => {
+    const gone = customModes.filter((m) => !next.some((n) => n.id === m.id))
+    gone.forEach((m) => deleteCustomModeData(m.id))
+    saveCustomModes(next)
+    setCustomModes(next)
+    const edited = next.find((m) => m.id === mode.id)
+    if (gone.some((m) => m.id === mode.id)) changeMode(DEFAULT_MODE, 'deleted')
+    else if (edited && edited !== mode) {
+      setMode(edited)
+      const fit = fitToMode(edited, filters.levels, layers.overlays)
+      setFilters((f) => ({ ...f, levels: fit.levels }))
+      changeLayers({ ...layers, overlays: fit.overlays }, edited)
+    }
+  }
+  // Delete my data: the custom modes too
+  const forgetModes = () => {
+    clearCustomModes()
+    setCustomModes([])
+    if (mode.custom) changeMode(DEFAULT_MODE, 'deleted')
   }
 
   // The usual hiking weekday: saved, and the hiking day moved to the next one
@@ -589,7 +618,7 @@ function App() {
         stopWalks={stopWalks}
         tripTrack={tripTrack}
       />
-      <ModeSwitch mode={mode} onMode={changeMode} />
+      <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
       <FilterPanel
         filters={filters}
         onChange={setFilters}
@@ -670,6 +699,7 @@ function App() {
         weatherDates={weather?.dates ?? null}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
+        onModes={() => setModesOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}
         drawing={drawing}
@@ -687,8 +717,9 @@ function App() {
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
-          onClose={() => setSettingsOpen(false)} />
+          onModesCleared={forgetModes} onClose={() => setSettingsOpen(false)} />
       )}
+      {modesOpen && <ModesDialog modes={modes} current={mode} onChange={changeModes} onClose={() => setModesOpen(false)} />}
     </>
   )
 }

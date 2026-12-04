@@ -412,6 +412,7 @@ a { color: inherit; }
 .mode-button:hover { transform: scale(1.08); }
 .mode-button.summer, .mode-choice.summer .mode-dot { background: #f0a81e; }
 .mode-button.winter, .mode-choice.winter .mode-dot { background: #3d8fd6; }
+.mode-button.custom, .mode-choice.custom .mode-dot { background: #8a5cc2; }
 .mode-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: mode-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes mode-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .mode-pop { animation: none; } .mode-button { transition: none; } }
@@ -632,6 +633,48 @@ button.danger { color: var(--err); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: 13px; }
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .settings-message { margin-top: 10px; color: var(--fg-2); }
+
+/* Modes dialog: the list of modes, and the editor of your own */
+.dialog.modes { width: min(520px, calc(100vw - 24px)); }
+.dialog.modes header { gap: 6px; }
+.dialog.modes header h2 { flex: 1; }
+.dialog .back { width: 36px; height: 36px; margin: -6px 0 -6px -8px; padding: 0; border: none; border-radius: 50%; font-size: 24px; line-height: 1; }
+.modes-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.modes-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--fg-2); }
+.modes-dot.summer { background: #f0a81e; }
+.modes-dot.winter { background: #3d8fd6; }
+.modes-dot.custom { background: #8a5cc2; }
+.modes-name-field { margin-top: 12px; }
+.modes-name-field input, .modes-folder-name input { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
+input[aria-invalid='true'] { border-color: var(--err); }
+.modes-error { font-size: 12px; color: var(--err); }
+.modes-folder { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.modes-folder.over { outline: 2px dashed #8a5cc2; outline-offset: 1px; }
+.modes-folder-head { display: flex; align-items: center; gap: 6px; cursor: grab; }
+.modes-folder-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.modes-grip { color: var(--muted); cursor: grab; user-select: none; }
+.modes-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; }
+.modes-icon .dock-icon, .modes-icon svg { width: 26px; height: 26px; }
+.modes-icon[role='radio'][aria-checked='true'] { outline: 2px solid var(--fg); border-radius: 8px; }
+.modes-picker { position: relative; display: inline-flex; }
+.modes-icons { position: absolute; z-index: 1; top: calc(100% + 4px); left: 0; display: flex; flex-wrap: wrap; gap: 4px; width: 170px; padding: 6px; border-radius: 10px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); }
+.modes-buttons { display: flex; align-items: center; gap: 4px; flex: none; }
+.modes-buttons button { min-width: 28px; padding: 2px 6px; }
+.modes-buttons select { max-width: 110px; font: inherit; font-size: 12px; }
+.modes-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; }
+.modes-items li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px; font-size: 13px; cursor: grab; }
+.modes-items li:hover { background: var(--hover); }
+.modes-items.over, .modes-items li.over, .settings-hint.over, .modes-empty.over { background: rgba(138, 92, 194, 0.14); }
+.modes-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modes-items .modes-icon, .modes-items .modes-icon svg, .modes-items .modes-icon .dock-icon { width: 22px; height: 22px; }
+.modes-empty { padding: 4px; border-radius: 6px; }
+.modes-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.modes-add { align-self: flex-start; }
+@media (pointer: coarse) {
+  .modes-buttons button { min-width: 36px; min-height: 36px; }
+  .modes-buttons select { min-height: 36px; }
+  .modes-grip { display: none; }
+}
 .danger { color: var(--err); }
 .station-hint { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-left: 3px solid #3d5a80; border-radius: 6px; background: var(--hover); }
 .station-hint h3 { margin: 0 0 4px; }

@@ -1,0 +1,35 @@
+// What each tile in the dock is called and looks like; the Modes editor lists them the same way.
+
+import type { ReactNode } from 'react'
+import { PLACES } from '../../layers/places'
+import type { Capability, OverlayCapability } from '../modes/modes'
+import { LEVELS } from '../shared/levels'
+import { BusIcon, CarIcon, ClosureIcon, DrawIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
+
+export type Tile = { label: string; icon: ReactNode }
+
+// The overlays' tiles, in whichever stack the mode's layout puts them
+export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> = {
+  trails: { label: 'Trails', icon: <TrailIcon /> },
+  closures: { label: 'Closures & detours', icon: <ClosureIcon /> },
+  steep: { label: 'Slopes over 30°', icon: <SlopeIcon /> },
+  wildlife: { label: 'Wildlife areas', icon: <WildlifeIcon /> },
+  weather: { label: 'Weather', icon: <SunIcon /> },
+  stops: { label: 'Public transport', icon: <BusIcon /> },
+  lifts: { label: 'Lifts', icon: <LiftIcon /> },
+  carsharing: { label: 'Car sharing', icon: <CarIcon /> },
+  webcams: { label: 'Webcams', icon: <WebcamIcon /> },
+  huts: { label: 'SAC huts', icon: <HutIcon /> },
+  'my-hikes': { label: 'Show my hikes', icon: <PinIcon /> },
+  ...Object.fromEntries(PLACES.map((p) => [p.id, { label: p.label, icon: <GlyphIcon color={p.color} glyph={p.glyph} /> }])),
+} as Record<Exclude<OverlayCapability, 'relief'>, Tile>
+export const isOverlay = (c: Capability): c is Exclude<OverlayCapability, 'relief'> => c in OVERLAY_TILES
+
+/** What a folder item is called and looks like, as in its dock tile */
+export function itemTile(c: Capability): Tile {
+  const level = LEVELS.find((l) => l.id === c)
+  if (level) return { label: level.label, icon: <LevelLine color={level.color} dashed={level.dashed} /> }
+  if (c === 'draw') return { label: 'Draw new hike', icon: <DrawIcon /> }
+  if (isOverlay(c)) return OVERLAY_TILES[c]
+  return { label: c, icon: null }
+}

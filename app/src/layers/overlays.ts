@@ -90,3 +90,12 @@ export function saveLayers(mode: string, choice: LayerChoice): void {
     // storage blocked: the choice just isn't remembered
   }
 }
+
+/** The mode's saved choice forgotten (a custom mode deleted) */
+export function removeLayers(mode: string): void {
+  try {
+    localStorage.removeItem(key(mode))
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}

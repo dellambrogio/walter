@@ -1,6 +1,7 @@
-// Modes: summer, winter. A mode is a name, the capabilities it turns on (everything else is off: not in the dock,
-// not on the map, not offered in the panels), and the layout of the dock: its stacks, in order, and what each holds.
-// Add a mode by adding one here; the dock's mode switcher lists them all.
+// Modes: summer, winter (built in), and the visitor's own (custom, made in the Modes dialog, kept in this browser:
+// customModes.ts). A mode is a name, the capabilities it turns on (everything else is off: not in the dock, not on
+// the map, not offered in the panels), and the layout of the dock: its folders ("stacks"), in order, and what each
+// holds. Add a built-in mode by adding one here; the dock's mode switcher lists them all.
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
@@ -22,12 +23,32 @@ export type OverlayCapability = (typeof OVERLAY_CAPABILITIES)[number]
 export type Capability = Level | OverlayCapability | (typeof ACTION_CAPABILITIES)[number]
 export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), ...OVERLAY_CAPABILITIES, ...ACTION_CAPABILITIES]
 
-// The dock: stacks of tiles. The hiking day and the base map are always there, wherever the layout puts them.
-export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places'
-export type DockStack = { stack: StackId; label?: string; items: Capability[] } // label: instead of the stack's own
+// The dock: stacks of tiles (folders). The hiking day and the base map are always there, wherever the layout puts
+// them; the base map holds relief only, the hiking day nothing.
+export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places' // the built-in stacks
+export const FIXED_STACKS = ['day', 'base'] as const
+export const FOLDER_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places', 'folder', 'star', 'heart', 'flag'] as const
+export type FolderIcon = (typeof FOLDER_ICONS)[number]
+// stack: its id (a built-in one, or f-… for a folder made in the editor); label and icon: instead of the stack's own
+export type DockStack = { stack: string; label?: string; icon?: FolderIcon; items: Capability[] }
 export type DockLayout = DockStack[]
 
-export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout }
+export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true }
+
+// Each built-in stack's own name and icon
+const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
+  day: { label: 'Hiking day', icon: 'day' },
+  base: { label: 'Base map', icon: 'base' },
+  hikes: { label: 'Hiking Switzerland Mobility', icon: 'hikes' },
+  trails: { label: 'Hiking trails', icon: 'trails' },
+  mine: { label: 'My Hikes', icon: 'mine' },
+  services: { label: 'Services', icon: 'services' },
+  places: { label: 'Places', icon: 'places' },
+}
+const builtInStack = (id: string): { label: string; icon: FolderIcon } | undefined => STACK_DEFAULTS[id as StackId]
+export const stackLabel = (s: DockStack) => s.label ?? builtInStack(s.stack)?.label ?? 'Folder'
+export const stackIcon = (s: DockStack): FolderIcon => s.icon ?? builtInStack(s.stack)?.icon ?? 'folder'
+export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
 const SUMMER_DOCK: DockLayout = [
   { stack: 'day', items: [] },
@@ -52,14 +73,16 @@ const WINTER_DOCK: DockLayout = [
 /** A mode's capabilities: what its dock holds, and the actions it allows */
 const withDock = (dock: DockLayout, actions: Capability[]) => [...dock.flatMap((s) => s.items), ...actions]
 
-export const MODES: Mode[] = [
+export const BUILT_IN: Mode[] = [
   { id: 'summer', name: 'Summer', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
   { id: 'winter', name: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']) },
 ]
-export const DEFAULT_MODE = MODES[0]
+export const DEFAULT_MODE = BUILT_IN[0]
 
-export const modeById = (id: string | null) => MODES.find((m) => m.id === id) ?? null
+/** Every mode: the built-in ones, then the visitor's own */
+export const allModes = (custom: Mode[]) => [...BUILT_IN, ...custom]
+export const modeById = (id: string | null, modes: Mode[] = BUILT_IN) => modes.find((m) => m.id === id) ?? null
 export const isOn = (mode: Mode, capability: Capability) => mode.capabilities.includes(capability)
 
 /** The levels and overlays chosen, with those the mode turns off dropped. Overlays that aren't capabilities (none
@@ -76,9 +99,9 @@ export function fitToMode(mode: Mode, levels: Level[], overlays: string[]): { le
 // Remembered per browser, like the layers; a link's mode=winter wins
 const KEY = 'walter.mode'
 
-export function loadMode(): Mode {
+export function loadMode(modes: Mode[] = BUILT_IN): Mode {
   try {
-    return modeById(localStorage.getItem(KEY)) ?? DEFAULT_MODE
+    return modeById(localStorage.getItem(KEY), modes) ?? DEFAULT_MODE
   } catch {
     return DEFAULT_MODE // storage blocked
   }
@@ -90,4 +113,138 @@ export function saveMode(mode: Mode): void {
   } catch {
     // storage blocked: the mode just isn't remembered
   }
+}
+
+// Editing a custom mode. Each edit returns a new mode, its capabilities worked out again from its folders (and the
+// action switches), so the dock and the capabilities never disagree.
+
+/** The actions with a switch of their own in the editor, not a tile in the dock */
+export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
+export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
+/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike */
+export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => c !== 'relief' && !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
+
+const recompute = (mode: Mode, dock: DockLayout, actions = SWITCH_ACTIONS.filter((a) => isOn(mode, a))): Mode => ({
+  ...mode,
+  dock,
+  capabilities: withDock(dock, actions),
+})
+const randomId = () => Math.random().toString(36).slice(2, 10)
+const NAME_MAX = 30
+
+/** The name trimmed, or null when it's empty, too long, or another mode's (case ignored) */
+export function validName(name: string, modes: Mode[], self?: string): string | null {
+  const trimmed = name.trim()
+  if (!trimmed || trimmed.length > NAME_MAX) return null
+  return modes.some((m) => m.id !== self && m.name.toLowerCase() === trimmed.toLowerCase()) ? null : trimmed
+}
+/** Why a name can't be used, or null when it can */
+export function nameProblem(name: string, modes: Mode[], self?: string): string | null {
+  const trimmed = name.trim()
+  if (!trimmed) return 'A name is needed'
+  if (trimmed.length > NAME_MAX) return `At most ${NAME_MAX} characters`
+  return validName(name, modes, self) ? null : 'Another mode has this name'
+}
+
+/** A new custom mode, the same as this one, named "<name> copy" (or "copy 2", …) */
+export function copyMode(mode: Mode, modes: Mode[]): Mode {
+  let name = `${mode.name} copy`.slice(0, NAME_MAX)
+  for (let n = 2; !validName(name, modes); n++) name = `${mode.name} copy ${n}`
+  return { id: `c-${randomId()}`, name, custom: true, capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
+}
+
+export const renameMode = (mode: Mode, name: string): Mode => ({ ...mode, name: name.trim() })
+
+const mapStack = (mode: Mode, stack: string, f: (s: DockStack) => DockStack) => mode.dock.map((s) => (s.stack === stack ? f(s) : s))
+
+/** A new empty folder at the end */
+export function addFolder(mode: Mode): Mode {
+  return recompute(mode, [...mode.dock, { stack: `f-${randomId()}`, label: 'New folder', icon: 'folder', items: [] }])
+}
+export const renameFolder = (mode: Mode, stack: string, label: string): Mode => ({ ...mode, dock: mapStack(mode, stack, (s) => ({ ...s, label: label.trim() })) })
+export const setFolderIcon = (mode: Mode, stack: string, icon: FolderIcon): Mode => ({ ...mode, dock: mapStack(mode, stack, (s) => ({ ...s, icon })) })
+export const validFolderName = (label: string) => { const t = label.trim(); return t.length > 0 && t.length <= NAME_MAX }
+
+/** The folder at `from` moved to `to` (indexes in the dock, clamped) */
+export function moveFolder(mode: Mode, from: number, to: number): Mode {
+  if (from < 0 || from >= mode.dock.length) return mode
+  const dock = [...mode.dock]
+  const [moved] = dock.splice(from, 1)
+  dock.splice(Math.max(0, Math.min(to, dock.length)), 0, moved)
+  return { ...mode, dock }
+}
+
+/** The folder gone, what it held now off. The hiking day and the base map stay. */
+export function deleteFolder(mode: Mode, stack: string): Mode {
+  if (isFixed(stack)) return mode
+  return recompute(mode, mode.dock.filter((s) => s.stack !== stack))
+}
+
+/** The item put in a folder at `index` (the end when left out), taken out of wherever it was, so turned on.
+ *  Only what a folder can hold, and never into the hiking day or the base map. */
+export function moveItem(mode: Mode, item: Capability, stack: string, index?: number): Mode {
+  if (!FOLDER_ITEMS.includes(item) || isFixed(stack) || !mode.dock.some((s) => s.stack === stack)) return mode
+  const dock = mode.dock.map((s) => ({ ...s, items: s.items.filter((c) => c !== item) }))
+  const target = dock.find((s) => s.stack === stack)!
+  const at = index === undefined ? target.items.length : Math.max(0, Math.min(index, target.items.length))
+  target.items.splice(at, 0, item)
+  return recompute(mode, dock)
+}
+
+/** The item out of its folder: off */
+export const removeItem = (mode: Mode, item: Capability): Mode =>
+  recompute(mode, mode.dock.map((s) => (s.items.includes(item) ? { ...s, items: s.items.filter((c) => c !== item) } : s)))
+
+/** Relief on or off, in the base map */
+export const setRelief = (mode: Mode, on: boolean): Mode =>
+  recompute(mode, mapStack(mode, 'base', (s) => ({ ...s, items: on ? ['relief'] : [] })))
+
+/** Copy to My Hikes or the photos, on or off */
+export function setAction(mode: Mode, action: SwitchAction, on: boolean): Mode {
+  const actions = SWITCH_ACTIONS.filter((a) => (a === action ? on : isOn(mode, a)))
+  return recompute(mode, mode.dock, actions)
+}
+
+/** What no folder holds: off in this mode */
+export const offItems = (mode: Mode) => FOLDER_ITEMS.filter((c) => !mode.dock.some((s) => s.items.includes(c)))
+
+/** Where to put an item turned on again: its folder in summer (or winter), if this mode has it, else the first
+ *  folder that can hold it; null when there is none */
+export function suggestFolder(mode: Mode, item: Capability): string | null {
+  const own = BUILT_IN.map((m) => m.dock.find((s) => s.items.includes(item))?.stack).find((id) => id && mode.dock.some((s) => s.stack === id))
+  return own ?? mode.dock.find((s) => !isFixed(s.stack))?.stack ?? null
+}
+
+/** A custom mode as read from storage, made safe: unknown capabilities dropped, each item in one folder only, the
+ *  hiking day and the base map added back if missing; null when it can't be used at all. */
+export function cleanMode(raw: unknown): Mode | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Partial<Mode>
+  if (typeof r.id !== 'string' || !r.id.startsWith('c-') || typeof r.name !== 'string' || !r.name.trim() || !Array.isArray(r.dock)) return null
+  const seenStacks = new Set<string>()
+  const seenItems = new Set<Capability>()
+  const dock: DockLayout = []
+  for (const s of r.dock as unknown[]) {
+    if (!s || typeof s !== 'object') continue
+    const { stack, label, icon, items } = s as Partial<DockStack>
+    if (typeof stack !== 'string' || seenStacks.has(stack) || !Array.isArray(items)) continue
+    seenStacks.add(stack)
+    const allowed = stack === 'base' ? ['relief'] : stack === 'day' ? [] : FOLDER_ITEMS
+    const kept: Capability[] = []
+    for (const c of items as Capability[]) {
+      if (!allowed.includes(c) || seenItems.has(c)) continue
+      seenItems.add(c)
+      kept.push(c)
+    }
+    dock.push({
+      stack,
+      ...(typeof label === 'string' && label.trim() ? { label: label.trim().slice(0, NAME_MAX) } : {}),
+      ...(FOLDER_ICONS.includes(icon as FolderIcon) ? { icon } : {}),
+      items: kept,
+    })
+  }
+  if (!seenStacks.has('day')) dock.unshift({ stack: 'day', items: [] })
+  if (!seenStacks.has('base')) dock.splice(1, 0, { stack: 'base', items: [] })
+  const actions = SWITCH_ACTIONS.filter((a) => Array.isArray(r.capabilities) && r.capabilities.includes(a))
+  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, dock, capabilities: withDock(dock, actions) }
 }
