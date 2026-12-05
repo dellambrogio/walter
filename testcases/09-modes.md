@@ -108,3 +108,14 @@ have their own colours, so a colour turns them into their nearest glyph: Places 
 SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with the grid marked. Step 2 brings the
 original Services icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
 nothing on is only faded, its colour still showing).
+
+### MO-15 Winter's base map
+**Needs:** a private window (no layers kept for any mode yet).
+1. Switch to **Winter** with the mode switcher (bottom left).
+2. Pick **Grey** in the base map stack, switch to Summer, then back to Winter.
+3. In Modes, **Copy** Winter and switch to the copy.
+
+**Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
+snowshoe and winter trails; the base map stack says "Winter"), Summer is still on Light;
+step 2 keeps Grey for Winter and Light for Summer; step 3 starts the copy on the winter map. A link with
+`mode=winter&base=…` opens on the link's base map.

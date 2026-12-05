@@ -1,5 +1,6 @@
-// Base maps: the map always underneath everything (swisstopo light, national, grey, aerial; relief
-// shading on top of them), and the 3D terrain they are draped on
+// Base maps: the map always underneath everything (swisstopo light, national, winter, grey, aerial; relief
+// shading on top of them), and the 3D terrain they are draped on. Light and winter are vector maps (the map's own
+// style, and a second style drawn in the same map: vectorStyle.ts), the others raster tiles.
 
 // swisstopo WMTS answers 400 for tiles far outside Switzerland: sources stay within this (WGS84)
 export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.48, 48.23]
@@ -10,8 +11,10 @@ export const wmts = (layer: string, format: 'jpeg' | 'png') =>
 export type BaseMap = {
   id: string
   label: string
-  // Raster base maps are drawn over the (hidden) vector map; without tiles the vector map itself shows
+  // Raster base maps are drawn over the (hidden) vector map; without tiles the vector map itself shows: the light
+  // one, or the swisstopo vector style given here
   tiles?: string
+  style?: string
   maxzoom?: number
   keepLabels?: boolean // show the vector map's place names on top (aerial)
   preview: string // one tile (Reichenbach im Kandertal) for the base map's icon in the layers widget
@@ -29,6 +32,13 @@ export const BASE_MAPS: BaseMap[] = [
     tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
     maxzoom: 19,
     preview: preview('ch.swisstopo.pixelkarte-farbe'),
+  },
+  {
+    id: 'winter',
+    label: 'Winter',
+    style: 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.basemap-winter.vt/style.json',
+    // Its icon: the raster winter map, the same look printed
+    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
   },
   {
     id: 'grey',

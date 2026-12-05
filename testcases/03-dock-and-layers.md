@@ -23,11 +23,12 @@ not the stage panel.
 forecasts and plans use that day; the URL carries it.
 
 ### DL-04 Base map and relief
-1. Pick each of Light, National, Grey, Aerial.
+1. Pick each of Light, National, Winter, Grey, Aerial.
 2. Toggle **Relief**.
 
 **Expected:** the map changes with each; only one base map is checked; relief shades the terrain on top; the
-choice survives a reload.
+choice survives a reload. Winter is a vector map like Light: labels and icons stay sharp when zooming, the trails go
+under its labels, and nothing of Light shows through it (nor of Winter under Aerial, which keeps Light's labels).
 
 ### DL-05 Hiking Switzerland Mobility levels
 1. Untick **Regional** in the hikes popover.

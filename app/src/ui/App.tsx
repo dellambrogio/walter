@@ -93,7 +93,7 @@ function App() {
     return () => observer.disconnect()
   }, [])
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? DEFAULT_LAYERS
+    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? { ...DEFAULT_LAYERS, base: mode.baseMap ?? DEFAULT_LAYERS.base }
     return { ...choice, overlays: fitToMode(mode, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -146,14 +146,14 @@ function App() {
     if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
   }
 
-  // Another mode: its own layers as last left (else these, less what it turns off) and its levels
+  // Another mode: its own layers as last left (else these on its own base map, less what it turns off) and its levels
   const changeMode = (next: Mode, leaving: 'keep' | 'deleted' = 'keep') => {
     if (next.id === mode.id) return
     modeLevels.current[mode.id] = filters.levels
     if (leaving === 'keep') saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setMode(next)
     saveMode(next)
-    const choice = loadLayers(next.id) ?? layers
+    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base }
     const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)

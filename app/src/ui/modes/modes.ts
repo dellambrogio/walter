@@ -6,6 +6,7 @@
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
 import { isGallery, parseGallery, galleryIcon, type ColorId, type GalleryIcon, type GlyphId } from './gallery'
+import { BASE_MAPS } from '../../basemap/basemaps'
 
 // What a mode can turn on or off
 export const OVERLAY_CAPABILITIES = [
@@ -49,8 +50,9 @@ const OLD_ICONS: Record<string, GalleryIcon> = { folder: NEW_FOLDER_ICON, star: 
 export type DockStack = { stack: string; label?: string; icon?: FolderIcon; items: Capability[] }
 export type DockLayout = DockStack[]
 
-// icon: a custom mode's, from the gallery (summer and winter have their own sun and snowflake)
-export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon }
+// icon: a custom mode's, from the gallery (summer and winter have their own sun and snowflake). baseMap: the base map
+// (basemap/basemaps.ts) the mode starts with, until a choice is kept for it (layers/overlays.ts); else the default's
+export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string }
 
 // Each built-in stack's own name and icon
 const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
@@ -93,7 +95,7 @@ const withDock = (dock: DockLayout, actions: Capability[]) => [...dock.flatMap((
 export const BUILT_IN: Mode[] = [
   { id: 'summer', name: 'Summer', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
-  { id: 'winter', name: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']) },
+  { id: 'winter', name: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter' },
 ]
 export const DEFAULT_MODE = BUILT_IN[0]
 
@@ -167,7 +169,7 @@ export function nameProblem(name: string, modes: Mode[], self?: string): string 
 export function copyMode(mode: Mode, modes: Mode[]): Mode {
   let name = `${mode.name} copy`.slice(0, NAME_MAX)
   for (let n = 2; !validName(name, modes); n++) name = `${mode.name} copy ${n}`
-  return { id: `c-${randomId()}`, name, custom: true, icon: modeIcon(mode), capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
+  return { id: `c-${randomId()}`, name, custom: true, icon: modeIcon(mode), ...(mode.baseMap ? { baseMap: mode.baseMap } : {}), capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
 }
 
 /** A mode's icon: its own, or for summer and winter their glyph in violet (so a copy doesn't pass for the original) */
@@ -271,5 +273,6 @@ export function cleanMode(raw: unknown): Mode | null {
   if (!seenStacks.has('base')) dock.splice(1, 0, { stack: 'base', items: [] })
   const actions = SWITCH_ACTIONS.filter((a) => Array.isArray(r.capabilities) && r.capabilities.includes(a))
   const icon = parseGallery(r.icon) ? (r.icon as GalleryIcon) : undefined
-  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, ...(icon ? { icon } : {}), dock, capabilities: withDock(dock, actions) }
+  const baseMap = BASE_MAPS.some((b) => b.id === r.baseMap) ? r.baseMap : undefined
+  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, ...(icon ? { icon } : {}), ...(baseMap ? { baseMap } : {}), dock, capabilities: withDock(dock, actions) }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
-import type { ExpressionSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { CarSharingCollection } from '../../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
@@ -8,6 +8,7 @@ import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { WeatherPoints, WebcamCollection, WebcamProperties } from '../../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
+import { vectorLayers } from '../../basemap/vectorStyle'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
@@ -31,6 +32,7 @@ export type { StopWalk }
 // module. This component only creates the map and passes the app's state to the layers.
 
 const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
+const LIGHT = 'light' // the base map that is the map's own style
 // The paint property that makes each kind of vector layer transparent
 const OPACITY: Record<string, string> = { background: 'background-opacity', fill: 'fill-opacity', line: 'line-opacity', 'fill-extrusion': 'fill-extrusion-opacity', raster: 'raster-opacity' }
 
@@ -89,7 +91,8 @@ export function MapView(props: Props) {
   const drawingRef = useRef(drawing)
   const busyRef = useRef(busy)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
-  const styleLayers = useRef<{ id: string; label: boolean; type: string }[]>([]) // the vector base map's own layers
+  // The vector base maps' own layers: the light one's (the map's style) and the other vector styles' (base: its id)
+  const styleLayers = useRef<{ id: string; label: boolean; type: string; base: string }[]>([])
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
   const [ready, setReady] = useState(false)
 
@@ -112,6 +115,16 @@ export function MapView(props: Props) {
   useEffect(() => {
     if (!container.current) return
     const start = startCamera.current
+    let gone = false
+    // The other vector base maps' styles (winter), fetched while the map loads; one that fails is left out
+    const vectorStyles = Promise.all(
+      BASE_MAPS.filter((b) => b.style).map((b) =>
+        fetch(b.style!)
+          .then((r) => (r.ok ? (r.json() as Promise<StyleSpecification>) : null))
+          .then((style) => (style ? { id: b.id, style } : null))
+          .catch(() => null),
+      ),
+    )
     const map = new maplibregl.Map({
       container: container.current,
       style: SWISSTOPO_STYLE,
@@ -126,9 +139,30 @@ export function MapView(props: Props) {
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
     map.addControl(new maplibregl.ScaleControl(), 'bottom-right')
 
-    map.on('load', () => {
-      const style = map.getStyle().layers
-      styleLayers.current = style.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type }))
+    map.on('load', async () => {
+      const style = map.getStyle()
+      styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
+      // The other vector maps, hidden, under the light map's labels (so our layers go under theirs too: layerOrder.ts)
+      const firstLabel = style.layers.find((l) => l.type === 'symbol')?.id
+      for (const loaded of await vectorStyles) {
+        if (gone) return
+        if (!loaded) continue
+        const { sources, layers, sprite } = vectorLayers(loaded.style, loaded.id, map.getStyle().sources)
+        try {
+          if (sprite) map.addSprite(loaded.id, sprite)
+          for (const [id, source] of Object.entries(sources)) map.addSource(id, source)
+          // Its fills and lines, then its labels (in their order), so our layers can go between them (layerOrder.ts)
+          const ordered = [...layers.filter((l) => l.type !== 'symbol'), ...layers.filter((l) => l.type === 'symbol')]
+          for (const layer of ordered) {
+            map.addLayer({ ...layer, layout: { ...layer.layout, visibility: 'none' } } as maplibregl.AddLayerObject, firstLabel)
+            styleLayers.current.push({ id: layer.id, label: layer.type === 'symbol', type: layer.type, base: loaded.id })
+          }
+        } catch (e) {
+          console.warn(`Base map ${loaded.id} left out:`, e) // a style this map can't take: that base map shows light
+          for (const l of styleLayers.current.filter((x) => x.base === loaded.id)) map.removeLayer(l.id)
+          styleLayers.current = styleLayers.current.filter((x) => x.base !== loaded.id)
+        }
+      }
       // Every layer of ours goes in at its place in layerOrder.ts; the raster base maps and overlays are hidden until chosen
       for (const base of BASE_MAPS) {
         if (!base.tiles) continue
@@ -185,16 +219,22 @@ export function MapView(props: Props) {
     map.on('load', reportView)
     map.on('moveend', reportView)
 
-    return () => map.remove()
+    return () => {
+      gone = true
+      map.remove()
+    }
   }, [])
 
-  // Base map and overlays: a raster base hides the vector map (except its labels, for aerial)
+  // Base map and overlays: one vector map shows (light, or winter), or a raster one over the light map, hidden but for
+  // its labels with aerial
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
     const base = BASE_MAPS.find((b) => b.id === layers.base) ?? BASE_MAPS[0]
     const show = (id: string, visible: boolean) => map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
-    for (const l of styleLayers.current) show(l.id, !base.tiles || (l.label && !!base.keepLabels))
+    // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
+    const vector = base.tiles ? null : styleLayers.current.some((l) => l.base === base.id) ? base.id : LIGHT
+    for (const l of styleLayers.current) show(l.id, l.base === vector || (l.base === LIGHT && l.label && !!base.keepLabels))
     for (const b of BASE_MAPS) if (b.tiles) show(`base-${b.id}`, b.id === base.id)
     showTileOverlays(map, layers.overlays)
     showMyHikes(map, layers.overlays.includes('my-hikes'))

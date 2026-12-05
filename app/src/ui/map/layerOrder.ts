@@ -9,7 +9,7 @@ import type maplibregl from 'maplibre-gl'
 export const LABELS = 'base-map-labels'
 
 export const LAYER_ORDER = [
-  // (under everything: the base map's fills and lines, in its own order)
+  // (under everything: the vector base maps' fills and lines, light then winter, each in its own order)
   // Raster base maps (one shown at a time; they hide the vector base map)
   'base-color',
   'base-grey',

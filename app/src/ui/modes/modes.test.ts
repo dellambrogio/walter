@@ -141,6 +141,15 @@ describe('custom modes', () => {
     expect(suggestFolder(deleteFolder(mine, 'services'), 'carsharing')).toBe('hikes') // the first folder
   })
 
+  it('starts winter, and a copy of it, on the winter base map', () => {
+    expect(winter.baseMap).toBe('winter')
+    expect(summer.baseMap).toBeUndefined()
+    const copy = copyMode(winter, BUILT_IN)
+    expect(copy.baseMap).toBe('winter')
+    expect(cleanMode(JSON.parse(JSON.stringify(copy)))!.baseMap).toBe('winter')
+    expect(cleanMode({ ...copy, baseMap: 'moon' })!.baseMap).toBeUndefined()
+  })
+
   it('reads stored modes safely', () => {
     expect(cleanMode(JSON.parse(JSON.stringify(mine)))).toEqual(mine)
     expect(cleanMode(null)).toBeNull()
