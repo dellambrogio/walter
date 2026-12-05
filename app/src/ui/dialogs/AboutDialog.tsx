@@ -17,6 +17,8 @@ const SOURCES: Source[] = [
   { name: 'MapLibre', url: 'https://maplibre.org', what: 'map' },
 ]
 
+const INSPIRATION = ['Lorenz Hurni', 'Rene Sieber', 'Raluca Nicola', 'Julia Mia Stirnemann', 'Sandra Greulich']
+
 type Props = {
   credits: string[] // data credits of what the map shows
   onClose: () => void
@@ -66,6 +68,9 @@ export function AboutDialog({ credits, onClose }: Props) {
             GitHub ↗
           </a>
         </p>
+
+        <h3>Thanks for the inspiration</h3>
+        <p>{INSPIRATION.join(', ')}</p>
 
         <h3>Data providers</h3>
         <ul className="about-sources">
