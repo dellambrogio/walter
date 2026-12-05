@@ -1,7 +1,10 @@
 # Builds and deploys the client-only site to GitHub Pages (https://dellambrogio.github.io/walter/).
 #
-# - on push to main, and by hand (the browser fetches the weather from MeteoSwiss itself)
-# - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`)
+# - on push to main, by hand, and 4 times a day for a fresh fog and snow forecast (the browser fetches the
+#   rest of the weather from MeteoSwiss itself)
+# - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`); the fog and
+#   the model's snow depth in it are replaced by ones made here from MeteoSwiss's newest ICON-CH1 run
+#   (data/weather/fog.py, snow.py), or kept as they are if that fails
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
 name: Deploy
@@ -10,6 +13,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # ICON-CH1 runs every 3 h and is online ~2 h later: these pick up the 03, 09, 15 and 18 UTC runs (morning,
+    # all of tomorrow's afternoon, evening, last before the night). UTC: an hour later in Swiss summer time
+    - cron: '20 5,11,17,20 * * *'
+    # keepalive: GitHub turns off scheduled workflows after 60 days without a commit
+    - cron: '41 4 1 * *'
 
 permissions:
   contents: read
@@ -20,6 +29,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event.schedule != '41 4 1 * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,6 +61,29 @@ jobs:
           gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
           mkdir -p app/dist/data
           tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install what the fog and snow scripts need
+        run: python -m pip install --quiet numpy $(grep -E '^eccodes' data/requirements.txt)
+
+      - name: Keep the model's grid between runs (37 MB, constant)
+        uses: actions/cache@v6
+        with:
+          path: data/raw/icon
+          key: icon-ch1-eps-grid-v1
+
+      - name: The fog and the snow depth from MeteoSwiss's newest run
+        timeout-minutes: 20
+        run: |
+          # each script replaces its folder only when all of it worked: on failure the Release's copy stays
+          for script in fog snow; do
+            if ! python "data/weather/$script.py" "app/dist/data/$script"; then
+              echo "::warning::$script.py failed: the site keeps the $script from the Release"
+            fi
+          done
 
       - name: Check that no personal data is in the site
         run: |
