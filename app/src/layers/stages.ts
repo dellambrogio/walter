@@ -1,6 +1,7 @@
 // The SchweizMobil stages: always on, coloured by level (national, regional, local; accessible dashed; the
 // snowshoe and winter hiking trails violet, winter hiking dashed),
-// the selected stage outlined and its whole route as a soft halo. Hover shows a tooltip, click selects.
+// the selected stage outlined and its whole route as a soft halo; the favourites (starred in their panel) with a gold
+// outline. Hover shows a tooltip, click selects.
 
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
@@ -48,7 +49,11 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
   return ['interpolate', ['linear'], ['zoom'], 7, stop(low), 13, stop(high)]
 }
 
-export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void }) {
+/** The gold of the favourites' outline and stars */
+export const FAVOURITE_COLOR = '#f2b705'
+const FAVOURITES = 'favourite-casing'
+
+export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void; isFavourite: (id: string) => boolean }) {
   const { map, popup, busy } = ctx
   map.addSource(SOURCE, {
     type: 'vector',
@@ -66,6 +71,14 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
       filter: ['==', ['get', 'route_nr'], ''],
       layout: round,
       paint: { 'line-color': levelColor, 'line-opacity': 0.3, 'line-width': width(8, 12) },
+    },
+    // The favourites: a gold outline around the white casing
+    {
+      ...line,
+      id: FAVOURITES,
+      filter: ['in', ['get', 'id'], ['literal', []]],
+      layout: round,
+      paint: { 'line-color': FAVOURITE_COLOR, 'line-width': width(6, 9.5, 2) },
     },
     {
       ...line,
@@ -121,7 +134,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (!feature || myHikeAt(map, e.point)) return setHover(null) // one of My Hikes is on top: its tooltip shows
     map.getCanvas().style.cursor = 'pointer'
     setHover(String(feature.id))
-    popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties)).addTo(map)
+    popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties, events.isFavourite(String(feature.id)))).addTo(map)
   })
   map.on('mouseleave', HIT, () => {
     resetCursor(ctx)
@@ -155,8 +168,9 @@ export const myHikeAt = (map: maplibregl.Map, point: PointLike) =>
 /** The stage under a point, if any: other layers' tooltips give way to it */
 export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map.queryRenderedFeatures(point, { layers: [HIT] }))
 
-/** Which stages show (the route halo and the selected stage stay visible regardless) */
-export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification) {
+/** Which stages show (the route halo and the selected stage stay visible regardless), and which of them are favourites */
+export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification, favourites: ReadonlySet<string>) {
+  map.setFilter(FAVOURITES, ['all', ['in', ['get', 'id'], ['literal', [...favourites]]], filter])
   map.setFilter('stages-casing', ['all', solid, filter])
   map.setFilter('stages', ['all', solid, filter])
   map.setFilter('stages-dashed', ['all', isDashed, filter])
@@ -185,8 +199,8 @@ function topFeature(features: MapGeoJSONFeature[] | undefined): MapGeoJSONFeatur
   return features?.slice().sort((a, b) => rank[a.properties.level] - rank[b.properties.level])[0]
 }
 
-function tooltip(p: Record<string, string | number>): HTMLElement {
-  const title = Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)
+function tooltip(p: Record<string, string | number>, favourite: boolean): HTMLElement {
+  const title = `${favourite ? '★ ' : ''}${Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)}`
   const stats = `${p.km} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`
   const winter = LEVELS.find((l) => l.id === p.level && WINTER.includes(l.id))
   return tip(title, ...(winter ? [`${winter.label} trail`] : []), `${p.from_name} → ${p.to_name}`, stats)

@@ -23,6 +23,8 @@ import { matches, matchesMyHike, readParams, toExpression, writeParams, type Fil
 import { MapView, type StopWalk } from './map/MapView'
 import { FogNote } from './map/FogNote'
 import { FEATURES } from './shared/features'
+import { useFavourites } from './shared/useFavourites'
+import { setFavourite } from '../storage/favourites'
 import { ModeSwitch } from './modes/ModeSwitch'
 import { allModes, DEFAULT_MODE, fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
 import { clearCustomModes, deleteCustomModeData, loadCustomModes, saveCustomModes } from './modes/customModes'
@@ -381,7 +383,8 @@ function App() {
     return () => controller.abort()
   }, [selected])
 
-  const results = useMemo(() => stages && stages.filter((s) => matches(filters, s, weather)), [stages, filters, weather])
+  const favourites = useFavourites()
+  const results = useMemo(() => stages && stages.filter((s) => matches(filters, s, weather, favourites)), [stages, filters, weather, favourites])
   // The list follows the map: only matching stages that overlap the visible area
   const listed = useMemo(
     () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
@@ -396,7 +399,7 @@ function App() {
         .map((f) => f.properties),
     [myHikes, filters, inViewOnly, view],
   )
-  const mapFilter = useMemo(() => toExpression(filters, stages, weather), [filters, stages, weather])
+  const mapFilter = useMemo(() => toExpression(filters, stages, weather, favourites), [filters, stages, weather, favourites])
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const current = stage && stage.id === selected?.id ? stage : null
@@ -619,6 +622,7 @@ function App() {
     <>
       <MapView
         filter={mapFilter}
+        favourites={favourites}
         highlightId={highlightId}
         stage={current}
         routeNr={current?.route.nr ?? null}
@@ -679,6 +683,7 @@ function App() {
         weather={weather}
         myHikes={listedMyHikes}
         onOpenMyHike={openMyHike}
+        favourites={favourites}
       />
       {draft && (
         <MyHikesPanel
@@ -729,6 +734,8 @@ function App() {
           onTrack={setTripTrack}
           onCopy={canMyHikes && isOn(mode, 'copy') ? copyStage : null}
           photos={FEATURES.photos && isOn(mode, 'photos')}
+          favourite={!!current && favourites.has(current.id)}
+          onFavourite={(on) => current && setFavourite(current.id, on)}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}

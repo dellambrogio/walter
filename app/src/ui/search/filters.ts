@@ -18,6 +18,7 @@ export type Filters = {
   technique: Grade[]
   wxDay: string // forecast date (YYYY-MM-DD) the weather is shown and filtered for; '' = none
   weather: Condition[] // must all hold on `day`
+  favourites: boolean // only the stages starred in this browser
 }
 
 export const GRADES: Grade[] = ['easy', 'medium', 'difficult']
@@ -46,6 +47,7 @@ export const DEFAULT_FILTERS: Filters = {
   technique: GRADES,
   wxDay: '',
   weather: [],
+  favourites: false,
 }
 
 const FIELD = { km: 'km', time: 'time_h', ascent: 'ascent', station: 'station_km', travel: 'travel_h', day: 'day_h' } as const
@@ -81,9 +83,10 @@ export function matchesName(text: string, name: string): boolean {
   return words(text).every((q) => names.some((w) => w.startsWith(q)))
 }
 
-/** One of My Hikes in the results: found by its name, and within distance, time and ascent (the rest is the stages') */
+/** One of My Hikes in the results: found by its name, and within distance, time and ascent (the rest is the stages');
+ *  none while only favourites are shown (only stages have a star) */
 export function matchesMyHike(f: Filters, h: { name: string; km: number; time_h: number; ascent: number }): boolean {
-  return matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
+  return !f.favourites && matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
 }
 
 /** Weather conditions only filter once a forecast day is picked (and the forecast has loaded). */
@@ -91,8 +94,11 @@ function matchesWeather(f: Filters, s: StageSummary, weather: Weather | null): b
   return !f.weather.length || !weather?.dates.includes(f.wxDay) || meets(f.weather, weather, s.id, f.wxDay)
 }
 
-export function matches(f: Filters, s: StageSummary, weather: Weather | null): boolean {
+const NONE: ReadonlySet<string> = new Set()
+
+export function matches(f: Filters, s: StageSummary, weather: Weather | null, favourites: ReadonlySet<string> = NONE): boolean {
   return (
+    (!f.favourites || favourites.has(s.id)) &&
     matchesText(f.text, s) &&
     matchesWeather(f, s, weather) &&
     f.levels.includes(s.level) &&
@@ -105,14 +111,15 @@ export function matches(f: Filters, s: StageSummary, weather: Weather | null): b
 /**
  * The same test as `matches`, as a MapLibre filter on the stage tiles. The tiles have no per-user values
  * (station distance, travel times, weather) and folding accents is beyond MapLibre expressions, so those
- * (and the text search) become a list of matching stage ids.
+ * (and the text search) become a list of matching stage ids; so do the favourites.
  */
-export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null): ExpressionSpecification {
+export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null, favourites: ReadonlySet<string> = NONE): ExpressionSpecification {
   const all: ExpressionSpecification[] = [
     ['in', ['get', 'level'], ['literal', f.levels]],
     ['in', ['get', 'fitness'], ['literal', f.fitness]],
     ['in', ['get', 'technique'], ['literal', f.technique]],
   ]
+  if (f.favourites) all.push(['in', ['get', 'id'], ['literal', [...favourites]]])
   const userRanges = USER_RANGES.filter((k) => !isOpen(k, f[k]))
   if ((userRanges.length || f.text.trim() || f.weather.length) && stages) {
     const ids = stages
@@ -136,7 +143,7 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
 export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DEFAULT_FILTERS)
 
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium
-const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'ov', day: 'day', fitness: 'fit', technique: 'tech' } as const
+const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', favourites: 'fav', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'ov', day: 'day', fitness: 'fit', technique: 'tech' } as const
 
 export function writeParams(f: Filters, params: URLSearchParams): void {
   for (const key of Object.keys(PARAM) as (keyof Filters)[]) {
@@ -144,7 +151,7 @@ export function writeParams(f: Filters, params: URLSearchParams): void {
     if (JSON.stringify(value) === JSON.stringify(DEFAULT_FILTERS[key])) continue
     params.set(
       PARAM[key],
-      typeof value === 'string' ? value : key in BOUNDS ? (value as Range).join('-') : (value as string[]).join(','),
+      typeof value === 'boolean' ? '1' : typeof value === 'string' ? value : key in BOUNDS ? (value as Range).join('-') : (value as string[]).join(','),
     )
   }
 }
@@ -153,6 +160,7 @@ export function readParams(params: URLSearchParams): Filters {
   const f = structuredClone(DEFAULT_FILTERS)
   f.text = params.get(PARAM.text) ?? ''
   f.wxDay = params.get(PARAM.wxDay) ?? '' // a past date just matches no forecast day
+  f.favourites = params.get(PARAM.favourites) === '1' // the favourites of whoever opens the link
   for (const k of Object.keys(BOUNDS) as RangeKey[]) {
     const [lo, hi] = (params.get(PARAM[k]) ?? '').split('-').map(Number)
     if (Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi) f[k] = [lo, hi]

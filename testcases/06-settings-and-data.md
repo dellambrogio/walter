@@ -53,8 +53,8 @@ a wrong file: "Not a Walter My Hikes file".
 ### SD-09 Delete my data
 1. Click **Delete my data**, Cancel; then again, OK.
 
-**Expected:** "Delete My Hikes, your settings, your own modes and cached photos from this browser?"; OK removes My
-Hikes, the start station, the weekday, the lunch break and your own modes (if one was in use, Walter is in Summer),
+**Expected:** "Delete My Hikes, your favourites, your settings, your own modes and cached photos from this browser?";
+OK removes My Hikes, the favourites (no star left, the Favourites chip lists none), the start station, the weekday, the lunch break and your own modes (if one was in use, Walter is in Summer),
 and says "Deleted."
 
 ### SD-10 About

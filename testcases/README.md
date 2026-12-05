@@ -15,6 +15,8 @@ deep links and data providers; these cover what only shows in the page.
 | [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
 | [09-modes.md](09-modes.md) | Modes: your own, copied from Summer or Winter; their folders, items, drag and drop |
 | [10-look-at.md](10-look-at.md) | Look at: the view from a point with the peaks' names; picking, turning, Move, Back |
+| [11-fog.md](11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and note |
+| [12-favourites.md](12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |
 
 ## Setup
 

@@ -14,9 +14,11 @@ distance, time, ascent and difficulty, with the weather and the train connection
 ## What it does
 
 - **Search and filter** (top left): hikes and places, with filter chips for distance, time, ascent, fitness,
-  technique, and the distance and journey from your start station; the results list opens below the search.
+  technique, and the distance and journey from your start station, and Favourites; the results list opens below the
+  search.
 - **A hike's details** (right): stats, elevation profile, the MeteoSwiss forecast for the coming days, the
-  connections there and back on the hiking day, and a plan of the whole day.
+  connections there and back on the hiking day, and a plan of the whole day. Its star makes it a favourite (kept in
+  the browser): a ★ in the results, a gold outline on the map, and the Favourites chip shows only those.
 - **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level (also the snowshoe
   and winter hiking trails, off by default), hiking trails (with the closures and detours, slopes over 30° and
   wildlife areas), My Hikes, services (weather, fog, snow depth, public transport, lifts, car sharing, webcams, SAC huts),

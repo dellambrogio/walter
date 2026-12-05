@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
+import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
 import { clear, loadLunch, loadWeekday, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
@@ -71,9 +72,10 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     }
   }
   const forget = async () => {
-    if (!window.confirm('Delete My Hikes, your settings, your own modes and cached photos from this browser?')) return
+    if (!window.confirm('Delete My Hikes, your favourites, your settings, your own modes and cached photos from this browser?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
     choose(null)
+    clearFavourites()
     saveLunch(null)
     setLunch(loadLunch())
     onWeekday(null)

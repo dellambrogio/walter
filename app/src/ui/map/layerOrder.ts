@@ -49,8 +49,9 @@ export const LAYER_ORDER = [
   'place-viewpoints',
   'place-picnic',
   'place-shelters',
-  // SchweizMobil stages: the whole route's halo, the lines, the selected one, the hit target
+  // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
   'route-halo',
+  'favourite-casing',
   'stages-casing',
   'stages',
   'stages-dashed',

@@ -11,6 +11,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos } from './StagePhotos'
+import { StarIcon } from '../shared/StarIcon'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 
 type Props = {
@@ -30,9 +31,11 @@ type Props = {
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
   photos: boolean // the stage's photos (off in some modes)
+  favourite: boolean // starred
+  onFavourite: (on: boolean) => void // star it, or take the star away
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy, photos }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy, photos, favourite, onFavourite }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -62,7 +65,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </button>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} photos={photos} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} photos={photos} favourite={favourite} onFavourite={onFavourite} />}
     </aside>
   )
 }
@@ -81,7 +84,9 @@ function Details({
   onTrack,
   onCopy,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy' | 'photos'> & { stage: StageDetail }) {
+  favourite,
+  onFavourite,
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy' | 'photos' | 'favourite' | 'onFavourite'> & { stage: StageDetail }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -115,7 +120,7 @@ function Details({
           )}
         </nav>
       )}
-      <Section className="route-head" title={route.name}>
+      <Section className="route-head" title={route.name} extra={<StarButton on={favourite} onChange={onFavourite} />}>
         <p className="stage-line">
           {stage.from_name} → {stage.to_name}
         </p>
@@ -189,6 +194,16 @@ function Details({
         )}
       </div>
     </>
+  )
+}
+
+/** The star: a favourite (gold) or not (an outline); kept in this browser */
+function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const label = on ? 'Remove from favourites' : 'Add to favourites'
+  return (
+    <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
+      <StarIcon filled={on} />
+    </button>
   )
 }
 

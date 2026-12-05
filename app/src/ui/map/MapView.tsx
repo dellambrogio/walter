@@ -40,6 +40,7 @@ const OPACITY: Record<string, string> = { background: 'background-opacity', fill
 
 type Props = {
   filter: ExpressionSpecification // which stages to show (see filters.ts)
+  favourites: ReadonlySet<string> // the starred stages, outlined in gold
   highlightId: string | null
   stage: StageDetail | null
   routeNr: string | null
@@ -82,12 +83,13 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
   const onWebcamRef = useRef(onWebcam)
+  const favouritesRef = useRef(favourites)
   const onPlaceRef = useRef(onPlace)
   const onClosureRef = useRef(onClosure)
   const hikingDayRef = useRef(hikingDay)
@@ -104,6 +106,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     onSelectRef.current = onSelect
     onWebcamRef.current = onWebcam
+    favouritesRef.current = favourites
     onPlaceRef.current = onPlace
     onClosureRef.current = onClosure
     hikingDayRef.current = hikingDay
@@ -194,7 +197,7 @@ export function MapView(props: Props) {
       addTileOverlays(ctx)
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
-      addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
+      addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
       addTrip(ctx)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
@@ -480,8 +483,8 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) filterStages(map, filter)
-  }, [filter, ready])
+    if (map && ready) filterStages(map, filter, favourites)
+  }, [filter, favourites, ready])
 
   useEffect(() => {
     const map = mapRef.current

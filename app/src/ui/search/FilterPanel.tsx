@@ -7,6 +7,7 @@ import { levelColor } from '../shared/levels'
 import { CONDITIONS, dayFor, summary, type Condition } from '../../data_providers/meteoswiss/weather'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { StarIcon } from '../shared/StarIcon'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
@@ -34,9 +35,10 @@ type Props = {
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
+  favourites: ReadonlySet<string> // the starred stages
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike, favourites }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
@@ -79,10 +81,10 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       : '…'
 
   const chips = CHIPS.filter((c) => (c.id !== 'station' || hasStation) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel))
-  const activeCount = CHIPS.filter((c) => c.value(filters)).length + (filters.weather.length > 0 ? 1 : 0)
+  const activeCount = CHIPS.filter((c) => c.value(filters)).length + (filters.weather.length > 0 ? 1 : 0) + (filters.favourites ? 1 : 0)
   const active = activeCount > 0
   const clear = () => {
-    const next = { ...filters, weather: DEFAULT_FILTERS.weather }
+    const next = { ...filters, weather: DEFAULT_FILTERS.weather, favourites: false }
     for (const c of CHIPS) Object.assign(next, { [c.id]: DEFAULT_FILTERS[c.id] })
     onChange(next)
     setChip(null)
@@ -138,6 +140,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             {c.label}
           </button>
         ))}
+        <button className="filter-chip" aria-pressed={filters.favourites} title="Only the hikes you starred (in their panel)"
+          onClick={() => set('favourites', !filters.favourites)}>
+          <StarIcon filled={filters.favourites} size={14} />
+          Favourites
+        </button>
         {active && (
           <button className="filter-clear" onClick={clear}>
             Clear
@@ -166,7 +173,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 {count}
               </p>
             </div>
-            {results?.length === 0 && !myHikes.length && <p className="muted empty">No hikes match. Try widening a filter.</p>}
+            {results?.length === 0 && !myHikes.length && (
+              <p className="muted empty">
+                {filters.favourites && !favourites.size ? 'No favourites yet: open a hike and tap its star.' : 'No hikes match. Try widening a filter.'}
+              </p>
+            )}
             {!!results?.length && listed?.length === 0 && (
               <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>
             )}
@@ -210,6 +221,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                     <span className="swatch" style={{ background: levelColor(s.level) }} />
                     <span className="result-text">
                       <strong>
+                        {favourites.has(s.id) && (
+                          <span className="result-star" title="Favourite">
+                            <StarIcon filled size={13} />
+                          </span>
+                        )}
                         {s.route_name}
                         {s.nr > 0 && <span className="muted"> · {s.nr}</span>}
                       </strong>
