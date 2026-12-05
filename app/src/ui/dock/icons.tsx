@@ -99,6 +99,19 @@ export function FogIcon() {
     </svg>
   )
 }
+/** Snow depth: a snow gauge in a drift, on the blue of the dots on the map */
+export function SnowIcon() {
+  const blue = '#2c62b8'
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill={blue} />
+      <rect x="14.5" y="5" width="3" height="19" rx="0.8" fill="#fff" />
+      <path d="M17.5 9h2.5M17.5 13h2.5M17.5 17h2.5" stroke="#fff" strokeWidth="1.3" />
+      <path d="M3 27v-5c4-3.5 8-4.5 13-4s9 2.2 13 4.5V27z" fill="#e8f3fc" />
+      <path d="M3 22c4-3.5 8-4.5 13-4s9 2.2 13 4.5" stroke="#fff" strokeWidth="1.2" fill="none" />
+    </svg>
+  )
+}
 export function SunIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">

@@ -48,8 +48,8 @@ export function fetchFogGrid(index: FogIndex, hour: FogHour): Promise<FogGrid> {
   return grid
 }
 
-/** An 8-bit greyscale PNG's values, as drawn (no colour conversion) */
-async function decodeGrey(blob: Blob, box: FogGridBox): Promise<Uint8Array> {
+/** An 8-bit greyscale PNG's values, as drawn (no colour conversion); also the snow depth's grid (snow.ts) */
+export async function decodeGrey(blob: Blob, box: FogGridBox): Promise<Uint8Array> {
   const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   const canvas = new OffscreenCanvas(box.width, box.height)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!

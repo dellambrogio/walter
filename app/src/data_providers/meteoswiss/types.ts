@@ -86,6 +86,38 @@ export type WebcamProperties = {
 export type WebcamFeature = GeoJSON.Feature<GeoJSON.Point, WebcamProperties>
 export type WebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, WebcamProperties>
 
+// --- Snow depth at the stations (snow.ts) ---
+
+/** A station's latest snow depth: its 3-letter code, name, height, the depth and when it was measured */
+export type SnowProperties = {
+  id: string
+  name: string
+  height_m: number | null
+  depth_cm: number
+  /** UTC, ISO */
+  time: string
+  /** read by an observer once a day at 07:00, or by an automatic station every 10 minutes */
+  kind: 'manual' | 'auto'
+}
+export type SnowCollection = GeoJSON.FeatureCollection<GeoJSON.Point, SnowProperties>
+
+// The snow depth from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/snow.py) into the static
+// bundle, read by snow.ts. Its rows are equally spaced in Web Mercator y, so the map lays it over its box as is.
+
+/** One day of the model's snow depth */
+export type SnowDay = {
+  /** YYYY-MM-DD, Swiss */
+  day: string
+  /** The hour it shows, UTC, ISO */
+  time: string
+  /** Its PNG, in the snow folder */
+  file: string
+}
+/** The model's snow depth files: the run, the grid (its box, like the fog's), the depth per PNG step and the days */
+export type SnowIndex = { run: string; source: string; step_cm: number; grid: FogGridBox; rows: 'mercator'; days: SnowDay[] }
+/** One day's grid: the PNG values, row 0 north (× step_cm = cm) */
+export type SnowGrid = { box: FogGridBox; step_cm: number; values: Uint8Array }
+
 // The sea of fog (Hochnebel), from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/fog.py)
 // into the static bundle, read by fog.ts
 

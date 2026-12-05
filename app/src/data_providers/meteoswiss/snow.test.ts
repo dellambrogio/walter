@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { SNOW_MAX_AGE_MS, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
+import { snowColor, snowPixels } from '../../layers/snow'
+
+const NOW = Date.parse('2026-12-05T10:35:00Z')
+const station = (id: string, value: number | null, reference_ts: string, east = 2771330, altitude = '1845.00') => ({
+  id,
+  geometry: { coordinates: [east, 1184799] as [number, number] },
+  properties: { station_name: `Station ${id}`, value, reference_ts, altitude },
+})
+
+describe('snowStations', () => {
+  it('keeps the stations with a recent measurement, in WGS84', () => {
+    const manual: SourceFile = {
+      features: [
+        station('ARO', 19, '2026-12-05T06:00:00Z'),
+        station('NOD', 99999, '-'), // sent nothing
+        station('OLD', 40, new Date(NOW - SNOW_MAX_AGE_MS - 1).toISOString()), // stopped
+        station('NUL', null, '2026-12-05T06:00:00Z'),
+      ],
+    }
+    const result = snowStations({ manual, auto: null }, NOW).features
+    expect(result.map((f) => f.properties)).toEqual([
+      { id: 'ARO', name: 'Station ARO', height_m: 1845, depth_cm: 19, time: '2026-12-05T06:00:00.000Z', kind: 'manual' },
+    ])
+    const [lon, lat] = result[0].geometry.coordinates
+    expect(lon).toBeCloseTo(9.68, 1)
+    expect(lat).toBeCloseTo(46.78, 1)
+  })
+
+  it('keeps a station in both files once, its newer measurement', () => {
+    const manual: SourceFile = { features: [station('ELM', 13, '2026-12-05T06:00:00Z'), station('BER', 99999, '-')] }
+    const auto: SourceFile = { features: [station('ELM', 14, '2026-12-05T09:30:00Z'), station('BER', 0, '2026-12-05T09:30:00Z')] }
+    const result = snowStations({ manual, auto }, NOW).features.map((f) => f.properties)
+    expect(result.map((p) => [p.id, p.depth_cm, p.kind])).toEqual([
+      ['ELM', 14, 'auto'],
+      ['BER', 0, 'auto'],
+    ])
+  })
+
+  it('works with one file missing', () => {
+    expect(snowStations({ manual: null, auto: null }, NOW).features).toEqual([])
+  })
+})
+
+describe('snowWhen', () => {
+  it('says the day and the time in Swiss time, and how', () => {
+    expect(snowWhen({ time: '2026-12-05T06:00:00Z', kind: 'manual' }, NOW)).toBe('today 07:00, by an observer')
+    expect(snowWhen({ time: '2026-12-04T09:30:00Z', kind: 'auto' }, NOW)).toBe('yesterday 10:30, automatic')
+    expect(snowWhen({ time: '2026-12-03T06:00:00Z', kind: 'manual' }, NOW)).toBe('Thu 3 Dec 07:00, by an observer')
+  })
+})
+
+describe('snowColor', () => {
+  it('grey without snow, deeper blues for more', () => {
+    expect(snowColor(0)).toBe('#b9bec6')
+    expect(snowColor(5)).toBe('#cfe9f7')
+    expect(snowColor(45)).toBe('#4a9de0')
+    expect(snowColor(250)).toBe('#7a2b8c')
+  })
+})
+
+describe('the model snow', () => {
+  const index = {
+    run: '2026-12-05T06:00:00Z',
+    source: 'test',
+    step_cm: 2,
+    grid: { west: 5.8, south: 45.7, east: 10.7, north: 47.905, width: 2, height: 2 },
+    rows: 'mercator' as const,
+    days: [{ day: '2026-12-05', time: '2026-12-05T09:00:00Z', file: 'a.png' }],
+  }
+
+  it('finds the day, or none past the run', () => {
+    expect(snowDay(index, '2026-12-05')?.file).toBe('a.png')
+    expect(snowDay(index, '2026-12-08')).toBeNull()
+  })
+
+  it('colours the cells as the dots, see-through, nothing under 1 cm', () => {
+    const px = snowPixels({ box: index.grid, step_cm: 2, values: new Uint8Array([0, 3, 25, 200]) })
+    expect([...px.slice(0, 4)]).toEqual([0, 0, 0, 0])
+    expect([...px.slice(4, 7)]).toEqual([0xcf, 0xe9, 0xf7]) // 6 cm
+    expect([...px.slice(8, 11)]).toEqual([0x4a, 0x9d, 0xe0]) // 50 cm
+    expect([...px.slice(12, 15)]).toEqual([0x7a, 0x2b, 0x8c]) // 4 m
+    expect(px[7]).toBeGreaterThan(100)
+  })
+})

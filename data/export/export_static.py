@@ -342,8 +342,9 @@ def stage_tiles(out: Path) -> None:
         shutil.copy(Path(tmp) / "stages.pmtiles", out / "stages.pmtiles")
 
 
-# Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`)
-KEEP = ["fog"]
+# Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`),
+# the model's snow depth (data/weather/snow.py, `just snow`)
+KEEP = ["fog", "snow"]
 
 
 def export_static() -> None:

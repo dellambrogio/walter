@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
-import { fetchWebcams, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { fetchSnow, fetchSnowIndex, fetchWebcams, snowDay, type SnowCollection, type SnowIndex, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
@@ -105,6 +105,8 @@ function App() {
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
   const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
+  const [snow, setSnow] = useState<SnowCollection | null>(null)
+  const [snowIndex, setSnowIndex] = useState<SnowIndex | null | undefined>(undefined) // the model's; null: none in the bundle
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
   const [huts, setHuts] = useState<HutCollection | null>(null)
@@ -133,6 +135,7 @@ function App() {
   const showLifts = layers.overlays.includes('lifts')
   const showCarSharing = layers.overlays.includes('carsharing')
   const showWebcams = layers.overlays.includes('webcams')
+  const showSnow = layers.overlays.includes('snow')
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
   // What the mode allows, of what the build has
@@ -240,6 +243,20 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showWebcams, webcams])
+
+  // Snow depth at the stations
+  useEffect(() => {
+    if (!showSnow || snow) return
+    const controller = new AbortController()
+    fetchSnow(controller.signal)
+      .then(setSnow)
+      .catch(() => {}) // the layer just stays empty
+    return () => controller.abort()
+  }, [showSnow, snow])
+  // And the model's, for the hiking day
+  useEffect(() => {
+    if (showSnow && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
+  }, [showSnow, snowIndex])
 
   // The SAC huts
   useEffect(() => {
@@ -610,6 +627,8 @@ function App() {
         lifts={lifts}
         carSharing={carSharing}
         webcams={webcams}
+        snow={snow}
+        snowModel={{ index: snowIndex ?? null, day: snowIndex ? snowDay(snowIndex, filters.wxDay) : null }}
         huts={huts}
         places={places}
         weather={weatherPoints}

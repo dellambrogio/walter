@@ -44,10 +44,10 @@ trails appear; both are off by default.
 **Expected:** each draws its layer from geo.admin.ch; the signpost icon's tip lists those on.
 
 ### DL-07 Services group
-1. Toggle **Weather**, **Fog**, **Public transport**, **Lifts**, **Car sharing**, **Webcams**, **SAC huts**.
+1. Toggle **Weather**, **Fog**, **Snow depth**, **Public transport**, **Lifts**, **Car sharing**, **Webcams**, **SAC huts**.
 
 **Expected:** each layer appears the first time it's switched on (loaded then, not with the page); the weather
-layer shows the hiking day's forecast, or today's without one; Fog is tested in 11-fog.md.
+layer shows the hiking day's forecast, or today's without one; Fog is tested in 11-fog.md, Snow depth in DL-15.
 
 ### DL-08 Places group
 1. Toggle **Mountain huts**, **Drinking water**, **Viewpoints**, **Picnic & fire**, **Shelters**.
@@ -98,3 +98,30 @@ now; Modes opens the Modes dialog (09).
 while drawing it is full colour with the dot (tip `My Hikes: drawing`); with Show my hikes on, full colour with the
 dot. The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
 Terrain.
+
+### DL-15 Snow depth
+Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
+(`data/processed/static/snow/`, made today).
+1. In Winter, open Services and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
+   in on the Gotthard or Davos.
+2. Hover a dot with a number, then a small grey one.
+3. Turn **Weather** on too.
+4. Pick tomorrow in the hiking day (calendar), then a day three days ahead.
+5. Copy the link and open it in a private window; turn the layer off.
+
+**Expected:** a dot per station that measured in the last three days: coloured by the depth (pale blue for a few cm,
+deeper blue, then violet past 1 m), the cm on it (dark on the pale dots, white on the dark ones), every dot with its
+number; stations without snow are small grey dots without a number. Under the trails, a see-through wash of the same
+colours where the model has snow: the valleys (the Rhône, the Rhine, Ticino) stay clear and follow the map, not
+shifted. The tip gives the station and its height, "45 cm of snow" (or "No snow"), and when: "today 07:00, by an
+observer" for the manual stations, "today 10:30, automatic" for the automatic ones. With Weather on, every snow dot
+stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
+model's tomorrow), the dots don't (they are measured); three days ahead the wash goes, the dots stay. About lists
+MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
+Snow depth is also in Summer's Services.
+
+### DL-16 Snow depth without the model's files
+Needs: `data/processed/static/snow/` renamed (or a deployed site without snow files).
+1. Turn **Snow depth** on.
+
+**Expected:** the station dots as in DL-15, no wash; nothing breaks.

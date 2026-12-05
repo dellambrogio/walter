@@ -260,14 +260,16 @@ def search(variable: str) -> list[Item]:
         body = {**body, **following[0].get("body", {})}
 
 
-def newest_run(items: list[Item]) -> tuple[str, dict[tuple[str, dt.datetime], str]]:
+def newest_run(
+    items: list[Item], variables: tuple[str, ...] = VARIABLES
+) -> tuple[str, dict[tuple[str, dt.datetime], str]]:
     """The newest run with every variable at every hour of its forecast, and its files by (variable, time)."""
     runs: dict[str, dict[tuple[str, dt.datetime], str]] = {}
     for variable, ref, valid, url in items:
         runs.setdefault(ref, {})[(variable, valid)] = url
     for ref in sorted(runs, reverse=True):
         times = {t for _, t in runs[ref]}
-        if len(times) >= 34 and all((v, t) in runs[ref] for v in VARIABLES for t in times):  # +0 … +33 h
+        if len(times) >= 34 and all((v, t) in runs[ref] for v in variables for t in times):  # +0 … +33 h
             return ref, runs[ref]
     raise OSError("no complete ICON-CH1 run online")
 

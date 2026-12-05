@@ -37,6 +37,10 @@ export-static *flags: db-up
 fog:
     .venv/bin/python data/weather/fog.py data/processed/static/fog
 
+# The snow depth from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/snow/; ~5 MB download)
+snow:
+    .venv/bin/python data/weather/snow.py data/processed/static/snow
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

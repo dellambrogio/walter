@@ -12,7 +12,7 @@ import { BASE_MAPS } from '../../basemap/basemaps'
 export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
   'trails', 'closures', 'steep', 'wildlife', // hiking trails
-  'weather', 'fog', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', // services
+  'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', // services
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
@@ -75,7 +75,7 @@ const SUMMER_DOCK: DockLayout = [
   { stack: 'hikes', items: ['national', 'regional', 'local', 'handicap'] },
   { stack: 'trails', items: ['trails', 'closures', 'steep', 'wildlife'] },
   { stack: 'mine', items: ['draw', 'my-hikes'] },
-  { stack: 'services', items: ['weather', 'fog', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', 'look-at'] },
+  { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', 'look-at'] },
   { stack: 'places', items: ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'] },
 ]
 
@@ -84,7 +84,7 @@ const WINTER_DOCK: DockLayout = [
   { stack: 'base', items: ['relief'] },
   { stack: 'hikes', label: 'Snow trails', items: ['snowshoe', 'winter'] },
   { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife'] },
-  { stack: 'services', items: ['weather', 'fog', 'stops', 'lifts', 'webcams', 'huts', 'look-at'] },
+  { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams', 'huts', 'look-at'] },
   { stack: 'mine', items: ['my-hikes'] },
   { stack: 'places', items: ['mountainhuts', 'viewpoints', 'shelters'] },
 ]

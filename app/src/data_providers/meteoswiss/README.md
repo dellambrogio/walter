@@ -1,7 +1,8 @@
 # MeteoSwiss
 
 The weather forecast for the next days (up to 9), for every stage and for a hike while it's drawn: a
-weather type, rain and snow, minimum and maximum temperature. The weather cameras. The sea of fog.
+weather type, rain and snow, minimum and maximum temperature. The weather cameras. The snow depth measured at the
+stations. The sea of fog.
 
 **Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch, read by the
 browser itself: no server or GitHub Action of ours. About 5,800 forecast points (stations, postcode
@@ -32,6 +33,27 @@ cached in the browser for a day. Each is a Roundshot 360° panorama renewed ever
 links to it, so we keep the Roundshot camera id and `webcamImage` builds the link to the latest image (a
 ~990×150 strip for the map's tooltip, a large one to open). The images come straight from roundshot.com.
 
+## Snow depth (`snow.ts`)
+
+The snow depth measured at MeteoSwiss's stations (open data, same host: data.geo.admin.ch), two GeoJSON files in LV95:
+- `ch.meteoschweiz.messwerte-gesamtschnee-1d` (~260 kB): ~250 manual stations, read once a day at 07:00 (some with
+  the SLF); off season most have no value (99999, time `-`);
+- `ch.meteoschweiz.messwerte-schneehoehe-automatisch-10min` (~85 kB): ~75 SwissMetNet stations, every 10 minutes.
+
+`snowStations` merges them: a station without a value, or whose value is over three days old, is left out; a station
+in both files (the same 3-letter id, ~35 of them) is kept once, with its newer measurement. Cached in the browser for
+30 minutes (only when both files came; the older stations if MeteoSwiss can't be reached). `snowWhen` says when and
+how a station measured, for the map's tip. The map layer is `../../layers/snow.ts`.
+
+The model's snow depth, the layer's raster map: ICON-CH1-EPS's control member, `H_SNOW` (m). `data/weather/snow.py`
+(`just snow`, by hand for now, as the fog) converts the newest run into the static bundle, `snow/`: per day the run
+reaches (today and tomorrow) its 10:00 hour as an 8-bit greyscale PNG (392 × 245, the fog's box), the depth in 2 cm
+steps; and `index.json` (the run, the grid, the days). About 50 kB. Its rows are equally spaced in Web Mercator y, not
+in latitude, so the map lays it over its box as one image (a latitude grid would be up to ~1.25 km off in the middle).
+`fetchSnowIndex`, `snowDay` (the day's file, null past the run) and `fetchSnowGrid` read it. ~1 km cells: a valley
+and its slopes share a value; the model has more snow than the stations at some heights (on 5 Dec 2026 ~40 cm at
+1,500-2,000 m where Arosa, 1,845 m, measured 19 cm).
+
 ## The sea of fog (`fog.ts`)
 
 MeteoSwiss's ICON-CH1-EPS weather model (open data, CC BY, ~1 km, a run every 3 h, 33 h ahead). The browser can't
@@ -60,6 +82,8 @@ What comes out:
 - `LineWeather`: the same for one drawn hike
 - `WeatherPoints` / `PointWeather`: the points for the weather symbols on the map
 - `WebcamCollection` / `WebcamProperties`: the weather cameras
+- `SnowCollection` / `SnowProperties`: the snow depth at the stations
+- `SnowIndex` / `SnowDay` / `SnowGrid`: the model's snow depth files and one day's grid
 - `FogIndex` / `FogHour` / `FogGridBox`: the fog files' index; `FogGrid`: one hour's grid; `FogAt`: what a point has
 
 In between:
@@ -68,9 +92,11 @@ In between:
 
 ## Files
 
-- `api.ts`: `fetchWeather` (every stage), `fetchLineWeather` (a drawn hike), `fetchWeatherPoints` (the map); the fog
+- `api.ts`: `fetchWeather` (every stage), `fetchLineWeather` (a drawn hike), `fetchWeatherPoints` (the map); the snow
+  depth (`fetchSnow`, `snowWhen`; the model's: `fetchSnowIndex`, `snowDay`, `fetchSnowGrid`); the fog
   (`fetchFogIndex`, `fetchFogGrid`, `fogHour`, `fogAt`, `fogNote`)
 - `fog.ts`: reading the fog files from the bundle
+- `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
 - `source.ts`: downloading MeteoSwiss's files, condensing, caching
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms
