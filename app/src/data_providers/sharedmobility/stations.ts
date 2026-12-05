@@ -5,6 +5,7 @@
 // (~1,900) as GeoJSON points. Where its cars are, not how many are free right now: that's booked in their app.
 
 import { CACHE, getOne, put } from '../../storage/store'
+import { track } from '../../ui/shared/activity'
 import type { CarSharingCollection } from './types'
 
 // The api. host: sharedmobility.ch itself sends two Access-Control-Allow-Origin values, which browsers refuse
@@ -38,9 +39,10 @@ export async function loadStations(signal?: AbortSignal): Promise<CarSharingColl
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
   if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.stations
   try {
-    const response = await fetch(URL, { signal })
-    if (!response.ok) throw new Error(`sharedmobility.ch: ${response.status}`)
-    const stations = mobilityStations((await response.json()) as GbfsStations)
+    const stations = await track('Car sharing', fetch(URL, { signal }).then(async (response) => {
+      if (!response.ok) throw new Error(`sharedmobility.ch: ${response.status}`)
+      return mobilityStations((await response.json()) as GbfsStations)
+    }))
     await put(CACHE, { fetched_at: Date.now(), stations } satisfies Cached, CACHE_KEY).catch(() => undefined)
     return stations
   } catch (e) {

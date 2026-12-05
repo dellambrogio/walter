@@ -8,6 +8,7 @@ import { LEVELS } from '../shared/levels'
 import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, ModesIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
+import { ActivityIndicator } from './ActivityIndicator'
 
 type Props = {
   mode: Mode // decides the stacks, in order, and their tiles
@@ -189,6 +190,7 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
           </Popover>
         )}
       </div>
+      <ActivityIndicator />
     </div>
   )
 }

@@ -4,10 +4,11 @@
 import type { LngLat } from './geo'
 import type { Eye, Seen } from './visibility'
 import type { Request, Response } from './visibility.worker'
+import { track } from '../shared/activity'
 
 let worker: Worker | null = null
 let nextId = 1
-type Handlers = { id: number; eye: (e: Eye) => void; seen: (s: Seen[]) => void; error: (e: Error) => void }
+type Handlers = { id: number; eye: (e: Eye) => void; seen: (s: Seen[]) => void; error: (e: Error) => void; end: () => void }
 let handlers: Handlers | null = null
 
 function start(): Worker {
@@ -43,8 +44,13 @@ export function look(from: LngLat): { eye: Promise<Eye>; seen: Promise<Seen[]>; 
   // a failed look shows no labels; whoever waits on either still hears of it
   eye.promise.catch(() => {})
   seen.promise.catch(() => {})
+  // In the indicator until the peaks arrive, it fails, or it is stopped or superseded (its answers then never come)
+  const ended = deferred<void>()
+  track('Peaks in view', Promise.race([seen.promise, ended.promise]).catch(() => {}))
+  handlers?.end()
   const h = {
     id,
+    end: () => ended.resolve(),
     eye: eye.resolve,
     seen: seen.resolve,
     error: (e: Error) => {
@@ -58,6 +64,7 @@ export function look(from: LngLat): { eye: Promise<Eye>; seen: Promise<Seen[]>; 
     eye: eye.promise,
     seen: seen.promise,
     stop: () => {
+      h.end()
       if (handlers === h) handlers = null
     },
   }

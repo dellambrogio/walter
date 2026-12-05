@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { TERRAIN } from '../../basemap/basemaps'
 import { bearing as bearingTo, compass, distance, elevationAngle, MAX_PITCH, pitchFor, type LngLat } from './geo'
 import { look } from './seeing'
+import { track } from '../shared/activity'
 import { heightsFrom, loadTiles, tilePosition, type Heights, type TileKey } from './terrain'
 import { EYE_ABOVE, type Eye, type Seen } from './visibility'
 
@@ -52,7 +53,7 @@ const TARGET =
 // The ground's height under the target, from the same tiles (z12, ~26 m), kept for the page's life
 const groundTiles = new Map<TileKey, Heights>()
 async function groundAt([lon, lat]: LngLat): Promise<number> {
-  await loadTiles([tilePosition(lon, lat, 12).key], groundTiles)
+  await track('Terrain', loadTiles([tilePosition(lon, lat, 12).key], groundTiles))
   return heightsFrom(groundTiles)(lon, lat, 12) ?? 0
 }
 

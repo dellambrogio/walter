@@ -5,6 +5,7 @@
 import type { Photo } from './types'
 import { locate, toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
+import { track } from '../../ui/shared/activity'
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php'
 export const MAX_DISTANCE_M = 500 // from the trail
@@ -36,7 +37,7 @@ async function geosearch([north, west, south, east]: [number, number, number, nu
     iiurlwidth: String(THUMB_WIDTH),
     iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
   })
-  const response = await fetch(`${COMMONS}?${params}`, { signal })
+  const response = await track('Photos', fetch(`${COMMONS}?${params}`, { signal }))
   if (!response.ok) throw new Error(`Wikimedia Commons: ${response.status}`)
   const body = await response.json()
   return body.query?.pages ?? []
@@ -133,7 +134,7 @@ async function filePhoto(file: string, at: [number, number], signal?: AbortSigna
     iiurlwidth: String(THUMB_WIDTH),
     iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
   })
-  const response = await fetch(`${COMMONS}?${params}`, { signal })
+  const response = await track('Photos', fetch(`${COMMONS}?${params}`, { signal }))
   if (!response.ok) throw new Error(`Wikimedia Commons: ${response.status}`)
   const page: Page | undefined = (await response.json()).query?.pages?.[0]
   return page ? toPhoto({ ...page, coordinates: page.coordinates?.length ? page.coordinates : [{ lon: at[0], lat: at[1] }] }) : null

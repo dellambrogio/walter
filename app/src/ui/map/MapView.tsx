@@ -11,6 +11,7 @@ import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
+import { track } from '../shared/activity'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
@@ -125,14 +126,14 @@ export function MapView(props: Props) {
     const start = startCamera.current
     let gone = false
     // The other vector base maps' styles (winter), fetched while the map loads; one that fails is left out
-    const vectorStyles = Promise.all(
+    const vectorStyles = track('Base maps', Promise.all(
       BASE_MAPS.filter((b) => b.style).map((b) =>
         fetch(b.style!)
           .then((r) => (r.ok ? (r.json() as Promise<StyleSpecification>) : null))
           .then((style) => (style ? { id: b.id, style } : null))
           .catch(() => null),
       ),
-    )
+    ))
     const map = new maplibregl.Map({
       container: container.current,
       style: SWISSTOPO_STYLE,

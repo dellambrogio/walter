@@ -6,6 +6,7 @@
 // (~1.3 MB each) and the point list (~0.8 MB): about 6 MB, uncompressed. Only the file names are sent.
 
 import { getOne, put, CACHE } from '../../storage/store'
+import { track } from '../../ui/shared/activity'
 import type { ForecastDay, ForecastFile, ForecastPoint } from './types'
 
 const COLLECTION = 'ch.meteoschweiz.ogd-local-forecasting'
@@ -33,7 +34,7 @@ async function load(): Promise<ForecastFile> {
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
   if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.file
   try {
-    const file = await download(new Date())
+    const file = await track('Weather forecast', download(new Date()))
     await put(CACHE, { fetched_at: Date.now(), file } satisfies Cached, CACHE_KEY).catch(() => undefined)
     return file
   } catch (e) {

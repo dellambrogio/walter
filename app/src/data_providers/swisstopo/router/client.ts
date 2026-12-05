@@ -3,6 +3,7 @@
 import type { LonLat } from '../geo'
 import type { Route } from './route'
 import type { Request, Response } from './worker'
+import { track } from '../../../ui/shared/activity'
 
 let worker: Worker | null = null
 let nextId = 1
@@ -23,7 +24,7 @@ function start(): Worker {
 export function route(waypoints: LonLat[], signal?: AbortSignal, along = false): Promise<Route> {
   worker ??= start()
   const id = nextId++
-  return new Promise((resolve, reject) => {
+  return track('Route', new Promise<Route>((resolve, reject) => {
     if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'))
     pending.set(id, { resolve, reject })
     signal?.addEventListener('abort', () => {
@@ -31,5 +32,5 @@ export function route(waypoints: LonLat[], signal?: AbortSignal, along = false):
       reject(new DOMException('Aborted', 'AbortError'))
     })
     worker!.postMessage({ id, waypoints, along } satisfies Request)
-  })
+  }))
 }

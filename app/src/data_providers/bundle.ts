@@ -1,6 +1,26 @@
 // The static data bundle (data/export/export_static.py), served next to the app under <base>/data/.
 
+import { track } from '../ui/shared/activity'
+
 export const DATA = `${import.meta.env.BASE_URL}data/`
+
+/** A bundle file's name in the activity indicator */
+export function bundleName(path: string): string {
+  if (path.startsWith('stages/')) return 'Stage'
+  if (path.startsWith('places/')) return 'Places'
+  const names: Record<string, string> = {
+    'stages.json': 'Stages',
+    'routes.json': 'Routes',
+    'lifts.geojson': 'Lifts',
+    'sac_huts.geojson': 'SAC huts',
+    'peaks.json': 'Peaks',
+    'myswitzerland.json': 'Stage descriptions',
+    'fog/index.json': 'Fog forecast',
+    'snow/index.json': 'Snow depth forecast',
+    'personal/travel.json': 'Travel times',
+  }
+  return names[path] ?? path
+}
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -8,10 +28,13 @@ const cache = new Map<string, Promise<unknown>>()
 export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   let request = cache.get(path) as Promise<T> | undefined
   if (!request) {
-    request = fetch(DATA + path).then((r) => {
-      if (!r.ok) throw new Error(`${path}: ${r.status}`)
-      return r.json() as Promise<T>
-    })
+    request = track(
+      bundleName(path),
+      fetch(DATA + path).then((r) => {
+        if (!r.ok) throw new Error(`${path}: ${r.status}`)
+        return r.json() as Promise<T>
+      }),
+    )
     request.catch(() => cache.delete(path)) // not cached when it failed
     cache.set(path, request)
   }

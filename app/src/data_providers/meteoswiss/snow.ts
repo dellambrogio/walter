@@ -6,6 +6,7 @@
 // cached in this browser for half an hour.
 
 import { CACHE, getOne, put } from '../../storage/store'
+import { track } from '../../ui/shared/activity'
 import { DATA, getOptionalJson } from '../bundle'
 import { decodeGrey } from './fog'
 import { toWgs84 } from '../swisstopo/geo'
@@ -77,7 +78,7 @@ export async function loadSnow(signal?: AbortSignal): Promise<SnowCollection> {
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
   if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.snow
   try {
-    const [manual, auto] = await Promise.allSettled([getFile(FILES.manual, signal), getFile(FILES.auto, signal)])
+    const [manual, auto] = await track('Snow stations', Promise.allSettled([getFile(FILES.manual, signal), getFile(FILES.auto, signal)]))
     signal?.throwIfAborted()
     if (manual.status === 'rejected' && auto.status === 'rejected') throw manual.reason
     const result = snowStations({
@@ -123,13 +124,16 @@ const grids = new Map<string, Promise<SnowGrid>>()
 export function fetchSnowGrid(index: SnowIndex, day: SnowDay): Promise<SnowGrid> {
   let grid = grids.get(day.file)
   if (!grid) {
-    grid = fetch(`${DATA}snow/${day.file}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`snow/${day.file}: ${r.status}`)
-        return r.blob()
-      })
-      .then((blob) => decodeGrey(blob, index.grid))
-      .then((values) => ({ box: index.grid, step_cm: index.step_cm, values }))
+    grid = track(
+      'Snow depth map',
+      fetch(`${DATA}snow/${day.file}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`snow/${day.file}: ${r.status}`)
+          return r.blob()
+        })
+        .then((blob) => decodeGrey(blob, index.grid))
+        .then((values) => ({ box: index.grid, step_cm: index.step_cm, values })),
+    )
     grid.catch(() => grids.delete(day.file))
     grids.set(day.file, grid)
   }

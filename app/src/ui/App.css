@@ -461,6 +461,14 @@ a { color: inherit; }
 }
 }
 .dock-item[aria-expanded='true']::after { display: none; }
+/* Beside the dock while the app waits for its data or workers (ActivityIndicator): out of the dock, so it never moves its icons */
+.activity { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.activity-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
+.activity-button .spinner { width: 14px; height: 14px; }
+.activity-list { position: absolute; bottom: calc(100% + 10px); right: 0; z-index: 4; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.activity-list h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.activity-list ul { margin: 0; padding: 0; list-style: none; font-size: 12px; white-space: nowrap; }
+.activity-list li + li { margin-top: 3px; }
 /* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
 .dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-popover h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -527,6 +535,7 @@ a { color: inherit; }
   .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
   .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
+  .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* the dock is as wide as the screen: above its right end */
   /* the dock takes the full width: navigation and the scale bar ride above it */
   .map-dock { bottom: calc(72px + var(--safe-b)); }
   .mode-switch { bottom: calc(72px + var(--safe-b)); }

@@ -2,6 +2,7 @@
 // bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
 
 import { DATA, getOptionalJson } from '../bundle'
+import { track } from '../../ui/shared/activity'
 import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex } from './types'
 
 /** The PNG value for overcast */
@@ -35,13 +36,16 @@ const grids = new Map<string, Promise<FogGrid>>()
 export function fetchFogGrid(index: FogIndex, hour: FogHour): Promise<FogGrid> {
   let grid = grids.get(hour.file)
   if (!grid) {
-    grid = fetch(`${DATA}fog/${hour.file}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`fog/${hour.file}: ${r.status}`)
-        return r.blob()
-      })
-      .then((blob) => decodeGrey(blob, index.grid))
-      .then((values) => ({ box: index.grid, step_m: index.step_m, values }))
+    grid = track(
+      'Fog map',
+      fetch(`${DATA}fog/${hour.file}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`fog/${hour.file}: ${r.status}`)
+          return r.blob()
+        })
+        .then((blob) => decodeGrey(blob, index.grid))
+        .then((values) => ({ box: index.grid, step_m: index.step_m, values })),
+    )
     grid.catch(() => grids.delete(hour.file))
     grids.set(hour.file, grid)
   }

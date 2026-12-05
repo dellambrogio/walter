@@ -5,6 +5,7 @@
 
 import type { Trip } from '../sbb/types'
 import type { TrackLeg, TripTrack } from './types'
+import { track } from '../../ui/shared/activity'
 
 const API = 'https://api.opentransportdata.swiss/ojp20'
 const KEY: string = __OJP_KEY__
@@ -22,7 +23,7 @@ export function fetchTripTrack(trip: Trip, fromId: string, toId: string, signal?
   const key = `${fromId}/${toId}/${trip.depart}/${trip.arrive}`
   const hit = cache.get(key)
   if (hit) return hit
-  const body = request(fromId, toId, trip.depart, signal).then((xml) => {
+  const body = track('Trip line', request(fromId, toId, trip.depart, signal)).then((xml) => {
     const trips = parseTrips(new DOMParser().parseFromString(xml, 'application/xml'))
     const match = pickTrip(trips, trip)
     return match ? toGeoJson(match.legs) : null

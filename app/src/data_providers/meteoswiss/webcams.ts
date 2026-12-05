@@ -5,6 +5,7 @@
 // description), so we keep the Roundshot id and build the image links ourselves: see webcamImage.
 
 import { CACHE, getOne, put } from '../../storage/store'
+import { track } from '../../ui/shared/activity'
 import { toWgs84 } from '../swisstopo/geo'
 import type { WebcamCollection } from './types'
 
@@ -53,9 +54,10 @@ export async function loadWebcams(signal?: AbortSignal): Promise<WebcamCollectio
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
   if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.webcams
   try {
-    const response = await fetch(URL, { signal })
-    if (!response.ok) throw new Error(`MeteoSwiss webcams: ${response.status}`)
-    const result = webcams((await response.json()) as SourceFile)
+    const result = await track('Webcams', fetch(URL, { signal }).then(async (response) => {
+      if (!response.ok) throw new Error(`MeteoSwiss webcams: ${response.status}`)
+      return webcams((await response.json()) as SourceFile)
+    }))
     await put(CACHE, { fetched_at: Date.now(), webcams: result } satisfies Cached, CACHE_KEY).catch(() => undefined)
     return result
   } catch (e) {

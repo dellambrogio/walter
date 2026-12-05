@@ -3,6 +3,7 @@
 
 import type { LonLat } from '../swisstopo/types'
 import type { Closure } from './types'
+import { track } from '../../ui/shared/activity'
 
 export type { Closure } from './types'
 
@@ -31,7 +32,7 @@ export async function fetchClosuresAt(
     lang: 'en',
     limit: '10',
   })
-  const res = await fetch(`${IDENTIFY}?${params}`, { signal })
+  const res = await track('Trail closures', fetch(`${IDENTIFY}?${params}`, { signal }))
   if (!res.ok) throw new Error(`geo.admin.ch: ${res.status}`)
   const { results } = (await res.json()) as { results?: { id: number; attributes: Attributes }[] }
   // A closure and its detour can be reported more than once (one per segment): one each is enough

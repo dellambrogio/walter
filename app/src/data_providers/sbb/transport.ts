@@ -5,6 +5,7 @@
 
 import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
 import { hhmm } from './clock'
+import { track } from '../../ui/shared/activity'
 import type { LonLat } from '../swisstopo/geo'
 
 const API = 'https://transport.opendata.ch/v1'
@@ -43,10 +44,10 @@ async function get(path: string, params: Record<string, string | number>, signal
   const url = `${API}/${path}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`
   const hit = cache.get(url)
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.body
-  const body = fetch(url, { signal }).then((r) => {
+  const body = track('Public transport', fetch(url, { signal }).then((r) => {
     if (!r.ok) throw new Error(`transport.opendata.ch: ${r.status}`)
     return r.json() as Promise<Json>
-  })
+  }))
   cache.set(url, { at: Date.now(), body })
   body.catch(() => cache.delete(url))
   return body
