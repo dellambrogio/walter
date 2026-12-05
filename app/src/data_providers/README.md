@@ -15,7 +15,7 @@ connections need the stage and the start station (`../storage`).
 | [`sbb/`](sbb/README.md) | Swiss public transport timetable | stops, live connections | asked live from transport.opendata.ch |
 | [`opentransportdata/`](opentransportdata/README.md) | Open Journey Planner (opentransportdata.swiss) | the line of a picked connection, along the rails and roads | asked live (needs an [API key](https://api-manager.opentransportdata.swiss), in the build) |
 | [`sharedmobility/`](sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy, GBFS) | the Mobility car sharing stations | asked live, cached a day in the browser |
-| [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast and weather cameras | 9-day forecast per stage or hike; the webcams | asked live from MeteoSwiss's open data (~6 MB; webcams ~40 kB), cached 3 h (webcams a day) in the browser |
+| [`meteoswiss/`](meteoswiss/README.md) | MeteoSwiss local forecast, weather cameras, ICON-CH1 model | 9-day forecast per stage or hike; the webcams; the sea of fog | forecast and webcams asked live from MeteoSwiss's open data (~6 MB; webcams ~40 kB), cached 3 h (webcams a day) in the browser; the fog prepared into the static bundle (`just fog`) |
 | [`openstreetmap/`](openstreetmap/README.md) | OpenStreetMap (Overpass API) | the SAC huts; places: mountain huts, water, viewpoints, picnic sites, shelters; peaks; lift websites | prepared at build time into the static bundle |
 | [`geoadmin/`](geoadmin/README.md) | geo.admin.ch API (federal geoportal) | the hiking trail closures and detours at a clicked point | asked live from api3.geo.admin.ch |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
@@ -27,5 +27,5 @@ The visitor's own data (start station, My Hikes, photo cache) is in `../storage/
 ## The static bundle
 
 The build (`data/export/export_static.py`) writes the bundle the site serves under `<base>/data/`:
-`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `sac_huts.geojson`, `places/`. A local build can add a personal bundle (`personal/hikes.geojson`,
+`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `sac_huts.geojson`, `places/`; `fog/` comes from `data/weather/fog.py` (`just fog`) and is kept when the rest is rebuilt. A local build can add a personal bundle (`personal/hikes.geojson`,
 `personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load).

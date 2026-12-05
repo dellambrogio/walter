@@ -1,0 +1,108 @@
+// The sea of fog: MeteoSwiss's ICON-CH1 forecast converted at build time (data/weather/fog.py) into the static
+// bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
+
+import { DATA, getOptionalJson } from '../bundle'
+import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex } from './types'
+
+/** The PNG value for overcast */
+export const FOG_OVERCAST = 255
+const EDGE_CELLS = 8 // the fog fades out over this many cells at the grid's edges
+/** The hour (Swiss time) that stands for a day */
+export const FOG_HOUR = 10
+
+const swissDate = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+const swissHour = (iso: string) => Number(new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hour12: false }))
+
+/** The fog forecast's index; null when the bundle has none (or it can't be read) */
+export const fetchFogIndex = () => getOptionalJson<FogIndex>('fog/index.json')
+
+/** The hour shown for a day (YYYY-MM-DD): FOG_HOUR, else the nearest one of that day; null when not covered */
+export function fogHour(index: FogIndex, day: string): FogHour | null {
+  let best: FogHour | null = null
+  for (const h of index.hours) {
+    if (swissDate(h.time) !== day) continue
+    if (!best || Math.abs(swissHour(h.time) - FOG_HOUR) < Math.abs(swissHour(best.time) - FOG_HOUR)) best = h
+  }
+  return best
+}
+
+/** The days the forecast covers, in order */
+export const fogDays = (index: FogIndex) => [...new Set(index.hours.map((h) => swissDate(h.time)))].sort()
+
+const grids = new Map<string, Promise<FogGrid>>()
+
+/** One hour's grid, fetched once per page load */
+export function fetchFogGrid(index: FogIndex, hour: FogHour): Promise<FogGrid> {
+  let grid = grids.get(hour.file)
+  if (!grid) {
+    grid = fetch(`${DATA}fog/${hour.file}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`fog/${hour.file}: ${r.status}`)
+        return r.blob()
+      })
+      .then((blob) => decodeGrey(blob, index.grid))
+      .then((values) => ({ box: index.grid, step_m: index.step_m, values }))
+    grid.catch(() => grids.delete(hour.file))
+    grids.set(hour.file, grid)
+  }
+  return grid
+}
+
+/** An 8-bit greyscale PNG's values, as drawn (no colour conversion) */
+async function decodeGrey(blob: Blob, box: FogGridBox): Promise<Uint8Array> {
+  const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+  const canvas = new OffscreenCanvas(box.width, box.height)
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(bitmap, 0, 0)
+  const rgba = ctx.getImageData(0, 0, box.width, box.height).data
+  const values = new Uint8Array(box.width * box.height)
+  for (let i = 0; i < values.length; i++) values[i] = rgba[i * 4]
+  return values
+}
+
+/**
+ * What a point has, blended between the four nearest cell centres: `fog` and `overcast` the share (0-1) of
+ * those cells with fog or overcast, `top_m` the fog top of the foggy ones (0 if none), so the fog's edges and its
+ * top change smoothly rather than in 1 km steps.
+ */
+export function fogAt(grid: FogGrid, lon: number, lat: number): FogAt {
+  const { box, values, step_m } = grid
+  const x = ((lon - box.west) / (box.east - box.west)) * box.width - 0.5
+  const y = ((box.north - lat) / (box.north - box.south)) * box.height - 0.5
+  const x0 = Math.floor(x), y0 = Math.floor(y)
+  const fx = x - x0, fy = y - y0
+  let fog = 0, overcast = 0, top = 0
+  for (const [dx, dy, w] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) {
+    const cx = x0 + dx, cy = y0 + dy
+    if (w === 0 || cx < 0 || cy < 0 || cx >= box.width || cy >= box.height) continue
+    const v = values[cy * box.width + cx]
+    if (v === FOG_OVERCAST) overcast += w
+    else if (v > 0) {
+      fog += w
+      top += w * v * step_m
+    }
+  }
+  // Faded out over the grid's outer cells, rather than cut off at its edge
+  const edge = Math.min(1, Math.max(0, Math.min(x + 0.5, y + 0.5, box.width - 0.5 - x, box.height - 0.5 - y) / EDGE_CELLS))
+  return { fog: fog * edge, overcast: overcast * edge, top_m: fog > 1e-6 ? top / fog : 0 }
+}
+
+/** The note on the map while the layer is on (the day, the hour shown, the Plateau's fog top) */
+export function fogNote(index: FogIndex | null, day: string, hour: FogHour | null): string {
+  if (!index) return 'Fog forecast not available'
+  if (!hour) {
+    const days = fogDays(index)
+    const last = days[days.length - 1]
+    return last ? `No fog forecast for ${dayName(day)} (until ${dayName(last)})` : 'No fog forecast'
+  }
+  const when = `${dayName(day)} ${String(swissHour(hour.time)).padStart(2, '0')}:00`
+  const grey = hour.overcast >= 0.1 ? ' · overcast in places' : ''
+  if (hour.plateau_m === null) return hour.overcast >= 0.5 ? `Overcast · ${when}` : `No sea of fog${grey} · ${when}`
+  return `Fog top ~${hour.plateau_m.toLocaleString('de-CH')} m${grey} · ${when}`
+}
+
+/** The source, for the note's details */
+export const fogSource = (index: FogIndex) =>
+  `Source: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+
+const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })

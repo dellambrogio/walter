@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { fogSea } from './fogSea'
+import type { FogGrid } from '../data_providers/meteoswiss/api'
+
+describe('the sea of fog', () => {
+  const box = { west: 7, south: 46, east: 7.7, north: 46.7, width: 7, height: 7 } // 0.1° cells
+  const values = new Uint8Array(49)
+  for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) values[r * 7 + c] = 40 // a 5 × 5 block of fog, top 800 m
+  values[3 * 7 + 3] = 50 // its middle at 1000 m
+  values[0] = 255 // overcast: no fog surface
+  const grid: FogGrid = { box, step_m: 20, values }
+  const cells = fogSea(grid, 1.2)
+  const near = (lon: number, lat: number) => cells.find((cell) => Math.abs(cell.polygon[0][0] - lon) < 1e-9 && Math.abs(cell.polygon[0][1] - lat) < 1e-9)
+
+  it('draws a cell inside the fog as one opaque quad, its corners at the tops around them', () => {
+    const middle = near(7.3, 46.4)! // the north-west corner of the middle cell
+    expect(middle.alpha).toBe(1)
+    expect(middle.polygon[0][2]).toBeCloseTo(((800 * 3 + 1000) / 4) * 1.2)
+    expect(middle.polygon[2][0]).toBeCloseTo(7.4) // one quad over the whole cell
+  })
+
+  it('fades out across the edge cells, in smaller quads', () => {
+    const corner = cells.filter((cell) => cell.polygon[0][0] >= 7.1 - 1e-9 && cell.polygon[0][0] < 7.2 - 1e-9 && cell.polygon[0][1] <= 46.6 + 1e-9 && cell.polygon[0][1] > 46.5 + 1e-9)
+    expect(corner.length).toBeGreaterThan(1) // subdivided
+    expect(Math.max(...corner.map((c) => c.alpha))).toBeLessThan(1)
+    expect(corner.every((c) => c.polygon.every((p) => Math.abs(p[2] - 800 * 1.2) < 1e-6))).toBe(true) // flat at the block's top
+    expect(near(7.0, 46.7)).toBeUndefined() // nothing outside the fog
+  })
+})

@@ -6,6 +6,12 @@ rasterio>=1.5
 shapely>=2.2
 psycopg[binary]>=3.3
 
+# Fog from MeteoSwiss's ICON-CH1 GRIB files (data/weather/fog.py): ecCodes and MeteoSwiss's definitions for it,
+# same version (others warn that the definitions don't fit)
+eccodes==2.44.0
+eccodeslib==2.44.0.7
+eccodes-cosmo-resources-python==2.44.0.1
+
 # Tests (`just test`)
 pytest>=8
 

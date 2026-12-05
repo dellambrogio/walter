@@ -19,12 +19,15 @@ distance, time, ascent and difficulty, with the weather and the train connection
   connections there and back on the hiking day, and a plan of the whole day.
 - **The dock** (bottom): the hiking day (calendar), base map, SchweizMobil routes by level (also the snowshoe
   and winter hiking trails, off by default), hiking trails (with the closures and detours, slopes over 30° and
-  wildlife areas), My Hikes, services (weather, public transport, lifts, car sharing, webcams, SAC huts),
+  wildlife areas), My Hikes, services (weather, fog, public transport, lifts, car sharing, webcams, SAC huts),
   places along the way, settings and map credits. On a computer, drag the line before the settings to resize it.
 - **My Hikes**: draw your own hike on the hiking trails, with the same details as a stage; save it in the
   browser, edit it with its pencil, share it as a link.
 - **Look at** (in Services): click where you'd stand and what you look at; the map turns to eye level there,
   with the names of the peaks you can see from it (OpenStreetMap peaks up to 150 km, hidden ones left out).
+- **Fog** (in Services): the sea of fog for the hiking day at 10:00 (MeteoSwiss's ICON-CH1 model, today and
+  tomorrow): pale blue-grey up to the fog top in 2D, overcast areas grey; in 3D a white surface the summits rise out
+  of; a note gives the Plateau's fog top.
 - **2D / 3D** and zoom (bottom right).
 
 ## How it runs
@@ -50,6 +53,7 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 ```bash
 just export-static     # build database -> data/processed/static (add --personal for my hikes and travel times)
 just dev               # the app on http://localhost:5173/walter/ with hot reload
+just fog               # MeteoSwiss's newest ICON-CH1 run -> the sea of fog in the bundle (data/processed/static/fog)
 just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)
 just deploy            # merge the branch into main, push, and follow the Pages deploy
 just test              # vitest + pytest
@@ -82,6 +86,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
 | `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (`opendata.myswitzerland.io`), needs an API key (see Configuration) | `data/processed/static/myswitzerland.json`: stage descriptions and credited photos |
+| `data/weather/fog.py` (`just fog`) | MeteoSwiss ICON-CH1-EPS (data.geo.admin.ch STAC, GRIB2; its grid cached in `data/raw/icon/`) | `data/processed/static/fog/`: the sea of fog for today and tomorrow (one PNG per hour, `index.json`); kept by `just export-static`; run by hand for now |
 | `data/weather/digest.py` (not used now) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: kept for a possible scheduled Action later; the browser reads MeteoSwiss itself |
 | `experimental/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
@@ -137,7 +142,7 @@ experimental/   prototype/ (standalone Leaflet map)
 data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
 data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle
-data/weather/   a forecast digest for a scheduled Action (not used now)
+data/weather/   the fog from MeteoSwiss's ICON-CH1 model (just fog); a forecast digest (not used now)
 data/ingest/    import personal data (Timeline, GPX)
 data/preprocessing/  prepare public Swiss data
 data/raw/       personal exports       ┐

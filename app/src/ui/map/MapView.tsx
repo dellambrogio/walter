@@ -6,7 +6,7 @@ import type { CarSharingCollection } from '../../data_providers/sharedmobility/a
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
-import type { WeatherPoints, WebcamCollection, WebcamProperties } from '../../data_providers/meteoswiss/api'
+import type { FogHour, FogIndex, WeatherPoints, WebcamCollection, WebcamProperties } from '../../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
@@ -22,6 +22,7 @@ import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layer
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
+import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
@@ -52,6 +53,7 @@ type Props = {
   places: Partial<Record<PlaceKind, PlaceCollection>> // for the place overlays, the kinds loaded so far
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
+  fog: { index: FogIndex | null; hour: FogHour | null } // for the 'fog' overlay: the forecast and the hour shown
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
@@ -77,7 +79,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, huts, places, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -187,6 +189,7 @@ export function MapView(props: Props) {
       })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
+      addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id) })
       addTrip(ctx)
@@ -442,6 +445,12 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setWeather(map, weather, weatherDate, layers.overlays.includes('weather'))
   }, [weather, weatherDate, layers.overlays, ready])
+
+  const fogOn = layers.overlays.includes('fog')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) return setFog(map, fogOn ? fog.index : null, fog.hour, layers.terrain)
+  }, [fog.index, fog.hour, fogOn, layers.terrain, ready])
 
   const liftsOn = layers.overlays.includes('lifts')
   useEffect(() => {

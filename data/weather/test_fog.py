@@ -1,0 +1,158 @@
+"""Tests for fog.py with made-up model fields (no download)."""
+
+import datetime as dt
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import fog  # noqa: E402
+
+NAN = np.nan
+
+
+def lonlat(row: int, col: int) -> tuple[float, float]:
+    """The centre of a grid cell."""
+    return fog.WEST + (col + 0.5) * fog.DLON, fog.NORTH - (row + 0.5) * fog.DLAT
+
+
+def test_fog_rule() -> None:
+    clcl = np.array([100, 100, 100, 30, 100, 100])
+    clcm = np.array([0, 80, 0, 0, 0, 0])
+    cdct = np.array([900, 900, 3000, 900, 400, -1000])
+    hsurf = np.array([500, 500, 500, 500, 500, 500])
+    top = fog.fog_top(clcl, clcm, cdct, hsurf)
+    # fog; a layer above; too high a top; too little cloud; top under the ground; no cloud top at all
+    assert top[0] == 900
+    assert np.isnan(top[1:]).all()
+    # overcast: the layer above, the deep cloud, the cloud without a top; not the thin cloud nor the fog
+    assert fog.overcast(clcl, clcm, top).tolist() == [False, True, True, False, True, True]
+
+
+def test_cells_and_regrid() -> None:
+    # Two model cells in grid cell (10, 20), one foggy (top 800); one in (10, 21), foggy (1000); one outside
+    a, b = lonlat(10, 20), lonlat(10, 21)
+    lon = np.array([a[0] - 0.002, a[0] + 0.002, b[0], 4.0])
+    lat = np.array([a[1], a[1], b[1], 46.0])
+    where, inside = fog.cells(lon, lat)
+    assert list(inside) == [True, True, True, False]
+    assert where[0] == 10 * fog.WIDTH + 20
+    cloudy = np.array([False, True, False, False])
+    top, grey = fog.regrid(np.array([800.0, NAN, 1000.0, 700.0]), cloudy, where, inside)
+    assert top.shape == grey.shape == (fog.HEIGHT, fog.WIDTH)
+    assert top[10, 20] == 800  # half the cell is fog: fog, its top the foggy one's
+    assert not grey[10, 20]  # fog wins
+    assert top[10, 21] == 1000
+    assert np.isnan(top[200, 300])  # far from any model cell
+    assert not grey[200, 300]
+
+
+def test_regrid_overcast() -> None:
+    a = lonlat(30, 30)
+    where, inside = fog.cells(np.array([a[0] - 0.002, a[0] + 0.002]), np.array([a[1], a[1]]))
+    top, grey = fog.regrid(np.array([NAN, NAN]), np.array([True, False]), where, inside)
+    assert grey[30, 30] and np.isnan(top[30, 30])
+
+
+def test_regrid_fills_a_cell_without_model_cells_from_its_neighbours() -> None:
+    around = [lonlat(50 + dr, 50 + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+    where, inside = fog.cells(np.array([p[0] for p in around]), np.array([p[1] for p in around]))
+    top, _ = fog.regrid(np.full(8, 1200.0), np.zeros(8, dtype=bool), where, inside)
+    assert top[50, 50] == 1200
+
+
+def test_smooth_flattens_the_top_and_keeps_where_the_fog_is() -> None:
+    top = np.full((fog.HEIGHT, fog.WIDTH), NAN)
+    top[100:110, 100:110] = 900.0
+    top[104, 104] = 1500.0  # one odd cell
+    out = fog.smooth(top)
+    assert out[104, 104] == 900
+    assert np.isnan(out[99, 99])  # no fog stays no fog
+    assert out[100, 100] == 900
+
+
+def test_despeckle_drops_lone_overcast_cells() -> None:
+    grey = np.zeros((fog.HEIGHT, fog.WIDTH), dtype=bool)
+    grey[10, 10] = True  # alone
+    grey[50:60, 50:60] = True  # an area
+    out = fog.despeckle(grey)
+    assert not out[10, 10]
+    assert out[55, 55] and out[50, 55]  # an edge cell has 6 of 9
+    assert not out[50, 50]  # a corner has 4 of 9
+
+
+def test_encode() -> None:
+    px = fog.encode(
+        np.array([[NAN, 850.0, 5.0, 9000.0, NAN]]), np.array([[False, False, False, False, True]])
+    )
+    assert px.tolist() == [[0, 42, 1, 254, 255]]  # 850 m ≈ 42 × 20 m; never 0 when foggy; capped; overcast
+
+
+def test_plateau() -> None:
+    top = np.full((fog.HEIGHT, fog.WIDTH), NAN)
+    assert fog.plateau(top) is None
+    top[60:130, 80:250] = 845.0  # most of the Plateau box
+    assert fog.plateau(top) == 840
+    grey = np.zeros((fog.HEIGHT, fog.WIDTH), dtype=bool)
+    assert fog.plateau_overcast(grey) == 0
+    grey[:, :] = True
+    assert fog.plateau_overcast(grey) == 1
+
+
+def unpng(data: bytes) -> np.ndarray:
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    pos, idat, size = 8, b"", (0, 0)
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos : pos + 4])
+        kind, body = data[pos + 4 : pos + 8], data[pos + 8 : pos + 8 + length]
+        assert struct.unpack(">I", data[pos + 8 + length : pos + 12 + length])[0] == zlib.crc32(kind + body)
+        if kind == b"IHDR":
+            size = struct.unpack(">II", body[:8])
+            assert body[8:10] == b"\x08\x00"  # 8-bit greyscale
+        if kind == b"IDAT":
+            idat += body
+        pos += 12 + length
+    w, h = size
+    raw = np.frombuffer(zlib.decompress(idat), dtype=np.uint8).reshape(h, w + 1)
+    assert (raw[:, 0] == 0).all()
+    return raw[:, 1:]
+
+
+def test_png_round_trip() -> None:
+    pixels = np.zeros((fog.HEIGHT, fog.WIDTH), dtype=np.uint8)
+    pixels[3, 7] = 42
+    assert (unpng(fog.png8(pixels)) == pixels).all()
+    assert len(fog.png8(pixels)) < 2000  # mostly zeros: tiny
+
+
+def test_hours_and_names() -> None:
+    # 20 July 1969: no summer time in Switzerland yet (UTC+1)
+    assert fog.in_day(dt.datetime(1969, 7, 20, 5, tzinfo=dt.UTC))  # 06:00
+    assert not fog.in_day(dt.datetime(1969, 7, 20, 4, tzinfo=dt.UTC))  # 05:00
+    assert fog.in_day(dt.datetime(1969, 7, 20, 17, tzinfo=dt.UTC))  # 18:00
+    assert not fog.in_day(dt.datetime(1969, 7, 20, 18, tzinfo=dt.UTC))
+    assert fog.file_name(dt.datetime(1969, 7, 20, 9, tzinfo=dt.UTC)) == "19690720T0900Z.png"
+
+
+def test_newest_complete_run() -> None:
+    t0 = dt.datetime(1969, 7, 20, 0, tzinfo=dt.UTC)
+
+    def run(ref: str, start: dt.datetime, skip: str | None = None) -> list[fog.Item]:
+        return [
+            (v, ref, start + dt.timedelta(hours=h), f"{ref}/{v}/{h}")
+            for v in fog.VARIABLES
+            for h in range(34)
+            if not (v == skip and h == 20)
+        ]
+
+    older = run("1969-07-20T00:00:00Z", t0)
+    newer = run("1969-07-20T03:00:00Z", t0 + dt.timedelta(hours=3), skip="CDCT")  # still being published
+    ref, files = fog.newest_run(older + newer)
+    assert ref == "1969-07-20T00:00:00Z"
+    assert files[("CLCL", t0)] == "1969-07-20T00:00:00Z/CLCL/0"
+    with pytest.raises(OSError):
+        fog.newest_run(newer)

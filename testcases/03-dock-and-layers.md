@@ -44,10 +44,10 @@ trails appear; both are off by default.
 **Expected:** each draws its layer from geo.admin.ch; the signpost icon's tip lists those on.
 
 ### DL-07 Services group
-1. Toggle **Weather**, **Public transport**, **Lifts**, **Car sharing**, **Webcams**, **SAC huts**.
+1. Toggle **Weather**, **Fog**, **Public transport**, **Lifts**, **Car sharing**, **Webcams**, **SAC huts**.
 
 **Expected:** each layer appears the first time it's switched on (loaded then, not with the page); the weather
-layer shows the hiking day's forecast, or today's without one.
+layer shows the hiking day's forecast, or today's without one; Fog is tested in 11-fog.md.
 
 ### DL-08 Places group
 1. Toggle **Mountain huts**, **Drinking water**, **Viewpoints**, **Picnic & fire**, **Shelters**.

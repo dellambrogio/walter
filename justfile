@@ -33,6 +33,10 @@ ps:
 export-static *flags: db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
+# The sea of fog from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/fog/; ~90 MB download)
+fog:
+    .venv/bin/python data/weather/fog.py data/processed/static/fog
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

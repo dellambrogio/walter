@@ -342,10 +342,20 @@ def stage_tiles(out: Path) -> None:
         shutil.copy(Path(tmp) / "stages.pmtiles", out / "stages.pmtiles")
 
 
+# Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`)
+KEEP = ["fog"]
+
+
 def export_static() -> None:
     if STATIC.exists():
+        # Parts of the bundle written by their own scripts survive the rebuild (moved aside, then back)
+        kept = Path(tempfile.mkdtemp(prefix=".kept-", dir=STATIC.parent))
+        for name in KEEP:
+            if (STATIC / name).exists():
+                (STATIC / name).replace(kept / name)
         shutil.rmtree(STATIC)
-    STATIC.mkdir(parents=True)
+        kept.replace(STATIC)
+    STATIC.mkdir(parents=True, exist_ok=True)
     with psycopg.connect(DB) as conn, conn.cursor() as cur:
         load_meteo_points(cur)
         stages = stage_list(cur)

@@ -16,6 +16,8 @@ export const LAYER_ORDER = [
   'base-aerial',
   // geo.admin.ch overlays (the relief moves under the base map while it's on: MapView.tsx)
   'overlay-relief',
+  // The sea of fog and the overcast wash (MeteoSwiss): over the map, under the trails and the hikes
+  'overlay-fog',
   'overlay-trails',
   'overlay-closures',
   'overlay-steep',

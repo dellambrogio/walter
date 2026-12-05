@@ -1,0 +1,387 @@
+"""The sea of fog (Hochnebel) from MeteoSwiss's ICON-CH1 weather model, for the static site's Fog layer.
+
+Usage: python3 data/weather/fog.py OUT_DIR   (`just fog`: OUT_DIR = data/processed/static/fog)
+
+ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"): ~1 km, a new run every 3 hours, 33 hours ahead, kept
+online 24 hours. Its control member (not the perturbed ones) gives per model cell and hour the low cloud cover
+(CLCL, 800 hPa to the ground), the mid cloud cover (CLCM) and the top of the clouds (CDCT, m above sea level).
+Fog, as the app shows it: low cloud with not much above it, its top above the ground and below FOG_MAX_TOP.
+Its top is CDCT, smoothed over the neighbouring fog cells so the sea of fog is flat, as it is. Overcast: other
+thick low or mid cloud (deep cloud from the ground up, or a layer above the fog): no sun higher up either.
+
+Writes, for each hour from FIRST_HOUR to LAST_HOUR (Swiss time) in the run, one 8-bit greyscale PNG on a
+regular WGS84 grid: the fog top in STEP_M steps, 0 = no fog, OVERCAST = overcast; and index.json (the run,
+the grid, the hours, each hour's fog top and overcast share on the Plateau for the map's note). Read by
+app/src/data_providers/meteoswiss/fog.ts.
+
+Runs unattended (later in a GitHub Action): everything is written to a new folder that replaces OUT_DIR only
+when all of it worked, so a failed run leaves the files as they were. The model's grid (37 MB, constant) is
+kept in data/raw/icon/; ~40 files of ~2.2 MB are downloaded per run.
+"""
+
+import datetime as dt
+import json
+import os
+import shutil
+import struct
+import sys
+import tempfile
+import urllib.request
+import warnings
+import zlib
+from pathlib import Path
+from typing import TypedDict
+from zoneinfo import ZoneInfo
+
+import numpy as np
+from numpy.typing import NDArray
+
+COLLECTION = "ch.meteoschweiz.ogd-forecasting-icon-ch1"
+STAC = "https://data.geo.admin.ch/api/stac/v1"
+CONSTANTS = "horizontal_constants_icon-ch1-eps.grib2"
+CACHE = Path(__file__).resolve().parents[1] / "raw" / "icon"
+USER_AGENT = "Walter/0.1 (hiking map, fog)"
+SWISS = ZoneInfo("Europe/Zurich")
+SOURCE = "MeteoSwiss ICON-CH1-EPS (control)"
+
+VARIABLES = ("CLCL", "CLCM", "CDCT")
+FIRST_HOUR, LAST_HOUR = 6, 18  # Swiss time: the hours a hiker cares about
+
+# The fog rule (tuned on 4-5 Dec 2026: Plateau under fog, top ~850 m; Valais and Ticino clear)
+FOG_MIN_LOW = 50.0  # % low cloud cover (CLCL) at least
+FOG_MAX_MID = 50.0  # % mid cloud cover (CLCM) below: a layer above is overcast, not a sea of fog
+FOG_MAX_TOP = 2500.0  # m: a higher top is a cloud deck, not fog
+OVERCAST_MIN = 50.0  # % low or mid cloud cover that, without a sea of fog, makes it overcast
+SMOOTH = 3  # the top is the median of the fog cells within ±SMOOTH grid cells
+
+STEP_M = 20  # the PNG value × STEP_M = fog top (m): up to 254 × 20 m = 5,080 m
+OVERCAST = 255  # the PNG value for overcast
+# Switzerland and a margin, ~1 km cells: west and south edges, cell size, columns, rows (row 0: north)
+WEST, SOUTH, DLON, DLAT, WIDTH, HEIGHT = 5.8, 45.7, 0.0125, 0.009, 392, 245
+NORTH, EAST = SOUTH + DLAT * HEIGHT, WEST + DLON * WIDTH
+# The Plateau, roughly (lon, lat box): the note's "fog top ~850 m" is the median there
+PLATEAU = (6.3, 46.6, 9.6, 47.7)
+
+Field = NDArray[np.float64]
+
+
+class Grid(TypedDict):
+    west: float
+    south: float
+    east: float
+    north: float
+    width: int
+    height: int
+
+
+class Hour(TypedDict):
+    time: str  # UTC, ISO
+    file: str
+    plateau_m: int | None  # the fog top on the Plateau, None when there's no fog there
+    overcast: float  # the share of the Plateau that is overcast, 0-1
+
+
+class Index(TypedDict):
+    run: str
+    source: str
+    step_m: int
+    grid: Grid
+    hours: list[Hour]
+
+
+# --- the fog, on the model's cells and on our grid ---
+
+
+def fog_top(clcl: Field, clcm: Field, cdct: Field, hsurf: Field) -> Field:
+    """Per model cell: the fog top (m above sea level), NaN where there's no fog."""
+    fog = (clcl >= FOG_MIN_LOW) & (clcm < FOG_MAX_MID) & (cdct > hsurf) & (cdct <= FOG_MAX_TOP)
+    return np.where(fog, cdct, np.nan)
+
+
+def overcast(clcl: Field, clcm: Field, top: Field) -> NDArray[np.bool_]:
+    """Per model cell: overcast (thick low or mid cloud) where there's no sea of fog (`top` NaN)."""
+    return np.isnan(top) & ((clcl >= OVERCAST_MIN) | (clcm >= OVERCAST_MIN))
+
+
+def cells(lon: Field, lat: Field) -> tuple[NDArray[np.intp], NDArray[np.bool_]]:
+    """Each model cell's grid cell (flat index, row 0 north) and whether it's inside the grid."""
+    col = np.floor((lon - WEST) / DLON).astype(np.intp)
+    row = np.floor((NORTH - lat) / DLAT).astype(np.intp)
+    inside = (col >= 0) & (col < WIDTH) & (row >= 0) & (row < HEIGHT)
+    return np.where(inside, row * WIDTH + col, 0), inside
+
+
+def regrid(
+    top: Field, cloudy: NDArray[np.bool_], where: NDArray[np.intp], inside: NDArray[np.bool_]
+) -> tuple[Field, NDArray[np.bool_]]:
+    """The model cells onto the grid: fog where most of a grid cell's model cells are fog, the mean of their
+    tops; else overcast where most are overcast. Grid cells without a model cell (the model's cells are a
+    little bigger) take their neighbours'."""
+    n = WIDTH * HEIGHT
+    fog = inside & np.isfinite(top)
+    grey = inside & cloudy
+    count = np.bincount(where[inside], minlength=n).astype(np.float64)
+    foggy = np.bincount(where[fog], minlength=n).astype(np.float64)
+    total = np.bincount(where[fog], weights=top[fog], minlength=n)
+    dull = np.bincount(where[grey], minlength=n).astype(np.float64)
+    for _ in range(3):  # fill the empty cells from their 3×3 neighbours
+        empty = count == 0
+        if not empty.any():
+            break
+        count, foggy, total, dull = (np.where(empty, neighbours(a), a) for a in (count, foggy, total, dull))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        is_fog = (count > 0) & (foggy * 2 >= count)
+        out = np.where(is_fog, total / foggy, np.nan)
+    is_grey = ~is_fog & (count > 0) & (dull * 2 >= count)
+    return out.reshape(HEIGHT, WIDTH), is_grey.reshape(HEIGHT, WIDTH)
+
+
+def neighbours(flat: Field) -> Field:
+    """The sum over each cell's 3×3 neighbourhood (on the grid, as a flat array)."""
+    a = np.pad(flat.reshape(HEIGHT, WIDTH), 1)
+    total = np.zeros((HEIGHT, WIDTH))
+    for r in range(3):
+        for c in range(3):
+            total += a[r : r + HEIGHT, c : c + WIDTH]
+    return total.reshape(-1)
+
+
+def despeckle(grey: NDArray[np.bool_]) -> NDArray[np.bool_]:
+    """Overcast only where most of the 3×3 cells around are: single cells would be grey specks on the map."""
+    around = neighbours(grey.astype(np.float64).reshape(-1)).reshape(HEIGHT, WIDTH)
+    return grey & (around >= 5)
+
+
+def smooth(top: Field) -> Field:
+    """Each fog cell's top: the median of the fog cells around it, so the sea of fog is flat."""
+    size = 2 * SMOOTH + 1
+    padded = np.pad(top, SMOOTH, constant_values=np.nan)
+    windows = np.lib.stride_tricks.sliding_window_view(padded, (size, size))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN windows: no fog there anyway
+        median = np.nanmedian(windows.reshape(HEIGHT, WIDTH, -1), axis=2)
+    return np.where(np.isfinite(top), median, np.nan)
+
+
+def encode(top: Field, grey: NDArray[np.bool_]) -> NDArray[np.uint8]:
+    """The fog top in STEP_M steps (1 to 254), OVERCAST where overcast, 0 where neither."""
+    steps = np.clip(np.round(np.nan_to_num(top, nan=0.0) / STEP_M), 1, OVERCAST - 1)
+    return np.where(np.isfinite(top), steps, np.where(grey, OVERCAST, 0)).astype(np.uint8)
+
+
+def on_plateau(a: NDArray[np.generic]) -> NDArray[np.generic]:
+    w, s, e, n = PLATEAU
+    c0, c1 = int((w - WEST) / DLON), int((e - WEST) / DLON)
+    r0, r1 = int((NORTH - n) / DLAT), int((NORTH - s) / DLAT)
+    return a[r0:r1, c0:c1]
+
+
+def plateau(top: Field) -> int | None:
+    """The median fog top over the Plateau's fog cells, to STEP_M; None without fog there."""
+    area = on_plateau(top)
+    fog = area[np.isfinite(area)]
+    # A few foggy cells are no sea of fog
+    if fog.size < 0.02 * area.size:
+        return None
+    return int(round(float(np.median(fog)) / STEP_M) * STEP_M)
+
+
+def plateau_overcast(grey: NDArray[np.bool_]) -> float:
+    """The share of the Plateau that is overcast."""
+    area = on_plateau(grey)
+    return round(float(np.count_nonzero(area)) / area.size, 2)
+
+
+def png8(pixels: NDArray[np.uint8]) -> bytes:
+    """An 8-bit greyscale PNG."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    h, w = pixels.shape
+    raw = b"".join(b"\x00" + pixels[r].tobytes() for r in range(h))  # filter 0 on each row
+    header = struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)
+    body = chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + body
+
+
+def grid() -> Grid:
+    return {
+        "west": WEST,
+        "south": SOUTH,
+        "east": round(EAST, 6),
+        "north": round(NORTH, 6),
+        "width": WIDTH,
+        "height": HEIGHT,
+    }
+
+
+def file_name(time: dt.datetime) -> str:
+    return f"{time.astimezone(dt.UTC):%Y%m%dT%H%MZ}.png"
+
+
+def in_day(time: dt.datetime) -> bool:
+    """An hour a hiker cares about (Swiss time)."""
+    return FIRST_HOUR <= time.astimezone(SWISS).hour <= LAST_HOUR
+
+
+# --- MeteoSwiss: finding the run, downloading, reading GRIB ---
+
+
+def request(url: str, body: dict[str, object] | None = None) -> bytes:
+    data = json.dumps(body).encode() if body is not None else None
+    headers = {"User-Agent": USER_AGENT, **({"Content-Type": "application/json"} if data else {})}
+    with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=300) as response:
+        return response.read()
+
+
+Item = tuple[str, str, dt.datetime, str]  # variable, reference time, valid time, file url
+
+
+def search(variable: str) -> list[Item]:
+    """Every control-member file of a variable online now (all runs of the last 24 h)."""
+    body: dict[str, object] = {
+        "collections": [COLLECTION],
+        "forecast:variable": variable,
+        "forecast:perturbed": False,
+        "limit": 100,
+    }
+    items: list[Item] = []
+    while True:
+        page = json.loads(request(f"{STAC}/search", body))
+        for f in page["features"]:
+            p = f["properties"]
+            (asset,) = f["assets"].values()
+            valid = dt.datetime.fromisoformat(p["datetime"].replace("Z", "+00:00"))
+            items.append((variable, p["forecast:reference_datetime"], valid, asset["href"]))
+        following = [link for link in page.get("links", []) if link.get("rel") == "next"]
+        if not following:
+            return items
+        body = {**body, **following[0].get("body", {})}
+
+
+def newest_run(items: list[Item]) -> tuple[str, dict[tuple[str, dt.datetime], str]]:
+    """The newest run with every variable at every hour of its forecast, and its files by (variable, time)."""
+    runs: dict[str, dict[tuple[str, dt.datetime], str]] = {}
+    for variable, ref, valid, url in items:
+        runs.setdefault(ref, {})[(variable, valid)] = url
+    for ref in sorted(runs, reverse=True):
+        times = {t for _, t in runs[ref]}
+        if len(times) >= 34 and all((v, t) in runs[ref] for v in VARIABLES for t in times):  # +0 … +33 h
+            return ref, runs[ref]
+    raise OSError("no complete ICON-CH1 run online")
+
+
+def use_definitions() -> None:
+    """MeteoSwiss's GRIB keys: its COSMO definitions (a full set), set before ecCodes is first loaded, else
+    ecCodes' own names are used (CLCL is "ccl")."""
+    from eccodes_cosmo_resources import get_definitions_path
+
+    os.environ["ECCODES_DEFINITION_PATH"] = str(get_definitions_path())
+
+
+def read_grib(path: Path) -> dict[str, Field]:
+    """The fields of a GRIB file by short name (the first of each)."""
+    import eccodes
+
+    out: dict[str, Field] = {}
+    with path.open("rb") as f:
+        while (h := eccodes.codes_grib_new_from_file(f)) is not None:
+            try:
+                name = str(eccodes.codes_get(h, "shortName"))
+                if name not in out:
+                    out[name] = np.asarray(eccodes.codes_get_values(h), dtype=np.float64)
+            finally:
+                eccodes.codes_release(h)
+    return out
+
+
+def download(url: str, path: Path) -> Path:
+    path.write_bytes(request(url))
+    return path
+
+
+def constants(cells_in_run: int) -> dict[str, Field]:
+    """The model's grid: cell centres (CLON, CLAT, radians or degrees) and ground height (HSURF), cached;
+    downloaded again when the run's cells don't match it."""
+    path = CACHE / CONSTANTS
+    if path.exists():
+        fields = read_grib(path)
+        if fields["HSURF"].size == cells_in_run:
+            return fields
+    CACHE.mkdir(parents=True, exist_ok=True)
+    collection = json.loads(request(f"{STAC}/collections/{COLLECTION}"))
+    tmp = path.with_suffix(".part")
+    download(collection["assets"][CONSTANTS]["href"], tmp)
+    tmp.replace(path)
+    return read_grib(path)
+
+
+def degrees(a: Field) -> Field:
+    return np.degrees(a) if np.nanmax(np.abs(a)) < 2 * np.pi else a
+
+
+def convert(out: Path) -> Index:
+    use_definitions()
+    items = [item for v in VARIABLES for item in search(v)]
+    ref, files = newest_run(items)
+    hours = sorted({t for _, t in files if in_day(t)})
+    if not hours:
+        raise OSError(f"run {ref}: no daytime hour left")
+    index: Index = {"run": ref, "source": SOURCE, "step_m": STEP_M, "grid": grid(), "hours": []}
+    where: NDArray[np.intp] | None = None
+    inside: NDArray[np.bool_] | None = None
+    hsurf: Field | None = None
+    with tempfile.TemporaryDirectory() as tmp:
+        for time in hours:
+            fields = {
+                v: read_grib(download(files[(v, time)], Path(tmp) / f"{v}.grib2"))[v] for v in VARIABLES
+            }
+            low, mid, cloud_top = fields["CLCL"], fields["CLCM"], fields["CDCT"]
+            if where is None or inside is None or hsurf is None:
+                const = constants(low.size)
+                where, inside = cells(degrees(const["CLON"]), degrees(const["CLAT"]))
+                hsurf = const["HSURF"]
+            cell_top = fog_top(low, mid, cloud_top, hsurf)
+            top, grey = regrid(cell_top, overcast(low, mid, cell_top), where, inside)
+            top, grey = smooth(top), despeckle(grey)
+            name = file_name(time)
+            (out / name).write_bytes(png8(encode(top, grey)))
+            utc = time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z")
+            hour: Hour = {
+                "time": utc,
+                "file": name,
+                "plateau_m": plateau(top),
+                "overcast": plateau_overcast(grey),
+            }
+            index["hours"].append(hour)
+            print(
+                f"{name}: plateau fog top {hour['plateau_m']} m, overcast {hour['overcast']}", file=sys.stderr
+            )
+    (out / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    return index
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    target = Path(sys.argv[1])
+    target.parent.mkdir(parents=True, exist_ok=True)
+    new = Path(tempfile.mkdtemp(prefix=".fog-", dir=target.parent))
+    try:
+        index = convert(new)
+    except Exception:
+        shutil.rmtree(new, ignore_errors=True)
+        raise
+    old = target.with_name(f".{target.name}-old")
+    shutil.rmtree(old, ignore_errors=True)
+    if target.exists():
+        target.replace(old)
+    new.replace(target)
+    shutil.rmtree(old, ignore_errors=True)
+    size = sum(f.stat().st_size for f in target.iterdir())
+    print(f"run {index['run']}: {len(index['hours'])} hours, {size // 1024} kB in {target}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

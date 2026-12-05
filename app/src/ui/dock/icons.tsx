@@ -87,6 +87,18 @@ export function GearIcon() {
     </Icon>
   )
 }
+/** Fog: a sunny peak above a sea of fog, on the weather's sky blue */
+export function FogIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#2f86dc" />
+      <circle cx="22" cy="9" r="3.5" fill="#ffcc33" />
+      <path d="M5 21l7-10 4 5 3-3 8 8z" fill="#cfe3f7" />
+      <path d="M3 20.5c3-1.6 5 1.6 8 0s5 1.6 8 0 5 1.6 8 0 3.5.8 3.5.8V27H3z" fill="#fff" />
+      <path d="M3 24.5c3-1.4 5 1.4 8 0s5 1.4 8 0 5 1.4 8 0" stroke="#d6e4f2" strokeWidth="1.2" fill="none" />
+    </svg>
+  )
+}
 export function SunIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">

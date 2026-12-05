@@ -7,7 +7,7 @@ type Source = { name: string; url: string; what: string; photos?: boolean }
 const SOURCES: Source[] = [
   { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails' },
   { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts' },
-  { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams' },
+  { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams, fog (ICON-CH1 model)' },
   { name: 'sharedmobility.ch', url: 'https://sharedmobility.ch', what: 'car sharing stations' },
   { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, peaks, lift websites' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },

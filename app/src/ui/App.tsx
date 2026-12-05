@@ -11,7 +11,7 @@ import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { nextWeekday, todayIso } from './shared/dates'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { fetchWeather, fetchWeatherPoints, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -21,6 +21,7 @@ import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
 import { matches, matchesMyHike, readParams, toExpression, writeParams, type Filters } from './search/filters'
 import { MapView, type StopWalk } from './map/MapView'
+import { FogNote } from './map/FogNote'
 import { FEATURES } from './shared/features'
 import { ModeSwitch } from './modes/ModeSwitch'
 import { allModes, DEFAULT_MODE, fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
@@ -83,6 +84,7 @@ function App() {
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
+  const [fogIndex, setFogIndex] = useState<FogIndex | null | undefined>(undefined) // null: none in the bundle
   // The map dock's height, so the stage panel above it stops short of it
   const dockRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -275,6 +277,13 @@ function App() {
   const weatherDate = weatherPoints
     ? (weatherPoints.dates.includes(filters.wxDay) ? filters.wxDay : weatherPoints.dates[0] ?? null)
     : null
+
+  // And the fog forecast: the hour shown for the weather filter's day
+  const showFog = layers.overlays.includes('fog')
+  useEffect(() => {
+    if (showFog && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
+  }, [showFog, fogIndex])
+  const fogShown = fogIndex ? fogHour(fogIndex, filters.wxDay) : null
 
   // My Hikes, for the layer, the results list and the drawing panel's list
   const reloadMyHikes = useCallback(() => {
@@ -605,6 +614,7 @@ function App() {
         places={places}
         weather={weatherPoints}
         weatherDate={weatherDate}
+        fog={{ index: fogIndex ?? null, hour: fogShown }}
         hikingDay={filters.wxDay}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
@@ -632,6 +642,7 @@ function App() {
         stopWalks={stopWalks}
         tripTrack={tripTrack}
       />
+      {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={filters.wxDay} hour={fogShown} />}
       <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
       <FilterPanel
         filters={filters}

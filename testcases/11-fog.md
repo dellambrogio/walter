@@ -1,0 +1,55 @@
+# 11 Fog
+
+The sea of fog (dock → Services → **Fog**): MeteoSwiss's ICON-CH1 forecast, converted with `just fog` into the
+bundle. In 2D the areas under the fog are pale blue-grey and overcast areas grey; in 3D the fog is a white surface
+at its top, with the mountains coming out of it.
+
+Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) and the dev server. The forecast covers
+today and tomorrow (about 07:00 to 18:00 Swiss time). The cases are best run on a fog day (autumn, winter: the Plateau
+under fog); on a day without one, FG-02 and FG-04 have little to show.
+
+### FG-01 The tile
+1. Open Services in the dock, in Summer; then in Winter.
+2. In a custom mode made before Fog existed, open the Modes editor.
+
+**Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom mode lists Fog
+under **Not in this mode**, and can add it to a folder.
+
+### FG-02 The fog in 2D
+1. Turn **Fog** on, the day set to today; Light base map, the whole of Switzerland in view.
+2. Zoom in to the Napf or the Jura foot at zoom 11-12.
+
+**Expected:** a note above the dock: "Fog top ~… m · <today> 10:00" (with "· overcast in places" on such a day). The
+Plateau and the valleys up to about that height are pale blue-grey, the hills and the Alps above it are not; overcast
+areas are a darker grey, mountains included. Zoomed in, the fog's edge follows the slopes' contours (not 1 km
+squares); the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
+at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
+
+### FG-03 The day and the note
+1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead.
+2. Tap the note.
+3. Turn Fog off.
+
+**Expected:** tomorrow shows tomorrow's fog (the note's day and its top change); three days ahead the map has no fog
+and the note says "No fog forecast for <day> (until <tomorrow>)". Tapping the note shows "Source: MeteoSwiss (ICON-CH1),
+run <time>". With Fog off the note goes. About lists MeteoSwiss for the fog.
+
+### FG-04 The sea of fog in 3D
+1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.
+2. Turn the map around for a few seconds; switch back to 2D.
+
+**Expected:** a smooth white, slightly see-through surface lies at the fog top over the Plateau; the hills and the
+Alps rise out of it, and those in front of it hide it (it never draws over a mountain nearer than it). Its edge fades
+out, without blocks at a normal hiking distance (close up, a fine stepping of the fade can show). Overcast areas are
+greyed on the ground. The map turns as smoothly as without Fog. Back in 2D the surface goes and the 2D fog is back.
+
+### FG-05 No forecast
+Needs: `data/processed/static/fog/` renamed (or a deployed site without fog files).
+1. Turn **Fog** on.
+
+**Expected:** the note says "Fog forecast not available"; nothing else changes, nothing breaks.
+
+### FG-06 Fog and the link
+1. With Fog on, copy the link; open it in a private window.
+
+**Expected:** the map opens with Fog on (`ov=…fog…`), the same day's fog.

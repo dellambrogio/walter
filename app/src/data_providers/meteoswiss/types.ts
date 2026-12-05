@@ -85,3 +85,30 @@ export type WebcamProperties = {
 }
 export type WebcamFeature = GeoJSON.Feature<GeoJSON.Point, WebcamProperties>
 export type WebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, WebcamProperties>
+
+// The sea of fog (Hochnebel), from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/fog.py)
+// into the static bundle, read by fog.ts
+
+/** The fog files' grid: WGS84, cell edges; row 0 is the north */
+export type FogGridBox = { west: number; south: number; east: number; north: number; width: number; height: number }
+
+/** One hour of the forecast */
+export type FogHour = {
+  /** UTC, ISO */
+  time: string
+  /** Its PNG, in the fog folder */
+  file: string
+  /** The Plateau's fog top, metres; null when there's no sea of fog there */
+  plateau_m: number | null
+  /** The share of the Plateau that is overcast, 0-1 */
+  overcast: number
+}
+
+/** fog/index.json */
+export type FogIndex = { run: string; source: string; step_m: number; grid: FogGridBox; hours: FogHour[] }
+
+/** One hour's fog: per grid cell (row 0 north) the fog top in `step_m` steps, 0 none, FOG_OVERCAST overcast */
+export type FogGrid = { box: FogGridBox; step_m: number; values: Uint8Array }
+
+/** What a place has: fog up to a height (m), overcast, or neither */
+export type FogAt = { fog: number; top_m: number; overcast: number }

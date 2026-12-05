@@ -34,3 +34,6 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
 
 /** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama */
 export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
+
+/** The sea of fog (ICON-CH1, from the static bundle): the index, an hour's grid, what a point has, the map's note */
+export { fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogNote, fogSource, FOG_HOUR, FOG_OVERCAST } from './fog'

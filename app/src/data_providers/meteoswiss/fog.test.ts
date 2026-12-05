@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+import { FOG_OVERCAST, fogAt, fogDays, fogHour, fogNote } from './fog'
+import type { FogGrid, FogHour, FogIndex } from './types'
+
+// 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
+const hour = (time: string, plateau_m: number | null = 840, overcast = 0): FogHour => ({ time, file: `${time}.png`, plateau_m, overcast })
+const box = { west: 5, south: 45, east: 9, north: 47, width: 40, height: 20 } // 0.1° × 0.1° cells
+const index: FogIndex = {
+  run: '1969-07-20T03:00:00Z',
+  source: 'test',
+  step_m: 20,
+  grid: box,
+  hours: [hour('1969-07-20T06:00:00Z'), hour('1969-07-20T09:00:00Z'), hour('1969-07-20T11:00:00Z'), hour('1969-07-21T05:00:00Z'), hour('1969-07-21T07:00:00Z')],
+}
+
+describe('fog hours', () => {
+  it('shows 10:00 Swiss time, else the nearest hour of that day', () => {
+    expect(fogHour(index, '1969-07-20')?.time).toBe('1969-07-20T09:00:00Z') // 10:00
+    expect(fogHour(index, '1969-07-21')?.time).toBe('1969-07-21T07:00:00Z') // 08:00, the nearest
+    expect(fogHour(index, '1969-07-22')).toBeNull()
+    expect(fogDays(index)).toEqual(['1969-07-20', '1969-07-21'])
+  })
+})
+
+describe('fog at a point', () => {
+  // Row 10 (centres at 45.95° N), columns 20-23 (7.05-7.35° E): fog 800 m, fog 1000 m, overcast, nothing
+  const values = new Uint8Array(box.width * box.height)
+  values.set([40, 50, FOG_OVERCAST, 0], 10 * box.width + 20)
+  const grid: FogGrid = { box, step_m: 20, values }
+
+  it('reads a cell at its centre', () => {
+    const close = (at: { fog: number; overcast: number; top_m: number }, fog: number, overcast: number, top: number) => {
+      expect(at.fog).toBeCloseTo(fog)
+      expect(at.overcast).toBeCloseTo(overcast)
+      expect(at.top_m).toBeCloseTo(top)
+    }
+    close(fogAt(grid, 7.05, 45.95), 1, 0, 800)
+    close(fogAt(grid, 7.25, 45.95), 0, 1, 0)
+    close(fogAt(grid, 7.35, 45.95), 0, 0, 0)
+  })
+
+  it('blends between cells: the share of fog, and the top of the foggy ones', () => {
+    const between = fogAt(grid, 7.1, 45.95) // half way between 800 and 1000
+    expect(between.fog).toBeCloseTo(1)
+    expect(between.top_m).toBeCloseTo(900)
+    const edge = fogAt(grid, 7.05, 45.9) // half way to the empty row below
+    expect(edge.fog).toBeCloseTo(0.5)
+    expect(edge.top_m).toBeCloseTo(800) // the top doesn't sink towards 0 at the edge
+  })
+
+  it('has nothing outside the grid, and fades out towards its edges', () => {
+    expect(fogAt(grid, 4, 44)).toEqual({ fog: 0, overcast: 0, top_m: 0 })
+    const full: FogGrid = { box, step_m: 20, values: new Uint8Array(box.width * box.height).fill(40) }
+    expect(fogAt(full, 7, 46).fog).toBeCloseTo(1)
+    expect(fogAt(full, 5.4, 46).fog).toBeCloseTo(0.5) // 4 of the 8 cells of the fade from the west edge
+    expect(fogAt(full, 5.4, 46).top_m).toBeCloseTo(800)
+  })
+})
+
+describe('the note', () => {
+  it('gives the Plateau fog top, the day and hour', () => {
+    expect(fogNote(index, '1969-07-20', index.hours[1])).toBe('Fog top ~840 m · Sun 20 Jul 10:00')
+    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', 1200, 0.3))).toBe("Fog top ~1'200 m · overcast in places · Sun 20 Jul 10:00")
+    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', null, 0.8))).toBe('Overcast · Sun 20 Jul 10:00')
+    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', null))).toBe('No sea of fog · Sun 20 Jul 10:00')
+  })
+
+  it('says when the day is not covered, or there is no forecast', () => {
+    expect(fogNote(index, '1969-07-25', null)).toBe('No fog forecast for Fri 25 Jul (until Mon 21 Jul)')
+    expect(fogNote(null, '1969-07-25', null)).toBe('Fog forecast not available')
+  })
+})
