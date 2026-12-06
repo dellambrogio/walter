@@ -126,6 +126,8 @@ valley station, then up to the trail as a thin red line with white cabin dots (t
 other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
 (back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
+On a phone (touch screen) **SBB ↗** opens the SBB Mobile app on the same search instead (with "Open supported
+links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
 **Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by

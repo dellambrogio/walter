@@ -13,6 +13,9 @@ const API = 'https://transport.opendata.ch/v1'
 // stops=Name_I<id>~Name_I<id>, day=YYYY-MM-DD, time=HH_MM, moment=dep. A stop without an id goes by name. The
 // JSON form (stops=[{"value":…,"type":"ID"}]) is no longer read: sbb.ch opens with an empty search.
 const SBB = 'https://www.sbb.ch/en'
+// The SBB Mobile app's links (the app claims app.sbbmobile.ch; without it the page offers the app). Not documented:
+// read from the Android app (6 Dec 2026). Stops by name (it doesn't look ids up), time in Unix seconds, the date in it
+const SBB_APP = 'https://app.sbbmobile.ch/timetable'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
@@ -185,6 +188,25 @@ export function sbbLink(from: Place, to: Place, date: string, at: string): strin
   return `${SBB}?${params}`
 }
 
+/** The same search in the SBB Mobile app, departing at `at` (Swiss time) on `date` */
+export function sbbAppLink(from: Place, to: Place, date: string, at: string): string {
+  const time = String(Math.round(swissTime(date, at) / 1000))
+  return `${SBB_APP}?${new URLSearchParams({ from: from.name, to: to.name, time, timemode: 'departure' })}`
+}
+
+/** "2026-12-08", "07:35" in Switzerland -> epoch ms, wherever the browser is */
+export function swissTime(date: string, at: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  const [h, min] = at.split(':').map(Number)
+  const asUtc = Date.UTC(y, m - 1, d, h, min)
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(new Date(asUtc))
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const swissAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'))
+  return asUtc - (swissAsUtc - asUtc) // Swiss time is UTC + that offset
+}
+
 /** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`. */
 export async function dayConnections(
   station: Station,
@@ -216,5 +238,7 @@ export async function dayConnections(
     back_after: ready,
     sbb_out: startStop ? sbbLink(origin, startStop, date, departure) : null,
     sbb_back: endStop ? sbbLink(endStop, origin, date, ready) : null,
+    sbb_app_out: startStop ? sbbAppLink(origin, startStop, date, departure) : null,
+    sbb_app_back: endStop ? sbbAppLink(endStop, origin, date, ready) : null,
   }
 }

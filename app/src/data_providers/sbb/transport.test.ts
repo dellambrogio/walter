@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Stop, Trip } from './types'
-import { dayConnections, finishTime, sbbLink, stopFor, toLeg } from './transport'
+import { dayConnections, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -80,7 +80,22 @@ describe('day connections', () => {
     expect(link.searchParams.get('time')).toBe('08_00')
     expect(link.searchParams.get('moment')).toBe('dep')
     expect(new URL(result.sbb_back!).searchParams.get('time')).toBe('16_16')
+    expect(new URL(result.sbb_app_out!).searchParams.get('to')).toBe('Lauterbrunnen')
     expect(asked).toContain('/v1/connections Bern')
+  })
+
+  it('links the same search in the SBB Mobile app, by name, the time in Unix seconds', () => {
+    const link = new URL(sbbAppLink({ id: '8503000', name: 'Zürich HB' }, { id: null, name: 'Grindelwald Terminal' }, '2026-12-08', '07:35'))
+    expect(link.origin + link.pathname).toBe('https://app.sbbmobile.ch/timetable')
+    expect(link.searchParams.get('from')).toBe('Zürich HB')
+    expect(link.searchParams.get('to')).toBe('Grindelwald Terminal')
+    expect(link.searchParams.get('time')).toBe('1796711700') // 07:35 in Switzerland, winter time (UTC+1)
+    expect(link.searchParams.get('timemode')).toBe('departure')
+  })
+
+  it('reads a time as Swiss time, in summer and winter, wherever the browser is', () => {
+    expect(swissTime('2026-12-08', '07:35')).toBe(Date.UTC(2026, 11, 8, 6, 35))
+    expect(swissTime('2026-07-20', '08:00')).toBe(Date.UTC(2026, 6, 20, 6, 0))
   })
 
   it('links a stop without an id by its name alone', () => {

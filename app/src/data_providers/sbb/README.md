@@ -9,7 +9,10 @@ coordinates are sent. Answers are cached for 5 minutes. Each result also has a l
 sbb.ch, to buy a ticket: `https://www.sbb.ch/en?stops=Bern_I8507000~Lauterbrunnen_I8507492&day=…&time=08_00&moment=dep`,
 the form sbb.ch puts in its own address bar (the lift links use it too), each stop by name and timetable id, or by
 name alone when the id is missing. The JSON form of SBB's deep-linking guide (`stops=[{"value":…}]`) no longer
-works: sbb.ch opens with an empty search.
+works: sbb.ch opens with an empty search. On a touch screen the link goes to the SBB Mobile app instead:
+`https://app.sbbmobile.ch/timetable?from=…&to=…&time=<Unix seconds>&timemode=departure` (undocumented, read from
+the Android app: stops by name, as the app doesn't look ids up). The app claims app.sbbmobile.ch, so it opens there
+when Android lets it ("Open supported links"); otherwise the page offers to open the app or the stores.
 
 A trail end with no stop within 1.5 km but a lift station within 300 m (a lift outside the timetable, e.g.
 Monte Carasso–Mornera) is reached through the lift: the stop is the one at the lift's other station, and its

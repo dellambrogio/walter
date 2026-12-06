@@ -93,4 +93,7 @@ export type Connections = {
   /** The same searches on sbb.ch, to buy a ticket */
   sbb_out: string | null
   sbb_back: string | null
+  /** And in the SBB Mobile app (app.sbbmobile.ch: the app opens it on a phone, else a page that offers it) */
+  sbb_app_out: string | null
+  sbb_app_back: string | null
 }

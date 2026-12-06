@@ -42,6 +42,8 @@ type Props = {
  * Picking a later connection there searches the way back again from the new finish time.
  */
 export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack }: Props) {
+  // On a touch screen SBB ↗ opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
+  const phone = matchMedia('(pointer: coarse)').matches
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
   // A date typed here holds until the weather day changes
@@ -100,7 +102,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.out}
               selected={out}
               onPick={pickOut}
-              sbb={data.sbb_out}
+              sbb={phone ? data.sbb_app_out : data.sbb_out}
               missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
               lift={data.start_stop?.lift}
               liftNote="to the start"
@@ -111,7 +113,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.back}
               selected={back}
               onPick={pickBack}
-              sbb={data.sbb_back}
+              sbb={phone ? data.sbb_app_back : data.sbb_back}
               missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
               lift={data.end_stop?.lift}
               liftNote="from the end"
