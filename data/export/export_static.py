@@ -57,7 +57,10 @@ MARTIN = "ghcr.io/maplibre/martin:1.16.1"
 PMTILES = "protomaps/go-pmtiles:v1.31.2"
 SWISS_BBOX = "5.9,45.8,10.6,47.9"
 
-SCHWEIZMOBIL = "https://schweizmobil.ch/de/wanderland"
+# English, so the SchweizMobil app opens it on a phone: the app reads the page's language from the link and
+# knows only its own languages' names (every install knows "hiking-in-switzerland", only German ones
+# "wanderland"); it gives a /de/wanderland/... link back to the browser when it doesn't know the name
+SCHWEIZMOBIL = "https://schweizmobil.ch/en/hiking-in-switzerland"
 WINTER = ("snowshoe", "winter")  # the levels of the snowshoe and winter hiking trails (load_winter.py)
 METEO_POINTS = (
     "https://data.geo.admin.ch/ch.meteoschweiz.ogd-local-forecasting/ogd-local-forecasting_meta_point.csv"
@@ -92,7 +95,7 @@ def route_url(route: dict[str, Any]) -> str | None:
 
 def stage_url(route: dict[str, Any], nr: int) -> str | None:
     url = route_url(route)
-    return url if nr == 0 or url is None else f"{url}/etappe-{nr}"
+    return url if nr == 0 or url is None else f"{url}/stage-{nr}"
 
 
 def route_number(route: dict[str, Any]) -> str | None:

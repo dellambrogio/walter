@@ -126,3 +126,12 @@ valley station, then up to the trail as a thin red line with white cabin dots (t
 other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
 (back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
+
+### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
+**Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
+default).
+1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap **schweizmobil.ch ↗**.
+
+**Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
+`schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
+app without German hands back to the browser. On a computer it opens the stage's English page on schweizmobil.ch.
