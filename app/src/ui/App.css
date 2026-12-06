@@ -248,6 +248,9 @@ a { color: inherit; }
 .fold.open .fold-chevron { transform: rotate(90deg); }
 .connections .fold-toggle { flex: none; }
 .eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
+.eyebrow .schweizmobil-link { display: inline-flex; flex: none; margin-left: auto; border-radius: 6px; }
+.eyebrow .schweizmobil-link img { display: block; width: 26px; height: 26px; }
+.eyebrow .schweizmobil-link:hover { opacity: 0.85; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
 
@@ -360,6 +363,8 @@ span.stop-button { padding-left: 0; font-size: 12px; }
 .connections .direction { margin-top: 8px; }
 .connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .connections .direction .trip-head a { flex: none; font-size: 12px; }
+.sbb-link { display: inline-flex; align-self: flex-start; border-radius: 2px; }
+.sbb-link:hover { opacity: 0.85; }
 .connections .direction .trip-head p { margin: 0; }
 .weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: 11px; text-align: center; }
 .weather-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; }

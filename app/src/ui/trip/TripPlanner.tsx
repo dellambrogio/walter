@@ -45,7 +45,7 @@ type Props = {
  * Picking a later connection there searches the way back again from the new finish time.
  */
 export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack, onPlan }: Props) {
-  // On a touch screen SBB ↗ opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
+  // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
@@ -271,6 +271,14 @@ type DirectionProps = {
   liftNote?: string // where it goes: "to the start", "from the end"
 }
 
+/** The SBB logo: the white double arrow on red */
+const SbbLogo = () => (
+  <svg viewBox="0 0 80 50" width="29" height="18" aria-hidden="true">
+    <rect width="80" height="50" fill="#eb0000" />
+    <path fill="#fff" d="M37 8.5h6V22h19.5L49 8.5h8.5L74 25 57.5 41.5H49L62.5 28H43v13.5h-6V28H17.5L31 41.5h-8.5L6 25 22.5 8.5H31L17.5 22H37z" />
+  </svg>
+)
+
 function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, liftNote }: DirectionProps) {
   return (
     <div className="direction">
@@ -281,8 +289,8 @@ function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, lift
           <span className="muted">To:</span> <strong>{to}</strong>
         </p>
         {sbb && (
-          <a href={sbb} target="_blank" rel="noreferrer" title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
-            SBB ↗
+          <a className="sbb-link" href={sbb} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch'} title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
+            <SbbLogo />
           </a>
         )}
       </div>

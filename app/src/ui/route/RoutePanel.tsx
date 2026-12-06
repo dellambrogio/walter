@@ -14,7 +14,7 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos } from './StagePhotos'
 import { isPhone } from '../shared/platform'
-import { CloneIcon, FavouriteIcon, SchweizMobilIcon, ShareIcon } from './toolbarIcons'
+import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterStatus } from '../../data_providers/schweizmobil/api'
 
@@ -78,11 +78,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
             <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
             {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
             <CalendarButton plan={plan?.for === stage.id ? plan.plan : null} />
-            {stage.url && (
-              <a className="icon-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
-                <SchweizMobilIcon />
-              </a>
-            )}
           </>
         )}
         <button className="close" onClick={onClose} aria-label="Close details" title="Close">
@@ -131,6 +126,11 @@ function Details({
         {WINTER.includes(route.level) ? `${levelLabel(route.level)} trail` : `${levelLabel(route.level)} route`}
         {route.number && ` ${route.number}`}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
+        {stage.url && (
+          <a className="schweizmobil-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
+            <img src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
+          </a>
+        )}
       </p>
       {WINTER.includes(route.level) && route.number && <TrailStatus key={route.nr} land={route.level === 'snowshoe' ? 'snowshoe' : 'winterhiking'} number={route.number} />}
       {route.stage_count > 1 && (

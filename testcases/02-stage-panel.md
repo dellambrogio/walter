@@ -48,7 +48,7 @@ one show none.
 2. Wait for the timetable.
 
 **Expected:** Connections lists **From/To** there and back with departure buttons (`08:02 → 09:15`, `1
-change`), the first of each picked; **SBB ↗** links open sbb.ch with the stops and date; **Plan** shows the
+change`), the first of each picked; the SBB logos open sbb.ch with the stops and date; **Plan** shows the
 date (the hiking day, else next Saturday), the lunch break and a day plan: trip there, hike with lunch halfway,
 trip back.
 
@@ -93,7 +93,7 @@ Commons photo marks where it was taken; a stage without photos shows a mountain 
 2. Paste the clipboard into a new tab.
 
 **Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
-The toolbar's SchweizMobil logo (Open on schweizmobil.ch) opens the stage on schweizmobil.ch.
+The red SchweizMobil logo, right of the first line (Open on schweizmobil.ch), opens the stage on schweizmobil.ch.
 
 ### SP-14 Close
 1. Click **×** (Close details).
@@ -120,19 +120,19 @@ valley station, then up to the trail as a thin red line with white cabin dots (t
 ### SP-17 SBB links fill in the search (regression)
 **Needs:** a start station (e.g. Bern), on a computer and on a phone.
 1. Open a stage and wait for the connections.
-2. Click **SBB ↗** there, then **SBB ↗** back.
+2. Click the SBB logo there, then the one back.
 
 **Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the trail end, and the
 other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
 (back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
-On a phone (touch screen) **SBB ↗** opens the SBB Mobile app on the same search instead (with "Open supported
+On a phone (touch screen) the SBB logo opens the SBB Mobile app on the same search instead (with "Open supported
 links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
 **Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
 default).
-1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap the SchweizMobil logo in the toolbar (Open on schweizmobil.ch).
+1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap the red SchweizMobil logo right of the first line (Open on schweizmobil.ch).
 
 **Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
 `schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
@@ -145,7 +145,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 3. Tap the calendar icon again, then **Google Calendar ↗**.
 4. Remove the start station in Settings and open the stage again.
 
-**Expected:** the toolbar (black icons only: star, share, clone, a calendar page with the day, the SchweizMobil logo, ×) stays at the top as
+**Expected:** the toolbar (black icons only: star, share, clone, a calendar page with the day, ×) stays at the top as
 the panel scrolls, nothing shows through it. The calendar menu offers both; the file opens in the calendar app (on
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap

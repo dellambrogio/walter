@@ -42,12 +42,3 @@ export const CalendarPageIcon = ({ day }: { day: string }) => (
 )
 
 /** The SchweizMobil mark (its star in a square, as public/icons/schweizmobil.svg), without its red */
-export const SchweizMobilIcon = () => (
-  <svg viewBox="0 0 59 60" width="18" height="18" aria-hidden="true">
-    <rect x="2.5" y="2.5" width="54" height="55" rx="8" fill="none" stroke="currentColor" strokeWidth="5" />
-    <path
-      fill="currentColor"
-      d="M23.58 8.45h11.84v13.64l12.57-4.14 3.78 11.56-12.84 4.15 7.95 11.19-9.53 7.05-7.85-10.81L21.27 52l-9.05-7.24 7.76-11.1-12.76-4.15 3.8-11.56 12.56 4.14V8.45z"
-    />
-  </svg>
-)
