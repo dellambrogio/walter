@@ -4,7 +4,7 @@
 1. Click a SchweizMobil stage line on the map.
 
 **Expected:** the panel opens on the right without moving the map (desktop): eyebrow with the level colour,
-`National route 1 · stage 3 of 20`, route name, `From → To`, Distance, Time (tooltip with the time back),
+`National route 1 · stage 3 of 20`, route name, `From → To`, Length, Time (tooltip with the time back),
 Ascent ↑, Descent ↓; the stage is highlighted on the map.
 
 ### SP-02 Previous, next and whole route

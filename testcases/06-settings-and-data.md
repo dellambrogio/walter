@@ -13,8 +13,8 @@ opaque (nothing shows through, in dark mode too).
 2. Pick **Bern**.
 
 **Expected:** suggestions from two characters; the pick shows as the current station with **Remove** and
-**Leaving at 08:00**; the stage list reloads with distances (`NN km away`); **From station** appears
-among the chips; stage panels show connections.
+**Leaving at 08:00**; the stage list reloads with distances (`NN km away`); **Distance from <station>**
+appears among the chips; stage panels show connections.
 
 ### SD-03 Departure time
 1. Set **Leaving at** to 06:30, open a stage.

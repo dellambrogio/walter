@@ -1,7 +1,7 @@
 # 07 Links and navigation
 
 ### LN-01 The URL follows the page
-1. Open a stage, set a Distance filter, pan the map, switch on Lifts, switch to 3D.
+1. Open a stage, set a Length filter, pan the map, switch on Lifts, switch to 3D.
 
 **Expected:** the hash reads like `#stage=1.03&km=10-15&map=11.2/46.6/8.1&base=light&ov=lifts&3d=1`
 (readable commas and slashes); bearing and pitch appear in `map=` only when turned or tilted.
@@ -43,3 +43,10 @@ Filters changed while the panel was open are kept after Back.
 
 **Expected:** zoom steps; 3D tilts the terrain; the compass turns back north and flat. The scale bar sits bottom
 right, clear of the dock.
+
+### LN-08 The Transport filter in a link (regression)
+**Needs:** a local build with the personal bundle (travel times) and a start station.
+1. Set **Transport** to ≤ 1 h 30; copy the URL and open it in a new tab.
+
+**Expected:** the hash has `pt=0-1.5` beside `ov=…` (the layers), and the new tab opens with the same Transport
+filter. It must not be lost: it was `ov=` too, and the layers overwrote it.

@@ -18,8 +18,8 @@ the search box opens it too.
 (every word typed starts a word of a name); the route number lists that route's stages. The map shows only the
 matching stages.
 
-### SF-03 Range chips: Distance, Time, Ascent
-1. Click the **Distance** chip, drag the minimum to 10 km and the maximum to 15 km.
+### SF-03 Range chips: Length, Time, Ascent
+1. Click the **Length** chip, drag the minimum to 10 km and the maximum to 15 km.
 2. Close the popover by clicking the chip again.
 3. Do the same for **Time** (e.g. ≤ 4 h) and **Ascent** (e.g. ≥ 500 m).
 
@@ -44,10 +44,11 @@ Try widening a filter.").
 ### SF-06 Station, Transport and Whole day chips
 **Needs:** a start station set; for Transport and Whole day, a bundle with travel times (local personal bundle).
 1. Look at the chip row before and after setting the start station.
-2. Set **From station** to ≤ 30 km.
+2. Set **Distance from <station>** to ≤ 30 km.
 
-**Expected:** **From station** appears only once a start station is set (its popover says
-`From <station> (straight line)`); **Transport** and **Whole day** appear only when travel times exist. The list
+**Expected:** the chip appears as soon as a start station is set, named after it (**Distance from Zürich HB**; its
+popover `Distance from Zürich HB`), and reads `≤ 30 km from Zürich HB` once set; the sort offers
+**Distance from Zürich HB**; **Transport** and **Whole day** appear only when travel times exist. The list
 shows `NN km away` and, with travel times, `OV 1 h 20 each way · day 9 h`.
 
 ### SF-07 Weather chips need the Weather layer and a hiking day
@@ -61,7 +62,7 @@ a forecast line. Turning the layer off hides them and stops filtering (the resul
 them); on again, the chip is still pressed and filters again.
 
 ### SF-08 Sort
-1. Change **Sort by** through Distance, Time, Ascent, Name.
+1. Change **Sort by** through Length, Time, Ascent, Name.
 2. Set a start station and look at the options again.
 
 **Expected:** the list reorders each time (Name: by route name, then stage number). **Distance from station**
@@ -87,11 +88,11 @@ result is marked selected.
 **Needs:** two saved My Hikes with different names (see 05).
 1. Open the results with an empty search.
 2. Type the first word of one hike's name.
-3. Set **Distance** to exclude that hike.
+3. Set **Length** to exclude that hike.
 4. Move the map away from it with **Map area only** ticked.
 
 **Expected:** My Hikes come first, with the My Hikes colour and `My Hikes · 8.4 km · 3 h · ↑600 m`; the search,
-Distance, Time, Ascent and the map area filter them like stages; Fitness, Technique, station and weather don't.
+Length, Time, Ascent and the map area filter them like stages; Fitness, Technique, station and weather don't.
 A click opens the hike's panel.
 
 ### SF-12 Stages fail to load

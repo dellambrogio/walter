@@ -150,7 +150,7 @@ function Details({
         </p>
         <dl className="stats">
           <div>
-            <dt>Distance</dt>
+            <dt>Length</dt>
             <dd>{stage.km} km</dd>
           </div>
           <div title={`back ${formatHours(stage.time_back_h)}`}>

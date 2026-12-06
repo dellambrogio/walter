@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { DEFAULT_FILTERS, matches, usableFilters, matchesMyHike, matchesName, readParams, toExpression, writeParams } from './filters'
+import { writeLayers } from '../shared/deeplink'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 
 it('finds My Hikes by the starts of the words in their names, accents ignored', () => {
@@ -79,4 +80,13 @@ it('leaves the layer chips that cannot filter now out of the query, and keeps th
   const dry = { ...DEFAULT_FILTERS, wxDay: '2026-12-06', weather: ['dry' as const] }
   expect(matches(dry, stage, wet)).toBe(false)
   expect(matches(usableFilters(dry, { weather: false, fog: false, snow: false }), stage, wet)).toBe(true)
+})
+
+it('keeps the travel filter in a link next to the layers (it was ov=, which the layers overwrote)', () => {
+  const f = { ...DEFAULT_FILTERS, travel: [0, 1.5] as [number, number] }
+  const params = new URLSearchParams()
+  writeParams(f, params)
+  writeLayers({ base: 'light', overlays: ['trails', 'lifts'], terrain: false }, params)
+  expect(readParams(params).travel).toEqual([0, 1.5])
+  expect(params.get('pt')).toBe('0-1.5')
 })

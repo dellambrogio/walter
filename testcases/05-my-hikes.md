@@ -12,7 +12,7 @@ The cursor over the map is a (+); "None saved yet." under **My Hikes** on a fres
 2. Click a third place.
 
 **Expected:** the start has a green ▶, the end a chequered flag; the line follows the trails and the points
-snap onto them; the hint goes; Distance, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
+snap onto them; the hint goes; Length, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
 note appear; the stats dim while the line is routed again.
 
 ### MH-03 Automatic name

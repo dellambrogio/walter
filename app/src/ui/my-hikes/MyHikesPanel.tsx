@@ -160,7 +160,7 @@ export function MyHikesPanel(p: Props) {
         <>
           <dl className={`stats${p.routing ? ' stale' : ''}`}>
             <div>
-              <dt>Distance</dt>
+              <dt>Length</dt>
               <dd>{route.km.toFixed(1)} km</dd>
             </div>
             <div>

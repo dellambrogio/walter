@@ -11,7 +11,7 @@ import { StarIcon } from '../shared/StarIcon'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
-  { id: 'km', label: 'Distance' },
+  { id: 'km', label: 'Length' },
   { id: 'time_h', label: 'Time' },
   { id: 'ascent', label: 'Ascent' },
   { id: 'station_km', label: 'Distance from station' },
@@ -87,7 +87,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       : '…'
 
   const chips = CHIPS.filter(
-    (c) => (c.id !== 'station' || hasStation) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel) && (c.id !== 'snow' || snow !== 'off'),
+    (c) => (c.id !== 'station' || !!originName) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel) && (c.id !== 'snow' || snow !== 'off'),
   )
   const activeCount =
     chips.filter((c) => c.value(filters)).length +
@@ -128,23 +128,26 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         {chips.map((c) => {
           // The Snow chip filters only while the Snow layer has the hiking day
           const off = c.id === 'snow' ? snowTip : null
+          // The distance from the start station names it: "Distance from Zürich HB", "≤ 30 km from Zürich HB"
+          const from = c.id === 'station' && originName ? ` from ${originName}` : ''
           const value = off ? null : c.value(filters)
+          const text = value ? `${value}${from}` : c.id === 'station' ? `Distance${from}` : c.label
           return (
             <div key={c.id} className="filter-chip-wrap">
               <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} disabled={!!off} title={off ?? undefined}
                 onClick={() => setChip(chip === c.id ? null : c.id)}>
                 <ChipIcon id={c.id} />
-                {value ?? c.label} <span className="filter-chip-caret" aria-hidden="true">▾</span>
+                {text} <span className="filter-chip-caret" aria-hidden="true">▾</span>
               </button>
               {chip === c.id && (
                 <div className="filter-popover" role="dialog" aria-label={c.label}>
-                  {c.id === 'km' && <RangeField label="Distance" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={(v) => `${v} km`} />}
+                  {c.id === 'km' && <RangeField label="Length" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={(v) => `${v} km`} />}
                   {c.id === 'time' && <RangeField label="Hiking time" bounds={BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
                   {c.id === 'ascent' && (
                     <RangeField label="Ascent" bounds={BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={(v) => `${v.toLocaleString('de-CH')} m`} />
                   )}
                   {c.id === 'station' && (
-                    <RangeField label={`From ${originName ?? 'station'} (straight line)`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
+                    <RangeField label={`Distance from ${originName ?? 'the start station'}`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
                   )}
                   {c.id === 'travel' && <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />}
                   {c.id === 'day' && <RangeField label="Whole day, door to door" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />}
@@ -194,7 +197,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
                   {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.label}
+                      {s.id === 'station_km' && originName ? `Distance from ${originName}` : s.label}
                     </option>
                   ))}
                 </select>
@@ -302,12 +305,12 @@ const km = (v: number) => `${v} km`
 const cm = (v: number) => `${v} cm`
 
 const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) => string | null }[] = [
-  { id: 'km', label: 'Distance', value: (f) => rangeText('km', f.km, km) },
+  { id: 'km', label: 'Length', value: (f) => rangeText('km', f.km, km) },
   { id: 'time', label: 'Time', value: (f) => rangeText('time', f.time, formatHours)?.replace(/^/, 'Time ') ?? null },
   { id: 'ascent', label: 'Ascent', value: (f) => rangeText('ascent', f.ascent, (v) => `${v.toLocaleString('de-CH')} m`)?.replace(/^/, '↑ ') ?? null },
   { id: 'fitness', label: 'Fitness', value: (f) => grades(f.fitness) && `Fitness: ${grades(f.fitness)}` },
   { id: 'technique', label: 'Technique', value: (f) => grades(f.technique) && `Technique: ${grades(f.technique)}` },
-  { id: 'station', label: 'From station', rare: true, value: (f) => rangeText('station', f.station, km)?.replace(/^/, 'Station ') ?? null },
+  { id: 'station', label: 'From station', rare: true, value: (f) => rangeText('station', f.station, km) }, // the chip adds "from <station>"
   { id: 'travel', label: 'Transport', rare: true, value: (f) => rangeText('travel', f.travel, formatHours)?.replace(/^/, 'Transport ') ?? null },
   { id: 'day', label: 'Whole day', rare: true, value: (f) => rangeText('day', f.day, formatHours)?.replace(/^/, 'Day ') ?? null },
   { id: 'snow', label: 'Snow', value: (f) => rangeText('snow', f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
