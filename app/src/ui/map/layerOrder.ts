@@ -16,6 +16,8 @@ export const LAYER_ORDER = [
   'base-aerial',
   // geo.admin.ch overlays (the relief moves under the base map while it's on: MapView.tsx)
   'overlay-relief',
+  // The relief shaded from the sun at the time picked under the calendar (layers/sunLight.ts)
+  'sun-shade',
   // The model's snow depth (MeteoSwiss), a wash under the fog
   'snow-raster',
   // The sea of fog and the overcast wash (MeteoSwiss): over the map, under the trails and the hikes

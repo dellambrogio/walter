@@ -8,6 +8,8 @@ import { LEVELS } from '../shared/levels'
 import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, ModesIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
+import { DayLight } from './DayLight'
+import { todayIso } from '../shared/dates'
 import { ActivityIndicator } from './ActivityIndicator'
 
 type Props = {
@@ -19,6 +21,8 @@ type Props = {
   weatherDates: string[] | null // forecast days, null while loading
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
+  lightTime: number | null // the time of day the map's light shows (minutes since midnight), null: plain daylight
+  onLightTime: (minutes: number | null) => void
   onModes: () => void // the Modes dialog: make and edit your own modes
   onSettings: () => void // start station and your data
   onAbout: () => void // about Walter, its data and credits
@@ -39,7 +43,7 @@ const MENU = ' menu' // the app menu: Modes, Settings and About, after the separ
  * switcher is its own button (ModeSwitch); last, after the separator, the app menu of the rarely used Modes, Settings
  * and About.
  */
-export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
+export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -85,7 +89,12 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
           {icon}
         </DockItem>
       )
-      body = <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
+      body = (
+        <div className="day-pick">
+          <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
+          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} />
+        </div>
+      )
     } else if (id === 'base') {
       const withRelief = items.includes(RELIEF as Capability)
       item = (

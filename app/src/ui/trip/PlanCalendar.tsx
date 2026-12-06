@@ -1,7 +1,7 @@
 import { formatHours } from '../shared/format'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
-import { sunTimes } from './sun'
+import { sunTimes } from '../shared/sun'
 
 // The day as a calendar's day view: the hours, a block per trip, the hike with its lunch break, and the time
 // to spare before the way back. Times are minutes since midnight of the day (clock.ts).

@@ -11,6 +11,7 @@ import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, t
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { nextWeekday, todayIso } from './shared/dates'
+import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
@@ -77,6 +78,8 @@ function App() {
     const id = LINK.get('stage')
     return id ? { id, fly: !LINK_CAMERA && !LINK.get('route') } : null
   })
+  // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
+  const [lightTime, setLightTime] = useState<number | null>(null)
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
@@ -353,6 +356,8 @@ function App() {
   const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid.grid : null
   // The Snow filter: the model's day, the same way
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
+  const lightDay = filters.wxDay || todayIso()
+  const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)), [lightDay, lightTime])
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay) : null
   const snowWanted = showSnow && !isOpen('snow', filters.snow) && snowShown ? snowShown : null
   useEffect(() => {
@@ -732,6 +737,7 @@ function App() {
         weatherDate={weatherDate}
         fog={{ index: fogIndex ?? null, hour: fogShown }}
         hikingDay={filters.wxDay}
+        sun={sun}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
           if (lookAt.terrain) return // Look at's view: not where the map is, nor for the link
@@ -845,6 +851,8 @@ function App() {
         weatherDates={weather?.dates ?? null}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
+        lightTime={lightTime}
+        onLightTime={setLightTime}
         onModes={() => setModesOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

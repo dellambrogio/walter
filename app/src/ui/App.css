@@ -7,6 +7,7 @@
   --safe-l: env(safe-area-inset-left, 0px);
 }
 .map { position: absolute; inset: 0; z-index: 0; } /* its own stacking context: markers and tooltips stay under the panels and docks */
+.sun-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; transition: background 0.2s, opacity 0.2s; } /* the light of the picked time, over the map (layers/sunLight.ts) */
 .muted { color: var(--muted); }
 .err { color: var(--err); }
 
@@ -529,6 +530,16 @@ span.stop-button { padding-left: 0; }
 .month-cal-grid button.selected::after { background: #fff; }
 .month-cal-note { margin: 6px 0 0 !important; font-size: var(--fs-xs) !important; color: var(--muted); }
 .month-cal-note::first-letter { color: var(--blue); }
+.day-pick { display: flex; flex-direction: column; width: 232px; }
+.day-light { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--fg-2); }
+.day-light-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.day-light-head strong { color: var(--fg); font-variant-numeric: tabular-nums; }
+.day-light-buttons { display: flex; gap: 4px; }
+.day-light-head button { padding: 2px 8px; font: inherit; font-size: var(--fs-xs); color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.day-light input[type='range'] { width: 100%; height: 10px; margin: 4px 0; border-radius: 5px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.day-light input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--fg); }
+.day-light input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--fg); }
+.day-light-sun { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 .credits { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .tiles { display: flex; gap: 4px; }

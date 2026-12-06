@@ -27,6 +27,7 @@ import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers 
 import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
+import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 
@@ -63,6 +64,7 @@ type Props = {
   weatherDate: string | null // the day its symbols show
   fog: { index: FogIndex | null; hour: FogHour | null } // for the 'fog' overlay: the forecast and the hour shown
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
+  sun: Sun | null // the sun at the time picked under the dock's calendar: the map's light; null: plain daylight
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
@@ -87,7 +89,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -199,6 +201,7 @@ export function MapView(props: Props) {
       })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
+      addSunLight(ctx)
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
@@ -282,13 +285,27 @@ export function MapView(props: Props) {
     if (!map || !ready) return
     if (layers.terrain) {
       map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
-      map.setSky({ 'sky-color': '#9ec5e8', 'horizon-color': '#e6eef4', 'fog-color': '#e6eef4', 'sky-horizon-blend': 0.6 })
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
     } else {
       map.setTerrain(null)
       if (map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 600 })
     }
   }, [layers.terrain, ready])
+
+  // The light of the picked time: the relief shaded from the sun, and in 3D the sky's colours (the wash: below)
+  const light = sun ? lightAt(sun.altitude) : null
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    setSunShade(map, sun)
+  }, [sun, ready])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !layers.terrain) return
+    const sky = light?.sky ?? '#9ec5e8'
+    const horizon = light?.horizon ?? '#e6eef4'
+    map.setSky({ 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6 })
+  }, [light?.sky, light?.horizon, layers.terrain, ready])
 
   useEffect(() => {
     const map = mapRef.current
@@ -568,7 +585,12 @@ export function MapView(props: Props) {
     map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
   }, [focus])
 
-  return <div ref={container} className="map" />
+  return (
+    <>
+      <div ref={container} className="map" />
+      {light && light.strength > 0 && <div className="sun-tint" style={{ background: light.tint, opacity: light.strength }} aria-hidden="true" />}
+    </>
+  )
 }
 
 function endpointMarker(label: string, name: string): maplibregl.Marker {
