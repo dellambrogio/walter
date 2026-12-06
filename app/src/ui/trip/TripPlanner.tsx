@@ -7,6 +7,7 @@ import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_provider
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { TripLegs } from './TripLegs'
+import { downloadIcs, googleCalendarLink, type DayPlan } from './calendar'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -163,6 +164,20 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               startStop={data.start_stop?.name ?? hike.from_name}
               endStop={data.end_stop?.name ?? hike.to_name}
             />
+            <CalendarActions
+              plan={{
+                day,
+                title: `Hike: ${hike.from_name} → ${hike.to_name}`,
+                origin: originName,
+                startStop: data.start_stop?.name ?? hike.from_name,
+                endStop: data.end_stop?.name ?? hike.to_name,
+                out,
+                back,
+                hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hike.time_h },
+                readyAt: hikeEnd + endWalk,
+                url: location.href,
+              }}
+            />
             {!back && <p className="err plan-note">No connection back after the hike.</p>}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
               <p className="err plan-note">
@@ -174,6 +189,20 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
         )}
       </Section>
     </>
+  )
+}
+
+/** The planned day into the calendar: an .ics file (any calendar app), or Google Calendar's own page */
+function CalendarActions({ plan }: { plan: DayPlan }) {
+  return (
+    <div className="actions plan-actions">
+      <button type="button" onClick={() => downloadIcs(plan)} title="A calendar file (.ics) with the trips and the hike">
+        📅 Add to calendar
+      </button>
+      <a href={googleCalendarLink(plan)} target="_blank" rel="noreferrer">
+        Google Calendar ↗
+      </a>
+    </div>
   )
 }
 
