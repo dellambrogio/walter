@@ -74,3 +74,31 @@ def test_wikipedia_from_wikidata_and_long_descriptions() -> None:
     assert props["wikipedia"] == "https://en.wikipedia.org/wiki/Z%C3%BCrich"
     assert len(props["description"]) <= osm_places.DESCRIPTION_MAX and props["description"].endswith("…")
     assert "commons" not in props  # a category isn't a photo
+
+
+def test_accommodation_and_services() -> None:
+    assert kinds(
+        node(1, tourism="hotel", name="Kulm", stars="4"),
+        node(2, tourism="hotel", stars="4S"),
+        node(3, tourism="guest_house", guest_house="bed_and_breakfast"),
+        node(4, tourism="hostel"),
+        node(5, tourism="camp_site", name="TCS Camping"),
+        node(6, amenity="bicycle_rental", network="PubliBike"),
+        node(7, leisure="swimming_area", name="Strandbad"),
+        node(8, leisure="bathing_place", access="private"),
+        node(9, leisure="sports_centre", sport="swimming;fitness"),
+        node(10, tourism="attraction", name="Rheinfall"),
+        node(11, historic="castle", name="Schloss Thun"),
+        node(12, tourism="museum", historic="castle", name="Château de Chillon"),
+    ) == {
+        "hotels": [{"name": "Kulm", "detail": "Hotel, 4 stars"}, {"detail": "Hotel, 4 stars"}],
+        "guesthouses": [{"detail": "B&B"}, {"detail": "Hostel"}],
+        "camping": [{"name": "TCS Camping", "detail": "Campsite"}],
+        "bikerental": [{"detail": "Bike rental, PubliBike"}],
+        "swimming": [{"name": "Strandbad", "detail": "Lido"}, {"detail": "Swimming pool"}],
+        "sights": [
+            {"name": "Rheinfall", "detail": "Sight"},
+            {"name": "Schloss Thun", "detail": "Castle"},
+            {"name": "Château de Chillon", "detail": "Museum"},
+        ],
+    }

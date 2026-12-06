@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
-import { fetchConnections } from '../../data_providers/sbb/api'
+import { fetchConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -16,6 +16,7 @@ import { StagePhotos } from './StagePhotos'
 import { isPhone } from '../shared/platform'
 import { CloneIcon, FavouriteIcon, SchweizMobilIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
+import { fetchWinterStatus, type WinterStatus } from '../../data_providers/schweizmobil/api'
 
 type Props = {
   stage: StageDetail | null
@@ -32,13 +33,15 @@ type Props = {
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
+  onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
   photos: boolean // the stage's photos (off in some modes)
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onCopy, photos, favourite, onFavourite }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, photos, favourite, onFavourite }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -88,7 +91,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </div>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onPlan={onPlan} photos={photos} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} onPlan={onPlan} photos={photos} />}
     </aside>
   )
 }
@@ -105,9 +108,11 @@ function Details({
   onProfilePoint,
   onPhotoPoint,
   onTrack,
+  onStops,
+  onStop,
   onPlan,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'photos'> & {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
   onPlan: (plan: DayPlan | null) => void
 }) {
@@ -127,6 +132,7 @@ function Details({
         {route.number && ` ${route.number}`}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
       </p>
+      {WINTER.includes(route.level) && route.number && <TrailStatus key={route.nr} land={route.level === 'snowshoe' ? 'snowshoe' : 'winterhiking'} number={route.number} />}
       {route.stage_count > 1 && (
         <nav className="neighbours" aria-label="Stages of the route">
           {stage.prev && (
@@ -167,6 +173,8 @@ function Details({
           </div>
         </dl>
       </Section>
+
+      <StopButtons key={`stops:${stage.id}`} stage={stage} onStops={onStops} onStop={onStop} />
 
       {info?.text && (
         <p className="stage-text">
@@ -210,6 +218,89 @@ function Details({
       {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
 
     </>
+  )
+}
+
+/** A winter trail's status today, as its resort reports it (SchweizMobil's snow report), and the report's page.
+ *  Nothing while it loads, or if schweizmobil.ch can't be reached. */
+function TrailStatus({ land, number }: { land: 'snowshoe' | 'winterhiking'; number: string }) {
+  const [status, setStatus] = useState<WinterStatus | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchWinterStatus(land, number, controller.signal)
+      .then(setStatus)
+      .catch(() => {}) // aborted, or not reachable: no status shown
+    return () => controller.abort()
+  }, [land, number])
+  if (!status) return null
+  const text = { open: 'Open today', closed: 'Closed today', noinfo: 'No status today', none: 'No live snow report' }[status.status ?? 'none']
+  return (
+    <p className={`trail-status ${status.status ?? 'none'}`}>
+      <span className="trail-status-dot" aria-hidden="true" />
+      <span title="As the resort reports it to the Swiss snow report (via SchweizMobil)">{text}</span>
+      {status.report && (
+        <>
+          {' · '}
+          <a href={status.report} target="_blank" rel="noreferrer">
+            Snow report ↗
+          </a>
+        </>
+      )}
+    </p>
+  )
+}
+
+/** The stops at the stage's two ends, as buttons: one shows the stop and its trail end on the map. Also handed up
+ *  for the map's stop pins. Shown with or without a start station (the trip planner needs one). */
+function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: Props['onStops']; onStop: Props['onStop'] }) {
+  const [stops, setStops] = useState<StageStops | null | 'failed'>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchStageStops(stage.id, controller.signal)
+      .then((found) => {
+        setStops(found)
+        onStops({ for: stage.id, stops: found })
+      })
+      .catch((e: Error) => e.name !== 'AbortError' && setStops('failed'))
+    return () => {
+      controller.abort()
+      onStops(null)
+    }
+  }, [stage.id, onStops])
+  if (stops === 'failed') return null
+  const loop = stage.from_name === stage.to_name && stops?.start?.id === stops?.end?.id
+  const ends: { label: string; stop: Stop | null | undefined; trail: LonLat }[] = loop
+    ? [{ label: 'Start and end', stop: stops?.start, trail: stage.start }]
+    : [
+        { label: 'Start', stop: stops?.start, trail: stage.start },
+        { label: 'End', stop: stops?.end, trail: stage.end },
+      ]
+  return (
+    <div className="stop-buttons" role="group" aria-label="Public transport stops">
+      {ends.map(({ label, stop, trail }) =>
+        stops === null ? (
+          <span key={label} className="stop-button muted">
+            {label}: looking for the stop…
+          </span>
+        ) : stop?.lon != null && stop.lat != null ? (
+          <button key={label} type="button" className="stop-button" onClick={() => onStop([stop.lon!, stop.lat!], trail)}
+            title={`Show ${stop.name} and the ${label.toLowerCase()} of the stage on the map`}>
+            <span className="stop-button-icon" aria-hidden="true">🚏</span>
+            <span>
+              <span className="stop-button-end">{label}</span> {stop.name}
+              <span className="muted">
+                {' · '}
+                {stop.lift ? `${stop.lift.name}, ${stop.walk_min} min` : `${stop.walk_min} min walk`}
+              </span>
+            </span>
+          </button>
+        ) : (
+          <span key={label} className="stop-button muted">
+            {label}: no stop within 1.5 km
+          </span>
+        ),
+      )}
+    </div>
   )
 }
 

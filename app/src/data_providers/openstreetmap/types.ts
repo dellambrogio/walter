@@ -1,5 +1,5 @@
 // What comes out of OpenStreetMap: the Swiss Alpine Club's huts and bivouacs (sac_huts.geojson), the places along
-// the way (places/) and the peaks (peaks.json)
+// the way (places/), the peaks (peaks.json) and the other sports' ways (sports/)
 
 export type HutProperties = {
   id: string // the OpenStreetMap element, e.g. "way/443455690"
@@ -21,14 +21,17 @@ export type HutFeature = {
 
 export type HutCollection = { type: 'FeatureCollection'; features: HutFeature[] }
 
-/** The kinds of places along the way, one file each (places/{kind}.geojson) */
-export type PlaceKind = 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
+/** The kinds of places along the way, one file each (places/{kind}.geojson): the outdoors ones, then accommodation
+ *  and services */
+export type PlaceKind =
+  | 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
+  | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'swimming' | 'sights'
 
 /** A place; what isn't known is left out */
 export type PlaceProperties = {
   name?: string // e.g. "Mischabelhütte"
   height_m?: number
-  detail?: string // e.g. "Mountain hut, 120 beds", "Picnic site with fireplace", "Lean-to"; none for water and viewpoints
+  detail?: string // e.g. "Mountain hut, 120 beds", "Picnic site with fireplace", "Hotel, 3 stars", "B&B", "Lido"; none for water and viewpoints
   url?: string // its website
   description?: string // OSM's description, at most 240 characters
   wikipedia?: string // its Wikipedia article (URL)
@@ -48,3 +51,14 @@ export type PlaceCollection = { type: 'FeatureCollection'; features: PlaceFeatur
 
 /** A named peak with a height: [lon, lat, height in metres, name as mapped], e.g. [8.00547, 46.57763, 3970, "Eiger"] */
 export type Peak = [lon: number, lat: number, height_m: number, name: string]
+
+/** The other sports with ways of their own, one file each (sports/{sport}.geojson): cross-country ski trails, sledge runs */
+export type SportKind = 'xcski' | 'sledging'
+
+export type SportFeature = {
+  type: 'Feature'
+  geometry: { type: 'LineString'; coordinates: [lon: number, lat: number][] }
+  properties: { name?: string; detail?: string } // detail: e.g. "classic and skating, easy" (ski), "medium" (sledge)
+}
+
+export type SportCollection = { type: 'FeatureCollection'; features: SportFeature[] }

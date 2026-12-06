@@ -47,6 +47,13 @@ export async function fetchStage(id: string, signal?: AbortSignal): Promise<Stag
   return { ...stage, travel: travel?.[id] ?? [] }
 }
 
+/** The winter trails' own numbers (SchweizMobil's, e.g. "101"), by route nr ("S68987"): for the map's labels. The
+ *  summer routes' nr is their number; a cantonal winter trail has none. */
+export async function fetchWinterNumbers(signal?: AbortSignal): Promise<Record<string, string>> {
+  const routes = await getJson<Record<string, RouteDetail>>('routes.json', signal)
+  return Object.fromEntries(Object.entries(routes).filter(([, r]) => (r.level === 'snowshoe' || r.level === 'winter') && r.number).map(([nr, r]) => [nr, r.number!]))
+}
+
 /** One route with its stages */
 export async function fetchRoute(nr: string, signal?: AbortSignal): Promise<RouteDetail> {
   const routes = await getJson<Record<string, RouteDetail>>('routes.json', signal)

@@ -6,7 +6,8 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
 `S…` / `W…`); a cantonal trail has no number to show and no schweizmobil.ch page (`number`, `url` null).
 
 **Source:** SchweizMobil via geo.admin.ch, loaded at build time (`data/preprocessing/load_schweizmobil.py`,
-`load_winter.py`) and exported by `data/export/export_static.py`, into the same bundle files. Nothing is asked from SchweizMobil at runtime, and its photos are not used
+`load_winter.py`) and exported by `data/export/export_static.py`, into the same bundle files. Nothing is asked from SchweizMobil at runtime here (the winter trails' status is, in
+[`../schweizmobil/`](../schweizmobil/README.md)), and its photos are not used
 (they are copyrighted, view-only on their site).
 
 ## Files
@@ -18,7 +19,8 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
   - `Level` (national, regional, local, accessible, snowshoe, winter hiking), `Grade` (easy, medium,
     difficult; for winter trails from their fitness and snowshoe grades)
   - `StageRow`, `StageFile`: `stages.json` and `stages/<id>.json` as stored in the bundle
-- `api.ts`: `fetchStages`, `fetchStage`, `fetchRoute`, `STAGE_TILES`; `stageRows` for the forecast
+- `api.ts`: `fetchStages`, `fetchStage`, `fetchRoute`, `STAGE_TILES`; `stageRows` for the forecast;
+  `fetchWinterNumbers` for the route numbers on the map (a winter trail's number isn't its route nr)
 
 ## Files in the bundle
 

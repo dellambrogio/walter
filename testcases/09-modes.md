@@ -1,21 +1,21 @@
 # 09 Modes
 
-Summer and Winter are built in; your own modes are copies of them, edited in the Modes dialog (dock → ☰ App menu →
+Hiking and Winter hiking are built in; your own modes are copies of them, edited in the Modes dialog (dock → ☰ App menu →
 **Modes**) and kept in this browser.
 
 ### MO-01 Modes list
 1. Dock → ☰ → **Modes**.
 
-**Expected:** a dialog "Modes": **Built in** lists Summer (· in use) and Winter, each with **Copy**; **Your modes**
+**Expected:** a dialog "Modes": **Built in** lists Hiking (· in use) and Winter hiking, each with **Copy**; **Your modes**
 says "None yet. Copy a mode to make your own…". Escape, × and a click outside close it.
 
 ### MO-02 Copy a mode
-1. In Modes, **Copy** Summer.
-2. Back (‹), **Copy** Summer again.
+1. In Modes, **Copy** Hiking.
+2. Back (‹), **Copy** Hiking again.
 
-**Expected:** the editor opens on "Summer copy" with Summer's dock; the second is "Summer copy 2". Both are listed
-under **Your modes** with Edit, Copy and Delete, and in the mode switcher (bottom left) after Winter: a copy of Summer
-with a sun on violet, a copy of Winter a snowflake on violet.
+**Expected:** the editor opens on "Hiking copy" with Hiking's dock; the second is "Hiking copy 2". Both are listed
+under **Your modes** with Edit, Copy and Delete, and in the mode switcher (bottom left) after Winter hiking: a copy of Hiking
+with a sun on violet, a copy of Winter hiking a snowflake on violet.
 
 ### MO-03 Name
 1. Edit a copy; clear its name; type `winter`; then `Ticino walks`.
@@ -38,7 +38,7 @@ no ✕ and no icon picker.
 3. Untick **Relief** in Base map; untick **Clone to My Hikes** in Actions.
 
 **Expected:** each item is in one folder only; ✕ moves it to Not in this mode, where its **Add to** folder is the one
-it has in Summer (or the first folder when this mode has no such one). Snowshoe and Winter hiking are listed there
+it has in Hiking (or the first folder when this mode has no such one). Snowshoe and Winter hiking are listed there
 from the start.
 
 ### MO-06 Drag and drop (desktop)
@@ -70,17 +70,17 @@ map or in the panels (no relief tile without Relief; no Clone in the stage panel
 ### MO-10 Delete a mode
 1. With a custom mode in use: Modes → **Delete** on it, Cancel; then again, OK.
 
-**Expected:** "Delete the mode “…”?"; OK removes it from the list and the switcher, and Walter is in Summer, with
-Summer's layers.
+**Expected:** "Delete the mode “…”?"; OK removes it from the list and the switcher, and Walter is in Hiking, with
+Hiking's layers.
 
 ### MO-11 A link to a custom mode elsewhere
 1. Copy the URL of a custom mode; open it in a private window.
 
-**Expected:** Walter opens in Summer (that browser doesn't have the mode); the rest of the link (stage, map,
-layers Summer has) still works.
+**Expected:** Walter opens in Hiking (that browser doesn't have the mode); the rest of the link (stage, map,
+layers Hiking has) still works.
 
 ### MO-12 Phone
-1. On a phone (or device mode at 360 × 740): Modes → Copy Summer → edit.
+1. On a phone (or device mode at 360 × 740): Modes → Copy Hiking → edit.
 
 **Expected:** the dialog scrolls and nothing is wider than the screen; each item's name has its own line, with
 its ↑ ↓ Move to… ✕ below it, big enough to tap; every move works with the buttons alone (no drag handles shown).
@@ -109,13 +109,24 @@ SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with 
 original Services icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
 nothing on is only faded, its colour still showing).
 
-### MO-15 Winter's base map
+### MO-15 Winter hiking's base map
 **Needs:** a private window (no layers kept for any mode yet).
-1. Switch to **Winter** with the mode switcher (bottom left).
-2. Pick **Grey** in the base map stack, switch to Summer, then back to Winter.
-3. In Modes, **Copy** Winter and switch to the copy.
+1. Switch to **Winter hiking** with the mode switcher (bottom left).
+2. Pick **Grey** in the base map stack, switch to Hiking, then back to Winter hiking.
+3. In Modes, **Copy** Winter hiking and switch to the copy.
 
 **Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
-snowshoe and winter trails; the base map stack says "Winter"), Summer is still on Light;
-step 2 keeps Grey for Winter and Light for Summer; step 3 starts the copy on the winter map. A link with
+snowshoe and winter trails; the base map stack says "Winter"), Hiking is still on Light;
+step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy on the winter map. A link with
 `mode=winter&base=…` opens on the link's base map.
+
+### MO-16 The other sports
+1. In the mode switcher, pick **Cycling**, then **Mountain bike**, **Skating**, **Cross-country skiing** and
+   **Sledging**.
+2. Hover a ski trail and a sledge run; switch back to Hiking.
+
+**Expected:** each has its own round icon and colour; the first time, its routes are on: SchweizMobil's cycling,
+mountain bike and skating routes (geo.admin.ch tiles, © FEDRO / SchweizMobil); the cross-country ski trails (blue)
+and the sledge runs (brown, dashed) from OpenStreetMap, on the winter map, the tip giving the name and grading
+("classic and skating, easy"). Their dock: the sport's folder, Terrain, Services, Places, Accommodation & services; no
+hikes are listed. Back in Hiking its own layers and levels are as left. A link with `mode=xcski` opens there.

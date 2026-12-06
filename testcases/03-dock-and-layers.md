@@ -89,20 +89,20 @@ icon's tip `My Hikes: drawing`. Details in 05.
 popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
 now; Modes opens the Modes dialog (09).
 
-### DL-14 My Hikes folder in Summer and Winter (regression: custom modes, faded while off)
-1. In Summer, look at the My Hikes icon with **Show my hikes** off; start drawing a hike; stop; turn Show my
+### DL-14 My Hikes folder in Hiking and Winter hiking (regression: custom modes, faded while off)
+1. In Hiking, look at the My Hikes icon with **Show my hikes** off; start drawing a hike; stop; turn Show my
    hikes on.
-2. Switch to Winter; look at the My Hikes icon with Show my hikes off, then on.
+2. Switch to Winter hiking; look at the My Hikes icon with Show my hikes off, then on.
 
 **Expected:** with Show my hikes off (and not drawing) the My Hikes icon is faded like any folder with nothing on;
 while drawing it is full colour with the dot (tip `My Hikes: drawing`); with Show my hikes on, full colour with the
-dot. The rest of the dock is as before: Summer's seven folders, Winter's Snow trails and
+dot. The rest of the dock is as before: Hiking's seven folders, Winter hiking's Snow trails and
 Terrain.
 
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
 (`data/processed/static/snow/`, made today).
-1. In Winter, open Services and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
+1. In Winter hiking, open Services and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
    in on the Gotthard or Davos.
 2. Hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
@@ -118,10 +118,37 @@ observer" for the manual stations, "today 10:30, automatic" for the automatic on
 stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
 model's tomorrow), the dots don't (they are measured); three days ahead the wash goes, the dots stay. About lists
 MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
-Snow depth is also in Summer's Services.
+Snow depth is also in Hiking's Services.
 
 ### DL-16 Snow depth without the model's files
 Needs: `data/processed/static/snow/` renamed (or a deployed site without snow files).
 1. Turn **Snow depth** on.
 
 **Expected:** the station dots as in DL-15, no wash; nothing breaks.
+
+### DL-17 Guardian dogs and Swiss Parks
+1. In Hiking, open **Hiking trails** and turn on **Guardian dogs**, then **Swiss Parks**; zoom to the Lower
+   Engadine (Scuol).
+2. Switch to Winter hiking.
+
+**Expected:** the alps with livestock guardian dogs show in FOEN's colours from zoom 9; the parks of national
+importance (the Swiss National Park among them) as a see-through wash, from zoom 7; both credit © FOEN. Winter hiking's
+Terrain has Swiss Parks, not the dogs (they're on the alps in summer only).
+
+### DL-18 Accommodation and services
+Needs: the bundle's `places/` built with the new kinds (`osm_places.py`, Dec 2026 or later).
+1. In Hiking, open **Accommodation & services** (the pink hotel folder) and turn each on: Hotels, Guest houses &
+   B&Bs, Camping, Bike rental, Swimming, Sights; zoom into Bern.
+2. Hover one of each, click a hotel.
+
+**Expected:** each kind its own dot and glyph (a bed, a house, a tent, a bike, waves, a star), from its zoom; the tip
+says what it is ("Hotel, 4 stars", "B&B", "Lido", "Bike rental, PubliBike", "Castle"); a click opens the place
+panel with its links and photos, as for the other places. Winter hiking's folder has hotels, guest houses and sights.
+
+### DL-19 Route numbers on the map
+1. In Hiking, zoom to 10 or closer anywhere with stages.
+2. In Winter hiking, zoom into the Jaunpass.
+
+**Expected:** each route's number in a small box of its level's colour (blue national, orange regional, green
+local), white text, upright, every so often along its stages; they hide with their stages (levels and filters). Winter
+trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no empty box.

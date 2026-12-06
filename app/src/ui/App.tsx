@@ -2,17 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
 import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, type SnowCollection, type SnowGrid, type SnowIndex, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
-import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
+import { fetchPlaces, fetchSacHuts, fetchSports, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick, type SportCollection, type SportKind } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
+import { SPORT_LINES } from '../layers/sports'
 import { fetchCarSharing, type CarSharingCollection } from '../data_providers/sharedmobility/api'
 import { fetchLifts, type BBox, type LiftCollection, type LonLat, routeTrails, type TrailRoute } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { nextWeekday, todayIso } from './shared/dates'
-import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
+import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
 import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
-import type { Connections } from '../data_providers/sbb/api'
+import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
@@ -97,7 +98,7 @@ function App() {
     return () => observer.disconnect()
   }, [])
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? { ...DEFAULT_LAYERS, base: mode.baseMap ?? DEFAULT_LAYERS.base }
+    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? { ...DEFAULT_LAYERS, base: mode.baseMap ?? DEFAULT_LAYERS.base, overlays: withModeOverlays(mode, DEFAULT_LAYERS.overlays) }
     return { ...choice, overlays: fitToMode(mode, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -113,6 +114,8 @@ function App() {
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
   const [huts, setHuts] = useState<HutCollection | null>(null)
   const [places, setPlaces] = useState<Partial<Record<PlaceKind, PlaceCollection>>>({})
+  const [sports, setSports] = useState<Partial<Record<SportKind, SportCollection>>>({})
+  const [winterNumbers, setWinterNumbers] = useState<Record<string, string> | null>(null) // for the route numbers on the map
   const [view, setView] = useState<BBox | null>(null)
   const [inViewOnly, setInViewOnly] = useState(true)
   const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
@@ -132,6 +135,7 @@ function App() {
   const [saving, setSaving] = useState(false)
   const [savedKey, setSavedKey] = useState('') // the draft as last opened or saved, to tell unsaved changes
   const [planStops, setPlanStops] = useState<Connections | null>(null) // the day plan's stops, for the map
+  const [stageStops, setStageStops] = useState<{ for: string; stops: StageStops } | null>(null) // the open stage's stops, for the map
   const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
@@ -160,7 +164,7 @@ function App() {
     if (leaving === 'keep') saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setMode(next)
     saveMode(next)
-    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base }
+    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withModeOverlays(next, layers.overlays) }
     const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)
@@ -282,6 +286,30 @@ function App() {
     }
     return () => controller.abort()
   }, [placesWanted])
+
+  // The winter trails' numbers, for their labels on the map, once a mode has them
+  const winterTrails = isOn(mode, 'snowshoe') || isOn(mode, 'winter')
+  useEffect(() => {
+    if (!winterTrails || winterNumbers) return
+    const controller = new AbortController()
+    fetchWinterNumbers(controller.signal)
+      .then(setWinterNumbers)
+      .catch(() => {}) // the winter trails just show no number
+    return () => controller.abort()
+  }, [winterTrails, winterNumbers])
+
+  // The ski trails and sledge runs, likewise
+  const sportsWanted = SPORT_LINES.filter((s) => layers.overlays.includes(s.id) && !sports[s.id]).map((s) => s.id).join(',')
+  useEffect(() => {
+    if (!sportsWanted) return
+    const controller = new AbortController()
+    for (const kind of sportsWanted.split(',') as SportKind[]) {
+      fetchSports(kind, controller.signal)
+        .then((found) => setSports((loaded) => ({ ...loaded, [kind]: found })))
+        .catch(() => {}) // the layer just stays empty (the bundle may not have it yet)
+    }
+    return () => controller.abort()
+  }, [sportsWanted])
 
   // And the weather points
   useEffect(() => {
@@ -567,12 +595,19 @@ function App() {
       .finally(() => setSaving(false))
   }
   const stopWalks = useMemo(() => {
-    const line = draftRoute?.geometry.coordinates
-    if (!planStops || !line?.length) return []
     const walk = (stop: Connections['start_stop'], [lon, lat]: number[]): StopWalk[] =>
       stop?.lon != null && stop.lat != null ? [{ name: stop.name, stop: [stop.lon, stop.lat], trail: [lon, lat] }] : []
+    // The open stage's (My Hikes' panel, when open, hides the stage's)
+    if (!draft && current && stageStops?.for === current.id) return [...walk(stageStops.stops.start, current.start), ...walk(stageStops.stops.end, current.end)]
+    const line = draftRoute?.geometry.coordinates
+    if (!planStops || !line?.length) return []
     return [...walk(planStops.start_stop, line[0]), ...walk(planStops.end_stop, line[line.length - 1])]
-  }, [planStops, draftRoute])
+  }, [planStops, draftRoute, draft, current, stageStops])
+  // A stop's button in the stage panel: the map shows the stop and the trail end it serves
+  const focusStop = ([slon, slat]: LonLat, [tlon, tlat]: LonLat) => {
+    const pad = 0.002 // ~200 m, so the two aren't on the map's edge
+    setFocus([Math.min(slon, tlon) - pad, Math.min(slat, tlat) - pad, Math.max(slon, tlon) + pad, Math.max(slat, tlat) + pad])
+  }
   const selectAndFly = (id: string) => {
     if (!leaveDraft()) return
     setSelected({ id, fly: true })
@@ -685,6 +720,8 @@ function App() {
         snowModel={{ index: snowIndex ?? null, day: snowIndex ? snowDay(snowIndex, filters.wxDay) : null }}
         huts={huts}
         places={places}
+        sports={sports}
+        winterNumbers={winterNumbers}
         weather={weatherPoints}
         weatherDate={weatherDate}
         fog={{ index: fogIndex ?? null, hour: fogShown }}
@@ -782,6 +819,8 @@ function App() {
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
           onTrack={setTripTrack}
+          onStops={setStageStops}
+          onStop={focusStop}
           onCopy={canMyHikes && isOn(mode, 'copy') ? copyStage : null}
           photos={FEATURES.photos && isOn(mode, 'photos')}
           favourite={!!current && favourites.has(current.id)}
@@ -830,6 +869,9 @@ function App() {
     </>
   )
 }
+
+/** The overlays on, and those a mode turns on when first chosen (a sport's routes) */
+const withModeOverlays = (mode: Mode, overlays: string[]) => [...new Set([...overlays, ...(mode.overlays ?? [])])]
 
 /** A line's ends as a key: the automatic name belongs to them */
 const endsKey = (line: number[][]) => JSON.stringify([line[0].slice(0, 2), line[line.length - 1].slice(0, 2)])

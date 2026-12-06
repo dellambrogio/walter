@@ -36,6 +36,24 @@ describe('modes', () => {
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
   })
 
+  it('has a mode for each other sport, with its routes on at first and no hikes', () => {
+    const sports = { cycling: 'cycling', mtb: 'mtb', skating: 'skating', xcski: 'xcski', sledging: 'sledging' } as const
+    for (const [id, route] of Object.entries(sports)) {
+      const mode = BUILT_IN.find((m) => m.id === id)!
+      expect(mode.overlays).toEqual([route])
+      expect(isOn(mode, route)).toBe(true)
+      expect(fitToMode(mode, ['national', 'snowshoe'], []).levels).toEqual([]) // no hikes listed there
+      expect(modeIcon(mode)).toBe(mode.icon)
+    }
+    expect(BUILT_IN.find((m) => m.id === 'xcski')!.baseMap).toBe('winter')
+  })
+
+  it('has the guardian dogs in summer only, the parks and accommodation in both', () => {
+    expect(isOn(summer, 'dogs') && !isOn(winter, 'dogs')).toBe(true)
+    for (const mode of [summer, winter]) expect(isOn(mode, 'parks') && isOn(mode, 'hotels')).toBe(true)
+    expect(stackLabel(summer.dock.find((s) => s.stack === 'stay')!)).toBe('Accommodation & services')
+  })
+
   it('has Look at last in Services, summer and winter, and off in a mode made before it', () => {
     for (const mode of [summer, winter]) expect(mode.dock.find((s) => s.stack === 'services')!.items.at(-1)).toBe('look-at')
     expect(isOn(summer, 'look-at') && isOn(winter, 'look-at')).toBe(true)
@@ -59,7 +77,7 @@ describe('custom modes', () => {
   const mine = copyMode(summer, BUILT_IN)
 
   it('copies a mode under a new name and id', () => {
-    expect(mine.name).toBe('Summer copy')
+    expect(mine.name).toBe('Hiking copy')
     expect(mine.id).toMatch(/^c-/)
     expect(mine.custom).toBe(true)
     expect(mine.icon).toBe('sun:violet') // summer's glyph, not its colour
@@ -67,7 +85,7 @@ describe('custom modes', () => {
     expect(copyMode(setModeIcon(mine, 'tent:teal'), BUILT_IN).icon).toBe('tent:teal')
     expect(modeIcon(mine)).toBe('sun:violet')
     expect(mine.capabilities).toEqual(summer.capabilities)
-    expect(copyMode(summer, [...BUILT_IN, mine]).name).toBe('Summer copy 2')
+    expect(copyMode(summer, [...BUILT_IN, mine]).name).toBe('Hiking copy 2')
     mine.dock[2].items.push('snowshoe')
     expect(summer.dock[2].items).not.toContain('snowshoe') // a deep copy
     mine.dock[2].items.pop()
@@ -75,11 +93,11 @@ describe('custom modes', () => {
 
   it('checks names', () => {
     expect(validName('  Ticino ', BUILT_IN)).toBe('Ticino')
-    expect(validName('summer', BUILT_IN)).toBeNull()
-    expect(validName('Summer', BUILT_IN, 'summer')).toBe('Summer') // its own
+    expect(validName('hiking', BUILT_IN)).toBeNull()
+    expect(validName('Hiking', BUILT_IN, 'summer')).toBe('Hiking') // its own
     expect(validName('   ', BUILT_IN)).toBeNull()
     expect(validName('x'.repeat(31), BUILT_IN)).toBeNull()
-    expect(nameProblem('WINTER', BUILT_IN)).toBe('Another mode has this name')
+    expect(nameProblem('WINTER HIKING', BUILT_IN)).toBe('Another mode has this name')
     expect(nameProblem('', BUILT_IN)).toBe('A name is needed')
   })
 

@@ -16,13 +16,14 @@ import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSh
 import { addWebcams, setWebcams, showWebcams } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
-import type { HutCollection, PlaceCollection, PlaceKind, PlacePick } from '../../data_providers/openstreetmap/api'
+import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
+import { addSports, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
-import { addStages, filterStages, highlightStage, selectStage } from '../../layers/stages'
+import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
@@ -56,6 +57,8 @@ type Props = {
   snowModel: { index: SnowIndex | null; day: SnowDay | null } // and the model's snow depth for the hiking day
   huts: HutCollection | null // for the 'huts' overlay
   places: Partial<Record<PlaceKind, PlaceCollection>> // for the place overlays, the kinds loaded so far
+  sports: Partial<Record<SportKind, SportCollection>> // for the ski trails and sledge runs, those loaded so far
+  winterNumbers: Record<string, string> | null // the winter trails' numbers, for the route numbers on the map
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   fog: { index: FogIndex | null; hour: FogHour | null } // for the 'fog' overlay: the forecast and the hour shown
@@ -84,7 +87,7 @@ type Props = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -206,6 +209,7 @@ export function MapView(props: Props) {
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
+      addSports(ctx)
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -464,6 +468,27 @@ export function MapView(props: Props) {
     if (!map || !ready) return
     for (const p of PLACES) showPlaces(map, p.id, placesOn.split(',').includes(p.id))
   }, [placesOn, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const s of SPORT_LINES) {
+      const loaded = sports[s.id]
+      if (loaded) setSports(map, s.id, loaded)
+    }
+  }, [sports, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && winterNumbers) setWinterNumbers(map, winterNumbers)
+  }, [winterNumbers, ready])
+
+  const sportsOn = SPORT_LINES.filter((s) => layers.overlays.includes(s.id)).map((s) => s.id).join(',')
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const s of SPORT_LINES) showSports(map, s.id, sportsOn.split(',').includes(s.id))
+  }, [sportsOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

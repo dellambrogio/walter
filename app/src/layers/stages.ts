@@ -1,7 +1,8 @@
 // The SchweizMobil stages: always on, coloured by level (national, regional, local; accessible dashed; the
 // snowshoe and winter hiking trails violet, winter hiking dashed),
 // the selected stage outlined and its whole route as a soft halo; the favourites (starred in their panel) with a gold
-// outline. Hover shows a tooltip, click selects.
+// outline. Hover shows a tooltip, click selects. From zoom 10, each route's number in a box of its level's colour along
+// its stages, as on SchweizMobil's map (the summer routes' number is their nr; a winter trail's comes from routes.json).
 
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
@@ -116,7 +117,33 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     },
     // Invisible, wider than the lines: the hit target for hover and click
     { ...line, id: HIT, layout: round, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } },
+    // The route numbers: white on a box of the level's colour, upright, every so often along the line
+    {
+      type: 'symbol',
+      source: SOURCE,
+      'source-layer': SOURCE_LAYER,
+      id: NUMBERS,
+      minzoom: 10,
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 320,
+        'symbol-sort-key': ['-', 0, sortKey],
+        ...numberLayout({}),
+        'text-font': ['Frutiger Neue Condensed Bold'],
+        'text-size': 11,
+        'text-rotation-alignment': 'viewport',
+        'text-pitch-alignment': 'viewport',
+        'text-padding': 6,
+        'icon-text-fit': 'both',
+        'icon-text-fit-padding': [1, 3, 1, 3],
+        'icon-rotation-alignment': 'viewport',
+        'icon-pitch-alignment': 'viewport',
+      },
+      paint: { 'text-color': '#ffffff' },
+    },
   ]
+  // one box per level's colour, stretched in its middle only, so the corners stay round
+  for (const level of LEVELS) map.addImage(`${NUMBER_BOX}-${level.id}`, numberBox(level.color), { pixelRatio: 2, stretchX: [[8, 16]], stretchY: [[8, 16]], content: [6, 6, 18, 18] })
   layers.forEach((layer) => addLayer(map, layer))
 
   // Hover: highlight + tooltip (route, from → to, distance, time)
@@ -149,6 +176,46 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
   })
 }
 
+const NUMBERS = 'route-numbers'
+const NUMBER_BOX = 'route-number-box'
+
+/** The number to show: the route nr in summer, a winter trail's own number (none for a cantonal one, or while the
+ *  winter numbers aren't loaded) */
+function routeNumber(winter: Record<string, string>): ExpressionSpecification {
+  const own: ExpressionSpecification = Object.keys(winter).length
+    ? (['match', ['get', 'route_nr'], ...Object.entries(winter).flat(), ''] as unknown as ExpressionSpecification)
+    : ['literal', '']
+  return ['case', ['in', ['get', 'level'], ['literal', WINTER]], own, ['to-string', ['get', 'route_nr']]]
+}
+
+/** The number and its box; no box where there is no number */
+function numberLayout(winter: Record<string, string>) {
+  const text = routeNumber(winter)
+  return { 'text-field': text, 'icon-image': ['case', ['==', text, ''], '', ['concat', `${NUMBER_BOX}-`, ['get', 'level']]] as ExpressionSpecification }
+}
+
+/** The winter trails' numbers, once loaded */
+export function setWinterNumbers(map: maplibregl.Map, winter: Record<string, string>) {
+  for (const [key, value] of Object.entries(numberLayout(winter))) map.setLayoutProperty(NUMBERS, key, value)
+}
+
+/** A rounded box of a level's colour with a white edge, for icon-text-fit */
+function numberBox(color: string): ImageData {
+  const size = 24
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const c = canvas.getContext('2d')!
+  c.fillStyle = '#ffffff'
+  c.beginPath()
+  c.roundRect(0, 0, size, size, 7)
+  c.fill()
+  c.fillStyle = color
+  c.beginPath()
+  c.roundRect(2, 2, size - 4, size - 4, 5)
+  c.fill()
+  return c.getImageData(0, 0, size, size)
+}
+
 /** Whether one of our own features is under a point, which opens on a click instead of a stage: one of My Hikes
  *  opens it (myHikes.ts), a webcam its panel (webcams.ts), an SAC hut its website (sacHuts.ts), a car sharing
  *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts) */
@@ -175,6 +242,7 @@ export function filterStages(map: maplibregl.Map, filter: ExpressionSpecificatio
   map.setFilter('stages', ['all', solid, filter])
   map.setFilter('stages-dashed', ['all', isDashed, filter])
   map.setFilter(HIT, filter)
+  map.setFilter(NUMBERS, filter)
 }
 
 export function selectStage(map: maplibregl.Map, stageId: string | null, routeNr: string | null) {

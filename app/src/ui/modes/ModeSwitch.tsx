@@ -49,10 +49,11 @@ export function ModeSwitch({ modes, mode, onMode }: Props) {
   )
 }
 
-/** Its colour: summer's or winter's (in the CSS), or a custom mode's own */
+/** Its colour: summer's or winter's (in the CSS), or its icon's (a custom or a sports mode) */
+const ownIcon = (m: Mode) => !!(m.custom || m.icon)
 const modeClass = (m: Mode) => (m.custom ? 'custom' : m.id)
 const modeStyle = (m: Mode) => {
-  const icon = m.custom ? parseGallery(modeIcon(m)) : null
+  const icon = ownIcon(m) ? parseGallery(modeIcon(m)) : null
   return icon ? { background: COLORS[icon.color] } : undefined
 }
 
@@ -65,9 +66,9 @@ export function ModeBadge({ mode, className = 'mode-dot' }: { mode: Mode; classN
   )
 }
 
-/** A custom mode's glyph from the gallery; summer's and winter's own */
+/** A custom or sports mode's glyph from the gallery; summer's and winter's own */
 function ModeGlyph({ mode }: { mode: Mode }) {
-  const icon = mode.custom ? parseGallery(modeIcon(mode)) : null
+  const icon = ownIcon(mode) ? parseGallery(modeIcon(mode)) : null
   return icon ? <GlyphView glyph={icon.glyph} /> : <ModeIcon id={mode.id} />
 }
 

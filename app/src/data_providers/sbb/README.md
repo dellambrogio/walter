@@ -32,14 +32,15 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 - `Trip`: one connection (depart, arrive, transfers, legs)
 - `Leg`: one vehicle or walk (`Mode`, line, from, to, times, delay)
 - `Stop`: a stop near a trail end, with the walk to it (and the lift between, when only a lift reaches the trail)
+- `StageStops`: the stops at a stage's start and end, without a start station (the stage panel's stop buttons)
 - `Lift`: a lift's name, website, kind, length and its two stations, for that
 - `Station`: the visitor's start station
 - `DayTravel`, `Day`: the precomputed travel on a reference Saturday or Sunday
 
 ## Files
 
-- `api.ts`: `fetchConnections` (a stage), `fetchLineConnections` (a drawn hike), `findStations`, `nearestStop` (to name a
-  drawn hike's end when the map has no name for it)
+- `api.ts`: `fetchConnections` (a stage), `fetchLineConnections` (a drawn hike), `fetchStageStops` (a stage's stops,
+  whatever the start station), `findStations`, `nearestStop` (to name a drawn hike's end when the map has no name for it)
 - `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `dayConnections`) and the translation of the
   service's JSON into the types above
 - `clock.ts`: times of day as minutes ("HH:MM" and back)

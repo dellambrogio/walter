@@ -16,6 +16,12 @@ photo of the place itself on Wikimedia Commons ("File:…"), when OSM names one;
 - viewpoints    viewpoints
 - picnic        picnic sites and fireplaces
 - shelters      shelters, without the ones at bus stops
+- hotels        hotels (detail: the stars)
+- guesthouses   guest houses, B&Bs, hostels
+- camping       campsites (and caravan sites)
+- bikerental    bike rental and bike sharing stations
+- swimming      lidos, bathing places, swimming areas and public pools
+- sights        tourist attractions, museums, castles
 """
 
 import json
@@ -48,6 +54,11 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
   nwr["tourism"="picnic_site"](area.ch);
   nwr["amenity"="shelter"](area.ch);
   nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](area.ch);
+  nwr["tourism"~"^(hotel|guest_house|hostel|camp_site|caravan_site|attraction|museum)$"](area.ch);
+  nwr["amenity"="bicycle_rental"](area.ch);
+  nwr["leisure"~"^(bathing_place|swimming_area|water_park)$"](area.ch);
+  nwr["leisure"="sports_centre"]["sport"~"swimming"](area.ch);
+  nwr["historic"="castle"]["name"](area.ch);
 );
 out center tags;"""
 
@@ -99,12 +110,69 @@ def shelter(tags: Tags) -> str | None:
     return SHELTERS.get(tags.get("shelter_type", ""), "Shelter")
 
 
+def hotel(tags: Tags) -> str | None:
+    if tags.get("tourism") != "hotel":
+        return None
+    stars = (tags.get("stars") or "").rstrip("S").strip()
+    return f"Hotel, {stars} stars" if stars.isdigit() and 0 < int(stars) <= 5 else "Hotel"
+
+
+GUESTHOUSES = {"guest_house": "Guest house", "hostel": "Hostel"}
+
+
+def guesthouse(tags: Tags) -> str | None:
+    kind = GUESTHOUSES.get(tags.get("tourism", ""))
+    if not kind:
+        return None
+    return "B&B" if tags.get("guest_house") == "bed_and_breakfast" else kind
+
+
+def camping(tags: Tags) -> str | None:
+    if tags.get("tourism") == "camp_site":
+        return "Campsite"
+    return "Caravan site" if tags.get("tourism") == "caravan_site" else None
+
+
+def bike_rental(tags: Tags) -> str | None:
+    if tags.get("amenity") != "bicycle_rental":
+        return None
+    network = tags.get("network") or tags.get("brand")
+    return f"Bike rental, {network}" if network else "Bike rental"
+
+
+SWIMMING = {"bathing_place": "Bathing place", "swimming_area": "Lido", "water_park": "Water park"}
+
+
+def swimming(tags: Tags) -> str | None:
+    if tags.get("access") in ("private", "no", "customers"):
+        return None
+    kind = SWIMMING.get(tags.get("leisure", ""))
+    if kind:
+        return kind
+    sports = tags.get("sport", "").split(";")
+    return "Swimming pool" if tags.get("leisure") == "sports_centre" and "swimming" in sports else None
+
+
+def sight(tags: Tags) -> str | None:
+    if tags.get("tourism") == "museum":
+        return "Museum"
+    if tags.get("historic") == "castle":
+        return "Castle"
+    return "Sight" if tags.get("tourism") == "attraction" else None
+
+
 KINDS: dict[str, Callable[[Tags], str | None]] = {
     "mountainhuts": hut,
     "water": water,
     "viewpoints": viewpoint,
     "picnic": picnic,
     "shelters": shelter,
+    "hotels": hotel,
+    "guesthouses": guesthouse,
+    "camping": camping,
+    "bikerental": bike_rental,
+    "swimming": swimming,
+    "sights": sight,
 }
 
 

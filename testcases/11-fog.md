@@ -9,7 +9,7 @@ today and tomorrow (about 07:00 to 18:00 Swiss time). The cases are best run on 
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
-1. Open Services in the dock, in Summer; then in Winter.
+1. Open Services in the dock, in Hiking; then in Winter hiking.
 2. In a custom mode made before Fog existed, open the Modes editor.
 
 **Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom mode lists Fog

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { PLACES } from '../../layers/places'
 import type { Capability, OverlayCapability } from '../modes/modes'
 import { LEVELS } from '../shared/levels'
+import { GalleryIconView } from './gallery'
 import { BusIcon, CarIcon, ClosureIcon, DrawIcon, EyeIcon, FogIcon, SnowIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
 
 export type Tile = { label: string; icon: ReactNode }
@@ -14,6 +15,13 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   closures: { label: 'Closures & detours', icon: <ClosureIcon /> },
   steep: { label: 'Slopes over 30°', icon: <SlopeIcon /> },
   wildlife: { label: 'Wildlife areas', icon: <WildlifeIcon /> },
+  dogs: { label: 'Guardian dogs', icon: <GalleryIconView icon="dog:amber" /> },
+  parks: { label: 'Swiss Parks', icon: <GalleryIconView icon="trees:green" /> },
+  cycling: { label: 'Cycling routes', icon: <GalleryIconView icon="bike:blue" /> },
+  mtb: { label: 'Mountain bike routes', icon: <GalleryIconView icon="bike:green" /> },
+  skating: { label: 'Skating routes', icon: <GalleryIconView icon="wind:orange" /> },
+  xcski: { label: 'Ski trails', icon: <GalleryIconView icon="tree-pine:indigo" /> },
+  sledging: { label: 'Sledge runs', icon: <GalleryIconView icon="mountain-snow:brown" /> },
   weather: { label: 'Weather', icon: <SunIcon /> },
   fog: { label: 'Fog', icon: <FogIcon /> },
   snow: { label: 'Snow depth', icon: <SnowIcon /> },

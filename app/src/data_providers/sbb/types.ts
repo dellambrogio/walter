@@ -76,6 +76,9 @@ export type Station = {
   departure?: string
 }
 
+/** The stops at a stage's two ends, whatever the start station: null where none is within 1.5 km (nor a lift) */
+export type StageStops = { start: Stop | null; end: Stop | null }
+
 /** Live connections for one hike on a date: there to the stop at the start, back from the one at the end */
 export type Connections = {
   /** "YYYY-MM-DD" */

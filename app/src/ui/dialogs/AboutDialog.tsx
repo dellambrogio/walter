@@ -5,11 +5,12 @@ import { FEATURES } from '../shared/features'
 type Source = { name: string; url: string; what: string; photos?: boolean }
 
 const SOURCES: Source[] = [
-  { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails' },
+  { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails and their status, cycling, mountain bike and skating routes' },
   { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts' },
   { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams, fog (ICON-CH1 model), snow depth (with the SLF)' },
+  { name: 'FOEN', url: 'https://www.bafu.admin.ch', what: 'wildlife areas, guardian dogs, Swiss Parks' },
   { name: 'sharedmobility.ch', url: 'https://sharedmobility.ch', what: 'car sharing stations' },
-  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, peaks, lift websites' },
+  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, accommodation and services, ski trails, sledge runs, peaks, lift websites' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },
   { name: 'MySwitzerland', url: 'https://www.myswitzerland.com', what: 'stage descriptions and photos' },
   { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org', what: 'photos', photos: true },

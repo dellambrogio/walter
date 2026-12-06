@@ -8,6 +8,7 @@ export const DATA = `${import.meta.env.BASE_URL}data/`
 export function bundleName(path: string): string {
   if (path.startsWith('stages/')) return 'Stage'
   if (path.startsWith('places/')) return 'Places'
+  if (path.startsWith('sports/')) return path.includes('sledging') ? 'Sledge runs' : 'Ski trails'
   const names: Record<string, string> = {
     'stages.json': 'Stages',
     'routes.json': 'Routes',

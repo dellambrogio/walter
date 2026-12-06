@@ -1,4 +1,4 @@
-// Modes: summer, winter (built in), and the visitor's own (custom, made in the Modes dialog, kept in this browser:
+// Modes: summer, winter and the other sports (built in), and the visitor's own (custom, made in the Modes dialog, kept in this browser:
 // customModes.ts). A mode is a name, the capabilities it turns on (everything else is off: not in the dock, not on
 // the map, not offered in the panels), and the layout of the dock: its folders ("stacks"), in order, and what each
 // holds. Add a built-in mode by adding one here; the dock's mode switcher lists them all.
@@ -11,9 +11,11 @@ import { BASE_MAPS } from '../../basemap/basemaps'
 // What a mode can turn on or off
 export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
-  'trails', 'closures', 'steep', 'wildlife', // hiking trails
+  'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', // hiking trails
+  'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
   'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', // services
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places
+  'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', // accommodation and services
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
 export const ACTION_CAPABILITIES = [
@@ -28,7 +30,7 @@ export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), 
 
 // The dock: stacks of tiles (folders). The hiking day and the base map are always there, wherever the layout puts
 // them; the base map holds relief only, the hiking day nothing.
-export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places' // the built-in stacks
+export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places' | 'stay' | 'sport' // the built-in stacks
 export const FIXED_STACKS = ['day', 'base'] as const
 // A folder's icon: one of the dock's own, or one from the gallery (gallery.ts)
 export const DOCK_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places'] as const
@@ -50,9 +52,10 @@ const OLD_ICONS: Record<string, GalleryIcon> = { folder: NEW_FOLDER_ICON, star: 
 export type DockStack = { stack: string; label?: string; icon?: FolderIcon; items: Capability[] }
 export type DockLayout = DockStack[]
 
-// icon: a custom mode's, from the gallery (summer and winter have their own sun and snowflake). baseMap: the base map
-// (basemap/basemaps.ts) the mode starts with, until a choice is kept for it (layers/overlays.ts); else the default's
-export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string }
+// icon: a custom mode's, from the gallery, and the sports modes' (summer and winter have their own sun and snowflake).
+// baseMap: the base map (basemap/basemaps.ts) the mode starts with, until a choice is kept for it (layers/overlays.ts);
+// else the default's. overlays: the ones it turns on when first chosen (a sport's routes), with those that were on
+export type Mode = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
 
 // Each built-in stack's own name and icon
 const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
@@ -63,6 +66,8 @@ const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
   mine: { label: 'My Hikes', icon: 'mine' },
   services: { label: 'Services', icon: 'services' },
   places: { label: 'Places', icon: 'places' },
+  stay: { label: 'Accommodation & services', icon: 'hotel:pink' },
+  sport: { label: 'Routes', icon: 'route:blue' }, // each sports mode names it after its sport
 }
 const builtInStack = (id: string): { label: string; icon: FolderIcon } | undefined => STACK_DEFAULTS[id as StackId]
 export const stackLabel = (s: DockStack) => s.label ?? builtInStack(s.stack)?.label ?? 'Folder'
@@ -73,29 +78,64 @@ const SUMMER_DOCK: DockLayout = [
   { stack: 'day', items: [] },
   { stack: 'base', items: ['relief'] },
   { stack: 'hikes', items: ['national', 'regional', 'local', 'handicap'] },
-  { stack: 'trails', items: ['trails', 'closures', 'steep', 'wildlife'] },
+  { stack: 'trails', items: ['trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks'] },
   { stack: 'mine', items: ['draw', 'my-hikes'] },
   { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', 'look-at'] },
   { stack: 'places', items: ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'] },
+  { stack: 'stay', items: ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'] },
 ]
 
 const WINTER_DOCK: DockLayout = [
   { stack: 'day', items: [] },
   { stack: 'base', items: ['relief'] },
   { stack: 'hikes', label: 'Snow trails', items: ['snowshoe', 'winter'] },
-  { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife'] },
+  { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife', 'parks'] },
   { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams', 'huts', 'look-at'] },
   { stack: 'mine', items: ['my-hikes'] },
   { stack: 'places', items: ['mountainhuts', 'viewpoints', 'shelters'] },
+  { stack: 'stay', items: ['hotels', 'guesthouses', 'sights'] },
+]
+
+// The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
+const sportDock = (label: string, icon: GalleryIcon, routes: Capability[], services: Capability[], places: Capability[], stay: Capability[]): DockLayout => [
+  { stack: 'day', items: [] },
+  { stack: 'base', items: ['relief'] },
+  { stack: 'sport', label, icon, items: routes },
+  { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife', 'parks'] },
+  { stack: 'services', items: [...services] },
+  { stack: 'places', items: places },
+  { stack: 'stay', items: stay },
+]
+const SUMMER_SERVICES: Capability[] = ['weather', 'stops', 'lifts', 'carsharing', 'webcams']
+const WINTER_SERVICES: Capability[] = ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams']
+const sportMode = (id: string, name: string, icon: GalleryIcon, route: OverlayCapability, dock: DockLayout, baseMap?: string): Mode => ({
+  id, name, icon, dock, capabilities: withDock(dock, []), overlays: [route], ...(baseMap ? { baseMap } : {}),
+})
+const SPORT_MODES: Mode[] = [
+  sportMode('cycling', 'Cycling', 'bike:blue', 'cycling',
+    sportDock('Cycling', 'bike:blue', ['cycling'], SUMMER_SERVICES, ['water', 'viewpoints', 'picnic'], ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
+  sportMode('mtb', 'Mountain bike', 'bike:green', 'mtb',
+    sportDock('Mountain bike', 'bike:green', ['mtb'], SUMMER_SERVICES, ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'], ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming'])),
+  sportMode('skating', 'Skating', 'wind:orange', 'skating',
+    sportDock('Skating', 'wind:orange', ['skating'], SUMMER_SERVICES, ['water', 'picnic'], ['hotels', 'guesthouses', 'camping', 'swimming', 'sights'])),
+  sportMode('xcski', 'Cross-country skiing', 'tree-pine:indigo', 'xcski',
+    sportDock('Cross-country skiing', 'tree-pine:indigo', ['xcski'], WINTER_SERVICES, ['mountainhuts', 'viewpoints'], ['hotels', 'guesthouses']), 'winter'),
+  sportMode('sledging', 'Sledging', 'mountain-snow:brown', 'sledging',
+    sportDock('Sledging', 'mountain-snow:brown', ['sledging'], WINTER_SERVICES, ['mountainhuts', 'viewpoints'], ['hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A mode's capabilities: what its dock holds, and the actions it allows */
-const withDock = (dock: DockLayout, actions: Capability[]) => [...dock.flatMap((s) => s.items), ...actions]
+function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
+  return [...dock.flatMap((s) => s.items), ...actions]
+}
 
+// Hiking and Winter hiking keep the ids summer and winter they had before the other sports: links and what this
+// browser kept (layers, the mode in use) still find them
 export const BUILT_IN: Mode[] = [
-  { id: 'summer', name: 'Summer', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
+  { id: 'summer', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
-  { id: 'winter', name: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter' },
+  { id: 'winter', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter' },
+  ...SPORT_MODES,
 ]
 export const DEFAULT_MODE = BUILT_IN[0]
 
@@ -172,7 +212,8 @@ export function copyMode(mode: Mode, modes: Mode[]): Mode {
   return { id: `c-${randomId()}`, name, custom: true, icon: modeIcon(mode), ...(mode.baseMap ? { baseMap: mode.baseMap } : {}), capabilities: [...mode.capabilities], dock: mode.dock.map((s) => ({ ...s, items: [...s.items] })) }
 }
 
-/** A mode's icon: its own, or for summer and winter their glyph in violet (so a copy doesn't pass for the original) */
+/** A mode's icon: its own (a custom or a sports mode's), or for summer and winter their glyph in violet (so a copy
+ *  doesn't pass for the original) */
 export function modeIcon(mode: Mode): GalleryIcon {
   if (mode.icon) return mode.icon
   return galleryIcon(mode.id === 'winter' ? 'snowflake' : mode.id === 'summer' ? 'sun' : 'star', 'violet')

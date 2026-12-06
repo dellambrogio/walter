@@ -15,7 +15,9 @@ go-pmtiles build the stage tiles). Writes:
     trails/                the hiking trail graph for routing in the browser (graph_tiles.py)
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
-    places/                mountain huts, drinking water, viewpoints, picnic sites, shelters (osm_places.py)
+    places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
+                           houses, campsites, bike rental, swimming, sights (osm_places.py)
+    sports/                cross-country ski trails and sledge runs (osm_sports.py)
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
@@ -45,6 +47,7 @@ import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
 import osm_peaks  # noqa: E402
 import osm_places  # noqa: E402
+import osm_sports  # noqa: E402
 import sac_huts  # noqa: E402
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
@@ -80,8 +83,9 @@ ATTRIBUTION = """# Data sources
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
-- SAC huts, places (huts, water, viewpoints, picnic sites, shelters), peaks, lift websites: OpenStreetMap
-  (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
+- SAC huts, places (huts, water, viewpoints, picnic sites, shelters, accommodation, bike rental, swimming,
+  sights), cross-country ski trails, sledge runs, peaks, lift websites: OpenStreetMap (Overpass API),
+  © OpenStreetMap contributors, ODbL; Wikidata (CC0).
 - Lift timetables: the Swiss public transport timetable (opentransportdata.swiss GTFS).
 """
 
@@ -373,6 +377,7 @@ def export_static() -> None:
     myswitzerland.write(STATIC)
     sac_huts.write(STATIC)
     osm_places.write(STATIC)
+    osm_sports.write(STATIC)
     osm_peaks.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())

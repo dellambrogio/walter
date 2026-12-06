@@ -12,8 +12,16 @@ as `sac_huts.geojson` in the static bundle (~60 kB, ~200 huts), loaded once per 
 
 **Places** along the way, the same way (`data/export/osm_places.py`), one file each in `places/`:
 mountain huts and bivouacs that aren't SAC's, drinking water, viewpoints, picnic sites and fireplaces, and
-shelters (not the ones at bus stops). Each loads when its layer is first switched on (the largest, water,
-~130 kB compressed).
+shelters (not the ones at bus stops); and accommodation and services: hotels (with their stars), guest houses,
+B&Bs and hostels, campsites, bike rental (and bike sharing stations), swimming (lidos, bathing places, public
+pools) and sights (attractions, museums, castles). Each loads when its layer is first switched on (the largest,
+water, ~130 kB compressed).
+
+**Other sports** the same way (`data/export/osm_sports.py`), one file each in `sports/`: the cross-country ski
+trails (`piste:type=nordic`, with their grooming and difficulty) and the sledge runs (`piste:type=sled`), the
+ways themselves and the ways of their piste routes. geo.admin.ch has no open data of SchweizMobil's ski and
+sledging routes (only cycling, mountain bike and skating, which the app shows as map tiles). The ski trails are
+the largest file (~4,800 pieces, ~2.5 MB, ~600 kB compressed), loaded when their layer is first switched on.
 
 **Peaks** for Look at's labels, the same way (`data/export/osm_peaks.py`): every `natural=peak` with a name and
 a height in Switzerland and a band around it (longitude 5.0–11.6, latitude 45.2–48.2: Mont Blanc, Aosta, the
@@ -25,7 +33,8 @@ Grisons' and Tyrol's Alps, the Black Forest), a peak mapped twice once. They com
 - `HutCollection` / `HutFeature` / `HutProperties`: the SAC huts as GeoJSON points
 - `PlaceKind`, `PlaceCollection` / `PlaceFeature` / `PlaceProperties`: the places
 - `Peak`: one peak's row
+- `SportKind`, `SportCollection` / `SportFeature`: the ski trails and sledge runs as GeoJSON lines
 
 ## Files
 
-- `api.ts`: `fetchSacHuts`, `fetchPlaces`, `fetchPeaks`
+- `api.ts`: `fetchSacHuts`, `fetchPlaces`, `fetchPeaks`, `fetchSports`

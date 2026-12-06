@@ -150,3 +150,24 @@ the panel scrolls, nothing shows through it. The calendar menu offers both; the 
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
 outside or Escape. Without a start station the calendar icon is greyed out, its tip says why.
+
+### SP-20 A winter trail's status
+Needs: winter (December to April), network to schweizmobil.ch.
+1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#mode=winter&stage=S68997.00`), then **140**
+   (Wetterhorn Trail), then a cantonal trail (no number in the eyebrow).
+
+**Expected:** under the eyebrow a line with a dot: green **Open today**, red **Closed today**, or grey **No status
+today** / **No live snow report**, as SchweizMobil's app shows it; while the resort reports, **Snow report ↗**
+opens its page on snow.myswitzerland.com. A cantonal trail and a summer stage show no such line. Offline, no line
+and nothing breaks.
+
+### SP-21 The stage's stops
+1. Open `#stage=1.03`, then a loop (start and end the same, e.g. the Jaunpass Trail).
+2. Click each stop button.
+3. Remove the start station in Settings and open the stage again.
+
+**Expected:** under the stats, a button per end: 🚏 **Start** (or **End**) with the stop's name and the walk to the
+trail ("4 min walk"; with a lift, its name and the time with the ride); a loop has one, **Start and end**. The map
+shows a pin at each stop and a dotted line to its trail end; a click flies the map to the stop and its trail end.
+Without a start station the buttons are still there (only the connections need it). Only one button per end, however
+long the panel stays open (regression: they once piled up by the hundreds).

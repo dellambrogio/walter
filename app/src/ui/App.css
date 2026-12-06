@@ -283,6 +283,19 @@ a { color: inherit; }
 /* Previous stage, whole route, next stage: at the top, below the route line and the ×, side by side from the left */
 .neighbours { clear: right; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 .neighbours button { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+/* A winter trail's status today (schweizmobil.ch): a dot in its colour, the words, the snow report */
+.trail-status { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; font-size: 13px; font-weight: 600; }
+.trail-status a { font-weight: 400; }
+.trail-status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fg-2); flex: none; }
+.trail-status.open .trail-status-dot { background: #1b9a4b; }
+.trail-status.closed .trail-status-dot { background: #d6362f; }
+.trail-status.noinfo, .trail-status.none { font-weight: 400; color: var(--fg-2); }
+/* The stops at the stage's ends: one button each, showing it on the map */
+.stop-buttons { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
+.stop-button { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; font-size: 13px; text-align: left; line-height: 1.35; }
+span.stop-button { padding-left: 0; font-size: 12px; }
+.stop-button-icon { flex: none; }
+.stop-button-end { font-weight: 600; }
 .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }
 .actions > a { margin-left: auto; } /* the link sits right, also alone */
 .actions > * { white-space: nowrap; }

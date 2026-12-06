@@ -4,7 +4,7 @@ The view from a point (dock → Services → **Look at**): click where you'd sta
 to eye level there, with the names of the peaks that can be seen.
 
 ### LA-01 The tile
-1. Open Services in the dock, in Summer; then in Winter.
+1. Open Services in the dock, in Hiking; then in Winter hiking.
 2. In a custom mode made before Look at existed, open the Modes editor.
 
 **Expected:** in both, **Look at** (an eye) is the last tile, after SAC huts; My Hikes is as before. The

@@ -24,6 +24,16 @@ export const LAYER_ORDER = [
   'overlay-closures',
   'overlay-steep',
   'overlay-wildlife',
+  'overlay-dogs',
+  'overlay-parks',
+  // The other sports' routes (geo.admin.ch tiles), then the ski trails and sledge runs (OpenStreetMap)
+  'overlay-cycling',
+  'overlay-mtb',
+  'overlay-skating',
+  'sport-xcski-casing',
+  'sport-xcski',
+  'sport-sledging-casing',
+  'sport-sledging',
   'overlay-stops',
   // The picked public transport trip
   'trip-casing',
@@ -49,6 +59,12 @@ export const LAYER_ORDER = [
   'place-viewpoints',
   'place-picnic',
   'place-shelters',
+  'place-hotels',
+  'place-guesthouses',
+  'place-camping',
+  'place-bikerental',
+  'place-swimming',
+  'place-sights',
   // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
   'route-halo',
   'favourite-casing',
@@ -58,6 +74,8 @@ export const LAYER_ORDER = [
   'selected-casing',
   'selected',
   'stages-hit',
+  // The route numbers on the stages, in a box of their level's colour
+  'route-numbers',
   // My Hikes: above the stages (and its hike wins a click there: layers/stages.ts)
   'my-hikes-casing',
   'my-hikes',

@@ -1,5 +1,6 @@
-// Places along the way (OpenStreetMap): mountain huts, drinking water, viewpoints, picnic sites and shelters, one
-// layer each under the stages, a white glyph on a coloured dot. On hover its name, kind and height; a click opens
+// Places along the way (OpenStreetMap): mountain huts, drinking water, viewpoints, picnic sites and shelters; and
+// accommodation and services: hotels, guest houses, campsites, bike rental, swimming and sights. One layer each under
+// the stages, a white glyph on a coloured dot. On hover its name, kind and height; a click opens
 // its panel (description, links, photos).
 
 import type maplibregl from 'maplibre-gl'
@@ -54,6 +55,65 @@ export const PLACES: Place[] = [
     color: '#4f8a3c',
     minzoom: 11,
     glyph: { fill: ['M1.5 19 12 4l10.5 15h-3.6L12 9 5.1 19z', 'M1.5 19.5h21v2.5h-21z'] },
+  },
+  // Accommodation and services
+  {
+    id: 'hotels',
+    label: 'Hotels',
+    color: '#9c2f6b',
+    minzoom: 11,
+    // a bed: headboard, pillow, mattress and legs
+    glyph: { fill: ['M2 5.5h2.6V19H2z', 'M4.6 13h17.4v3H4.6z', 'M19.4 16H22v3h-2.6z', 'M10.5 8.5h8a3.5 3.5 0 0 1 3.5 3.5v1H10.5z', 'M7.5 8.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z'] },
+  },
+  {
+    id: 'guesthouses',
+    label: 'Guest houses & B&Bs',
+    color: '#c0507c',
+    minzoom: 12,
+    // a house with a window
+    glyph: { fill: ['M12 3 21.5 11.5H19V21H5v-9.5H2.5z'], cut: ['M9.5 13h5v4.5h-5z'] },
+  },
+  {
+    id: 'camping',
+    label: 'Camping',
+    color: '#2f7d6d',
+    minzoom: 10,
+    // a tent with its door open
+    glyph: { fill: ['M12 3.5 22 20.5H2z'], cut: ['M12 11.5 8.2 20.5h7.6z'] },
+  },
+  {
+    id: 'bikerental',
+    label: 'Bike rental',
+    color: '#3457b8',
+    minzoom: 12,
+    // two wheels and the frame between them
+    glyph: {
+      fill: ['M6 10.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', 'M18 10.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'],
+      cut: ['M6 12.8a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z', 'M18 12.8a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z'],
+      over: ['M5.2 15.1 9.6 7.2H8V5.5h4.5v1.7h-1l.9 1.6h4.4l-1-2.3h-1.3V4.8H17l3 6.9-1.5.6-.5-1.2-5.3 5.7H5.2zm4-1.6h3.5l-1.9-3.4zm3.3-3 1.6 2.9 2.8-2.9z'],
+    },
+  },
+  {
+    id: 'swimming',
+    label: 'Swimming',
+    color: '#0c8fa6',
+    minzoom: 11,
+    // a swimmer's head over two waves
+    glyph: {
+      fill: [
+        'M15.5 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+        'M2 12.5c2.5 0 2.5-1.8 5-1.8s2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8v2.6c-2.5 0-2.5-1.8-5-1.8s-2.5 1.8-5 1.8-2.5-1.8-5-1.8-2.5 1.8-5 1.8z',
+        'M2 18c2.5 0 2.5-1.8 5-1.8s2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8v2.6c-2.5 0-2.5-1.8-5-1.8s-2.5 1.8-5 1.8-2.5-1.8-5-1.8-2.5 1.8-5 1.8z',
+      ],
+    },
+  },
+  {
+    id: 'sights',
+    label: 'Sights',
+    color: '#b5651d',
+    minzoom: 11,
+    // a star
+    glyph: { fill: ['M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'] },
   },
 ]
 
