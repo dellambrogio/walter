@@ -6,8 +6,9 @@ import type { Connections, Stop, Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
+import { isPhone } from '../shared/platform'
 import { TripLegs } from './TripLegs'
-import { downloadIcs, googleCalendarLink, type DayPlan } from './calendar'
+import { downloadIcs, googleCalendarLink, googleTip, icsTip, type DayPlan } from './calendar'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -45,7 +46,7 @@ type Props = {
  */
 export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack, onPlan }: Props) {
   // On a touch screen SBB ↗ opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
-  const phone = matchMedia('(pointer: coarse)').matches
+  const phone = isPhone()
   const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
   // A date typed here holds until the weather day changes
@@ -205,10 +206,10 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
 function CalendarActions({ plan }: { plan: DayPlan }) {
   return (
     <div className="actions plan-actions">
-      <button type="button" onClick={() => downloadIcs(plan)} title="A calendar file (.ics) with the trips and the hike">
+      <button type="button" onClick={() => downloadIcs(plan)} title={icsTip()}>
         📅 Add to calendar
       </button>
-      <a href={googleCalendarLink(plan)} target="_blank" rel="noreferrer">
+      <a href={googleCalendarLink(plan)} target="_blank" rel="noreferrer" title={googleTip()}>
         Google Calendar ↗
       </a>
     </div>
@@ -278,7 +279,7 @@ function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, lift
           <span className="muted">To:</span> <strong>{to}</strong>
         </p>
         {sbb && (
-          <a href={sbb} target="_blank" rel="noreferrer">
+          <a href={sbb} target="_blank" rel="noreferrer" title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
             SBB ↗
           </a>
         )}

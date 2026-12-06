@@ -13,6 +13,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos } from './StagePhotos'
+import { isPhone } from '../shared/platform'
 import { CloneIcon, FavouriteIcon, SchweizMobilIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 
@@ -75,7 +76,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
             {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
             <CalendarButton plan={plan?.for === stage.id ? plan.plan : null} />
             {stage.url && (
-              <a className="icon-link" href={stage.url} target="_blank" rel="noreferrer" aria-label="Open on schweizmobil.ch" title="Open on schweizmobil.ch (the SchweizMobil app on a phone)">
+              <a className="icon-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
                 <SchweizMobilIcon />
               </a>
             )}
@@ -226,9 +227,10 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
  *  one, else copied to the clipboard */
 function ShareButton({ title }: { title: string }) {
   const [note, setNote] = useState<string | null>(null)
+  const sheet = !!navigator.share && isPhone() // the phone's share sheet, else the clipboard
   const share = async () => {
     const url = window.location.href
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    if (navigator.share && isPhone()) {
       try {
         await navigator.share({ title: `${title} · Walter`, url })
       } catch {
@@ -245,7 +247,7 @@ function ShareButton({ title }: { title: string }) {
     window.setTimeout(() => setNote(null), 2000)
   }
   return (
-    <button className="share" onClick={share} title="Share a link to this hike, as you see it" aria-label={note ?? 'Share'}>
+    <button className="share" onClick={share} title={sheet ? 'Share a link to this hike, as you see it' : 'Copy a link to this hike, as you see it'} aria-label={note ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
       {note && <span>{note}</span>}
     </button>

@@ -5,6 +5,7 @@ import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { formatHours } from '../shared/format'
 import { legName } from './legs'
+import { isPhone } from '../shared/platform'
 
 export type DayPlan = {
   day: string // "YYYY-MM-DD"
@@ -113,6 +114,11 @@ export function googleCalendarLink(plan: DayPlan): string {
   })
   return `https://calendar.google.com/calendar/render?${params}`
 }
+
+/** The two ways' tooltips, as they work on a phone or a computer */
+export const icsTip = () =>
+  isPhone() ? 'A calendar file with the trips and the hike: open it, then Calendar' : 'A calendar file (.ics) with the trips and the hike, for Outlook, Apple Calendar and others'
+export const googleTip = () => (isPhone() ? 'In the Google Calendar app' : 'In Google Calendar, in a new tab')
 
 /** Saves the .ics file; the phone or the computer opens it in its calendar */
 export function downloadIcs(plan: DayPlan): void {

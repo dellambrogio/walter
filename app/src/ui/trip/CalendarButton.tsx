@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarPageIcon } from '../route/toolbarIcons'
-import { downloadIcs, googleCalendarLink, type DayPlan } from './calendar'
+import { downloadIcs, googleCalendarLink, googleTip, icsTip, type DayPlan } from './calendar'
 
 /** A calendar icon that puts the planned day into a calendar: a small menu with the .ics file (any calendar app)
  *  and Google Calendar's page (the Calendar app on Android). Greyed out without a plan. */
@@ -29,6 +29,7 @@ export function CalendarButton({ plan }: { plan: DayPlan | null }) {
           <button
             type="button"
             role="menuitem"
+            title={icsTip()}
             onClick={() => {
               downloadIcs(plan)
               setOpen(false)
@@ -36,7 +37,7 @@ export function CalendarButton({ plan }: { plan: DayPlan | null }) {
           >
             Calendar file (.ics)
           </button>
-          <a role="menuitem" href={googleCalendarLink(plan)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+          <a role="menuitem" href={googleCalendarLink(plan)} target="_blank" rel="noreferrer" title={googleTip()} onClick={() => setOpen(false)}>
             Google Calendar ↗
           </a>
         </div>
