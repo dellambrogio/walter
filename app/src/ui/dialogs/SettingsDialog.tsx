@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
-import { clear, loadLunch, loadWeekday, LUNCH_OPTIONS, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
-import { WEEKDAYS } from '../shared/dates'
-import { findStations, type Station } from '../../data_providers/sbb/transport'
+import { clear, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import { DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
@@ -18,26 +17,10 @@ type Props = {
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
 export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onModesCleared, onClose }: Props) {
-  const [query, setQuery] = useState('')
-  const [found, setFound] = useState<Station[]>([])
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const file = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (query.trim().length < 2) return
-    const controller = new AbortController()
-    const timer = setTimeout(() => {
-      findStations(query.trim(), controller.signal)
-        .then(setFound)
-        .catch(() => {})
-    }, 250)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [query])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,80 +80,22 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
 
         <section className="settings-section">
           <h3>Transportation</h3>
-          <div className="settings-row">
-            <span>Start station</span>
-            {origin ? (
-              <span className="settings-current">
-                <strong>{origin.name}</strong>
-                <button onClick={() => choose(null)}>Remove</button>
-              </span>
-            ) : (
-              <span className="muted">none</span>
-            )}
-          </div>
-          <input
-            className="search"
-            type="search"
-            placeholder={origin ? 'Another station…' : 'Search a station, e.g. Bern'}
-            aria-label="Search a station"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query.trim().length >= 2 && found.length > 0 && (
-            <ul className="settings-stations">
-              {found.map((s) => (
-                <li key={`${s.name}/${s.lon}`}>
-                  <button
-                    onClick={() => {
-                      choose({ ...s, departure: origin?.departure })
-                      setQuery('')
-                    }}
-                  >
-                    {s.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <StationField origin={origin} onOrigin={choose} />
           <p className="settings-hint">For the distance filter and the public transport there and back.</p>
         </section>
 
         <section className="settings-section">
           <h3>Hiking day</h3>
-          {origin && (
-            <label className="settings-row">
-              Leaving at
-              <input
-                type="time"
-                value={origin.departure ?? '08:00'}
-                onChange={(e) => e.target.value && choose({ ...origin, departure: e.target.value })}
-              />
-            </label>
-          )}
-          <div className="settings-field">
-            <span id="settings-weekday">Weekday</span>
-            <Segmented
-              label="settings-weekday"
-              value={weekday}
-              options={[{ value: null, label: 'None', title: 'No weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
-              onChange={(day) => {
-                setWeekday(day)
-                onWeekday(day)
-              }}
-            />
-          </div>
-          <div className="settings-field">
-            <span id="settings-lunch">Lunch break, minutes</span>
-            <Segmented
-              label="settings-lunch"
-              value={lunch}
-              options={LUNCH_OPTIONS.map((m) => ({ value: m, label: String(m), title: m ? `${m} min` : 'No lunch break' }))}
-              onChange={(minutes) => {
-                saveLunch(minutes)
-                setLunch(minutes)
-              }}
-            />
-          </div>
+          {origin && <DepartureField origin={origin} onOrigin={choose} />}
+          <WeekdayField
+            id="settings-weekday"
+            value={weekday}
+            onChange={(day) => {
+              setWeekday(day)
+              onWeekday(day)
+            }}
+          />
+          <LunchField id="settings-lunch" value={lunch} onChange={setLunch} />
           <p className="settings-hint">
             With a weekday, the next one is picked as the hiking day (for the weather and the plans) until you
             pick another in the calendar.
@@ -206,17 +131,3 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   )
 }
 
-type Option<T> = { value: T; label: string; title: string }
-
-/** A row of buttons, all the options in view, the chosen one pressed: a radio group */
-function Segmented<T>({ label, value, options, onChange }: { label: string; value: T; options: Option<T>[]; onChange: (value: T) => void }) {
-  return (
-    <div className="segmented" role="radiogroup" aria-labelledby={label}>
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} title={o.title} onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}

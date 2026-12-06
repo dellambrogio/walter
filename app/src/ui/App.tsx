@@ -35,6 +35,8 @@ import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { AboutDialog } from './dialogs/AboutDialog'
+import { WelcomeDialog } from './dialogs/WelcomeDialog'
+import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
@@ -105,6 +107,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [modesOpen, setModesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
@@ -868,6 +871,13 @@ function App() {
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
           onModesCleared={forgetModes} onClose={() => setSettingsOpen(false)} />
+      )}
+      {welcomeOpen && (
+        <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday}
+          onClose={() => {
+            finishOnboarding()
+            setWelcomeOpen(false)
+          }} />
       )}
       {modesOpen && <ModesDialog modes={modes} current={mode} onChange={changeModes} onClose={() => setModesOpen(false)} />}
     </>

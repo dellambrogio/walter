@@ -63,3 +63,16 @@ and says "Deleted."
 
 **Expected:** the developers, the data providers and licences, and the credits of the sources on the map now
 (they change with the base map and overlays).
+
+### SD-11 Welcome on the first visit
+**Needs:** a fresh profile (no Walter data in this browser, not even after Delete my data).
+1. Open Walter.
+2. Pick a start station, a weekday and a lunch break, then **Done**. Open Settings.
+3. Reload.
+4. In another fresh profile, open a stage link first (`#stage=1.02`), then Walter without one.
+5. In a profile that used Walter before this version, open Walter.
+
+**Expected:** 1: **Welcome to Walter** with the start station, Leaving at (once a station is picked), the
+weekday and the lunch break; a click outside doesn't close it, Escape, **×** and **Skip** do. 2: each choice
+works at once (station distances, the hiking day moves to the weekday) and Settings shows the same. 3: no
+Welcome again. 4: the stage opens without the Welcome; it comes on the next plain visit. 5: no Welcome.

@@ -655,7 +655,7 @@ button.danger { color: var(--err); }
 .segmented button { flex: 1 1 0; min-width: 0; padding: 5px 0; border: none; border-radius: 6px; background: none; font: inherit; font-size: 12.5px; color: var(--fg-2); }
 .segmented button:hover { background: var(--hover); color: var(--fg); }
 .segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark mode too */
-.segmented[aria-labelledby='settings-weekday'] button:first-child { flex-grow: 1.6; } /* None: a little wider */
+.segmented.weekdays button:first-child { flex-grow: 1.6; } /* None: a little wider */
 @media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
 .dialog .settings-hint { margin: 0; font-size: 12px; color: var(--muted); }
 .settings-current { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -665,6 +665,10 @@ button.danger { color: var(--err); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: 13px; }
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .settings-message { margin-top: 10px; color: var(--fg-2); }
+/* Welcome: a first visit's settings */
+.dialog.welcome > p { margin-top: 10px; }
+.dialog .welcome-later { margin-top: 12px; }
+.welcome-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 /* Modes dialog: the list of modes, and the editor of your own */
 .dialog.modes { width: min(520px, calc(100vw - 24px)); }

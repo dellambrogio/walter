@@ -10,7 +10,7 @@ deep links and data providers; these cover what only shows in the page.
 | [03-dock-and-layers.md](03-dock-and-layers.md) | The dock: hiking day, base map, hikes, trails, My Hikes, weather & views, getting there, places, accommodation, resize |
 | [04-map-panels.md](04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
 | [05-my-hikes.md](05-my-hikes.md) | Drawing, saving, opening, editing, sharing, exporting and deleting My Hikes |
-| [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break, My Hikes import/export, Delete my data; About |
+| [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break, My Hikes import/export, Delete my data; About; the first visit's Welcome |
 | [07-links-and-navigation.md](07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
 | [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
 | [09-modes.md](09-modes.md) | Modes: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
