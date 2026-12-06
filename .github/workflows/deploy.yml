@@ -7,6 +7,8 @@
 #   (data/weather/fog.py, snow.py), or kept as they are if that fails
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
+# - a scheduled run deploys only when MeteoSwiss has a newer fog or snow run than the site's (the `fresh` job);
+#   a push or a run by hand always deploys
 name: Deploy
 
 on:
@@ -28,8 +30,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # On the schedule: is there a newer run than the site's? Asks MeteoSwiss's catalogue only (seconds); when
+  # anything here fails it says yes, so the site is deployed as before
+  fresh:
+    if: github.event_name == 'schedule' && github.event.schedule != '41 4 1 * *'
+    runs-on: ubuntu-latest
+    outputs:
+      newer: ${{ steps.runs.outputs.newer }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: data/weather
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - id: runs
+        env:
+          SITE: https://dellambrogio.github.io/walter/data
+        run: |
+          newer=false
+          python -m pip install --quiet numpy || newer=true
+          for kind in fog snow; do
+            live="$(curl -fsS "$SITE/$kind/index.json" | python -c 'import json, sys; print(json.load(sys.stdin)["run"])' || echo none)"
+            online="$(python "data/weather/$kind.py" --newest || echo unknown)"
+            echo "$kind: the site has $live, MeteoSwiss $online"
+            if [ "$online" = unknown ] || [ "$live" != "$online" ]; then newer=true; fi
+          done
+          echo "newer=$newer" >> "$GITHUB_OUTPUT"
+          [ "$newer" = true ] || echo "::notice::No newer fog or snow run than the site's: not deployed"
+
   build:
-    if: github.event.schedule != '41 4 1 * *'
+    needs: fresh
+    # always(): also when `fresh` was skipped (a push, by hand) or failed
+    if: >-
+      always() && github.event.schedule != '41 4 1 * *' &&
+      (needs.fresh.result == 'skipped' || needs.fresh.outputs.newer != 'false')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -98,6 +135,7 @@ jobs:
 
   deploy:
     needs: build
+    if: always() && needs.build.result == 'success' # always(): `fresh` before it may have been skipped
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -1,6 +1,8 @@
 """The sea of fog (Hochnebel) from MeteoSwiss's ICON-CH1 weather model, for the static site's Fog layer.
 
 Usage: python3 data/weather/fog.py OUT_DIR   (`just fog`: OUT_DIR = data/processed/static/fog)
+       python3 data/weather/fog.py --newest  (prints the newest complete run, downloads nothing: the Action
+                                              deploys on its schedule only when the site's run is older)
 
 ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"): ~1 km, a new run every 3 hours, 33 hours ahead, kept
 online 24 hours. Its control member (not the perturbed ones) gives per model cell and hour the low cloud cover
@@ -323,6 +325,11 @@ def degrees(a: Field) -> Field:
     return np.degrees(a) if np.nanmax(np.abs(a)) < 2 * np.pi else a
 
 
+def newest() -> str:
+    """The run convert() would use now, e.g. 2026-12-06T09:00:00Z"""
+    return newest_run([item for v in VARIABLES for item in search(v)])[0]
+
+
 def convert(out: Path) -> Index:
     use_definitions()
     items = [item for v in VARIABLES for item in search(v)]
@@ -367,6 +374,9 @@ def convert(out: Path) -> Index:
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--newest":
+        print(newest())
+        return
     target = Path(sys.argv[1])
     target.parent.mkdir(parents=True, exist_ok=True)
     new = Path(tempfile.mkdtemp(prefix=".fog-", dir=target.parent))

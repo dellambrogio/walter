@@ -1,6 +1,7 @@
 """Snow depth from MeteoSwiss's ICON-CH1 weather model, for the Snow depth layer's raster map.
 
 Usage: python3 data/weather/snow.py OUT_DIR   (`just snow`: OUT_DIR = data/processed/static/snow)
+       python3 data/weather/snow.py --newest  (prints the newest complete run, downloads nothing; as fog.py)
 
 ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"), its control member: the snow depth (H_SNOW, m) per
 model cell (~1 km), at HOUR (Swiss time) of each day the newest run reaches (today and tomorrow). Downloads,
@@ -103,6 +104,11 @@ def day_hours(times: set[dt.datetime]) -> list[dt.datetime]:
     return [best[d] for d in sorted(best)]
 
 
+def newest() -> str:
+    """The run convert() would use now"""
+    return fog.newest_run(fog.search(VARIABLE), (VARIABLE,))[0]
+
+
 def convert(out: Path) -> Index:
     fog.use_definitions()
     ref, files = fog.newest_run(fog.search(VARIABLE), (VARIABLE,))
@@ -141,6 +147,9 @@ def convert(out: Path) -> Index:
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--newest":
+        print(newest())
+        return
     target = Path(sys.argv[1])
     target.parent.mkdir(parents=True, exist_ok=True)
     new = Path(tempfile.mkdtemp(prefix=".snow-", dir=target.parent))
