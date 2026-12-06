@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanMode, copyMode, deleteFolder, fitToMode, isOn, moveFolder, moveItem, nameProblem, offItems,
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanMode, copyMode, deleteFolder, fitToMode, isOn, modeById, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, recolour, removeItem, setModeIcon, modeIcon, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Mode,
 } from './modes'
 
@@ -37,7 +37,7 @@ describe('modes', () => {
   })
 
   it('has a mode for each other sport, with its routes on at first and no hikes', () => {
-    const sports = { cycling: 'cycling', mtb: 'mtb', skating: 'skating', xcski: 'xcski', sledging: 'sledging' } as const
+    const sports = { cycling: 'cycling', xcski: 'xcski' } as const
     for (const [id, route] of Object.entries(sports)) {
       const mode = BUILT_IN.find((m) => m.id === id)!
       expect(mode.overlays).toEqual([route])
@@ -46,6 +46,23 @@ describe('modes', () => {
       expect(modeIcon(mode)).toBe(mode.icon)
     }
     expect(BUILT_IN.find((m) => m.id === 'xcski')!.baseMap).toBe('winter')
+  })
+
+  it('has cycling, mountain bike and skating in one mode, Cycling, that the old ids still open', () => {
+    const bike = BUILT_IN.find((m) => m.id === 'cycling')!
+    expect(bike.name).toBe('Cycling')
+    expect(bike.dock.find((s) => s.stack === 'sport')!.items).toEqual(['cycling', 'mtb', 'skating'])
+    expect(BUILT_IN.some((m) => m.id === 'mtb' || m.id === 'skating')).toBe(false)
+    expect(modeById('mtb')).toBe(bike)
+    expect(modeById('skating')).toBe(bike)
+  })
+
+  it('has cross-country skiing and sledging in one mode, Snow sports, that the old id still opens', () => {
+    const snow = BUILT_IN.find((m) => m.id === 'xcski')!
+    expect(snow.name).toBe('Snow sports')
+    expect(snow.dock.find((s) => s.stack === 'sport')!.items).toEqual(['xcski', 'sledging'])
+    expect(BUILT_IN.some((m) => m.id === 'sledging')).toBe(false)
+    expect(modeById('sledging')).toBe(snow)
   })
 
   it('has the guardian dogs in summer only, the parks and accommodation in both', () => {

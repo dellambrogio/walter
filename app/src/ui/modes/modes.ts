@@ -131,16 +131,12 @@ const sportMode = (id: string, name: string, icon: GalleryIcon, route: OverlayCa
   id, name, icon, dock, capabilities: withDock(dock, []), overlays: [route], ...(baseMap ? { baseMap } : {}),
 })
 const SPORT_MODES: Mode[] = [
+  // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
   sportMode('cycling', 'Cycling', 'bike:blue', 'cycling',
-    sportDock('Cycling', 'bike:blue', ['cycling', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
-  sportMode('mtb', 'Mountain bike', 'bike:green', 'mtb',
-    sportDock('Mountain bike', 'bike:green', ['mtb', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming'])),
-  sportMode('skating', 'Skating', 'wind:orange', 'skating',
-    sportDock('Skating', 'wind:orange', ['skating', ...SUMMER_SERVICES, 'water', 'picnic', 'hotels', 'guesthouses', 'camping', 'swimming', 'sights'])),
-  sportMode('xcski', 'Cross-country skiing', 'tree-pine:indigo', 'xcski',
-    sportDock('Cross-country skiing', 'tree-pine:indigo', ['xcski', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
-  sportMode('sledging', 'Sledging', 'mountain-snow:brown', 'sledging',
-    sportDock('Sledging', 'mountain-snow:brown', ['sledging', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
+    sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
+  // Cross-country skiing and sledging in one: the ski trails and the sledge runs in one folder, the ski trails on at first
+  sportMode('xcski', 'Snow sports', 'tree-pine:indigo', 'xcski',
+    sportDock('Ski trails & sledge runs', 'tree-pine:indigo', ['xcski', 'sledging', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A mode's capabilities: what its dock holds, and the actions it allows */
@@ -160,7 +156,9 @@ export const DEFAULT_MODE = BUILT_IN[0]
 
 /** Every mode: the built-in ones, then the visitor's own */
 export const allModes = (custom: Mode[]) => [...BUILT_IN, ...custom]
-export const modeById = (id: string | null, modes: Mode[] = BUILT_IN) => modes.find((m) => m.id === id) ?? null
+// Modes merged into another: a link or this browser naming one still opens it
+const MERGED: Record<string, string> = { mtb: 'cycling', skating: 'cycling', sledging: 'xcski' }
+export const modeById = (id: string | null, modes: Mode[] = BUILT_IN) => modes.find((m) => m.id === (id && MERGED[id] ? MERGED[id] : id)) ?? null
 export const isOn = (mode: Mode, capability: Capability) => mode.capabilities.includes(capability)
 
 /** The levels and overlays chosen, with those the mode turns off dropped. Overlays that aren't capabilities (none

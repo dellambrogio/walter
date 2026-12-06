@@ -121,15 +121,17 @@ step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy
 `mode=winter&base=…` opens on the link's base map.
 
 ### MO-16 The other sports
-1. In the mode switcher, pick **Cycling**, then **Mountain bike**, **Skating**, **Cross-country skiing** and
-   **Sledging**.
+1. In the mode switcher, pick **Cycling**, then **Snow sports**; in Snow sports turn on the sledge runs in its
+   folder Ski trails & sledge runs.
 2. Hover a ski trail and a sledge run; switch back to Hiking.
 
-**Expected:** each has its own round icon and colour; the first time, its routes are on: SchweizMobil's cycling,
-mountain bike and skating routes (geo.admin.ch tiles, © FEDRO / SchweizMobil); the cross-country ski trails (blue)
-and the sledge runs (brown, dashed) from OpenStreetMap, on the winter map, the tip giving the name and grading
+**Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
+SchweizMobil's cycling routes, its folder Routes also holding the mountain bike and skating routes
+(geo.admin.ch tiles, © FEDRO / SchweizMobil); in Snow sports the cross-country ski trails (blue)
+and, once on, the sledge runs (brown, dashed) from OpenStreetMap, on the winter map, the tip giving the name and grading
 ("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
-hikes are listed. Back in Hiking its own layers and levels are as left. A link with `mode=xcski` opens there.
+hikes are listed. Back in Hiking its own layers and levels are as left. A link with `mode=xcski` opens there;
+one with `mode=mtb` or `mode=skating` (from before the merge) opens Cycling, `mode=sledging` Snow sports.
 
 ### MO-17 A custom mode from before the categories (migration 0.2.0)
 **Needs:** a browser that ran 0.1.0 with a custom mode copied from Hiking: in DevTools, set `walter.version` to
