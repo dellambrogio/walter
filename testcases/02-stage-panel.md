@@ -89,11 +89,11 @@ no error.
 Commons photo marks where it was taken; a stage without photos shows a mountain silhouette.
 
 ### SP-13 Share a stage
-1. Click the share icon at the bottom (desktop).
+1. Click the share icon in the panel's toolbar (desktop).
 2. Paste the clipboard into a new tab.
 
 **Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
-**schweizmobil.ch ↗** opens the stage on schweizmobil.ch.
+The toolbar's SchweizMobil logo (Open on schweizmobil.ch) opens the stage on schweizmobil.ch.
 
 ### SP-14 Close
 1. Click **×** (Close details).
@@ -132,8 +132,21 @@ links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
 **Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
 default).
-1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap **schweizmobil.ch ↗**.
+1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap the SchweizMobil logo in the toolbar (Open on schweizmobil.ch).
 
 **Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
 `schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
 app without German hands back to the browser. On a computer it opens the stage's English page on schweizmobil.ch.
+
+### SP-19 The toolbar and Add to calendar
+**Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
+1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to Photos.
+2. Tap the calendar icon in the toolbar, then **Calendar file (.ics)**; open the file.
+3. Tap the calendar icon again, then **Google Calendar ↗**.
+4. Remove the start station in Settings and open the stage again.
+
+**Expected:** the toolbar (black icons only: star, share, clone, a calendar page with the day, the SchweizMobil logo, ×) stays at the top as
+the panel scrolls, nothing shows through it. The calendar menu offers both; the file opens in the calendar app (on
+Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
+event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
+outside or Escape. Without a start station the calendar icon is greyed out, its tip says why.

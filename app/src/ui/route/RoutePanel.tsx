@@ -7,11 +7,13 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
+import { CalendarButton } from '../trip/CalendarButton'
+import type { DayPlan } from '../trip/calendar'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos } from './StagePhotos'
-import { StarIcon } from '../shared/StarIcon'
+import { CloneIcon, FavouriteIcon, SchweizMobilIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 
 type Props = {
@@ -44,6 +46,10 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
     setPeek(false)
   }
   const dragY = useRef<number | null>(null)
+  // The planned day from the trip planner further down, for the toolbar's calendar button
+  const [plan, setPlan] = useState<{ for: string; plan: DayPlan | null } | null>(null)
+  const stageId = stage?.id
+  const onPlan = useCallback((p: DayPlan | null) => stageId && setPlan({ for: stageId, plan: p }), [stageId])
   return (
     <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
       <button
@@ -60,12 +66,28 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           setPeek(next)
         }}
       />
-      <button className="close" onClick={onClose} aria-label="Close details">
-        ×
-      </button>
+      {/* The toolbar, icons only: stays at the top while the rest scrolls */}
+      <div className="panel-bar" role="toolbar" aria-label="Stage">
+        {stage && (
+          <>
+            <StarButton on={favourite} onChange={onFavourite} />
+            <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
+            {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
+            <CalendarButton plan={plan?.for === stage.id ? plan.plan : null} />
+            {stage.url && (
+              <a className="icon-link" href={stage.url} target="_blank" rel="noreferrer" aria-label="Open on schweizmobil.ch" title="Open on schweizmobil.ch (the SchweizMobil app on a phone)">
+                <SchweizMobilIcon />
+              </a>
+            )}
+          </>
+        )}
+        <button className="close" onClick={onClose} aria-label="Close details" title="Close">
+          ×
+        </button>
+      </div>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onCopy={onCopy} photos={photos} favourite={favourite} onFavourite={onFavourite} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onPlan={onPlan} photos={photos} />}
     </aside>
   )
 }
@@ -82,11 +104,12 @@ function Details({
   onProfilePoint,
   onPhotoPoint,
   onTrack,
-  onCopy,
+  onPlan,
   photos,
-  favourite,
-  onFavourite,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onCopy' | 'photos' | 'favourite' | 'onFavourite'> & { stage: StageDetail }) {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'photos'> & {
+  stage: StageDetail
+  onPlan: (plan: DayPlan | null) => void
+}) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -120,7 +143,7 @@ function Details({
           )}
         </nav>
       )}
-      <Section className="route-head" title={route.name} extra={<StarButton on={favourite} onChange={onFavourite} />}>
+      <Section className="route-head" title={route.name}>
         <p className="stage-line">
           {stage.from_name} → {stage.to_name}
         </p>
@@ -179,20 +202,12 @@ function Details({
           originName={originName}
           onDate={onDay}
           onTrack={onTrack}
+          onPlan={onPlan}
         />
       )}
 
       {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
 
-      <div className="actions">
-        <ShareButton title={`${route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
-        {onCopy && <CopyButton key={stage.id} onCopy={() => onCopy(stage)} />}
-        {stage.url && (
-          <a href={stage.url} target="_blank" rel="noreferrer">
-            schweizmobil.ch ↗
-          </a>
-        )}
-      </div>
     </>
   )
 }
@@ -202,7 +217,7 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
   const label = on ? 'Remove from favourites' : 'Add to favourites'
   return (
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
-      <StarIcon filled={on} />
+      <FavouriteIcon on={on} />
     </button>
   )
 }
@@ -231,17 +246,14 @@ function ShareButton({ title }: { title: string }) {
   }
   return (
     <button className="share" onClick={share} title="Share a link to this hike, as you see it" aria-label={note ?? 'Share'}>
-      {/* a box with an arrow up out of it */}
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 10V2M5 4.5 8 1.5l3 3M5.5 7H4v7.5h8V7h-1.5" />
-      </svg>
+      <ShareIcon />
       {note && <span>{note}</span>}
     </button>
   )
 }
 
-/** Copies the stage to My Hikes, as a hike of one's own to change */
-function CopyButton({ onCopy }: { onCopy: () => Promise<void> }) {
+/** Clones the stage into My Hikes, as a hike of one's own to change */
+function CloneButton({ onCopy }: { onCopy: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const copy = () => {
@@ -253,8 +265,8 @@ function CopyButton({ onCopy }: { onCopy: () => Promise<void> }) {
   }
   return (
     <>
-      <button onClick={copy} disabled={busy} title="A copy of this stage in My Hikes, to change as you like">
-        {busy ? 'Copying…' : 'Copy to My Hikes'}
+      <button className="clone" onClick={copy} disabled={busy} aria-label={busy ? 'Cloning…' : 'Clone to My Hikes'} title="Clone to My Hikes: a copy of this stage to change as you like">
+        <CloneIcon />
       </button>
       {failed && <p className="err copy-err">Not copied. {failed}.</p>}
     </>

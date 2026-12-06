@@ -35,7 +35,7 @@ no ✕ and no icon picker.
 ### MO-05 Items
 1. Move **Webcams** to Favourites with its **Move to…** select; move it up/down inside Favourites.
 2. ✕ **Car sharing**; in **Not in this mode** check its folder and **Add** it back.
-3. Untick **Relief** in Base map; untick **Copy to My Hikes** in Actions.
+3. Untick **Relief** in Base map; untick **Clone to My Hikes** in Actions.
 
 **Expected:** each item is in one folder only; ✕ moves it to Not in this mode, where its **Add to** folder is the one
 it has in Summer (or the first folder when this mode has no such one). Snowshoe and Winter hiking are listed there
@@ -54,7 +54,7 @@ or Base map. The same moves as the buttons, saved at once.
 
 **Expected:** the round button has the mode's icon and colour (MO-13); the dock shows its folders in its order, with their names and
 icons (Favourites with a heart, a tip `Favourites: Webcams` when on); what it turned off isn't in the dock, on the
-map or in the panels (no relief tile without Relief; no Copy to My Hikes in a stage panel without it). The URL says
+map or in the panels (no relief tile without Relief; no Clone in the stage panel's toolbar without it). The URL says
 `mode=c-…`.
 
 ### MO-08 Editing the mode in use

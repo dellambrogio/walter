@@ -1,5 +1,5 @@
 import { Section } from '../sections/Section'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
 import type { Connections, Stop, Trip } from '../../data_providers/sbb/api'
@@ -35,6 +35,7 @@ type Props = {
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onDate?: (day: string) => void // the date picked here becomes the hiking day everywhere; without it, it holds only here
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
+  onPlan?: (plan: DayPlan | null) => void // the day for the calendar, to put it in elsewhere (the stage panel's toolbar); without it, the Plan has its own buttons
 }
 
 /**
@@ -42,7 +43,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack, onPlan }: Props) {
   // On a touch screen SBB ↗ opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = matchMedia('(pointer: coarse)').matches
   const [today] = useState(() => iso(new Date()))
@@ -92,6 +93,27 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
   useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
+  const href = typeof location === 'undefined' ? '' : location.href
+  const plan = useMemo<DayPlan | null>(
+    () =>
+      data && out && hikeStart !== null && hikeEnd !== null
+        ? {
+            day,
+            title: `Hike: ${hike.from_name} → ${hike.to_name}`,
+            origin: originName,
+            startStop: data.start_stop?.name ?? hike.from_name,
+            endStop: data.end_stop?.name ?? hike.to_name,
+            out,
+            back,
+            hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hike.time_h },
+            readyAt: hikeEnd + endWalk,
+            url: href,
+          }
+        : null,
+    [data, out, back, hikeStart, hikeEnd, day, hike, originName, lunch, endWalk, href],
+  )
+  useEffect(() => onPlan?.(plan), [onPlan, plan])
+  useEffect(() => () => onPlan?.(null), [onPlan]) // no plan once the panel is gone
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -164,20 +186,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               startStop={data.start_stop?.name ?? hike.from_name}
               endStop={data.end_stop?.name ?? hike.to_name}
             />
-            <CalendarActions
-              plan={{
-                day,
-                title: `Hike: ${hike.from_name} → ${hike.to_name}`,
-                origin: originName,
-                startStop: data.start_stop?.name ?? hike.from_name,
-                endStop: data.end_stop?.name ?? hike.to_name,
-                out,
-                back,
-                hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hike.time_h },
-                readyAt: hikeEnd + endWalk,
-                url: location.href,
-              }}
-            />
+            {plan && !onPlan && <CalendarActions plan={plan} />}
             {!back && <p className="err plan-note">No connection back after the hike.</p>}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
               <p className="err plan-note">

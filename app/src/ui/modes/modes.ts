@@ -19,7 +19,7 @@ export const OVERLAY_CAPABILITIES = [
 export const ACTION_CAPABILITIES = [
   'draw', // Draw new hike, in the My Hikes stack
   'look-at', // Look at: the view from a point, with the peaks' names, in the Services stack
-  'copy', // Copy to My Hikes, in the stage panel
+  'copy', // Clone to My Hikes, in the stage panel's toolbar
   'photos', // the selected stage's photos
 ] as const
 export type OverlayCapability = (typeof OVERLAY_CAPABILITIES)[number]
@@ -225,7 +225,7 @@ export const removeItem = (mode: Mode, item: Capability): Mode =>
 export const setRelief = (mode: Mode, on: boolean): Mode =>
   recompute(mode, mapStack(mode, 'base', (s) => ({ ...s, items: on ? ['relief'] : [] })))
 
-/** Copy to My Hikes or the photos, on or off */
+/** Clone to My Hikes or the photos, on or off */
 export function setAction(mode: Mode, action: SwitchAction, on: boolean): Mode {
   const actions = SWITCH_ACTIONS.filter((a) => (a === action ? on : isOn(mode, a)))
   return recompute(mode, mode.dock, actions)
