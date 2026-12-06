@@ -12,6 +12,17 @@
   --ok: #006300;
   --err: #d03b3b;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+  /* The panels' type scale: captions and labels, secondary text, body, section headings, the title */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 19px;
+  /* The panels' palette: what's chosen (a connection, the day), public transport and rain, lunch */
+  --accent: #e5322d;
+  --blue: #1f6fc9;
+  --amber: #d9a21b;
+  --warn: #b86e00; /* text in amber: a detour */
   color-scheme: light;
   font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -30,6 +41,10 @@
     --hover: rgba(255, 255, 255, 0.06);
     --ok: #0ca30c;
     --err: #e66767;
+    --accent: #f0534e;
+    --blue: #5aa2e6;
+    --amber: #f2c14e;
+    --warn: #f0a81e;
     color-scheme: dark;
   }
 }
