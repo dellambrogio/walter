@@ -24,7 +24,7 @@ function nextSaturday(): string {
 }
 
 /** What the day is planned around: a SchweizMobil stage or one of My Hikes */
-export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number }
+export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number; name?: string } // name: one of My Hikes'
 export type FetchConnections = (date: string, pauseMin: number, backAfter: string | null, signal: AbortSignal) => Promise<Connections>
 
 type Props = {
@@ -95,23 +95,25 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
   useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
   const href = typeof location === 'undefined' ? '' : location.href
+  const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH } = hike
   const plan = useMemo<DayPlan | null>(
     () =>
       data && out && hikeStart !== null && hikeEnd !== null
         ? {
             day,
-            title: `Hike: ${hike.from_name} → ${hike.to_name}`,
+            title: `Hike: ${hikeName || `${fromName} → ${toName}`}`,
             origin: originName,
-            startStop: data.start_stop?.name ?? hike.from_name,
-            endStop: data.end_stop?.name ?? hike.to_name,
+            startStop: data.start_stop?.name ?? fromName,
+            endStop: data.end_stop?.name ?? toName,
             out,
             back,
-            hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hike.time_h },
+            hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hikeH },
             readyAt: hikeEnd + endWalk,
             url: href,
           }
         : null,
-    [data, out, back, hikeStart, hikeEnd, day, hike, originName, lunch, endWalk, href],
+    // the hike's values, not the object: My Hikes makes a new one each render
+    [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
   )
   useEffect(() => onPlan?.(plan), [onPlan, plan])
   useEffect(() => () => onPlan?.(null), [onPlan]) // no plan once the panel is gone

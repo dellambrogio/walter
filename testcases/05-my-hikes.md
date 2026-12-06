@@ -66,14 +66,14 @@ hiking day.
 2. Close it, open another from the results list.
 3. With one open, click another under **My Hikes** in the panel.
 
-**Expected:** each opens it to look at, flying the map to it; the panel's list shows the others ("No others."
-with just one) and a **New** button.
+**Expected:** each opens it to look at, flying the map to it; the panel has no list of My Hikes (they're in the
+results list and on the map).
 
 ### MH-10 Rename while looking at it
 1. Open a saved hike, change its name, press Enter.
 2. Reload and open it again.
 
-**Expected:** the new name is saved straight away (no Edit needed) and shows in the list, results and map.
+**Expected:** the new name is saved straight away (no Edit needed) and shows in the results and on the map.
 
 ### MH-11 Edit, Done
 1. Open a saved hike and press the pencil.
@@ -128,7 +128,7 @@ by hand.
 ### MH-18 Delete
 1. Open a saved hike, click **Delete**, Cancel; then again, OK.
 
-**Expected:** `Delete “<name>”?`; OK removes it from the map, the list and the results, and closes the panel.
+**Expected:** `Delete “<name>”?`; OK removes it from the map and the results, and closes the panel.
 
 ### MH-19 Show my hikes off
 1. Dock → My Hikes → untick **Show my hikes**.
@@ -146,3 +146,22 @@ by hand.
 
 **Expected:** "Walter is open in another tab with an older version: reload or close that tab, then try
 again", instead of waiting.
+
+### MH-22 The toolbar
+**Needs:** a start station (e.g. Zürich HB).
+1. Open a hike (e.g. `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg`) and scroll the panel down.
+2. Save it, then look at it; press the pencil to edit it.
+3. Tap the calendar icon once the Plan shows a day.
+
+**Expected:** the toolbar (black icons: undo, reverse, clear while drawing, else the pencil; export GPX, share,
+calendar; save, or delete, or cancel and done; ×) stays at the top as the panel scrolls, also when the phone's sheet
+is folded down. The calendar menu gives the day as in SP-19, named after the hike; greyed out until there's a plan.
+
+### MH-23 Connections load when the hike opens (regression)
+**Needs:** a start station (e.g. Zürich HB).
+1. Open `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg` in a new tab (on a phone too).
+2. Wait for the stops.
+
+**Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and the
+toolbar's calendar icon turns black. It must not stay at "Looking for stops…" / "Asking the timetable…": that was
+the bug when a request the panel had cancelled was handed, cancelled, to its next lookup of the same URL.

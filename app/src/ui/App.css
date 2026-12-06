@@ -598,7 +598,14 @@ a { color: inherit; }
 .my-hikes-hint { margin: 12px 0 0; font-size: 13px; }
 .my-hikes-note { margin: 6px 0 0; font-size: 11px; }
 .stats.stale { opacity: 0.5; }
-.my-hikes-tools > span { display: flex; gap: 6px; }
+.my-hikes-tools > span { display: flex; gap: 2px; }
+.my-hikes-tools > span + span { margin-left: 6px; } /* the groups: drawing, passing it on, saving */
+.panel-bar .icon-button { width: 34px; height: 34px; border-radius: 8px; }
+.panel-bar .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
+.panel-bar .icon-button.danger { color: var(--err); }
+.panel-bar .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
+.my-hikes-tools .calendar-button > button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.my-hikes-tools .calendar-button > button:hover:not(:disabled) { background: var(--hover); }
 .icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
 .my-hikes-link { width: 100%; margin-top: 8px; font-size: 12px; }
 .actions button:disabled { opacity: 0.4; cursor: default; }
@@ -615,19 +622,6 @@ button.danger { color: var(--err); }
   border: 3px solid var(--my-hikes);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
-.my-hikes-list-head { display: flex; align-items: center; justify-content: space-between; }
-.my-hikes-list { list-style: none; margin: 0; padding: 0; }
-.my-hikes-list button {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  border: none;
-  padding: 5px 6px;
-  text-align: left;
-  font-size: 13px;
-}
-.my-hikes-list .muted { font-size: 12px; }
 
 /* Settings: start station and the visitor's own data */
 .dialog-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0, 0, 0, 0.25); }

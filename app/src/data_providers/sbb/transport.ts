@@ -40,19 +40,32 @@ export type { Station }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the service's JSON, read defensively
 type Json = Record<string, any>
 
+// Requests are shared by URL for a while; one runs to the end even when the caller that started it gives up, so
+// another caller waiting on it doesn't get that caller's AbortError (and wait for nothing)
 const cache = new Map<string, { at: number; body: Promise<Json> }>()
+
+/** The promise, or an AbortError as soon as this caller's signal aborts */
+function until<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new DOMException('Aborted', 'AbortError'))
+    signal.addEventListener('abort', abort, { once: true })
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
+  })
+}
 
 async function get(path: string, params: Record<string, string | number>, signal?: AbortSignal): Promise<Json> {
   const url = `${API}/${path}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`
   const hit = cache.get(url)
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.body
-  const body = track('Public transport', fetch(url, { signal }).then((r) => {
+  if (hit && Date.now() - hit.at < CACHE_MS) return until(hit.body, signal)
+  const body = track('Public transport', fetch(url).then((r) => {
     if (!r.ok) throw new Error(`transport.opendata.ch: ${r.status}`)
     return r.json() as Promise<Json>
   }))
   cache.set(url, { at: Date.now(), body })
   body.catch(() => cache.delete(url))
-  return body
+  return until(body, signal)
 }
 
 /** Station names for the start station search. */

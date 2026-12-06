@@ -4,13 +4,15 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
 import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
-import type { MyHikeCollection } from '../../storage/myHikes'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { StationHint } from '../route/RoutePanel'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
+import { isPhone } from '../shared/platform'
+import { CalendarButton } from '../trip/CalendarButton'
+import type { DayPlan as CalendarPlan } from '../trip/calendar'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -26,7 +28,6 @@ type Props = {
   error: string | null
   dirty: boolean // changed since opened or saved
   saving: boolean
-  myHikes: MyHikeCollection | null
   originName: string | null
   onSettings: () => void
   wxDay: string // highlighted forecast day
@@ -41,8 +42,6 @@ type Props = {
   onDone: () => void // its changes saved, back to looking at it
   onCancel: () => void // its changes dropped, back to looking at it
   onDelete: () => void
-  onOpen: (id: number) => void
-  onNew: () => void
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
 }
@@ -51,7 +50,6 @@ export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
-  const others = p.myHikes?.features.filter((f) => f.properties.id !== draft.id) ?? []
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
   // Phone: the bottom sheet folds down to a peek (name and buttons) to leave the map for drawing; drawing
@@ -64,6 +62,8 @@ export function MyHikesPanel(p: Props) {
     setPeek(editing)
   }
   const valid = draft.waypoints.length >= 2 && !!p.name
+  // The planned day from the trip planner further down, for the toolbar's calendar button
+  const [plan, setPlan] = useState<CalendarPlan | null>(null)
   const dragY = useRef<number | null>(null)
   return (
     <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
@@ -81,28 +81,8 @@ export function MyHikesPanel(p: Props) {
           setPeek(next)
         }}
       />
-      <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'}>
-        ×
-      </button>
-      <p className="eyebrow">
-        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-        {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
-        {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
-      </p>
-      <input
-        className="my-hikes-name"
-        value={draft.name ?? p.name}
-        onChange={(e) => p.onName(e.target.value)}
-        onBlur={(e) => {
-          if (!e.target.value.trim()) p.onName(null)
-          else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
-        }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        placeholder="Name"
-        title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
-        aria-label="Name"
-      />
-      <div className="actions my-hikes-tools">
+      {/* The toolbar, icons only: stays at the top while the rest scrolls */}
+      <div className="panel-bar my-hikes-tools" role="toolbar" aria-label="Hike">
         {editing ? (
           <span>
             <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
@@ -117,6 +97,7 @@ export function MyHikesPanel(p: Props) {
         <span>
           <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+          <CalendarButton plan={draft.waypoints.length >= 2 ? plan : null} />
         </span>
         <span>
           {saved && !editing && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
@@ -140,7 +121,28 @@ export function MyHikesPanel(p: Props) {
             />
           )}
         </span>
+        <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'} title={editing ? 'Stop drawing' : 'Close'}>
+          ×
+        </button>
       </div>
+      <p className="eyebrow">
+        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+        {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
+        {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
+      </p>
+      <input
+        className="my-hikes-name"
+        value={draft.name ?? p.name}
+        onChange={(e) => p.onName(e.target.value)}
+        onBlur={(e) => {
+          if (!e.target.value.trim()) p.onName(null)
+          else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        placeholder="Name"
+        title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
+        aria-label="Name"
+      />
       {showLink && draft.waypoints.length >= 2 && (
         <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
       )}
@@ -190,31 +192,9 @@ export function MyHikesPanel(p: Props) {
 
 
       {route && draft.waypoints.length >= 2 && (
-        <DayPlan route={route} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
+        <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} onPlan={setPlan} />
       )}
 
-      <h3 className="my-hikes-list-head">
-        My Hikes
-        {draft.id !== null && (
-          <button className="reset" onClick={p.onNew}>
-            New
-          </button>
-        )}
-      </h3>
-      {!p.myHikes && <p className="muted">Loading…</p>}
-      {p.myHikes && !others.length && <p className="muted">{draft.id === null ? 'None saved yet.' : 'No others.'}</p>}
-      <ul className="my-hikes-list">
-        {others.map(({ properties: h }) => (
-          <li key={h.id}>
-            <button onClick={() => p.onOpen(h.id)}>
-              <span>{h.name}</span>
-              <span className="muted">
-                {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent} m
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </aside>
   )
 }
@@ -232,7 +212,7 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
     return () => window.clearTimeout(timer)
   }, [copied])
   const share = async () => {
-    if (navigator.share && matchMedia('(hover: none)').matches) {
+    if (navigator.share && isPhone()) {
       try {
         return await navigator.share({ title: title || 'A hike', url: link })
       } catch (e) {
@@ -248,7 +228,7 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
     }
   }
   return (
-    <IconButton label={copied ? 'Link copied' : 'Share: a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
+    <IconButton label={copied ? 'Link copied' : isPhone() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
   )
 }
 
@@ -344,6 +324,8 @@ const SaveIcon = () => (
 
 type DayPlanProps = {
   route: TrailRoute
+  name: string // the hike's, for the calendar
+  onPlan: (plan: CalendarPlan | null) => void // the day for the toolbar's calendar button
   originName: string | null
   onSettings: () => void
   wxDay: string
@@ -355,7 +337,7 @@ type DayPlanProps = {
  * Like the stage panel: the stops nearest the start and end, the weather and the Plan Overview. Follows the
  * line as it's drawn, saved or not: moving the start or end looks for new stops and connections.
  */
-function DayPlan({ route, originName, wxDay, onConnections, onTrack, onSettings }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onConnections, onTrack, onSettings, onPlan }: DayPlanProps) {
   const [weather, setWeather] = useState<LineWeather | null>(null)
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
@@ -402,12 +384,13 @@ function DayPlan({ route, originName, wxDay, onConnections, onTrack, onSettings 
       {originName && (
         <TripPlanner
           planKey={planKey}
-          hike={{ from_name: stops?.start_stop?.name ?? 'start', to_name: stops?.end_stop?.name ?? 'end', km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h }}
+          hike={{ from_name: stops?.start_stop?.name ?? 'start', to_name: stops?.end_stop?.name ?? 'end', km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h, name }}
           fetchConnections={connections}
           date={wxDay}
           originName={originName}
           onConnections={changed}
           onTrack={onTrack}
+          onPlan={onPlan}
         />
       )}
     </>

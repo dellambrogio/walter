@@ -695,7 +695,6 @@ function App() {
           error={planError}
           dirty={dirty}
           saving={saving}
-          myHikes={myHikes}
           originName={origin?.name ?? null}
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
@@ -710,8 +709,6 @@ function App() {
           onDone={finishEditing}
           onCancel={cancelEditing}
           onDelete={deleteDraft}
-          onOpen={openMyHike}
-          onNew={newDraft}
           onClose={leaveDraft}
           onProfilePoint={setProfilePoint}
         />
