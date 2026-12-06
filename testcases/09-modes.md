@@ -139,3 +139,12 @@ hikes are listed. Back in Hiking its own layers and levels are as left. A link w
 **Expected:** About says 0.2.0; the mode keeps its name, icon and everything it had on, but its folders are the
 categories' (Weather & views, Getting there, Accommodation…, in the built-in order), its own folder and the
 Services folder gone. `walter.version` is now `0.2.0`; a second reload changes nothing.
+
+### MO-18 No hike filters where no hikes are listed (regression)
+1. Switch to Cycling; open the results (☰ Walter).
+2. Switch back to Hiking.
+3. Make a custom mode with no hike levels but My Hikes on.
+
+**Expected:** in Cycling (and the other sports) no filter chips under the search; the list says the mode lists no
+hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as left. The custom mode keeps the chips
+(they filter My Hikes). Not: Length, Time… chips over an empty list.

@@ -42,9 +42,10 @@ type Props = {
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
+  lists: boolean // the mode lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
@@ -124,7 +125,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
       </div>
 
-      <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+      {lists && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
         {chips.map((c) => {
           // The Snow chip filters only while the Snow layer has the hiking day
           const off = c.id === 'snow' ? snowTip : null
@@ -187,11 +188,12 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             Clear
           </button>
         )}
-      </div>
+      </div>}
 
       <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
       <section className="card results" aria-label="Results">
-            <div className="results-head">
+            {!lists && <p className="muted empty">This mode lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
+            {lists && <div className="results-head">
               <label className="sort">
                 <SortIcon />
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
@@ -209,13 +211,13 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
               <p className="muted" title={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}>
                 {count}
               </p>
-            </div>
-            {results?.length === 0 && !myHikes.length && (
+            </div>}
+            {lists && results?.length === 0 && !myHikes.length && (
               <p className="muted empty">
                 {filters.favourites && !favourites.size ? 'No favourites yet: open a hike and tap its star.' : 'No hikes match. Try widening a filter.'}
               </p>
             )}
-            {!!results?.length && listed?.length === 0 && (
+            {lists && !!results?.length && listed?.length === 0 && (
               <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>
             )}
             <ol onMouseLeave={() => onHover(null)}>

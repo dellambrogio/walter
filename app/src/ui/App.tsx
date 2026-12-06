@@ -27,6 +27,7 @@ import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
 import { ModeSwitch } from './modes/ModeSwitch'
+import { LEVELS } from './shared/levels'
 import { allModes, DEFAULT_MODE, fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
 import { clearCustomModes, deleteCustomModeData, loadCustomModes, saveCustomModes } from './modes/customModes'
 import { ModesDialog } from './dialogs/ModesDialog'
@@ -148,6 +149,8 @@ function App() {
   const canDraw = FEATURES.drawHike && isOn(mode, 'draw')
   const canLookAt = FEATURES.lookAt && isOn(mode, 'look-at')
   const canMyHikes = FEATURES.myHikes && isOn(mode, 'my-hikes')
+  // A mode with no level and no My Hikes (the other sports) lists nothing: no filters there
+  const listsHikes = canMyHikes || LEVELS.some((l) => isOn(mode, l.id))
   const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
   const changeLayers = (choice: LayerChoice, inMode = mode) => {
     setLayers(choice)
@@ -774,6 +777,7 @@ function App() {
         myHikes={listedMyHikes}
         onOpenMyHike={openMyHike}
         favourites={favourites}
+        lists={listsHikes}
       />
       {draft && (
         <MyHikesPanel
