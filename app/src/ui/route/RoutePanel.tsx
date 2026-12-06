@@ -7,8 +7,6 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
-import { CalendarButton } from '../trip/CalendarButton'
-import type { DayPlan } from '../trip/calendar'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
@@ -29,7 +27,6 @@ type Props = {
   onSelect: (id: string) => void
   onShowRoute: () => void
   onSettings: () => void
-  onDay: (day: string) => void // choose the hiking day
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
@@ -41,7 +38,7 @@ type Props = {
   onFavourite: (on: boolean) => void // star it, or take the star away
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onDay, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, photos, favourite, onFavourite }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, photos, favourite, onFavourite }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -50,10 +47,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
     setPeek(false)
   }
   const dragY = useRef<number | null>(null)
-  // The planned day from the trip planner further down, for the toolbar's calendar button
-  const [plan, setPlan] = useState<{ for: string; plan: DayPlan | null } | null>(null)
-  const stageId = stage?.id
-  const onPlan = useCallback((p: DayPlan | null) => stageId && setPlan({ for: stageId, plan: p }), [stageId])
   return (
     <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
       <button
@@ -77,7 +70,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
             <StarButton on={favourite} onChange={onFavourite} />
             <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
             {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
-            <CalendarButton plan={plan?.for === stage.id ? plan.plan : null} />
           </>
         )}
         <button className="close" onClick={onClose} aria-label="Close details" title="Close">
@@ -86,7 +78,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       </div>
       {error && <p className="err">Could not load the stage ({error}).</p>}
       {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onDay={onDay} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} onPlan={onPlan} photos={photos} />}
+      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
     </aside>
   )
 }
@@ -99,17 +91,14 @@ function Details({
   onSelect,
   onShowRoute,
   onSettings,
-  onDay,
   onProfilePoint,
   onPhotoPoint,
   onTrack,
   onStops,
   onStop,
-  onPlan,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onDay' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
-  onPlan: (plan: DayPlan | null) => void
 }) {
   const { route } = stage
   const color = levelColor(route.level)
@@ -127,8 +116,9 @@ function Details({
         {route.number && ` ${route.number}`}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
         {stage.url && (
-          <a className="schweizmobil-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
+          <a className="link-button schweizmobil-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
             <img src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
+            SchweizMobil ↗
           </a>
         )}
       </p>
@@ -209,9 +199,7 @@ function Details({
           fetchConnections={connections}
           date={wxDay}
           originName={originName}
-          onDate={onDay}
           onTrack={onTrack}
-          onPlan={onPlan}
         />
       )}
 

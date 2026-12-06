@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { CalendarPageIcon } from '../route/toolbarIcons'
 import { downloadIcs, googleCalendarLink, googleTip, icsTip, type DayPlan } from './calendar'
 
-/** A calendar icon that puts the planned day into a calendar: a small menu with the .ics file (any calendar app)
- *  and Google Calendar's page (the Calendar app on Android). Greyed out without a plan. */
+/** Add to calendar, on the Plan's title row: a small menu with the .ics file (any calendar app) and Google Calendar's page
+ *  (the Calendar app on Android). Greyed out without a plan. */
 export function CalendarButton({ plan }: { plan: DayPlan | null }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -21,8 +21,9 @@ export function CalendarButton({ plan }: { plan: DayPlan | null }) {
   const label = plan ? 'Add the day to your calendar' : 'Add to calendar: choose a start station and a connection first'
   return (
     <div className="calendar-button" ref={box}>
-      <button type="button" disabled={!plan} aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" disabled={!plan} title={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <CalendarPageIcon day={plan?.day ?? ''} />
+        Add to calendar
       </button>
       {open && plan && (
         <div className="calendar-menu" role="menu">

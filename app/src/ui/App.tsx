@@ -822,7 +822,6 @@ function App() {
           onSelect={selectAndFly}
           onShowRoute={showRoute}
           onSettings={() => setSettingsOpen(true)}
-          onDay={(wxDay) => setFilters({ ...filters, wxDay })}
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
           onTrack={setTripTrack}

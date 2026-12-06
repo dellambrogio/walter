@@ -21,6 +21,9 @@ button {
 }
 button:hover { background: var(--hover); }
 a { color: inherit; }
+/* A link to another site or app, drawn as a button like the others: its logo, a short label, ↗ */
+.link-button { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; color: var(--fg); text-decoration: none; white-space: nowrap; border: 1px solid var(--border); border-radius: 6px; }
+.link-button:hover { background: var(--hover); }
 
 /* Title + level toggles */
 /* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
@@ -226,11 +229,13 @@ a { color: inherit; }
 /* The stage panel's toolbar, icons only: favourite, share, clone, calendar, schweizmobil.ch, close; stuck at the
    top as the rest scrolls (top: the panel's padding; on a phone below the sheet's handle) */
 .panel-bar { position: sticky; top: -16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -16px -18px 8px; padding: 10px 12px 8px 18px; border-radius: 12px 12px 0 0; background: var(--surface); border-bottom: 1px solid var(--border); } /* --surface: the panel's colour, opaque, so what scrolls under it doesn't show */
-.panel-bar > button:not(.close), .panel-bar .calendar-button > button, .panel-bar .icon-link { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
-.panel-bar > button:not(.close):hover:not(:disabled), .panel-bar .calendar-button > button:hover:not(:disabled), .panel-bar .icon-link:hover { color: var(--fg); background: var(--hover); }
+.panel-bar > button:not(.close), .panel-bar .icon-link { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.panel-bar > button:not(.close):hover:not(:disabled), .panel-bar .icon-link:hover { color: var(--fg); background: var(--hover); }
 .calendar-button { position: relative; flex: none; }
-.calendar-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 4; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
-.calendar-menu > * { padding: 7px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 6px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.calendar-button > button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; font-size: var(--fs-sm); font-weight: 600; }
+.calendar-button > button:disabled { opacity: 0.4; cursor: default; }
+.calendar-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 4; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+.calendar-menu > * { padding: 7px 10px; font: inherit; font-size: var(--fs-md); font-weight: 400; letter-spacing: normal; text-align: left; color: var(--fg); background: none; border: none; border-radius: 6px; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .calendar-menu > :hover { background: var(--hover); }
 .panel-bar button:disabled { opacity: 0.4; cursor: default; }
 .panel .panel-bar .close { position: static; float: none; flex: none; margin: 0 0 0 auto; box-shadow: none; background: none; }
@@ -248,10 +253,9 @@ a { color: inherit; }
 .fold-chevron { display: inline-block; width: 12px; font-size: var(--fs-sm); color: var(--fg-2); transition: transform 0.15s; }
 .fold.open .fold-chevron { transform: rotate(90deg); }
 .connections .fold-toggle { flex: none; }
-.eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--fg-2); }
-.eyebrow .schweizmobil-link { display: inline-flex; flex: none; margin-left: auto; border-radius: 6px; }
-.eyebrow .schweizmobil-link img { display: block; width: 26px; height: 26px; }
-.eyebrow .schweizmobil-link:hover { opacity: 0.85; }
+.eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--fs-sm); color: var(--fg-2); }
+.eyebrow .schweizmobil-link { margin-left: auto; }
+.schweizmobil-link img { display: block; width: 16px; height: 16px; border-radius: 3px; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
 
@@ -346,8 +350,7 @@ span.stop-button { padding-left: 0; }
 .cal-block.hike > span { white-space: normal; color: var(--fg-2); }
 .cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 4px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; color: var(--fg); background: color-mix(in srgb, var(--amber) 30%, var(--panel)); border: 1px solid var(--amber); } /* lunch: its own colour, amber, tinted like the trips and the hike */
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-grid { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
-.plan-grid > :nth-child(even) { text-align: right; }
+.plan-grid { display: grid; grid-template-columns: auto; justify-content: end; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
 .plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
 .cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
@@ -360,12 +363,11 @@ span.stop-button { padding-left: 0; }
 .trip-legs { margin-top: 4px; font-size: var(--fs-sm); }
 .trip-legs > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--fg-2); }
 .connections h3 { display: flex; align-items: center; gap: 6px; }
-.plan-grid input[type='date'] { font: inherit; font-size: var(--fs-sm); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; }
 .connections .direction { margin-top: 8px; }
 .connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .connections .direction .trip-head a { flex: none; }
-.sbb-link { display: inline-flex; align-self: flex-start; border-radius: 2px; }
-.sbb-link:hover { opacity: 0.85; }
+.sbb-link { align-self: flex-start; }
+.sbb-link svg { display: block; border-radius: 2px; }
 .connections .direction .trip-head p { margin: 0; }
 .weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: var(--fs-xs); text-align: center; }
 .weather-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; }
@@ -623,8 +625,6 @@ span.stop-button { padding-left: 0; }
 .panel-bar .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
 .panel-bar .icon-button.danger { color: var(--err); }
 .panel-bar .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
-.my-hikes-tools .calendar-button > button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
-.my-hikes-tools .calendar-button > button:hover:not(:disabled) { background: var(--hover); }
 .icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
 .my-hikes-link { width: 100%; margin-top: 8px; font-size: var(--fs-sm); }
 .actions button:disabled { opacity: 0.4; cursor: default; }

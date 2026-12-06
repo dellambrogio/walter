@@ -58,8 +58,7 @@ in the results list. Save is disabled with fewer than two points or no name ("Gi
 
 **Expected:** without one, the "Choose start station" hint; with one, **Stops** with the start and end stops,
 distance and walk (`· 350 m, 5 min walk`, or "no stop within 1.5 km"), the walks to them drawn on the map, the
-weather and the same Connections and Plan as a stage (02). Changing the plan's date here doesn't change the
-hiking day.
+weather and the same Connections and Plan as a stage (02), for the hiking day.
 
 ### MH-09 Open a saved hike
 1. Close the panel. Click the hike on the map.
@@ -151,17 +150,17 @@ again", instead of waiting.
 **Needs:** a start station (e.g. Zürich HB).
 1. Open a hike (e.g. `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg`) and scroll the panel down.
 2. Save it, then look at it; press the pencil to edit it.
-3. Tap the calendar icon once the Plan shows a day.
+3. Tap **Add to calendar**, right of the Plan's title, once the Plan shows a day.
 
-**Expected:** the toolbar (black icons: undo, reverse, clear while drawing, else the pencil; export GPX, share,
-calendar; save, or delete, or cancel and done; ×) stays at the top as the panel scrolls, also when the phone's sheet
-is folded down. The calendar menu gives the day as in SP-19, named after the hike; greyed out until there's a plan.
+**Expected:** the toolbar (black icons: undo, reverse, clear while drawing, else the pencil; export GPX, share;
+save, or delete, or cancel and done; ×) stays at the top as the panel scrolls, also when the phone's sheet
+is folded down. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
 
 ### MH-23 Connections load when the hike opens (regression)
 **Needs:** a start station (e.g. Zürich HB).
 1. Open `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg` in a new tab (on a phone too).
 2. Wait for the stops.
 
-**Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and the
-toolbar's calendar icon turns black. It must not stay at "Looking for stops…" / "Asking the timetable…": that was
+**Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and **Add to calendar**
+on the Plan's title row is no longer greyed out. It must not stay at "Looking for stops…" / "Asking the timetable…": that was
 the bug when a request the panel had cancelled was handed, cancelled, to its next lookup of the same URL.

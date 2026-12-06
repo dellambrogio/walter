@@ -8,7 +8,8 @@ import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { isPhone } from '../shared/platform'
 import { TripLegs } from './TripLegs'
-import { downloadIcs, googleCalendarLink, googleTip, icsTip, type DayPlan } from './calendar'
+import type { DayPlan } from './calendar'
+import { CalendarButton } from './CalendarButton'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -34,9 +35,7 @@ type Props = {
   date: string
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
-  onDate?: (day: string) => void // the date picked here becomes the hiking day everywhere; without it, it holds only here
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
-  onPlan?: (plan: DayPlan | null) => void // the day for the calendar, to put it in elsewhere (the stage panel's toolbar); without it, the Plan has its own buttons
 }
 
 /**
@@ -44,14 +43,12 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onDate, onTrack, onPlan }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onTrack }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
-  const [today] = useState(() => iso(new Date()))
   const [saturday] = useState(nextSaturday)
-  // A date typed here holds until the weather day changes
-  const [typed, setTyped] = useState<{ for: string; day: string } | null>(null)
-  const day = typed?.for === date ? typed.day : date || saturday
+  // The hiking day (the dock's), else the coming Saturday
+  const day = date || saturday
   // Choices are kept per plan and day, so moving on to another one starts from the defaults again
   const [choice, setChoice] = useState<{ for: string; out?: string; back?: string; backAfter?: string }>({ for: '' })
   const [result, setResult] = useState<{ key: string; data: Connections | null; error: string | null } | null>(null)
@@ -115,8 +112,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
     // the hike's values, not the object: My Hikes makes a new one each render
     [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
   )
-  useEffect(() => onPlan?.(plan), [onPlan, plan])
-  useEffect(() => () => onPlan?.(null), [onPlan]) // no plan once the panel is gone
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -148,15 +143,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
         )}
       </Section>
 
-      <Section
-        className="plan"
-        title="Plan"
-      >
+      <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>
         <div className="plan-grid">
-          <label>
-            Date{' '}
-            <input type="date" value={day} min={today} onChange={(e) => e.target.value && (onDate ? onDate(e.target.value) : setTyped({ for: date, day: e.target.value }))} />
-          </label>
           <label>
             Lunch{' '}
             <select value={lunch} onChange={(e) => changeLunch(Number(e.target.value))}>
@@ -189,7 +177,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               startStop={data.start_stop?.name ?? hike.from_name}
               endStop={data.end_stop?.name ?? hike.to_name}
             />
-            {plan && !onPlan && <CalendarActions plan={plan} />}
             {!back && <p className="err plan-note">No connection back after the hike.</p>}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
               <p className="err plan-note">
@@ -201,20 +188,6 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
         )}
       </Section>
     </>
-  )
-}
-
-/** The planned day into the calendar: an .ics file (any calendar app), or Google Calendar's own page */
-function CalendarActions({ plan }: { plan: DayPlan }) {
-  return (
-    <div className="actions plan-actions">
-      <button type="button" onClick={() => downloadIcs(plan)} title={icsTip()}>
-        📅 Add to calendar
-      </button>
-      <a href={googleCalendarLink(plan)} target="_blank" rel="noreferrer" title={googleTip()}>
-        Google Calendar ↗
-      </a>
-    </div>
   )
 }
 
@@ -273,7 +246,7 @@ type DirectionProps = {
 
 /** The SBB logo: the white double arrow on red */
 const SbbLogo = () => (
-  <svg viewBox="0 0 80 50" width="29" height="18" aria-hidden="true">
+  <svg viewBox="0 0 80 50" width="22" height="14" aria-hidden="true">
     <rect width="80" height="50" fill="#eb0000" />
     <path fill="#fff" d="M37 8.5h6V22h19.5L49 8.5h8.5L74 25 57.5 41.5H49L62.5 28H43v13.5h-6V28H17.5L31 41.5h-8.5L6 25 22.5 8.5H31L17.5 22H37z" />
   </svg>
@@ -289,8 +262,9 @@ function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, lift
           <span className="muted">To:</span> <strong>{to}</strong>
         </p>
         {sbb && (
-          <a className="sbb-link" href={sbb} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch'} title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
+          <a className="link-button sbb-link" href={sbb} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch'} title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
             <SbbLogo />
+            Tickets ↗
           </a>
         )}
       </div>

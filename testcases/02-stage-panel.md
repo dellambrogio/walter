@@ -48,8 +48,8 @@ one show none.
 2. Wait for the timetable.
 
 **Expected:** Connections lists **From/To** there and back with departure buttons (`08:02 → 09:15`, `1
-change`), the first of each picked; the SBB logos open sbb.ch with the stops and date; **Plan** shows the
-date (the hiking day, else next Saturday), the lunch break and a day plan: trip there, hike with lunch halfway,
+change`), the first of each picked; the **Tickets ↗** buttons (SBB logo) open sbb.ch with the stops and date; **Plan** is for
+the hiking day (else next Saturday), with the lunch break and a day plan: trip there, hike with lunch halfway,
 trip back.
 
 ### SP-08 Pick another connection
@@ -59,12 +59,12 @@ trip back.
 **Expected:** the plan moves; the ways back are searched again from the new finish time. A way back that leaves
 before the hiking time is up shows "The way back leaves … before the official hiking time is up."
 
-### SP-09 Date and lunch in the plan
-1. Change **Date** in the plan.
-2. Change **Lunch**.
+### SP-09 The plan's day and lunch
+1. Pick another hiking day in the dock's calendar.
+2. Change **Lunch** in the plan.
 
-**Expected:** the date becomes the hiking day everywhere (dock calendar, weather highlight, URL); dates before
-today can't be picked; a new lunch break moves the finish and the way back.
+**Expected:** the plan has no date field of its own: it follows the hiking day (connections and plan for the new
+day); a new lunch break moves the finish and the way back.
 
 ### SP-10 No connection
 1. Open a stage far from any stop (or block transport.opendata.ch in devtools).
@@ -93,7 +93,7 @@ Commons photo marks where it was taken; a stage without photos shows a mountain 
 2. Paste the clipboard into a new tab.
 
 **Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
-The red SchweizMobil logo, right of the first line (Open on schweizmobil.ch), opens the stage on schweizmobil.ch.
+The **SchweizMobil ↗** button (red logo), right of the first line, on one row with it, opens the stage on schweizmobil.ch.
 
 ### SP-14 Close
 1. Click **×** (Close details).
@@ -120,19 +120,19 @@ valley station, then up to the trail as a thin red line with white cabin dots (t
 ### SP-17 SBB links fill in the search (regression)
 **Needs:** a start station (e.g. Bern), on a computer and on a phone.
 1. Open a stage and wait for the connections.
-2. Click the SBB logo there, then the one back.
+2. Click **Tickets ↗** there, then the one back.
 
 **Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the trail end, and the
 other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
 (back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
-On a phone (touch screen) the SBB logo opens the SBB Mobile app on the same search instead (with "Open supported
+On a phone (touch screen) **Tickets ↗** opens the SBB Mobile app on the same search instead (with "Open supported
 links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
 **Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
 default).
-1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap the red SchweizMobil logo right of the first line (Open on schweizmobil.ch).
+1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap **SchweizMobil ↗** right of the first line.
 
 **Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
 `schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
@@ -141,15 +141,16 @@ app without German hands back to the browser. On a computer it opens the stage's
 ### SP-19 The toolbar and Add to calendar
 **Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
 1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to Photos.
-2. Tap the calendar icon in the toolbar, then **Calendar file (.ics)**; open the file.
-3. Tap the calendar icon again, then **Google Calendar ↗**.
+2. Right of the Plan's title, tap **Add to calendar**, then **Calendar file (.ics)**; open the file.
+3. Tap **Add to calendar** again, then **Google Calendar ↗**.
 4. Remove the start station in Settings and open the stage again.
 
-**Expected:** the toolbar (black icons only: star, share, clone, a calendar page with the day, ×) stays at the top as
+**Expected:** the toolbar (black icons only: star, share, clone, ×) stays at the top as
 the panel scrolls, nothing shows through it. The calendar menu offers both; the file opens in the calendar app (on
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
-outside or Escape. Without a start station the calendar icon is greyed out, its tip says why.
+outside or Escape. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
+without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status
 Needs: winter (December to April), network to schweizmobil.ch.

@@ -11,8 +11,6 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
-import { CalendarButton } from '../trip/CalendarButton'
-import type { DayPlan as CalendarPlan } from '../trip/calendar'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -62,8 +60,6 @@ export function MyHikesPanel(p: Props) {
     setPeek(editing)
   }
   const valid = draft.waypoints.length >= 2 && !!p.name
-  // The planned day from the trip planner further down, for the toolbar's calendar button
-  const [plan, setPlan] = useState<CalendarPlan | null>(null)
   const dragY = useRef<number | null>(null)
   return (
     <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
@@ -97,7 +93,6 @@ export function MyHikesPanel(p: Props) {
         <span>
           <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
-          <CalendarButton plan={draft.waypoints.length >= 2 ? plan : null} />
         </span>
         <span>
           {saved && !editing && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
@@ -192,7 +187,7 @@ export function MyHikesPanel(p: Props) {
 
 
       {route && draft.waypoints.length >= 2 && (
-        <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} onPlan={setPlan} />
+        <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
       )}
 
     </aside>
@@ -325,7 +320,6 @@ const SaveIcon = () => (
 type DayPlanProps = {
   route: TrailRoute
   name: string // the hike's, for the calendar
-  onPlan: (plan: CalendarPlan | null) => void // the day for the toolbar's calendar button
   originName: string | null
   onSettings: () => void
   wxDay: string
@@ -337,7 +331,7 @@ type DayPlanProps = {
  * Like the stage panel: the stops nearest the start and end, the weather and the Plan Overview. Follows the
  * line as it's drawn, saved or not: moving the start or end looks for new stops and connections.
  */
-function DayPlan({ route, name, originName, wxDay, onConnections, onTrack, onSettings, onPlan }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onConnections, onTrack, onSettings }: DayPlanProps) {
   const [weather, setWeather] = useState<LineWeather | null>(null)
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
@@ -390,7 +384,6 @@ function DayPlan({ route, name, originName, wxDay, onConnections, onTrack, onSet
           originName={originName}
           onConnections={changed}
           onTrack={onTrack}
-          onPlan={onPlan}
         />
       )}
     </>
