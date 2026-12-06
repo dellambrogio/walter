@@ -1,6 +1,7 @@
 import { formatHours } from '../shared/format'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
+import { sunTimes } from './sun'
 
 // The day as a calendar's day view: the hours, a block per trip, the hike with its lunch break, and the time
 // to spare before the way back. Times are minutes since midnight of the day (clock.ts).
@@ -18,9 +19,10 @@ type Props = {
   origin: string
   startStop: string
   endStop: string
+  place: { lat: number; lon: number } // where the sun rises and sets for the plan: near the trail
 }
 
-export function PlanCalendar({ day, out, back, hike, readyAt, origin, startStop, endStop }: Props) {
+export function PlanCalendar({ day, out, back, hike, readyAt, origin, startStop, endStop, place }: Props) {
   const at = (iso: string) => minutesOf(iso, day)
   const first = Math.min(out ? at(out.depart) : hike.start, hike.start)
   const last = Math.max(back ? at(back.arrive) : hike.end, hike.end)
@@ -29,6 +31,14 @@ export function PlanCalendar({ day, out, back, hike, readyAt, origin, startStop,
   const y = (minutes: number) => ((minutes - from) / 60) * PX_PER_HOUR
   const height = (start: number, end: number) => Math.max(y(end) - y(start), 3)
   const spare = back ? at(back.depart) - readyAt : null
+  // Sunrise and sunset, only where they fall within the hours shown
+  const sun = sunTimes(day, place.lat, place.lon)
+  const sunMarks = sun
+    ? [
+        { key: 'rise', label: 'Sunrise', at: sun.rise },
+        { key: 'set', label: 'Sunset', at: sun.set },
+      ].filter((m) => m.at >= from && m.at <= to)
+    : []
   return (
     <div className="cal" style={{ height: y(to) }} role="img" aria-label="The day as a timeline">
       {Array.from({ length: (to - from) / 60 + 1 }, (_, i) => (
@@ -58,6 +68,13 @@ export function PlanCalendar({ day, out, back, hike, readyAt, origin, startStop,
         </div>
       )}
       {back && <TripBlock trip={back} day={day} top={y(at(back.depart))} title={`${endStop} → ${origin}`} />}
+      {sunMarks.map((m) => (
+        <div key={m.key} className={`cal-sun ${m.key}`} style={{ top: y(m.at) }} title={`${m.label} ${hhmm(m.at)}`}>
+          <span>
+            {m.key === 'rise' ? '☀↑' : '☀↓'} {m.label} {hhmm(m.at)}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }

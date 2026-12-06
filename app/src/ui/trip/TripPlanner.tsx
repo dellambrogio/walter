@@ -176,6 +176,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               origin={originName}
               startStop={data.start_stop?.name ?? hike.from_name}
               endStop={data.end_stop?.name ?? hike.to_name}
+              place={sunPlace(data.start_stop, data.end_stop)}
             />
             {!back && <p className="err plan-note">No connection back after the hike.</p>}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
@@ -189,6 +190,12 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
       </Section>
     </>
   )
+}
+
+/** Where to reckon sunrise and sunset: a stop by the trail, else the middle of Switzerland (a few minutes off at most) */
+function sunPlace(start: Stop | null, end: Stop | null) {
+  const stop = [start, end].find((s) => s?.lat != null && s.lon != null)
+  return stop ? { lat: stop.lat!, lon: stop.lon! } : { lat: 46.8, lon: 8.23 }
 }
 
 // A lift's kind as OJP names its modes, for the map's tooltip

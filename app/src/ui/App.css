@@ -352,6 +352,8 @@ span.stop-button { padding-left: 0; }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .plan-grid { display: grid; grid-template-columns: auto; justify-content: end; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
 .plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.cal-sun { position: absolute; left: 42px; right: 2px; z-index: 1; border-top: 1px dashed var(--amber); pointer-events: none; }
+.cal-sun span { position: absolute; right: 0; top: -8px; padding: 0 4px; font-size: var(--fs-xs); line-height: 1.3; color: var(--fg-2); background: var(--panel); border-radius: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
 .trip-choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
