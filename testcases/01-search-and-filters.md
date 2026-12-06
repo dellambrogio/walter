@@ -50,12 +50,15 @@ Try widening a filter.").
 `From <station> (straight line)`); **Transport** and **Whole day** appear only when travel times exist. The list
 shows `NN km away` and, with travel times, `OV 1 h 20 each way · day 9 h`.
 
-### SF-07 Weather chips need a hiking day
-1. With no hiking day, hover a weather chip.
+### SF-07 Weather chips need the Weather layer and a hiking day
+1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, hover **Dry**.
 2. Pick a hiking day in the dock's calendar, then press a weather chip (e.g. dry).
+3. Turn the Weather layer off, then on again.
 
-**Expected:** without a day the weather chips are disabled with the tip "Set a hiking day in the calendar
-first"; with a day they filter the stages by that day's forecast and each result shows a forecast line.
+**Expected:** with the layer off there are no weather chips; with it on but no day they're greyed out ("Set a
+hiking day in the calendar first"); with a day they filter the stages by that day's forecast and each result shows
+a forecast line. Turning the layer off hides them and stops filtering (the results come back, no **Clear** for
+them); on again, the chip is still pressed and filters again.
 
 ### SF-08 Sort
 1. Change **Sort by** through Distance, Time, Ascent, Name.
@@ -95,3 +98,34 @@ A click opens the hike's panel.
 1. In devtools, block the stage list request (`stages` in the data bundle) and reload.
 
 **Expected:** the count reads "Could not load hikes"; the rest of the page still works.
+
+### SF-13 Above fog
+**Needs:** a bundle with the fog forecast (`just fog`), on a day with a sea of fog.
+1. With the Fog layer off, look for **Above fog**.
+2. Turn on the Fog layer (Services → Fog), pick a hiking day the forecast covers, press **Above fog**.
+3. Pick a day past the forecast; then turn the Fog layer off.
+
+**Expected:** with the layer off there's no **Above fog** chip. Pressed, it keeps the
+hikes whose highest point is above the fog top where they are, or that have no fog there, and none in overcast
+(e.g. 6 Dec 2026: 730 of 887); the map and the list agree, and `fog=1` is in the link. A day without a forecast
+greys it out ("No fog forecast for the hiking day") and all hikes are back; turning the layer off hides it and
+all hikes are back.
+
+### SF-14 Snow depth
+**Needs:** a bundle with the snow model (`just snow`).
+1. With the Snow layer off, look for **Snow**.
+2. Turn on the Snow layer, pick a hiking day the model covers, open **Snow** and drag the range to 30 cm and more.
+3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
+
+**Expected:** with the layer off there's no **Snow** chip; on without a day it's greyed out ("Set a hiking day in
+the calendar first"). The range keeps the hikes whose snow depth (the most at their two trail ends and the
+middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the chip reads "Snow ≥ 30 cm", the
+map and the list agree, `snow=30-150` is in the link. A day past the model greys it out, the layer off hides it; either
+way all hikes are back.
+
+### SF-15 A layer's chips follow the layer
+1. Open a link with `fog=1` in it and the Fog layer off (e.g. `#fog=1&base=light&ov=trails`).
+2. Turn on Fog in Services.
+
+**Expected:** at first no **Above fog** chip, no **Clear**, the fog filter doesn't filter; with the layer on the
+chip shows, pressed, and filters (with a hiking day the forecast covers).

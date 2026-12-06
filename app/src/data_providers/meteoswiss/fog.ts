@@ -91,6 +91,17 @@ export function fogAt(grid: FogGrid, lon: number, lat: number): FogAt {
   return { fog: fog * edge, overcast: overcast * edge, top_m: fog > 1e-6 ? top / fog : 0 }
 }
 
+/**
+ * Whether a hike is out of the fog: in the middle of its box not overcast, and either no sea of fog there or its
+ * highest point (`top_m`) above the fog's top
+ */
+export function aboveFog(grid: FogGrid, [west, south, east, north]: [number, number, number, number], top_m: number | null): boolean {
+  const at = fogAt(grid, (west + east) / 2, (south + north) / 2)
+  if (at.overcast >= 0.5) return false
+  if (at.fog < 0.5) return true
+  return top_m !== null && top_m > at.top_m
+}
+
 /** The note on the map while the layer is on (the day, the hour shown, the Plateau's fog top) */
 export function fogNote(index: FogIndex | null, day: string, hour: FogHour | null): string {
   if (!index) return 'Fog forecast not available'

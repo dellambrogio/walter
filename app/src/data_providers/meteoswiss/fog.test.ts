@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOG_OVERCAST, fogAt, fogDays, fogHour, fogNote } from './fog'
+import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogNote } from './fog'
 import type { FogGrid, FogHour, FogIndex } from './types'
 
 // 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
@@ -54,6 +54,24 @@ describe('fog at a point', () => {
     expect(fogAt(full, 7, 46).fog).toBeCloseTo(1)
     expect(fogAt(full, 5.4, 46).fog).toBeCloseTo(0.5) // 4 of the 8 cells of the fade from the west edge
     expect(fogAt(full, 5.4, 46).top_m).toBeCloseTo(800)
+  })
+})
+
+describe('above the fog', () => {
+  const values = new Uint8Array(box.width * box.height)
+  values.set([40, 50, FOG_OVERCAST, 0], 10 * box.width + 20) // as above: fog 800 m, 1000 m, overcast, nothing
+  const grid: FogGrid = { box, step_m: 20, values }
+  const around = (lon: number): [number, number, number, number] => [lon - 0.01, 45.94, lon + 0.01, 45.96]
+
+  it('needs the hike to reach above the fog top where it is', () => {
+    expect(aboveFog(grid, around(7.05), 1200)).toBe(true)
+    expect(aboveFog(grid, around(7.05), 700)).toBe(false)
+    expect(aboveFog(grid, around(7.05), null)).toBe(false) // height unknown
+  })
+
+  it('takes a hike without fog, but not an overcast one', () => {
+    expect(aboveFog(grid, around(7.35), 500)).toBe(true)
+    expect(aboveFog(grid, around(7.25), 3000)).toBe(false)
   })
 })
 

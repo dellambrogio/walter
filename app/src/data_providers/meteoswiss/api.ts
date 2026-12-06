@@ -36,7 +36,7 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
 export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
 
 /** Snow depth measured at the stations, and the model's (from the static bundle), for the snow layer */
-export { fetchSnowGrid, fetchSnowIndex, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
+export { fetchSnowGrid, fetchSnowIndex, hikeSnow, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
 
 /** The sea of fog (ICON-CH1, from the static bundle): the index, an hour's grid, what a point has, the map's note */
-export { fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogNote, fogSource, FOG_HOUR, FOG_OVERCAST } from './fog'
+export { aboveFog, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogNote, fogSource, FOG_HOUR, FOG_OVERCAST } from './fog'

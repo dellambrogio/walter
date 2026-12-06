@@ -4,7 +4,7 @@
 import { DATA, getJson, getOptionalJson } from '../bundle'
 import { loadOrigin } from '../../storage/store'
 import type { DayTravel } from '../sbb/types'
-import { toLv95 } from '../swisstopo/geo'
+import { toLv95, toWgs84 } from '../swisstopo/geo'
 import type { RouteDetail, StageDetail, StageFile, StageRow, StageSummary } from './types'
 
 export type * from './types'
@@ -26,11 +26,13 @@ export async function fetchStages(signal?: AbortSignal): Promise<StageSummary[]>
   const [rows, travel] = await Promise.all([stageRows(signal), personalTravel()])
   const origin = loadOrigin()
   const station = origin ? toLv95([origin.lon, origin.lat]) : null
-  return rows.map(({ wx: _wx, ends, ...s }) => {
+  return rows.map(({ wx, ends, ...s }) => {
     const best = bestDay(travel?.[s.id])
     const km = station ? Math.min(...ends.map(([x, y]) => Math.hypot(x - station[0], y - station[1]))) / 1000 : null
     return {
       ...s,
+      top_m: wx?.top_m ?? null,
+      ends: ends.map(toWgs84),
       station_km: km === null ? null : Math.round(km * 10) / 10,
       travel_h: best?.travel_h ?? null,
       day_h: best?.day_h ?? null,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SNOW_MAX_AGE_MS, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
+import { SNOW_MAX_AGE_MS, hikeSnow, snowAt, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
 import { snowColor, snowPixels } from '../../layers/snow'
 
 const NOW = Date.parse('2026-12-05T10:35:00Z')
@@ -82,5 +82,24 @@ describe('the model snow', () => {
     expect([...px.slice(8, 11)]).toEqual([0x4a, 0x9d, 0xe0]) // 50 cm
     expect([...px.slice(12, 15)]).toEqual([0x7a, 0x2b, 0x8c]) // 4 m
     expect(px[7]).toBeGreaterThan(100)
+  })
+})
+
+describe('the model at a point', () => {
+  // 4 × 2 cells over 6-10° E, 46-47° N; rows equally spaced in Mercator y (the middle row edge is just south of 46.5°)
+  const box = { west: 6, south: 46, east: 10, north: 47, width: 4, height: 2 }
+  const grid = { box, step_cm: 2, values: Uint8Array.from([0, 10, 20, 30, 40, 50, 60, 70]) }
+
+  it('reads the cell a point is in, in cm, and nothing outside', () => {
+    expect(snowAt(grid, 6.5, 46.9)).toBe(0)
+    expect(snowAt(grid, 9.5, 46.9)).toBe(60)
+    expect(snowAt(grid, 7.5, 46.1)).toBe(100)
+    expect(snowAt(grid, 5, 46.5)).toBeNull()
+  })
+
+  it('takes the most at the ends and the middle of a hike', () => {
+    expect(hikeSnow(grid, [[6.5, 46.9], [7.5, 46.9]], [6.5, 46.1, 9.5, 46.9])).toBe(120) // the middle (8, 46.5): the south row, third column
+    expect(hikeSnow(grid, [[6.5, 46.9]], [6.4, 46.8, 6.6, 46.95])).toBe(0)
+    expect(hikeSnow(grid, [[2, 40]], [1, 39, 3, 41])).toBeNull()
   })
 })

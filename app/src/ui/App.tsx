@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
-import { fetchSnow, fetchSnowIndex, fetchWebcams, snowDay, type SnowCollection, type SnowIndex, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, type SnowCollection, type SnowGrid, type SnowIndex, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
 import { fetchPlaces, fetchSacHuts, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
@@ -11,7 +11,7 @@ import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { nextWeekday, todayIso } from './shared/dates'
 import { fetchRoute, fetchStage, fetchStages, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -19,7 +19,7 @@ import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../lay
 import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
-import { matches, matchesMyHike, readParams, toExpression, writeParams, type Filters } from './search/filters'
+import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
 import { MapView, type StopWalk } from './map/MapView'
 import { FogNote } from './map/FogNote'
 import { FEATURES } from './shared/features'
@@ -303,6 +303,42 @@ function App() {
     if (showFog && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
   }, [showFog, fogIndex])
   const fogShown = fogIndex ? fogHour(fogIndex, filters.wxDay) : null
+  // The Fog filter: the hour's grid, while the layer is on and the filter picked
+  const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid } | null>(null)
+  const fogWanted = showFog && filters.fog && fogIndex && fogShown ? fogShown : null
+  useEffect(() => {
+    if (!fogWanted || !fogIndex) return
+    let live = true
+    fetchFogGrid(fogIndex, fogWanted)
+      .then((grid) => live && setFogGrid({ file: fogWanted.file, grid }))
+      .catch(() => {}) // no grid, no fog filter
+    return () => {
+      live = false
+    }
+  }, [fogIndex, fogWanted])
+  const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid.grid : null
+  // The Snow filter: the model's day, the same way
+  const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
+  const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay) : null
+  const snowWanted = showSnow && !isOpen('snow', filters.snow) && snowShown ? snowShown : null
+  useEffect(() => {
+    if (!snowWanted || !snowIndex) return
+    let live = true
+    fetchSnowGrid(snowIndex, snowWanted)
+      .then((grid) => live && setSnowGrid({ file: snowWanted.file, grid }))
+      .catch(() => {}) // no grid, no snow filter
+    return () => {
+      live = false
+    }
+  }, [snowIndex, snowWanted])
+  const snowGridNow = snowWanted && snowGrid?.file === snowWanted.file ? snowGrid.grid : null
+  const layerTests = useMemo<LayerTests>(
+    () => ({
+      fog: fogGridNow ? (s) => aboveFog(fogGridNow, s.bbox, s.top_m) : undefined,
+      snow: snowGridNow ? (s) => hikeSnow(snowGridNow, s.ends, s.bbox) : undefined,
+    }),
+    [fogGridNow, snowGridNow],
+  )
 
   // My Hikes, for the layer, the results list and the drawing panel's list
   const reloadMyHikes = useCallback(() => {
@@ -384,7 +420,21 @@ function App() {
   }, [selected])
 
   const favourites = useFavourites()
-  const results = useMemo(() => stages && stages.filter((s) => matches(filters, s, weather, favourites)), [stages, filters, weather, favourites])
+  // A layer chip that's hidden or greyed out (its layer off, or no forecast for the day) is left out of the query;
+  // the chips (FilterPanel) are hidden or greyed out on the same conditions
+  const usable = {
+    weather: showWeather && !!weather?.dates.includes(filters.wxDay),
+    fog: showFog && !!fogShown,
+    snow: showSnow && !!snowShown,
+  }
+  const query = useMemo(
+    () => usableFilters(filters, { weather: usable.weather, fog: usable.fog, snow: usable.snow }),
+    [filters, usable.weather, usable.fog, usable.snow],
+  )
+  const results = useMemo(
+    () => stages && stages.filter((s) => matches(query, s, weather, favourites, layerTests)),
+    [stages, query, weather, favourites, layerTests],
+  )
   // The list follows the map: only matching stages that overlap the visible area
   const listed = useMemo(
     () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
@@ -399,7 +449,7 @@ function App() {
         .map((f) => f.properties),
     [myHikes, filters, inViewOnly, view],
   )
-  const mapFilter = useMemo(() => toExpression(filters, stages, weather, favourites), [filters, stages, weather, favourites])
+  const mapFilter = useMemo(() => toExpression(query, stages, weather, favourites, layerTests), [query, stages, weather, favourites, layerTests])
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const current = stage && stage.id === selected?.id ? stage : null
@@ -681,6 +731,9 @@ function App() {
         onHover={setHighlightId}
         originName={origin?.name ?? null}
         weather={weather}
+        weatherOn={showWeather}
+        fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
+        snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
         myHikes={listedMyHikes}
         onOpenMyHike={openMyHike}
         favourites={favourites}

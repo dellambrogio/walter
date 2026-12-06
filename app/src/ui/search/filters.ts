@@ -14,10 +14,12 @@ export type Filters = {
   station: Range
   travel: Range
   day: Range
+  snow: Range // the snow depth on `wxDay` (the Snow layer's model)
   fitness: Grade[]
   technique: Grade[]
   wxDay: string // forecast date (YYYY-MM-DD) the weather is shown and filtered for; '' = none
   weather: Condition[] // must all hold on `day`
+  fog: boolean // only stages that reach above the sea of fog on `day` (or have none)
   favourites: boolean // only the stages starred in this browser
 }
 
@@ -31,8 +33,9 @@ export const BOUNDS = {
   station: { min: 0, max: 150, step: 5 },
   travel: { min: 0, max: 4, step: 0.25 },
   day: { min: 0, max: 16, step: 0.5 },
+  snow: { min: 0, max: 150, step: 10 }, // cm, the model's on the hiking day
 } as const
-type RangeKey = keyof typeof BOUNDS
+export type RangeKey = keyof typeof BOUNDS
 
 export const DEFAULT_FILTERS: Filters = {
   text: '',
@@ -43,19 +46,28 @@ export const DEFAULT_FILTERS: Filters = {
   station: [BOUNDS.station.min, BOUNDS.station.max],
   travel: [BOUNDS.travel.min, BOUNDS.travel.max],
   day: [BOUNDS.day.min, BOUNDS.day.max],
+  snow: [BOUNDS.snow.min, BOUNDS.snow.max],
   fitness: GRADES,
   technique: GRADES,
   wxDay: '',
   weather: [],
+  fog: false,
   favourites: false,
 }
 
+/** What the map's layers know about a stage on the hiking day; each only while its layer is on and has the day */
+export type LayerTests = {
+  fog?: (s: StageSummary) => boolean // out of the fog
+  snow?: (s: StageSummary) => number | null // the snow depth, cm
+}
+
 const FIELD = { km: 'km', time: 'time_h', ascent: 'ascent', station: 'station_km', travel: 'travel_h', day: 'day_h' } as const
+const STAGE_RANGES = Object.keys(FIELD) as (keyof typeof FIELD)[] // the stage's own values (snow is the layer's)
 // In the vector tiles; the others depend on the start station, so the map filters those by stage id
 const TILE_RANGES = ['km', 'time', 'ascent'] as const
 const USER_RANGES = ['station', 'travel', 'day'] as const
 
-const isOpen = (key: RangeKey, [lo, hi]: Range) => lo <= BOUNDS[key].min && hi >= BOUNDS[key].max
+export const isOpen = (key: RangeKey, [lo, hi]: Range) => lo <= BOUNDS[key].min && hi >= BOUNDS[key].max
 
 /** A range at its slider bounds doesn't filter, so values beyond the bounds (or missing) still match. */
 function inRange(key: RangeKey, range: Range, value: number | null): boolean {
@@ -96,15 +108,35 @@ function matchesWeather(f: Filters, s: StageSummary, weather: Weather | null): b
 
 const NONE: ReadonlySet<string> = new Set()
 
-export function matches(f: Filters, s: StageSummary, weather: Weather | null, favourites: ReadonlySet<string> = NONE): boolean {
+/** Which layer chips can filter now: their layer on, and it has the hiking day (else the chip is hidden or greyed out) */
+export type Usable = { weather: boolean; fog: boolean; snow: boolean }
+
+/** The filters as the query uses them: a chip that can't filter now (hidden or greyed out) left out, so it never
+ *  narrows the list or the map; the chip keeps its value for when it can again */
+export function usableFilters(f: Filters, usable: Usable): Filters {
+  return {
+    ...f,
+    weather: usable.weather ? f.weather : DEFAULT_FILTERS.weather,
+    fog: usable.fog && f.fog,
+    snow: usable.snow ? f.snow : DEFAULT_FILTERS.snow,
+  }
+}
+
+const matchesFog = (f: Filters, s: StageSummary, { fog }: LayerTests) => !f.fog || !fog || fog(s)
+const matchesSnow = (f: Filters, s: StageSummary, { snow }: LayerTests) => isOpen('snow', f.snow) || !snow || inRange('snow', f.snow, snow(s))
+const matchesLayers = (f: Filters, s: StageSummary, tests: LayerTests) => matchesFog(f, s, tests) && matchesSnow(f, s, tests)
+const layerFilters = (f: Filters, { fog, snow }: LayerTests) => (f.fog && !!fog) || (!isOpen('snow', f.snow) && !!snow)
+
+export function matches(f: Filters, s: StageSummary, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}): boolean {
   return (
     (!f.favourites || favourites.has(s.id)) &&
     matchesText(f.text, s) &&
     matchesWeather(f, s, weather) &&
+    matchesLayers(f, s, tests) &&
     f.levels.includes(s.level) &&
     f.fitness.includes(s.fitness) &&
     f.technique.includes(s.technique) &&
-    (Object.keys(BOUNDS) as RangeKey[]).every((k) => inRange(k, f[k], s[FIELD[k]]))
+    STAGE_RANGES.every((k) => inRange(k, f[k], s[FIELD[k]]))
   )
 }
 
@@ -113,7 +145,7 @@ export function matches(f: Filters, s: StageSummary, weather: Weather | null, fa
  * (station distance, travel times, weather) and folding accents is beyond MapLibre expressions, so those
  * (and the text search) become a list of matching stage ids; so do the favourites.
  */
-export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null, favourites: ReadonlySet<string> = NONE): ExpressionSpecification {
+export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}): ExpressionSpecification {
   const all: ExpressionSpecification[] = [
     ['in', ['get', 'level'], ['literal', f.levels]],
     ['in', ['get', 'fitness'], ['literal', f.fitness]],
@@ -121,12 +153,13 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
   ]
   if (f.favourites) all.push(['in', ['get', 'id'], ['literal', [...favourites]]])
   const userRanges = USER_RANGES.filter((k) => !isOpen(k, f[k]))
-  if ((userRanges.length || f.text.trim() || f.weather.length) && stages) {
+  if ((userRanges.length || f.text.trim() || f.weather.length || layerFilters(f, tests)) && stages) {
     const ids = stages
       .filter(
         (s) =>
           matchesText(f.text, s) &&
           matchesWeather(f, s, weather) &&
+          matchesLayers(f, s, tests) &&
           userRanges.every((k) => inRange(k, f[k], s[FIELD[k]])),
       )
       .map((s) => s.id)
@@ -143,7 +176,7 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
 export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DEFAULT_FILTERS)
 
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium
-const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', favourites: 'fav', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'ov', day: 'day', fitness: 'fit', technique: 'tech' } as const
+const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'ov', day: 'day', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
 
 export function writeParams(f: Filters, params: URLSearchParams): void {
   for (const key of Object.keys(PARAM) as (keyof Filters)[]) {
@@ -161,6 +194,7 @@ export function readParams(params: URLSearchParams): Filters {
   f.text = params.get(PARAM.text) ?? ''
   f.wxDay = params.get(PARAM.wxDay) ?? '' // a past date just matches no forecast day
   f.favourites = params.get(PARAM.favourites) === '1' // the favourites of whoever opens the link
+  f.fog = params.get(PARAM.fog) === '1'
   for (const k of Object.keys(BOUNDS) as RangeKey[]) {
     const [lo, hi] = (params.get(PARAM[k]) ?? '').split('-').map(Number)
     if (Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi) f[k] = [lo, hi]

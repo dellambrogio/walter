@@ -2,7 +2,7 @@
 // prepared into the static bundle by data/export/export_static.py
 
 import type { DayTravel } from '../sbb/types'
-import type { BBox, Profile, XY } from '../swisstopo/types'
+import type { BBox, LonLat, Profile, XY } from '../swisstopo/types'
 import type { StagePoint } from '../meteoswiss/types'
 
 /**
@@ -36,6 +36,10 @@ export type StageSummary = StageRef & {
   fitness: Grade
   technique: Grade
   bbox: BBox
+  /** The stage's highest point, m (null if unknown): above the sea of fog or not */
+  top_m: number | null
+  /** Both trail ends, WGS84: the snow depth there */
+  ends: LonLat[]
   /** Straight line from the chosen start station to the nearer end, km; null without a station */
   station_km: number | null
   /** Precomputed public transport (personal bundle only, else null): each way, and the whole day, in hours */

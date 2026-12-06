@@ -118,6 +118,24 @@ export const fetchSnowIndex = () => getOptionalJson<SnowIndex>('snow/index.json'
 /** The model's day for a day (YYYY-MM-DD); null when the run doesn't reach it */
 export const snowDay = (index: SnowIndex, day: string): SnowDay | null => index.days.find((d) => d.day === day) ?? null
 
+const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
+
+/** The model's snow depth at a point, cm (its ~1 km cell); null outside the grid */
+export function snowAt({ box, step_cm, values }: SnowGrid, lon: number, lat: number): number | null {
+  const x = Math.floor(((lon - box.west) / (box.east - box.west)) * box.width)
+  const y = Math.floor(((mercatorY(box.north) - mercatorY(lat)) / (mercatorY(box.north) - mercatorY(box.south))) * box.height)
+  if (x < 0 || y < 0 || x >= box.width || y >= box.height) return null
+  return values[y * box.width + x] * step_cm
+}
+
+/** A hike's snow depth: the most at its trail ends and the middle of its box, cm; null when none is on the grid */
+export function hikeSnow(grid: SnowGrid, ends: [number, number][], [west, south, east, north]: [number, number, number, number]): number | null {
+  const depths = [...ends, [(west + east) / 2, (south + north) / 2] as [number, number]]
+    .map(([lon, lat]) => snowAt(grid, lon, lat))
+    .filter((d): d is number => d !== null)
+  return depths.length ? Math.max(...depths) : null
+}
+
 const grids = new Map<string, Promise<SnowGrid>>()
 
 /** One day's grid, fetched once per page load */

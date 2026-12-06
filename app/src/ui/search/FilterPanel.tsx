@@ -19,6 +19,8 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'name', label: 'Name' },
 ]
 
+type LayerState = 'off' | 'loading' | 'none' | 'ready'
+
 type Props = {
   filters: Filters
   onChange: (filters: Filters) => void
@@ -33,12 +35,16 @@ type Props = {
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
+  // A layer's chips show only while the layer is on (Dry and Sunny: Weather; Above fog: Fog; Snow: Snow)
+  weatherOn: boolean
+  fog: LayerState // the Fog layer, and whether it has a forecast for the hiking day
+  snow: LayerState // the Snow layer, and whether its model has the hiking day
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike, favourites }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
@@ -80,11 +86,26 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} hikes`
       : '…'
 
-  const chips = CHIPS.filter((c) => (c.id !== 'station' || hasStation) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel))
-  const activeCount = CHIPS.filter((c) => c.value(filters)).length + (filters.weather.length > 0 ? 1 : 0) + (filters.favourites ? 1 : 0)
+  const chips = CHIPS.filter(
+    (c) => (c.id !== 'station' || hasStation) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel) && (c.id !== 'snow' || snow !== 'off'),
+  )
+  const activeCount =
+    chips.filter((c) => c.value(filters)).length +
+    (weatherOn && filters.weather.length > 0 ? 1 : 0) +
+    (fog !== 'off' && filters.fog ? 1 : 0) +
+    (filters.favourites ? 1 : 0) // a hidden chip (its layer is off) doesn't count
+  // A layer's chips filter only while the layer is on; off, they're greyed out and say so
+  const weatherTip = !wxDay ? 'Set a hiking day in the calendar first' : null
+  const fogTip = { off: null, loading: 'Loading the fog forecast…', none: 'No fog forecast for the hiking day', ready: null }[fog]
+  const snowTip = {
+    off: null,
+    loading: 'Loading the snow model…',
+    none: filters.wxDay ? 'No snow model for the hiking day' : 'Set a hiking day in the calendar first',
+    ready: null,
+  }[snow]
   const active = activeCount > 0
   const clear = () => {
-    const next = { ...filters, weather: DEFAULT_FILTERS.weather, favourites: false }
+    const next = { ...filters, weather: DEFAULT_FILTERS.weather, fog: false, favourites: false }
     for (const c of CHIPS) Object.assign(next, { [c.id]: DEFAULT_FILTERS[c.id] })
     onChange(next)
     setChip(null)
@@ -105,10 +126,13 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
 
       <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
         {chips.map((c) => {
-          const value = c.value(filters)
+          // The Snow chip filters only while the Snow layer has the hiking day
+          const off = c.id === 'snow' ? snowTip : null
+          const value = off ? null : c.value(filters)
           return (
             <div key={c.id} className="filter-chip-wrap">
-              <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} onClick={() => setChip(chip === c.id ? null : c.id)}>
+              <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} disabled={!!off} title={off ?? undefined}
+                onClick={() => setChip(chip === c.id ? null : c.id)}>
                 <ChipIcon id={c.id} />
                 {value ?? c.label} <span className="filter-chip-caret" aria-hidden="true">▾</span>
               </button>
@@ -124,6 +148,10 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   )}
                   {c.id === 'travel' && <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />}
                   {c.id === 'day' && <RangeField label="Whole day, door to door" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />}
+                  {c.id === 'snow' && (
+                    <RangeField label="Snow depth on the hiking day (MeteoSwiss model, the most at the ends and the middle)" bounds={BOUNDS.snow}
+                      value={filters.snow} onChange={(v) => set('snow', v)} format={cm} />
+                  )}
                   {(c.id === 'fitness' || c.id === 'technique') && (
                     <GradeField label={c.label} value={filters[c.id]} onChange={(v) => set(c.id as 'fitness' | 'technique', v)} />
                   )}
@@ -132,14 +160,20 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             </div>
           )
         })}
-        {CONDITIONS.map((c) => (
-          <button key={c.id} className="filter-chip" aria-pressed={filters.weather.includes(c.id)} disabled={!wxDay}
-            title={wxDay ? `${c.title} (on the hiking day)` : 'Set a hiking day in the calendar first'}
+        {weatherOn && CONDITIONS.map((c) => (
+          <button key={c.id} className="filter-chip" aria-pressed={!weatherTip && filters.weather.includes(c.id)} disabled={!!weatherTip}
+            title={weatherTip ?? `${c.title} (on the hiking day)`}
             onClick={() => set('weather', toggle<Condition>(filters.weather, c.id))}>
             <ChipIcon id={c.id} />
             {c.label}
           </button>
         ))}
+        {fog !== 'off' && <button className="filter-chip" aria-pressed={!fogTip && filters.fog} disabled={!!fogTip}
+          title={fogTip ?? 'Above the sea of fog: the hike reaches above the fog top, or has no fog, and isn’t overcast (on the hiking day, MeteoSwiss)'}
+          onClick={() => set('fog', !filters.fog)}>
+          <ChipIcon id="fog" />
+          Above fog
+        </button>}
         <button className="filter-chip" aria-pressed={filters.favourites} title="Only the hikes you starred (in their panel)"
           onClick={() => set('favourites', !filters.favourites)}>
           <StarIcon filled={filters.favourites} size={14} />
@@ -253,7 +287,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   )
 }
 
-type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day'
+type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow'
 
 /** The text of a range in use, or null at its bounds (not filtering). */
 function rangeText(key: keyof typeof BOUNDS, [lo, hi]: Range, format: (v: number) => string): string | null {
@@ -265,6 +299,7 @@ function rangeText(key: keyof typeof BOUNDS, [lo, hi]: Range, format: (v: number
 }
 const grades = (list: Grade[]) => (list.length === GRADES.length ? null : list.length ? list.join(', ') : 'none')
 const km = (v: number) => `${v} km`
+const cm = (v: number) => `${v} cm`
 
 const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) => string | null }[] = [
   { id: 'km', label: 'Distance', value: (f) => rangeText('km', f.km, km) },
@@ -275,6 +310,7 @@ const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) =>
   { id: 'station', label: 'From station', rare: true, value: (f) => rangeText('station', f.station, km)?.replace(/^/, 'Station ') ?? null },
   { id: 'travel', label: 'Transport', rare: true, value: (f) => rangeText('travel', f.travel, formatHours)?.replace(/^/, 'Transport ') ?? null },
   { id: 'day', label: 'Whole day', rare: true, value: (f) => rangeText('day', f.day, formatHours)?.replace(/^/, 'Day ') ?? null },
+  { id: 'snow', label: 'Snow', value: (f) => rangeText('snow', f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
 ]
 
 function WeatherLine({ day }: { day: ReturnType<typeof dayFor> }) {
@@ -376,7 +412,7 @@ function SortIcon() {
 }
 
 /** Line icons before the filter chips' text, 14 px, in the text colour */
-const CHIP_ICONS: Record<ChipId | Condition, ReactNode> = {
+const CHIP_ICONS: Record<ChipId | Condition | 'fog', ReactNode> = {
   // a winding path between two points
   km: <><circle cx="3.5" cy="12.5" r="1.5" /><circle cx="12.5" cy="3.5" r="1.5" /><path d="M5 12.5h4.5a2 2 0 0 0 0-4h-3a2 2 0 0 1 0-4H11" /></>,
   time: <><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></>,
@@ -393,10 +429,14 @@ const CHIP_ICONS: Record<ChipId | Condition, ReactNode> = {
   day: <path d="M2.5 7.5 8 2.5l5.5 5M4 6.5v7h3v-4h2v4h3v-7" />,
   // a drop, crossed out
   dry: <><path d="M8 2s-4 4.6-4 7.5a4 4 0 0 0 8 0C12 6.6 8 2 8 2z" /><path d="M2.5 2.5l11 11" /></>,
+  // a snowflake
+  snow: <path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.5 2.5 8 4l1.5-1.5M6.5 13.5 8 12l1.5 1.5" />,
+  // a peak above a layer of fog
+  fog: <><path d="M3.5 9 8 2.5 12.5 9" /><path d="M1.5 10.5h13M3 13h10" /></>,
   sunny: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></>,
 }
 
-function ChipIcon({ id }: { id: ChipId | Condition }) {
+function ChipIcon({ id }: { id: ChipId | Condition | 'fog' }) {
   return (
     <svg className="filter-chip-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       {CHIP_ICONS[id]}
