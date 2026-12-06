@@ -116,3 +116,13 @@ each with "🚡 … the lift Monte Carasso-Mornera …, about 11 min with the wa
 website; the plan starts the hike after the ride. On the map the trip line goes on from the bus stop, dotted to the
 valley station, then up to the trail as a thin red line with white cabin dots (the cable car; trains solid, buses dashed). Not "No stop within 1.5 km of the start".
 
+
+### SP-17 SBB links fill in the search (regression)
+**Needs:** a start station (e.g. Bern), on a computer and on a phone.
+1. Open a stage and wait for the connections.
+2. Click **SBB ↗** there, then **SBB ↗** back.
+
+**Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the trail end, and the
+other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
+(back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
+the old `stops=[{"value":…}]` links.

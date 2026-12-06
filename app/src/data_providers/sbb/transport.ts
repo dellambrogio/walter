@@ -9,11 +9,10 @@ import { track } from '../../ui/shared/activity'
 import type { LonLat } from '../swisstopo/geo'
 
 const API = 'https://transport.opendata.ch/v1'
-// The sbb.ch timetable, as SBB's deep-linking guide describes it (company.sbb.ch, "Deep Linking SBB Fahrplan"):
-// stops by timetable id, values as JSON. The old fahrplan.xhtml?von=&nach= links still open on a computer, but
-// not on a phone (the mobile site and the SBB app don't read them), so they're only the fallback without ids.
+// The sbb.ch timetable, in the form sbb.ch itself puts in its address bar (as the lift links do):
+// stops=Name_I<id>~Name_I<id>, day=YYYY-MM-DD, time=HH_MM, moment=dep. A stop without an id goes by name. The
+// JSON form (stops=[{"value":…,"type":"ID"}]) is no longer read: sbb.ch opens with an empty search.
 const SBB = 'https://www.sbb.ch/en'
-const SBB_OLD = 'https://www.sbb.ch/en/buying/pages/fahrplan/fahrplan.xhtml'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
@@ -179,17 +178,11 @@ export function finishTime(out: Trip[], timeH: number, start: Stop | null, end: 
   return hhmm(arrival + walks + Math.floor(timeH * 60) + pauseMin)
 }
 
-/** The same search on sbb.ch, departing at `at`: by stop ids when both are known, else the old link by name */
+/** The same search on sbb.ch, departing at `at`: each stop by name and timetable id, or by name alone */
 export function sbbLink(from: Place, to: Place, date: string, at: string): string {
-  if (from.id && to.id) {
-    const stop = (p: Place) => ({ value: p.id, type: 'ID', label: p.name })
-    const params: Record<string, unknown> = { stops: [stop(from), stop(to)], date, time: at, moment: 'DEPARTURE' }
-    const query = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(JSON.stringify(v))}`)
-    return `${SBB}?${query.join('&')}`
-  }
-  const [y, m, d] = date.split('-')
-  const params = new URLSearchParams({ von: from.name, nach: to.name, datum: `${d}.${m}.${y}`, zeit: at, an: 'false', suche: 'true' })
-  return `${SBB_OLD}?${params}`
+  const stop = (p: Place) => (p.id ? `${p.name}_I${p.id}` : p.name)
+  const params = new URLSearchParams({ stops: `${stop(from)}~${stop(to)}`, day: date, time: at.replace(':', '_'), moment: 'dep' })
+  return `${SBB}?${params}`
 }
 
 /** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`. */

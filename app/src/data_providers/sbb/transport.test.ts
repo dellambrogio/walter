@@ -72,23 +72,21 @@ describe('day connections', () => {
     expect(result.out).toHaveLength(1) // the one after midnight is dropped
     expect(result.out[0].depart).toBe('1969-07-20T08:04:00+01:00')
     expect(result.back_after).toBe('16:16') // 09:40 + 3 + 3 min walks + 6 h + 30 min
-    // sbb.ch by stop ids, values as JSON: what the mobile site and the SBB app open
+    // sbb.ch by name and stop id, in the form its own address bar has (the JSON form opens an empty search)
     const link = new URL(result.sbb_out!)
     expect(link.origin + link.pathname).toBe('https://www.sbb.ch/en')
-    expect(JSON.parse(link.searchParams.get('stops')!)).toEqual([
-      { value: '8507000', type: 'ID', label: 'Bern' },
-      { value: '8507492', type: 'ID', label: 'Lauterbrunnen' },
-    ])
-    expect(link.searchParams.get('date')).toBe('"1969-07-20"')
-    expect(link.searchParams.get('time')).toBe('"08:00"')
-    expect(link.searchParams.get('moment')).toBe('"DEPARTURE"')
-    expect(new URL(result.sbb_back!).searchParams.get('time')).toBe('"16:16"')
+    expect(link.searchParams.get('stops')).toBe('Bern_I8507000~Lauterbrunnen_I8507492')
+    expect(link.searchParams.get('day')).toBe('1969-07-20')
+    expect(link.searchParams.get('time')).toBe('08_00')
+    expect(link.searchParams.get('moment')).toBe('dep')
+    expect(new URL(result.sbb_back!).searchParams.get('time')).toBe('16_16')
     expect(asked).toContain('/v1/connections Bern')
   })
 
-  it('falls back to the old sbb.ch link by name without stop ids', () => {
-    const link = sbbLink({ id: null, name: 'Bern' }, { id: '8507492', name: 'Lauterbrunnen' }, '1969-07-20', '08:00')
-    expect(link).toContain('fahrplan.xhtml?von=Bern&nach=Lauterbrunnen&datum=20.07.1969&zeit=08%3A00')
+  it('links a stop without an id by its name alone', () => {
+    const link = new URL(sbbLink({ id: null, name: 'Zürich HB' }, { id: '8507492', name: 'Lauterbrunnen' }, '1969-07-20', '07:35'))
+    expect(link.searchParams.get('stops')).toBe('Zürich HB~Lauterbrunnen_I8507492')
+    expect(link.searchParams.get('time')).toBe('07_35')
   })
 
   it('reaches a trail end no stop is near by a lift whose station is there', async () => {
