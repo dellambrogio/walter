@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, cleanMode, copyMode, deleteFolder, fitToMode, isOn, moveFolder, moveItem, nameProblem, offItems,
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanMode, copyMode, deleteFolder, fitToMode, isOn, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, recolour, removeItem, setModeIcon, modeIcon, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Mode,
 } from './modes'
 
@@ -51,11 +51,26 @@ describe('modes', () => {
   it('has the guardian dogs in summer only, the parks and accommodation in both', () => {
     expect(isOn(summer, 'dogs') && !isOn(winter, 'dogs')).toBe(true)
     for (const mode of [summer, winter]) expect(isOn(mode, 'parks') && isOn(mode, 'hotels')).toBe(true)
-    expect(stackLabel(summer.dock.find((s) => s.stack === 'stay')!)).toBe('Accommodation & services')
+    expect(stackLabel(summer.dock.find((s) => s.stack === 'stay')!)).toBe('Accommodation')
   })
 
-  it('has Look at last in Services, summer and winter, and off in a mode made before it', () => {
-    for (const mode of [summer, winter]) expect(mode.dock.find((s) => s.stack === 'services')!.items.at(-1)).toBe('look-at')
+  it('puts each tile in its category\'s folder, the folders in the categories\' order', () => {
+    for (const mode of BUILT_IN) {
+      for (const s of mode.dock) for (const item of s.items) expect([item, CATEGORY[item as keyof typeof CATEGORY]]).toEqual([item, s.stack])
+      const order = mode.dock.map((s) => CATEGORIES.indexOf(s.stack as never))
+      expect(order).toEqual([...order].sort((a, b) => a - b))
+    }
+    expect(stacks(summer)).toEqual(['day', 'base', 'hikes', 'trails', 'mine', 'conditions', 'transport', 'places', 'stay'])
+    expect(stacks(BUILT_IN.find((m) => m.id === 'cycling')!)).toEqual(['day', 'base', 'sport', 'trails', 'conditions', 'transport', 'places', 'stay'])
+    expect(categoryDock(['webcams', 'weather'])).toEqual([{ stack: 'day', items: [] }, { stack: 'base', items: [] }, { stack: 'conditions', items: ['weather', 'webcams'] }])
+  })
+
+  it('has a category for every tile', () => {
+    expect(FOLDER_ITEMS.filter((c) => !(c in CATEGORY))).toEqual([])
+  })
+
+  it('has Look at last in Weather & views, summer and winter, and off in a mode made before it', () => {
+    for (const mode of [summer, winter]) expect(mode.dock.find((s) => s.stack === 'conditions')!.items.at(-1)).toBe('look-at')
     expect(isOn(summer, 'look-at') && isOn(winter, 'look-at')).toBe(true)
     const older = cleanMode({ id: 'c-9', name: 'Older', dock: [{ stack: 'mine', items: ['draw', 'my-hikes'] }] })!
     expect(isOn(older, 'look-at')).toBe(false)
@@ -123,7 +138,7 @@ describe('custom modes', () => {
   it('moves items, and turns them on and off with the folders', () => {
     let m = moveItem(mine, 'huts', 'places', 0)
     expect(holding(m, 'places')[0]).toBe('huts')
-    expect(holding(m, 'services')).not.toContain('huts')
+    expect(holding(m, 'stay')).not.toContain('huts')
     m = moveItem(m, 'huts', 'places', 2) // within its folder
     expect(holding(m, 'places').indexOf('huts')).toBe(2)
     m = removeItem(m, 'carsharing')
@@ -154,9 +169,9 @@ describe('custom modes', () => {
   })
 
   it('suggests the usual folder for an item turned on again', () => {
-    expect(suggestFolder(mine, 'carsharing')).toBe('services')
-    expect(suggestFolder(mine, 'snowshoe')).toBe('hikes') // winter's
-    expect(suggestFolder(deleteFolder(mine, 'services'), 'carsharing')).toBe('hikes') // the first folder
+    expect(suggestFolder(mine, 'carsharing')).toBe('transport')
+    expect(suggestFolder(mine, 'snowshoe')).toBe('hikes') // its category
+    expect(suggestFolder(deleteFolder(mine, 'transport'), 'carsharing')).toBe('hikes') // the first folder
   })
 
   it('starts winter, and a copy of it, on the winter base map', () => {

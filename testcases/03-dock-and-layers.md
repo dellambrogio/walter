@@ -4,7 +4,7 @@
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Base map: Light
-+ relief`, `Services: Webcams, Lifts`); groups with something on carry a dot, groups with nothing on are faded
++ relief`, `Getting there: Lifts, Car sharing`); groups with something on carry a dot, groups with nothing on are faded
 (in their own colours, not grey).
 
 ### DL-02 Popovers open and close
@@ -43,14 +43,15 @@ trails appear; both are off by default.
 
 **Expected:** each draws its layer from geo.admin.ch; the signpost icon's tip lists those on.
 
-### DL-07 Services group
-1. Toggle **Weather**, **Fog**, **Snow depth**, **Public transport**, **Lifts**, **Car sharing**, **Webcams**, **SAC huts**.
+### DL-07 Weather & views and Getting there groups
+1. In Weather & views, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public
+   transport**, **Lifts**, **Car sharing**, **Bike rental**.
 
 **Expected:** each layer appears the first time it's switched on (loaded then, not with the page); the weather
 layer shows the hiking day's forecast, or today's without one; Fog is tested in 11-fog.md, Snow depth in DL-15.
 
 ### DL-08 Places group
-1. Toggle **Mountain huts**, **Drinking water**, **Viewpoints**, **Picnic & fire**, **Shelters**.
+1. Toggle **Viewpoints**, **Drinking water**, **Picnic & fire**, **Shelters**, **Swimming**, **Sights**.
 
 **Expected:** each kind shows its own icon on the map, loaded when first switched on.
 
@@ -102,7 +103,7 @@ Terrain.
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
 (`data/processed/static/snow/`, made today).
-1. In Winter hiking, open Services and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
+1. In Winter hiking, open Weather & views and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
    in on the Gotthard or Davos.
 2. Hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
@@ -118,7 +119,7 @@ observer" for the manual stations, "today 10:30, automatic" for the automatic on
 stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
 model's tomorrow), the dots don't (they are measured); three days ahead the wash goes, the dots stay. About lists
 MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
-Snow depth is also in Hiking's Services.
+Snow depth is also in Hiking's Weather & views.
 
 ### DL-16 Snow depth without the model's files
 Needs: `data/processed/static/snow/` renamed (or a deployed site without snow files).
@@ -135,20 +136,32 @@ Needs: `data/processed/static/snow/` renamed (or a deployed site without snow fi
 importance (the Swiss National Park among them) as a see-through wash, from zoom 7; both credit © FOEN. Winter hiking's
 Terrain has Swiss Parks, not the dogs (they're on the alps in summer only).
 
-### DL-18 Accommodation and services
+### DL-18 Accommodation
 Needs: the bundle's `places/` built with the new kinds (`osm_places.py`, Dec 2026 or later).
-1. In Hiking, open **Accommodation & services** (the pink hotel folder) and turn each on: Hotels, Guest houses &
-   B&Bs, Camping, Bike rental, Swimming, Sights; zoom into Bern.
+1. In Hiking, open **Accommodation** (the pink hotel folder) and turn each on: SAC huts, Mountain huts, Hotels,
+   Guest houses & B&Bs, Camping; then Bike rental (Getting there), Swimming and Sights (Places); zoom into Bern.
 2. Hover one of each, click a hotel.
 
 **Expected:** each kind its own dot and glyph (a bed, a house, a tent, a bike, waves, a star), from its zoom; the tip
 says what it is ("Hotel, 4 stars", "B&B", "Lido", "Bike rental, PubliBike", "Castle"); a click opens the place
-panel with its links and photos, as for the other places. Winter hiking's folder has hotels, guest houses and sights.
+panel with its links and photos, as for the other places. Winter hiking's Accommodation has SAC huts, mountain huts,
+hotels and guest houses.
 
 ### DL-19 Route numbers on the map
 1. In Hiking, zoom to 10 or closer anywhere with stages.
 2. In Winter hiking, zoom into the Jaunpass.
 
-**Expected:** each route's number in a small box of its level's colour (blue national, orange regional, green
+**Expected:** each route's number in a box of its level's colour (blue national, orange regional, green
 local), white text, upright, every so often along its stages; they hide with their stages (levels and filters). Winter
 trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no empty box.
+
+### DL-20 Folders by category
+1. In Hiking, hover each dock icon left to right; open each folder.
+2. Do the same in Winter hiking and Cycling.
+
+**Expected:** Hiking: Hiking day, Base map, Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather & views
+(Weather, Fog, Snow depth, Webcams, Look at), Getting there (Public transport, Lifts, Car sharing, Bike rental),
+Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
+huts, Hotels, Guest houses & B&Bs, Camping). The other modes the same folders in the same order, less those they
+have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
+Hikes). No folder named Services, nor two folders with the same kind of thing.

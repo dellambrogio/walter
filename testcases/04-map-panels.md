@@ -1,7 +1,7 @@
 # 04 Things on the map
 
 ### MP-01 Webcam
-**Needs:** Services → Webcams on.
+**Needs:** Weather & views → Webcams on.
 1. Hover a green camera dot.
 2. Click it.
 3. Scroll the panorama sideways, then click **×** (Close webcam).
@@ -25,21 +25,21 @@ on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachab
 **Expected:** the panel shows where, why, how long, the links and "Reported by …"; **×** closes it.
 
 ### MP-04 Lift
-**Needs:** Services → Lifts on.
+**Needs:** Getting there → Lifts on.
 1. Hover a lift, then click one with a website and one without.
 
 **Expected:** the tooltip names it; a click opens its website in a new tab, else its trip up on sbb.ch from
 8:00 on the hiking day; unlinked lifts (mostly ski chairlifts) do nothing.
 
 ### MP-05 SAC hut
-**Needs:** Services → SAC huts on.
+**Needs:** Accommodation → SAC huts on.
 1. Hover a brown hut dot, then click it.
 
 **Expected:** the tooltip has the name, height, beds and section; a click opens the hut's website or booking
 page.
 
 ### MP-06 Car sharing
-**Needs:** Services → Car sharing on, a hiking day picked.
+**Needs:** Getting there → Car sharing on, a hiking day picked.
 1. Hover a red car dot, then click it.
 
 **Expected:** the tooltip says to click to book; mobility.ch opens at that station for the hiking day 8:00–18:00

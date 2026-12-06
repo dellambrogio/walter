@@ -26,10 +26,10 @@ walks` (spaces and all) is saved, in the list and the switcher.
 ### MO-04 Folders
 1. In the editor: **+ Add folder**, name it `Favourites`, click its icon and pick the heart (MO-13).
 2. Move it with ↑ to just after Hiking Switzerland Mobility.
-3. Delete the Services folder (✕ in its header).
+3. Delete the Getting there folder (✕ in its header).
 
 **Expected:** the new folder is empty ("Empty, so not in the dock"), named and with a heart; ↑/↓ move it a place
-at a time (disabled at the ends); Services' items go to **Not in this mode**. Hiking day and Base map have ↑/↓ but
+at a time (disabled at the ends); Getting there's items go to **Not in this mode**. Hiking day and Base map have ↑/↓ but
 no ✕ and no icon picker.
 
 ### MO-05 Items
@@ -99,14 +99,14 @@ colour show in the list, in the switcher (the round button in the mode's colour)
 The first Escape closes only the gallery, the second the dialog. All as left after the reload.
 
 ### MO-14 A colour on a dock icon (regression)
-**Needs:** the custom mode in use, its Services folder still with the dock's own icon.
-1. Edit the mode; open the gallery of Services; click green.
-2. Pick the Services icon in the gallery's top row.
+**Needs:** the custom mode in use, its Places folder still with the dock's own icon.
+1. Edit the mode; open the gallery of Places; click green.
+2. Pick the Places icon in the gallery's top row.
 
-**Expected:** at once, in the editor and in the dock, Services becomes a grid glyph on green (the dock's own icons
-have their own colours, so a colour turns them into their nearest glyph: Places a map pin, My Hikes a route,
-SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with the grid marked. Step 2 brings the
-original Services icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
+**Expected:** at once, in the editor and in the dock, Places becomes a map pin on green (the dock's own icons
+have their own colours, so a colour turns them into their nearest glyph: Services a grid, My Hikes a route,
+SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with the pin marked. Step 2 brings the
+original Places icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
 nothing on is only faded, its colour still showing).
 
 ### MO-15 Winter hiking's base map
@@ -128,5 +128,14 @@ step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy
 **Expected:** each has its own round icon and colour; the first time, its routes are on: SchweizMobil's cycling,
 mountain bike and skating routes (geo.admin.ch tiles, © FEDRO / SchweizMobil); the cross-country ski trails (blue)
 and the sledge runs (brown, dashed) from OpenStreetMap, on the winter map, the tip giving the name and grading
-("classic and skating, easy"). Their dock: the sport's folder, Terrain, Services, Places, Accommodation & services; no
+("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `mode=xcski` opens there.
+
+### MO-17 A custom mode from before the categories (migration 0.2.0)
+**Needs:** a browser that ran 0.1.0 with a custom mode copied from Hiking: in DevTools, set `walter.version` to
+`0.1.0` and give `walter.modes` a mode with a `services` folder (weather, lifts, huts) and a folder of your own.
+1. Reload.
+
+**Expected:** About says 0.2.0; the mode keeps its name, icon and everything it had on, but its folders are the
+categories' (Weather & views, Getting there, Accommodation…, in the built-in order), its own folder and the
+Services folder gone. `walter.version` is now `0.2.0`; a second reload changes nothing.

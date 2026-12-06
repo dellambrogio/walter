@@ -1,6 +1,6 @@
 # 11 Fog
 
-The sea of fog (dock → Services → **Fog**): MeteoSwiss's ICON-CH1 forecast, converted with `just fog` into the
+The sea of fog (dock → Weather & views → **Fog**): MeteoSwiss's ICON-CH1 forecast, converted with `just fog` into the
 bundle. In 2D the areas under the fog are pale blue-grey and overcast areas grey; in 3D the fog is a white surface
 at its top, with the mountains coming out of it.
 
@@ -9,7 +9,7 @@ today and tomorrow (about 07:00 to 18:00 Swiss time). The cases are best run on 
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
-1. Open Services in the dock, in Hiking; then in Winter hiking.
+1. Open Weather & views in the dock, in Hiking; then in Winter hiking.
 2. In a custom mode made before Fog existed, open the Modes editor.
 
 **Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom mode lists Fog

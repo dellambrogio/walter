@@ -1,7 +1,8 @@
 // Modes: summer, winter and the other sports (built in), and the visitor's own (custom, made in the Modes dialog, kept in this browser:
 // customModes.ts). A mode is a name, the capabilities it turns on (everything else is off: not in the dock, not on
 // the map, not offered in the panels), and the layout of the dock: its folders ("stacks"), in order, and what each
-// holds. Add a built-in mode by adding one here; the dock's mode switcher lists them all.
+// holds. Add a built-in mode by adding one here, with what it holds: its folders are its tiles' categories (CATEGORY).
+// The dock's mode switcher lists them all.
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
@@ -13,14 +14,14 @@ export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
-  'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', // services
-  'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places
-  'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', // accommodation and services
+  'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
+  'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
+  'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights',
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
 export const ACTION_CAPABILITIES = [
   'draw', // Draw new hike, in the My Hikes stack
-  'look-at', // Look at: the view from a point, with the peaks' names, in the Services stack
+  'look-at', // Look at: the view from a point, with the peaks' names, in the Weather & views stack
   'copy', // Clone to My Hikes, in the stage panel's toolbar
   'photos', // the selected stage's photos
 ] as const
@@ -30,8 +31,32 @@ export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), 
 
 // The dock: stacks of tiles (folders). The hiking day and the base map are always there, wherever the layout puts
 // them; the base map holds relief only, the hiking day nothing.
-export type StackId = 'day' | 'base' | 'hikes' | 'trails' | 'mine' | 'services' | 'places' | 'stay' | 'sport' // the built-in stacks
+// A category: a built-in stack. Each tile has one (CATEGORY), and the built-in modes' docks are made from them.
+export const CATEGORIES = ['day', 'base', 'hikes', 'sport', 'trails', 'mine', 'conditions', 'transport', 'places', 'stay'] as const
+export type CategoryId = (typeof CATEGORIES)[number]
+export type StackId = CategoryId
 export const FIXED_STACKS = ['day', 'base'] as const
+
+/** The actions with a switch of their own in the editor, not a tile in the dock */
+export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
+export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
+/** What can be a tile in the dock: everything but the switches */
+export type TileCapability = Exclude<Capability, SwitchAction>
+
+// Each tile's category: the folder it's in in the built-in modes. In the order the tiles are in their folder.
+// A new layer needs one here, or the build fails.
+export const CATEGORY: Record<TileCapability, CategoryId> = {
+  relief: 'base',
+  national: 'hikes', regional: 'hikes', local: 'hikes', handicap: 'hikes', snowshoe: 'hikes', winter: 'hikes',
+  cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
+  trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails',
+  draw: 'mine', 'my-hikes': 'mine',
+  weather: 'conditions', fog: 'conditions', snow: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
+  stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
+  viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places',
+  huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
+}
+const TILE_ORDER = Object.keys(CATEGORY) as TileCapability[]
 // A folder's icon: one of the dock's own, or one from the gallery (gallery.ts)
 export const DOCK_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places'] as const
 export type FolderIcon = (typeof DOCK_ICONS)[number] | GalleryIcon
@@ -64,64 +89,58 @@ const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
   hikes: { label: 'Hiking Switzerland Mobility', icon: 'hikes' },
   trails: { label: 'Hiking trails', icon: 'trails' },
   mine: { label: 'My Hikes', icon: 'mine' },
-  services: { label: 'Services', icon: 'services' },
-  places: { label: 'Places', icon: 'places' },
-  stay: { label: 'Accommodation & services', icon: 'hotel:pink' },
   sport: { label: 'Routes', icon: 'route:blue' }, // each sports mode names it after its sport
+  conditions: { label: 'Weather & views', icon: 'cloud-sun:blue' },
+  transport: { label: 'Getting there', icon: 'train-front:red' },
+  places: { label: 'Places', icon: 'places' },
+  stay: { label: 'Accommodation', icon: 'hotel:pink' },
 }
 const builtInStack = (id: string): { label: string; icon: FolderIcon } | undefined => STACK_DEFAULTS[id as StackId]
 export const stackLabel = (s: DockStack) => s.label ?? builtInStack(s.stack)?.label ?? 'Folder'
 export const stackIcon = (s: DockStack): FolderIcon => s.icon ?? builtInStack(s.stack)?.icon ?? NEW_FOLDER_ICON
 export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
-const SUMMER_DOCK: DockLayout = [
-  { stack: 'day', items: [] },
-  { stack: 'base', items: ['relief'] },
-  { stack: 'hikes', items: ['national', 'regional', 'local', 'handicap'] },
-  { stack: 'trails', items: ['trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks'] },
-  { stack: 'mine', items: ['draw', 'my-hikes'] },
-  { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts', 'look-at'] },
-  { stack: 'places', items: ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'] },
-  { stack: 'stay', items: ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'] },
-]
+/** A built-in mode's dock: what it holds, each tile in its category's folder, the folders in the categories' order
+ *  (the hiking day and the base map always, the others when they hold something). names: a folder this mode names
+ *  (or pictures) otherwise. */
+export function categoryDock(items: TileCapability[], names: Partial<Record<CategoryId, { label?: string; icon?: FolderIcon }>> = {}): DockLayout {
+  return CATEGORIES.flatMap((c) => {
+    const held = TILE_ORDER.filter((i) => CATEGORY[i] === c && items.includes(i))
+    return held.length || isFixed(c) ? [{ stack: c, ...names[c], items: held }] : []
+  })
+}
 
-const WINTER_DOCK: DockLayout = [
-  { stack: 'day', items: [] },
-  { stack: 'base', items: ['relief'] },
-  { stack: 'hikes', label: 'Snow trails', items: ['snowshoe', 'winter'] },
-  { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife', 'parks'] },
-  { stack: 'services', items: ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams', 'huts', 'look-at'] },
-  { stack: 'mine', items: ['my-hikes'] },
-  { stack: 'places', items: ['mountainhuts', 'viewpoints', 'shelters'] },
-  { stack: 'stay', items: ['hotels', 'guesthouses', 'sights'] },
-]
+const SUMMER_DOCK = categoryDock([
+  'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'draw', 'my-hikes',
+  'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts', 'carsharing', 'bikerental',
+  'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
+])
+
+const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks']
+const WINTER_DOCK = categoryDock([
+  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts',
+  'viewpoints', 'shelters', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
+], { hikes: { label: 'Snow trails' }, trails: { label: 'Terrain' } })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
-const sportDock = (label: string, icon: GalleryIcon, routes: Capability[], services: Capability[], places: Capability[], stay: Capability[]): DockLayout => [
-  { stack: 'day', items: [] },
-  { stack: 'base', items: ['relief'] },
-  { stack: 'sport', label, icon, items: routes },
-  { stack: 'trails', label: 'Terrain', items: ['steep', 'wildlife', 'parks'] },
-  { stack: 'services', items: [...services] },
-  { stack: 'places', items: places },
-  { stack: 'stay', items: stay },
-]
-const SUMMER_SERVICES: Capability[] = ['weather', 'stops', 'lifts', 'carsharing', 'webcams']
-const WINTER_SERVICES: Capability[] = ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams']
+const sportDock = (label: string, icon: GalleryIcon, items: TileCapability[]): DockLayout =>
+  categoryDock(['relief', ...TERRAIN, ...items], { sport: { label, icon }, trails: { label: 'Terrain' } })
+const SUMMER_SERVICES: TileCapability[] = ['weather', 'stops', 'lifts', 'carsharing', 'webcams']
+const WINTER_SERVICES: TileCapability[] = ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams']
 const sportMode = (id: string, name: string, icon: GalleryIcon, route: OverlayCapability, dock: DockLayout, baseMap?: string): Mode => ({
   id, name, icon, dock, capabilities: withDock(dock, []), overlays: [route], ...(baseMap ? { baseMap } : {}),
 })
 const SPORT_MODES: Mode[] = [
   sportMode('cycling', 'Cycling', 'bike:blue', 'cycling',
-    sportDock('Cycling', 'bike:blue', ['cycling'], SUMMER_SERVICES, ['water', 'viewpoints', 'picnic'], ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
+    sportDock('Cycling', 'bike:blue', ['cycling', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
   sportMode('mtb', 'Mountain bike', 'bike:green', 'mtb',
-    sportDock('Mountain bike', 'bike:green', ['mtb'], SUMMER_SERVICES, ['mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters'], ['hotels', 'guesthouses', 'camping', 'bikerental', 'swimming'])),
+    sportDock('Mountain bike', 'bike:green', ['mtb', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming'])),
   sportMode('skating', 'Skating', 'wind:orange', 'skating',
-    sportDock('Skating', 'wind:orange', ['skating'], SUMMER_SERVICES, ['water', 'picnic'], ['hotels', 'guesthouses', 'camping', 'swimming', 'sights'])),
+    sportDock('Skating', 'wind:orange', ['skating', ...SUMMER_SERVICES, 'water', 'picnic', 'hotels', 'guesthouses', 'camping', 'swimming', 'sights'])),
   sportMode('xcski', 'Cross-country skiing', 'tree-pine:indigo', 'xcski',
-    sportDock('Cross-country skiing', 'tree-pine:indigo', ['xcski'], WINTER_SERVICES, ['mountainhuts', 'viewpoints'], ['hotels', 'guesthouses']), 'winter'),
+    sportDock('Cross-country skiing', 'tree-pine:indigo', ['xcski', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
   sportMode('sledging', 'Sledging', 'mountain-snow:brown', 'sledging',
-    sportDock('Sledging', 'mountain-snow:brown', ['sledging'], WINTER_SERVICES, ['mountainhuts', 'viewpoints'], ['hotels', 'guesthouses']), 'winter'),
+    sportDock('Sledging', 'mountain-snow:brown', ['sledging', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A mode's capabilities: what its dock holds, and the actions it allows */
@@ -177,9 +196,6 @@ export function saveMode(mode: Mode): void {
 // Editing a custom mode. Each edit returns a new mode, its capabilities worked out again from its folders (and the
 // action switches), so the dock and the capabilities never disagree.
 
-/** The actions with a switch of their own in the editor, not a tile in the dock */
-export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
-export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
 /** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike, Look at */
 export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => c !== 'relief' && !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
 
@@ -275,11 +291,12 @@ export function setAction(mode: Mode, action: SwitchAction, on: boolean): Mode {
 /** What no folder holds: off in this mode */
 export const offItems = (mode: Mode) => FOLDER_ITEMS.filter((c) => !mode.dock.some((s) => s.items.includes(c)))
 
-/** Where to put an item turned on again: its folder in summer (or winter), if this mode has it, else the first
- *  folder that can hold it; null when there is none */
+/** Where to put an item turned on again: its category's folder, if this mode has it, else the first folder that
+ *  can hold it; null when there is none */
 export function suggestFolder(mode: Mode, item: Capability): string | null {
-  const own = BUILT_IN.map((m) => m.dock.find((s) => s.items.includes(item))?.stack).find((id) => id && mode.dock.some((s) => s.stack === id))
-  return own ?? mode.dock.find((s) => !isFixed(s.stack))?.stack ?? null
+  const own = CATEGORY[item as TileCapability]
+  if (own && !isFixed(own) && mode.dock.some((s) => s.stack === own)) return own
+  return mode.dock.find((s) => !isFixed(s.stack))?.stack ?? null
 }
 
 /** A custom mode as read from storage, made safe: unknown capabilities dropped, each item in one folder only, the

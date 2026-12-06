@@ -7,7 +7,7 @@ deep links and data providers; these cover what only shows in the page.
 |---|---|
 | [01-search-and-filters.md](01-search-and-filters.md) | Search box, filter chips, results list, sort, Map area only |
 | [02-stage-panel.md](02-stage-panel.md) | A stage's panel: stats, profile, weather, connections, plan, photos, share |
-| [03-dock-and-layers.md](03-dock-and-layers.md) | The dock: hiking day, base map, hikes, trails, My Hikes, services, places, resize |
+| [03-dock-and-layers.md](03-dock-and-layers.md) | The dock: hiking day, base map, hikes, trails, My Hikes, weather & views, getting there, places, accommodation, resize |
 | [04-map-panels.md](04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
 | [05-my-hikes.md](05-my-hikes.md) | Drawing, saving, opening, editing, sharing, exporting and deleting My Hikes |
 | [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break, My Hikes import/export, Delete my data; About |

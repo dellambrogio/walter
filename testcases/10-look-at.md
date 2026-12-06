@@ -1,10 +1,10 @@
 # 10 Look at
 
-The view from a point (dock → Services → **Look at**): click where you'd stand, then what you look at; the map turns
+The view from a point (dock → Weather & views → **Look at**): click where you'd stand, then what you look at; the map turns
 to eye level there, with the names of the peaks that can be seen.
 
 ### LA-01 The tile
-1. Open Services in the dock, in Hiking; then in Winter hiking.
+1. Open Weather & views in the dock, in Hiking; then in Winter hiking.
 2. In a custom mode made before Look at existed, open the Modes editor.
 
 **Expected:** in both, **Look at** (an eye) is the last tile, after SAC huts; My Hikes is as before. The
@@ -14,7 +14,7 @@ older custom mode lists Look at under **Not in this mode**, and can add it to a 
 1. **Look at**. Click a stage line on the map.
 2. Zoom in and click about 100 m from that point; then click a point a few km away.
 
-**Expected:** the bar (top right) says "Click where you'd stand", with Cancel; the folder carries its dot ("Services:
+**Expected:** the bar (top right) says "Click where you'd stand", with Cancel; the folder carries its dot ("Weather & views:
 looking"). The first click puts a person marker there, and the stage's panel doesn't open; the bar says "Click what
 you look at". The close click is refused ("A little further: at least 200 m…"); the far one puts a target marker and
 the view opens.
