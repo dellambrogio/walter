@@ -76,3 +76,13 @@ and says "Deleted."
 weekday and the lunch break; a click outside doesn't close it, Escape, **×** and **Skip** do. 2: each choice
 works at once (station distances, the hiking day moves to the weekday) and Settings shows the same. 3: no
 Welcome again. 4: the stage opens without the Welcome; it comes on the next plain visit. 5: no Welcome.
+
+### SD-12 See the stored data
+**Needs:** a start station, a favourite and a saved hike.
+1. Settings → Your data → **Stored data: Show**.
+2. Open `walter.origin`.
+3. **Delete my data** (OK), then **Hide**.
+
+**Expected:** 1: Walter's localStorage keys (`walter.…`, no other app's) in order, each with its size, and
+the IndexedDB stores (`my-hikes`, `photos`, `cache`) with their entries and size. 2: the station as indented
+JSON. 3: the list updates (the station, the favourites and My Hikes gone); Hide folds it away.

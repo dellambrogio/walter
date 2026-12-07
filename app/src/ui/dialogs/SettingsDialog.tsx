@@ -3,6 +3,8 @@ import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
 import { clear, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import type { StoredEntry, StoredStore } from '../../storage/inspect'
+import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 import { DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
@@ -21,6 +23,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const file = useRef<HTMLInputElement>(null)
+  const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,6 +57,16 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
       setMessage((e as Error).message)
     }
   }
+  const showStored = async () => {
+    if (stored) return setStored(null)
+    const local = webStorageEntries()
+    setStored({ local, stores: [] })
+    try {
+      setStored({ local, stores: await indexedDbStores() })
+    } catch (e) {
+      setStored({ local, stores: (e as Error).message })
+    }
+  }
   const forget = async () => {
     if (!window.confirm('Delete My Hikes, your favourites, your settings, your own modes and cached photos from this browser?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
@@ -65,6 +78,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     setWeekday(null)
     onModesCleared()
     onMyHikesChanged()
+    if (stored) setStored({ local: webStorageEntries(), stores: await indexedDbStores().catch((e: Error) => e.message) })
     setMessage('Deleted.')
   }
 
@@ -115,6 +129,13 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
             </div>
           )}
           <div className="settings-row">
+            Stored data
+            <button aria-expanded={stored !== null} onClick={showStored}>
+              {stored ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          {stored && <StoredData local={stored.local} stores={stored.stores} />}
+          <div className="settings-row">
             Everything above
             <button className="danger" onClick={forget}>
               Delete my data
@@ -131,3 +152,44 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   )
 }
 
+
+/** What's kept in this browser: each localStorage key (opens to its value) and each IndexedDB store's size. */
+function StoredData({ local, stores }: { local: StoredEntry[]; stores: StoredStore[] | string }) {
+  return (
+    <div className="stored-data">
+      <h4>localStorage</h4>
+      {local.length ? (
+        <ul>
+          {local.map((e) => (
+            <li key={e.key}>
+              <details>
+                <summary>
+                  <code>{e.key}</code>
+                  <span>{formatBytes(e.bytes)}</span>
+                </summary>
+                <pre>{e.value}</pre>
+              </details>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="settings-hint">Nothing.</p>
+      )}
+      <h4>IndexedDB</h4>
+      {typeof stores === 'string' ? (
+        <p className="settings-hint">{stores}</p>
+      ) : (
+        <ul>
+          {stores.map((s) => (
+            <li key={s.name} className="stored-store">
+              <code>{s.name}</code>
+              <span>
+                {s.entries} {s.entries === 1 ? 'entry' : 'entries'}, {formatBytes(s.bytes)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -684,6 +684,16 @@ button.danger { color: var(--err); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: var(--fs-md); }
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .settings-message { margin-top: 10px; color: var(--fg-2); }
+/* Settings → Your data → Stored data: what's kept in this browser */
+.stored-data { font-size: var(--fs-sm); }
+.stored-data h4 { margin: 4px 0 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-2); }
+.stored-data ul { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--border); border-radius: 6px; max-height: 260px; overflow-y: auto; }
+.stored-data li + li { border-top: 1px solid var(--border); }
+.stored-data summary, .stored-store { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.stored-data summary { cursor: pointer; }
+.stored-data summary code, .stored-store code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stored-data summary span, .stored-store span { color: var(--muted); white-space: nowrap; }
+.stored-data pre { margin: 0; padding: 6px 8px; max-height: 180px; overflow: auto; font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-all; background: color-mix(in srgb, var(--fg) 5%, var(--panel)); }
 /* Welcome: a first visit's settings */
 .dialog.welcome > p { margin-top: 10px; }
 .dialog .welcome-later { margin-top: 12px; }
