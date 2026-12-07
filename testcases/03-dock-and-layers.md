@@ -179,7 +179,8 @@ Hikes). No folder named Services, nor two folders with the same kind of thing.
 mountains' east sides), the map warm orange around sunrise and sunset, blue at dusk and dark blue at night (no
 shading once the sun is down); the trails, labels and panels stay readable and clickable. In 3D the sky turns with
 it. At 10:00 in December the mountains cast their shadows north-west: Lauterbrunnen's valley floor and the north
-slopes in shadow, a soft-edged dark blue wash over the relief's shading; at 15:00 they fall north-east, longer. They
+slopes in shadow, a soft-edged dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey
+under the south shore's mountains, light blue where the sun reaches it); at 15:00 they fall north-east, longer. They
 come in a tile at a time within a second or two, follow the sun while Play runs, and fade out as the sun sets.
 **Daylight** puts the plain map back and the slider reads "any time". **Play** starts at sunrise (from wherever
 the slider was) and runs the light to sunset in about 10 s, then stops there and reads **▶ Play** again; **❚❚

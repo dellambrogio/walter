@@ -7,8 +7,8 @@ import type { MercatorHeightAt, TileKey } from '../../ui/lookat/terrain'
 
 /** The shadow tiles' own pixels a side: half the map tile's, scaled up by the map (shadows are soft anyway) */
 export const SHADOW_SIZE = 128
-export const SHADOW_RGB = [22, 30, 62] as const // a dark blue, multiplied by eye with the light's wash
-export const SHADOW_ALPHA = 0.42
+export const SHADOW_RGB = [14, 16, 24] as const // near black: a blue one vanished on the lakes, read as deeper water
+export const SHADOW_ALPHA = 0.5
 
 const EARTH_M = 40_075_017 // the equator: Mercator's unit square is this wide
 const CURVE = (1 - 0.13) / (2 * 6_371_000) // the ground's drop with the distance², refraction taken off
