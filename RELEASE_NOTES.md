@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.3.0 (7 Dec 2026)
+
 - **Ski trails and sledge runs you can find and open** (Snow sports): about 470 cross-country ski trails and
   110 sledge runs, whole trails rather than map pieces, each with its length, time, ascent or descent, steepest
   slope, difficulty, classic or skating, lit or not. Filter them with chips like the hikes (and by distance from
