@@ -75,3 +75,25 @@ def test_a_line_carries_the_trail_a_click_opens() -> None:
     )
     assert result["xcski"]["features"][0]["properties"] == {"trail": "r5"}
     assert result["sledging"]["features"][0]["properties"] == {}
+
+
+def test_closed_ways_and_routes_arent_on_the_map() -> None:
+    closed = way(1, **{"piste:type": "sled", "abandoned": "yes"})
+    shut = {
+        "type": "relation",
+        "id": 9,
+        "tags": {"route": "piste", "piste:type": "nordic", "name": "Loipe (Alter Verlauf bis 1969)"},
+        "members": [
+            {"type": "way", "ref": 2, "geometry": [{"lon": 8.0, "lat": 46.0}, {"lon": 8.01, "lat": 46.0}]}
+        ],
+    }
+    open_route = {
+        "type": "relation",
+        "id": 8,
+        "tags": {"route": "piste", "piste:type": "sled"},
+        "members": [
+            {"type": "way", "ref": 1, "geometry": [{"lon": 8.0, "lat": 46.1}, {"lon": 8.01, "lat": 46.1}]}
+        ],
+    }
+    lines = found(closed, shut, open_route)
+    assert lines == {}

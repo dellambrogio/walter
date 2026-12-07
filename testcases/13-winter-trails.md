@@ -62,3 +62,10 @@ and a trail replaces theirs.
 
 **Expected:** Hiking shows the stage filters and list as before (no trail chips); Snow sports the trail chips and
 list again, its filters as left.
+
+### WT-08 No closed trails (regression)
+1. In the list (Map area only unticked), search "rellerli", then "alter verlauf".
+2. Zoom to the Rellerli above Schönried (Saanenland), sledge runs on.
+
+**Expected:** nothing found for either (a closed sledge run and the Engadin marathon's old course before 2021); no
+sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.

@@ -185,3 +185,19 @@ def test_a_sledge_run_goes_downhill() -> None:
     x0 = t.pieces[0].xy[0][0]
     w.downhill(t, lambda x, y: 1000 + (x - x0) * 0.3)  # rising to the east
     assert t.path[0][0] > t.path[-1][0]  # starts in the east, at the top
+
+
+def test_closed_trails_arent_listed() -> None:
+    assert w.closed({"abandoned": "yes"}) and w.closed({"access": "no", "access:note": "closed"})
+    assert w.closed({"name": "(stillgelegt) Rodelbahn Testalp"}) and w.closed(
+        {"name": "Loipe Test (Alter Verlauf bis 1969)"}
+    )
+    assert not w.closed({"access": "no", "railway": "abandoned", "name": "Bahntrasse-Loipe"})
+    trails = found(
+        route(5, [(1, [(0, 0), (10, 0)])], name="Loipe Test (Alter Verlauf bis 1969)"),
+        way(2, [(0, 10), (10, 10)], "sled", abandoned="yes", name="Rodelbahn Testalp"),
+        route(6, [(3, [(0, 20), (10, 20)]), (4, [(10, 20), (20, 20)])], name="Loipe Neu"),
+        way(4, [(10, 20), (20, 20)], access="no", **{"access:note": "closed"}),
+    )
+    assert list(trails) == ["r6"]
+    assert [p.id for p in trails["r6"].pieces] == [3]  # its closed member left out

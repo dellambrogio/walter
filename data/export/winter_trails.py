@@ -32,6 +32,7 @@ import csv
 import io
 import json
 import math
+import re
 import sys
 import zipfile
 from collections import Counter, defaultdict
@@ -132,6 +133,22 @@ def piece(element: dict[str, Any], tags: Tags) -> Piece | None:
     return Piece(element.get("id") or element.get("ref") or 0, list(zip(xs, ys, strict=True)), lonlat, tags)
 
 
+_CLOSED_NAME = re.compile(r"stillgelegt|geschlossen|aufgehoben|ehemalig|alter verlauf", re.IGNORECASE)
+_CLOSED_NOTE = re.compile(r"closed|geschlossen|ferm[ée]|chiuso", re.IGNORECASE)
+
+
+def closed(tags: dict[str, str]) -> bool:
+    """A trail that's no more: tagged abandoned or disused, noted closed, or its name says so
+    (e.g. "(stillgelegt) Rodelbahn Rellerli", "Marathonloipe (Alter Verlauf bis 2021)")"""
+    gone = any(
+        tags.get(k) == "yes" or tags.get(f"{k}:piste") or tags.get(f"piste:{k}") == "yes"
+        for k in ("abandoned", "disused", "razed")
+    )
+    note = any(_CLOSED_NOTE.search(tags.get(k, "")) for k in ("access:note", "note", "piste:note"))
+    named = any(_CLOSED_NAME.search(tags.get(k, "")) for k in ("name", "piste:name"))
+    return gone or note or named
+
+
 def collect(answer: dict[str, Any]) -> tuple[dict[str, dict[int, Piece]], list[Route]]:
     """{kind: {way id: piece}} for the tagged ways, and the routes as (kind, tags, their pieces)"""
     ways: dict[str, dict[int, Piece]] = {k: {} for k in KINDS.values()}
@@ -139,7 +156,7 @@ def collect(answer: dict[str, Any]) -> tuple[dict[str, dict[int, Piece]], list[R
     for e in answer["elements"]:
         tags = e.get("tags") or {}
         kind = KINDS.get(tags.get("piste:type", ""))
-        if not kind:
+        if not kind or closed(tags):
             continue
         if e["type"] == "way" and (one := piece(e, tags)):
             ways[kind][one.id] = one
@@ -149,8 +166,14 @@ def collect(answer: dict[str, Any]) -> tuple[dict[str, dict[int, Piece]], list[R
                 if m.get("type") == "way" and m["ref"] not in by_ref and (member := piece(m, {})):
                     by_ref[m["ref"]] = member
             routes.append((kind, tags | {"_id": str(e["id"])}, list(by_ref.values())))
-    # a member that's also a tagged way of the same sport has its own tags
+    # a member that's also a tagged way of the same sport has its own tags; one closed is left out
+    gone = {
+        e["id"]
+        for e in answer["elements"]
+        if e["type"] == "way" and KINDS.get((e.get("tags") or {}).get("piste:type", "")) and closed(e["tags"])
+    }
     for kind, _, members in routes:
+        members[:] = [m for m in members if m.id not in gone]
         for member in members:
             if member.id in ways[kind]:
                 member.tags = ways[kind][member.id].tags

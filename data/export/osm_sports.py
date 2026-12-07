@@ -95,7 +95,7 @@ def feature(coords: list[list[float]], tags: Tags, kind: str, trail: str | None 
 
 def sports(answer: dict[str, Any], trails: Trails | None = None) -> dict[str, dict[str, Any]]:
     """{sport: FeatureCollection}: the ways with their own tags first, then the routes' other ways; each with
-    the trail it opens (winter_trails.py), if any"""
+    the trail it opens (winter_trails.py), if any; closed ones left out"""
     trails = trails or {}
     trail = lambda kind, way: trails.get((TRAIL_KINDS[kind], way))  # noqa: E731
     found: dict[str, list[dict[str, Any]]] = {kind: [] for kind in SPORTS}
@@ -104,6 +104,9 @@ def sports(answer: dict[str, Any], trails: Trails | None = None) -> dict[str, di
     for element in (e for e in elements if e.get("type") == "way"):
         tags = element.get("tags") or {}
         kind = sport(tags)
+        if kind and winter_trails.closed(tags):  # not on the map, nor as a route's member
+            seen.add((kind, element["id"]))
+            continue
         coords = line(element.get("geometry"))
         if kind and coords and (kind, element["id"]) not in seen:
             seen.add((kind, element["id"]))
@@ -111,7 +114,7 @@ def sports(answer: dict[str, Any], trails: Trails | None = None) -> dict[str, di
     for route in (e for e in elements if e.get("type") == "relation"):
         tags = route.get("tags") or {}
         kind = sport(tags)
-        if not kind:
+        if not kind or winter_trails.closed(tags):
             continue
         for member in route.get("members") or []:
             coords = line(member.get("geometry")) if member.get("type") == "way" else None

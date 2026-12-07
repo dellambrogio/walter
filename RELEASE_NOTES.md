@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **No closed trails:** sledge runs and ski trails that are closed or no longer used (e.g. an old course) are
+  left out of the list and the map.
+
 ## 0.3.0 (7 Dec 2026)
 
 - **Ski trails and sledge runs you can find and open** (Snow sports): about 470 cross-country ski trails and
