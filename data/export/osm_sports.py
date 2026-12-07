@@ -33,7 +33,7 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
   way["piste:type"~"^(nordic|sled)$"](area.ch);
   relation["route"="piste"]["piste:type"~"^(nordic|sled)$"](area.ch);
 );
-out geom tags;"""
+out geom;"""
 
 PISTES = {"nordic": "xcski", "sled": "sledging"}
 SPORTS = ("xcski", "sledging")
