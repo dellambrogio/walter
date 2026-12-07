@@ -200,3 +200,16 @@ between for the mix, credited © FOEN / WSL. Vegetation height colours what grow
 for bushes of a metre or two, greens for trees, dark teal for the tallest (the Sihlwald's old beeches, 30 m and
 more), nothing on open ground above the tree line; credited © FOEN / WSL. All three lie under the trails, the labels, the relief's light and the
 mountains' shadows. Winter hiking's Terrain has all three.
+
+### DL-23 Routes under the trees
+1. In Hiking, turn on **Vegetation height** and zoom to St. Moritz, zoom 13 (the stages round Lej da Staz and
+   Muottas da Schlarigna).
+2. Hide the local routes (the levels' filter), then turn on My Hikes with a hike through a wood; pan and zoom.
+3. Zoom out to 10; turn Vegetation height off.
+
+**Expected:** within a second of the map settling, the stages are dashed where they run under trees (5 m and
+taller) and solid in the open (meadows, above the tree line, a clearing longer than ~30 m), in their own colours;
+under the trees without the white casing. A stretch through a wood is dashed all along, also where two map tiles
+meet (regression: a piece of the line drawn solid over the dashes). Hidden levels and filtered-out stages stay
+hidden; My Hikes are dashed the same. Below zoom 11, and with Vegetation height off, the stages are drawn as
+always. Hovering and clicking the stages still work.

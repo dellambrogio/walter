@@ -83,6 +83,8 @@ export const LAYER_ORDER = [
   'stages-dashed',
   'selected-casing',
   'selected',
+  // With Vegetation height on, the stages and My Hikes drawn again, dashed under the trees (layers/canopy.ts)
+  'canopy',
   'stages-hit',
   // The route numbers on the stages, in a box of their level's colour
   'route-numbers',

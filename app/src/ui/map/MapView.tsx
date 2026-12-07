@@ -29,6 +29,7 @@ import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
 import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import { addShadows, setShadows } from '../../layers/shadow/shadows'
+import { addCanopy, setCanopy } from '../../layers/canopy'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 
@@ -230,6 +231,7 @@ export function MapView(props: Props) {
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
         drawing: () => drawingRef.current,
       })
+      addCanopy(ctx)
       addWeather(ctx)
       setReady(true)
     })
@@ -267,6 +269,7 @@ export function MapView(props: Props) {
     for (const l of styleLayers.current) show(l.id, l.base === vector || (l.base === LIGHT && l.label && !!base.keepLabels))
     for (const b of BASE_MAPS) if (b.tiles) show(`base-${b.id}`, b.id === base.id)
     showTileOverlays(map, layers.overlays)
+    setCanopy(map, layers.overlays.includes('vegetation'))
     showMyHikes(map, layers.overlays.includes('my-hikes'))
 
     // With relief: the relief goes under the base map, and the base map is half transparent over it
