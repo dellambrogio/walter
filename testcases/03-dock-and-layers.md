@@ -171,13 +171,17 @@ Hikes). No folder named Services, nor two folders with the same kind of thing.
    and the day's sunrise and sunset (☀↑ 07:57, ☀↓ 16:39 in early December).
 2. Drag the slider through the day: 12:00, then the sunset's time, then 21:00.
 3. Turn 3D on and drag again; then tap **Daylight**.
-4. Tap **▶ Play**; let it run; tap it again, then **Pause** halfway and drag the slider.
-5. Pick a day in June and open the calendar again.
+4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and set 10:00, then 15:00.
+5. Tap **▶ Play**; let it run; tap it again, then **Pause** halfway and drag the slider.
+6. Pick a day in June and open the calendar again.
 
 **Expected:** at noon the relief is shaded from the south, at 16:00 from the south-west (the shadows on the
 mountains' east sides), the map warm orange around sunrise and sunset, blue at dusk and dark blue at night (no
 shading once the sun is down); the trails, labels and panels stay readable and clickable. In 3D the sky turns with
-it. **Daylight** puts the plain map back and the slider reads "any time". **Play** starts at sunrise (from wherever
+it. At 10:00 in December the mountains cast their shadows north-west: Lauterbrunnen's valley floor and the north
+slopes in shadow, a soft-edged dark blue wash over the relief's shading; at 15:00 they fall north-east, longer. They
+come in a tile at a time within a second or two, follow the sun while Play runs, and fade out as the sun sets.
+**Daylight** puts the plain map back and the slider reads "any time". **Play** starts at sunrise (from wherever
 the slider was) and runs the light to sunset in about 10 s, then stops there and reads **▶ Play** again; **❚❚
 Pause** stops it where it is, and dragging the slider or Daylight stops it too. In June the sunrise and sunset move
 (about 05:30 and 21:25) and the slider's colours with them. Nothing is kept on reload.

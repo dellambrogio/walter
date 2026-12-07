@@ -28,6 +28,7 @@ import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
 import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
+import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 
@@ -202,6 +203,7 @@ export function MapView(props: Props) {
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
       addSunLight(ctx)
+      addShadows(ctx)
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
@@ -292,12 +294,14 @@ export function MapView(props: Props) {
     }
   }, [layers.terrain, ready])
 
-  // The light of the picked time: the relief shaded from the sun, and in 3D the sky's colours (the wash: below)
+  // The light of the picked time: the relief shaded from the sun, the mountains' shadows, and in 3D the sky's colours
+  // (the wash: below)
   const light = sun ? lightAt(sun.altitude) : null
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
     setSunShade(map, sun)
+    setShadows(map, sun, sun ? Math.min(1, Math.max(0, sun.altitude / 2)) : 0) // in as the sun clears the horizon
   }, [sun, ready])
   useEffect(() => {
     const map = mapRef.current
