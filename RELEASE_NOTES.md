@@ -1,0 +1,69 @@
+# Release notes
+
+What's new in Walter for the people using it, newest first. The version is `app/package.json`'s, shown in
+About; a new version that changes what this browser keeps also brings a store migration
+(`app/src/storage/migrations/`).
+
+## Unreleased
+
+- **Welcome on the first visit:** the start station, the departure time, the usual weekday and the lunch break,
+  each working at once; Skip to set them later in Settings.
+- **The light of an hour:** a time slider under the dock's calendar gives the map the sun of that time on the
+  hiking day: the relief lit from where the sun stands, warm at sunrise and sunset, dark at night, the sky's
+  colours in 3D. ▶ Play runs the day in about 10 s.
+- **The mountains' shadows** for that sun, over the valleys and the lakes.
+- **Sunrise and sunset in the Plan**, on the day's timeline.
+- **The forest on the map** (Hiking trails, and the other modes' Terrain): Forest, Tree types (conifers to
+  broadleaves) and Vegetation height.
+- **Fewer, fuller sport modes:** Cycling (cycling, mountain bike and skating routes) and Snow sports
+  (cross-country ski trails and sledge runs); a mode without hikes has no hike filters.
+- **More places:** hotels, guest houses, camping, bike rental, swimming and sights.
+- **Stage panel:** SchweizMobil ↗ and Tickets ↗ (each connection, the SBB logo) as clear buttons.
+- **One look for every panel:** the same text sizes and colours throughout.
+- **Settings → Your data → Stored data:** see what Walter keeps in this browser (its settings, one by one, and
+  the size of My Hikes, the photos and the downloaded data).
+- Fog and snow depth refreshed more often, when MeteoSwiss has a newer forecast.
+
+## 0.2.0 (6 Dec 2026)
+
+- **Fog:** the sea of fog for the hiking day from MeteoSwiss's model, today and tomorrow, following the slopes in
+  2D and a white surface the summits rise out of in 3D; an **Above fog** filter keeps the hikes that top it.
+- **Snow depth:** the snow measured at MeteoSwiss's stations, and the model's depth for the day under the
+  trails; a **Snow** filter by depth.
+- **Winter base map** (swisstopo's), and a winter trail's status today (open, closed, the resort's snow report).
+- **Look at:** click where you'd stand and what you look at, and the map flies down to eye level there.
+- **Favourites:** star a stage; starred ones stand out in the list and on the map, and a Favourites filter
+  shows only them.
+- **Add to calendar** from the Plan: the whole day as one event (Google Calendar, or a file for Outlook and Apple
+  Calendar).
+- **Toolbars** at the top of the stage and My Hikes panels: favourite, share, copy to My Hikes, add to calendar,
+  export GPX, edit.
+- **On a phone** the SBB links open the SBB Mobile app and the SchweizMobil links the SchweizMobil app.
+- **Guardian dogs** and **Swiss Parks** on the map.
+- **The dock in folders by category:** Weather & views, Getting there, Places, Accommodation. Your own modes are
+  rearranged the same way (their names, icons and layers kept).
+- **Length**, not Distance, for a hike's own length, so it isn't mixed up with the distance from the start
+  station.
+- A small spinning ring beside the dock while Walter waits for its own downloads.
+
+## 0.1.0 (4 Dec 2026)
+
+The first numbered version: About shows it with the build date.
+
+- **Every SchweizMobil hiking stage** on a map of Switzerland, in 2D and 3D, with the snowshoe and winter hiking
+  trails; search them by name and filter by length, time, ascent, fitness, technique, distance from your
+  start station, public transport and the weather.
+- **The stage panel:** the line, elevation profile, photos and description, a 7-day forecast, the connections
+  there and back from your start station (with SBB links), and a Plan of the day with the lunch break.
+- **The trip line:** the picked trains and buses drawn along the rails and roads.
+- **The dock:** the hiking day's calendar, base maps, hikes by level, the weather, hiking trails with the
+  cantons' closures and detours, public transport, lifts (a click opens their website or timetable), SAC and
+  other mountain huts, places along the way (water, viewpoints, picnic, shelters), car sharing (book a Mobility
+  car for the day) and webcams.
+- **My Hikes:** draw your own hike on the trails, or copy a SchweizMobil stage, save it in this browser, export
+  it as GPX, share it; export and import them all in Settings.
+- **Modes:** Summer and Winter, and your own, copied from either, with their own dock, folders, icons and colours.
+- **Settings:** start station and departure time, a usual hiking weekday, the lunch break; Delete my data.
+- **Links** to everything: the map view, the layers, the stage or route and the filters are in the address.
+- **On a phone:** a bottom sheet for the stage, a dock that fits small screens, the back gesture closes the
+  panel, and it can be added to the home screen.
