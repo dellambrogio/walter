@@ -16,6 +16,10 @@ export const LAYER_ORDER = [
   'base-aerial',
   // geo.admin.ch overlays (the relief moves under the base map while it's on: MapView.tsx)
   'overlay-relief',
+  // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows
+  'overlay-forest',
+  'overlay-trees',
+  'overlay-vegetation',
   // The relief shaded from the sun at the time picked under the calendar (layers/sunLight.ts)
   'sun-shade',
   // and the mountains' cast shadows (layers/shadow)

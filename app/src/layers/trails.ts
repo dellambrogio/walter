@@ -2,7 +2,8 @@
 // the trails themselves (swissTLM3D, yellow, red-white and blue-white as signposted), the closures and
 // detours the cantons report (WMS, the only one; a click asks what a closure is), slopes steeper than 30°,
 // the wildlife areas (rest zones and game reserves), the alps with livestock guardian dogs (summer) and the Swiss
-// Parks (parks of national importance and the Swiss National Park). The map draws them; only the closures' clicks are ours.
+// Parks (parks of national importance and the Swiss National Park), the forest (swissTLM3D), its tree types and
+// its height (FOEN's National Forest Inventory: conifers to broadleaves; how tall the trees and bushes are). The map draws them; only the closures' clicks are ours.
 
 import type maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
@@ -71,8 +72,39 @@ export const PARKS: Overlay = {
   attribution: '© FOEN',
 }
 
+// The forest as swisstopo's landscape model has it: a green wash, for where a walk goes through woods
+export const FOREST: Overlay = {
+  id: 'forest',
+  label: 'Forest',
+  tiles: wmts('ch.swisstopo.swisstlm3d-wald', 'png'),
+  minzoom: 8,
+  opacity: 0.4,
+}
+
+// The forest's mix of trees (National Forest Inventory, from aerial and satellite images): dark blue-green where it's
+// conifers, bright green where it's broadleaves, the shades between for the mix (the autumn colours, the shade)
+export const TREES: Overlay = {
+  id: 'trees',
+  label: 'Tree types',
+  tiles: wmts('ch.bafu.landesforstinventar-waldmischungsgrad', 'png'),
+  minzoom: 8,
+  opacity: 0.6,
+  attribution: '© FOEN / WSL',
+}
+
+// How tall the vegetation stands (National Forest Inventory, from aerial images' stereo): pale yellow for bushes of a
+// metre or two, greens for trees, dark teal for the tallest (40 to 65 m): open ground, scrub or high forest
+export const VEGETATION: Overlay = {
+  id: 'vegetation',
+  label: 'Vegetation height',
+  tiles: wmts('ch.bafu.landesforstinventar-vegetationshoehenmodell', 'png'),
+  minzoom: 8,
+  opacity: 0.6,
+  attribution: '© FOEN / WSL',
+}
+
 /** The overlays of the dock's Hiking trails group, in its order */
-export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS]
+export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
 
 export type ClosurePick = { closures: Closure[]; lon: number; lat: number }
 

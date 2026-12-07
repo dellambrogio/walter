@@ -1,6 +1,6 @@
 // The overlays the visitor can switch on over the base map, in the order of the layers widget, and their
 // saved choice. Each overlay is its own file here: map tiles (trails, closures, slopes, wildlife areas, guardian dogs, parks,
-// stops; cycling, mountain bike and skating routes) or our own data layers (My Hikes, lifts, car sharing, webcams, SAC
+// forest, tree types, vegetation height, stops; cycling, mountain bike and skating routes) or our own data layers (My Hikes, lifts, car sharing, webcams, SAC
 // huts, places, weather, fog, snow depth; ski trails and sledge runs). The stages are always on (stages.ts).
 
 import type maplibregl from 'maplibre-gl'

@@ -12,7 +12,7 @@ import { BASE_MAPS } from '../../basemap/basemaps'
 // What a mode can turn on or off
 export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
-  'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', // hiking trails
+  'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
   'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
@@ -49,7 +49,7 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   relief: 'base',
   national: 'hikes', regional: 'hikes', local: 'hikes', handicap: 'hikes', snowshoe: 'hikes', winter: 'hikes',
   cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
-  trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails',
+  trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
   weather: 'conditions', fog: 'conditions', snow: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
@@ -111,12 +111,12 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 }
 
 const SUMMER_DOCK = categoryDock([
-  'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'draw', 'my-hikes',
+  'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
   'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts', 'carsharing', 'bikerental',
   'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
-const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks']
+const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
   'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts',
   'viewpoints', 'shelters', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses',

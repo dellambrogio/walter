@@ -186,3 +186,17 @@ come in a tile at a time within a second or two, follow the sun while Play runs,
 the slider was) and runs the light to sunset in about 10 s, then stops there and reads **▶ Play** again; **❚❚
 Pause** stops it where it is, and dragging the slider or Daylight stops it too. In June the sunrise and sunset move
 (about 05:30 and 21:25) and the slider's colours with them. Nothing is kept on reload.
+
+### DL-22 Forest, tree types and vegetation height
+1. In Hiking, open **Hiking trails** and turn on **Forest**; zoom to the Sihlwald (south of Zurich), then to zoom 8.
+2. Turn Forest off and **Tree types** on; zoom to the Ticino (Locarno), then to the Engadine.
+3. Turn Tree types off and **Vegetation height** on, over the Sihlwald, then above the tree line (Engadine, 2300 m).
+4. Set a time under the calendar (10:00); then switch to Winter hiking.
+
+**Expected:** Forest is a see-through green wash over the woods (swissTLM3D), from zoom 8, credited © swisstopo.
+Tree types colours the forest by its mix: dark blue-green where it's conifers (the Engadine's larches and pines,
+most of the Alps), bright green where it's broadleaves (Ticino's chestnuts, the Sihlwald's beeches), the shades
+between for the mix, credited © FOEN / WSL. Vegetation height colours what grows by its height: pale yellow
+for bushes of a metre or two, greens for trees, dark teal for the tallest (the Sihlwald's old beeches, 30 m and
+more), nothing on open ground above the tree line; credited © FOEN / WSL. All three lie under the trails, the labels, the relief's light and the
+mountains' shadows. Winter hiking's Terrain has all three.
