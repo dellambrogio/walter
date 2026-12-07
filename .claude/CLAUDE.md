@@ -20,6 +20,12 @@
 
 ## TODO and planning notes
 
-- The TODO list is `.tmp/TODO.md`, next to the other private planning notes (`bugs.md`, `plan.md`). `.tmp/` is
-  gitignored: never put the TODO (or any planning note) at the repo root or anywhere else that gets committed.
-- Tick an item (`- [x]`) when it's done; keep the open ones at the top.
+- The TODO list is `.tmp/TODO.md`, next to the other private planning notes (`BUGS.md`; `FUTURE.md`, ideas for
+  later that aren't planned: one that gets planned moves to the TODO). `.tmp/` is gitignored: never put the
+  TODO (or any planning note) at the repo root or anywhere else that gets committed.
+- Items are grouped under lettered headings (`## A. Deploy and operations`) and numbered in their group
+  (`- [ ] A.1 …`), one item per line. A new item goes at the end of its group with the next number; numbers
+  aren't reused or shifted.
+- When an item is done, delete it from the TODO (no ticked items, no Done group) and add what it brings, in
+  words for the people using Walter, to the Unreleased section of `RELEASE_NOTES.md` (repo root). An item
+  with nothing for them to see (a refactor, a deploy fix, research) just goes.
