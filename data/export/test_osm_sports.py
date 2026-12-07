@@ -66,3 +66,12 @@ def test_lines_rounded_without_repeats() -> None:
         [{"lon": 8.1234567, "lat": 46.1}, {"lon": 8.1234568, "lat": 46.1}, {"lon": 8.2, "lat": 46.2}]
     )
     assert coords == [[8.12346, 46.1], [8.2, 46.2]]
+
+
+def test_a_line_carries_the_trail_a_click_opens() -> None:
+    result = osm_sports.sports(
+        {"elements": [way(1, **{"piste:type": "nordic"}), way(2, **{"piste:type": "sled"})]},
+        {("ski", 1): "r5"},
+    )
+    assert result["xcski"]["features"][0]["properties"] == {"trail": "r5"}
+    assert result["sledging"]["features"][0]["properties"] == {}

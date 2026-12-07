@@ -1,0 +1,204 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { TrailKind } from '../../data_providers/openstreetmap/api'
+import { formatHours } from '../shared/format'
+import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
+import { Chip, ChipIcon, GradeField, RangeField, SortIcon, type IconId } from './chips'
+import { rangeText } from './filters'
+import {
+  DEFAULT_TRAIL_FILTERS,
+  TRAIL_BOUNDS,
+  TRAIL_GRADES,
+  TRAIL_KINDS,
+  TRAIL_SORTS,
+  TRAIL_STYLES,
+  sortTrails,
+  type TrailFilters,
+  type TrailSort,
+} from './trailFilters'
+
+type Props = {
+  text: string // the search, shared with the hikes
+  onText: (text: string) => void
+  filters: TrailFilters
+  onChange: (filters: TrailFilters) => void
+  results: ListedTrail[] | null // null while loading: all trails matching the filters
+  listed: ListedTrail[] | null // what the list shows: `results`, or only those in the map view
+  inViewOnly: boolean
+  onInViewOnly: (value: boolean) => void
+  loadError: boolean
+  total: number
+  selectedId: string | null
+  onSelect: (id: string) => void
+  onHover: (id: string | null) => void
+  originName: string | null // start station, for labels
+}
+
+type ChipId = 'km' | 'time' | 'ascent' | 'descent' | 'difficulty' | 'style' | 'station'
+
+const km = (v: number) => `${v} km`
+const m = (v: number) => `${v.toLocaleString('de-CH')} m`
+const picked = <T,>(list: T[], all: T[]) => (list.length === all.length ? null : list.length ? list.join(', ') : 'none')
+
+const CHIPS: { id: ChipId; label: string; value: (f: TrailFilters) => string | null }[] = [
+  { id: 'km', label: 'Length', value: (f) => rangeText(TRAIL_BOUNDS.km, f.km, km) },
+  { id: 'time', label: 'Time', value: (f) => rangeText(TRAIL_BOUNDS.time, f.time, formatHours)?.replace(/^/, 'Time ') ?? null },
+  { id: 'ascent', label: 'Ascent', value: (f) => rangeText(TRAIL_BOUNDS.ascent, f.ascent, m)?.replace(/^/, '↑ ') ?? null },
+  { id: 'descent', label: 'Descent', value: (f) => rangeText(TRAIL_BOUNDS.descent, f.descent, m)?.replace(/^/, '↓ ') ?? null },
+  { id: 'difficulty', label: 'Difficulty', value: (f) => picked(f.difficulty, TRAIL_GRADES) },
+  { id: 'style', label: 'Style', value: (f) => picked(f.style, TRAIL_STYLES) },
+  { id: 'station', label: 'From station', value: (f) => rangeText(TRAIL_BOUNDS.station, f.station, km) },
+]
+const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'ascent', descent: 'descent', difficulty: 'difficulty', style: 'style', station: 'station' }
+
+/** The ski trails' and sledge runs' search, filter chips and results list (a mode that lists trails, e.g. Snow sports) */
+export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName }: Props) {
+  const [visible, setVisible] = useState(false) // the results drawer
+  const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
+  const [sort, setSort] = useState<TrailSort>('name')
+  const rowRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!chip) return
+    const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setChip(null)
+      e.stopImmediatePropagation()
+    }
+    document.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [chip])
+  const set = <K extends keyof TrailFilters>(key: K, value: TrailFilters[K]) => onChange({ ...filters, [key]: value })
+  const sorted = useMemo(() => (listed ? sortTrails(listed, sort) : []), [listed, sort])
+
+  const ski = filters.kinds.includes('ski')
+  const sledge = filters.kinds.includes('sledge')
+  const chips = CHIPS.filter((c) => (c.id !== 'station' || !!originName) && (c.id !== 'ascent' || ski) && (c.id !== 'descent' || sledge) && (c.id !== 'style' || ski))
+  const active = chips.some((c) => c.value(filters)) || filters.lit || filters.kinds.length !== TRAIL_KINDS.length
+  const clear = () => {
+    onChange(DEFAULT_TRAIL_FILTERS)
+    setChip(null)
+  }
+  // Ski trails or sledge runs: a click shows only that kind, a second click both again
+  const pickKind = (k: TrailKind) => set('kinds', filters.kinds.length === 1 && filters.kinds[0] === k ? TRAIL_KINDS : [k])
+  const count = loadError
+    ? 'Could not load the trails'
+    : results
+      ? inViewOnly && listed
+        ? `${listed.length.toLocaleString('de-CH')}/${results.length.toLocaleString('de-CH')}`
+        : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} trails`
+      : '…'
+  const close = () => {
+    // on a phone (either way up) the trail panel leaves little map: close the list (and the keyboard) so the trail shows
+    if (matchMedia('(max-width: 720px), (max-height: 500px)').matches) {
+      setVisible(false)
+      ;(document.activeElement as HTMLElement | null)?.blur()
+    }
+  }
+
+  return (
+    <div className="sidebar">
+      <div className="search-bar">
+        <button className="brand-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
+          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
+          <span className="brand-icon" aria-hidden="true">{visible ? '‹' : '☰'}</span>
+          Walter
+        </button>
+        <input className="search" type="search" placeholder="Search ski trails and sledge runs" aria-label="Search ski trails and sledge runs" enterKeyHint="search"
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          value={text} onFocus={() => setVisible(true)} onChange={(e) => { onText(e.target.value); setVisible(true) }} />
+      </div>
+
+      <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+        {TRAIL_KINDS.map((k) => (
+          <button key={k} className="filter-chip" aria-pressed={filters.kinds.length === 1 && filters.kinds[0] === k}
+            title={`Only the ${k === 'ski' ? 'cross-country ski trails' : 'sledge runs'}`} onClick={() => pickKind(k)}>
+            <ChipIcon id={k} />
+            {k === 'ski' ? 'Ski trails' : 'Sledge runs'}
+          </button>
+        ))}
+        {chips.map((c) => {
+          const from = c.id === 'station' && originName ? ` from ${originName}` : ''
+          const value = c.value(filters)
+          const label = c.id === 'difficulty' || c.id === 'style' ? (value ? `${c.label}: ${value}` : c.label) : value ? `${value}${from}` : c.id === 'station' ? `Distance${from}` : c.label
+          return (
+            <div key={c.id} className="filter-chip-wrap">
+              <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} onClick={() => setChip(chip === c.id ? null : c.id)}>
+                <ChipIcon id={CHIP_ICON[c.id]} />
+                {label} <span className="filter-chip-caret" aria-hidden="true">▾</span>
+              </button>
+              {chip === c.id && (
+                <div className="filter-popover" role="dialog" aria-label={c.label}>
+                  {c.id === 'km' && <RangeField label="Length" bounds={TRAIL_BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={km} />}
+                  {c.id === 'time' && <RangeField label="Time (skiing; a sledge run's walk up and ride down)" bounds={TRAIL_BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
+                  {c.id === 'ascent' && <RangeField label="Ascent (ski trails)" bounds={TRAIL_BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={m} />}
+                  {c.id === 'descent' && <RangeField label="Descent (sledge runs)" bounds={TRAIL_BOUNDS.descent} value={filters.descent} onChange={(v) => set('descent', v)} format={m} />}
+                  {c.id === 'station' && (
+                    <RangeField label={`Distance from ${originName ?? 'the start station'}`} bounds={TRAIL_BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={km} />
+                  )}
+                  {c.id === 'difficulty' && <GradeField label="Difficulty" value={filters.difficulty} options={TRAIL_GRADES} onChange={(v) => set('difficulty', v)} />}
+                  {c.id === 'style' && <GradeField label="Groomed for" value={filters.style} options={TRAIL_STYLES} onChange={(v) => set('style', v)} />}
+                </div>
+              )}
+            </div>
+          )
+        })}
+        <Chip pressed={filters.lit} onClick={() => set('lit', !filters.lit)} title="Only the trails lit in the evening">
+          <ChipIcon id="lit" />
+          Lit
+        </Chip>
+        {active && (
+          <button className="filter-clear" onClick={clear}>
+            Clear
+          </button>
+        )}
+      </div>
+
+      <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
+        <section className="card results" aria-label="Results">
+          <div className="results-head">
+            <label className="sort">
+              <SortIcon />
+              <select value={sort} onChange={(e) => setSort(e.target.value as TrailSort)} aria-label="Sort by">
+                {TRAIL_SORTS.filter((s) => s.id !== 'station_km' || !!originName).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.id === 'station_km' && originName ? `Distance from ${originName}` : s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="in-view">
+              <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
+              Map area only
+            </label>
+            <p className="muted">{count}</p>
+          </div>
+          {results?.length === 0 && <p className="muted empty">No trails match. Try widening a filter.</p>}
+          {!!results?.length && listed?.length === 0 && <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>}
+          <ol onMouseLeave={() => onHover(null)}>
+            {sorted.map((t) => (
+              <li key={t.id}>
+                <button className={t.id === selectedId ? 'selected' : undefined}
+                  onClick={() => {
+                    onSelect(t.id)
+                    close()
+                  }}
+                  onMouseEnter={() => onHover(t.id)} onFocus={() => onHover(t.id)}>
+                  <span className="swatch" style={{ background: TRAIL_COLOR[t.kind] }} />
+                  <span className="result-text">
+                    <strong>{t.name}</strong>
+                    <span className="muted">{trailFacts(t)}</span>
+                    <span className="muted">{trailTraits(t)}{t.station_km !== null && ` · ${Math.round(t.station_km)} km away`}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </div>
+  )
+}

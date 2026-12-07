@@ -6,6 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Ski trails and sledge runs you can find and open** (Snow sports): about 470 cross-country ski trails and
+  110 sledge runs, whole trails rather than map pieces, each with its length, time, ascent or descent, steepest
+  slope, difficulty, classic or skating, lit or not. Filter them with chips like the hikes (and by distance from
+  your station), list them, and open one for its elevation profile, weather, connections and day plan. More of
+  them on the map too: 222 km more ski trails and 168 km more sledge runs.
 - **Welcome on the first visit:** the start station, the departure time, the usual weekday and the lunch break,
   each working at once; Skip to set them later in Settings.
 - **The light of an hour:** a time slider under the dock's calendar gives the map the sun of that time on the

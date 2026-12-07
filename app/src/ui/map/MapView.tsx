@@ -16,10 +16,10 @@ import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSh
 import { addWebcams, setWebcams, showWebcams } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
-import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind } from '../../data_providers/openstreetmap/api'
+import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
-import { addSports, setSports, showSports, SPORT_LINES } from '../../layers/sports'
+import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
@@ -86,6 +86,16 @@ type Props = {
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
+  trails: MapTrails // the listed ski trails and sledge runs (a mode that lists trails)
+}
+
+/** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed), the
+ *  one picked or hovered in the list (outlined), and what a click on one does */
+export type MapTrails = {
+  rows: ReadonlyMap<string, TrailRow> | null
+  kept: string[] | null
+  outline: Pick<TrailDetail, 'geometry'> | null
+  onTrail: (id: string) => void
 }
 
 
@@ -214,7 +224,7 @@ export function MapView(props: Props) {
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
-      addSports(ctx)
+      addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id) })
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
@@ -503,6 +513,17 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready && winterNumbers) setWinterNumbers(map, winterNumbers)
   }, [winterNumbers, ready])
+
+  const { kept: trailsKept, outline: trailOutline } = props.trails
+  const keptKey = trailsKept?.join(',') ?? null
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) fadeTrails(map, keptKey === null ? null : keptKey ? keptKey.split(',') : [])
+  }, [keptKey, ready])
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) pickTrail(map, trailOutline)
+  }, [trailOutline, ready])
 
   const sportsOn = SPORT_LINES.filter((s) => layers.overlays.includes(s.id)).map((s) => s.id).join(',')
   useEffect(() => {

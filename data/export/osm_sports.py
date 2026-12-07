@@ -8,7 +8,8 @@ tiles are its private API, in the Swiss grid: these come from OpenStreetMap inst
 has no canoe routes in Switzerland and only a few dozen rivers tagged for canoes, Dec 2026.) Asked at build
 time, like the places; the answer is kept in data/raw/osm/sports.json and used when Overpass fails.
 
-Writes sports/{sport}.geojson, lines with {name?, detail?} (empty ones left out):
+Writes sports/{sport}.geojson, lines with {name?, detail?, trail?} (empty ones left out; trail: the id of the
+trail a click opens, winter_trails.py, which this also writes):
 - xcski     cross-country ski trails (piste:type=nordic): ways, and the ways of piste routes; detail: the
             grooming (classic, skating) and the difficulty
 - sledging  sledge runs (piste:type=sled), the same way
@@ -23,6 +24,9 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).parent))
+import winter_trails  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/osm/sports.json"
 SERVERS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")
@@ -36,6 +40,7 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
 out geom;"""
 
 PISTES = {"nordic": "xcski", "sled": "sledging"}
+TRAIL_KINDS = {"xcski": "ski", "sledging": "sledge"}  # winter_trails.py's names
 SPORTS = ("xcski", "sledging")
 GROOMING = {
     "classic": "classic",
@@ -52,6 +57,7 @@ DIFFICULTY = {
 }
 
 Tags = dict[str, str]
+Trails = dict[tuple[str, int], str]  # (winter_trails.py's kind, way id): the trail a click on it opens
 
 
 def sport(tags: Tags) -> str | None:
@@ -78,8 +84,8 @@ def line(geometry: list[dict[str, float]] | None) -> list[list[float]] | None:
     return deduped if len(deduped) >= 2 else None
 
 
-def feature(coords: list[list[float]], tags: Tags, kind: str) -> dict[str, Any]:
-    properties = {"name": name(tags), "detail": detail(tags, kind)}
+def feature(coords: list[list[float]], tags: Tags, kind: str, trail: str | None = None) -> dict[str, Any]:
+    properties = {"name": name(tags), "detail": detail(tags, kind), "trail": trail}
     return {
         "type": "Feature",
         "geometry": {"type": "LineString", "coordinates": coords},
@@ -87,8 +93,11 @@ def feature(coords: list[list[float]], tags: Tags, kind: str) -> dict[str, Any]:
     }
 
 
-def sports(answer: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """{sport: FeatureCollection}: the ways with their own tags first, then the routes' other ways"""
+def sports(answer: dict[str, Any], trails: Trails | None = None) -> dict[str, dict[str, Any]]:
+    """{sport: FeatureCollection}: the ways with their own tags first, then the routes' other ways; each with
+    the trail it opens (winter_trails.py), if any"""
+    trails = trails or {}
+    trail = lambda kind, way: trails.get((TRAIL_KINDS[kind], way))  # noqa: E731
     found: dict[str, list[dict[str, Any]]] = {kind: [] for kind in SPORTS}
     seen: set[tuple[str, int]] = set()  # (sport, way id)
     elements = answer["elements"]
@@ -98,7 +107,7 @@ def sports(answer: dict[str, Any]) -> dict[str, dict[str, Any]]:
         coords = line(element.get("geometry"))
         if kind and coords and (kind, element["id"]) not in seen:
             seen.add((kind, element["id"]))
-            found[kind].append(feature(coords, tags, kind))
+            found[kind].append(feature(coords, tags, kind, trail(kind, element["id"])))
     for route in (e for e in elements if e.get("type") == "relation"):
         tags = route.get("tags") or {}
         kind = sport(tags)
@@ -108,7 +117,7 @@ def sports(answer: dict[str, Any]) -> dict[str, dict[str, Any]]:
             coords = line(member.get("geometry")) if member.get("type") == "way" else None
             if coords and (kind, member["ref"]) not in seen:
                 seen.add((kind, member["ref"]))
-                found[kind].append(feature(coords, tags, kind))
+                found[kind].append(feature(coords, tags, kind, trail(kind, member["ref"])))
     return {kind: {"type": "FeatureCollection", "features": features} for kind, features in found.items()}
 
 
@@ -127,7 +136,8 @@ def fetch() -> dict[str, Any]:
 
 
 def write(out: Path) -> None:
-    """Write out/sports/{sport}.geojson, from Overpass or, when it fails, its last answer"""
+    """Write out/sports/{sport}.geojson and the trails (winter_trails.py), from Overpass or, when it fails,
+    its last answer"""
     try:
         answer = fetch()
         RAW.parent.mkdir(parents=True, exist_ok=True)
@@ -137,10 +147,11 @@ def write(out: Path) -> None:
             raise
         print(f"Sports: Overpass failed, using {RAW.relative_to(ROOT)}", file=sys.stderr)
         answer = json.loads(RAW.read_text(encoding="utf-8"))
+    trails = winter_trails.write(out, answer)
     folder = out / "sports"
     folder.mkdir(parents=True, exist_ok=True)
     counts = []
-    for kind, collection in sports(answer).items():
+    for kind, collection in sports(answer, trails).items():
         text = json.dumps(collection, ensure_ascii=False, separators=(",", ":"))
         (folder / f"{kind}.geojson").write_text(text, encoding="utf-8")
         counts.append(f"{len(collection['features'])} {kind}")

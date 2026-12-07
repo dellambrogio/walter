@@ -2,7 +2,7 @@
 // (see README.md)
 
 import { getJson } from '../bundle'
-import type { HutCollection, Peak, PlaceCollection, PlaceKind, SportCollection, SportKind } from './types'
+import type { HutCollection, Peak, PlaceCollection, PlaceKind, SportCollection, SportKind, TrailDetail, TrailRow } from './types'
 
 export type * from './types'
 
@@ -20,3 +20,10 @@ export const fetchPeaks = (signal?: AbortSignal): Promise<Peak[]> => getJson<Pea
 /** One sport's ways: the cross-country ski trails (~4,800 pieces, ~2.5 MB) or the sledge runs (~600) */
 export const fetchSports = (kind: SportKind, signal?: AbortSignal): Promise<SportCollection> =>
   getJson<SportCollection>(`sports/${kind}.geojson`, signal)
+
+/** The ski trails and sledge runs as whole trails, one row each (~580, for the list, the filters and the map) */
+export const fetchTrailRows = (signal?: AbortSignal): Promise<TrailRow[]> => getJson<TrailRow[]>('winter_trails.json', signal)
+
+/** One trail in full, for its panel */
+export const fetchTrail = (id: string, signal?: AbortSignal): Promise<TrailDetail> =>
+  getJson<TrailDetail>(`winter_trails/${encodeURIComponent(id)}.json`, signal)

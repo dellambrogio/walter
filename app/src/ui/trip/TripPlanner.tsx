@@ -25,7 +25,7 @@ function nextSaturday(): string {
 }
 
 /** What the day is planned around: a SchweizMobil stage or one of My Hikes */
-export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number; name?: string } // name: one of My Hikes'
+export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number; name?: string; activity?: string } // name: one of My Hikes'; activity: Hiking unless said
 export type FetchConnections = (date: string, pauseMin: number, backAfter: string | null, signal: AbortSignal) => Promise<Connections>
 
 type Props = {
@@ -169,7 +169,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
                 start: hikeStart,
                 end: hikeEnd,
                 lunch: lunch ? { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch } : null, // halfway
-                title: `Hiking ${hike.from_name} → ${hike.to_name}`,
+                title: `${hike.activity ?? 'Hiking'} ${hike.from_name} → ${hike.to_name}`,
                 detail: formatHours(hike.time_h),
               }}
               readyAt={hikeEnd + endWalk}

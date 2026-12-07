@@ -22,6 +22,11 @@ import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera
 import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
 import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
+import { writeTrailParams } from './search/trailFilters'
+import { TrailFilterPanel } from './search/TrailFilterPanel'
+import { TrailPanel } from './trails/TrailPanel'
+import { dayEnds } from './trails/trailText'
+import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
 import { FogNote } from './map/FogNote'
 import { FEATURES } from './shared/features'
@@ -157,6 +162,29 @@ function App() {
   const canMyHikes = FEATURES.myHikes && isOn(mode, 'my-hikes')
   // A mode with no level and no My Hikes (the other sports) lists nothing: no filters there
   const listsHikes = canMyHikes || LEVELS.some((l) => isOn(mode, l.id))
+  // A mode with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
+  const listsTrails = !listsHikes && (isOn(mode, 'xcski') || isOn(mode, 'sledging'))
+  const trailKinds = ([['xcski', 'ski'], ['sledging', 'sledge']] as const).filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
+  const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus })
+  const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
+  const trailId = trails.selectedId
+  const closeTrail = trails.close
+  // A trail opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
+  const [trailFor, setTrailFor] = useState(trailId)
+  if (trailId !== trailFor) {
+    setTrailFor(trailId)
+    if (trailId) {
+      setSelected(null)
+      setRouteShown(null)
+      setWebcam(null)
+      setPlace(null)
+      setClosure(null)
+    }
+  }
+  const otherPanel = !!selected || !!webcam || !!place || !!closure || !!draft
+  useEffect(() => {
+    if (otherPanel) closeTrail()
+  }, [otherPanel, closeTrail])
   const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
   const changeLayers = (choice: LayerChoice, inMode = mode) => {
     setLayers(choice)
@@ -412,33 +440,38 @@ function App() {
   // an open panel has a history entry of its own, dropped again when the panel is closed in the page.
   // Declared before the URL effect below, so the stage goes into the panel's entry and not the one before it.
   // (The back is a tick late, so an effect run again straight away, as StrictMode does, can call it off.)
-  const panelOpen = !!selected
+  const panelOpen = !!selected || !!trailId
   const pendingBack = useRef<number | undefined>(undefined)
   useEffect(() => {
     if (!panelOpen) return
     window.clearTimeout(pendingBack.current)
     if (!window.history.state?.panel) window.history.pushState({ panel: true }, '', window.location.href)
-    const onBack = () => setSelected(null)
+    const onBack = () => {
+      setSelected(null)
+      closeTrail()
+    }
     window.addEventListener('popstate', onBack)
     return () => {
       window.removeEventListener('popstate', onBack)
       pendingBack.current = window.setTimeout(() => window.history.state?.panel && window.history.back()) // closed in the page
     }
-  }, [panelOpen])
+  }, [panelOpen, closeTrail])
 
   const url = useRef('')
   useEffect(() => {
     const params = new URLSearchParams()
     if (selected) params.set('stage', selected.id)
+    if (trailId) params.set('trail', trailId)
     if (routeShown) params.set('route', routeShown)
     writeParams(filters, params)
+    if (listsTrails) writeTrailParams(trails.filters, params)
     if (camera) writeCamera(camera, params)
     writeLayers(layers, params)
     params.set('mode', mode.id)
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(window.history.state, '', url.current)
-  }, [selected, routeShown, filters, camera, layers, mode])
+  }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, mode])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones
   useEffect(() => {
     const rewrite = () => window.history.replaceState(window.history.state, '', url.current)
@@ -610,10 +643,14 @@ function App() {
       stop?.lon != null && stop.lat != null ? [{ name: stop.name, stop: [stop.lon, stop.lat], trail: [lon, lat] }] : []
     // The open stage's (My Hikes' panel, when open, hides the stage's)
     if (!draft && current && stageStops?.for === current.id) return [...walk(stageStops.stops.start, current.start), ...walk(stageStops.stops.end, current.end)]
+    if (!draft && trails.trail && trailStops) {
+      const [start, end] = dayEnds(trails.trail)
+      return [...walk(trailStops.start_stop, start), ...(trailStops.end_stop?.name === trailStops.start_stop?.name ? [] : walk(trailStops.end_stop, end))]
+    }
     const line = draftRoute?.geometry.coordinates
     if (!planStops || !line?.length) return []
     return [...walk(planStops.start_stop, line[0]), ...walk(planStops.end_stop, line[line.length - 1])]
-  }, [planStops, draftRoute, draft, current, stageStops])
+  }, [planStops, draftRoute, draft, current, stageStops, trails.trail, trailStops])
   // A stop's button in the stage panel: the map shows the stop and the trail end it serves
   const focusStop = ([slon, slat]: LonLat, [tlon, tlat]: LonLat) => {
     const pad = 0.002 // ~200 m, so the two aren't on the map's edge
@@ -657,7 +694,8 @@ function App() {
   const close = useCallback(() => {
     setSelected(null)
     setRouteShown(null)
-  }, [])
+    closeTrail()
+  }, [closeTrail])
   const map = useRef<maplibregl.Map | null>(null)
 
   // The draft's automatic name, again whenever its ends move: used until a name is typed (and again once it's left empty)
@@ -763,31 +801,51 @@ function App() {
         onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
         tripTrack={tripTrack}
+        trails={trails.map}
       />
       {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={filters.wxDay} hour={fogShown} />}
       <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
-      <FilterPanel
-        filters={filters}
-        onChange={setFilters}
-        results={results}
-        listed={listed}
-        inViewOnly={inViewOnly}
-        onInViewOnly={setInViewOnly}
-        loadError={stagesError}
-        total={stages?.length ?? 0}
-        selectedId={selected?.id ?? null}
-        onSelect={selectAndFly}
-        onHover={setHighlightId}
-        originName={origin?.name ?? null}
-        weather={weather}
-        weatherOn={showWeather}
-        fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
-        snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
-        myHikes={listedMyHikes}
-        onOpenMyHike={openMyHike}
-        favourites={favourites}
-        lists={listsHikes}
-      />
+      {listsTrails ? (
+        <TrailFilterPanel
+          text={filters.text}
+          onText={(text) => setFilters({ ...filters, text })}
+          filters={trails.filters}
+          onChange={trails.setFilters}
+          results={trails.results}
+          listed={trails.listed}
+          inViewOnly={inViewOnly}
+          onInViewOnly={setInViewOnly}
+          loadError={trails.loadError}
+          total={trails.total}
+          selectedId={trailId}
+          onSelect={(id) => leaveDraft() && trails.open(id, true)}
+          onHover={trails.setHovered}
+          originName={origin?.name ?? null}
+        />
+      ) : (
+        <FilterPanel
+          filters={filters}
+          onChange={setFilters}
+          results={results}
+          listed={listed}
+          inViewOnly={inViewOnly}
+          onInViewOnly={setInViewOnly}
+          loadError={stagesError}
+          total={stages?.length ?? 0}
+          selectedId={selected?.id ?? null}
+          onSelect={selectAndFly}
+          onHover={setHighlightId}
+          originName={origin?.name ?? null}
+          weather={weather}
+          weatherOn={showWeather}
+          fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
+          snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
+          myHikes={listedMyHikes}
+          onOpenMyHike={openMyHike}
+          favourites={favourites}
+          lists={listsHikes}
+        />
+      )}
       {draft && (
         <MyHikesPanel
           draft={draft}
@@ -837,6 +895,21 @@ function App() {
           photos={FEATURES.photos && isOn(mode, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
+        />
+      )}
+      {trailId && !draft && (
+        <TrailPanel
+          key={trailId}
+          trail={trails.trail}
+          loading={trails.loading}
+          error={trails.error}
+          originName={origin?.name ?? null}
+          wxDay={filters.wxDay}
+          onClose={closeTrail}
+          onSettings={() => setSettingsOpen(true)}
+          onProfilePoint={setProfilePoint}
+          onConnections={setTrailStops}
+          onTrack={setTripTrack}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}

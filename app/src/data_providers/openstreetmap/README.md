@@ -23,6 +23,14 @@ ways themselves and the ways of their piste routes. geo.admin.ch has no open dat
 sledging routes (only cycling, mountain bike and skating, which the app shows as map tiles). The ski trails are
 the largest file (~4,800 pieces, ~2.5 MB, ~600 kB compressed), loaded when their layer is first switched on.
 
+**Ski trails and sledge runs as whole trails**, for Snow sports' list, filters and trail panel
+(`data/export/winter_trails.py`): OSM's piste routes as they are, and the other pieces joined where they touch
+(see that file for the rules: names, line or network, facts by most length, time), with heights from swisstopo's
+swissALTI3D (`data/export/swissalti.py`: lowest and highest point, a line's ascent, descent, slopes and profile).
+`winter_trails.json` has one row per trail (~580, loaded with the mode), `winter_trails/<id>.json` one trail in
+full (its line or pieces, profile, website, the nearest station), loaded when its panel opens; each line in
+`sports/` carries the id of the trail a click on it opens (the shortest it's in).
+
 **Peaks** for Look at's labels, the same way (`data/export/osm_peaks.py`): every `natural=peak` with a name and
 a height in Switzerland and a band around it (longitude 5.0–11.6, latitude 45.2–48.2: Mont Blanc, Aosta, the
 Grisons' and Tyrol's Alps, the Black Forest), a peak mapped twice once. They come as `peaks.json`, compact rows
@@ -34,7 +42,8 @@ Grisons' and Tyrol's Alps, the Black Forest), a peak mapped twice once. They com
 - `PlaceKind`, `PlaceCollection` / `PlaceFeature` / `PlaceProperties`: the places
 - `Peak`: one peak's row
 - `SportKind`, `SportCollection` / `SportFeature`: the ski trails and sledge runs as GeoJSON lines
+- `TrailKind`, `TrailRow`, `TrailDetail` (and `TrailStyle`, `TrailGrade`, `TrailShape`): the whole trails
 
 ## Files
 
-- `api.ts`: `fetchSacHuts`, `fetchPlaces`, `fetchPeaks`, `fetchSports`
+- `api.ts`: `fetchSacHuts`, `fetchPlaces`, `fetchPeaks`, `fetchSports`, `fetchTrailRows`, `fetchTrail`

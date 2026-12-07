@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatHours } from '../shared/format'
 import type { Grade, StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
-import { BOUNDS, DEFAULT_FILTERS, GRADES, type Filters, type Range } from './filters'
+import { BOUNDS, DEFAULT_FILTERS, GRADES, rangeText, type Filters } from './filters'
 import { levelColor } from '../shared/levels'
 import { CONDITIONS, dayFor, summary, type Condition } from '../../data_providers/meteoswiss/weather'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { StarIcon } from '../shared/StarIcon'
+import { ChipIcon, GradeField, RangeField, SortIcon } from './chips'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
@@ -294,157 +295,22 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
 
 type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow'
 
-/** The text of a range in use, or null at its bounds (not filtering). */
-function rangeText(key: keyof typeof BOUNDS, [lo, hi]: Range, format: (v: number) => string): string | null {
-  const { min, max } = BOUNDS[key]
-  if (lo <= min && hi >= max) return null
-  if (hi >= max) return `≥ ${format(lo)}`
-  if (lo <= min) return `≤ ${format(hi)}`
-  return lo === hi ? format(lo) : `${format(lo)}–${format(hi)}`
-}
 const grades = (list: Grade[]) => (list.length === GRADES.length ? null : list.length ? list.join(', ') : 'none')
 const km = (v: number) => `${v} km`
 const cm = (v: number) => `${v} cm`
 
 const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) => string | null }[] = [
-  { id: 'km', label: 'Length', value: (f) => rangeText('km', f.km, km) },
-  { id: 'time', label: 'Time', value: (f) => rangeText('time', f.time, formatHours)?.replace(/^/, 'Time ') ?? null },
-  { id: 'ascent', label: 'Ascent', value: (f) => rangeText('ascent', f.ascent, (v) => `${v.toLocaleString('de-CH')} m`)?.replace(/^/, '↑ ') ?? null },
+  { id: 'km', label: 'Length', value: (f) => rangeText(BOUNDS.km, f.km, km) },
+  { id: 'time', label: 'Time', value: (f) => rangeText(BOUNDS.time, f.time, formatHours)?.replace(/^/, 'Time ') ?? null },
+  { id: 'ascent', label: 'Ascent', value: (f) => rangeText(BOUNDS.ascent, f.ascent, (v) => `${v.toLocaleString('de-CH')} m`)?.replace(/^/, '↑ ') ?? null },
   { id: 'fitness', label: 'Fitness', value: (f) => grades(f.fitness) && `Fitness: ${grades(f.fitness)}` },
   { id: 'technique', label: 'Technique', value: (f) => grades(f.technique) && `Technique: ${grades(f.technique)}` },
-  { id: 'station', label: 'From station', rare: true, value: (f) => rangeText('station', f.station, km) }, // the chip adds "from <station>"
-  { id: 'travel', label: 'Transport', rare: true, value: (f) => rangeText('travel', f.travel, formatHours)?.replace(/^/, 'Transport ') ?? null },
-  { id: 'day', label: 'Whole day', rare: true, value: (f) => rangeText('day', f.day, formatHours)?.replace(/^/, 'Day ') ?? null },
-  { id: 'snow', label: 'Snow', value: (f) => rangeText('snow', f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
+  { id: 'station', label: 'From station', rare: true, value: (f) => rangeText(BOUNDS.station, f.station, km) }, // the chip adds "from <station>"
+  { id: 'travel', label: 'Transport', rare: true, value: (f) => rangeText(BOUNDS.travel, f.travel, formatHours)?.replace(/^/, 'Transport ') ?? null },
+  { id: 'day', label: 'Whole day', rare: true, value: (f) => rangeText(BOUNDS.day, f.day, formatHours)?.replace(/^/, 'Day ') ?? null },
+  { id: 'snow', label: 'Snow', value: (f) => rangeText(BOUNDS.snow, f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
 ]
 
 function WeatherLine({ day }: { day: ReturnType<typeof dayFor> }) {
   return <span className="muted">{day ? summary(day) : 'No forecast'}</span>
-}
-
-function Chip({ pressed, onClick, title, disabled, children }: { pressed: boolean; onClick: () => void; title?: string; disabled?: boolean; children: ReactNode }) {
-  return (
-    <button className="chip" aria-pressed={pressed} onClick={onClick} title={title} disabled={disabled}>
-      {children}
-    </button>
-  )
-}
-
-/** A filter's value on its label row: "any" while unset; else the value (if any) and × to clear it. */
-function FieldValue({ text, onClear }: { text: string | null; onClear?: () => void }) {
-  if (!onClear) return <span className="field-value any">any</span>
-  return (
-    <span className="field-value">
-      {text}
-      <button type="button" className="field-clear" onClick={onClear} aria-label="Clear" title="Clear">
-        ×
-      </button>
-    </span>
-  )
-}
-
-/** Fitness or technique: nothing picked is any. */
-function GradeField({ label, value, onChange }: { label: string; value: Grade[]; onChange: (v: Grade[]) => void }) {
-  const any = value.length === GRADES.length
-  return (
-    <fieldset className={any ? undefined : 'active'}>
-      <legend>
-        {label}
-        <FieldValue text={null} onClear={any ? undefined : () => onChange(GRADES)} />
-      </legend>
-      <div className="chips">
-        {GRADES.map((g) => (
-          <Chip key={g} pressed={!any && value.includes(g)} onClick={() => onChange(pickGrade(value, g))}>
-            {g}
-          </Chip>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-
-/** Grades: nothing picked means any; the first click picks only that grade, the last one unpicked goes back to any. */
-function pickGrade(list: Grade[], g: Grade): Grade[] {
-  if (list.length === GRADES.length) return [g]
-  const next = list.includes(g) ? list.filter((x) => x !== g) : [...list, g]
-  return next.length === 0 || next.length === GRADES.length ? GRADES : next
-}
-
-type RangeProps = {
-  label: string
-  bounds: { min: number; max: number; step: number }
-  value: Range
-  onChange: (value: Range) => void
-  format: (v: number) => string
-}
-
-/** Two overlapping native range inputs: keyboard and screen-reader friendly. The top end means "and more". */
-function RangeField({ label, bounds, value: [lo, hi], onChange, format }: RangeProps) {
-  const pct = (v: number) => ((v - bounds.min) / (bounds.max - bounds.min)) * 100
-  const any = lo <= bounds.min && hi >= bounds.max
-  const text = any
-    ? null
-    : hi >= bounds.max
-      ? `${format(lo)}+`
-      : lo <= bounds.min
-        ? `≤ ${format(hi)}`
-        : lo === hi
-          ? format(lo)
-          : `${format(lo)}–${format(hi)}`
-  return (
-    <fieldset className={`range${any ? '' : ' active'}`}>
-      <legend>
-        {label}
-        <FieldValue text={text} onClear={any ? undefined : () => onChange([bounds.min, bounds.max])} />
-      </legend>
-      <div className="range-track" style={{ '--lo': `${pct(lo)}%`, '--hi': `${pct(hi)}%` } as CSSProperties}>
-        <input type="range" aria-label={`${label} minimum`} {...bounds} value={lo}
-          onChange={(e) => onChange([Math.min(Number(e.target.value), hi), hi])} />
-        <input type="range" aria-label={`${label} maximum`} {...bounds} value={hi}
-          onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo)])} />
-      </div>
-    </fieldset>
-  )
-}
-
-/** Arrows up and down, before the sort menu */
-function SortIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
-    </svg>
-  )
-}
-
-/** Line icons before the filter chips' text, 14 px, in the text colour */
-const CHIP_ICONS: Record<ChipId | Condition | 'fog', ReactNode> = {
-  // a winding path between two points
-  km: <><circle cx="3.5" cy="12.5" r="1.5" /><circle cx="12.5" cy="3.5" r="1.5" /><path d="M5 12.5h4.5a2 2 0 0 0 0-4h-3a2 2 0 0 1 0-4H11" /></>,
-  time: <><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></>,
-  // a rising line with an arrow
-  ascent: <path d="M2 13l4-4.5 3 2.5 5-6M10.5 5H14v3.5" />,
-  fitness: <path d="M8 13.5S2 10 2 6a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.5-6 7.5z" />,
-  // a peak with a rocky ridge
-  technique: <path d="M1.5 13.5 6 5l2.5 4L10 7l4.5 6.5zM6 5l1 2.5" />,
-  // a map pin
-  station: <><path d="M8 14.5s-4.5-4.2-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.3-4.5 7.5-4.5 7.5z" /><circle cx="8" cy="7" r="1.5" /></>,
-  // a train front
-  travel: <><rect x="3.5" y="2" width="9" height="9.5" rx="2" /><path d="M3.5 7.5h9M6 14.5l1-3M10 14.5l-1-3" /><circle cx="6" cy="9.5" r=".4" /><circle cx="10" cy="9.5" r=".4" /></>,
-  // a house: door to door
-  day: <path d="M2.5 7.5 8 2.5l5.5 5M4 6.5v7h3v-4h2v4h3v-7" />,
-  // a drop, crossed out
-  dry: <><path d="M8 2s-4 4.6-4 7.5a4 4 0 0 0 8 0C12 6.6 8 2 8 2z" /><path d="M2.5 2.5l11 11" /></>,
-  // a snowflake
-  snow: <path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.5 2.5 8 4l1.5-1.5M6.5 13.5 8 12l1.5 1.5" />,
-  // a peak above a layer of fog
-  fog: <><path d="M3.5 9 8 2.5 12.5 9" /><path d="M1.5 10.5h13M3 13h10" /></>,
-  sunny: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></>,
-}
-
-function ChipIcon({ id }: { id: ChipId | Condition | 'fog' }) {
-  return (
-    <svg className="filter-chip-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      {CHIP_ICONS[id]}
-    </svg>
-  )
 }

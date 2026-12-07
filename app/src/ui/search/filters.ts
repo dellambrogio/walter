@@ -211,3 +211,11 @@ export function readParams(params: URLSearchParams): Filters {
   f.weather = list(PARAM.weather, CONDITIONS.map((c) => c.id)) ?? f.weather
   return f
 }
+
+/** The text of a range in use, or null at its bounds (not filtering). */
+export function rangeText({ min, max }: { min: number; max: number }, [lo, hi]: Range, format: (v: number) => string): string | null {
+  if (lo <= min && hi >= max) return null
+  if (hi >= max) return `≥ ${format(lo)}`
+  if (lo <= min) return `≤ ${format(hi)}`
+  return lo === hi ? format(lo) : `${format(lo)}–${format(hi)}`
+}

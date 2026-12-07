@@ -304,7 +304,8 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
 
 /** Shares the page's link (the stage, the filters, the map view, the layers): the phone's share sheet where there is
  *  one, else copied to the clipboard */
-function ShareButton({ title }: { title: string }) {
+/** Shares the page's link (what's open, as it's seen): the phone's share sheet, else the clipboard */
+export function ShareButton({ title, what = 'hike' }: { title: string; what?: string }) {
   const [note, setNote] = useState<string | null>(null)
   const sheet = !!navigator.share && isPhone() // the phone's share sheet, else the clipboard
   const share = async () => {
@@ -326,7 +327,7 @@ function ShareButton({ title }: { title: string }) {
     window.setTimeout(() => setNote(null), 2000)
   }
   return (
-    <button className="share" onClick={share} title={sheet ? 'Share a link to this hike, as you see it' : 'Copy a link to this hike, as you see it'} aria-label={note ?? (sheet ? 'Share' : 'Copy link')}>
+    <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={note ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
       {note && <span>{note}</span>}
     </button>

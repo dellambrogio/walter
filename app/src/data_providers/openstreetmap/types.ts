@@ -58,7 +58,60 @@ export type SportKind = 'xcski' | 'sledging'
 export type SportFeature = {
   type: 'Feature'
   geometry: { type: 'LineString'; coordinates: [lon: number, lat: number][] }
-  properties: { name?: string; detail?: string } // detail: e.g. "classic and skating, easy" (ski), "medium" (sledge)
+  properties: { name?: string; detail?: string; trail?: string } // detail: e.g. "classic and skating, easy" (ski), "medium" (sledge); trail: the trail a click opens (TrailRow.id)
 }
 
 export type SportCollection = { type: 'FeatureCollection'; features: SportFeature[] }
+
+// --- The ski trails and sledge runs as whole trails (winter_trails.json, winter_trails/<id>.json) ---
+
+export type TrailKind = 'ski' | 'sledge'
+export type TrailStyle = 'classic' | 'skating' | 'both' | 'backcountry'
+export type TrailGrade = 'easy' | 'medium' | 'difficult'
+/** line: one path (a profile, ascent and descent); loop: one path back to its start; network: branches (no profile) */
+export type TrailShape = 'line' | 'loop' | 'network'
+
+/** A trail in the list, the filters and on the map (winter_trails.json) */
+export type TrailRow = {
+  /** r<OSM relation id> for a piste route, w<smallest way id> for joined pieces */
+  id: string
+  kind: TrailKind
+  /** OSM's, else "Ski trails near <station>" / "Sledge run near <station>" */
+  name: string
+  shape: TrailShape
+  km: number
+  /** Skiing at 8-10 km/h plus the climb; a sledge run's walk up and ride down */
+  time_h: number
+  /** Metres up and down (a line or loop only) */
+  ascent?: number
+  descent?: number
+  /** Its lowest and highest point, m (swissALTI3D) */
+  low_m?: number
+  top_m?: number
+  /** Ski trails: how it's groomed */
+  style?: TrailStyle
+  difficulty?: TrailGrade
+  lit: boolean
+  oneway: boolean
+  /** [west, south, east, north] */
+  bbox: [number, number, number, number]
+  /** Where a day there starts: the trail's point nearest the station, [lon, lat] */
+  point: [lon: number, lat: number]
+}
+
+/** One trail in full, for its panel (winter_trails/<id>.json) */
+export type TrailDetail = TrailRow & {
+  /** False when the name is made from the nearest station */
+  named: boolean
+  /** The station nearest the trail */
+  stop?: string
+  website?: string
+  operator?: string
+  /** The steepest slope over 100 m and the average one, % (a line or loop only) */
+  steepest?: number
+  slope?: number
+  /** Heights every step_m along a line or loop */
+  profile?: { step_m: number; elevations: number[] }
+  /** A line or loop in order, else the network's pieces */
+  geometry: { type: 'LineString'; coordinates: [number, number][] } | { type: 'MultiLineString'; coordinates: [number, number][][] }
+}

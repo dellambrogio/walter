@@ -1,11 +1,15 @@
 // The other sports, each the overlay of its own mode (ui/modes): SchweizMobil's cycling, mountain bike and skating
 // routes as federal map tiles (geo.admin.ch, like the hiking trails), and the cross-country ski trails and sledge
 // runs from OpenStreetMap as lines of our own (SchweizMobil's aren't open data), with their name and grading on hover.
+// A line that's part of a listed trail (winter_trails.json) shows the trail's facts on hover and opens it on a click;
+// the trails the filters leave out are faded, the picked one outlined.
 
 import type maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
-import type { SportCollection, SportKind } from '../data_providers/openstreetmap/api'
-import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
+import type { ExpressionSpecification } from 'maplibre-gl'
+import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
+import { trailFacts, trailTraits } from '../ui/trails/trailText'
+import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
@@ -31,8 +35,21 @@ export const SPORT_OVERLAYS: Overlay[] = [CYCLING, MTB, SKATING, ...LINE_OVERLAY
 const ATTRIBUTION = '© OpenStreetMap contributors'
 const layerId = (kind: SportKind) => `sport-${kind}`
 
-export function addSports(ctx: LayerContext) {
+const PICKED = 'trail-picked'
+
+export type TrailHooks = {
+  trail: (id: string) => TrailRow | undefined // a listed trail's row
+  onTrail: (id: string) => void // a click on a listed trail
+}
+
+export function addSports(ctx: LayerContext, hooks: TrailHooks) {
   const { map } = ctx
+  // The picked trail: a white halo and a dark line over the ski trails and sledge runs
+  map.addSource(PICKED, { type: 'geojson', data: EMPTY })
+  addLayer(map, { id: `${PICKED}-casing`, type: 'line', source: PICKED, layout: ROUND,
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } })
+  addLayer(map, { id: PICKED, type: 'line', source: PICKED, layout: ROUND,
+    paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 5] } })
   for (const sport of SPORT_LINES) {
     const id = layerId(sport.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
@@ -57,8 +74,33 @@ export function addSports(ctx: LayerContext) {
       },
     })
     const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point)
-    hoverTooltip(ctx, [id], (f) => tooltip(sport, f.properties as { name?: string; detail?: string }), { skip })
+    hoverTooltip(ctx, [id], (f) => tooltip(sport, f.properties as LineProps, hooks), { skip })
+    map.on('click', id, (e) => {
+      if (skip(e)) return
+      const trail = (e.features?.[0]?.properties as LineProps | undefined)?.trail
+      if (trail && hooks.trail(trail)) hooks.onTrail(trail)
+    })
+    map.on('mouseenter', id, (e) => {
+      if (!skip(e) && (e.features?.[0]?.properties as LineProps | undefined)?.trail) map.getCanvas().style.cursor = 'pointer'
+    })
+    map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
   }
+}
+
+/** The trails the filters keep (null: all) at full strength, the others faded; a line in no trail stays as it is */
+export function fadeTrails(map: maplibregl.Map, kept: string[] | null) {
+  const opacity: ExpressionSpecification | number = kept
+    ? ['case', ['!', ['has', 'trail']], 1, ['in', ['get', 'trail'], ['literal', kept]], 1, 0.2]
+    : 1
+  for (const sport of SPORT_LINES) {
+    map.setPaintProperty(layerId(sport.id), 'line-opacity', opacity)
+    map.setPaintProperty(`${layerId(sport.id)}-casing`, 'line-opacity', typeof opacity === 'number' ? 0.85 : ['*', 0.85, opacity])
+  }
+}
+
+/** Outline the picked trail (or the one hovered in the list), or none */
+export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'geometry'> | null) {
+  setData(map, PICKED, trail ? { type: 'Feature', properties: {}, geometry: trail.geometry } : EMPTY)
 }
 
 export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportCollection) {
@@ -70,8 +112,13 @@ export function showSports(map: maplibregl.Map, kind: SportKind, visible: boolea
   show(map, layerId(kind), visible)
 }
 
-/** Its name (a ski trail's is often the road's it runs on), what it is and its grading */
-function tooltip(sport: SportLine, { name, detail }: { name?: string; detail?: string }): HTMLElement {
+type LineProps = { name?: string; detail?: string; trail?: string }
+
+/** A listed trail's name and facts; else the way's name (a ski trail's is often the road's it runs on), what it is
+ *  and its grading */
+function tooltip(sport: SportLine, { name, detail, trail }: LineProps, hooks: TrailHooks): HTMLElement {
+  const row = trail ? hooks.trail(trail) : undefined
+  if (row) return tip(row.name, trailFacts(row), ...[trailTraits(row)].filter(Boolean))
   const what = sport.label.replace(/s$/, '') // "Sledge run"
   const lines = [name ? what : null, detail ?? null].filter((l): l is string => !!l)
   return tip(name ?? what, ...lines)

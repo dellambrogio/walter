@@ -42,6 +42,8 @@ export const LAYER_ORDER = [
   'sport-xcski',
   'sport-sledging-casing',
   'sport-sledging',
+  'trail-picked-casing', // the picked trail (layers/sports.ts)
+  'trail-picked',
   'overlay-stops',
   // The picked public transport trip
   'trip-casing',

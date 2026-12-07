@@ -9,12 +9,14 @@ export function bundleName(path: string): string {
   if (path.startsWith('stages/')) return 'Stage'
   if (path.startsWith('places/')) return 'Places'
   if (path.startsWith('sports/')) return path.includes('sledging') ? 'Sledge runs' : 'Ski trails'
+  if (path.startsWith('winter_trails/')) return 'Trail'
   const names: Record<string, string> = {
     'stages.json': 'Stages',
     'routes.json': 'Routes',
     'lifts.geojson': 'Lifts',
     'sac_huts.geojson': 'SAC huts',
     'peaks.json': 'Peaks',
+    'winter_trails.json': 'Ski trails and sledge runs',
     'myswitzerland.json': 'Stage descriptions',
     'fog/index.json': 'Fog forecast',
     'snow/index.json': 'Snow depth forecast',

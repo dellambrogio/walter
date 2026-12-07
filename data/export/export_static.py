@@ -18,6 +18,9 @@ go-pmtiles build the stage tiles). Writes:
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
                            houses, campsites, bike rental, swimming, sights (osm_places.py)
     sports/                cross-country ski trails and sledge runs (osm_sports.py)
+    winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
+                           heights from swissALTI3D, swissalti.py)
+    winter_trails/{id}.json  one trail in full: its line, facts and profile
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
@@ -80,13 +83,15 @@ ATTRIBUTION = """# Data sources
 - Snowshoe and winter hiking trails: SchweizMobil and the cantons (`ch.astra.schneeschuhwanderwege`,
   `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
+- Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
 - SAC huts, places (huts, water, viewpoints, picnic sites, shelters, accommodation, bike rental, swimming,
   sights), cross-country ski trails, sledge runs, peaks, lift websites: OpenStreetMap (Overpass API),
   © OpenStreetMap contributors, ODbL; Wikidata (CC0).
-- Lift timetables: the Swiss public transport timetable (opentransportdata.swiss GTFS).
+- Lift timetables, and the stations the ski trails are named after: the Swiss public transport timetable
+  (opentransportdata.swiss GTFS).
 """
 
 

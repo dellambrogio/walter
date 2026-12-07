@@ -1,0 +1,64 @@
+# 13 Ski trails and sledge runs
+
+Snow sports lists the cross-country ski trails and sledge runs (OpenStreetMap, joined into whole trails, heights
+from swissALTI3D): chips to filter them, a list, and a panel like a stage's.
+
+Needs, for all: Snow sports (the mode switch), a start station in Settings (for the distance chip and connections).
+
+### WT-01 The list and its chips
+1. Open the results list (☰ Walter); untick Map area only.
+2. Tap **Ski trails**, then **Sledge runs**, then the pressed one again.
+3. Open Length, Time, Ascent, Descent, Difficulty, Style and Distance from <station> in turn, move a slider or
+   untick an option; then tap **Lit**; then **Clear**.
+
+**Expected:** about 580 trails ("… of 582 trails"); each row has the trail's colour (blue ski, brown sledge), name,
+kind, km, time and ↑ (ski) or ↓ (sledge), its traits (easy, classic and skating, lit, loop, network) and its
+distance from the station. Ski trails / Sledge runs show only that kind (Ascent and Style go with only sledge runs,
+Descent with only ski trails); tapping it again shows both. Each chip narrows the list and the map: the trails
+left out are faded, not hidden. Clear brings everything back.
+
+### WT-02 Search and sort
+1. Type "preda" in the search box; then clear it and type "loipe".
+2. Sort by Length, Time and Distance from <station>.
+
+**Expected:** "preda" finds Preda - Bergün only; "loipe" many ski trails. The sorts order the list; trails without
+the value come last.
+
+### WT-03 Hover and click on the map
+1. Zoom into the Engadin (St. Moritz – Pontresina); hover a ski trail; then click it.
+2. Hover a row in the list.
+
+**Expected:** the tip shows the trail's name, its facts and traits, the cursor a pointer. A click opens its panel
+with the trail outlined in black over a white halo. Hovering a row keeps only that trail at full strength on the map.
+
+### WT-04 The trail panel
+1. Open Preda - Bergün from the list.
+2. Hover the elevation profile; pick a connection there and one back.
+
+**Expected:** the map flies to it. The panel: Sledge run; its name; Length 4.3 km, Time ~2 h, Ascent ~0 m, Descent
+~370 m, Steepest; a profile falling from ~1,750 m to ~1,380 m (the hovered spot shows on the map); the weather; the
+connections to the stop at its foot (Bergün/Bravuogn) and back; the Plan with a "Sledging …" block. The note credits
+OpenStreetMap and swissALTI3D.
+
+### WT-05 A network
+1. Open Rottenloipe (Goms).
+
+**Expected:** "a network of trails" under its name, Heights 1,222–1,368 m instead of ascent and descent, no profile,
+and the note that its length is all of its trails; all its branches outlined on the map. Connections go to and from
+the stop nearest it.
+
+### WT-06 Links, Back and Escape
+1. With a trail open and a filter set (e.g. Difficulty: easy), reload the page; copy the link (share button) and
+   open it in a private window.
+2. Press Escape; open another trail and press the browser's Back.
+3. With a trail open, click a stage-free spot: open a webcam or place (turn its layer on), then a trail again.
+
+**Expected:** the link has `trail=<id>` and `tdif=easy`; reload and the private window open the same trail and
+filter. Escape and Back close the panel (Back doesn't leave the site). A webcam or place replaces the trail's panel
+and a trail replaces theirs.
+
+### WT-07 Hiking modes unchanged
+1. Switch to Hiking, then back to Snow sports.
+
+**Expected:** Hiking shows the stage filters and list as before (no trail chips); Snow sports the trail chips and
+list again, its filters as left.
