@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **No closed trails:** sledge runs and ski trails that are closed or no longer used (e.g. an old course) are
   left out of the list and the map.
+- **The hikes' count** is out of the hikes the mode can list: Hiking says "… of 976 hikes", no longer counting the
+  snowshoe and winter trails.
 - **No tooltip on the ski trails and sledge runs** you can open: hover shows a pointer, a click opens the trail's
   panel with all its facts.
 

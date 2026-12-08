@@ -507,6 +507,8 @@ function App() {
     () => stages && stages.filter((s) => matches(query, s, weather, favourites, layerTests)),
     [stages, query, weather, favourites, layerTests],
   )
+  // Of how many: the stages this mode can list (Hiking's count leaves out the snowshoe and winter trails)
+  const modeTotal = useMemo(() => stages?.filter((s) => isOn(mode, s.level)).length ?? 0, [stages, mode])
   // The list follows the map: only matching stages that overlap the visible area
   const listed = useMemo(
     () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
@@ -842,7 +844,7 @@ function App() {
           inViewOnly={inViewOnly}
           onInViewOnly={setInViewOnly}
           loadError={stagesError}
-          total={stages?.length ?? 0}
+          total={modeTotal}
           selectedId={selected?.id ?? null}
           onSelect={selectAndFly}
           onHover={setHighlightId}

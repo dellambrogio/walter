@@ -14,8 +14,9 @@ the search box opens it too.
 2. Replace it with `burg`.
 3. Replace it with a route number, e.g. `5`.
 
-**Expected:** `zurich` finds stages with Zürich in the route, start or end name; `burg` finds Burglauenen
-(every word typed starts a word of a name); the route number lists that route's stages. The map shows only the
+**Expected:** `zurich` finds stages with Zürich in the route, start or end name; `burg` finds Burgdorf and
+Bürgenstock (every word typed starts a word of a name; ü matches u), not Laufenburg or Schwarzenburg; the route
+number lists that route's stages. The map shows only the
 matching stages.
 
 ### SF-03 Range chips: Length, Time, Ascent
@@ -35,11 +36,12 @@ and the map keep only matching stages; the count drops.
 chips, and **Clear** disappears.
 
 ### SF-05 Fitness and Technique grades
-1. Open **Fitness**, untick all grades but one.
-2. Untick the last one too.
+1. Open **Fitness**: no grade is pressed (any). Click one grade, then a second.
+2. Unpress both, one after the other.
 
-**Expected:** the chip reads `Fitness: <grade>`, then `Fitness: none` with no stages listed ("No hikes match.
-Try widening a filter.").
+**Expected:** the first click presses only that grade and the chip reads `Fitness: <grade>`; the second adds it
+(`Fitness: <grade>, <grade>`) and the list narrows to those grades. Unpressing the last one goes back to any: the
+chip reads `Fitness` again and every stage is listed (nothing picked means any, never none).
 
 ### SF-06 Station, Transport and Whole day chips
 **Needs:** a start station set; for Transport and Whole day, a bundle with travel times (local personal bundle).
@@ -74,8 +76,10 @@ shows only with a start station, **Travel (OV)** only with travel times.
 3. Tick it again and pan to an area with no stages (e.g. a lake).
 
 **Expected:** ticked, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
-filters") and follows the map; unticked it reads `M of 887 hikes`; in an empty area the list says "None in this
-part of the map. Zoom out or move the map."
+filters") and follows the map; unticked it reads `M of 976 hikes` (887 of 976 with the default levels): the
+total is the stages the mode can list, in Hiking without the snowshoe and winter trails (regression: it once read
+`… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
+out or move the map."
 
 ### SF-10 Hover and click a result
 1. Hover a result.
