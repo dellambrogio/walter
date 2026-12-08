@@ -274,7 +274,7 @@ export function MapView(props: Props) {
 
     // With relief: the relief goes under the base map, and the base map is half transparent over it
     const relief = layers.overlays.includes(RELIEF)
-    const bottom = map.getStyle().layers[0]?.id
+    const bottom = map.getLayersOrder()[0]
     if (relief && bottom && bottom !== `overlay-${RELIEF}`) map.moveLayer(`overlay-${RELIEF}`, bottom)
     if (!relief) {
       moveToPlace(map, `overlay-${RELIEF}`) // back to its place among the overlays, above the base maps

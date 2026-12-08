@@ -13,7 +13,7 @@ function fakeMap(style: { id: string; type: string }[]) {
     layers.splice(at < 0 ? layers.length : at, 0, layer)
   }
   const map = {
-    getStyle: () => ({ layers }),
+    getLayersOrder: () => layers.map((l) => l.id),
     getLayer: (id: string) => layers.find((l) => l.id === id),
     addLayer: (layer: { id: string; type: string }, before?: string) => insert(layer, before),
     moveLayer: (id: string, before?: string) => {

@@ -111,10 +111,10 @@ const ours = new Set<string>(LAYER_ORDER)
 export function beforeId(map: maplibregl.Map, id: string): string | undefined {
   const at = LAYER_ORDER.indexOf(id as (typeof LAYER_ORDER)[number])
   if (at < 0 || id === LABELS) throw new Error(`Layer ${id} is not in LAYER_ORDER (ui/map/layerOrder.ts)`)
-  const style = map.getStyle().layers
   for (const next of LAYER_ORDER.slice(at + 1)) {
     if (next === LABELS) {
-      const label = style.find((l) => l.type === 'symbol' && !ours.has(l.id))?.id
+      // getLayersOrder(), not getStyle(), which copies the whole style (every base map's layers)
+      const label = map.getLayersOrder().find((l) => !ours.has(l) && map.getLayer(l)?.type === 'symbol')
       if (label) return label
     } else if (map.getLayer(next)) return next
   }

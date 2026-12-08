@@ -714,19 +714,30 @@ function App() {
     map.current = m
     setMapInstance(m)
     m.on('rotate', () => setBearing(m.getBearing()))
-    // The data credits of the sources that visible layers draw, for the About dialog
+    // The data credits of the sources that visible layers draw, for the About dialog: once per burst of style and
+    // source events (a tile load fires one), without getStyle(), which copies the whole style
+    const text = new Map<string, string>()
+    const plain = (html: string) => {
+      if (!text.has(html)) text.set(html, new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? '')
+      return text.get(html)!
+    }
     const update = () => {
-      const style = m.getStyle()
-      const used = new Set(style.layers.filter((l) => 'source' in l && l.layout?.visibility !== 'none').map((l) => (l as { source: string }).source))
-      const text = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? ''
-      const list = Object.entries(style.sources)
-        .filter(([id, s]) => used.has(id) && 'attribution' in s && s.attribution)
-        .map(([, s]) => text((s as { attribution: string }).attribution))
+      const used = new Set<string>()
+      for (const id of m.getLayersOrder()) {
+        const source = (m.getLayer(id) as { source?: string } | undefined)?.source
+        if (source && m.getLayoutProperty(id, 'visibility') !== 'none') used.add(source)
+      }
+      const list = [...used].map((id) => m.getSource(id)?.attribution).map((a) => (a ? plain(a) : ''))
       const next = [...new Set(list.filter(Boolean))]
       setCredits((prev) => (prev.join('|') === next.join('|') ? prev : next))
     }
-    m.on('styledata', update)
-    m.on('sourcedata', update)
+    let pending: ReturnType<typeof setTimeout> | undefined
+    const later = () => {
+      clearTimeout(pending)
+      pending = setTimeout(update, 250)
+    }
+    m.on('styledata', later)
+    m.on('sourcedata', later)
   }, [])
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
   const showRoute = () => {

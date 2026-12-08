@@ -221,7 +221,7 @@ function numberBox(color: string): ImageData {
  *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts) */
 export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
   const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
-    .concat(map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('place-')))
+    .concat(map.getLayersOrder().filter((id) => id.startsWith('place-')))
     .filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
   return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0
 }
