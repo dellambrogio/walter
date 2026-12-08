@@ -1,17 +1,18 @@
-// The test cases of testcases/*.md, run by an AI: one headless `claude -p` agent per case and target, driving its
-// own headless Chrome through the Chrome DevTools MCP server. It follows the steps, checks the Expected and ends
-// with PASS, FAIL: <what happened> or SKIP: <why>. A report goes to .qa/.
+// The test cases of testcases/*.md, run by an AI: one headless `claude -p` or `agy -p` agent per case and target,
+// driving its own headless Chrome through the Chrome DevTools MCP server. It follows the steps, checks the Expected
+// and ends with PASS, FAIL: <what happened> or SKIP: <why>. A report goes to .qa/.
 //
 //   node tools/qa/run.mjs [desktop|mobile|all] [name] [--html]      (or: just qa [target] [name] [--html])
 //
 // --html: the report also as a page, opened in the browser.
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
+// QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
 // QA_DRY=1: only list the cases. QA_JOBS: agents at a time (default 3). QA_BUDGET: dollars at most per case
 // (claude --max-budget-usd). QA_URL: the app (default the dev server, started when it isn't running).
 
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +21,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CASES_DIR = join(ROOT, 'testcases')
 const URL_ = process.env.QA_URL ?? 'http://localhost:5173/walter/'
 const JOBS = Number(process.env.QA_JOBS ?? 3)
+const AGENT = (process.env.QA_AGENT || (process.env.ANTIGRAVITY_AGENT ? 'agy' : 'claude')).trim().toLowerCase()
+if (!['claude', 'agy'].includes(AGENT)) {
+  console.error(`QA_AGENT: claude or agy (not "${AGENT}")`)
+  process.exit(2)
+}
 
 const TARGETS = {
   desktop: { viewport: '1280x800', about: 'a desktop browser, window 1280 × 800, mouse and keyboard' },
@@ -86,7 +92,7 @@ How to work:
 - Set up what "Needs" asks for through the app itself (Settings, the dock…) unless that is impossible.
 - Check every point of "Expected". Something outside the browser (another device, the home screen, a clipboard
   paste into another app) can't be checked: say so.
-- Don't change anything but this browser's page. Be quick: no more steps than the case needs.
+- Don't change anything but this browser's page. Use only the chrome-devtools browser tools (no shell commands or file access). Be quick: no more steps than the case needs.
 
 End your answer with one line, exactly one of:
 PASS
@@ -97,32 +103,50 @@ SKIP: <why it can't be run here>`
 /** Runs one agent; resolves to { verdict, note, text, seconds } */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
-  const mcp = join(dir, 'mcp.json')
-  const args = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', `--viewport=${TARGETS[t].viewport}`]
-  writeFileSync(mcp, JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'npx', args } } }))
+  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', `--viewport=${TARGETS[t].viewport}`]
+  const mcpConfig = JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'npx', args: mcpArgs } } })
+  let cmd, cmdArgs
+  if (AGENT === 'agy') {
+    const pluginDir = join(dir, '.agents', 'plugins', 'chrome-devtools')
+    mkdirSync(pluginDir, { recursive: true })
+    writeFileSync(join(pluginDir, 'plugin.json'), JSON.stringify({ name: 'chrome-devtools' }))
+    writeFileSync(join(pluginDir, 'mcp_config.json'), mcpConfig)
+    cmd = process.env.ANTIGRAVITY_AGENTAPI_EXE || 'agy'
+    cmdArgs = ['-p', prompt(c, t), '--output-format', 'json', '--disable-slash-commands', '--dangerously-skip-permissions']
+  } else {
+    const mcp = join(dir, 'mcp.json')
+    writeFileSync(mcp, mcpConfig)
+    cmd = 'claude'
+    cmdArgs = ['-p', prompt(c, t), '--mcp-config', mcp, '--strict-mcp-config', '--allowedTools', 'mcp__chrome-devtools', '--tools', '', '--output-format', 'json', ...(process.env.QA_BUDGET ? ['--max-budget-usd', process.env.QA_BUDGET] : [])]
+  }
   const started = Date.now()
   return new Promise((resolve) => {
-    const child = spawn(
-      'claude',
-      ['-p', prompt(c, t), '--mcp-config', mcp, '--strict-mcp-config', '--allowedTools', 'mcp__chrome-devtools', '--tools', '', '--output-format', 'json', ...(process.env.QA_BUDGET ? ['--max-budget-usd', process.env.QA_BUDGET] : [])],
-      { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] },
-    )
+    const child = spawn(cmd, cmdArgs, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
     let err = ''
+    let done = false
+    const finish = (res) => {
+      if (done) return
+      done = true
+      rmSync(dir, { recursive: true, force: true })
+      resolve(res)
+    }
     child.stdout.on('data', (d) => (out += d))
     child.stderr.on('data', (d) => (err += d))
+    child.on('error', (e) => finish({ verdict: 'ERROR', note: e.message, text: e.message, seconds: Math.round((Date.now() - started) / 1000) }))
     child.on('close', () => {
       const seconds = Math.round((Date.now() - started) / 1000)
       let text = ''
       try {
-        text = JSON.parse(out).result ?? ''
+        const parsed = JSON.parse(out)
+        text = parsed.result ?? parsed.response ?? parsed.error ?? ''
       } catch {
         text = (out || err).trim()
       }
       const last = text.trim().split('\n').reverse().find((l) => /^(PASS|FAIL|SKIP)\b/.test(l.trim()))?.trim()
-      if (!last) return resolve({ verdict: 'ERROR', note: (err || text).trim().split('\n').slice(-3).join(' ') || 'no verdict', text, seconds })
+      if (!last) return finish({ verdict: 'ERROR', note: (err || text).trim().split('\n').slice(-3).join(' ') || 'no verdict', text, seconds })
       const [, verdict, note = ''] = last.match(/^(PASS|FAIL|SKIP):?\s*(.*)$/)
-      resolve({ verdict, note, text, seconds })
+      finish({ verdict, note, text, seconds })
     })
   })
 }
@@ -144,7 +168,7 @@ async function main() {
   }
 
   if (process.env.QA_DRY) {
-    if (html) console.log('(--html: a report page would open after the run)')
+    console.log(`(agent: ${AGENT}${html ? '; --html: a report page would open after the run' : ''})`)
     for (const { c, t } of jobs) console.log(`[${t}] ${c.id} ${c.title}`)
     return
   }
@@ -157,7 +181,7 @@ async function main() {
     for (let i = 0; i < 60 && !(await serverUp()); i++) await new Promise((r) => setTimeout(r, 1000))
   }
 
-  console.log(`${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}), ${JOBS} at a time\n`)
+  console.log(`${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT}), ${JOBS} at a time\n`)
   const results = []
   let next = 0
   const worker = async () => {
@@ -182,7 +206,7 @@ async function main() {
   writeFileSync(
     report,
     [
-      `# QA run ${stamp} (${targets.join(', ')}${name ? `, "${name}"` : ''})`,
+      `# QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`,
       '',
       `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors`,
       '',
@@ -192,7 +216,7 @@ async function main() {
   let page = null
   if (html) {
     page = report.replace(/\.md$/, '.html')
-    writeFileSync(page, htmlReport({ title: `QA run ${stamp} (${targets.join(', ')}${name ? `, "${name}"` : ''})`, results, tally }))
+    writeFileSync(page, htmlReport({ title: `QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`, results, tally }))
     spawn('xdg-open', [page], { stdio: 'ignore', detached: true }).unref()
   }
   console.log(`\n${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors. Report: ${page ?? report}`)

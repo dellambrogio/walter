@@ -49,8 +49,10 @@ QA_JOBS=6 QA_BUDGET=1 just qa  # six agents at a time, at most $1 a case
 QA_URL=https://dellambrogio.github.io/walter/ just qa desktop LN  # against the live site
 ```
 
-Each case goes to its own AI agent: a headless Claude Code (`claude -p`) that reads the case, does the steps in a
-browser, checks the Expected and ends with `PASS`, `FAIL: <what differed>` or `SKIP: <why>`.
+Each case goes to its own AI agent: a headless Claude Code (`claude -p`) or Antigravity (`agy -p`) — picked
+automatically from who is calling it (`ANTIGRAVITY_AGENT` → `agy`, otherwise `claude`, overridable with `QA_AGENT`) —
+that reads the case, does the steps in a browser, checks the Expected and ends with `PASS`, `FAIL: <what differed>` or
+`SKIP: <why>`.
 
 - **target**: `desktop` (1280 × 800), `mobile` (360 × 740) or `all` (both, the default). 08 runs on mobile only.
 - **name**: a case (`SF-01`), an area (`SF`) or words of a title (`"back closes"`); left out, all cases run.
@@ -61,12 +63,12 @@ browser, checks the Expected and ends with `PASS`, `FAIL: <what differed>` or `S
   side without touching each other.
 - **The map** is a canvas: the agent finds stage lines, webcams, huts… through the MapLibre map, which dev builds
   put at `window.__walterMap` (`queryRenderedFeatures`, then `project` to the pixel to click).
-- **Needs**: the `claude` CLI logged in, Google Chrome, Node (npx fetches the MCP server). The dev server is
+- **Needs**: the `claude` or `agy` CLI logged in, Google Chrome, Node (npx fetches the MCP server). The dev server is
   started when it isn't running.
 - **Report**: `.qa/<time>-<target>.md`, the verdicts and each agent's account; the exit code is 1 when a case
   fails. Add `--html` for the report as a page too (below).
-- **Settings**: `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a time (3); `QA_BUDGET`
-  dollars at most per case; `QA_URL` another address (e.g. the live site:
+- **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
+  time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another address (e.g. the live site:
   a production build, so without `window.__walterMap`, and cases that pick things on the map are harder).
 
 ### The HTML report
