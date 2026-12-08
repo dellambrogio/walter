@@ -172,3 +172,15 @@ trail ("4 min walk"; with a lift, its name and the time with the ride); a loop h
 shows a pin at each stop and a dotted line to its trail end; a click flies the map to the stop and its trail end.
 Without a start station the buttons are still there (only the connections need it). Only one button per end, however
 long the panel stays open (regression: they once piled up by the hundreds).
+
+### SP-22 Sunrise and sunset in the plan
+**Needs:** a start station.
+1. Pick a winter hiking day in the dock's calendar (e.g. a Saturday in December), open a stage of 4 h or more near a
+   station and wait for the plan.
+2. Hover the sun marks on the timeline.
+3. Pick a summer day (e.g. a Saturday in July) and open a short stage (1–2 h) with an early connection.
+
+**Expected:** the day plan's timeline has a **☀↑ Sunrise** and/or **☀↓ Sunset** line with its time, only where it
+falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a July plan that ends
+in the afternoon shows neither, or only the sunrise if it starts before ~05:45); the hover tells the time. The times
+are the trail's (sunset a few minutes later in Geneva than in the Engadin), not a fixed hour.
