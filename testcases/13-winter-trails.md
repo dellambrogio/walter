@@ -28,7 +28,7 @@ the value come last.
 1. Zoom into the Engadin (St. Moritz – Pontresina); hover a ski trail; then click it.
 2. Hover a row in the list.
 
-**Expected:** the tip shows the trail's name, its facts and traits, the cursor a pointer. A click opens its panel
+**Expected:** no tip on hover (the panel has the facts), the cursor a pointer. A click opens its panel
 with the trail outlined in black over a white halo. Hovering a row keeps only that trail at full strength on the map.
 
 ### WT-04 The trail panel

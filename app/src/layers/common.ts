@@ -35,11 +35,12 @@ export const resetCursor = ({ map }: LayerContext) => {
   map.getCanvas().style.cursor = ''
 }
 
-/** A tooltip on hover over `layers`; `skip` lets a layer on top (the stages) win */
+/** A tooltip on hover over `layers`; `skip` lets a layer on top (the stages) win; `content` gives null for a feature
+ *  with no tooltip (the cursor is then the caller's) */
 export function hoverTooltip(
   ctx: LayerContext,
   layers: string[],
-  content: (feature: MapGeoJSONFeature) => HTMLElement,
+  content: (feature: MapGeoJSONFeature) => HTMLElement | null,
   { cursor = 'default', skip }: { cursor?: string; skip?: (e: MapLayerMouseEvent) => boolean } = {},
 ) {
   const { map, popup } = ctx
@@ -48,8 +49,13 @@ export function hoverTooltip(
       if (skip?.(e)) return
       const feature = e.features?.[0]
       if (!feature) return
+      const html = content(feature)
+      if (!html) {
+        popup.remove()
+        return
+      }
       map.getCanvas().style.cursor = cursor
-      popup.setLngLat(e.lngLat).setDOMContent(content(feature)).addTo(map)
+      popup.setLngLat(e.lngLat).setDOMContent(html).addTo(map)
     })
     map.on('mouseleave', layer, () => {
       resetCursor(ctx)

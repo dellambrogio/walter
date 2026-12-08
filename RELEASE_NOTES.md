@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **No closed trails:** sledge runs and ski trails that are closed or no longer used (e.g. an old course) are
   left out of the list and the map.
+- **No tooltip on the ski trails and sledge runs** you can open: hover shows a pointer, a click opens the trail's
+  panel with all its facts.
 
 ## 0.3.0 (7 Dec 2026)
 

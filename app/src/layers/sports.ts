@@ -1,14 +1,13 @@
 // The other sports, each the overlay of its own mode (ui/modes): SchweizMobil's cycling, mountain bike and skating
 // routes as federal map tiles (geo.admin.ch, like the hiking trails), and the cross-country ski trails and sledge
 // runs from OpenStreetMap as lines of our own (SchweizMobil's aren't open data), with their name and grading on hover.
-// A line that's part of a listed trail (winter_trails.json) shows the trail's facts on hover and opens it on a click;
-// the trails the filters leave out are faded, the picked one outlined.
+// A line that's part of a listed trail (winter_trails.json) has no tooltip (its panel has the facts) and opens it on a
+// click; the trails the filters leave out are faded, the picked one outlined.
 
 import type maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
-import { trailFacts, trailTraits } from '../ui/trails/trailText'
 import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
@@ -80,8 +79,10 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
       const trail = (e.features?.[0]?.properties as LineProps | undefined)?.trail
       if (trail && hooks.trail(trail)) hooks.onTrail(trail)
     })
-    map.on('mouseenter', id, (e) => {
-      if (!skip(e) && (e.features?.[0]?.properties as LineProps | undefined)?.trail) map.getCanvas().style.cursor = 'pointer'
+    // After the tooltip's handler, which leaves the cursor to us on a listed trail
+    map.on('mousemove', id, (e) => {
+      const trail = (e.features?.[0]?.properties as LineProps | undefined)?.trail
+      if (!skip(e) && trail && hooks.trail(trail)) map.getCanvas().style.cursor = 'pointer'
     })
     map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
   }
@@ -114,11 +115,10 @@ export function showSports(map: maplibregl.Map, kind: SportKind, visible: boolea
 
 type LineProps = { name?: string; detail?: string; trail?: string }
 
-/** A listed trail's name and facts; else the way's name (a ski trail's is often the road's it runs on), what it is
- *  and its grading */
-function tooltip(sport: SportLine, { name, detail, trail }: LineProps, hooks: TrailHooks): HTMLElement {
-  const row = trail ? hooks.trail(trail) : undefined
-  if (row) return tip(row.name, trailFacts(row), ...[trailTraits(row)].filter(Boolean))
+/** None on a listed trail (a click opens its panel); else the way's name (a ski trail's is often the road's it runs
+ *  on), what it is and its grading */
+function tooltip(sport: SportLine, { name, detail, trail }: LineProps, hooks: TrailHooks): HTMLElement | null {
+  if (trail && hooks.trail(trail)) return null
   const what = sport.label.replace(/s$/, '') // "Sledge run"
   const lines = [name ? what : null, detail ?? null].filter((l): l is string => !!l)
   return tip(name ?? what, ...lines)

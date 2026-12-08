@@ -128,8 +128,8 @@ step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
 SchweizMobil's cycling routes, its folder Routes also holding the mountain bike and skating routes
 (geo.admin.ch tiles, © FEDRO / SchweizMobil); in Snow sports the cross-country ski trails (blue)
-and, once on, the sledge runs (brown, dashed) from OpenStreetMap, on the winter map, the tip giving the name and grading
-("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
+and, once on, the sledge runs (brown, dashed) from OpenStreetMap, on the winter map; a line of a listed trail has no tip (a click
+opens its panel), one in no listed trail a tip with the name and grading ("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `mode=xcski` opens there;
 one with `mode=mtb` or `mode=skating` (from before the merge) opens Cycling, `mode=sledging` Snow sports.
 
