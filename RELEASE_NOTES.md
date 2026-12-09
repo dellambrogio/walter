@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.3.1 (9 Dec 2026)
+
 - **Fresher fog and snow depth:** the site checks every hour for MeteoSwiss's newest forecast (a new one
   comes every 3 hours), where it often missed them for half a day.
 - **No closed trails:** sledge runs and ski trails that are closed or no longer used (e.g. an old course) are
