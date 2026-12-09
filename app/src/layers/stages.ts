@@ -7,7 +7,8 @@
 import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
 import { formatHours } from '../ui/shared/format'
-import { STAGE_TILES } from '../data_providers/swissmobility/api'
+import { STAGE_TILES, type StageDetail } from '../data_providers/swissmobility/api'
+import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, tip, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
@@ -145,6 +146,8 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
   // one box per level's colour, stretched in its middle only, so the corners stay round
   for (const level of LEVELS) map.addImage(`${NUMBER_BOX}-${level.id}`, numberBox(level.color), { pixelRatio: 2, stretchX: [[8, 16]], stretchY: [[8, 16]], content: [6, 6, 18, 18] })
   layers.forEach((layer) => addLayer(map, layer))
+  map.addSource(LEGS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  addLayer(map, { id: LEGS, type: 'line', source: LEGS, layout: { 'line-cap': 'butt' }, paint: { 'line-color': '#fff', 'line-width': width(1.5, 3), 'line-dasharray': [1.5, 1.5] } })
 
   // Hover: highlight + tooltip (route, from → to, distance, time)
   let hoverId: string | null = null
@@ -249,6 +252,19 @@ export function selectStage(map: maplibregl.Map, stageId: string | null, routeNr
   map.setFilter('selected-casing', ['==', ['get', 'id'], stageId ?? ''])
   map.setFilter('selected', ['==', ['get', 'id'], stageId ?? ''])
   map.setFilter(STAGES_BOTTOM, ['==', ['get', 'route_nr'], routeNr ?? ''])
+}
+
+const LEGS = 'selected-legs'
+
+/** The selected stage's legs not walked (boat, cable car...): dashed white over its line */
+export function showLegs(map: maplibregl.Map, stage: StageDetail | null) {
+  const total = stage ? (stage.profile.elevations.length - 1) * stage.profile.step_m : 0
+  const features = (stage?.legs ?? []).map((leg) => ({
+    type: 'Feature' as const,
+    properties: { mode: leg.mode },
+    geometry: { type: 'LineString' as const, coordinates: sliceAlong(stage!.line, leg.from_m / total, leg.to_m / total).map(toWgs84) },
+  }))
+  map.getSource<maplibregl.GeoJSONSource>(LEGS)?.setData({ type: 'FeatureCollection', features })
 }
 
 /** Highlight a stage (from the results list); returns the undo */

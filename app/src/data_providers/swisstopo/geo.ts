@@ -74,3 +74,17 @@ export function locate(point: XY, line: XY[]): { distance: number; position: num
   if (line.length === 1) best = distance(point, line[0])
   return { distance: best, position: total ? bestAlong / total : 0 }
 }
+
+/** The part of a line (LV95) between two fractions of its length (0-1) */
+export function sliceAlong(line: XY[], from: number, to: number): XY[] {
+  const cum = [0]
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + distance(line[i - 1], line[i]))
+  const total = cum[cum.length - 1]
+  const at = (d: number): XY => {
+    const i = Math.max(1, cum.findIndex((c) => c >= d))
+    const t = cum[i] === cum[i - 1] ? 0 : (d - cum[i - 1]) / (cum[i] - cum[i - 1])
+    return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]
+  }
+  const a = Math.max(0, Math.min(1, from)) * total, b = Math.max(0, Math.min(1, to)) * total
+  return [at(a), ...line.filter((_, i) => cum[i] > a && cum[i] < b), at(b)]
+}

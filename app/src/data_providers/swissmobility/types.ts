@@ -49,6 +49,9 @@ export type StageSummary = StageRef & {
 }
 
 /** One stage in full, for its panel */
+/** A leg of a stage that isn't walked: a boat, a rack railway or funicular, a cable car, a bus */
+export type StageLeg = { from_m: number; to_m: number; mode: 'boat' | 'rail' | 'cable_car' | 'bus' }
+
 export type StageDetail = StageRef & {
   km: number
   ascent: number
@@ -69,6 +72,8 @@ export type StageDetail = StageRef & {
   start: [lon: number, lat: number]
   end: [lon: number, lat: number]
   profile: Profile
+  /** Its legs not walked (metres along it, as the profile), in order; missing in older bundles */
+  legs?: StageLeg[]
   /** Precomputed travel per reference day (personal bundle); empty without it */
   travel: DayTravel[]
   /** The line in LV95 metres, simplified: for the photo search */

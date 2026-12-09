@@ -187,3 +187,16 @@ falls within the hours shown (a December day plan that ends after ~16:45 shows t
 before sunrise shows the sunrise; one that ends before sunset shows no sunset); hovering a label shows its time as
 a tip, and a block under a sun line still shows its own tip. The times are the trail's (sunset a few minutes later
 in Geneva than in the Engadin), not a fixed hour.
+
+### SP-23 Legs not walked
+**Needs:** a static bundle exported with the legs (`just export-static`).
+1. Open Trans Swiss Trail stage 7, Neuchâtel → Murten (`#route=2&stage=2.07`), and zoom to Lake Neuchâtel.
+2. Open Bernina-Tour stage 3 (Diavolezza → Pontresina, `#route=53&stage=53.03`), then ViaGottardo Luzern →
+   Altdorf (`#route=7&stage=7.07`).
+3. Open a stage without a boat or lift (e.g. `#route=1&stage=1.05`), and the Sentiero del Monte Generoso loop
+   (`#route=635&stage=635.00`).
+
+**Expected:** the boat across Lake Neuchâtel (the first ~7 km) is dashed white over the selected stage's line, the
+walk after it solid; in the elevation profile that stretch is a thin dashed line with no fill, the walk filled as
+usual, the km axis unchanged. Diavolezza's cable car (the first ~3.5 km) and Luzern → Altdorf's boat (nearly all of
+it) the same. The plain stage and the Monte Generoso loop (it only crosses the rack railway) have nothing dashed.

@@ -8,7 +8,8 @@ go-pmtiles build the stage tiles). Writes:
 - data/processed/static/   public Swiss data only; `just publish-data` uploads it as a GitHub Release
     stages.json            every stage, for the list, filters and map (what /api/stages returned, without
                            the travel fields), plus both ends in LV95 and the nearest MeteoSwiss point
-    stages/{id}.json       one stage (what /api/stages/{id} returned), plus its line for the photo search
+    stages/{id}.json       one stage (what /api/stages/{id} returned), plus its line for the photo search and
+                           its legs not walked (stage_legs.py)
     routes.json            every route with its stages (what /api/routes/{nr} returned)
     lifts.geojson          cable cars and lifts with heights, and a link: website or timetable (lift_links.py)
     stages.pmtiles         the stage lines as vector tiles (what Martin served)
@@ -43,6 +44,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import psycopg
+import shapely
 
 sys.path.insert(0, str(Path(__file__).parent))
 import graph_tiles  # noqa: E402
@@ -52,6 +54,7 @@ import osm_peaks  # noqa: E402
 import osm_places  # noqa: E402
 import osm_sports  # noqa: E402
 import sac_huts  # noqa: E402
+import stage_legs  # noqa: E402
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
 DOCKER_DB = os.environ.get("WALTER_DOCKER_DB", "postgresql://walter:walter@db:5432/walter")
@@ -195,6 +198,7 @@ def stage_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
         for r in rows(cur, "SELECT id, route_nr, nr, from_name, to_name FROM sm_stage")
     }
     details = {}
+    segments = stage_legs.segments(ROOT / stage_legs.SRC)
     for r in rows(
         cur,
         """
@@ -205,6 +209,7 @@ def stage_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
                ST_X(ST_Transform(ST_EndPoint(s.geom), 4326)) AS end_x,
                ST_Y(ST_Transform(ST_EndPoint(s.geom), 4326)) AS end_y,
                ST_AsGeoJSON(ST_Simplify(s.geom, %(tolerance)s), 0) AS line,
+               ST_AsBinary(ST_Force2D(s.geom)) AS geom,
                (SELECT json_agg(json_build_array(
                     round(ST_YMax(bx)::numeric, 5), round(ST_XMin(bx)::numeric, 5),
                     round(ST_YMin(bx)::numeric, 5), round(ST_XMax(bx)::numeric, 5)) ORDER BY i)
@@ -242,6 +247,7 @@ def stage_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
             "start": [r["start_x"], r["start_y"]],
             "end": [r["end_x"], r["end_y"]],
             "profile": {"step_m": r["step_m"], "elevations": r["elevations"]},
+            "legs": stage_legs.legs(shapely.from_wkb(bytes(r["geom"])), segments),  # not walked
             "travel": [],
             "line": json.loads(r["line"])["coordinates"],  # LV95 metres, simplified
             "photo_boxes": [[float(v) for v in box] for box in r["photo_boxes"]],  # north, west, south, east

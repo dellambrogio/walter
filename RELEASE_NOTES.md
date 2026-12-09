@@ -22,6 +22,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   greyer in patches, with a frayed edge, no longer a flat dark grey box over Switzerland.
 - **The clouds at their height in 3D:** where it's overcast, the fog layer also draws the top of the clouds (up
   to 4,000 m) as a grey see-through layer, with the summits above it coming out of it.
+- **Boats and lifts on a stage:** where a stage takes a boat, a cable car, a rack railway or a bus (Neuchâtel →
+  Murten across the lake, Diavolezza's cable car), that stretch is dashed on the map and in the elevation profile.
 - **Above fog on overcast days:** the filter now keeps hikes whose summit is above the clouds, no longer
   leaving out every hike where it's overcast.
 - **Many more webcams:** besides MeteoSwiss's weather cameras, the Webcams layer shows about 300 cameras of

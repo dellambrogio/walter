@@ -184,7 +184,7 @@ function Details({
       )}
 
       <Section title="Elevation">
-        <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} line={line} onPoint={onProfilePoint} />
+        <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={color} line={line} onPoint={onProfilePoint} legs={stage.legs} />
       </Section>
 
       {weather?.stages[stage.id] && (

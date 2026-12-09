@@ -10,10 +10,26 @@ type Props = {
   color: string
   line?: LonLat[] // the hike on the map, start to end
   onPoint?: (point: LonLat | null) => void // where the hovered spot lies on the map
+  legs?: { from_m: number; to_m: number }[] // stretches not walked (a boat, a cable car): dashed, not filled
+}
+
+/** The profile's points split into runs, walked or not: each run's indices, consecutive runs sharing an end */
+export function runs(count: number, stepM: number, legs: { from_m: number; to_m: number }[]): { walked: boolean; from: number; to: number }[] {
+  const out: { walked: boolean; from: number; to: number }[] = []
+  for (let i = 0; i < count - 1; i++) {
+    const mid = (i + 0.5) * stepM
+    const walked = !legs.some((leg) => mid >= leg.from_m && mid <= leg.to_m)
+    const last = out[out.length - 1]
+    if (last && last.walked === walked) last.to = i + 1
+    else out.push({ walked, from: i, to: i + 1 })
+  }
+  return out
 }
 
 /** Single-series area chart of elevation over distance, with a crosshair tooltip and the spot on the map. */
-export function ElevationProfile({ stepM, elevations, color, line, onPoint }: Props) {
+const NO_LEGS: { from_m: number; to_m: number }[] = []
+
+export function ElevationProfile({ stepM, elevations, color, line, onPoint, legs = NO_LEGS }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(320)
   const [hover, setHover] = useState<number | null>(null)
@@ -38,19 +54,23 @@ export function ElevationProfile({ stepM, elevations, color, line, onPoint }: Pr
     const x = (km: number) => M.left + (km / totalKm) * plotW
     const y = (m: number) => M.top + (1 - (m - yMin) / (yMax - yMin)) * plotH
     const points = elevations.map((m, i) => `${x((i * stepM) / 1000).toFixed(1)},${y(m).toFixed(1)}`)
+    const parts = runs(elevations.length, stepM, legs)
+    const path = (r: { from: number; to: number }) => `M${points.slice(r.from, r.to + 1).join('L')}`
+    const fill = (r: { from: number; to: number }) => `M${x((r.from * stepM) / 1000)},${y(yMin)}L${points.slice(r.from, r.to + 1).join('L')}L${x((r.to * stepM) / 1000)},${y(yMin)}Z`
     return {
       totalKm,
       lo,
       hi,
       x,
       y,
-      line: `M${points.join('L')}`,
-      area: `M${x(0)},${y(yMin)}L${points.join('L')}L${x(totalKm)},${y(yMin)}Z`,
+      line: parts.filter((r) => r.walked).map(path).join(''),
+      area: parts.filter((r) => r.walked).map(fill).join(''),
+      legs: parts.filter((r) => !r.walked).map(path).join(''),
       yTicks: range(yMin, yMax, yStep),
       xTicks: range(0, totalKm, kmStep),
       baseline: y(yMin),
     }
-  }, [elevations, stepM, width])
+  }, [elevations, stepM, width, legs])
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -94,6 +114,7 @@ export function ElevationProfile({ stepM, elevations, color, line, onPoint }: Pr
         ))}
         <path d={chart.area} fill={color} fillOpacity={0.15} />
         <path d={chart.line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+        {chart.legs && <path d={chart.legs} fill="none" stroke={color} strokeWidth={1.5} strokeDasharray="4 4" />}
         <line className="axis" x1={M.left} x2={width - M.right} y1={chart.baseline} y2={chart.baseline} />
         {hover !== null && (
           <g className="crosshair">

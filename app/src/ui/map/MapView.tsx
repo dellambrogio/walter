@@ -23,7 +23,7 @@ import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } 
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
-import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers } from '../../layers/stages'
+import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip } from '../../layers/trip'
@@ -566,6 +566,7 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (!map || !ready) return
     selectStage(map, stage?.id ?? null, routeNr)
+    showLegs(map, stage)
     if (!stage) return
     const markers = [
       endpointMarker('A', stage.from_name).setLngLat(stage.start),

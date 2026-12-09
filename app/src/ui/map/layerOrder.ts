@@ -83,6 +83,7 @@ export const LAYER_ORDER = [
   'stages-dashed',
   'selected-casing',
   'selected',
+  'selected-legs', // its legs not walked (boat, cable car...), dashed white over it
   // With Vegetation height on, the stages and My Hikes drawn again, dashed under the trees (layers/canopy.ts)
   'canopy',
   'stages-hit',
