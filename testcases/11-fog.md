@@ -56,3 +56,14 @@ Needs: `data/processed/static/fog/` renamed (or a deployed site without fog file
 1. With Fog on, copy the link; open it in a private window.
 
 **Expected:** the map opens with Fog on (`ov=…fog…`), the same day's fog.
+
+### FG-07 No squares in the 3D fog and cloud deck
+Regression: the forecast's fog and overcast are yes or no per ~1 km cell, and the surfaces faded out over one cell, so
+each clearing and notch showed as a sharp square hole or patch.
+Needs: a day with patchy overcast over the Alps (e.g. a winter day with "Overcast" in the note).
+1. With Fog on, in 3D with the Aerial base map, look at the Alps from the side at zoom 11-13 (e.g. over the
+   San Bernardino, Rheinwaldhorn to Splügen), then closer.
+
+**Expected:** the sea of fog's and the cloud deck's edges fade softly over a few km, rounded, and follow the
+mountains; a clearing in the clouds is a soft, round gap. No square holes, square patches of ground or white
+squares anywhere, also when the map turns.

@@ -30,49 +30,124 @@ export const DECK_FADE_M = 3300
 
 /**
  * The surface, heights scaled like the terrain: a vertex at each corner of the grid's cells with a top, its height
- * the mean top of those cells around it and its opacity none where only one of its four cells has a top, full where
- * all do. The GPU blends both across each triangle (two per cell), so the edge fades out over one cell.
+ * the mean top of those cells around it. Its opacity rises from none at the surface's edge (a corner with a cell
+ * without a top) to full `fadeCells` cells in, by the distance to the nearest edge; the GPU blends it across each
+ * triangle (two per cell). The forecast's fog and overcast are yes or no per ~1 km cell, so an edge faded over one
+ * cell showed every hole and notch as a square: over a few cells the edges are soft and round, and stray cells
+ * vanish. Small holes are filled first (HOLE_NEIGHBOURS).
  */
 export const fogSea = (grid: FogGrid, exaggeration: number): SeaMesh =>
-  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0))
+  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0), 2)
 
 /** The cloud deck, as fogSea, from an hour's deck grid (the overcast's cloud top), up to DECK_MAX_M */
 export const cloudDeck = (deck: FogGrid, exaggeration: number): SeaMesh =>
-  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0), (m) => 1 - smoothstep(DECK_FADE_M, DECK_MAX_M, m))
+  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0), 3, (m) => 1 - smoothstep(DECK_FADE_M, DECK_MAX_M, m))
+
+/** A cell without a top gets the mean of its 8 neighbours' if at least this many have one (twice: holes ~3 cells) */
+const HOLE_NEIGHBOURS = 5
+const HOLE_PASSES = 2
 
 const smoothstep = (a: number, b: number, t: number) => {
   const x = Math.min(1, Math.max(0, (t - a) / (b - a)))
   return x * x * (3 - 2 * x)
 }
 
-/** A surface over the cells with a top (metres, 0 none, from a grid value), its opacity × fade (of the height) */
-function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number, fade: (m: number) => number = () => 1): SeaMesh {
+/** Each cell's top (metres, 0 none), with the holes mostly surrounded by tops filled with their mean */
+function fillHoles(tops: Float64Array, width: number, height: number): Float64Array {
+  let from = tops
+  for (let pass = 0; pass < HOLE_PASSES; pass++) {
+    const to = from.slice()
+    for (let r = 0; r < height; r++) {
+      for (let c = 0; c < width; c++) {
+        if (from[r * width + c] > 0) continue
+        let sum = 0, n = 0
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const [rr, cc] = [r + dr, c + dc]
+            if (rr < 0 || cc < 0 || rr >= height || cc >= width) continue
+            const t = from[rr * width + cc]
+            if (t > 0) {
+              sum += t
+              n++
+            }
+          }
+        }
+        if (n >= HOLE_NEIGHBOURS) to[r * width + c] = sum / n
+      }
+    }
+    from = to
+  }
+  return from
+}
+
+/**
+ * The distance (in cells) from each corner to the nearest one at the surface's edge (with a cell without a top
+ * around it), up to `max`: two chamfer passes, 1 along the grid and √2 across.
+ */
+function edgeDistance(inside: Uint8Array, width: number, height: number, max: number): Float32Array {
+  const [w, h] = [width + 1, height + 1]
+  const d = new Float32Array(w * h)
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) d[r * w + c] = inside[r * w + c] ? max : 0
+  const relax = (k: number, rr: number, cc: number, step: number) => {
+    if (rr >= 0 && cc >= 0 && rr < h && cc < w) d[k] = Math.min(d[k], d[rr * w + cc] + step)
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const k = r * w + c
+      relax(k, r, c - 1, 1), relax(k, r - 1, c, 1), relax(k, r - 1, c - 1, Math.SQRT2), relax(k, r - 1, c + 1, Math.SQRT2)
+    }
+  }
+  for (let r = h - 1; r >= 0; r--) {
+    for (let c = w - 1; c >= 0; c--) {
+      const k = r * w + c
+      relax(k, r, c + 1, 1), relax(k, r + 1, c, 1), relax(k, r + 1, c + 1, Math.SQRT2), relax(k, r + 1, c - 1, Math.SQRT2)
+    }
+  }
+  return d
+}
+
+/** A surface over the cells with a top (metres, 0 none, from a grid value), faded in over fadeCells, × fade (of the height) */
+function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number, fadeCells: number, fade: (m: number) => number = () => 1): SeaMesh {
   const { box, values } = grid
   const { width, height } = box
   const dlon = (box.east - box.west) / width
   const dlat = (box.north - box.south) / height
-  const top = (r: number, c: number) => (r < 0 || c < 0 || r >= height || c >= width ? 0 : metres(values[r * width + c]))
+  const tops = new Float64Array(width * height)
+  for (let i = 0; i < tops.length; i++) tops[i] = metres(values[i])
+  const filled = fillHoles(tops, width, height)
+  const top = (r: number, c: number) => (r < 0 || c < 0 || r >= height || c >= width ? 0 : filled[r * width + c])
+  // each corner: the sum and count of the tops around it; inside the surface where all four cells have one
+  const corners = (width + 1) * (height + 1)
+  const sums = new Float64Array(corners)
+  const counts = new Uint8Array(corners)
+  const inside = new Uint8Array(corners)
+  for (let r = 0; r <= height; r++) {
+    for (let c = 0; c <= width; c++) {
+      const k = r * (width + 1) + c
+      for (const t of [top(r - 1, c - 1), top(r - 1, c), top(r, c - 1), top(r, c)]) {
+        if (t > 0) {
+          sums[k] += t
+          counts[k]++
+        }
+      }
+      inside[k] = counts[k] === 4 ? 1 : 0
+    }
+  }
+  const distance = edgeDistance(inside, width, height, fadeCells)
   const origin: [number, number] = [(box.west + box.east) / 2, (box.south + box.north) / 2]
   // written straight into typed arrays as big as the whole grid could need (a few MB), then cut to size
-  const positions = new Float32Array((width + 1) * (height + 1) * 3)
-  const alphas = new Float32Array((width + 1) * (height + 1))
+  const positions = new Float32Array(corners * 3)
+  const alphas = new Float32Array(corners)
   const indices = new Uint32Array(width * height * 6)
-  let vertices = 0, corners = 0
-  const ids = new Int32Array((width + 1) * (height + 1)).fill(-1)
-  // The vertex at a corner (between rows r-1 and r, columns c-1 and c), from the four cells around it
+  let vertices = 0, written = 0
+  const ids = new Int32Array(corners).fill(-1)
   const vertex = (r: number, c: number) => {
     const k = r * (width + 1) + c
     if (ids[k] < 0) {
-      let sum = 0, n = 0
-      for (const t of [top(r - 1, c - 1), top(r - 1, c), top(r, c - 1), top(r, c)]) {
-        if (t > 0) {
-          sum += t
-          n++
-        }
-      }
+      const mean = sums[k] / counts[k]
       ids[k] = vertices
-      positions.set([box.west + c * dlon - origin[0], box.north - r * dlat - origin[1], (sum / n) * exaggeration], vertices * 3)
-      alphas[vertices++] = ((n - 1) / 3) * fade(sum / n)
+      positions.set([box.west + c * dlon - origin[0], box.north - r * dlat - origin[1], mean * exaggeration], vertices * 3)
+      alphas[vertices++] = smoothstep(0, fadeCells, distance[k]) * fade(mean)
     }
     return ids[k]
   }
@@ -81,13 +156,13 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
       if (!top(r, c)) continue
       const [nw, ne, sw, se] = [vertex(r, c), vertex(r, c + 1), vertex(r + 1, c), vertex(r + 1, c + 1)]
       const [a, b, d, e] = [alphas[nw], alphas[ne], alphas[sw], alphas[se]]
-      if (a + b + d + e === 0) continue // a lone cell: nothing to see
+      if (a + b + d + e === 0) continue // all at the edge: nothing to see
       // split along the more opaque diagonal, so the fade has no notches
-      indices.set(a + e >= b + d ? [nw, ne, se, nw, se, sw] : [nw, ne, sw, ne, se, sw], corners)
-      corners += 6
+      indices.set(a + e >= b + d ? [nw, ne, se, nw, se, sw] : [nw, ne, sw, ne, se, sw], written)
+      written += 6
     }
   }
-  return { origin, positions: positions.slice(0, vertices * 3), alphas: alphas.slice(0, vertices), indices: indices.slice(0, corners) }
+  return { origin, positions: positions.slice(0, vertices * 3), alphas: alphas.slice(0, vertices), indices: indices.slice(0, written) }
 }
 
 const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, number], alpha: number) =>
