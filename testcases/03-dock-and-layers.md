@@ -230,3 +230,18 @@ always. Hovering and clicking the stages still work.
 fog changing with it (where the forecast changes); an hour without a dot shows the nearest one the forecast has
 (the note says which); Daylight goes back to the day's usual hour, 10:00. The dots are only there while the fog
 layer is on.
+
+### DL-25 Avalanches
+**Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).
+1. In Winter hiking, open Weather & views in the dock and turn on **Avalanches**; the whole of Switzerland in view.
+2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
+3. Click a region away from the trails.
+4. In Hiking, open Weather & views; in a custom mode made before Avalanches existed, open the Modes editor.
+
+**Expected:** the warning regions are coloured by today's danger level, see-through over the map and under the
+trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
+with thin grey borders. Hovering a region shows its name, "Danger 3+ · Considerable" (its level and subdivision)
+and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
+(SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
+the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather & views too; the older
+custom mode lists it under **Not in this mode**.

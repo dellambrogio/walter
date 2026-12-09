@@ -5,7 +5,7 @@ import { PLACES } from '../../layers/places'
 import type { Capability, OverlayCapability } from '../modes/modes'
 import { LEVELS } from '../shared/levels'
 import { GalleryIconView } from './gallery'
-import { BusIcon, CarIcon, ClosureIcon, DrawIcon, EyeIcon, FogIcon, SnowIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
+import { BusIcon, CarIcon, ClosureIcon, DrawIcon, EyeIcon, FogIcon, AvalancheIcon, SnowIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
 
 export type Tile = { label: string; icon: ReactNode }
 
@@ -28,6 +28,7 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   weather: { label: 'Weather', icon: <SunIcon /> },
   fog: { label: 'Fog', icon: <FogIcon /> },
   snow: { label: 'Snow depth', icon: <SnowIcon /> },
+  avalanches: { label: 'Avalanches', icon: <AvalancheIcon /> },
   stops: { label: 'Public transport', icon: <BusIcon /> },
   lifts: { label: 'Lifts', icon: <LiftIcon /> },
   carsharing: { label: 'Car sharing', icon: <CarIcon /> },

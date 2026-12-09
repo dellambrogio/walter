@@ -99,6 +99,19 @@ export function FogIcon() {
     </svg>
   )
 }
+/** Avalanches: a snow slope breaking off under a peak, on the bulletin's orange (considerable) */
+export function AvalancheIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#ff9900" />
+      <path d="M4 26 15 7l13 19z" fill="#fff" />
+      <path d="M9.5 17.5 19 14l3.2 5.5-9 3.5z" fill="#ffd9a0" />
+      <path d="M9.5 17.5 19 14" stroke="#7a4300" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="11" cy="23" r="1.3" fill="#7a4300" />
+      <circle cx="15" cy="24.2" r="1" fill="#7a4300" />
+    </svg>
+  )
+}
 /** Snow depth: a snow gauge in a drift, on the blue of the dots on the map */
 export function SnowIcon() {
   const blue = '#2c62b8'

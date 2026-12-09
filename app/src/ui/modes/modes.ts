@@ -14,7 +14,7 @@ export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
-  'weather', 'fog', 'snow', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
+  'weather', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
   'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights',
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
@@ -51,7 +51,7 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
   trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
-  weather: 'conditions', fog: 'conditions', snow: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
+  weather: 'conditions', fog: 'conditions', snow: 'conditions', avalanches: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
   viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places',
   huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
@@ -118,7 +118,7 @@ const SUMMER_DOCK = categoryDock([
 
 const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts',
+  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'avalanches', 'webcams', 'look-at', 'stops', 'lifts',
   'viewpoints', 'shelters', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: { label: 'Snow trails' }, trails: { label: 'Terrain' } })
 
@@ -126,7 +126,7 @@ const WINTER_DOCK = categoryDock([
 const sportDock = (label: string, icon: GalleryIcon, items: TileCapability[]): DockLayout =>
   categoryDock(['relief', ...TERRAIN, ...items], { sport: { label, icon }, trails: { label: 'Terrain' } })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'stops', 'lifts', 'carsharing', 'webcams']
-const WINTER_SERVICES: TileCapability[] = ['weather', 'fog', 'snow', 'stops', 'lifts', 'webcams']
+const WINTER_SERVICES: TileCapability[] = ['weather', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportMode = (id: string, name: string, icon: GalleryIcon, route: OverlayCapability, dock: DockLayout, baseMap?: string): Mode => ({
   id, name, icon, dock, capabilities: withDock(dock, []), overlays: [route], ...(baseMap ? { baseMap } : {}),
 })

@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Avalanches:** a new layer in Weather & views colours Switzerland's warning regions by today's avalanche
+  danger from the SLF's bulletin; hover a region for its level and avalanche problems (where and on which
+  slopes), click it for the whole bulletin on SLF's site.
+
 ## 0.4.0 (9 Dec 2026)
 
 - **Tickets ↗ at the connection you picked:** the SBB link opens the search at its departure time, there and

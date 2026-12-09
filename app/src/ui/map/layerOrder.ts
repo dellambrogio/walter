@@ -24,6 +24,9 @@ export const LAYER_ORDER = [
   'sun-shade',
   // and the mountains' cast shadows (layers/shadow)
   'sun-cast',
+  // The avalanche bulletin's regions (SLF), coloured by the danger level
+  'avalanches-fill',
+  'avalanches-line',
   // The model's snow depth (MeteoSwiss), a wash under the fog
   'snow-raster',
   // The sea of fog and the overcast cloud cover (MeteoSwiss): over the map, under the trails and the hikes

@@ -15,6 +15,7 @@ import { track } from '../shared/activity'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
+import { addAvalanches, showAvalanches } from '../../layers/avalanches'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
@@ -223,6 +224,7 @@ export function MapView(props: Props) {
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addSnow(ctx)
+      addAvalanches(ctx)
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
@@ -463,6 +465,12 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready && snow) setSnow(map, snow)
   }, [snow, ready])
+
+  const avalanchesOn = layers.overlays.includes('avalanches')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showAvalanches(map, avalanchesOn)
+  }, [avalanchesOn, ready])
 
   const snowOn = layers.overlays.includes('snow')
   useEffect(() => {
