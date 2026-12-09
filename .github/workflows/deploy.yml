@@ -7,14 +7,20 @@
 #   (data/weather/fog.py, snow.py), or kept as they are if that fails
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
-# - a scheduled run deploys only when MeteoSwiss has a newer fog or snow run than the site's (the `fresh` job);
-#   a push or a run by hand always deploys
+# - a scheduled run deploys only when MeteoSwiss has a newer fog or snow run than the site's (the `fresh` job),
+#   and so does a run by hand with only_if_newer, which tick.yml starts every hour (GitHub drops most
+#   scheduled runs); a push or a plain run by hand always deploys
 name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      only_if_newer:
+        description: Deploy only if MeteoSwiss has a newer fog or snow run than the site's
+        type: boolean
+        default: false
   schedule:
     # ICON-CH1 runs every 3 h and is online ~2 h later. Every hour, though only one in three finds a newer run
     # (the `fresh` job, seconds; the others deploy nothing): GitHub drops scheduled runs when it's busy (3 of 4
@@ -31,10 +37,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # On the schedule: is there a newer run than the site's? Asks MeteoSwiss's catalogue only (seconds); when
-  # anything here fails it says yes, so the site is deployed as before
+  # On the schedule (or by hand with only_if_newer): is there a newer run than the site's? Asks MeteoSwiss's
+  # catalogue only (seconds); when anything here fails it says yes, so the site is deployed as before
   fresh:
-    if: github.event_name == 'schedule' && github.event.schedule != '41 4 1 * *'
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule != '41 4 1 * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.only_if_newer)
     runs-on: ubuntu-latest
     outputs:
       newer: ${{ steps.runs.outputs.newer }}
@@ -64,7 +72,7 @@ jobs:
 
   build:
     needs: fresh
-    # always(): also when `fresh` was skipped (a push, by hand) or failed
+    # always(): also when `fresh` was skipped (a push, a plain run by hand) or failed
     if: >-
       always() && github.event.schedule != '41 4 1 * *' &&
       (needs.fresh.result == 'skipped' || needs.fresh.outputs.newer != 'false')
@@ -154,7 +162,10 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Re-enable this workflow, which resets the 60-day inactivity timer
+      - name: Re-enable this workflow and Tick, which resets their 60-day inactivity timer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable"
+        run: |
+          for workflow in deploy.yml tick.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$workflow/enable"
+          done

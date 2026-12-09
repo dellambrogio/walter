@@ -1,0 +1,44 @@
+# An hourly clock for the fog and snow refresh that doesn't depend on GitHub's schedule, which drops most runs
+# (Dec 2026: ~2 of 24 hourly Deploy runs started, 10-13 h apart). Each run asks Deploy to run with only_if_newer
+# (it deploys only when MeteoSwiss has a newer fog or snow run than the site's), waits about an hour, then
+# starts the next run of itself: a run started with the workflow's own token is the one event that does start
+# another workflow run. Free on a public repo; one runner busy waiting all day.
+#
+# - the chain starts by hand (gh workflow run tick.yml) or from the schedule below, which also restarts it
+#   when a run fails before passing it on (a dropped scheduled run costs nothing: the chain doesn't need it)
+# - `concurrency` keeps one chain: a run that starts while one is waiting stays pending, and the running one's
+#   successor replaces it, so two chains merge into one
+# - TODO A.1: an external cron calling Deploy by hand would replace this (no runner waiting all day)
+name: Tick
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Deploy, only if there is a newer fog or snow run
+        run: gh workflow run deploy.yml --ref main -f only_if_newer=true
+
+      - name: Wait about an hour
+        run: sleep 3540
+
+      - name: Start the next tick
+        if: always() # also when asking for the deploy failed: the chain goes on
+        run: gh workflow run tick.yml --ref main

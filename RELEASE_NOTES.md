@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Fresher fog and snow depth:** the site checks every hour for MeteoSwiss's newest forecast (a new one
+  comes every 3 hours), where it often missed them for half a day.
 - **No closed trails:** sledge runs and ski trails that are closed or no longer used (e.g. an old course) are
   left out of the list and the map.
 - **The hikes' count** is out of the hikes the mode can list: Hiking says "… of 976 hikes", no longer counting the
