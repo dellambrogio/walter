@@ -17,7 +17,7 @@ const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much m
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
 
-const SUB = 4 // an edge cell is drawn as SUB × SUB smaller ones, so its fade is smooth
+const SUB = 8 // an edge cell is drawn as SUB × SUB smaller ones, so its fade is smooth (steps of ~125 m)
 
 /**
  * The surface's cells, heights scaled like the terrain. Each corner of the grid has a height (the mean top of the
