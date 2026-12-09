@@ -1,10 +1,10 @@
 // The sea of fog (MeteoSwiss ICON-CH1, data_providers/meteoswiss/fog.ts), for the day chosen above the map.
 // 2D: map tiles made in the browser: each pixel's ground height (the 3D terrain's tiles) against the fog top
 // there; pale blue-grey under the fog, mottled white-grey cloud cover where it's overcast. 3D: the cloud cover only, draped; the fog
-// itself is a surface at its top (fogSea.ts).
+// itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).
 
 import maplibregl from 'maplibre-gl'
-import { edgeCells, fetchFogGrid, fogAt, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
+import { edgeCells, fetchDeckGrid, fetchFogGrid, fogAt, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
 import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
@@ -145,7 +145,7 @@ export function addFog({ map }: LayerContext) {
   addLayer(map, { id: ID, type: 'raster', source: ID, layout: { visibility: 'none' }, paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } })
 }
 
-/** Shows the fog of an hour (none: hidden); in 3D the overcast cloud cover and the sea of fog. Returns the undo. */
+/** Shows the fog of an hour (none: hidden); in 3D the overcast cloud cover, the sea of fog and the cloud deck. Returns the undo. */
 export function setFog(map: maplibregl.Map, forecast: FogIndex | null, hour: FogHour | null, terrain: boolean): (() => void) | undefined {
   if (forecast && hour) {
     index = forecast
@@ -157,9 +157,10 @@ export function setFog(map: maplibregl.Map, forecast: FogIndex | null, hour: Fog
   if (!forecast || !hour || !terrain) return
   let undo: (() => void) | null = null
   let gone = false
-  fetchFogGrid(forecast, hour)
-    .then((grid) => {
-      if (!gone) undo = showFogSea(map, grid, TERRAIN.exaggeration)
+  const deck = fetchDeckGrid(forecast, hour)?.catch(() => null) ?? Promise.resolve(null) // no deck: the fog alone
+  Promise.all([fetchFogGrid(forecast, hour), deck])
+    .then(([grid, clouds]) => {
+      if (!gone) undo = showFogSea(map, grid, clouds, TERRAIN.exaggeration)
     })
     .catch(() => {}) // no sea of fog: the map stays as it is
   return () => {

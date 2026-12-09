@@ -77,6 +77,15 @@ describe('above the fog', () => {
     expect(aboveFog(grid, around(7.35), 500)).toBe(true)
     expect(aboveFog(grid, around(7.25), 3000)).toBe(false)
   })
+
+  it('takes an overcast hike whose summit is above the cloud deck', () => {
+    const deckValues = new Uint8Array(box.width * box.height)
+    deckValues[10 * box.width + 22] = 100 // the overcast cell's clouds: top 2000 m
+    const deck: FogGrid = { box, step_m: 20, values: deckValues }
+    expect(aboveFog(grid, around(7.25), 2500, deck)).toBe(true)
+    expect(aboveFog(grid, around(7.25), 1800, deck)).toBe(false)
+    expect(aboveFog(grid, around(7.25), null, deck)).toBe(false)
+  })
 })
 
 describe('the note', () => {

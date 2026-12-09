@@ -130,6 +130,8 @@ export type FogHour = {
   time: string
   /** Its PNG, in the fog folder */
   file: string
+  /** Its cloud deck's PNG (the overcast's cloud top, in `step_m` steps, 0 none); missing in older bundles */
+  deck?: string
   /** The Plateau's fog top, metres; null when there's no sea of fog there */
   plateau_m: number | null
   /** The share of the Plateau that is overcast, 0-1 */

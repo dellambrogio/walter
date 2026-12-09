@@ -43,7 +43,8 @@ run <time>". With Fog off the note goes. About lists MeteoSwiss for the fog.
 **Expected:** a smooth white, slightly see-through surface lies at the fog top over the Plateau; the hills and the
 Alps rise out of it, and those in front of it hide it (it never draws over a mountain nearer than it). Its edge fades
 out, without blocks at a normal hiking distance (close up, a fine stepping of the fade can show). Overcast areas have the
-same mottled cloud cover on the ground. The map turns as smoothly as without Fog. Back in 2D the surface goes and the 2D fog is back.
+same mottled cloud cover on the ground and, where their clouds' top is below 4,000 m, a greyer, more see-through
+surface at that top, the summits above it coming out of it (a deck higher than that isn't drawn). The map turns as smoothly as without Fog. Back in 2D the surface goes and the 2D fog is back.
 
 ### FG-05 No forecast
 Needs: `data/processed/static/fog/` renamed (or a deployed site without fog files).

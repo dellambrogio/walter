@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fogSea } from './fogSea'
+import { cloudDeck, DECK_MAX_M, fogSea } from './fogSea'
 import type { FogGrid } from '../data_providers/meteoswiss/api'
 
 describe('the sea of fog', () => {
@@ -25,5 +25,14 @@ describe('the sea of fog', () => {
     expect(Math.max(...corner.map((c) => c.alpha))).toBeLessThan(1)
     expect(corner.every((c) => c.polygon.every((p) => Math.abs(p[2] - 800 * 1.2) < 1e-6))).toBe(true) // flat at the block's top
     expect(near(7.0, 46.7)).toBeUndefined() // nothing outside the fog
+  })
+
+  it('draws the cloud deck at its top, and leaves out a deck too high for any summit', () => {
+    const deck = new Uint8Array(49)
+    for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) deck[r * 7 + c] = 125 // 2500 m
+    const low = cloudDeck({ box, step_m: 20, values: deck }, 1.2).find((cell) => cell.alpha === 1)!
+    expect(low.polygon[0][2]).toBeCloseTo(2500 * 1.2)
+    deck.fill(Math.ceil(DECK_MAX_M / 20) + 1)
+    expect(cloudDeck({ box, step_m: 20, values: deck }, 1.2)).toEqual([])
   })
 })

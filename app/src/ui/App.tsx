@@ -15,7 +15,7 @@ import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/s
 import { nextWeekday, todayIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -376,19 +376,20 @@ function App() {
   const fogDay = filters.wxDay || todayIso()
   const fogShown = fogIndex ? fogHour(fogIndex, fogDay, lightTime === null ? undefined : Math.floor(lightTime / 60)) : null
   // The Fog filter: the hour's grid, while the layer is on and the filter picked
-  const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid } | null>(null)
+  const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid; deck: FogGrid | null } | null>(null)
   const fogWanted = showFog && filters.fog && fogIndex && fogShown ? fogShown : null
   useEffect(() => {
     if (!fogWanted || !fogIndex) return
     let live = true
-    fetchFogGrid(fogIndex, fogWanted)
-      .then((grid) => live && setFogGrid({ file: fogWanted.file, grid }))
+    const deck = fetchDeckGrid(fogIndex, fogWanted)?.catch(() => null) ?? Promise.resolve(null) // none: overcast is never above
+    Promise.all([fetchFogGrid(fogIndex, fogWanted), deck])
+      .then(([grid, clouds]) => live && setFogGrid({ file: fogWanted.file, grid, deck: clouds }))
       .catch(() => {}) // no grid, no fog filter
     return () => {
       live = false
     }
   }, [fogIndex, fogWanted])
-  const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid.grid : null
+  const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid : null
   // The Snow filter: the model's day, the same way
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
   const lightDay = filters.wxDay || todayIso()
@@ -408,7 +409,7 @@ function App() {
   const snowGridNow = snowWanted && snowGrid?.file === snowWanted.file ? snowGrid.grid : null
   const layerTests = useMemo<LayerTests>(
     () => ({
-      fog: fogGridNow ? (s) => aboveFog(fogGridNow, s.bbox, s.top_m) : undefined,
+      fog: fogGridNow ? (s) => aboveFog(fogGridNow.grid, s.bbox, s.top_m, fogGridNow.deck) : undefined,
       snow: snowGridNow ? (s) => hikeSnow(snowGridNow, s.ends, s.bbox) : undefined,
     }),
     [fogGridNow, snowGridNow],

@@ -20,6 +20,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   "Invalid Date").
 - **Overcast looks like clouds:** on the fog layer, overcast areas are a soft white-grey cloud cover, lighter and
   greyer in patches, with a frayed edge, no longer a flat dark grey box over Switzerland.
+- **The clouds at their height in 3D:** where it's overcast, the fog layer also draws the top of the clouds (up
+  to 4,000 m) as a grey see-through layer, with the summits above it coming out of it.
+- **Above fog on overcast days:** the filter now keeps hikes whose summit is above the clouds, no longer
+  leaving out every hike where it's overcast.
 - **Many more webcams:** besides MeteoSwiss's weather cameras, the Webcams layer shows about 300 cameras of
   hotels, huts, lifts and resorts across Switzerland: hover one for its latest image, click to see it bigger;
   those we can't show open their own page.

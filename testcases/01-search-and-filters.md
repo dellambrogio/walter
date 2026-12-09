@@ -111,8 +111,8 @@ A click opens the hike's panel.
 3. Pick a day past the forecast; then turn the Fog layer off.
 
 **Expected:** with the layer off there's no **Above fog** chip. Pressed, it keeps the
-hikes whose highest point is above the fog top where they are, or that have no fog there, and none in overcast
-(e.g. 6 Dec 2026: 730 of 887); the map and the list agree, and `fog=1` is in the link. A day without a forecast
+hikes whose highest point is above the fog top where they are, or that have no fog there, and in overcast
+only those whose highest point is above the clouds' top there (e.g. 6 Dec 2026: 730 of 887); the map and the list agree, and `fog=1` is in the link. A day without a forecast
 greys it out ("No fog forecast for the hiking day") and all hikes are back; turning the layer off hides it and
 all hikes are back.
 

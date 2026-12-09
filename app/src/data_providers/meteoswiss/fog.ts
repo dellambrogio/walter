@@ -40,21 +40,26 @@ export const fogDays = (index: FogIndex) => [...new Set(index.hours.map((h) => s
 const grids = new Map<string, Promise<FogGrid>>()
 
 /** One hour's grid, fetched once per page load */
-export function fetchFogGrid(index: FogIndex, hour: FogHour): Promise<FogGrid> {
-  let grid = grids.get(hour.file)
+export const fetchFogGrid = (index: FogIndex, hour: FogHour): Promise<FogGrid> => fetchGrid(index, hour.file)
+
+/** One hour's cloud deck (values: the overcast's cloud top in step_m steps, 0 none); null when the bundle has none */
+export const fetchDeckGrid = (index: FogIndex, hour: FogHour): Promise<FogGrid> | null => (hour.deck ? fetchGrid(index, hour.deck) : null)
+
+function fetchGrid(index: FogIndex, file: string): Promise<FogGrid> {
+  let grid = grids.get(file)
   if (!grid) {
     grid = track(
       'Fog map',
-      fetch(`${DATA}fog/${hour.file}`)
+      fetch(`${DATA}fog/${file}`)
         .then((r) => {
-          if (!r.ok) throw new Error(`fog/${hour.file}: ${r.status}`)
+          if (!r.ok) throw new Error(`fog/${file}: ${r.status}`)
           return r.blob()
         })
         .then((blob) => decodeGrey(blob, index.grid))
         .then((values) => ({ box: index.grid, step_m: index.step_m, values })),
     )
-    grid.catch(() => grids.delete(hour.file))
-    grids.set(hour.file, grid)
+    grid.catch(() => grids.delete(file))
+    grids.set(file, grid)
   }
   return grid
 }
@@ -108,13 +113,26 @@ export function fogAt(grid: FogGrid, lon: number, lat: number): FogAt {
   return { fog: fog * edge, overcast: overcast * edge, top_m: fog > 1e-6 ? top / fog : 0 }
 }
 
+/** The cloud deck's top at a point (m; its grid cell's), 0 where there's none */
+export function deckAt(deck: FogGrid, lon: number, lat: number): number {
+  const { box, values, step_m } = deck
+  const c = Math.floor(((lon - box.west) / (box.east - box.west)) * box.width)
+  const r = Math.floor(((box.north - lat) / (box.north - box.south)) * box.height)
+  return c < 0 || r < 0 || c >= box.width || r >= box.height ? 0 : values[r * box.width + c] * step_m
+}
+
 /**
- * Whether a hike is out of the fog: in the middle of its box not overcast, and either no sea of fog there or its
- * highest point (`top_m`) above the fog's top
+ * Whether a hike is out of the fog, in the middle of its box: where it's overcast, its highest point (`top_m`)
+ * above the cloud deck's top (with an hour's `deck`, else never); else either no sea of fog there or its highest
+ * point above the fog's top
  */
-export function aboveFog(grid: FogGrid, [west, south, east, north]: [number, number, number, number], top_m: number | null): boolean {
-  const at = fogAt(grid, (west + east) / 2, (south + north) / 2)
-  if (at.overcast >= 0.5) return false
+export function aboveFog(grid: FogGrid, [west, south, east, north]: [number, number, number, number], top_m: number | null, deck?: FogGrid | null): boolean {
+  const lon = (west + east) / 2, lat = (south + north) / 2
+  const at = fogAt(grid, lon, lat)
+  if (at.overcast >= 0.5) {
+    const clouds = deck ? deckAt(deck, lon, lat) : 0
+    return clouds > 0 && top_m !== null && top_m > clouds
+  }
   if (at.fog < 0.5) return true
   return top_m !== null && top_m > at.top_m
 }
