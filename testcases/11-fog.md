@@ -1,7 +1,7 @@
 # 11 Fog
 
 The sea of fog (dock → Weather & views → **Fog**): MeteoSwiss's ICON-CH1 forecast, converted with `just fog` into the
-bundle. In 2D the areas under the fog are pale blue-grey and overcast areas grey; in 3D the fog is a white surface
+bundle. In 2D the areas under the fog are pale blue-grey and overcast areas a white-grey cloud cover; in 3D the fog is a white surface
 at its top, with the mountains coming out of it.
 
 Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) and the dev server. The forecast covers
@@ -21,7 +21,9 @@ under **Not in this mode**, and can add it to a folder.
 
 **Expected:** a note above the dock: "Fog top ~… m · <today> 10:00" (with "· overcast in places" on such a day). The
 Plateau and the valleys up to about that height are pale blue-grey, the hills and the Alps above it are not; overcast
-areas are a darker grey, mountains included. Zoomed in, the fog's edge follows the slopes' contours (not 1 km
+areas are a mottled white-grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
+seams), mountains included, its edge frayed rather than a straight line (no rectangle around Switzerland on an
+overcast day). Zoomed in, the fog's edge follows the slopes' contours (not 1 km
 squares); the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
 at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
@@ -40,8 +42,8 @@ run <time>". With Fog off the note goes. About lists MeteoSwiss for the fog.
 
 **Expected:** a smooth white, slightly see-through surface lies at the fog top over the Plateau; the hills and the
 Alps rise out of it, and those in front of it hide it (it never draws over a mountain nearer than it). Its edge fades
-out, without blocks at a normal hiking distance (close up, a fine stepping of the fade can show). Overcast areas are
-greyed on the ground. The map turns as smoothly as without Fog. Back in 2D the surface goes and the 2D fog is back.
+out, without blocks at a normal hiking distance (close up, a fine stepping of the fade can show). Overcast areas have the
+same mottled cloud cover on the ground. The map turns as smoothly as without Fog. Back in 2D the surface goes and the 2D fog is back.
 
 ### FG-05 No forecast
 Needs: `data/processed/static/fog/` renamed (or a deployed site without fog files).

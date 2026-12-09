@@ -26,7 +26,7 @@ export const LAYER_ORDER = [
   'sun-cast',
   // The model's snow depth (MeteoSwiss), a wash under the fog
   'snow-raster',
-  // The sea of fog and the overcast wash (MeteoSwiss): over the map, under the trails and the hikes
+  // The sea of fog and the overcast cloud cover (MeteoSwiss): over the map, under the trails and the hikes
   'overlay-fog',
   'overlay-trails',
   'overlay-closures',

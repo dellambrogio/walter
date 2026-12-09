@@ -18,6 +18,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The fog of the hour:** with the fog layer on, the hour you pick shows that hour's fog forecast (the hours it
   has are dotted); with none picked it stays at 10:00. With no hiking day picked, the fog is today's (it said
   "Invalid Date").
+- **Overcast looks like clouds:** on the fog layer, overcast areas are a soft white-grey cloud cover, lighter and
+  greyer in patches, with a frayed edge, no longer a flat dark grey box over Switzerland.
 - **Many more webcams:** besides MeteoSwiss's weather cameras, the Webcams layer shows about 300 cameras of
   hotels, huts, lifts and resorts across Switzerland: hover one for its latest image, click to see it bigger;
   those we can't show open their own page.

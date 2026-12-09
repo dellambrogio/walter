@@ -71,6 +71,16 @@ export async function decodeGrey(blob: Blob, box: FogGridBox): Promise<Uint8Arra
   return values
 }
 
+/** How far in from the grid's edge a point is, in cells (0 at the edge, negative outside) */
+export function edgeCells(box: FogGridBox, lon: number, lat: number): number {
+  const x = ((lon - box.west) / (box.east - box.west)) * box.width
+  const y = ((box.north - lat) / (box.north - box.south)) * box.height
+  return Math.min(x, y, box.width - x, box.height - y)
+}
+
+/** fogAt's fade at the grid's edges, 0-1: what its fog and overcast shares are scaled by */
+export const gridEdge = (box: FogGridBox, lon: number, lat: number) => Math.min(1, Math.max(0, edgeCells(box, lon, lat) / EDGE_CELLS))
+
 /**
  * What a point has, blended between the four nearest cell centres: `fog` and `overcast` the share (0-1) of
  * those cells with fog or overcast, `top_m` the fog top of the foggy ones (0 if none), so the fog's edges and its
@@ -94,7 +104,7 @@ export function fogAt(grid: FogGrid, lon: number, lat: number): FogAt {
     }
   }
   // Faded out over the grid's outer cells, rather than cut off at its edge
-  const edge = Math.min(1, Math.max(0, Math.min(x + 0.5, y + 0.5, box.width - 0.5 - x, box.height - 0.5 - y) / EDGE_CELLS))
+  const edge = gridEdge(box, lon, lat)
   return { fog: fog * edge, overcast: overcast * edge, top_m: fog > 1e-6 ? top / fog : 0 }
 }
 
