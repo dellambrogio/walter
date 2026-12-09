@@ -1,7 +1,8 @@
 // A deck.gl layer for the fog and cloud-deck surfaces (fogSea.ts): one triangle mesh with an opacity at each
 // vertex, which the GPU blends across each triangle, so the surface fades out smoothly at its edge. One colour for
 // the whole surface. A few hundred thousand triangles take a few MB: as many separate polygons (SolidPolygonLayer)
-// took hundreds and got the page killed on iPhones.
+// took hundreds and got the page killed on iPhones. Positions in 32 bits, as offsets from the mesh's origin
+// (LNGLAT_OFFSETS): the noise works on those offsets too, the same for the fog and the deck (same grid, same origin).
 
 import { Layer, picking, project32, type DefaultProps, type LayerProps, type UpdateParameters } from '@deck.gl/core'
 import { Model } from '@luma.gl/engine'
@@ -28,7 +29,6 @@ const vs = `\
 #define SHADER_NAME fog-surface-layer-vertex-shader
 
 in vec3 positions;
-in vec3 positions64Low;
 in float alphas;
 
 out float vAlpha;
@@ -37,7 +37,7 @@ out vec2 vLonLat;
 void main(void) {
   geometry.worldPosition = positions;
   vLonLat = positions.xy;
-  gl_Position = project_position_to_clipspace(positions, positions64Low, vec3(0.0), geometry.position);
+  gl_Position = project_position_to_clipspace(positions, vec3(0.0), vec3(0.0), geometry.position);
   DECKGL_FILTER_GL_POSITION(gl_Position, geometry);
   vAlpha = alphas;
   vec4 color = vec4(0.0);
@@ -87,7 +87,7 @@ export type FogSurfaceLayerProps = {
 }
 
 const defaultProps: DefaultProps<FogSurfaceLayerProps> = {
-  mesh: { type: 'object', value: { positions: new Float64Array(0), alphas: new Float32Array(0), indices: new Uint32Array(0) }, compare: true },
+  mesh: { type: 'object', value: { origin: [0, 0], positions: new Float32Array(0), alphas: new Float32Array(0), indices: new Uint32Array(0) }, compare: true },
   color: { type: 'color', value: [255, 255, 255, 255] },
 }
 
@@ -107,7 +107,7 @@ export class FogSurfaceLayer extends Layer<FogSurfaceLayerProps & LayerProps> {
     const noAlloc = true
     attributeManager.add({
       indices: { size: 1, isIndexed: true, update: (a) => (a.value = this.props.mesh.indices), noAlloc },
-      positions: { size: 3, type: 'float64', fp64: this.use64bitPositions(), update: (a) => (a.value = this.props.mesh.positions), noAlloc },
+      positions: { size: 3, update: (a) => (a.value = this.props.mesh.positions), noAlloc },
       alphas: { size: 1, update: (a) => (a.value = this.props.mesh.alphas), noAlloc },
     })
   }

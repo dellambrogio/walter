@@ -5,7 +5,8 @@ import type { FogGrid } from '../data_providers/meteoswiss/api'
 /** The vertex at a point, if the mesh has one: its height and opacity */
 const vertexAt = (mesh: SeaMesh, lon: number, lat: number) => {
   for (let i = 0; i < mesh.alphas.length; i++) {
-    if (Math.abs(mesh.positions[3 * i] - lon) < 1e-9 && Math.abs(mesh.positions[3 * i + 1] - lat) < 1e-9) return { z: mesh.positions[3 * i + 2], alpha: mesh.alphas[i] }
+    const [x, y] = [mesh.positions[3 * i] + mesh.origin[0], mesh.positions[3 * i + 1] + mesh.origin[1]]
+    if (Math.abs(x - lon) < 1e-5 && Math.abs(y - lat) < 1e-5) return { z: mesh.positions[3 * i + 2], alpha: mesh.alphas[i] }
   }
   return undefined
 }
@@ -24,7 +25,7 @@ describe('the sea of fog', () => {
     expect(mesh.indices.length).toBe(25 * 6) // two triangles per cell
     const middle = vertexAt(mesh, 7.3, 46.4)! // the north-west corner of the middle cell
     expect(middle.alpha).toBe(1)
-    expect(middle.z).toBeCloseTo(((800 * 3 + 1000) / 4) * 1.2)
+    expect(middle.z).toBeCloseTo(((800 * 3 + 1000) / 4) * 1.2, 3)
   })
 
   it('fades out at the edge', () => {
