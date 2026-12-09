@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.4.0 (9 Dec 2026)
 
 - **Tickets ↗ at the connection you picked:** the SBB link opens the search at its departure time, there and
   back, no longer at Settings' "Leaving at" or the earliest time back.
