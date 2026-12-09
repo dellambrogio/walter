@@ -32,6 +32,7 @@ import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
+import { halfOpacity } from './opacity'
 
 export type { StopWalk }
 
@@ -287,9 +288,7 @@ export function MapView(props: Props) {
       if (!prop) continue
       if (!(l.id in vectorOpacity.current)) vectorOpacity.current[l.id] = map.getPaintProperty(l.id, prop)
       const original = vectorOpacity.current[l.id]
-      // Zoom expressions can't be wrapped in arithmetic: those become a flat 0.5
-      const half = typeof original === 'number' ? original / 2 : 0.5
-      map.setPaintProperty(l.id, prop, relief ? half : original)
+      map.setPaintProperty(l.id, prop, relief ? halfOpacity(original) : original)
     }
   }, [layers, ready])
 

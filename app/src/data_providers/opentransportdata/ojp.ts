@@ -83,10 +83,17 @@ const text = (el: Element | null, ns: string, ...path: string[]) => {
 export function parseTrips(doc: Document): OjpTrip[] {
   return Array.from(doc.getElementsByTagNameNS(OJP, 'Trip')).map((trip) => {
     const legs: TrackLeg[] = []
+    let previous: TrackLeg | null = null // the leg just before, if it has a track
     for (const leg of Array.from(trip.children).filter((c) => c.localName === 'Leg')) {
       const timed = child(leg, OJP, 'TimedLeg')
-      const body = timed ?? child(leg, OJP, 'TransferLeg') ?? child(leg, OJP, 'ContinuousLeg')
+      const transfer = child(leg, OJP, 'TransferLeg')
+      const body = timed ?? transfer ?? child(leg, OJP, 'ContinuousLeg')
+      const last = previous
+      previous = null
       if (!body) continue
+      // Staying on board while the vehicle changes its line number: no change there (and no track for it)
+      const type = transfer && text(transfer, OJP, 'TransferType')
+      if ((type === 'remainInVehicle' || type === 'changeWithinVehicle') && last?.kind === 'pt') last.stay = true
       const coordinates: [number, number][] = []
       const track = child(body, OJP, 'LegTrack') // not the walks' PathGuidance, which repeats it in pieces
       for (const p of track ? Array.from(track.getElementsByTagNameNS(OJP, 'Position')) : []) {
@@ -96,13 +103,14 @@ export function parseTrips(doc: Document): OjpTrip[] {
       }
       if (coordinates.length < 2) continue
       const service = timed && child(timed, OJP, 'Service')
-      legs.push({
+      previous = {
         kind: timed ? 'pt' : 'walk',
         mode: service ? text(service, OJP, 'Mode', 'PtMode') : null,
         line: service ? (text(service, OJP, 'PublishedServiceName', 'Text') ?? text(service, OJP, 'PublicCode')) : null,
         to: timed ? text(timed, OJP, 'LegAlight', 'StopPointName', 'Text') : null,
         coordinates,
-      })
+      }
+      legs.push(previous)
     }
     return { start: text(trip, OJP, 'StartTime') ?? '', end: text(trip, OJP, 'EndTime') ?? '', legs }
   })
@@ -119,11 +127,11 @@ export function pickTrip(trips: OjpTrip[], trip: Trip): OjpTrip | null {
   )
 }
 
-/** The legs as lines, then a point where each vehicle but the last is left for the next one */
+/** The legs as lines, then a point where each vehicle but the last is left for the next one (not where it runs on) */
 export function toGeoJson(legs: TrackLeg[]): TripTrack {
-  const lines: TripTrack['features'] = legs.map(({ coordinates, ...properties }) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties }))
+  const lines: TripTrack['features'] = legs.map(({ coordinates, kind, mode, line, to }) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { kind, mode, line, to } }))
   const rides = legs.filter((l) => l.kind === 'pt')
-  const changes: TripTrack['features'] = rides.slice(0, -1).map((l) => ({
+  const changes: TripTrack['features'] = rides.slice(0, -1).filter((l) => !l.stay).map((l) => ({
     type: 'Feature',
     geometry: { type: 'Point', coordinates: l.coordinates[l.coordinates.length - 1] },
     properties: { kind: 'change', mode: null, line: null, to: l.to },

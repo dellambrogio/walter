@@ -49,4 +49,12 @@ describe('the line', () => {
     ])
     expect(toGeoJson([leg]).features.filter((f) => f.properties.kind === 'change')).toEqual([]) // direct
   })
+  it('has none where you stay on board as the vehicle runs on under another number', () => {
+    const bus53: TrackLeg = { kind: 'pt', mode: 'bus', line: '53', to: 'Blumenstein, Dorf', coordinates: [[7.49, 46.77], [7.52, 46.74]], stay: true }
+    const bus50: TrackLeg = { kind: 'pt', mode: 'bus', line: '50', to: 'Thun, Bahnhof', coordinates: [[7.52, 46.74], [7.63, 46.75]] }
+    const ic: TrackLeg = { ...leg, line: 'IC6', to: 'Bern', coordinates: [[7.63, 46.75], [7.44, 46.95]] }
+    const features = toGeoJson([bus53, bus50, ic]).features
+    expect(features.filter((f) => f.properties.kind === 'change').map((f) => f.properties.to)).toEqual(['Thun, Bahnhof'])
+    expect(features.some((f) => 'stay' in f.properties)).toBe(false)
+  })
 })

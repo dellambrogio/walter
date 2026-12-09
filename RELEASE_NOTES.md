@@ -12,6 +12,11 @@ About; a new version that changes what this browser keeps also brings a store mi
   snowshoe and winter trails.
 - **No tooltip on the ski trails and sledge runs** you can open: hover shows a pointer, a click opens the trail's
   panel with all its facts.
+- **Relief on Light and Winter:** the base map's faint shading and forests stay faint over the relief, no longer
+  neon yellow and solid green.
+- **Escape closes only the Add to calendar menu**, not the whole stage panel.
+- **No change circle where you stay on board:** a bus or train that runs on under another number (e.g. bus 53
+  becoming the 50) is drawn without a change there, as the panel says.
 
 ## 0.3.0 (7 Dec 2026)
 

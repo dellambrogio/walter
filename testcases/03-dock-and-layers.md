@@ -29,13 +29,16 @@ forecasts and plans use that day; the URL carries it.
 **Expected:** the map changes with each; only one base map is checked; relief shades the terrain on top; the
 choice survives a reload. Winter is a vector map like Light: labels and icons stay sharp when zooming, the trails go
 under its labels, and nothing of Light shows through it (nor of Winter under Aerial, which keeps Light's labels).
+With Relief on Light or Winter, the base map's fills only fade over the shading: the faint sunny-slope wash and the
+forests stay faint (no neon yellow, no solid green), at every zoom.
 
 ### DL-05 Hiking Switzerland Mobility levels
-1. Untick **Regional** in the hikes popover.
-2. Tick **Snowshoe** and **Winter**.
+1. In the **Hiking** mode, untick **Regional** in the hikes popover.
+2. Switch to the **Winter hiking** mode and open its **Snow trails** popover; untick **Snowshoe**, then tick it again.
 
-**Expected:** regional stages leave the map and the results; snowshoe (violet) and winter (violet, dashed)
-trails appear; both are off by default.
+**Expected:** regional stages leave the map and the results; Hiking's popover has no Snowshoe or Winter. In
+Winter hiking, **Snowshoe** (violet) and **Winter** (violet, dashed) are both on at first, and unticking one takes
+its trails off the map and the results.
 
 ### DL-06 Hiking trails group
 1. Toggle **Trails**, **Closures & detours**, **Slopes over 30°**, **Wildlife areas** one by one (zoom in to

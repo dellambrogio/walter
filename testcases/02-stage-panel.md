@@ -78,8 +78,9 @@ fails: "Could not load connections (…)".
 2. Pick another connection.
 
 **Expected:** the picked connections are drawn along rails and roads: trains solid, buses dashed, a red circle
-at each change; the line changes with the pick and leaves the map with the panel. Without the key, no line and
-no error.
+at each change, and none where you stay on board (ViaJacobi stage 11 from Bern on a Saturday, the 15:47 return:
+bus 53 runs on as the 50 at Blumenstein, Dorf, so the only circle is at Thun); the line changes with the pick and
+leaves the map with the panel. Without the key, no line and no error.
 
 ### SP-12 Photos
 1. Scroll to **Photos** at the bottom and open it.
@@ -149,7 +150,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 the panel scrolls, nothing shows through it. The calendar menu offers both; the file opens in the calendar app (on
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
-outside or Escape. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
+outside or Escape, and Escape leaves the stage panel open. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
 without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status

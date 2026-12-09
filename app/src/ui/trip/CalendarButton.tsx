@@ -10,12 +10,17 @@ export function CalendarButton({ plan }: { plan: DayPlan | null }) {
   useEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => box.current?.contains(e.target as Node) || setOpen(false)
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    // Capture phase, so Escape closes the menu and not the whole stage panel
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      e.stopImmediatePropagation()
+    }
     document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', key)
+    window.addEventListener('keydown', key, true)
     return () => {
       document.removeEventListener('pointerdown', away)
-      document.removeEventListener('keydown', key)
+      window.removeEventListener('keydown', key, true)
     }
   }, [open])
   const label = plan ? 'Add the day to your calendar' : 'Add to calendar: choose a start station and a connection first'
