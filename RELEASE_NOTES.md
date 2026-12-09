@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Softer fog and clouds in 3D:** the sea of fog and the cloud deck fade out over a few kilometres, with rounded
   edges, instead of breaking up into square holes and patches where the clouds clear.
+- **Your calendar in the settings:** Google, Apple or Microsoft. Add to calendar then puts the day's plan straight
+  in it: Google Calendar (as before), Apple Calendar (a calendar file it opens) or Outlook on the web.
 
 ## 0.4.4 (9 Dec 2026)
 

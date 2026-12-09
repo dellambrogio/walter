@@ -1,4 +1,5 @@
-// The planned day as a calendar event: an .ics file (any calendar app) and a Google Calendar link. One event from
+// The planned day as a calendar event: an .ics file (Apple Calendar, and any calendar app), a Google Calendar link and an
+// Outlook (Microsoft) one. One event from
 // leaving the station to being back, with the trips' legs and the hike in its notes.
 
 import type { Trip } from '../../data_providers/sbb/api'
@@ -115,10 +116,26 @@ export function googleCalendarLink(plan: DayPlan): string {
   return `https://calendar.google.com/calendar/render?${params}`
 }
 
-/** The two ways' tooltips, as they work on a phone or a computer */
+/** The same event in Outlook on the web's "new event" page (Outlook.com, a Microsoft account) */
+export function outlookCalendarLink(plan: DayPlan): string {
+  const [start, end] = span(plan)
+  const params = new URLSearchParams({
+    path: '/calendar/action/compose',
+    rru: 'addevent',
+    subject: plan.title,
+    startdt: start.toISOString(),
+    enddt: end.toISOString(),
+    body: planNotes(plan),
+    location: plan.startStop,
+  })
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params}`
+}
+
+/** The ways' tooltips, as they work on a phone or a computer */
 export const icsTip = () =>
-  isPhone() ? 'A calendar file with the trips and the hike: open it, then Calendar' : 'A calendar file (.ics) with the trips and the hike, for Outlook, Apple Calendar and others'
+  isPhone() ? 'A calendar file with the trips and the hike: open it, then Calendar' : 'A calendar file (.ics) with the trips and the hike, for Apple Calendar and others'
 export const googleTip = () => (isPhone() ? 'In the Google Calendar app' : 'In Google Calendar, in a new tab')
+export const outlookTip = () => 'In Outlook on the web, in a new tab'
 
 /** Saves the .ics file; the phone or the computer opens it in its calendar */
 export function downloadIcs(plan: DayPlan): void {

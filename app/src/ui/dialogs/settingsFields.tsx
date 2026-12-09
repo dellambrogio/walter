@@ -2,8 +2,8 @@
 // at once (the start station through onOrigin, which the caller saves)
 
 import { useEffect, useState } from 'react'
-import type { Origin } from '../../storage/store'
-import { LUNCH_OPTIONS, saveLunch } from '../../storage/store'
+import type { CalendarApp, Origin } from '../../storage/store'
+import { LUNCH_OPTIONS, saveCalendar, saveLunch } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
 import { findStations, type Station } from '../../data_providers/sbb/transport'
 
@@ -105,6 +105,30 @@ export function LunchField({ id, value, onChange }: { id: string; value: number;
         onChange={(minutes) => {
           saveLunch(minutes)
           onChange(minutes)
+        }}
+      />
+    </div>
+  )
+}
+
+const CALENDAR_OPTIONS: Option<CalendarApp>[] = [
+  { value: 'google', label: 'Google', title: 'Google Calendar: its page in a new tab, the Calendar app on Android' },
+  { value: 'apple', label: 'Apple', title: 'Apple Calendar: a calendar file (.ics) it opens (most calendar apps do)' },
+  { value: 'microsoft', label: 'Microsoft', title: 'Outlook on the web (Outlook.com), in a new tab' },
+]
+
+/** The calendar "Add to calendar" puts the day in */
+export function CalendarField({ id, value, onChange }: { id: string; value: CalendarApp; onChange: (calendar: CalendarApp) => void }) {
+  return (
+    <div className="settings-field">
+      <span id={id}>Your calendar</span>
+      <Segmented
+        label={id}
+        value={value}
+        options={CALENDAR_OPTIONS}
+        onChange={(calendar) => {
+          saveCalendar(calendar)
+          onChange(calendar)
         }}
       />
     </div>

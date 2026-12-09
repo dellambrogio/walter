@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Trip } from '../../data_providers/sbb/api'
-import { googleCalendarLink, planIcs, planNotes, type DayPlan } from './calendar'
+import { googleCalendarLink, outlookCalendarLink, planIcs, planNotes, type DayPlan } from './calendar'
 
 const trip = (depart: string, arrive: string, from: string, to: string): Trip => ({
   depart: `2026-12-08T${depart}:00+01:00`,
@@ -52,5 +52,14 @@ describe('the day in the calendar', () => {
     const url = new URL(googleCalendarLink(plan))
     expect(url.searchParams.get('dates')).toBe('20261208T063500Z/20261208T181000Z')
     expect(url.searchParams.get('action')).toBe('TEMPLATE')
+  })
+
+  it('gives the same event to Outlook', () => {
+    const url = new URL(outlookCalendarLink(plan))
+    expect(url.origin + url.pathname).toBe('https://outlook.live.com/calendar/0/deeplink/compose')
+    expect(url.searchParams.get('startdt')).toBe('2026-12-08T06:35:00.000Z')
+    expect(url.searchParams.get('enddt')).toBe('2026-12-08T18:10:00.000Z')
+    expect(url.searchParams.get('subject')).toBe(plan.title)
+    expect(url.searchParams.get('body')).toBe(planNotes(plan))
   })
 })

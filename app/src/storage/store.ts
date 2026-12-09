@@ -42,6 +42,31 @@ export function onLunchChange(listener: () => void): () => void {
   return () => window.removeEventListener(LUNCH_EVENT, listener)
 }
 
+const CALENDAR_KEY = 'walter.calendar'
+const CALENDAR_EVENT = 'walter-calendar'
+export const CALENDARS = ['google', 'apple', 'microsoft'] as const
+export type CalendarApp = (typeof CALENDARS)[number]
+const DEFAULT_CALENDAR: CalendarApp = 'google'
+
+/** The calendar "Add to calendar" puts the day in (chosen in the settings), Google's until another is chosen */
+export function loadCalendar(): CalendarApp {
+  const value = localStorage.getItem(CALENDAR_KEY)
+  return CALENDARS.find((c) => c === value) ?? DEFAULT_CALENDAR
+}
+
+/** Saves the calendar; null puts back the default */
+export function saveCalendar(calendar: CalendarApp | null): void {
+  if (calendar === null) localStorage.removeItem(CALENDAR_KEY)
+  else localStorage.setItem(CALENDAR_KEY, calendar)
+  window.dispatchEvent(new Event(CALENDAR_EVENT))
+}
+
+/** Calls `listener` whenever the calendar changes (for useSyncExternalStore) */
+export function onCalendarChange(listener: () => void): () => void {
+  window.addEventListener(CALENDAR_EVENT, listener)
+  return () => window.removeEventListener(CALENDAR_EVENT, listener)
+}
+
 const WEEKDAY_KEY = 'walter.weekday'
 
 /** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none */

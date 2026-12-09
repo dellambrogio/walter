@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
-import { clear, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveLunch, saveOrigin } from '../../storage/store'
+import { clear, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveCalendar, saveLunch, saveOrigin } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
-import { DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
@@ -22,6 +22,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
+  const [calendar, setCalendar] = useState(loadCalendar)
   const file = useRef<HTMLInputElement>(null)
   const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
@@ -74,6 +75,8 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     clearFavourites()
     saveLunch(null)
     setLunch(loadLunch())
+    saveCalendar(null)
+    setCalendar(loadCalendar())
     onWeekday(null)
     setWeekday(null)
     onModesCleared()
@@ -110,10 +113,11 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
             }}
           />
           <LunchField id="settings-lunch" value={lunch} onChange={setLunch} />
-          <p className="settings-hint">
-            With a weekday, the next one is picked as the hiking day (for the weather and the plans) until you
-            pick another in the calendar.
-          </p>
+        </section>
+
+        <section className="settings-section">
+          <h3>Calendar</h3>
+          <CalendarField id="settings-calendar" value={calendar} onChange={setCalendar} />
         </section>
 
         <section className="settings-section">

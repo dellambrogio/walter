@@ -233,11 +233,11 @@ a { color: inherit; }
 .panel-bar > button:not(.close), .panel-bar .icon-link { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .panel-bar > button:not(.close):hover:not(:disabled), .panel-bar .icon-link:hover { color: var(--fg); background: var(--hover); }
 .calendar-button { position: relative; flex: none; }
-.calendar-button > button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; font-size: var(--fs-sm); font-weight: 600; }
+.calendar-button > button, .calendar-button > a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; font-size: var(--fs-sm); font-weight: 600; }
 .calendar-button > button:disabled { opacity: 0.4; cursor: default; }
-.calendar-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 4; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
-.calendar-menu > * { padding: 7px 10px; font: inherit; font-size: var(--fs-md); font-weight: 400; letter-spacing: normal; text-align: left; color: var(--fg); background: none; border: none; border-radius: 6px; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.calendar-menu > :hover { background: var(--hover); }
+/* the link to the chosen calendar looks like the button */
+.calendar-button > a { color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 6px; }
+.calendar-button > a:hover { background: var(--hover); }
 .panel-bar button:disabled { opacity: 0.4; cursor: default; }
 .panel .panel-bar .close { position: static; float: none; flex: none; margin: 0 0 0 auto; box-shadow: none; background: none; }
 .panel .panel-bar .close:hover { background: var(--hover); }
