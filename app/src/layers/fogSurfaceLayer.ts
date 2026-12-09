@@ -32,9 +32,11 @@ in vec3 positions64Low;
 in float alphas;
 
 out float vAlpha;
+out vec2 vLonLat;
 
 void main(void) {
   geometry.worldPosition = positions;
+  vLonLat = positions.xy;
   gl_Position = project_position_to_clipspace(positions, positions64Low, vec3(0.0), geometry.position);
   DECKGL_FILTER_GL_POSITION(gl_Position, geometry);
   vAlpha = alphas;
@@ -50,14 +52,30 @@ const fs = `\
 precision highp float;
 
 in float vAlpha;
+in vec2 vLonLat;
 
 out vec4 fragColor;
 
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// value noise, 0–1, smooth between the points of a unit grid
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
 void main(void) {
-  // eased, so the edge has no visible start or end
-  float a = surface.color.a * smoothstep(0.0, 1.0, vAlpha) * layer.opacity;
+  // patches of ~25, 9 and 3 km (as the overcast's clouds in 2D), x shrunk to make them round at 47° N
+  vec2 p = vec2(vLonLat.x * 0.68, vLonLat.y);
+  float n = 0.5 * noise(p * 4.0) + 0.3 * noise(p * 11.0 + 5.3) + 0.2 * noise(p * 33.0 + 9.1);
+  // the edge, wavy: the grid's 1 km steps hidden in the clouds' own shapes, eased so it has no visible start or end
+  float a = surface.color.a * smoothstep(0.2, 0.8, vAlpha + 0.7 * (n - 0.5)) * layer.opacity;
   if (a < 0.004) discard;
-  fragColor = vec4(surface.color.rgb, a);
+  fragColor = vec4(surface.color.rgb * (0.92 + 0.08 * n), a);
   DECKGL_FILTER_COLOR(fragColor, geometry);
 }
 `
