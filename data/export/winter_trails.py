@@ -79,7 +79,7 @@ DIFFICULTY = {
 SAMPLE_M = 10
 SMOOTH = 5  # samples in the moving mean: 50 m
 SLOPE_M = 100
-PROFILE_STEP_M = 25
+PROFILE_STEP_M = 20  # a whole number of samples (SAMPLE_M): the step the profile says is the one it has
 SPEED_KMH = {"skating": 10.0}  # else 8
 SKI_KMH, SLEDGE_KMH, CLIMB_M_PER_H = 8.0, 15.0, 600
 NEAR = {"ski": "Ski trails near {}", "sledge": "Sledge run near {}"}
@@ -472,7 +472,7 @@ def steepest(z: np.ndarray, step: float = SAMPLE_M, over: float = SLOPE_M) -> in
 
 def profile(z: np.ndarray, step: float = SAMPLE_M) -> list[int]:
     """The heights every PROFILE_STEP_M, and the end"""
-    every = round(PROFILE_STEP_M / step)
+    every = PROFILE_STEP_M // step
     picks = list(range(0, len(z), every))
     if picks[-1] != len(z) - 1:
         picks.append(len(z) - 1)

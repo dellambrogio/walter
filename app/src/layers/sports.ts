@@ -88,10 +88,13 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
   }
 }
 
-/** The trails the filters keep (null: all) at full strength, the others faded; a line in no trail stays as it is */
-export function fadeTrails(map: maplibregl.Map, kept: string[] | null) {
+/**
+ * The trails the filters keep (null: all) at full strength, the others faded; a line in no trail stays as it is, but
+ * for a trail alone (hovered in the list), where it fades too
+ */
+export function fadeTrails(map: maplibregl.Map, kept: string[] | null, alone = false) {
   const opacity: ExpressionSpecification | number = kept
-    ? ['case', ['!', ['has', 'trail']], 1, ['in', ['get', 'trail'], ['literal', kept]], 1, 0.2]
+    ? ['case', ['!', ['has', 'trail']], alone ? 0.2 : 1, ['in', ['get', 'trail'], ['literal', kept]], 1, 0.2]
     : 1
   for (const sport of SPORT_LINES) {
     map.setPaintProperty(layerId(sport.id), 'line-opacity', opacity)

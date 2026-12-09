@@ -127,15 +127,16 @@ const sportDock = (label: string, icon: GalleryIcon, items: TileCapability[]): D
   categoryDock(['relief', ...TERRAIN, ...items], { sport: { label, icon }, trails: { label: 'Terrain' } })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'webcams']
-const sportMode = (id: string, name: string, icon: GalleryIcon, route: OverlayCapability, dock: DockLayout, baseMap?: string): Mode => ({
-  id, name, icon, dock, capabilities: withDock(dock, []), overlays: [route], ...(baseMap ? { baseMap } : {}),
+const sportMode = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Mode => ({
+  id, name, icon, dock, capabilities: withDock(dock, []), overlays: routes, ...(baseMap ? { baseMap } : {}),
 })
 const SPORT_MODES: Mode[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
-  sportMode('cycling', 'Cycling', 'bike:blue', 'cycling',
+  sportMode('cycling', 'Cycling', 'bike:blue', ['cycling'],
     sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
-  // Cross-country skiing and sledging in one: the ski trails and the sledge runs in one folder, the ski trails on at first
-  sportMode('xcski', 'Snow sports', 'tree-pine:indigo', 'xcski',
+  // Cross-country skiing and sledging in one: the ski trails and the sledge runs in one folder, both on at first (the
+  // list shows the kinds on the map: the sledge runs off, it had none of them)
+  sportMode('xcski', 'Snow sports', 'tree-pine:indigo', ['xcski', 'sledging'],
     sportDock('Ski trails & sledge runs', 'tree-pine:indigo', ['xcski', 'sledging', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 

@@ -92,11 +92,12 @@ type Props = {
   trails: MapTrails // the listed ski trails and sledge runs (a mode that lists trails)
 }
 
-/** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed), the
- *  one picked or hovered in the list (outlined), and what a click on one does */
+/** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed) or the
+ *  one hovered in the list (alone), the one picked (outlined), and what a click on one does */
 export type MapTrails = {
   rows: ReadonlyMap<string, TrailRow> | null
   kept: string[] | null
+  alone: boolean
   outline: Pick<TrailDetail, 'geometry'> | null
   onTrail: (id: string) => void
 }
@@ -524,12 +525,12 @@ export function MapView(props: Props) {
     if (map && ready && winterNumbers) setWinterNumbers(map, winterNumbers)
   }, [winterNumbers, ready])
 
-  const { kept: trailsKept, outline: trailOutline } = props.trails
+  const { kept: trailsKept, alone: trailAlone, outline: trailOutline } = props.trails
   const keptKey = trailsKept?.join(',') ?? null
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) fadeTrails(map, keptKey === null ? null : keptKey ? keptKey.split(',') : [])
-  }, [keptKey, ready])
+    if (map && ready) fadeTrails(map, keptKey === null ? null : keptKey ? keptKey.split(',') : [], trailAlone)
+  }, [keptKey, trailAlone, ready])
   useEffect(() => {
     const map = mapRef.current
     if (map && ready) pickTrail(map, trailOutline)

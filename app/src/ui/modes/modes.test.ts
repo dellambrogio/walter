@@ -37,11 +37,12 @@ describe('modes', () => {
   })
 
   it('has a mode for each other sport, with its routes on at first and no hikes', () => {
-    const sports = { cycling: 'cycling', xcski: 'xcski' } as const
-    for (const [id, route] of Object.entries(sports)) {
+    // Snow sports with both its kinds: its list shows the kinds on the map
+    const sports = { cycling: ['cycling'], xcski: ['xcski', 'sledging'] } as const
+    for (const [id, routes] of Object.entries(sports)) {
       const mode = BUILT_IN.find((m) => m.id === id)!
-      expect(mode.overlays).toEqual([route])
-      expect(isOn(mode, route)).toBe(true)
+      expect(mode.overlays).toEqual(routes)
+      for (const route of routes) expect(isOn(mode, route)).toBe(true)
       expect(fitToMode(mode, ['national', 'snowshoe'], []).levels).toEqual([]) // no hikes listed there
       expect(modeIcon(mode)).toBe(mode.icon)
     }

@@ -166,7 +166,8 @@ function App() {
   const listsHikes = canMyHikes || LEVELS.some((l) => isOn(mode, l.id))
   // A mode with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
   const listsTrails = !listsHikes && (isOn(mode, 'xcski') || isOn(mode, 'sledging'))
-  const trailKinds = ([['xcski', 'ski'], ['sledging', 'sledge']] as const).filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
+  const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
+  const trailKinds = TRAIL_LAYERS.filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
@@ -837,7 +838,12 @@ function App() {
           text={filters.text}
           onText={(text) => setFilters({ ...filters, text })}
           filters={trails.filters}
-          onChange={trails.setFilters}
+          onChange={(f) => {
+            trails.setFilters(f)
+            // Ski trails or Sledge runs picked: their layer on, else the list (the kinds on the map) would be empty
+            const off = TRAIL_LAYERS.filter(([layer, kind]) => f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
+            if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
+          }}
           results={trails.results}
           listed={trails.listed}
           inViewOnly={inViewOnly}

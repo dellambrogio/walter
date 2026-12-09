@@ -149,7 +149,9 @@ def test_a_climb_on_made_up_terrain() -> None:
     assert (h["low_m"], h["top_m"]) == (1000, 1100)
     assert abs(h["ascent"] - 100) <= 2 and h["descent"] <= 2
     assert h["steepest"] == 20  # 20 m over 100 m
-    assert h["profile"]["step_m"] == 25 and h["profile"]["elevations"][0] < 1005
+    assert h["profile"]["step_m"] == 20 and h["profile"]["elevations"][0] < 1005
+    # as long as the line (regression: the points were every 20 m but said 25, the profile a quarter too long)
+    assert abs((len(h["profile"]["elevations"]) - 1) * h["profile"]["step_m"] - 1000) <= 20
 
 
 def test_a_network_has_its_height_range_only() -> None:

@@ -75,8 +75,8 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
   const filtering = !!results && results.length !== rows?.filter((r) => kindsKey.split(',').includes(r.kind)).length
   const kept = useMemo(() => (hovered ? [hovered] : filtering && results ? results.map((r) => r.id) : null), [hovered, filtering, results])
   const map: MapTrails = useMemo(
-    () => ({ rows: byId, kept: on ? kept : null, outline: current, onTrail: (id: string) => open(id, matchMedia('(max-width: 720px), (max-height: 500px)').matches) }),
-    [byId, on, kept, current, open],
+    () => ({ rows: byId, kept: on ? kept : null, alone: on && !!hovered, outline: current, onTrail: (id: string) => open(id, matchMedia('(max-width: 720px), (max-height: 500px)').matches) }),
+    [byId, on, kept, hovered, current, open],
   )
 
   return {

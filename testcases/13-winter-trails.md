@@ -36,7 +36,7 @@ with the trail outlined in black over a white halo. Hovering a row keeps only th
 2. Hover the elevation profile; pick a connection there and one back.
 
 **Expected:** the map flies to it. The panel: Sledge run; its name; Length 4.3 km, Time ~2 h, Ascent ~0 m, Descent
-~370 m, Steepest; a profile falling from ~1,750 m to ~1,380 m (the hovered spot shows on the map); the weather; the
+~370 m, Steepest; a profile falling from ~1,750 m to ~1,380 m over the same 4.3 km as its Length (regression: it ran to 5.4 km; the hovered spot shows on the map); the weather; the
 connections to the stop at its foot (Bergün/Bravuogn) and back; the Plan with a "Sledging …" block. The note credits
 OpenStreetMap and swissALTI3D.
 

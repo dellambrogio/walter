@@ -9,6 +9,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **No more rectangles and stripes in 3D:** after the fog or the lifts had been shown, the 3D terrain could draw
   in squares in front of or behind each other, with stripes down the slopes; and a high cloud deck no longer
   ends in square holes, it fades out as it rises.
+- **Snow sports shows the sledge runs from the start**, beside the ski trails (the list had only the ski trails);
+  and Ski trails or Sledge runs turns that kind on on the map if it was off, instead of finding nothing.
+- **Hovering a trail in the list** now leaves only that one bright on the map.
+- **A trail's elevation profile** is as long as the trail (it was drawn a quarter too long).
 
 ## 0.4.3 (9 Dec 2026)
 
