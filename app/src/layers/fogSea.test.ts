@@ -35,4 +35,15 @@ describe('the sea of fog', () => {
     deck.fill(Math.ceil(DECK_MAX_M / 20) + 1)
     expect(cloudDeck({ box, step_m: 20, values: deck }, 1.2)).toEqual([])
   })
+
+  it('keeps a patchy surface within its budget of quads, coarser at the edges', () => {
+    // a checkerboard over a 300 × 200 grid: every cell an edge cell (30,000), 8 × 8 would be ~1.9 million quads
+    const big = { west: 6, south: 46, east: 9, north: 48, width: 300, height: 200 }
+    const v = new Uint8Array(300 * 200)
+    for (let r = 0; r < 200; r++) for (let c = 0; c < 300; c++) if ((r + c) % 2 === 0) v[r * 300 + c] = 100
+    const deck = cloudDeck({ box: big, step_m: 20, values: v }, 1.2)
+    expect(deck.length).toBeLessThanOrEqual(30_000) // 1 × 1
+    const fog = fogSea({ box: big, step_m: 20, values: v }, 1.2)
+    expect(fog.length).toBeLessThanOrEqual(40_000)
+  })
 })

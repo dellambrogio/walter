@@ -17,23 +17,28 @@ const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much m
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
 
-const SUB = 8 // an edge cell is drawn as SUB × SUB smaller ones, so its fade is smooth (steps of ~125 m)
+// An edge cell is drawn as sub × sub smaller quads, so its fade is smooth: the finest of SUBS (8: steps of ~125 m)
+// that keeps the surface within its budget of quads. Each quad is a polygon of its own: a patchy cloud deck over
+// half the country at 8 × 8 is ~300,000 of them, hundreds of MB, which got the page killed on iPhones (WebKit).
+const SUBS = [8, 4, 2, 1]
+const FOG_BUDGET = 40_000
+const DECK_BUDGET = 20_000
 
 /**
  * The surface's cells, heights scaled like the terrain. Each corner of the grid has a height (the mean top of the
  * foggy cells around it) and an opacity (none where only one of its four cells is foggy, full where all are), both
- * blended across each cell: inside the fog one quad per cell, at its edge SUB × SUB, so the edge fades out softly
- * instead of in 1 km steps.
+ * blended across each cell: inside the fog one quad per cell, at its edge sub × sub (SUBS, within the budget), so
+ * the edge fades out softly instead of in 1 km steps.
  */
 export const fogSea = (grid: FogGrid, exaggeration: number): SeaCell[] =>
-  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0))
+  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0), FOG_BUDGET)
 
 /** The cloud deck's cells, as fogSea's, from an hour's deck grid (the overcast's cloud top), up to DECK_MAX_M */
 export const cloudDeck = (deck: FogGrid, exaggeration: number): SeaCell[] =>
-  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0))
+  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0), DECK_BUDGET)
 
 /** A surface over the cells with a top (metres, 0 none, from a grid value) */
-function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number): SeaCell[] {
+function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number, budget: number): SeaCell[] {
   const { box, values } = grid
   const { width, height } = box
   const dlon = (box.east - box.west) / width
@@ -50,6 +55,11 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
     }
     return { z: (sum / n) * exaggeration, alpha: (n - 1) / 3 }
   }
+  // The cells with a top, inside the area (one quad) or at its edge (sub × sub)
+  const inside = (r: number, c: number) => [corner(r, c), corner(r, c + 1), corner(r + 1, c), corner(r + 1, c + 1)].every((k) => k.alpha === 1)
+  let inner = 0, edge = 0
+  for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) if (top(r, c)) inside(r, c) ? inner++ : edge++
+  const sub = SUBS.find((s) => inner + edge * s * s <= budget) ?? 1
   const cells: SeaCell[] = []
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
@@ -59,7 +69,7 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
         const mix = (a: number, b: number, d: number, e: number) => (a * (1 - fc) + b * fc) * (1 - fr) + (d * (1 - fc) + e * fc) * fr
         return { lon: box.west + (c + fc) * dlon, lat: box.north - (r + fr) * dlat, z: mix(nw.z, ne.z, sw.z, se.z), alpha: mix(nw.alpha, ne.alpha, sw.alpha, se.alpha) }
       }
-      const n = nw.alpha === 1 && ne.alpha === 1 && sw.alpha === 1 && se.alpha === 1 ? 1 : SUB
+      const n = nw.alpha === 1 && ne.alpha === 1 && sw.alpha === 1 && se.alpha === 1 ? 1 : sub
       for (let i = 0; i < n; i++) {
         for (let j = 0; j < n; j++) {
           const q = [at(i / n, j / n), at(i / n, (j + 1) / n), at((i + 1) / n, (j + 1) / n), at((i + 1) / n, j / n)]
