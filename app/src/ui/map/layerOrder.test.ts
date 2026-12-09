@@ -1,4 +1,4 @@
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { OVERLAYS } from '../../layers/overlays'

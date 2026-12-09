@@ -1,6 +1,7 @@
 // What the layers share: the map they draw on, one tooltip popup, and small MapLibre helpers
 
-import maplibregl, { type MapLayerMouseEvent, type MapGeoJSONFeature } from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
+import { type MapLayerMouseEvent, type MapGeoJSONFeature } from 'maplibre-gl'
 
 /** Passed to every layer when it's added: the map, the one tooltip popup, and whether a hike is being drawn */
 export type LayerContext = {

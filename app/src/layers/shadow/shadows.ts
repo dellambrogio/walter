@@ -2,7 +2,7 @@
 // Workers (shadow.worker.ts), sunshadow://<azimuth>/<altitude>/{z}/{x}/{y}. The sun is rounded (1° of azimuth,
 // ½° of altitude) so a nudge of the slider reuses the tiles; a new sun's tiles replace the old ones as they come.
 
-import maplibregl from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import { SWISS_BOUNDS } from '../../basemap/basemaps'
 import { addLayer } from '../../ui/map/layerOrder'
 import type { LayerContext } from '../common'

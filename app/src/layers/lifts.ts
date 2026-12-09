@@ -4,7 +4,7 @@
 
 import { MapboxOverlay } from '@deck.gl/mapbox'
 import { PathLayer } from '@deck.gl/layers'
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { LiftCollection, LiftFeature, LiftKind, LiftProperties } from '../data_providers/swisstopo/api'
 import { TERRAIN } from '../basemap/basemaps'
@@ -12,7 +12,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } 
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { NO_POLYGON_OFFSET } from './deckShared'
+import { giveDeckTheTransform, NO_POLYGON_OFFSET } from './deckShared'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -145,6 +145,7 @@ function liftTooltip(p: LiftProperties): HTMLElement {
  * tooltip. The cable is 10-50 m above the ground at stations and pylons, a few pixels at hiking zooms.
  */
 function liftOverlay(map: maplibregl.Map, lifts: LiftCollection, exaggeration: number): MapboxOverlay {
+  giveDeckTheTransform(map)
   const path = (f: LiftFeature) =>
     f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
   const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true, getPolygonOffset: NO_POLYGON_OFFSET }

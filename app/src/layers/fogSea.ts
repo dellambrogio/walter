@@ -5,8 +5,9 @@
 
 import { COORDINATE_SYSTEM } from '@deck.gl/core'
 import { MapboxOverlay } from '@deck.gl/mapbox'
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
+import { giveDeckTheTransform } from './deckShared'
 import { FogSurfaceLayer } from './fogSurfaceLayer'
 
 /**
@@ -101,6 +102,7 @@ const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, numbe
 
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
 export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number): () => void {
+  giveDeckTheTransform(map)
   const overlay = new MapboxOverlay({
     interleaved: true,
     getCursor: () => map.getCanvas().style.cursor, // keep the map's own (see lifts.ts)

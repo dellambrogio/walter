@@ -1,7 +1,7 @@
 // SAC huts (OpenStreetMap): a brown dot with a white hut per hut or bivouac, under the stages. On hover its
 // name, height, beds and section; a click opens its website (or its booking page) in a new tab.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import type { HutCollection, HutProperties } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'

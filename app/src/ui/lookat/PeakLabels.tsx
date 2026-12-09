@@ -3,7 +3,7 @@
 // the map's frames by setting the labels' styles directly, not through React; a label is made the first time its
 // peak comes into view.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { fetchPeaks, type Peak } from '../../data_providers/openstreetmap/api'
 import { distance, type LngLat } from './geo'

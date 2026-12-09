@@ -1,7 +1,7 @@
 // The weather (MeteoSwiss forecast): a symbol and the day's maximum per forecast point, for the day chosen
 // above the map; thinned out where they collide, the higher point winning. On top of everything.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import type { WeatherPoints } from '../data_providers/meteoswiss/api'
 import { SKIES, sky, summary, temp, type Sky } from '../data_providers/meteoswiss/weather'
 import { EMPTY, INK, hoverTooltip, setData, show, tip, type LayerContext } from './common'

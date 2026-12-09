@@ -2,7 +2,7 @@
 // white camera each, under the stages. On hover its name and latest image; a click opens it in the webcam panel,
 // or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { webcamImage, type WebcamCollection } from '../data_providers/meteoswiss/api'
 import type { CrawledWebcamCollection } from '../data_providers/webcams/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'

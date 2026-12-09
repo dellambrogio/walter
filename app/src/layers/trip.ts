@@ -4,7 +4,7 @@
 // timetable to the trail), the walks between platforms dotted, and a red circle where to change. Under the stage lines,
 // so the hike stays on top; hover a leg or a circle for its line or station.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import { EMPTY, ROUND, hoverTooltip, setData, tip, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'

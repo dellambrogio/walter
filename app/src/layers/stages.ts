@@ -4,7 +4,8 @@
 // outline. Hover shows a tooltip, click selects. From zoom 10, each route's number in a box of its level's colour along
 // its stages, as on SchweizMobil's map (the summer routes' number is their nr; a winter trail's comes from routes.json).
 
-import maplibregl, { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
+import { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
 import { formatHours } from '../ui/shared/format'
 import { STAGE_TILES, type StageDetail } from '../data_providers/swissmobility/api'
@@ -199,7 +200,9 @@ function numberLayout(winter: Record<string, string>) {
 
 /** The winter trails' numbers, once loaded */
 export function setWinterNumbers(map: maplibregl.Map, winter: Record<string, string>) {
-  for (const [key, value] of Object.entries(numberLayout(winter))) map.setLayoutProperty(NUMBERS, key, value)
+  const { 'text-field': text, 'icon-image': icon } = numberLayout(winter)
+  map.setLayoutProperty(NUMBERS, 'text-field', text)
+  map.setLayoutProperty(NUMBERS, 'icon-image', icon)
 }
 
 /** A rounded box of a level's colour with a white edge, for icon-text-fit */

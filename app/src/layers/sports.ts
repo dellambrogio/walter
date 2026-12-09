@@ -4,7 +4,7 @@
 // A line that's part of a listed trail (winter_trails.json) has no tooltip (its panel has the facts) and opens it on a
 // click; the trails the filters leave out are faded, the picked one outlined.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'

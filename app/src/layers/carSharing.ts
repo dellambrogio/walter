@@ -3,7 +3,7 @@
 // is chosen).
 // From zoom 8 a dot, from zoom 11 a dot with a white car in it.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import type { CarSharingCollection, CarSharingProperties } from '../data_providers/sharedmobility/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'

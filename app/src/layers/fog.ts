@@ -3,7 +3,7 @@
 // there; pale blue-grey under the fog, mottled white-grey cloud cover where it's overcast. 3D: the cloud cover only, draped; the fog
 // itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).
 
-import maplibregl from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import { edgeCells, fetchDeckGrid, fetchFogGrid, fogAt, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
 import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from './common'

@@ -3,7 +3,7 @@
 // addLayer() below, which puts it under the next layer of this list already on the map, so the order holds
 // whatever order the layers are added in. Move a line here to move a layer on the map.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 
 /** Stands for the base map's labels (place names, peaks, roads: its symbol layers, in its own order) */
 export const LABELS = 'base-map-labels'

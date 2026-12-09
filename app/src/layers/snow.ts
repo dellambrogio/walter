@@ -4,7 +4,7 @@
 // station, its height and when it measured. The model: a wash of the same colours over the map, for the day chosen
 // above the map (today or tomorrow), under the trails; one image over its box (its rows are even in Mercator y).
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { fetchSnowGrid, snowWhen, type SnowCollection, type SnowDay, type SnowGrid, type SnowIndex, type SnowProperties } from '../data_providers/meteoswiss/api'
 import { EMPTY, HIDDEN, INK, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'

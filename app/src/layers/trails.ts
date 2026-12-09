@@ -5,7 +5,7 @@
 // Parks (parks of national importance and the Swiss National Park), the forest (swissTLM3D), its tree types and
 // its height (FOEN's National Forest Inventory: conifers to broadleaves; how tall the trees and bushes are). The map draws them; only the closures' clicks are ours.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
 import { CLOSURES_LAYER, fetchClosuresAt, type Closure } from '../data_providers/geoadmin/api'
 import type { LayerContext } from './common'

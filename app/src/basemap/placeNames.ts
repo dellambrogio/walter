@@ -2,7 +2,7 @@
 // called, e.g. to name a drawn hike after its ends. Only tiles the map has loaded are searched, so the spot
 // should be in view.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { distance, toLv95, type LonLat } from '../data_providers/swisstopo/geo'
 
 const SOURCE = 'base_v1.0.0' // the vector base map's source, in swisstopo's style

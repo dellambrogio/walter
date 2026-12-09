@@ -2,7 +2,7 @@
 // European scale's colours), under the trails; on hover the region, its level and its avalanche problems; a
 // click opens the bulletin on SLF's site. Loaded when the layer is first turned on.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, LEVEL_NAMES, type DangerLevel } from '../data_providers/slf/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'

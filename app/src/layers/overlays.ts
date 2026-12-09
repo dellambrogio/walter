@@ -3,7 +3,7 @@
 // forest, tree types, vegetation height, stops; cycling, mountain bike and skating routes) or our own data layers (My Hikes, lifts, car sharing, webcams, SAC
 // huts, places, weather, fog, snow depth, avalanches; ski trails and sledge runs). The stages are always on (stages.ts).
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { BASE_MAPS, RELIEF_TILES, SWISS_BOUNDS } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import { AVALANCHES } from './avalanches'

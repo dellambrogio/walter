@@ -7,7 +7,7 @@
 // field of view, the highest pitch, the gestures and the terrain's exaggeration. The 3D terrain itself is the
 // app's: App draws it while `terrain` says so, without changing the layers chosen (nothing is kept, R15).
 
-import maplibregl from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TERRAIN } from '../../basemap/basemaps'
 import { bearing as bearingTo, compass, distance, elevationAngle, MAX_PITCH, pitchFor, type LngLat } from './geo'
@@ -58,6 +58,26 @@ async function groundAt([lon, lat]: LngLat): Promise<number> {
 }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Where the camera is, and its height in metres: MapLibre 6 has no getter for them (5 had them on its internal
+ * transform). The camera looks at the centre (at the ground's height there) from its distance, which the field of
+ * view sets: half the map's height over the tangent of half the angle, in pixels. On the flat (Mercator) map only.
+ */
+function cameraPosition(map: maplibregl.Map): { at: maplibregl.LngLat; alt: number } {
+  const center = map.getCenter()
+  const ground = map.getCenterElevation()
+  const pitch = (map.getPitch() * Math.PI) / 180
+  const bearing = (map.getBearing() * Math.PI) / 180
+  const fov = (map.getVerticalFieldOfView() * Math.PI) / 180
+  const c = maplibregl.MercatorCoordinate.fromLngLat(center, ground)
+  const perMetre = c.meterInMercatorCoordinateUnits() // in the world's units (0 to 1)
+  const pixelsPerMetre = 512 * 2 ** map.getZoom() * perMetre
+  const distance = map.getCanvas().clientHeight / 2 / Math.tan(fov / 2) / pixelsPerMetre // metres
+  const back = Math.sin(pitch) * distance * perMetre // behind the centre, against the bearing (y grows south)
+  const at = new maplibregl.MercatorCoordinate(c.x - Math.sin(bearing) * back, c.y + Math.cos(bearing) * back).toLngLat()
+  return { at, alt: ground + Math.cos(pitch) * distance }
+}
 
 /** The map's camera and settings the view changes, to put back */
 type Saved = {
@@ -260,7 +280,7 @@ export function useLookAt(map: maplibregl.Map | null): LookAt {
     const place = () => cameraAt(here, eyeAlt(), bearing, pitch)
     // as finer terrain comes in, the ground may rise under the eye
     const onIdle = () => {
-      if (!frame && Math.abs(map.transform.getCameraAltitude() - eyeAlt()) > 0.5) place()
+      if (!frame && Math.abs(cameraPosition(map).alt - eyeAlt()) > 0.5) place()
     }
     map.on('idle', onIdle)
     // Flying in: our own frames from where the camera is, moving the camera itself (an easeTo would move the
@@ -271,7 +291,7 @@ export function useLookAt(map: maplibregl.Map | null): LookAt {
       frame = 0
     }
     const fly = () => {
-      const start = { at: map.transform.getCameraLngLat(), alt: map.transform.getCameraAltitude(), b: map.getBearing(), p: map.getPitch() }
+      const start = { ...cameraPosition(map), b: map.getBearing(), p: map.getPitch() }
       const turn = ((bearing - start.b + 540) % 360) - 180 // the short way round
       const t0 = performance.now()
       const step = (now: number) => {

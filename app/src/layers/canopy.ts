@@ -4,7 +4,7 @@
 // paint of the layers they come from; those stay on the map, see-through, for the clicks and the hovers. Worked out
 // for what's in view, again when the map settles; below zoom 11 the map's own lines are back.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { mercator } from '../ui/lookat/terrain'
 import { EMPTY, ROUND, setData, type LayerContext } from './common'
 import { beforeId } from '../ui/map/layerOrder'
@@ -233,7 +233,7 @@ function addCopies(map: maplibregl.Map) {
   const before = beforeId(map, ID)
   const paint = (id: string) => {
     const p: Record<string, unknown> = {}
-    for (const k of ['line-color', 'line-width', 'line-opacity', 'line-dasharray']) {
+    for (const k of ['line-color', 'line-width', 'line-opacity', 'line-dasharray'] as const) {
       const v = map.getPaintProperty(id, k)
       if (v !== undefined) p[k] = v
     }

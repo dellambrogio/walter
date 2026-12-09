@@ -2,7 +2,7 @@
 // is, and the map tinted warm at sunrise and sunset, blue at dusk, dark at night. The tint is a wash over the map's
 // canvas (MapView.tsx, .sun-tint); the shading a hillshade layer from its own copy of the terrain.
 
-import type maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import { addLayer } from '../ui/map/layerOrder'
 import type { LayerContext } from './common'

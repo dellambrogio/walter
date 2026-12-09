@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import maplibregl from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { CarSharingCollection } from '../../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../../storage/myHikes'
@@ -42,8 +43,14 @@ export type { StopWalk }
 
 const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 const LIGHT = 'light' // the base map that is the map's own style
+// MapLibre (6) looks for its worker next to its own file, where Vite doesn't put it (pre-bundled in dev, a chunk in
+// the build): this is where Vite serves it
+maplibregl.setWorkerUrl(workerUrl)
+
+type PaintName = Parameters<maplibregl.Map['getPaintProperty']>[1]
+type PaintValue = Parameters<maplibregl.Map['setPaintProperty']>[2]
 // The paint property that makes each kind of vector layer transparent
-const OPACITY: Record<string, string> = { background: 'background-opacity', fill: 'fill-opacity', line: 'line-opacity', 'fill-extrusion': 'fill-extrusion-opacity', raster: 'raster-opacity' }
+const OPACITY: Record<string, PaintName> = { background: 'background-opacity', fill: 'fill-opacity', line: 'line-opacity', 'fill-extrusion': 'fill-extrusion-opacity', raster: 'raster-opacity' }
 
 type Props = {
   filter: ExpressionSpecification // which stages to show (see filters.ts)
@@ -163,6 +170,9 @@ export function MapView(props: Props) {
       pitch: start?.pitch ?? 0,
       attributionControl: false, // the credits are listed behind the dock's info button
       maxPitch: 75,
+      // Every zoom past a source's last overscales its tiles, as in MapLibre 5 (6 splits them up to 4 zooms below
+      // the map's last, which changes the labels and what a click or hover finds there)
+      zoomLevelsToOverscale: undefined,
     })
     mapRef.current = map
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
@@ -291,7 +301,7 @@ export function MapView(props: Props) {
       if (!prop) continue
       if (!(l.id in vectorOpacity.current)) vectorOpacity.current[l.id] = map.getPaintProperty(l.id, prop)
       const original = vectorOpacity.current[l.id]
-      map.setPaintProperty(l.id, prop, relief ? halfOpacity(original) : original)
+      map.setPaintProperty(l.id, prop, (relief ? halfOpacity(original) : original) as PaintValue)
     }
   }, [layers, ready])
 
