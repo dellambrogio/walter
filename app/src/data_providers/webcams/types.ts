@@ -1,0 +1,20 @@
+// The cameras of the webcam crawl (data/webcam, `just webcams`), as the static bundle has them (webcams.geojson)
+
+/**
+ * A crawled camera. `kind` says what the app can show:
+ * - `image`: `image` is its latest picture (a URL that stays the same and is renewed);
+ * - `roundshot`: `cam` is its Roundshot id: its latest panorama, as MeteoSwiss's cameras;
+ * - anything else (`roundshot-page`, `feratel`, `panomax`, `youtube`, `yellow`, `page`): only a link, `page`.
+ */
+export type CrawledWebcamProperties = {
+  id: string
+  name: string
+  kind: string
+  cam: string | null
+  image: string | null
+  /** the camera's page or viewer, where a click leads */
+  page: string
+  /** whose camera it is (its page's host), for the credit */
+  host: string
+}
+export type CrawledWebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, CrawledWebcamProperties>

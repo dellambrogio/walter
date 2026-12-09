@@ -1,19 +1,30 @@
 import { useEffect, useState } from 'react'
-import { webcamImage, type WebcamProperties } from '../../data_providers/meteoswiss/api'
+import { webcamImage } from '../../data_providers/meteoswiss/api'
+import type { Webcam } from '../../layers/webcams'
 
-type Props = { webcam: WebcamProperties; onClose: () => void }
+type Props = { webcam: Webcam; onClose: () => void }
 
-const REFRESH_MS = 10 * 60_000 // MeteoSwiss's cameras take a panorama every 10 minutes
+const REFRESH_MS = 10 * 60_000 // a Roundshot takes a panorama every 10 minutes
 
-/** A weather camera's latest 360° panorama, scrollable sideways, renewed while the panel is open */
+/** The image a camera shows now: a Roundshot's latest panorama (a new link every 10 minutes), or its own image */
+function imageOf(webcam: Webcam): string {
+  return webcam.cam ? webcamImage(webcam.cam, 'default') : (webcam.image ?? '')
+}
+
+/**
+ * A camera's latest image: a Roundshot's 360° panorama, scrollable sideways and renewed while the panel is open
+ * (MeteoSwiss's cameras and the crawl's Roundshots), or a crawled camera's own image, as its site serves it.
+ */
 export function WebcamPanel({ webcam, onClose }: Props) {
-  const { id, name, height_m, cam } = webcam
-  const [src, setSrc] = useState(() => webcamImage(cam, 'default'))
+  const { source, id, name, height_m, cam, page, host } = webcam
+  const [src, setSrc] = useState(() => imageOf(webcam))
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  const site = (host ?? '').replace(/^www\./, '')
 
-  // Another camera remounts the panel (key), so this only renews the image
+  // Another camera remounts the panel (key), so this only renews a panorama
   useEffect(() => {
+    if (!cam) return
     const timer = setInterval(() => setSrc(webcamImage(cam, 'default')), REFRESH_MS)
     return () => clearInterval(timer)
   }, [cam])
@@ -24,21 +35,32 @@ export function WebcamPanel({ webcam, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const about =
+    source === 'meteoswiss'
+      ? `https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${id}`
+      : page
   return (
     <aside className="panel webcam-panel" aria-live="polite">
       <button className="close" onClick={onClose} aria-label="Close webcam">
         ×
       </button>
       <h2>{name}</h2>
-      <p className="muted">MeteoSwiss weather camera{height_m != null && `, ${height_m} m`} · new panorama every 10 minutes</p>
-      <div className="webcam-pano" aria-busy={!loaded}>
+      <p className="muted">
+        {source === 'meteoswiss'
+          ? `MeteoSwiss weather camera${height_m != null ? `, ${height_m} m` : ''} · new panorama every 10 minutes`
+          : cam
+            ? `Webcam of ${site} · its latest panorama`
+            : `Webcam of ${site} · its latest image`}
+      </p>
+      <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded}>
         {failed ? (
-          <p className="err">The panorama could not be loaded.</p>
+          <p className="err">The image could not be loaded.</p>
         ) : (
           <img
             key={src}
             src={src}
-            alt={`Latest 360° panorama from ${name}`}
+            alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
+            referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
           />
@@ -49,15 +71,15 @@ export function WebcamPanel({ webcam, onClose }: Props) {
         <a href={src} target="_blank" rel="noopener noreferrer">
           Full size ↗
         </a>
-        <a
-          href={`https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          About this camera ↗
-        </a>
+        {about && (
+          <a href={about} target="_blank" rel="noopener noreferrer">
+            {source === 'meteoswiss' ? 'About this camera ↗' : 'Webcam page ↗'}
+          </a>
+        )}
       </p>
-      <p className="muted webcam-credit">© MeteoSwiss, images by Roundshot</p>
+      <p className="muted webcam-credit">
+        {source === 'meteoswiss' ? '© MeteoSwiss, images by Roundshot' : `© ${site}${cam ? ', images by Roundshot' : ''}`}
+      </p>
     </aside>
   )
 }

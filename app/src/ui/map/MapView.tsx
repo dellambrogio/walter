@@ -6,14 +6,14 @@ import type { CarSharingCollection } from '../../data_providers/sharedmobility/a
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
-import type { FogHour, FogIndex, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WebcamCollection, WebcamProperties } from '../../data_providers/meteoswiss/api'
+import type { FogHour, FogIndex, SnowCollection, SnowDay, SnowIndex, WeatherPoints } from '../../data_providers/meteoswiss/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/activity'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
-import { addWebcams, setWebcams, showWebcams } from '../../layers/webcams'
+import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
@@ -56,7 +56,7 @@ type Props = {
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
-  webcams: WebcamCollection | null // for the 'webcams' overlay
+  webcams: WebcamMapCollection | null // for the 'webcams' overlay: MeteoSwiss's and the crawl's
   snow: SnowCollection | null // for the 'snow' overlay: the stations
   snowModel: { index: SnowIndex | null; day: SnowDay | null } // and the model's snow depth for the hiking day
   huts: HutCollection | null // for the 'huts' overlay
@@ -71,7 +71,7 @@ type Props = {
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
-  onWebcam: (webcam: WebcamProperties) => void // a click on a weather camera
+  onWebcam: (webcam: Webcam) => void // a click on a webcam with a picture to show
   onPlace: (pick: PlacePick) => void // a click on a place
   onClosure: (pick: ClosurePick) => void // a click on a hiking trail closure or detour
   onMap: (map: maplibregl.Map) => void // for controls outside the map, like zoom in the layers widget

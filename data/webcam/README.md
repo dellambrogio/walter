@@ -2,7 +2,7 @@
 
 `just webcams` (`data/webcam/crawl.py`) gathers candidate webcam links from four sources, visits each once,
 politely, and says what each one is: a live image Walter could show, a known viewer, a stale image, a page
-without one, a dead link. Nothing goes into the app's bundle yet: the report is for deciding what to build.
+without one, a dead link. The cameras worth showing go into the app's bundle for the Webcams layer.
 
 ```
 just webcams                                   # everything (~1 h from an empty cache)
@@ -64,7 +64,12 @@ In `data/processed/webcam/` (git-ignored):
   problems;
 - `state.json`: the images' hashes, for the next run; `cache/`: the HTTP answers.
 
+A whole run (all sources, no `--sites`) also writes `data/processed/static/webcams.geojson` for the app
+(`bundle.py`): the cameras it can use, one per page and per place, MeteoSwiss's left out (the app has them from
+MeteoSwiss). The Webcams layer shows both (`app/src/data_providers/webcams/`). It reaches the site with the
+next `just publish-data`.
+
 ## Tests
 
 `just test` (no network: a local HTTP server and made-up answers): `test_fetch.py`, `test_sources.py`,
-`test_schweizmobil.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`.
+`test_schweizmobil.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`.

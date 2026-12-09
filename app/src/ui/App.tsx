@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
-import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, type SnowCollection, type SnowGrid, type SnowIndex, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
+import { fetchCrawledWebcams } from '../data_providers/webcams/api'
+import { mergeWebcams, type Webcam, type WebcamMapCollection } from '../layers/webcams'
 import { fetchPlaces, fetchSacHuts, fetchSports, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick, type SportCollection, type SportKind } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { PLACES } from '../layers/places'
@@ -118,8 +120,8 @@ function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
-  const [webcams, setWebcams] = useState<WebcamCollection | null>(null)
-  const [webcam, setWebcam] = useState<WebcamProperties | null>(null) // the one open in the webcam panel
+  const [webcams, setWebcams] = useState<WebcamMapCollection | null>(null) // MeteoSwiss's and the crawl's
+  const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
   const [snow, setSnow] = useState<SnowCollection | null>(null)
   const [snowIndex, setSnowIndex] = useState<SnowIndex | null | undefined>(undefined) // the model's; null: none in the bundle
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
@@ -277,13 +279,15 @@ function App() {
     return () => controller.abort()
   }, [showCarSharing, carSharing])
 
-  // The weather cameras
+  // The webcams: MeteoSwiss's weather cameras and the crawl's, as one layer (either alone if the other fails)
   useEffect(() => {
     if (!showWebcams || webcams) return
     const controller = new AbortController()
-    fetchWebcams(controller.signal)
-      .then(setWebcams)
-      .catch(() => {}) // the layer just stays empty
+    Promise.allSettled([fetchWebcams(controller.signal), fetchCrawledWebcams()]).then(([meteo, crawled]) => {
+      if (controller.signal.aborted) return
+      const ok = <T,>(r: PromiseSettledResult<T>) => (r.status === 'fulfilled' ? r.value : null)
+      if (meteo.status === 'fulfilled' || crawled.status === 'fulfilled') setWebcams(mergeWebcams(ok(meteo), ok(crawled)))
+    })
     return () => controller.abort()
   }, [showWebcams, webcams])
 
@@ -598,7 +602,7 @@ function App() {
       .catch((e: Error) => setPlanError(e.message))
   }
   // Looking at a hike, a stage, webcam, place or closure picked on the map takes the panel's place
-  const pickKey = [selected?.id, webcam?.cam, place && `${place.kind}:${place.lon},${place.lat}`, closure && `${closure.lon},${closure.lat}`].join('|')
+  const pickKey = [selected?.id, webcam && `${webcam.source}:${webcam.id}`, place && `${place.kind}:${place.lon},${place.lat}`, closure && `${closure.lon},${closure.lat}`].join('|')
   const [pickFor, setPickFor] = useState(pickKey)
   if (pickKey !== pickFor) {
     setPickFor(pickKey)
@@ -673,7 +677,7 @@ function App() {
     setClosure(null)
   }
   // A weather camera takes the stage panel's place
-  const openWebcam = useCallback((w: WebcamProperties) => {
+  const openWebcam = useCallback((w: Webcam) => {
     setSelected(null)
     setRouteShown(null)
     setPlace(null)
@@ -931,7 +935,7 @@ function App() {
           onTrack={setTripTrack}
         />
       )}
-      {webcam && !draft && !selected && <WebcamPanel key={webcam.cam} webcam={webcam} onClose={closeWebcam} />}
+      {webcam && !draft && !selected && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
       {closure && !draft && !selected && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
       <LayerDock

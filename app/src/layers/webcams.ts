@@ -1,8 +1,10 @@
-// Weather cameras (MeteoSwiss): a green dot with a white camera per camera, under the stages. On hover its
-// name, height and latest panorama; a click opens it in the webcam panel.
+// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), a green dot with a
+// white camera each, under the stages. On hover its name and latest image; a click opens it in the webcam panel,
+// or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
 
 import type maplibregl from 'maplibre-gl'
-import { webcamImage, type WebcamCollection, type WebcamProperties } from '../data_providers/meteoswiss/api'
+import { webcamImage, type WebcamCollection } from '../data_providers/meteoswiss/api'
+import type { CrawledWebcamCollection } from '../data_providers/webcams/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
@@ -14,11 +16,67 @@ export const WEBCAM_COLOR = '#2fa36b' // the green of the dock icon
 const SOURCE = 'webcams'
 const LAYER = 'webcams'
 const IMAGE = 'webcam'
-const ATTRIBUTION = '© MeteoSwiss'
+const ATTRIBUTION = '© MeteoSwiss, webcams: their owners'
 const TIP_WIDTH = 360 // px: the panorama strip is ~990×150
+const IMAGE_TIP_WIDTH = 280 // px: a camera's own image, ~4:3 or 16:9
 const DEFAULT_TIP_WIDTH = '240px' // MapLibre's
 
-export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: WebcamProperties) => void }) {
+/**
+ * A camera on the map, from either source (flat, as map features keep their properties):
+ * - MeteoSwiss's: `cam` its Roundshot panorama, `id` its station code;
+ * - the crawl's: `cam` a Roundshot panorama, or `image` its latest picture, or neither: only its `page` to open.
+ */
+export type Webcam = {
+  source: 'meteoswiss' | 'crawl'
+  id: string
+  name: string
+  height_m: number | null
+  cam: string | null
+  image: string | null
+  page: string | null
+  /** whose camera (the crawl's: its page's host) */
+  host: string | null
+}
+export type WebcamMapCollection = GeoJSON.FeatureCollection<GeoJSON.Point, Webcam>
+
+/** Both sources as one layer; a crawled Roundshot that MeteoSwiss has already is left out */
+export function mergeWebcams(meteo: WebcamCollection | null, crawled: CrawledWebcamCollection | null): WebcamMapCollection {
+  const features: WebcamMapCollection['features'] = []
+  const cams = new Set<string>()
+  for (const f of meteo?.features ?? []) {
+    const { id, name, height_m, cam } = f.properties
+    cams.add(cam)
+    features.push({ ...f, properties: { source: 'meteoswiss', id, name, height_m, cam, image: null, page: null, host: null } })
+  }
+  for (const f of crawled?.features ?? []) {
+    const { id, name, cam, image, page, host } = f.properties
+    if (cam && cams.has(cam)) continue
+    features.push({ ...f, properties: { source: 'crawl', id, name, height_m: null, cam, image, page, host } })
+  }
+  return { type: 'FeatureCollection', features }
+}
+
+/** A feature's properties as a Webcam: the map drops the null ones */
+function webcamOf(props: Record<string, unknown>): Webcam {
+  const text = (key: string) => (typeof props[key] === 'string' ? (props[key] as string) : null)
+  return {
+    source: props.source === 'crawl' ? 'crawl' : 'meteoswiss',
+    id: String(props.id),
+    name: String(props.name),
+    height_m: typeof props.height_m === 'number' ? props.height_m : null,
+    cam: text('cam'),
+    image: text('image'),
+    page: text('page'),
+    host: text('host'),
+  }
+}
+
+/** Whether the panel can show it (a panorama or an image), else it's a link */
+export function hasPicture(w: Webcam): boolean {
+  return !!(w.cam || w.image)
+}
+
+export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webcam) => void }) {
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   map.addImage(IMAGE, cameraImage(), { pixelRatio: 2 })
@@ -40,18 +98,21 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
     [LAYER],
     (f) => {
       popup.setMaxWidth('none')
-      return tooltip(f.properties as WebcamProperties)
+      return tooltip(webcamOf(f.properties))
     },
     { cursor: 'pointer', skip },
   )
   map.on('mouseleave', LAYER, () => popup.setMaxWidth(DEFAULT_TIP_WIDTH))
   map.on('click', LAYER, (e) => {
-    const webcam = e.features?.[0]?.properties as WebcamProperties | undefined
-    if (webcam && !ctx.busy() && !skip(e)) events.onSelect(webcam)
+    const props = e.features?.[0]?.properties
+    if (!props || ctx.busy() || skip(e)) return
+    const webcam = webcamOf(props)
+    if (hasPicture(webcam)) events.onSelect(webcam)
+    else if (webcam.page) window.open(webcam.page, '_blank', 'noopener,noreferrer')
   })
 }
 
-export function setWebcams(map: maplibregl.Map, webcams: WebcamCollection) {
+export function setWebcams(map: maplibregl.Map, webcams: WebcamMapCollection) {
   setData(map, SOURCE, webcams)
 }
 
@@ -59,15 +120,30 @@ export function showWebcams(map: maplibregl.Map, visible: boolean) {
   show(map, LAYER, visible)
 }
 
-function tooltip({ name, height_m, cam }: WebcamProperties): HTMLElement {
-  const root = tip(name, `MeteoSwiss webcam${height_m != null ? `, ${height_m} m` : ''} · click to open`)
-  const img = document.createElement('img')
-  img.src = webcamImage(cam)
-  img.alt = `Latest panorama from ${name}`
-  img.width = TIP_WIDTH
-  img.height = Math.round((TIP_WIDTH * 150) / 987)
-  img.className = 'webcam-strip'
-  root.append(img)
+function tooltip(w: Webcam): HTMLElement {
+  const what =
+    w.source === 'meteoswiss'
+      ? `MeteoSwiss webcam${w.height_m != null ? `, ${w.height_m} m` : ''}`
+      : `Webcam · ${(w.host ?? '').replace(/^www\./, '')}`
+  const root = tip(w.name, `${what} · ${hasPicture(w) ? 'click to open' : 'click to open its page ↗'}`)
+  if (w.cam) {
+    const img = document.createElement('img')
+    img.src = webcamImage(w.cam)
+    img.alt = `Latest panorama from ${w.name}`
+    img.width = TIP_WIDTH
+    img.height = Math.round((TIP_WIDTH * 150) / 987)
+    img.className = 'webcam-strip'
+    root.append(img)
+  } else if (w.image) {
+    const img = document.createElement('img')
+    img.src = w.image
+    img.alt = `Latest image from ${w.name}`
+    img.width = IMAGE_TIP_WIDTH
+    img.className = 'webcam-shot'
+    img.referrerPolicy = 'no-referrer'
+    img.onerror = () => img.remove() // a camera that's down: just its name
+    root.append(img)
+  }
   return root
 }
 

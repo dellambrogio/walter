@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bundle  # noqa: E402
 import classify  # noqa: E402
 import merge  # noqa: E402
 import report  # noqa: E402
@@ -32,6 +33,7 @@ from sources import OSM_PBF  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "processed" / "webcam"
+BUNDLE = ROOT / "data" / "processed" / "static" / "webcams.geojson"  # kept by export_static.py
 
 
 def parse_only(value: str) -> list[Source]:
@@ -131,6 +133,9 @@ def main(argv: list[str] | None = None) -> None:
         outside = []
         print("no OSM extract: cameras not filtered by the border", file=sys.stderr)
     write_cameras(out / "webcams.geojson", cams)
+    if args.only == list(SOURCES) and not args.sites:  # only a whole crawl goes into the app's bundle
+        n = bundle.write(cams, BUNDLE)
+        print(f"{n:,} cameras for the app → {BUNDLE}")
     minutes = (time.monotonic() - started) / 60
     day = dt.datetime.now(dt.UTC).strftime("%-d %b %Y")
     (out / "report.md").write_text(report.build(day, links, cams, outside, minutes, fetcher.requests))

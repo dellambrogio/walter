@@ -13,6 +13,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The photo's pin follows Next and Prev:** with the pointer on the photos, the pin on the map moves to each
   photo as you browse.
 - **Sunrise and sunset in the plan** show their time when you hover their label.
+- **Many more webcams:** besides MeteoSwiss's weather cameras, the Webcams layer shows about 300 cameras of
+  hotels, huts, lifts and resorts across Switzerland: hover one for its latest image, click to see it bigger;
+  those we can't show open their own page.
 
 ## 0.3.1 (9 Dec 2026)
 

@@ -12,6 +12,7 @@ const SOURCES: Source[] = [
   { name: 'sharedmobility.ch', url: 'https://sharedmobility.ch', what: 'car sharing stations' },
   { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, accommodation and services, ski trails, sledge runs, peaks, lift websites' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },
+  { name: 'Webcams', url: 'https://github.com/dellambrogio/walter/tree/main/data/webcam', what: 'hotels’, huts’, lifts’ and resorts’ webcams, images by their owners' },
   { name: 'MySwitzerland', url: 'https://www.myswitzerland.com', what: 'stage descriptions and photos' },
   { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org', what: 'photos', photos: true },
   { name: 'Mapzen', url: 'https://registry.opendata.aws/terrain-tiles/', what: '3D terrain' },

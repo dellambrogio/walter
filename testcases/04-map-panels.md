@@ -8,7 +8,7 @@
 
 **Expected:** the tooltip has the name, height and latest panorama; the panel shows "MeteoSwiss weather camera,
 NNNN m · new panorama every 10 minutes", the 360° panorama (Loading… first), full size and MeteoSwiss links.
-If the image fails: "The panorama could not be loaded."
+If the image fails: "The image could not be loaded."
 
 ### MP-02 Place
 **Needs:** Places → Viewpoints (or another kind) on.
@@ -55,3 +55,14 @@ page.
 1. Click where a stage line crosses a place or webcam.
 
 **Expected:** one panel opens, not two; the tooltip doesn't stay stuck on the map.
+
+### MP-09 Crawled webcams
+**Needs:** Weather & views → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
+1. Zoom into a region with many green camera dots (e.g. the Bernese Oberland), hover several.
+2. Click one whose tooltip shows an image.
+3. Close it, then click one whose tooltip says "click to open its page ↗".
+
+**Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), dots say "Webcam · <its site>"; their tooltip
+shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
+<its site> · its latest image" (or panorama), the image, **Full size ↗**, **Webcam page ↗** and "© <its site>".
+A camera without a picture opens its own page in a new tab, no panel.
