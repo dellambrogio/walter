@@ -9,5 +9,6 @@ export type WinterStatus = {
   report: string | null
 }
 
-/** The trail kinds the API knows (its route_type): snowshoe and winter hiking trails (also crosscountry, sledging) */
-export type WinterLand = 'snowshoe' | 'winterhiking'
+/** The trail kinds the API knows (its route_type): snowshoe and winter hiking trails, cross-country routes (also
+ *  sledging) */
+export type WinterLand = 'snowshoe' | 'winterhiking' | 'crosscountry'

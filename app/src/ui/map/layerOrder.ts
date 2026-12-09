@@ -29,8 +29,12 @@ export const LAYER_ORDER = [
   'avalanches-line',
   // The model's snow depth (MeteoSwiss), a wash under the fog
   'snow-raster',
+  // The forecast's gusts (MeteoSwiss), a wash in bands
+  'wind-raster',
   // The sea of fog and the overcast cloud cover (MeteoSwiss): over the map, under the trails and the hikes
   'overlay-fog',
+  // and its mean wind's arrows, over the fog, under the trails
+  'wind-arrows',
   'overlay-trails',
   'overlay-closures',
   'overlay-steep',
@@ -76,6 +80,8 @@ export const LAYER_ORDER = [
   'place-guesthouses',
   'place-camping',
   'place-bikerental',
+  'place-skirental',
+  'centres',
   'place-swimming',
   'place-sights',
   // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target

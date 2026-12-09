@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchTrail, fetchTrailRows, type TrailDetail, type TrailKind, type TrailRow } from '../../data_providers/openstreetmap/api'
 import type { BBox } from '../../data_providers/swisstopo/api'
+import { trailWind, type TrailWind, type WindGrid } from '../../data_providers/meteoswiss/api'
 import type { MapTrails } from '../map/MapView'
 import { matchesTrail, readTrailParams, stationKm, type TrailFilters } from '../search/trailFilters'
 import type { ListedTrail } from './trailText'
@@ -17,11 +18,12 @@ type Options = {
   view: BBox | null // the map's area, for "Map area only"
   inViewOnly: boolean
   onFocus: (bbox: BBox) => void // fly to a trail opened from the list or the link
+  wind: Map<number, WindGrid> | null // the hiking day's wind, by hour; null: no forecast for it (or not loaded)
 }
 
 const overlaps = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
 
-export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onFocus }: Options) {
+export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onFocus, wind }: Options) {
   const [rows, setRows] = useState<TrailRow[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [filters, setFilters] = useState<TrailFilters>(() => readTrailParams(link))
@@ -56,15 +58,28 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
   }, [selected, onFocus])
 
   const byId = useMemo(() => (rows ? new Map(rows.map((r) => [r.id, r])) : null), [rows])
+  // Each ski trail's wind over the day, from its sample points
+  const winds = useMemo(() => {
+    if (!rows || !wind) return null
+    const out = new Map<string, TrailWind>()
+    for (const r of rows) {
+      const w = r.samples?.length ? trailWind(wind, r.samples) : null
+      if (w) out.set(r.id, w)
+    }
+    return out
+  }, [rows, wind])
   const kindsKey = kinds.join(',')
   const results = useMemo((): ListedTrail[] | null => {
     if (!rows || !on) return null
-    const shown = kindsKey.split(',')
+    const shown = kindsKey.split(',') as TrailKind[]
+    // a kind picked that isn't on the map (a link's, from a mode with both) doesn't empty the list: the kinds shown
+    const picked = filters.kinds.filter((k) => shown.includes(k))
+    const f = picked.length ? filters : { ...filters, kinds: shown }
     return rows
       .filter((r) => shown.includes(r.kind))
-      .map((r) => ({ ...r, station_km: stationKm(origin, r.point) }))
-      .filter((r) => matchesTrail(filters, text, r, r.station_km))
-  }, [rows, on, kindsKey, origin, filters, text])
+      .map((r) => ({ ...r, station_km: stationKm(origin, r.point), wind: winds?.get(r.id) ?? null }))
+      .filter((r) => matchesTrail(f, text, r, r.station_km, winds ? (r.wind?.gust ?? null) : undefined))
+  }, [rows, on, kindsKey, origin, filters, text, winds])
   const listed = useMemo(() => (results && inViewOnly && view ? results.filter((r) => overlaps(r.bbox, view)) : results), [results, inViewOnly, view])
 
   const open = useCallback((id: string, fly: boolean) => setSelected({ id, fly }), [])
@@ -81,6 +96,7 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
 
   return {
     rows,
+    winds, // each ski trail's wind over the hiking day; null: no forecast for it
     total: rows?.length ?? 0,
     loadError,
     filters,

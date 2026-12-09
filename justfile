@@ -41,6 +41,10 @@ fog:
 snow:
     .venv/bin/python data/weather/snow.py data/processed/static/snow
 
+# The wind and peak gusts from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/wind/; ~65 MB download)
+wind:
+    .venv/bin/python data/weather/wind.py data/processed/static/wind
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

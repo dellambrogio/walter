@@ -1,24 +1,25 @@
 # 13 Ski trails and sledge runs
 
-Snow sports lists the cross-country ski trails and sledge runs (OpenStreetMap, joined into whole trails, heights
-from swissALTI3D): chips to filter them, a list, and a panel like a stage's.
+Cross-country skiing lists the cross-country ski trails (OpenStreetMap, joined into whole trails, heights from
+swissALTI3D): chips to filter them, a list, and a panel like a stage's. The sledge runs are built too, but no
+built-in mode shows them since Snow sports became Cross-country skiing (C.3 brings them back): the cases marked
+*(sledge, parked)* wait for that; until then, run them in a mode of your own with Sledge runs on.
 
-Needs, for all: Snow sports (the mode switch), a start station in Settings (for the distance chip and connections).
+Needs, for all: Cross-country skiing (the mode switch), a start station in Settings (for the distance chip and
+connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
 ### WT-01 The list and its chips
 1. Open the results list (☰ Walter); untick Map area only.
-2. Tap **Ski trails**, then **Sledge runs**, then the pressed one again.
-3. Open Length, Time, Ascent, Descent, Difficulty, Style and Distance from <station> in turn, move a slider or
-   untick an option; then tap **Lit**; then **Clear**.
+2. Open Length, Time, Ascent, Difficulty, Style and Distance from <station> in turn, move a slider or untick an
+   option; then tap **Lit**; then **Clear**.
 
-**Expected:** about 580 trails ("… of 582 trails"); each row has the trail's colour (blue ski, brown sledge), name,
-kind, km, time and ↑ (ski) or ↓ (sledge), its traits (easy, classic and skating, lit, loop, network) and its
-distance from the station. Ski trails / Sledge runs show only that kind (Ascent and Style go with only sledge runs,
-Descent with only ski trails); tapping it again shows both. Each chip narrows the list and the map: the trails
-left out are faded, not hidden. Clear brings everything back.
+**Expected:** about 470 ski trails ("… of 469 trails"), no Ski trails / Sledge runs chips and no Descent chip
+(only in a mode with both kinds, *sledge, parked*); each row has the trail's colour (blue), name, kind, km, time
+and ↑, its traits (easy, classic and skating, lit, loop, network) and its distance from the station. Each chip
+narrows the list and the map: the trails left out are faded, not hidden. Clear brings everything back.
 
 ### WT-02 Search and sort
-1. Type "preda" in the search box; then clear it and type "loipe".
+1. Type "preda" in the search box; then clear it and type "loipe" *("preda": sledge, parked)*.
 2. Sort by Length, Time and Distance from <station>.
 
 **Expected:** "preda" finds Preda - Bergün only; "loipe" many ski trails. The sorts order the list; trails without
@@ -31,7 +32,7 @@ the value come last.
 **Expected:** no tip on hover (the panel has the facts), the cursor a pointer. A click opens its panel
 with the trail outlined in black over a white halo. Hovering a row keeps only that trail at full strength on the map.
 
-### WT-04 The trail panel
+### WT-04 The trail panel *(sledge, parked)*
 1. Open Preda - Bergün from the list.
 2. Hover the elevation profile; pick a connection there and one back.
 
@@ -58,14 +59,14 @@ filter. Escape and Back close the panel (Back doesn't leave the site). A webcam 
 and a trail replaces theirs.
 
 ### WT-07 Hiking modes unchanged
-1. Switch to Hiking, then back to Snow sports.
+1. Switch to Hiking, then back to Cross-country skiing.
 
-**Expected:** Hiking shows the stage filters and list as before (no trail chips); Snow sports the trail chips and
-list again, its filters as left.
+**Expected:** Hiking shows the stage filters and list as before (no trail chips); Cross-country skiing the trail
+chips and list again, its filters as left.
 
 ### WT-08 No closed trails (regression)
 1. In the list (Map area only unticked), search "rellerli", then "alter verlauf".
-2. Zoom to the Rellerli above Schönried (Saanenland), sledge runs on.
+2. Zoom to the Rellerli above Schönried (Saanenland), sledge runs on *(sledge, parked)*.
 
 **Expected:** nothing found for either (a closed sledge run and the Engadin marathon's old course before 2021); no
 sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.

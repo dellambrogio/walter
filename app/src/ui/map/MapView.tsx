@@ -7,7 +7,8 @@ import type { CarSharingCollection } from '../../data_providers/sharedmobility/a
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
-import type { FogHour, FogIndex, SnowCollection, SnowDay, SnowIndex, WeatherPoints } from '../../data_providers/meteoswiss/api'
+import type { FogHour, FogIndex, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WindGrid } from '../../data_providers/meteoswiss/api'
+import type { XcCentre } from '../../data_providers/myswitzerland/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
@@ -17,6 +18,8 @@ import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSh
 import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addAvalanches, showAvalanches } from '../../layers/avalanches'
+import { addWind, setWind } from '../../layers/wind'
+import { addCentres, setCentres, showCentres } from '../../layers/centres'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
@@ -74,6 +77,9 @@ type Props = {
   weather: WeatherPoints | null // for the 'weather' overlay
   weatherDate: string | null // the day its symbols show
   fog: { index: FogIndex | null; hour: FogHour | null } // for the 'fog' overlay: the forecast and the hour shown
+  wind: WindGrid | null // for the 'wind' overlay: the hour shown's grid
+  centres: XcCentre[] | null // for the 'centres' overlay
+  onCentre: (id: string) => void
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
   sun: Sun | null // the sun at the time picked under the dock's calendar: the map's light; null: plain daylight
   camera: Camera | null // where to start (a deep link), else all of Switzerland
@@ -111,7 +117,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -119,6 +125,7 @@ export function MapView(props: Props) {
   const onWebcamRef = useRef(onWebcam)
   const favouritesRef = useRef(favourites)
   const onPlaceRef = useRef(onPlace)
+  const onCentreRef = useRef(onCentre)
   const onClosureRef = useRef(onClosure)
   const hikingDayRef = useRef(hikingDay)
   const startCamera = useRef(camera) // only where the map starts: later views come from the map itself
@@ -136,6 +143,7 @@ export function MapView(props: Props) {
     onWebcamRef.current = onWebcam
     favouritesRef.current = favourites
     onPlaceRef.current = onPlace
+    onCentreRef.current = onCentre
     onClosureRef.current = onClosure
     hikingDayRef.current = hikingDay
     onViewRef.current = onView
@@ -236,6 +244,8 @@ export function MapView(props: Props) {
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addSnow(ctx)
       addAvalanches(ctx)
+      addWind(ctx)
+      addCentres(ctx, { onSelect: (id) => onCentreRef.current(id) })
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
@@ -563,6 +573,22 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) return setFog(map, fogOn ? fog.index : null, fog.hour, layers.terrain)
   }, [fog.index, fog.hour, fogOn, layers.terrain, ready])
+
+  const centresOn = layers.overlays.includes('centres')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && centres) setCentres(map, centres)
+  }, [centres, ready])
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showCentres(map, centresOn)
+  }, [centresOn, ready])
+
+  const windOn = layers.overlays.includes('wind')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setWind(map, wind, windOn)
+  }, [wind, windOn, ready])
 
   const liftsOn = layers.overlays.includes('lifts')
   useEffect(() => {

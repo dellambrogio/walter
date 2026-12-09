@@ -1,13 +1,14 @@
 # Builds and deploys the client-only site to GitHub Pages (https://dellambrogio.github.io/walter/).
 #
-# - on push to main, by hand, and every hour for a fresh fog and snow forecast (the browser fetches the rest
+# - on push to main, by hand, and every hour for a fresh fog, snow and wind forecast (the browser fetches the rest
 #   of the weather from MeteoSwiss itself)
 # - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`); the fog and
 #   the model's snow depth in it are replaced by ones made here from MeteoSwiss's newest ICON-CH1 run
-#   (data/weather/fog.py, snow.py), or kept as they are if that fails
+#   (data/weather/fog.py, snow.py), or kept as they are if that fails; so is the wind (wind.py; not in the
+#   Release: without it the site has no wind until a run works)
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
-# - a scheduled run deploys only when MeteoSwiss has a newer fog or snow run than the site's (the `fresh` job),
+# - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
 #   and so does a run by hand with only_if_newer, which tick.yml starts every hour (GitHub drops most
 #   scheduled runs); a push or a plain run by hand always deploys
 name: Deploy
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       only_if_newer:
-        description: Deploy only if MeteoSwiss has a newer fog or snow run than the site's
+        description: Deploy only if MeteoSwiss has a newer fog, snow or wind run than the site's
         type: boolean
         default: false
   schedule:
@@ -61,14 +62,14 @@ jobs:
         run: |
           newer=false
           python -m pip install --quiet numpy || newer=true
-          for kind in fog snow; do
+          for kind in fog snow wind; do
             live="$(curl -fsS "$SITE/$kind/index.json" | python -c 'import json, sys; print(json.load(sys.stdin)["run"])' || echo none)"
             online="$(python "data/weather/$kind.py" --newest || echo unknown)"
             echo "$kind: the site has $live, MeteoSwiss $online"
             if [ "$online" = unknown ] || [ "$live" != "$online" ]; then newer=true; fi
           done
           echo "newer=$newer" >> "$GITHUB_OUTPUT"
-          [ "$newer" = true ] || echo "::notice::No newer fog or snow run than the site's: not deployed"
+          [ "$newer" = true ] || echo "::notice::No newer fog, snow or wind run than the site's: not deployed"
 
   build:
     needs: fresh
@@ -112,7 +113,7 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Install what the fog and snow scripts need
+      - name: Install what the fog, snow and wind scripts need
         run: python -m pip install --quiet numpy $(grep -E '^eccodes' data/requirements.txt)
 
       - name: Keep the model's grid between runs (37 MB, constant)
@@ -121,11 +122,11 @@ jobs:
           path: data/raw/icon
           key: icon-ch1-eps-grid-v1
 
-      - name: The fog and the snow depth from MeteoSwiss's newest run
+      - name: The fog, the snow depth and the wind from MeteoSwiss's newest run
         timeout-minutes: 20
         run: |
           # each script replaces its folder only when all of it worked: on failure the Release's copy stays
-          for script in fog snow; do
+          for script in fog snow wind; do
             if ! python "data/weather/$script.py" "app/dist/data/$script"; then
               echo "::warning::$script.py failed: the site keeps the $script from the Release"
             fi

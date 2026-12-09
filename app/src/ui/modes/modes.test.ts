@@ -37,8 +37,7 @@ describe('modes', () => {
   })
 
   it('has a mode for each other sport, with its routes on at first and no hikes', () => {
-    // Snow sports with both its kinds: its list shows the kinds on the map
-    const sports = { cycling: ['cycling'], xcski: ['xcski', 'sledging'] } as const
+    const sports = { cycling: ['cycling'], xcski: ['xcski'] } as const
     for (const [id, routes] of Object.entries(sports)) {
       const mode = BUILT_IN.find((m) => m.id === id)!
       expect(mode.overlays).toEqual(routes)
@@ -58,10 +57,11 @@ describe('modes', () => {
     expect(modeById('skating')).toBe(bike)
   })
 
-  it('has cross-country skiing and sledging in one mode, Snow sports, that the old id still opens', () => {
+  it('has Cross-country skiing, without the sledge runs, that the old id still opens', () => {
     const snow = BUILT_IN.find((m) => m.id === 'xcski')!
-    expect(snow.name).toBe('Snow sports')
-    expect(snow.dock.find((s) => s.stack === 'sport')!.items).toEqual(['xcski', 'sledging'])
+    expect(snow.name).toBe('Cross-country skiing')
+    expect(snow.dock.find((s) => s.stack === 'sport')!.items).toEqual(['xcski'])
+    expect(BUILT_IN.some((m) => isOn(m, 'sledging'))).toBe(false)
     expect(BUILT_IN.some((m) => m.id === 'sledging')).toBe(false)
     expect(modeById('sledging')).toBe(snow)
   })

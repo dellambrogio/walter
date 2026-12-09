@@ -10,6 +10,17 @@ About; a new version that changes what this browser keeps also brings a store mi
   edges, instead of breaking up into square holes and patches where the clouds clear.
 - **Your calendar in the settings:** Google, Apple or Microsoft. Add to calendar then puts the day's plan straight
   in it: Google Calendar (as before), Apple Calendar (a calendar file it opens) or Outlook on the web.
+- **Cross-country skiing** replaces Snow sports: the ski trails, with what a cross-country skier needs. The sledge
+  runs are off for now; they'll come back in a mode of their own.
+- **Wind and gusts** (MeteoSwiss forecast, today and tomorrow, 8 to 16 h): on the map, tinted by the gusts with
+  arrows where it blows; in a ski trail's panel, hour by hour; and a **Wind** filter that keeps the trails whose
+  gusts stay under 30, 50 or 70 km/h.
+- **Cross-country centres:** about 130, where SchweizMobil's routes start or a centre is on the map. Click one for
+  what's there (rental, food, toilets, parking), its ski trails, its SchweizMobil routes, webcam, snow, wind,
+  weather and the train there and back.
+- **Ski rental** on the map (about 60 shops and rentals).
+- **A ski trail's SchweizMobil route:** its panel names the route it's on, links its page and shows whether it's
+  open today, when the resort reports it.
 
 ## 0.4.4 (9 Dec 2026)
 

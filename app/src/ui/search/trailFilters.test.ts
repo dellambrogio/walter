@@ -88,4 +88,22 @@ describe('the trails’ filters', () => {
     expect(readTrailParams(params)).toEqual(filters)
     expect(readTrailParams(new URLSearchParams('tk=bogus&tkm=9-3'))).toEqual(DEFAULT_TRAIL_FILTERS)
   })
+
+  it('the Wind filter: the day\'s gusts at most the limit, only with a forecast', () => {
+    const windy = f({ wind: 50 })
+    expect(matchesTrail(windy, '', trail(), null, 45)).toBe(true)
+    expect(matchesTrail(windy, '', trail(), null, 50)).toBe(true)
+    expect(matchesTrail(windy, '', trail(), null, 55)).toBe(false)
+    expect(matchesTrail(windy, '', trail(), null, null)).toBe(false) // no wind known for it
+    expect(matchesTrail(windy, '', trail(), null, undefined)).toBe(true) // no forecast for the day: no filter
+    expect(matchesTrail(f(), '', trail(), null, 90)).toBe(true)
+  })
+
+  it('the Wind filter in the link', () => {
+    const params = new URLSearchParams()
+    writeTrailParams(f({ wind: 30 }), params)
+    expect(params.toString()).toBe('twind=30')
+    expect(readTrailParams(params).wind).toBe(30)
+    expect(readTrailParams(new URLSearchParams('twind=45')).wind).toBeNull() // not a choice
+  })
 })

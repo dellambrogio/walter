@@ -7,7 +7,7 @@ import type { Condition } from '../../data_providers/meteoswiss/weather'
 import { GRADES, type Range } from './filters'
 
 /** The chips' icons: the hikes' filters, the weather's conditions, and the trails' own */
-export type IconId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow' | 'fog' | Condition
+export type IconId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow' | 'fog' | 'wind' | Condition
   | 'descent' | 'difficulty' | 'style' | 'lit' | 'ski' | 'sledge'
 
 export function Chip({ pressed, onClick, title, disabled, children }: { pressed: boolean; onClick: () => void; title?: string; disabled?: boolean; children: ReactNode }) {
@@ -124,6 +124,8 @@ const CHIP_ICONS: Record<IconId, ReactNode> = {
   dry: <><path d="M8 2s-4 4.6-4 7.5a4 4 0 0 0 8 0C12 6.6 8 2 8 2z" /><path d="M2.5 2.5l11 11" /></>,
   // a snowflake
   snow: <path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.5 2.5 8 4l1.5-1.5M6.5 13.5 8 12l1.5 1.5" />,
+  // wind: three gusting lines
+  wind: <path d="M2 6h8a2 2 0 1 0-2-2M2 9.5h11a2 2 0 1 1-2 2M2 13h5" />,
   // a peak above a layer of fog
   fog: <><path d="M3.5 9 8 2.5 12.5 9" /><path d="M1.5 10.5h13M3 13h10" /></>,
   sunny: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></>,

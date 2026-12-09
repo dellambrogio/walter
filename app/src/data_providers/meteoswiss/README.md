@@ -54,6 +54,21 @@ in latitude, so the map lays it over its box as one image (a latitude grid would
 and its slopes share a value; the model has more snow than the stations at some heights (on 5 Dec 2026 ~40 cm at
 1,500-2,000 m where Arosa, 1,845 m, measured 19 cm).
 
+## The wind (`wind.ts`)
+
+The mean wind and the peak gusts at 10 m, for Cross-country skiing's Wind layer, its trails' panel and the Wind
+filter. ICON-CH1-EPS's control member: `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
+hour before). `data/weather/wind.py` (`just wind`; the deploy's hourly run, beside the fog and the snow) converts the
+newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches
+one RGB PNG (196 × 123, ~2 km: the snow's grid in 2 × 2 blocks, rows even in Web Mercator y): R the mean wind in
+km/h, G the direction it blows from (0-255 for 0-360°, 0 north), B the gust in km/h (255: that much or more); and
+`index.json` (the run, the grid, the days and their hours, each with its highest gust). ~55 kB an hour. The wind is
+noisy cell to cell, which PNG can't compress: at ~1 km an hour was ~200 kB. `windHour` picks the hour nearest the
+dock's light (as the fog's), `fetchWindGrid` / `fetchWindDay` read them, `windAt` a point, `trailWind` a ski trail's
+day over its sample points (`samples` in `winter_trails.json`, about one per km): per hour the strongest gust among
+them, and the day's highest gust and mean wind. A model at ~2 km: stronger than in a forest, and a narrow valley may
+have its own wind; said so in the panel.
+
 ## The sea of fog (`fog.ts`)
 
 MeteoSwiss's ICON-CH1-EPS weather model (open data, CC BY, ~1 km, a run every 3 h, 33 h ahead). The browser can't
@@ -98,6 +113,7 @@ In between:
 - `fog.ts`: reading the fog files from the bundle
 - `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
 - `source.ts`: downloading MeteoSwiss's files, condensing, caching
+- `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, the map's note
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms
   themselves may not be reused), text summaries

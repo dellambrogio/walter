@@ -94,6 +94,14 @@ export const PLACES: Place[] = [
     },
   },
   {
+    id: 'skirental',
+    label: 'Ski rental',
+    color: '#4f5bd5',
+    minzoom: 11,
+    // two skis crossed, their tips up
+    glyph: { fill: ['M3.6 19.2 17.4 2.6l2.3 1.9L5.9 21.1z', 'M20.4 19.2 6.6 2.6 4.3 4.5l13.8 16.6z'] },
+  },
+  {
     id: 'swimming',
     label: 'Swimming',
     color: '#0c8fa6',

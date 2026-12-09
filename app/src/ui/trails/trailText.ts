@@ -1,11 +1,13 @@
 // How a ski trail or sledge run is told: its colour, what it is and its figures, in the list and its panel.
 
 import type { TrailDetail, TrailKind, TrailRow } from '../../data_providers/openstreetmap/api'
+import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import { formatHours } from '../shared/format'
 
-/** A trail as listed: its row, and how far its start is from the start station */
-export type ListedTrail = TrailRow & { station_km: number | null }
+/** A trail as listed: its row, how far its start is from the start station, and its wind over the hiking day (null:
+ *  no forecast) */
+export type ListedTrail = TrailRow & { station_km: number | null; wind?: TrailWind | null }
 
 /** The trails' colours on the map (layers/sports.ts): ski trails blue, sledge runs brown */
 export const TRAIL_COLOR: Record<TrailKind, string> = { ski: '#1565c0', sledge: '#8d4a1c' }

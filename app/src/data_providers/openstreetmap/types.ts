@@ -25,7 +25,7 @@ export type HutCollection = { type: 'FeatureCollection'; features: HutFeature[] 
  *  and services */
 export type PlaceKind =
   | 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
-  | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'swimming' | 'sights'
+  | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'skirental' | 'swimming' | 'sights'
 
 /** A place; what isn't known is left out */
 export type PlaceProperties = {
@@ -97,6 +97,8 @@ export type TrailRow = {
   bbox: [number, number, number, number]
   /** Where a day there starts: the trail's point nearest the station, [lon, lat] */
   point: [lon: number, lat: number]
+  /** Ski trails: points along it (about one per km, at most 30), where its wind is read */
+  samples?: [lon: number, lat: number][]
 }
 
 /** One trail in full, for its panel (winter_trails/<id>.json) */

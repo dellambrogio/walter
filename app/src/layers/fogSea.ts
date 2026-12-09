@@ -94,13 +94,19 @@ function edgeDistance(inside: Uint8Array, width: number, height: number, max: nu
   for (let r = 0; r < h; r++) {
     for (let c = 0; c < w; c++) {
       const k = r * w + c
-      relax(k, r, c - 1, 1), relax(k, r - 1, c, 1), relax(k, r - 1, c - 1, Math.SQRT2), relax(k, r - 1, c + 1, Math.SQRT2)
+      relax(k, r, c - 1, 1)
+      relax(k, r - 1, c, 1)
+      relax(k, r - 1, c - 1, Math.SQRT2)
+      relax(k, r - 1, c + 1, Math.SQRT2)
     }
   }
   for (let r = h - 1; r >= 0; r--) {
     for (let c = w - 1; c >= 0; c--) {
       const k = r * w + c
-      relax(k, r, c + 1, 1), relax(k, r + 1, c, 1), relax(k, r + 1, c + 1, Math.SQRT2), relax(k, r + 1, c - 1, Math.SQRT2)
+      relax(k, r, c + 1, 1)
+      relax(k, r + 1, c, 1)
+      relax(k, r + 1, c + 1, Math.SQRT2)
+      relax(k, r + 1, c - 1, Math.SQRT2)
     }
   }
   return d

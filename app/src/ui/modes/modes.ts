@@ -14,9 +14,9 @@ export const OVERLAY_CAPABILITIES = [
   'relief', // in the base map stack
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
-  'weather', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
+  'weather', 'fog', 'snow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
-  'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights',
+  'hotels', 'guesthouses', 'camping', 'bikerental', 'skirental', 'centres', 'swimming', 'sights',
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
 export const ACTION_CAPABILITIES = [
@@ -51,8 +51,9 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
   trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
-  weather: 'conditions', fog: 'conditions', snow: 'conditions', avalanches: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
+  weather: 'conditions', fog: 'conditions', snow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
+  centres: 'places', skirental: 'places',
   viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places',
   huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
 }
@@ -134,10 +135,10 @@ const SPORT_MODES: Mode[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
   sportMode('cycling', 'Cycling', 'bike:blue', ['cycling'],
     sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
-  // Cross-country skiing and sledging in one: the ski trails and the sledge runs in one folder, both on at first (the
-  // list shows the kinds on the map: the sledge runs off, it had none of them)
-  sportMode('xcski', 'Snow sports', 'tree-pine:indigo', ['xcski', 'sledging'],
-    sportDock('Ski trails & sledge runs', 'tree-pine:indigo', ['xcski', 'sledging', ...WINTER_SERVICES, 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
+  // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in mode (TODO
+  // C.3); a custom mode can still have them.
+  sportMode('xcski', 'Cross-country skiing', 'tree-pine:indigo', ['xcski'],
+    sportDock('Ski trails', 'tree-pine:indigo', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A mode's capabilities: what its dock holds, and the actions it allows */

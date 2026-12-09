@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
-import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
+import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, windDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
 import { fetchCrawledWebcams } from '../data_providers/webcams/api'
 import { mergeWebcams, type Webcam, type WebcamMapCollection } from '../layers/webcams'
 import { fetchPlaces, fetchSacHuts, fetchSports, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick, type SportCollection, type SportKind } from '../data_providers/openstreetmap/api'
@@ -31,6 +31,8 @@ import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
 import { FogNote } from './map/FogNote'
+import { WindNote } from './map/WindNote'
+import { useWind } from './map/useWind'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
@@ -52,6 +54,8 @@ import { WebcamPanel } from './panels/WebcamPanel'
 import { LookAtBar } from './lookat/LookAtBar'
 import { PeakLabels } from './lookat/PeakLabels'
 import { useLookAt } from './lookat/useLookAt'
+import { CentrePanel } from './centres/CentrePanel'
+import { fetchXcCentres, type XcCentre } from '../data_providers/myswitzerland/api'
 import './App.css'
 
 // The selected stage, the whole route, the filters, the map view and the layers live in the URL hash
@@ -127,6 +131,8 @@ function App() {
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
   const [huts, setHuts] = useState<HutCollection | null>(null)
+  const [centres, setCentres] = useState<XcCentre[] | null>(null) // the cross-country centres, once their layer is on
+  const [centreId, setCentreId] = useState<string | null>(null) // the one open in the centre panel
   const [places, setPlaces] = useState<Partial<Record<PlaceKind, PlaceCollection>>>({})
   const [sports, setSports] = useState<Partial<Record<SportKind, SportCollection>>>({})
   const [winterNumbers, setWinterNumbers] = useState<Record<string, string> | null>(null) // for the route numbers on the map
@@ -168,7 +174,10 @@ function App() {
   const listsTrails = !listsHikes && (isOn(mode, 'xcski') || isOn(mode, 'sledging'))
   const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
   const trailKinds = TRAIL_LAYERS.filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
-  const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus })
+  // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
+  const showWind = layers.overlays.includes('wind')
+  const wind = useWind({ layer: showWind, mode: isOn(mode, 'wind'), day: filters.wxDay || todayIso(), lightTime })
+  const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
   const closeTrail = trails.close
@@ -182,9 +191,10 @@ function App() {
       setWebcam(null)
       setPlace(null)
       setClosure(null)
+      setCentreId(null)
     }
   }
-  const otherPanel = !!selected || !!webcam || !!place || !!closure || !!draft
+  const otherPanel = !!selected || !!webcam || !!place || !!closure || !!draft || !!centreId
   useEffect(() => {
     if (otherPanel) closeTrail()
   }, [otherPanel, closeTrail])
@@ -193,6 +203,7 @@ function App() {
     setLayers(choice)
     saveLayers(inMode.id, choice)
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
+    if (!choice.overlays.includes('centres')) setCentreId(null) // and the centre's
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
     if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
   }
@@ -306,6 +317,11 @@ function App() {
     if (showSnow && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
   }, [showSnow, snowIndex])
 
+  // The cross-country centres
+  const showCentres = layers.overlays.includes('centres')
+  useEffect(() => {
+    if (showCentres && !centres) fetchXcCentres().then((c) => c && setCentres(c))
+  }, [showCentres, centres])
   // The SAC huts
   useEffect(() => {
     if (!showHuts || huts) return
@@ -687,6 +703,7 @@ function App() {
     setRouteShown(null)
     setPlace(null)
     setClosure(null)
+    setCentreId(null)
     setWebcam(w)
   }, [])
   const closeWebcam = useCallback(() => setWebcam(null), [])
@@ -696,15 +713,28 @@ function App() {
     setRouteShown(null)
     setWebcam(null)
     setClosure(null)
+    setCentreId(null)
     setPlace(p)
   }, [])
   const closePlace = useCallback(() => setPlace(null), [])
+  // And a cross-country centre
+  const openCentre = useCallback((id: string) => {
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(null)
+    setClosure(null)
+    setPlace(null)
+    setCentreId(id)
+  }, [])
+  const closeCentre = useCallback(() => setCentreId(null), [])
+  const centre = (centreId && centres?.find((c) => c.id === centreId)) || null
   // And the trail closures under a click
   const openClosure = useCallback((c: ClosurePick) => {
     setSelected(null)
     setRouteShown(null)
     setWebcam(null)
     setPlace(null)
+    setCentreId(null)
     setClosure(c)
   }, [])
   const closeClosure = useCallback(() => setClosure(null), [])
@@ -802,6 +832,9 @@ function App() {
         weather={weatherPoints}
         weatherDate={weatherDate}
         fog={{ index: fogIndex ?? null, hour: fogShown }}
+        wind={wind.grid}
+        centres={centres}
+        onCentre={openCentre}
         hikingDay={filters.wxDay}
         sun={sun}
         camera={LINK_CAMERA}
@@ -832,6 +865,7 @@ function App() {
         trails={trails.map}
       />
       {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={fogDay} hour={fogShown} />}
+      {showWind && wind.index !== undefined && !looking && <WindNote index={wind.index} day={wind.day} hour={wind.hour} raised={showFog && fogIndex !== undefined} />}
       <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
       {listsTrails ? (
         <TrailFilterPanel
@@ -841,7 +875,8 @@ function App() {
           onChange={(f) => {
             trails.setFilters(f)
             // Ski trails or Sledge runs picked: their layer on, else the list (the kinds on the map) would be empty
-            const off = TRAIL_LAYERS.filter(([layer, kind]) => f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
+            // (only the mode's: Cross-country skiing has no sledge runs)
+            const off = TRAIL_LAYERS.filter(([layer, kind]) => isOn(mode, layer) && f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
             if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
           }}
           results={trails.results}
@@ -854,6 +889,8 @@ function App() {
           onSelect={(id) => leaveDraft() && trails.open(id, true)}
           onHover={trails.setHovered}
           originName={origin?.name ?? null}
+          kinds={TRAIL_LAYERS.filter(([layer]) => isOn(mode, layer)).map(([, kind]) => kind)}
+          wind={!isOn(mode, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'}
         />
       ) : (
         <FilterPanel
@@ -938,6 +975,7 @@ function App() {
           error={trails.error}
           originName={origin?.name ?? null}
           wxDay={filters.wxDay}
+          wind={(isOn(mode, 'wind') && trailId && trails.winds?.get(trailId)) || null}
           onClose={closeTrail}
           onSettings={() => setSettingsOpen(true)}
           onProfilePoint={setProfilePoint}
@@ -948,6 +986,21 @@ function App() {
       {webcam && !draft && !selected && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
       {closure && !draft && !selected && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
+      {centre && !draft && !selected && (
+        <CentrePanel
+          key={centre.id}
+          centre={centre}
+          trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
+          wxDay={filters.wxDay}
+          wind={isOn(mode, 'wind') ? wind.dayGrids : null}
+          originName={origin?.name ?? null}
+          onTrail={(id) => leaveDraft() && trails.open(id, true)}
+          onClose={closeCentre}
+          onSettings={() => setSettingsOpen(true)}
+          onConnections={setTrailStops}
+          onTrack={setTripTrack}
+        />
+      )}
       <LayerDock
         mode={mode}
         value={layers}

@@ -20,6 +20,9 @@ export function bundleName(path: string): string {
     'myswitzerland.json': 'Stage descriptions',
     'fog/index.json': 'Fog forecast',
     'snow/index.json': 'Snow depth forecast',
+    'wind/index.json': 'Wind forecast',
+    'xc_centres.json': 'Cross-country centres',
+    'xc_routes.json': 'Cross-country routes',
     'webcams.geojson': 'Webcams',
     'personal/travel.json': 'Travel times',
   }

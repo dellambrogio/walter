@@ -529,6 +529,34 @@ def simplified(line: list[XY], tolerance: float = 0.00003) -> list[XY]:
     return [(round(x, 5), round(y, 5)) for x, y in shapely.LineString(line).simplify(tolerance).coords]
 
 
+# --- the wind's sample points ---
+
+WIND_STEP_M = 1000  # about one point per km
+WIND_MOST = 30  # and at most this many: the wind's grid is ~2 km
+
+
+def wind_points(t: Trail, step: float = WIND_STEP_M, most: int = WIND_MOST) -> list[list[float]]:
+    """Points along a trail (WGS84, ~100 m): each piece's start and about one per `step` along it, at most
+    `most` (evenly picked). Where the app reads the trail's wind."""
+    points: list[XY] = []
+    for p in t.pieces:
+        gone = step  # each piece's first point is taken
+        for i, (xy, ll) in enumerate(zip(p.xy, p.lonlat, strict=True)):
+            if i:
+                gone += math.dist(p.xy[i - 1], xy)
+            if gone >= step:
+                points.append(ll)
+                gone = 0.0
+    if len(points) > most:
+        points = [points[round(i * (len(points) - 1) / (most - 1))] for i in range(most)]
+    out: list[list[float]] = []
+    for lon, lat in points:
+        q = [round(lon, 3), round(lat, 3)]
+        if q not in out:
+            out.append(q)
+    return out
+
+
 # --- the files ---
 
 
@@ -557,6 +585,7 @@ def summary(t: Trail, stop: Stop | None, point: XY, height: Height) -> dict[str,
         "oneway": oneway(t),
         "bbox": [min(lons), min(lats), max(lons), max(lats)],
         "point": list(point),  # where a day there starts: the trail's point nearest the station
+        "samples": wind_points(t) if t.kind == "ski" else None,  # where the app reads its wind
         "stop": stop[0] if stop else None,
         "website": t.tags.get("website") or t.tags.get("url"),
         "operator": t.tags.get("operator"),
@@ -566,7 +595,7 @@ def summary(t: Trail, stop: Stop | None, point: XY, height: Height) -> dict[str,
 
 
 ROW_KEYS = ("id", "kind", "name", "shape", "km", "time_h", "ascent", "descent", "low_m", "top_m")
-ROW_KEYS += ("style", "difficulty", "lit", "oneway", "bbox", "point")
+ROW_KEYS += ("style", "difficulty", "lit", "oneway", "bbox", "point", "samples")
 
 
 def row(trail: dict[str, Any]) -> dict[str, Any]:

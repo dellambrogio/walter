@@ -8,9 +8,12 @@ import { formatHours } from '../shared/format'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
-import { ShareButton, StationHint } from '../route/RoutePanel'
+import { ShareButton, StationHint, TrailStatus } from '../route/RoutePanel'
+import { fetchTrailRoutes, type XcRoute } from '../../data_providers/myswitzerland/api'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR, dayEnds } from './trailText'
+import { WindSection } from './WindSection'
+import type { TrailWind } from '../../data_providers/meteoswiss/api'
 
 type Props = {
   trail: TrailDetail | null
@@ -18,6 +21,7 @@ type Props = {
   error: string | null
   originName: string | null
   wxDay: string
+  wind: TrailWind | null // its wind over the hiking day; null: none (no forecast, or the mode has no wind)
   onClose: () => void
   onSettings: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
@@ -26,7 +30,7 @@ type Props = {
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
-export function TrailPanel({ trail, loading, error, originName, wxDay, onClose, onSettings, onProfilePoint, onConnections, onTrack }: Props) {
+export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack }: Props) {
   // Phone: the bottom sheet folds down to a peek (the name) to show more map; another trail opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(trail?.id)
@@ -59,12 +63,12 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onClose, 
       </div>
       {error && <p className="err">Could not load the trail ({error}).</p>}
       {!trail && loading && <p className="muted">Loading…</p>}
-      {trail && <Details trail={trail} originName={originName} wxDay={wxDay} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
+      {trail && <Details trail={trail} originName={originName} wxDay={wxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
     </aside>
   )
 }
 
-function Details({ trail, originName, wxDay, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose'> & { trail: TrailDetail }) {
+function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose'> & { trail: TrailDetail }) {
   const color = TRAIL_COLOR[trail.kind]
   const line = useMemo(() => (trail.geometry.type === 'LineString' ? trail.geometry.coordinates : null), [trail.geometry])
   const drop = trail.top_m !== undefined && trail.low_m !== undefined ? trail.top_m - trail.low_m : null
@@ -127,6 +131,7 @@ function Details({ trail, originName, wxDay, onSettings, onProfilePoint, onConne
             </div>
           )}
         </dl>
+        {trail.kind === 'ski' && <RouteStatus trailId={trail.id} />}
         {!trail.named && <p className="muted">No name in OpenStreetMap: named after the nearest station.</p>}
         {trail.shape === 'network' && <p className="muted">A network of trails: its length is all of them; pick your own way round.</p>}
       </Section>
@@ -137,9 +142,10 @@ function Details({ trail, originName, wxDay, onSettings, onProfilePoint, onConne
         </Section>
       )}
 
+      {wind && <WindSection wind={wind} />}
       <DayOut trail={trail} originName={originName} wxDay={wxDay} onSettings={onSettings} onConnections={onConnections} onTrack={onTrack} />
       <p className="muted trail-note">
-        Trail: © OpenStreetMap contributors. Heights: swissALTI3D © swisstopo. Time: skiing at 8 km/h (10 skating) plus 600 m an hour up; a sledge run walked up (DIN 33466) and ridden down at
+        Trail: © OpenStreetMap contributors. Heights: swissALTI3D © swisstopo. Routes: SchweizMobil via Switzerland Tourism (CC BY-SA). Time: skiing at 8 km/h (10 skating) plus 600 m an hour up; a sledge run walked up (DIN 33466) and ridden down at
         15 km/h. Whether it's groomed or open today: ask the resort.
       </p>
     </>
@@ -191,6 +197,43 @@ function DayOut({ trail, originName, wxDay, onSettings, onConnections, onTrack }
           onTrack={onTrack}
         />
       )}
+    </>
+  )
+}
+
+/** The SchweizMobil cross-country routes a ski trail is on, with the first one's status today as its resort reports it
+ *  (SchweizMobil's snow report); nothing for a trail on none */
+function RouteStatus({ trailId }: { trailId: string }) {
+  const [routes, setRoutes] = useState<{ for: string; routes: XcRoute[] } | null>(null)
+  useEffect(() => {
+    let live = true
+    fetchTrailRoutes(trailId).then((found) => live && setRoutes({ for: trailId, routes: found }))
+    return () => {
+      live = false
+    }
+  }, [trailId])
+  const found = routes?.for === trailId ? routes.routes : []
+  const numbered = found.find((r) => r.number)
+  if (!found.length) return null
+  return (
+    <>
+      <p className="stage-line">
+        SchweizMobil:{' '}
+        {found.map((r, i) => (
+          <span key={r.number ?? r.name}>
+            {i > 0 && ', '}
+            {r.schweizmobil ? (
+              <a href={r.schweizmobil} target="_blank" rel="noreferrer">
+                {r.number ? `${r.number} ` : ''}
+                {r.name} ↗
+              </a>
+            ) : (
+              r.name
+            )}
+          </span>
+        ))}
+      </p>
+      {numbered?.number && <TrailStatus land="crosscountry" number={numbered.number} />}
     </>
   )
 }

@@ -146,3 +146,31 @@ export type FogGrid = { box: FogGridBox; step_m: number; values: Uint8Array }
 
 /** What a place has: fog up to a height (m), overcast, or neither */
 export type FogAt = { fog: number; top_m: number; overcast: number }
+
+// The wind and the peak gusts, from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/wind.py) into
+// the static bundle, read by wind.ts. As the snow's, its rows are equally spaced in Web Mercator y.
+
+/** One hour of the wind */
+export type WindHour = {
+  /** Swiss time: 8, 10 … 16 */
+  hour: number
+  /** UTC, ISO */
+  time: string
+  /** Its RGB PNG, in the wind folder */
+  file: string
+  /** The highest gust on the grid, km/h */
+  max_gust_kmh: number
+}
+/** One day's hours */
+export type WindDay = { day: string; hours: WindHour[] }
+/** wind/index.json */
+export type WindIndex = { run: string; source: string; step_kmh: number; grid: FogGridBox; rows: 'mercator'; days: WindDay[] }
+/** One hour's grid, row 0 north: the mean wind (km/h), the direction it blows from (0-255 for 0-360°, 0 north,
+ *  clockwise) and the peak gust (km/h) per cell */
+export type WindGrid = { box: FogGridBox; speed: Uint8Array; from: Uint8Array; gust: Uint8Array }
+/** The wind at a place: the mean wind and the gust (km/h), the direction it blows from (degrees, 0 north) */
+export type WindAt = { speed: number; from: number; gust: number }
+/** A trail's wind at an hour: the strongest over its points */
+export type TrailWindHour = WindAt & { hour: number }
+/** A trail's wind over a day: per hour, and the day's highest gust and mean wind */
+export type TrailWind = { hours: TrailWindHour[]; gust: number; speed: number }

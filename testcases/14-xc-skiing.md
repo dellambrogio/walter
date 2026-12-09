@@ -1,0 +1,65 @@
+# 14 Cross-country skiing: wind, centres, ski rental
+
+Cross-country skiing (the mode that replaced Snow sports) adds the wind and gusts (MeteoSwiss ICON-CH1, 8 to 16
+h, today and tomorrow), a Wind filter, cross-country centres (from SchweizMobil's routes and OpenStreetMap), ski
+rental (OpenStreetMap) and, in a trail's panel, the SchweizMobil route it's on with its status.
+
+Needs, for all: Cross-country skiing (the mode switch); locally `just wind` (and `just fog`, `just snow`) run
+today. XC-06 needs a start station in Settings.
+
+### XC-01 The mode
+1. Open the mode switch; pick Cross-country skiing. Open the dock's folders.
+2. Open a link with `mode=xcski&ov=xcski,sledging`.
+
+**Expected:** the mode is called Cross-country skiing (no Snow sports); its dock has Ski trails, Wind,
+Cross-country centres and Ski rental among the rest, no Sledge runs. The link shows the ski trails only: the
+sledge runs aren't turned on, and the list has no Ski / Sledge chips.
+
+### XC-02 The wind on the map
+1. Turn **Wind** on (Weather & views); zoom to the Goms (Oberwald – Münster), hiking day today, then tomorrow.
+2. Hover the map; zoom in and out; pan.
+
+**Expected:** the map is tinted by the gusts (clear under 20 km/h, then yellow, orange, red, purple from 80 km/h)
+with white arrows pointing where the wind blows, bigger when it's stronger, about one every 60 px, redrawn after a
+pan. A note at the bottom: "Wind and gusts · <day> <hour> · MeteoSwiss forecast" with the legend. Hover tells the
+wind, its direction and the gusts there. A day past tomorrow (or no forecast) says there's no wind forecast for it.
+
+### XC-03 The wind on a trail
+1. Open Hangloipe (Goms) from the list.
+
+**Expected:** a Wind section: "Gusts up to N km/h on the trail, wind up to M km/h", and a row per hour (8, 10, 12,
+14, 16) with the direction it comes from and the gusts, coloured as on the map; the note says it's a forecast 10 m
+above the ground, calmer in a forest.
+
+### XC-04 The Wind filter
+1. In the chips, open **Wind**; pick 30 km/h, then 50, then Any.
+2. Pick 30 km/h; reload; then copy the link and open it in a private window.
+3. Pick a hiking day without a forecast (in 3 days).
+
+**Expected:** each limit keeps only the trails whose gusts stay under it (the list rows show "· gusts N km/h"); Any
+shows all. The link has `twind=30` and the filter comes back. Without a forecast the chip is disabled and says why;
+the filter leaves the list alone.
+
+### XC-05 Centres
+1. Turn on **Cross-country centres** (Places); zoom to the Goms; hover the pine dot at Oberwald; click it.
+2. In its panel click a ski trail; then close it and open the centre again; turn the layer off.
+
+**Expected:** about 130 centres nationwide, dots bigger than a stop's. Hover: its name, how many ski trails. The
+panel: "Cross-country skiing at Oberwald", what's within 1 km (eating, toilets, parking, …), the operator and
+website, the stop and its walk, the modelled snow, links to the snow report and the webcam, its ski trails (6) as
+buttons, the SchweizMobil route (640 Rottenloipe ↗), the wind at the centre, the weather and (with a station) the
+connections. A trail button opens the trail's panel in its place. Turning the layer off closes the panel.
+
+### XC-06 SchweizMobil route and status on a trail
+1. Open Rottenloipe (Goms); then a ski trail on no route (e.g. Funloipe Obergoms).
+
+**Expected:** Rottenloipe's panel: "SchweizMobil: 640 Rottenloipe ↗" (its page) and the status as the resort
+reports it (Open / Closed / No status today, with the snow report's link), or "No live snow report" when
+SchweizMobil has none (in Dec 2026 its report answers 401 for every route). A trail on no route: neither line.
+
+### XC-07 Ski rental
+1. Turn on **Ski rental** (Places); zoom to Davos, then to the Engadin (Pontresina); hover a dot, click it.
+
+**Expected:** indigo dots with crossed skis from zoom 11; hover and panel as other places: its name, "Ski rental",
+"Cross-country ski rental" or "Ski shop", its website and opening hours when OpenStreetMap has them. About 60 in
+Switzerland.

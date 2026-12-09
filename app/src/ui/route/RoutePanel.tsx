@@ -14,7 +14,7 @@ import { StagePhotos } from './StagePhotos'
 import { isPhone } from '../shared/platform'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
-import { fetchWinterStatus, type WinterStatus } from '../../data_providers/schweizmobil/api'
+import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 
 type Props = {
   stage: StageDetail | null
@@ -211,7 +211,7 @@ function Details({
 
 /** A winter trail's status today, as its resort reports it (SchweizMobil's snow report), and the report's page.
  *  Nothing while it loads, or if schweizmobil.ch can't be reached. */
-function TrailStatus({ land, number }: { land: 'snowshoe' | 'winterhiking'; number: string }) {
+export function TrailStatus({ land, number }: { land: WinterLand; number: string }) {
   const [status, setStatus] = useState<WinterStatus | null>(null)
   useEffect(() => {
     const controller = new AbortController()

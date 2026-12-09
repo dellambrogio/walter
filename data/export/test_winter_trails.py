@@ -203,3 +203,17 @@ def test_closed_trails_arent_listed() -> None:
     )
     assert list(trails) == ["r6"]
     assert [p.id for p in trails["r6"].pieces] == [3]  # its closed member left out
+
+
+def test_wind_points_about_one_per_km_and_at_most_30() -> None:
+    # a 5 km straight piece: its start and every km (LV95 metres; WGS84 made up alongside)
+    xy = [(float(x), 0.0) for x in range(0, 5001, 250)]
+    lonlat = [(8.0 + x / 100_000, 46.0) for x, _ in xy]
+    t = w.Trail("t", "ski", [w.Piece(1, xy, lonlat)], {})
+    points = w.wind_points(t)
+    assert points == [[8.0, 46.0], [8.01, 46.0], [8.02, 46.0], [8.03, 46.0], [8.04, 46.0], [8.05, 46.0]]
+    # a long one: 30, its start and its end among them
+    xy = [(float(x), 0.0) for x in range(0, 100_001, 500)]
+    lonlat = [(8.0 + x / 100_000, 46.0) for x, _ in xy]
+    long = w.wind_points(w.Trail("l", "ski", [w.Piece(1, xy, lonlat)], {}))
+    assert len(long) == 30 and long[0] == [8.0, 46.0] and long[-1] == [9.0, 46.0]

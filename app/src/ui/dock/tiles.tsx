@@ -28,6 +28,8 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   weather: { label: 'Weather', icon: <SunIcon /> },
   fog: { label: 'Fog', icon: <FogIcon /> },
   snow: { label: 'Snow depth', icon: <SnowIcon /> },
+  wind: { label: 'Wind', icon: <GalleryIconView icon="wind:blue" /> },
+  centres: { label: 'Cross-country centres', icon: <GalleryIconView icon="tree-pine:indigo" /> },
   avalanches: { label: 'Avalanches', icon: <AvalancheIcon /> },
   stops: { label: 'Public transport', icon: <BusIcon /> },
   lifts: { label: 'Lifts', icon: <LiftIcon /> },

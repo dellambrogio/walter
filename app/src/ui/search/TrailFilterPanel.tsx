@@ -11,6 +11,7 @@ import {
   TRAIL_KINDS,
   TRAIL_SORTS,
   TRAIL_STYLES,
+  WIND_LIMITS,
   sortTrails,
   type TrailFilters,
   type TrailSort,
@@ -31,6 +32,8 @@ type Props = {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
+  kinds: TrailKind[] // the kinds the mode has (Cross-country skiing: the ski trails only)
+  wind: 'off' | 'loading' | 'ready' | 'none' // the Wind filter: not in the mode, the forecast loading, ready, none for the day
 }
 
 type ChipId = 'km' | 'time' | 'ascent' | 'descent' | 'difficulty' | 'style' | 'station'
@@ -50,10 +53,11 @@ const CHIPS: { id: ChipId; label: string; value: (f: TrailFilters) => string | n
 ]
 const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'ascent', descent: 'descent', difficulty: 'difficulty', style: 'style', station: 'station' }
 
-/** The ski trails' and sledge runs' search, filter chips and results list (a mode that lists trails, e.g. Snow sports) */
-export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName }: Props) {
+/** The ski trails' and sledge runs' search, filter chips and results list (a mode that lists trails, e.g. Cross-country
+ *  skiing). A mode with one kind has no Ski / Sledge chip, nor the other kind's chips. */
+export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
-  const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
+  const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open
   const [sort, setSort] = useState<TrailSort>('name')
   const rowRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -74,16 +78,18 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
   const set = <K extends keyof TrailFilters>(key: K, value: TrailFilters[K]) => onChange({ ...filters, [key]: value })
   const sorted = useMemo(() => (listed ? sortTrails(listed, sort) : []), [listed, sort])
 
-  const ski = filters.kinds.includes('ski')
-  const sledge = filters.kinds.includes('sledge')
+  const both = kinds.length > 1
+  const ski = kinds.includes('ski') && (!both || filters.kinds.includes('ski'))
+  const sledge = kinds.includes('sledge') && (!both || filters.kinds.includes('sledge'))
   const chips = CHIPS.filter((c) => (c.id !== 'station' || !!originName) && (c.id !== 'ascent' || ski) && (c.id !== 'descent' || sledge) && (c.id !== 'style' || ski))
-  const active = chips.some((c) => c.value(filters)) || filters.lit || filters.kinds.length !== TRAIL_KINDS.length
+  const active = chips.some((c) => c.value(filters)) || filters.lit || filters.wind !== null || (both && filters.kinds.length !== TRAIL_KINDS.length)
   const clear = () => {
     onChange(DEFAULT_TRAIL_FILTERS)
     setChip(null)
   }
   // Ski trails or sledge runs: a click shows only that kind, a second click both again
   const pickKind = (k: TrailKind) => set('kinds', filters.kinds.length === 1 && filters.kinds[0] === k ? TRAIL_KINDS : [k])
+  const searchLabel = both ? 'Search ski trails and sledge runs' : kinds[0] === 'sledge' ? 'Search sledge runs' : 'Search ski trails'
   const count = loadError
     ? 'Could not load the trails'
     : results
@@ -107,13 +113,13 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
           <span className="brand-icon" aria-hidden="true">{visible ? '‹' : '☰'}</span>
           Walter
         </button>
-        <input className="search" type="search" placeholder="Search ski trails and sledge runs" aria-label="Search ski trails and sledge runs" enterKeyHint="search"
+        <input className="search" type="search" placeholder={searchLabel} aria-label={searchLabel} enterKeyHint="search"
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           value={text} onFocus={() => setVisible(true)} onChange={(e) => { onText(e.target.value); setVisible(true) }} />
       </div>
 
       <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
-        {TRAIL_KINDS.map((k) => (
+        {both && TRAIL_KINDS.map((k) => (
           <button key={k} className="filter-chip" aria-pressed={filters.kinds.length === 1 && filters.kinds[0] === k}
             title={`Only the ${k === 'ski' ? 'cross-country ski trails' : 'sledge runs'}`} onClick={() => pickKind(k)}>
             <ChipIcon id={k} />
@@ -133,8 +139,8 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
               {chip === c.id && (
                 <div className="filter-popover" role="dialog" aria-label={c.label}>
                   {c.id === 'km' && <RangeField label="Length" bounds={TRAIL_BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={km} />}
-                  {c.id === 'time' && <RangeField label="Time (skiing; a sledge run's walk up and ride down)" bounds={TRAIL_BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
-                  {c.id === 'ascent' && <RangeField label="Ascent (ski trails)" bounds={TRAIL_BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={m} />}
+                  {c.id === 'time' && <RangeField label={sledge ? "Time (skiing; a sledge run's walk up and ride down)" : 'Time'} bounds={TRAIL_BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
+                  {c.id === 'ascent' && <RangeField label={both ? 'Ascent (ski trails)' : 'Ascent'} bounds={TRAIL_BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={m} />}
                   {c.id === 'descent' && <RangeField label="Descent (sledge runs)" bounds={TRAIL_BOUNDS.descent} value={filters.descent} onChange={(v) => set('descent', v)} format={m} />}
                   {c.id === 'station' && (
                     <RangeField label={`Distance from ${originName ?? 'the start station'}`} bounds={TRAIL_BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={km} />
@@ -146,6 +152,28 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
             </div>
           )
         })}
+        {wind !== 'off' && (
+          <div className="filter-chip-wrap">
+            <button className="filter-chip" aria-pressed={filters.wind !== null && wind === 'ready'} aria-expanded={chip === 'wind'} disabled={wind !== 'ready'}
+              title={wind === 'none' ? 'No wind forecast for the hiking day (MeteoSwiss forecasts today and tomorrow)' : wind === 'loading' ? 'Loading the wind forecast…' : 'The day\'s gusts on the trail'}
+              onClick={() => setChip(chip === 'wind' ? null : 'wind')}>
+              <ChipIcon id="wind" />
+              {filters.wind !== null && wind === 'ready' ? `Gusts ≤ ${filters.wind} km/h` : 'Wind'} <span className="filter-chip-caret" aria-hidden="true">▾</span>
+            </button>
+            {chip === 'wind' && (
+              <div className="filter-popover" role="dialog" aria-label="Wind">
+                <p className="filter-popover-label">The day's gusts on the trail (8:00-16:00), at most</p>
+                <div className="filter-options">
+                  {[null, ...WIND_LIMITS].map((limit) => (
+                    <button key={limit ?? 'any'} className="filter-chip" aria-pressed={filters.wind === limit} onClick={() => set('wind', limit)}>
+                      {limit === null ? 'Any' : `${limit} km/h`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <Chip pressed={filters.lit} onClick={() => set('lit', !filters.lit)} title="Only the trails lit in the evening">
           <ChipIcon id="lit" />
           Lit
@@ -191,7 +219,7 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
                   <span className="result-text">
                     <strong>{t.name}</strong>
                     <span className="muted">{trailFacts(t)}</span>
-                    <span className="muted">{trailTraits(t)}{t.station_km !== null && ` · ${Math.round(t.station_km)} km away`}</span>
+                    <span className="muted">{trailTraits(t)}{t.station_km !== null && ` · ${Math.round(t.station_km)} km away`}{t.wind && ` · gusts ${t.wind.gust} km/h`}</span>
                   </span>
                 </button>
               </li>

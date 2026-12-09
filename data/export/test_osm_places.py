@@ -102,3 +102,20 @@ def test_accommodation_and_services() -> None:
             {"name": "Château de Chillon", "detail": "Museum"},
         ],
     }
+
+
+def test_ski_rental() -> None:
+    assert kinds(
+        node(1, shop="ski", name="Bike & Ski"),
+        node(2, shop="sports", rental="ski;snowboard", name="Sport Gamma"),
+        node(3, amenity="ski_rental"),
+        node(4, shop="sports", rental="nordic_ski;ski", name="Langlaufzentrum"),
+        node(5, shop="sports", rental="bicycle"),
+    ) == {
+        "skirental": [
+            {"name": "Bike & Ski", "detail": "Ski shop"},
+            {"name": "Sport Gamma", "detail": "Ski rental"},
+            {"detail": "Ski rental"},
+            {"name": "Langlaufzentrum", "detail": "Cross-country ski rental"},
+        ],
+    }

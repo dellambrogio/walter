@@ -20,6 +20,7 @@ photo of the place itself on Wikimedia Commons ("File:…"), when OSM names one;
 - guesthouses   guest houses, B&Bs, hostels
 - camping       campsites (and caravan sites)
 - bikerental    bike rental and bike sharing stations
+- skirental     ski rental and ski shops (detail: cross-country skis when it says so)
 - swimming      lidos, bathing places, swimming areas and public pools
 - sights        tourist attractions, museums, castles
 """
@@ -56,6 +57,9 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
   nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](area.ch);
   nwr["tourism"~"^(hotel|guest_house|hostel|camp_site|caravan_site|attraction|museum)$"](area.ch);
   nwr["amenity"="bicycle_rental"](area.ch);
+  nwr["shop"="ski"](area.ch);
+  nwr["amenity"="ski_rental"](area.ch);
+  nwr["rental"~"ski|nordic"](area.ch);
   nwr["leisure"~"^(bathing_place|swimming_area|water_park)$"](area.ch);
   nwr["leisure"="sports_centre"]["sport"~"swimming"](area.ch);
   nwr["historic"="castle"]["name"](area.ch);
@@ -140,6 +144,17 @@ def bike_rental(tags: Tags) -> str | None:
     return f"Bike rental, {network}" if network else "Bike rental"
 
 
+def ski_rental(tags: Tags) -> str | None:
+    """Ski rental (amenity=ski_rental, or a rental tag naming skis) and ski shops, which mostly rent too"""
+    rental = tags.get("rental", "")
+    rents = tags.get("amenity") == "ski_rental" or "ski" in rental or "nordic" in rental
+    if not rents and tags.get("shop") != "ski":
+        return None
+    nordic = any(k in rental for k in ("nordic", "cross_country")) or tags.get("rental:nordic_ski") == "yes"
+    what = "Cross-country ski rental" if nordic else "Ski rental" if rents else "Ski shop"
+    return what
+
+
 SWIMMING = {"bathing_place": "Bathing place", "swimming_area": "Lido", "water_park": "Water park"}
 
 
@@ -171,6 +186,7 @@ KINDS: dict[str, Callable[[Tags], str | None]] = {
     "guesthouses": guesthouse,
     "camping": camping,
     "bikerental": bike_rental,
+    "skirental": ski_rental,
     "swimming": swimming,
     "sights": sight,
 }

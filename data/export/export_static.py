@@ -17,11 +17,13 @@ go-pmtiles build the stage tiles). Writes:
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
-                           houses, campsites, bike rental, swimming, sights (osm_places.py)
+                           houses, campsites, bike rental, ski rental, swimming, sights (osm_places.py)
     sports/                cross-country ski trails and sledge runs (osm_sports.py)
     winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
                            heights from swissALTI3D, swissalti.py)
     winter_trails/{id}.json  one trail in full: its line, facts and profile
+    xc_centres.json        cross-country centres, from MySwitzerland's routes and OSM (xc_centres.py)
+    xc_routes.json         the ski trails on SchweizMobil's cross-country routes, for their status
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
@@ -55,6 +57,7 @@ import osm_places  # noqa: E402
 import osm_sports  # noqa: E402
 import sac_huts  # noqa: E402
 import stage_legs  # noqa: E402
+import xc_centres  # noqa: E402
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
 DOCKER_DB = os.environ.get("WALTER_DOCKER_DB", "postgresql://walter:walter@db:5432/walter")
@@ -361,8 +364,9 @@ def stage_tiles(out: Path) -> None:
 
 
 # Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`),
-# the model's snow depth (data/weather/snow.py, `just snow`), the crawled webcams (`just webcams`)
-KEEP = ["fog", "snow", "webcams.geojson"]
+# the model's snow depth (data/weather/snow.py, `just snow`), the wind (data/weather/wind.py, `just wind`),
+# the crawled webcams (`just webcams`)
+KEEP = ["fog", "snow", "wind", "webcams.geojson"]
 
 
 def export_static() -> None:
@@ -389,6 +393,7 @@ def export_static() -> None:
     sac_huts.write(STATIC)
     osm_places.write(STATIC)
     osm_sports.write(STATIC)
+    xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())

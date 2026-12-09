@@ -861,3 +861,21 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .panel .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .panel .star:hover { color: var(--fg); background: var(--hover); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
+/* The wind's note (ui/map/WindNote.tsx): over the fog's when both are on, with the gusts' colours */
+.wind-note.raised { bottom: calc(84px + 48px + var(--safe-b)); }
+.wind-legend { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.wind-legend-band { display: inline-flex; align-items: center; gap: 2px; }
+.wind-legend-swatch { width: 10px; height: 10px; border-radius: 2px; opacity: 0.8; }
+/* A trail's wind over the day (ui/trails/WindSection.tsx) */
+.wind-hours { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: var(--fs-sm); text-align: center; font-variant-numeric: tabular-nums; }
+.wind-hours th { font-weight: 500; color: var(--muted); padding-bottom: 2px; }
+.wind-hours td { padding: 2px 0; white-space: nowrap; }
+.wind-arrow { display: inline-block; margin-right: 2px; font-weight: 700; }
+.wind-gust { display: inline-block; min-width: 2.2em; padding: 0 3px; border-bottom: 3px solid; }
+.wind-top .wind-gust { font-weight: 700; }
+/* The Wind filter's choices */
+.filter-popover-label { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--muted); }
+.filter-options { display: flex; flex-wrap: wrap; gap: 6px; }
+/* A cross-country centre's lists (ui/centres/CentrePanel.tsx) */
+.centre-list { margin: 4px 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.centre-list .link-button { margin: 0; }

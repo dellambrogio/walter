@@ -1,4 +1,4 @@
-// The ski trails' and sledge runs' filters (Snow sports, a mode that lists trails): their chips, the test a trail
+// The ski trails' and sledge runs' filters (Cross-country skiing, or a custom mode that lists trails): their chips, the test a trail
 // passes, the sort and the link. The search text and the hiking day are the hikes' (filters.ts): one search bar.
 
 import type { TrailGrade, TrailKind, TrailRow } from '../../data_providers/openstreetmap/api'
@@ -15,11 +15,14 @@ export type TrailFilters = {
   style: TrailStyleFilter[] // ski trails groomed for it (both: either)
   lit: boolean // only lit ones, for the evening
   station: Range // km from the start station to the trail
+  wind: number | null // the day's gusts at most this (km/h); null: any
 }
 
 export const TRAIL_KINDS: TrailKind[] = ['ski', 'sledge']
 export const TRAIL_GRADES: TrailGrade[] = ['easy', 'medium', 'difficult']
 export const TRAIL_STYLES: TrailStyleFilter[] = ['classic', 'skating']
+/** The Wind filter's choices: the day's gusts up to (km/h) */
+export const WIND_LIMITS = [30, 50, 70] as const
 
 // Slider bounds (data: 0.3-187 km, ascent 0-1,500 m, descent 0-1,300 m). The top of a range means "and more".
 export const TRAIL_BOUNDS = {
@@ -41,6 +44,7 @@ export const DEFAULT_TRAIL_FILTERS: TrailFilters = {
   style: TRAIL_STYLES,
   lit: false,
   station: [TRAIL_BOUNDS.station.min, TRAIL_BOUNDS.station.max],
+  wind: null,
 }
 
 export const isOpenTrail = (key: TrailRangeKey, [lo, hi]: Range) => lo <= TRAIL_BOUNDS[key].min && hi >= TRAIL_BOUNDS[key].max
@@ -60,8 +64,10 @@ function matchesStyle(picked: TrailStyleFilter[], t: TrailRow): boolean {
   return t.style === 'both' ? picked.length > 0 : picked.includes(t.style as TrailStyleFilter)
 }
 
-/** A trail passes: found by the search, of a kind picked, and within every range and choice in use */
-export function matchesTrail(f: TrailFilters, text: string, t: TrailRow, stationKm: number | null): boolean {
+/** A trail passes: found by the search, of a kind picked, and within every range and choice in use. gust: its day's
+ *  highest (km/h); undefined without a forecast for the day, when the Wind filter doesn't apply; null: no wind known
+ *  for it (no sample points), which then doesn't pass. */
+export function matchesTrail(f: TrailFilters, text: string, t: TrailRow, stationKm: number | null, gust?: number | null): boolean {
   return (
     f.kinds.includes(t.kind) &&
     matchesName(text, t.name) &&
@@ -72,7 +78,8 @@ export function matchesTrail(f: TrailFilters, text: string, t: TrailRow, station
     (f.difficulty.length === TRAIL_GRADES.length || (!!t.difficulty && f.difficulty.includes(t.difficulty))) &&
     matchesStyle(f.style, t) &&
     (!f.lit || t.lit) &&
-    inRange('station', f.station, stationKm)
+    inRange('station', f.station, stationKm) &&
+    (f.wind === null || gust === undefined || (gust !== null && gust <= f.wind))
   )
 }
 
@@ -101,21 +108,23 @@ export function stationKm(origin: { lon: number; lat: number } | null, [lon, lat
   return 2 * r * Math.asin(Math.sqrt(a))
 }
 
-// URL hash params, only what differs from the defaults: tk=ski&tkm=5-15&tdif=easy&tsty=skating&tlit=1. The hikes'
+// URL hash params, only what differs from the defaults: tk=ski&tkm=5-15&tdif=easy&tsty=skating&tlit=1&twind=50. The hikes'
 // keys (filters.ts) and the link's others (deeplink.ts) are taken, hence the t.
-const PARAM = { kinds: 'tk', km: 'tkm', time: 'th', ascent: 'tup', descent: 'tdn', difficulty: 'tdif', style: 'tsty', lit: 'tlit', station: 'tst' } as const
+const PARAM = { kinds: 'tk', km: 'tkm', time: 'th', ascent: 'tup', descent: 'tdn', difficulty: 'tdif', style: 'tsty', lit: 'tlit', station: 'tst', wind: 'twind' } as const
 
 export function writeTrailParams(f: TrailFilters, params: URLSearchParams): void {
   for (const key of Object.keys(PARAM) as (keyof TrailFilters)[]) {
     const value = f[key]
     if (JSON.stringify(value) === JSON.stringify(DEFAULT_TRAIL_FILTERS[key])) continue
-    params.set(PARAM[key], typeof value === 'boolean' ? '1' : key in TRAIL_BOUNDS ? (value as Range).join('-') : (value as string[]).join(','))
+    params.set(PARAM[key], typeof value === 'boolean' ? '1' : typeof value === 'number' ? String(value) : key in TRAIL_BOUNDS ? (value as Range).join('-') : (value as string[]).join(','))
   }
 }
 
 export function readTrailParams(params: URLSearchParams): TrailFilters {
   const f = structuredClone(DEFAULT_TRAIL_FILTERS)
   f.lit = params.get(PARAM.lit) === '1'
+  const wind = Number(params.get(PARAM.wind))
+  f.wind = (WIND_LIMITS as readonly number[]).includes(wind) ? wind : null
   for (const k of Object.keys(TRAIL_BOUNDS) as TrailRangeKey[]) {
     const [lo, hi] = (params.get(PARAM[k]) ?? '').split('-').map(Number)
     if (Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi) f[k] = [lo, hi]
