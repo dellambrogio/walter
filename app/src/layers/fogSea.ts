@@ -1,14 +1,15 @@
 // The sea of fog in 3D: a surface at the fog top, drawn by deck.gl inside the map's own rendering (as the lift
-// cables), so the mountains in front hide it and the summits come out of it. Quads over the foggy grid cells
+// cables), so the mountains in front hide it and the summits come out of it. One mesh over the foggy grid cells
 // (~1 km), smooth in height, see-through, fading out softly at the edge of the fog (fogSea). Over overcast areas
 // the same kind of surface, greyer, at the top of their clouds (cloudDeck): the summits above them come out of it.
 
 import { MapboxOverlay } from '@deck.gl/mapbox'
-import { SolidPolygonLayer } from '@deck.gl/layers'
 import type maplibregl from 'maplibre-gl'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
+import { FogSurfaceLayer } from './fogSurfaceLayer'
 
-export type SeaCell = { polygon: [number, number, number][]; alpha: number }
+/** A surface: its vertices (lon, lat, height in m × exaggeration), each one's opacity (0–1), its triangles */
+export type SeaMesh = { positions: Float64Array; alphas: Float32Array; indices: Uint32Array }
 
 const COLOR = [246, 248, 252] as const
 const ALPHA = 0.88
@@ -17,79 +18,66 @@ const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much m
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
 
-// An edge cell is drawn as sub × sub smaller quads, so its fade is smooth: the finest of SUBS (8: steps of ~125 m)
-// that keeps the surface within its budget of quads. Each quad is a polygon of its own: a patchy cloud deck over
-// half the country at 8 × 8 is ~300,000 of them, hundreds of MB, which got the page killed on iPhones (WebKit).
-const SUBS = [8, 4, 2, 1]
-const FOG_BUDGET = 40_000
-const DECK_BUDGET = 20_000
-
 /**
- * The surface's cells, heights scaled like the terrain. Each corner of the grid has a height (the mean top of the
- * foggy cells around it) and an opacity (none where only one of its four cells is foggy, full where all are), both
- * blended across each cell: inside the fog one quad per cell, at its edge sub × sub (SUBS, within the budget), so
- * the edge fades out softly instead of in 1 km steps.
+ * The surface, heights scaled like the terrain: a vertex at each corner of the grid's cells with a top, its height
+ * the mean top of those cells around it and its opacity none where only one of its four cells has a top, full where
+ * all do. The GPU blends both across each triangle (two per cell), so the edge fades out over one cell.
  */
-export const fogSea = (grid: FogGrid, exaggeration: number): SeaCell[] =>
-  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0), FOG_BUDGET)
+export const fogSea = (grid: FogGrid, exaggeration: number): SeaMesh =>
+  surface(grid, exaggeration, (v) => (v > 0 && v !== FOG_OVERCAST ? v * grid.step_m : 0))
 
-/** The cloud deck's cells, as fogSea's, from an hour's deck grid (the overcast's cloud top), up to DECK_MAX_M */
-export const cloudDeck = (deck: FogGrid, exaggeration: number): SeaCell[] =>
-  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0), DECK_BUDGET)
+/** The cloud deck, as fogSea, from an hour's deck grid (the overcast's cloud top), up to DECK_MAX_M */
+export const cloudDeck = (deck: FogGrid, exaggeration: number): SeaMesh =>
+  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0))
 
 /** A surface over the cells with a top (metres, 0 none, from a grid value) */
-function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number, budget: number): SeaCell[] {
+function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number): SeaMesh {
   const { box, values } = grid
   const { width, height } = box
   const dlon = (box.east - box.west) / width
   const dlat = (box.north - box.south) / height
   const top = (r: number, c: number) => (r < 0 || c < 0 || r >= height || c >= width ? 0 : metres(values[r * width + c]))
-  // A corner (between rows r-1 and r, columns c-1 and c): its height and opacity from the four cells around it
-  const corner = (r: number, c: number) => {
-    let sum = 0, n = 0
-    for (const t of [top(r - 1, c - 1), top(r - 1, c), top(r, c - 1), top(r, c)]) {
-      if (t > 0) {
-        sum += t
-        n++
+  const positions: number[] = []
+  const alphas: number[] = []
+  const indices: number[] = []
+  const ids = new Int32Array((width + 1) * (height + 1)).fill(-1)
+  // The vertex at a corner (between rows r-1 and r, columns c-1 and c), from the four cells around it
+  const vertex = (r: number, c: number) => {
+    const k = r * (width + 1) + c
+    if (ids[k] < 0) {
+      let sum = 0, n = 0
+      for (const t of [top(r - 1, c - 1), top(r - 1, c), top(r, c - 1), top(r, c)]) {
+        if (t > 0) {
+          sum += t
+          n++
+        }
       }
+      ids[k] = alphas.length
+      positions.push(box.west + c * dlon, box.north - r * dlat, (sum / n) * exaggeration)
+      alphas.push((n - 1) / 3)
     }
-    return { z: (sum / n) * exaggeration, alpha: (n - 1) / 3 }
+    return ids[k]
   }
-  // The cells with a top, inside the area (one quad) or at its edge (sub × sub)
-  const inside = (r: number, c: number) => [corner(r, c), corner(r, c + 1), corner(r + 1, c), corner(r + 1, c + 1)].every((k) => k.alpha === 1)
-  let inner = 0, edge = 0
-  for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) if (top(r, c)) inside(r, c) ? inner++ : edge++
-  const sub = SUBS.find((s) => inner + edge * s * s <= budget) ?? 1
-  const cells: SeaCell[] = []
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
       if (!top(r, c)) continue
-      const [nw, ne, sw, se] = [corner(r, c), corner(r, c + 1), corner(r + 1, c), corner(r + 1, c + 1)]
-      const at = (fr: number, fc: number) => {
-        const mix = (a: number, b: number, d: number, e: number) => (a * (1 - fc) + b * fc) * (1 - fr) + (d * (1 - fc) + e * fc) * fr
-        return { lon: box.west + (c + fc) * dlon, lat: box.north - (r + fr) * dlat, z: mix(nw.z, ne.z, sw.z, se.z), alpha: mix(nw.alpha, ne.alpha, sw.alpha, se.alpha) }
-      }
-      const n = nw.alpha === 1 && ne.alpha === 1 && sw.alpha === 1 && se.alpha === 1 ? 1 : sub
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
-          const q = [at(i / n, j / n), at(i / n, (j + 1) / n), at((i + 1) / n, (j + 1) / n), at((i + 1) / n, j / n)]
-          const alpha = q.reduce((sum, p) => sum + p.alpha, 0) / 4
-          if (alpha > 0.01) cells.push({ polygon: q.map((p): [number, number, number] => [p.lon, p.lat, p.z]), alpha })
-        }
-      }
+      const [nw, ne, sw, se] = [vertex(r, c), vertex(r, c + 1), vertex(r + 1, c), vertex(r + 1, c + 1)]
+      const [a, b, d, e] = [alphas[nw], alphas[ne], alphas[sw], alphas[se]]
+      if (a + b + d + e === 0) continue // a lone cell: nothing to see
+      // split along the more opaque diagonal, so the fade has no notches
+      if (a + e >= b + d) indices.push(nw, ne, se, nw, se, sw)
+      else indices.push(nw, ne, sw, ne, se, sw)
     }
   }
-  return cells
+  return { positions: Float64Array.from(positions), alphas: Float32Array.from(alphas), indices: Uint32Array.from(indices) }
 }
 
-const layer = (id: string, data: SeaCell[], color: readonly [number, number, number], alpha: number) =>
-  new SolidPolygonLayer<SeaCell>({
+const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, number], alpha: number) =>
+  new FogSurfaceLayer({
     id,
-    data,
-    _full3d: true,
-    getPolygon: (d) => d.polygon,
-    getFillColor: (d) => [color[0], color[1], color[2], Math.round(255 * alpha * d.alpha)],
-    parameters: { depthWriteEnabled: false }, // see-through: what's behind still draws
+    mesh,
+    color: [color[0], color[1], color[2], Math.round(255 * alpha)],
+    parameters: { depthWriteEnabled: false, cullMode: 'none' }, // see-through: what's behind still draws
   })
 
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
