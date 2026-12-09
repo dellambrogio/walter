@@ -30,7 +30,8 @@ deep links and data providers; these cover what only shows in the page.
 ## Run by AI
 
 ```
-just qa [desktop|mobile|all] [name] [--html]
+just qa [desktop|mobile|all] [name] [--for 30m] [--html]
+just qa-status [desktop|mobile|all] [name]
 ```
 
 For example:
@@ -44,7 +45,12 @@ just qa all SF                 # one area: search and filters, both targets
 just qa desktop "back closes"  # by words of the title (LN-05)
 just qa mobile MH --html       # My Hikes on the phone, the report opened in the browser
 just qa --html                 # every case, both targets, the report opened in the browser
+just qa desktop                # every desktop case, regressions first, then new cases, then the least recently run
+just qa desktop --for 30m      # the same for half an hour at most
+just qa all MH --for 1h        # an hour of My Hikes, both targets, by the same priority
+just qa-status                 # each case's last verdict, regressions first
 QA_DRY=1 just qa mobile PH     # list what would run, without running it
+QA_DRY=1 just qa --for 30m     # the order a 30-minute run would take, and why
 QA_JOBS=6 QA_BUDGET=1 just qa  # six agents at a time, at most $1 a case
 QA_URL=https://dellambrogio.github.io/walter/ just qa desktop LN  # against the live site
 ```
@@ -65,6 +71,15 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   put at `window.__walterMap` (`queryRenderedFeatures`, then `project` to the pixel to click).
 - **Needs**: the `claude` or `agy` CLI logged in, Google Chrome, Node (npx fetches the MCP server). The dev server is
   started when it isn't running.
+- **The order**: by priority: recent regressions (the last run FAIL or ERROR, newest first), then new or changed
+  ones (never run, or their text changed since their last run), then the least recently run. Without `--for`
+  all of them run.
+- **--for** (`30m`, `1h`, `1h30m`, `45`: minutes): a time budget. A case starts only if it fits in the time left,
+  judging by its last run (4 min if it has none); at the limit the agents still running are stopped, and their
+  cases count as not run.
+- **History**: every result goes to `.test-runs/history.json` (gitignored) as soon as it's in, per case and
+  target (the last 20 runs, with the case text's hash so an edited case counts as new). `just qa-status` prints
+  it: regressions, new, OK, skipped.
 - **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a

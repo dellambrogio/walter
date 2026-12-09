@@ -85,9 +85,14 @@ test:
     cd app && npm test
     .venv/bin/python -m pytest -q data
 
-# Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--html]
+# Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
+# (regressions first, then new or changed cases, then the least recently run; --for: at most that long)
 qa target="all" *name:
     node tools/qa/run.mjs {{target}} {{name}}
+
+# Each test case's last verdict and how it's gone (.test-runs/history.json): just qa-status [desktop|mobile|all] [name]
+qa-status target="all" *name:
+    node tools/qa/run.mjs status {{target}} {{name}}
 
 # Lint the app and the data scripts
 lint:

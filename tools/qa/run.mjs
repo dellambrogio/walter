@@ -3,9 +3,15 @@
 // and ends with PASS, FAIL: <what happened> or SKIP: <why>. Each run gets a folder,
 // .test-runs/<time>-<target>/, with report.md and report.html.
 //
-//   node tools/qa/run.mjs [desktop|mobile|all] [name] [--html]      (or: just qa [target] [name] [--html])
+//   node tools/qa/run.mjs [desktop|mobile|all] [name] [--for 30m] [--html]   (or: just qa …)
+//   node tools/qa/run.mjs status                                               (or: just qa-status)
 //
 // --html: open report.html in the browser when the run is over.
+// The cases go by priority: recent regressions (last run FAIL or ERROR, newest first), then new or changed ones
+// (never run, or their text changed since), then the least recently run. Without --for all of them run.
+// --for <time> (30m, 1h, 45): a time budget. A case starts only if it fits in the time left (by its last
+//   duration); at the limit the agents still running are stopped and their cases count as not run.
+// Every result goes to .test-runs/history.json (per case and target) as soon as it's in; `status` prints it.
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
 // QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
@@ -13,7 +19,8 @@
 // (claude --max-budget-usd). QA_URL: the app (default the dev server, started when it isn't running).
 
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,11 +42,28 @@ const TARGETS = {
 
 const argv = process.argv.slice(2)
 const html = argv.includes('--html') // open the HTML report in the browser
-const [target = 'all', ...nameWords] = argv.filter((a) => a !== '--html')
+const forAt = argv.indexOf('--for')
+const budget = forAt < 0 ? null : parseDuration(argv[forAt + 1]) // seconds
+if (forAt >= 0 && !budget) {
+  console.error(`--for: a time like 30m, 1h or 45 (minutes), not "${argv[forAt + 1] ?? ''}"`)
+  process.exit(2)
+}
+const positional = argv.filter((a, i) => a !== '--html' && (forAt < 0 || (i !== forAt && i !== forAt + 1)))
+const status = positional[0] === 'status'
+const [target = 'all', ...nameWords] = status ? positional.slice(1) : positional
 const name = nameWords.join(' ').trim()
 if (!['desktop', 'mobile', 'all'].includes(target)) {
   console.error(`target: desktop, mobile or all (not "${target}")`)
   process.exit(2)
+}
+
+/** "30m", "1h", "1h30m", "90s", "45" (minutes) → seconds; null if it isn't one */
+function parseDuration(text) {
+  const t = String(text ?? '').trim().toLowerCase().replace(/\s+/g, '')
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t) * 60)
+  const m = t.match(/^(?:(\d+)h)?(?:(\d+)(?:m|min))?(?:(\d+)s)?$/)
+  if (!m || !(m[1] || m[2] || m[3])) return null
+  return (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0)
 }
 const targets = target === 'all' ? ['desktop', 'mobile'] : [target]
 
@@ -53,7 +77,9 @@ function readCases() {
     for (const part of parts) {
       const [titleLine, ...body] = part.split('\n')
       const [id, ...title] = titleLine.trim().split(' ')
-      cases.push({ file, id, title: title.join(' '), intro, body: body.join('\n').trim(), phoneOnly: file.startsWith('08-') })
+      const c = { file, id, title: title.join(' '), intro, body: body.join('\n').trim(), phoneOnly: file.startsWith('08-') }
+      c.hash = createHash('sha1').update(`${c.title}\n${c.intro}\n${c.body}`).digest('hex').slice(0, 12)
+      cases.push(c)
     }
   }
   return cases
@@ -65,6 +91,70 @@ const matches = (c) => {
   const id = c.id.toLowerCase()
   if (/^[a-z]{2}(-\d+)?$/.test(q)) return id === q || id.startsWith(`${q}-`) // a case or an area
   return `${id} ${c.title.toLowerCase()}`.includes(q)
+}
+
+// The history: { "SF-01 desktop": [{ at, verdict, note, seconds, hash }, …newest last] }, kept per case and
+// target, the last 20 runs each. Written after every case, so a run stopped halfway keeps what it did.
+const RUNS_DIR = join(ROOT, '.test-runs')
+const HISTORY = join(RUNS_DIR, 'history.json')
+const KEEP = 20
+const key = (c, t) => `${c.id} ${t}`
+const readHistory = () => (existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, 'utf8')) : {})
+function record(c, t, r) {
+  const history = readHistory() // again: another run may have written since
+  const runs = (history[key(c, t)] ??= [])
+  runs.push({ at: new Date().toISOString(), verdict: r.verdict, note: r.note || undefined, seconds: r.seconds, hash: c.hash })
+  history[key(c, t)] = runs.slice(-KEEP)
+  mkdirSync(RUNS_DIR, { recursive: true })
+  writeFileSync(`${HISTORY}.tmp`, `${JSON.stringify(history, null, 1)}\n`)
+  renameSync(`${HISTORY}.tmp`, HISTORY)
+}
+
+const DEFAULT_SECONDS = 240 // a case's guess when it has never run
+const isRegression = (v) => v === 'FAIL' || v === 'ERROR'
+
+/** Why a case goes where it does: rank (lower first), then a sort time, and the reason in words */
+function priority(c, t, history) {
+  const runs = history[key(c, t)] ?? []
+  const last = runs.at(-1)
+  const estimate = last?.seconds || DEFAULT_SECONDS
+  if (!last) return { rank: 1, when: 0, why: 'never run', estimate, last }
+  const when = Date.parse(last.at)
+  if (isRegression(last.verdict)) return { rank: 0, when: -when, why: `${last.verdict.toLowerCase()} ${ago(when)}`, estimate, last }
+  if (last.hash !== c.hash) return { rank: 1, when, why: `changed since its run ${ago(when)}`, estimate, last }
+  if (last.verdict === 'SKIP') return { rank: 3, when, why: `skipped ${ago(when)}`, estimate, last }
+  return { rank: 2, when, why: `${last.verdict.toLowerCase()} ${ago(when)}`, estimate, last }
+}
+
+const span = (seconds) => (seconds < 120 ? `${Math.round(seconds)}s` : `${Math.round(seconds / 60)} min`)
+
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000)
+  if (m < 60) return `${m} min ago`
+  if (m < 48 * 60) return `${Math.round(m / 60)} h ago`
+  return `${Math.round(m / 1440)} days ago`
+}
+
+/** just qa-status: each case and target, regressions first, with its last verdict and how it's gone */
+function printStatus() {
+  const history = readHistory()
+  const rows = []
+  for (const t of targets) for (const c of readCases().filter(matches)) if (t === 'mobile' || !c.phoneOnly) rows.push({ c, t, p: priority(c, t, history) })
+  rows.sort((a, b) => a.p.rank - b.p.rank || a.p.when - b.p.when)
+  const runs = (r) => history[key(r.c, r.t)] ?? []
+  const label = ['REGRESSION', 'NEW', 'OK', 'SKIPPED']
+  for (const rank of [0, 1, 2, 3]) {
+    const group = rows.filter((r) => r.p.rank === rank)
+    if (!group.length) continue
+    console.log(`\n${label[rank]} (${group.length})`)
+    for (const r of group) {
+      const all = runs(r)
+      const fails = all.filter((x) => isRegression(x.verdict)).length
+      const note = r.p.last?.note && rank === 0 ? ` — ${r.p.last.note}` : ''
+      const record = all.length ? `${fails} of ${all.length} runs failed` : ''
+      console.log(`  ${`${r.c.id} [${r.t}]`.padEnd(17)} ${r.p.why.padEnd(26)} ${record.padEnd(20)} ${r.c.title}${note}`)
+    }
+  }
 }
 
 const setup = readFileSync(join(CASES_DIR, 'README.md'), 'utf8').match(/## Setup\n([\s\S]*?)\n## /)?.[1].trim() ?? ''
@@ -101,7 +191,29 @@ FAIL: <what differed from Expected, briefly>
 SKIP: <why it can't be run here>`
 }
 
-/** Runs one agent; resolves to { verdict, note, text, seconds } */
+const running = new Set() // the agents now running, stopped at the time limit
+let server = null // the dev server, when this run started it
+
+/** Stops every agent still running (each its own process group: claude, its MCP server, Chrome) */
+function stopAgents() {
+  for (const child of running) {
+    child.stopped = true
+    try {
+      process.kill(-child.pid, 'SIGTERM')
+    } catch {}
+  }
+}
+
+// Leaving early (Ctrl-C, killed, the output closed): take the agents and the dev server along
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+  process.on(signal, () => {
+    stopAgents()
+    if (server) try { process.kill(-server.pid, 'SIGTERM') } catch {}
+    process.exit(130)
+  })
+process.stdout.on('error', () => process.kill(process.pid, 'SIGTERM'))
+
+/** Runs one agent; resolves to { verdict, note, text, seconds }, verdict STOPPED when stopped at the time limit */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
   const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`]
@@ -122,13 +234,16 @@ function runCase(c, t) {
   }
   const started = Date.now()
   return new Promise((resolve) => {
-    const child = spawn(cmd, cmdArgs, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] })
+    // its own process group, so stopping it also stops its MCP server and Chrome
+    const child = spawn(cmd, cmdArgs, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
+    running.add(child)
     let out = ''
     let err = ''
     let done = false
     const finish = (res) => {
       if (done) return
       done = true
+      running.delete(child)
       rmSync(dir, { recursive: true, force: true })
       resolve(res)
     }
@@ -137,6 +252,7 @@ function runCase(c, t) {
     child.on('error', (e) => finish({ verdict: 'ERROR', note: e.message, text: e.message, seconds: Math.round((Date.now() - started) / 1000) }))
     child.on('close', () => {
       const seconds = Math.round((Date.now() - started) / 1000)
+      if (child.stopped) return finish({ verdict: 'STOPPED', note: 'stopped at the time limit', text: '', seconds })
       let text = ''
       try {
         const parsed = JSON.parse(out)
@@ -161,20 +277,24 @@ async function serverUp() {
 }
 
 async function main() {
+  if (status) return printStatus()
+  const started = Date.now()
+  const deadline = budget ? started + budget * 1000 : Infinity
+  const history = readHistory()
   const jobs = []
-  for (const t of targets) for (const c of readCases().filter(matches)) if (t === 'mobile' || !c.phoneOnly) jobs.push({ c, t })
+  for (const t of targets) for (const c of readCases().filter(matches)) if (t === 'mobile' || !c.phoneOnly) jobs.push({ c, t, p: priority(c, t, history) })
   if (!jobs.length) {
     console.error(`No test case matches "${name}"`)
     process.exit(2)
   }
+  jobs.sort((a, b) => a.p.rank - b.p.rank || a.p.when - b.p.when)
 
   if (process.env.QA_DRY) {
-    console.log(`(agent: ${AGENT}${html ? '; --html: a report page would open after the run' : ''})`)
-    for (const { c, t } of jobs) console.log(`[${t}] ${c.id} ${c.title}`)
+    console.log(`(agent: ${AGENT}${budget ? `; --for ${span(budget)}` : ''}${html ? '; --html: a report page would open after the run' : ''})`)
+    for (const { c, t, p } of jobs) console.log(`[${t}] ${c.id} ${c.title}  (${p.why}; ~${Math.round(p.estimate / 60)} min)`)
     return
   }
 
-  let server = null
   if (!(await serverUp())) {
     if (process.env.QA_URL) throw new Error(`${URL_} is not reachable`)
     console.log('Starting the dev server…')
@@ -182,24 +302,38 @@ async function main() {
     for (let i = 0; i < 60 && !(await serverUp()); i++) await new Promise((r) => setTimeout(r, 1000))
   }
 
-  console.log(`${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT}), ${JOBS} at a time\n`)
+  console.log(
+    `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}\n`,
+  )
   const results = []
-  let next = 0
+  const waiting = [...jobs]
+  // at the limit: stop the agents still running (their process groups)
+  const stopper = budget ? setTimeout(stopAgents, deadline - Date.now()) : null
   const worker = async () => {
-    while (next < jobs.length) {
-      const job = jobs[next++]
+    for (;;) {
+      // the first waiting case, by priority, that fits in the time left
+      const left = (deadline - Date.now()) / 1000
+      const i = waiting.findIndex((j) => j.p.estimate <= left)
+      if (i < 0) return
+      const [job] = waiting.splice(i, 1)
       const r = await runCase(job.c, job.t)
       results.push({ ...job, ...r })
-      console.log(`${r.verdict.padEnd(5)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s)`)
+      if (r.verdict !== 'STOPPED') record(job.c, job.t, r)
+      console.log(`${r.verdict.padEnd(7)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s)`)
     }
   }
   await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, worker))
+  clearTimeout(stopper)
   if (server) process.kill(-server.pid)
 
   // The report: the cases in order, with each agent's account
   const order = (r) => jobs.findIndex((j) => j.c === r.c && j.t === r.t)
   results.sort((a, b) => order(a) - order(b))
   const tally = (v) => results.filter((r) => r.verdict === v).length
+  const summary = () =>
+    `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors` +
+    `${tally('STOPPED') ? `, ${tally('STOPPED')} stopped at the time limit` : ''}${waiting.length ? `, ${waiting.length} not run` : ''}` +
+    (budget ? ` (${span((Date.now() - started) / 1000)} of ${span(budget)})` : '')
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const outDir = join(ROOT, '.test-runs', `${stamp}-${target}`)
   mkdirSync(outDir, { recursive: true })
@@ -210,8 +344,9 @@ async function main() {
     [
       `# ${title}`,
       '',
-      `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors`,
+      summary(),
       '',
+      ...(waiting.length ? [`Not run (time limit): ${waiting.map((j) => `${j.c.id} [${j.t}]`).join(', ')}`, ''] : []),
       '| Verdict | Target | Case | Note | Time |',
       '| --- | --- | --- | --- | --- |',
       ...results.map((r) => `| ${r.verdict} | ${r.t} | ${r.c.id} ${r.c.title} | ${(r.note ?? '').replace(/\|/g, '\\|')} | ${r.seconds}s |`),
@@ -220,17 +355,17 @@ async function main() {
     ].join('\n'),
   )
   const page = join(outDir, 'report.html')
-  writeFileSync(page, htmlReport({ title, results, tally }))
+  writeFileSync(page, htmlReport({ title, results, tally, summary: summary(), notRun: waiting }))
   if (html) spawn('xdg-open', [page], { stdio: 'ignore', detached: true }).unref()
-  console.log(`\n${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors. Reports: ${outDir}/ (report.md, report.html)`)
+  console.log(`\n${summary()}. Reports: ${outDir}/ (report.md, report.html)`)
   process.exit(tally('FAIL') || tally('ERROR') ? 1 : 0)
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
 
 /** The report as one self-contained page: the tally, then a row per case that opens to the case and the agent's account */
-function htmlReport({ title, results, tally }) {
-  const colours = { PASS: '#1baf7a', FAIL: '#e5322d', SKIP: '#8a8984', ERROR: '#eb6834' }
+function htmlReport({ title, results, tally, summary, notRun }) {
+  const colours = { PASS: '#1baf7a', FAIL: '#e5322d', SKIP: '#8a8984', ERROR: '#eb6834', STOPPED: '#b0aea8' }
   const rows = results
     .map(
       (r) => `<details class="${r.verdict.toLowerCase()}"${r.verdict === 'FAIL' || r.verdict === 'ERROR' ? ' open' : ''}>
@@ -244,12 +379,16 @@ function htmlReport({ title, results, tally }) {
 </details>`,
     )
     .join('\n')
-  const counts = ['PASS', 'FAIL', 'SKIP', 'ERROR'].map((v) => `<span class="count" style="color:${colours[v]}">${tally(v)} ${v.toLowerCase()}</span>`).join('')
+  const counts = ['PASS', 'FAIL', 'SKIP', 'ERROR', 'STOPPED']
+    .filter((v) => v !== 'STOPPED' || tally(v))
+    .map((v) => `<span class="count" style="color:${colours[v]}">${tally(v)} ${v.toLowerCase()}</span>`)
+    .join('')
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
   body { margin: 0 auto; max-width: 1000px; padding: 24px; font: 14px/1.45 system-ui, sans-serif; color: #0b0b0b; background: #f4f3ef; }
   h1 { font-size: 20px; margin: 0 0 6px; }
+  .summary { color: #52514e; margin: -12px 0 16px; }
   .counts { display: flex; gap: 16px; margin: 0 0 20px; font-weight: 700; font-size: 15px; }
   .filter { margin: 0 0 12px; display: flex; gap: 6px; }
   .filter button { font: inherit; padding: 3px 10px; border: 1px solid #d8d6d0; border-radius: 999px; background: #fff; cursor: pointer; }
@@ -266,6 +405,7 @@ function htmlReport({ title, results, tally }) {
 </style></head><body>
 <h1>${esc(title)}</h1>
 <div class="counts">${counts}</div>
+<p class="summary">${esc(summary)}${notRun.length ? `<br>Not run (time limit): ${esc(notRun.map((j) => `${j.c.id} [${j.t}]`).join(', '))}` : ''}</p>
 <div class="filter">${['all', 'pass', 'fail', 'skip', 'error'].map((v) => `<button aria-pressed="${v === 'all'}" data-v="${v}">${v}</button>`).join('')}</div>
 ${rows}
 <script>

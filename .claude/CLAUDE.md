@@ -42,4 +42,5 @@
 - Results of QA runs (`just qa`, or test cases run by hand or by an agent: reports, notes, screenshots) go in
   `.test-runs/` (repo root, gitignored), never anywhere that gets committed: one folder per run,
   `<DATETIME>-<PLATFORM>/` (e.g. `2026-12-09T08-30-00-desktop/`, platform `desktop`, `mobile` or `all`), holding
-  `report.md` and `report.html` with each case's pass / fail and its details.
+  `report.md` and `report.html` with each case's pass / fail and its details. Each case's history is in
+  `.test-runs/history.json` (`just qa-status`); "run the tests for 30 min" is the `qa` skill.
