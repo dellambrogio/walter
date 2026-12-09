@@ -1,0 +1,3 @@
+# Webcam pages found by hand (TODO B.7): one per line; lon, lat in WGS84 (empty if unknown)
+url,name,lon,lat,note
+https://www.zuerioberland.ch/webcams-bachtelpanorama/,Bachtel panorama,8.8857,47.2882,Zürioberland tourism

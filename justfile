@@ -104,6 +104,11 @@ lint:
 typecheck:
     .venv/bin/pyrefly check
 
+# Webcams found by crawling (OSM, SchweizMobil, the places' websites, data/webcam/manual.csv) → data/processed/webcam:
+# just webcams [--only osm,schweizmobil,sites,manual] [--refresh]
+webcams *args:
+    .venv/bin/python data/webcam/crawl.py {{args}}
+
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
 load-schweizmobil: db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py
