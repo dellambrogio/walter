@@ -64,3 +64,16 @@ export function hikeLink(hike: SharedHike): string {
   const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/')
   return `${window.location.origin}${window.location.pathname}#${hash}`
 }
+
+// The history entries the app writes carry a mark, so a popstate can tell Back / Forward between them from a link
+// typed or pasted into the address bar of the open tab (a new entry of the browser's, no state): that one is
+// loaded like a fresh page, which reads the whole hash.
+const MARK = 'walter'
+
+/** The state of a history entry the app writes: the one it had, marked as the app's */
+export const ownState = (state: unknown, extra: Record<string, unknown> = {}) => ({ ...(isRecord(state) ? state : {}), ...extra, [MARK]: true })
+
+/** Whether a popstate's state is an entry the app wrote (Back / Forward) rather than a link opened in the tab */
+export const isOwnState = (state: unknown) => isRecord(state) && state[MARK] === true
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null

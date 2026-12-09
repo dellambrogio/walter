@@ -69,8 +69,8 @@ export function PlanCalendar({ day, out, back, hike, readyAt, origin, startStop,
       )}
       {back && <TripBlock trip={back} day={day} top={y(at(back.depart))} title={`${endStop} → ${origin}`} />}
       {sunMarks.map((m) => (
-        <div key={m.key} className={`cal-sun ${m.key}`} style={{ top: y(m.at) }} title={`${m.label} ${hhmm(m.at)}`}>
-          <span>
+        <div key={m.key} className={`cal-sun ${m.key}`} style={{ top: y(m.at) }}>
+          <span title={`${m.label} ${hhmm(m.at)}`}>
             {m.key === 'rise' ? '☀↑' : '☀↓'} {m.label} {hhmm(m.at)}
           </span>
         </div>

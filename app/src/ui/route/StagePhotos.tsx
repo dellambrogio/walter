@@ -27,6 +27,7 @@ export function StagePhotos({ stageId, info, onHover }: Props) {
   const [wiki, setWiki] = useState<{ id: string; photos: Photo[] | null } | null>(null)
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const touchX = useRef<number | null>(null)
 
   useEffect(() => {
@@ -43,6 +44,12 @@ export function StagePhotos({ stageId, info, onHover }: Props) {
     ...(info?.image ? [tourismSlide(info.image, info.url)] : []),
     ...(!loading && wiki.photos ? wiki.photos.map(commonsSlide) : []),
   ]
+  // The pin follows the photo shown while the pointer is on it: on entering, and on Next / Prev under it
+  const shown = slides.length ? slides[Math.min(index, slides.length - 1)] : null
+  const [lon, lat] = shown?.at ?? [null, null]
+  useEffect(() => {
+    if (hovered) onHover(lon === null || lat === null ? null : [lon, lat])
+  }, [hovered, lon, lat, onHover])
   if (slides.length === 0)
     return (
       <Section title="Photos" extra={loading && <Spinner />}>
@@ -66,8 +73,11 @@ export function StagePhotos({ stageId, info, onHover }: Props) {
       <section className="carousel" aria-roledescription="carousel" aria-label="Photos of the stage">
         <div
           className="carousel-frame"
-          onMouseEnter={() => onHover(slide.at)}
-          onMouseLeave={() => onHover(null)}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => {
+            setHovered(false)
+            onHover(null)
+          }}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             const dx = touchX.current === null ? 0 : e.changedTouches[0].clientX - touchX.current

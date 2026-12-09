@@ -6,6 +6,14 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Tickets ↗ at the connection you picked:** the SBB link opens the search at its departure time, there and
+  back, no longer at Settings' "Leaving at" or the earliest time back.
+- **A route or stage link pasted into an open tab** opens it (e.g. `#route=1&stage=1.05`), no longer closing
+  the panel and putting the old address back.
+- **The photo's pin follows Next and Prev:** with the pointer on the photos, the pin on the map moves to each
+  photo as you browse.
+- **Sunrise and sunset in the plan** show their time when you hover their label.
+
 ## 0.3.1 (9 Dec 2026)
 
 - **Fresher fog and snow depth:** the site checks every hour for MeteoSwiss's newest forecast (a new one

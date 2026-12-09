@@ -178,10 +178,12 @@ long the panel stays open (regression: they once piled up by the hundreds).
 **Needs:** a start station.
 1. Pick a winter hiking day in the dock's calendar (e.g. a Saturday in December), open a stage of 4 h or more near a
    station and wait for the plan.
-2. Hover the sun marks on the timeline.
-3. Pick a summer day (e.g. a Saturday in July) and open a short stage (1–2 h) with an early connection.
+2. Hover the sun marks' labels on the timeline, then a connection block under a sun line.
+3. In Settings set Leaving at to an hour before sunrise (e.g. 06:30 in winter), open a short stage (1–2 h) and
+   wait for the plan. (The timetable only answers for the next months: pick days within them.)
 
 **Expected:** the day plan's timeline has a **☀↑ Sunrise** and/or **☀↓ Sunset** line with its time, only where it
-falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a July plan that ends
-in the afternoon shows neither, or only the sunrise if it starts before ~05:45); the hover tells the time. The times
-are the trail's (sunset a few minutes later in Geneva than in the Engadin), not a fixed hour.
+falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a plan that starts
+before sunrise shows the sunrise; one that ends before sunset shows no sunset); hovering a label shows its time as
+a tip, and a block under a sun line still shows its own tip. The times are the trail's (sunset a few minutes later
+in Geneva than in the Engadin), not a fixed hour.

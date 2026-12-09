@@ -18,7 +18,7 @@ import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
-import { readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './shared/deeplink'
+import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
 import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
@@ -445,8 +445,9 @@ function App() {
   useEffect(() => {
     if (!panelOpen) return
     window.clearTimeout(pendingBack.current)
-    if (!window.history.state?.panel) window.history.pushState({ panel: true }, '', window.location.href)
-    const onBack = () => {
+    if (!window.history.state?.panel) window.history.pushState(ownState(null, { panel: true }), '', window.location.href)
+    const onBack = (e: PopStateEvent) => {
+      if (!isOwnState(e.state)) return // a link opened in this tab: the page loads it afresh (below)
       setSelected(null)
       closeTrail()
     }
@@ -470,11 +471,16 @@ function App() {
     params.set('mode', mode.id)
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
-    window.history.replaceState(window.history.state, '', url.current)
+    window.history.replaceState(ownState(window.history.state), '', url.current)
   }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, mode])
-  // Back to the entry before the panel: it still has the filters as they were then, so write the current ones
+  // Back to the entry before the panel: it still has the filters as they were then, so write the current ones.
+  // A link typed or pasted into this tab's address bar (#route=1&stage=1.05) is a new entry with no state: the
+  // page is read once, at load, so it's loaded afresh, as the link would be in a new tab
   useEffect(() => {
-    const rewrite = () => window.history.replaceState(window.history.state, '', url.current)
+    const rewrite = (e: PopStateEvent) => {
+      if (!isOwnState(e.state)) return window.location.reload()
+      window.history.replaceState(ownState(window.history.state), '', url.current)
+    }
     window.addEventListener('popstate', rewrite)
     return () => window.removeEventListener('popstate', rewrite)
   }, [])

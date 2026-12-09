@@ -83,8 +83,9 @@ export type StageStops = { start: Stop | null; end: Stop | null }
 export type Connections = {
   /** "YYYY-MM-DD" */
   date: string
-  /** The start station's name */
+  /** The start station's name, and its timetable id when the search gave it (for the ticket links) */
   origin: string
+  origin_id: string | null
   /** null: no stop within 1.5 km of that end */
   start_stop: Stop | null
   end_stop: Stop | null
@@ -93,7 +94,7 @@ export type Connections = {
   back: Trip[]
   /** "HH:MM": the given one, or the first arrival plus walks, hiking time and pause */
   back_after: string
-  /** The same searches on sbb.ch, to buy a ticket */
+  /** The same searches on sbb.ch, to buy a ticket, at the searched times (ticketLink: at a picked connection's) */
   sbb_out: string | null
   sbb_back: string | null
   /** And in the SBB Mobile app (app.sbbmobile.ch: the app opens it on a phone, else a page that offers it) */

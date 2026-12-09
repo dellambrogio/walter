@@ -2,7 +2,7 @@ import { Section } from '../sections/Section'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
-import type { Connections, Stop, Trip } from '../../data_providers/sbb/api'
+import { ticketLink, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
@@ -123,7 +123,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.out}
               selected={out}
               onPick={pickOut}
-              sbb={phone ? data.sbb_app_out : data.sbb_out}
+              sbb={ticketLink(data, 'out', out, phone)}
               missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
               lift={data.start_stop?.lift}
               liftNote="to the start"
@@ -134,7 +134,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.back}
               selected={back}
               onPick={pickBack}
-              sbb={phone ? data.sbb_app_back : data.sbb_back}
+              sbb={ticketLink(data, 'back', back, phone)}
               missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
               lift={data.end_stop?.lift}
               liftNote="from the end"

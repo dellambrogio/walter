@@ -220,6 +220,19 @@ export function swissTime(date: string, at: string): number {
   return asUtc - (swissAsUtc - asUtc) // Swiss time is UTC + that offset
 }
 
+/** The Tickets link of one way, sbb.ch or (`app`) the SBB Mobile app: at the picked connection's departure, or
+ *  without one at the searched time */
+export function ticketLink(c: Connections, way: 'out' | 'back', trip: Trip | null, app: boolean): string | null {
+  const stop = way === 'out' ? c.start_stop : c.end_stop
+  if (!stop) return null
+  if (!trip) return way === 'out' ? (app ? c.sbb_app_out : c.sbb_out) : app ? c.sbb_app_back : c.sbb_back
+  const origin: Place = { id: c.origin_id, name: c.origin }
+  const [from, to] = way === 'out' ? [origin, stop] : [stop, origin]
+  const date = trip.depart.slice(0, 10) // a connection after midnight leaves the next day
+  const at = trip.depart.slice(11, 16)
+  return app ? sbbAppLink(from, to, date, at) : sbbLink(from, to, date, at)
+}
+
 /** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`. */
 export async function dayConnections(
   station: Station,
@@ -244,6 +257,7 @@ export async function dayConnections(
   return {
     date,
     origin: station.name,
+    origin_id: origin.id,
     start_stop: startStop,
     end_stop: endStop,
     out,
