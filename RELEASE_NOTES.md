@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.5.0 (10 Dec 2026)
 
 - **Softer fog and clouds in 3D:** the sea of fog and the cloud deck fade out over a few kilometres, with rounded
   edges, instead of breaking up into square holes and patches where the clouds clear.
