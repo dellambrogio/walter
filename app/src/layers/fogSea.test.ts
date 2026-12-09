@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cloudDeck, DECK_MAX_M, fogSea, type SeaMesh } from './fogSea'
+import { cloudDeck, DECK_FADE_M, DECK_MAX_M, fogSea, type SeaMesh } from './fogSea'
 import type { FogGrid } from '../data_providers/meteoswiss/api'
 
 /** The vertex at a point, if the mesh has one: its height and opacity */
@@ -39,6 +39,9 @@ describe('the sea of fog', () => {
     const deck = new Uint8Array(49)
     for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) deck[r * 7 + c] = 125 // 2500 m
     expect(vertexAt(cloudDeck({ box, step_m: 20, values: deck }, 1.2), 7.3, 46.4)!.z).toBeCloseTo(2500 * 1.2)
+    // fading out towards DECK_MAX_M: half at the middle of the fade, none at the top
+    for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) deck[r * 7 + c] = (DECK_FADE_M + DECK_MAX_M) / 2 / 20
+    expect(vertexAt(cloudDeck({ box, step_m: 20, values: deck }, 1.2), 7.3, 46.4)!.alpha).toBeCloseTo(0.5, 1)
     deck.fill(Math.ceil(DECK_MAX_M / 20) + 1)
     expect(cloudDeck({ box, step_m: 20, values: deck }, 1.2).indices.length).toBe(0)
   })

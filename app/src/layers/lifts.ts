@@ -12,6 +12,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } 
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { NO_POLYGON_OFFSET } from './deckShared'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -146,7 +147,7 @@ function liftTooltip(p: LiftProperties): HTMLElement {
 function liftOverlay(map: maplibregl.Map, lifts: LiftCollection, exaggeration: number): MapboxOverlay {
   const path = (f: LiftFeature) =>
     f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
-  const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true }
+  const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true, getPolygonOffset: NO_POLYGON_OFFSET }
   return new MapboxOverlay({
     interleaved: true,
     // Interleaved, deck.gl shares the map's canvas and would set its cursor to a hand on every move: keep the

@@ -21,6 +21,11 @@ const DECK_COLOR = [222, 226, 234] as const // a little greyer than the fog: clo
 const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much more of the map
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
+/**
+ * The deck fades out from this height up to DECK_MAX_M, so where it rises past it there's no edge: the forecast's
+ * tops are smoothed into flat blocks of a few km, and cutting them off at DECK_MAX_M left square holes
+ */
+export const DECK_FADE_M = 3300
 
 /**
  * The surface, heights scaled like the terrain: a vertex at each corner of the grid's cells with a top, its height
@@ -32,10 +37,15 @@ export const fogSea = (grid: FogGrid, exaggeration: number): SeaMesh =>
 
 /** The cloud deck, as fogSea, from an hour's deck grid (the overcast's cloud top), up to DECK_MAX_M */
 export const cloudDeck = (deck: FogGrid, exaggeration: number): SeaMesh =>
-  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0))
+  surface(deck, exaggeration, (v) => (v > 0 && v * deck.step_m <= DECK_MAX_M ? v * deck.step_m : 0), (m) => 1 - smoothstep(DECK_FADE_M, DECK_MAX_M, m))
 
-/** A surface over the cells with a top (metres, 0 none, from a grid value) */
-function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number): SeaMesh {
+const smoothstep = (a: number, b: number, t: number) => {
+  const x = Math.min(1, Math.max(0, (t - a) / (b - a)))
+  return x * x * (3 - 2 * x)
+}
+
+/** A surface over the cells with a top (metres, 0 none, from a grid value), its opacity × fade (of the height) */
+function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => number, fade: (m: number) => number = () => 1): SeaMesh {
   const { box, values } = grid
   const { width, height } = box
   const dlon = (box.east - box.west) / width
@@ -61,7 +71,7 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
       }
       ids[k] = vertices
       positions.set([box.west + c * dlon - origin[0], box.north - r * dlat - origin[1], (sum / n) * exaggeration], vertices * 3)
-      alphas[vertices++] = (n - 1) / 3
+      alphas[vertices++] = ((n - 1) / 3) * fade(sum / n)
     }
     return ids[k]
   }
