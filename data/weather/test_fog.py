@@ -92,6 +92,24 @@ def test_encode() -> None:
     assert px.tolist() == [[0, 42, 1, 254, 255]]  # 850 m ≈ 42 × 20 m; never 0 when foggy; capped; overcast
 
 
+def test_deck() -> None:
+    cloudy = np.array([True, True, False, True])
+    cdct = np.array([3000.0, -1000.0, 1500.0, 2200.0])
+    hsurf = np.array([500.0, 500.0, 500.0, 2500.0])
+    # overcast with a top; no top; not overcast; a top under the ground
+    assert np.isnan(fog.deck_top(cloudy, cdct, hsurf)[1:]).all()
+    assert fog.deck_top(cloudy, cdct, hsurf)[0] == 3000
+    # Two model cells with a top in grid cell (30, 30), one without: the mean of the two; only where overcast
+    a = lonlat(30, 30)
+    where, inside = fog.cells(np.array([a[0] - 0.002, a[0], a[0] + 0.002]), np.array([a[1]] * 3))
+    grey = np.zeros((fog.HEIGHT, fog.WIDTH), dtype=bool)
+    grey[30, 30] = True
+    out = fog.deck(np.array([2000.0, NAN, 3000.0]), grey, where, inside)
+    assert out[30, 30] == 2500
+    assert np.isnan(out[30, 31])  # a neighbour with the same top, but not overcast
+    assert fog.encode(out, np.zeros_like(grey))[30, 30] == 125  # 2500 m in 20 m steps
+
+
 def test_plateau() -> None:
     top = np.full((fog.HEIGHT, fog.WIDTH), NAN)
     assert fog.plateau(top) is None

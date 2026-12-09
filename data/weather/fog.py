@@ -10,11 +10,13 @@ online 24 hours. Its control member (not the perturbed ones) gives per model cel
 Fog, as the app shows it: low cloud with not much above it, its top above the ground and below FOG_MAX_TOP.
 Its top is CDCT, smoothed over the neighbouring fog cells so the sea of fog is flat, as it is. Overcast: other
 thick low or mid cloud (deep cloud from the ground up, or a layer above the fog): no sun higher up either.
+Its cloud deck: the top of the overcast's clouds (CDCT), for the 3D map to draw the clouds at their height.
 
 Writes, for each hour from FIRST_HOUR to LAST_HOUR (Swiss time) in the run, one 8-bit greyscale PNG on a
 regular WGS84 grid: the fog top in STEP_M steps, 0 = no fog, OVERCAST = overcast; and index.json (the run,
 the grid, the hours, each hour's fog top and overcast share on the Plateau for the map's note). Read by
-app/src/data_providers/meteoswiss/fog.ts.
+app/src/data_providers/meteoswiss/fog.ts. Next to each, an hour's cloud deck (`deck` in the index,
+<hour>-deck.png): the overcast's cloud top in STEP_M steps (capped at 254), 0 where not overcast or no top.
 
 Runs unattended (later in a GitHub Action): everything is written to a new folder that replaces OUT_DIR only
 when all of it worked, so a failed run leaves the files as they were. The model's grid (37 MB, constant) is
@@ -79,6 +81,7 @@ class Grid(TypedDict):
 class Hour(TypedDict):
     time: str  # UTC, ISO
     file: str
+    deck: str  # the overcast's cloud top, same grid and steps
     plateau_m: int | None  # the fog top on the Plateau, None when there's no fog there
     overcast: float  # the share of the Plateau that is overcast, 0-1
 
@@ -103,6 +106,11 @@ def fog_top(clcl: Field, clcm: Field, cdct: Field, hsurf: Field) -> Field:
 def overcast(clcl: Field, clcm: Field, top: Field) -> NDArray[np.bool_]:
     """Per model cell: overcast (thick low or mid cloud) where there's no sea of fog (`top` NaN)."""
     return np.isnan(top) & ((clcl >= OVERCAST_MIN) | (clcm >= OVERCAST_MIN))
+
+
+def deck_top(cloudy: NDArray[np.bool_], cdct: Field, hsurf: Field) -> Field:
+    """Per model cell: the overcast's cloud top (m above sea level), NaN where not overcast or no top."""
+    return np.where(cloudy & (cdct > hsurf), cdct, np.nan)
 
 
 def cells(lon: Field, lat: Field) -> tuple[NDArray[np.intp], NDArray[np.bool_]]:
@@ -136,6 +144,29 @@ def regrid(
         out = np.where(is_fog, total / foggy, np.nan)
     is_grey = ~is_fog & (count > 0) & (dull * 2 >= count)
     return out.reshape(HEIGHT, WIDTH), is_grey.reshape(HEIGHT, WIDTH)
+
+
+def regrid_mean(values: Field, where: NDArray[np.intp], inside: NDArray[np.bool_]) -> Field:
+    """The mean of the model cells' values (NaN: none) in each grid cell, NaN where none has one; grid cells
+    without a model cell take their neighbours', as in regrid."""
+    n = WIDTH * HEIGHT
+    some = inside & np.isfinite(values)
+    count = np.bincount(where[some], minlength=n).astype(np.float64)
+    total = np.bincount(where[some], weights=values[some], minlength=n)
+    for _ in range(3):
+        empty = count == 0
+        if not empty.any():
+            break
+        count, total = (np.where(empty, neighbours(a), a) for a in (count, total))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(count > 0, total / count, np.nan).reshape(HEIGHT, WIDTH)
+
+
+def deck(
+    cell_deck: Field, grey: NDArray[np.bool_], where: NDArray[np.intp], inside: NDArray[np.bool_]
+) -> Field:
+    """The cloud deck on the grid: the overcast cells' cloud top, smoothed like the fog's; NaN elsewhere."""
+    return np.where(grey, smooth(regrid_mean(cell_deck, where, inside)), np.nan)
 
 
 def neighbours(flat: Field) -> Field:
@@ -352,14 +383,19 @@ def convert(out: Path) -> Index:
                 where, inside = cells(degrees(const["CLON"]), degrees(const["CLAT"]))
                 hsurf = const["HSURF"]
             cell_top = fog_top(low, mid, cloud_top, hsurf)
-            top, grey = regrid(cell_top, overcast(low, mid, cell_top), where, inside)
+            cloudy = overcast(low, mid, cell_top)
+            top, grey = regrid(cell_top, cloudy, where, inside)
             top, grey = smooth(top), despeckle(grey)
+            clouds = deck(deck_top(cloudy, cloud_top, hsurf), grey, where, inside)
             name = file_name(time)
+            deck_name = name.replace(".png", "-deck.png")
             (out / name).write_bytes(png8(encode(top, grey)))
+            (out / deck_name).write_bytes(png8(encode(clouds, np.zeros_like(grey))))
             utc = time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z")
             hour: Hour = {
                 "time": utc,
                 "file": name,
+                "deck": deck_name,
                 "plateau_m": plateau(top),
                 "overcast": plateau_overcast(grey),
             }
