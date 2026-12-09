@@ -27,7 +27,7 @@ headless `claude -p` agent driving its own headless Chrome; every result goes to
    - new failures (a case that passed or never ran before and fails now), each with the agent's one-line note;
    - fixed (failed before, passes now);
    - still failing;
-   - skipped, errors (an agent that gave no verdict: usually the setup, not the app), not run (time limit);
+   - skipped, errors (an agent that gave no verdict: usually the setup, not the app), out of quota, not run (time limit or quota);
    - with no time limit, how long it took (a full desktop run is ~150 cases: hours at 3 agents at a time);
    - the tally, the time used and the report's folder.
    Use `just qa-status <target>` for what came before. Don't fix anything unless the user asks; a failure may

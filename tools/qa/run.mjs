@@ -11,6 +11,8 @@
 // (never run, or their text changed since), then the least recently run. Without --for all of them run.
 // --for <time> (30m, 1h, 45): a time budget. A case starts only if it fits in the time left (by its last
 //   duration); at the limit the agents still running are stopped and their cases count as not run.
+// Out of quota: if an agent hits the LLM's quota/rate limit, its verdict is QUOTA (not FAIL or ERROR), no new
+//   cases start, and it is not written to history.json.
 // Every result goes to .test-runs/history.json (per case and target) as soon as it's in; `status` prints it.
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
@@ -24,6 +26,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isQuotaError, parseAgentOutput } from './verdict.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CASES_DIR = join(ROOT, 'testcases')
@@ -99,7 +102,16 @@ const RUNS_DIR = join(ROOT, '.test-runs')
 const HISTORY = join(RUNS_DIR, 'history.json')
 const KEEP = 20
 const key = (c, t) => `${c.id} ${t}`
-const readHistory = () => (existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, 'utf8')) : {})
+function readHistory() {
+  if (!existsSync(HISTORY)) return {}
+  const raw = JSON.parse(readFileSync(HISTORY, 'utf8'))
+  const clean = {}
+  for (const [k, runs] of Object.entries(raw)) {
+    const kept = runs.filter((r) => !(r.verdict === 'ERROR' && isQuotaError(r.note)))
+    if (kept.length) clean[k] = kept
+  }
+  return clean
+}
 function record(c, t, r) {
   const history = readHistory() // again: another run may have written since
   const runs = (history[key(c, t)] ??= [])
@@ -213,7 +225,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
   })
 process.stdout.on('error', () => process.kill(process.pid, 'SIGTERM'))
 
-/** Runs one agent; resolves to { verdict, note, text, seconds }, verdict STOPPED when stopped at the time limit */
+/** Runs one agent; resolves to { verdict, note, text, seconds }; STOPPED at the time limit, QUOTA if out of quota */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
   const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`]
@@ -250,20 +262,9 @@ function runCase(c, t) {
     child.stdout.on('data', (d) => (out += d))
     child.stderr.on('data', (d) => (err += d))
     child.on('error', (e) => finish({ verdict: 'ERROR', note: e.message, text: e.message, seconds: Math.round((Date.now() - started) / 1000) }))
-    child.on('close', () => {
+    child.on('close', (code) => {
       const seconds = Math.round((Date.now() - started) / 1000)
-      if (child.stopped) return finish({ verdict: 'STOPPED', note: 'stopped at the time limit', text: '', seconds })
-      let text = ''
-      try {
-        const parsed = JSON.parse(out)
-        text = parsed.result ?? parsed.response ?? parsed.error ?? ''
-      } catch {
-        text = (out || err).trim()
-      }
-      const last = text.trim().split('\n').reverse().find((l) => /^(PASS|FAIL|SKIP)\b/.test(l.trim()))?.trim()
-      if (!last) return finish({ verdict: 'ERROR', note: (err || text).trim().split('\n').slice(-3).join(' ') || 'no verdict', text, seconds })
-      const [, verdict, note = ''] = last.match(/^(PASS|FAIL|SKIP):?\s*(.*)$/)
-      finish({ verdict, note, text, seconds })
+      finish({ ...parseAgentOutput({ out, err, code, stopped: Boolean(child.stopped) }), seconds })
     })
   })
 }
@@ -307,18 +308,24 @@ async function main() {
   )
   const results = []
   const waiting = [...jobs]
+  let quotaStopped = null // set when an agent hits LLM quota; no new cases start after
   // at the limit: stop the agents still running (their process groups)
   const stopper = budget ? setTimeout(stopAgents, deadline - Date.now()) : null
   const worker = async () => {
     for (;;) {
+      if (quotaStopped) return
       // the first waiting case, by priority, that fits in the time left
       const left = (deadline - Date.now()) / 1000
       const i = waiting.findIndex((j) => j.p.estimate <= left)
       if (i < 0) return
       const [job] = waiting.splice(i, 1)
       const r = await runCase(job.c, job.t)
+      if (r.verdict === 'QUOTA' && !quotaStopped) {
+        quotaStopped = r.note || 'out of quota'
+        console.log(`\nLLM out of quota (${quotaStopped}); stopping new cases.\n`)
+      }
       results.push({ ...job, ...r })
-      if (r.verdict !== 'STOPPED') record(job.c, job.t, r)
+      if (r.verdict !== 'STOPPED' && r.verdict !== 'QUOTA') record(job.c, job.t, r)
       console.log(`${r.verdict.padEnd(7)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s)`)
     }
   }
@@ -330,8 +337,10 @@ async function main() {
   const order = (r) => jobs.findIndex((j) => j.c === r.c && j.t === r.t)
   results.sort((a, b) => order(a) - order(b))
   const tally = (v) => results.filter((r) => r.verdict === v).length
+  const notRunReason = quotaStopped ? 'out of quota' : 'time limit'
   const summary = () =>
     `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors` +
+    `${tally('QUOTA') ? `, ${tally('QUOTA')} out of quota` : ''}` +
     `${tally('STOPPED') ? `, ${tally('STOPPED')} stopped at the time limit` : ''}${waiting.length ? `, ${waiting.length} not run` : ''}` +
     (budget ? ` (${span((Date.now() - started) / 1000)} of ${span(budget)})` : '')
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
@@ -346,7 +355,7 @@ async function main() {
       '',
       summary(),
       '',
-      ...(waiting.length ? [`Not run (time limit): ${waiting.map((j) => `${j.c.id} [${j.t}]`).join(', ')}`, ''] : []),
+      ...(waiting.length ? [`Not run (${notRunReason}): ${waiting.map((j) => `${j.c.id} [${j.t}]`).join(', ')}`, ''] : []),
       '| Verdict | Target | Case | Note | Time |',
       '| --- | --- | --- | --- | --- |',
       ...results.map((r) => `| ${r.verdict} | ${r.t} | ${r.c.id} ${r.c.title} | ${(r.note ?? '').replace(/\|/g, '\\|')} | ${r.seconds}s |`),
@@ -355,7 +364,7 @@ async function main() {
     ].join('\n'),
   )
   const page = join(outDir, 'report.html')
-  writeFileSync(page, htmlReport({ title, results, tally, summary: summary(), notRun: waiting }))
+  writeFileSync(page, htmlReport({ title, results, tally, summary: summary(), notRun: waiting, notRunReason }))
   if (html) spawn('xdg-open', [page], { stdio: 'ignore', detached: true }).unref()
   console.log(`\n${summary()}. Reports: ${outDir}/ (report.md, report.html)`)
   process.exit(tally('FAIL') || tally('ERROR') ? 1 : 0)
@@ -364,8 +373,8 @@ async function main() {
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
 
 /** The report as one self-contained page: the tally, then a row per case that opens to the case and the agent's account */
-function htmlReport({ title, results, tally, summary, notRun }) {
-  const colours = { PASS: '#1baf7a', FAIL: '#e5322d', SKIP: '#8a8984', ERROR: '#eb6834', STOPPED: '#b0aea8' }
+function htmlReport({ title, results, tally, summary, notRun, notRunReason }) {
+  const colours = { PASS: '#1baf7a', FAIL: '#e5322d', SKIP: '#8a8984', ERROR: '#eb6834', QUOTA: '#7c6f9f', STOPPED: '#b0aea8' }
   const rows = results
     .map(
       (r) => `<details class="${r.verdict.toLowerCase()}"${r.verdict === 'FAIL' || r.verdict === 'ERROR' ? ' open' : ''}>
@@ -379,8 +388,8 @@ function htmlReport({ title, results, tally, summary, notRun }) {
 </details>`,
     )
     .join('\n')
-  const counts = ['PASS', 'FAIL', 'SKIP', 'ERROR', 'STOPPED']
-    .filter((v) => v !== 'STOPPED' || tally(v))
+  const counts = ['PASS', 'FAIL', 'SKIP', 'ERROR', 'QUOTA', 'STOPPED']
+    .filter((v) => (v !== 'STOPPED' && v !== 'QUOTA') || tally(v))
     .map((v) => `<span class="count" style="color:${colours[v]}">${tally(v)} ${v.toLowerCase()}</span>`)
     .join('')
   return `<!DOCTYPE html>
@@ -395,7 +404,7 @@ function htmlReport({ title, results, tally, summary, notRun }) {
   .filter button[aria-pressed=true] { background: #0b0b0b; color: #fff; border-color: #0b0b0b; }
   details { background: #fff; border-radius: 10px; margin: 0 0 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   summary { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px; cursor: pointer; }
-  .verdict { flex: none; width: 46px; text-align: center; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 0; }
+  .verdict { flex: none; min-width: 46px; padding: 1px 4px; text-align: center; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px; }
   .target { color: #6b6a66; font-size: 12px; }
   .note { color: #52514e; flex: 1; }
   .time { margin-left: auto; color: #8a8984; font-size: 12px; }
@@ -405,8 +414,8 @@ function htmlReport({ title, results, tally, summary, notRun }) {
 </style></head><body>
 <h1>${esc(title)}</h1>
 <div class="counts">${counts}</div>
-<p class="summary">${esc(summary)}${notRun.length ? `<br>Not run (time limit): ${esc(notRun.map((j) => `${j.c.id} [${j.t}]`).join(', '))}` : ''}</p>
-<div class="filter">${['all', 'pass', 'fail', 'skip', 'error'].map((v) => `<button aria-pressed="${v === 'all'}" data-v="${v}">${v}</button>`).join('')}</div>
+<p class="summary">${esc(summary)}${notRun.length ? `<br>Not run (${esc(notRunReason)}): ${esc(notRun.map((j) => `${j.c.id} [${j.t}]`).join(', '))}` : ''}</p>
+<div class="filter">${['all', 'pass', 'fail', 'skip', 'error', ...(tally('QUOTA') ? ['quota'] : [])].map((v) => `<button aria-pressed="${v === 'all'}" data-v="${v}">${v}</button>`).join('')}</div>
 ${rows}
 <script>
   for (const b of document.querySelectorAll('.filter button'))

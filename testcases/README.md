@@ -78,8 +78,9 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   judging by its last run (4 min if it has none); at the limit the agents still running are stopped, and their
   cases count as not run.
 - **History**: every result goes to `.test-runs/history.json` (gitignored) as soon as it's in, per case and
-  target (the last 20 runs, with the case text's hash so an edited case counts as new). `just qa-status` prints
-  it: regressions, new, OK, skipped.
+  target (the last 20 runs, with the case text's hash so an edited case counts as new). If an agent hits the
+  LLM's quota or rate limit, its verdict is `QUOTA` (not `FAIL` or `ERROR`), no new cases start, and it is not
+  recorded in the history. `just qa-status` prints it: regressions, new, OK, skipped.
 - **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
