@@ -94,7 +94,10 @@ def osm(pbf: Path = OSM_PBF) -> list[Link]:
 
 
 def manual(path: Path = MANUAL) -> list[Link]:
+    """The hand-kept list, if there is one (`url,name,lon,lat,note`; lines starting with # are comments)."""
     links: list[Link] = []
+    if not path.exists():
+        return links
     with path.open(newline="") as f:
         for i, row in enumerate(csv.DictReader(line for line in f if not line.startswith("#")), start=1):
             lon, lat = row.get("lon") or "", row.get("lat") or ""

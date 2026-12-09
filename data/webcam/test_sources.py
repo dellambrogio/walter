@@ -59,8 +59,8 @@ def test_manual(tmp_path: Path) -> None:
     assert (b["name"], b["lon"], b["lat"]) == (None, None, None) and "note" not in b
 
 
-def test_the_real_manual_list_reads() -> None:
-    assert any("bachtel" in lk["url"] for lk in sources.manual())
+def test_no_manual_list(tmp_path: Path) -> None:
+    assert sources.manual(tmp_path / "manual.csv") == []
 
 
 HUT = """<html><body>

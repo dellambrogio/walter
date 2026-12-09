@@ -19,7 +19,7 @@ just webcams --refresh                         # ignore the cache
 | `osm` | elements tagged `contact:webcam`, `webcam`, `surveillance(:type)=webcam`, or with any tag whose URL says webcam, from the local Geofabrik extract (`data/ref/otp/graph/switzerland.osm.pbf`, the trip planner's), read with GDAL's OSM driver. Overpass isn't used: overpass-api.de refuses this machine. | `sources.osm` |
 | `schweizmobil` | the links in the good-to-know entries (arrival, directions, detours) of every hiking, snowshoe and winter hiking route, and of each stage of the national and regional hiking routes, from the API schweizmobil.ch's map uses (see `schweizmobil.py`), placed at the route's or stage's start | `schweizmobil.py` |
 | `sites` | the websites of the bundle's lifts, SAC huts, mountain huts, viewpoints, hotels, guest houses and campsites (each host once): the home page, then up to 3 links on the same site whose URL or text says webcam / cam / Kamera / caméra, and any known viewer it embeds | `sources.sites` |
-| `manual` | `manual.csv` (`url,name,lon,lat,note`), webcam pages found by hand | `sources.manual` |
+| `manual` | `manual.csv` in this folder, if there is one (`url,name,lon,lat,note`): webcam pages found by hand | `sources.manual` |
 
 ## Verdicts
 
