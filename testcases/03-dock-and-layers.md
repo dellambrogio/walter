@@ -170,25 +170,29 @@ have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails
 Hikes). No folder named Services, nor two folders with the same kind of thing.
 
 ### DL-21 The light of an hour
-1. Open the calendar in the dock: under the month, **Light at any time**, a slider coloured like the day's light,
+1. Open the calendar in the dock: under the month, **Light at any time**, a row of hour buttons coloured like the
+   day's light (an hour before sunrise to an hour after sunset, every third numbered), **‹** and **›** at its ends,
    and the day's sunrise and sunset (☀↑ 07:57, ☀↓ 16:39 in early December).
-2. Drag the slider through the day: 12:00, then the sunset's time, then 21:00.
-3. Turn 3D on and drag again; then tap **Daylight**.
-4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and set 10:00, then 15:00.
-5. Tap **▶ Play**; let it run; tap it again, then **Pause** halfway and drag the slider.
+2. Tap 12, then the hour after the sunset's, then **›** until 21:00.
+3. Turn 3D on and tap a few hours; then tap **Daylight**.
+4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
+5. Tap **▶ Play**; let it run; tap it again, then **Pause** halfway and tap an hour.
 6. Pick a day in June and open the calendar again.
 
-**Expected:** at noon the relief is shaded from the south, at 16:00 from the south-west (the shadows on the
-mountains' east sides), the map warm orange around sunrise and sunset, blue at dusk and dark blue at night (no
-shading once the sun is down); the trails, labels and panels stay readable and clickable. In 3D the sky turns with
-it. At 10:00 in December the mountains cast their shadows north-west: Lauterbrunnen's valley floor and the north
-slopes in shadow, a soft-edged dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey
-under the south shore's mountains, light blue where the sun reaches it); at 15:00 they fall north-east, longer. They
-come in a tile at a time within a second or two, follow the sun while Play runs, and fade out as the sun sets.
-**Daylight** puts the plain map back and the slider reads "any time". **Play** starts at sunrise (from wherever
-the slider was) and runs the light to sunset in about 10 s, then stops there and reads **▶ Play** again; **❚❚
-Pause** stops it where it is, and dragging the slider or Daylight stops it too. In June the sunrise and sunset move
-(about 05:30 and 21:25) and the slider's colours with them. Nothing is kept on reload.
+**Expected:** only whole hours: the light jumps from one to the next, nothing in between; the hour tapped is
+ringed and the head reads its time ("Light at 12:00"). **‹ ›** step an hour, past the row's ends too (the row
+grows to the hour picked), up to 00:00 and 23:00 (then greyed); from "any time" they start at 12:00. At noon the
+relief is shaded from the south, at 16:00 from the south-west (the shadows on the mountains' east sides), the map
+warm orange around sunrise and sunset, blue at dusk and dark blue at night (no shading once the sun is down); the
+trails, labels and panels stay readable and clickable. In 3D the sky turns with it. At 10:00 in December the
+mountains cast their shadows north-west: Lauterbrunnen's valley floor and the north slopes in shadow, a soft-edged
+dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey under the south shore's mountains,
+light blue where the sun reaches it); at 15:00 they fall north-east, longer. They come in a tile at a time within a
+second or two, follow the sun while Play runs, and fade out as the sun sets. **Daylight** (ringed while no time is
+picked) puts the plain map back and the head reads "any time". **Play** starts at the first whole hour after
+sunrise (from wherever the light was) and steps hour by hour to the last before sunset in about 10 s, then stops
+there and reads **▶ Play** again; **❚❚ Pause** stops it where it is, and an hour or Daylight stops it too. In June
+the sunrise and sunset move (about 05:30 and 21:25), the row with them. Nothing is kept on reload.
 
 ### DL-22 Forest, tree types and vegetation height
 1. In Hiking, open **Hiking trails** and turn on **Forest**; zoom to the Sihlwald (south of Zurich), then to zoom 8.
@@ -216,3 +220,13 @@ under the trees without the white casing. A stretch through a wood is dashed all
 meet (regression: a piece of the line drawn solid over the dashes). Hidden levels and filtered-out stages stay
 hidden; My Hikes are dashed the same. Below zoom 11, and with Vegetation height off, the stages are drawn as
 always. Hovering and clicking the stages still work.
+
+### DL-24 The fog of the hour
+**Needs:** the fog layer on, a day the fog forecast covers (today or tomorrow; `just fog` locally).
+1. Open the calendar in the dock: the hours the fog forecast has are dotted under their button.
+2. Tap a dotted hour (e.g. 8), then another (e.g. 14), then an hour without a dot, then **Daylight**.
+
+**Expected:** the fog on the map and its note follow the hour: "Fog top ~… m · <day> 08:00", then 14:00, its sea of
+fog changing with it (where the forecast changes); an hour without a dot shows the nearest one the forecast has
+(the note says which); Daylight goes back to the day's usual hour, 10:00. The dots are only there while the fog
+layer is on.

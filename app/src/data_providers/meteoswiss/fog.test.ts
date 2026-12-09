@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogNote } from './fog'
+import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogNote } from './fog'
 import type { FogGrid, FogHour, FogIndex } from './types'
 
 // 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
@@ -18,6 +18,10 @@ describe('fog hours', () => {
     expect(fogHour(index, '1969-07-20')?.time).toBe('1969-07-20T09:00:00Z') // 10:00
     expect(fogHour(index, '1969-07-21')?.time).toBe('1969-07-21T07:00:00Z') // 08:00, the nearest
     expect(fogHour(index, '1969-07-22')).toBeNull()
+    expect(fogHour(index, '1969-07-20', 12)?.time).toBe('1969-07-20T11:00:00Z') // the hour asked for, 12:00
+    expect(fogHour(index, '1969-07-21', 6)?.time).toBe('1969-07-21T05:00:00Z') // 06:00
+    expect(fogHour(index, '1969-07-20', 8)?.time).toBe('1969-07-20T06:00:00Z') // 07:00, the nearest the day has
+    expect(fogHours(index, '1969-07-20')).toEqual([7, 10, 12])
     expect(fogDays(index)).toEqual(['1969-07-20', '1969-07-21'])
   })
 })

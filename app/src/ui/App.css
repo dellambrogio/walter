@@ -536,9 +536,17 @@ span.stop-button { padding-left: 0; }
 .day-light-head strong { color: var(--fg); font-variant-numeric: tabular-nums; }
 .day-light-buttons { display: flex; gap: 4px; }
 .day-light-head button { padding: 2px 8px; font: inherit; font-size: var(--fs-xs); color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
-.day-light input[type='range'] { width: 100%; height: 10px; margin: 4px 0; border-radius: 5px; appearance: none; -webkit-appearance: none; cursor: pointer; }
-.day-light input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--fg); }
-.day-light input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--fg); }
+.day-light-head button[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
+/* One button per hour, coloured like its light; the picked one ringed, the hours with a fog forecast dotted */
+.day-light-hours { display: flex; align-items: stretch; gap: 2px; margin: 4px 0; }
+.day-light-hour { position: relative; flex: 1 1 0; min-width: 0; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 4px; cursor: pointer; font: inherit; font-size: 10px; color: #1b1b1b; font-variant-numeric: tabular-nums; }
+.day-light-hour span { position: absolute; inset: 0; display: grid; place-items: center; mix-blend-mode: difference; color: #fff; pointer-events: none; }
+.day-light-hour[aria-pressed='true'] { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); z-index: 1; }
+.day-light-hour:hover { filter: brightness(1.1); }
+.day-light-fog { position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #6c7a89; box-shadow: 0 0 0 1px #fff; }
+.day-light-step { flex: 0 0 auto; width: 22px; padding: 0; font: inherit; font-size: var(--fs-md); line-height: 1; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+.day-light-step:disabled { opacity: 0.4; cursor: default; }
+@media (pointer: coarse) { .day-light-hour, .day-light-step { height: 32px; } }
 .day-light-sun { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 .credits { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }

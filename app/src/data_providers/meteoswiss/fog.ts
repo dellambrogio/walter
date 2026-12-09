@@ -17,15 +17,22 @@ const swissHour = (iso: string) => Number(new Date(iso).toLocaleString('en-GB', 
 /** The fog forecast's index; null when the bundle has none (or it can't be read) */
 export const fetchFogIndex = () => getOptionalJson<FogIndex>('fog/index.json')
 
-/** The hour shown for a day (YYYY-MM-DD): FOG_HOUR, else the nearest one of that day; null when not covered */
-export function fogHour(index: FogIndex, day: string): FogHour | null {
+/**
+ * The hour shown for a day (YYYY-MM-DD): `hour` (Swiss time; the hour of the dock's light, else FOG_HOUR) if the
+ * forecast has it, else the nearest one of that day; null when the day isn't covered
+ */
+export function fogHour(index: FogIndex, day: string, hour: number = FOG_HOUR): FogHour | null {
   let best: FogHour | null = null
   for (const h of index.hours) {
     if (swissDate(h.time) !== day) continue
-    if (!best || Math.abs(swissHour(h.time) - FOG_HOUR) < Math.abs(swissHour(best.time) - FOG_HOUR)) best = h
+    if (!best || Math.abs(swissHour(h.time) - hour) < Math.abs(swissHour(best.time) - hour)) best = h
   }
   return best
 }
+
+/** The hours (Swiss time) the forecast has for a day */
+export const fogHours = (index: FogIndex, day: string): number[] =>
+  index.hours.filter((h) => swissDate(h.time) === day).map((h) => swissHour(h.time))
 
 /** The days the forecast covers, in order */
 export const fogDays = (index: FogIndex) => [...new Set(index.hours.map((h) => swissDate(h.time)))].sort()

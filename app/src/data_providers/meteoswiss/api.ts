@@ -39,4 +39,4 @@ export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
 export { fetchSnowGrid, fetchSnowIndex, hikeSnow, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
 
 /** The sea of fog (ICON-CH1, from the static bundle): the index, an hour's grid, what a point has, the map's note */
-export { aboveFog, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogNote, fogSource, FOG_HOUR, FOG_OVERCAST } from './fog'
+export { aboveFog, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogNote, fogSource, FOG_HOUR, FOG_OVERCAST } from './fog'

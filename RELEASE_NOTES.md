@@ -13,6 +13,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The photo's pin follows Next and Prev:** with the pointer on the photos, the pin on the map moves to each
   photo as you browse.
 - **Sunrise and sunset in the plan** show their time when you hover their label.
+- **The light by the hour:** under the dock's calendar, one button per hour (coloured like its light) and ‹ ›
+  for the hour before or after, instead of a slider; Daylight is still the plain map, and Play steps hour by hour.
+- **The fog of the hour:** with the fog layer on, the hour you pick shows that hour's fog forecast (the hours it
+  has are dotted); with none picked it stays at 10:00. With no hiking day picked, the fog is today's (it said
+  "Invalid Date").
 - **Many more webcams:** besides MeteoSwiss's weather cameras, the Webcams layer shows about 300 cameras of
   hotels, huts, lifts and resorts across Switzerland: hover one for its latest image, click to see it bigger;
   those we can't show open their own page.

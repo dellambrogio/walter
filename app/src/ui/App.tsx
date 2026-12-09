@@ -15,7 +15,7 @@ import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/s
 import { nextWeekday, todayIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { aboveFog, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -371,7 +371,10 @@ function App() {
   useEffect(() => {
     if (showFog && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
   }, [showFog, fogIndex])
-  const fogShown = fogIndex ? fogHour(fogIndex, filters.wxDay) : null
+  // the hiking day's (today when none is picked, as the dock's light), at the hour of the dock's light when one is
+  // picked (the nearest the forecast has), else the day's usual hour
+  const fogDay = filters.wxDay || todayIso()
+  const fogShown = fogIndex ? fogHour(fogIndex, fogDay, lightTime === null ? undefined : Math.floor(lightTime / 60)) : null
   // The Fog filter: the hour's grid, while the layer is on and the filter picked
   const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid } | null>(null)
   const fogWanted = showFog && filters.fog && fogIndex && fogShown ? fogShown : null
@@ -826,7 +829,7 @@ function App() {
         tripTrack={tripTrack}
         trails={trails.map}
       />
-      {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={filters.wxDay} hour={fogShown} />}
+      {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={fogDay} hour={fogShown} />}
       <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
       {listsTrails ? (
         <TrailFilterPanel
@@ -949,6 +952,7 @@ function App() {
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}
         onLightTime={setLightTime}
+        fogHours={showFog && fogIndex ? fogHours(fogIndex, fogDay) : undefined}
         onModes={() => setModesOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

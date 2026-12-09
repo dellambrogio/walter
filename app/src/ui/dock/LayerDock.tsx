@@ -21,7 +21,8 @@ type Props = {
   weatherDates: string[] | null // forecast days, null while loading
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
-  lightTime: number | null // the time of day the map's light shows (minutes since midnight), null: plain daylight
+  lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
+  fogHours?: number[] // the hours (Swiss time) the fog forecast has for the day, while the fog layer is on
   onLightTime: (minutes: number | null) => void
   onModes: () => void // the Modes dialog: make and edit your own modes
   onSettings: () => void // start station and your data
@@ -43,7 +44,7 @@ const MENU = ' menu' // the app menu: Modes, Settings and About, after the separ
  * switcher is its own button (ModeSwitch); last, after the separator, the app menu of the rarely used Modes, Settings
  * and About.
  */
-export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
+export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -92,7 +93,7 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
       body = (
         <div className="day-pick">
           <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
-          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} />
+          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} fogHours={fogHours} />
         </div>
       )
     } else if (id === 'base') {
