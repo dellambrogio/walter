@@ -1,10 +1,11 @@
 // The test cases of testcases/*.md, run by an AI: one headless `claude -p` or `agy -p` agent per case and target,
 // driving its own headless Chrome through the Chrome DevTools MCP server. It follows the steps, checks the Expected
-// and ends with PASS, FAIL: <what happened> or SKIP: <why>. A report goes to .qa/.
+// and ends with PASS, FAIL: <what happened> or SKIP: <why>. Each run gets a folder,
+// .test-runs/<time>-<target>/, with report.md and report.html.
 //
 //   node tools/qa/run.mjs [desktop|mobile|all] [name] [--html]      (or: just qa [target] [name] [--html])
 //
-// --html: the report also as a page, opened in the browser.
+// --html: open report.html in the browser when the run is over.
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
 // QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
@@ -33,7 +34,7 @@ const TARGETS = {
 }
 
 const argv = process.argv.slice(2)
-const html = argv.includes('--html') // also an HTML report, opened in the browser
+const html = argv.includes('--html') // open the HTML report in the browser
 const [target = 'all', ...nameWords] = argv.filter((a) => a !== '--html')
 const name = nameWords.join(' ').trim()
 if (!['desktop', 'mobile', 'all'].includes(target)) {
@@ -103,7 +104,7 @@ SKIP: <why it can't be run here>`
 /** Runs one agent; resolves to { verdict, note, text, seconds } */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
-  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', `--viewport=${TARGETS[t].viewport}`]
+  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`]
   const mcpConfig = JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'npx', args: mcpArgs } } })
   let cmd, cmdArgs
   if (AGENT === 'agy') {
@@ -200,26 +201,28 @@ async function main() {
   results.sort((a, b) => order(a) - order(b))
   const tally = (v) => results.filter((r) => r.verdict === v).length
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
-  const outDir = join(ROOT, '.qa')
+  const outDir = join(ROOT, '.test-runs', `${stamp}-${target}`)
   mkdirSync(outDir, { recursive: true })
-  const report = join(outDir, `${stamp}-${target}${name ? `-${name.replace(/\W+/g, '_')}` : ''}.md`)
+  const title = `QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`
+  const report = join(outDir, 'report.md')
   writeFileSync(
     report,
     [
-      `# QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`,
+      `# ${title}`,
       '',
       `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors`,
+      '',
+      '| Verdict | Target | Case | Note | Time |',
+      '| --- | --- | --- | --- | --- |',
+      ...results.map((r) => `| ${r.verdict} | ${r.t} | ${r.c.id} ${r.c.title} | ${(r.note ?? '').replace(/\|/g, '\\|')} | ${r.seconds}s |`),
       '',
       ...results.flatMap((r) => [`## ${r.c.id} ${r.c.title} [${r.t}]: ${r.verdict}${r.note ? `: ${r.note}` : ''}`, '', r.text.trim(), '']),
     ].join('\n'),
   )
-  let page = null
-  if (html) {
-    page = report.replace(/\.md$/, '.html')
-    writeFileSync(page, htmlReport({ title: `QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`, results, tally }))
-    spawn('xdg-open', [page], { stdio: 'ignore', detached: true }).unref()
-  }
-  console.log(`\n${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors. Report: ${page ?? report}`)
+  const page = join(outDir, 'report.html')
+  writeFileSync(page, htmlReport({ title, results, tally }))
+  if (html) spawn('xdg-open', [page], { stdio: 'ignore', detached: true }).unref()
+  console.log(`\n${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors. Reports: ${outDir}/ (report.md, report.html)`)
   process.exit(tally('FAIL') || tally('ERROR') ? 1 : 0)
 }
 

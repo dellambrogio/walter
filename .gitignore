@@ -11,7 +11,7 @@ config.local.json
 # private planning notes
 .tmp/
 .secrets
-.qa
+.test-runs
 
 # caches
 .pytest_cache

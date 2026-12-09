@@ -65,17 +65,17 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   put at `window.__walterMap` (`queryRenderedFeatures`, then `project` to the pixel to click).
 - **Needs**: the `claude` or `agy` CLI logged in, Google Chrome, Node (npx fetches the MCP server). The dev server is
   started when it isn't running.
-- **Report**: `.qa/<time>-<target>.md`, the verdicts and each agent's account; the exit code is 1 when a case
-  fails. Add `--html` for the report as a page too (below).
+- **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
+  the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
   time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another address (e.g. the live site:
   a production build, so without `window.__walterMap`, and cases that pick things on the map are harder).
 
 ### The HTML report
 
-Add `--html` at the end of any `just qa` command. When the run is over, the page is written next to the Markdown
-report, `.qa/<time>-<target>.html`, and opens in the browser (`xdg-open`); its path is printed too, to open it
-again later. It shows:
+Every run writes it, `.test-runs/<time>-<target>/report.html`, next to `report.md`; its folder is printed at the
+end. Add `--html` at the end of any `just qa` command to open it in the browser (`xdg-open`) when the run is over.
+It shows:
 
 - the tally: passes, failures, skips, errors;
 - buttons to show only one of them;

@@ -36,3 +36,10 @@
   (only the deploy makes fresh ones for the site), and a forecast covers only ~33 hours. Before running or checking
   the app locally (`just dev`, a browser check, the fog or snow test cases), run `just fog` and `just snow` if their
   files are older than today's runs, so the local app has a forecast for tomorrow.
+
+## QA results
+
+- Results of QA runs (`just qa`, or test cases run by hand or by an agent: reports, notes, screenshots) go in
+  `.test-runs/` (repo root, gitignored), never anywhere that gets committed: one folder per run,
+  `<DATETIME>-<PLATFORM>/` (e.g. `2026-12-09T08-30-00-desktop/`, platform `desktop`, `mobile` or `all`), holding
+  `report.md` and `report.html` with each case's pass / fail and its details.
