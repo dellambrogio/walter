@@ -17,6 +17,7 @@
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
 // QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
+// QA_EFFORT: reasoning effort (default: low for agy; none|low|medium|high|xhigh|max).
 // QA_DRY=1: only list the cases. QA_JOBS: agents at a time (default 3). QA_BUDGET: dollars at most per case
 // (claude --max-budget-usd). QA_URL: the app (default the dev server, started when it isn't running).
 
@@ -37,6 +38,12 @@ if (!['claude', 'agy'].includes(AGENT)) {
   console.error(`QA_AGENT: claude or agy (not "${AGENT}")`)
   process.exit(2)
 }
+const EFFORT = (process.env.QA_EFFORT ?? (AGENT === 'agy' ? 'low' : '')).trim().toLowerCase()
+if (EFFORT && !['none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(EFFORT)) {
+  console.error(`QA_EFFORT: none, low, medium, high, xhigh or max (not "${EFFORT}")`)
+  process.exit(2)
+}
+const AGENT_LABEL = EFFORT ? `${AGENT}/${EFFORT}` : AGENT
 
 const TARGETS = {
   desktop: { viewport: '1280x800', about: 'a desktop browser, window 1280 × 800, mouse and keyboard' },
@@ -237,12 +244,12 @@ function runCase(c, t) {
     writeFileSync(join(pluginDir, 'plugin.json'), JSON.stringify({ name: 'chrome-devtools' }))
     writeFileSync(join(pluginDir, 'mcp_config.json'), mcpConfig)
     cmd = process.env.ANTIGRAVITY_AGENTAPI_EXE || 'agy'
-    cmdArgs = ['-p', prompt(c, t), '--output-format', 'json', '--disable-slash-commands', '--dangerously-skip-permissions']
+    cmdArgs = ['-p', prompt(c, t), '--output-format', 'json', '--disable-slash-commands', '--dangerously-skip-permissions', ...(EFFORT ? ['--effort', EFFORT] : [])]
   } else {
     const mcp = join(dir, 'mcp.json')
     writeFileSync(mcp, mcpConfig)
     cmd = 'claude'
-    cmdArgs = ['-p', prompt(c, t), '--mcp-config', mcp, '--strict-mcp-config', '--allowedTools', 'mcp__chrome-devtools', '--tools', '', '--output-format', 'json', ...(process.env.QA_BUDGET ? ['--max-budget-usd', process.env.QA_BUDGET] : [])]
+    cmdArgs = ['-p', prompt(c, t), '--mcp-config', mcp, '--strict-mcp-config', '--allowedTools', 'mcp__chrome-devtools', '--tools', '', '--output-format', 'json', ...(EFFORT ? ['--effort', EFFORT] : []), ...(process.env.QA_BUDGET ? ['--max-budget-usd', process.env.QA_BUDGET] : [])]
   }
   const started = Date.now()
   return new Promise((resolve) => {
@@ -291,7 +298,7 @@ async function main() {
   jobs.sort((a, b) => a.p.rank - b.p.rank || a.p.when - b.p.when)
 
   if (process.env.QA_DRY) {
-    console.log(`(agent: ${AGENT}${budget ? `; --for ${span(budget)}` : ''}${html ? '; --html: a report page would open after the run' : ''})`)
+    console.log(`(agent: ${AGENT_LABEL}${budget ? `; --for ${span(budget)}` : ''}${html ? '; --html: a report page would open after the run' : ''})`)
     for (const { c, t, p } of jobs) console.log(`[${t}] ${c.id} ${c.title}  (${p.why}; ~${Math.round(p.estimate / 60)} min)`)
     return
   }
@@ -304,7 +311,7 @@ async function main() {
   }
 
   console.log(
-    `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}\n`,
+    `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT_LABEL}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}\n`,
   )
   const results = []
   const waiting = [...jobs]
@@ -346,7 +353,7 @@ async function main() {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const outDir = join(ROOT, '.test-runs', `${stamp}-${target}`)
   mkdirSync(outDir, { recursive: true })
-  const title = `QA run ${stamp} (${targets.join(', ')}, ${AGENT}${name ? `, "${name}"` : ''})`
+  const title = `QA run ${stamp} (${targets.join(', ')}, ${AGENT_LABEL}${name ? `, "${name}"` : ''})`
   const report = join(outDir, 'report.md')
   writeFileSync(
     report,
