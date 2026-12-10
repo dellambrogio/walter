@@ -153,11 +153,11 @@ again", instead of waiting.
 3. Tap **Add to calendar**, right of the Plan's title, once the Plan shows a day.
 
 **Expected:** looking at a saved hike, the panel's toolbar is a thin strip with just its ×, and the hike's actions
-(the pencil, Preview, export GPX, share, delete) are in the mini dock above the layer dock (on a phone at the
-bottom, the sheet above it). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
-as the panel scrolls, also when the phone's sheet is folded down. While
-drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone at the bottom,
-the sheet above it), not in the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
+(the pencil, Preview, export GPX, share, delete) are in the mini dock above the layer dock (on a phone too, the
+details a drawer at the right edge). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
+as the panel scrolls. While
+drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone too), not in
+the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
 
 ### MH-23 Connections load when the hike opens (regression)
 **Needs:** a start station (e.g. Zürich HB).

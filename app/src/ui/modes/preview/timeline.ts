@@ -41,8 +41,8 @@ export type Moment = {
 export type HikeLine = ([number, number] | [number, number, number])[]
 
 export const HIKE_ONLY_START = 9 * 60
-const RIDE_MS = 4000
-const LIFT_MS = 3000
+const RIDE_MS = 96000 // slow enough to follow the train or bus from just behind it (camera.ts)
+const LIFT_MS = 24000
 const LUNCH_MS = 2000
 const WAIT_MS = 1000
 const CUT_MS = 1500
@@ -214,10 +214,11 @@ export type TimelineInput = {
   track: TripTrack | null
   day: string // without a plan
   origin?: string // the home station's name, for the ride home's label
+  hikeOnly?: boolean // a phone: the hike alone, at the plan's times (no rides, walks to the stops or waits)
 }
 
 /** The day as a timeline; null for a line of fewer than two points */
-export function buildTimeline({ line, hikeHours, plan, track, day, origin }: TimelineInput): Timeline | null {
+export function buildTimeline({ line, hikeHours, plan, track, day, origin, hikeOnly = false }: TimelineInput): Timeline | null {
   if (line.length < 2) return null
   const first = lonLat(line[0])
   const last = lonLat(line[line.length - 1])
@@ -231,6 +232,10 @@ export function buildTimeline({ line, hikeHours, plan, track, day, origin }: Tim
     const moving = Math.max(1, plan.hike.end - plan.hike.start - plan.hike.lunch)
     hikeMs = hikePlayMs(moving)
     const msPerMinute = hikeMs / moving
+    if (hikeOnly) {
+      drafts.push(...hike(line, plan.hike.start, moving, plan.hike.lunch, msPerMinute))
+      return finish(drafts, plan.day)
+    }
     const startStop = plan.stops?.start ?? null
     const endStop = plan.stops?.end ?? null
     const at = (s: Stop | null, or: LonLat): LonLat => (s && s.lon != null && s.lat != null ? [s.lon, s.lat] : or)
@@ -247,7 +252,11 @@ export function buildTimeline({ line, hikeHours, plan, track, day, origin }: Tim
       if (home) drafts.push(home)
     }
   }
-  // Play times one after the other
+  return finish(drafts, plan?.day ?? day)
+}
+
+/** The parts' play times one after the other */
+function finish(drafts: Draft[], day: string): Timeline {
   let ms = 0
   const parts: Part[] = drafts.map(({ ms: length, ...d }) => {
     const p = { ...d, playFrom: ms, playTo: ms + Math.max(1, Math.round(length)) }
@@ -255,7 +264,7 @@ export function buildTimeline({ line, hikeHours, plan, track, day, origin }: Tim
     return p
   })
   const hikeM = parts.filter((p) => p.kind === 'hike').reduce((sum, p) => sum + (p.hikeM![p.hikeM!.length - 1] - p.hikeM![0]), 0)
-  return { day: plan?.day ?? day, parts, start: parts[0].from, end: parts[parts.length - 1].to, duration: ms, hikeM }
+  return { day, parts, start: parts[0].from, end: parts[parts.length - 1].to, duration: ms, hikeM }
 }
 
 /** Where the day is at a play time (clamped to the timeline) */

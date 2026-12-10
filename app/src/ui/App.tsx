@@ -58,6 +58,7 @@ import { allows, modeOf } from './modes/mode'
 import { EditBar } from './modes/EditBar'
 import { PreviewBar } from './modes/preview/PreviewBar'
 import { usePreview } from './modes/preview/usePreview'
+import { previewFlat } from './modes/preview/camera'
 import { buildTimeline, playAt } from './modes/preview/timeline'
 import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/preview/routeLine'
 import { useOpenPlan } from './trip/openPlan'
@@ -163,7 +164,7 @@ function App() {
   // Look at's view: the 3D terrain under the aerial photos, no overlays (at eye level a map's lines smear into
   // streaks), whatever the layers say and without changing them (nothing of it is kept)
   const mapLayers = useMemo(
-    () => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : previewing ? { ...layers, terrain: true } : layers),
+    () => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : previewing ? { ...layers, terrain: !previewFlat() } : layers),
     [layers, lookAt.terrain, previewing],
   )
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
@@ -433,7 +434,7 @@ function App() {
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
   // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name }) : null),
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: previewFlat() }) : null), // a phone: the hike alone, no trains and buses
     [preview, openPlan, filters.wxDay, origin?.name],
   )
   // The light follows Preview's clock; the time picked before comes back after
@@ -1093,6 +1094,7 @@ function App() {
           onConnections={setTrailStops}
           onTrack={setTripTrack}
           onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
+          dock={mode === 'navigation'}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}

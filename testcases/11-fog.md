@@ -67,3 +67,13 @@ Needs: a day with patchy overcast over the Alps (e.g. a winter day with "Overcas
 **Expected:** the sea of fog's and the cloud deck's edges fade softly over a few km, rounded, and follow the
 mountains; a clearing in the clouds is a soft, round gap. No square holes, square patches of ground or white
 squares anywhere, also when the map turns.
+
+### FG-08 The note above the mode bar
+Regression: the fog note (and the wind note) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
+Preview's bar covered it.
+1. Turn **Fog** and **Wind** on (both notes show). Open a stage (e.g. `#stage=1.05`).
+2. Close it; Dock → My Hikes → **Draw new hike**.
+3. On a computer and on a phone (a phone with the panel folded down).
+
+**Expected:** with the mini dock or Edit's bar showing, the fog note sits just above the bar and the wind note above
+it, nothing covered; tapping the fog note still opens its source. With no bar they're back just above the dock.

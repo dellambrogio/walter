@@ -2,8 +2,9 @@
 
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
 **Preview** (a route's day played along in 3D). Edit and Preview show a mode bar above the dock with the mode's name,
-its buttons and × to leave. In Navigation the same bar is an open stage's or saved hike's mini dock: its actions (a
-stage's star, share, clone and Preview; a hike's pencil, Preview, export, share and delete), no name and no ×. Drawing itself is in 05; these cases cover the modes.
+its buttons and × to leave. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
+stage's star, share, clone and Preview; a trail's share and Preview; a hike's pencil, Preview, export, share and delete), no
+name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
 1. Open Walter, open a webcam, Look at.
@@ -12,7 +13,7 @@ stage's star, share, clone and Preview; a hike's pencil, Preview, export, share 
 
 **Expected:** no bar for the webcam or Look at. With the stage open, a bar above the dock: star, share, clone,
 Preview (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
-bar is at the bottom with the stage's sheet above it, nothing covered. Drawing or previewing, the mode's own bar
+bar is above the dock too, the stage's details a closed drawer at the right edge (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
 ### MD-02 Edit's bar
@@ -31,7 +32,9 @@ first, as × would); the bar goes.
 
 **Expected:** the map goes 3D and the camera flies behind the marker. The bar: **Preview**, Pause, 1×, the clock and
 what's happening ("06:26 Train to Linthal, Bahnhof"), the day's scrubber in colours (grey rides, pale walks, purple
-hike, a yellow lunch), ×. The train part takes about 4 s; the hike about a minute, the bar counting "Hike, 1.5 km of
+hike, a yellow lunch), ×. The train part takes about 1 min 36 s (a lift about 24 s), followed as in a driving game: the camera low behind
+and above the train, tilted far over, the train the Animation layer's 3D model (head and a car) running on the line
+ahead of it in the lower part of the view, turning with the bends; the hike about a minute, the bar counting "Hike, 1.5 km of
 15.6". At lunch the marker stops for a moment. The map's light follows the clock: dim and warm early, the
 mountains' shadows moving through the day. Clicking the map opens nothing; Draw and Look at are greyed out.
 
@@ -54,7 +57,8 @@ it was, with the light as it was (no warm tint if there was none). After leaving
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike
-1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button.
+1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button in the mini dock (share and Preview there, the
+   panel's toolbar just its ×).
 2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil, in the mini dock.
 3. Open a ski trail that's a network of paths.
 
@@ -78,9 +82,11 @@ in Edit) and previews it.
 **Needs:** a phone, or the browser's device mode at 360 × 740.
 1. Draw a new hike; then open a stage and Preview it.
 
-**Expected:** drawing: the bar at the bottom, the hike's sheet above it. Preview: the stage's sheet steps aside,
-the dock is back with the bar above it, the scrubber on its own row, the zoom buttons above the bar; leaving brings
-the sheet back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
+**Expected:** drawing: the bar above the dock, the hike's details a closed drawer (opened from the tab, they stop
+just above the bar). Preview: in 2D (no terrain, looking straight down, the map turning with the
+route) and only the hike, from its planned start with lunch on the way (no trains, buses, walks to the stops or
+waits: the clock starts when the hike does), the details and their tab step aside, the bar above the dock, the scrubber on its own
+row, the zoom buttons above the bar; leaving brings the tab back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
 
 ### MD-10 Reduced motion
 1. Turn on reduced motion (the system setting, or the browser's emulation). Preview a stage.

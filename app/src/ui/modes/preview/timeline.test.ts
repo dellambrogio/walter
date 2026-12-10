@@ -82,7 +82,7 @@ describe('buildTimeline with a plan', () => {
   })
   it('gives each ride 4 s and the hike about a minute', () => {
     const rides = tl.parts.filter((p) => p.kind === 'ride')
-    rides.forEach((r) => expect(r.playTo - r.playFrom).toBe(4000))
+    rides.forEach((r) => expect(r.playTo - r.playFrom).toBe(96000))
     const hiking = tl.parts.filter((p) => p.kind === 'hike').reduce((s, p) => s + p.playTo - p.playFrom, 0)
     expect(hiking).toBeGreaterThan(59_000)
     expect(hiking).toBeLessThan(61_000)
@@ -163,5 +163,15 @@ describe('hikePlayMs', () => {
     expect(hikePlayMs(240)).toBe(60_000)
     expect(hikePlayMs(360)).toBe(75_000)
     expect(hikePlayMs(600)).toBe(90_000)
+  })
+})
+
+describe('buildTimeline, the hike alone (a phone)', () => {
+  it('skips the rides, the walks to the stops and the wait, keeping the plan\'s times and lunch', () => {
+    const tl = buildTimeline({ line: LINE, hikeHours: 2, plan: plan(), track: TRACK, day: DAY, hikeOnly: true })!
+    expect(tl.parts.map((p) => p.kind)).toEqual(['hike', 'lunch', 'hike'])
+    expect(tl.start).toBe(8 * 60 + 40)
+    expect(tl.end).toBe(8 * 60 + 40 + 180)
+    expect(tl.day).toBe(DAY)
   })
 })

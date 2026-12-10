@@ -5,7 +5,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 ### PH-01 Layout
 1. Open the site.
 
-**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheet); the dock
+**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and drawer); the dock
 spans the width with all icons visible at 360 px; navigation and scale bar sit above the dock; the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
@@ -17,26 +17,33 @@ scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 ### PH-03 Pick from the list
 1. Tap a result.
 
-**Expected:** the list and keyboard close; the stage opens in a bottom sheet and the map shows the stage above
-it, below the chips.
+**Expected:** the list and keyboard close; the map shows the stage below the chips and above the docks, its mini
+dock (star, share, clone, Preview) above the layer dock; the details stay closed, a tab (‹) at the middle of the
+right edge.
 
 ### PH-04 Pick on the map
 1. Tap a stage line.
 
-**Expected:** the sheet opens and the map zooms to the stage above it; no hover tooltip stays stuck.
+**Expected:** the map zooms to the stage, the details closed (the tab at the right edge); no hover tooltip stays
+stuck.
 
-### PH-05 Sheet handle
-1. Tap the handle; tap again.
-2. Swipe it down, swipe it up.
-3. Fold it, then pick another stage.
+### PH-05 The details drawer
+Regression: on a real phone (not a narrow desktop window) the closed drawer, off the right edge, made the browser
+zoom the page out: the mini dock was placed above the top of the screen and the drawer opened 32 px tall, the map
+showing where its details should be. Run it on a phone, or device mode with touch.
+1. Open a stage; tap the tab at the middle of the right edge; tap it again.
+2. Open it, then pick another stage.
+3. Do the same with a ski trail, a cross-country centre and a saved hike.
 
-**Expected:** it folds to a peek (name, stops, stats) and back; swipes set it by direction; a new stage opens
-it full.
+**Expected:** the details slide in from the right (most of the width, from the top to just above the mini dock),
+the tab riding on their left edge, its arrow turned (›); the tab slides them out again. Another stage (trail,
+centre, hike) opens with the details closed. The layer dock and the mini dock stay in view with the details out or
+in; the panel's × closes the stage, the drawer and its tab with it. With reduced motion it opens without sliding.
 
 ### PH-06 Back gesture
 1. Open a stage, use the phone's back gesture or button.
 
-**Expected:** the sheet closes; the site stays.
+**Expected:** the stage closes (mini dock and tab with it); the site stays.
 
 ### PH-07 Dock popovers and names
 1. Tap each dock group.
@@ -54,14 +61,15 @@ it full.
 3. Drag a point with a finger.
 4. Tap a point.
 
-**Expected:** the sheet starts folded with the name and buttons; the hint says "Tap the map to add points … tap
+**Expected:** Edit's bar above the dock, the hike's details closed (the tab at the right edge); opened, the hint says "Tap the map to add points … tap
 it to remove it."; the point follows the finger and the map doesn't pan under it; a tap removes the point;
 working on the map puts the keyboard away.
 
 ### PH-10 Look at a hike
 1. Save the hike, or open one from the list.
 
-**Expected:** the sheet opens full; the pencil folds it again for drawing.
+**Expected:** the details closed, the hike's mini dock (pencil, Preview, export, share, delete) above the dock;
+the pencil starts Edit, the details closed again.
 
 ### PH-11 Settings on a phone
 1. Open Settings, search a station.
@@ -74,11 +82,11 @@ to hit.
 
 **Expected:** it opens full screen without browser bars, with the light or dark background.
 
-### PH-13 Markers stay under the sheet
-1. Draw a hike with two points (PH-09) and open the sheet full.
-2. Pan the map so a point, the start's green ▶ or the end's flag, slides under the sheet.
+### PH-13 Markers stay under the drawer
+1. Draw a hike with two points (PH-09) and open its details (the tab).
+2. Pan the map so a point, the start's green ▶ or the end's flag, slides under the details.
 
-**Expected:** the sheet covers the point; no marker (waypoint, stop pin, stage end) is drawn over the sheet, the
+**Expected:** the details cover the point; no marker (waypoint, stop pin, stage end) is drawn over them, the
 dock or the buttons.
 
 ### PH-14 A tap opens only the panel

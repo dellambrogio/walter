@@ -12,8 +12,9 @@ export function bearingDeg([lon1, lat1]: LonLat, [lon2, lat2]: LonLat): number {
   return ((Math.atan2(y, x) / rad) % 360 + 360) % 360
 }
 
-/** How far ahead the camera looks: a walk's next bend, a ride's next few kilometres */
-export const AHEAD_M = { foot: 300, ride: 2500 }
+/** How far ahead the camera looks: a walk's next bend; on a ride the line just ahead, so it turns with the bends
+ *  as a chase camera does (a ride in 2D, from high up, its next few kilometres) */
+export const AHEAD_M = { foot: 300, ride: 500, rideFlat: 2500 }
 const STEP_MS = 50
 const MAX_STEPS = 80
 
@@ -30,9 +31,9 @@ export function aheadPoint(tl: Timeline, playMs: number, ahead: number): LonLat 
 }
 
 /** The bearing the camera should face at a play time, null where the route stands still (lunch, a wait) */
-export function targetBearing(tl: Timeline, playMs: number): number | null {
+export function targetBearing(tl: Timeline, playMs: number, flat = false): number | null {
   const here = momentAt(tl, playMs)
-  const ahead = aheadPoint(tl, playMs, onFoot(here) ? AHEAD_M.foot : AHEAD_M.ride)
+  const ahead = aheadPoint(tl, playMs, onFoot(here) ? AHEAD_M.foot : flat ? AHEAD_M.rideFlat : AHEAD_M.ride)
   return ahead ? bearingDeg(here.at, ahead) : null
 }
 
@@ -45,8 +46,17 @@ export function smoothBearing(from: number, to: number, dtMs: number, tauMs = 70
   return (from + diff * k + 360) % 360
 }
 
-/** Zoom and pitch for the moment: close and tilted on foot, higher up on a ride to see where it goes */
-export function poseFor(m: Moment): { zoom: number; pitch: number } {
-  if (m.part.kind === 'ride' || m.part.kind === 'cut') return { zoom: 12, pitch: 50 }
-  return { zoom: 15, pitch: 65 }
+/** Zoom, pitch and lift for the moment. On foot close and tilted. On a ride a bird's chase camera, as in a driving
+ *  game: low behind the train or bus, tilted far over, the vehicle in the lower part of the view (lift: the share
+ *  of the view's height it's raised from the middle by) with the line running on ahead. A cut (no line) from high
+ *  up. Flat (a phone's 2D preview) looks straight down. */
+export function poseFor(m: Moment, flat = false): { zoom: number; pitch: number; lift: number } {
+  if (flat) return m.part.kind === 'ride' || m.part.kind === 'cut' ? { zoom: 12, pitch: 0, lift: 0 } : { zoom: 15, pitch: 0, lift: 0 }
+  if (m.part.kind === 'cut') return { zoom: 12, pitch: 50, lift: 0 }
+  if (m.part.kind === 'ride') return { zoom: 14, pitch: 72, lift: 0.15 }
+  return { zoom: 15, pitch: 65, lift: 0 }
 }
+
+/** A phone plays the preview in 2D (no terrain, looking straight down) and only the hike, without the trains and buses
+ *  there and back (the width the app's CSS calls a phone) */
+export const previewFlat = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches

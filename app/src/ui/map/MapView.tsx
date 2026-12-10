@@ -649,13 +649,13 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !focus) return
-    // Leave room for the details panel: right on desktop, bottom on phone
+    // Leave room for the details panel: right on desktop; on a phone it's a closed drawer (.panel.drawer in
+    // App.css), so below the search box and filter chips (~140 px), above the dock and the mini dock, clear of its tab
     const wide = window.innerWidth > 720
-    // phone: below the search box and filter chips (~140 px), above the bottom sheet (55vh, .panel in App.css)
     const h = window.innerHeight
     const padding = wide
       ? { top: 60, bottom: 60, left: 60, right: h <= 500 ? 440 : 380 } // landscape phone: the panel sits left of the navigation buttons
-      : { top: Math.min(150, h * 0.18), bottom: Math.round(h * 0.55) + 20, left: 30, right: 30 }
+      : { top: Math.min(150, h * 0.18), bottom: 150, left: 30, right: 44 }
     map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
   }, [focus])
 

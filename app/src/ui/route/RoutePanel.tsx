@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
 import { fetchConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
@@ -17,6 +17,8 @@ import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerla
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
+import { DrawerTab } from '../shared/Drawer'
+import { useDrawer } from '../shared/useDrawer'
 
 type Props = {
   stage: StageDetail | null
@@ -43,31 +45,11 @@ type Props = {
 }
 
 export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock }: Props) {
-  // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
-  const [peek, setPeek] = useState(false)
-  const [peekFor, setPeekFor] = useState(stage?.id)
-  if (stage?.id !== peekFor) {
-    setPeekFor(stage?.id)
-    setPeek(false)
-  }
-  const dragY = useRef<number | null>(null)
+  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
+  const [drawer, setDrawer] = useDrawer(stage?.id)
   return (
     <>
-      <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
-        <button
-          className="sheet-handle"
-          aria-label={peek ? 'Show details' : 'Show more map'}
-          aria-expanded={!peek}
-          onPointerDown={(e) => (dragY.current = e.clientY)}
-          onClick={(e) => {
-            // a swipe sets the state by its direction, a tap toggles it
-            const dy = dragY.current === null ? 0 : e.clientY - dragY.current
-            dragY.current = null
-            const next = dy > 20 ? true : dy < -20 ? false : !peek
-            if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 }) // the peek shows the name, not where the sheet was scrolled to
-            setPeek(next)
-          }}
-        />
+      <aside className={`panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
         {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Stage">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">
@@ -78,6 +60,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
         {!stage && loading && <p className="muted">Loading…</p>}
         {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
       </aside>
+      <DrawerTab open={drawer} onToggle={setDrawer} what="stage" />
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
           <StarButton on={favourite} onChange={onFavourite} />

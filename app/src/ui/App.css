@@ -183,7 +183,7 @@ a { color: inherit; }
 .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-text .muted { font-size: var(--fs-sm); }
 
-/* Stage details: sidebar on desktop, bottom sheet on phone */
+/* Details: sidebar on desktop; on a phone a bottom sheet, or a drawer at the right edge (.drawer, below) */
 .panel {
   position: absolute;
   top: calc(12px + var(--safe-t));
@@ -199,17 +199,6 @@ a { color: inherit; }
 @media (max-width: 720px) {
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; padding-bottom: calc(16px + var(--safe-b)); border-radius: 14px 14px 0 0; }
 }
-/* The bottom sheet's handle (phone only): tap or swipe to fold the sheet down to a peek and back */
-.sheet-handle { display: none; }
-@media (max-width: 720px) {
-  .panel { transition: max-height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .sheet-handle { display: block; position: sticky; top: -16px; z-index: 3; width: calc(100% + 36px); height: 24px; margin: -16px -18px 0; padding: 0; border: none; border-radius: 0; background: var(--surface); touch-action: none; }
-  .sheet-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--border); }
-  .sheet-handle:hover { background: var(--surface); }
-  .panel.peek { max-height: 150px; overflow: hidden; }
-  .panel.my-hikes-panel.peek { max-height: 190px; }
-}
-@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 .panel .close {
   position: sticky;
   top: 0;
@@ -228,7 +217,7 @@ a { color: inherit; }
 }
 .panel .close:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 /* A panel's toolbar, icons only (a stage's has just its ×: its actions are in the mini dock); stuck at the
-   top as the rest scrolls (top: the panel's padding; on a phone below the sheet's handle) */
+   top as the rest scrolls (top: the panel's padding) */
 .panel-bar { position: sticky; top: -16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -16px -18px 8px; padding: 10px 12px 8px 18px; border-radius: 12px 12px 0 0; background: var(--surface); border-bottom: 1px solid var(--border); } /* --surface: the panel's colour, opaque, so what scrolls under it doesn't show */
 .panel-bar > button:not(.close), .panel-bar .icon-link { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .panel-bar > button:not(.close):hover:not(:disabled), .panel-bar .icon-link:hover { color: var(--fg); background: var(--hover); }
@@ -609,7 +598,7 @@ span.stop-button { padding-left: 0; }
   .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
   .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 0; max-width: 44px; width: auto; } /* share the dock's width: fits any phone */
   .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
-    .panel ~ .map-dock, .panel ~ .layer-dock, body:has(.panel) .preset-switch { display: none; } /* the bottom sheet takes the full width */
+    .panel:not(.drawer) ~ .map-dock, .panel:not(.drawer) ~ .layer-dock, body:has(.panel:not(.drawer)) .preset-switch { display: none; } /* the bottom sheet takes the full width (a drawer leaves the dock be) */
 }
 
 /* Drawing one of My Hikes: waypoints on the map, the My Hikes panel in the stage panel's place */
@@ -777,7 +766,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
 @media (max-width: 720px) {
   .maplibregl-ctrl-bottom-right { bottom: calc(72px + var(--safe-b)); }
-  body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; } /* the bottom sheet covers its place */
+  body:has(.panel:not(.drawer)) .maplibregl-ctrl-bottom-right { display: none; } /* the bottom sheet covers its place */
 }
 /* Phone: results-list controls big enough to tap */
 @media (max-width: 720px) {
@@ -869,6 +858,9 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
 /* The wind's note (ui/map/WindNote.tsx): over the fog's when both are on, with the gusts' colours */
 .wind-note.raised { bottom: calc(84px + 48px + var(--safe-b)); }
+/* Above the mode bar (Edit, Preview, or what's open's mini dock), which sits where they would */
+body:has(.mode-bar) .fog-note { bottom: calc(var(--mode-bar-top, 84px) + 8px); }
+body:has(.mode-bar) .wind-note.raised { bottom: calc(var(--mode-bar-top, 84px) + 8px + 48px); }
 .wind-legend { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
 .wind-legend-band { display: inline-flex; align-items: center; gap: 2px; }
 .wind-legend-swatch { width: 10px; height: 10px; border-radius: 2px; opacity: 0.8; }
@@ -918,6 +910,13 @@ input[aria-invalid='true'] { border-color: var(--err); }
 /* A stage's mini dock in Navigation (ui/route/RoutePanel.tsx): favourite, share, clone, preview; no name, no × */
 .mode-navigation { padding: 4px; }
 .mode-navigation .mode-controls { justify-content: center; position: relative; }
+@media (max-width: 720px) {
+  .mode-bar.mode-navigation { left: 50%; right: auto; transform: translateX(-50%); } /* as wide as its buttons, centred: not the whole width like Edit's and Preview's */
+  body:has(.mode-bar) .maplibregl-ctrl-bottom-right { bottom: calc(var(--mode-bar-top, 84px) + 8px); } /* the scale bar above it */
+  body:has(.dock-popover) .mode-bar.mode-navigation { display: none; } /* a dock folder open: it opens where the mini dock is */
+  .layer-dock:has(.dock-popover) { z-index: 6; } /* a dock folder open: in front of the navigation buttons and the preset switch */
+  .dock-popover { background: var(--surface); } /* solid: nothing behind it shows through */
+} /* as wide as its buttons, centred: not the whole width like Edit's and Preview's */
 .mode-controls > button:not(.icon-button):not(.star) { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .mode-controls > button:not(.icon-button):not(.star):hover:not(:disabled) { background: var(--hover); }
 .mode-controls > button:disabled { opacity: 0.4; cursor: default; }
@@ -946,4 +945,57 @@ input[aria-invalid='true'] { border-color: var(--err); }
   body:has(.mode-preview) .panel ~ .layer-dock { display: flex; } /* the panel stepped aside: the dock is back */
   body:has(.mode-preview) .panel ~ .map-dock { display: block; }
   body:has(.mode-bar) .map-dock, body:has(.mode-bar) .preset-switch { bottom: calc(80px + var(--mode-bar-h, 52px) + var(--safe-b)); } /* above the bar */
+}
+
+/* Phone: a detail panel (a stage, a trail, a hike, a centre: ui/shared/Drawer.tsx) is a drawer at the right edge,
+   closed when it opens, between the top and the dock (or the mode bar above it); the tab at the middle of the right
+   edge slides it in and out, riding on its left edge while it's open */
+.drawer-tab { display: none; }
+@media (max-width: 720px) {
+  .panel.drawer {
+    top: calc(12px + var(--safe-t));
+    bottom: calc(84px + var(--safe-b));
+    left: auto;
+    right: 0;
+    z-index: 5;
+    width: min(88vw, 400px);
+    max-height: none;
+    padding-bottom: 16px;
+    border-radius: 14px 0 0 14px;
+    background: var(--surface); /* opaque: it lies over the map and its buttons */
+    transform: translateX(calc(100% + 16px));
+    visibility: hidden;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.25s;
+  }
+  .panel.drawer .panel-bar { top: -16px; margin-top: -16px; border-radius: 14px 0 0 0; }
+  .panel.drawer.open { transform: none; visibility: visible; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body:has(.mode-bar) .panel.drawer { bottom: calc(var(--mode-bar-top, 84px) + 8px); border-radius: 14px 0 0 14px; padding-bottom: 16px; }
+  .drawer-tab {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 6;
+    width: 28px;
+    height: 64px;
+    padding: 0;
+    transform: translateY(-50%);
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    box-shadow: var(--shadow);
+    transition: right 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer-tab.open { right: min(88vw, 400px); }
+  .drawer-tab:hover, .drawer-tab:active { color: var(--fg); background: var(--surface); } /* solid: a tap leaves :hover on a touch screen */
+  body:has(.mode-preview) .drawer-tab { display: none; } /* the preview has the map; the panel steps aside */
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel.drawer, .panel.drawer.open, .drawer-tab { transition: none; } }
+/* Phone: the mini dock is narrow and centred, so the preset switch and the navigation buttons stay in their place
+   beside it (Edit's and Preview's full-width bars lift them, above) */
+@media (max-width: 720px) {
+  body:has(.mode-navigation) .map-dock, body:has(.mode-navigation) .preset-switch { bottom: calc(72px + var(--safe-b)); }
 }

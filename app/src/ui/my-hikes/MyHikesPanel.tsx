@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchLineConnections, type Connections, type Stop } from '../../data_providers/sbb/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
@@ -13,6 +13,8 @@ import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
+import { DrawerTab } from '../shared/Drawer'
+import { useDrawer } from '../shared/useDrawer'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -49,16 +51,8 @@ export function MyHikesPanel(p: Props) {
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
-  // Phone: the bottom sheet folds down to a peek (name and buttons) to leave the map for drawing; drawing
-  // starts folded, looking at a hike full
-  const [peek, setPeek] = useState(editing)
-  const sheetKey = `${draft.id}:${editing}`
-  const [peekFor, setPeekFor] = useState(sheetKey)
-  if (sheetKey !== peekFor) {
-    setPeekFor(sheetKey)
-    setPeek(editing)
-  }
-  const dragY = useRef<number | null>(null)
+  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
+  const [drawer, setDrawer] = useDrawer(`${draft.id}:${editing}`)
   const inDock = p.dock && !editing
   const actions = (
     <>
@@ -82,21 +76,7 @@ export function MyHikesPanel(p: Props) {
   )
   return (
     <>
-      <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
-        <button
-          className="sheet-handle"
-          aria-label={peek ? 'Show details' : 'Show more map'}
-          aria-expanded={!peek}
-          onPointerDown={(e) => (dragY.current = e.clientY)}
-          onClick={(e) => {
-            // a swipe sets the state by its direction, a tap toggles it
-            const dy = dragY.current === null ? 0 : e.clientY - dragY.current
-            dragY.current = null
-            const next = dy > 20 ? true : dy < -20 ? false : !peek
-            if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 })
-            setPeek(next)
-          }}
-        />
+      <aside className={`panel my-hikes-panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
         {/* The toolbar, icons only: stays at the top while the rest scrolls; looking at a hike, its actions are in
             the mini dock and the toolbar is just its × */}
         <div className={`panel-bar my-hikes-tools${inDock ? ' compact' : ''}`} role="toolbar" aria-label="Hike">
@@ -176,6 +156,7 @@ export function MyHikesPanel(p: Props) {
         )}
 
       </aside>
+      <DrawerTab open={drawer} onToggle={setDrawer} what="hike" />
       {inDock && (
         <ModeBar mode="navigation" label="Hike actions">
           <div className="my-hikes-tools">{actions}</div>

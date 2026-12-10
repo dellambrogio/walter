@@ -3,7 +3,7 @@
 // stage's favourite, share, clone and preview): no name and no exit, its panel has the ×.
 //
 // It sits above the layer dock wherever that is (measured, since the dock's height follows its icon size); on a
-// phone with a panel open the dock steps aside, so the bar takes the bottom and lifts the panel's bottom sheet
+// phone with a bottom sheet open (a webcam, a place) the dock steps aside, so the bar takes the bottom and lifts the sheet
 // above itself (--mode-bar-h).
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
@@ -29,8 +29,13 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
     const place = () => {
       const dock = document.querySelector<HTMLElement>('.layer-dock')
       const shown = dock && dock.offsetParent !== null && getComputedStyle(dock).display !== 'none'
-      bar.style.bottom = shown ? `${window.innerHeight - dock.getBoundingClientRect().top + GAP}px` : ''
+      // Measured from the bottom of the box the bar is placed in, not window.innerHeight: on a phone that's the
+      // visual viewport, which a zoom or the address bar moves away from the page's own bottom
+      const bottom = ((bar.offsetParent as HTMLElement | null) ?? document.documentElement).getBoundingClientRect().bottom
+      bar.style.bottom = shown ? `${Math.round(bottom - dock.getBoundingClientRect().top + GAP)}px` : ''
       root.style.setProperty('--mode-bar-h', `${bar.offsetHeight + (shown ? 0 : GAP)}px`)
+      // its top, from that bottom: the map's notes (fog, wind) and a drawer go above it
+      root.style.setProperty('--mode-bar-top', `${Math.round(bottom - bar.getBoundingClientRect().top)}px`)
     }
     place()
     const watch = new ResizeObserver(place)
@@ -46,6 +51,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
       panels.disconnect()
       window.removeEventListener('resize', place)
       root.style.removeProperty('--mode-bar-h')
+      root.style.removeProperty('--mode-bar-top')
     }
   }, [])
 

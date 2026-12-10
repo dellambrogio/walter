@@ -8,8 +8,8 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef } from 'react'
-import { previewIcon, removePreviewMarker, setPreviewMarker } from '../../../layers/previewMarker'
-import { poseFor, smoothBearing, targetBearing } from './camera'
+import { has3dVehicle, previewIcon, removePreviewMarker, setPreviewMarker, setPreviewVehicle } from '../../../layers/previewMarker'
+import { aheadPoint, bearingDeg, poseFor, previewFlat, smoothBearing, targetBearing } from './camera'
 import { momentAt, type Moment, type Timeline } from './timeline'
 
 const GESTURES = ['dragPan', 'dragRotate', 'scrollZoom', 'touchZoomRotate', 'touchPitch', 'doubleClickZoom', 'keyboard', 'boxZoom'] as const
@@ -32,7 +32,7 @@ export type Player = {
 
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-type Saved = { camera: { center: maplibregl.LngLat; zoom: number; bearing: number; pitch: number }; gestures: Record<(typeof GESTURES)[number], boolean> }
+type Saved = { camera: { center: maplibregl.LngLat; zoom: number; bearing: number; pitch: number; padding: maplibregl.PaddingOptions }; gestures: Record<(typeof GESTURES)[number], boolean> }
 
 /**
  * The player for `timeline` on `map` while `active`. `onMinute` hears the clock (rounded to MINUTE_STEP) for the
@@ -80,7 +80,7 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
   useEffect(() => {
     if (!map || !active) return
     const saved: Saved = {
-      camera: { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() },
+      camera: { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), padding: map.getPadding() },
       gestures: Object.fromEntries(GESTURES.map((g) => [g, map[g].isEnabled()])) as Saved['gestures'],
     }
     map.stop()
@@ -97,9 +97,11 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
   // The map follows the player: every frame while playing, once on a seek
   useEffect(() => {
     if (!map || !active) return
+    const flat = previewFlat() // a phone: 2D, straight down
     let bearing: number | null = null
     let zoom: number | null = null
     let pitch: number | null = null
+    let lift: number | null = null
     let lastMinute = -Infinity
     let last = performance.now()
     let frame = 0
@@ -109,17 +111,28 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
       const t = tl.current
       if (!t) return
       const m = momentAt(t, playMs)
-      const target = targetBearing(t, playMs)
+      const target = targetBearing(t, playMs, flat)
       const jump = !Number.isFinite(dt) || reducedMotion()
       if (target !== null) bearing = bearing === null || jump ? target : smoothBearing(bearing, target, dt)
-      const pose = poseFor(m)
+      const pose = poseFor(m, flat)
       const k = jump ? 1 : 1 - Math.exp(-dt / 900)
       zoom = zoom === null ? pose.zoom : zoom + (pose.zoom - zoom) * k
       pitch = pitch === null ? pose.pitch : pitch + (pose.pitch - pitch) * k
-      map.jumpTo({ center: m.at, zoom, pitch, bearing: bearing ?? map.getBearing(), roll: 0 })
+      lift = lift === null ? pose.lift : lift + (pose.lift - lift) * k
+      // the marker below the middle of the view by `lift` of its height: a padding at the top twice that
+      const top = Math.round(2 * lift * map.getContainer().clientHeight)
+      map.jumpTo({ center: m.at, zoom, pitch, bearing: bearing ?? map.getBearing(), roll: 0, padding: { top, bottom: 0, left: 0, right: 0 } })
       const heading = bearing ?? 0
       const left = ((heading - map.getBearing() + 360) % 360) > 180
-      setPreviewMarker(map, { at: m.at, icon: previewIcon(m.mode, (Math.floor(playMs / STEP_MS) % 2) as 0 | 1, left, onSkis.current) })
+      if (!flat && m.part.kind === 'ride' && has3dVehicle(m.mode)) {
+        // the train, bus or lift as the Animation layer's 3D model, heading the way the line goes here
+        const next = aheadPoint(t, playMs, 30)
+        setPreviewMarker(map, null)
+        setPreviewVehicle(map, { at: m.at, bearing: next ? bearingDeg(m.at, next) : heading, mode: m.mode! })
+      } else {
+        setPreviewVehicle(map, null)
+        setPreviewMarker(map, { at: m.at, icon: previewIcon(m.mode, (Math.floor(playMs / STEP_MS) % 2) as 0 | 1, left, onSkis.current) })
+      }
       const minute = Math.round(m.minute / MINUTE_STEP) * MINUTE_STEP
       if (minute !== lastMinute) {
         lastMinute = minute

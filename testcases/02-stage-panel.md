@@ -147,7 +147,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
-share, clone and Preview are in the mini dock above the layer dock (on a phone at the bottom, the sheet above it). The calendar menu offers both; the file opens in the calendar app (on
+share, clone and Preview are in the mini dock above the layer dock (on a phone too, the details a drawer at the right edge). The calendar menu offers both; the file opens in the calendar app (on
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
 outside or Escape, and Escape leaves the stage panel open. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;

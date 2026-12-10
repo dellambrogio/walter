@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TrailDetail } from '../../data_providers/openstreetmap/api'
 import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
@@ -15,6 +15,9 @@ import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR, dayEnds } from './trailText'
 import { WindSection } from './WindSection'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { ModeBar } from '../modes/ModeBar'
+import { DrawerTab } from '../shared/Drawer'
+import { useDrawer } from '../shared/useDrawer'
 
 type Props = {
   trail: TrailDetail | null
@@ -29,49 +32,38 @@ type Props = {
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onPreview?: () => void // Preview the day; no button without it
+  dock: boolean // the trail's mini dock (share, preview) above the layer dock: Navigation only
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
-export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview }: Props) {
-  // Phone: the bottom sheet folds down to a peek (the name) to show more map; another trail opens it full
-  const [peek, setPeek] = useState(false)
-  const [peekFor, setPeekFor] = useState(trail?.id)
-  if (trail?.id !== peekFor) {
-    setPeekFor(trail?.id)
-    setPeek(false)
-  }
-  const dragY = useRef<number | null>(null)
+export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, dock }: Props) {
+  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
+  const [drawer, setDrawer] = useDrawer(trail?.id)
   return (
-    <aside className={`panel trail-panel${peek ? ' peek' : ''}`} aria-live="polite">
-      <button
-        className="sheet-handle"
-        aria-label={peek ? 'Show details' : 'Show more map'}
-        aria-expanded={!peek}
-        onPointerDown={(e) => (dragY.current = e.clientY)}
-        onClick={(e) => {
-          // a swipe sets the state by its direction, a tap toggles it
-          const dy = dragY.current === null ? 0 : e.clientY - dragY.current
-          dragY.current = null
-          const next = dy > 20 ? true : dy < -20 ? false : !peek
-          if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 })
-          setPeek(next)
-        }}
-      />
-      <div className="panel-bar" role="toolbar" aria-label="Trail">
-        {trail && <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />}
-        {trail && onPreview && <PreviewButton onPreview={onPreview} />}
-        <button className="close" onClick={onClose} aria-label="Close details" title="Close">
-          ×
-        </button>
-      </div>
-      {error && <p className="err">Could not load the trail ({error}).</p>}
-      {!trail && loading && <p className="muted">Loading…</p>}
-      {trail && <Details trail={trail} originName={originName} wxDay={wxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
-    </aside>
+    <>
+      <aside className={`panel trail-panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
+        {/* The toolbar: stays at the top while the rest scrolls; the trail's actions are in the mini dock */}
+        <div className="panel-bar compact" role="toolbar" aria-label="Trail">
+          <button className="close" onClick={onClose} aria-label="Close details" title="Close">
+            ×
+          </button>
+        </div>
+        {error && <p className="err">Could not load the trail ({error}).</p>}
+        {!trail && loading && <p className="muted">Loading…</p>}
+        {trail && <Details trail={trail} originName={originName} wxDay={wxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
+      </aside>
+      <DrawerTab open={drawer} onToggle={setDrawer} what="trail" />
+      {trail && dock && (
+        <ModeBar mode="navigation" label="Trail actions">
+          <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />
+          {onPreview && <PreviewButton onPreview={onPreview} />}
+        </ModeBar>
+      )}
+    </>
   )
 }
 
-function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview'> & { trail: TrailDetail }) {
+function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview' | 'dock'> & { trail: TrailDetail }) {
   const color = TRAIL_COLOR[trail.kind]
   const line = useMemo(() => (trail.geometry.type === 'LineString' ? trail.geometry.coordinates : null), [trail.geometry])
   const drop = trail.top_m !== undefined && trail.low_m !== undefined ? trail.top_m - trail.low_m : null
