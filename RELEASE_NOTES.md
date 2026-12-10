@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.5.2 (10 Dec 2026)
 
 - **A route opened from a link closes again:** closing it (×, or Back on a phone) reloaded the page and opened it
   again.
