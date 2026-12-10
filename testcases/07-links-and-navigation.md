@@ -50,3 +50,12 @@ right, clear of the dock.
 
 **Expected:** the hash has `pt=0-1.5` beside `ov=…` (the layers), and the new tab opens with the same Transport
 filter. It must not be lost: it was `ov=` too, and the layers overwrote it.
+
+### LN-09 Close a route opened from a link (regression)
+**Needs:** a link to a stage, e.g. `…/walter/#stage=2.09&route=2`, opened in a new tab (also on a phone, and from
+the home screen icon).
+1. Close the route panel with **×**.
+2. Open the link again, then press Back (the phone's back gesture or button).
+
+**Expected:** the panel closes and stays closed, without the page reloading; the address no longer has the stage.
+Back closes the panel the same way, and a second Back leaves the site.

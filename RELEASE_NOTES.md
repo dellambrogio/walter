@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **A route opened from a link closes again:** closing it (×, or Back on a phone) reloaded the page and opened it
+  again.
+
 ## 0.5.1 (10 Dec 2026)
 
 - **Easier to pick a ski trail:** a click (or a tap on a phone) just beside a cross-country ski trail or sledge run

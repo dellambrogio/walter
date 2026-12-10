@@ -471,7 +471,12 @@ function App() {
   useEffect(() => {
     if (!panelOpen) return
     window.clearTimeout(pendingBack.current)
-    if (!window.history.state?.panel) window.history.pushState(ownState(null, { panel: true }), '', window.location.href)
+    if (!window.history.state?.panel) {
+      // The entry under it marked as ours first: opened from a link (#stage=…), the page's own entry has no mark yet
+      // (the URL effect below runs after this one), and Back onto it would reload the page, the panel open again
+      window.history.replaceState(ownState(window.history.state), '', window.location.href)
+      window.history.pushState(ownState(null, { panel: true }), '', window.location.href)
+    }
     const onBack = (e: PopStateEvent) => {
       if (!isOwnState(e.state)) return // a link opened in this tab: the page loads it afresh (below)
       setSelected(null)
