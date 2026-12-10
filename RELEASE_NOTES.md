@@ -4,14 +4,20 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.0 (10 Dec 2026)
 
-- **Preview the day:** a new button in a stage's, a ski trail's or a saved hike's panel plays the whole day in 3D:
-  the train there, the walk to the start, the hike with its lunch, the way home, the camera following along and the
-  sun, light and mountain shadows at each hour. Play, pause, 1–4× speed, or drag through the day; a link to it opens
-  straight into the preview.
+- **Preview the day:** a new button plays the whole day in 3D: the train there, the walk to the start, the hike with
+  its lunch, the way home, the sun, light and mountain shadows at each hour. On a ride the camera follows the 3D
+  train, bus or cable car from just behind, as in a driving game. Play, pause, 1–4× speed, or drag through the day; a
+  link to it opens straight into the preview. On a phone it plays the hike alone, in 2D.
+- **A stage's buttons in a mini dock:** the star, share, clone and Preview of a stage (share and Preview of a ski
+  trail; edit, Preview, export, share and delete of a saved hike) are in a small bar above the dock, so the panel
+  keeps its room for the details.
+- **Details as a drawer on a phone:** an opened stage, trail, hike or centre leaves the map in view; the tab at the
+  right edge slides its details in and out. The dock stays, and opening a dock group puts it in front.
 - **Drawing has its own bar:** while drawing or editing a hike, Undo, Reverse, Clear and Save / Done are in a bar above
-  the dock (on a phone at the bottom), and Escape leaves drawing.
+  the dock, and Escape leaves drawing.
+- **The fog and wind notes stay in view** above the bars over the dock.
 - **Animation off by default again:** the moving trains, buses, lifts, hikers and skiers start switched off; turn them
   on in Settings → Map → **Animation**.
 - **Modes are now presets:** Hiking, Winter hiking, Cycling, Cross-country skiing and your own are called presets
