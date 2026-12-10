@@ -1033,6 +1033,7 @@ function App() {
           onClose={leaveDraft}
           onProfilePoint={setProfilePoint}
           onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
+          dock={mode === 'navigation'}
         />
       )}
       {mode === 'edit' && draft && (
@@ -1074,6 +1075,7 @@ function App() {
           photos={FEATURES.photos && isOn(preset, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
+          dock={mode === 'navigation'}
         />
       )}
       {trailId && !draft && (

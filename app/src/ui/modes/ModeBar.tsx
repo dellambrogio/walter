@@ -1,5 +1,6 @@
 // The mode bar (spec R3): in Edit and Preview, just above the dock, the mode's name, its controls and its exit.
-// Escape leaves the mode (R4), unless typing in a field.
+// Escape leaves the mode (R4), unless typing in a field. In Navigation it's the mini dock of what's open (a
+// stage's favourite, share, clone and preview): no name and no exit, its panel has the ×.
 //
 // It sits above the layer dock wherever that is (measured, since the dock's height follows its icon size); on a
 // phone with a panel open the dock steps aside, so the bar takes the bottom and lifts the panel's bottom sheet
@@ -9,15 +10,16 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { MODE_NAMES, type Mode } from './mode'
 
 type Props = {
-  mode: Exclude<Mode, 'navigation'>
-  exitLabel: string
-  onExit: () => void
+  mode: Mode
+  label?: string // the toolbar's name for screen readers; the mode's name by default
+  exitLabel?: string
+  onExit?: () => void // no ×, and Escape left alone, without it
   children: ReactNode
 }
 
 const GAP = 8
 
-export function ModeBar({ mode, exitLabel, onExit, children }: Props) {
+export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -48,6 +50,7 @@ export function ModeBar({ mode, exitLabel, onExit, children }: Props) {
   }, [])
 
   useEffect(() => {
+    if (!onExit) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       const t = e.target
@@ -59,12 +62,14 @@ export function ModeBar({ mode, exitLabel, onExit, children }: Props) {
   }, [onExit])
 
   return (
-    <div className={`mode-bar mode-${mode}`} ref={ref} role="toolbar" aria-label={MODE_NAMES[mode]}>
-      <span className="mode-name">{MODE_NAMES[mode]}</span>
+    <div className={`mode-bar mode-${mode}`} ref={ref} role="toolbar" aria-label={label ?? MODE_NAMES[mode]}>
+      {mode !== 'navigation' && <span className="mode-name">{MODE_NAMES[mode]}</span>}
       <div className="mode-controls">{children}</div>
-      <button type="button" className="mode-exit" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
-        ×
-      </button>
+      {onExit && (
+        <button type="button" className="mode-exit" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
+          ×
+        </button>
+      )}
     </div>
   )
 }

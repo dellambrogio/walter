@@ -90,7 +90,7 @@ leaves the map with the panel. Without the key, no line and no error.
 Commons photo marks where it was taken; a stage without photos shows a mountain silhouette.
 
 ### SP-13 Share a stage
-1. Click the share icon in the panel's toolbar (desktop).
+1. Click the share icon in the stage's mini dock, above the layer dock (desktop).
 2. Paste the clipboard into a new tab.
 
 **Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
@@ -146,8 +146,8 @@ app without German hands back to the browser. On a computer it opens the stage's
 3. Tap **Add to calendar** again, then **Google Calendar ↗**.
 4. Remove the start station in Settings and open the stage again.
 
-**Expected:** the toolbar (black icons only: star, share, clone, ×) stays at the top as
-the panel scrolls, nothing shows through it. The calendar menu offers both; the file opens in the calendar app (on
+**Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
+share, clone and Preview are in the mini dock above the layer dock (on a phone at the bottom, the sheet above it). The calendar menu offers both; the file opens in the calendar app (on
 Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
 event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
 outside or Escape, and Escape leaves the stage panel open. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;

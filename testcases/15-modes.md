@@ -2,12 +2,18 @@
 
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
 **Preview** (a route's day played along in 3D). Edit and Preview show a mode bar above the dock with the mode's name,
-its buttons and × to leave. Drawing itself is in 05; these cases cover the modes.
+its buttons and × to leave. In Navigation the same bar is an open stage's or saved hike's mini dock: its actions (a
+stage's star, share, clone and Preview; a hike's pencil, Preview, export, share and delete), no name and no ×. Drawing itself is in 05; these cases cover the modes.
 
-### MD-01 Navigation has no mode bar
-1. Open Walter, open a stage, a webcam, Look at.
+### MD-01 Navigation's bar is a stage's mini dock
+1. Open Walter, open a webcam, Look at.
+2. Open a stage (e.g. `#stage=1.05`), then close it. Open it again and press **Escape**.
+3. On a phone, open the stage again.
 
-**Expected:** no mode bar anywhere; everything as before modes existed.
+**Expected:** no bar for the webcam or Look at. With the stage open, a bar above the dock: star, share, clone,
+Preview (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+bar is at the bottom with the stage's sheet above it, nothing covered. Drawing or previewing, the mode's own bar
+replaces it.
 
 ### MD-02 Edit's bar
 1. Dock → My Hikes → **Draw new hike**. Click three points.
@@ -21,7 +27,7 @@ first, as × would); the bar goes.
 ### MD-03 Preview a stage
 **Needs:** a start station (e.g. Zürich HB).
 1. Open Via Alpina stage 5 (`#stage=1.05`). Wait for its Connections.
-2. Press the Preview button in the panel's toolbar (a path with a play arrow).
+2. Press the Preview button in the stage's mini dock (a path with a play arrow).
 
 **Expected:** the map goes 3D and the camera flies behind the marker. The bar: **Preview**, Pause, 1×, the clock and
 what's happening ("06:26 Train to Linthal, Bahnhof"), the day's scrubber in colours (grey rides, pale walks, purple
@@ -49,7 +55,7 @@ panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike
 1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button.
-2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil.
+2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil, in the mini dock.
 3. Open a ski trail that's a network of paths.
 
 **Expected:** the trail plays with a skier and "Ski, 0.4 km of 2.0"; the hike with a hiker and "Hike, …". While

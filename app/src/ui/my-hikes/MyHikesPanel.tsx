@@ -12,6 +12,7 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { ModeBar } from '../modes/ModeBar'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -39,6 +40,7 @@ type Props = {
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // Preview the day (a saved hike, looked at); no button without it
+  dock: boolean // looking at it (not drawing), its actions in the mini dock above the layer dock: Navigation only
 }
 
 export function MyHikesPanel(p: Props) {
@@ -57,115 +59,129 @@ export function MyHikesPanel(p: Props) {
     setPeek(editing)
   }
   const dragY = useRef<number | null>(null)
-  return (
-    <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
-      <button
-        className="sheet-handle"
-        aria-label={peek ? 'Show details' : 'Show more map'}
-        aria-expanded={!peek}
-        onPointerDown={(e) => (dragY.current = e.clientY)}
-        onClick={(e) => {
-          // a swipe sets the state by its direction, a tap toggles it
-          const dy = dragY.current === null ? 0 : e.clientY - dragY.current
-          dragY.current = null
-          const next = dy > 20 ? true : dy < -20 ? false : !peek
-          if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 })
-          setPeek(next)
-        }}
-      />
-      {/* The toolbar, icons only: stays at the top while the rest scrolls */}
-      <div className="panel-bar my-hikes-tools" role="toolbar" aria-label="Hike">
-        {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
-        {!editing && (
-          <span>
-            <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
-            {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
-          </span>
-        )}
+  const inDock = p.dock && !editing
+  const actions = (
+    <>
+      {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
+      {!editing && (
         <span>
-          <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+          <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
+          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
         </span>
-        {saved && !editing && (
-          <span>
-            <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
-          </span>
-        )}
-        <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'} title={editing ? 'Stop drawing' : 'Close'}>
-          ×
-        </button>
-      </div>
-      <p className="eyebrow">
-        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-        {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
-        {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
-      </p>
-      <input
-        className="my-hikes-name"
-        value={draft.name ?? p.name}
-        onChange={(e) => p.onName(e.target.value)}
-        onBlur={(e) => {
-          if (!e.target.value.trim()) p.onName(null)
-          else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
-        }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        placeholder="Name"
-        title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
-        aria-label="Name"
-      />
-      {showLink && draft.waypoints.length >= 2 && (
-        <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
       )}
-
-      {editing && draft.waypoints.length < 2 && (
-        <p className="muted my-hikes-hint">
-          {TOUCH
-            ? 'Tap the map to add points: the line follows the hiking trails between them. Drag a point to move it, tap it to remove it.'
-            : 'Click the map to add points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it.'}
+      <span>
+        <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+        <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+      </span>
+      {saved && !editing && (
+        <span>
+          <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
+        </span>
+      )}
+    </>
+  )
+  return (
+    <>
+      <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
+        <button
+          className="sheet-handle"
+          aria-label={peek ? 'Show details' : 'Show more map'}
+          aria-expanded={!peek}
+          onPointerDown={(e) => (dragY.current = e.clientY)}
+          onClick={(e) => {
+            // a swipe sets the state by its direction, a tap toggles it
+            const dy = dragY.current === null ? 0 : e.clientY - dragY.current
+            dragY.current = null
+            const next = dy > 20 ? true : dy < -20 ? false : !peek
+            if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 })
+            setPeek(next)
+          }}
+        />
+        {/* The toolbar, icons only: stays at the top while the rest scrolls; looking at a hike, its actions are in
+            the mini dock and the toolbar is just its × */}
+        <div className={`panel-bar my-hikes-tools${inDock ? ' compact' : ''}`} role="toolbar" aria-label="Hike">
+          {!inDock && actions}
+          <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'} title={editing ? 'Stop drawing' : 'Close'}>
+            ×
+          </button>
+        </div>
+        <p className="eyebrow">
+          <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+          {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
+          {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
         </p>
+        <input
+          className="my-hikes-name"
+          value={draft.name ?? p.name}
+          onChange={(e) => p.onName(e.target.value)}
+          onBlur={(e) => {
+            if (!e.target.value.trim()) p.onName(null)
+            else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          placeholder="Name"
+          title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
+          aria-label="Name"
+        />
+        {showLink && draft.waypoints.length >= 2 && (
+          <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
+        )}
+
+        {editing && draft.waypoints.length < 2 && (
+          <p className="muted my-hikes-hint">
+            {TOUCH
+              ? 'Tap the map to add points: the line follows the hiking trails between them. Drag a point to move it, tap it to remove it.'
+              : 'Click the map to add points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it.'}
+          </p>
+        )}
+        {p.error && <p className="err">{p.error}</p>}
+
+        {route && draft.waypoints.length >= 2 && (
+          <>
+            <dl className={`stats${p.routing ? ' stale' : ''}`}>
+              <div>
+                <dt>Length</dt>
+                <dd>{route.km.toFixed(1)} km</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{formatHours(route.time_h)}</dd>
+              </div>
+              <div>
+                <dt>Points</dt>
+                <dd>{draft.waypoints.length}</dd>
+              </div>
+              <div>
+                <dt>Ascent</dt>
+                <dd>{route.ascent.toLocaleString('de-CH')} m</dd>
+              </div>
+              <div>
+                <dt>Descent</dt>
+                <dd>{route.descent.toLocaleString('de-CH')} m</dd>
+              </div>
+            </dl>
+            {route.profile.elevations.length > 1 && (
+              <>
+                <h3>Elevation</h3>
+                <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
+              </>
+            )}
+            <p className="muted my-hikes-note">Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.</p>
+          </>
+        )}
+
+
+        {route && draft.waypoints.length >= 2 && (
+          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
+        )}
+
+      </aside>
+      {inDock && (
+        <ModeBar mode="navigation" label="Hike actions">
+          <div className="my-hikes-tools">{actions}</div>
+        </ModeBar>
       )}
-      {p.error && <p className="err">{p.error}</p>}
-
-      {route && draft.waypoints.length >= 2 && (
-        <>
-          <dl className={`stats${p.routing ? ' stale' : ''}`}>
-            <div>
-              <dt>Length</dt>
-              <dd>{route.km.toFixed(1)} km</dd>
-            </div>
-            <div>
-              <dt>Time</dt>
-              <dd>{formatHours(route.time_h)}</dd>
-            </div>
-            <div>
-              <dt>Points</dt>
-              <dd>{draft.waypoints.length}</dd>
-            </div>
-            <div>
-              <dt>Ascent</dt>
-              <dd>{route.ascent.toLocaleString('de-CH')} m</dd>
-            </div>
-            <div>
-              <dt>Descent</dt>
-              <dd>{route.descent.toLocaleString('de-CH')} m</dd>
-            </div>
-          </dl>
-          {route.profile.elevations.length > 1 && (
-            <>
-              <h3>Elevation</h3>
-              <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
-            </>
-          )}
-          <p className="muted my-hikes-note">Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.</p>
-        </>
-      )}
-
-
-      {route && draft.waypoints.length >= 2 && (
-        <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
-      )}
-
-    </aside>
+    </>
   )
 }
 

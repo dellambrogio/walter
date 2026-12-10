@@ -227,7 +227,7 @@ a { color: inherit; }
   box-shadow: 0 0 0 1px var(--border);
 }
 .panel .close:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
-/* The stage panel's toolbar, icons only: favourite, share, clone, calendar, schweizmobil.ch, close; stuck at the
+/* A panel's toolbar, icons only (a stage's has just its ×: its actions are in the mini dock); stuck at the
    top as the rest scrolls (top: the panel's padding; on a phone below the sheet's handle) */
 .panel-bar { position: sticky; top: -16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -16px -18px 8px; padding: 10px 12px 8px 18px; border-radius: 12px 12px 0 0; background: var(--surface); border-bottom: 1px solid var(--border); } /* --surface: the panel's colour, opaque, so what scrolls under it doesn't show */
 .panel-bar > button:not(.close), .panel-bar .icon-link { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
@@ -245,6 +245,9 @@ a { color: inherit; }
 @media (max-width: 720px) {
   .panel-bar { top: 8px; margin-top: 0; border-radius: 0; }
 }
+/* A stage's toolbar, just its ×: a thin strip, the × smaller, no rule under it */
+.panel-bar.compact { padding: 4px 8px 2px; margin-bottom: 2px; border-bottom: none; }
+.panel .panel-bar.compact .close { width: 28px; height: 28px; font-size: 18px; }
 .panel h2 { margin: 2px 0 2px; font-size: var(--fs-xl); }
 .panel h3 { margin: 18px 0 4px; font-size: var(--fs-md); color: var(--fg-2); font-weight: 600; }
 .panel .fold { border-top: 1px solid var(--border); margin-top: 14px; }
@@ -644,9 +647,10 @@ span.stop-button { padding-left: 0; }
 .stats.stale { opacity: 0.5; }
 .my-hikes-tools > span { display: flex; gap: 2px; }
 .my-hikes-tools > span + span { margin-left: 6px; } /* the groups: drawing, passing it on, saving */
+.mode-controls > .my-hikes-tools { display: flex; align-items: center; } /* a saved hike's actions in the mini dock */
 .panel-bar .icon-button, .mode-controls .icon-button { width: 34px; height: 34px; border-radius: 8px; }
 .panel-bar .icon-button:not(.primary), .mode-controls .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
-.panel-bar .icon-button.danger { color: var(--err); }
+.panel-bar .icon-button.danger, .mode-controls .icon-button.danger { color: var(--err); }
 .panel-bar .icon-button:not(.primary):hover:not(:disabled), .mode-controls .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
 .icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
 .my-hikes-link { width: 100%; margin-top: 8px; font-size: var(--fs-sm); }
@@ -860,8 +864,8 @@ input[aria-invalid='true'] { border-color: var(--err); }
 
 /* Favourites: the star on a stage's title row, in the results list, and the gold of the map's outline (FAVOURITE_COLOR) */
 :root { --favourite: #f2b705; }
-.panel .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
-.panel .star:hover { color: var(--fg); background: var(--hover); }
+.panel .star, .mode-bar .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.panel .star:hover, .mode-bar .star:hover { color: var(--fg); background: var(--hover); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
 /* The wind's note (ui/map/WindNote.tsx): over the fog's when both are on, with the gusts' colours */
 .wind-note.raised { bottom: calc(84px + 48px + var(--safe-b)); }
@@ -911,6 +915,13 @@ input[aria-invalid='true'] { border-color: var(--err); }
   body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + 12px + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
 }
 .mode-controls .icon-button.primary { margin-left: 6px; }
+/* A stage's mini dock in Navigation (ui/route/RoutePanel.tsx): favourite, share, clone, preview; no name, no × */
+.mode-navigation { padding: 4px; }
+.mode-navigation .mode-controls { justify-content: center; position: relative; }
+.mode-controls > button:not(.icon-button):not(.star) { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.mode-controls > button:not(.icon-button):not(.star):hover:not(:disabled) { background: var(--hover); }
+.mode-controls > button:disabled { opacity: 0.4; cursor: default; }
+.mode-controls > .copy-err { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); font-size: var(--fs-sm); white-space: nowrap; } /* above the bar */
 /* Preview's bar (ui/modes/preview/PreviewBar.tsx): play, speed, the clock, and the day's scrubber, its parts in
    colour (rides grey, walks pale, the hike in My Hikes' colour, lunch yellow); on a phone the scrubber on its own row */
 .mode-preview { width: min(760px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }

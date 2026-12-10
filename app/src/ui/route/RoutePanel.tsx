@@ -16,6 +16,7 @@ import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { ModeBar } from '../modes/ModeBar'
 
 type Props = {
   stage: StageDetail | null
@@ -38,9 +39,10 @@ type Props = {
   photos: boolean // the stage's photos (off in some presets)
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
+  dock: boolean // the stage's mini dock (favourite, share, clone, preview) above the layer dock: Navigation only
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -50,39 +52,41 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
   }
   const dragY = useRef<number | null>(null)
   return (
-    <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
-      <button
-        className="sheet-handle"
-        aria-label={peek ? 'Show details' : 'Show more map'}
-        aria-expanded={!peek}
-        onPointerDown={(e) => (dragY.current = e.clientY)}
-        onClick={(e) => {
-          // a swipe sets the state by its direction, a tap toggles it
-          const dy = dragY.current === null ? 0 : e.clientY - dragY.current
-          dragY.current = null
-          const next = dy > 20 ? true : dy < -20 ? false : !peek
-          if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 }) // the peek shows the name, not where the sheet was scrolled to
-          setPeek(next)
-        }}
-      />
-      {/* The toolbar, icons only: stays at the top while the rest scrolls */}
-      <div className="panel-bar" role="toolbar" aria-label="Stage">
-        {stage && (
-          <>
-            <StarButton on={favourite} onChange={onFavourite} />
-            <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
-            {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
-            {onPreview && <PreviewButton onPreview={onPreview} />}
-          </>
-        )}
-        <button className="close" onClick={onClose} aria-label="Close details" title="Close">
-          ×
-        </button>
-      </div>
-      {error && <p className="err">Could not load the stage ({error}).</p>}
-      {!stage && loading && <p className="muted">Loading…</p>}
-      {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
-    </aside>
+    <>
+      <aside className={`panel${peek ? ' peek' : ''}`} aria-live="polite">
+        <button
+          className="sheet-handle"
+          aria-label={peek ? 'Show details' : 'Show more map'}
+          aria-expanded={!peek}
+          onPointerDown={(e) => (dragY.current = e.clientY)}
+          onClick={(e) => {
+            // a swipe sets the state by its direction, a tap toggles it
+            const dy = dragY.current === null ? 0 : e.clientY - dragY.current
+            dragY.current = null
+            const next = dy > 20 ? true : dy < -20 ? false : !peek
+            if (next) e.currentTarget.parentElement?.scrollTo({ top: 0 }) // the peek shows the name, not where the sheet was scrolled to
+            setPeek(next)
+          }}
+        />
+        {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
+        <div className="panel-bar compact" role="toolbar" aria-label="Stage">
+          <button className="close" onClick={onClose} aria-label="Close details" title="Close">
+            ×
+          </button>
+        </div>
+        {error && <p className="err">Could not load the stage ({error}).</p>}
+        {!stage && loading && <p className="muted">Loading…</p>}
+        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+      </aside>
+      {stage && dock && (
+        <ModeBar mode="navigation" label="Stage actions">
+          <StarButton on={favourite} onChange={onFavourite} />
+          <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
+          {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
+          {onPreview && <PreviewButton onPreview={onPreview} />}
+        </ModeBar>
+      )}
+    </>
   )
 }
 
