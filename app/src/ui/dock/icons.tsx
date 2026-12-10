@@ -1,9 +1,9 @@
-// The dock's icons: app-style, a white glyph on a coloured rounded square, and the tiles' icons. The Modes editor
+// The dock's icons: app-style, a white glyph on a coloured rounded square, and the tiles' icons. The Presets editor
 // shows them too.
 
 import type { ReactNode } from 'react'
 import type { Glyph } from '../../layers/places'
-import type { FolderIcon } from '../modes/modes'
+import type { FolderIcon } from '../presets/presets'
 import { GalleryIconView } from './gallery'
 
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
@@ -59,8 +59,8 @@ export function MenuIcon() {
     </Icon>
   )
 }
-/** Modes: three layers stacked, white on grey (a mode is a set of layers) */
-export function ModesIcon() {
+/** Presets: three layers stacked, white on grey (a preset is a set of layers) */
+export function PresetsIcon() {
   return (
     <Icon bg="#6b6a66">
       <path d="M16 7l9 4.5-9 4.5-9-4.5z" />

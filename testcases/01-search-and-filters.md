@@ -77,7 +77,7 @@ shows only with a start station, **Travel (OV)** only with travel times.
 
 **Expected:** ticked, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
 filters") and follows the map; unticked it reads `M of 976 hikes` (887 of 976 with the default levels): the
-total is the stages the mode can list, in Hiking without the snowshoe and winter trails (regression: it once read
+total is the stages the preset can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
 out or move the map."
 

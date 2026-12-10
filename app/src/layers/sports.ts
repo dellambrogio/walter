@@ -1,4 +1,4 @@
-// The other sports, each the overlay of its own mode (ui/modes): SchweizMobil's cycling, mountain bike and skating
+// The other sports, each the overlay of its own preset (ui/presets): SchweizMobil's cycling, mountain bike and skating
 // routes as federal map tiles (geo.admin.ch, like the hiking trails), and the cross-country ski trails and sledge
 // runs from OpenStreetMap as lines of our own (SchweizMobil's aren't open data), with their name and grading on hover.
 // A line that's part of a listed trail (winter_trails.json) has no tooltip (its panel has the facts) and opens it on a

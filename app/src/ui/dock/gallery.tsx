@@ -1,8 +1,8 @@
 // The gallery's glyphs (Lucide, ISC licence), and its icons: a white glyph on a coloured rounded square, like the
-// dock's own. The ids and colours are in modes/gallery.ts.
+// dock's own. The ids and colours are in presets/gallery.ts.
 
 import { Accessibility, Anchor, Apple, Baby, Backpack, Beer, Bike, Binoculars, Bird, Book, Bookmark, Bus, CableCar, Calendar, Camera, Car, Caravan, Castle, Cat, Cherry, Church, Clock, Cloud, CloudRain, CloudSun, Coffee, Compass, Crown, Dog, Droplet, Fish, Flag, Flame, Flower, Folder, Footprints, Gem, Glasses, Heart, Hotel, House, Landmark, Layers, LayoutGrid, Leaf, Lightbulb, Map, MapPin, Medal, Moon, Mountain, MountainSnow, Music, Navigation, Pizza, Plane, Rabbit, Route, Sailboat, Shell, Shield, Ship, Signpost, Smile, Snail, Snowflake, Sparkles, Sprout, Squirrel, Star, Sun, Sunrise, Sunset, Tent, TentTree, Thermometer, Timer, Tractor, TrainFront, TramFront, TreePine, Trees, Trophy, Umbrella, Users, Utensils, Waves, Wind, Wine, Zap, type LucideIcon } from 'lucide-react'
-import { COLORS, parseGallery, type GlyphId } from '../modes/gallery'
+import { COLORS, parseGallery, type GlyphId } from '../presets/gallery'
 
 const GLYPH_ICONS: Record<GlyphId, LucideIcon> = {
   'mountain': Mountain,
@@ -110,7 +110,7 @@ export function GalleryIconView({ icon }: { icon: string }) {
   )
 }
 
-/** Just the glyph, in the current colour (on a round mode button) */
+/** Just the glyph, in the current colour (on a round preset button) */
 export function GlyphView({ glyph, size = 22 }: { glyph: GlyphId; size?: number }) {
   const Glyph = GLYPH_ICONS[glyph]
   return <Glyph size={size} strokeWidth={2} aria-hidden="true" />

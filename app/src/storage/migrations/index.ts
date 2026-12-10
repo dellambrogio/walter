@@ -2,6 +2,7 @@
 // version that adds it. storage/version.ts runs the due ones at start (README.md here says how to add one).
 
 import { migration_0_2_0 } from './0.2.0'
+import { migration_0_6_0 } from './0.6.0'
 
 export type Migration = {
   version: string // the version that brings it (app/package.json): it runs where the newest version used is older
@@ -10,4 +11,5 @@ export type Migration = {
 
 export const MIGRATIONS: Migration[] = [
   migration_0_2_0, // the custom modes' folders by category
+  migration_0_6_0, // modes renamed presets: walter.mode and walter.modes
 ]

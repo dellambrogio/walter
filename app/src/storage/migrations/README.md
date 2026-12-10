@@ -2,7 +2,7 @@
 
 When a new version of Walter keeps something in localStorage differently (a key renamed, a value in a new
 shape, something no longer kept), a migration brings the data an older version left in the browser up to date,
-so nobody loses their settings, modes or layers.
+so nobody loses their settings, presets or layers.
 
 Each browser keeps the newest version it ran (`walter.version`). At start, `../version.ts` runs, oldest first,
 every migration newer than that and up to the app's version, then keeps the app's version. None run on a first

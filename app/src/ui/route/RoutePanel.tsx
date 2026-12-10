@@ -33,7 +33,7 @@ type Props = {
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
-  photos: boolean // the stage's photos (off in some modes)
+  photos: boolean // the stage's photos (off in some presets)
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
 }

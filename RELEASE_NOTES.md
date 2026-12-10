@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Animation off by default again:** the moving trains, buses, lifts, hikers and skiers start switched off; turn them
   on in Settings → Map → **Animation**.
+- **Modes are now presets:** Hiking, Winter hiking, Cycling, Cross-country skiing and your own are called presets
+  (the switch bottom left, ☰ → **Presets**). Your own presets, the one in use and links shared before still work.
 
 ## 0.5.2 (10 Dec 2026)
 

@@ -33,8 +33,8 @@ With Relief on Light or Winter, the base map's fills only fade over the shading:
 forests stay faint (no neon yellow, no solid green), at every zoom.
 
 ### DL-05 Hiking Switzerland Mobility levels
-1. In the **Hiking** mode, untick **Regional** in the hikes popover.
-2. Switch to the **Winter hiking** mode and open its **Snow trails** popover; untick **Snowshoe**, then tick it again.
+1. In the **Hiking** preset, untick **Regional** in the hikes popover.
+2. Switch to the **Winter hiking** preset and open its **Snow trails** popover; untick **Snowshoe**, then tick it again.
 
 **Expected:** regional stages leave the map and the results; Hiking's popover has no Snowshoe or Winter. In
 Winter hiking, **Snowshoe** (violet) and **Winter** (violet, dashed) are both on at first, and unticking one takes
@@ -87,13 +87,13 @@ icon's tip `My Hikes: drawing`. Details in 05.
 
 ### DL-13 App menu
 1. Click the ☰ icon at the end of the dock.
-2. Click **Settings**, close; open ☰ again and click **About**; then ☰ → **Modes**.
+2. Click **Settings**, close; open ☰ again and click **About**; then ☰ → **Presets**.
 
-**Expected:** ☰ opens a popover titled "App menu" with three tiles, Modes, Settings and About; each closes the
+**Expected:** ☰ opens a popover titled "App menu" with three tiles, Presets, Settings and About; each closes the
 popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
-now; Modes opens the Modes dialog (09).
+now; Presets opens the Presets dialog (09).
 
-### DL-14 My Hikes folder in Hiking and Winter hiking (regression: custom modes, faded while off)
+### DL-14 My Hikes folder in Hiking and Winter hiking (regression: custom presets, faded while off)
 1. In Hiking, look at the My Hikes icon with **Show my hikes** off; start drawing a hike; stop; turn Show my
    hikes on.
 2. Switch to Winter hiking; look at the My Hikes icon with Show my hikes off, then on.
@@ -165,7 +165,7 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 **Expected:** Hiking: Hiking day, Base map, Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather & views
 (Weather, Fog, Snow depth, Webcams, Look at), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
-huts, Hotels, Guest houses & B&Bs, Camping). The other modes the same folders in the same order, less those they
+huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same folders in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
 Hikes). No folder named Services, nor two folders with the same kind of thing.
 
@@ -236,7 +236,7 @@ layer is on.
 1. In Winter hiking, open Weather & views in the dock and turn on **Avalanches**; the whole of Switzerland in view.
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.
-4. In Hiking, open Weather & views; in a custom mode made before Avalanches existed, open the Modes editor.
+4. In Hiking, open Weather & views; in a custom preset made before Avalanches existed, open the Presets editor.
 
 **Expected:** the warning regions are coloured by today's danger level, see-through over the map and under the
 trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
@@ -244,4 +244,4 @@ with thin grey borders. Hovering a region shows its name, "Danger 3+ · Consider
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
 (SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
 the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather & views too; the older
-custom mode lists it under **Not in this mode**.
+custom preset lists it under **Not in this preset**.

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { GalleryIconView } from '../dock/gallery'
 import { FolderIconView } from '../dock/icons'
-import { COLOR_IDS, COLORS, galleryIcon, GLYPHS, glyphName, parseGallery, type ColorId, type GalleryIcon } from '../modes/gallery'
-import { recolour as recolourIcon, type FolderIcon } from '../modes/modes'
+import { COLOR_IDS, COLORS, galleryIcon, GLYPHS, glyphName, parseGallery, type ColorId, type GalleryIcon } from '../presets/gallery'
+import { recolour as recolourIcon, type FolderIcon } from '../presets/presets'
 
 // The dock's own icons a folder can take (not the hiking day's or the base map's)
 const DOCK_CHOICES: { icon: FolderIcon; name: string }[] = [
@@ -59,7 +59,7 @@ export function IconGallery<T extends FolderIcon>({ value, label, dockIcons, onP
       {dockIcons && (
         <div className="icon-gallery-row" role="radiogroup" aria-label="The dock's icons">
           {DOCK_CHOICES.map((d) => (
-            <button key={d.icon} className="modes-icon" role="radio" aria-checked={value === d.icon} aria-label={d.name} title={d.name}
+            <button key={d.icon} className="presets-icon" role="radio" aria-checked={value === d.icon} aria-label={d.name} title={d.name}
               onClick={() => { onPick(d.icon as T); onClose() }}>
               <FolderIconView icon={d.icon} />
             </button>
@@ -78,7 +78,7 @@ export function IconGallery<T extends FolderIcon>({ value, label, dockIcons, onP
         {glyphs.map((g) => {
           const icon = galleryIcon(g, color)
           return (
-            <button key={g} className="modes-icon" role="radio" aria-checked={current?.glyph === g} aria-label={glyphName(g)} title={glyphName(g)}
+            <button key={g} className="presets-icon" role="radio" aria-checked={current?.glyph === g} aria-label={glyphName(g)} title={glyphName(g)}
               onClick={() => { onPick(icon); onClose() }}>
               <GalleryIconView icon={icon} />
             </button>

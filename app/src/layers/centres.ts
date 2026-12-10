@@ -11,7 +11,7 @@ import { addLayer } from '../ui/map/layerOrder'
 
 export const CENTRES: Overlay = { id: 'centres', label: 'Cross-country centres', minzoom: 0, opacity: 1 }
 
-export const CENTRE_COLOR = '#4f5bd5' // the indigo of the ski trails' mode
+export const CENTRE_COLOR = '#4f5bd5' // the indigo of the ski trails' preset
 const SOURCE = 'centres'
 const LAYER = 'centres'
 const IMAGE = 'centre'

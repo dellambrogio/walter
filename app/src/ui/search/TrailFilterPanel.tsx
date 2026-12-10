@@ -32,8 +32,8 @@ type Props = {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
-  kinds: TrailKind[] // the kinds the mode has (Cross-country skiing: the ski trails only)
-  wind: 'off' | 'loading' | 'ready' | 'none' // the Wind filter: not in the mode, the forecast loading, ready, none for the day
+  kinds: TrailKind[] // the kinds the preset has (Cross-country skiing: the ski trails only)
+  wind: 'off' | 'loading' | 'ready' | 'none' // the Wind filter: not in the preset, the forecast loading, ready, none for the day
 }
 
 type ChipId = 'km' | 'time' | 'ascent' | 'descent' | 'difficulty' | 'style' | 'station'
@@ -53,8 +53,8 @@ const CHIPS: { id: ChipId; label: string; value: (f: TrailFilters) => string | n
 ]
 const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'ascent', descent: 'descent', difficulty: 'difficulty', style: 'style', station: 'station' }
 
-/** The ski trails' and sledge runs' search, filter chips and results list (a mode that lists trails, e.g. Cross-country
- *  skiing). A mode with one kind has no Ski / Sledge chip, nor the other kind's chips. */
+/** The ski trails' and sledge runs' search, filter chips and results list (a preset that lists trails, e.g. Cross-country
+ *  skiing). A preset with one kind has no Ski / Sledge chip, nor the other kind's chips. */
 export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
   const [visible, setVisible] = useState(false) // the results drawer
   const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open

@@ -1,4 +1,4 @@
-// The ski trails and sledge runs in a mode that lists them: their rows, the filters, the one open in its panel (from
+// The ski trails and sledge runs in a preset that lists them: their rows, the filters, the one open in its panel (from
 // the link's trail=, the list or a click on the map) and what the map shows of them.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -11,7 +11,7 @@ import type { ListedTrail } from './trailText'
 
 type Options = {
   link: URLSearchParams // the page's link as it was opened
-  on: boolean // the mode lists trails
+  on: boolean // the preset lists trails
   kinds: TrailKind[] // the kinds on the map (their layers on)
   text: string // the search
   origin: { lon: number; lat: number } | null // the start station
@@ -72,7 +72,7 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
   const results = useMemo((): ListedTrail[] | null => {
     if (!rows || !on) return null
     const shown = kindsKey.split(',') as TrailKind[]
-    // a kind picked that isn't on the map (a link's, from a mode with both) doesn't empty the list: the kinds shown
+    // a kind picked that isn't on the map (a link's, from a preset with both) doesn't empty the list: the kinds shown
     const picked = filters.kinds.filter((k) => shown.includes(k))
     const f = picked.length ? filters : { ...filters, kinds: shown }
     return rows

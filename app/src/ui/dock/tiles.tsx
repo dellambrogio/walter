@@ -1,15 +1,15 @@
-// What each tile in the dock is called and looks like; the Modes editor lists them the same way.
+// What each tile in the dock is called and looks like; the Presets editor lists them the same way.
 
 import type { ReactNode } from 'react'
 import { PLACES } from '../../layers/places'
-import type { Capability, OverlayCapability } from '../modes/modes'
+import type { Capability, OverlayCapability } from '../presets/presets'
 import { LEVELS } from '../shared/levels'
 import { GalleryIconView } from './gallery'
 import { BusIcon, CarIcon, ClosureIcon, DrawIcon, EyeIcon, FogIcon, AvalancheIcon, SnowIcon, GlyphIcon, HutIcon, LiftIcon, PinIcon, SlopeIcon, SunIcon, TrailIcon, WebcamIcon, WildlifeIcon, LevelLine } from './icons'
 
 export type Tile = { label: string; icon: ReactNode }
 
-// The overlays' tiles, in whichever stack the mode's layout puts them
+// The overlays' tiles, in whichever stack the preset's layout puts them
 export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> = {
   trails: { label: 'Trails', icon: <TrailIcon /> },
   closures: { label: 'Closures & detours', icon: <ClosureIcon /> },

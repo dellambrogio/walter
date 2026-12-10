@@ -1,4 +1,4 @@
-// The ski trails' and sledge runs' filters (Cross-country skiing, or a custom mode that lists trails): their chips, the test a trail
+// The ski trails' and sledge runs' filters (Cross-country skiing, or a custom preset that lists trails): their chips, the test a trail
 // passes, the sort and the link. The search text and the hiking day are the hikes' (filters.ts): one search bar.
 
 import type { TrailGrade, TrailKind, TrailRow } from '../../data_providers/openstreetmap/api'

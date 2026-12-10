@@ -102,7 +102,7 @@ type Props = {
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
-  trails: MapTrails // the listed ski trails and sledge runs (a mode that lists trails)
+  trails: MapTrails // the listed ski trails and sledge runs (a preset that lists trails)
 }
 
 /** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed) or the

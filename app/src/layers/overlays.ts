@@ -67,9 +67,9 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
 export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails'], terrain: false }
 
-// Remembered per browser (a viewer convenience, so localStorage is enough), one choice per mode (ui/modes): summer's
-// under the key used before there were modes
-const key = (mode: string) => (mode === 'summer' ? 'walter.layers' : `walter.layers.${mode}`)
+// Remembered per browser (a viewer convenience, so localStorage is enough), one choice per preset (ui/presets): summer's
+// under the key used before there were presets
+const key = (preset: string) => (preset === 'summer' ? 'walter.layers' : `walter.layers.${preset}`)
 
 /** A layer choice from storage or a link, with unknown base maps and overlays dropped; null if unusable */
 export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | null {
@@ -81,27 +81,27 @@ export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | nul
   }
 }
 
-/** The mode's saved choice; null when there is none */
-export function loadLayers(mode: string): LayerChoice | null {
+/** The preset's saved choice; null when there is none */
+export function loadLayers(preset: string): LayerChoice | null {
   try {
-    return cleanLayers(JSON.parse(localStorage.getItem(key(mode)) ?? 'null') as LayerChoice | null)
+    return cleanLayers(JSON.parse(localStorage.getItem(key(preset)) ?? 'null') as LayerChoice | null)
   } catch {
     return null // storage blocked or corrupt
   }
 }
 
-export function saveLayers(mode: string, choice: LayerChoice): void {
+export function saveLayers(preset: string, choice: LayerChoice): void {
   try {
-    localStorage.setItem(key(mode), JSON.stringify(choice))
+    localStorage.setItem(key(preset), JSON.stringify(choice))
   } catch {
     // storage blocked: the choice just isn't remembered
   }
 }
 
-/** The mode's saved choice forgotten (a custom mode deleted) */
-export function removeLayers(mode: string): void {
+/** The preset's saved choice forgotten (a custom preset deleted) */
+export function removeLayers(preset: string): void {
   try {
-    localStorage.removeItem(key(mode))
+    localStorage.removeItem(key(preset))
   } catch {
     // storage blocked: nothing was kept
   }

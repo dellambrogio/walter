@@ -36,11 +36,11 @@ import { useWind } from './map/useWind'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
-import { ModeSwitch } from './modes/ModeSwitch'
+import { PresetSwitch } from './presets/PresetSwitch'
 import { LEVELS } from './shared/levels'
-import { allModes, DEFAULT_MODE, fitToMode, isOn, loadMode, modeById, saveMode, type Mode } from './modes/modes'
-import { clearCustomModes, deleteCustomModeData, loadCustomModes, saveCustomModes } from './modes/customModes'
-import { ModesDialog } from './dialogs/ModesDialog'
+import { allPresets, DEFAULT_PRESET, fitToPreset, isOn, loadPreset, presetById, savePreset, type Preset } from './presets/presets'
+import { clearCustomPresets, deleteCustomPresetData, loadCustomPresets, saveCustomPresets } from './presets/customPresets'
+import { PresetsDialog } from './dialogs/PresetsDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -72,18 +72,18 @@ const pointsBox = (points: LonLat[]): BBox => {
 }
 
 function App() {
-  const [customModes, setCustomModes] = useState<Mode[]>(loadCustomModes) // the visitor's own, made in the Modes dialog
-  const modes = allModes(customModes)
-  // A link's mode, if this browser has it; else the one last used here
-  const [mode, setMode] = useState<Mode>(() => modeById(LINK.get('mode'), modes) ?? loadMode(modes))
-  // The levels each mode had this visit, to go back to them
-  const modeLevels = useRef<Record<string, Filters['levels']>>({})
+  const [customPresets, setCustomPresets] = useState<Preset[]>(loadCustomPresets) // the visitor's own, made in the Presets dialog
+  const presets = allPresets(customPresets)
+  // A link's preset (mode= in links from before presets), if this browser has it; else the one last used here
+  const [preset, setPreset] = useState<Preset>(() => presetById(LINK.get('preset') ?? LINK.get('mode'), presets) ?? loadPreset(presets))
+  // The levels each preset had this visit, to go back to them
+  const presetLevels = useRef<Record<string, Filters['levels']>>({})
   const [filters, setFilters] = useState<Filters>(() => {
     const f = readParams(LINK)
     // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings
     const weekday = loadWeekday()
     const wxDay = weekday !== null && !(f.wxDay >= todayIso()) ? nextWeekday(weekday) : f.wxDay
-    return { ...f, wxDay, levels: fitToMode(mode, f.levels, []).levels }
+    return { ...f, wxDay, levels: fitToPreset(preset, f.levels, []).levels }
   })
   const [selected, setSelected] = useState<{ id: string; fly: boolean } | null>(() => {
     const id = LINK.get('stage')
@@ -115,11 +115,11 @@ function App() {
     return () => observer.disconnect()
   }, [])
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const choice = readLayers(LINK) ?? loadLayers(mode.id) ?? { ...DEFAULT_LAYERS, base: mode.baseMap ?? DEFAULT_LAYERS.base, overlays: withModeOverlays(mode, DEFAULT_LAYERS.overlays) }
-    return { ...choice, overlays: fitToMode(mode, [], choice.overlays).overlays }
+    const choice = readLayers(LINK) ?? loadLayers(preset.id) ?? { ...DEFAULT_LAYERS, base: preset.baseMap ?? DEFAULT_LAYERS.base, overlays: withPresetOverlays(preset, DEFAULT_LAYERS.overlays) }
+    return { ...choice, overlays: fitToPreset(preset, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [modesOpen, setModesOpen] = useState(false)
+  const [presetsOpen, setPresetsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
@@ -164,19 +164,19 @@ function App() {
   const showSnow = layers.overlays.includes('snow')
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
-  // What the mode allows, of what the build has
-  const canDraw = FEATURES.drawHike && isOn(mode, 'draw')
-  const canLookAt = FEATURES.lookAt && isOn(mode, 'look-at')
-  const canMyHikes = FEATURES.myHikes && isOn(mode, 'my-hikes')
-  // A mode with no level and no My Hikes (the other sports) lists nothing: no filters there
-  const listsHikes = canMyHikes || LEVELS.some((l) => isOn(mode, l.id))
-  // A mode with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
-  const listsTrails = !listsHikes && (isOn(mode, 'xcski') || isOn(mode, 'sledging'))
+  // What the preset allows, of what the build has
+  const canDraw = FEATURES.drawHike && isOn(preset, 'draw')
+  const canLookAt = FEATURES.lookAt && isOn(preset, 'look-at')
+  const canMyHikes = FEATURES.myHikes && isOn(preset, 'my-hikes')
+  // A preset with no level and no My Hikes (the other sports) lists nothing: no filters there
+  const listsHikes = canMyHikes || LEVELS.some((l) => isOn(preset, l.id))
+  // A preset with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
+  const listsTrails = !listsHikes && (isOn(preset, 'xcski') || isOn(preset, 'sledging'))
   const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
   const trailKinds = TRAIL_LAYERS.filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
-  const wind = useWind({ layer: showWind, mode: isOn(mode, 'wind'), day: filters.wxDay || todayIso(), lightTime })
+  const wind = useWind({ layer: showWind, preset: isOn(preset, 'wind'), day: filters.wxDay || todayIso(), lightTime })
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
@@ -199,9 +199,9 @@ function App() {
     if (otherPanel) closeTrail()
   }, [otherPanel, closeTrail])
   const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
-  const changeLayers = (choice: LayerChoice, inMode = mode) => {
+  const changeLayers = (choice: LayerChoice, inPreset = preset) => {
     setLayers(choice)
-    saveLayers(inMode.id, choice)
+    saveLayers(inPreset.id, choice)
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
     if (!choice.overlays.includes('centres')) setCentreId(null) // and the centre's
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
@@ -209,40 +209,40 @@ function App() {
     if (trails.trail && !choice.overlays.includes(trails.trail.kind === 'ski' ? 'xcski' : 'sledging')) closeTrail()
   }
 
-  // Another mode: its own layers as last left (else these on its own base map, less what it turns off) and its levels
-  const changeMode = (next: Mode, leaving: 'keep' | 'deleted' = 'keep') => {
-    if (next.id === mode.id) return
-    modeLevels.current[mode.id] = filters.levels
-    if (leaving === 'keep') saveLayers(mode.id, layers) // as it's left, even if never changed (a link's, or the defaults)
-    setMode(next)
-    saveMode(next)
-    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withModeOverlays(next, layers.overlays) }
-    const fit = fitToMode(next, modeLevels.current[next.id] ?? filters.levels, choice.overlays)
+  // Another preset: its own layers as last left (else these on its own base map, less what it turns off) and its levels
+  const changePreset = (next: Preset, leaving: 'keep' | 'deleted' = 'keep') => {
+    if (next.id === preset.id) return
+    presetLevels.current[preset.id] = filters.levels
+    if (leaving === 'keep') saveLayers(preset.id, layers) // as it's left, even if never changed (a link's, or the defaults)
+    setPreset(next)
+    savePreset(next)
+    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withPresetOverlays(next, layers.overlays) }
+    const fit = fitToPreset(next, presetLevels.current[next.id] ?? filters.levels, choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)
   }
 
-  // The custom modes changed in the Modes dialog: saved; the current one, if edited, applied at once (what it turns
+  // The custom presets changed in the Presets dialog: saved; the current one, if edited, applied at once (what it turns
   // off dropped from the map), and if deleted, left for summer
-  const changeModes = (next: Mode[]) => {
-    const gone = customModes.filter((m) => !next.some((n) => n.id === m.id))
-    gone.forEach((m) => deleteCustomModeData(m.id))
-    saveCustomModes(next)
-    setCustomModes(next)
-    const edited = next.find((m) => m.id === mode.id)
-    if (gone.some((m) => m.id === mode.id)) changeMode(DEFAULT_MODE, 'deleted')
-    else if (edited && edited !== mode) {
-      setMode(edited)
-      const fit = fitToMode(edited, filters.levels, layers.overlays)
+  const changePresets = (next: Preset[]) => {
+    const gone = customPresets.filter((m) => !next.some((n) => n.id === m.id))
+    gone.forEach((m) => deleteCustomPresetData(m.id))
+    saveCustomPresets(next)
+    setCustomPresets(next)
+    const edited = next.find((m) => m.id === preset.id)
+    if (gone.some((m) => m.id === preset.id)) changePreset(DEFAULT_PRESET, 'deleted')
+    else if (edited && edited !== preset) {
+      setPreset(edited)
+      const fit = fitToPreset(edited, filters.levels, layers.overlays)
       setFilters((f) => ({ ...f, levels: fit.levels }))
       changeLayers({ ...layers, overlays: fit.overlays }, edited)
     }
   }
-  // Delete my data: the custom modes too
-  const forgetModes = () => {
-    clearCustomModes()
-    setCustomModes([])
-    if (mode.custom) changeMode(DEFAULT_MODE, 'deleted')
+  // Delete my data: the custom presets too
+  const forgetPresets = () => {
+    clearCustomPresets()
+    setCustomPresets([])
+    if (preset.custom) changePreset(DEFAULT_PRESET, 'deleted')
   }
 
   // The usual hiking weekday: saved, and the hiking day moved to the next one
@@ -346,8 +346,8 @@ function App() {
     return () => controller.abort()
   }, [placesWanted])
 
-  // The winter trails' numbers, for their labels on the map, once a mode has them
-  const winterTrails = isOn(mode, 'snowshoe') || isOn(mode, 'winter')
+  // The winter trails' numbers, for their labels on the map, once a preset has them
+  const winterTrails = isOn(preset, 'snowshoe') || isOn(preset, 'winter')
   useEffect(() => {
     if (!winterTrails || winterNumbers) return
     const controller = new AbortController()
@@ -499,11 +499,11 @@ function App() {
     if (listsTrails) writeTrailParams(trails.filters, params)
     if (camera) writeCamera(camera, params)
     writeLayers(layers, params)
-    params.set('mode', mode.id)
+    params.set('preset', preset.id)
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(ownState(window.history.state), '', url.current)
-  }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, mode])
+  }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, preset])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones.
   // A link typed or pasted into this tab's address bar (#route=1&stage=1.05) is a new entry with no state: the
   // page is read once, at load, so it's loaded afresh, as the link would be in a new tab
@@ -544,8 +544,8 @@ function App() {
     () => stages && stages.filter((s) => matches(query, s, weather, favourites, layerTests)),
     [stages, query, weather, favourites, layerTests],
   )
-  // Of how many: the stages this mode can list (Hiking's count leaves out the snowshoe and winter trails)
-  const modeTotal = useMemo(() => stages?.filter((s) => isOn(mode, s.level)).length ?? 0, [stages, mode])
+  // Of how many: the stages this preset can list (Hiking's count leaves out the snowshoe and winter trails)
+  const presetTotal = useMemo(() => stages?.filter((s) => isOn(preset, s.level)).length ?? 0, [stages, preset])
   // The list follows the map: only matching stages that overlap the visible area
   const listed = useMemo(
     () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
@@ -874,7 +874,7 @@ function App() {
       />
       {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={fogDay} hour={fogShown} />}
       {showWind && wind.index !== undefined && !looking && <WindNote index={wind.index} day={wind.day} hour={wind.hour} raised={showFog && fogIndex !== undefined} />}
-      <ModeSwitch modes={modes} mode={mode} onMode={(m) => changeMode(m)} />
+      <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} />
       {listsTrails ? (
         <TrailFilterPanel
           text={filters.text}
@@ -883,8 +883,8 @@ function App() {
           onChange={(f) => {
             trails.setFilters(f)
             // Ski trails or Sledge runs picked: their layer on, else the list (the kinds on the map) would be empty
-            // (only the mode's: Cross-country skiing has no sledge runs)
-            const off = TRAIL_LAYERS.filter(([layer, kind]) => isOn(mode, layer) && f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
+            // (only the preset's: Cross-country skiing has no sledge runs)
+            const off = TRAIL_LAYERS.filter(([layer, kind]) => isOn(preset, layer) && f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
             if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
           }}
           results={trails.results}
@@ -897,8 +897,8 @@ function App() {
           onSelect={(id) => leaveDraft() && trails.open(id, true)}
           onHover={trails.setHovered}
           originName={origin?.name ?? null}
-          kinds={TRAIL_LAYERS.filter(([layer]) => isOn(mode, layer)).map(([, kind]) => kind)}
-          wind={!isOn(mode, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'}
+          kinds={TRAIL_LAYERS.filter(([layer]) => isOn(preset, layer)).map(([, kind]) => kind)}
+          wind={!isOn(preset, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'}
         />
       ) : (
         <FilterPanel
@@ -909,7 +909,7 @@ function App() {
           inViewOnly={inViewOnly}
           onInViewOnly={setInViewOnly}
           loadError={stagesError}
-          total={modeTotal}
+          total={presetTotal}
           selectedId={selected?.id ?? null}
           onSelect={selectAndFly}
           onHover={setHighlightId}
@@ -969,8 +969,8 @@ function App() {
           onTrack={setTripTrack}
           onStops={setStageStops}
           onStop={focusStop}
-          onCopy={canMyHikes && isOn(mode, 'copy') ? copyStage : null}
-          photos={FEATURES.photos && isOn(mode, 'photos')}
+          onCopy={canMyHikes && isOn(preset, 'copy') ? copyStage : null}
+          photos={FEATURES.photos && isOn(preset, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
         />
@@ -983,7 +983,7 @@ function App() {
           error={trails.error}
           originName={origin?.name ?? null}
           wxDay={filters.wxDay}
-          wind={(isOn(mode, 'wind') && trailId && trails.winds?.get(trailId)) || null}
+          wind={(isOn(preset, 'wind') && trailId && trails.winds?.get(trailId)) || null}
           onClose={closeTrail}
           onSettings={() => setSettingsOpen(true)}
           onProfilePoint={setProfilePoint}
@@ -1000,7 +1000,7 @@ function App() {
           centre={centre}
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
           wxDay={filters.wxDay}
-          wind={isOn(mode, 'wind') ? wind.dayGrids : null}
+          wind={isOn(preset, 'wind') ? wind.dayGrids : null}
           originName={origin?.name ?? null}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}
           onClose={closeCentre}
@@ -1010,7 +1010,7 @@ function App() {
         />
       )}
       <LayerDock
-        mode={mode}
+        preset={preset}
         value={layers}
         onChange={changeLayers}
         levels={filters.levels}
@@ -1021,7 +1021,7 @@ function App() {
         lightTime={lightTime}
         onLightTime={setLightTime}
         fogHours={showFog && fogIndex ? fogHours(fogIndex, fogDay) : undefined}
-        onModes={() => setModesOpen(true)}
+        onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}
         drawing={drawing}
@@ -1045,7 +1045,7 @@ function App() {
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
-          onModesCleared={forgetModes} onClose={() => setSettingsOpen(false)} />
+          onPresetsCleared={forgetPresets} onClose={() => setSettingsOpen(false)} />
       )}
       {welcomeOpen && (
         <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday}
@@ -1054,13 +1054,13 @@ function App() {
             setWelcomeOpen(false)
           }} />
       )}
-      {modesOpen && <ModesDialog modes={modes} current={mode} onChange={changeModes} onClose={() => setModesOpen(false)} />}
+      {presetsOpen && <PresetsDialog presets={presets} current={preset} onChange={changePresets} onClose={() => setPresetsOpen(false)} />}
     </>
   )
 }
 
-/** The overlays on, and those a mode turns on when first chosen (a sport's routes) */
-const withModeOverlays = (mode: Mode, overlays: string[]) => [...new Set([...overlays, ...(mode.overlays ?? [])])]
+/** The overlays on, and those a preset turns on when first chosen (a sport's routes) */
+const withPresetOverlays = (preset: Preset, overlays: string[]) => [...new Set([...overlays, ...(preset.overlays ?? [])])]
 
 /** A line's ends as a key: the automatic name belongs to them */
 const endsKey = (line: number[][]) => JSON.stringify([line[0].slice(0, 2), line[line.length - 1].slice(0, 2)])

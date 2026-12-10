@@ -5,10 +5,10 @@ to eye level there, with the names of the peaks that can be seen.
 
 ### LA-01 The tile
 1. Open Weather & views in the dock, in Hiking; then in Winter hiking.
-2. In a custom mode made before Look at existed, open the Modes editor.
+2. In a custom preset made before Look at existed, open the Presets editor.
 
 **Expected:** in both, **Look at** (an eye) is the last tile, after SAC huts; My Hikes is as before. The
-older custom mode lists Look at under **Not in this mode**, and can add it to a folder.
+older custom preset lists Look at under **Not in this preset**, and can add it to a folder.
 
 ### LA-02 Picking
 1. **Look at**. Click a stage line on the map.

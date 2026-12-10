@@ -155,7 +155,7 @@ without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status
 Needs: winter (December to April), network to schweizmobil.ch.
-1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#mode=winter&stage=S68997.00`), then **140**
+1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#preset=winter&stage=S68997.00`), then **140**
    (Wetterhorn Trail), then a cantonal trail (no number in the eyebrow).
 
 **Expected:** under the eyebrow a line with a dot: green **Open today**, red **Closed today**, or grey **No status

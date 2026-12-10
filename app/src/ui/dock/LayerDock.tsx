@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as 
 import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
-import { stackIcon, stackLabel, type Capability, type DockStack, type Mode, type OverlayCapability } from '../modes/modes'
+import { stackIcon, stackLabel, type Capability, type DockStack, type Preset, type OverlayCapability } from '../presets/presets'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
-import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, ModesIcon } from './icons'
+import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PresetsIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
@@ -13,7 +13,7 @@ import { todayIso } from '../shared/dates'
 import { ActivityIndicator } from './ActivityIndicator'
 
 type Props = {
-  mode: Mode // decides the stacks, in order, and their tiles
+  preset: Preset // decides the stacks, in order, and their tiles
   value: LayerChoice
   onChange: (value: LayerChoice) => void
   levels: Level[] // SchweizMobil hike levels drawn (and listed)
@@ -24,7 +24,7 @@ type Props = {
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
   fogHours?: number[] // the hours (Swiss time) the fog forecast has for the day, while the fog layer is on
   onLightTime: (minutes: number | null) => void
-  onModes: () => void // the Modes dialog: make and edit your own modes
+  onPresets: () => void // the Presets dialog: make and edit your own presets
   onSettings: () => void // start station and your data
   onAbout: () => void // about Walter, its data and credits
   drawing: boolean // a hike is being drawn
@@ -36,15 +36,15 @@ type Props = {
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
-const MENU = ' menu' // the app menu: Modes, Settings and About, after the separator (a space: never a folder's id)
+const MENU = ' menu' // the app menu: Presets, Settings and About, after the separator (a space: never a folder's id)
 
 /**
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
- * The mode lays it out: which stacks, in which order, each opening a popover of its tiles above it. The mode
- * switcher is its own button (ModeSwitch); last, after the separator, the app menu of the rarely used Modes, Settings
+ * The preset lays it out: which stacks, in which order, each opening a popover of its tiles above it. The preset
+ * switcher is its own button (PresetSwitch); last, after the separator, the app menu of the rarely used Presets, Settings
  * and About.
  */
-export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onModes, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -177,7 +177,7 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers" style={{ '--dock-icon': `${size}px` } as CSSProperties}>
-      {mode.dock.map(renderStack)}
+      {preset.dock.map(renderStack)}
 
       <DockSeparator size={size} onSize={setSize} />
       <div className="dock-stack">
@@ -187,8 +187,8 @@ export function LayerDock({ mode, value, onChange, levels, onLevels, weatherDate
         {open === MENU && (
           <Popover title="App menu">
             <div className="tiles">
-              <TileButton label="Modes" onClick={() => { setOpen(null); onModes() }}>
-                <span className="tile tile-icon"><ModesIcon /></span>
+              <TileButton label="Presets" onClick={() => { setOpen(null); onPresets() }}>
+                <span className="tile tile-icon"><PresetsIcon /></span>
               </TileButton>
               <TileButton label="Settings" onClick={() => { setOpen(null); onSettings() }}>
                 <span className="tile tile-icon"><GearIcon /></span>

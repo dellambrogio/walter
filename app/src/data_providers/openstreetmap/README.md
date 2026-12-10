@@ -27,7 +27,7 @@ the largest file (~4,800 pieces, ~2.5 MB, ~600 kB compressed), loaded when their
 (`data/export/winter_trails.py`): OSM's piste routes as they are, and the other pieces joined where they touch
 (see that file for the rules: names, line or network, facts by most length, time), with heights from swisstopo's
 swissALTI3D (`data/export/swissalti.py`: lowest and highest point, a line's ascent, descent, slopes and profile).
-`winter_trails.json` has one row per trail (~580, loaded with the mode), `winter_trails/<id>.json` one trail in
+`winter_trails.json` has one row per trail (~580, loaded with the preset), `winter_trails/<id>.json` one trail in
 full (its line or pieces, profile, website, the nearest station), loaded when its panel opens; each line in
 `sports/` carries the id of the trail a click on it opens (the shortest it's in).
 

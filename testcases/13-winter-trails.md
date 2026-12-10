@@ -2,10 +2,10 @@
 
 Cross-country skiing lists the cross-country ski trails (OpenStreetMap, joined into whole trails, heights from
 swissALTI3D): chips to filter them, a list, and a panel like a stage's. The sledge runs are built too, but no
-built-in mode shows them since Snow sports became Cross-country skiing (C.3 brings them back): the cases marked
-*(sledge, parked)* wait for that; until then, run them in a mode of your own with Sledge runs on.
+built-in preset shows them since Snow sports became Cross-country skiing (C.3 brings them back): the cases marked
+*(sledge, parked)* wait for that; until then, run them in a preset of your own with Sledge runs on.
 
-Needs, for all: Cross-country skiing (the mode switch), a start station in Settings (for the distance chip and
+Needs, for all: Cross-country skiing (the preset switch), a start station in Settings (for the distance chip and
 connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
 ### WT-01 The list and its chips
@@ -14,7 +14,7 @@ connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
    option; then tap **Lit**; then **Clear**.
 
 **Expected:** about 470 ski trails ("… of 469 trails"), no Ski trails / Sledge runs chips and no Descent chip
-(only in a mode with both kinds, *sledge, parked*); each row has the trail's colour (blue), name, kind, km, time
+(only in a preset with both kinds, *sledge, parked*); each row has the trail's colour (blue), name, kind, km, time
 and ↑, its traits (easy, classic and skating, lit, loop, network) and its distance from the station. Each chip
 narrows the list and the map: the trails left out are faded, not hidden. Clear brings everything back.
 
@@ -58,7 +58,7 @@ the stop nearest it.
 filter. Escape and Back close the panel (Back doesn't leave the site). A webcam or place replaces the trail's panel
 and a trail replaces theirs.
 
-### WT-07 Hiking modes unchanged
+### WT-07 Hiking presets unchanged
 1. Switch to Hiking, then back to Cross-country skiing.
 
 **Expected:** Hiking shows the stage filters and list as before (no trail chips); Cross-country skiing the trail

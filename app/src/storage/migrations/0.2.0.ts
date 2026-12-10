@@ -1,6 +1,6 @@
 import type { Migration } from '.'
 
-// The categories as 0.2.0 brought them (ui/modes/modes.ts CATEGORIES and CATEGORY), kept here as they were so this
+// The categories as 0.2.0 brought them (then ui/modes/modes.ts CATEGORIES and CATEGORY, now ui/presets/presets.ts), kept here as they were so this
 // migration does the same whatever the modes become later: the folders in order, each with its tiles in order
 const FOLDERS: [string, string[]][] = [
   ['day', []],

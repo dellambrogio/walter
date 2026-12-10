@@ -1,6 +1,6 @@
 // The wind forecast for the hiking day: its index, the hour shown on the map (the fog's: the dock's light's hour, else
 // FOG_HOUR; the nearest the forecast has) and its grid while the Wind layer is on, and the day's grids (every hour)
-// while the mode has the wind (the trail panel's row and the Wind filter).
+// while the preset has the wind (the trail panel's row and the Wind filter).
 
 import { useEffect, useState } from 'react'
 import { FOG_HOUR, fetchWindDay, fetchWindGrid, fetchWindIndex, windDay, windHour, type WindGrid, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
@@ -13,11 +13,11 @@ export type Wind = {
   dayGrids: Map<number, WindGrid> | null // the day's, by hour; null: none (yet)
 }
 
-export function useWind({ layer, mode, day, lightTime }: { layer: boolean; mode: boolean; day: string; lightTime: number | null }): Wind {
+export function useWind({ layer, preset, day, lightTime }: { layer: boolean; preset: boolean; day: string; lightTime: number | null }): Wind {
   const [index, setIndex] = useState<WindIndex | null | undefined>(undefined)
   useEffect(() => {
-    if ((layer || mode) && index === undefined) fetchWindIndex().then(setIndex)
-  }, [layer, mode, index])
+    if ((layer || preset) && index === undefined) fetchWindIndex().then(setIndex)
+  }, [layer, preset, index])
   const hour = index ? windHour(index, day, lightTime === null ? FOG_HOUR : Math.floor(lightTime / 60)) : null
 
   const [grid, setGrid] = useState<{ file: string; grid: WindGrid } | null>(null)
@@ -34,7 +34,7 @@ export function useWind({ layer, mode, day, lightTime }: { layer: boolean; mode:
   }, [index, wanted])
 
   const [dayGrids, setDayGrids] = useState<{ day: string; grids: Map<number, WindGrid> } | null>(null)
-  const forecastDay = mode && index ? windDay(index, day) : null
+  const forecastDay = preset && index ? windDay(index, day) : null
   useEffect(() => {
     if (!forecastDay || !index) return
     let live = true

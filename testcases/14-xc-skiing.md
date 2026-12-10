@@ -1,17 +1,17 @@
 # 14 Cross-country skiing: wind, centres, ski rental
 
-Cross-country skiing (the mode that replaced Snow sports) adds the wind and gusts (MeteoSwiss ICON-CH1, 8 to 16
+Cross-country skiing (the preset that replaced Snow sports) adds the wind and gusts (MeteoSwiss ICON-CH1, 8 to 16
 h, today and tomorrow), a Wind filter, cross-country centres (from SchweizMobil's routes and OpenStreetMap), ski
 rental (OpenStreetMap) and, in a trail's panel, the SchweizMobil route it's on with its status.
 
-Needs, for all: Cross-country skiing (the mode switch); locally `just wind` (and `just fog`, `just snow`) run
+Needs, for all: Cross-country skiing (the preset switch); locally `just wind` (and `just fog`, `just snow`) run
 today. XC-06 needs a start station in Settings.
 
-### XC-01 The mode
-1. Open the mode switch; pick Cross-country skiing. Open the dock's folders.
-2. Open a link with `mode=xcski&ov=xcski,sledging`.
+### XC-01 The preset
+1. Open the preset switch; pick Cross-country skiing. Open the dock's folders.
+2. Open a link with `preset=xcski&ov=xcski,sledging`.
 
-**Expected:** the mode is called Cross-country skiing (no Snow sports); its dock has Ski trails, Wind,
+**Expected:** the preset is called Cross-country skiing (no Snow sports); its dock has Ski trails, Wind,
 Cross-country centres and Ski rental among the rest, no Sledge runs. The link shows the ski trails only: the
 sledge runs aren't turned on, and the list has no Ski / Sledge chips.
 
@@ -65,7 +65,7 @@ SchweizMobil has none (in Dec 2026 its report answers 401 for every route). A tr
 Switzerland.
 
 ### XC-08 Picking a trail
-**Needs:** Cross-country skiing mode, zoomed in on a centre with several trails (e.g. Goms); on a computer and on a
+**Needs:** Cross-country skiing preset, zoomed in on a centre with several trails (e.g. Goms); on a computer and on a
 phone.
 1. Hover a trail a few pixels to the side of its line, then click there.
 2. On a phone, tap close to a thin trail line.

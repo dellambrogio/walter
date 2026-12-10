@@ -43,7 +43,7 @@ type Props = {
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
-  lists: boolean // the mode lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
+  lists: boolean // the preset lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
 }
 
 export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists }: Props) {
@@ -193,7 +193,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
 
       <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
       <section className="card results" aria-label="Results">
-            {!lists && <p className="muted empty">This mode lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
+            {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
             {lists && <div className="results-head">
               <label className="sort">
                 <SortIcon />

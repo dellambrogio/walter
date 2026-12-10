@@ -13,7 +13,7 @@ deep links and data providers; these cover what only shows in the page.
 | [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break, My Hikes import/export, Delete my data; About; the first visit's Welcome |
 | [07-links-and-navigation.md](07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
 | [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
-| [09-modes.md](09-modes.md) | Modes: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
+| [09-presets.md](09-presets.md) | Presets: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
 | [10-look-at.md](10-look-at.md) | Look at: the view from a point with the peaks' names; picking, turning, Move, Back |
 | [11-fog.md](11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and note |
 | [12-favourites.md](12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |

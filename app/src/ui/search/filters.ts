@@ -176,7 +176,7 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
 export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DEFAULT_FILTERS)
 
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium. The link's other
-// keys (deeplink.ts: stage, route, map, base, ov, 3d, mode, hike, name) are taken: travel was `ov` too, and the
+// keys (deeplink.ts: stage, route, map, base, ov, 3d, preset, hike, name) are taken: travel was `ov` too, and the
 // layers overwrote it, so it's `pt` (public transport)
 const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'pt', day: 'day', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
 
