@@ -6,11 +6,15 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Moving trains, buses, lifts, hikers and skiers on a selected route (2D and 3D):** switch **Animation** on in
-  Settings (off by default) and miniature SBB trains, yellow PostAuto buses, trams, cable cars, gondolas, chairlifts,
-  funiculars, boats, hikers and cross-country skiers glide along the selected stage, My Hike or cross-country ski
-  trail — staying at a compact minimum size when zoomed out, scaling to natural real-world size as you zoom in, and
-  turning into lit 3D models on the terrain and cables in 3D view.
+- **Easier to pick a ski trail:** a click (or a tap on a phone) just beside a cross-country ski trail or sledge run
+  now opens it; a webcam, place or centre on a trail still opens itself.
+- **On a phone, a tap opens only the panel:** tapping a webcam, place, centre or ski trail no longer leaves its tooltip
+  over the map.
+- **Moving trains, buses, lifts, hikers and skiers on a selected route (2D and 3D):** miniature SBB trains, yellow
+  PostAuto buses, trams, cable cars, gondolas, chairlifts, funiculars, boats, hikers and cross-country skiers glide
+  along the selected stage, its connections, My Hike or cross-country ski trail, at a steady size on screen when zoomed
+  out and their real size zoomed in, as lit 3D models on the terrain and cables in 3D view. On by default; switch it
+  off in Settings → Map → **Animation**.
 
 ## 0.5.0 (10 Dec 2026)
 

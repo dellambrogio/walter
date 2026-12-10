@@ -107,6 +107,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
     const props = e.features?.[0]?.properties
     if (!props || ctx.busy() || skip(e)) return
     const webcam = webcamOf(props)
+    popup.remove() // a tap shows the tooltip too: only the panel (or the page)
     if (hasPicture(webcam)) events.onSelect(webcam)
     else if (webcam.page) window.open(webcam.page, '_blank', 'noopener,noreferrer')
   })

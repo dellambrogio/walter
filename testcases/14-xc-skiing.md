@@ -63,3 +63,14 @@ SchweizMobil has none (in Dec 2026 its report answers 401 for every route). A tr
 **Expected:** indigo dots with crossed skis from zoom 11; hover and panel as other places: its name, "Ski rental",
 "Cross-country ski rental" or "Ski shop", its website and opening hours when OpenStreetMap has them. About 60 in
 Switzerland.
+
+### XC-08 Picking a trail
+**Needs:** Cross-country skiing mode, zoomed in on a centre with several trails (e.g. Goms); on a computer and on a
+phone.
+1. Hover a trail a few pixels to the side of its line, then click there.
+2. On a phone, tap close to a thin trail line.
+3. Click a webcam or a centre that sits on a trail.
+
+**Expected:** the trail's tooltip shows and the click (tap) opens it, without having to hit the thin line exactly
+(about 10 px either side on a computer, 16 px on a phone); where trails run side by side, the nearest one
+opens; a webcam or centre on a trail opens itself, not the trail.

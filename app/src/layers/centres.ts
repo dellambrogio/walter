@@ -39,7 +39,9 @@ export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: str
   hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as Props), { cursor: 'pointer', skip })
   map.on('click', LAYER, (e) => {
     const id = (e.features?.[0]?.properties as Props | undefined)?.id
-    if (id && !ctx.busy() && !skip(e)) onSelect(id)
+    if (!id || ctx.busy() || skip(e)) return
+    ctx.popup.remove() // a tap shows the tooltip too: only the panel
+    onSelect(id)
   })
 }
 

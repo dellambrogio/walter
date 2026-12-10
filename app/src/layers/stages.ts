@@ -176,7 +176,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
   map.on('click', (e) => {
     if (busy() || myHikeAt(map, e.point)) return // one of My Hikes is on top: it opens (myHikes.ts)
     const feature = stageAt(map, e.point)
-    if (!feature && ownFeatureAt(map, e.point)) return
+    if (!feature && (ownFeatureAt(map, e.point) || sportTrailAt(map, e.point))) return // it opens itself
     events.onSelect(feature ? String(feature.id) : null)
   })
 }
@@ -225,12 +225,19 @@ function numberBox(color: string): ImageData {
 
 /** Whether one of our own features is under a point, which opens on a click instead of a stage: one of My Hikes
  *  opens it (myHikes.ts), a webcam its panel (webcams.ts), an SAC hut its website (sacHuts.ts), a car sharing
- *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts) */
+ *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts), a
+ *  cross-country centre its panel (centres.ts) */
 export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
-  const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations']
+  const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations', 'centres']
     .concat(map.getLayersOrder().filter((id) => id.startsWith('place-')))
     .filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
   return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0
+}
+
+/** Whether a ski trail or sledge run's (wide) hit line is under a point, which opens that trail on a click (sports.ts) */
+export function sportTrailAt(map: maplibregl.Map, point: PointLike): boolean {
+  const layers = ['sport-xcski-hit', 'sport-sledging-hit'].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
+  return layers.length > 0 && map.queryRenderedFeatures(point, { layers }).some((f) => !!f.properties.trail)
 }
 
 /** Whether one of My Hikes (shown) is under a point */

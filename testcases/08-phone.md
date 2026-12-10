@@ -80,3 +80,11 @@ to hit.
 
 **Expected:** the sheet covers the point; no marker (waypoint, stop pin, stage end) is drawn over the sheet, the
 dock or the buttons.
+
+### PH-14 A tap opens only the panel
+**Needs:** a phone; Weather & views → Webcams on (also a place, a cross-country centre and a ski trail, in their modes).
+1. Tap a webcam.
+2. Close it, then tap a place, a cross-country centre and a ski trail in turn.
+
+**Expected:** each opens its panel (the webcam's panorama, the place, the centre, the trail) with no tooltip left
+over it on the map.

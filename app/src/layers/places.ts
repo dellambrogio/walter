@@ -156,6 +156,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
       const feature = e.features?.[0]
       if (!feature || ctx.busy() || skip(e)) return
       const [lon, lat] = (feature.geometry as GeoJSON.Point).coordinates
+      ctx.popup.remove() // a tap shows the tooltip too: only the panel
       events.onSelect({ kind: place.id, place: feature.properties as PlaceProperties, lon, lat })
     })
   }

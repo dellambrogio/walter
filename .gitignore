@@ -16,3 +16,4 @@ config.local.json
 # caches
 .pytest_cache
 .ruff_cache
+.vite/

@@ -12,24 +12,24 @@ vi.stubGlobal('window', new EventTarget())
 describe('the animation setting', () => {
   beforeEach(() => store.clear())
 
-  it('defaults to false and persists true/false', () => {
-    expect(loadAnimation()).toBe(false)
+  it('defaults to true and persists true/false', () => {
+    expect(loadAnimation()).toBe(true)
     saveAnimation(true)
     expect(loadAnimation()).toBe(true)
     saveAnimation(false)
     expect(loadAnimation()).toBe(false)
   })
 
-  it('notifies listeners and resets to false when cleared', () => {
+  it('notifies listeners and resets to true when cleared', () => {
     const spy = vi.fn()
     const off = onAnimationChange(spy)
-    saveAnimation(true)
+    saveAnimation(false)
     saveAnimation(null)
     off()
-    saveAnimation(true)
+    saveAnimation(false)
     expect(spy).toHaveBeenCalledTimes(2)
-    expect(loadAnimation()).toBe(true)
-    saveAnimation(null)
     expect(loadAnimation()).toBe(false)
+    saveAnimation(null)
+    expect(loadAnimation()).toBe(true)
   })
 })

@@ -10,7 +10,7 @@ import { wmts } from '../basemap/basemaps'
 import { CLOSURES_LAYER, fetchClosuresAt, type Closure } from '../data_providers/geoadmin/api'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { ownFeatureAt, stageAt } from './stages'
+import { ownFeatureAt, sportTrailAt, stageAt } from './stages'
 
 /** WMS map tiles from wms.geo.admin.ch, for layers that have no WMTS */
 const wms = (layer: string) =>
@@ -116,7 +116,7 @@ export function addClosures(ctx: LayerContext, events: { onSelect: (pick: Closur
   map.on('click', (e) => {
     pending?.abort()
     pending = null
-    if (ctx.busy() || !closuresShown(map) || stageAt(map, e.point) || ownFeatureAt(map, e.point)) return
+    if (ctx.busy() || !closuresShown(map) || stageAt(map, e.point) || ownFeatureAt(map, e.point) || sportTrailAt(map, e.point)) return
     const b = map.getBounds()
     const canvas = map.getCanvas()
     const controller = (pending = new AbortController())

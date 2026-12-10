@@ -49,6 +49,8 @@ export const LAYER_ORDER = [
   'sport-xcski',
   'sport-sledging-casing',
   'sport-sledging',
+  'sport-xcski-hit', // their wider invisible lines, what the pointer hits (layers/sports.ts)
+  'sport-sledging-hit',
   'trail-picked-casing', // the picked trail (layers/sports.ts)
   'trail-picked',
   'overlay-stops',

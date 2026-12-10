@@ -10,8 +10,9 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
+import { ownFeatureAt, stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { isPhone } from '../ui/shared/platform'
 import { setTrailVehicles } from './trip'
 
 const ASTRA = '© FEDRO / SchweizMobil'
@@ -73,19 +74,31 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
         ...(sport.dashed ? { 'line-dasharray': [2, 1] } : {}),
       },
     })
-    const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point)
-    hoverTooltip(ctx, [id], (f) => tooltip(sport, f.properties as LineProps, hooks), { skip })
-    map.on('click', id, (e) => {
+    // What the pointer hits: an invisible line much wider than the drawn one (1-3.5 px), wider still for a finger
+    const hit = `${id}-hit`
+    addLayer(map, {
+      id: hit,
+      type: 'line',
+      source: id,
+      minzoom: sport.minzoom,
+      layout: { ...HIDDEN, ...ROUND },
+      paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': isPhone() ? 32 : 20 },
+    })
+    // A stage, webcam, place... under the pointer wins: the trail's hit line reaches well beyond it
+    const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point) || ownFeatureAt(map, e.point)
+    hoverTooltip(ctx, [hit], (f) => tooltip(sport, f.properties as LineProps, hooks), { skip })
+    map.on('click', hit, (e) => {
       if (skip(e)) return
-      const trail = (e.features?.[0]?.properties as LineProps | undefined)?.trail
-      if (trail && hooks.trail(trail)) hooks.onTrail(trail)
+      const trail = nearestTrail(map, e, hooks)
+      if (!trail) return
+      ctx.popup.remove() // a tap shows the tooltip too: only the panel
+      hooks.onTrail(trail)
     })
     // After the tooltip's handler, which leaves the cursor to us on a listed trail
-    map.on('mousemove', id, (e) => {
-      const trail = (e.features?.[0]?.properties as LineProps | undefined)?.trail
-      if (!skip(e) && trail && hooks.trail(trail)) map.getCanvas().style.cursor = 'pointer'
+    map.on('mousemove', hit, (e) => {
+      if (!skip(e) && nearestTrail(map, e, hooks)) map.getCanvas().style.cursor = 'pointer'
     })
-    map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
+    map.on('mouseleave', hit, () => (map.getCanvas().style.cursor = ''))
   }
 }
 
@@ -116,9 +129,46 @@ export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportColle
 export function showSports(map: maplibregl.Map, kind: SportKind, visible: boolean) {
   show(map, `${layerId(kind)}-casing`, visible)
   show(map, layerId(kind), visible)
+  show(map, `${layerId(kind)}-hit`, visible)
 }
 
 type LineProps = { name?: string; detail?: string; trail?: string }
+
+/**
+ * The listed trail whose line passes nearest the pointer, among the lines its hit line reaches: not just the one
+ * drawn on top, which may be a way in no trail, or a trail beside the one aimed at where several run side by side
+ */
+function nearestTrail(map: maplibregl.Map, e: maplibregl.MapLayerMouseEvent, hooks: TrailHooks): string | null {
+  let best: string | null = null
+  let bestPx = Infinity
+  for (const f of e.features ?? []) {
+    const trail = (f.properties as LineProps).trail
+    if (!trail || !hooks.trail(trail)) continue
+    const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : []
+    for (const line of lines) {
+      let prev: maplibregl.Point | null = null
+      for (const c of line) {
+        const p = map.project(c as [number, number])
+        const px = prev ? toSegment(e.point, prev, p) : e.point.dist(p)
+        if (px < bestPx) {
+          bestPx = px
+          best = trail
+        }
+        prev = p
+      }
+    }
+  }
+  return best
+}
+
+/** Distance in pixels from `p` to the segment a-b */
+function toSegment(p: maplibregl.Point, a: maplibregl.Point, b: maplibregl.Point): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len2 = dx * dx + dy * dy
+  const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
 
 /** None on a listed trail (a click opens its panel); else the way's name (a ski trail's is often the road's it runs
  *  on), what it is and its grading */
