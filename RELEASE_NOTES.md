@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.5.1 (10 Dec 2026)
 
 - **Easier to pick a ski trail:** a click (or a tap on a phone) just beside a cross-country ski trail or sledge run
   now opens it; a webcam, place or centre on a trail still opens itself.
