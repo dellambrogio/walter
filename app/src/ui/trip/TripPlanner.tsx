@@ -198,18 +198,19 @@ function sunPlace(start: Stop | null, end: Stop | null) {
   return stop ? { lat: stop.lat!, lon: stop.lon! } : { lat: 46.8, lon: 8.23 }
 }
 
-// A lift's kind as OJP names its modes, for the map's tooltip
-const LIFT_MODE: Record<string, string> = { cable_car: 'telecabin', gondola: 'telecabin', chairlift: 'chairlift', lift: 'lift' }
+// A lift's kind as OJP names its modes, for the map's tooltip and vehicle animation
+const LIFT_MODE: Record<string, string> = { cable_car: 'telecabin', gondola: 'gondola', chairlift: 'chairlift', lift: 'lift' }
 
 /** A lift outside the timetable between a stop and the trail: the walk from the stop to it, where to change, its line */
 function liftTrack(stop: Stop | null, way: 'out' | 'back'): TripTrack['features'] {
   const lift = stop?.lift
   if (!lift || stop.lon == null || stop.lat == null) return []
   const station = lift.line[0]
+  const line = way === 'back' ? [...lift.line].reverse() : lift.line
   const props = { mode: null, line: null, to: null, way }
   return [
     { type: 'Feature', properties: { ...props, kind: 'walk' }, geometry: { type: 'LineString', coordinates: [[stop.lon, stop.lat], station] } },
-    { type: 'Feature', properties: { ...props, kind: 'pt', mode: LIFT_MODE[lift.kind] ?? 'telecabin', line: lift.name }, geometry: { type: 'LineString', coordinates: lift.line } },
+    { type: 'Feature', properties: { ...props, kind: 'pt', mode: LIFT_MODE[lift.kind] ?? 'telecabin', line: lift.name }, geometry: { type: 'LineString', coordinates: line } },
     { type: 'Feature', properties: { ...props, kind: 'change', to: `the lift ${lift.name}` }, geometry: { type: 'Point', coordinates: station } },
   ]
 }

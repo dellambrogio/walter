@@ -4,6 +4,14 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Moving trains, buses, lifts, hikers and skiers on a selected route (2D and 3D):** switch **Animation** on in
+  Settings (off by default) and miniature SBB trains, yellow PostAuto buses, trams, cable cars, gondolas, chairlifts,
+  funiculars, boats, hikers and cross-country skiers glide along the selected stage, My Hike or cross-country ski
+  trail — staying at a compact minimum size when zoomed out, scaling to natural real-world size as you zoom in, and
+  turning into lit 3D models on the terrain and cables in 3D view.
+
 ## 0.5.0 (10 Dec 2026)
 
 - **Softer fog and clouds in 3D:** the sea of fog and the cloud deck fade out over a few kilometres, with rounded

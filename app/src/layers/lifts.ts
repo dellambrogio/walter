@@ -2,7 +2,6 @@
 // In 2D the lines are draped on the map; in 3D deck.gl hangs the cables in the air at their real height.
 // A click opens the lift's website, else its timetable on sbb.ch (for the hiking day, if one is chosen).
 
-import { MapboxOverlay } from '@deck.gl/mapbox'
 import { PathLayer } from '@deck.gl/layers'
 import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
@@ -12,7 +11,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } 
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { giveDeckTheTransform, NO_POLYGON_OFFSET } from './deckShared'
+import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -93,10 +92,9 @@ export function showLifts(map: maplibregl.Map, visible: boolean, terrain: boolea
   show(map, 'lifts-hit', visible)
   show(map, STATIONS, visible)
   if (!visible || !terrain || !lifts) return
-  const overlay = liftOverlay(map, lifts, TERRAIN.exaggeration)
-  map.addControl(overlay)
+  setDeckLayers(map, 'lifts', liftLayers3d(lifts, TERRAIN.exaggeration))
   return () => {
-    if (map.getStyle()) map.removeControl(overlay)
+    if (map.getStyle()) setDeckLayers(map, 'lifts', [])
   }
 }
 const KIND: Record<LiftKind, string> = { cable_car: 'Cable car', gondola: 'Gondola', chairlift: 'Chairlift', lift: 'Lift' }
@@ -144,31 +142,24 @@ function liftTooltip(p: LiftProperties): HTMLElement {
  * Not pickable: hover uses MapLibre's hit line draped under the cable (above), so 2D and 3D share one
  * tooltip. The cable is 10-50 m above the ground at stations and pylons, a few pixels at hiking zooms.
  */
-function liftOverlay(map: maplibregl.Map, lifts: LiftCollection, exaggeration: number): MapboxOverlay {
-  giveDeckTheTransform(map)
+function liftLayers3d(lifts: LiftCollection, exaggeration: number) {
   const path = (f: LiftFeature) =>
     f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
   const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true, getPolygonOffset: NO_POLYGON_OFFSET }
-  return new MapboxOverlay({
-    interleaved: true,
-    // Interleaved, deck.gl shares the map's canvas and would set its cursor to a hand on every move: keep the
-    // map's own (the layers' pointer, the (+) while drawing a hike)
-    getCursor: () => map.getCanvas().style.cursor,
-    layers: [
-      // The casing writes no depth, so the black line on top isn't hidden by it
-      new PathLayer<LiftFeature>({
-        ...common,
-        id: 'lifts-3d-casing',
-        getColor: [255, 255, 255, 220],
-        getWidth: 5,
-        parameters: { depthWriteEnabled: false },
-      }),
-      new PathLayer<LiftFeature>({
-        ...common,
-        id: 'lifts-3d',
-        getColor: [11, 11, 11],
-        getWidth: 2.5,
-      }),
-    ],
-  })
+  return [
+    // The casing writes no depth, so the black line on top isn't hidden by it
+    new PathLayer<LiftFeature>({
+      ...common,
+      id: 'lifts-3d-casing',
+      getColor: [255, 255, 255, 220],
+      getWidth: 5,
+      parameters: { depthWriteEnabled: false },
+    }),
+    new PathLayer<LiftFeature>({
+      ...common,
+      id: 'lifts-3d',
+      getColor: [11, 11, 11],
+      getWidth: 2.5,
+    }),
+  ]
 }

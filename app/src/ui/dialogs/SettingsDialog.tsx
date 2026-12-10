@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
-import { clear, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveCalendar, saveLunch, saveOrigin } from '../../storage/store'
+import { clear, loadAnimation, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveAnimation, saveCalendar, saveLunch, saveOrigin } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
-import { CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { AnimationField, CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
@@ -23,6 +23,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
+  const [animation, setAnimation] = useState(loadAnimation)
   const file = useRef<HTMLInputElement>(null)
   const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
@@ -77,6 +78,8 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     setLunch(loadLunch())
     saveCalendar(null)
     setCalendar(loadCalendar())
+    saveAnimation(null)
+    setAnimation(loadAnimation())
     onWeekday(null)
     setWeekday(null)
     onModesCleared()
@@ -118,6 +121,12 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
         <section className="settings-section">
           <h3>Calendar</h3>
           <CalendarField id="settings-calendar" value={calendar} onChange={setCalendar} />
+        </section>
+
+        <section className="settings-section">
+          <h3>Map</h3>
+          <AnimationField id="settings-animation" value={animation} onChange={setAnimation} />
+          <p className="settings-hint">Show moving trains, buses, lifts, hikers and skiers on the selected route.</p>
         </section>
 
         <section className="settings-section">

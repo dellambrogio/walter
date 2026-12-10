@@ -31,7 +31,7 @@ import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopW
 import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
-import { addTrip, setTrip } from '../../layers/trip'
+import { addTrip, setTrip, setVehicleLifts } from '../../layers/trip'
 import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
@@ -111,7 +111,7 @@ export type MapTrails = {
   rows: ReadonlyMap<string, TrailRow> | null
   kept: string[] | null
   alone: boolean
-  outline: Pick<TrailDetail, 'geometry'> | null
+  outline: Pick<TrailDetail, 'kind' | 'geometry'> | null
   onTrail: (id: string) => void
 }
 
@@ -458,6 +458,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (map && ready && lifts) setLifts(map, lifts)
+    if (map && ready) setVehicleLifts(map, lifts)
   }, [lifts, ready])
 
   useEffect(() => {

@@ -12,6 +12,7 @@ import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type Layer
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { setTrailVehicles } from './trip'
 
 const ASTRA = '© FEDRO / SchweizMobil'
 
@@ -103,8 +104,9 @@ export function fadeTrails(map: maplibregl.Map, kept: string[] | null, alone = f
 }
 
 /** Outline the picked trail (or the one hovered in the list), or none */
-export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'geometry'> | null) {
+export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null) {
   setData(map, PICKED, trail ? { type: 'Feature', properties: {}, geometry: trail.geometry } : EMPTY)
+  setTrailVehicles(map, trail)
 }
 
 export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportCollection) {

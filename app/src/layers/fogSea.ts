@@ -4,10 +4,9 @@
 // the same kind of surface, greyer, at the top of their clouds (cloudDeck): the summits above them come out of it.
 
 import { COORDINATE_SYSTEM } from '@deck.gl/core'
-import { MapboxOverlay } from '@deck.gl/mapbox'
 import type * as maplibregl from 'maplibre-gl'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
-import { giveDeckTheTransform } from './deckShared'
+import { setDeckLayers } from './deckShared'
 import { FogSurfaceLayer } from './fogSurfaceLayer'
 
 /**
@@ -183,17 +182,11 @@ const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, numbe
 
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
 export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number): () => void {
-  giveDeckTheTransform(map)
-  const overlay = new MapboxOverlay({
-    interleaved: true,
-    getCursor: () => map.getCanvas().style.cursor, // keep the map's own (see lifts.ts)
-    layers: [
-      layer('fog-sea', fogSea(grid, exaggeration), COLOR, ALPHA),
-      ...(deck ? [layer('fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
-    ],
-  })
-  map.addControl(overlay)
+  setDeckLayers(map, 'fog', [
+    layer('fog-sea', fogSea(grid, exaggeration), COLOR, ALPHA),
+    ...(deck ? [layer('fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
+  ])
   return () => {
-    if (map.getStyle()) map.removeControl(overlay)
+    if (map.getStyle()) setDeckLayers(map, 'fog', [])
   }
 }

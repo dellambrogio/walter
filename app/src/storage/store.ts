@@ -67,6 +67,27 @@ export function onCalendarChange(listener: () => void): () => void {
   return () => window.removeEventListener(CALENDAR_EVENT, listener)
 }
 
+const ANIMATION_KEY = 'walter.animation'
+const ANIMATION_EVENT = 'walter-animation'
+
+/** Whether trains, buses, lifts, hikers and skiers animate on a selected route (Settings), off by default */
+export function loadAnimation(): boolean {
+  return localStorage.getItem(ANIMATION_KEY) === 'true'
+}
+
+/** Saves the animation setting; null puts back the default (false) */
+export function saveAnimation(on: boolean | null): void {
+  if (on === null) localStorage.removeItem(ANIMATION_KEY)
+  else localStorage.setItem(ANIMATION_KEY, String(on))
+  window.dispatchEvent(new Event(ANIMATION_EVENT))
+}
+
+/** Calls `listener` whenever the animation setting changes */
+export function onAnimationChange(listener: () => void): () => void {
+  window.addEventListener(ANIMATION_EVENT, listener)
+  return () => window.removeEventListener(ANIMATION_EVENT, listener)
+}
+
 const WEEKDAY_KEY = 'walter.weekday'
 
 /** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none */

@@ -10,6 +10,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerConte
 import type { Overlay } from './overlays'
 import { MY_HIKES_HIT } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { setDraftVehicles } from './trip'
 
 export const MY_HIKES: Overlay = { id: 'my-hikes', label: 'My Hikes', minzoom: 0, opacity: 1 }
 export const MY_HIKES_COLOR = '#a8329b' // magenta: apart from the level hues
@@ -71,8 +72,10 @@ export function setMyHikes(map: maplibregl.Map, hikes: MyHikeCollection | null, 
 export const showMyHikes = (map: maplibregl.Map, visible: boolean) => LAYERS.forEach((id) => show(map, id, visible))
 
 /** The line of the hike being drawn, or none */
-export const setDraft = (map: maplibregl.Map, line: TrailRoute['geometry'] | null) =>
+export function setDraft(map: maplibregl.Map, line: TrailRoute['geometry'] | null) {
   setData(map, DRAFT, line ? { type: 'Feature', geometry: line, properties: {} } : EMPTY)
+  setDraftVehicles(map, line)
+}
 
 /** The walks from the stops to the drawn hike, with a pin per stop; returns the undo */
 export function setStopWalks(map: maplibregl.Map, walks: StopWalk[]) {

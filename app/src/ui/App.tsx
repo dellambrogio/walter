@@ -206,6 +206,7 @@ function App() {
     if (!choice.overlays.includes('centres')) setCentreId(null) // and the centre's
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
     if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
+    if (trails.trail && !choice.overlays.includes(trails.trail.kind === 'ski' ? 'xcski' : 'sledging')) closeTrail()
   }
 
   // Another mode: its own layers as last left (else these on its own base map, less what it turns off) and its levels
@@ -569,8 +570,10 @@ function App() {
       setWebcam(null)
       setPlace(null)
       setClosure(null)
+      setCentreId(null)
+      if (!id) closeTrail()
     },
-    [],
+    [closeTrail],
   )
   const draftKey = (d: Draft) => JSON.stringify([d.name?.trim() ?? null, d.waypoints])
   // A stored hike as a draft: an automatic name stays automatic (and stays what it was until the ends move)
@@ -861,7 +864,7 @@ function App() {
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
         onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
-        tripTrack={tripTrack}
+        tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
       />
       {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={fogDay} hour={fogShown} />}

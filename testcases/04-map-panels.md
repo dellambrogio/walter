@@ -66,3 +66,19 @@ page.
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image, **Full size ↗**, **Webcam page ↗** and "© <its site>".
 A camera without a picture opens its own page in a new tab, no panel.
+
+### MP-10 Moving vehicles on the selected route
+**Needs:** Settings → Map → **Animation** on; a stage with a boat or cable car leg and a picked connection to it.
+1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
+2. Tilt the map (or turn 3D on) and pan along the route.
+3. Switch Animation off in Settings.
+
+**Expected:** trains, buses, boats and hikers come about a screen apart along their line, so a long train leg
+still has one in view, however far you zoom in or out: no convoys (a cable car two cabins passing, a gondola or
+chairlift at most two cabins each way). Zoomed in (zoom 16 and closer), trains, buses, boats and lifts move at their real speed, hikers and
+skiers at 10 times theirs, and no faster however far you zoom in; zoomed out, faster and faster (2.5 times a
+level), so they look quicker on screen the further out you are. Zooming out, they keep the same size on
+screen; zoomed far in, they grow to their real size. Hikers and skiers go from the
+start of the hike to its end and face the way they go, also with the map rotated. Panning and zooming stay smooth, in 2D and in
+3D (lit models on the terrain). On a phone, while you drag or pinch the map, the vehicles
+wait where they are and carry on when you let go; on a computer they keep moving. With Animation off, everything stops and the vehicles go.

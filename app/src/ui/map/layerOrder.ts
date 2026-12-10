@@ -108,6 +108,8 @@ export const LAYER_ORDER = [
   'stop-walks',
   'draft-casing',
   'draft',
+  'trip-vehicles', // the animated vehicles, hikers and skiers on every selected route (layers/trip.ts)
+  'trip-vehicles-upright',
   // Weather symbols
   'weather',
   // Snow depth at the stations: over the weather symbols, which give way to them (layers/snow.ts)
