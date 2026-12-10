@@ -70,12 +70,12 @@ export function onCalendarChange(listener: () => void): () => void {
 const ANIMATION_KEY = 'walter.animation'
 const ANIMATION_EVENT = 'walter-animation'
 
-/** Whether trains, buses, lifts, hikers and skiers animate on a selected route (Settings), on by default */
+/** Whether trains, buses, lifts, hikers and skiers animate on a selected route (Settings), off by default */
 export function loadAnimation(): boolean {
-  return localStorage.getItem(ANIMATION_KEY) !== 'false'
+  return localStorage.getItem(ANIMATION_KEY) === 'true'
 }
 
-/** Saves the animation setting; null puts back the default (on) */
+/** Saves the animation setting; null puts back the default (off) */
 export function saveAnimation(on: boolean | null): void {
   if (on === null) localStorage.removeItem(ANIMATION_KEY)
   else localStorage.setItem(ANIMATION_KEY, String(on))

@@ -68,7 +68,7 @@ shows the camera's latest image, a Roundshot's its panorama strip, or none (a li
 A camera without a picture opens its own page in a new tab, no panel.
 
 ### MP-10 Moving vehicles on the selected route
-**Needs:** Settings → Map → **Animation** on (the default); a stage with a boat or cable car leg and a picked connection to it.
+**Needs:** Settings → Map → **Animation** on (off by default); a stage with a boat or cable car leg and a picked connection to it.
 1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
 2. Tilt the map (or turn 3D on) and pan along the route.
 3. Switch Animation off in Settings.
