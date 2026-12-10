@@ -31,6 +31,8 @@ type Props = {
   onDraw?: () => void // starts or leaves drawing; no draw tile without it
   looking: boolean // Look at is in use
   onLookAt?: () => void // starts or leaves Look at; no tile without it
+  drawOff?: boolean // Draw's tile there but not usable in this mode (Preview)
+  lookAtOff?: boolean // Look at's tile there but not usable in this mode (Edit, Preview)
 }
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -44,7 +46,7 @@ const MENU = ' menu' // the app menu: Presets, Settings and About, after the sep
  * switcher is its own button (PresetSwitch); last, after the separator, the app menu of the rarely used Presets, Settings
  * and About.
  */
-export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -152,13 +154,13 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
               )
             if (c === 'draw')
               return (
-                <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} onClick={() => { onDraw?.(); setOpen(null) }}>
+                <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} disabled={drawOff} onClick={() => { onDraw?.(); setOpen(null) }}>
                   <span className="tile tile-icon"><DrawIcon /></span>
                 </TileButton>
               )
             if (c === 'look-at')
               return (
-                <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} onClick={() => { onLookAt?.(); setOpen(null) }}>
+                <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} disabled={lookAtOff} onClick={() => { onLookAt?.(); setOpen(null) }}>
                   <span className="tile tile-icon"><EyeIcon /></span>
                 </TileButton>
               )
@@ -289,12 +291,12 @@ function Popover({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-type TileProps = { checked?: boolean; label: string; role?: 'radio'; onClick: () => void; children: ReactNode } // no checked: an action, never greyed
+type TileProps = { checked?: boolean; label: string; role?: 'radio'; disabled?: boolean; onClick: () => void; children: ReactNode } // no checked: an action, never greyed
 
 /** A square tile with its label below, the same in every popover: a switch, a choice, or (unchecked) an action. */
-function TileButton({ checked, label, role, onClick, children }: TileProps) {
+function TileButton({ checked, label, role, disabled, onClick, children }: TileProps) {
   return (
-    <button className="tile-button" role={role} aria-checked={role ? checked : undefined} aria-pressed={role ? undefined : checked} onClick={onClick}>
+    <button className="tile-button" role={role} aria-checked={role ? checked : undefined} aria-pressed={role ? undefined : checked} disabled={disabled} onClick={onClick}>
       {children}
       {label}
     </button>

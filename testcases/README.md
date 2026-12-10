@@ -19,6 +19,7 @@ deep links and data providers; these cover what only shows in the page.
 | [12-favourites.md](12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |
 | [13-winter-trails.md](13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
 | [14-xc-skiing.md](14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
+| [15-modes.md](15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
 
 ## Setup
 

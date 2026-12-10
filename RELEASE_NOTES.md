@@ -6,6 +6,12 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Preview the day:** a new button in a stage's, a ski trail's or a saved hike's panel plays the whole day in 3D:
+  the train there, the walk to the start, the hike with its lunch, the way home, the camera following along and the
+  sun, light and mountain shadows at each hour. Play, pause, 1–4× speed, or drag through the day; a link to it opens
+  straight into the preview.
+- **Drawing has its own bar:** while drawing or editing a hike, Undo, Reverse, Clear and Save / Done are in a bar above
+  the dock (on a phone at the bottom), and Escape leaves drawing.
 - **Animation off by default again:** the moving trains, buses, lifts, hikers and skiers start switched off; turn them
   on in Settings → Map → **Animation**.
 - **Modes are now presets:** Hiking, Winter hiking, Cycling, Cross-country skiing and your own are called presets

@@ -38,7 +38,7 @@ the nearest stop); its tooltip says it's named automatically; it changes when th
 remove it or add one; the map doesn't pan while dragging a point.
 
 ### MH-06 Undo, Reverse, Clear
-1. With 3+ points, click **Undo**.
+1. With 3+ points, click **Undo** in the mode bar (**Edit**, above the dock).
 2. Click **Reverse**.
 3. Click **Clear all points**.
 
@@ -47,10 +47,10 @@ and descent swap); Clear empties it and the hint is back. Undo and Clear are dis
 with fewer than two.
 
 ### MH-07 Save
-1. Draw a hike with a name, click **Save to My Hikes**.
+1. Draw a hike with a name, click **Save to My Hikes** in the mode bar.
 
-**Expected:** "Saving…" briefly, then the panel shows the hike to look at (eyebrow **My Hikes**, a pencil
-instead of Undo/Reverse/Clear, a Delete button); **Show my hikes** gets switched on; the hike is on the map and
+**Expected:** "Saving…" briefly, then the mode bar goes and the panel shows the hike to look at (eyebrow
+**My Hikes**, a pencil and a Delete button in its toolbar); **Show my hikes** gets switched on; the hike is on the map and
 in the results list. Save is disabled with fewer than two points or no name ("Give it a name first").
 
 ### MH-08 Stops, weather and plan of a hike
@@ -77,21 +77,21 @@ results list and on the map).
 ### MH-11 Edit, Done
 1. Open a saved hike and press the pencil.
 2. Move a point.
-3. Press **Done**.
+3. Press **Done** in the mode bar.
 
-**Expected:** eyebrow **My Hikes · editing**, then **· unsaved changes** after the move; Done's tooltip reads
+**Expected:** the mode bar (**Edit**) shows while editing; eyebrow **My Hikes · editing**, then **· unsaved changes** after the move; Done's tooltip reads
 "Done: save the changes"; Done saves and goes back to looking at it. Done without changes just stops editing.
 
 ### MH-12 Edit, Cancel
 1. Edit a saved hike, move and add points, rename it.
-2. Press **Cancel: back to it as saved**.
+2. Press the mode bar's **×** (Cancel: back to it as saved). Repeat with **Escape**.
 
-**Expected:** points, line and name are as saved; the panel is back to looking at it.
+**Expected:** points, line and name are as saved; the mode bar goes and the panel is back to looking at it.
 
 ### MH-13 Leaving unsaved work asks first
 1. Draw two points of a new hike, then click a result in the list.
 2. Click Cancel in the dialog; then repeat and click OK.
-3. Same with **×** (Stop drawing) and dock → **Stop drawing**.
+3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and dock → **Stop drawing**.
 
 **Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
 closes without asking.
@@ -152,9 +152,10 @@ again", instead of waiting.
 2. Save it, then look at it; press the pencil to edit it.
 3. Tap **Add to calendar**, right of the Plan's title, once the Plan shows a day.
 
-**Expected:** the toolbar (black icons: undo, reverse, clear while drawing, else the pencil; export GPX, share;
-save, or delete, or cancel and done; ×) stays at the top as the panel scrolls, also when the phone's sheet
-is folded down. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
+**Expected:** the panel's toolbar (black icons: the pencil when not editing; export GPX, share; delete when
+not editing; ×) stays at the top as the panel scrolls, also when the phone's sheet is folded down. While
+drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone at the bottom,
+the sheet above it), not in the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
 
 ### MH-23 Connections load when the hike opens (regression)
 **Needs:** a start station (e.g. Zürich HB).

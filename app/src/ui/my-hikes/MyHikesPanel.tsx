@@ -11,6 +11,7 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
+import { PreviewButton } from '../modes/preview/PreviewBar'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -32,16 +33,12 @@ type Props = {
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onName: (name: string | null) => void // null: back to the automatic name
-  onUndo: () => void
-  onReverse: () => void
-  onClear: () => void
-  onSave: () => void // a new hike: saved, then looked at
+  onSave: () => void // a new name typed while looking at a saved hike: saved straight away
   onEdit: () => void // a saved hike: drawn on the map
-  onDone: () => void // its changes saved, back to looking at it
-  onCancel: () => void // its changes dropped, back to looking at it
   onDelete: () => void
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
+  onPreview?: () => void // Preview the day (a saved hike, looked at); no button without it
 }
 
 export function MyHikesPanel(p: Props) {
@@ -59,7 +56,6 @@ export function MyHikesPanel(p: Props) {
     setPeekFor(sheetKey)
     setPeek(editing)
   }
-  const valid = draft.waypoints.length >= 2 && !!p.name
   const dragY = useRef<number | null>(null)
   return (
     <aside className={`panel my-hikes-panel${peek ? ' peek' : ''}`} aria-live="polite">
@@ -79,43 +75,22 @@ export function MyHikesPanel(p: Props) {
       />
       {/* The toolbar, icons only: stays at the top while the rest scrolls */}
       <div className="panel-bar my-hikes-tools" role="toolbar" aria-label="Hike">
-        {editing ? (
-          <span>
-            <IconButton label="Undo" onClick={p.onUndo} disabled={!draft.waypoints.length} icon={<UndoIcon />} />
-            <IconButton label="Reverse" onClick={p.onReverse} disabled={draft.waypoints.length < 2} icon={<ReverseIcon />} />
-            <IconButton label="Clear all points" onClick={p.onClear} disabled={!draft.waypoints.length} icon={<ClearIcon />} />
-          </span>
-        ) : (
+        {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
+        {!editing && (
           <span>
             <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
+            {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
           </span>
         )}
         <span>
           <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
         </span>
-        <span>
-          {saved && !editing && <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
-          {saved && editing && <IconButton label="Cancel: back to it as saved" onClick={p.onCancel} disabled={p.saving} icon={<CancelIcon />} />}
-          {saved && editing && (
-            <IconButton
-              label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : p.dirty ? 'Done: save the changes' : 'Done'}
-              className="primary"
-              onClick={p.onDone}
-              disabled={p.saving || (p.dirty && !valid)}
-              icon={<DoneIcon />}
-            />
-          )}
-          {!saved && (
-            <IconButton
-              label={!p.name ? 'Give it a name first' : p.saving ? 'Saving…' : 'Save to My Hikes'}
-              className="primary"
-              onClick={p.onSave}
-              disabled={p.saving || !valid}
-              icon={<SaveIcon />}
-            />
-          )}
-        </span>
+        {saved && !editing && (
+          <span>
+            <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
+          </span>
+        )}
         <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'} title={editing ? 'Stop drawing' : 'Close'}>
           ×
         </button>
@@ -230,7 +205,7 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
 type IconButtonProps = { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string }
 
 /** A button that's only an icon: its label is the tooltip and what screen readers say */
-function IconButton({ label, icon, onClick, disabled, className }: IconButtonProps) {
+export function IconButton({ label, icon, onClick, disabled, className }: IconButtonProps) {
   return (
     <button className={`icon-button${className ? ` ${className}` : ''}`} onClick={onClick} disabled={disabled} title={label} aria-label={label}>
       {icon}
@@ -245,13 +220,13 @@ function Glyph({ children }: { children: React.ReactNode }) {
     </svg>
   )
 }
-const UndoIcon = () => (
+export const UndoIcon = () => (
   <Glyph>
     <path d="M9 14L4 9l5-5" />
     <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
   </Glyph>
 )
-const ReverseIcon = () => (
+export const ReverseIcon = () => (
   <Glyph>
     <path d="M7 4L3 8l4 4" />
     <path d="M3 8h18" />
@@ -259,7 +234,7 @@ const ReverseIcon = () => (
     <path d="M21 16H3" />
   </Glyph>
 )
-const ClearIcon = () => (
+export const ClearIcon = () => (
   <Glyph>
     <path d="M20 20H9L4.5 15.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L11 20" />
     <path d="M9 9.5l6.5 6.5" />
@@ -299,17 +274,17 @@ const EditIcon = () => (
     <path d="M13.5 6.5l4 4" />
   </Glyph>
 )
-const DoneIcon = () => (
+export const DoneIcon = () => (
   <Glyph>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Glyph>
 )
-const CancelIcon = () => (
+export const CancelIcon = () => (
   <Glyph>
     <path d="M6 6l12 12M18 6L6 18" />
   </Glyph>
 )
-const SaveIcon = () => (
+export const SaveIcon = () => (
   <Glyph>
     <path d="M5 4h11l3 3v13H5z" />
     <path d="M8 4v5h7V4" />

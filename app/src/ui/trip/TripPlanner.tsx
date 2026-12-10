@@ -10,6 +10,7 @@ import { isPhone } from '../shared/platform'
 import { TripLegs } from './TripLegs'
 import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
+import { publishPlan } from './openPlan'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -90,7 +91,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
-  useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
+  const track = useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
   const href = typeof location === 'undefined' ? '' : location.href
   const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH } = hike
   const plan = useMemo<DayPlan | null>(
@@ -107,11 +108,18 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
             hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hikeH },
             readyAt: hikeEnd + endWalk,
             url: href,
+            stops: { start: data.start_stop ?? null, end: data.end_stop ?? null },
           }
         : null,
     // the hike's values, not the object: My Hikes makes a new one each render
     [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
   )
+  // The open route's day, for Preview (only the route panel's planner draws on the map, so only it publishes)
+  useEffect(() => {
+    if (!onTrack) return
+    publishPlan({ key: planKey, plan, track })
+  }, [onTrack, planKey, plan, track])
+  useEffect(() => () => void (onTrack && publishPlan(null)), [onTrack])
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -207,7 +215,7 @@ function liftTrack(stop: Stop | null, way: 'out' | 'back'): TripTrack['features'
   if (!lift || stop.lon == null || stop.lat == null) return []
   const station = lift.line[0]
   const line = way === 'back' ? [...lift.line].reverse() : lift.line
-  const props = { mode: null, line: null, to: null, way }
+  const props = { mode: null, line: null, to: null, way, lift: true }
   return [
     { type: 'Feature', properties: { ...props, kind: 'walk' }, geometry: { type: 'LineString', coordinates: [[stop.lon, stop.lat], station] } },
     { type: 'Feature', properties: { ...props, kind: 'pt', mode: LIFT_MODE[lift.kind] ?? 'telecabin', line: lift.name }, geometry: { type: 'LineString', coordinates: line } },
@@ -238,6 +246,7 @@ function useTripTrack(out: Trip | null, back: Trip | null, startStop: Stop | nul
   const data = track.key === key ? track.data : null
   useEffect(() => onTrack?.(data), [onTrack, data])
   useEffect(() => () => onTrack?.(null), [onTrack]) // the line leaves the map with the panel
+  return data
 }
 
 type DirectionProps = {

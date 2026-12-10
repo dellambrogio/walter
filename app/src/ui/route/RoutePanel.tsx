@@ -15,6 +15,7 @@ import { isPhone } from '../shared/platform'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
+import { PreviewButton } from '../modes/preview/PreviewBar'
 
 type Props = {
   stage: StageDetail | null
@@ -30,6 +31,7 @@ type Props = {
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onPreview?: () => void // Preview the day; no button without it
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
@@ -38,7 +40,7 @@ type Props = {
   onFavourite: (on: boolean) => void // star it, or take the star away
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, photos, favourite, onFavourite }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite }: Props) {
   // Phone: the bottom sheet folds down to a peek (name and stops) to show more map; a new hike opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(stage?.id)
@@ -70,6 +72,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
             <StarButton on={favourite} onChange={onFavourite} />
             <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
             {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
+            {onPreview && <PreviewButton onPreview={onPreview} />}
           </>
         )}
         <button className="close" onClick={onClose} aria-label="Close details" title="Close">

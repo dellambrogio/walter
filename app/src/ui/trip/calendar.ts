@@ -2,7 +2,7 @@
 // Outlook (Microsoft) one. One event from
 // leaving the station to being back, with the trips' legs and the hike in its notes.
 
-import type { Trip } from '../../data_providers/sbb/api'
+import type { Stop, Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { formatHours } from '../shared/format'
 import { legName } from './legs'
@@ -19,6 +19,7 @@ export type DayPlan = {
   hike: { start: number; end: number; lunch: number; time_h: number } // minutes since midnight of the day
   readyAt: number // at the stop after the hike
   url: string // back to this plan in Walter
+  stops?: { start: Stop | null; end: Stop | null } // where the rides end and start, and the walks (and lifts) to the trail
 }
 
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)

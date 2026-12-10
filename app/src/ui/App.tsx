@@ -20,7 +20,7 @@ import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
-import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeLayers, type Camera } from './shared/deeplink'
+import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { MapControls } from './map/MapControls'
 import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
@@ -54,6 +54,13 @@ import { WebcamPanel } from './panels/WebcamPanel'
 import { LookAtBar } from './lookat/LookAtBar'
 import { PeakLabels } from './lookat/PeakLabels'
 import { useLookAt } from './lookat/useLookAt'
+import { allows, modeOf } from './modes/mode'
+import { EditBar } from './modes/EditBar'
+import { PreviewBar } from './modes/preview/PreviewBar'
+import { usePreview } from './modes/preview/usePreview'
+import { buildTimeline, playAt } from './modes/preview/timeline'
+import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/preview/routeLine'
+import { useOpenPlan } from './trip/openPlan'
 import { CentrePanel } from './centres/CentrePanel'
 import { fetchXcCentres, type XcCentre } from '../data_providers/myswitzerland/api'
 import './App.css'
@@ -65,6 +72,8 @@ const LINK = hashParams() // as the page was opened
 const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the stage or the route
 // A hike someone shared (#hike=…): opened to be drawn, unsaved, until it's saved to this browser's My Hikes
 const SHARED_HIKE = FEATURES.drawHike ? readHike(LINK) : null
+// A link that opens straight into Preview (#mode=preview with a stage, trail or hike): once its route is in (R19)
+const LINK_PREVIEW = FEATURES.preview && LINK.get('mode') === 'preview'
 const pointsBox = (points: LonLat[]): BBox => {
   const lons = points.map((p) => p[0])
   const lats = points.map((p) => p[1])
@@ -140,14 +149,23 @@ function App() {
   const [inViewOnly, setInViewOnly] = useState(true)
   const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
   const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // the hike in the My Hikes panel
-  const [editing, setEditing] = useState(true) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed
+  const [editing, setEditing] = useState(!(SHARED_HIKE && LINK_PREVIEW)) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed (a shared one too, opened to preview)
   const drawing = draft !== null && editing
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
   const lookAt = useLookAt(mapInstance)
   const looking = lookAt.active
+  // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner
+  const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null }) | null>(null) // the light time picked before, put back after
+  const previewing = preview !== null
+  const openPlan = useOpenPlan()
+  const mode = modeOf({ previewing, drawing })
+  const allowed = allows(mode)
   // Look at's view: the 3D terrain under the aerial photos, no overlays (at eye level a map's lines smear into
   // streaks), whatever the layers say and without changing them (nothing of it is kept)
-  const mapLayers = useMemo(() => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : layers), [layers, lookAt.terrain])
+  const mapLayers = useMemo(
+    () => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : previewing ? { ...layers, terrain: true } : layers),
+    [layers, lookAt.terrain, previewing],
+  )
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [routing, setRouting] = useState(false)
   const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
@@ -251,8 +269,11 @@ function App() {
     if (day !== null) setFilters((f) => ({ ...f, wxDay: nextWeekday(day) }))
   }
 
+  const [originKnown, setOriginKnown] = useState(false) // asked for, whether there is one or not
   useEffect(() => {
-    fetchOrigin().then(setOrigin) // optional: without it there are no station distances or connections
+    fetchOrigin()
+      .then(setOrigin) // optional: without it there are no station distances or connections
+      .finally(() => setOriginKnown(true))
   }, [])
 
   // The stages again when the start station changes: their distance from it
@@ -410,8 +431,27 @@ function App() {
   const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid : null
   // The Snow filter: the model's day, the same way
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
-  const lightDay = filters.wxDay || todayIso()
-  const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)), [lightDay, lightTime])
+  // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
+  const timeline = useMemo(
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name }) : null),
+    [preview, openPlan, filters.wxDay, origin?.name],
+  )
+  // The light follows Preview's clock; the time picked before comes back after
+  const player = usePreview(mapInstance, timeline, previewing, setLightTime, !!preview?.skis)
+  const canPreview = FEATURES.preview && allowed.preview
+  const startPreview = (route: PreviewRoute | null) => {
+    if (!route) return
+    lookAt.stop()
+    setPreview({ ...route, lightBefore: lightTime })
+  }
+  const stopPreview = useCallback(() => {
+    setPreview(null)
+    if (preview) setLightTime(preview.lightBefore)
+  }, [preview])
+  const lightDay = (previewing && timeline?.day) || filters.wxDay || todayIso()
+  // The sun where the route is while previewing (R12), else over the middle of Switzerland
+  const sunAt = preview ? { lon: preview.centre[0], lat: preview.centre[1] } : SWISS_MIDDLE
+  const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lightDay, lightTime, sunAt.lat, sunAt.lon])
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay) : null
   const snowWanted = showSnow && !isOpen('snow', filters.snow) && snowShown ? snowShown : null
   useEffect(() => {
@@ -479,6 +519,7 @@ function App() {
     }
     const onBack = (e: PopStateEvent) => {
       if (!isOwnState(e.state)) return // a link opened in this tab: the page loads it afresh (below)
+      if (e.state.panel) return // back onto the panel's own entry, from one above it (Preview's): the panel stays
       setSelected(null)
       closeTrail()
     }
@@ -489,21 +530,44 @@ function App() {
     }
   }, [panelOpen, closeTrail])
 
+  // Back leaves Preview (R4): it has a history entry of its own above the panel's, dropped again when it's left in
+  // the page (×, Escape, its route closed). Declared before the URL effect, so mode=preview goes into that entry.
+  const stopPreviewRef = useRef(stopPreview)
+  useEffect(() => {
+    stopPreviewRef.current = stopPreview
+  })
+  useEffect(() => {
+    if (!previewing) return
+    window.history.pushState(ownState(null, { preview: true }), '', window.location.href)
+    const onBack = (e: PopStateEvent) => {
+      if (isOwnState(e.state) && !e.state.preview) stopPreviewRef.current()
+    }
+    window.addEventListener('popstate', onBack)
+    return () => {
+      window.removeEventListener('popstate', onBack)
+      if (window.history.state?.preview) window.history.back()
+    }
+  }, [previewing])
+
   const url = useRef('')
+  const previewHike = useMemo(() => (preview?.key.startsWith('hike:') && draft ? { name: draft.name, waypoints: draft.waypoints } : null), [preview, draft])
   useEffect(() => {
     const params = new URLSearchParams()
     if (selected) params.set('stage', selected.id)
     if (trailId) params.set('trail', trailId)
     if (routeShown) params.set('route', routeShown)
+    // Previewing one of My Hikes: the hike itself in the link, as its share link has it (R19)
+    if (previewHike) writeHike(previewHike, params)
     writeParams(filters, params)
     if (listsTrails) writeTrailParams(trails.filters, params)
     if (camera) writeCamera(camera, params)
     writeLayers(layers, params)
     params.set('preset', preset.id)
+    if (previewing) params.set('mode', 'preview')
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(ownState(window.history.state), '', url.current)
-  }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, preset])
+  }, [selected, trailId, routeShown, filters, listsTrails, trails.filters, camera, layers, preset, previewing, previewHike])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones.
   // A link typed or pasted into this tab's address bar (#route=1&stage=1.05) is a new entry with no state: the
   // page is read once, at load, so it's loaded afresh, as the link would be in a new tab
@@ -565,6 +629,28 @@ function App() {
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const current = stage && stage.id === selected?.id ? stage : null
   const currentError = error && error.id === selected?.id ? error.message : null
+  // The route previewed is gone (its panel closed, another opened): so is the preview
+  const openRouteKey = current ? `stage:${current.id}` : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : null
+  if (preview && openRouteKey !== preview.key) {
+    setPreview(null)
+    setLightTime(preview.lightBefore)
+  }
+  // A #mode=preview link: Preview once its route's line is in, and its connections (with a home station; given
+  // up on after a while, the hike alone then). Leaving it, or opening something else first, calls it off
+  const [linkPreview, setLinkPreview] = useState(LINK_PREVIEW)
+  const [linkWaited, setLinkWaited] = useState(false)
+  useEffect(() => {
+    if (!LINK_PREVIEW) return
+    const timer = window.setTimeout(() => setLinkWaited(true), 10_000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  if (linkPreview) {
+    const route = current ? stageRoute(current) : trailId && trails.trail ? trailRoute(trails.trail) : draft && !editing && draftRoute ? hikeRoute(draft.id, draftRoute) : null
+    if (route && ((originKnown && !origin) || openPlan?.plan || linkWaited)) {
+      setLinkPreview(false)
+      setPreview({ ...route, lightBefore: lightTime })
+    }
+  }
 
   // Clicking the map doesn't move it; navigating from the panel or the list does
   // A click on the map leaves the view alone, except on a phone (either way up), where the route panel covers much of it
@@ -813,10 +899,11 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (mode !== 'navigation') return // Escape leaves the mode instead (ModeBar)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [close])
+  }, [close, mode])
 
   return (
     <>
@@ -847,7 +934,7 @@ function App() {
         sun={sun}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
-          if (lookAt.terrain) return // Look at's view: not where the map is, nor for the link
+          if (lookAt.terrain || previewing) return // Look at's view, Preview's flight: not where the map is, nor for the link
           setView(bounds)
           setCamera(view)
         }}
@@ -860,7 +947,7 @@ function App() {
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
         drawing={drawing}
-        busy={looking}
+        busy={looking || !allowed.mapClicks}
         editingId={draft?.id ?? null}
         waypoints={drawing ? draft.waypoints : []}
         draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}
@@ -940,18 +1027,31 @@ function App() {
           onConnections={setPlanStops}
           onTrack={setTripTrack}
           onName={(name) => setDraft((d) => d && { ...d, name })}
+          onSave={saveDraft}
+          onEdit={() => setEditing(true)}
+          onDelete={deleteDraft}
+          onClose={leaveDraft}
+          onProfilePoint={setProfilePoint}
+          onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
+        />
+      )}
+      {mode === 'edit' && draft && (
+        <EditBar
+          points={draft.waypoints.length}
+          saved={draft.id !== null}
+          named={!!draftName}
+          dirty={dirty}
+          saving={saving}
           onUndo={() => editWaypoints((points) => points.slice(0, -1))}
           onReverse={() => editWaypoints((points) => [...points].reverse())}
           onClear={() => editWaypoints(() => [])}
           onSave={saveDraft}
-          onEdit={() => setEditing(true)}
           onDone={finishEditing}
           onCancel={cancelEditing}
-          onDelete={deleteDraft}
-          onClose={leaveDraft}
-          onProfilePoint={setProfilePoint}
+          onStop={leaveDraft}
         />
       )}
+      {mode === 'preview' && <PreviewBar player={player} timeline={timeline} activity={preview?.skis ? 'Ski' : 'Hike'} onExit={stopPreview} />}
       {selected && !draft && (
         <RoutePanel
           stage={current}
@@ -970,6 +1070,7 @@ function App() {
           onStops={setStageStops}
           onStop={focusStop}
           onCopy={canMyHikes && isOn(preset, 'copy') ? copyStage : null}
+          onPreview={canPreview && current ? () => startPreview(stageRoute(current)) : undefined}
           photos={FEATURES.photos && isOn(preset, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
@@ -989,6 +1090,7 @@ function App() {
           onProfilePoint={setProfilePoint}
           onConnections={setTrailStops}
           onTrack={setTripTrack}
+          onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
         />
       )}
       {webcam && !draft && !selected && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
@@ -1019,7 +1121,7 @@ function App() {
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}
-        onLightTime={setLightTime}
+        onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         fogHours={showFog && fogIndex ? fogHours(fogIndex, fogDay) : undefined}
         onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
@@ -1028,6 +1130,8 @@ function App() {
         onDraw={canDraw ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
         looking={looking}
         onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && lookAt.start()) : undefined}
+        drawOff={!allowed.draw}
+        lookAtOff={!allowed.lookAt && !looking}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

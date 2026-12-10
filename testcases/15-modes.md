@@ -1,0 +1,83 @@
+# 15 Modes
+
+Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
+**Preview** (a route's day played along in 3D). Edit and Preview show a mode bar above the dock with the mode's name,
+its buttons and × to leave. Drawing itself is in 05; these cases cover the modes.
+
+### MD-01 Navigation has no mode bar
+1. Open Walter, open a stage, a webcam, Look at.
+
+**Expected:** no mode bar anywhere; everything as before modes existed.
+
+### MD-02 Edit's bar
+1. Dock → My Hikes → **Draw new hike**. Click three points.
+2. Look at the dock's **Look at** tile (Weather & views).
+3. Press **Escape**; confirm "Discard the unsaved hike?".
+
+**Expected:** a bar above the dock: **Edit**, Undo, Reverse, Clear, Save (purple), ×. The My Hikes panel has no
+drawing buttons of its own. Look at's tile is greyed out and does nothing while drawing. Escape leaves Edit (asking
+first, as × would); the bar goes.
+
+### MD-03 Preview a stage
+**Needs:** a start station (e.g. Zürich HB).
+1. Open Via Alpina stage 5 (`#stage=1.05`). Wait for its Connections.
+2. Press the Preview button in the panel's toolbar (a path with a play arrow).
+
+**Expected:** the map goes 3D and the camera flies behind the marker. The bar: **Preview**, Pause, 1×, the clock and
+what's happening ("06:26 Train to Linthal, Bahnhof"), the day's scrubber in colours (grey rides, pale walks, purple
+hike, a yellow lunch), ×. The train part takes about 4 s; the hike about a minute, the bar counting "Hike, 1.5 km of
+15.6". At lunch the marker stops for a moment. The map's light follows the clock: dim and warm early, the
+mountains' shadows moving through the day. Clicking the map opens nothing; Draw and Look at are greyed out.
+
+### MD-04 Play, pause, speed, scrub
+1. In a stage's preview, press Pause; drag the scrubber back to the train, then forward to the afternoon.
+2. Press 1× until it says 4×, then Play.
+3. While paused, drag and zoom the map; while playing, try again.
+4. Move the dock's light slider (under the calendar) to midday.
+
+**Expected:** dragging moves the marker, camera, clock and light at once, either way. 2× and 4× play faster. The
+map can be dragged only while paused. The light slider jumps the preview to that time and pauses it. At the end of
+the day it stops; Play starts again from the beginning.
+
+### MD-05 Leaving Preview puts the map back
+1. Note the map's view, light time and 2D/3D. Open a stage's preview, let it play.
+2. Leave with ×. Again, leave with **Escape**. Again, leave with the browser's **Back**.
+
+**Expected:** each time the bar goes, the stage's panel is still open, and the map is where it was, in 2D or 3D as
+it was, with the light as it was (no warm tint if there was none). After leaving by × or Escape, one Back closes the
+panel (not a leftover step).
+
+### MD-06 Preview a winter trail and a hike
+1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button.
+2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil.
+3. Open a ski trail that's a network of paths.
+
+**Expected:** the trail plays with a skier and "Ski, 0.4 km of 2.0"; the hike with a hiker and "Hike, …". While
+editing a hike there's no Preview button. A network trail has no Preview button.
+
+### MD-07 Without a start station
+1. Settings → clear the start station. Open a stage and Preview it.
+
+**Expected:** the hike alone from 09:00 (no rides, no walks to stops), about a minute long.
+
+### MD-08 A preview link
+1. In a stage's preview, copy the address. Open it in a new tab.
+2. Same with a shared hike (`#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg&mode=preview`).
+
+**Expected:** the address has `mode=preview` while previewing (and not after leaving). The new tab opens the
+stage's panel, waits for the connections, then starts the preview by itself; the hike's link opens the hike (not
+in Edit) and previews it.
+
+### MD-09 Phone
+**Needs:** a phone, or the browser's device mode at 360 × 740.
+1. Draw a new hike; then open a stage and Preview it.
+
+**Expected:** drawing: the bar at the bottom, the hike's sheet above it. Preview: the stage's sheet steps aside,
+the dock is back with the bar above it, the scrubber on its own row, the zoom buttons above the bar; leaving brings
+the sheet back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
+
+### MD-10 Reduced motion
+1. Turn on reduced motion (the system setting, or the browser's emulation). Preview a stage.
+
+**Expected:** it opens paused, with no Play or speed; the scrubber moves the camera straight to each point (no
+flight).

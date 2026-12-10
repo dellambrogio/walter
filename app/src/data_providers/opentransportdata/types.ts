@@ -10,5 +10,5 @@ export type TrackLeg = { kind: 'pt' | 'walk'; mode: string | null; line: string 
  * The legs' lines, and a point (`kind` "change") where one vehicle is left for another, named by `to`.
  * `way` tells the trip there from the one back once both are drawn.
  */
-export type TrackProps = Omit<TrackLeg, 'coordinates' | 'kind' | 'stay'> & { kind: TrackLeg['kind'] | 'change'; way?: 'out' | 'back' }
+export type TrackProps = Omit<TrackLeg, 'coordinates' | 'kind' | 'stay'> & { kind: TrackLeg['kind'] | 'change'; way?: 'out' | 'back'; lift?: boolean } // lift: a lift outside the timetable, between the stop and the trail
 export type TripTrack = GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.Point, TrackProps>

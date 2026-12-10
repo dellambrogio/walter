@@ -14,6 +14,7 @@ import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR, dayEnds } from './trailText'
 import { WindSection } from './WindSection'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
+import { PreviewButton } from '../modes/preview/PreviewBar'
 
 type Props = {
   trail: TrailDetail | null
@@ -27,10 +28,11 @@ type Props = {
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onPreview?: () => void // Preview the day; no button without it
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
-export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack }: Props) {
+export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview }: Props) {
   // Phone: the bottom sheet folds down to a peek (the name) to show more map; another trail opens it full
   const [peek, setPeek] = useState(false)
   const [peekFor, setPeekFor] = useState(trail?.id)
@@ -57,6 +59,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
       />
       <div className="panel-bar" role="toolbar" aria-label="Trail">
         {trail && <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />}
+        {trail && onPreview && <PreviewButton onPreview={onPreview} />}
         <button className="close" onClick={onClose} aria-label="Close details" title="Close">
           ×
         </button>
@@ -68,7 +71,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
   )
 }
 
-function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose'> & { trail: TrailDetail }) {
+function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview'> & { trail: TrailDetail }) {
   const color = TRAIL_COLOR[trail.kind]
   const line = useMemo(() => (trail.geometry.type === 'LineString' ? trail.geometry.coordinates : null), [trail.geometry])
   const drop = trail.top_m !== undefined && trail.low_m !== undefined ? trail.top_m - trail.low_m : null

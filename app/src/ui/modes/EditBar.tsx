@@ -1,0 +1,49 @@
+// Edit's controls in the mode bar (spec R6): the drawing tools and the way out, moved here from the My Hikes
+// panel's toolbar. A new hike is saved (Save) or left (×: Stop drawing); a saved one is done (Done: saved if
+// changed) or put back as it was (×: Cancel).
+
+import { ClearIcon, DoneIcon, IconButton, ReverseIcon, SaveIcon, UndoIcon } from '../my-hikes/MyHikesPanel'
+import { ModeBar } from './ModeBar'
+
+type Props = {
+  points: number // the draft's waypoints
+  saved: boolean // one of My Hikes, not a new hike
+  named: boolean
+  dirty: boolean
+  saving: boolean
+  onUndo: () => void
+  onReverse: () => void
+  onClear: () => void
+  onSave: () => void
+  onDone: () => void
+  onCancel: () => void // a saved hike: back to it as saved
+  onStop: () => void // a new hike: drawing left (asks first when that loses work)
+}
+
+export function EditBar(p: Props) {
+  const valid = p.points >= 2 && p.named
+  return (
+    <ModeBar mode="edit" exitLabel={p.saved ? 'Cancel: back to it as saved' : 'Stop drawing'} onExit={p.saved ? p.onCancel : p.onStop}>
+      <IconButton label="Undo" onClick={p.onUndo} disabled={!p.points} icon={<UndoIcon />} />
+      <IconButton label="Reverse" onClick={p.onReverse} disabled={p.points < 2} icon={<ReverseIcon />} />
+      <IconButton label="Clear all points" onClick={p.onClear} disabled={!p.points} icon={<ClearIcon />} />
+      {p.saved ? (
+        <IconButton
+          label={!p.named ? 'Give it a name first' : p.saving ? 'Saving…' : p.dirty ? 'Done: save the changes' : 'Done'}
+          className="primary"
+          onClick={p.onDone}
+          disabled={p.saving || (p.dirty && !valid)}
+          icon={<DoneIcon />}
+        />
+      ) : (
+        <IconButton
+          label={!p.named ? 'Give it a name first' : p.saving ? 'Saving…' : 'Save to My Hikes'}
+          className="primary"
+          onClick={p.onSave}
+          disabled={p.saving || !valid}
+          icon={<SaveIcon />}
+        />
+      )}
+    </ModeBar>
+  )
+}
