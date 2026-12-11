@@ -181,6 +181,7 @@ function App() {
   const showCarSharing = layers.overlays.includes('carsharing')
   const showWebcams = layers.overlays.includes('webcams')
   const showSnow = layers.overlays.includes('snow')
+  const snowInPreset = isOn(preset, 'snow') // the calendar marks the snow model's days, the layer on or not
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
   // What the preset allows, of what the build has
@@ -337,8 +338,8 @@ function App() {
   }, [showSnow, snow])
   // And the model's, for the hiking day
   useEffect(() => {
-    if (showSnow && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
-  }, [showSnow, snowIndex])
+    if ((showSnow || snowInPreset) && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
+  }, [showSnow, snowInPreset, snowIndex])
 
   // The cross-country centres
   const showCentres = layers.overlays.includes('centres')
@@ -1123,8 +1124,9 @@ function App() {
         onChange={changeLayers}
         levels={filters.levels}
         onLevels={(levels) => setFilters({ ...filters, levels })}
-        weatherDates={weather?.dates ?? null}
+        weatherDates={isOn(preset, 'weather') ? (weather?.dates ?? null) : []}
         fogDates={fogInPreset && fogIndex ? fogDays(fogIndex) : undefined}
+        snowDates={snowInPreset && snowIndex ? snowIndex.days.map((d) => d.day) : undefined}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}

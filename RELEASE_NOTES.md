@@ -6,8 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Fog days in the calendar:** the hiking-day calendar marks the days the sea-of-fog forecast covers with a blue
-  dot, beside the weather forecast's, now yellow.
+- **Fog and snow days in the calendar:** the hiking-day calendar marks the days the sea-of-fog forecast covers
+  with a blue dot and those the snow-depth map covers with a violet one, beside the weather forecast's, now yellow.
+  Each shows only in a preset with that layer.
 
 ## 0.7.1 (11 Dec 2026)
 

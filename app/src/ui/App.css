@@ -517,18 +517,18 @@ span.stop-button { padding-left: 0; }
 .month-cal-grid button:hover:not(:disabled) { background: var(--hover); }
 .month-cal-grid button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 .month-cal-grid button.today { box-shadow: inset 0 0 0 1px var(--fg-2); }
-.month-cal-grid button.marked::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--amber); } /* weather: yellow */
 .month-cal-grid button.selected { color: #fff; background: var(--accent); font-weight: 700; }
-.month-cal-grid button.selected::after { background: #fff; }
 .month-cal-note { margin: 6px 0 0 !important; font-size: var(--fs-xs) !important; color: var(--muted); }
-.month-cal-note::first-letter { color: var(--amber); }
-/* A day with a fog forecast: a blue dot under the number, beside the weather's when it has both */
-.month-cal-grid button.fog::before { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--blue); } /* fog: blue */
-.month-cal-grid button.fog.marked::before { margin-left: 1px; }
-.month-cal-grid button.fog.marked::after { margin-left: -5px; }
-.month-cal-grid button.selected.fog::before { background: #fff; }
-.month-cal-note + .month-cal-note { margin-top: 0 !important; }
-.month-cal-note.fog::first-letter { color: var(--blue); }
+/* A day's forecasts: a dot each under the number, side by side (weather yellow, fog blue, snow depth violet) */
+.month-cal-dots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.month-cal-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.month-cal-dots .weather, .month-cal-note .weather i { color: var(--amber); }
+.month-cal-dots .fog, .month-cal-note .fog i { color: var(--blue); }
+.month-cal-dots .snow, .month-cal-note .snow i { color: #a274e0; } /* violet, as the snow layer's deep snow, lighter to show on a dark panel */
+.month-cal-grid button.selected .month-cal-dots i { background: #fff; }
+.month-cal-note span { white-space: nowrap; }
+.month-cal-note span + span { margin-left: 6px; }
+.month-cal-note i { font-style: normal; }
 .day-pick { display: flex; flex-direction: column; width: 232px; }
 .day-light { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--fg-2); }
 .day-light-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
