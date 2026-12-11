@@ -34,7 +34,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
       const bottom = ((bar.offsetParent as HTMLElement | null) ?? document.documentElement).getBoundingClientRect().bottom
       bar.style.bottom = shown ? `${Math.round(bottom - dock.getBoundingClientRect().top + GAP)}px` : ''
       root.style.setProperty('--mode-bar-h', `${bar.offsetHeight + (shown ? 0 : GAP)}px`)
-      // its top, from that bottom: the map's notes (fog, wind) and a drawer go above it
+      // its top, from that bottom: the map's notes (fog, wind) and a detail sheet go above it
       root.style.setProperty('--mode-bar-top', `${Math.round(bottom - bar.getBoundingClientRect().top)}px`)
     }
     place()

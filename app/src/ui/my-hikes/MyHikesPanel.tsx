@@ -13,8 +13,8 @@ import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
-import { DrawerTab } from '../shared/Drawer'
-import { useDrawer } from '../shared/useDrawer'
+import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
 
 const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
 
@@ -51,8 +51,8 @@ export function MyHikesPanel(p: Props) {
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
-  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
-  const [drawer, setDrawer] = useDrawer(`${draft.id}:${editing}`)
+  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(`${draft.id}:${editing}`)
   const inDock = p.dock && !editing
   const actions = (
     <>
@@ -76,7 +76,12 @@ export function MyHikesPanel(p: Props) {
   )
   return (
     <>
-      <aside className={`panel my-hikes-panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
+      <aside className={`panel my-hikes-panel ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} onClose={p.onClose} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
+          summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
+            line={route && draft.waypoints.length >= 2
+              ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
+              : editing ? 'Tap the map to add points' : null} />} />
         {/* The toolbar, icons only: stays at the top while the rest scrolls; looking at a hike, its actions are in
             the mini dock and the toolbar is just its × */}
         <div className={`panel-bar my-hikes-tools${inDock ? ' compact' : ''}`} role="toolbar" aria-label="Hike">
@@ -156,7 +161,6 @@ export function MyHikesPanel(p: Props) {
         )}
 
       </aside>
-      <DrawerTab open={drawer} onToggle={setDrawer} what="hike" />
       {inDock && (
         <ModeBar mode="navigation" label="Hike actions">
           <div className="my-hikes-tools">{actions}</div>

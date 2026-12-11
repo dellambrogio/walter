@@ -18,8 +18,8 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
 import { StationHint } from '../route/RoutePanel'
-import { DrawerTab } from '../shared/Drawer'
-import { useDrawer } from '../shared/useDrawer'
+import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WindSection } from '../trails/WindSection'
 import { CENTRE_COLOR } from '../../layers/centres'
@@ -44,8 +44,8 @@ type Props = {
 
 export function CentrePanel({ centre, trailName, wxDay, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
   const [lon, lat] = centre.point
-  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
-  const [drawer, setDrawer] = useDrawer(centre.id)
+  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(centre.id)
   const [weather, setWeather] = useState<LineWeather | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -88,7 +88,9 @@ export function CentrePanel({ centre, trailName, wxDay, wind, originName, onTrai
 
   return (
     <>
-      <aside className={`panel trail-panel centre-panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
+      <aside className={`panel trail-panel centre-panel ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="centre"
+          summary={<SheetSummary swatch={CENTRE_COLOR} title={centre.name} line={centre.operator ? `Cross-country centre · ${centre.operator}` : 'Cross-country centre'} />} />
         <div className="panel-bar compact" role="toolbar" aria-label="Centre">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">
             ×
@@ -183,7 +185,6 @@ export function CentrePanel({ centre, trailName, wxDay, wind, originName, onTrai
           contributors. Whether its trails are open and groomed today: the snow report, or ask the centre.
         </p>
       </aside>
-      <DrawerTab open={drawer} onToggle={setDrawer} what="centre" />
     </>
   )
 }

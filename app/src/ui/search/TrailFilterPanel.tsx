@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { SheetHead } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
+import { useScrollFade } from '../shared/useScrollFade'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { formatHours } from '../shared/format'
 import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
@@ -56,10 +59,13 @@ const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'asc
 /** The ski trails' and sledge runs' search, filter chips and results list (a preset that lists trails, e.g. Cross-country
  *  skiing). A preset with one kind has no Ski / Sledge chip, nor the other kind's chips. */
 export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
-  const [visible, setVisible] = useState(false) // the results drawer
+  const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open
   const [sort, setSort] = useState<TrailSort>('name')
   const rowRef = useRef<HTMLDivElement>(null)
+  useScrollFade(rowRef)
+  // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
     if (!chip) return
     const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
@@ -185,7 +191,8 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
         )}
       </div>
 
-      <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
+      <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
+        <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
         <section className="card results" aria-label="Results">
           <div className="results-head">
             <label className="sort">

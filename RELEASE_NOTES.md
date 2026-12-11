@@ -6,6 +6,18 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A bottom sheet on a phone:** an opened stage, ski trail, centre or hike shows as a card above the dock, with its
+  name, length, time and climb, the map in view. Tap it or drag it up for the details at half the screen, drag
+  again for the full height; a tap on the map lowers it again. It replaces the drawer at the right edge.
+- **Search results at the bottom on a phone:** the list is a sheet above the dock (above the keyboard while you
+  type), the map in view above it; drag it up for more, down to put it away.
+- **One row of buttons on a phone:** the preset switch, a stage's buttons (or the drawing tools, no longer the whole
+  width) and the compass and 3D, side by side above the dock; the scale bar rides above the open card.
+- **Filter chips that show there's more:** on a phone the chips' row fades at the edge while more chips are beyond it.
+- **The welcome fits a phone:** its middle scrolls, the title and Skip / Done stay in view, in landscape too.
+- **The screen stays on:** on a phone, it doesn't go off while a stage, a trail or a saved hike is open, to follow it
+  on the trail.
+- **Bigger weather days on a phone:** the details show 5 days, scrolling to the rest, the hiking day in view.
 - **Fog and snow days in the calendar:** the hiking-day calendar marks the days the sea-of-fog forecast covers
   with a blue dot and those the snow-depth map covers with a violet one, beside the weather forecast's, now yellow.
   Each shows only in a preset with that layer.

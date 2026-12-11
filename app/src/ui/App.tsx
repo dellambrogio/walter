@@ -64,6 +64,8 @@ import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/pr
 import { useOpenPlan } from './trip/openPlan'
 import { CentrePanel } from './centres/CentrePanel'
 import { fetchXcCentres, type XcCentre } from '../data_providers/myswitzerland/api'
+import { useKeyboardInset, useWakeLock } from './shared/phone'
+import { isPhone } from './shared/platform'
 import './App.css'
 
 // The selected stage, the whole route, the filters, the map view and the layers live in the URL hash
@@ -124,6 +126,7 @@ function App() {
     observer.observe(dock)
     return () => observer.disconnect()
   }, [])
+  useKeyboardInset() // a phone's keyboard: the results sheet rises above it
   const [layers, setLayers] = useState<LayerChoice>(() => {
     const choice = readLayers(LINK) ?? loadLayers(preset.id) ?? { ...DEFAULT_LAYERS, base: preset.baseMap ?? DEFAULT_LAYERS.base, overlays: withPresetOverlays(preset, DEFAULT_LAYERS.overlays) }
     return { ...choice, overlays: fitToPreset(preset, [], choice.overlays).overlays }
@@ -908,6 +911,9 @@ function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [close, mode])
+
+  // On a phone, the screen stays on while a stage, a trail or a saved hike is open: to follow it on the trail
+  useWakeLock(isPhone() && !!(selected || trailId || (draft && draft.id !== null && !editing)))
 
   return (
     <>

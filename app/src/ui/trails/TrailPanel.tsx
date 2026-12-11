@@ -16,8 +16,8 @@ import { WindSection } from './WindSection'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
-import { DrawerTab } from '../shared/Drawer'
-import { useDrawer } from '../shared/useDrawer'
+import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
 
 type Props = {
   trail: TrailDetail | null
@@ -37,11 +37,16 @@ type Props = {
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
 export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, dock }: Props) {
-  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
-  const [drawer, setDrawer] = useDrawer(trail?.id)
+  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(trail?.id)
   return (
     <>
-      <aside className={`panel trail-panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
+      <aside className={`panel trail-panel ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="trail"
+          summary={trail && (
+            <SheetSummary swatch={TRAIL_COLOR[trail.kind]} title={trail.name}
+              line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')} />
+          )} />
         {/* The toolbar: stays at the top while the rest scrolls; the trail's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Trail">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">
@@ -52,7 +57,6 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
         {!trail && loading && <p className="muted">Loading…</p>}
         {trail && <Details trail={trail} originName={originName} wxDay={wxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
       </aside>
-      <DrawerTab open={drawer} onToggle={setDrawer} what="trail" />
       {trail && dock && (
         <ModeBar mode="navigation" label="Trail actions">
           <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />

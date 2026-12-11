@@ -17,8 +17,8 @@ import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerla
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
-import { DrawerTab } from '../shared/Drawer'
-import { useDrawer } from '../shared/useDrawer'
+import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
 
 type Props = {
   stage: StageDetail | null
@@ -45,11 +45,16 @@ type Props = {
 }
 
 export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock }: Props) {
-  // Phone: a drawer at the right edge, closed when it opens (ui/shared/Drawer.tsx)
-  const [drawer, setDrawer] = useDrawer(stage?.id)
+  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(stage?.id)
   return (
     <>
-      <aside className={`panel drawer${drawer ? ' open' : ''}`} aria-live="polite">
+      <aside className={`panel ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="stage"
+          summary={stage && (
+            <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
+              line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`} />
+          )} />
         {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Stage">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">
@@ -60,7 +65,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
         {!stage && loading && <p className="muted">Loading…</p>}
         {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
       </aside>
-      <DrawerTab open={drawer} onToggle={setDrawer} what="stage" />
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
           <StarButton on={favourite} onChange={onFavourite} />

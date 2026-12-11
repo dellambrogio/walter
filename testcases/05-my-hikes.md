@@ -154,7 +154,7 @@ again", instead of waiting.
 
 **Expected:** looking at a saved hike, the panel's toolbar is a thin strip with just its ×, and the hike's actions
 (the pencil, Preview, export GPX, share, delete) are in the mini dock above the layer dock (on a phone too, the
-details a drawer at the right edge). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
+details a bottom sheet above it, PH-05). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
 as the panel scrolls. While
 drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone too), not in
 the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row and puts the day in the calendar chosen in

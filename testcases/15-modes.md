@@ -13,7 +13,7 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 **Expected:** no bar for the webcam or Look at. With the stage open, a bar above the dock: star, share, clone,
 Preview (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
-bar is above the dock too, the stage's details a closed drawer at the right edge (PH-05), nothing covered. Drawing or previewing, the mode's own bar
+bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
 ### MD-02 Edit's bar
@@ -82,10 +82,10 @@ in Edit) and previews it.
 **Needs:** a phone, or the browser's device mode at 360 × 740.
 1. Draw a new hike; then open a stage and Preview it.
 
-**Expected:** drawing: the bar above the dock, the hike's details a closed drawer (opened from the tab, they stop
+**Expected:** drawing: the bar above the dock, the hike's details its summary card (dragged up, they stop
 just above the bar). Preview: in 2D (no terrain, looking straight down, the map turning with the
 route) and only the hike, from its planned start with lunch on the way (no trains, buses, walks to the stops or
-waits: the clock starts when the hike does), the details and their tab step aside, the bar above the dock, the scrubber on its own
+waits: the clock starts when the hike does), the details step aside, the bar above the dock, the scrubber on its own
 row, the zoom buttons above the bar; leaving brings the tab back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
 
 ### MD-10 Reduced motion

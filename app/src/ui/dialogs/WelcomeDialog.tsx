@@ -41,33 +41,36 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
             ×
           </button>
         </header>
-        <p>
-          Hikes in Switzerland on a map: SchweizMobil's stages, the weather, and the public transport there and
-          back. A few settings first, all optional.
-        </p>
+        {/* the middle scrolls on a short screen (a phone, landscape): the title and Skip / Done stay in view */}
+        <div className="welcome-body">
+          <p>
+            Hikes in Switzerland on a map: SchweizMobil's stages, the weather, and the public transport there and
+            back. A few settings first, all optional.
+          </p>
 
-        <section className="settings-section">
-          <h3>Where you leave from</h3>
-          <StationField origin={origin} onOrigin={choose} />
-          {origin && <DepartureField origin={origin} onOrigin={choose} />}
-          <p className="settings-hint">For the distance to each hike and the connections there and back.</p>
-        </section>
+          <section className="settings-section">
+            <h3>Where you leave from</h3>
+            <StationField origin={origin} onOrigin={choose} />
+            {origin && <DepartureField origin={origin} onOrigin={choose} />}
+            <p className="settings-hint">For the distance to each hike and the connections there and back.</p>
+          </section>
 
-        <section className="settings-section">
-          <h3>Your hiking day</h3>
-          <WeekdayField
-            id="welcome-weekday"
-            value={weekday}
-            onChange={(day) => {
-              setWeekday(day)
-              onWeekday(day)
-            }}
-          />
-          <LunchField id="welcome-lunch" value={lunch} onChange={setLunch} />
-          <p className="settings-hint">With a weekday, the weather and the plans are for the next one.</p>
-        </section>
+          <section className="settings-section">
+            <h3>Your hiking day</h3>
+            <WeekdayField
+              id="welcome-weekday"
+              value={weekday}
+              onChange={(day) => {
+                setWeekday(day)
+                onWeekday(day)
+              }}
+            />
+            <LunchField id="welcome-lunch" value={lunch} onChange={setLunch} />
+            <p className="settings-hint">With a weekday, the weather and the plans are for the next one.</p>
+          </section>
 
-        <p className="settings-hint welcome-later">Kept in this browser only. Change them any time in ☰ → Settings.</p>
+          <p className="settings-hint welcome-later">Kept in this browser only. Change them any time in ☰ → Settings.</p>
+        </div>
         <div className="welcome-actions">
           <button onClick={onClose}>Skip</button>
           <button className="primary" onClick={onClose}>

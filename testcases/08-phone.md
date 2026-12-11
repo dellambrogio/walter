@@ -5,8 +5,10 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 ### PH-01 Layout
 1. Open the site.
 
-**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and drawer); the dock
-spans the width with all icons visible at 360 px; navigation and scale bar sit above the dock; the page never
+**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); the dock
+spans the width with all icons visible at 360 px; one row above the dock: the preset switch on the left, the compass and 3D
+side by side on the right, the scale bar beside them (with a stage open, the mini dock between them, the scale bar
+above its card); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
@@ -15,30 +17,34 @@ scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 **Expected:** iOS doesn't zoom the page in; the key reads Search and puts the keyboard away, showing the results.
 
 ### PH-03 Pick from the list
-1. Tap a result.
+1. Tap the search box and type; tap a result.
 
-**Expected:** the list and keyboard close; the map shows the stage below the chips and above the docks, its mini
-dock (star, share, clone, Preview) above the layer dock; the details stay closed, a tab (‹) at the middle of the
-right edge.
+**Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the chips and
+the list. A tap on a result closes the list and the keyboard; the map flies to the stage, below the chips and above
+its summary card. The card (the route's name and stage, km · time · ascent · from → to, a ×) sits above the mini
+dock (star, share, clone, Preview), the mini dock above the layer dock.
 
 ### PH-04 Pick on the map
 1. Tap a stage line.
 
-**Expected:** the map zooms to the stage, the details closed (the tab at the right edge); no hover tooltip stays
-stuck.
+**Expected:** the map zooms to the stage, its summary card above the mini dock; no hover tooltip stays stuck.
 
-### PH-05 The details drawer
+### PH-05 The details sheet
 Regression: on a real phone (not a narrow desktop window) the closed drawer, off the right edge, made the browser
 zoom the page out: the mini dock was placed above the top of the screen and the drawer opened 32 px tall, the map
 showing where its details should be. Run it on a phone, or device mode with touch.
-1. Open a stage; tap the tab at the middle of the right edge; tap it again.
-2. Open it, then pick another stage.
-3. Do the same with a ski trail, a cross-country centre and a saved hike.
+1. Open a stage; tap its summary card; tap the grip at the top; tap it again.
+2. Drag the grip up to the top, then down to the bottom; drag it half way up.
+3. At half, tap the map. Then open it again and pick another stage.
+4. Do the same with a ski trail, a cross-country centre and a saved hike.
 
-**Expected:** the details slide in from the right (most of the width, from the top to just above the mini dock),
-the tab riding on their left edge, its arrow turned (›); the tab slides them out again. Another stage (trail,
-centre, hike) opens with the details closed. The layer dock and the mini dock stay in view with the details out or
-in; the panel's × closes the stage, the drawer and its tab with it. With reduced motion it opens without sliding.
+**Expected:** the card opens the details to half the screen, the grip to the full height (just below the top),
+then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
+The details scroll inside the sheet, the grip and × stay at its top. The preset switch, the mini dock, the
+compass and 3D stay in their row under the sheet; the scale bar rides above the card and the half, hidden at the
+full height. A tap on the map lowers it to the card; another
+stage (trail, centre, hike) opens as its card. The layer dock and the mini dock stay in view at any height; the ×
+closes the stage, the sheet with it. With reduced motion the heights change without sliding.
 
 ### PH-06 Back gesture
 1. Open a stage, use the phone's back gesture or button.
@@ -61,15 +67,16 @@ in; the panel's × closes the stage, the drawer and its tab with it. With reduce
 3. Drag a point with a finger.
 4. Tap a point.
 
-**Expected:** Edit's bar above the dock, the hike's details closed (the tab at the right edge); opened, the hint says "Tap the map to add points … tap
+**Expected:** Edit's bar above the dock, as wide as its tools, between the preset switch and the compass and 3D
+(no overlap at 360 px), the hike's summary card above it ("Tap the map to add points"); opened, the hint says "Tap the map to add points … tap
 it to remove it."; the point follows the finger and the map doesn't pan under it; a tap removes the point;
 working on the map puts the keyboard away.
 
 ### PH-10 Look at a hike
 1. Save the hike, or open one from the list.
 
-**Expected:** the details closed, the hike's mini dock (pencil, Preview, export, share, delete) above the dock;
-the pencil starts Edit, the details closed again.
+**Expected:** the hike's summary card (name, km · time · ascent), its mini dock (pencil, Preview, export, share,
+delete) above the dock; the pencil starts Edit, the details back to the card.
 
 ### PH-11 Settings on a phone
 1. Open Settings, search a station.
@@ -82,8 +89,8 @@ to hit.
 
 **Expected:** it opens full screen without browser bars, with the light or dark background.
 
-### PH-13 Markers stay under the drawer
-1. Draw a hike with two points (PH-09) and open its details (the tab).
+### PH-13 Markers stay under the sheet
+1. Draw a hike with two points (PH-09) and drag its details to half the screen.
 2. Pan the map so a point, the start's green ▶ or the end's flag, slides under the details.
 
 **Expected:** the details cover the point; no marker (waypoint, stop pin, stage end) is drawn over them, the
@@ -96,3 +103,38 @@ dock or the buttons.
 
 **Expected:** each opens its panel (the webcam's panorama, the place, the centre, the trail) with no tooltip left
 over it on the map.
+
+### PH-15 The filter chips fade
+1. Look at the filter chips' row; scroll it sideways to the end, then back.
+
+**Expected:** the row fades out at the right edge while there are more chips beyond it, at the left edge once
+scrolled; no fade at an end with nothing past it. A chip's popover opens whole, not faded.
+
+### PH-16 Results as a sheet
+1. Tap **Walter** (☰) to show the results without typing.
+2. Drag the list's grip up, then down past its bottom.
+
+**Expected:** the results are a sheet above the dock at half the screen, the map in view above them ("Map area
+only" counts what's in view); dragged up, they fill the screen to just below the top; dragged down, they go (☰
+shows them again). With a stage open, its card steps aside while the results are shown and comes back after.
+
+### PH-17 The welcome on a phone
+**Needs:** a first visit (a private window).
+1. Open the site in portrait, then turn the phone to landscape.
+
+**Expected:** the welcome fits the screen; its middle scrolls, the title and its ×, Skip and Done stay in view
+either way up.
+
+### PH-18 The screen stays on
+**Needs:** a phone with the screen set to go off after 30 s.
+1. Open a stage and leave the phone untouched for a minute; then close it and wait again.
+2. Open a saved hike, switch to another app and back, and wait.
+
+**Expected:** with a stage (a trail, a saved hike) open the screen stays on, after coming back too; closed, it goes
+off as usual. Drawing a hike doesn't keep it on.
+
+### PH-19 The weather's days
+1. Open a stage with a hiking day set late in the week (the calendar).
+
+**Expected:** in the details, the weather shows 5 days, scrolling sideways to the other 2 (fading at the edge with
+more); the hiking day is scrolled into view and highlighted.

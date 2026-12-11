@@ -1,0 +1,125 @@
+// Phone: a detail panel (a stage, a trail, a hike, a centre) and the search results are a bottom sheet above the
+// dock (App.css .sheet). A detail panel opens as a peek, its summary card (name, km · time · ascent) so the map
+// shows what was picked; its head is dragged (or tapped) up to half the screen and to the full height, and down
+// again. The results open at half and go away dragged down. On a wider screen the head is hidden and the panel is
+// as before.
+
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+
+import type { Snap } from './useSheet'
+
+type Props = {
+  snap: Snap
+  onSnap: (snap: Snap) => void
+  snaps?: Snap[] // the heights it stops at, lowest first
+  onDismiss?: () => void // dragged down below its lowest height: it goes (the results)
+  summary?: ReactNode // shown in the peek: the card's name and line
+  onClose?: () => void // its × (the panel's own × is hidden on a phone)
+  closeLabel?: string
+  what: string // "stage", "results"…, for the grip's label
+}
+
+const MOVED = 6 // px: less is a tap
+
+/** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the ×. Hidden on a wider screen. */
+export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', what }: Props) {
+  const ref = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
+  const peeks = snaps.includes('peek')
+
+  // The peek's height, for the panel and for what floats above it (the map's buttons, the fog note): the head's own
+  useLayoutEffect(() => {
+    const head = ref.current
+    if (!head || !peeks) return
+    const root = document.documentElement
+    const set = () => head.offsetHeight > 0 && root.style.setProperty('--sheet-peek', `${head.offsetHeight}px`)
+    set()
+    const watch = new ResizeObserver(set)
+    watch.observe(head)
+    return () => {
+      watch.disconnect()
+      root.style.removeProperty('--sheet-peek')
+    }
+  }, [peeks, snap])
+
+  const panel = () => ref.current?.parentElement ?? null
+  /** Each snap's height in px, as App.css gives them */
+  const heights = (el: HTMLElement): Record<Snap, number> => {
+    const full = parseFloat(getComputedStyle(el).maxHeight) || window.innerHeight * 0.8
+    return { peek: ref.current?.offsetHeight ?? 80, half: full * 0.5, full }
+  }
+  const next = () => snaps[(snaps.indexOf(snap) + 1) % snaps.length]
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const el = panel()
+    if (!el || (e.target as HTMLElement).closest('.sheet-close, a, input, select')) return
+    drag.current = { y: e.clientY, h: el.getBoundingClientRect().height, moved: false }
+  }
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    const el = panel()
+    if (!d || !el) return
+    const dy = e.clientY - d.y
+    if (!d.moved && Math.abs(dy) < MOVED) return
+    if (!d.moved) ref.current?.setPointerCapture(e.pointerId) // only once it's a drag: a tap's click stays the button's
+    d.moved = true
+    el.classList.add('sheet-dragging')
+    el.style.height = `${Math.max(24, Math.min(heights(el).full, d.h - dy))}px`
+  }
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current
+    const el = panel()
+    drag.current = null
+    if (!d || !el) return
+    if (!d.moved) return // a tap: the grip's or the summary's click
+    const h = el.getBoundingClientRect().height
+    el.classList.remove('sheet-dragging')
+    el.style.height = ''
+    const at = heights(el)
+    const lowest = at[snaps[0]]
+    if (onDismiss && h < lowest * 0.7) return onDismiss()
+    // the nearest, nudged the way it was flung
+    const flung = e.clientY - d.y
+    const target = h + (flung < 0 ? 40 : -40)
+    onSnap(snaps.reduce((best, s) => (Math.abs(at[s] - target) < Math.abs(at[best] - target) ? s : best), snaps[0]))
+    // the click that ends a drag isn't a tap
+    const stop = (ev: Event) => ev.stopPropagation()
+    window.addEventListener('click', stop, { capture: true, once: true })
+    setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 0)
+  }
+
+  const up = snap !== snaps[snaps.length - 1]
+  const gripLabel = up ? `Show more of the ${what}` : `Show less of the ${what}`
+  return (
+    <div className="sheet-head" ref={ref} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+      <button type="button" className="sheet-grip" aria-label={gripLabel} title={gripLabel} aria-expanded={snap !== snaps[0]} onClick={() => onSnap(next())}>
+        <span aria-hidden="true" />
+      </button>
+      {summary && snap === 'peek' ? (
+        <button type="button" className="sheet-summary" onClick={() => onSnap('half')} aria-label={`Show the ${what}'s details`}>
+          {summary}
+        </button>
+      ) : (
+        <span className="sheet-fill" />
+      )}
+      {onClose && (
+        <button type="button" className="close sheet-close" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+          ×
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** A summary card's two lines: the name, then km · time · ascent */
+export function SheetSummary({ swatch, title, line }: { swatch?: string; title: ReactNode; line: ReactNode }) {
+  return (
+    <>
+      <span className="sheet-title">
+        {swatch && <span className="swatch" style={{ background: swatch }} />}
+        {title}
+      </span>
+      {line && <span className="sheet-line">{line}</span>}
+    </>
+  )
+}

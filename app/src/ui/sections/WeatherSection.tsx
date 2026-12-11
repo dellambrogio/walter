@@ -1,14 +1,25 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { StageWeather } from '../../data_providers/meteoswiss/api'
 import { Section } from './Section'
 import { icon, temp } from '../../data_providers/meteoswiss/weather'
 
 const DAYS = 7
 
-/** MeteoSwiss forecast for the next 7 days at the stage's nearest forecast point. */
+/** MeteoSwiss forecast for the next 7 days at the stage's nearest forecast point. On a phone the days scroll
+ *  sideways, 5 in view, the hiking day scrolled into it. */
 export function WeatherSection({ weather, dates, highlight }: { weather: StageWeather; dates: string[]; highlight: string }) {
+  const ref = useRef<HTMLOListElement>(null)
+  useLayoutEffect(() => {
+    const list = ref.current
+    const day = list?.querySelector<HTMLElement>('li.selected')
+    if (!list || !day || list.scrollWidth <= list.clientWidth) return
+    // the row only, not the panel (scrollIntoView would scroll that too)
+    const left = day.offsetLeft - list.offsetLeft
+    if (left < list.scrollLeft || left + day.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = left - (list.clientWidth - day.offsetWidth) / 2
+  }, [highlight])
   return (
     <Section className="weather" title="Weather">
-      <ol className="weather-days">
+      <ol className="weather-days" ref={ref}>
         {dates.slice(0, DAYS).map((date, i) => {
           const d = weather.days[i]
           const at = new Date(`${date}T12:00`)

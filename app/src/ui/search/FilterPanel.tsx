@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { SheetHead } from '../shared/Sheet'
+import { sheetClass, useSheet } from '../shared/useSheet'
+import { useScrollFade } from '../shared/useScrollFade'
 import { formatHours } from '../shared/format'
 import type { Grade, StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -47,9 +50,12 @@ type Props = {
 }
 
 export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists }: Props) {
-  const [visible, setVisible] = useState(false) // the results drawer
+  const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
+  useScrollFade(rowRef, lists)
+  // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
+  const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
     if (!chip) return
     const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
@@ -191,7 +197,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         )}
       </div>}
 
-      <div className={`sidebar-cards${visible ? ' shown' : ''}`} inert={!visible}>
+      <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
+        <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
       <section className="card results" aria-label="Results">
             {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
             {lists && <div className="results-head">
