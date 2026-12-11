@@ -580,6 +580,7 @@ span.stop-button { padding-left: 0; }
 .map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
 .map-controls .zoom button { border-radius: 0; box-shadow: none; }
 .map-controls .zoom button + button { border-top: 1px solid var(--border); }
+@media (pointer: coarse) { .map-controls .zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
 }
