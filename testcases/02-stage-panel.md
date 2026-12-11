@@ -142,15 +142,16 @@ app without German hands back to the browser. On a computer it opens the stage's
 ### SP-19 The toolbar and Add to calendar
 **Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
 1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to Photos.
-2. Right of the Plan's title, tap **Add to calendar**, then **Calendar file (.ics)**; open the file.
-3. Tap **Add to calendar** again, then **Google Calendar ↗**.
+2. Right of the Plan's title, tap **Add to calendar** (Google Calendar, the first time).
+3. In Settings, set Your calendar to **Apple**; tap **Add to calendar** again and open the file. Then **Outlook**.
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
-share, clone and Preview are in the mini dock above the layer dock (on a phone too, the details a drawer at the right edge). The calendar menu offers both; the file opens in the calendar app (on
-Android: Chrome's Open, then Calendar) and Google Calendar's add-event page (the Calendar app on Android) as one
-event from leaving the station to back there, the trips' legs and the hike in its notes; the menu closes on a tap
-outside or Escape, and Escape leaves the stage panel open. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
+share, clone and Preview are in the mini dock above the layer dock (on a phone too, the details a drawer at the right edge). Add to calendar goes straight to the calendar chosen in
+Settings, no menu (its tooltip names it): Google Calendar's add-event page in a new tab (the Calendar app on
+Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
+Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
+notes. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
 without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status
@@ -200,3 +201,14 @@ in Geneva than in the Engadin), not a fixed hour.
 walk after it solid; in the elevation profile that stretch is a thin dashed line with no fill, the walk filled as
 usual, the km axis unchanged. Diavolezza's cable car (the first ~3.5 km) and Luzern → Altdorf's boat (nearly all of
 it) the same. The plain stage and the Monte Generoso loop (it only crosses the rack railway) have nothing dashed.
+
+### SP-24 Open a stage from a steep 3D view (regression)
+**Needs:** a desktop window.
+1. Open `#lvl=local,regional,national&map=13.65/47.04076/8.90237/-13/73&base=aerial&3d=1&preset=summer` (3D,
+   tilted 73°, the sky showing at the top).
+2. Hover, then click, the orange regional route 55 / 29 line in the valley near the bottom (Pragelpass).
+3. Tilt the map to the maximum and click another stage line.
+
+**Expected:** hovering shows the stage's tooltip and a pointer; the click opens its panel (Pragelpass-Weg). Before
+the fix, nothing on the map could be clicked or hovered once the top of the screen showed sky (a MapLibre bug,
+patched in `app/vite.config.ts`).

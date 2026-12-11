@@ -83,6 +83,9 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   target (the last 20 runs, with the case text's hash so an edited case counts as new). If an agent hits the
   LLM's quota or rate limit, its verdict is `QUOTA` (not `FAIL` or `ERROR`), no new cases start, and it is not
   recorded in the history. `just qa-status` prints it: regressions, new, OK, skipped.
+- **Bugs**: a `FAIL` also goes into the private bug list, `.tmp/BUGS.md` (gitignored), as soon as it's in: one line
+  per case and target (`- QA DL-15 [desktop] …`, the day, the run's report and what differed), which replaces that
+  case's line from an earlier run. Delete the line once the bug is fixed.
 - **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a

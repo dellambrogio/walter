@@ -6,7 +6,8 @@ description: Run Walter's test cases (testcases/*.md) with AI agents, regression
 # QA: Walter's test cases, all or for a set time
 
 The runner is `tools/qa/run.mjs` (`just qa`, documented in `testcases/README.md`). Each case runs in its own
-headless `claude -p` agent driving its own headless Chrome; every result goes to `.test-runs/history.json`.
+headless `claude -p` agent driving its own headless Chrome; every result goes to `.test-runs/history.json`, and each FAIL to the bug list `.tmp/BUGS.md` (one line per
+case and target, `- QA <id> [<target>] …`, replacing that case's earlier line).
 
 ## "Run the tests" / "Run test(s) for <time>"
 

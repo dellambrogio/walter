@@ -4,6 +4,20 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Clicking the map in a steep 3D view works again:** tilted far enough to see the sky, stages, huts, webcams
+  and other map items couldn't be clicked or hovered.
+- **Snow depth shows straight away:** the snow-depth model's colours appeared only once a hiking day was picked;
+  now they show today's without one.
+- **Winter trail numbers:** a winding winter hiking or snowshoe trail (e.g. at the Jaunpass) shows its number again.
+- **Avalanches in Hiking too:** the avalanche bulletin is in Hiking's Weather & views, as it is in Winter hiking.
+- **Ski trail count:** in Cross-country skiing the list's count says "… of 469 trails", no longer counting the
+  sledge runs it doesn't show.
+- **Drawing a hike:** the length, time and climb no longer stay greyed out after the line is routed.
+- **Your saved hikes while drawing:** with My Hikes switched off, drawing or opening a hike shows your saved ones
+  again.
+
 ## 0.7.0 (10 Dec 2026)
 
 - **Preview the day:** a new button plays the whole day in 3D: the train there, the walk to the start, the hike with

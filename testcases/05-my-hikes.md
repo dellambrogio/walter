@@ -5,7 +5,7 @@
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it."
-The cursor over the map is a (+); "None saved yet." under **My Hikes** on a fresh browser.
+The cursor over the map is a (+).
 
 ### MH-02 Add points, line along the trails
 1. Click the map at two places on hiking trails a few km apart.
@@ -157,7 +157,8 @@ again", instead of waiting.
 details a drawer at the right edge). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
 as the panel scrolls. While
 drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone too), not in
-the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row, its menu giving the day as in SP-19, named after the hike.
+the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row and puts the day in the calendar chosen in
+Settings, as in SP-19, named after the hike.
 
 ### MH-23 Connections load when the hike opens (regression)
 **Needs:** a start station (e.g. Zürich HB).

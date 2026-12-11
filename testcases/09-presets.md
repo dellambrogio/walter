@@ -18,9 +18,9 @@ under **Your presets** with Edit, Copy and Delete, and in the preset switcher (b
 with a sun on violet, a copy of Winter hiking a snowflake on violet.
 
 ### MO-03 Name
-1. Edit a copy; clear its name; type `winter`; then `Ticino walks`.
+1. Edit a copy; clear its name; type `winter hiking`; then `Ticino walks`.
 
-**Expected:** empty: "A name is needed"; `winter`: "Another preset has this name" (the name isn't saved); `Ticino
+**Expected:** empty: "A name is needed"; `winter hiking`: "Another preset has this name" (case doesn't matter) (the name isn't saved); `Ticino
 walks` (spaces and all) is saved, in the list and the switcher.
 
 ### MO-04 Folders
@@ -121,26 +121,27 @@ step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy
 `preset=winter&base=…` opens on the link's base map.
 
 ### MO-16 The other sports
-1. In the preset switcher, pick **Cycling**, then **Snow sports**; in Snow sports turn on the sledge runs in its
-   folder Ski trails & sledge runs.
-2. Hover a ski trail and a sledge run; switch back to Hiking.
+1. In the preset switcher, pick **Cycling**, then **Cross-country skiing**.
+2. Hover a ski trail; switch back to Hiking.
 
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
 SchweizMobil's cycling routes, its folder Routes also holding the mountain bike and skating routes
-(geo.admin.ch tiles, © FEDRO / SchweizMobil); in Snow sports the cross-country ski trails (blue)
-and, once on, the sledge runs (brown, dashed) from OpenStreetMap, on the winter map; a line of a listed trail has no tip (a click
-opens its panel), one in no listed trail a tip with the name and grading ("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
+(geo.admin.ch tiles, © FEDRO / SchweizMobil); in Cross-country skiing the ski trails (blue) in its folder Ski trails, on the winter map, and no sledge runs (no
+built-in preset has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
+tip with the name and grading ("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather & views, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `preset=xcski` opens there;
-one with `preset=mtb` or `preset=skating` (from before the merge) opens Cycling, `preset=sledging` Snow sports.
+one with `preset=mtb` or `preset=skating` (from before the merge) opens Cycling, `preset=sledging` Cross-country skiing.
 
 ### MO-17 A custom preset from before the categories (migration 0.2.0)
 **Needs:** a browser that ran 0.1.0 with a custom preset copied from Hiking: in DevTools, set `walter.version` to
-`0.1.0` and give `walter.presets` a preset with a `services` folder (weather, lifts, huts) and a folder of your own.
+`0.1.0`, remove `walter.presets`, and give `walter.modes` (0.1.0's key) a preset with a `services` folder (weather,
+lifts, huts) and a folder of your own.
 1. Reload.
 
-**Expected:** About says 0.2.0; the preset keeps its name, icon and everything it had on, but its folders are the
-categories' (Weather & views, Getting there, Accommodation…, in the built-in order), its own folder and the
-Services folder gone. `walter.version` is now `0.2.0`; a second reload changes nothing.
+**Expected:** the preset keeps its name, icon and everything it had on, but its folders are the categories' (Weather
+& views, Getting there, Accommodation…, in the built-in order), its own folder and the Services folder gone (0.2.0);
+it is now under `walter.presets` and `walter.modes` is gone (0.6.0). `walter.version` and About say the current
+version; a second reload changes nothing.
 
 ### MO-18 No hike filters where no hikes are listed (regression)
 1. Switch to Cycling; open the results (☰ Walter).

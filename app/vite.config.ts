@@ -58,6 +58,25 @@ function localData(): Plugin {
   }
 }
 
+/**
+ * MapLibre bug (6.21 and 6.22): queryRenderedFeatures widens its hit area by maxPitchScaleFactor, worked
+ * out from the screen's top-left corner. Tilted far enough that the corner is in the sky (about 72° and more), the
+ * factor comes out negative and every query finds nothing: no stage, webcam, hut or hike could be clicked. The
+ * corner is then past the horizon, so infinitely far: a large factor is the honest value. It only widens the
+ * candidates; the exact hit test decides. Fails the build if a new MapLibre no longer has the code to patch.
+ */
+const PITCH_FACTOR = /(maxPitchScaleFactor\((\w+)\)\{if\(!\2\.pixelMatrixInverse\)return 1;[^}]*?return )([^;}]+\/\2\.cameraToCenterDistance)\}/
+function maplibrePitchFix(): Plugin {
+  return {
+    name: 'walter-maplibre-pitch-fix',
+    transform(code, id) {
+      if (!/maplibre-gl\/dist\/maplibre-gl(-dev)?\.mjs$/.test(id.split('?')[0])) return
+      if (!PITCH_FACTOR.test(code)) throw new Error('maplibrePitchFix: maxPitchScaleFactor not found in MapLibre; check whether the bug is fixed and drop the plugin')
+      return { code: code.replace(PITCH_FACTOR, (_, head, _cam, expr) => `${head}(f=>f>0&&f<50?f:50)(${expr})}`), map: null }
+    },
+  }
+}
+
 // The opentransportdata.swiss key for the trip tracks (data_providers/sbb/ojp.ts): from the environment (the
 // deploy workflow's secret) or .secrets/ locally. The browser calls the API with it, so it ends up in the site.
 const OJP_SECRET = resolve(import.meta.dirname, '../.secrets/opentransportdata.swiss')
@@ -82,6 +101,7 @@ export default defineConfig({
     __BUILD_COMMIT__: JSON.stringify(commit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
-  plugins: [react(), localData()],
+  plugins: [react(), localData(), maplibrePitchFix()],
+  optimizeDeps: { exclude: ['maplibre-gl'] }, // served as is (it's ESM), so maplibrePitchFix reaches it in dev too
   server: { host: true },
 })

@@ -14,6 +14,8 @@
 // Out of quota: if an agent hits the LLM's quota/rate limit, its verdict is QUOTA (not FAIL or ERROR), no new
 //   cases start, and it is not written to history.json.
 // Every result goes to .test-runs/history.json (per case and target) as soon as it's in; `status` prints it.
+// A FAIL also goes into the private bug list, .tmp/BUGS.md, as soon as it's in: one line per case and target
+//   ("- QA SF-01 [desktop] …", with what differed and the run's report), replacing that case's line from before.
 //
 // name: a case id (SF-01), an area prefix (SF), or words of a title; none runs them all.
 // QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
@@ -25,7 +27,7 @@ import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isQuotaError, parseAgentOutput } from './verdict.mjs'
 
@@ -46,7 +48,8 @@ if (EFFORT && !['none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(EFFORT
 const AGENT_LABEL = EFFORT ? `${AGENT}/${EFFORT}` : AGENT
 
 const TARGETS = {
-  desktop: { viewport: '1280x800', about: 'a desktop browser, window 1280 × 800, mouse and keyboard' },
+  // headless Chrome says (hover: none) and no fine pointer, so the app took a desktop for a touch screen: told a mouse
+  desktop: { viewport: '1280x800', about: 'a desktop browser, window 1280 × 800, mouse and keyboard', chromeArgs: ['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'] },
   mobile: { viewport: '360x740', about: 'a phone: 360 × 740 portrait, touch (emulate a mobile device with touch if your tools allow; else use the narrow window)' },
 }
 
@@ -130,6 +133,18 @@ function record(c, t, r) {
 }
 
 const DEFAULT_SECONDS = 240 // a case's guess when it has never run
+// The private bug list (.tmp/ is gitignored): a failed case's line, in place of the one an earlier run left
+const BUGS = join(ROOT, '.tmp', 'BUGS.md')
+function recordBug(c, t, r, outDir) {
+  const tag = `- QA ${c.id} [${t}] `
+  const what = (r.note || 'failed, see the report').replace(/\s+/g, ' ').trim()
+  const line = `${tag}${c.title} (${new Date().toISOString().slice(0, 10)}, \`${relative(ROOT, outDir)}/report.md\`): ${what}`
+  const lines = (existsSync(BUGS) ? readFileSync(BUGS, 'utf8') : '# Bugs\n').trimEnd().split('\n').filter((l) => !l.startsWith(tag))
+  if (lines.length === 1) lines.push('') // a blank line under the title
+  mkdirSync(dirname(BUGS), { recursive: true })
+  writeFileSync(BUGS, `${[...lines, line].join('\n')}\n`)
+}
+
 const isRegression = (v) => v === 'FAIL' || v === 'ERROR'
 
 /** Why a case goes where it does: rank (lower first), then a sort time, and the reason in words */
@@ -235,7 +250,7 @@ process.stdout.on('error', () => process.kill(process.pid, 'SIGTERM'))
 /** Runs one agent; resolves to { verdict, note, text, seconds }; STOPPED at the time limit, QUOTA if out of quota */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
-  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`]
+  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`, ...(TARGETS[t].chromeArgs ?? []).map((a) => `--chrome-arg=${a}`)]
   const mcpConfig = JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'npx', args: mcpArgs } } })
   let cmd, cmdArgs
   if (AGENT === 'agy') {
@@ -313,6 +328,8 @@ async function main() {
   console.log(
     `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT_LABEL}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}\n`,
   )
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+  const outDir = join(ROOT, '.test-runs', `${stamp}-${target}`)
   const results = []
   const waiting = [...jobs]
   let quotaStopped = null // set when an agent hits LLM quota; no new cases start after
@@ -333,6 +350,7 @@ async function main() {
       }
       results.push({ ...job, ...r })
       if (r.verdict !== 'STOPPED' && r.verdict !== 'QUOTA') record(job.c, job.t, r)
+      if (r.verdict === 'FAIL') recordBug(job.c, job.t, r, outDir)
       console.log(`${r.verdict.padEnd(7)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s)`)
     }
   }
@@ -350,8 +368,6 @@ async function main() {
     `${tally('QUOTA') ? `, ${tally('QUOTA')} out of quota` : ''}` +
     `${tally('STOPPED') ? `, ${tally('STOPPED')} stopped at the time limit` : ''}${waiting.length ? `, ${waiting.length} not run` : ''}` +
     (budget ? ` (${span((Date.now() - started) / 1000)} of ${span(budget)})` : '')
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
-  const outDir = join(ROOT, '.test-runs', `${stamp}-${target}`)
   mkdirSync(outDir, { recursive: true })
   const title = `QA run ${stamp} (${targets.join(', ')}, ${AGENT_LABEL}${name ? `, "${name}"` : ''})`
   const report = join(outDir, 'report.md')

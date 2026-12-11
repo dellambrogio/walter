@@ -86,8 +86,10 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
   const close = useCallback(() => setSelected(null), [])
   const current = detail && detail.id === selected?.id ? detail : null
 
+  // The trails of the kinds shown (a preset with ski trails only leaves the sledge runs out): the list's "of" count
+  const shownTotal = useMemo(() => rows?.filter((r) => kindsKey.split(',').includes(r.kind)).length ?? 0, [rows, kindsKey])
   // The map: the filters' trails at full strength (a trail hovered in the list alone), the open one outlined
-  const filtering = !!results && results.length !== rows?.filter((r) => kindsKey.split(',').includes(r.kind)).length
+  const filtering = !!results && results.length !== shownTotal
   const kept = useMemo(() => (hovered ? [hovered] : filtering && results ? results.map((r) => r.id) : null), [hovered, filtering, results])
   const map: MapTrails = useMemo(
     () => ({ rows: byId, kept: on ? kept : null, alone: on && !!hovered, outline: on ? current : null, onTrail: (id: string) => open(id, matchMedia('(max-width: 720px), (max-height: 500px)').matches) }),
@@ -97,7 +99,7 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
   return {
     rows,
     winds, // each ski trail's wind over the hiking day; null: no forecast for it
-    total: rows?.length ?? 0,
+    total: shownTotal,
     loadError,
     filters,
     setFilters,

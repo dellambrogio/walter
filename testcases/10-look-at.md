@@ -23,8 +23,8 @@ the view opens.
 1. Start Look at, place the first point, press Escape.
 2. Start it again, then **Cancel**. Start it again, then **Draw new hike**.
 
-**Expected:** each time the bar and markers go and the map is as it was; Draw new hike leaves Look at (and Look at
-leaves drawing).
+**Expected:** each time the bar and markers go and the map is as it was; Draw new hike leaves Look at. While drawing,
+the dock's Look at is greyed out and does nothing (Edit mode, MD-02): leave drawing first.
 
 ### LA-04 The view from Niesen
 Needs: a window in landscape (wider than tall).

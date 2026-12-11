@@ -70,3 +70,10 @@ chips and list again, its filters as left.
 
 **Expected:** nothing found for either (a closed sledge run and the Engadin marathon's old course before 2021); no
 sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.
+
+### WT-09 The count leaves out the kind not shown (regression)
+1. In Cross-country skiing, open the results list; untick Map area only.
+2. Tap **Lit**; then **Clear**.
+
+**Expected:** the count is "469 of 469 trails" (about 470), then "… of 469 trails" with Lit: the total counts the
+ski trails only, not the sledge runs the preset doesn't show (it said "… of 580 trails").

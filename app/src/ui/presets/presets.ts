@@ -113,7 +113,7 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 
 const SUMMER_DOCK = categoryDock([
   'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
-  'weather', 'fog', 'snow', 'webcams', 'look-at', 'stops', 'lifts', 'carsharing', 'bikerental',
+  'weather', 'fog', 'snow', 'avalanches', 'webcams', 'look-at', 'stops', 'lifts', 'carsharing', 'bikerental',
   'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 

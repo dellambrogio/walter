@@ -137,6 +137,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
         'text-rotation-alignment': 'viewport',
         'text-pitch-alignment': 'viewport',
         'text-padding': 6,
+        'text-max-angle': 180, // upright boxes, not bent along the line: a winding (winter) trail keeps its number
         'icon-text-fit': 'both',
         'icon-text-fit-padding': [2, 4, 2, 4],
         'icon-rotation-alignment': 'viewport',

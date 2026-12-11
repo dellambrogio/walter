@@ -453,7 +453,7 @@ function App() {
   // The sun where the route is while previewing (R12), else over the middle of Switzerland
   const sunAt = preview ? { lon: preview.centre[0], lat: preview.centre[1] } : SWISS_MIDDLE
   const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lightDay, lightTime, sunAt.lat, sunAt.lon])
-  const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay) : null
+  const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
   const snowWanted = showSnow && !isOpen('snow', filters.snow) && snowShown ? snowShown : null
   useEffect(() => {
     if (!snowWanted || !snowIndex) return
@@ -496,6 +496,7 @@ function App() {
         snappedKey.current = JSON.stringify(route.waypoints)
         setDraftRoute(route)
         setPlanError(null)
+        setRouting(false) // here: the new waypoints below re-run this effect, aborting it before .finally()
         setDraft((d) => d && { ...d, waypoints: route.waypoints }) // markers move onto the trails
       })
       .catch((e: Error) => e.name !== 'AbortError' && setPlanError(e.message))
@@ -920,7 +921,7 @@ function App() {
         carSharing={carSharing}
         webcams={webcams}
         snow={snow}
-        snowModel={{ index: snowIndex ?? null, day: snowIndex ? snowDay(snowIndex, filters.wxDay) : null }}
+        snowModel={{ index: snowIndex ?? null, day: snowShown }}
         huts={huts}
         places={places}
         sports={sports}

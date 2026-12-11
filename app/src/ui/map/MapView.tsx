@@ -294,7 +294,6 @@ export function MapView(props: Props) {
     for (const b of BASE_MAPS) if (b.tiles) show(`base-${b.id}`, b.id === base.id)
     showTileOverlays(map, layers.overlays)
     setCanopy(map, layers.overlays.includes('vegetation'))
-    showMyHikes(map, layers.overlays.includes('my-hikes'))
 
     // With relief: the relief goes under the base map, and the base map is half transparent over it
     const relief = layers.overlays.includes(RELIEF)
@@ -348,7 +347,9 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) setMyHikes(map, myHikes, editingId)
+    if (!map || !ready) return
+    setMyHikes(map, myHikes, editingId)
+    showMyHikes(map, myHikes !== null) // App passes them while the overlay is on or a hike is drawn or open
   }, [myHikes, editingId, ready])
 
   // The hike being drawn: its line, and a draggable marker per waypoint (Alt+click one to remove it)
