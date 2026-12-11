@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.1 (11 Dec 2026)
 
 - **Clicking the map in a steep 3D view works again:** tilted far enough to see the sky, stages, huts, webcams
   and other map items couldn't be clicked or hovered.
