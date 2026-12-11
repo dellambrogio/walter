@@ -113,3 +113,25 @@ def test_places_each_host_once(tmp_path: Path) -> None:
         ("lift", "lift:l1", "https://www.example.ch/lift", 8.1),
         ("hotel", "hotel:Hotel B", "https://hotel-b.example.ch", 9),
     ]
+
+
+def test_places_from_a_plain_list(tmp_path: Path) -> None:
+    centres = [
+        {
+            "id": "c1",
+            "name": "Centre nordique",
+            "point": [6.46, 46.83],
+            "website": "https://tourisme.example.ch",
+        },
+        {"id": "c2", "name": "No site", "point": [8.8, 46.5]},
+    ]
+    (tmp_path / "xc_centres.json").write_text(json.dumps(centres))
+    (site,) = sources.places(tmp_path)
+    assert site == {
+        "kind": "xc-centre",
+        "ref": "xc-centre:c1",
+        "name": "Centre nordique",
+        "url": "https://tourisme.example.ch",
+        "lon": 6.46,
+        "lat": 46.83,
+    }

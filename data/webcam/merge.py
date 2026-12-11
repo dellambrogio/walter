@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from shapely.geometry.base import BaseGeometry
 
 NEAR = 150.0  # m
-SOURCE_ORDER = ("osm", "manual", "sites", "schweizmobil")  # whose place and name win
+SOURCE_ORDER = ("osm", "manual", "networks", "sites", "schweizmobil")  # whose place and name win
 WORD = re.compile(r"[a-z0-9]{4,}")
 # words every webcam's name may have: no sign of the same camera
 COMMON = frozenset(

@@ -1,7 +1,7 @@
 # Webcams (crawled)
 
 Webcams beyond MeteoSwiss's: hotels', huts', lifts' and tourist offices' cameras, found by crawling their sites,
-OpenStreetMap and SchweizMobil's route links (`data/webcam/`, `just webcams`, run by hand, not by the deploy).
+OpenStreetMap, SchweizMobil's route links and the foto-webcam.eu and Panomax networks' lists (`data/webcam/`, `just webcams`, run by hand, not by the deploy).
 
 **Source:** the static bundle's `webcams.geojson`, written by the crawl (kept when `export_static.py` rebuilds the
 bundle, as the fog). Only cameras the app can use, one per page and per place: a live image (renewed, the same

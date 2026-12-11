@@ -125,3 +125,14 @@ def test_no_answer(tmp_path: Path) -> None:
 def test_by_host_keeps_order(site: str) -> None:
     items = ["http://a.invalid/1", "http://b.invalid/1", "http://a.invalid/2"]
     assert fetch.by_host(items, lambda u: u, lambda u: u[-3:]) == ["d/1", "d/1", "d/2"]
+
+
+def test_unzipped() -> None:
+    import gzip
+    import zlib
+
+    body = b'{"instances": {}}'
+    assert fetch.unzipped(gzip.compress(body), "gzip") == body
+    assert fetch.unzipped(zlib.compress(body), "deflate") == body
+    assert fetch.unzipped(body, "") == body
+    assert fetch.unzipped(b"not gzip", "gzip") == b""

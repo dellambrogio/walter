@@ -23,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+import zlib
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -64,6 +65,19 @@ class Response(TypedDict):
     error: str | None  # "robots", "redirects", or the exception's text
     fetched: float  # epoch seconds
     from_cache: bool
+
+
+def unzipped(raw: bytes, encoding: str) -> bytes:
+    """A body some servers gzip though it wasn't asked for (api.panomax.com), as sent otherwise: at most
+    MAX_TEXT bytes; one cut short or broken gives what could be read."""
+    encoding = encoding.strip().lower()
+    if encoding not in ("gzip", "x-gzip", "deflate"):
+        return raw
+    z = zlib.decompressobj(zlib.MAX_WBITS | 32)  # gzip or zlib, by the header
+    try:
+        return z.decompress(raw, MAX_TEXT)
+    except zlib.error:
+        return raw if encoding == "deflate" else b""
 
 
 def host_of(url: str) -> str:
@@ -190,7 +204,7 @@ class Fetcher:
                     if body and ctype.startswith("image/"):
                         r["image"] = image_info(resp.read(MAX_IMAGE))
                     elif body and is_text(ctype):
-                        raw = resp.read(MAX_TEXT)
+                        raw = unzipped(resp.read(MAX_TEXT), r["headers"].get("content-encoding", ""))
                         charset = resp.headers.get_content_charset() or "utf-8"
                         try:
                             r["text"] = raw.decode(charset, errors="replace")

@@ -1,7 +1,7 @@
-"""Webcams found by crawling: which links from OpenStreetMap, SchweizMobil, the bundle's places' websites
-and a hand-kept list lead to a usable webcam image.
+"""Webcams found by crawling: which links from OpenStreetMap, SchweizMobil, the bundle's places' websites,
+the webcam networks' own lists and a hand-kept list lead to a usable webcam image.
 
-Usage: python3 data/webcam/crawl.py [--only osm,schweizmobil,sites,manual] [--refresh] [--out DIR]
+Usage: python3 data/webcam/crawl.py [--only osm,schweizmobil,sites,networks,manual] [--refresh] [--out DIR]
        (`just webcams`; DIR defaults to data/processed/webcam)
 
 Writes to DIR: links.jsonl (every candidate link, one per line, with its source), webcams.geojson (one
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bundle  # noqa: E402
 import classify  # noqa: E402
 import merge  # noqa: E402
+import networks  # noqa: E402
 import report  # noqa: E402
 import schweizmobil  # noqa: E402
 import sources  # noqa: E402
@@ -55,6 +56,8 @@ def gather(name: Source, fetcher: Fetcher, limit: int | None) -> list[Link]:
             found = sources.sites(fetcher, limit)
         case "schweizmobil":
             found = schweizmobil.links(fetcher)
+        case "networks":
+            found = networks.links(fetcher)
     print(f"{name}: {len(found):,} links ({time.monotonic() - t:.0f} s)", flush=True)
     return found
 

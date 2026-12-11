@@ -126,6 +126,8 @@ PLACE_FILES = {
     "hotel": "places/hotels.geojson",
     "guesthouse": "places/guesthouses.geojson",
     "campsite": "places/camping.geojson",
+    "xc-centre": "xc_centres.json",  # a list, not GeoJSON: its centres' tourist offices and resorts
+    "sight": "places/sights.geojson",  # last: mostly museums, a few observatories, towers, castles
 }
 URL_FIELDS = ("website", "url")
 # not "camera" alone: in Italian it's a room (hotel pages: "camera doppia"); the French needs its accent
@@ -153,7 +155,8 @@ def places(static: Path = STATIC) -> list[Site]:
         path = static / file
         if not path.exists():
             continue
-        for i, f in enumerate(json.loads(path.read_text())["features"]):
+        data = json.loads(path.read_text())
+        for i, f in enumerate(data["features"] if isinstance(data, dict) else map(as_feature, data)):
             props = f.get("properties") or {}
             url = next((props[k] for k in URL_FIELDS if props.get(k)), None)
             if not isinstance(url, str) or not url.strip():
@@ -176,6 +179,15 @@ def places(static: Path = STATIC) -> list[Site]:
                 }
             )
     return out
+
+
+def as_feature(item: dict[str, Any]) -> dict[str, Any]:
+    """An item of a plain list (xc_centres.json: name, point, website…) as a GeoJSON feature."""
+    point = item.get("point")
+    return {
+        "properties": {k: v for k, v in item.items() if k != "point"},
+        "geometry": {"type": "Point", "coordinates": point} if point else None,
+    }
 
 
 def first_point(geometry: dict[str, Any] | None) -> tuple[float | None, float | None]:

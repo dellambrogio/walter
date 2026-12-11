@@ -2,8 +2,8 @@
 
 from typing import Literal, NotRequired, TypedDict
 
-Source = Literal["osm", "schweizmobil", "sites", "manual"]
-SOURCES: tuple[Source, ...] = ("osm", "schweizmobil", "sites", "manual")
+Source = Literal["osm", "schweizmobil", "sites", "networks", "manual"]
+SOURCES: tuple[Source, ...] = ("osm", "schweizmobil", "sites", "networks", "manual")
 
 Verdict = Literal[
     "image", "image-changing", "viewer", "stale", "page-only", "link-only", "not-webcam", "dead", "blocked"
@@ -31,7 +31,8 @@ class Link(TypedDict):
     lon: float | None  # WGS84, None when the source has no place
     lat: float | None
     tag: NotRequired[str]  # osm: the tag the URL came from
-    # sites: the place kind (lift, hut, hotel…); schweizmobil: arrival, direction or detour
+    # sites: the place kind (lift, hut, hotel…); schweizmobil: arrival, direction or detour;
+    # networks: the network (foto-webcam, panomax)
     kind: NotRequired[str]
     found_on: NotRequired[str]  # sites: the page the link was found on
     note: NotRequired[str]

@@ -1,6 +1,6 @@
 # Webcams found by crawling
 
-`just webcams` (`data/webcam/crawl.py`) gathers candidate webcam links from four sources, visits each once,
+`just webcams` (`data/webcam/crawl.py`) gathers candidate webcam links from five sources, visits each once,
 politely, and says what each one is: a live image Walter could show, a known viewer, a stale image, a page
 without one, a dead link. The cameras worth showing go into the app's bundle for the Webcams layer.
 
@@ -18,7 +18,8 @@ just webcams --refresh                         # ignore the cache
 |---|---|---|
 | `osm` | elements tagged `contact:webcam`, `webcam`, `surveillance(:type)=webcam`, or with any tag whose URL says webcam, from the local Geofabrik extract (`data/ref/otp/graph/switzerland.osm.pbf`, the trip planner's), read with GDAL's OSM driver. Overpass isn't used: overpass-api.de refuses this machine. | `sources.osm` |
 | `schweizmobil` | the links in the good-to-know entries (arrival, directions, detours) of every hiking, snowshoe and winter hiking route, and of each stage of the national and regional hiking routes, from the API schweizmobil.ch's map uses (see `schweizmobil.py`), placed at the route's or stage's start | `schweizmobil.py` |
-| `sites` | the websites of the bundle's lifts, SAC huts, mountain huts, viewpoints, hotels, guest houses and campsites (each host once): the home page, then up to 3 links on the same site whose URL or text says webcam / cam / Kamera / caméra, and any known viewer it embeds | `sources.sites` |
+| `sites` | the websites of the bundle's lifts, SAC huts, mountain huts, viewpoints, hotels, guest houses, campsites, cross-country centres (their tourist offices and resorts) and sights (each host once, in that order): the home page, then up to 3 links on the same site whose URL or text says webcam / cam / Kamera / caméra, and any known viewer it embeds | `sources.sites` |
+| `networks` | the camera lists the networks publish with each camera's place: foto-webcam.eu (`include/metadata.php`, its overview's) and Panomax (the panomax.com map's, `api.panomax.com/1.0/maps/panomaxweb`), those in a box around Switzerland, each as a link to its viewer page (cached a week) | `networks.py` |
 | `manual` | `manual.csv` in this folder, if there is one (`url,name,lon,lat,note`): webcam pages found by hand | `sources.manual` |
 
 ## Verdicts
@@ -72,4 +73,4 @@ next `just publish-data`.
 ## Tests
 
 `just test` (no network: a local HTTP server and made-up answers): `test_fetch.py`, `test_sources.py`,
-`test_schweizmobil.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`.
+`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`.
