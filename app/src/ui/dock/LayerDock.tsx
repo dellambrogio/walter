@@ -19,6 +19,7 @@ type Props = {
   levels: Level[] // SchweizMobil hike levels drawn (and listed)
   onLevels: (levels: Level[]) => void
   weatherDates: string[] | null // forecast days, null while loading
+  fogDates?: string[] // the fog forecast's days, in a preset with Fog
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
@@ -46,7 +47,7 @@ const MENU = ' menu' // the app menu: Presets, Settings and About, after the sep
  * switcher is its own button (PresetSwitch); last, after the separator, the app menu of the rarely used Presets, Settings
  * and About.
  */
-export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -94,7 +95,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
       )
       body = (
         <div className="day-pick">
-          <MonthCalendar value={wxDay} marked={weatherDates ?? []} onChange={(d) => { onWxDay(d); setOpen(null) }} />
+          <MonthCalendar value={wxDay} marked={weatherDates ?? []} fog={fogDates} onChange={(d) => { onWxDay(d); setOpen(null) }} />
           <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} fogHours={fogHours} />
         </div>
       )

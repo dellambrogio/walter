@@ -15,7 +15,7 @@ import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/s
 import { nextWeekday, todayIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogDays, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -408,9 +408,10 @@ function App() {
 
   // And the fog forecast: the hour shown for the weather filter's day
   const showFog = layers.overlays.includes('fog')
+  const fogInPreset = isOn(preset, 'fog') // the calendar marks the fog forecast's days, the layer on or not
   useEffect(() => {
-    if (showFog && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
-  }, [showFog, fogIndex])
+    if ((showFog || fogInPreset) && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
+  }, [showFog, fogInPreset, fogIndex])
   // the hiking day's (today when none is picked, as the dock's light), at the hour of the dock's light when one is
   // picked (the nearest the forecast has), else the day's usual hour
   const fogDay = filters.wxDay || todayIso()
@@ -1123,6 +1124,7 @@ function App() {
         levels={filters.levels}
         onLevels={(levels) => setFilters({ ...filters, levels })}
         weatherDates={weather?.dates ?? null}
+        fogDates={fogInPreset && fogIndex ? fogDays(fogIndex) : undefined}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}

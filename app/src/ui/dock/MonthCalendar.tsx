@@ -7,9 +7,10 @@ const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 /**
  * A standard month view, weeks starting on Monday: arrows to change month, past days disabled,
- * today ringed, the selected day filled, and days with a weather forecast marked with a dot.
+ * today ringed, the selected day filled, days with a weather forecast marked with a yellow dot and days with a
+ * fog forecast with a blue one.
  */
-export function MonthCalendar({ value, onChange, marked = [] }: { value: string; onChange: (day: string) => void; marked?: string[] }) {
+export function MonthCalendar({ value, onChange, marked = [], fog = [] }: { value: string; onChange: (day: string) => void; marked?: string[]; fog?: string[] }) {
   const today = todayIso()
   const start = value || today
   const [month, setMonth] = useState({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 })
@@ -41,7 +42,7 @@ export function MonthCalendar({ value, onChange, marked = [] }: { value: string;
         ))}
         {Array.from({ length: days }, (_, i) => {
           const iso = isoOf(y, m, i + 1)
-          const cls = [iso === value && 'selected', iso === today && 'today', marked.includes(iso) && 'marked'].filter(Boolean).join(' ')
+          const cls = [iso === value && 'selected', iso === today && 'today', marked.includes(iso) && 'marked', fog.includes(iso) && 'fog'].filter(Boolean).join(' ')
           return (
             <button type="button" key={iso} className={cls || undefined} disabled={iso < today} aria-pressed={iso === value} onClick={() => onChange(iso)}>
               {i + 1}
@@ -50,6 +51,7 @@ export function MonthCalendar({ value, onChange, marked = [] }: { value: string;
         })}
       </div>
       {marked.length > 0 && <p className="month-cal-note">• weather forecast available</p>}
+      {fog.length > 0 && <p className="month-cal-note fog">• fog forecast available</p>}
     </div>
   )
 }
