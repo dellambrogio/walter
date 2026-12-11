@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import lift_links  # noqa: E402
 
 BOTTOM, TOP = (7.5520, 46.6890), (7.5600, 46.6800)

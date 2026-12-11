@@ -12,7 +12,7 @@ from typing import TypedDict
 import numpy as np
 import pyogrio
 import shapely
-from shapely.geometry import LineString
+from shapely.geometry.base import BaseGeometry
 
 SRC = Path("data/ref/wanderland_2056.gpkg")
 MODES = {"boat": "boat", "Zahnrad- und Standseilbahn": "rail", "Luftseilbahn": "cable_car", "Bus": "bus"}
@@ -28,8 +28,8 @@ class Leg(TypedDict):
     mode: str
 
 
-def segments(src: Path = SRC) -> list[tuple[LineString, str]]:
-    """The non-walking segments (LV95) and their mode."""
+def segments(src: Path = SRC) -> list[tuple[BaseGeometry, str]]:
+    """The non-walking segments (LV95: lines, or multi-lines) and their mode."""
     weg = pyogrio.read_dataframe(src, layer="Weg", columns=["VerkehrM"])
     out = []
     for geom, mode in zip(weg.geometry, weg["VerkehrM"], strict=True):
@@ -38,8 +38,9 @@ def segments(src: Path = SRC) -> list[tuple[LineString, str]]:
     return out
 
 
-def legs(line: LineString, segs: list[tuple[LineString, str]]) -> list[Leg]:
-    """The stretches of `line` that follow a non-walking segment, in order along it."""
+def legs(line: BaseGeometry, segs: list[tuple[BaseGeometry, str]]) -> list[Leg]:
+    """The stretches of `line` (a stage's line, as read from the database) that follow a non-walking segment,
+    in order along it."""
     found: list[Leg] = []
     for seg, mode in segs:
         if line.distance(seg) > TOLERANCE_M:

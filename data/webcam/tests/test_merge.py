@@ -3,7 +3,7 @@ from pathlib import Path
 
 from shapely.geometry import box
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import merge  # noqa: E402
 from classify import Finding  # noqa: E402
 from model import Image, Link, Source, Verdict, Viewer  # noqa: E402

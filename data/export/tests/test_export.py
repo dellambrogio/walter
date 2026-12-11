@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import graph_tiles  # noqa: E402
 
-MARTIN = Path(__file__).parent / "martin.yaml"
+MARTIN = Path(__file__).parents[1] / "martin.yaml"
 
 
 def test_only_public_tables_become_tiles() -> None:

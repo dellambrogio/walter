@@ -5,7 +5,7 @@ from pathlib import Path
 
 from shapely.geometry import LineString
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import stage_legs  # noqa: E402
 
 

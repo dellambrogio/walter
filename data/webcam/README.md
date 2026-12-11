@@ -72,5 +72,5 @@ next `just publish-data`.
 
 ## Tests
 
-`just test` (no network: a local HTTP server and made-up answers): `test_fetch.py`, `test_sources.py`,
+`just test` (no network: a local HTTP server and made-up answers), in `tests/`: `test_fetch.py`, `test_sources.py`,
 `test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`.

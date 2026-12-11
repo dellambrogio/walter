@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import schweizmobil as sm  # noqa: E402
 from fetch import Response  # noqa: E402
 

@@ -1,4 +1,8 @@
-from load_winter import ends, grade, text
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+from load_winter import ends, grade, text  # noqa: E402
 
 
 def test_ends_from_descriptions() -> None:

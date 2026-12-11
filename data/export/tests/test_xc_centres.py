@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import xc_centres as xc  # noqa: E402
 
 # Made-up places near 8° E, 46.5° N: 0.01° of longitude is ~770 m there, 0.01° of latitude ~1,110 m

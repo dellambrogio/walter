@@ -472,7 +472,7 @@ def steepest(z: np.ndarray, step: float = SAMPLE_M, over: float = SLOPE_M) -> in
 
 def profile(z: np.ndarray, step: float = SAMPLE_M) -> list[int]:
     """The heights every PROFILE_STEP_M, and the end"""
-    every = PROFILE_STEP_M // step
+    every = int(PROFILE_STEP_M // step)  # a whole number of samples: PROFILE_STEP_M's comment
     picks = list(range(0, len(z), every))
     if picks[-1] != len(z) - 1:
         picks.append(len(z) - 1)

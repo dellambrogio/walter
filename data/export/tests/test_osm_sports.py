@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import osm_sports  # noqa: E402
 
 LINE = [{"lon": 8.1234567, "lat": 46.1}, {"lon": 8.2, "lat": 46.2}]
