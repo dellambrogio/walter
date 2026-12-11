@@ -2,14 +2,12 @@
 // on a light disc so it stands out on any map; shown whatever the Animation setting says. The sprites are the
 // trip layer's (added with it, layers/trip.ts).
 
-import { COORDINATE_SYSTEM } from '@deck.gl/core'
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import type { LonLat } from '../data_providers/swisstopo/types'
 import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
 import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from './tripVehicles'
 import { buildVehicleMeshScene } from './vehicleMeshes'
-import { VehicleMeshLayer } from './vehicleMeshLayer'
 
 const SOURCE = 'preview-marker'
 const DISC = 'preview-marker-disc'
@@ -68,7 +66,7 @@ export function setPreviewMarker(map: maplibregl.Map, marker: { at: LonLat; icon
 
 export function removePreviewMarker(map: maplibregl.Map): void {
   if (!map.getStyle()) return
-  setDeckLayers(map, SLOT, [])
+  setDeckLayers(map, SLOT, null)
   for (const id of [ICON, DISC]) if (map.getLayer(id)) map.removeLayer(id)
   if (map.getSource(SOURCE)) map.removeSource(SOURCE)
 }
@@ -101,7 +99,7 @@ export const has3dVehicle = (mode: string | null): boolean => {
 export function setPreviewVehicle(map: maplibregl.Map, vehicle: { at: LonLat; bearing: number; mode: string } | null): void {
   const kind = vehicle ? vehicleKind(vehicle.mode) : null
   const part = kind ? PARTS[kind] : undefined
-  if (!vehicle || !kind || !part || !map.getStyle()) return void (map.getStyle() && setDeckLayers(map, SLOT, []))
+  if (!vehicle || !kind || !part || !map.getStyle()) return void (map.getStyle() && setDeckLayers(map, SLOT, null))
   const [lon, lat] = vehicle.at
   const scale = vehicleWorldScale(kind, map.getZoom(), lat) * BIGGER
   const cosLat = Math.cos((lat * Math.PI) / 180)
@@ -123,7 +121,7 @@ export function setPreviewVehicle(map: maplibregl.Map, vehicle: { at: LonLat; be
     const slope = terrain ? Math.max(-0.65, Math.min(0.65, Math.atan2(fwd - back, 2 * half))) : 0
     return { z: ground(at) + 0.45 * Math.min(scale, 4), slope }
   })
-  setDeckLayers(map, SLOT, [
+  setDeckLayers(map, SLOT, ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
     new VehicleMeshLayer({
       id: 'preview-vehicle-3d',
       scene,

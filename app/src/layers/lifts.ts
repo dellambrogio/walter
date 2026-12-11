@@ -2,7 +2,6 @@
 // In 2D the lines are draped on the map; in 3D deck.gl hangs the cables in the air at their real height.
 // A click opens the lift's website, else its timetable on sbb.ch (for the hiking day, if one is chosen).
 
-import { PathLayer } from '@deck.gl/layers'
 import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { LiftCollection, LiftFeature, LiftKind, LiftProperties } from '../data_providers/swisstopo/api'
@@ -11,7 +10,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } 
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
+import { NO_POLYGON_OFFSET, setDeckLayers, type DeckKit } from './deckShared'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -92,9 +91,9 @@ export function showLifts(map: maplibregl.Map, visible: boolean, terrain: boolea
   show(map, 'lifts-hit', visible)
   show(map, STATIONS, visible)
   if (!visible || !terrain || !lifts) return
-  setDeckLayers(map, 'lifts', liftLayers3d(lifts, TERRAIN.exaggeration))
+  setDeckLayers(map, 'lifts', (deck) => liftLayers3d(deck, lifts, TERRAIN.exaggeration))
   return () => {
-    if (map.getStyle()) setDeckLayers(map, 'lifts', [])
+    if (map.getStyle()) setDeckLayers(map, 'lifts', null)
   }
 }
 const KIND: Record<LiftKind, string> = { cable_car: 'Cable car', gondola: 'Gondola', chairlift: 'Chairlift', lift: 'Lift' }
@@ -142,7 +141,7 @@ function liftTooltip(p: LiftProperties): HTMLElement {
  * Not pickable: hover uses MapLibre's hit line draped under the cable (above), so 2D and 3D share one
  * tooltip. The cable is 10-50 m above the ground at stations and pylons, a few pixels at hiking zooms.
  */
-function liftLayers3d(lifts: LiftCollection, exaggeration: number) {
+function liftLayers3d({ PathLayer }: DeckKit, lifts: LiftCollection, exaggeration: number) {
   const path = (f: LiftFeature) =>
     f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
   const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true, getPolygonOffset: NO_POLYGON_OFFSET }

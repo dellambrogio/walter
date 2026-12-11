@@ -6,6 +6,7 @@ import * as maplibregl from 'maplibre-gl'
 import { SWISS_BOUNDS } from '../../basemap/basemaps'
 import { addLayer } from '../../ui/map/layerOrder'
 import type { LayerContext } from '../common'
+import { track } from '../../ui/shared/activity'
 import type { Request, Response } from './shadow.worker'
 
 const ID = 'sun-cast'
@@ -32,11 +33,22 @@ function run(worker: Worker) {
     else reject(new Error(data.error))
     run(worker)
   }
+  // the worker failed (its script didn't load, or it crashed): its tile and the queued ones fail (the map asks again
+  // when it needs them), and a new worker starts with the next tile
+  worker.onerror = (e) => {
+    e.preventDefault()
+    worker.terminate()
+    workers--
+    reject(new Error(e.message || 'Shadow failed'))
+    for (const queued of queue.splice(0)) queued.reject(new Error(e.message || 'Shadow failed'))
+  }
   worker.postMessage({ id, ...job.request } satisfies Request)
 }
 
 function compute(request: Job['request'], signal: AbortSignal): Promise<ArrayBuffer> {
   return new Promise((resolve, reject) => {
+    // a tile the map no longer wants settles now (a queued one is then skipped), so it doesn't stay in the indicator
+    signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
     queue.push({ request, resolve, reject, signal })
     const worker = idle.pop() ?? (workers < POOL ? (workers++, new Worker(new URL('./shadow.worker.ts', import.meta.url), { type: 'module' })) : null)
     if (worker) run(worker)
@@ -45,7 +57,7 @@ function compute(request: Job['request'], signal: AbortSignal): Promise<ArrayBuf
 
 maplibregl.addProtocol('sunshadow', async (params, abort) => {
   const [azimuth, altitude, z, x, y] = params.url.slice('sunshadow://'.length).split('/').map(Number)
-  return { data: await compute({ z, x, y, azimuth, altitude }, abort.signal) }
+  return { data: await track('Shadows', compute({ z, x, y, azimuth, altitude }, abort.signal)) }
 })
 
 export function addShadows({ map }: LayerContext) {

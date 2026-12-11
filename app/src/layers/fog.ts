@@ -10,6 +10,7 @@ import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { showFogSea } from './fogSea'
+import { track } from '../ui/shared/activity'
 
 export const FOG: Overlay = { id: 'fog', label: 'Fog', minzoom: 0, opacity: 1, attribution: 'Fog: MeteoSwiss' }
 
@@ -117,17 +118,22 @@ async function pixels(url: string, signal: AbortSignal): Promise<Uint8ClampedArr
 }
 
 // fog://<hour's file>/<all|overcast>/{z}/{x}/{y}: a tile made here
+// (each tile in the activity indicator while it's made, as "Fog map", the forecast's download too)
 maplibregl.addProtocol('fog', async (params, abort) => {
   const [file, tiles, z, x, y] = params.url.slice('fog://'.length).split('/')
   const hour = index?.hours.find((h) => h.file === file)
   if (!index || !hour) return { data: await empty() } // the source before an hour is chosen
-  const [grid, ground] = await Promise.all([
-    fetchFogGrid(index, hour),
-    pixels(TERRAIN.tiles.replace('{z}', z).replace('{x}', x).replace('{y}', y), abort.signal),
-  ])
-  const canvas = new OffscreenCanvas(SIZE, SIZE)
-  canvas.getContext('2d')!.putImageData(new ImageData(fogTile(terrarium(ground), +z, +x, +y, grid, tiles as FogTiles), SIZE), 0, 0)
-  return { data: await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer() }
+  const forecast = index
+  const tile = async () => {
+    const [grid, ground] = await Promise.all([
+      fetchFogGrid(forecast, hour),
+      pixels(TERRAIN.tiles.replace('{z}', z).replace('{x}', x).replace('{y}', y), abort.signal),
+    ])
+    const canvas = new OffscreenCanvas(SIZE, SIZE)
+    canvas.getContext('2d')!.putImageData(new ImageData(fogTile(terrarium(ground), +z, +x, +y, grid, tiles as FogTiles), SIZE), 0, 0)
+    return (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
+  }
+  return { data: await track('Fog map', tile()) }
 })
 
 let blank: Promise<ArrayBuffer> | null = null

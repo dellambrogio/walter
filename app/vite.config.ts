@@ -1,8 +1,9 @@
 import { execSync } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
+import { createGzip } from 'node:zlib'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 
 // Served from GitHub Pages at https://dellambrogio.github.io/walter/
 const BASE = '/walter/'
@@ -17,44 +18,48 @@ const TYPES: Record<string, string> = {
 }
 
 /**
- * In dev, <base>/data/ is the local bundle (`just export-static`), and
- * <base>/data/personal/ the personal one (`just export-static --personal`), which never goes to the site.
- * Range requests are answered, as GitHub Pages does, for the PMTiles file.
+ * In dev and preview (a production build served locally, as `just perf` does), <base>/data/ is the local bundle
+ * (`just export-static`), and <base>/data/personal/ the personal one (`just export-static --personal`), which never
+ * goes to the site. Range requests are answered, as GitHub Pages does, for the PMTiles file.
  */
 function localData(): Plugin {
   const folders: [string, string][] = [
     [`${BASE}data/personal/`, join(PROCESSED, 'personal')],
     [`${BASE}data/`, join(PROCESSED, 'static')],
   ]
+  const serve: Connect.NextHandleFunction = (req, res, next) => {
+    const url = decodeURIComponent((req.url ?? '').split('?')[0])
+    const match = folders.find(([prefix]) => url.startsWith(prefix))
+    if (!match) return next()
+    const [prefix, root] = match
+    const file = url === prefix ? root : normalize(join(root, url.slice(prefix.length)))
+    if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+      res.statusCode = 404
+      return res.end()
+    }
+    const size = statSync(file).size
+    res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
+    res.setHeader('Accept-Ranges', 'bytes')
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '')
+    if (range) {
+      const start = Number(range[1])
+      const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1
+      res.statusCode = 206
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`)
+      res.setHeader('Content-Length', end - start + 1)
+      return createReadStream(file, { start, end }).pipe(res)
+    }
+    if (/\.(geo)?json$/.test(file) && /\bgzip\b/.test(String(req.headers['accept-encoding']))) {
+      res.setHeader('Content-Encoding', 'gzip') // as GitHub Pages does, so `just perf` counts the bytes the site sends
+      return createReadStream(file).pipe(createGzip()).pipe(res)
+    }
+    res.setHeader('Content-Length', size)
+    createReadStream(file).pipe(res)
+  }
   return {
     name: 'walter-local-data',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const url = decodeURIComponent((req.url ?? '').split('?')[0])
-        const match = folders.find(([prefix]) => url.startsWith(prefix))
-        if (!match) return next()
-        const [prefix, root] = match
-        const file = url === prefix ? root : normalize(join(root, url.slice(prefix.length)))
-        if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
-          res.statusCode = 404
-          return res.end()
-        }
-        const size = statSync(file).size
-        res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
-        res.setHeader('Accept-Ranges', 'bytes')
-        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '')
-        if (range) {
-          const start = Number(range[1])
-          const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1
-          res.statusCode = 206
-          res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`)
-          res.setHeader('Content-Length', end - start + 1)
-          return createReadStream(file, { start, end }).pipe(res)
-        }
-        res.setHeader('Content-Length', size)
-        createReadStream(file).pipe(res)
-      })
-    },
+    configureServer: (server) => void server.middlewares.use(serve),
+    configurePreviewServer: (server) => void server.middlewares.use(serve),
   }
 }
 

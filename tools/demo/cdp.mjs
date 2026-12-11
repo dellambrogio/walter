@@ -6,11 +6,13 @@ import { join } from 'node:path'
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export async function launch({ width, height, port = 9300 + Math.floor(Math.random() * 600) }) {
+// gpu: the machine's own GPU (frame rates mean something), else SwiftShader (the same picture on any machine)
+export async function launch({ width, height, gpu = false, port = 9300 + Math.floor(Math.random() * 600) }) {
   const profile = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'walter-rec-'))
   const chrome = spawn('google-chrome', [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`,
-    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio',
+    ...(gpu ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']),
     'about:blank',
   ], { stdio: 'ignore', detached: true })
   let targets

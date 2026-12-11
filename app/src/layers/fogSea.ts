@@ -3,11 +3,9 @@
 // (~1 km), smooth in height, see-through, fading out softly at the edge of the fog (fogSea). Over overcast areas
 // the same kind of surface, greyer, at the top of their clouds (cloudDeck): the summits above them come out of it.
 
-import { COORDINATE_SYSTEM } from '@deck.gl/core'
 import type * as maplibregl from 'maplibre-gl'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
-import { setDeckLayers } from './deckShared'
-import { FogSurfaceLayer } from './fogSurfaceLayer'
+import { setDeckLayers, type DeckKit } from './deckShared'
 
 /**
  * A surface: its vertices (lon and lat from origin, the grid's centre, and height in m × exaggeration), each one's
@@ -170,7 +168,7 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
   return { origin, positions: positions.slice(0, vertices * 3), alphas: alphas.slice(0, vertices), indices: indices.slice(0, written) }
 }
 
-const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, number], alpha: number) =>
+const layer = ({ FogSurfaceLayer, COORDINATE_SYSTEM }: DeckKit, id: string, mesh: SeaMesh, color: readonly [number, number, number], alpha: number) =>
   new FogSurfaceLayer({
     id,
     mesh,
@@ -182,11 +180,11 @@ const layer = (id: string, mesh: SeaMesh, color: readonly [number, number, numbe
 
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
 export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number): () => void {
-  setDeckLayers(map, 'fog', [
-    layer('fog-sea', fogSea(grid, exaggeration), COLOR, ALPHA),
-    ...(deck ? [layer('fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
+  setDeckLayers(map, 'fog', (kit) => [
+    layer(kit, 'fog-sea', fogSea(grid, exaggeration), COLOR, ALPHA),
+    ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
   ])
   return () => {
-    if (map.getStyle()) setDeckLayers(map, 'fog', [])
+    if (map.getStyle()) setDeckLayers(map, 'fog', null)
   }
 }

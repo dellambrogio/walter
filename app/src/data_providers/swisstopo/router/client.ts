@@ -18,6 +18,14 @@ function start(): Worker {
     if (data.route) request.resolve(data.route)
     else request.reject(new Error(data.error ?? 'Routing failed'))
   }
+  // the worker failed (its script didn't load, or it crashed): what waits on it fails, and the next route starts another
+  w.onerror = (e) => {
+    e.preventDefault()
+    for (const { reject } of pending.values()) reject(new Error(e.message || 'Routing failed'))
+    pending.clear()
+    w.terminate()
+    if (worker === w) worker = null
+  }
   return w
 }
 

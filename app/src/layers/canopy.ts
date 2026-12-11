@@ -9,6 +9,7 @@ import { mercator } from '../ui/lookat/terrain'
 import { EMPTY, ROUND, setData, type LayerContext } from './common'
 import { beforeId } from '../ui/map/layerOrder'
 import { VEGETATION } from './trails'
+import { track } from '../ui/shared/activity'
 
 const ID = 'canopy'
 // The lines drawn again (as the map draws them: the levels and the filters chosen), each with its casing
@@ -210,7 +211,7 @@ async function update(map: maplibregl.Map) {
       sampled.push({ layer: f.layer.id, properties: f.properties, points, at })
     }
   }
-  const loaded = new Map(await Promise.all([...keys].map(async (k) => [k, await tile(k)] as const)))
+  const loaded = new Map(await track('Vegetation height', Promise.all([...keys].map(async (k) => [k, await tile(k)] as const))))
   if (mine !== generation) return // the map moved on
   const features: GeoJSON.Feature[] = []
   for (const { layer, properties, points, at } of sampled) {

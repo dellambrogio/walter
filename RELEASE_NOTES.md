@@ -9,6 +9,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Fog and snow days in the calendar:** the hiking-day calendar marks the days the sea-of-fog forecast covers
   with a blue dot and those the snow-depth map covers with a violet one, beside the weather forecast's, now yellow.
   Each shows only in a preset with that layer.
+- **The activity ring shows the fog, the shadows and the trees too:** while the fog map or the mountains' shadows are
+  still being drawn, or the vegetation heights for a route under the trees are loading, the spinning ring by the dock
+  says so ("Fog map", "Shadows", "Vegetation height"), as it does for downloads.
 
 ## 0.7.1 (11 Dec 2026)
 

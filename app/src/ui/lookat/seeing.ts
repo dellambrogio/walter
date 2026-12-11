@@ -21,6 +21,13 @@ function start(): Worker {
       handlers.seen(data.seen)
     } else handlers.error(new Error(data.error))
   }
+  // the worker failed (its script didn't load, or it crashed): the look fails, and the next one starts another
+  w.onerror = (e) => {
+    e.preventDefault()
+    handlers?.error(new Error(e.message || 'Look at failed'))
+    w.terminate()
+    if (worker === w) worker = null
+  }
   return w
 }
 

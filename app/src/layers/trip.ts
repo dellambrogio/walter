@@ -7,7 +7,6 @@
 // along the selected route: crisp 2D sprites in flat top-down view, and true lit 3D low-poly objects via deck.gl
 // whenever 3D terrain is enabled or the map is tilted. Pauses when the tab is hidden or reduced motion is preferred.
 
-import { COORDINATE_SYSTEM } from '@deck.gl/core'
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import type { TrailDetail } from '../data_providers/openstreetmap/api'
@@ -31,7 +30,6 @@ import {
   type VehicleInstance,
 } from './tripVehicles'
 import { buildVehicleMeshScene, type ElevationSample } from './vehicleMeshes'
-import { VehicleMeshLayer } from './vehicleMeshLayer'
 import { VEHICLE_PIXEL_RATIO, vehicleSprites } from './vehicleSprites'
 
 type Props = Partial<TrackProps>
@@ -276,7 +274,7 @@ function stop(anim: Animator) {
 function removeOverlay(map: maplibregl.Map, anim: Animator) {
   if (!anim.has3d) return
   anim.has3d = false
-  if (map.getStyle()) setDeckLayers(map, 'vehicles', [])
+  if (map.getStyle()) setDeckLayers(map, 'vehicles', null)
 }
 
 function clear2d(map: maplibregl.Map, anim: Animator) {
@@ -379,7 +377,7 @@ function push(map: maplibregl.Map, anim: Animator) {
     const terrainOn = !!map.getTerrain()
     const scene = buildVehicleMeshScene(instances, origin, (inst) => sampleElevation3d(map, anim, terrainOn, inst))
     anim.has3d = true
-    setDeckLayers(map, 'vehicles', [
+    setDeckLayers(map, 'vehicles', ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
       new VehicleMeshLayer({
         id: 'vehicles-3d',
         scene,

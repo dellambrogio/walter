@@ -12,6 +12,7 @@ config.local.json
 .tmp/
 .secrets
 .test-runs
+.perf
 
 # caches
 .pytest_cache

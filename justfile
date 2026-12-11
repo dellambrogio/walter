@@ -98,6 +98,11 @@ qa target="all" *name:
 qa-status target="all" *name:
     node tools/qa/run.mjs status {{target}} {{name}}
 
+# Performance, measured the same way each time and compared with the last run (.perf/): load, long frames,
+# heap, fps idle and moving, bundle size. just perf [local|live] [desktop|mobile] [--runs 3] [scenario …]
+perf *args:
+    node tools/perf/run.mjs {{args}}
+
 # Lint the app and the data scripts
 lint:
     .venv/bin/ruff check data config.py
