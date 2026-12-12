@@ -136,7 +136,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
   for (const place of PLACES) {
     const id = layerId(place.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-    map.addImage(id, dotImage(place), { pixelRatio: 2 })
+    map.addImage(id, placeImage(place), { pixelRatio: 2 })
     addLayer(map, {
       id,
       type: 'symbol',
@@ -180,7 +180,7 @@ function tooltip(place: Place, props: PlaceProperties): HTMLElement {
 }
 
 /** The glyph in white on a dot of the place's colour with a white ring, 28 px for a 14 px icon */
-function dotImage({ color, glyph }: Place): ImageData {
+export function placeImage({ color, glyph }: Place): ImageData {
   const size = 28
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size

@@ -59,7 +59,7 @@ function tooltip({ name, kind, height_m, beds, section, url, booking }: Partial<
 }
 
 /** A white hut (steep roof, door) on a brown dot, 28 px for a 14 px icon */
-function hutImage(): ImageData {
+export function hutImage(): ImageData {
   const size = 28
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size

@@ -3,7 +3,23 @@ import { useEffect, useRef, useState } from 'react'
 import { fogLegend, fogSource, windLegend, windSource, type FogHour, type FogIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
 import { FOG_RGBA, OVERCAST_ALPHA, OVERCAST_LIGHT, OVERCAST_SHADE } from '../../layers/fog'
 import { DECK_COLOR, SEA_COLOR } from '../../layers/fogSea'
-import { GUST_BANDS } from '../../layers/wind'
+import { arrowImage, GUST_BANDS } from '../../layers/wind'
+import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
+import { centreImage } from '../../layers/centres'
+import { hutImage } from '../../layers/sacHuts'
+import { cameraImage } from '../../layers/webcams'
+import { PLACES, placeImage } from '../../layers/places'
+import { LIFT_COLOR } from '../../layers/lifts'
+import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { SPORT_LINES } from '../../layers/sports'
+import { drawSky } from '../../layers/weatherSymbols'
+import { SKIES, type Sky } from '../../data_providers/meteoswiss/weather'
+import { SNOW_CLASSES } from '../../layers/snow'
+import { DANGER_COLORS } from '../../layers/avalanches'
+import { FAVOURITE_COLOR } from '../../layers/stages'
+import { LEVEL_NAMES } from '../../data_providers/slf/api'
+import type { Level } from '../../data_providers/swissmobility/api'
+import { LEVELS } from '../shared/levels'
 
 const rgb = (c: readonly number[], alpha = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`
 // The swatches in the colours the layers draw: 2D's tiles (layers/fog.ts), 3D's surfaces (layers/fogSea.ts)
@@ -13,6 +29,98 @@ const FOG_3D = rgb(SEA_COLOR)
 const OVERCAST_3D = rgb(DECK_COLOR)
 
 const Swatch = ({ background }: { background: string }) => <span className="legend-swatch" style={{ background }} aria-hidden="true" />
+/** A short stretch of line, as the map draws a route or a trail: solid or dashed, on a white casing if the map gives it one */
+const Line = ({ color, dashed, casing }: { color: string; dashed?: boolean; casing?: boolean }) => (
+  <span
+    className={`legend-line${casing ? ' cased' : ''}`}
+    style={{ background: dashed ? `repeating-linear-gradient(90deg, ${color} 0 6px, ${casing ? '#fff' : 'transparent'} 6px 10px)` : color }}
+    aria-hidden="true"
+  />
+)
+
+/** A symbol as the map draws it: the layer's own image (drawn at 2× for the map), at its size on the map, at most 22 px tall; on
+ * a dot of the colour given when the map draws it over one (the car sharing's car) */
+function MapIcon({ draw, dot }: { draw: () => ImageData; dot?: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  useEffect(() => {
+    const image = draw()
+    const c = canvas.current
+    if (!c) return
+    c.width = image.width
+    c.height = image.height
+    c.getContext('2d')?.putImageData(image, 0, 0)
+    const scale = Math.min(0.5, 22 / image.height)
+    setSize({ w: image.width * scale, h: image.height * scale })
+  }, [draw])
+  return (
+    <span className={`legend-icon${dot ? ' dot' : ''}`} style={dot ? { background: dot } : undefined} aria-hidden="true">
+      <canvas ref={canvas} style={size ? { width: size.w, height: size.h } : { visibility: 'hidden' }} />
+    </span>
+  )
+}
+
+const SKY_NAMES: Record<Sky, string> = { sun: 'Sunny', partly: 'Partly cloudy', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }
+// Each image drawer once, so the icons aren't redrawn on every render
+const SKY_DRAW = Object.fromEntries(SKIES.map((s) => [s, () => drawSky(s, 40, 2)])) as Record<Sky, () => ImageData>
+const PLACE_DRAW = Object.fromEntries(PLACES.map((p) => [p.id, () => placeImage(p)]))
+
+/** The symbols of the point layers, each when its overlay is on: what it is */
+const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string }[] = [
+  { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
+  { overlay: 'webcams', name: 'Webcam', draw: cameraImage },
+  { overlay: 'huts', name: 'SAC hut', draw: hutImage },
+  { overlay: 'centres', name: 'Cross-country centre', draw: centreImage },
+  ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id] })),
+]
+
+/** The tile overlays (geo.admin.ch's layers): their legend is the layer's own image from geo.admin.ch, keyed by overlay */
+const TILE_LEGENDS: { overlay: string; name: string; layer: string }[] = [
+  { overlay: 'closures', name: 'Closures & detours', layer: 'ch.astra.wanderland-sperrungen_umleitungen' },
+  { overlay: 'steep', name: 'Slopes over 30°', layer: 'ch.swisstopo.hangneigung-ueber_30' },
+  { overlay: 'dogs', name: 'Guardian dogs', layer: 'ch.bafu.alpweiden-herdenschutzhunde' },
+  { overlay: 'forest', name: 'Forest', layer: 'ch.swisstopo.swisstlm3d-wald' },
+  { overlay: 'trees', name: 'Tree types', layer: 'ch.bafu.landesforstinventar-waldmischungsgrad' },
+  { overlay: 'vegetation', name: 'Vegetation height', layer: 'ch.bafu.landesforstinventar-vegetationshoehenmodell' },
+  { overlay: 'cycling', name: 'Cycling routes', layer: 'ch.astra.veloland' },
+  { overlay: 'mtb', name: 'Mountain bike routes', layer: 'ch.astra.mountainbikeland' },
+  { overlay: 'skating', name: 'Skating routes', layer: 'ch.astra.skatingland' },
+  { overlay: 'stops', name: 'Stops', layer: 'ch.bav.haltestellen-oev' },
+]
+const legendImage = (layer: string) => `https://api3.geo.admin.ch/static/images/legends/${layer}_en.png`
+
+// The parks' legend on geo.admin.ch is in German: its swatches (hatched, 18×12 px at x 5, a row every 17 px from y 5)
+// cut out of it, beside their names in English
+const PARKS_LEGEND = legendImage('ch.bafu.schutzgebiete-paerke_nationaler_bedeutung')
+const PARK_ZONES = [
+  'Swiss National Park',
+  'National park, core zone',
+  'Regional nature park',
+  'Nature discovery park, core zone',
+  'National park, buffer zone',
+  'Nature discovery park, transition zone',
+  'National park, zones not yet set',
+  'Nature discovery park, zones not yet set',
+]
+const ParkSwatch = ({ row }: { row: number }) => (
+  <span className="legend-swatch legend-cutout" style={{ backgroundImage: `url(${PARKS_LEGEND})`, backgroundPosition: `-5px -${5 + 17 * row}px` }} aria-hidden="true" />
+)
+
+// The wildlife areas' colours (FOEN's legend, only in German there): drawn here, in English
+const WILDLIFE_GREEN = '#139800'
+
+// The swisstopo trails' colours (their tiles' own legend; layers/trails.ts draws them at 0.7)
+const TRAIL_KINDS = [
+  { name: 'Hiking trail', color: 'rgba(253, 194, 0, 0.7)' },
+  { name: 'Mountain trail', color: 'rgba(255, 0, 0, 0.7)' },
+  { name: 'Alpine trail', color: 'rgba(0, 0, 255, 0.7)' },
+]
+
+/** The snow depth classes as ranges: "1–9 cm", the last "200+ cm", the first (none) "No snow" */
+const snowRanges = SNOW_CLASSES.map(([from, color], i) => {
+  const next = SNOW_CLASSES[i + 1]?.[0]
+  return { color, name: from === 0 ? 'No snow' : next ? `${from}–${next - 1} cm` : `${from}+ cm` }
+})
 
 /** The map's scale bar (MapLibre's, kept up to date as the map moves), in the legend rather than on the map */
 function Scale({ map }: { map: maplibregl.Map }) {
@@ -27,6 +135,8 @@ function Scale({ map }: { map: maplibregl.Map }) {
 
 export type LegendFog = { index: FogIndex | null; day: string; hour: FogHour | null }
 export type LegendWind = { index: WindIndex | null; day: string; hour: WindHour | null }
+/** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
+export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: boolean }
 
 /** Open or closed as the person last left it since the page loaded; until then closed */
 let chosen = false
@@ -34,11 +144,15 @@ let chosen = false
 /**
  * The map's legend: a drawer, the whole height of the screen, sliding in from
  * its right edge; closed, only its handle ("Legend", written down it) shows, on the edge halfway down. In it the map's scale, and a section
+ * for the routes (the levels shown, the favourites) and each overlay that's on (its lines, symbols or colours: ours drawn from
+ * the layers' own colours and images, the map tiles' from geo.admin.ch's legends), and one
  * per weather layer that's on (Fog, Wind) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
  * the sources and runs. It opens by itself when a layer has no forecast for the day: an empty map would look broken.
  */
-export function MapLegend({ map, fog, wind, terrain }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; terrain: boolean }) {
+export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; terrain: boolean; layers: LegendLayers }) {
+  const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
+  const on = (id: string) => layers.overlays.includes(id)
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const missing = [fogRow, windRow].some((row) => row && !row.when) ? `${fog?.day}|${wind?.day}` : null
@@ -86,8 +200,87 @@ export function MapLegend({ map, fog, wind, terrain }: { map: maplibregl.Map | n
             {windRow.when
               ? GUST_BANDS.slice(1).map(([from, color, name]) => (
                   <dd key={from}><Swatch background={color ?? 'transparent'} />{name} km/h</dd>
-                ))
+                )).concat(<dd key="arrow"><MapIcon draw={arrowImage} />Wind, the way it blows (longer when stronger)</dd>)
               : <dd className="legend-message">{windRow.message && windRow.message[0].toUpperCase() + windRow.message.slice(1)}</dd>}
+          </dl>
+        )}
+        {(levels.length > 0 || layers.favourites) && (
+          <dl className="legend-section">
+            <dt>Routes</dt>
+            {levels.map((l) => <dd key={l.id}><Line color={l.color} dashed={l.dashed} />{l.label}</dd>)}
+            {layers.favourites && <dd><Line color={FAVOURITE_COLOR} />Favourite (outline)</dd>}
+          </dl>
+        )}
+        {on('my-hikes') && (
+          <dl className="legend-section">
+            <dt>My Hikes</dt>
+            <dd><Line color={MY_HIKES_COLOR} dashed casing />A hike of yours</dd>
+          </dl>
+        )}
+        {SPORT_LINES.some((l) => on(l.id)) && (
+          <dl className="legend-section">
+            <dt>Snow trails</dt>
+            {SPORT_LINES.filter((l) => on(l.id)).map((l) => <dd key={l.id}><Line color={l.color} dashed={l.dashed} />{l.label}</dd>)}
+          </dl>
+        )}
+        {on('lifts') && (
+          <dl className="legend-section">
+            <dt>Lifts</dt>
+            <dd><Line color={LIFT_COLOR} casing />Cable car, gondola</dd>
+            <dd><Line color={LIFT_COLOR} dashed casing />Chairlift</dd>
+            <dd><span className="legend-station" aria-hidden="true" />Station</dd>
+          </dl>
+        )}
+        {SYMBOLS.some((s) => on(s.overlay)) && (
+          <dl className="legend-section">
+            <dt>Symbols</dt>
+            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.overlay}><MapIcon draw={s.draw} dot={s.dot} />{s.name}</dd>)}
+          </dl>
+        )}
+        {on('weather') && (
+          <dl className="legend-section">
+            <dt>Weather</dt>
+            {SKIES.map((s) => <dd key={s}><MapIcon draw={SKY_DRAW[s]} />{SKY_NAMES[s]}</dd>)}
+            <dd className="legend-message">The number beside it: the day's highest °C</dd>
+          </dl>
+        )}
+        {on('trails') && (
+          <dl className="legend-section">
+            <dt>Hiking trails</dt>
+            {TRAIL_KINDS.map((t) => <dd key={t.name}><Line color={t.color} />{t.name}</dd>)}
+          </dl>
+        )}
+        {on('wildlife') && (
+          <dl className="legend-section">
+            <dt>Wildlife areas</dt>
+            <dd><Swatch background="#ff9b8d" />Rest zone, binding</dd>
+            <dd><Swatch background="#ffe680" />Rest zone, recommended</dd>
+            <dd><Line color={WILDLIFE_GREEN} />Path or route allowed</dd>
+            <dd><Line color={WILDLIFE_GREEN} dashed />Path or route with restrictions</dd>
+          </dl>
+        )}
+        {on('parks') && (
+          <dl className="legend-section">
+            <dt>Swiss Parks</dt>
+            {PARK_ZONES.map((name, i) => <dd key={name}><ParkSwatch row={i} />{name}</dd>)}
+          </dl>
+        )}
+        {TILE_LEGENDS.filter((t) => on(t.overlay)).map((t) => (
+          <dl key={t.overlay} className="legend-section">
+            <dt>{t.name}</dt>
+            <dd><img className="legend-image" src={legendImage(t.layer)} alt={`${t.name}: legend`} loading="lazy" /></dd>
+          </dl>
+        ))}
+        {on('snow') && (
+          <dl className="legend-section">
+            <dt>Snow depth</dt>
+            {snowRanges.map((c) => <dd key={c.name}><Swatch background={c.color} />{c.name}</dd>)}
+          </dl>
+        )}
+        {on('avalanches') && (
+          <dl className="legend-section">
+            <dt>Avalanche danger</dt>
+            {LEVEL_NAMES.slice(1).map((name, i) => <dd key={name}><Swatch background={DANGER_COLORS[i + 1]} />{i + 1} · {name}</dd>)}
           </dl>
         )}
         {map && (

@@ -981,6 +981,7 @@ function App() {
           fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
           wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
           terrain={mapLayers.terrain}
+          layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
         />
       )}
       <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} />

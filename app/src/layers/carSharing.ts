@@ -94,7 +94,7 @@ export function showCarSharing(map: maplibregl.Map, visible: boolean) {
 }
 
 /** A small white car seen from the side, 24 px for a 12 px icon */
-function carImage(): ImageData {
+export function carImage(): ImageData {
   const size = 24
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size

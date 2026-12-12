@@ -71,7 +71,7 @@ function tooltip({ name, trails, routes }: Partial<Props>): HTMLElement {
 }
 
 /** A white pine on an indigo dot, 28 px for a 14 px icon */
-function centreImage(): ImageData {
+export function centreImage(): ImageData {
   const size = 28
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size

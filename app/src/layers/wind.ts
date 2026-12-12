@@ -134,7 +134,7 @@ function blankImage(): string {
 }
 
 /** An arrow pointing up (north), dark with a white edge, 20 × 28 px (drawn at twice the size) */
-function arrowImage(): ImageData {
+export function arrowImage(): ImageData {
   const w = 40
   const h = 56
   const canvas = document.createElement('canvas')

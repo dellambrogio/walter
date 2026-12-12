@@ -149,7 +149,7 @@ function tooltip(w: Webcam): HTMLElement {
 }
 
 /** A white camera on a green dot, 28 px for a 14 px icon */
-function cameraImage(): ImageData {
+export function cameraImage(): ImageData {
   const size = 28
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
