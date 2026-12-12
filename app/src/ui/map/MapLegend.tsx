@@ -7,7 +7,7 @@ import { arrowImage, GUST_BANDS } from '../../layers/wind'
 import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
 import { hutImage } from '../../layers/sacHuts'
-import { cameraImage } from '../../layers/webcams'
+import { cameraImage, linkCameraImage } from '../../layers/webcams'
 import { PLACES, placeImage } from '../../layers/places'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
@@ -68,7 +68,8 @@ const PLACE_DRAW = Object.fromEntries(PLACES.map((p) => [p.id, () => placeImage(
 /** The symbols of the point layers, each when its overlay is on: what it is */
 const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string }[] = [
   { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
-  { overlay: 'webcams', name: 'Webcam', draw: cameraImage },
+  { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage },
+  { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage },
   { overlay: 'huts', name: 'SAC hut', draw: hutImage },
   { overlay: 'centres', name: 'Cross-country centre', draw: centreImage },
   ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id] })),
@@ -234,7 +235,7 @@ export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl
         {SYMBOLS.some((s) => on(s.overlay)) && (
           <dl className="legend-section">
             <dt>Symbols</dt>
-            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.overlay}><MapIcon draw={s.draw} dot={s.dot} />{s.name}</dd>)}
+            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.name}><MapIcon draw={s.draw} dot={s.dot} />{s.name}</dd>)}
           </dl>
         )}
         {on('weather') && (

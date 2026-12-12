@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Webcams that open their own site look different:** a white dot with a green camera and a small ↗, beside the
+  green dots of the webcams Walter shows itself. The legend calls them external and embedded.
 - **About, Settings and Presets fit a phone's screen again:** they ran off its right edge.
 
 ## 0.7.2 (12 Dec 2026)

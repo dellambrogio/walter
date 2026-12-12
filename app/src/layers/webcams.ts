@@ -1,5 +1,5 @@
-// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), a green dot with a
-// white camera each, under the stages. On hover its name and latest image; a click opens it in the webcam panel,
+// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), under the stages: a green
+// dot with a white camera for one the panel shows, a white dot with a green camera and a ↗ for one only linked. On hover its name and latest image; a click opens it in the webcam panel,
 // or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
 
 import type * as maplibregl from 'maplibre-gl'
@@ -16,6 +16,7 @@ export const WEBCAM_COLOR = '#2fa36b' // the green of the dock icon
 const SOURCE = 'webcams'
 const LAYER = 'webcams'
 const IMAGE = 'webcam'
+const LINK_IMAGE = 'webcam-link'
 const ATTRIBUTION = '© MeteoSwiss, webcams: their owners'
 const TIP_WIDTH = 360 // px: the panorama strip is ~990×150
 const IMAGE_TIP_WIDTH = 280 // px: a camera's own image, ~4:3 or 16:9
@@ -80,13 +81,15 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   map.addImage(IMAGE, cameraImage(), { pixelRatio: 2 })
+  map.addImage(LINK_IMAGE, linkCameraImage(), { pixelRatio: 2 })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',
     source: SOURCE,
     layout: {
       ...HIDDEN,
-      'icon-image': IMAGE,
+      // as hasPicture; by value, not 'has': the tiles keep a null cam or image, so 'has' is true for every camera
+      'icon-image': ['case', ['any', ['to-boolean', ['get', 'cam']], ['to-boolean', ['get', 'image']]], IMAGE, LINK_IMAGE],
       'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1.1, 12, 1.4],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
@@ -148,33 +151,57 @@ function tooltip(w: Webcam): HTMLElement {
   return root
 }
 
-/** A white camera on a green dot, 28 px for a 14 px icon */
+/** A white camera on a green dot, 28 px for a 14 px icon: a camera the panel shows */
 export function cameraImage(): ImageData {
+  return drawCamera(WEBCAM_COLOR, '#ffffff', false)
+}
+
+/** A green camera on a white dot ringed in green, a ↗ above it: a camera only linked, its page opening in a new tab */
+export function linkCameraImage(): ImageData {
+  return drawCamera('#ffffff', WEBCAM_COLOR, true)
+}
+
+function drawCamera(disc: string, ink: string, link: boolean): ImageData {
   const size = 28
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const c = canvas.getContext('2d')!
-  c.fillStyle = '#ffffff'
+  c.fillStyle = link ? WEBCAM_COLOR : '#ffffff' // the ring: white round the green dot, green round the white one
   c.beginPath()
   c.arc(14, 14, 13.5, 0, Math.PI * 2)
   c.fill()
-  c.fillStyle = WEBCAM_COLOR
+  c.fillStyle = disc
   c.beginPath()
-  c.arc(14, 14, 12, 0, Math.PI * 2)
+  c.arc(14, 14, link ? 11.5 : 12, 0, Math.PI * 2)
   c.fill()
   // the body, the viewfinder bump, then the lens cut out
-  c.fillStyle = '#ffffff'
+  const dy = link ? 1.5 : 0 // a little lower, under the arrow
+  c.fillStyle = ink
   c.beginPath()
-  c.roundRect(6.5, 10, 15, 10, 2)
+  c.roundRect(6.5, 10 + dy, 15, 10, 2)
   c.fill()
-  c.fillRect(10.5, 8, 5, 3)
-  c.fillStyle = WEBCAM_COLOR
+  c.fillRect(8.5, 8 + dy, 5, 3)
+  c.fillStyle = disc
   c.beginPath()
-  c.arc(14, 15, 3.2, 0, Math.PI * 2)
+  c.arc(14, 15 + dy, 3.2, 0, Math.PI * 2)
   c.fill()
-  c.fillStyle = '#ffffff'
+  c.fillStyle = ink
   c.beginPath()
-  c.arc(14, 15, 1.6, 0, Math.PI * 2)
+  c.arc(14, 15 + dy, 1.6, 0, Math.PI * 2)
   c.fill()
+  if (link) {
+    // ↗ in the top right, clear of the body
+    c.strokeStyle = ink
+    c.lineWidth = 1.8
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    c.beginPath()
+    c.moveTo(16, 9.5)
+    c.lineTo(20.5, 5)
+    c.moveTo(17, 5)
+    c.lineTo(20.5, 5)
+    c.lineTo(20.5, 8.5)
+    c.stroke()
+  }
   return c.getImageData(0, 0, size, size)
 }

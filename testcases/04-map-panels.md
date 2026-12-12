@@ -58,14 +58,15 @@ page.
 
 ### MP-09 Crawled webcams
 **Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
-1. Zoom into a region with many green camera dots (e.g. the Bernese Oberland), hover several.
-2. Click one whose tooltip shows an image.
-3. Close it, then click one whose tooltip says "click to open its page ↗".
+1. Zoom into a region with many camera dots (e.g. the Bernese Oberland), hover several; open the Legend.
+2. Click a green dot with a white camera whose tooltip shows an image.
+3. Close it, then click a white dot with a green camera and a ↗ (its tooltip says "click to open its page ↗").
 
 **Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), dots say "Webcam · <its site>"; their tooltip
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image, **Full size ↗**, **Webcam page ↗** and "© <its site>".
-A camera without a picture opens its own page in a new tab, no panel.
+A camera without a picture is a white dot with a green camera and a ↗, and opens its own page in a new tab, no
+panel. The legend's Symbols list both: "Webcam, embedded" (green dot) and "Webcam, external" (white dot, ↗).
 
 ### MP-10 Moving vehicles on the selected route
 **Needs:** Settings → Map → **Animation** on (off by default); a stage with a boat or cable car leg and a picked connection to it.
