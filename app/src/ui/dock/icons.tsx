@@ -334,8 +334,8 @@ export function DrawIcon() {
   )
 }
 /** Look at: an eye over a mountain's skyline, white on a rock brown. */
-/** Portal: a window onto mountains */
-export function PortalIcon() {
+/** Panorama: a window onto mountains */
+export function PanoramaIcon() {
   return (
     <Icon bg="#2e6f8a">
       <rect x="6" y="6" width="20" height="20" rx="4" />

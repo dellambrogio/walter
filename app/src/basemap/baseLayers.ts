@@ -1,5 +1,5 @@
 // The base maps' layers in a map: which are the vector maps' (the light map's own style, the winter one's), so
-// another map drawing the same style (the portal) can tell the base map from the layers on top, and which of them
+// another map drawing the same style (the panorama) can tell the base map from the layers on top, and which of them
 // show for a base map. MapView registers its map's list once the vector styles are in.
 
 import type * as maplibregl from 'maplibre-gl'

@@ -5,7 +5,7 @@ import type { LayerChoice } from '../../layers/overlays'
 import { isFixed, stackIcon, stackLabel, type Capability, type DockStack, type Preset, type OverlayCapability } from '../presets/presets'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
-import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PortalIcon, PresetsIcon } from './icons'
+import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PanoramaIcon, PresetsIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
@@ -35,9 +35,9 @@ type Props = {
   onLookAt?: () => void // starts or leaves Look at; no tile without it
   drawOff?: boolean // Draw's tile there but not usable in this mode (Preview)
   lookAtOff?: boolean // Look at's tile there but not usable in this mode (Edit, Preview)
-  portalOpen?: boolean // the Portal is open
-  onPortal?: () => void // opens or closes the Portal; no tile without it
-  portalOff?: boolean // the Portal's tile there but not usable in this mode (Edit, Preview)
+  panoramaOpen?: boolean // the Panorama is open
+  onPanorama?: () => void // opens or closes the Panorama; no tile without it
+  panoramaOff?: boolean // the Panorama's tile there but not usable in this mode (Edit, Preview)
 }
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
@@ -84,7 +84,7 @@ function useFolderSlots(ref: RefObject<HTMLDivElement | null>): number {
  * and About. On a phone, so each icon is a finger wide, the folders that don't fit (the last ones; never the hiking day
  * or the base map) are sections of one Layers popover, the last icon.
  */
-export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff, portalOpen, onPortal, portalOff }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff, panoramaOpen, onPanorama, panoramaOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -232,7 +232,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
 
       <DockSeparator size={size} onSize={setSize} />
       <div className="dock-stack">
-        <DockItem label={looking ? 'App menu: looking' : portalOpen ? 'App menu: portal open' : 'App menu'} on dot={!!looking || !!portalOpen} expanded={open === MENU} onClick={stack(MENU)}>
+        <DockItem label={looking ? 'App menu: looking' : panoramaOpen ? 'App menu: panorama open' : 'App menu'} on dot={!!looking || !!panoramaOpen} expanded={open === MENU} onClick={stack(MENU)}>
           <MenuIcon />
         </DockItem>
         {open === MENU && (
@@ -243,9 +243,9 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
                   <span className="tile tile-icon"><EyeIcon /></span>
                 </TileButton>
               )}
-              {onPortal && (
-                <TileButton label={portalOpen ? 'Close portal' : 'Portal'} disabled={portalOff} onClick={() => { setOpen(null); onPortal() }}>
-                  <span className="tile tile-icon"><PortalIcon /></span>
+              {onPanorama && (
+                <TileButton label={panoramaOpen ? 'Close panorama' : 'Panorama'} disabled={panoramaOff} onClick={() => { setOpen(null); onPanorama() }}>
+                  <span className="tile tile-icon"><PanoramaIcon /></span>
                 </TileButton>
               )}
               <TileButton label="Presets" onClick={() => { setOpen(null); onPresets() }}>

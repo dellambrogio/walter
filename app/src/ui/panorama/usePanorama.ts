@@ -1,22 +1,22 @@
-// Portal (TODO C.9): pick a point on the map and a panel opens onto the view from there, drawn by a second map of
-// its own (PortalPanel), at eye level. While it's open the main map stays as it is: a click on it, or dragging the marker, moves the point,
-// and a marker there shows which way the portal faces. Off with ×, Cancel or Escape.
+// Panorama (TODO C.9): pick a point on the map and a panel opens onto the view from there, drawn by a second map of
+// its own (PanoramaPanel), at eye level. While it's open the main map stays as it is: a click on it, or dragging the marker, moves the point,
+// and a marker there shows which way the panorama faces. Off with ×, Cancel or Escape.
 
 import * as maplibregl from 'maplibre-gl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LngLat } from '../lookat/geo'
 import { ACROSS } from './view'
 
-export type Portal = {
+export type Panorama = {
   active: boolean
   /** Waiting for the first click: where to stand */
   picking: boolean
   at: LngLat | null
-  /** The way the portal faces when it opens: the main map's bearing then */
+  /** The way the panorama faces when it opens: the main map's bearing then */
   startBearing: number
   start: (at?: LngLat) => void
   stop: () => void
-  /** The portal's view turned: the marker follows */
+  /** The panorama's view turned: the marker follows */
   face: (bearing: number, across: number) => void
 }
 
@@ -29,7 +29,7 @@ const wedge = (across: number) => {
   return `M60 60 L${60 - x} ${60 - y} A${r} ${r} 0 0 1 ${60 + x} ${60 - y} Z`
 }
 
-export function usePortal(map: maplibregl.Map | null): Portal {
+export function usePanorama(map: maplibregl.Map | null): Panorama {
   const [active, setActive] = useState(false)
   const [at, setAt] = useState<LngLat | null>(null)
   const [startBearing, setStartBearing] = useState(0)
@@ -64,7 +64,7 @@ export function usePortal(map: maplibregl.Map | null): Portal {
     }
   }, [map, active])
 
-  // The marker: a person in a wedge, the wedge turned the way the portal faces and as wide as it sees
+  // The marker: a person in a wedge, the wedge turned the way the panorama faces and as wide as it sees
   const marker = useRef<{ m: maplibregl.Marker; path: SVGPathElement } | null>(null)
   const facingNow = useRef(facing)
   const turn = () => {
@@ -75,16 +75,16 @@ export function usePortal(map: maplibregl.Map | null): Portal {
   useEffect(() => {
     if (!map || !at) return
     const el = document.createElement('div')
-    el.className = 'portal-marker'
+    el.className = 'panorama-marker'
     el.innerHTML =
-      '<svg class="portal-wedge" viewBox="0 0 120 120" aria-hidden="true"><path/></svg>' +
+      '<svg class="panorama-wedge" viewBox="0 0 120 120" aria-hidden="true"><path/></svg>' +
       '<span class="lookat-marker from"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.6" fill="#fff"/><path d="M12 10v6m0 0-3 5m3-5 3 5M8 12.5l4-2 4 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
     const m = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(map)
     marker.current = { m, path: el.querySelector('path')! }
     // The person can be dragged elsewhere (our own drag, from pointer events as Look at's markers: the same for a
-    // mouse and a finger, and the map doesn't pan under it); the portal moves there when it's dropped
+    // mouse and a finger, and the map doesn't pan under it); the panorama moves there when it's dropped
     const person = el.querySelector<HTMLElement>('.lookat-marker')!
-    person.title = 'Where the portal looks from: drag to move'
+    person.title = 'Where the panorama looks from: drag to move'
     let dragging = false
     for (const type of ['mousedown', 'touchstart', 'click'] as const) person.addEventListener(type, (e) => e.stopPropagation()) // not the map's
     person.addEventListener('pointerdown', (e) => {

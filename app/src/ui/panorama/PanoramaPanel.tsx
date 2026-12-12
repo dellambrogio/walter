@@ -1,4 +1,4 @@
-// The portal's panel: the view from a point, at eye level, drawn by a second MapLibre map of its own: the same
+// The panorama's panel: the view from a point, at eye level, drawn by a second MapLibre map of its own: the same
 // engine, terrain (at its true height) and layers as the main map (mirror.ts), or a base map of its own and without
 // the layers (the panel's choice, kept in this browser), the sky in the main map's light. Drag (or the arrow keys)
 // to look round, the wheel to look nearer; the peaks seen from there are named, as in Look at (the same worker and
@@ -7,17 +7,17 @@
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { BASE_MAPS } from '../../basemap/basemaps'
-import { loadPortalLayers, savePortalLayers, type PortalLayers } from '../../storage/store'
+import { loadPanoramaLayers, savePanoramaLayers, type PanoramaLayers } from '../../storage/store'
 import { lightAt } from '../../layers/sunLight'
 import { pitchFor, type LngLat } from '../lookat/geo'
 import { PeakLabels } from '../lookat/PeakLabels'
 import { look } from '../lookat/seeing'
 import { EYE_ABOVE, type Eye, type Seen } from '../lookat/visibility'
-import { mirror, portalStyle } from './mirror'
+import { mirror, panoramaStyle } from './mirror'
 import { ACROSS, dragged, PITCH, turned, verticalFov, zoomed, type View } from './view'
 
 type Props = {
-  main: maplibregl.Map // the main map, whose layers the portal shows
+  main: maplibregl.Map // the main map, whose layers the panorama shows
   at: LngLat
   startBearing: number
   sunAltitude: number | null // the main map's light (null: plain daylight)
@@ -27,7 +27,7 @@ type Props = {
 
 const KEY_TURN = 5 // degrees an arrow key turns
 
-/** The portal's sky in the main map's light */
+/** The panorama's sky in the main map's light */
 function skyFor(sunAltitude: number | null): maplibregl.SkySpecification {
   const { sky, horizon } = lightAt(sunAltitude ?? 90)
   return { 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': 0 }
@@ -42,7 +42,7 @@ const LayersGlyph = () => (
   </svg>
 )
 
-export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClose }: Props) {
+export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<maplibregl.Map | null>(null)
   // the worker's answers, with the point they're for (an older point's are dropped)
@@ -50,14 +50,14 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
   const view = useRef<View>({ bearing: startBearing, pitch: PITCH.start, across: ACROSS.start })
   const touched = useRef(false) // turned, by hand or to the first point's peak: the view keeps its way from then on
   const placeRef = useRef<(() => void) | null>(null)
-  const [choice, setChoice] = useState<PortalLayers>(loadPortalLayers)
+  const [choice, setChoice] = useState<PanoramaLayers>(loadPanoramaLayers)
   const mirrored = useRef<ReturnType<typeof mirror> | null>(null)
   const latest = useRef({ onFace, sunAltitude, at, main, choice })
   useEffect(() => {
     latest.current = { onFace, sunAltitude, at, main, choice }
   })
 
-  // The map, made once; the portal's camera is ours alone (no gestures of the map's own)
+  // The map, made once; the panorama's camera is ours alone (no gestures of the map's own)
   useEffect(() => {
     const container = box.current
     if (!container) return
@@ -65,7 +65,7 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
     const sky = () => skyFor(latest.current.sunAltitude)
     const m = new maplibregl.Map({
       container,
-      style: portalStyle(main, sky(), latest.current.choice),
+      style: panoramaStyle(main, sky(), latest.current.choice),
       center: latest.current.at,
       zoom: 13,
       interactive: false,
@@ -75,7 +75,7 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
     })
     const mirroring = mirror(main, m, sky, () => latest.current.choice)
     mirrored.current = mirroring
-    if (import.meta.env.DEV) Object.assign(window, { __walterPortal: m }) // for the AI test runner, as __walterMap
+    if (import.meta.env.DEV) Object.assign(window, { __walterPanorama: m }) // for the AI test runner, as __walterMap
     m.on('load', () => setMap(m))
     return () => {
       mirroring.stop()
@@ -90,9 +90,9 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
   }, [map, sunAltitude])
 
   // A new choice of what it shows: drawn at once, and kept for next time
-  const choose = (next: PortalLayers) => {
+  const choose = (next: PanoramaLayers) => {
     setChoice(next)
-    savePortalLayers(next)
+    savePanoramaLayers(next)
     latest.current.choice = next
     mirrored.current?.sync()
   }
@@ -195,7 +195,7 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
     canvas.addEventListener('wheel', onWheel, { passive: false })
     const root = box.current?.parentElement
     root?.addEventListener('keydown', onKey)
-    root?.addEventListener('portal-turn', turnBy)
+    root?.addEventListener('panorama-turn', turnBy)
     return () => {
       placeRef.current = null
       map.off('idle', onIdle)
@@ -206,46 +206,46 @@ export function PortalPanel({ main, at, startBearing, sunAltitude, onFace, onClo
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('wheel', onWheel)
       root?.removeEventListener('keydown', onKey)
-      root?.removeEventListener('portal-turn', turnBy)
+      root?.removeEventListener('panorama-turn', turnBy)
       canvas.classList.remove('lookat-turning')
     }
   }, [map, eye])
 
-  const turn = (by: number) => box.current?.parentElement?.dispatchEvent(new CustomEvent('portal-turn', { detail: by }))
+  const turn = (by: number) => box.current?.parentElement?.dispatchEvent(new CustomEvent('panorama-turn', { detail: by }))
   return (
-    <aside className="panel portal-panel" aria-label="Portal: the view from a point">
-      <button className="close" onClick={onClose} aria-label="Close portal">
+    <aside className="panel panorama-panel" aria-label="Panorama: the view from a point">
+      <button className="close" onClick={onClose} aria-label="Close panorama">
         ×
       </button>
-      <h2>Portal</h2>
-      <div className="portal-view" tabIndex={0} aria-label="The view: drag or use the arrow keys to look round, the wheel or + and − to look nearer">
-        <div className="portal-map lookat-view" ref={box} />
+      <h2>Panorama</h2>
+      <div className="panorama-view" tabIndex={0} aria-label="The view: drag or use the arrow keys to look round, the wheel or + and − to look nearer">
+        <div className="panorama-map lookat-view" ref={box} />
         {map && seen && <PeakLabels map={map} seen={seen} />}
-        {current?.failed && <p className="portal-note err">The ground here could not be loaded.</p>}
-        <div className="portal-turn">
-          <button type="button" className="portal-glass" onClick={() => turn(-45)} aria-label="Turn left" title="Turn left">
+        {current?.failed && <p className="panorama-note err">The ground here could not be loaded.</p>}
+        <div className="panorama-turn">
+          <button type="button" className="panorama-glass" onClick={() => turn(-45)} aria-label="Turn left" title="Turn left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
           </button>
-          <button type="button" className="portal-glass" onClick={() => turn(45)} aria-label="Turn right" title="Turn right">
+          <button type="button" className="panorama-glass" onClick={() => turn(45)} aria-label="Turn right" title="Turn right">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
           </button>
         </div>
       </div>
-      <div className="portal-bases" aria-label="What the portal shows">
-        <div className="portal-radios" role="radiogroup" aria-label="Base map">
+      <div className="panorama-bases" aria-label="What the panorama shows">
+        <div className="panorama-radios" role="radiogroup" aria-label="Base map">
         {BASE_MAPS.map((b) => (
           <button key={b.id} type="button" role="radio" aria-checked={choice.base === b.id} onClick={() => choose({ ...choice, base: b.id })}>
-            <span className={`portal-thumb ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} aria-hidden="true" />
+            <span className={`panorama-thumb ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} aria-hidden="true" />
             <span>{b.label}</span>
           </button>
         ))}
         </div>
-        <span className="portal-sep" aria-hidden="true" />
-        <button type="button" className="portal-layers-toggle" role="switch" aria-checked={choice.layers}
+        <span className="panorama-sep" aria-hidden="true" />
+        <button type="button" className="panorama-layers-toggle" role="switch" aria-checked={choice.layers}
           onClick={() => choose({ ...choice, layers: !choice.layers })} title="The main map's layers: trails, stops, webcams…">
-          <span className="portal-thumb" aria-hidden="true">
+          <span className="panorama-thumb" aria-hidden="true">
             <LayersGlyph />
-            <span className="portal-knob" />
+            <span className="panorama-knob" />
           </span>
           <span>Layers</span>
         </button>

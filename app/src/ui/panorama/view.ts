@@ -1,4 +1,4 @@
-// The portal's camera (ui/portal/): where it looks and how wide, turned by dragging and the wheel. Pure.
+// The panorama's camera (ui/panorama/): where it looks and how wide, turned by dragging and the wheel. Pure.
 
 import { MAX_PITCH } from '../lookat/geo'
 

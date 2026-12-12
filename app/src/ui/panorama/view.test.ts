@@ -3,7 +3,7 @@ import { ACROSS, dragged, PITCH, turned, verticalFov, zoomed } from './view'
 
 const v = { bearing: 10, pitch: 80, across: 60 }
 
-describe('portal view', () => {
+describe('panorama view', () => {
   it('works out the vertical field of view from the one across', () => {
     expect(verticalFov(60, 400, 400)).toBeCloseTo(60)
     expect(verticalFov(60, 600, 300)).toBeLessThan(60)

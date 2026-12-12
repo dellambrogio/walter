@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## 0.7.5 (12 Dec 2026)
 
+- **Portal is now called Panorama:** the view from a point, in the dock's App menu, as before; the base map and
+  layers you picked for it are kept.
 - **Easier to draw and change a hike in My Hikes:**
   - **Undo** now takes back whatever you did last: a point added, moved or removed, Reverse, even Clear. **Redo**
     puts it back; on a computer Ctrl+Z and Ctrl+Shift+Z do the same.
@@ -33,7 +35,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## 0.7.4 (12 Dec 2026)
 
-- **Portal: the view from any point, in a panel:** open the dock's App menu and pick **Portal**, then click the map.
+- **Panorama: the view from any point, in a panel:** open the dock's App menu and pick **Panorama**, then click the map.
   A panel opens onto the view from there at eye level, the aerial photos on the 3D mountains with the map's layers as
   you have them (trails, stops, webcams…), with the names of the peaks you can see, facing the one that stands out. Drag
   to look round (or use the arrow keys), scroll to look nearer. The map stays as it is, with a marker showing where

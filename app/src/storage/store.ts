@@ -179,24 +179,24 @@ export type Origin = Station
 export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()
 
 
-const PORTAL_KEY = 'walter.portal'
+const PANORAMA_KEY = 'walter.panorama'
 
-/** What the portal shows (its panel): its base map, and the main map's layers on it */
-export type PortalLayers = { base: string; layers: boolean }
-const PORTAL_DEFAULT: PortalLayers = { base: 'aerial', layers: true } // aerial: the clearest at eye level
+/** What the panorama shows (its panel): its base map, and the main map's layers on it */
+export type PanoramaLayers = { base: string; layers: boolean }
+const PANORAMA_DEFAULT: PanoramaLayers = { base: 'aerial', layers: true } // aerial: the clearest at eye level
 
-export function loadPortalLayers(): PortalLayers {
+export function loadPanoramaLayers(): PanoramaLayers {
   try {
-    const saved = JSON.parse(localStorage.getItem(PORTAL_KEY) ?? 'null') as Partial<PortalLayers> | null
+    const saved = JSON.parse(localStorage.getItem(PANORAMA_KEY) ?? 'null') as Partial<PanoramaLayers> | null
     return {
-      base: BASE_MAPS.some((b) => b.id === saved?.base) ? saved!.base! : PORTAL_DEFAULT.base,
-      layers: typeof saved?.layers === 'boolean' ? saved.layers : PORTAL_DEFAULT.layers,
+      base: BASE_MAPS.some((b) => b.id === saved?.base) ? saved!.base! : PANORAMA_DEFAULT.base,
+      layers: typeof saved?.layers === 'boolean' ? saved.layers : PANORAMA_DEFAULT.layers,
     }
   } catch {
-    return PORTAL_DEFAULT
+    return PANORAMA_DEFAULT
   }
 }
 
-export function savePortalLayers(choice: PortalLayers): void {
-  localStorage.setItem(PORTAL_KEY, JSON.stringify(choice))
+export function savePanoramaLayers(choice: PanoramaLayers): void {
+  localStorage.setItem(PANORAMA_KEY, JSON.stringify(choice))
 }

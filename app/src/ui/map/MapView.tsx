@@ -199,7 +199,7 @@ export function MapView(props: Props) {
     map.on('load', async () => {
       const style = map.getStyle()
       styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
-      registerBaseLayers(map, () => styleLayers.current) // for the portal (ui/portal/mirror.ts)
+      registerBaseLayers(map, () => styleLayers.current) // for the panorama (ui/panorama/mirror.ts)
       // The other vector maps, hidden, under the light map's labels (so our layers go under theirs too: layerOrder.ts)
       const firstLabel = style.layers.find((l) => l.type === 'symbol')?.id
       for (const loaded of await vectorStyles) {
