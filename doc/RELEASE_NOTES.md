@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Walter has a logo:** a white W on red, its middle rising like a peak, in the browser tab and on the home screen.
+  On Android you can now install Walter (Add to home screen), and on an iPhone its icon is the logo instead of a
+  picture of the page.
+
 ## 0.7.4 (12 Dec 2026)
 
 - **Portal: the view from any point, in a panel:** open the dock's App menu and pick **Portal**, then click the map.
