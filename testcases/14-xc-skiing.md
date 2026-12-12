@@ -21,8 +21,8 @@ sledge runs aren't turned on, and the list has no Ski / Sledge chips.
 
 **Expected:** the map is tinted by the gusts (clear under 20 km/h, then yellow, orange, red, purple from 80 km/h)
 with white arrows pointing where the wind blows, bigger when it's stronger, about one every 60 px, redrawn after a
-pan. A note at the bottom: "Wind and gusts · <day> <hour> · MeteoSwiss forecast" with the legend. Hover tells the
-wind, its direction and the gusts there. A day past tomorrow (or no forecast) says there's no wind forecast for it.
+pan. The map legend at the right edge: "<day> <hour>" and a **Gusts** row with the colours and their km/h (20, 40, 60, 80). Hover tells the
+wind, its direction and the gusts there. A day past tomorrow (or no forecast): the Gusts row says "no forecast for <day> (until <last day>)".
 
 ### XC-03 The wind on a trail
 1. Open Hangloipe (Goms) from the list.

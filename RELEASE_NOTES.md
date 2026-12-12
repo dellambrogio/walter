@@ -24,6 +24,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The activity ring shows the fog, the shadows and the trees too:** while the fog map or the mountains' shadows are
   still being drawn, or the vegetation heights for a route under the trees are loading, the spinning ring by the dock
   says so ("Fog map", "Shadows", "Vegetation height"), as it does for downloads.
+- **A map legend for the weather:** with Fog or Wind on, a Legend handle on the right edge slides in a drawer that
+  says what the map's colours mean: under the fog and its top (the sea of fog in 3D), overcast, the gusts' bands in
+  km/h, the day and hour, and the sources. It opens by itself on a day without a forecast, and steps away while a
+  stage, trail or webcam is open. It replaces the notes above the dock, which covered the map.
 
 ## 0.7.1 (11 Dec 2026)
 

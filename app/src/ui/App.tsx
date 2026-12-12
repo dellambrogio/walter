@@ -30,8 +30,7 @@ import { TrailPanel } from './trails/TrailPanel'
 import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
-import { FogNote } from './map/FogNote'
-import { WindNote } from './map/WindNote'
+import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
@@ -969,8 +968,13 @@ function App() {
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
       />
-      {showFog && fogIndex !== undefined && !looking && <FogNote index={fogIndex} day={fogDay} hour={fogShown} />}
-      {showWind && wind.index !== undefined && !looking && <WindNote index={wind.index} day={wind.day} hour={wind.hour} raised={showFog && fogIndex !== undefined} />}
+      {((showFog && fogIndex !== undefined) || (showWind && wind.index !== undefined)) && !looking && (
+        <MapLegend
+          fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
+          wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
+          terrain={mapLayers.terrain}
+        />
+      )}
       <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} />
       {listsTrails ? (
         <TrailFilterPanel

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compass, trailWind, windAt, windCell, windHour, windNote } from './wind'
+import { compass, trailWind, windAt, windCell, windHour, windLegend } from './wind'
 import type { WindGrid, WindIndex } from './types'
 
 // A made-up 2 × 2 grid over 8-10° E, 46-48° N (dates in 1969)
@@ -47,8 +47,8 @@ describe('wind', () => {
 
   it('names the direction and says when there is no forecast', () => {
     expect([0, 44, 90, 225, 350].map(compass)).toEqual(['N', 'NE', 'E', 'SW', 'N'])
-    expect(windNote(index, '1969-07-20', index.days[0].hours[1])).toBe('Wind and gusts · Sun 20 Jul 10:00 · MeteoSwiss forecast')
-    expect(windNote(index, '1969-07-23', null)).toBe('No wind forecast for Wed 23 Jul (until Mon 21 Jul)')
-    expect(windNote(null, '1969-07-23', null)).toBe('Wind forecast not available')
+    expect(windLegend(index, '1969-07-20', index.days[0].hours[1])).toEqual({ when: 'Sun 20 Jul 10:00', message: null })
+    expect(windLegend(index, '1969-07-23', null).message).toBe('no forecast for Wed 23 Jul (until Mon 21 Jul)')
+    expect(windLegend(null, '1969-07-23', null).message).toBe('forecast not available')
   })
 })

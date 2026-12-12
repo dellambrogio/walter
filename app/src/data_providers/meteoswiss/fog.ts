@@ -137,22 +137,25 @@ export function aboveFog(grid: FogGrid, [west, south, east, north]: [number, num
   return top_m !== null && top_m > at.top_m
 }
 
-/** The note on the map while the layer is on (the day, the hour shown, the Plateau's fog top) */
-export function fogNote(index: FogIndex | null, day: string, hour: FogHour | null): string {
-  if (!index) return 'Fog forecast not available'
+/** The fog's row in the map's legend: the day and hour shown, the Plateau's fog top, whether it's overcast (in
+ *  places, or mostly: then no fog top), or a message when there's nothing to show */
+export type FogLegend = { when: string | null; message: string | null; top: string | null; overcast: 'places' | 'mostly' | null }
+
+export function fogLegend(index: FogIndex | null, day: string, hour: FogHour | null): FogLegend {
+  const none = (message: string): FogLegend => ({ when: null, message, top: null, overcast: null })
+  if (!index) return none('forecast not available')
   if (!hour) {
-    const days = fogDays(index)
-    const last = days[days.length - 1]
-    return last ? `No fog forecast for ${dayName(day)} (until ${dayName(last)})` : 'No fog forecast'
+    const last = fogDays(index).at(-1)
+    return none(last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast')
   }
   const when = `${dayName(day)} ${String(swissHour(hour.time)).padStart(2, '0')}:00`
-  const grey = hour.overcast >= 0.1 ? ' · overcast in places' : ''
-  if (hour.plateau_m === null) return hour.overcast >= 0.5 ? `Overcast · ${when}` : `No sea of fog${grey} · ${when}`
-  return `Fog top ~${hour.plateau_m.toLocaleString('de-CH')} m${grey} · ${when}`
+  const overcast = hour.overcast >= 0.5 && hour.plateau_m === null ? 'mostly' : hour.overcast >= 0.1 ? 'places' : null
+  const top = hour.plateau_m === null ? null : `~${hour.plateau_m.toLocaleString('de-CH')} m`
+  return { when, message: top || overcast === 'mostly' ? null : 'no sea of fog', top, overcast }
 }
 
-/** The source, for the note's details */
+/** The source, for the legend's details */
 export const fogSource = (index: FogIndex) =>
-  `Source: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+  `Fog: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
 
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogNote } from './fog'
+import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogLegend } from './fog'
 import type { FogGrid, FogHour, FogIndex } from './types'
 
 // 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
@@ -88,16 +88,17 @@ describe('above the fog', () => {
   })
 })
 
-describe('the note', () => {
-  it('gives the Plateau fog top, the day and hour', () => {
-    expect(fogNote(index, '1969-07-20', index.hours[1])).toBe('Fog top ~840 m · Sun 20 Jul 10:00')
-    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', 1200, 0.3))).toBe("Fog top ~1'200 m · overcast in places · Sun 20 Jul 10:00")
-    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', null, 0.8))).toBe('Overcast · Sun 20 Jul 10:00')
-    expect(fogNote(index, '1969-07-20', hour('1969-07-20T09:00:00Z', null))).toBe('No sea of fog · Sun 20 Jul 10:00')
+describe('the legend', () => {
+  const at = (plateau: number | null, overcast = 0) => fogLegend(index, '1969-07-20', hour('1969-07-20T09:00:00Z', plateau, overcast))
+  it('gives the day and hour, the Plateau fog top and the overcast', () => {
+    expect(fogLegend(index, '1969-07-20', index.hours[1])).toEqual({ when: 'Sun 20 Jul 10:00', message: null, top: '~840 m', overcast: null })
+    expect(at(1200, 0.3)).toEqual({ when: 'Sun 20 Jul 10:00', message: null, top: "~1'200 m", overcast: 'places' })
+    expect(at(null, 0.8)).toEqual({ when: 'Sun 20 Jul 10:00', message: null, top: null, overcast: 'mostly' })
+    expect(at(null)).toEqual({ when: 'Sun 20 Jul 10:00', message: 'no sea of fog', top: null, overcast: null })
   })
 
   it('says when the day is not covered, or there is no forecast', () => {
-    expect(fogNote(index, '1969-07-25', null)).toBe('No fog forecast for Fri 25 Jul (until Mon 21 Jul)')
-    expect(fogNote(null, '1969-07-25', null)).toBe('Fog forecast not available')
+    expect(fogLegend(index, '1969-07-25', null)).toEqual({ when: null, message: 'no forecast for Fri 25 Jul (until Mon 21 Jul)', top: null, overcast: null })
+    expect(fogLegend(null, '1969-07-25', null).message).toBe('forecast not available')
   })
 })

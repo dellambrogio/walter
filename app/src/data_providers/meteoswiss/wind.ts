@@ -99,16 +99,18 @@ export const compass = (from: number) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 
 
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-/** The note on the map while the layer is on: the day and hour shown, or why there's nothing */
-export function windNote(index: WindIndex | null, day: string, hour: WindHour | null): string {
-  if (!index) return 'Wind forecast not available'
+/** The wind's row in the map's legend: the day and hour shown, or a message when there's nothing to show */
+export type WindLegend = { when: string | null; message: string | null }
+
+export function windLegend(index: WindIndex | null, day: string, hour: WindHour | null): WindLegend {
+  if (!index) return { when: null, message: 'forecast not available' }
   if (!hour) {
     const last = index.days.filter((d) => d.hours.length).at(-1)?.day
-    return last ? `No wind forecast for ${dayName(day)} (until ${dayName(last)})` : 'No wind forecast'
+    return { when: null, message: last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast' }
   }
-  return `Wind and gusts · ${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00 · MeteoSwiss forecast`
+  return { when: `${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00`, message: null }
 }
 
-/** The source, for the note's details */
+/** The source, for the legend's details */
 export const windSource = (index: WindIndex) =>
-  `Source: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Mean wind and gusts at 10 m on a ~2 km grid: a hint, stronger than in a forest, and a narrow valley may have its own.`
+  `Wind: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Mean wind and gusts at 10 m on a ~2 km grid: a hint, stronger than in a forest, and a narrow valley may have its own.`

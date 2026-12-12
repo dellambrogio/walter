@@ -84,7 +84,7 @@ out. Checked against sunmap.ch on 5 Dec 2026: mostly the same regions under fog 
 see (sunmap corrects the model with them, we don't).
 
 `fogHour` picks the hour shown for a day (10:00, else the nearest), `fetchFogGrid` decodes its PNG, `fogAt` gives a
-point's fog share, overcast share and fog top (blended between cells), `fogNote` the map's note. The map layer
+point's fog share, overcast share and fog top (blended between cells), `fogLegend` the fog's row in the map's legend. The map layer
 (`../../layers/fog.ts`) makes 2D tiles in the browser: each pixel's ground height (the 3D terrain tiles) against the
 fog top; in 3D a surface at the top (`../../layers/fogSea.ts`).
 
@@ -109,11 +109,11 @@ In between:
 
 - `api.ts`: `fetchWeather` (every stage), `fetchLineWeather` (a drawn hike), `fetchWeatherPoints` (the map); the snow
   depth (`fetchSnow`, `snowWhen`; the model's: `fetchSnowIndex`, `snowDay`, `fetchSnowGrid`); the fog
-  (`fetchFogIndex`, `fetchFogGrid`, `fogHour`, `fogAt`, `fogNote`)
+  (`fetchFogIndex`, `fetchFogGrid`, `fogHour`, `fogAt`, `fogLegend`)
 - `fog.ts`: reading the fog files from the bundle
 - `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
 - `source.ts`: downloading MeteoSwiss's files, condensing, caching
-- `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, the map's note
+- `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, its row in the map's legend
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms
   themselves may not be reused), text summaries

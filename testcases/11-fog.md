@@ -19,7 +19,8 @@ under **Not in this preset**, and can add it to a folder.
 1. Turn **Fog** on, the day set to today; Light base map, the whole of Switzerland in view.
 2. Zoom in to the Napf or the Jura foot at zoom 11-12.
 
-**Expected:** a note above the dock: "Fog top ~… m · <today> 10:00" (with "· overcast in places" on such a day). The
+**Expected:** the map legend (the **Legend** handle on the right edge, tapped): "<today> 10:00" and a **Fog** section, its swatches in the map's colours:
+"under fog, top ~… m" (pale blue-grey), with "overcast in places" (white-grey) on such a day. The
 Plateau and the valleys up to about that height are pale blue-grey, the hills and the Alps above it are not; overcast
 areas are a mottled white-grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
 seams), mountains included, its edge frayed rather than a straight line (no rectangle around Switzerland on an
@@ -27,14 +28,14 @@ overcast day). Zoomed in, the fog's edge follows the slopes' contours (not 1 km
 squares); the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
 at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
-### FG-03 The day and the note
+### FG-03 The day and the legend
 1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead.
-2. Tap the note.
+2. Open the legend (the handle on the right edge).
 3. Turn Fog off.
 
-**Expected:** tomorrow shows tomorrow's fog (the note's day and its top change); three days ahead the map has no fog
-and the note says "No fog forecast for <day> (until <tomorrow>)". Tapping the note shows "Source: MeteoSwiss (ICON-CH1),
-run <time>". With Fog off the note goes. About lists MeteoSwiss for the fog.
+**Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead the map has no fog
+and the legend opens by itself, its Fog section saying "No forecast for <day> (until <tomorrow>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1),
+run <time>". With Fog off the legend goes (or keeps only Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
 
 ### FG-04 The sea of fog in 3D
 1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.
@@ -50,7 +51,7 @@ surface at that top, the summits above it coming out of it (a deck higher than t
 Needs: `data/processed/static/fog/` renamed (or a deployed site without fog files).
 1. Turn **Fog** on.
 
-**Expected:** the note says "Fog forecast not available"; nothing else changes, nothing breaks.
+**Expected:** the legend's Fog row says "forecast not available"; nothing else changes, nothing breaks.
 
 ### FG-06 Fog and the link
 1. With Fog on, copy the link; open it in a private window.
@@ -60,7 +61,7 @@ Needs: `data/processed/static/fog/` renamed (or a deployed site without fog file
 ### FG-07 No squares in the 3D fog and cloud deck
 Regression: the forecast's fog and overcast are yes or no per ~1 km cell, and the surfaces faded out over one cell, so
 each clearing and notch showed as a sharp square hole or patch.
-Needs: a day with patchy overcast over the Alps (e.g. a winter day with "Overcast" in the note).
+Needs: a day with patchy overcast over the Alps (e.g. a winter day with "overcast" in the legend).
 1. With Fog on, in 3D with the Aerial base map, look at the Alps from the side at zoom 11-13 (e.g. over the
    San Bernardino, Rheinwaldhorn to Splügen), then closer.
 
@@ -68,12 +69,29 @@ Needs: a day with patchy overcast over the Alps (e.g. a winter day with "Overcas
 mountains; a clearing in the clouds is a soft, round gap. No square holes, square patches of ground or white
 squares anywhere, also when the map turns.
 
-### FG-08 The note above the mode bar
-Regression: the fog note (and the wind note) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
+### FG-08 The legend clear of the mode bar
+Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
 Preview's bar covered it.
-1. Turn **Fog** and **Wind** on (both notes show). Open a stage (e.g. `#stage=1.05`).
+1. Turn **Fog** and **Wind** on (the legend has both rows). Open a stage (e.g. `#stage=1.05`).
 2. Close it; Dock → My Hikes → **Draw new hike**.
 3. On a computer and on a phone (a phone with the panel folded down).
 
-**Expected:** with the mini dock or Edit's bar showing, the fog note sits just above the bar and the wind note above
-it, nothing covered; tapping the fog note still opens its source. With no bar they're back just above the dock.
+**Expected:** with the stage open the legend is gone (handle and drawer); in Edit's bar's drawing, with no panel
+open, the handle is on the right edge, halfway down, clear of the bar; its drawer opens over it and closes again.
+
+### FG-09 The map legend
+1. Turn **Fog** on, in 2D; tap the **Legend** handle on the right edge; switch to 3D; then back to 2D.
+2. Turn **Wind** on as well.
+3. Close the legend (× or the handle); reload; turn Fog off and on again.
+4. With the legend closed, pick a hiking day past the forecast (in 3 days).
+5. Open a stage (on a phone, its card at the bottom), a ski trail or a webcam; close it.
+
+**Expected:** closed, only a small handle with "Legend" written down it (top to bottom), on the right edge halfway
+down. A tap slides a drawer the whole height of the screen in from the right (over what's there, the handle on its
+left edge), × or the handle slides it out again. In it "Legend", the day and hour, a **Fog** section with swatches
+in the map's colours: 2D "Under fog, top ~… m" (pale blue-grey) and "Overcast…" (white-grey), 3D "Sea of fog" (white)
+and the cloud deck's grey; with Wind on a **Gusts** section, a row per band (20-40 … 80+ km/h). The day and hour once
+while both layers show the same hour (else in each section, the top says "Forecast"). At the bottom one source per
+layer, with its run. It starts closed and stays as left, until a day without a forecast, which opens it with the
+reason ("No forecast for <day> (until …)"). On a phone the drawer is most of the width. While a stage, trail, centre or
+webcam is open the legend is gone, handle and drawer; it's back when that closes. A screen reader reads "Map legend", the handle as a button that shows or hides it.

@@ -13,9 +13,9 @@ import { setDeckLayers, type DeckKit } from './deckShared'
  */
 export type SeaMesh = { origin: [number, number]; positions: Float32Array; alphas: Float32Array; indices: Uint32Array }
 
-const COLOR = [246, 248, 252] as const
+export const SEA_COLOR = [246, 248, 252] as const
 const ALPHA = 0.88
-const DECK_COLOR = [222, 226, 234] as const // a little greyer than the fog: cloud seen from above, no sun on it
+export const DECK_COLOR = [222, 226, 234] as const // a little greyer than the fog: cloud seen from above, no sun on it
 const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much more of the map
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
@@ -181,7 +181,7 @@ const layer = ({ FogSurfaceLayer, COORDINATE_SYSTEM }: DeckKit, id: string, mesh
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
 export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number): () => void {
   setDeckLayers(map, 'fog', (kit) => [
-    layer(kit, 'fog-sea', fogSea(grid, exaggeration), COLOR, ALPHA),
+    layer(kit, 'fog-sea', fogSea(grid, exaggeration), SEA_COLOR, ALPHA),
     ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
   ])
   return () => {

@@ -861,24 +861,34 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .lookat-label::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--lift); background: rgba(255, 255, 255, 0.85); }
 .lookat-label.target { background: var(--my-hikes); z-index: 1; }
 
-/* Fog layer's note: above the dock, in the middle */
-.fog-note { position: absolute; left: 50%; bottom: calc(84px + var(--safe-b)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: calc(100% - 24px); padding: 5px 12px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; white-space: nowrap; }
-.fog-note[aria-expanded='true'] { border-radius: 14px; }
-.fog-note-source { font-size: var(--fs-sm); color: var(--muted); white-space: normal; }
+/* The map's legend (ui/map/MapLegend.tsx) while Fog or Wind is on: a drawer the whole height of the screen, sliding in
+   from the right edge over what's there; closed, only its handle ("Legend") shows, on the edge halfway down */
+.map-legend { --legend-w: min(300px, 85vw); position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
+.map-legend.open { transform: none; }
+body:has(.panel) .map-legend { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open */
+.legend-tab { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); box-sizing: border-box; width: 28px; padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
+.legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
+.legend-key { box-sizing: border-box; height: 100%; margin: 0; overflow-y: auto; padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
+.map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .map-legend, .legend-key { transition: none; } }
+.legend-head { display: flex; align-items: center; justify-content: space-between; }
+.legend-title { font-size: var(--fs-lg, 17px); font-weight: 700; }
+.legend-head .close { width: 32px; height: 32px; padding: 0; font-size: 22px; line-height: 1; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.legend-head .close:hover { color: var(--fg); background: var(--hover); }
+.legend-day { margin: 2px 0 14px; color: var(--muted); }
+.legend-section { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.legend-section dt { font-weight: 600; }
+.legend-section dd { display: flex; align-items: center; gap: 8px; margin: 0; }
+.legend-message, .legend-when { color: var(--muted); }
+.legend-sources { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; font-size: var(--fs-sm); color: var(--muted); border-top: 1px solid var(--border); }
+.legend-sources p { margin: 0; }
+.legend-swatch { flex: none; width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
 
 /* Favourites: the star on a stage's title row, in the results list, and the gold of the map's outline (FAVOURITE_COLOR) */
 :root { --favourite: #f2b705; }
 .panel .star, .mode-bar .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .panel .star:hover, .mode-bar .star:hover { color: var(--fg); background: var(--hover); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
-/* The wind's note (ui/map/WindNote.tsx): over the fog's when both are on, with the gusts' colours */
-.wind-note.raised { bottom: calc(84px + 48px + var(--safe-b)); }
-/* Above the mode bar (Edit, Preview, or what's open's mini dock), which sits where they would */
-body:has(.mode-bar) .fog-note { bottom: calc(var(--mode-bar-top, 84px) + 8px); }
-body:has(.mode-bar) .wind-note.raised { bottom: calc(var(--mode-bar-top, 84px) + 8px + 48px); }
-.wind-legend { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
-.wind-legend-band { display: inline-flex; align-items: center; gap: 2px; }
-.wind-legend-swatch { width: 10px; height: 10px; border-radius: 2px; opacity: 0.8; }
 /* A trail's wind over the day (ui/trails/WindSection.tsx) */
 .wind-hours { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: var(--fs-sm); text-align: center; font-variant-numeric: tabular-nums; }
 .wind-hours th { font-weight: 500; color: var(--muted); padding-bottom: 2px; }
@@ -1002,7 +1012,7 @@ body:has(.mode-bar) .wind-note.raised { bottom: calc(var(--mode-bar-top, 84px) +
   .panel.sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
-  :root:has(.panel.sheet-full):not(:has(.mode-preview)) :is(.maplibregl-ctrl-bottom-right, .fog-note, .wind-note) { visibility: hidden; } /* under the full sheet */
+  :root:has(.panel.sheet-full):not(:has(.mode-preview)) .maplibregl-ctrl-bottom-right { visibility: hidden; } /* under the full sheet */
   :root:has(.panel.sheet-full):not(:has(.mode-bar)) :is(.map-dock, .preset-switch) { visibility: hidden; } /* a centre's: no mini dock row to sit in */
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
@@ -1044,9 +1054,6 @@ body:has(.mode-bar) .wind-note.raised { bottom: calc(var(--mode-bar-top, 84px) +
   .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
   .sidebar-cards .results { flex: 1 1 auto; }
   .sidebar-cards .results-head { padding-top: 0; }
-  /* the notes above the peek */
-  :root:has(.panel.sheet-peek) .fog-note { bottom: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
-  :root:has(.panel.sheet-peek) .wind-note.raised { bottom: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 56px); }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
 /* A row that scrolls sideways fades out at an edge with more beyond it (ui/shared/useScrollFade.ts): the filter

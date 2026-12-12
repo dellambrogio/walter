@@ -226,9 +226,9 @@ always. Hovering and clicking the stages still work.
 1. Open the calendar in the dock: the hours the fog forecast has are dotted under their button.
 2. Tap a dotted hour (e.g. 8), then another (e.g. 14), then an hour without a dot, then **Daylight**.
 
-**Expected:** the fog on the map and its note follow the hour: "Fog top ~… m · <day> 08:00", then 14:00, its sea of
+**Expected:** the fog on the map and the map legend follow the hour: "<day> 08:00" (Fog: "under fog, top ~… m"), then 14:00, its sea of
 fog changing with it (where the forecast changes); an hour without a dot shows the nearest one the forecast has
-(the note says which); Daylight goes back to the day's usual hour, 10:00. The dots are only there while the fog
+(the legend says which); Daylight goes back to the day's usual hour, 10:00. The dots are only there while the fog
 layer is on.
 
 ### DL-25 Avalanches
