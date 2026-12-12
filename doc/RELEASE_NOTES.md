@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.6 (13 Dec 2026)
 
 - **The map moves more smoothly:** panning, turning and zooming the whole of Switzerland no longer stutters (twice
   the frame rate on a laptop), and turning the map is lighter on a phone.
