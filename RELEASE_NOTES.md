@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Fog, wind and snow depth for 5 days:** the hiking day can be up to four days ahead with the sea of fog, the
+  gusts and the model's snow depth on the map (they stopped at tomorrow). Today and tomorrow are from MeteoSwiss's
+  ~1 km model as before; the 3 days after from its ~2 km one, a little blockier, and the legend says so. The
+  calendar's fog and snow dots now mark the 5 days.
 - **A bottom sheet on a phone:** an opened stage, ski trail, centre or hike shows as a card above the dock, with its
   name, length, time and climb, the map in view. Tap it or drag it up for the details at half the screen, drag
   again for the full height; a tap on the map lowers it again. It replaces the drawer at the right edge.

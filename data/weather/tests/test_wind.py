@@ -101,6 +101,7 @@ def test_newest_run_skips_a_run_missing_a_gust() -> None:
 def test_hours_grouped_by_swiss_day() -> None:
     index: wind.Index = {
         "run": "",
+        "runs": {},
         "source": "",
         "step_kmh": 1,
         "grid": fog.grid(),

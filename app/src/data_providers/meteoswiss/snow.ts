@@ -1,4 +1,4 @@
-// Snow depth: measured at MeteoSwiss's stations, and from its ICON-CH1 model (the raster map, below).
+// Snow depth: measured at MeteoSwiss's stations, and from its ICON-CH1 and ICON-CH2 models (the raster map, below).
 //
 // The stations: read by the browser from MeteoSwiss's open data on
 // data.geo.admin.ch: the manual stations (~250, read once a day at 07:00, some with the SLF) and the automatic
@@ -109,7 +109,7 @@ export function snowWhen({ time, kind }: Pick<SnowProperties, 'time' | 'kind'>, 
   return `${when} ${swissTime(t)}, ${kind === 'manual' ? 'by an observer' : 'automatic'}`
 }
 
-// --- The model's snow depth: ICON-CH1, converted at build time (data/weather/snow.py, `just snow`) into the static
+// --- The model's snow depth: ICON-CH1 (ICON-CH2 after its last day, to the 5th), converted at build time (data/weather/snow.py, `just snow`) into the static
 // bundle: snow/index.json and one 8-bit PNG per day (the depth in step_cm steps) on a ~1 km grid ---
 
 /** The model's index; null when the bundle has none (or it can't be read) */

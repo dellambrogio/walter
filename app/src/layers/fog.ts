@@ -1,4 +1,4 @@
-// The sea of fog (MeteoSwiss ICON-CH1, data_providers/meteoswiss/fog.ts), for the day chosen above the map.
+// The sea of fog (MeteoSwiss ICON-CH1 and ICON-CH2, data_providers/meteoswiss/fog.ts), for the day chosen above the map.
 // 2D: map tiles made in the browser: each pixel's ground height (the 3D terrain's tiles) against the fog top
 // there; pale blue-grey under the fog, mottled white-grey cloud cover where it's overcast. 3D: the cloud cover only, draped; the fog
 // itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).

@@ -50,3 +50,19 @@ def test_one_hour_per_day_nearest_ten() -> None:
         dt.datetime(2026, 12, 5, 15, tzinfo=dt.UTC) + dt.timedelta(hours=h) for h in range(3)
     }  # 16-18 Swiss
     assert [t.astimezone(fog.SWISS).hour for t in snow.day_hours(late)] == [16]
+
+
+def test_a_day_from_the_first_model_that_reaches_it() -> None:
+    ch1_start = dt.datetime(2026, 12, 11, 21, tzinfo=dt.UTC)  # +33 h: 13 Dec 07:00 Swiss
+    ch2_start = dt.datetime(2026, 12, 11, 18, tzinfo=dt.UTC)
+    ch1 = fog.Run(fog.CH1, "ch1", {("H_SNOW", ch1_start + dt.timedelta(hours=h)): "" for h in range(34)})
+    ch2 = fog.Run(fog.CH2, "ch2", {("H_SNOW", ch2_start + dt.timedelta(hours=h)): "" for h in range(121)})
+    days = snow.days_of([ch1, ch2])
+    got = [(t.astimezone(fog.SWISS).strftime("%d %H"), r.model.name) for t, r in sorted(days.items())]
+    assert got == [
+        ("12 10", "ICON-CH1"),
+        ("13 07", "ICON-CH1"),  # its last hours: still ICON-CH1's day
+        ("14 10", "ICON-CH2"),
+        ("15 10", "ICON-CH2"),
+        ("16 10", "ICON-CH2"),
+    ]

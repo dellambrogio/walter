@@ -1,11 +1,12 @@
-"""Snow depth from MeteoSwiss's ICON-CH1 weather model, for the Snow depth layer's raster map.
+"""Snow depth from MeteoSwiss's ICON-CH1 and ICON-CH2 weather models, for the Snow depth layer's raster map.
 
 Usage: python3 data/weather/snow.py OUT_DIR   (`just snow`: OUT_DIR = data/processed/static/snow)
        python3 data/weather/snow.py --newest  (prints the newest complete run, downloads nothing; as fog.py)
 
 ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"), its control member: the snow depth (H_SNOW, m) per
-model cell (~1 km), at HOUR (Swiss time) of each day the newest run reaches (today and tomorrow). Downloads,
-the model's grid and the run are shared with fog.py.
+model cell (~1 km), at HOUR (Swiss time) of each day the newest run reaches (today and tomorrow); then
+ICON-CH2-EPS's (~2 km) for the days after, to the 5th. Downloads, the models' grids and runs are shared with
+fog.py.
 
 Writes per day one 8-bit greyscale PNG: the snow depth in STEP_CM steps (0: under STEP_CM / 2, 255: that much
 or more). Its columns are equally spaced in longitude and its rows in Web Mercator y (not in latitude), so the
@@ -42,11 +43,13 @@ Field = NDArray[np.float64]
 class Day(TypedDict):
     day: str  # YYYY-MM-DD, Swiss
     time: str  # UTC, ISO
+    model: str  # fog.Model's name
     file: str
 
 
 class Index(TypedDict):
-    run: str
+    run: str  # ICON-CH1's
+    runs: dict[str, str]  # each model's, by its name
     source: str
     step_cm: int
     grid: fog.Grid
@@ -104,42 +107,66 @@ def day_hours(times: set[dt.datetime]) -> list[dt.datetime]:
     return [best[d] for d in sorted(best)]
 
 
+def days_of(found: list[fog.Run]) -> dict[dt.datetime, fog.Run]:
+    """Each day's hour (day_hours) and its run: a day from the first model that reaches it, so a day the finer
+    ICON-CH1 has, even in its first or last hours only, isn't taken from ICON-CH2."""
+    out: dict[dt.datetime, fog.Run] = {}
+    seen: set[dt.date] = set()
+    for run in found:
+        for t in day_hours({t for _, t in run.files}):
+            day = t.astimezone(fog.SWISS).date()
+            if day not in seen and (not seen or day > max(seen)):
+                seen.add(day)
+                out[t] = run
+    return out
+
+
+def newest_of(model: fog.Model) -> tuple[str, fog.Files]:
+    return fog.newest_of(model, (VARIABLE,))
+
+
 def newest() -> str:
-    """The run convert() would use now"""
-    return fog.newest_run(fog.search(VARIABLE), (VARIABLE,))[0]
+    """The runs convert() would use now (fog.newest_key)"""
+    return fog.newest_key(fog.runs(newest_of))
 
 
 def convert(out: Path) -> Index:
     fog.use_definitions()
-    ref, files = fog.newest_run(fog.search(VARIABLE), (VARIABLE,))
-    hours = day_hours({t for _, t in files})
+    found = fog.runs(newest_of)
+    run_of = days_of(found)
+    hours = sorted(run_of)
     if not hours:
-        raise OSError(f"run {ref}: no daytime hour left")
+        raise OSError(f"run {found[0].ref}: no daytime hour left")
     index: Index = {
-        "run": ref,
-        "source": f"MeteoSwiss ICON-CH1-EPS (control), {VARIABLE}",
+        "run": found[0].ref,
+        "runs": fog.run_names(found),
+        "source": f"{fog.SOURCE}, {VARIABLE}",
         "step_cm": STEP_CM,
         "grid": fog.grid(),
         "rows": "mercator",
         "days": [],
     }
-    where: NDArray[np.intp] | None = None
-    inside: NDArray[np.bool_] | None = None
+    grids: dict[str, tuple[NDArray[np.intp], NDArray[np.bool_]]] = {}  # per model: where, inside
     with tempfile.TemporaryDirectory() as tmp:
         for time in hours:
-            depth = fog.read_grib(fog.download(files[(VARIABLE, time)], Path(tmp) / "snow.grib2"))[VARIABLE]
-            if where is None or inside is None:
-                const = fog.constants(depth.size)
-                where, inside = cells(fog.degrees(const["CLON"]), fog.degrees(const["CLAT"]))
+            run = run_of[time]
+            depth = fog.read_grib(fog.download(run.files[(VARIABLE, time)], Path(tmp) / "snow.grib2"))[
+                VARIABLE
+            ]
+            if run.model.name not in grids:
+                const = fog.constants(depth.size, run.model)
+                grids[run.model.name] = cells(fog.degrees(const["CLON"]), fog.degrees(const["CLAT"]))
+            where, inside = grids[run.model.name]
             name = fog.file_name(time)
             (out / name).write_bytes(fog.png8(encode(regrid(depth, where, inside))))
             day: Day = {
                 "day": time.astimezone(fog.SWISS).date().isoformat(),
                 "time": time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z"),
+                "model": run.model.name,
                 "file": name,
             }
             index["days"].append(day)
-            print(f"{name}: {day['day']}", file=sys.stderr)
+            print(f"{name}: {day['day']} ({run.model.name})", file=sys.stderr)
     (out / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
     return index
 
@@ -165,7 +192,10 @@ def main() -> None:
     new.replace(target)
     shutil.rmtree(old, ignore_errors=True)
     size = sum(f.stat().st_size for f in target.iterdir())
-    print(f"run {index['run']}: {len(index['days'])} days, {size // 1024} kB in {target}", file=sys.stderr)
+    print(
+        f"runs {fog.index_key(dict(index))}: {len(index['days'])} days, {size // 1024} kB in {target}",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":

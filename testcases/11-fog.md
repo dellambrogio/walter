@@ -1,11 +1,12 @@
 # 11 Fog
 
-The sea of fog (dock → Weather & views → **Fog**): MeteoSwiss's ICON-CH1 forecast, converted with `just fog` into the
+The sea of fog (dock → Weather & views → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
 bundle. In 2D the areas under the fog are pale blue-grey and overcast areas a white-grey cloud cover; in 3D the fog is a white surface
 at its top, with the mountains coming out of it.
 
 Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) and the dev server. The forecast covers
-today and tomorrow (about 07:00 to 18:00 Swiss time). The cases are best run on a fog day (autumn, winter: the Plateau
+5 days (06:00 to 18:00 Swiss time; today from the run's first hour): ICON-CH1 to its last hour (tomorrow morning or
+evening), ICON-CH2 after it. The cases are best run on a fog day (autumn, winter: the Plateau
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
@@ -29,13 +30,14 @@ squares); the trails and hikes stay on top of it, sharp. The fog fades out at th
 at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
 ### FG-03 The day and the legend
-1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead.
+1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead, then one six days ahead.
 2. Open the legend (the handle on the right edge).
 3. Turn Fog off.
 
-**Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead the map has no fog
-and the legend opens by itself, its Fog section saying "No forecast for <day> (until <tomorrow>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1),
-run <time>". With Fog off the legend goes (or keeps only Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
+**Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead too, blockier
+(~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue dot.
+Six days ahead the map has no fog and the legend opens by itself, its Fog section saying "No forecast for <day> (until
+<the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend goes (or keeps only Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
 
 ### FG-04 The sea of fog in 3D
 1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.

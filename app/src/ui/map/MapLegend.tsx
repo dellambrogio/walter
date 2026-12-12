@@ -79,8 +79,8 @@ export function MapLegend({ fog, wind, terrain }: { fog: LegendFog | null; wind:
           </dl>
         )}
         <div className="legend-sources">
-          {fog && <p>{fog.index ? fogSource(fog.index) : 'Fog: MeteoSwiss (ICON-CH1)'}</p>}
-          {wind && <p>{wind.index ? windSource(wind.index) : 'Wind: MeteoSwiss (ICON-CH1)'}</p>}
+          {fog && <p>{fog.index ? fogSource(fog.index) : 'Fog: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
+          {wind && <p>{wind.index ? windSource(wind.index) : 'Wind: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
         </div>
       </figure>
     </aside>

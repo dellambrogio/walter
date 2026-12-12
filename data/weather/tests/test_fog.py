@@ -174,3 +174,43 @@ def test_newest_complete_run() -> None:
     assert files[("CLCL", t0)] == "1969-07-20T00:00:00Z/CLCL/0"
     with pytest.raises(OSError):
         fog.newest_run(newer)
+
+
+def test_plan_takes_the_second_model_after_the_first() -> None:
+    t0 = dt.datetime(1969, 7, 20, 0, tzinfo=dt.UTC)
+    ch1 = fog.Run(
+        fog.CH1, "1969-07-20T00:00:00Z", {("CLCL", t0 + dt.timedelta(hours=h)): "1" for h in range(34)}
+    )
+    # ICON-CH2's run is older: its first hours overlap ICON-CH1's, which wins them
+    ch2_start = t0 - dt.timedelta(hours=6)
+    ch2 = fog.Run(
+        fog.CH2,
+        "1969-07-19T18:00:00Z",
+        {("CLCL", ch2_start + dt.timedelta(hours=h)): "2" for h in range(121)},
+    )
+    out = fog.plan([ch1, ch2], fog.in_day)
+    times = [t for t, _ in out]
+    assert times == sorted(set(times))
+    first_ch2 = next(t for t, r in out if r.model == fog.CH2)
+    assert all(r.model == fog.CH1 for t, r in out if t < first_ch2)
+    assert first_ch2 > t0 + dt.timedelta(hours=33)
+    days = {t.astimezone(fog.SWISS).date() for t, _ in out}
+    assert len(days) == 5  # 20 to 24 July: ICON-CH2 to its +120 h (24 July 18 UTC)
+    assert fog.run_names([ch1, ch2]) == {"ICON-CH1": ch1.ref, "ICON-CH2": ch2.ref}
+    assert fog.newest_key([ch1, ch2]) == fog.index_key({"run": ch1.ref, "runs": fog.run_names([ch1, ch2])})
+    assert fog.index_key({"run": ch1.ref}) == ch1.ref  # an index from before ICON-CH2
+
+
+def test_runs_go_on_without_the_second_model() -> None:
+    def newest(model: fog.Model) -> tuple[str, fog.Files]:
+        if model == fog.CH2:
+            raise OSError("none online")
+        return "ref", {}
+
+    assert [r.model for r in fog.runs(newest)] == [fog.CH1]
+
+    def none(model: fog.Model) -> tuple[str, fog.Files]:
+        raise OSError("none online")
+
+    with pytest.raises(OSError):
+        fog.runs(none)

@@ -38,11 +38,11 @@ export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
 /** Snow depth measured at the stations, and the model's (from the static bundle), for the snow layer */
 export { fetchSnowGrid, fetchSnowIndex, hikeSnow, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
 
-/** The wind and the peak gusts (ICON-CH1, from the static bundle): the index, an hour's grid, a point's and a trail's
+/** The wind and the peak gusts (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, a point's and a trail's
  *  wind, the map's note */
 export { compass, fetchWindDay, fetchWindGrid, fetchWindIndex, trailWind, windAt, windDay, windHour, windLegend, windSource } from './wind'
 export type { WindLegend } from './wind'
 
-/** The sea of fog (ICON-CH1, from the static bundle): the index, an hour's grid, what a point has, the map's note */
+/** The sea of fog (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, what a point has, the map's note */
 export { aboveFog, edgeCells, deckAt, fetchDeckGrid, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogLegend, fogSource, gridEdge, FOG_HOUR, FOG_OVERCAST } from './fog'
 export type { FogLegend } from './fog'

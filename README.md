@@ -28,11 +28,12 @@ distance, time, ascent and difficulty, with the weather and the train connection
 - **Look at** (in Services): click where you'd stand and what you look at; the map turns to eye level there,
   with the names of the peaks you can see from it (OpenStreetMap peaks up to 150 km, hidden ones left out).
 - **Fog** (in Services): the sea of fog for the hiking day at 10:00 (MeteoSwiss's ICON-CH1 model, today and
-  tomorrow): pale blue-grey up to the fog top in 2D, overcast areas grey; in 3D a white surface the summits rise out
+  tomorrow; ICON-CH2's, ~2 km, for the 3 days after): pale blue-grey up to the fog top in 2D, overcast areas grey; in 3D a white surface the summits rise out
   of; a note gives the Plateau's fog top.
 - **Snow depth** (in Services): the snow measured at MeteoSwiss's stations (manual ones at 07:00, automatic ones every
   10 minutes), a dot per station coloured by the depth, the cm on it, over the weather symbols; under them the snow
-  depth of MeteoSwiss's ICON-CH1 model for the hiking day (today and tomorrow), a wash of the same colours.
+  depth of MeteoSwiss's ICON-CH1 model for the hiking day (today and tomorrow; ICON-CH2's for the 3 days after), a
+  wash of the same colours.
 - **2D / 3D** and zoom (bottom right).
 
 ## How it runs
@@ -58,7 +59,7 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 ```bash
 just export-static     # build database -> data/processed/static (add --personal for my hikes and travel times)
 just dev               # the app on http://localhost:5173/walter/ with hot reload
-just fog               # MeteoSwiss's newest ICON-CH1 run -> the sea of fog in the bundle (data/processed/static/fog)
+just fog               # MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs -> the sea of fog in the bundle (data/processed/static/fog)
 just snow              # and the snow depth (data/processed/static/snow)
 just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)
 just deploy            # merge the branch into main, push, and follow the Pages deploy
@@ -93,8 +94,8 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages in PostGIS, start station from `config.local.json`, OTP (`just otp`) | PostGIS table `sm_stage_travel` (personal: for the local personal bundle) |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle (stage list and details, routes, lifts, `stages.pmtiles`, trail graph tiles); `--personal` also `data/processed/personal/` |
 | `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (`opendata.myswitzerland.io`), needs an API key (see Configuration) | `data/processed/static/myswitzerland.json`: stage descriptions and credited photos |
-| `data/weather/fog.py` (`just fog`) | MeteoSwiss ICON-CH1-EPS (data.geo.admin.ch STAC, GRIB2; its grid cached in `data/raw/icon/`) | `data/processed/static/fog/`: the sea of fog for today and tomorrow (one PNG per hour, `index.json`); kept by `just export-static`; made afresh by the Deploy workflow on every deploy and 4 times a day |
-| `data/weather/snow.py` (`just snow`) | MeteoSwiss ICON-CH1-EPS, snow depth (as `fog.py`, whose download code it uses) | `data/processed/static/snow/`: the model's snow depth for today and tomorrow (one PNG per day, `index.json`); kept by `just export-static`; made afresh by the Deploy workflow on every deploy and 4 times a day |
+| `data/weather/fog.py` (`just fog`) | MeteoSwiss ICON-CH1-EPS, then ICON-CH2-EPS for days 3-5 (data.geo.admin.ch STAC, GRIB2; their grids cached in `data/raw/icon/`) | `data/processed/static/fog/`: the sea of fog for 5 days (one PNG per hour, `index.json`); kept by `just export-static`; made afresh by the Deploy workflow on every deploy and 4 times a day |
+| `data/weather/snow.py` (`just snow`) | MeteoSwiss ICON-CH1-EPS and ICON-CH2-EPS, snow depth (as `fog.py`, whose download code it uses) | `data/processed/static/snow/`: the model's snow depth for 5 days (one PNG per day, `index.json`); kept by `just export-static`; made afresh by the Deploy workflow on every deploy and 4 times a day |
 | `data/webcam/crawl.py` (`just webcams`) | webcam links from OpenStreetMap (the local Switzerland extract), SchweizMobil's routes (its map's API), the websites of the bundle's lifts, huts, viewpoints, hotels, guest houses and campsites, `data/webcam/manual.csv` if there is one | `data/processed/webcam/`: `links.jsonl`, `webcams.geojson` (one camera each, with its verdict: a live image, a viewer, stale, dead…) and `report.md`; not in the bundle yet (see `data/webcam/README.md`) |
 | `data/weather/digest.py` (not used now) | MeteoSwiss local forecasts (data.geo.admin.ch) | `weather.json`: kept for a possible scheduled Action later; the browser reads MeteoSwiss itself |
 | `experimental/prototype/build_hikes_map.py` | the three files above | `data/processed/hikes_map.html`, a standalone Leaflet map |
@@ -151,7 +152,7 @@ experimental/   prototype/ (standalone Leaflet map)
 data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
 data/db/        build database schema (schema.sql)
 data/export/    the site's data bundle
-data/weather/   the fog and the snow depth from MeteoSwiss's ICON-CH1 model (just fog, just snow); a forecast digest (not used now)
+data/weather/   the fog, the snow depth and the wind from MeteoSwiss's ICON-CH1 and ICON-CH2 models (just fog, snow, wind); a forecast digest (not used now)
 data/ingest/    import personal data (Timeline, GPX)
 data/preprocessing/  prepare public Swiss data
 data/raw/       personal exports       ┐

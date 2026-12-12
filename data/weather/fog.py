@@ -1,11 +1,13 @@
-"""The sea of fog (Hochnebel) from MeteoSwiss's ICON-CH1 weather model, for the static site's Fog layer.
+"""The sea of fog (Hochnebel) from MeteoSwiss's ICON-CH1 and ICON-CH2 weather models, for the static site's
+Fog layer.
 
 Usage: python3 data/weather/fog.py OUT_DIR   (`just fog`: OUT_DIR = data/processed/static/fog)
        python3 data/weather/fog.py --newest  (prints the newest complete run, downloads nothing: the Action
                                               deploys on its schedule only when the site's run is older)
 
 ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"): ~1 km, a new run every 3 hours, 33 hours ahead, kept
-online 24 hours. Its control member (not the perturbed ones) gives per model cell and hour the low cloud cover
+online 24 hours; after its last hour, ICON-CH2-EPS: ~2 km, a new run every 6 hours, 120 hours ahead (days 3-5;
+MODELS). Their control member (not the perturbed ones) gives per model cell and hour the low cloud cover
 (CLCL, 800 hPa to the ground), the mid cloud cover (CLCM) and the top of the clouds (CDCT, m above sea level).
 Fog, as the app shows it: low cloud with not much above it, its top above the ground and below FOG_MAX_TOP.
 Its top is CDCT, smoothed over the neighbouring fog cells so the sea of fog is flat, as it is. Overcast: other
@@ -14,13 +16,14 @@ Its cloud deck: the top of the overcast's clouds (CDCT), for the 3D map to draw 
 
 Writes, for each hour from FIRST_HOUR to LAST_HOUR (Swiss time) in the run, one 8-bit greyscale PNG on a
 regular WGS84 grid: the fog top in STEP_M steps, 0 = no fog, OVERCAST = overcast; and index.json (the run,
-the grid, the hours, each hour's fog top and overcast share on the Plateau for the map's note). Read by
+the grid, the hours, each hour's model, fog top and overcast share on the Plateau for the map's note). Read by
 app/src/data_providers/meteoswiss/fog.ts. Next to each, an hour's cloud deck (`deck` in the index,
 <hour>-deck.png): the overcast's cloud top in STEP_M steps (capped at 254), 0 where not overcast or no top.
 
 Runs unattended (later in a GitHub Action): everything is written to a new folder that replaces OUT_DIR only
-when all of it worked, so a failed run leaves the files as they were. The model's grid (37 MB, constant) is
-kept in data/raw/icon/; ~40 files of ~2.2 MB are downloaded per run.
+when all of it worked, so a failed run leaves the files as they were; without an ICON-CH2 run it's ICON-CH1's
+days only. The models' grids (37 MB and 11 MB, constant) are kept in data/raw/icon/; ~40 files of ~2.2 MB
+(ICON-CH1) and ~140 of ~0.6 MB (ICON-CH2) are downloaded per run.
 """
 
 import datetime as dt
@@ -33,20 +36,35 @@ import tempfile
 import urllib.request
 import warnings
 import zlib
+from collections.abc import Callable
 from pathlib import Path
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 from zoneinfo import ZoneInfo
 
 import numpy as np
 from numpy.typing import NDArray
 
-COLLECTION = "ch.meteoschweiz.ogd-forecasting-icon-ch1"
 STAC = "https://data.geo.admin.ch/api/stac/v1"
-CONSTANTS = "horizontal_constants_icon-ch1-eps.grib2"
 CACHE = Path(__file__).resolve().parents[1] / "raw" / "icon"
 USER_AGENT = "Walter/0.1 (hiking map, fog)"
 SWISS = ZoneInfo("Europe/Zurich")
-SOURCE = "MeteoSwiss ICON-CH1-EPS (control)"
+
+
+class Model(NamedTuple):
+    name: str  # as the index names it
+    collection: str  # MeteoSwiss's STAC collection
+    constants: str  # its grid: cell centres and ground height
+    steps: int  # hours ahead a complete run reaches
+
+
+CH1 = Model(
+    "ICON-CH1", "ch.meteoschweiz.ogd-forecasting-icon-ch1", "horizontal_constants_icon-ch1-eps.grib2", 33
+)
+CH2 = Model(
+    "ICON-CH2", "ch.meteoschweiz.ogd-forecasting-icon-ch2", "horizontal_constants_icon-ch2-eps.grib2", 120
+)
+MODELS = (CH1, CH2)  # in order: each takes the hours after the one before's last
+SOURCE = "MeteoSwiss ICON-CH1-EPS and ICON-CH2-EPS (control)"
 
 VARIABLES = ("CLCL", "CLCM", "CDCT")
 FIRST_HOUR, LAST_HOUR = 6, 18  # Swiss time: the hours a hiker cares about
@@ -80,6 +98,7 @@ class Grid(TypedDict):
 
 class Hour(TypedDict):
     time: str  # UTC, ISO
+    model: str  # the Model's name
     file: str
     deck: str  # the overcast's cloud top, same grid and steps
     plateau_m: int | None  # the fog top on the Plateau, None when there's no fog there
@@ -87,7 +106,8 @@ class Hour(TypedDict):
 
 
 class Index(TypedDict):
-    run: str
+    run: str  # ICON-CH1's run (the first model's)
+    runs: dict[str, str]  # each model's run, by its name
     source: str
     step_m: int
     grid: Grid
@@ -271,10 +291,10 @@ def request(url: str, body: dict[str, object] | None = None) -> bytes:
 Item = tuple[str, str, dt.datetime, str]  # variable, reference time, valid time, file url
 
 
-def search(variable: str) -> list[Item]:
+def search(variable: str, model: Model = CH1) -> list[Item]:
     """Every control-member file of a variable online now (all runs of the last 24 h)."""
     body: dict[str, object] = {
-        "collections": [COLLECTION],
+        "collections": [model.collection],
         "forecast:variable": variable,
         "forecast:perturbed": False,
         "limit": 100,
@@ -294,7 +314,7 @@ def search(variable: str) -> list[Item]:
 
 
 def newest_run(
-    items: list[Item], variables: tuple[str, ...] = VARIABLES
+    items: list[Item], variables: tuple[str, ...] = VARIABLES, model: Model = CH1
 ) -> tuple[str, dict[tuple[str, dt.datetime], str]]:
     """The newest run with every variable at every hour of its forecast, and its files by (variable, time)."""
     runs: dict[str, dict[tuple[str, dt.datetime], str]] = {}
@@ -302,9 +322,62 @@ def newest_run(
         runs.setdefault(ref, {})[(variable, valid)] = url
     for ref in sorted(runs, reverse=True):
         times = {t for _, t in runs[ref]}
-        if len(times) >= 34 and all((v, t) in runs[ref] for v in variables for t in times):  # +0 … +33 h
+        if len(times) > model.steps and all(
+            (v, t) in runs[ref] for v in variables for t in times
+        ):  # +0 … +steps h
             return ref, runs[ref]
-    raise OSError("no complete ICON-CH1 run online")
+    raise OSError(f"no complete {model.name} run online")
+
+
+Files = dict[tuple[str, dt.datetime], str]
+
+
+class Run(NamedTuple):
+    model: Model
+    ref: str
+    files: Files
+
+
+def runs(newest: Callable[[Model], tuple[str, Files]]) -> list[Run]:
+    """Each model's newest complete run (newest(model) finds it), in MODELS' order: the first one's is needed
+    (OSError without it), a later one's only adds days, so without one the others are the forecast."""
+    found: list[Run] = []
+    for model in MODELS:
+        try:
+            found.append(Run(model, *newest(model)))
+        except OSError as e:
+            if model == MODELS[0]:
+                raise
+            print(f"{model.name}: {e}; its days left out", file=sys.stderr)
+    return found
+
+
+def plan(found: list[Run], keep: Callable[[dt.datetime], bool]) -> list[tuple[dt.datetime, Run]]:
+    """The times to make (those keep() wants), each from its run: a model's times after the last of the one
+    before."""
+    out: list[tuple[dt.datetime, Run]] = []
+    last: dt.datetime | None = None
+    for run in found:
+        times = sorted({t for _, t in run.files if keep(t) and (last is None or t > last)})
+        out += [(t, run) for t in times]
+        every = [t for _, t in run.files]
+        last = max(every) if last is None else max(last, max(every))
+    return out
+
+
+def run_names(found: list[Run]) -> dict[str, str]:
+    return {r.model.name: r.ref for r in found}
+
+
+def newest_key(found: list[Run]) -> str:
+    """What --newest prints and the deploy compares with the site's index (index_key): each model's run"""
+    return " ".join(r.ref for r in found)
+
+
+def index_key(index: dict[str, object]) -> str:
+    """An index's runs, as newest_key says them (an index from before ICON-CH2: its one run)"""
+    runs_by_model = index.get("runs")
+    return " ".join(runs_by_model.values()) if isinstance(runs_by_model, dict) else str(index["run"])
 
 
 def use_definitions() -> None:
@@ -336,18 +409,18 @@ def download(url: str, path: Path) -> Path:
     return path
 
 
-def constants(cells_in_run: int) -> dict[str, Field]:
+def constants(cells_in_run: int, model: Model = CH1) -> dict[str, Field]:
     """The model's grid: cell centres (CLON, CLAT, radians or degrees) and ground height (HSURF), cached;
     downloaded again when the run's cells don't match it."""
-    path = CACHE / CONSTANTS
+    path = CACHE / model.constants
     if path.exists():
         fields = read_grib(path)
         if fields["HSURF"].size == cells_in_run:
             return fields
     CACHE.mkdir(parents=True, exist_ok=True)
-    collection = json.loads(request(f"{STAC}/collections/{COLLECTION}"))
+    collection = json.loads(request(f"{STAC}/collections/{model.collection}"))
     tmp = path.with_suffix(".part")
-    download(collection["assets"][CONSTANTS]["href"], tmp)
+    download(collection["assets"][model.constants]["href"], tmp)
     tmp.replace(path)
     return read_grib(path)
 
@@ -356,32 +429,47 @@ def degrees(a: Field) -> Field:
     return np.degrees(a) if np.nanmax(np.abs(a)) < 2 * np.pi else a
 
 
+def newest_of(model: Model, variables: tuple[str, ...] = VARIABLES) -> tuple[str, Files]:
+    return newest_run([item for v in variables for item in search(v, model)], variables, model)
+
+
 def newest() -> str:
-    """The run convert() would use now, e.g. 2026-12-06T09:00:00Z"""
-    return newest_run([item for v in VARIABLES for item in search(v)])[0]
+    """The runs convert() would use now: ICON-CH1's and ICON-CH2's, e.g.
+    "2026-12-06T09:00:00Z 2026-12-06T06:00:00Z"
+    """
+    return newest_key(runs(newest_of))
 
 
 def convert(out: Path) -> Index:
     use_definitions()
-    items = [item for v in VARIABLES for item in search(v)]
-    ref, files = newest_run(items)
-    hours = sorted({t for _, t in files if in_day(t)})
+    found = runs(newest_of)
+    hours = plan(found, in_day)
     if not hours:
-        raise OSError(f"run {ref}: no daytime hour left")
-    index: Index = {"run": ref, "source": SOURCE, "step_m": STEP_M, "grid": grid(), "hours": []}
-    where: NDArray[np.intp] | None = None
-    inside: NDArray[np.bool_] | None = None
-    hsurf: Field | None = None
+        raise OSError(f"run {found[0].ref}: no daytime hour left")
+    index: Index = {
+        "run": found[0].ref,
+        "runs": run_names(found),
+        "source": SOURCE,
+        "step_m": STEP_M,
+        "grid": grid(),
+        "hours": [],
+    }
+    grids: dict[
+        str, tuple[NDArray[np.intp], NDArray[np.bool_], Field]
+    ] = {}  # per model: where, inside, hsurf
     with tempfile.TemporaryDirectory() as tmp:
-        for time in hours:
+        for time, run in hours:
             fields = {
-                v: read_grib(download(files[(v, time)], Path(tmp) / f"{v}.grib2"))[v] for v in VARIABLES
+                v: read_grib(download(run.files[(v, time)], Path(tmp) / f"{v}.grib2"))[v] for v in VARIABLES
             }
             low, mid, cloud_top = fields["CLCL"], fields["CLCM"], fields["CDCT"]
-            if where is None or inside is None or hsurf is None:
-                const = constants(low.size)
-                where, inside = cells(degrees(const["CLON"]), degrees(const["CLAT"]))
-                hsurf = const["HSURF"]
+            if run.model.name not in grids:
+                const = constants(low.size, run.model)
+                grids[run.model.name] = (
+                    *cells(degrees(const["CLON"]), degrees(const["CLAT"])),
+                    const["HSURF"],
+                )
+            where, inside, hsurf = grids[run.model.name]
             cell_top = fog_top(low, mid, cloud_top, hsurf)
             cloudy = overcast(low, mid, cell_top)
             top, grey = regrid(cell_top, cloudy, where, inside)
@@ -394,6 +482,7 @@ def convert(out: Path) -> Index:
             utc = time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z")
             hour: Hour = {
                 "time": utc,
+                "model": run.model.name,
                 "file": name,
                 "deck": deck_name,
                 "plateau_m": plateau(top),
@@ -401,7 +490,9 @@ def convert(out: Path) -> Index:
             }
             index["hours"].append(hour)
             print(
-                f"{name}: plateau fog top {hour['plateau_m']} m, overcast {hour['overcast']}", file=sys.stderr
+                f"{name} ({run.model.name}): plateau fog top {hour['plateau_m']} m,"
+                f" overcast {hour['overcast']}",
+                file=sys.stderr,
             )
     (out / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
     return index
@@ -428,7 +519,10 @@ def main() -> None:
     new.replace(target)
     shutil.rmtree(old, ignore_errors=True)
     size = sum(f.stat().st_size for f in target.iterdir())
-    print(f"run {index['run']}: {len(index['hours'])} hours, {size // 1024} kB in {target}", file=sys.stderr)
+    print(
+        f"runs {index_key(dict(index))}: {len(index['hours'])} hours, {size // 1024} kB in {target}",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":

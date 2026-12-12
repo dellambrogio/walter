@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogLegend } from './fog'
+import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogLegend, fogSource } from './fog'
 import type { FogGrid, FogHour, FogIndex } from './types'
 
 // 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
@@ -100,5 +100,19 @@ describe('the legend', () => {
   it('says when the day is not covered, or there is no forecast', () => {
     expect(fogLegend(index, '1969-07-25', null)).toEqual({ when: null, message: 'no forecast for Fri 25 Jul (until Mon 21 Jul)', top: null, overcast: null })
     expect(fogLegend(null, '1969-07-25', null).message).toBe('forecast not available')
+  })
+})
+
+describe('two models', () => {
+  const both: FogIndex = {
+    ...index,
+    runs: { 'ICON-CH1': '1969-07-20T03:00:00Z', 'ICON-CH2': '1969-07-20T00:00:00Z' },
+    hours: [hour('1969-07-20T09:00:00Z'), { ...hour('1969-07-22T09:00:00Z'), model: 'ICON-CH2' }],
+  }
+  it('names ICON-CH2 for its hours and in the sources, from its first day', () => {
+    expect(fogLegend(both, '1969-07-22', both.hours[1]).when).toBe('Tue 22 Jul 10:00 · ICON-CH2, ~2 km')
+    expect(fogLegend(both, '1969-07-20', both.hours[0]).when).toBe('Sun 20 Jul 10:00')
+    expect(fogSource(both)).toBe('Fog: MeteoSwiss (ICON-CH1, run Sun 20 Jul, 04:00; from Tue 22 Jul ICON-CH2, run Sun 20 Jul, 01:00)')
+    expect(fogSource(index)).toBe('Fog: MeteoSwiss (ICON-CH1, run Sun 20 Jul, 04:00)') // an older bundle
   })
 })

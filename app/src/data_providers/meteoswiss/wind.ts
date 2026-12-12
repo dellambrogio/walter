@@ -1,9 +1,10 @@
-// The wind and the peak gusts: MeteoSwiss's ICON-CH1 forecast converted at build time (data/weather/wind.py) into the
+// The wind and the peak gusts: MeteoSwiss's ICON-CH1 forecast (ICON-CH2's after its last hour) converted at build time (data/weather/wind.py) into the
 // static bundle: wind/index.json and one RGB PNG per hour (8, 10 … 16, Swiss time; R the mean wind, G the direction it
 // blows from, B the gust) on a ~2 km grid whose rows are even in Web Mercator y (as the snow's).
 
 import { DATA, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/activity'
+import { coarser, modelRuns } from './fog'
 import type { FogGridBox, TrailWind, WindAt, WindDay, WindGrid, WindHour, WindIndex } from './types'
 
 /** The forecast's index; null when the bundle has none (or it can't be read) */
@@ -108,9 +109,9 @@ export function windLegend(index: WindIndex | null, day: string, hour: WindHour 
     const last = index.days.filter((d) => d.hours.length).at(-1)?.day
     return { when: null, message: last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast' }
   }
-  return { when: `${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00`, message: null }
+  return { when: `${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00${coarser(hour.model)}`, message: null }
 }
 
 /** The source, for the legend's details */
 export const windSource = (index: WindIndex) =>
-  `Wind: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Mean wind and gusts at 10 m on a ~2 km grid: a hint, stronger than in a forest, and a narrow valley may have its own.`
+  `Wind: MeteoSwiss (${modelRuns(index, index.days.find((d) => d.hours.some((h) => h.model === 'ICON-CH2'))?.day ?? null)}). Mean wind and gusts at 10 m on a ~2 km grid: a hint, stronger than in a forest, and a narrow valley may have its own.`

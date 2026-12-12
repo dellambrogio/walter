@@ -101,7 +101,7 @@ export type SnowProperties = {
 }
 export type SnowCollection = GeoJSON.FeatureCollection<GeoJSON.Point, SnowProperties>
 
-// The snow depth from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/snow.py) into the static
+// The snow depth from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last day): converted at build time (data/weather/snow.py) into the static
 // bundle, read by snow.ts. Its rows are equally spaced in Web Mercator y, so the map lays it over its box as is.
 
 /** One day of the model's snow depth */
@@ -110,24 +110,34 @@ export type SnowDay = {
   day: string
   /** The hour it shows, UTC, ISO */
   time: string
+  /** The model it's from (ModelName); missing in older bundles: ICON-CH1 */
+  model?: ModelName
   /** Its PNG, in the snow folder */
   file: string
 }
 /** The model's snow depth files: the run, the grid (its box, like the fog's), the depth per PNG step and the days */
-export type SnowIndex = { run: string; source: string; step_cm: number; grid: FogGridBox; rows: 'mercator'; days: SnowDay[] }
+export type SnowIndex = { run: string; runs?: ModelRuns; source: string; step_cm: number; grid: FogGridBox; rows: 'mercator'; days: SnowDay[] }
 /** One day's grid: the PNG values, row 0 north (× step_cm = cm) */
 export type SnowGrid = { box: FogGridBox; step_cm: number; values: Uint8Array }
 
-// The sea of fog (Hochnebel), from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/fog.py)
+// The sea of fog (Hochnebel), from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last hour): converted at build time (data/weather/fog.py)
 // into the static bundle, read by fog.ts
 
 /** The fog files' grid: WGS84, cell edges; row 0 is the north */
 export type FogGridBox = { west: number; south: number; east: number; north: number; width: number; height: number }
 
+/** MeteoSwiss's models, in the order they take the forecast's hours: ICON-CH1 (~1 km, 33 h ahead), then ICON-CH2
+ *  (~2 km, to 120 h ahead) */
+export type ModelName = 'ICON-CH1' | 'ICON-CH2'
+/** Each model's run (UTC, ISO), by its name; missing in older bundles (only ICON-CH1's, the index's `run`) */
+export type ModelRuns = Partial<Record<ModelName, string>>
+
 /** One hour of the forecast */
 export type FogHour = {
   /** UTC, ISO */
   time: string
+  /** The model it's from; missing in older bundles: ICON-CH1 */
+  model?: ModelName
   /** Its PNG, in the fog folder */
   file: string
   /** Its cloud deck's PNG (the overcast's cloud top, in `step_m` steps, 0 none); missing in older bundles */
@@ -139,7 +149,7 @@ export type FogHour = {
 }
 
 /** fog/index.json */
-export type FogIndex = { run: string; source: string; step_m: number; grid: FogGridBox; hours: FogHour[] }
+export type FogIndex = { run: string; runs?: ModelRuns; source: string; step_m: number; grid: FogGridBox; hours: FogHour[] }
 
 /** One hour's fog: per grid cell (row 0 north) the fog top in `step_m` steps, 0 none, FOG_OVERCAST overcast */
 export type FogGrid = { box: FogGridBox; step_m: number; values: Uint8Array }
@@ -147,7 +157,7 @@ export type FogGrid = { box: FogGridBox; step_m: number; values: Uint8Array }
 /** What a place has: fog up to a height (m), overcast, or neither */
 export type FogAt = { fog: number; top_m: number; overcast: number }
 
-// The wind and the peak gusts, from MeteoSwiss's ICON-CH1 model: converted at build time (data/weather/wind.py) into
+// The wind and the peak gusts, from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last hour): converted at build time (data/weather/wind.py) into
 // the static bundle, read by wind.ts. As the snow's, its rows are equally spaced in Web Mercator y.
 
 /** One hour of the wind */
@@ -156,6 +166,8 @@ export type WindHour = {
   hour: number
   /** UTC, ISO */
   time: string
+  /** The model it's from; missing in older bundles: ICON-CH1 */
+  model?: ModelName
   /** Its RGB PNG, in the wind folder */
   file: string
   /** The highest gust on the grid, km/h */
@@ -164,7 +176,7 @@ export type WindHour = {
 /** One day's hours */
 export type WindDay = { day: string; hours: WindHour[] }
 /** wind/index.json */
-export type WindIndex = { run: string; source: string; step_kmh: number; grid: FogGridBox; rows: 'mercator'; days: WindDay[] }
+export type WindIndex = { run: string; runs?: ModelRuns; source: string; step_kmh: number; grid: FogGridBox; rows: 'mercator'; days: WindDay[] }
 /** One hour's grid, row 0 north: the mean wind (km/h), the direction it blows from (0-255 for 0-360°, 0 north,
  *  clockwise) and the peak gust (km/h) per cell */
 export type WindGrid = { box: FogGridBox; speed: Uint8Array; from: Uint8Array; gust: Uint8Array }

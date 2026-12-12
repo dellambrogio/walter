@@ -1,4 +1,4 @@
-// Wind: MeteoSwiss's ICON-CH1 forecast of the mean wind and the peak gusts at 10 m (data_providers/meteoswiss/wind.ts),
+// Wind: MeteoSwiss's ICON-CH1 and ICON-CH2 forecast of the mean wind and the peak gusts at 10 m (data_providers/meteoswiss/wind.ts),
 // for the hiking day's hour. The gusts as a wash of colours over the map, in bands (one image over the grid's box, as
 // the snow's), and the mean wind as arrows the way it blows, longer the stronger it is, ~60 px apart at any zoom:
 // made for the view from the grid each time the map stops moving. On hover an arrow's wind and gusts.

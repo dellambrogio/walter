@@ -33,15 +33,15 @@ ps:
 export-static *flags: db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
-# The sea of fog from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/fog/; ~90 MB download)
+# The sea of fog from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/fog/; ~170 MB download)
 fog:
     .venv/bin/python data/weather/fog.py data/processed/static/fog
 
-# The snow depth from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/snow/; ~5 MB download)
+# The snow depth from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/snow/; ~7 MB download)
 snow:
     .venv/bin/python data/weather/snow.py data/processed/static/snow
 
-# The wind and peak gusts from MeteoSwiss's newest ICON-CH1 run into the bundle (data/processed/static/wind/; ~65 MB download)
+# The wind and peak gusts from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/wind/; ~95 MB download)
 wind:
     .venv/bin/python data/weather/wind.py data/processed/static/wind
 

@@ -45,9 +45,10 @@ in both files (the same 3-letter id, ~35 of them) is kept once, with its newer m
 30 minutes (only when both files came; the older stations if MeteoSwiss can't be reached). `snowWhen` says when and
 how a station measured, for the map's tip. The map layer is `../../layers/snow.ts`.
 
-The model's snow depth, the layer's raster map: ICON-CH1-EPS's control member, `H_SNOW` (m). `data/weather/snow.py`
+The model's snow depth, the layer's raster map: ICON-CH1-EPS's control member, `H_SNOW` (m); for the days after its
+last, to the 5th, ICON-CH2-EPS's (see the sea of fog's two models, below). `data/weather/snow.py`
 (`just snow`, by hand for now, as the fog) converts the newest run into the static bundle, `snow/`: per day the run
-reaches (today and tomorrow) its 10:00 hour as an 8-bit greyscale PNG (392 × 245, the fog's box), the depth in 2 cm
+reaches (5 days) its 10:00 hour as an 8-bit greyscale PNG (392 × 245, the fog's box), the depth in 2 cm
 steps; and `index.json` (the run, the grid, the days). About 50 kB. Its rows are equally spaced in Web Mercator y, not
 in latitude, so the map lays it over its box as one image (a latitude grid would be up to ~1.25 km off in the middle).
 `fetchSnowIndex`, `snowDay` (the day's file, null past the run) and `fetchSnowGrid` read it. ~1 km cells: a valley
@@ -57,7 +58,7 @@ and its slopes share a value; the model has more snow than the stations at some 
 ## The wind (`wind.ts`)
 
 The mean wind and the peak gusts at 10 m, for Cross-country skiing's Wind layer, its trails' panel and the Wind
-filter. ICON-CH1-EPS's control member: `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
+filter. ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day): `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
 hour before). `data/weather/wind.py` (`just wind`; the deploy's hourly run, beside the fog and the snow) converts the
 newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches
 one RGB PNG (196 × 123, ~2 km: the snow's grid in 2 × 2 blocks, rows even in Web Mercator y): R the mean wind in
@@ -71,7 +72,12 @@ have its own wind; said so in the panel.
 
 ## The sea of fog (`fog.ts`)
 
-MeteoSwiss's ICON-CH1-EPS weather model (open data, CC BY, ~1 km, a run every 3 h, 33 h ahead). The browser can't
+MeteoSwiss's ICON-CH1-EPS weather model (open data, CC BY, ~1 km, a run every 3 h, 33 h ahead), then for the hours
+after its last ICON-CH2-EPS (~2 km, a run every 6 h, 120 h ahead): today and tomorrow at ~1 km, days 3-5 at ~2 km.
+Each hour (the snow's day, the wind's hour) says its `model`, the index each model's run (`runs`); an hour from
+ICON-CH2 adds "· ICON-CH2, ~2 km" to the legend's day, and the sources name both runs (`modelRuns`). Without an
+ICON-CH2 run online the scripts make ICON-CH1's days only. Both are put on the same grids, so the app reads them
+alike (ICON-CH2's cells are bigger: its map is blockier). The browser can't
 read its GRIB files, so `data/weather/fog.py` (`just fog`, by hand for now; a scheduled GitHub Action later) converts
 the newest run into the static bundle, `fog/`: per hour 06:00-18:00 Swiss time, an 8-bit greyscale PNG on a ~1 km
 WGS84 grid over Switzerland (392 × 245): the fog top in 20 m steps, 0 none, 255 overcast; and `index.json` (the run,

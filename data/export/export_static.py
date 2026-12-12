@@ -90,8 +90,8 @@ ATTRIBUTION = """# Data sources
   `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
-- Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss ICON-CH1-EPS
-  forecast (open data), source: MeteoSwiss.
+- Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
+  ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
 - Cross-country routes (the centres' starts, the routes a ski trail is on): SchweizMobil via Switzerland

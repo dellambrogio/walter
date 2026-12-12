@@ -1,13 +1,14 @@
-"""The wind and the peak gusts from MeteoSwiss's ICON-CH1 weather model, for the Wind layer (Cross-country
-skiing).
+"""The wind and the peak gusts from MeteoSwiss's ICON-CH1 and ICON-CH2 weather models, for the Wind layer
+(Cross-country skiing).
 
 Usage: python3 data/weather/wind.py OUT_DIR   (`just wind`: OUT_DIR = data/processed/static/wind)
        python3 data/weather/wind.py --newest  (prints the newest complete run, downloads nothing; as fog.py)
 
 ICON-CH1-EPS (open data, CC BY, "Source: MeteoSwiss"), its control member: per model cell (~1 km) the mean
 wind at 10 m (U_10M east, V_10M north, m/s) and the peak gust at 10 m over the hour before (VMAX_10M, m/s),
-at HOURS (Swiss time: every 2nd hour of a ski day) of each day the newest run reaches (today and tomorrow).
-Downloads, the model's grid and the run are shared with fog.py; the grid is snow.py's (rows even in Web
+at HOURS (Swiss time: every 2nd hour of a ski day) of each day the newest run reaches (today and tomorrow);
+then ICON-CH2-EPS's (~2 km) for the days after, to the 5th. Downloads, the models' grids and runs are shared
+with fog.py; the grid is snow.py's (rows even in Web
 Mercator y, so the map lays an hour over Switzerland as one image) at half its resolution (~2 km: the wind
 is noisy cell to cell, which PNG doesn't compress, and the arrows are far apart anyway).
 
@@ -17,7 +18,7 @@ index.json: the run, the grid, the days and their hours, each hour with the high
 by app/src/data_providers/meteoswiss/wind.ts.
 
 As fog.py: everything is written to a new folder that replaces OUT_DIR only when all of it worked; 3 files
-of ~2 MB are downloaded per hour (~65 MB a run).
+of ~2 MB are downloaded per hour from ICON-CH1, of ~0.6 MB from ICON-CH2 (~95 MB a run).
 """
 
 import datetime as dt
@@ -52,6 +53,7 @@ Item = fog.Item
 class Hour(TypedDict):
     hour: int  # Swiss
     time: str  # UTC, ISO
+    model: str  # fog.Model's name
     file: str
     max_gust_kmh: int  # the highest gust on the grid
 
@@ -62,7 +64,8 @@ class Day(TypedDict):
 
 
 class Index(TypedDict):
-    run: str
+    run: str  # ICON-CH1's
+    runs: dict[str, str]  # each model's, by its name
     source: str
     step_kmh: int
     grid: fog.Grid
@@ -75,8 +78,10 @@ def is_wind_hour(time: dt.datetime) -> bool:
     return local.minute == 0 and local.hour in HOURS
 
 
-def newest_run(items: list[Item]) -> tuple[str, dict[tuple[str, dt.datetime], str], list[dt.datetime]]:
-    """The newest complete run (+0 … +33 h of the mean wind) with every variable at each of its wind hours;
+def newest_run(
+    items: list[Item], model: fog.Model = fog.CH1
+) -> tuple[str, dict[tuple[str, dt.datetime], str], list[dt.datetime]]:
+    """The newest complete run (+0 … +steps h of the mean wind) with every variable at each of its wind hours;
     its files by (variable, time) and those hours. (No gust at +0: it's the hour before's.)"""
     runs: dict[str, dict[tuple[str, dt.datetime], str]] = {}
     for variable, ref, valid, url in items:
@@ -85,9 +90,9 @@ def newest_run(items: list[Item]) -> tuple[str, dict[tuple[str, dt.datetime], st
         files = runs[ref]
         times = {t for v, t in files if v == VARIABLES[0]}
         hours = sorted(t for t in times if is_wind_hour(t))
-        if len(times) >= 34 and hours and all((v, t) in files for v in VARIABLES for t in hours):
+        if len(times) > model.steps and hours and all((v, t) in files for v in VARIABLES for t in hours):
             return ref, files, hours
-    raise OSError("no complete ICON-CH1 run with the wind online")
+    raise OSError(f"no complete {model.name} run with the wind online")
 
 
 def wind(u: Field, v: Field) -> tuple[Field, Field]:
@@ -139,7 +144,7 @@ def first(fields: dict[str, Field]) -> Field:
     return next(iter(fields.values()))
 
 
-def add_hour(index: Index, time: dt.datetime, name: str, max_gust: int) -> None:
+def add_hour(index: Index, time: dt.datetime, name: str, max_gust: int, model: str = fog.CH1.name) -> None:
     local = time.astimezone(fog.SWISS)
     day = local.date().isoformat()
     if not index["days"] or index["days"][-1]["day"] != day:
@@ -148,49 +153,57 @@ def add_hour(index: Index, time: dt.datetime, name: str, max_gust: int) -> None:
         {
             "hour": local.hour,
             "time": time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z"),
+            "model": model,
             "file": name,
             "max_gust_kmh": max_gust,
         }
     )
 
 
-def search() -> list[Item]:
-    return [item for v in VARIABLES for item in fog.search(v)]
+def search(model: fog.Model = fog.CH1) -> list[Item]:
+    return [item for v in VARIABLES for item in fog.search(v, model)]
+
+
+def newest_of(model: fog.Model) -> tuple[str, fog.Files]:
+    ref, files, _ = newest_run(search(model), model)
+    return ref, files
 
 
 def newest() -> str:
-    """The run convert() would use now"""
-    return newest_run(search())[0]
+    """The runs convert() would use now (fog.newest_key)"""
+    return fog.newest_key(fog.runs(newest_of))
 
 
 def convert(out: Path) -> Index:
     fog.use_definitions()
-    ref, files, hours = newest_run(search())
+    found = fog.runs(newest_of)
+    hours = fog.plan(found, is_wind_hour)  # newest_run made sure each run has every variable at these
     index: Index = {
-        "run": ref,
-        "source": "MeteoSwiss ICON-CH1-EPS (control), U_10M, V_10M, VMAX_10M",
+        "run": found[0].ref,
+        "runs": fog.run_names(found),
+        "source": f"{fog.SOURCE}, U_10M, V_10M, VMAX_10M",
         "step_kmh": 1,
         "grid": grid(),
         "rows": "mercator",
         "days": [],
     }
-    where: NDArray[np.intp] | None = None
-    inside: NDArray[np.bool_] | None = None
+    grids: dict[str, tuple[NDArray[np.intp], NDArray[np.bool_]]] = {}  # per model: where, inside
     with tempfile.TemporaryDirectory() as tmp:
-        for time in hours:
+        for time, run in hours:
             u, v, gust = (
-                first(fog.read_grib(fog.download(files[(var, time)], Path(tmp) / f"{var}.grib2")))
+                first(fog.read_grib(fog.download(run.files[(var, time)], Path(tmp) / f"{var}.grib2")))
                 for var in VARIABLES
             )
-            if where is None or inside is None:
-                const = fog.constants(u.size)
-                where, inside = snow.cells(fog.degrees(const["CLON"]), fog.degrees(const["CLAT"]))
+            if run.model.name not in grids:
+                const = fog.constants(u.size, run.model)
+                grids[run.model.name] = snow.cells(fog.degrees(const["CLON"]), fog.degrees(const["CLAT"]))
+            where, inside = grids[run.model.name]
             u, v, gust = (snow.regrid(f, where, inside) for f in (u, v, gust))
             pixels = encode(halve(u), halve(v), halve(gust, "max"))
             name = fog.file_name(time)
             (out / name).write_bytes(png_rgb(pixels))
-            add_hour(index, time, name, int(pixels[..., 2].max()))
-            print(f"{name}: gusts up to {int(pixels[..., 2].max())} km/h", file=sys.stderr)
+            add_hour(index, time, name, int(pixels[..., 2].max()), run.model.name)
+            print(f"{name} ({run.model.name}): gusts up to {int(pixels[..., 2].max())} km/h", file=sys.stderr)
     (out / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
     return index
 
@@ -217,7 +230,7 @@ def main() -> None:
     shutil.rmtree(old, ignore_errors=True)
     size = sum(f.stat().st_size for f in target.iterdir())
     hours = sum(len(d["hours"]) for d in index["days"])
-    print(f"run {index['run']}: {hours} hours, {size // 1024} kB in {target}", file=sys.stderr)
+    print(f"runs {fog.index_key(dict(index))}: {hours} hours, {size // 1024} kB in {target}", file=sys.stderr)
 
 
 if __name__ == "__main__":

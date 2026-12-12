@@ -1,9 +1,9 @@
-// The sea of fog: MeteoSwiss's ICON-CH1 forecast converted at build time (data/weather/fog.py) into the static
+// The sea of fog: MeteoSwiss's ICON-CH1 forecast (ICON-CH2's after its last hour, to the 5th day) converted at build time (data/weather/fog.py) into the static
 // bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
 
 import { DATA, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/activity'
-import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex } from './types'
+import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex, ModelName, ModelRuns } from './types'
 
 /** The PNG value for overcast */
 export const FOG_OVERCAST = 255
@@ -148,14 +148,30 @@ export function fogLegend(index: FogIndex | null, day: string, hour: FogHour | n
     const last = fogDays(index).at(-1)
     return none(last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast')
   }
-  const when = `${dayName(day)} ${String(swissHour(hour.time)).padStart(2, '0')}:00`
+  const when = `${dayName(day)} ${String(swissHour(hour.time)).padStart(2, '0')}:00${coarser(hour.model)}`
   const overcast = hour.overcast >= 0.5 && hour.plateau_m === null ? 'mostly' : hour.overcast >= 0.1 ? 'places' : null
   const top = hour.plateau_m === null ? null : `~${hour.plateau_m.toLocaleString('de-CH')} m`
   return { when, message: top || overcast === 'mostly' ? null : 'no sea of fog', top, overcast }
 }
 
+/** After the legend's day and hour, for an hour from the coarser ICON-CH2 (days 3-5): which, so a blockier map
+ *  makes sense; nothing for ICON-CH1's */
+export const coarser = (model: ModelName | undefined) => (model === 'ICON-CH2' ? ' · ICON-CH2, ~2 km' : '')
+
+const runTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+/** The models and their runs, for a source line: ICON-CH1's, then ICON-CH2's and the first day it gives
+ *  (`from`: the index's first day from it; none: no ICON-CH2 in the index) */
+export function modelRuns(index: { run: string; runs?: ModelRuns }, from: string | null): string {
+  const ch1 = `ICON-CH1, run ${runTime(index.runs?.['ICON-CH1'] ?? index.run)}`
+  const ch2 = index.runs?.['ICON-CH2']
+  return ch2 && from ? `${ch1}; from ${dayName(from)} ICON-CH2, run ${runTime(ch2)}` : ch1
+}
+
 /** The source, for the legend's details */
-export const fogSource = (index: FogIndex) =>
-  `Fog: MeteoSwiss (ICON-CH1), run ${new Date(index.run).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+export const fogSource = (index: FogIndex) => {
+  const first = index.hours.find((h) => h.model === 'ICON-CH2')
+  return `Fog: MeteoSwiss (${modelRuns(index, first ? swissDate(first.time) : null)})`
+}
 
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })

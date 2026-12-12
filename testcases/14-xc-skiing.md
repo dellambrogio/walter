@@ -1,7 +1,7 @@
 # 14 Cross-country skiing: wind, centres, ski rental
 
 Cross-country skiing (the preset that replaced Snow sports) adds the wind and gusts (MeteoSwiss ICON-CH1, 8 to 16
-h, today and tomorrow), a Wind filter, cross-country centres (from SchweizMobil's routes and OpenStreetMap), ski
+h, today and tomorrow; ICON-CH2 for the 3 days after), a Wind filter, cross-country centres (from SchweizMobil's routes and OpenStreetMap), ski
 rental (OpenStreetMap) and, in a trail's panel, the SchweizMobil route it's on with its status.
 
 Needs, for all: Cross-country skiing (the preset switch); locally `just wind` (and `just fog`, `just snow`) run
