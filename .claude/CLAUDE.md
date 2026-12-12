@@ -28,7 +28,7 @@
   per line, sorted by priority within the group. A new item gets the next number in its group and goes after the
   last one of its priority; numbers aren't reused or shifted.
 - When an item is done, delete it from the TODO (no ticked items, no Done group) and add what it brings, in
-  words for the people using Walter, to the Unreleased section of `RELEASE_NOTES.md` (repo root). An item
+  words for the people using Walter, to the Unreleased section of `doc/RELEASE_NOTES.md`. An item
   with nothing for them to see (a refactor, a deploy fix, research) just goes.
 
 ## Fog, snow and wind in the local app

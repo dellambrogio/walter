@@ -10,8 +10,8 @@
 # - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
 #   personal/ folder ends up in the site anyway
 # - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
-#   and so does a run by hand with only_if_newer, which tick.yml starts every hour (GitHub drops most
-#   scheduled runs); a push or a plain run by hand always deploys
+#   and so does a run by hand with only_if_newer, which an hourly cron-job.org job starts through the API (GitHub
+#   drops most scheduled runs; see doc/CRON.md); a push or a plain run by hand always deploys
 name: Deploy
 
 on:
