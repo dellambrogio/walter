@@ -40,6 +40,8 @@ on cron-job.org.
 
 ## Checking it
 
+- The [cron-job.org dashboard](https://console.cron-job.org/dashboard) shows the job's recent calls and whether they
+  worked; the job itself is under [Cronjobs](https://console.cron-job.org/jobs).
 - `gh run list --workflow deploy.yml` shows the runs it started (event `workflow_dispatch`, at :37).
 - cron-job.org's job history shows each call's status: 204 is fine, 401 is a bad or expired token (or a value
   missing `Bearer `), 403 a token without Actions write, 404 a token without access to the repository.
