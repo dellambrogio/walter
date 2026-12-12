@@ -14,12 +14,16 @@ const W = 1280, H = 800
 const SITE = 'https://dellambrogio.github.io/walter/'
 rmSync(frameDir, { recursive: true, force: true })
 mkdirSync(frameDir, { recursive: true })
-const b = await launch({ width: W, height: H })
+const b = await launch({ width: W, height: H, scheme: 'dark' }) // the system's dark look
 process.on('uncaughtException', async (e) => { console.error(e); await b.close(); process.exit(1) })
 process.on('unhandledRejection', async (e) => { console.error(e); await b.close(); process.exit(1) })
 const js = (s) => b.evaluate(s)
 
 await b.send('Page.navigate', { url: `${SITE}#map=7.25/46.78/8.23&base=light&ov=trails` })
+await sleep(4000)
+// A first visit opens the Welcome panel: closed as a visitor would close it, then the page loaded again
+await js(`localStorage.removeItem('walter.onboarding')`)
+await b.send('Page.reload')
 await sleep(7000)
 await js(readFileSync(new URL('./findmap.js', import.meta.url), 'utf8'))
 // A cursor drawn into the page (headless has none)

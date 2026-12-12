@@ -6,8 +6,9 @@ import { join } from 'node:path'
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// gpu: the machine's own GPU (frame rates mean something), else SwiftShader (the same picture on any machine)
-export async function launch({ width, height, gpu = false, port = 9300 + Math.floor(Math.random() * 600) }) {
+// gpu: the machine's own GPU (frame rates mean something), else SwiftShader (the same picture on any machine);
+// scheme: the system's look the page sees (prefers-color-scheme: 'dark' or 'light'), else Chrome's own
+export async function launch({ width, height, gpu = false, scheme, port = 9300 + Math.floor(Math.random() * 600) }) {
   const profile = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'walter-rec-'))
   const chrome = spawn('google-chrome', [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`,
@@ -38,6 +39,7 @@ export async function launch({ width, height, gpu = false, port = 9300 + Math.fl
   await send('Page.enable')
   await send('Runtime.enable')
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+  if (scheme) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
   const evaluate = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
