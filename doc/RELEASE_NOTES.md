@@ -6,17 +6,25 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Easier to draw and change a hike in My Hikes:**
+  - **Undo** now takes back whatever you did last: a point added, moved or removed, Reverse, even Clear. **Redo**
+    puts it back; on a computer Ctrl+Z and Ctrl+Shift+Z do the same.
+  - **Close the loop** brings the hike back to its start, and **Out and back** returns the same way.
+  - A dot halfway along each part of the line: drag it to put a point there, between the two others, instead of
+    only at the end.
+  - On a phone, tapping a point no longer deletes it at once: it opens a small menu with **Remove point**. On a
+    computer, right-click a point for the same menu (Alt+click still removes it straight away).
 - **Draw a hike from your door or the station:** in My Hikes a point can now go on any path or street, not only on
   a hiking trail: the line walks the streets near it to the trails, then keeps to the trails. A point stays where
   you put it on a trail too, instead of jumping to the next junction.
-- **Walter has a logo:** a white W on red, its middle rising like a peak, in the browser tab and on the home screen.
-  On Android you can now install Walter (Add to home screen), and on an iPhone its icon is the logo instead of a
-  picture of the page.
 - **Search places, not only hikes:** type a town, a region or a mountain (Zermatt, Engadin, Säntis) in the search
   and a Places group lists the matches above the hikes, from swisstopo's names: municipalities, cantons and
   districts, villages, peaks and passes, valleys, landscapes and lakes. Pick one and the map goes there: a region
   whole, a peak or village close up with a red pin on it (until you clear the search). It works in the trails'
   search in winter too.
+- **Walter has a logo:** a white W on red, its middle rising like a peak, in the browser tab and on the home screen.
+  On Android you can now install Walter (Add to home screen), and on an iPhone its icon is the logo instead of a
+  picture of the page.
 
 ## 0.7.4 (12 Dec 2026)
 

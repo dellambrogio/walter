@@ -5,7 +5,7 @@
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
-Alt+click it to remove it."
+Alt+click or right-click it to remove it; drag a dot on the line to add a point there."
 The cursor over the map is a (+).
 
 ### MH-02 Add points, line along the trails
@@ -34,18 +34,25 @@ the nearest stop); its tooltip says it's named automatically; it changes when th
 2. Drag a point to another trail.
 3. Alt+click a middle point.
 4. Click a point without Alt.
+5. Right-click a middle point: a small menu names it (`Point 2 of 4`, Start, End) with **Remove point**. Click the map
+   beside it; then open it again and press **Remove point**.
+6. Phone: tap a point.
 
 **Expected:** the line is routed again after the drag and after the removal; a plain click on a point doesn't
-remove it or add one; the map doesn't pan while dragging a point.
+remove it or add one; the map doesn't pan while dragging a point. The click beside the menu only closes it (no point
+added); Remove point removes it. On a phone the tap opens the same menu and removes nothing by itself.
 
-### MH-06 Undo, Reverse, Clear
-1. With 3+ points, click **Undo** in the mode bar (**Edit**, above the dock).
-2. Click **Reverse**.
-3. Click **Clear all points**.
+### MH-06 Undo, Redo, Reverse, Clear
+1. With 3+ points, move a middle point, then click **Undo** in the mode bar (**Edit**, above the dock), then **Redo**.
+2. Click **Reverse**, then **Clear all points**, then **Undo** twice.
+3. Ctrl+Z, Ctrl+Shift+Z (⌘ on a Mac) with the focus on the map; then in the name field.
 
-**Expected:** Undo drops the last point; Reverse swaps start and end markers and the line's direction (ascent
-and descent swap); Clear empties it and the hint is back. Undo and Clear are disabled with no points, Reverse
-with fewer than two.
+**Expected:** Undo puts back the change before, whatever it was: the moved point goes back where it was (not the last
+point dropped), Redo moves it again; Reverse swaps start and end markers and the line's direction (ascent and descent
+swap); Clear empties it and the hint is back, and Undo brings all the points back, then undoes the Reverse. The keys
+do the same on the map, and undo the typing in the name field. Undo is disabled with nothing to undo, Redo with
+nothing undone (and after a new change), Clear with no points, Reverse with fewer than two. A new or opened hike
+starts with nothing to undo.
 
 ### MH-07 Save
 1. Draw a hike with a name, click **Save to My Hikes** in the mode bar.
@@ -180,3 +187,21 @@ the bug when a request the panel had cancelled was handed, cancelled, to its nex
 hiking trail, then keeps to the trails up the Gurten (about 4.7 km, not 8 km round from a junction elsewhere). 2: the
 point stays on the street it was put on, and the line goes along the streets to the trails. 3: the point stays where
 it was clicked, not moved to a junction. The Time is the walking time, also on the streets.
+
+### MH-25 Close the loop, out and back
+1. Draw new hike with three points along a valley.
+2. Click **Close the loop** in the mode bar, then Undo.
+3. Click **Out and back**.
+
+**Expected:** 2: a fourth point on the start, the line routed back to it (the end flag on the start); Close the loop
+and Out and back are then disabled ("It ends where it starts"). 3: the points again in reverse, back to the start,
+twice the length of the three points' line. Both are disabled with fewer than two points.
+
+### MH-26 Add a point between two others
+1. Draw new hike with two points a few km apart: a small dot sits halfway along the line.
+2. Drag the dot onto another trail; then click (tap) the dot on one of the two legs.
+3. Zoom out until the legs are short on the screen.
+
+**Expected:** 2: a point is put between the two it lay between (not at the end), the line is routed through it, and
+each leg gets its own dot; clicking a dot puts a point right there. Undo takes it out again. 3: the dots go when a
+leg is shorter than about 50 px, and come back zooming in. Not while only looking at a saved hike.

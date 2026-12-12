@@ -41,6 +41,7 @@ import { addCanopy, setCanopy } from '../../layers/canopy'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 import { halfOpacity } from './opacity'
+import { legMidpoints } from '../my-hikes/editing'
 
 export type { StopWalk }
 
@@ -103,6 +104,7 @@ type Props = {
   onAddWaypoint: (point: LonLat) => void
   onMoveWaypoint: (index: number, point: LonLat) => void
   onRemoveWaypoint: (index: number) => void
+  onInsertWaypoint: (leg: number, point: LonLat) => void // between waypoints leg and leg + 1
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
@@ -137,6 +139,7 @@ export function MapView(props: Props) {
   const drawingRef = useRef(drawing)
   const busyRef = useRef(busy)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
+  const pointMenuRef = useRef({ open: false, closedAt: 0 }) // a waypoint's menu: a map click then closes it, adds nothing
   // The vector base maps' own layers: the light one's (the map's style) and the other vector styles' (base: its id)
   const styleLayers = useRef<BaseLayer[]>([])
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
@@ -257,7 +260,11 @@ export function MapView(props: Props) {
       addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id) })
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
-        onAddWaypoint: (point) => planRef.current.onAddWaypoint(point),
+        onAddWaypoint: (point) => {
+          // A tap beside a point's menu only closes it
+          if (pointMenuRef.current.open || Date.now() - pointMenuRef.current.closedAt < 400) return
+          planRef.current.onAddWaypoint(point)
+        },
         drawing: () => drawingRef.current,
       })
       addCanopy(ctx)
@@ -372,27 +379,50 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !drawing) return
-    // Over a waypoint: a hand to drag it, (−) with Alt held to remove it with a click. A touch has no Alt: a tap removes.
+    // Over a waypoint: a hand to drag it, (−) with Alt held to remove it with a click; a right-click (a tap on a
+    // touch screen, with no Alt and where a finger easily misses) opens its menu. Halfway along each leg, a handle to
+    // drag (or click) a new point in between.
     const touch = matchMedia('(hover: none)').matches
     let alt = false
     let dragging: HTMLElement | null = null
-    const cursor = (el: HTMLElement) => (el === dragging ? 'grabbing' : alt ? REMOVE_CURSOR : 'grab')
+    const cursor = (el: HTMLElement) => (el === dragging ? 'grabbing' : alt && el.classList.contains('waypoint') ? REMOVE_CURSOR : 'grab')
     const last = waypoints.length - 1
-    const markers = waypoints.map((point, i) => {
-      const el = document.createElement('div')
-      // The start (green, a ▶) and the end (a chequered flag) stand out from the points between
-      el.className = `waypoint${i === 0 ? ' start' : i === last ? ' end' : ''}`
-      if (i === 0) el.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
-      el.title = `${i === 0 ? 'Start · ' : i === last ? 'End · ' : ''}${touch ? 'drag to move, tap to remove' : 'drag to move, Alt+click to remove'}`
+    const loop = last > 0 && waypoints[0].join() === waypoints[last].join()
+    let menu: maplibregl.Popup | null = null
+    const closeMenu = () => menu?.remove()
+    const openMenu = (i: number) => {
+      closeMenu()
+      const box = document.createElement('div')
+      box.className = 'waypoint-menu'
+      const title = document.createElement('p')
+      title.textContent = i === 0 ? 'Start' : i === last ? (loop ? 'End, back at the start' : 'End') : `Point ${i + 1} of ${last + 1}`
+      const remove = document.createElement('button')
+      remove.textContent = 'Remove point'
+      remove.addEventListener('click', () => {
+        closeMenu()
+        planRef.current.onRemoveWaypoint(i)
+      })
+      box.append(title, remove)
+      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: 16, className: 'waypoint-popup' })
+        .setLngLat(waypoints[i])
+        .setDOMContent(box)
+      popup.on('close', () => {
+        if (menu === popup) menu = null
+        pointMenuRef.current = { open: false, closedAt: Date.now() }
+      })
+      menu = popup
+      pointMenuRef.current = { open: true, closedAt: 0 }
+      popup.addTo(map)
+    }
+    // Our own drag, from pointer events: the same for a mouse and a finger (MapLibre's draggable markers don't move
+    // under a finger on Android Chrome), and the map doesn't pan under it. onClick: a press that didn't move.
+    const draggable = (el: HTMLElement, marker: maplibregl.Marker, home: LonLat, onDrop: (point: LonLat) => void, onClick: (e: MouseEvent) => void) => {
       el.style.cursor = cursor(el)
+      el.style.touchAction = 'none'
       el.addEventListener('mousemove', (e) => {
         alt = e.altKey
         el.style.cursor = cursor(el)
       })
-      // Our own drag, from pointer events: the same for a mouse and a finger (MapLibre's draggable markers don't
-      // move under a finger on Android Chrome), and the map doesn't pan under it
-      const marker = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map)
-      el.style.touchAction = 'none'
       let start: { x: number; y: number } | null = null
       let dragged = false
       for (const type of ['mousedown', 'touchstart'] as const) el.addEventListener(type, (e) => e.stopPropagation()) // the map's own handlers
@@ -405,6 +435,7 @@ export function MapView(props: Props) {
       })
       el.addEventListener('pointermove', (e) => {
         if (!start || (!dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4)) return
+        if (!dragged) closeMenu()
         dragged = true
         dragging = el
         el.style.cursor = cursor(el)
@@ -417,19 +448,53 @@ export function MapView(props: Props) {
         if (!dragged) return
         dragging = null
         el.style.cursor = cursor(el)
-        if (cancelled) return void marker.setLngLat(point)
+        if (cancelled) return void marker.setLngLat(home)
         const { lng, lat } = marker.getLngLat()
-        planRef.current.onMoveWaypoint(i, [lng, lat])
+        onDrop([lng, lat])
       }
       el.addEventListener('pointerup', () => end(false))
       el.addEventListener('pointercancel', () => end(true))
       el.addEventListener('click', (e) => {
         e.stopPropagation() // not a map click: that would add a point here
-        if (!dragged && (e.altKey || touch)) planRef.current.onRemoveWaypoint(i)
+        if (!dragged) onClick(e)
         dragged = false
+      })
+    }
+    const markers = waypoints.map((point, i) => {
+      const el = document.createElement('div')
+      // The start (green, a ▶) and the end (a chequered flag) stand out from the points between
+      el.className = `waypoint${i === 0 ? ' start' : i === last ? ' end' : ''}`
+      if (i === 0) el.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
+      el.title = `${i === 0 ? 'Start · ' : i === last ? 'End · ' : ''}${touch ? 'drag to move, tap for options' : 'drag to move, Alt+click to remove, right-click for options'}`
+      const marker = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map)
+      draggable(el, marker, point, (to) => planRef.current.onMoveWaypoint(i, to), (e) => {
+        if (e.altKey && !touch) planRef.current.onRemoveWaypoint(i)
+        else if (touch) openMenu(i)
+      })
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        openMenu(i)
       })
       return marker
     })
+    // The handles between the points, on the line once it's routed through them; none on a leg too short on screen
+    const handles = legMidpoints(waypoints, draftLine?.coordinates ?? []).map(({ leg, at }) => {
+      const el = document.createElement('div')
+      el.className = 'waypoint-handle'
+      el.title = touch ? 'Drag or tap to add a point here' : 'Drag to add a point here (or click)'
+      const marker = new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map)
+      draggable(el, marker, at, (to) => planRef.current.onInsertWaypoint(leg, to), () => planRef.current.onInsertWaypoint(leg, at))
+      return { leg, el, marker }
+    })
+    const fit = () => {
+      for (const { leg, el } of handles) {
+        const [a, b] = [map.project(waypoints[leg]), map.project(waypoints[leg + 1])]
+        el.style.visibility = Math.hypot(a.x - b.x, a.y - b.y) < 48 ? 'hidden' : ''
+      }
+    }
+    fit()
+    map.on('zoomend', fit)
     // Alt pressed or let go while the mouse rests on a waypoint
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Alt' || e.altKey === alt) return
@@ -444,9 +509,12 @@ export function MapView(props: Props) {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKey)
       window.removeEventListener('blur', onBlur)
+      map.off('zoomend', fit)
+      closeMenu()
       markers.forEach((m) => m.remove())
+      handles.forEach((h) => h.marker.remove())
     }
-  }, [waypoints, drawing])
+  }, [waypoints, draftLine, drawing])
 
   // Drawing: (+) over the whole map, whatever the layers under the mouse or a drag would show (App.css)
   useEffect(() => {

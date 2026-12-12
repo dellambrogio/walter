@@ -44,6 +44,7 @@ import { allPresets, DEFAULT_PRESET, fitToPreset, isOn, loadPreset, presetById, 
 import { clearCustomPresets, deleteCustomPresetData, loadCustomPresets, saveCustomPresets } from './presets/customPresets'
 import { PresetsDialog } from './dialogs/PresetsDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
+import { closeLoop, insertAt, NO_HISTORY, outAndBack, record, redo, undo, type History } from './my-hikes/editing'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { AboutDialog } from './dialogs/AboutDialog'
@@ -177,6 +178,8 @@ function App() {
     [layers, lookAt.terrain, previewing],
   )
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
+  const [history, setHistory] = useState<History>(NO_HISTORY) // the draft's points before each change, to undo it
+  if (!draft && history !== NO_HISTORY) setHistory(NO_HISTORY) // the draft left: its changes go with it
   const [routing, setRouting] = useState(false)
   const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
   const [planError, setPlanError] = useState<string | null>(null)
@@ -721,6 +724,7 @@ function App() {
     setSavedKey(draftKey(next))
     setDraft(next)
     setDraftRoute(route)
+    setHistory(NO_HISTORY)
     setPlanError(null)
   }
   // The Portal, from the App menu (pick a point) or a viewpoint's panel (there): it leaves Look at and drawing
@@ -771,8 +775,22 @@ function App() {
   const editWaypoints = (change: (points: Draft['waypoints']) => Draft['waypoints']) => {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur() // working on the map: the phone's keyboard goes
     setPlanError(null)
-    setDraft((d) => d && { ...d, waypoints: change(d.waypoints) })
+    if (!draft) return
+    const next = change(draft.waypoints)
+    if (JSON.stringify(next) === JSON.stringify(draft.waypoints)) return // nothing to undo
+    setHistory((h) => record(h, draft.waypoints))
+    setDraft((d) => d && { ...d, waypoints: next })
   }
+  // Undo and Redo: back to the points before the last change, whatever it was, or forward again
+  const stepHistory = (step: typeof undo) => {
+    if (!draft) return
+    const done = step(history, draft.waypoints)
+    if (!done) return
+    setPlanError(null)
+    setHistory(done.history)
+    setDraft((d) => d && { ...d, waypoints: done.points })
+  }
+
   const saveDraft = () => {
     if (!draft) return
     setSaving(true)
@@ -954,6 +972,20 @@ function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [close, mode])
+  // Drawing: Ctrl+Z (⌘Z) undoes the last change, Ctrl+Shift+Z or Ctrl+Y redoes it; a text field keeps its own
+  useEffect(() => {
+    if (mode !== 'edit') return
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      const key = e.key.toLowerCase()
+      if (key !== 'z' && key !== 'y') return
+      e.preventDefault()
+      stepHistory(key === 'y' || e.shiftKey ? redo : undo)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   // On a phone, the screen stays on while a stage, a trail or a saved hike is open: to follow it on the trail
   useWakeLock(isPhone() && !!(selected || trailId || (draft && draft.id !== null && !editing)))
@@ -1009,6 +1041,7 @@ function App() {
         onAddWaypoint={(point) => editWaypoints((points) => [...points, point])}
         onMoveWaypoint={(i, point) => editWaypoints((points) => points.map((p, j) => (j === i ? point : p)))}
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
+        onInsertWaypoint={(leg, point) => editWaypoints((points) => insertAt(points, leg, point))}
         onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
@@ -1107,7 +1140,13 @@ function App() {
           named={!!draftName}
           dirty={dirty}
           saving={saving}
-          onUndo={() => editWaypoints((points) => points.slice(0, -1))}
+          canUndo={history.past.length > 0}
+          canRedo={history.future.length > 0}
+          loop={draft.waypoints.length > 1 && draft.waypoints[0].join() === draft.waypoints[draft.waypoints.length - 1].join()}
+          onUndo={() => stepHistory(undo)}
+          onRedo={() => stepHistory(redo)}
+          onLoop={() => editWaypoints(closeLoop)}
+          onOutAndBack={() => editWaypoints(outAndBack)}
           onReverse={() => editWaypoints((points) => [...points].reverse())}
           onClear={() => editWaypoints(() => [])}
           onSave={saveDraft}

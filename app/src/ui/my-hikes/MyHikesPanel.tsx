@@ -16,7 +16,7 @@ import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, useSheet } from '../shared/useSheet'
 
-const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point removes it
+const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point opens its menu, with Remove
 
 /** The hike in the panel: unsaved (id null) or one of My Hikes; name null while it's named automatically */
 export type Draft = { id: number | null; name: string | null; waypoints: LonLat[] }
@@ -115,8 +115,8 @@ export function MyHikesPanel(p: Props) {
         {editing && draft.waypoints.length < 2 && (
           <p className="muted my-hikes-hint">
             {TOUCH
-              ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it.'
-              : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click it to remove it.'}
+              ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
+              : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
           </p>
         )}
         {p.error && <p className="err">{p.error}</p>}
@@ -225,6 +225,27 @@ export const UndoIcon = () => (
   <Glyph>
     <path d="M9 14L4 9l5-5" />
     <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Glyph>
+)
+export const RedoIcon = () => (
+  <Glyph>
+    <path d="M15 14l5-5-5-5" />
+    <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+  </Glyph>
+)
+export const LoopIcon = () => (
+  <Glyph>
+    <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+    <path d="M18 2.5v4.2h-4.2" />
+    <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+  </Glyph>
+)
+export const OutAndBackIcon = () => (
+  <Glyph>
+    <path d="M4 9h13" />
+    <path d="M14 5l4 4-4 4" />
+    <path d="M20 16H7" />
+    <path d="M10 12l-4 4 4 4" />
   </Glyph>
 )
 export const ReverseIcon = () => (
