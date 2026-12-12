@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.5 (12 Dec 2026)
 
 - **Easier to draw and change a hike in My Hikes:**
   - **Undo** now takes back whatever you did last: a point added, moved or removed, Reverse, even Clear. **Redo**
