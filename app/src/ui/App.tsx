@@ -15,7 +15,7 @@ import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/s
 import { nextWeekday, todayIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, fetchStages, fetchWinterNumbers, type StageDetail, type StageSummary } from '../data_providers/swissmobility/api'
-import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogDays, fogHour, fogHours, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fetchWeatherPoints, fogDays, fogHour, type FogGrid, type FogIndex, type Weather, type WeatherPoints } from '../data_providers/meteoswiss/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -1141,7 +1141,6 @@ function App() {
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
-        fogHours={showFog && fogIndex ? fogHours(fogIndex, fogDay) : undefined}
         onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

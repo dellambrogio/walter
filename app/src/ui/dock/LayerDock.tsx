@@ -24,7 +24,6 @@ type Props = {
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
-  fogHours?: number[] // the hours (Swiss time) the fog forecast has for the day, while the fog layer is on
   onLightTime: (minutes: number | null) => void
   onPresets: () => void // the Presets dialog: make and edit your own presets
   onSettings: () => void // start station and your data
@@ -81,7 +80,7 @@ function useFolderSlots(ref: RefObject<HTMLDivElement | null>): number {
  * and About. On a phone, so each icon is a finger wide, the folders that don't fit (the last ones; never the hiking day
  * or the base map) are sections of one Layers popover, the last icon.
  */
-export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -122,7 +121,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
       const body = (
         <div className="day-pick">
           <MonthCalendar value={wxDay} marked={weatherDates ?? []} fog={fogDates} snow={snowDates} onChange={(d) => { onWxDay(d); setOpen(null) }} />
-          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} fogHours={fogHours} />
+          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} />
         </div>
       )
       return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day', title: wxDay ? `${label} · ${longDay(wxDay)}` : label, untitled: true, on: !!wxDay, dot: true, body }

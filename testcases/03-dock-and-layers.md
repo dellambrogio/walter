@@ -170,9 +170,10 @@ have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails
 Hikes). No folder named Services, nor two folders with the same kind of thing.
 
 ### DL-21 The light of an hour
-1. Open the calendar in the dock: under the month, **Light at any time**, a row of hour buttons coloured like the
-   day's light (an hour before sunrise to an hour after sunset, every third numbered), **‹** and **›** at its ends,
-   and the day's sunrise and sunset (☀↑ 07:57, ☀↓ 16:39 in early December).
+1. Open the calendar in the dock: under the month, the day's sunrise and sunset (Sunrise 07:57, Sunset
+   16:39 in early December), a strip of hours coloured like the day's light (an hour before sunrise to an hour after
+   sunset, every third hour's number under it), **‹** and **›** at its ends, and under it **▶ Play** and **Daylight**
+   (pressed), nothing between them.
 2. Tap 12, then the hour after the sunset's, then **›** until 21:00.
 3. Turn 3D on and tap a few hours; then tap **Daylight**.
 4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
@@ -180,7 +181,7 @@ Hikes). No folder named Services, nor two folders with the same kind of thing.
 6. Pick a day in June and open the calendar again.
 
 **Expected:** only whole hours: the light jumps from one to the next, nothing in between; the hour tapped is
-ringed and the head reads its time ("Light at 12:00"). **‹ ›** step an hour, past the row's ends too (the row
+ringed and its time shows between Play and Daylight ("12:00"). **‹ ›** step an hour, past the row's ends too (the row
 grows to the hour picked), up to 00:00 and 23:00 (then greyed); from "any time" they start at 12:00. At noon the
 relief is shaded from the south, at 16:00 from the south-west (the shadows on the mountains' east sides), the map
 warm orange around sunrise and sunset, blue at dusk and dark blue at night (no shading once the sun is down); the
@@ -223,13 +224,12 @@ always. Hovering and clicking the stages still work.
 
 ### DL-24 The fog of the hour
 **Needs:** the fog layer on, a day the fog forecast covers (today or tomorrow; `just fog` locally).
-1. Open the calendar in the dock: the hours the fog forecast has are dotted under their button.
-2. Tap a dotted hour (e.g. 8), then another (e.g. 14), then an hour without a dot, then **Daylight**.
+1. Open the calendar in the dock: its hours say nothing about the fog (no marks, no "fog forecast").
+2. Tap 8, then 14, then an hour the forecast doesn't have (e.g. 22 with **›**), then **Daylight**.
 
 **Expected:** the fog on the map and the map legend follow the hour: "<day> 08:00" (Fog: "under fog, top ~… m"), then 14:00, its sea of
-fog changing with it (where the forecast changes); an hour without a dot shows the nearest one the forecast has
-(the legend says which); Daylight goes back to the day's usual hour, 10:00. The dots are only there while the fog
-layer is on.
+fog changing with it (where the forecast changes); an hour the forecast doesn't have shows the nearest one it has
+(the legend says which); Daylight goes back to the day's usual hour, 10:00.
 
 ### DL-25 Avalanches
 **Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).

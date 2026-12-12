@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { lightAt } from '../../layers/sunLight'
 import { sunPosition, sunTimes, SWISS_MIDDLE } from '../shared/sun'
@@ -11,8 +11,6 @@ type Props = {
   /** minutes since midnight, a whole hour; null: no time, the plain map ("Daylight") */
   value: number | null
   onChange: (minutes: number | null) => void
-  /** the hours (Swiss time) the fog forecast has for the day, marked under their button (none: no marks) */
-  fogHours?: number[]
 }
 
 /** The hour's colour: the map's light at that hour, as the old slider's track */
@@ -23,19 +21,20 @@ function hourColour(day: string, hour: number): string {
 
 /**
  * Under the dock's calendar: an hour of the hiking day, and the map takes its light (the sun's shading, warm at
- * sunrise and sunset, dark at night), and the fog layer that hour's forecast when it has one. One button per
- * hour from before sunrise to after sunset (coloured like that hour's light), ‹ › for the hour before or after
+ * sunrise and sunset, dark at night), and the fog layer that hour's forecast when it has one. A strip of hours from
+ * before sunrise to after sunset, each coloured like its light, every third hour's number under it; sunrise and sunset
+ * above, and below Play, the hour picked (nothing for no time) and Daylight. ‹ › for the hour before or after
  * (any hour of the day); Daylight puts the plain map back (no time). Play steps from sunrise to sunset and stops
  * there; Pause, an hour or Daylight stop it.
  */
-export function DayLight({ day, value, onChange, fogHours = [] }: Props) {
+export function DayLight({ day, value, onChange }: Props) {
   const times = sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
   const rise = times?.rise ?? null
   const set = times?.set ?? null
   const hour = value === null ? null : Math.floor(value / HOUR)
 
   // The hours shown: an hour before sunrise to an hour after sunset (06-20 without them), and the one picked
-  const hours = useMemo(() => {
+  const hours = (() => {
     let first = rise === null ? 6 : Math.max(0, Math.floor(rise / HOUR) - 1)
     let last = set === null ? 20 : Math.min(23, Math.ceil(set / HOUR))
     if (hour !== null) {
@@ -43,9 +42,8 @@ export function DayLight({ day, value, onChange, fogHours = [] }: Props) {
       last = Math.max(last, hour)
     }
     return Array.from({ length: last - first + 1 }, (_, i) => first + i)
-  }, [rise, set, hour])
-  const colours = useMemo(() => new Map(hours.map((h) => [h, hourColour(day, h)])), [day, hours])
-  const fog = new Set(fogHours)
+  })()
+  const colours = new Map(hours.map((h) => [h, hourColour(day, h)]))
 
   const [playing, setPlaying] = useState(false)
   const valueRef = useRef(value)
@@ -83,50 +81,47 @@ export function DayLight({ day, value, onChange, fogHours = [] }: Props) {
 
   return (
     <div className="day-light">
-      <div className="day-light-head">
-        <span>
-          Light at <strong>{value === null ? 'any time' : hhmm(hour! * HOUR)}</strong>
-        </span>
-        <span className="day-light-buttons">
-          {times && (
-            <button type="button" onClick={playing ? () => setPlaying(false) : play} aria-pressed={playing} title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}>
-              {playing ? '❚❚ Pause' : '▶ Play'}
-            </button>
-          )}
-          <button type="button" onClick={() => pick(null)} aria-pressed={value === null} title="No time: the plain map">
-            Daylight
-          </button>
-        </span>
+      <div className="day-light-sun">
+        <span>{times && `Sunrise ${hhmm(times.rise)}`}</span>
+        <span>{times && `Sunset ${hhmm(times.set)}`}</span>
       </div>
-      <div className="day-light-hours" role="group" aria-label="Hour of the day for the map's light">
+      <div className="day-light-row">
         <button type="button" className="day-light-step" onClick={() => step(-1)} disabled={hour === 0} aria-label="An hour earlier" title="An hour earlier">
           ‹
         </button>
-        {hours.map((h) => (
-          <button
-            key={h}
-            type="button"
-            className="day-light-hour"
-            style={{ background: colours.get(h) }}
-            aria-pressed={h === hour}
-            aria-label={`${String(h).padStart(2, '0')}:00${fog.has(h) ? ', fog forecast' : ''}`}
-            title={`${String(h).padStart(2, '0')}:00${fog.has(h) ? ' · fog forecast for this hour' : ''}`}
-            onClick={() => pick(h)}
-          >
-            {h % 3 === 0 && <span>{h}</span>}
-            {fog.has(h) && <i className="day-light-fog" />}
-          </button>
-        ))}
+        <div className="day-light-hours" role="group" aria-label="Hour of the day for the map's light">
+          {hours.map((h) => (
+            <div key={h} className="day-light-col">
+              <button
+                type="button"
+                className="day-light-hour"
+                style={{ background: colours.get(h) }}
+                aria-pressed={h === hour}
+                aria-label={`${String(h).padStart(2, '0')}:00`}
+                title={`${String(h).padStart(2, '0')}:00`}
+                onClick={() => pick(h)}
+              />
+              <span className="day-light-tick">{h % 3 === 0 ? h : ''}</span>
+            </div>
+          ))}
+        </div>
         <button type="button" className="day-light-step" onClick={() => step(1)} disabled={hour === 23} aria-label="An hour later" title="An hour later">
           ›
         </button>
       </div>
-      {times && (
-        <div className="day-light-sun">
-          <span>☀↑ {hhmm(times.rise)}</span>
-          <span>☀↓ {hhmm(times.set)}</span>
-        </div>
-      )}
+      <div className="day-light-foot">
+        {times ? (
+            <button type="button" onClick={playing ? () => setPlaying(false) : play} aria-pressed={playing} title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}>
+              {playing ? '❚❚ Pause' : '▶ Play'}
+            </button>
+          ) : (
+            <span />
+          )}
+        <strong aria-live="polite">{value !== null && hhmm(hour! * HOUR)}</strong>
+        <button type="button" onClick={() => pick(null)} aria-pressed={value === null} title="No time: the plain map">
+          Daylight
+        </button>
+      </div>
     </div>
   )
 }

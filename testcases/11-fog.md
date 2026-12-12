@@ -35,7 +35,7 @@ at the border of France or Germany). It compares with sunmap.ch's map of the sam
 3. Turn Fog off.
 
 **Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead too, blockier
-(~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue dot.
+(~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue bar.
 Six days ahead the map has no fog and the legend opens by itself, its Fog section saying "No forecast for <day> (until
 <the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend goes (or keeps only Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
 

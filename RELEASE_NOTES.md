@@ -10,6 +10,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   in the same place: yellow on the left for the weather, blue in the middle for the fog, violet on the right for
   the snow depth. Under the month a one-line legend gives each colour's icon and name (hover it for the days it
   covers). Hovering a day lists its forecasts.
+  Under it the hours are one strip coloured like the day's light, the hour picked ringed, the sunrise and sunset
+  above it, the hours' numbers under it, then Play, the hour picked and Daylight (no longer the fog forecast's hours: the map legend says which hour the fog is
+  for).
 - **Fog, wind and snow depth for 5 days:** the hiking day can be up to four days ahead with the sea of fog, the
   gusts and the model's snow depth on the map (they stopped at tomorrow). Today and tomorrow are from MeteoSwiss's
   ~1 km model as before; the 3 days after from its ~2 km one, a little blockier, and the legend says so. The
