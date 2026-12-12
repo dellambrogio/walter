@@ -26,6 +26,8 @@ import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
 import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
+import { addStops, setStops, showStops } from '../../layers/stops'
+import type { StopRow } from '../../data_providers/bav/api'
 import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
@@ -66,6 +68,7 @@ type Props = {
   profileAt: LonLat | null // the spot hovered in the elevation profile
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
+  stops: StopRow[] | null | undefined // for the 'stops' overlay: undefined not loaded yet, null not in the bundle (FOT's tiles then)
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
   webcams: WebcamMapCollection | null // for the 'webcams' overlay: MeteoSwiss's and the crawl's
   snow: SnowCollection | null // for the 'snow' overlay: the stations
@@ -117,7 +120,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -240,6 +243,7 @@ export function MapView(props: Props) {
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
       addTrip(ctx)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
+      addStops(ctx)
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
       addSnow(ctx)
       addAvalanches(ctx)
@@ -590,6 +594,17 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setWind(map, wind, windOn)
   }, [wind, windOn, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready && stops) setStops(map, stops)
+  }, [stops, ready])
+
+  const stopsOn = layers.overlays.includes('stops')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showStops(map, stopsOn, stops)
+  }, [stopsOn, stops, ready])
 
   const liftsOn = layers.overlays.includes('lifts')
   useEffect(() => {

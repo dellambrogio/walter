@@ -16,7 +16,7 @@ export const OVERLAY_CAPABILITIES = [
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
   'weather', 'fog', 'snow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
-  'hotels', 'guesthouses', 'camping', 'bikerental', 'skirental', 'centres', 'swimming', 'sights',
+  'hotels', 'guesthouses', 'camping', 'bikerental', 'skirental', 'centres', 'swimming', 'sights', 'toilets',
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
 export const ACTION_CAPABILITIES = [
@@ -54,7 +54,7 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   weather: 'conditions', fog: 'conditions', snow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
   centres: 'places', skirental: 'places',
-  viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places',
+  viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places', toilets: 'places',
   huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
 }
 const TILE_ORDER = Object.keys(CATEGORY) as TileCapability[]
@@ -114,13 +114,13 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 const SUMMER_DOCK = categoryDock([
   'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
   'weather', 'fog', 'snow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
-  'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
+  'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
 const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
   'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'avalanches', 'webcams', 'stops', 'lifts',
-  'viewpoints', 'shelters', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
+  'viewpoints', 'shelters', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: { label: 'Snow trails' }, trails: { label: 'Terrain' } })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
@@ -134,11 +134,11 @@ const sportPreset = (id: string, name: string, icon: GalleryIcon, routes: Overla
 const SPORT_PRESETS: Preset[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
   sportPreset('cycling', 'Cycling', 'bike:blue', ['cycling'],
-    sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights'])),
+    sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets'])),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in preset (TODO
   // C.3); a custom preset can still have them.
   sportPreset('xcski', 'Cross-country skiing', 'tree-pine:indigo', ['xcski'],
-    sportDock('Ski trails', 'tree-pine:indigo', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
+    sportDock('Ski trails', 'tree-pine:indigo', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A preset's capabilities: what its dock holds, and the actions it allows */

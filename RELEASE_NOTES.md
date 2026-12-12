@@ -4,6 +4,15 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Public transport stops with symbols of their own:** a red square with a train for a station, yellow with a bus
+  for a bus stop, blue with a tram, dark with a cabin, a chair or a funicular car for a lift, dark blue with a boat
+  for a pier, in the colours of the trip's vehicles. Stations, lifts and piers show from further out, bus and tram
+  stops as you zoom in. Hover a stop for its name and what serves it. The legend lists each symbol.
+- **Toilets:** a new layer in Places, the public toilets from OpenStreetMap, saying when they're free, wheelchair
+  accessible or have a changing table. It's in Hiking, Winter hiking, Cycling and Cross-country skiing.
+
 ## 0.7.3 (12 Dec 2026)
 
 - **Webcams that open their own site look different:** a white dot with a green camera and a small ↗, beside the

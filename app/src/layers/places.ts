@@ -1,5 +1,5 @@
 // Places along the way (OpenStreetMap): mountain huts, drinking water, viewpoints, picnic sites and shelters; and
-// accommodation and services: hotels, guest houses, campsites, bike rental, swimming and sights. One layer each under
+// accommodation and services: hotels, guest houses, campsites, bike rental, swimming, sights and public toilets. One layer each under
 // the stages, a white glyph on a coloured dot. On hover its name, kind and height; a click opens
 // its panel (description, links, photos).
 
@@ -122,6 +122,22 @@ export const PLACES: Place[] = [
     minzoom: 11,
     // a star
     glyph: { fill: ['M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'] },
+  },
+  {
+    id: 'toilets',
+    label: 'Toilets',
+    color: '#4e6a85',
+    minzoom: 12,
+    // a man and a woman, a line between them
+    glyph: {
+      fill: [
+        'M6.5 2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z',
+        'M4 7.5h5v7.5H8v7H5v-7H4z',
+        'M17.5 2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z',
+        'M15.6 7.5h3.8l2.6 8.5h-2.5v6h-4v-6H13z',
+        'M11.3 2h1.4v20h-1.4z',
+      ],
+    },
   },
 ]
 

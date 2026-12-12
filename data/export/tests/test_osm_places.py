@@ -119,3 +119,19 @@ def test_ski_rental() -> None:
             {"name": "Langlaufzentrum", "detail": "Cross-country ski rental"},
         ],
     }
+
+
+def test_toilets() -> None:
+    assert kinds(
+        node(1, amenity="toilets"),
+        node(2, amenity="toilets", fee="no", wheelchair="yes", changing_table="yes", name="WC Bahnhof"),
+        node(3, amenity="toilets", fee="yes"),
+        node(4, amenity="toilets", access="customers"),  # a restaurant's: not public
+        node(5, amenity="toilets", access="private"),
+    ) == {
+        "toilets": [
+            {"detail": "Toilets"},
+            {"name": "WC Bahnhof", "detail": "Toilets, free, wheelchair accessible, changing table"},
+            {"detail": "Toilets, fee"},
+        ],
+    }

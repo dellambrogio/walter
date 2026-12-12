@@ -25,7 +25,7 @@ export type HutCollection = { type: 'FeatureCollection'; features: HutFeature[] 
  *  and services */
 export type PlaceKind =
   | 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
-  | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'skirental' | 'swimming' | 'sights'
+  | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'skirental' | 'swimming' | 'sights' | 'toilets'
 
 /** A place; what isn't known is left out */
 export type PlaceProperties = {

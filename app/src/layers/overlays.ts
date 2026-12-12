@@ -1,6 +1,6 @@
 // The overlays the visitor can switch on over the base map, in the order of the layers widget, and their
 // saved choice. Each overlay is its own file here: map tiles (trails, closures, slopes, wildlife areas, guardian dogs, parks,
-// forest, tree types, vegetation height, stops; cycling, mountain bike and skating routes) or our own data layers (My Hikes, lifts, car sharing, webcams, SAC
+// forest, tree types, vegetation height; cycling, mountain bike and skating routes) or our own data layers (My Hikes, stops, lifts, car sharing, webcams, SAC
 // huts, places, weather, fog, snow depth, wind, avalanches; ski trails and sledge runs). The stages are always on (stages.ts).
 
 import type * as maplibregl from 'maplibre-gl'
@@ -38,7 +38,7 @@ const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, mi
 
 export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, FOG, SNOW, WIND, AVALANCHES, CENTRES]
 
-/** The tile overlays (relief, the trails group, stops), hidden until chosen, under the base map's labels */
+/** The tile overlays (relief, the trails group, the other sports), hidden until chosen, under the base map's labels */
 export function addTileOverlays({ map }: LayerContext) {
   for (const overlay of OVERLAYS) {
     if (!overlay.tiles) continue

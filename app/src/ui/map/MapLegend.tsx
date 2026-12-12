@@ -9,6 +9,7 @@ import { centreImage } from '../../layers/centres'
 import { hutImage } from '../../layers/sacHuts'
 import { cameraImage, linkCameraImage } from '../../layers/webcams'
 import { PLACES, placeImage } from '../../layers/places'
+import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { SPORT_LINES } from '../../layers/sports'
@@ -64,9 +65,11 @@ const SKY_NAMES: Record<Sky, string> = { sun: 'Sunny', partly: 'Partly cloudy', 
 // Each image drawer once, so the icons aren't redrawn on every render
 const SKY_DRAW = Object.fromEntries(SKIES.map((s) => [s, () => drawSky(s, 40, 2)])) as Record<Sky, () => ImageData>
 const PLACE_DRAW = Object.fromEntries(PLACES.map((p) => [p.id, () => placeImage(p)]))
+const STOP_DRAW = Object.fromEntries(STOP_SYMBOLS.map((s) => [s.id, () => stopImage(s)]))
 
 /** The symbols of the point layers, each when its overlay is on: what it is */
 const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string }[] = [
+  ...STOP_SYMBOLS.map((s) => ({ overlay: 'stops', name: s.label, draw: STOP_DRAW[s.id] })),
   { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
   { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage },
   { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage },
@@ -86,7 +89,6 @@ const TILE_LEGENDS: { overlay: string; name: string; layer: string }[] = [
   { overlay: 'cycling', name: 'Cycling routes', layer: 'ch.astra.veloland' },
   { overlay: 'mtb', name: 'Mountain bike routes', layer: 'ch.astra.mountainbikeland' },
   { overlay: 'skating', name: 'Skating routes', layer: 'ch.astra.skatingland' },
-  { overlay: 'stops', name: 'Stops', layer: 'ch.bav.haltestellen-oev' },
 ]
 const legendImage = (layer: string) => `https://api3.geo.admin.ch/static/images/legends/${layer}_en.png`
 

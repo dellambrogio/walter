@@ -23,6 +23,7 @@ photo of the place itself on Wikimedia Commons ("File:…"), when OSM names one;
 - skirental     ski rental and ski shops (detail: cross-country skis when it says so)
 - swimming      lidos, bathing places, swimming areas and public pools
 - sights        tourist attractions, museums, castles
+- toilets       public toilets, not customers' only (detail: free or a fee, wheelchair, a changing table)
 """
 
 import json
@@ -63,6 +64,7 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
   nwr["leisure"~"^(bathing_place|swimming_area|water_park)$"](area.ch);
   nwr["leisure"="sports_centre"]["sport"~"swimming"](area.ch);
   nwr["historic"="castle"]["name"](area.ch);
+  nwr["amenity"="toilets"](area.ch);
 );
 out center tags;"""
 
@@ -176,6 +178,23 @@ def sight(tags: Tags) -> str | None:
     return "Sight" if tags.get("tourism") == "attraction" else None
 
 
+def toilets(tags: Tags) -> str | None:
+    """Public toilets, with what a walker wants to know: free or not, wheelchair, changing table"""
+    if tags.get("amenity") != "toilets" or tags.get("access") in ("private", "no", "customers"):
+        return None
+    facts = []
+    fee = tags.get("fee")
+    if fee == "no":
+        facts.append("free")
+    elif fee and fee != "unknown":
+        facts.append("fee")
+    if tags.get("wheelchair") in ("yes", "designated"):
+        facts.append("wheelchair accessible")
+    if tags.get("changing_table") == "yes":
+        facts.append("changing table")
+    return ", ".join(["Toilets", *facts])
+
+
 KINDS: dict[str, Callable[[Tags], str | None]] = {
     "mountainhuts": hut,
     "water": water,
@@ -189,6 +208,7 @@ KINDS: dict[str, Callable[[Tags], str | None]] = {
     "skirental": ski_rental,
     "swimming": swimming,
     "sights": sight,
+    "toilets": toilets,
 }
 
 

@@ -17,7 +17,8 @@ go-pmtiles build the stage tiles). Writes:
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
-                           houses, campsites, bike rental, ski rental, swimming, sights (osm_places.py)
+                           houses, campsites, bike rental, ski rental, swimming, sights, toilets
+                           (osm_places.py)
     sports/                cross-country ski trails and sledge runs (osm_sports.py)
     winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
                            heights from swissALTI3D, swissalti.py)
@@ -25,6 +26,7 @@ go-pmtiles build the stage tiles). Writes:
     xc_centres.json        cross-country centres, from MySwitzerland's routes and OSM (xc_centres.py)
     xc_routes.json         the ski trails on SchweizMobil's cross-country routes, for their status
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
+    stops.json             the public transport stops and what serves them, from FOT (bav_stops.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
     hikes.geojson          my hikes from the Google Timeline (my_hike, from detect_hikes.py + load_hikes.py)
@@ -49,6 +51,7 @@ import psycopg
 import shapely
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bav_stops  # noqa: E402
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
@@ -97,10 +100,11 @@ ATTRIBUTION = """# Data sources
 - Cross-country routes (the centres' starts, the routes a ski trail is on): SchweizMobil via Switzerland
   Tourism's open data (opendata.myswitzerland.io), CC BY-SA 4.0.
 - SAC huts, places (huts, water, viewpoints, picnic sites, shelters, accommodation, bike and ski rental,
-  swimming, sights), cross-country ski trails and centres, sledge runs, peaks, lift websites: OpenStreetMap
-  (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
+  swimming, sights, toilets), cross-country ski trails and centres, sledge runs, peaks, lift websites:
+  OpenStreetMap (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
 - Lift timetables, and the stations the ski trails are named after: the Swiss public transport timetable
   (opentransportdata.swiss GTFS).
+- Public transport stops: öV-Haltestellen Bundesamt für Verkehr BAV (FOT, open data via data.geo.admin.ch).
 """
 
 
@@ -398,6 +402,7 @@ def export_static() -> None:
     osm_sports.write(STATIC)
     xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)
+    bav_stops.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())
     print(

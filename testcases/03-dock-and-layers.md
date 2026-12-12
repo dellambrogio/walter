@@ -247,3 +247,29 @@ and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E")
 (SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
 the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
 custom preset lists it under **Not in this preset**.
+
+### DL-26 Public transport stops
+**Needs:** the bundle's `stops.json` (`just export-static`, or `data/export/bav_stops.py` alone).
+1. In Hiking, open Getting there in the dock and turn on **Public transport**; zoom to Interlaken at zoom 10, then
+   14 (Interlaken West, Interlaken Ost, the Heimwehfluh funicular, the boat piers on the Aare).
+2. Hover Interlaken Ost, then a bus stop.
+3. Open the legend.
+4. Go to Grindelwald at zoom 13 with Lifts on too.
+
+**Expected:** the stops are rounded squares of their own, not FOT's map tiles: at zoom 10 only the stations, lifts
+and piers, from 12 the bus and tram stops too. A red square with a train for a station, a yellow one with a dark
+bus for a bus stop, blue with a tram for a tram stop, dark with a cabin, a chair or a funicular car for a lift, a
+dark blue one with a boat for a pier; they grow as you zoom in. Hovering one shows its name and what serves it
+("Interlaken Ost", "Train · Bus"). The legend's Symbols list Train station, Funicular, Cable car, gondola,
+Chairlift, Boat, Tram stop and Bus stop. At Grindelwald the lifts' stations have the cabin or chair on the lift's
+line, the stations a train.
+
+### DL-27 Toilets
+**Needs:** the bundle's `places/toilets.geojson` (`just export-static`, or `data/export/osm_places.py` alone).
+1. In Hiking, open Places in the dock and turn on **Toilets**; zoom to Interlaken at zoom 12, then 14.
+2. Hover one, then click it.
+3. Open the legend. Check Cycling, Winter hiking and Cross-country skiing's docks.
+
+**Expected:** from zoom 12 grey-blue dots with a man and a woman, the public toilets (not those for a
+restaurant's customers only). Hovering shows "Toilets" and what's known ("Toilets, free, wheelchair accessible");
+a click opens its panel. The legend lists Toilets. Toilets is in each of those modes' Places folder.

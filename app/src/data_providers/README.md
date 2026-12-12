@@ -12,6 +12,7 @@ connections need the stage and the start station (`../storage`).
 |---|---|---|---|
 | [`swissmobility/`](swissmobility/README.md) | SchweizMobil (Wanderland Schweiz; snowshoe and winter hiking trails) | routes, stages, stage tiles | prepared at build time into the static bundle |
 | [`swisstopo/`](swisstopo/README.md) | swisstopo (swissTLM3D) | coordinates, trail routing, lifts | trails and lifts in the static bundle; routing runs in the browser |
+| [`bav/`](bav/README.md) | Federal Office of Transport (FOT), its stops dataset on data.geo.admin.ch | the public transport stops and what serves them (train, bus, tram, boat, lifts) | prepared at build time into the static bundle |
 | [`sbb/`](sbb/README.md) | Swiss public transport timetable | stops, live connections | asked live from transport.opendata.ch |
 | [`opentransportdata/`](opentransportdata/README.md) | Open Journey Planner (opentransportdata.swiss) | the line of a picked connection, along the rails and roads | asked live (needs an [API key](https://api-manager.opentransportdata.swiss), in the build) |
 | [`sharedmobility/`](sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy, GBFS) | the Mobility car sharing stations | asked live, cached a day in the browser |
@@ -30,5 +31,5 @@ The visitor's own data (start station, My Hikes, photo cache) is in `../storage/
 ## The static bundle
 
 The build (`data/export/export_static.py`) writes the bundle the site serves under `<base>/data/`:
-`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `xc_centres.json`, `xc_routes.json`, `sac_huts.geojson`, `places/`, `sports/`; `fog/` and `snow/` come from `data/weather/fog.py` and `snow.py` (`just fog`, `just snow`), `webcams.geojson` from `data/webcam/crawl.py` (`just webcams`); they are kept when the rest is rebuilt. A local build can add a personal bundle (`personal/hikes.geojson`,
+`stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `xc_centres.json`, `xc_routes.json`, `sac_huts.geojson`, `places/`, `sports/`, `stops.json`; `fog/` and `snow/` come from `data/weather/fog.py` and `snow.py` (`just fog`, `just snow`), `webcams.geojson` from `data/webcam/crawl.py` (`just webcams`); they are kept when the rest is rebuilt. A local build can add a personal bundle (`personal/hikes.geojson`,
 `personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load).

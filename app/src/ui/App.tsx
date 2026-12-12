@@ -3,6 +3,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
 import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, windDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
 import { fetchCrawledWebcams } from '../data_providers/webcams/api'
+import { fetchStops, type StopRow } from '../data_providers/bav/api'
 import { mergeWebcams, type Webcam, type WebcamMapCollection } from '../layers/webcams'
 import { fetchPlaces, fetchSacHuts, fetchSports, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick, type SportCollection, type SportKind } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
@@ -136,6 +137,7 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
+  const [stops, setStops] = useState<StopRow[] | null | undefined>(undefined) // null: not in the bundle
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamMapCollection | null>(null) // MeteoSwiss's and the crawl's
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
@@ -181,6 +183,7 @@ function App() {
   const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
   const showLifts = layers.overlays.includes('lifts')
+  const showStops = layers.overlays.includes('stops')
   const showCarSharing = layers.overlays.includes('carsharing')
   const showWebcams = layers.overlays.includes('webcams')
   const showSnow = layers.overlays.includes('snow')
@@ -313,6 +316,18 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showLifts, lifts])
+
+  // The public transport stops, once their layer is first on
+  useEffect(() => {
+    if (!showStops || stops !== undefined) return
+    let live = true
+    fetchStops()
+      .then((rows) => live && setStops(rows))
+      .catch(() => {}) // a network error: tried again when the layer is next switched on
+    return () => {
+      live = false
+    }
+  }, [showStops, stops])
 
   // The car sharing stations
   useEffect(() => {
@@ -932,6 +947,7 @@ function App() {
         focus={focus}
         layers={mapLayers}
         lifts={lifts}
+        stops={stops}
         carSharing={carSharing}
         webcams={webcams}
         snow={snow}

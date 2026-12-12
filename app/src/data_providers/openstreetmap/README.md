@@ -14,7 +14,8 @@ as `sac_huts.geojson` in the static bundle (~60 kB, ~200 huts), loaded once per 
 mountain huts and bivouacs that aren't SAC's, drinking water, viewpoints, picnic sites and fireplaces, and
 shelters (not the ones at bus stops); and accommodation and services: hotels (with their stars), guest houses,
 B&Bs and hostels, campsites, bike rental (and bike sharing stations), swimming (lidos, bathing places, public
-pools) and sights (attractions, museums, castles). Each loads when its layer is first switched on (the largest,
+pools), sights (attractions, museums, castles) and public toilets (free or not, wheelchair accessible, a
+changing table; not those for customers only). Each loads when its layer is first switched on (the largest,
 water, ~130 kB compressed).
 
 **Other sports** the same way (`data/export/osm_sports.py`), one file each in `sports/`: the cross-country ski

@@ -70,6 +70,9 @@ export const LAYER_ORDER = [
   // Car sharing
   'carsharing',
   'carsharing-car',
+  // Public transport stops (layers/stops.ts): the bus and tram stops under the stations, lifts and piers
+  'stops',
+  'stops-major',
   // Webcams, SAC huts, places from OpenStreetMap
   'webcams',
   'huts',
@@ -86,6 +89,7 @@ export const LAYER_ORDER = [
   'centres',
   'place-swimming',
   'place-sights',
+  'place-toilets',
   // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
   'route-halo',
   'favourite-casing',
