@@ -51,5 +51,5 @@
 
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; } /* a full-screen map: nothing may widen or scroll the page */
-#root { overflow: clip; } /* and nothing off-screen (a closed drawer) makes a phone zoom the page out to fit it */
+#root { position: relative; overflow: clip; } /* and nothing off-screen (a closed drawer, the closed legend) makes a phone zoom the page out to fit it: positioned, so what sits against the page sits against it and is clipped too */
 body { background: var(--bg); color: var(--fg); }
