@@ -11,3 +11,13 @@ export type Closure = {
   url: string | null // more information, often the canton's page
   file: string | null // a document (PDF) about it
 }
+
+/** A place found by name: a town, a canton or district, a village, a peak or pass, a valley, a landscape, a lake */
+export type Place = {
+  id: string
+  name: string // "Säntis", "Oberengadin", "Zermatt"
+  kind: string // what it is, for the list: "Peak", "Pass", "Municipality", "Landscape", "Lake"…
+  where: string | null // its canton and municipality: "AI · Schwende-Rüte"
+  center: [lon: number, lat: number]
+  bbox: [west: number, south: number, east: number, north: number] | null // an area's extent; null for a point
+}

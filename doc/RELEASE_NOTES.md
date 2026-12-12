@@ -9,6 +9,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Walter has a logo:** a white W on red, its middle rising like a peak, in the browser tab and on the home screen.
   On Android you can now install Walter (Add to home screen), and on an iPhone its icon is the logo instead of a
   picture of the page.
+- **Search places, not only hikes:** type a town, a region or a mountain (Zermatt, Engadin, Säntis) in the search
+  and a Places group lists the matches above the hikes, from swisstopo's names: municipalities, cantons and
+  districts, villages, peaks and passes, valleys, landscapes and lakes. Pick one and the map goes there: a region
+  whole, a peak or village close up with a red pin on it (until you clear the search). It works in the trails'
+  search in winter too.
 
 ## 0.7.4 (12 Dec 2026)
 

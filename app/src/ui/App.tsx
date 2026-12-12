@@ -20,6 +20,7 @@ import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchWeather, fet
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
+import type { Place } from '../data_providers/geoadmin/api'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
@@ -824,6 +825,14 @@ function App() {
     const pad = 0.002 // ~200 m, so the two aren't on the map's edge
     setFocus([Math.min(slon, tlon) - pad, Math.min(slat, tlat) - pad, Math.max(slon, tlon) + pad, Math.max(slat, tlat) + pad])
   }
+  // A place picked in the search: the map shows it (MapView), a peak or village with a pin while the search names it
+  const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
+  const found = useMemo(() => {
+    if (!foundPlace) return null
+    const { center, bbox, name } = foundPlace.place
+    return { center, bbox, name, seq: foundPlace.seq, pin: !bbox && filters.text.trim().length >= 2 }
+  }, [foundPlace, filters.text])
+  const goToPlace = (place: Place) => setFoundPlace((f) => ({ place, seq: (f?.seq ?? 0) + 1 }))
   const selectAndFly = (id: string) => {
     if (!leaveDraft()) return
     setSelected({ id, fly: true })
@@ -985,6 +994,7 @@ function App() {
         }}
         photoAt={current ? photoPoint : null}
         profileAt={profilePoint}
+        found={found}
         onSelect={selectFromMap}
         onWebcam={openWebcam}
         onPlace={openPlace}
@@ -1018,6 +1028,7 @@ function App() {
         <TrailFilterPanel
           text={filters.text}
           onText={(text) => setFilters({ ...filters, text })}
+          onPlace={goToPlace}
           filters={trails.filters}
           onChange={(f) => {
             trails.setFilters(f)
@@ -1061,6 +1072,7 @@ function App() {
           onOpenMyHike={openMyHike}
           favourites={favourites}
           lists={listsHikes}
+          onPlace={goToPlace}
         />
       )}
       {draft && (

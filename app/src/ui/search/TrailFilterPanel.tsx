@@ -19,9 +19,13 @@ import {
   type TrailFilters,
   type TrailSort,
 } from './trailFilters'
+import { PlaceResults } from './PlaceResults'
+import { usePlaces } from './usePlaces'
+import type { Place } from '../../data_providers/geoadmin/api'
 
 type Props = {
   text: string // the search, shared with the hikes
+  onPlace: (place: Place) => void // a place picked from the search: the map goes there
   onText: (text: string) => void
   filters: TrailFilters
   onChange: (filters: TrailFilters) => void
@@ -58,7 +62,8 @@ const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'asc
 
 /** The ski trails' and sledge runs' search, filter chips and results list (a preset that lists trails, e.g. Cross-country
  *  skiing). A preset with one kind has no Ski / Sledge chip, nor the other kind's chips. */
-export function TrailFilterPanel({ text, onText, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
+export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
+  const places = usePlaces(text)
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open
   const [sort, setSort] = useState<TrailSort>('name')
@@ -194,6 +199,10 @@ export function TrailFilterPanel({ text, onText, filters, onChange, results, lis
       <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
         <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
         <section className="card results" aria-label="Results">
+          <PlaceResults places={places ?? []} onPick={(p) => {
+            onPlace(p)
+            close()
+          }} />
           <div className="results-head">
             <label className="sort">
               <SortIcon />

@@ -12,6 +12,9 @@ import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { StarIcon } from '../shared/StarIcon'
 import { ChipIcon, GradeField, RangeField, SortIcon } from './chips'
+import { PlaceResults } from './PlaceResults'
+import { usePlaces } from './usePlaces'
+import type { Place } from '../../data_providers/geoadmin/api'
 
 type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
@@ -47,9 +50,11 @@ type Props = {
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
   lists: boolean // the preset lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
+  onPlace: (place: Place) => void // a place picked from the search: the map goes there
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists, onPlace }: Props) {
+  const places = usePlaces(filters.text)
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
@@ -72,6 +77,12 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     }
   }, [chip])
   const [sort, setSort] = useState<Sort>('km')
+  // On a phone (either way up) a panel or the place leaves little map: close the list (and the keyboard)
+  const closeOnPhone = () => {
+    if (!matchMedia('(max-width: 720px), (max-height: 500px)').matches) return
+    setVisible(false)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  }
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 
@@ -200,6 +211,10 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
         <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
       <section className="card results" aria-label="Results">
+            <PlaceResults places={places ?? []} onPick={(p) => {
+              onPlace(p)
+              closeOnPhone()
+            }} />
             {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
             {lists && <div className="results-head">
               <label className="sort">
@@ -234,10 +249,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   <button
                     onClick={() => {
                       onOpenMyHike(h.id)
-                      if (matchMedia('(max-width: 720px), (max-height: 500px)').matches) {
-                        setVisible(false)
-                        ;(document.activeElement as HTMLElement | null)?.blur()
-                      }
+                      closeOnPhone()
                     }}
                   >
                     <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
@@ -256,11 +268,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                     className={s.id === selectedId ? 'selected' : undefined}
                     onClick={() => {
                       onSelect(s.id)
-                      // on a phone (either way up) the route panel leaves little map: close the list (and the keyboard) so the hike shows
-                      if (matchMedia('(max-width: 720px), (max-height: 500px)').matches) {
-                        setVisible(false)
-                        ;(document.activeElement as HTMLElement | null)?.blur()
-                      }
+                      closeOnPhone() // so the hike shows
                     }}
                     onMouseEnter={() => onHover(s.id)}
                     onFocus={() => onHover(s.id)}

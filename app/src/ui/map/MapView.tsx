@@ -66,6 +66,7 @@ type Props = {
   focus: BBox | null
   photoAt: [number, number] | null // where the hovered photo was taken
   profileAt: LonLat | null // the spot hovered in the elevation profile
+  found: { center: LonLat; bbox: BBox | null; name: string; seq: number; pin: boolean } | null // a place picked in the search: the map shows it, a pin on a peak or village
   layers: LayerChoice // base map + overlays (layers.ts)
   lifts: LiftCollection | null // for the 'lifts' overlay
   stops: StopRow[] | null | undefined // for the 'stops' overlay: undefined not loaded yet, null not in the bundle (FOT's tiles then)
@@ -120,7 +121,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -658,20 +659,40 @@ export function MapView(props: Props) {
     }
   }, [profileAt])
 
+  // A place picked in the search: an area whole, a point close up, clear of the results list on the left (on a phone the
+  // list has closed); its pin stays while the search names it
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !found) return
+    const [lon, lat] = found.center
+    const pad = 0.012 // ~1 km round a point: the map stops at maxZoom anyway
+    const list = document.querySelector('.sidebar-cards.shown')?.getBoundingClientRect()
+    const padding = fitPadding()
+    if (window.innerWidth > 720) Object.assign(padding, { left: (list?.right ?? 0) + 40, right: 80 })
+    map.fitBounds(found.bbox ?? [lon - pad, lat - pad, lon + pad, lat + pad], { padding, maxZoom: 14, duration: 800 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pick (seq), not when its pin comes and goes
+  }, [found?.seq])
+  const pinAt = found?.pin ? found.center : null
+  const pinName = found?.name
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !pinAt) return
+    const el = document.createElement('div')
+    el.className = 'search-pin'
+    el.title = pinName ?? ''
+    el.setAttribute('aria-hidden', 'true')
+    const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(pinAt).addTo(map)
+    return () => {
+      marker.remove()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the point, not a new array for it each render
+  }, [pinAt?.[0], pinAt?.[1], pinName])
+
   useEffect(() => {
     const map = mapRef.current
     if (!map || !focus) return
-    // Leave room for the details panel: right on desktop; on a phone it's a bottom sheet opened as its summary card
-    // (.panel.sheet in App.css), so below the search box and filter chips (~150 px, more on a touch screen's 44 px ones), above the card, the mini dock
-    // and the dock, clear of the map's buttons on the right
-    const wide = window.innerWidth > 720
-    const h = window.innerHeight
-    const root = getComputedStyle(document.documentElement)
-    const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
-    const padding = wide
-      ? { top: 60, bottom: 60, left: 60, right: h <= 500 ? 440 : 380 } // landscape phone: the panel sits left of the navigation buttons
-      : { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom: Math.min(h * 0.45, px('--mode-bar-top', 76) + 8 + px('--sheet-peek', 72) + 16), left: 30, right: 64 }
-    map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
+    // Room for the details panel (fitPadding): on a phone a bottom sheet opened as its summary card (.panel.sheet)
+    map.fitBounds(focus, { padding: fitPadding(), maxZoom: 14, duration: 800 })
   }, [focus])
 
   return (
@@ -688,4 +709,14 @@ function endpointMarker(label: string, name: string): maplibregl.Marker {
   el.textContent = label
   el.title = name
   return new maplibregl.Marker({ element: el })
+}
+
+/** Room round what the map fits: on a desktop for the details panel on the right; on a phone below the search box and
+ *  chips, above the details' summary card, the mini dock and the dock, clear of the map's buttons on the right */
+function fitPadding(): { top: number; bottom: number; left: number; right: number } {
+  const h = window.innerHeight
+  if (window.innerWidth > 720) return { top: 60, bottom: 60, left: 60, right: h <= 500 ? 440 : 380 } // landscape phone: the panel sits left of the navigation buttons
+  const root = getComputedStyle(document.documentElement)
+  const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
+  return { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom: Math.min(h * 0.45, px('--mode-bar-top', 76) + 8 + px('--sheet-peek', 72) + 16), left: 30, right: 64 }
 }

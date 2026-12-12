@@ -1,8 +1,10 @@
-// The geo.admin.ch API (api3.geo.admin.ch): which hiking trail closures and detours are under a click.
-// The map draws them itself (WMS tiles, ../../layers/trails.ts); this only asks what a clicked one is.
+// The geo.admin.ch API (api3.geo.admin.ch): which hiking trail closures and detours are under a click (the map
+// draws them itself, WMS tiles, ../../layers/trails.ts; this only asks what a clicked one is), and places by name
+// for the search (places.ts).
 
 import type { LonLat } from '../swisstopo/types'
-import type { Closure } from './types'
+import type { Closure, Place } from './types'
+import { SEARCH, toPlaces, type SearchResult } from './places'
 import { track } from '../../ui/shared/activity'
 
 export type { Closure } from './types'
@@ -60,3 +62,16 @@ function closure(a: Attributes): Closure {
 
 // The English the service gives for some German reasons is off
 const REASONS: Record<string, string> = { 'Stone chipping': 'Rockfall' }
+
+export type { Place } from './types'
+
+/** Places whose name matches `text` (at least 2 letters): towns, cantons, districts, villages, peaks, valleys, lakes */
+export async function searchPlaces(text: string, signal?: AbortSignal): Promise<Place[]> {
+  const query = text.trim()
+  if (query.length < 2) return []
+  const params = new URLSearchParams({ searchText: query, type: 'locations', sr: '4326', lang: 'en', limit: '50', origins: 'gg25,kantone,district,gazetteer' })
+  const res = await track('Places', fetch(`${SEARCH}?${params}`, { signal }))
+  if (!res.ok) throw new Error(`geo.admin.ch: ${res.status}`)
+  const { results } = (await res.json()) as { results?: SearchResult[] }
+  return toPlaces(query, results ?? [])
+}

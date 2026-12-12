@@ -134,3 +134,18 @@ way all hikes are back.
 
 **Expected:** at first no **Above fog** chip, no **Clear**, the fog filter doesn't filter; with the layer on the
 chip shows, pressed, and filters (with a hiking day the forecast covers).
+
+### SF-16 Places: towns, regions and peaks
+**Needs:** the network (swisstopo's search, api3.geo.admin.ch).
+1. Type `säntis` in **Search hikes and places**.
+2. Click **Säntis** (Peak · AI · Schwende-Rüte) under **Places**.
+3. Replace the search with `engadin` and click the landscape (Alta Engadina or Oberengadin).
+4. Clear the search.
+5. Switch to Cross-country skiing and search `davos`.
+6. On a phone (or a narrow window), search `zermatt` and pick the municipality.
+
+**Expected:** a **Places** group, up to 6, lists above the hikes (each with a red pin, its kind and its canton and
+municipality; no buildings, roads or rail tracks); the hikes matching the text still list under it. Picking the
+peak flies the map there, close up and clear of the list, with a red pin on the summit; picking the landscape
+fits all of it to the right of the list, without a pin. Clearing the search takes the pin away. The trails' search
+lists places too. On a phone the list closes after the pick so the place shows.
