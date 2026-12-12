@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.3 (12 Dec 2026)
 
 - **Webcams that open their own site look different:** a white dot with a green camera and a small ↗, beside the
   green dots of the webcams Walter shows itself. The legend calls them external and embedded.
