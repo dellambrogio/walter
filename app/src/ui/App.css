@@ -1091,3 +1091,49 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .weather-days .weather-temp { font-size: var(--fs-md); }
 }
 
+
+/* Portal (ui/portal/): the view from a point in a panel, a second map of its own; on the main map, the point and the way it faces */
+.panel.portal-panel { z-index: 4; width: 560px; max-width: calc(100vw - 24px - var(--safe-r)); }
+.portal-view { position: relative; height: 320px; margin: 10px -6px 6px; border-radius: 10px; overflow: hidden; background: #b9bfa6; outline: none; }
+.portal-view:focus-visible { box-shadow: 0 0 0 2px var(--my-hikes); }
+.portal-map { position: absolute; inset: 0; }
+.portal-note { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 4px 8px; border-radius: 6px; background: var(--panel); }
+.portal-open { padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
+.portal-open:hover { background: var(--hover); }
+.portal-marker { position: relative; width: 120px; height: 120px; pointer-events: none; }
+.portal-wedge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portal-wedge path { fill: color-mix(in srgb, var(--my-hikes) 30%, transparent); stroke: var(--my-hikes); stroke-width: 1.5; }
+.portal-marker .lookat-marker { position: absolute; left: 46px; top: 46px; pointer-events: auto; touch-action: none; cursor: grab; }
+.portal-marker.dragging .lookat-marker { cursor: grabbing; }
+@media (max-width: 720px) {
+  .panel.portal-panel { width: auto; max-width: none; max-height: 62vh; }
+  .portal-view { height: 38vh; }
+}
+/* The portal's controls: frosted glass on the view, the base maps as thumbnails under it */
+.portal-glass { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; color: #fff; background: rgba(20, 24, 30, 0.38); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18); font: 600 var(--fs-sm) / 1 system-ui, sans-serif; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+.portal-glass:hover { background: rgba(20, 24, 30, 0.55); }
+.portal-glass:active { transform: scale(0.94); }
+.portal-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.portal-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
+.portal-turn .portal-glass { width: 34px; }
+.portal-bases { display: flex; gap: 10px; margin: -2px -12px 0; padding: 8px 10px 4px; overflow-x: auto; scrollbar-width: none; }
+.portal-bases button { flex: 1 0 52px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: none; background: none; font: inherit; font-size: var(--fs-xs); color: var(--fg-2); cursor: pointer; }
+.portal-thumb { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 44px; border-radius: 10px; background: var(--grid) center / cover no-repeat; box-shadow: 0 0 0 1px var(--border); transition: box-shadow 0.15s, transform 0.15s; }
+.portal-thumb.light { filter: brightness(1.15) contrast(0.6); }
+.portal-bases button:hover .portal-thumb { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--fg-2), 0 3px 8px rgba(0, 0, 0, 0.18); }
+/* the chosen base map (the Layers switch has its own look, below) */
+.portal-bases button[role='radio'][aria-checked='true'] { color: var(--fg); font-weight: 600; }
+.portal-bases button[role='radio'][aria-checked='true'] .portal-thumb { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+.portal-bases button[role='radio'][aria-checked='true'] .portal-thumb::after { content: '✓'; position: absolute; right: -5px; top: -5px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
+.portal-bases button:focus-visible { outline: none; }
+.portal-bases button:focus-visible .portal-thumb { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--my-hikes); }
+.portal-sep { flex: none; align-self: center; width: 1px; height: 36px; margin-bottom: 18px; background: var(--border); }
+.portal-layers-toggle .portal-thumb { color: var(--fg-2); background: var(--surface); }
+.portal-layers-toggle svg { width: 20px; height: 20px; margin-top: -8px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.portal-knob { position: absolute; left: 50%; bottom: 5px; width: 24px; height: 12px; margin-left: -12px; border-radius: 999px; background: var(--border); transition: background 0.2s; }
+.portal-knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.2s; }
+.portal-layers-toggle[aria-checked='true'] { color: var(--fg); font-weight: 600; }
+.portal-layers-toggle[aria-checked='true'] .portal-thumb { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: 0 0 0 1px var(--accent); }
+.portal-layers-toggle[aria-checked='true'] .portal-knob { background: var(--accent); }
+.portal-layers-toggle[aria-checked='true'] .portal-knob::after { transform: translateX(12px); }
+.portal-radios { display: contents; }

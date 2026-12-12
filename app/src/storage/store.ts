@@ -1,6 +1,7 @@
 // The visitor's own data, kept in this browser only: settings in localStorage (the favourites too: favourites.ts),
 // My Hikes and the photo and forecast caches in IndexedDB. Nothing here is sent anywhere.
 
+import { BASE_MAPS } from '../basemap/basemaps'
 import type { Station } from '../data_providers/sbb/types'
 
 const ORIGIN_KEY = 'walter.origin'
@@ -177,3 +178,25 @@ export const clear = (store: string) => run<undefined>(store, 'readwrite', (s) =
 export type Origin = Station
 export const fetchOrigin = async (): Promise<Origin | null> => loadOrigin()
 
+
+const PORTAL_KEY = 'walter.portal'
+
+/** What the portal shows (its panel): its base map, and the main map's layers on it */
+export type PortalLayers = { base: string; layers: boolean }
+const PORTAL_DEFAULT: PortalLayers = { base: 'aerial', layers: true } // aerial: the clearest at eye level
+
+export function loadPortalLayers(): PortalLayers {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PORTAL_KEY) ?? 'null') as Partial<PortalLayers> | null
+    return {
+      base: BASE_MAPS.some((b) => b.id === saved?.base) ? saved!.base! : PORTAL_DEFAULT.base,
+      layers: typeof saved?.layers === 'boolean' ? saved.layers : PORTAL_DEFAULT.layers,
+    }
+  } catch {
+    return PORTAL_DEFAULT
+  }
+}
+
+export function savePortalLayers(choice: PortalLayers): void {
+  localStorage.setItem(PORTAL_KEY, JSON.stringify(choice))
+}

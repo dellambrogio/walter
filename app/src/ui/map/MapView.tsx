@@ -11,6 +11,7 @@ import type { FogHour, FogIndex, SnowCollection, SnowDay, SnowIndex, WeatherPoin
 import type { XcCentre } from '../../data_providers/myswitzerland/api'
 import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
+import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/activity'
@@ -47,7 +48,6 @@ export type { StopWalk }
 // module. This component only creates the map and passes the app's state to the layers.
 
 const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
-const LIGHT = 'light' // the base map that is the map's own style
 // MapLibre (6) looks for its worker next to its own file, where Vite doesn't put it (pre-bundled in dev, a chunk in
 // the build): this is where Vite serves it
 maplibregl.setWorkerUrl(workerUrl)
@@ -137,7 +137,7 @@ export function MapView(props: Props) {
   const busyRef = useRef(busy)
   const planRef = useRef(props) // the latest waypoint callbacks, for the map's own event handlers
   // The vector base maps' own layers: the light one's (the map's style) and the other vector styles' (base: its id)
-  const styleLayers = useRef<{ id: string; label: boolean; type: string; base: string }[]>([])
+  const styleLayers = useRef<BaseLayer[]>([])
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
   const [ready, setReady] = useState(false)
 
@@ -191,6 +191,7 @@ export function MapView(props: Props) {
     map.on('load', async () => {
       const style = map.getStyle()
       styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
+      registerBaseLayers(map, () => styleLayers.current) // for the portal (ui/portal/mirror.ts)
       // The other vector maps, hidden, under the light map's labels (so our layers go under theirs too: layerOrder.ts)
       const firstLabel = style.layers.find((l) => l.type === 'symbol')?.id
       for (const loaded of await vectorStyles) {
@@ -289,12 +290,8 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    const base = BASE_MAPS.find((b) => b.id === layers.base) ?? BASE_MAPS[0]
-    const show = (id: string, visible: boolean) => map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
-    const vector = base.tiles ? null : styleLayers.current.some((l) => l.base === base.id) ? base.id : LIGHT
-    for (const l of styleLayers.current) show(l.id, l.base === vector || (l.base === LIGHT && l.label && !!base.keepLabels))
-    for (const b of BASE_MAPS) if (b.tiles) show(`base-${b.id}`, b.id === base.id)
+    for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     showTileOverlays(map, layers.overlays)
     setCanopy(map, layers.overlays.includes('vegetation'))
 

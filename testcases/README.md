@@ -20,6 +20,7 @@ deep links and data providers; these cover what only shows in the page.
 | [13-winter-trails.md](13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
 | [14-xc-skiing.md](14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
 | [15-modes.md](15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
+| [16-portal.md](16-portal.md) | Portal: a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
 
 ## Setup
 

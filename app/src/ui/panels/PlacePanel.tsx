@@ -3,11 +3,11 @@ import type { PlacePick } from '../../data_providers/openstreetmap/api'
 import { fetchPlacePhotos, type Photo } from '../../data_providers/wikimedia/api'
 import { PLACES, placeKind } from '../../layers/places'
 
-type Props = { pick: PlacePick; onClose: () => void }
+type Props = { pick: PlacePick; onClose: () => void; onPortal?: () => void } // onPortal: the view from here (a viewpoint's)
 
 /** A place picked on the map (a viewpoint, hut, fountain…): what OpenStreetMap knows of it, its links, and
  *  openly licensed photos of it from Wikimedia Commons, scrollable sideways. A new place remounts it (key). */
-export function PlacePanel({ pick, onClose }: Props) {
+export function PlacePanel({ pick, onClose, onPortal }: Props) {
   const { kind, place, lon, lat } = pick
   const what = placeKind(PLACES.find((p) => p.id === kind)!, place)
   const [photos, setPhotos] = useState<Photo[] | null | 'failed'>(null)
@@ -37,6 +37,13 @@ export function PlacePanel({ pick, onClose }: Props) {
         {[place.name ? what : null, place.height_m != null ? `${place.height_m.toLocaleString('de-CH')} m` : null].filter(Boolean).join(' · ')}
       </p>
       {place.description && <p className="place-description">{place.description}</p>}
+      {onPortal && kind === 'viewpoints' && (
+        <p>
+          <button type="button" className="portal-open" onClick={onPortal}>
+            See the view from here
+          </button>
+        </p>
+      )}
       <p className="webcam-links">
         {place.wikipedia && (
           <a href={place.wikipedia} target="_blank" rel="noopener noreferrer">

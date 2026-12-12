@@ -16,7 +16,7 @@ const FONT = '600 12px system-ui, sans-serif' // as .lookat-label (App.css)
 const PAD_X = 6
 const LABEL_H = 20
 
-type Props = { map: maplibregl.Map; seen: Seen[]; to: LngLat }
+type Props = { map: maplibregl.Map; seen: Seen[]; to?: LngLat } // to: what you look at (Look at), its peak marked
 
 type Item = { peak: Peak; distance: number; bearing: number; text: string; width: number; target: boolean; el?: HTMLElement }
 
@@ -43,7 +43,7 @@ export function PeakLabels({ map, seen, to }: Props) {
     if (!root || !peaks) return
     // The target's peak first, then the higher, then the nearer
     let target: Seen | null = null
-    for (const s of seen) {
+    if (to) for (const s of seen) {
       const d = distance(to, [peaks[s.index][0], peaks[s.index][1]])
       if (d <= TARGET_RADIUS && (!target || d < distance(to, [peaks[target.index][0], peaks[target.index][1]]))) target = s
     }

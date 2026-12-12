@@ -55,6 +55,8 @@ import { WebcamPanel } from './panels/WebcamPanel'
 import { LookAtBar } from './lookat/LookAtBar'
 import { PeakLabels } from './lookat/PeakLabels'
 import { useLookAt } from './lookat/useLookAt'
+import { PortalPanel } from './portal/PortalPanel'
+import { usePortal } from './portal/usePortal'
 import { allows, modeOf } from './modes/mode'
 import { EditBar } from './modes/EditBar'
 import { PreviewBar } from './modes/preview/PreviewBar'
@@ -160,6 +162,7 @@ function App() {
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
   const lookAt = useLookAt(mapInstance)
   const looking = lookAt.active
+  const portal = usePortal(mapInstance) // the view from a point, in a panel of its own (TODO C.9)
   // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner
   const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null }) | null>(null) // the light time picked before, put back after
   const previewing = preview !== null
@@ -193,6 +196,7 @@ function App() {
   // What the preset allows, of what the build has
   const canDraw = FEATURES.drawHike && isOn(preset, 'draw')
   const canLookAt = FEATURES.lookAt && isOn(preset, 'look-at')
+  const canPortal = FEATURES.portal
   const canMyHikes = FEATURES.myHikes && isOn(preset, 'my-hikes')
   // A preset with no level and no My Hikes (the other sports) lists nothing: no filters there
   const listsHikes = canMyHikes || LEVELS.some((l) => isOn(preset, l.id))
@@ -469,6 +473,7 @@ function App() {
   const startPreview = (route: PreviewRoute | null) => {
     if (!route) return
     lookAt.stop()
+    portal.stop()
     setPreview({ ...route, lightBefore: lightTime })
   }
   const stopPreview = useCallback(() => {
@@ -717,9 +722,17 @@ function App() {
     setDraftRoute(route)
     setPlanError(null)
   }
+  // The Portal, from the App menu (pick a point) or a viewpoint's panel (there): it leaves Look at and drawing
+  const openPortal = (at?: [number, number]) => {
+    if (!leaveDraft()) return
+    lookAt.stop()
+    if (at) setPlace(null)
+    portal.start(at)
+  }
   const newDraft = () => {
     if (!leaveDraft()) return
-    lookAt.stop() // Draw and Look at exclude each other
+    lookAt.stop() // Draw, Look at and the Portal exclude each other
+    portal.stop()
     setSelected(null)
     openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
@@ -979,7 +992,7 @@ function App() {
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
         drawing={drawing}
-        busy={looking || !allowed.mapClicks}
+        busy={looking || portal.active || !allowed.mapClicks}
         editingId={draft?.id ?? null}
         waypoints={drawing ? draft.waypoints : []}
         draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}
@@ -1135,9 +1148,12 @@ function App() {
           dock={mode === 'navigation'}
         />
       )}
-      {webcam && !draft && !selected && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
-      {closure && !draft && !selected && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
-      {place && !draft && !selected && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
+      {webcam && !draft && !selected && !portal.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
+      {closure && !draft && !selected && !portal.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
+      {place && !draft && !selected && !portal.active && (
+        <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
+          onPortal={canPortal && allowed.lookAt ? () => openPortal([place.lon, place.lat]) : undefined} />
+      )}
       {centre && !draft && !selected && (
         <CentrePanel
           key={centre.id}
@@ -1173,9 +1189,12 @@ function App() {
         drawing={drawing}
         onDraw={canDraw ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
         looking={looking}
-        onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && lookAt.start()) : undefined}
+        onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && (portal.stop(), lookAt.start())) : undefined}
         drawOff={!allowed.draw}
         lookAtOff={!allowed.lookAt && !looking}
+        portalOpen={portal.active}
+        onPortal={canPortal ? () => (portal.active ? portal.stop() : openPortal()) : undefined}
+        portalOff={!allowed.lookAt && !portal.active}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
@@ -1187,6 +1206,15 @@ function App() {
         />
       </div>
       {lookAt.step === 'view' && lookAt.seen && lookAt.to && mapInstance && <PeakLabels map={mapInstance} seen={lookAt.seen} to={lookAt.to} />}
+      {portal.picking && (
+        <div className="lookat-bar" role="status" aria-live="polite">
+          <span className="lookat-text">{matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the portal looks from</span>
+          <button type="button" onClick={portal.stop}>Cancel</button>
+        </div>
+      )}
+      {portal.at && mapInstance && (
+        <PortalPanel main={mapInstance} at={portal.at} startBearing={portal.startBearing} sunAltitude={sun?.altitude ?? null} onFace={portal.face} onClose={portal.stop} />
+      )}
       {lookAt.step && (
         <LookAtBar step={lookAt.step} hint={lookAt.hint} target={lookAt.target ?? undefined} onCancel={lookAt.stop} onMove={lookAt.move} onLook={lookAt.look} />
       )}

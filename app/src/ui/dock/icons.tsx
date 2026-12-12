@@ -334,6 +334,17 @@ export function DrawIcon() {
   )
 }
 /** Look at: an eye over a mountain's skyline, white on a rock brown. */
+/** Portal: a window onto mountains */
+export function PortalIcon() {
+  return (
+    <Icon bg="#2e6f8a">
+      <rect x="6" y="6" width="20" height="20" rx="4" />
+      <path d="M7 23l6-8 4 5 3-3 5 6" />
+      <circle cx="21" cy="11" r="1.8" />
+    </Icon>
+  )
+}
+
 export function EyeIcon() {
   return (
     <Icon bg="#8a5a2e">

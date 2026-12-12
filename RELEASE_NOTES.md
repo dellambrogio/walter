@@ -6,6 +6,13 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Portal: the view from any point, in a panel:** open the dock's App menu and pick **Portal**, then click the map.
+  A panel opens onto the view from there at eye level, the aerial photos on the 3D mountains with the map's layers as
+  you have them (trails, stops, webcams…), with the names of the peaks you can see, facing the one that stands out. Drag
+  to look round (or use the arrow keys), scroll to look nearer. The map stays as it is, with a marker showing where
+  you stand and which way you're facing; click elsewhere on the map, or drag the marker, to move there, still facing
+  the same way. Under the view, pick its base map (Aerial looks best at eye level) and whether it shows the map's
+  layers; it remembers your choice. A viewpoint's panel has **See the view from here**.
 - **Public transport stops with symbols of their own:** a red square with a train for a station, yellow with a bus
   for a bus stop, blue with a tram, dark with a cabin, a chair or a funicular car for a lift, dark blue with a boat
   for a pier, in the colours of the trip's vehicles. Stations, lifts and piers show from further out, bus and tram
