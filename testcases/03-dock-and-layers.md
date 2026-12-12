@@ -190,8 +190,10 @@ mountains cast their shadows north-west: Lauterbrunnen's valley floor and the no
 dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey under the south shore's mountains,
 light blue where the sun reaches it); at 15:00 they fall north-east, longer. They come in a tile at a time within a
 second or two, follow the sun while Play runs, and fade out as the sun sets. **Daylight** (ringed while no time is
-picked) puts the plain map back and the head reads "any time". **Play** starts at the first whole hour after
-sunrise (from wherever the light was) and steps hour by hour to the last before sunset in about 10 s, then stops
+picked) puts the plain map back and no time shows between Play and Daylight. **Play** starts at the first whole hour after
+sunrise (from wherever the light was) and steps hour by hour to the last before sunset in about 20 s, each hour
+staying until the map has drawn it (its tiles, shadows, fog and wind in: with the network slowed in DevTools, Play
+slows down rather than going on over a half-drawn map), then stops
 there and reads **▶ Play** again; **❚❚ Pause** stops it where it is, and an hour or Daylight stops it too. In June
 the sunrise and sunset move (about 05:30 and 21:25), the row with them. Nothing is kept on reload.
 

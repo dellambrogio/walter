@@ -32,6 +32,7 @@ import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
 import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
+import { whenRendered } from './map/rendered'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
@@ -199,6 +200,12 @@ function App() {
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
   const wind = useWind({ layer: showWind, preset: isOn(preset, 'wind'), day: filters.wxDay || todayIso(), lightTime })
+  // The dock's Play waits for the map to draw each hour: its tiles and sources, and the wind's grid when it's on
+  const windLoading = useRef(false)
+  useEffect(() => {
+    windLoading.current = wind.loading
+  })
+  const lightRendered = useCallback(() => whenRendered(mapInstance, () => windLoading.current), [mapInstance])
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
@@ -1141,6 +1148,7 @@ function App() {
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
+        lightRendered={lightRendered}
         onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

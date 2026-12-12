@@ -11,6 +11,7 @@ export type Wind = {
   hour: WindHour | null // shown on the map; null: none for the day
   grid: WindGrid | null // the hour's, while the layer is on
   dayGrids: Map<number, WindGrid> | null // the day's, by hour; null: none (yet)
+  loading: boolean // the hour's grid is wanted and not here yet
 }
 
 export function useWind({ layer, preset, day, lightTime }: { layer: boolean; preset: boolean; day: string; lightTime: number | null }): Wind {
@@ -49,6 +50,7 @@ export function useWind({ layer, preset, day, lightTime }: { layer: boolean; pre
     day,
     hour,
     grid: wanted && grid?.file === wanted.file ? grid.grid : null,
+    loading: !!wanted && grid?.file !== wanted.file,
     dayGrids: forecastDay && dayGrids?.day === forecastDay.day ? dayGrids.grids : null,
   }
 }
