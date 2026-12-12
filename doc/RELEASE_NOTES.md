@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Draw a hike from your door or the station:** in My Hikes a point can now go on any path or street, not only on
+  a hiking trail: the line walks the streets near it to the trails, then keeps to the trails. A point stays where
+  you put it on a trail too, instead of jumping to the next junction.
 - **Walter has a logo:** a white W on red, its middle rising like a peak, in the browser tab and on the home screen.
   On Android you can now install Walter (Add to home screen), and on an iPhone its icon is the logo instead of a
   picture of the page.

@@ -1,13 +1,16 @@
-// Routing on the swissTLM3D hiking trails in the browser: snap clicked points to the trail junctions and
-// join them with the quickest walk. Same rules as the former pgRouting endpoint (the API's trails.py, now removed):
-// junctions within MAX_SNAP_M, directed walking-time costs (DIN 33466 both ways), the search limited to the
-// waypoints' box plus a margin, wider when that finds nothing.
+// Routing on the swissTLM3D hiking trails in the browser: snap clicked points to the nearest point of a trail (or of a
+// street, near the points: from a station or a door in town to the trails) and join them with the quickest walk.
+// Rules from the former pgRouting endpoint (the API's trails.py, now removed): points within MAX_SNAP_M, directed
+// walking-time costs (DIN 33466 both ways), the search limited to the waypoints' box plus a margin, wider when that
+// finds nothing. The streets cost more (graph_tiles.py), so the routes keep to the trails where they go the same way.
 
 import { round, toLv95, toWgs84, type LonLat } from '../geo'
 import { decodeTile, inflate, type Tile } from './tiles'
 import type { TrailRoute } from '../types'
 
 export const MAX_SNAP_M = 1000
+export const STREET_RADIUS_M = 1000 // the street tiles loaded around each point of a hike
+const JUNCTION_SNAP_M = 1 // a point this close to the end of an edge is its junction
 export const MARGINS_M = [3000, 20000]
 export const PROFILE_STEP_M = 25
 // Following a given line (a SchweizMobil stage): through the junctions within ALONG_SNAP_M of a point every
@@ -136,7 +139,10 @@ class Heap {
 
 type EdgeRef = { tile: Tile; e: number }
 type Step = { slot: number; forward: boolean } // an edge of a path and which way it's walked
-type Junction = { id: number; x: number; y: number } // dm
+// A point on an edge, between its vertices v and v + 1 (indices in the tile's vertices), t of the way, at height z (dm)
+type OnEdge = { tile: Tile; e: number; v: number; t: number; z: number }
+// dm; a point snapped onto an edge (on) has an id of its own, below 0, and the edge is cut there while routing
+type Junction = { id: number; x: number; y: number; on?: OnEdge }
 type Box = [west: number, south: number, east: number, north: number] // dm
 
 /** The cells (ALONG_CELL_M, LV95) within about ALONG_NEAR_CELLS of a line, as "x_y" keys. */
@@ -204,6 +210,50 @@ function offLineFactor(tile: Tile, e: number, near: Set<string>): number {
   return total ? 1 + ((OFF_LINE_FACTOR - 1) * off) / total : 1
 }
 
+/** A tile of one edge (a piece of one), for an edge cut where a point was snapped onto it. */
+function oneEdge(of: Tile, e: number, source: number, target: number, share: number, line: number[][]): Tile {
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const [x, y] of line) [minX, minY, maxX, maxY] = [Math.min(minX, x), Math.min(minY, y), Math.max(maxX, x), Math.max(maxY, y)]
+  const part = (cost: number) => (cost < 0 ? cost : cost * share) // no way in that direction stays so
+  return {
+    nodeId: new Int32Array(0),
+    nodeX: new Int32Array(0),
+    nodeY: new Int32Array(0),
+    edgeId: Int32Array.of(of.edgeId[e]),
+    source: Int32Array.of(source),
+    target: Int32Array.of(target),
+    cost: Float32Array.of(part(of.cost[e])),
+    reverseCost: Float32Array.of(part(of.reverseCost[e])),
+    first: Uint32Array.of(0, line.length),
+    coords: Int32Array.from(line.flat()),
+    box: Int32Array.of(minX, minY, maxX, maxY),
+  }
+}
+
+/** An edge cut at the points snapped onto it, as pieces from junction to point to point to junction; each costs
+ *  its share of the edge's length. */
+function pieces(tile: Tile, e: number, cuts: Junction[]): Tile[] {
+  const [a, b] = [tile.first[e], tile.first[e + 1]]
+  const vertex = (v: number) => [tile.coords[v * 3], tile.coords[v * 3 + 1], tile.coords[v * 3 + 2]]
+  const metres = (line: number[][]) => line.slice(1).reduce((sum, [x, y], k) => sum + Math.hypot(x - line[k][0], y - line[k][1]), 0)
+  const lines: { from: number; to: number; line: number[][] }[] = []
+  let from = tile.source[e]
+  let line = [vertex(a)]
+  let next = a + 1
+  for (const cut of [...cuts].sort((p, q) => p.on!.v - q.on!.v || p.on!.t - q.on!.t)) {
+    while (next <= cut.on!.v) line.push(vertex(next++))
+    const point = [cut.x, cut.y, cut.on!.z]
+    line.push(point)
+    lines.push({ from, to: cut.id, line })
+    from = cut.id
+    line = [point]
+  }
+  while (next < b) line.push(vertex(next++))
+  lines.push({ from, to: tile.target[e], line })
+  const total = lines.reduce((sum, l) => sum + metres(l.line), 0)
+  return lines.map((l) => oneEdge(tile, e, l.from, l.to, total ? metres(l.line) / total : 1 / lines.length, l.line))
+}
+
 /** The graph inside one search box: adjacency by junction id. */
 class Graph {
   // per junction: outgoing [edge slot, other junction, cost]; edge slots index `edges`
@@ -211,22 +261,40 @@ class Graph {
   readonly edges: EdgeRef[] = []
   readonly nodes = new Map<number, [number, number]>() // junction id -> x, y (dm)
 
-  /** near: the cells along a line to follow; edges away from it cost more */
-  constructor(tiles: Tile[], box: [number, number, number, number], near?: Set<string>) {
+  /** near: the cells along a line to follow; edges away from it cost more. cuts: points on edges, which become
+   *  junctions there (the edge in pieces) */
+  constructor(tiles: Tile[], box: [number, number, number, number], near?: Set<string>, cuts: Junction[] = []) {
     const [west, south, east, north] = box
+    const cutsOf = new Map<Tile, Map<number, Junction[]>>()
+    for (const cut of cuts) {
+      if (!cut.on) continue
+      this.nodes.set(cut.id, [cut.x, cut.y])
+      let edges = cutsOf.get(cut.on.tile)
+      if (!edges) cutsOf.set(cut.on.tile, (edges = new Map()))
+      edges.set(cut.on.e, [...(edges.get(cut.on.e) ?? []), cut])
+    }
     for (const tile of tiles) {
       for (let i = 0; i < tile.nodeId.length; i++) this.nodes.set(tile.nodeId[i], [tile.nodeX[i], tile.nodeY[i]])
       for (let e = 0; e < tile.edgeId.length; e++) {
+        const here = cutsOf.get(tile)?.get(e)
+        if (here) {
+          for (const piece of pieces(tile, e, here)) this.add(piece, 0, near)
+          continue
+        }
         const b = e * 4
         // like pgRouting's `geom && envelope`: the edge's box overlaps the search box
         if (tile.box[b] > east || tile.box[b + 2] < west || tile.box[b + 1] > north || tile.box[b + 3] < south) continue
-        const slot = this.edges.length
-        this.edges.push({ tile, e })
-        const factor = near ? offLineFactor(tile, e, near) : 1
-        this.link(tile.source[e], slot, tile.target[e], tile.cost[e] * factor) // a negative cost stays negative
-        this.link(tile.target[e], slot, tile.source[e], tile.reverseCost[e] * factor)
+        this.add(tile, e, near)
       }
     }
+  }
+
+  private add(tile: Tile, e: number, near?: Set<string>) {
+    const slot = this.edges.length
+    this.edges.push({ tile, e })
+    const factor = near ? offLineFactor(tile, e, near) : 1
+    this.link(tile.source[e], slot, tile.target[e], tile.cost[e] * factor) // a negative cost stays negative
+    this.link(tile.target[e], slot, tile.source[e], tile.reverseCost[e] * factor)
   }
 
   private link(from: number, slot: number, to: number, cost: number) {
@@ -280,19 +348,23 @@ class Graph {
   }
 }
 
-export class Router {
-  private index: Promise<Index> | null = null
+/** One set of tiles (the trails or the streets), loaded as needed and kept. */
+class TileSet {
+  private index: Promise<{ cell_m: number; known: Set<string> }> | null = null
   private cells = new Map<string, Promise<Tile | null>>()
   private readonly source: TileSource
   constructor(source: TileSource) {
     this.source = source
   }
 
-  private async cellsIn([west, south, east, north]: [number, number, number, number]): Promise<Tile[]> {
-    this.index ??= this.source.index()
-    const index = await this.index
-    const known = new Set(index.cells.map(([x, y]) => `${x}_${y}`))
-    const size = index.cell_m * 10 // dm
+  async cellsIn([west, south, east, north]: [number, number, number, number]): Promise<Tile[]> {
+    if (!this.index) {
+      const index = this.source.index().then((i) => ({ cell_m: i.cell_m, known: new Set(i.cells.map(([x, y]) => `${x}_${y}`)) }))
+      index.catch(() => (this.index = null)) // try again next time
+      this.index = index
+    }
+    const { cell_m, known } = await this.index
+    const size = cell_m * 10 // dm
     const wanted: Promise<Tile | null>[] = []
     for (let cx = Math.floor(west / size); cx <= Math.floor(east / size); cx++) {
       for (let cy = Math.floor(south / size); cy <= Math.floor(north / size); cy++) {
@@ -309,8 +381,66 @@ export class Router {
     }
     return (await Promise.all(wanted)).filter((t): t is Tile => t !== null)
   }
+}
 
-  /** The nearest junction within maxM of a point (dm), or null. */
+export class Router {
+  private readonly trails: TileSet
+  private readonly streets: TileSet | null
+  /** trails: the hiking network; streets: the other paths and roads, used around the points of a hike */
+  constructor(trails: TileSource, streets?: TileSource) {
+    this.trails = new TileSet(trails)
+    this.streets = streets ? new TileSet(streets) : null
+  }
+
+  private cellsIn(box: Box): Promise<Tile[]> {
+    return this.trails.cellsIn(box)
+  }
+
+  /** The street tiles within STREET_RADIUS_M of the points (dm). */
+  private async streetsAround(points: [number, number][]): Promise<Tile[]> {
+    if (!this.streets) return []
+    const r = STREET_RADIUS_M * 10
+    try {
+      const found = await Promise.all(points.map(([x, y]) => this.streets!.cellsIn([x - r, y - r, x + r, y + r])))
+      return [...new Set(found.flat())]
+    } catch {
+      return [] // no streets (an older bundle, or they don't load): the trails alone
+    }
+  }
+
+  /** The nearest point of a trail or street within MAX_SNAP_M of a point (dm), or null: at the end of an edge its
+   *  junction, else a point on the edge with the id `id`. */
+  private async nearest([x, y]: [number, number], id: number): Promise<Junction | null> {
+    const r = MAX_SNAP_M * 10
+    const extra = LONG_EDGE_M * 10
+    const tiles = [...(await this.cellsIn([x - r - extra, y - r - extra, x + r + extra, y + r + extra])), ...(await this.streetsAround([[x, y]]))]
+    let best: { tile: Tile; e: number; v: number; t: number } | null = null
+    let bestD = r
+    for (const tile of tiles) {
+      const c = tile.coords
+      for (let e = 0; e < tile.edgeId.length; e++) {
+        const b = e * 4
+        if (tile.box[b] > x + bestD || tile.box[b + 2] < x - bestD || tile.box[b + 1] > y + bestD || tile.box[b + 3] < y - bestD) continue
+        for (let v = tile.first[e]; v < tile.first[e + 1] - 1; v++) {
+          const [x1, y1, dx, dy] = [c[v * 3], c[v * 3 + 1], c[v * 3 + 3] - c[v * 3], c[v * 3 + 4] - c[v * 3 + 1]]
+          const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)))
+          const d = Math.hypot(x - x1 - t * dx, y - y1 - t * dy)
+          if (d < bestD) [best, bestD] = [{ tile, e, v, t }, d]
+        }
+      }
+    }
+    if (!best) return null
+    const { tile, e, v, t } = best
+    const c = tile.coords
+    const at = (k: number) => c[v * 3 + k] + t * (c[v * 3 + 3 + k] - c[v * 3 + k])
+    const [px, py] = [Math.round(at(0)), Math.round(at(1))]
+    const [a, z] = [tile.first[e], tile.first[e + 1] - 1]
+    if (Math.hypot(px - c[a * 3], py - c[a * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.source[e], x: c[a * 3], y: c[a * 3 + 1] }
+    if (Math.hypot(px - c[z * 3], py - c[z * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.target[e], x: c[z * 3], y: c[z * 3 + 1] }
+    return { id, x: px, y: py, on: { tile, e, v, t, z: Math.round(at(2)) } }
+  }
+
+  /** The nearest junction of the trails within maxM of a point (dm), or null. */
   private async snap([x, y]: [number, number], maxM = MAX_SNAP_M, accept?: (j: Junction) => boolean): Promise<Junction | null> {
     const r = maxM * 10
     let best: Junction | null = null
@@ -332,9 +462,11 @@ export class Router {
     const snapped: Junction[] = []
     for (const [i, point] of waypoints.entries()) {
       const [x, y] = toLv95(point)
-      const node = await this.snap([x * 10, y * 10])
-      if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a hiking trail`)
-      if (!snapped.length || snapped[snapped.length - 1].id !== node.id) snapped.push(node) // same junction: once
+      const node = await this.nearest([x * 10, y * 10], -1 - i)
+      if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a path`)
+      const last = snapped[snapped.length - 1]
+      if (last && (last.id === node.id || (last.x === node.x && last.y === node.y))) continue // the same place: once
+      snapped.push(node)
     }
     return this.connect(snapped)
   }
@@ -442,16 +574,22 @@ export class Router {
     return kept
   }
 
-  /** The quickest walk through junctions, in order. */
+  /** The quickest walk through junctions and points on edges, in order, on the trails and the streets around them. */
   private async connect(snapped: Junction[]): Promise<Route> {
-    const { graph, legs } = await this.legs(snapped)
+    const { graph, legs } = await this.legs(snapped, undefined, true)
     return this.line(snapped, graph, legs.flat())
   }
 
-  /** The quickest path of each leg between junctions (along the line of `near`, if given), in the smallest search box
-   *  in which all connect. */
-  private async legs(snapped: Junction[], near?: Set<string>): Promise<{ graph: Graph; legs: Step[][]; tiles: Tile[]; box: Box }> {
+  /** The quickest path of each leg between junctions (along the line of `near`, if given; with the streets around the
+   *  junctions if `streets`), in the smallest search box in which all connect. */
+  private async legs(
+    snapped: Junction[],
+    near?: Set<string>,
+    streets = false,
+  ): Promise<{ graph: Graph; legs: Step[][]; tiles: Tile[]; box: Box }> {
     if (snapped.length < 2) throw new RouteError('The points snap to the same place on the trails')
+    const around = streets ? await this.streetsAround(snapped.map((s) => [s.x, s.y])) : []
+    const cut = snapped.filter((s) => s.on)
 
     const xs = snapped.map((s) => s.x)
     const ys = snapped.map((s) => s.y)
@@ -459,8 +597,9 @@ export class Router {
       const m = margin * 10
       const box: Box = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]
       const extra = LONG_EDGE_M * 10
-      const tiles = await this.cellsIn([box[0] - extra, box[1] - extra, box[2] + extra, box[3] + extra])
-      const graph = new Graph(tiles, box, near)
+      const trails = await this.cellsIn([box[0] - extra, box[1] - extra, box[2] + extra, box[3] + extra])
+      const tiles = [...new Set([...trails, ...around, ...cut.map((s) => s.on!.tile)])]
+      const graph = new Graph(tiles, box, near, cut)
       const legs: Step[][] = []
       for (let i = 1; i < snapped.length; i++) {
         const leg = graph.path(snapped[i - 1].id, snapped[i].id)

@@ -1,5 +1,6 @@
 // The browser router against what pgRouting answered for the same waypoints (pgrouting-samples.json, saved
-// from the former API on the same trail data), on the real trail tiles of the local bundle.
+// from the former API on the same trail data), on the real trail tiles of the local bundle (the trails alone, no
+// streets: pgRouting had only the hiking network).
 // Runs when the bundle exists (`just export-static`); skipped otherwise, e.g. in CI.
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -29,11 +30,13 @@ describe.skipIf(!existsSync(new URL('index.json', DIR)))('router vs pgRouting', 
   for (const sample of samples as Sample[]) {
     it(sample.name, async () => {
       if (sample.error) {
-        await expect(router.route(sample.waypoints)).rejects.toThrow(sample.error)
+        await expect(router.route(sample.waypoints)).rejects.toThrow(sample.error.replace('a hiking trail', 'a path')) // the streets count now
         return
       }
+      // From the junctions pgRouting snapped to: the browser snaps onto the nearest point of a trail instead, so
+      // from the clicked points it may start part-way along an edge
       const expected = sample.expected!
-      const got = await router.route(sample.waypoints)
+      const got = await router.route(expected.waypoints)
       expect(Math.abs(got.km - expected.km) / expected.km).toBeLessThanOrEqual(0.01)
       expect(Math.abs(got.ascent - expected.ascent)).toBeLessThanOrEqual(Math.max(2, expected.ascent * 0.02))
       expect(Math.abs(got.descent - expected.descent)).toBeLessThanOrEqual(Math.max(2, expected.descent * 0.02))

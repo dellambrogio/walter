@@ -13,10 +13,11 @@ const get = async (path: string) => {
   if (!response.ok) throw new Error(`${path}: ${response.status}`)
   return response
 }
-const router = new Router({
-  index: () => get('trails/index.json').then((r) => r.json()),
-  tile: (cx, cy) => get(`trails/${cx}_${cy}.bin.gz`).then((r) => r.arrayBuffer()),
+const tiles = (folder: string) => ({
+  index: () => get(`${folder}/index.json`).then((r) => r.json()),
+  tile: (cx: number, cy: number) => get(`${folder}/${cx}_${cy}.bin.gz`).then((r) => r.arrayBuffer()),
 })
+const router = new Router(tiles('trails'), tiles('streets'))
 
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
   let reply: Response

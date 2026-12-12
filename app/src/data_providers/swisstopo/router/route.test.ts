@@ -52,8 +52,8 @@ describe('geo', () => {
 })
 
 describe('router', () => {
-  it('snaps, takes the quickest way and walks edges backwards when needed', async () => {
-    const route = await router().route([at(30, 40), at(1990, -20)])
+  it('takes the quickest way between junctions and walks edges backwards when needed', async () => {
+    const route = await router().route([at(0, 0.5), at(2000, 0)])
     expect(route.km).toBeCloseTo(2, 1)
     expect(route.ascent).toBe(0)
     expect(route.time_h).toBe(0.5)
@@ -62,14 +62,61 @@ describe('router', () => {
     expect(route.profile.elevations).toEqual(Array(81).fill(500))
   })
 
+  it('snaps onto the nearest point of a trail, part-way along it', async () => {
+    const route = await router().route([at(500, 40), at(1500, -30)])
+    expect(route.km).toBeCloseTo(1, 2)
+    expect(route.time_h).toBe(0.25)
+    expect(route.waypoints[0][0]).toBeCloseTo(at(500, 0)[0], 5)
+    expect(route.waypoints[0][1]).toBeCloseTo(at(500, 0)[1], 5)
+    expect(route.waypoints[1][0]).toBeCloseTo(at(1500, 0)[0], 5)
+  })
+
+  it('goes straight between two points on the same trail, either way', async () => {
+    expect((await router().route([at(200, 10), at(800, -10)])).km).toBeCloseTo(0.6, 2)
+    expect((await router().route([at(800, -10), at(200, 10)])).km).toBeCloseTo(0.6, 2)
+    expect((await router().route([at(200, 10), at(800, -10), at(400, 5)])).km).toBeCloseTo(1, 2)
+  })
+
   it('joins several waypoints in order', async () => {
     const route = await router().route([at(0, 0), at(2000, 0), at(1000, 0)])
     expect(route.km).toBeCloseTo(3, 1)
   })
 
-  it('explains points off the trails and points on the same junction', async () => {
-    await expect(router().route([at(0, 0), at(0, 5000)])).rejects.toThrow('Point 2 is more than 1000 m from a hiking trail')
-    await expect(router().route([at(0, 0), at(10, 10)])).rejects.toThrow('The points snap to the same place on the trails')
+  it('explains points off the paths and points on the same junction', async () => {
+    await expect(router().route([at(0, 0), at(0, 5000)])).rejects.toThrow('Point 2 is more than 1000 m from a path')
+    await expect(router().route([at(0, 0), at(0.5, 0.5)])).rejects.toThrow('The points snap to the same place on the trails')
+  })
+})
+
+describe('router with streets', () => {
+  // A street north from junction 1 to a station (4), 1.8 km, in a street tile of its own: it costs twice its time
+  const station = { id: 4, x: X, y: Y + 18000 }
+  const street = encodeTile([nodes[0], station], [
+    { id: 20, source: 1, target: 4, cost: flat(1.8) * 2, reverseCost: flat(1.8) * 2, coords: [[X, Y, 5000], [X, Y + 18000, 5000]] },
+  ])
+  const withStreets = (streetTile = street) =>
+    new Router(
+      { index: async () => ({ version: 1, cell_m: 5000, cells: [[cellX, cellY]] }), tile: async () => tileBytes },
+      { index: async () => ({ version: 1, cell_m: 1000, cells: [[X / 10000, Y / 10000]] }), tile: async () => streetTile },
+    )
+
+  it('starts on a street near the station and takes the trails from there', async () => {
+    const route = await withStreets().route([at(10, 1700), at(2000, 0)])
+    expect(route.km).toBeCloseTo(3.7, 2)
+    expect(route.time_h).toBeCloseTo(hikingHours(3.7, 0, 0), 1) // the time a walk takes, not what the router weighs
+    expect(route.waypoints[0][0]).toBeCloseTo(at(0, 1700)[0], 5)
+  })
+
+  it('needs the streets for a point far from the trails', async () => {
+    await expect(router().route([at(10, 1700), at(2000, 0)])).rejects.toThrow('Point 1 is more than 1000 m from a path')
+  })
+
+  it('keeps to the trails without the streets that do not load', async () => {
+    const broken = new Router(
+      { index: async () => ({ version: 1, cell_m: 5000, cells: [[cellX, cellY]] }), tile: async () => tileBytes },
+      { index: async () => Promise.reject(new Error('streets/index.json: 404')), tile: async () => street },
+    )
+    expect((await broken.route([at(500, 40), at(1500, -30)])).km).toBeCloseTo(1, 2)
   })
 })
 

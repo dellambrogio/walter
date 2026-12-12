@@ -10,9 +10,9 @@ export type BBox = [west: number, south: number, east: number, north: number]
 /** An elevation profile: heights in metres every `step_m` metres along the line, start to end */
 export type Profile = { step_m: number; elevations: number[] }
 
-/** A hike routed in the browser on the swissTLM3D hiking trails, through the clicked points */
+/** A hike routed in the browser on the swissTLM3D hiking trails (and the streets near its points), through the clicked points */
 export type TrailRoute = {
-  /** The clicked points, moved to the nearest trail junction */
+  /** The clicked points, moved onto the nearest trail or street (at a junction when they are within a metre of it) */
   waypoints: LonLat[]
   /** The path along the trails, each point with its height in metres */
   geometry: { type: 'LineString'; coordinates: [lon: number, lat: number, height_m: number][] }

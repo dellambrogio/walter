@@ -1,7 +1,15 @@
-"""The hiking trail graph (trail_vertex, trail_edge) as small binary tiles the browser routes on.
+"""The walking graph (trail_vertex, trail_edge) as small binary tiles the browser routes on, in two sets:
 
-Tiles are CELL_M x CELL_M squares of LV95. A junction belongs to the cell it lies in, an edge to the cell of
-its source junction; ids are global, so edges join across cells. One gzip file per non-empty cell:
+- trails/: the hiking network (Wanderweg / Bergwanderweg / Alpinwanderweg) in 5 km cells, what routes
+  follow;
+- streets/: the other paths and roads in 1 km cells, which the router loads only around the points of a
+  hike (from a station or a door in town to the trails). Their lines are simplified to STREET_SIMPLIFY_M,
+  and their costs are OFF_TRAIL_FACTOR times the walking time, so routes keep to the hiking network where
+  it goes the same way (a route's time comes from its line, so it stays the walking time).
+
+The two share junction ids where a street meets a trail. Tiles are cell_m x cell_m squares of LV95. A
+junction belongs to the cell it lies in, an edge to the cell of its source junction; ids are global, so
+edges join across cells. One gzip file per non-empty cell:
 
     header   uint32 x 4         magic "WTG1", nodes, edges, vertex bytes
     nodes    int32 x n          ids
@@ -28,7 +36,11 @@ import numpy as np
 import psycopg
 import shapely
 
-CELL_M = 5_000
+TRAILS_CELL_M = 5_000
+STREETS_CELL_M = 1_000
+STREET_SIMPLIFY_M = 1.0
+OFF_TRAIL_FACTOR = 2.0
+HIKING = ("Wanderweg", "Bergwanderweg", "Alpinwanderweg")
 MAGIC = b"WTG1"
 VERSION = 1
 
@@ -52,17 +64,30 @@ def zigzag_varints(values: np.ndarray) -> bytes:
     return matrix[keep].tobytes()  # row-major: each value's bytes in order
 
 
-def read_graph(dsn: str) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray]:
-    """Junctions and edges from the build database: (arrays, edge coordinates in dm, edge index per coord)."""
+def read_graph(dsn: str, streets: bool) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray]:
+    """The hiking network's edges (or the streets') and their junctions.
+
+    Returns (arrays, edge coordinates in dm, edge index per coord).
+    """
+    where = "kind <> ALL(%s)" if streets else "kind = ANY(%s)"
     with psycopg.connect(dsn) as conn, conn.cursor() as cur:
-        cur.execute("SELECT id, ST_X(geom), ST_Y(geom) FROM trail_vertex ORDER BY id")
-        nodes = np.array(cur.fetchall(), dtype=np.float64)
         cur.execute(
-            "SELECT id, source, target, cost_s, reverse_cost_s, ST_AsBinary(geom) FROM trail_edge ORDER BY id"
+            "SELECT id, source, target, cost_s, reverse_cost_s, ST_AsBinary(geom) FROM trail_edge"
+            f" WHERE {where} ORDER BY id",
+            [list(HIKING)],
         )
         rows = cur.fetchall()
+        cur.execute(
+            "SELECT id, ST_X(geom), ST_Y(geom) FROM trail_vertex v WHERE EXISTS (SELECT 1 FROM trail_edge e"
+            f" WHERE (e.source = v.id OR e.target = v.id) AND {where}) ORDER BY id",
+            [list(HIKING)],
+        )
+        nodes = np.array(cur.fetchall(), dtype=np.float64).reshape(-1, 3)
     geoms = shapely.from_wkb([r[5] for r in rows])
+    if streets:
+        geoms = shapely.simplify(geoms, STREET_SIMPLIFY_M)  # keeps the end points: the junctions
     coords, part = shapely.get_coordinates(geoms, include_z=True, return_index=True)
+    factor = OFF_TRAIL_FACTOR if streets else 1.0
     graph = {
         "node_id": nodes[:, 0].astype(np.int32),
         "node_x": np.round(nodes[:, 1] * 10).astype(np.int64),
@@ -70,14 +95,14 @@ def read_graph(dsn: str) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray]
         "edge_id": np.array([r[0] for r in rows], dtype=np.int32),
         "source": np.array([r[1] for r in rows], dtype=np.int32),
         "target": np.array([r[2] for r in rows], dtype=np.int32),
-        "cost": np.array([r[3] for r in rows], dtype=np.float32),
-        "reverse_cost": np.array([r[4] for r in rows], dtype=np.float32),
+        "cost": np.array([r[3] * factor for r in rows], dtype=np.float32),
+        "reverse_cost": np.array([r[4] * factor for r in rows], dtype=np.float32),
     }
     return graph, np.round(coords * 10).astype(np.int64), part
 
 
-def cell_of(x_dm: np.ndarray, y_dm: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    return (x_dm // (CELL_M * 10)).astype(np.int64), (y_dm // (CELL_M * 10)).astype(np.int64)
+def cell_of(x_dm: np.ndarray, y_dm: np.ndarray, cell_m: int) -> tuple[np.ndarray, np.ndarray]:
+    return (x_dm // (cell_m * 10)).astype(np.int64), (y_dm // (cell_m * 10)).astype(np.int64)
 
 
 def encode_tile(
@@ -112,59 +137,81 @@ def encode_tile(
     return b"".join(parts)
 
 
+def groups(cx: np.ndarray, cy: np.ndarray) -> dict[tuple[int, int], np.ndarray]:
+    """The indices of the items in each cell."""
+    if not len(cx):
+        return {}
+    order = np.lexsort((cy, cx))
+    keys = np.stack([cx[order], cy[order]], axis=1)
+    cut = np.flatnonzero(np.any(np.diff(keys, axis=0), axis=1)) + 1
+    return {
+        (int(k[0]), int(k[1])): idx for k, idx in zip(keys[np.r_[0, cut]], np.split(order, cut), strict=True)
+    }
+
+
 def tiles(
-    graph: dict[str, np.ndarray], coords: np.ndarray, part: np.ndarray
+    graph: dict[str, np.ndarray], coords: np.ndarray, part: np.ndarray, cell_m: int = TRAILS_CELL_M
 ) -> Iterator[tuple[tuple[int, int], bytes]]:
-    """(cell x, cell y) and the raw tile bytes, for every cell with junctions or edges."""
-    node_cx, node_cy = cell_of(graph["node_x"], graph["node_y"])
-    index = {int(i): k for k, i in enumerate(graph["node_id"])}
-    src = np.array([index[int(s)] for s in graph["source"]])
-    edge_cx, edge_cy = node_cx[src], node_cy[src]
+    """(cell x, cell y) and the raw tile bytes, for every cell with junctions or edges.
+
+    A junction belongs to the cell it lies in, an edge to the cell of its source junction.
+    """
+    node_cx, node_cy = cell_of(graph["node_x"], graph["node_y"], cell_m)
+    order = np.argsort(graph["node_id"])
+    src = order[np.searchsorted(graph["node_id"], graph["source"], sorter=order)]
+    node_cells = groups(node_cx, node_cy)
+    edge_cells = groups(node_cx[src], node_cy[src])
     counts = np.bincount(part, minlength=len(graph["edge_id"]))
     starts = np.r_[0, np.cumsum(counts)[:-1]]
-    cells = {(int(x), int(y)) for x, y in zip(node_cx, node_cy, strict=True)}
-    cells |= {(int(x), int(y)) for x, y in zip(edge_cx, edge_cy, strict=True)}
-    for cx, cy in sorted(cells):
-        n = (node_cx == cx) & (node_cy == cy)
-        e = np.flatnonzero((edge_cx == cx) & (edge_cy == cy))
+    empty = np.array([], dtype=np.int64)
+    for cell in sorted(node_cells.keys() | edge_cells.keys()):
+        n = node_cells.get(cell, empty)
+        e = edge_cells.get(cell, empty)
         ranges = [np.arange(starts[k], starts[k] + counts[k]) for k in e]
-        vertex_index = np.concatenate(ranges) if ranges else []
+        vertex_index = np.concatenate(ranges) if ranges else empty
         edges = {k: graph[k][e] for k in ("edge_id", "source", "target", "cost", "reverse_cost")}
         yield (
-            (cx, cy),
+            cell,
             encode_tile(
                 graph["node_id"][n],
                 graph["node_x"][n],
                 graph["node_y"][n],
                 edges,
                 counts[e],
-                coords[np.asarray(vertex_index, dtype=np.int64)].reshape(-1, 3),
+                coords[vertex_index].reshape(-1, 3),
             ),
         )
 
 
-def write(dsn: str, out: Path) -> dict[str, int]:
-    """Write trails/index.json and trails/{x}_{y}.bin.gz under `out`; returns size stats."""
-    graph, coords, part = read_graph(dsn)
-    folder = out / "trails"
+def write_set(
+    folder: Path, graph: dict[str, np.ndarray], coords: np.ndarray, part: np.ndarray, cell_m: int
+) -> dict[str, int]:
+    """{folder}/index.json and {folder}/{x}_{y}.bin.gz; returns size stats."""
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.bin.gz"):
         old.unlink()
-    raw = packed = count = 0
+    raw = packed = 0
     cells = []
-    for (cx, cy), data in tiles(graph, coords, part):
+    for (cx, cy), data in tiles(graph, coords, part, cell_m):
         compressed = gzip.compress(data, compresslevel=9, mtime=0)
         (folder / f"{cx}_{cy}.bin.gz").write_bytes(compressed)
         cells.append([cx, cy])
         raw += len(data)
         packed += len(compressed)
-        count += 1
-    index = {"version": VERSION, "cell_m": CELL_M, "cells": cells}
+    index = {"version": VERSION, "cell_m": cell_m, "cells": cells}
     (folder / "index.json").write_text(json.dumps(index, separators=(",", ":")))
     return {
-        "tiles": count,
+        "tiles": len(cells),
         "edges": len(graph["edge_id"]),
         "vertices": len(coords),
         "raw_bytes": raw,
         "gzip_bytes": packed,
+    }
+
+
+def write(dsn: str, out: Path) -> dict[str, dict[str, int]]:
+    """Write trails/ and streets/ under `out`; returns size stats for each."""
+    return {
+        "trails": write_set(out / "trails", *read_graph(dsn, streets=False), TRAILS_CELL_M),
+        "streets": write_set(out / "streets", *read_graph(dsn, streets=True), STREETS_CELL_M),
     }

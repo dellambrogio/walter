@@ -6,7 +6,7 @@ import type { LiftCollection, LonLat, TrailRoute } from './types'
 
 export type * from './types'
 
-/** The quickest walk on the hiking trails through the waypoints, snapped to the nearest junctions */
+/** The quickest walk on the hiking trails (and the streets near the waypoints) through the waypoints, snapped onto them */
 export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(waypoints, signal)
 /** The hiking trails along a line (a SchweizMobil stage), through the junctions on it */
 export const routeAlongTrails = (line: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(line, signal, true)

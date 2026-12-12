@@ -4,9 +4,13 @@ The Swiss federal mapping office. Three things come from here:
 
 1. **Coordinates** (`geo.ts`): conversion between WGS84 (lon, lat) and the Swiss LV95 grid (metres), with
    swisstopo's approximate formulas (about 1 m accurate in Switzerland). Distances along a line.
-2. **Trail routing** (`router/`): when the visitor draws a hike, the clicked points are snapped to the
-   swissTLM3D hiking trail network and joined by the quickest walk (A* in a Web Worker). The trail graph
-   comes as 5 km tiles in the static bundle (`trails/`, written by `data/export/graph_tiles.py`).
+2. **Trail routing** (`router/`): when the visitor draws a hike, each clicked point is snapped onto the nearest
+   point of the swissTLM3D hiking trail network, or of another path or street near it (from a station or a door
+   in town), and the points are joined by the quickest walk (A* in a Web Worker). The trail graph comes as 5 km
+   tiles in the static bundle (`trails/`), the other paths and roads as 1 km tiles (`streets/`) loaded only
+   within 1 km of the points, both written by `data/export/graph_tiles.py`; the streets cost twice their walking
+   time there, so the line keeps to the trails where they go the same way. Without `streets/` (an older bundle)
+   it routes on the trails alone.
    Hiking times follow DIN 33466, as on the yellow signposts. A SchweizMobil stage copied to My Hikes is
    routed along its line instead (`routeAlongTrails`): through the junctions within 30 m of it, with trails
    away from it costing more, so the copy keeps to the stage's trails. Only the junctions the plain router

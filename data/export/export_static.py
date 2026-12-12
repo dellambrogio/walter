@@ -14,6 +14,7 @@ go-pmtiles build the stage tiles). Writes:
     lifts.geojson          cable cars and lifts with heights, and a link: website or timetable (lift_links.py)
     stages.pmtiles         the stage lines as vector tiles (what Martin served)
     trails/                the hiking trail graph for routing in the browser (graph_tiles.py)
+    streets/               the other paths and roads, for the ends of a hike off the trails (graph_tiles.py)
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
@@ -405,8 +406,10 @@ def export_static() -> None:
     bav_stops.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())
+    trails, streets = stats["trails"], stats["streets"]
     print(
-        f"{len(stages)} stages, {stats['tiles']} trail tiles ({stats['gzip_bytes'] / 1e6:.1f} MB),"
+        f"{len(stages)} stages, {trails['tiles']} trail tiles ({trails['gzip_bytes'] / 1e6:.1f} MB),"
+        f" {streets['tiles']} street tiles ({streets['gzip_bytes'] / 1e6:.1f} MB),"
         f" {total / 1e6:.1f} MB in all -> {STATIC.relative_to(ROOT)}"
     )
 

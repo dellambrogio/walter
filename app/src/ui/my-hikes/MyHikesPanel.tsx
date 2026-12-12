@@ -115,8 +115,8 @@ export function MyHikesPanel(p: Props) {
         {editing && draft.waypoints.length < 2 && (
           <p className="muted my-hikes-hint">
             {TOUCH
-              ? 'Tap the map to add points: the line follows the hiking trails between them. Drag a point to move it, tap it to remove it.'
-              : 'Click the map to add points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it.'}
+              ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it.'
+              : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click it to remove it.'}
           </p>
         )}
         {p.error && <p className="err">{p.error}</p>}

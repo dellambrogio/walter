@@ -91,7 +91,8 @@ CREATE TABLE IF NOT EXISTS lift (
 );
 CREATE INDEX IF NOT EXISTS idx_lift_geom ON lift USING gist (geom);
 
--- The hiking trails as a graph (swissTLM3D), data/preprocessing/load_trails.py; tiled for the browser router
+-- The hiking trails and the other paths and roads one may walk as a graph (swissTLM3D),
+-- data/preprocessing/load_trails.py; tiled for the browser router (data/export/graph_tiles.py)
 CREATE TABLE IF NOT EXISTS trail_vertex (
     id serial PRIMARY KEY,
     geom geometry(Point, 2056) NOT NULL
@@ -102,7 +103,7 @@ CREATE TABLE IF NOT EXISTS trail_edge (
     id serial PRIMARY KEY,
     source integer NOT NULL,
     target integer NOT NULL,
-    kind varchar NOT NULL,  -- Wanderweg / Bergwanderweg / Alpinwanderweg
+    kind varchar NOT NULL,  -- Wanderweg / Bergwanderweg / Alpinwanderweg (the hiking network), Weg, Strasse
     length_m double precision NOT NULL,
     ascent_m double precision NOT NULL,
     descent_m double precision NOT NULL,

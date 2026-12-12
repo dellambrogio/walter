@@ -64,3 +64,24 @@ def test_schweizmobil_links_in_english() -> None:
         "url": "https://schweizmobil.ch/en/snowshoe-trekking/route-101",
     }
     assert export_static.stage_url(winter, 0) == winter["url"]
+
+
+def test_tiles_by_cell_of_source_junction() -> None:
+    """A junction in the cell it lies in, an edge in its source junction's cell, whatever the cell size."""
+    graph = {
+        "node_id": np.array([5, 9, 7], dtype=np.int32),
+        "node_x": np.array([500, 25_000, 9_999]),  # dm: cells 0, 2 and 0 of 1 km
+        "node_y": np.array([500, 500, 500]),
+        "edge_id": np.array([1, 2], dtype=np.int32),
+        "source": np.array([9, 7], dtype=np.int32),
+        "target": np.array([5, 9], dtype=np.int32),
+        "cost": np.array([1.0, 2.0], dtype=np.float32),
+        "reverse_cost": np.array([1.0, 2.0], dtype=np.float32),
+    }
+    coords = np.array([[25_000, 500, 0], [500, 500, 0], [9_999, 500, 0], [25_000, 500, 0]])
+    part = np.array([0, 0, 1, 1])
+    out = dict(graph_tiles.tiles(graph, coords, part, cell_m=1_000))
+    assert sorted(out) == [(0, 0), (2, 0)]
+    nodes_edges = {c: tuple(int(v) for v in np.frombuffer(out[c][4:12], dtype="<u4")) for c in out}
+    assert nodes_edges[(0, 0)] == (2, 1)  # junctions 5 and 7, edge 2 (from 7)
+    assert nodes_edges[(2, 0)] == (1, 1)  # junction 9, edge 1 (from 9)

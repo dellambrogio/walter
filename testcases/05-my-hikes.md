@@ -4,7 +4,8 @@
 1. Dock → My Hikes → **Draw new hike**.
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
-points: the line follows the hiking trails between them. Drag a point to move it, Alt+click it to remove it."
+points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
+Alt+click it to remove it."
 The cursor over the map is a (+).
 
 ### MH-02 Add points, line along the trails
@@ -12,7 +13,7 @@ The cursor over the map is a (+).
 2. Click a third place.
 
 **Expected:** the start has a green ▶, the end a chequered flag; the line follows the trails and the points
-snap onto them; the hint goes; Length, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
+snap onto the nearest point of a trail (not a junction further along it); the hint goes; Length, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
 note appear; the stats dim while the line is routed again.
 
 ### MH-03 Automatic name
@@ -168,3 +169,14 @@ Settings, as in SP-19, named after the hike.
 **Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and **Add to calendar**
 on the Plan's title row is no longer greyed out. It must not stay at "Looking for stops…" / "Asking the timetable…": that was
 the bug when a request the panel had cancelled was handed, cancelled, to its next lookup of the same URL.
+
+### MH-24 Start from a station in town
+**Needs:** a town with its station off the hiking trails (Bern: the station and the Gurten).
+1. Draw new hike; click on the street in front of Bern station, then on the Gurten's summit.
+2. Click on a street in a quarter a few hundred metres from any yellow trail, then move that point around.
+3. Click in the middle of a long trail between two junctions.
+
+**Expected:** 1: the start stays in front of the station and the line walks the streets from there to the nearest
+hiking trail, then keeps to the trails up the Gurten (about 4.7 km, not 8 km round from a junction elsewhere). 2: the
+point stays on the street it was put on, and the line goes along the streets to the trails. 3: the point stays where
+it was clicked, not moved to a junction. The Time is the walking time, also on the streets.
