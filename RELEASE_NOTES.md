@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.2 (12 Dec 2026)
 
 - **The Weather & views folder is now just Weather** in the dock.
 - **Look at is in the App menu:** the view from a point is a tool, not a layer, so it's no longer a tile among the
