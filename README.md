@@ -25,7 +25,7 @@ distance, time, ascent and difficulty, with the weather and the train connection
   places along the way, settings and map credits. On a computer, drag the line before the settings to resize it.
 - **My Hikes**: draw your own hike on the hiking trails, with the same details as a stage; save it in the
   browser, edit it with its pencil, share it as a link.
-- **Look at** (in Services): click where you'd stand and what you look at; the map turns to eye level there,
+- **Look at** (in the dock's App menu): click where you'd stand and what you look at; the map turns to eye level there,
   with the names of the peaks you can see from it (OpenStreetMap peaks up to 150 km, hidden ones left out).
 - **Fog** (in Services): the sea of fog for the hiking day at 10:00 (MeteoSwiss's ICON-CH1 model, today and
   tomorrow; ICON-CH2's, ~2 km, for the 3 days after): pale blue-grey up to the fog top in 2D, overcast areas grey; in 3D a white surface the summits rise out

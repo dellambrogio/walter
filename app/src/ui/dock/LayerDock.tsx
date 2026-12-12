@@ -150,16 +150,15 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
       return { id, label, icon, name: `${label}: ${base.label}${withRelief && relief ? ' + relief' : ''}`, title: label, on: true, dot: true, body }
     }
     const shown = LEVELS.filter((l) => items.includes(l.id))
-    const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'look-at' ? !!onLookAt : c === 'my-hikes' ? FEATURES.myHikes : true))
+    const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'my-hikes' ? FEATURES.myHikes : true))
     if (!tiles.length) return null
     const onNames = [
       ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
       ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
     ]
-    // Like any folder, faded with nothing on; the one with Draw or Look at (wherever the layout puts them) is on
-    // while drawing or looking
-    const busy = (tiles.includes('draw') && drawing) || (tiles.includes('look-at') && looking)
-    const name = busy ? `${label}: ${drawing ? 'drawing' : 'looking'}` : onNames.length ? `${label}: ${onNames.join(', ')}` : label
+    // Like any folder, faded with nothing on; the one with Draw (wherever the layout puts it) is on while drawing
+    const busy = tiles.includes('draw') && !!drawing
+    const name = busy ? `${label}: drawing` : onNames.length ? `${label}: ${onNames.join(', ')}` : label
     const body = (
       <div className="tiles">
         {tiles.map((c) => {
@@ -176,12 +175,6 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
             return (
               <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} disabled={drawOff} onClick={() => { onDraw?.(); setOpen(null) }}>
                 <span className="tile tile-icon"><DrawIcon /></span>
-              </TileButton>
-            )
-          if (c === 'look-at')
-            return (
-              <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} disabled={lookAtOff} onClick={() => { onLookAt?.(); setOpen(null) }}>
-                <span className="tile tile-icon"><EyeIcon /></span>
               </TileButton>
             )
           return isOverlay(c) ? overlayTile(c) : null
@@ -236,12 +229,17 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
 
       <DockSeparator size={size} onSize={setSize} />
       <div className="dock-stack">
-        <DockItem label="App menu" on dot={false} expanded={open === MENU} onClick={stack(MENU)}>
+        <DockItem label={looking ? 'App menu: looking' : 'App menu'} on dot={!!looking} expanded={open === MENU} onClick={stack(MENU)}>
           <MenuIcon />
         </DockItem>
         {open === MENU && (
           <Popover title="App menu">
             <div className="tiles">
+              {onLookAt && (
+                <TileButton label={looking ? 'Stop looking' : 'Look at'} disabled={lookAtOff} onClick={() => { setOpen(null); onLookAt() }}>
+                  <span className="tile tile-icon"><EyeIcon /></span>
+                </TileButton>
+              )}
               <TileButton label="Presets" onClick={() => { setOpen(null); onPresets() }}>
                 <span className="tile tile-icon"><PresetsIcon /></span>
               </TileButton>

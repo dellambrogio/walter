@@ -46,8 +46,8 @@ its trails off the map and the results.
 
 **Expected:** each draws its layer from geo.admin.ch; the signpost icon's tip lists those on.
 
-### DL-07 Weather & views and Getting there groups
-1. In Weather & views, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public
+### DL-07 Weather and Getting there groups
+1. In Weather, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public
    transport**, **Lifts**, **Car sharing**, **Bike rental**.
 
 **Expected:** each layer appears the first time it's switched on (loaded then, not with the page); the weather
@@ -106,7 +106,7 @@ Terrain.
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
 (`data/processed/static/snow/`, made today).
-1. In Winter hiking, open Weather & views and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
+1. In Winter hiking, open Weather and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
    in on the Gotthard or Davos.
 2. Hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
@@ -122,7 +122,7 @@ observer" for the manual stations, "today 10:30, automatic" for the automatic on
 stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
 model's tomorrow), the dots don't (they are measured); three days ahead the wash goes, the dots stay. About lists
 MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
-Snow depth is also in Hiking's Weather & views.
+Snow depth is also in Hiking's Weather.
 
 ### DL-16 Snow depth without the model's files
 Needs: `data/processed/static/snow/` renamed (or a deployed site without snow files).
@@ -162,8 +162,8 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 1. In Hiking, hover each dock icon left to right; open each folder.
 2. Do the same in Winter hiking and Cycling.
 
-**Expected:** Hiking: Hiking day, Base map, Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather & views
-(Weather, Fog, Snow depth, Webcams, Look at), Getting there (Public transport, Lifts, Car sharing, Bike rental),
+**Expected:** Hiking: Hiking day, Base map, Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
+(Weather, Fog, Snow depth, Webcams; no Look at, it's in the App menu), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same folders in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
@@ -235,15 +235,15 @@ fog changing with it (where the forecast changes); an hour the forecast doesn't 
 
 ### DL-25 Avalanches
 **Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).
-1. In Winter hiking, open Weather & views in the dock and turn on **Avalanches**; the whole of Switzerland in view.
+1. In Winter hiking, open Weather in the dock and turn on **Avalanches**; the whole of Switzerland in view.
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.
-4. In Hiking, open Weather & views; in a custom preset made before Avalanches existed, open the Presets editor.
+4. In Hiking, open Weather; in a custom preset made before Avalanches existed, open the Presets editor.
 
 **Expected:** the warning regions are coloured by today's danger level, see-through over the map and under the
 trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
 with thin grey borders. Hovering a region shows its name, "Danger 3+ · Considerable" (its level and subdivision)
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
 (SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
-the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather & views too; the older
+the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
 custom preset lists it under **Not in this preset**.

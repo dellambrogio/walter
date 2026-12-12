@@ -110,7 +110,7 @@ to hit.
 dock or the buttons.
 
 ### PH-14 A tap opens only the panel
-**Needs:** a phone; Weather & views → Webcams on (also a place, a cross-country centre and a ski trail, in their presets).
+**Needs:** a phone; Weather → Webcams on (also a place, a cross-country centre and a ski trail, in their presets).
 1. Tap a webcam.
 2. Close it, then tap a place, a cross-country centre and a ski trail in turn.
 

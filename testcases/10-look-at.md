@@ -1,20 +1,23 @@
 # 10 Look at
 
-The view from a point (dock → Weather & views → **Look at**): click where you'd stand, then what you look at; the map turns
+The view from a point (dock → App menu → **Look at**): click where you'd stand, then what you look at; the map turns
 to eye level there, with the names of the peaks that can be seen.
 
 ### LA-01 The tile
-1. Open Weather & views in the dock, in Hiking; then in Winter hiking.
+1. Open the App menu in the dock, in Hiking; then in Winter hiking. Open Weather.
 2. In a custom preset made before Look at existed, open the Presets editor.
+3. In a custom preset that had Look at in a folder (before it moved to the App menu), open the dock and the editor.
 
-**Expected:** in both, **Look at** (an eye) is the last tile, after SAC huts; My Hikes is as before. The
-older custom preset lists Look at under **Not in this preset**, and can add it to a folder.
+**Expected:** in both, **Look at** (an eye) is the App menu's first tile, before Presets; Weather holds only
+layers, no Look at. The older custom preset has Look at off: its editor shows it under **Actions** unticked (not
+under Not in this preset), and ticking it adds it to the App menu. The one that had it in a folder has it in the App
+menu and ticked under Actions, its folder without it.
 
 ### LA-02 Picking
 1. **Look at**. Click a stage line on the map.
 2. Zoom in and click about 100 m from that point; then click a point a few km away.
 
-**Expected:** the bar (top right) says "Click where you'd stand", with Cancel; the folder carries its dot ("Weather & views:
+**Expected:** the bar (top right) says "Click where you'd stand", with Cancel; the App menu carries its dot ("App menu:
 looking"). The first click puts a person marker there, and the stage's panel doesn't open; the bar says "Click what
 you look at". The close click is refused ("A little further: at least 200 m…"); the far one puts a target marker and
 the view opens.
@@ -24,7 +27,7 @@ the view opens.
 2. Start it again, then **Cancel**. Start it again, then **Draw new hike**.
 
 **Expected:** each time the bar and markers go and the map is as it was; Draw new hike leaves Look at. While drawing,
-the dock's Look at is greyed out and does nothing (Edit mode, MD-02): leave drawing first.
+the App menu's Look at is greyed out and does nothing (Edit mode, MD-02): leave drawing first.
 
 ### LA-04 The view from Niesen
 Needs: a window in landscape (wider than tall).

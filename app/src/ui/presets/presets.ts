@@ -21,7 +21,7 @@ export const OVERLAY_CAPABILITIES = [
 ] as const
 export const ACTION_CAPABILITIES = [
   'draw', // Draw new hike, in the My Hikes stack
-  'look-at', // Look at: the view from a point, with the peaks' names, in the Weather & views stack
+  'look-at', // Look at: the view from a point, with the peaks' names, in the app menu (a tool, not a layer)
   'copy', // Clone to My Hikes, in the stage panel's toolbar
   'photos', // the selected stage's photos
 ] as const
@@ -38,7 +38,7 @@ export type StackId = CategoryId
 export const FIXED_STACKS = ['day', 'base'] as const
 
 /** The actions with a switch of their own in the editor, not a tile in the dock */
-export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
+export const SWITCH_ACTIONS = ['look-at', 'copy', 'photos'] as const satisfies readonly Capability[]
 export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
 /** What can be a tile in the dock: everything but the switches */
 export type TileCapability = Exclude<Capability, SwitchAction>
@@ -51,7 +51,7 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
   trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
-  weather: 'conditions', fog: 'conditions', snow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions', 'look-at': 'conditions',
+  weather: 'conditions', fog: 'conditions', snow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
   centres: 'places', skirental: 'places',
   viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places',
@@ -91,7 +91,7 @@ const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
   trails: { label: 'Hiking trails', icon: 'trails' },
   mine: { label: 'My Hikes', icon: 'mine' },
   sport: { label: 'Routes', icon: 'route:blue' }, // each sports preset names it after its sport
-  conditions: { label: 'Weather & views', icon: 'cloud-sun:blue' },
+  conditions: { label: 'Weather', icon: 'cloud-sun:blue' },
   transport: { label: 'Getting there', icon: 'train-front:red' },
   places: { label: 'Places', icon: 'places' },
   stay: { label: 'Accommodation', icon: 'hotel:pink' },
@@ -113,13 +113,13 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 
 const SUMMER_DOCK = categoryDock([
   'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
-  'weather', 'fog', 'snow', 'avalanches', 'webcams', 'look-at', 'stops', 'lifts', 'carsharing', 'bikerental',
+  'weather', 'fog', 'snow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
   'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
 const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'avalanches', 'webcams', 'look-at', 'stops', 'lifts',
+  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'fog', 'snow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'sights', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: { label: 'Snow trails' }, trails: { label: 'Terrain' } })
 
@@ -149,9 +149,9 @@ function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
 // Hiking and Winter hiking keep the ids summer and winter they had before the other sports: links and what this
 // browser kept (layers, the preset in use) still find them
 export const BUILT_IN: Preset[] = [
-  { id: 'summer', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
+  { id: 'summer', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['look-at', 'copy', 'photos']) },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
-  { id: 'winter', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter' },
+  { id: 'winter', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['look-at', 'photos']), baseMap: 'winter' },
   ...SPORT_PRESETS,
 ]
 export const DEFAULT_PRESET = BUILT_IN[0]

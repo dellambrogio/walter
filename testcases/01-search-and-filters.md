@@ -107,7 +107,7 @@ A click opens the hike's panel.
 ### SF-13 Above fog
 **Needs:** a bundle with the fog forecast (`just fog`), on a day with a sea of fog.
 1. With the Fog layer off, look for **Above fog**.
-2. Turn on the Fog layer (Weather & views → Fog), pick a hiking day the forecast covers, press **Above fog**.
+2. Turn on the Fog layer (Weather → Fog), pick a hiking day the forecast covers, press **Above fog**.
 3. Pick a day past the forecast; then turn the Fog layer off.
 
 **Expected:** with the layer off there's no **Above fog** chip. Pressed, it keeps the
@@ -130,7 +130,7 @@ way all hikes are back.
 
 ### SF-15 A layer's chips follow the layer
 1. Open a link with `fog=1` in it and the Fog layer off (e.g. `#fog=1&base=light&ov=trails`).
-2. Turn on Fog in Weather & views.
+2. Turn on Fog in Weather.
 
 **Expected:** at first no **Above fog** chip, no **Clear**, the fog filter doesn't filter; with the layer on the
 chip shows, pressed, and filters (with a hiking day the forecast covers).

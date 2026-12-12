@@ -1,6 +1,6 @@
 # 11 Fog
 
-The sea of fog (dock → Weather & views → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
+The sea of fog (dock → Weather → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
 bundle. In 2D the areas under the fog are pale blue-grey and overcast areas a white-grey cloud cover; in 3D the fog is a white surface
 at its top, with the mountains coming out of it.
 
@@ -10,7 +10,7 @@ evening), ICON-CH2 after it. The cases are best run on a fog day (autumn, winter
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
-1. Open Weather & views in the dock, in Hiking; then in Winter hiking.
+1. Open Weather in the dock, in Hiking; then in Winter hiking.
 2. In a custom preset made before Fog existed, open the Presets editor.
 
 **Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom preset lists Fog

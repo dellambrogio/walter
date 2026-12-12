@@ -1,6 +1,6 @@
 # SLF (avalanche bulletin)
 
-Today's avalanche danger, for the Avalanches layer in Weather & views.
+Today's avalanche danger, for the Avalanches layer in Weather.
 
 **Source:** the avalanche bulletin of the [SLF](https://www.slf.ch) (WSL Institute for Snow and Avalanche
 Research), read by the browser itself from `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150

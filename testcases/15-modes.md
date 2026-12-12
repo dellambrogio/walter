@@ -18,11 +18,11 @@ replaces it.
 
 ### MD-02 Edit's bar
 1. Dock → My Hikes → **Draw new hike**. Click three points.
-2. Look at the dock's **Look at** tile (Weather & views).
+2. Open the dock's App menu and see its **Look at** tile.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
 
 **Expected:** a bar above the dock: **Edit**, Undo, Reverse, Clear, Save (purple), ×. The My Hikes panel has no
-drawing buttons of its own. Look at's tile is greyed out and does nothing while drawing. Escape leaves Edit (asking
+drawing buttons of its own. Look at's tile in the App menu is greyed out and does nothing while drawing. Escape leaves Edit (asking
 first, as × would); the bar goes.
 
 ### MD-03 Preview a stage

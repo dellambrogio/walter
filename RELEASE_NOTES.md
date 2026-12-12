@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The Weather & views folder is now just Weather** in the dock.
+- **Look at is in the App menu:** the view from a point is a tool, not a layer, so it's no longer a tile among the
+  layers in the Weather folder, where it looked like a layer switched off. Open the dock's App menu (the last icon) and
+  pick **Look at**; the App menu carries a dot while you're looking. In your own presets it's a switch under Actions.
 - **Clearer forecast days in the calendar:** each day shows a short coloured bar for each forecast it has, always
   in the same place: yellow on the left for the weather, blue in the middle for the fog, violet on the right for
   the snow depth. Under the month a one-line legend gives each colour's icon and name (hover it for the days it

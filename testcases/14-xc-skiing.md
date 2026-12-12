@@ -16,7 +16,7 @@ Cross-country centres and Ski rental among the rest, no Sledge runs. The link sh
 sledge runs aren't turned on, and the list has no Ski / Sledge chips.
 
 ### XC-02 The wind on the map
-1. Turn **Wind** on (Weather & views); zoom to the Goms (Oberwald – Münster), hiking day today, then tomorrow.
+1. Turn **Wind** on (Weather); zoom to the Goms (Oberwald – Münster), hiking day today, then tomorrow.
 2. Hover the map; zoom in and out; pan.
 
 **Expected:** the map is tinted by the gusts (clear under 20 km/h, then yellow, orange, red, purple from 80 km/h)

@@ -1,7 +1,7 @@
 # 04 Things on the map
 
 ### MP-01 Webcam
-**Needs:** Weather & views → Webcams on.
+**Needs:** Weather → Webcams on.
 1. Hover a green camera dot.
 2. Click it.
 3. Scroll the panorama sideways, then click **×** (Close webcam).
@@ -57,7 +57,7 @@ page.
 **Expected:** one panel opens, not two; the tooltip doesn't stay stuck on the map.
 
 ### MP-09 Crawled webcams
-**Needs:** Weather & views → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
+**Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
 1. Zoom into a region with many green camera dots (e.g. the Bernese Oberland), hover several.
 2. Click one whose tooltip shows an image.
 3. Close it, then click one whose tooltip says "click to open its page ↗".

@@ -87,12 +87,15 @@ describe('presets', () => {
     expect(FOLDER_ITEMS.filter((c) => !(c in CATEGORY))).toEqual([])
   })
 
-  it('has Look at last in Weather & views, summer and winter, and off in a preset made before it', () => {
-    for (const preset of [summer, winter]) expect(preset.dock.find((s) => s.stack === 'conditions')!.items.at(-1)).toBe('look-at')
+  it('has Look at as an action, not a folder item: on in summer and winter, kept from a preset that had it in a folder', () => {
+    for (const preset of [summer, winter]) expect(preset.dock.some((s) => s.items.includes('look-at'))).toBe(false)
     expect(isOn(summer, 'look-at') && isOn(winter, 'look-at')).toBe(true)
+    expect(FOLDER_ITEMS).not.toContain('look-at')
     const older = cleanPreset({ id: 'c-9', name: 'Older', dock: [{ stack: 'mine', items: ['draw', 'my-hikes'] }] })!
     expect(isOn(older, 'look-at')).toBe(false)
-    expect(offItems(older)).toContain('look-at')
+    const foldered = cleanPreset({ id: 'c-8', name: 'Foldered', capabilities: ['weather', 'look-at'], dock: [{ stack: 'conditions', items: ['weather', 'look-at'] }] })!
+    expect(isOn(foldered, 'look-at')).toBe(true)
+    expect(foldered.dock.find((s) => s.stack === 'conditions')!.items).toEqual(['weather'])
   })
 
   it('drops what a preset turns off, and falls back to its usual levels', () => {
