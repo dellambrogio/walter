@@ -114,6 +114,8 @@ export const LAYER_ORDER = [
   'stop-walks',
   'draft-casing',
   'draft',
+  'draft-preview', // while a point is dragged: the line routed through where it is, and where it snaps
+  'draft-snap',
   'trip-vehicles', // the animated vehicles, hikers and skiers on every selected route (layers/trip.ts)
   'trip-vehicles-upright',
   // Weather symbols

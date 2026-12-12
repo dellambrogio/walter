@@ -16,7 +16,7 @@ import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, useSheet } from '../shared/useSheet'
 
-const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point opens its menu, with Remove
+export const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point opens its menu, with Remove
 
 /** The hike in the panel: unsaved (id null) or one of My Hikes; name null while it's named automatically */
 export type Draft = { id: number | null; name: string | null; waypoints: LonLat[] }
@@ -132,10 +132,12 @@ export function MyHikesPanel(p: Props) {
                 <dt>Time</dt>
                 <dd>{formatHours(route.time_h)}</dd>
               </div>
-              <div>
-                <dt>Points</dt>
-                <dd>{draft.waypoints.length}</dd>
-              </div>
+              {route.street_km !== undefined && (
+                <div title="Of the length, on streets and roads off the hiking trails">
+                  <dt>On streets</dt>
+                  <dd>{route.street_km ? `${route.street_km.toFixed(1)} km` : 'none'}</dd>
+                </div>
+              )}
               <div>
                 <dt>Ascent</dt>
                 <dd>{route.ascent.toLocaleString('de-CH')} m</dd>

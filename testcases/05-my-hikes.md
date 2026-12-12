@@ -6,15 +6,17 @@
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
 Alt+click or right-click it to remove it; drag a dot on the line to add a point there."
-The cursor over the map is a (+).
+The cursor over the map is a (+). Under the tools in the mode bar, one line: "Click the map to add points" (on a
+phone "Tap…"); with two points it becomes "Drag a dot on the line to add a point · right-click a point to remove it"
+(on a phone "· tap a point to remove it").
 
 ### MH-02 Add points, line along the trails
 1. Click the map at two places on hiking trails a few km apart.
 2. Click a third place.
 
 **Expected:** the start has a green ▶, the end a chequered flag; the line follows the trails and the points
-snap onto the nearest point of a trail (not a junction further along it); the hint goes; Length, Time, Points, Ascent, Descent, the elevation profile and the DIN 33466
-note appear; the stats dim while the line is routed again.
+snap onto the nearest point of a trail (not a junction further along it); the hint goes; Length, Time, On streets ("none" on the trails alone), Ascent, Descent, the elevation profile and the DIN
+33466 note appear; the stats and the line dim while the line is routed again.
 
 ### MH-03 Automatic name
 1. After MH-02, look at the name field.
@@ -186,7 +188,8 @@ the bug when a request the panel had cancelled was handed, cancelled, to its nex
 **Expected:** 1: the start stays in front of the station and the line walks the streets from there to the nearest
 hiking trail, then keeps to the trails up the Gurten (about 4.7 km, not 8 km round from a junction elsewhere). 2: the
 point stays on the street it was put on, and the line goes along the streets to the trails. 3: the point stays where
-it was clicked, not moved to a junction. The Time is the walking time, also on the streets.
+it was clicked, not moved to a junction. The Time is the walking time, also on the streets. **On streets** shows the
+part of the Length off the hiking trails (a few hundred metres to 1 km in 1), "none" once every point is on a trail.
 
 ### MH-25 Close the loop, out and back
 1. Draw new hike with three points along a valley.
@@ -205,3 +208,13 @@ twice the length of the three points' line. Both are disabled with fewer than tw
 **Expected:** 2: a point is put between the two it lay between (not at the end), the line is routed through it, and
 each leg gets its own dot; clicking a dot puts a point right there. Undo takes it out again. 3: the dots go when a
 leg is shorter than about 50 px, and come back zooming in. Not while only looking at a saved hike.
+
+### MH-27 The line follows a dragged point
+1. Draw new hike with two points a few km apart.
+2. Drag the end point slowly onto another trail, without letting go; then onto a field far from any path.
+3. Let go on a trail. Then drag the dot halfway along the line and let go on a trail.
+
+**Expected:** 2: while dragging, the line as it was fades and a dashed line, routed through where the point is now,
+follows it within a second, with a white dot where the point will snap onto the trail; far from any path the last
+dashed line stays. 3: on letting go the point sits on the snap dot, the dashed line stays (the old one faded) until
+the line is routed again, then the line is solid and the dot gone. The same with the dot on the line (a new point).

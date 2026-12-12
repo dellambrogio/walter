@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LonLat } from '../../data_providers/swisstopo/api'
-import { closeLoop, insertAt, legMidpoints, NO_HISTORY, outAndBack, record, redo, undo } from './editing'
+import { closeLoop, editHint, insertAt, legMidpoints, NO_HISTORY, outAndBack, record, redo, undo } from './editing'
 
 const A: LonLat = [7.9, 46.6]
 const B: LonLat = [7.91, 46.6]
@@ -70,5 +70,14 @@ describe('legMidpoints', () => {
   })
   it('leaves out short legs', () => {
     expect(legMidpoints([A, B, C], line, 1000)).toEqual([])
+  })
+})
+
+describe('editHint', () => {
+  it('asks for points first, then tells how to add and remove one', () => {
+    expect(editHint(1, false)).toBe('Click the map to add points')
+    expect(editHint(1, true)).toBe('Tap the map to add points')
+    expect(editHint(3, false)).toContain('right-click a point to remove it')
+    expect(editHint(3, true)).toContain('tap a point to remove it')
   })
 })

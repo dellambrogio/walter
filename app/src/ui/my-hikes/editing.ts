@@ -92,3 +92,9 @@ export function legMidpoints(points: LonLat[], line: readonly (readonly number[]
   }
   return handles
 }
+
+/** The one line under the drawing tools: how to draw, for what there is so far (touch: no right-click, a tap) */
+export function editHint(points: number, touch: boolean): string {
+  if (points < 2) return touch ? 'Tap the map to add points' : 'Click the map to add points'
+  return touch ? 'Drag a dot on the line to add a point · tap a point to remove it' : 'Drag a dot on the line to add a point · right-click a point to remove it'
+}

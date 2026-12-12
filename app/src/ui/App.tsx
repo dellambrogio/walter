@@ -539,6 +539,42 @@ function App() {
     return () => controller.abort()
   }, [waypoints])
 
+  // While a point is dragged: the line routed through where it is now, one route at a time and the latest asked
+  // for next, dashed over the line as it was faded; then until the line is routed again after the drop
+  const [dragging, setDragging] = useState(false)
+  const [dragRoute, setDragRoute] = useState<{ route: TrailRoute; index: number } | null>(null)
+  const dragAsk = useRef<{ points: LonLat[]; index: number } | null>(null)
+  const dragBusy = useRef(false)
+  const pumpDrag = useCallback(function pump() {
+    const ask = dragAsk.current
+    if (dragBusy.current || !ask) return
+    dragAsk.current = null
+    dragBusy.current = true
+    routeTrails(ask.points)
+      .then((route) => setDragRoute({ route, index: ask.index }))
+      .catch(() => {}) // no way there: the last line it had stays
+      .finally(() => {
+        dragBusy.current = false
+        pump()
+      })
+  }, [])
+  const dragWaypoints = (points: LonLat[] | null, index: number) => {
+    if (!points) {
+      dragAsk.current = null
+      return setDragging(false)
+    }
+    if (!dragging) setDragRoute(null) // not the last drag's line
+    setDragging(true)
+    dragAsk.current = { points, index }
+    pumpDrag()
+  }
+  const draftPreview = useMemo(() => {
+    if (!drawing || (!dragging && !routing)) return null
+    if (!dragRoute) return { line: null, snap: null } // the line faded while it's routed
+    const { route, index } = dragRoute
+    return { line: route.geometry, snap: dragging ? (route.waypoints[index] ?? null) : null }
+  }, [drawing, dragging, routing, dragRoute])
+
   // Back (a phone's back gesture or button, or the browser's) closes the route panel instead of leaving the site:
   // an open panel has a history entry of its own, dropped again when the panel is closed in the page.
   // Declared before the URL effect below, so the stage goes into the panel's entry and not the one before it.
@@ -1042,6 +1078,8 @@ function App() {
         onMoveWaypoint={(i, point) => editWaypoints((points) => points.map((p, j) => (j === i ? point : p)))}
         onRemoveWaypoint={(i) => editWaypoints((points) => points.filter((_, j) => j !== i))}
         onInsertWaypoint={(leg, point) => editWaypoints((points) => insertAt(points, leg, point))}
+        onDragWaypoints={dragWaypoints}
+        draftPreview={draftPreview}
         onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}

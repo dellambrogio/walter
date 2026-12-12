@@ -37,6 +37,9 @@ const MIN_S_PER_DM = 0.089
 /** A routed hike: see TrailRoute */
 export type Route = TrailRoute
 
+/** The tiles of the streets (and the pieces cut from them), so a route can tell how much of it is on streets */
+const STREETS = new WeakSet<Tile>()
+
 export class RouteError extends Error {}
 
 type Index = { version: number; cell_m: number; cells: [number, number][] }
@@ -50,7 +53,7 @@ export function hikingHours(km: number, ascent: number, descent: number): number
 }
 
 /** Distance, height gained and lost, time and profile of a line in LV95 metres with heights. */
-export function summarize(waypoints: LonLat[], lv95: [number, number, number][], geometry: Route['geometry']): Route {
+export function summarize(waypoints: LonLat[], lv95: [number, number, number][], geometry: Route['geometry'], streetM = 0): Route {
   const dist = [0]
   let ascent = 0
   let descent = 0
@@ -68,6 +71,7 @@ export function summarize(waypoints: LonLat[], lv95: [number, number, number][],
     waypoints,
     geometry,
     km: round(km, 2),
+    street_km: round(streetM / 1000, 2),
     ascent: Math.round(ascent),
     descent: Math.round(descent),
     time_h: round(hikingHours(km, ascent, descent), 2),
@@ -215,7 +219,7 @@ function oneEdge(of: Tile, e: number, source: number, target: number, share: num
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
   for (const [x, y] of line) [minX, minY, maxX, maxY] = [Math.min(minX, x), Math.min(minY, y), Math.max(maxX, x), Math.max(maxY, y)]
   const part = (cost: number) => (cost < 0 ? cost : cost * share) // no way in that direction stays so
-  return {
+  const piece: Tile = {
     nodeId: new Int32Array(0),
     nodeX: new Int32Array(0),
     nodeY: new Int32Array(0),
@@ -228,6 +232,8 @@ function oneEdge(of: Tile, e: number, source: number, target: number, share: num
     coords: Int32Array.from(line.flat()),
     box: Int32Array.of(minX, minY, maxX, maxY),
   }
+  if (STREETS.has(of)) STREETS.add(piece)
+  return piece
 }
 
 /** An edge cut at the points snapped onto it, as pieces from junction to point to point to junction; each costs
@@ -353,8 +359,10 @@ class TileSet {
   private index: Promise<{ cell_m: number; known: Set<string> }> | null = null
   private cells = new Map<string, Promise<Tile | null>>()
   private readonly source: TileSource
-  constructor(source: TileSource) {
+  private readonly streets: boolean
+  constructor(source: TileSource, streets = false) {
     this.source = source
+    this.streets = streets
   }
 
   async cellsIn([west, south, east, north]: [number, number, number, number]): Promise<Tile[]> {
@@ -372,7 +380,7 @@ class TileSet {
         if (!known.has(key)) continue
         let tile = this.cells.get(key)
         if (!tile) {
-          tile = this.source.tile(cx, cy).then(inflate).then(decodeTile)
+          tile = this.source.tile(cx, cy).then(inflate).then(decodeTile).then((t) => (this.streets && STREETS.add(t), t))
           tile.catch(() => this.cells.delete(key)) // try again next time
           this.cells.set(key, tile)
         }
@@ -389,7 +397,7 @@ export class Router {
   /** trails: the hiking network; streets: the other paths and roads, used around the points of a hike */
   constructor(trails: TileSource, streets?: TileSource) {
     this.trails = new TileSet(trails)
-    this.streets = streets ? new TileSet(streets) : null
+    this.streets = streets ? new TileSet(streets, true) : null
   }
 
   private cellsIn(box: Box): Promise<Tile[]> {
@@ -613,8 +621,14 @@ export class Router {
 
   private line(snapped: Junction[], graph: Graph, steps: Step[]): Route {
     const dm: [number, number, number][] = []
+    let street = 0 // dm
     for (const { slot, forward } of steps) {
       const { tile, e } = graph.edges[slot]
+      if (STREETS.has(tile)) {
+        for (let v = tile.first[e] + 1; v < tile.first[e + 1]; v++) {
+          street += Math.hypot(tile.coords[v * 3] - tile.coords[v * 3 - 3], tile.coords[v * 3 + 1] - tile.coords[v * 3 - 2])
+        }
+      }
       const a = tile.first[e]
       const b = tile.first[e + 1]
       for (let k = 0; k < b - a; k++) {
@@ -635,6 +649,6 @@ export class Router {
       const [lon, lat] = toWgs84([s.x / 10, s.y / 10])
       return [round(lon, 6), round(lat, 6)] as LonLat
     })
-    return summarize(waypoints, lv95, { type: 'LineString', coordinates })
+    return summarize(waypoints, lv95, { type: 'LineString', coordinates }, street / 10)
   }
 }

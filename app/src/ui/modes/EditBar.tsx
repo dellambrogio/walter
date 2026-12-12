@@ -2,7 +2,8 @@
 // panel's toolbar. A new hike is saved (Save) or left (×: Stop drawing); a saved one is done (Done: saved if
 // changed) or put back as it was (×: Cancel).
 
-import { ClearIcon, DoneIcon, IconButton, LoopIcon, OutAndBackIcon, RedoIcon, ReverseIcon, SaveIcon, UndoIcon } from '../my-hikes/MyHikesPanel'
+import { ClearIcon, DoneIcon, IconButton, LoopIcon, OutAndBackIcon, RedoIcon, ReverseIcon, SaveIcon, TOUCH, UndoIcon } from '../my-hikes/MyHikesPanel'
+import { editHint } from '../my-hikes/editing'
 import { ModeBar } from './ModeBar'
 
 type Props = {
@@ -29,7 +30,7 @@ type Props = {
 export function EditBar(p: Props) {
   const valid = p.points >= 2 && p.named
   return (
-    <ModeBar mode="edit" exitLabel={p.saved ? 'Cancel: back to it as saved' : 'Stop drawing'} onExit={p.saved ? p.onCancel : p.onStop}>
+    <ModeBar mode="edit" exitLabel={p.saved ? 'Cancel: back to it as saved' : 'Stop drawing'} onExit={p.saved ? p.onCancel : p.onStop} hint={editHint(p.points, TOUCH)}>
       <IconButton label="Undo (Ctrl+Z)" onClick={p.onUndo} disabled={!p.canUndo} icon={<UndoIcon />} />
       <IconButton label="Redo (Ctrl+Shift+Z)" onClick={p.onRedo} disabled={!p.canRedo} icon={<RedoIcon />} />
       <IconButton label="Reverse" onClick={p.onReverse} disabled={p.points < 2} icon={<ReverseIcon />} />

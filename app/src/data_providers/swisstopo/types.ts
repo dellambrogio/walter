@@ -17,6 +17,8 @@ export type TrailRoute = {
   /** The path along the trails, each point with its height in metres */
   geometry: { type: 'LineString'; coordinates: [lon: number, lat: number, height_m: number][] }
   km: number
+  /** Of them, on the streets and roads off the hiking trails (missing in routes from before the streets) */
+  street_km?: number
   /** Metres up and down in total */
   ascent: number
   descent: number

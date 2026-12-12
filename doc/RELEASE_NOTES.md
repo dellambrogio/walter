@@ -14,6 +14,11 @@ About; a new version that changes what this browser keeps also brings a store mi
     only at the end.
   - On a phone, tapping a point no longer deletes it at once: it opens a small menu with **Remove point**. On a
     computer, right-click a point for the same menu (Alt+click still removes it straight away).
+  - While you drag a point, the line follows it, dashed, with a dot where it will land on the trail; while the line
+    is worked out again, the old one fades.
+  - A line under the tools says how to draw: click the map to add points, drag a dot on the line to add one in
+    between, right-click (or tap) a point to remove it.
+  - **On streets** replaces the number of points in the hike's figures: how much of it is off the hiking trails.
 - **Draw a hike from your door or the station:** in My Hikes a point can now go on any path or street, not only on
   a hiking trail: the line walks the streets near it to the trails, then keeps to the trails. A point stays where
   you put it on a trail too, instead of jumping to the next junction.

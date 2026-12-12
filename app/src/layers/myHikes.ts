@@ -19,6 +19,7 @@ const SOURCE = 'my-hikes'
 const LAYERS = ['my-hikes-casing', 'my-hikes', 'my-hikes-hit']
 const HIT = MY_HIKES_HIT
 const DRAFT = 'draft'
+const PREVIEW = 'draft-preview'
 const STOP_WALKS = 'stop-walks'
 
 /** A stop near the drawn hike, with a straight line to where the hike starts or ends */
@@ -50,6 +51,15 @@ export function addMyHikes(
   map.addSource(DRAFT, { type: 'geojson', data: EMPTY })
   addLayer(map, { id: 'draft-casing', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 8 } })
   addLayer(map, { id: 'draft', type: 'line', source: DRAFT, layout: ROUND, paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 4.5 } })
+  map.addSource(PREVIEW, { type: 'geojson', data: EMPTY })
+  addLayer(map, {
+    id: PREVIEW, type: 'line', source: PREVIEW, layout: ROUND, filter: ['==', ['geometry-type'], 'LineString'],
+    paint: { 'line-color': MY_HIKES_COLOR, 'line-width': 4, 'line-dasharray': [1.5, 1.2] },
+  })
+  addLayer(map, {
+    id: 'draft-snap', type: 'circle', source: PREVIEW, filter: ['==', ['geometry-type'], 'Point'],
+    paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-color': MY_HIKES_COLOR, 'circle-stroke-width': 2.5 },
+  })
 
   hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: () => busy() })
   map.on('click', (e) => {
@@ -75,6 +85,18 @@ export const showMyHikes = (map: maplibregl.Map, visible: boolean) => LAYERS.for
 export function setDraft(map: maplibregl.Map, line: TrailRoute['geometry'] | null) {
   setData(map, DRAFT, line ? { type: 'Feature', geometry: line, properties: {} } : EMPTY)
   setDraftVehicles(map, line)
+}
+
+/** While a point is dragged or the line is routed again: the line as it will be (dashed), where the dragged point
+ *  snaps onto a trail or street, and the line as it was faded under them; nothing to show: the line as it is */
+export function setDraftPreview(map: maplibregl.Map, preview: { line: TrailRoute['geometry'] | null; snap: LonLat | null } | null) {
+  const features: GeoJSON.Feature[] = []
+  if (preview?.line) features.push({ type: 'Feature', geometry: preview.line, properties: {} })
+  if (preview?.snap) features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: preview.snap }, properties: {} })
+  setData(map, PREVIEW, { type: 'FeatureCollection', features })
+  const faded = preview ? 0.35 : 1
+  map.setPaintProperty('draft', 'line-opacity', faded)
+  map.setPaintProperty('draft-casing', 'line-opacity', faded)
 }
 
 /** The walks from the stops to the drawn hike, with a pin per stop; returns the undo */

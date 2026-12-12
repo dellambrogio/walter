@@ -995,6 +995,9 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-controls { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
 .mode-exit { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: none; font-size: 22px; line-height: 1; color: var(--fg-2); }
 .mode-exit:hover { background: var(--hover); }
+.mode-bar:has(.mode-hint) { flex-wrap: wrap; row-gap: 0; }
+/* the whole row under the tools, wrapped to their width rather than widening the bar (inline-size containment) */
+.mode-hint { flex: 1 0 100%; contain: inline-size; margin: 0; padding: 0 10px 4px 0; font-size: var(--fs-sm); line-height: 1.3; color: var(--fg-2); text-align: center; }
 @media (max-width: 720px) {
   /* Edit's bar and the mini dock as wide as their buttons, between the preset switch on the left and the map's
      buttons on the right (--row-l, --row-r); Preview's the whole width (its scrubber) */

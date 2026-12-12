@@ -105,6 +105,11 @@ describe('router with streets', () => {
     expect(route.km).toBeCloseTo(3.7, 2)
     expect(route.time_h).toBeCloseTo(hikingHours(3.7, 0, 0), 1) // the time a walk takes, not what the router weighs
     expect(route.waypoints[0][0]).toBeCloseTo(at(0, 1700)[0], 5)
+    expect(route.street_km).toBeCloseTo(1.7, 2) // the cut street, station side of the point left out
+  })
+
+  it('counts no street on the trails alone', async () => {
+    expect((await withStreets().route([at(500, 40), at(1500, -30)])).street_km).toBe(0)
   })
 
   it('needs the streets for a point far from the trails', async () => {

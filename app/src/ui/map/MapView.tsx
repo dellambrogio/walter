@@ -30,7 +30,7 @@ import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addStops, setStops, showStops } from '../../layers/stops'
 import type { StopRow } from '../../data_providers/bav/api'
 import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
-import { addMyHikes, setDraft, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
+import { addMyHikes, setDraft, setDraftPreview, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import { addFog, setFog } from '../../layers/fog'
@@ -41,7 +41,7 @@ import { addCanopy, setCanopy } from '../../layers/canopy'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 import { halfOpacity } from './opacity'
-import { legMidpoints } from '../my-hikes/editing'
+import { insertAt, legMidpoints } from '../my-hikes/editing'
 
 export type { StopWalk }
 
@@ -105,6 +105,10 @@ type Props = {
   onMoveWaypoint: (index: number, point: LonLat) => void
   onRemoveWaypoint: (index: number) => void
   onInsertWaypoint: (leg: number, point: LonLat) => void // between waypoints leg and leg + 1
+  // While a point (or a new one, from a dot on the line) is dragged: the points as they'd be, the dragged one's
+  // index; null when it's let go
+  onDragWaypoints: (points: LonLat[] | null, index: number) => void
+  draftPreview: { line: TrailRoute['geometry'] | null; snap: LonLat | null } | null // the line as it'll be (setDraftPreview)
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
@@ -366,6 +370,12 @@ export function MapView(props: Props) {
     if (map && ready) setDraft(map, draftLine)
   }, [draftLine, ready])
 
+  const { draftPreview } = props
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setDraftPreview(map, draftPreview)
+  }, [draftPreview, ready])
+
   useEffect(() => {
     const map = mapRef.current
     if (map && ready) return setStopWalks(map, stopWalks)
@@ -416,7 +426,16 @@ export function MapView(props: Props) {
     }
     // Our own drag, from pointer events: the same for a mouse and a finger (MapLibre's draggable markers don't move
     // under a finger on Android Chrome), and the map doesn't pan under it. onClick: a press that didn't move.
-    const draggable = (el: HTMLElement, marker: maplibregl.Marker, home: LonLat, onDrop: (point: LonLat) => void, onClick: (e: MouseEvent) => void) => {
+    // onMove: where it is while dragged, once a frame at most
+    const draggable = (
+      el: HTMLElement,
+      marker: maplibregl.Marker,
+      home: LonLat,
+      onMove: (point: LonLat | null) => void,
+      onDrop: (point: LonLat) => void,
+      onClick: (e: MouseEvent) => void,
+    ) => {
+      let frame = 0
       el.style.cursor = cursor(el)
       el.style.touchAction = 'none'
       el.addEventListener('mousemove', (e) => {
@@ -441,6 +460,11 @@ export function MapView(props: Props) {
         el.style.cursor = cursor(el)
         const box = map.getCanvasContainer().getBoundingClientRect()
         marker.setLngLat(map.unproject([e.clientX - box.left, e.clientY - box.top]))
+        frame ||= requestAnimationFrame(() => {
+          frame = 0
+          const { lng, lat } = marker.getLngLat()
+          if (dragging === el) onMove([lng, lat])
+        })
       })
       const end = (cancelled: boolean) => {
         if (!start) return
@@ -448,6 +472,9 @@ export function MapView(props: Props) {
         if (!dragged) return
         dragging = null
         el.style.cursor = cursor(el)
+        cancelAnimationFrame(frame)
+        frame = 0
+        onMove(null)
         if (cancelled) return void marker.setLngLat(home)
         const { lng, lat } = marker.getLngLat()
         onDrop([lng, lat])
@@ -467,7 +494,8 @@ export function MapView(props: Props) {
       if (i === 0) el.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
       el.title = `${i === 0 ? 'Start · ' : i === last ? 'End · ' : ''}${touch ? 'drag to move, tap for options' : 'drag to move, Alt+click to remove, right-click for options'}`
       const marker = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map)
-      draggable(el, marker, point, (to) => planRef.current.onMoveWaypoint(i, to), (e) => {
+      const move = (to: LonLat | null) => planRef.current.onDragWaypoints(to && waypoints.map((p, j) => (j === i ? to : p)), i)
+      draggable(el, marker, point, move, (to) => planRef.current.onMoveWaypoint(i, to), (e) => {
         if (e.altKey && !touch) planRef.current.onRemoveWaypoint(i)
         else if (touch) openMenu(i)
       })
@@ -484,7 +512,8 @@ export function MapView(props: Props) {
       el.className = 'waypoint-handle'
       el.title = touch ? 'Drag or tap to add a point here' : 'Drag to add a point here (or click)'
       const marker = new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map)
-      draggable(el, marker, at, (to) => planRef.current.onInsertWaypoint(leg, to), () => planRef.current.onInsertWaypoint(leg, at))
+      const move = (to: LonLat | null) => planRef.current.onDragWaypoints(to && insertAt(waypoints, leg, to), leg + 1)
+      draggable(el, marker, at, move, (to) => planRef.current.onInsertWaypoint(leg, to), () => planRef.current.onInsertWaypoint(leg, at))
       return { leg, el, marker }
     })
     const fit = () => {

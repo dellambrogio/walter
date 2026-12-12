@@ -14,12 +14,13 @@ type Props = {
   label?: string // the toolbar's name for screen readers; the mode's name by default
   exitLabel?: string
   onExit?: () => void // no ×, and Escape left alone, without it
+  hint?: string // a line under the controls, no wider than they are
   children: ReactNode
 }
 
 const GAP = 8
 
-export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
+export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -76,6 +77,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
           ×
         </button>
       )}
+      {hint && <p className="mode-hint">{hint}</p>}
     </div>
   )
 }
