@@ -46,3 +46,8 @@
   `<DATETIME>-<PLATFORM>/` (e.g. `2026-12-09T08-30-00-desktop/`, platform `desktop`, `mobile` or `all`), holding
   `report.md` and `report.html` with each case's pass / fail and its details. Each case's history is in
   `.test-runs/history.json` (`just qa-status`); "run the tests for 30 min" is the `qa` skill.
+
+## After a deploy
+
+- Once a deploy has gone through, delete the branches it brought into main, local and on GitHub: only those
+  fully merged into `main` (`git branch --merged main`), never `main` itself or one with commits main hasn't.
