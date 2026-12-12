@@ -448,6 +448,7 @@ function App() {
   // the hiking day's (today when none is picked, as the dock's light), at the hour of the dock's light when one is
   // picked (the nearest the forecast has), else the day's usual hour
   const fogDay = filters.wxDay || todayIso()
+  const fogDates = useMemo(() => (fogIndex ? fogDays(fogIndex) : undefined), [fogIndex])
   const fogShown = fogIndex ? fogHour(fogIndex, fogDay, lightTime === null ? undefined : Math.floor(lightTime / 60)) : null
   // The Fog filter: the hour's grid, while the layer is on and the filter picked
   const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid; deck: FogGrid | null } | null>(null)
@@ -1263,7 +1264,7 @@ function App() {
         levels={filters.levels}
         onLevels={(levels) => setFilters({ ...filters, levels })}
         weatherDates={isOn(preset, 'weather') ? (weather?.dates ?? null) : []}
-        fogDates={fogInPreset && fogIndex ? fogDays(fogIndex) : undefined}
+        fogDates={fogInPreset ? fogDates : undefined}
         snowDates={snowInPreset && snowIndex ? snowIndex.days.map((d) => d.day) : undefined}
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}

@@ -11,8 +11,18 @@ const EDGE_CELLS = 8 // the fog fades out over this many cells at the grid's edg
 /** The hour (Swiss time) that stands for a day */
 export const FOG_HOUR = 10
 
-const swissDate = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
-const swissHour = (iso: string) => Number(new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hour12: false }))
+// An hour's Swiss date and hour, worked out once per forecast hour: toLocaleString with a time zone makes a new
+// formatter each call, and fogHour runs on each render of the app, over every hour of the forecast
+const DATE = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' })
+const HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hour12: false })
+const swiss = new Map<string, { date: string; hour: number }>()
+const inSwitzerland = (iso: string) => {
+  let s = swiss.get(iso)
+  if (!s) swiss.set(iso, (s = { date: DATE.format(new Date(iso)), hour: Number(HOUR.format(new Date(iso))) }))
+  return s
+}
+const swissDate = (iso: string) => inSwitzerland(iso).date
+const swissHour = (iso: string) => inSwitzerland(iso).hour
 
 /** The fog forecast's index; null when the bundle has none (or it can't be read) */
 export const fetchFogIndex = () => getOptionalJson<FogIndex>('fog/index.json')
