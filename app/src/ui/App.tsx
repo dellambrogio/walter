@@ -953,12 +953,10 @@ function App() {
     return () => controller.abort()
   }, [ends, autoName])
   const draftName = (draft?.name ?? (ends && autoName?.key === ends ? autoName.name : null) ?? '').trim()
-  const [bearing, setBearing] = useState(0)
   const [credits, setCredits] = useState<string[]>([])
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
     setMapInstance(m)
-    m.on('rotate', () => setBearing(m.getBearing()))
     // The data credits of the sources that visible layers draw, for the About dialog: once per burst of style and
     // source events (a tile load fires one), without getStyle(), which copies the whole style
     const text = new Map<string, string>()
@@ -1289,7 +1287,7 @@ function App() {
         <MapControls
           terrain={layers.terrain}
           onTerrain={(terrain) => changeLayers({ ...layers, terrain })}
-          bearing={bearing}
+          map={mapInstance}
           onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })}
           onZoom={zoom}
         />

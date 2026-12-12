@@ -66,7 +66,11 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     attribution: '© FEDRO / SchweizMobil',
   })
   const line = { type: 'line' as const, source: SOURCE, 'source-layer': SOURCE_LAYER }
-  const round = { ...ROUND, 'line-sort-key': sortKey }
+  // Round joins only from zoom 10: below it the view holds the whole network (~300 000 points), and a round join's
+  // triangle fan at each one made the GPU the limit (24 fps panning at zoom 7, 60 with miter); at that width no one
+  // sees the difference
+  const joins: ExpressionSpecification = ['step', ['zoom'], 'miter', 10, 'round']
+  const round = { ...ROUND, 'line-join': joins, 'line-sort-key': sortKey }
   const layers: maplibregl.AddLayerObject[] = [
     // Whole route of the selected stage, as a soft halo
     {

@@ -1,13 +1,25 @@
+import { useEffect, useState } from 'react'
+import type * as maplibregl from 'maplibre-gl'
+
 type Props = {
   terrain: boolean
   onTerrain: (terrain: boolean) => void
-  bearing: number // map rotation in degrees, for the compass
+  map: maplibregl.Map | null // its rotation turns the compass
   onNorth: () => void
   onZoom: (delta: 1 | -1) => void
 }
 
 /** Map navigation, just buttons, top to bottom: compass, 2D/3D, zoom in, zoom out. */
-export function MapControls({ terrain, onTerrain, bearing, onNorth, onZoom }: Props) {
+export function MapControls({ terrain, onTerrain, map, onNorth, onZoom }: Props) {
+  // the bearing here, not in App: a rotation re-renders only these buttons, not the whole app, each frame
+  const [bearing, setBearing] = useState(0)
+  useEffect(() => {
+    if (!map) return
+    const follow = () => setBearing(map.getBearing())
+    follow()
+    map.on('rotate', follow)
+    return () => void map.off('rotate', follow)
+  }, [map])
   return (
     <div className="map-controls" role="toolbar" aria-label="Map navigation">
       <button className="compass" aria-label="Reset rotation" title="North up, no tilt" onClick={onNorth}>
