@@ -5,7 +5,7 @@ import { useScrollFade } from '../shared/useScrollFade'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { formatHours } from '../shared/format'
 import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
-import { Chip, ChipIcon, GradeField, RangeField, SortIcon, type IconId } from './chips'
+import { ChipIcon, GradeField, RangeField, SortIcon, type IconId } from './chips'
 import { rangeText } from './filters'
 import {
   DEFAULT_TRAIL_FILTERS,
@@ -185,10 +185,10 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
             )}
           </div>
         )}
-        <Chip pressed={filters.lit} onClick={() => set('lit', !filters.lit)} title="Only the trails lit in the evening">
+        <button className="filter-chip" aria-pressed={filters.lit} onClick={() => set('lit', !filters.lit)} title="Only the trails lit in the evening">
           <ChipIcon id="lit" />
           Lit
-        </Chip>
+        </button>
         {active && (
           <button className="filter-clear" onClick={clear}>
             Clear
