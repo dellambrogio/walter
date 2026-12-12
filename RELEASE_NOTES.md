@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.4 (12 Dec 2026)
 
 - **Portal: the view from any point, in a panel:** open the dock's App menu and pick **Portal**, then click the map.
   A panel opens onto the view from there at eye level, the aerial photos on the 3D mountains with the map's layers as
