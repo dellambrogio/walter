@@ -13,6 +13,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   type), the map in view above it; drag it up for more, down to put it away.
 - **One row of buttons on a phone:** the preset switch, a stage's buttons (or the drawing tools, no longer the whole
   width) and the compass and 3D, side by side above the dock; the scale bar rides above the open card.
+- **Buttons a finger wide on a phone:** the dock shows as many groups as fit with each icon easy to tap (6 on most
+  phones, more on a wider screen); the ones that don't fit are in one Layers popover at its end, each under its
+  name. The search box, the filter chips, the preset switch, the compass
+  and 3D are bigger on a touch screen too.
 - **Filter chips that show there's more:** on a phone the chips' row fades at the edge while more chips are beyond it.
 - **The welcome fits a phone:** its middle scrolls, the title and Skip / Done stay in view, in landscape too.
 - **The screen stays on:** on a phone, it doesn't go off while a stage, a trail or a saved hike is open, to follow it

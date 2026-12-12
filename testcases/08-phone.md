@@ -56,6 +56,20 @@ closes the stage, the sheet with it. With reduced motion the heights change with
 
 **Expected:** popovers are centred on the dock and stay on screen; no stuck name tips after a tap.
 
+### PH-20 Tap targets of 44 px
+Needs: a phone, or device mode at 360 × 740 with touch.
+1. Open the site in Hiking; tap the dock's Layers icon (before the app menu); scroll its popover; tap a tile in it.
+2. Switch to Cross-country skiing and look at the dock again; then try a wider phone (414 px).
+
+**Expected:** at 360 px the dock holds 6 group icons (the hiking day, the base map, Hiking Switzerland Mobility,
+Hiking trails, My Hikes, then Layers) and the app menu, each icon at least 44 px wide, none cut off; a wider screen
+shows more groups and fewer in Layers (7 icons with Layers at 414 px), a custom preset with few groups no Layers at all.
+Layers opens as wide as the dock, the groups that didn't fit each under its name, their tiles wrapping, scrolling if
+taller than the screen; a tile turns its layer on, Layers then shows a dot and names it. The search box and the chips are 44 px tall,
+a chip's popover opens just under the chips; the preset switch, the compass and 3D are 44 px round, side by side in
+one row above the dock (with a stage open, the mini dock between them, nothing overlapping). On a computer the dock
+has all its groups as before.
+
 ### PH-08 Share sheet
 1. In a stage, tap the share icon; in a saved hike, tap **Share**.
 

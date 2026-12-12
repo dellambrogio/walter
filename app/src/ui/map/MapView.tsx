@@ -651,7 +651,7 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (!map || !focus) return
     // Leave room for the details panel: right on desktop; on a phone it's a bottom sheet opened as its summary card
-    // (.panel.sheet in App.css), so below the search box and filter chips (~140 px), above the card, the mini dock
+    // (.panel.sheet in App.css), so below the search box and filter chips (~150 px, more on a touch screen's 44 px ones), above the card, the mini dock
     // and the dock, clear of the map's buttons on the right
     const wide = window.innerWidth > 720
     const h = window.innerHeight
@@ -659,7 +659,7 @@ export function MapView(props: Props) {
     const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
     const padding = wide
       ? { top: 60, bottom: 60, left: 60, right: h <= 500 ? 440 : 380 } // landscape phone: the panel sits left of the navigation buttons
-      : { top: Math.min(150, h * 0.18), bottom: Math.min(h * 0.45, px('--mode-bar-top', 76) + 8 + px('--sheet-peek', 72) + 16), left: 30, right: 64 }
+      : { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom: Math.min(h * 0.45, px('--mode-bar-top', 76) + 8 + px('--sheet-peek', 72) + 16), left: 30, right: 64 }
     map.fitBounds(focus, { padding, maxZoom: 14, duration: 800 })
   }, [focus])
 

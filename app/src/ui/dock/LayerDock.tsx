@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
-import { stackIcon, stackLabel, type Capability, type DockStack, type Preset, type OverlayCapability } from '../presets/presets'
+import { isFixed, stackIcon, stackLabel, type Capability, type DockStack, type Preset, type OverlayCapability } from '../presets/presets'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
 import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PresetsIcon } from './icons'
@@ -41,17 +41,51 @@ const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 const MENU = ' menu' // the app menu: Presets, Settings and About, after the separator (a space: never a folder's id)
+const LAYERS = ' layers' // on a phone, the folders that don't fit, in one popover
+
+// onNames: what is on in a folder of tiles, for the Layers icon's name on a phone
+type StackParts = { id: string; label: string; icon: ReactNode; name: string; title: string; on: boolean; dot: boolean; body: ReactNode; onNames?: string[] }
+
+const NARROW = '(max-width: 720px)' // App.css's phone layout: the dock as wide as the screen
+const TAP = 44 // a finger's width (App.css's narrow .dock-item min-width)
+const GAP = 2 // between the icons there
+const SEPARATOR = 5 // the line before the app menu there
+
+/** How many folder icons fit in the dock at a finger's width each, beside the app menu, while it spans a phone's
+ *  width; Infinity on a wider screen, where the dock is as wide as its icons. */
+function useFolderSlots(ref: RefObject<HTMLDivElement | null>): number {
+  const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia(NARROW).matches)
+  const [width, setWidth] = useState(() => (typeof innerWidth === 'number' ? innerWidth - 32 : 0)) // the dock's inside, until measured
+  useEffect(() => {
+    const mq = matchMedia(NARROW)
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    if (!narrow || !el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [narrow, ref])
+  if (!narrow) return Infinity
+  const icons = Math.floor((width - SEPARATOR) / (TAP + GAP)) // n icons and the separator, a gap after each icon
+  return Math.max(3, icons - 1) // the app menu is one; never fewer than the day, the base map and Layers
+}
 
 /**
  * The map's layers as a dock, centred at the bottom: one row of colourful icons, a dot under each one that is on.
  * The preset lays it out: which stacks, in which order, each opening a popover of its tiles above it. The preset
  * switcher is its own button (PresetSwitch); last, after the separator, the app menu of the rarely used Presets, Settings
- * and About.
+ * and About. On a phone, so each icon is a finger wide, the folders that don't fit (the last ones; never the hiking day
+ * or the base map) are sections of one Layers popover, the last icon.
  */
 export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, fogHours, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
+  const slots = useFolderSlots(ref)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
   const relief = value.overlays.includes(RELIEF)
 
@@ -79,35 +113,23 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
     </TileButton>
   )
 
-  // One stack of the layout: its icon, and its popover while open
-  const renderStack = (folder: DockStack) => {
+  // One stack of the layout: its icon's name and state, and its popover's title and body
+  const stackParts = (folder: DockStack): StackParts | null => {
     const { stack: id, items } = folder
     const label = stackLabel(folder)
     const icon = <FolderIconView icon={stackIcon(folder)} day={wxDay} />
-    let item: ReactNode
-    let body: ReactNode
-    let title = label
     if (id === 'day') {
-      title = wxDay ? `${label} · ${longDay(wxDay)}` : label
-      item = (
-        <DockItem label={wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day'} on={!!wxDay} expanded={open === id} onClick={stack(id)}>
-          {icon}
-        </DockItem>
-      )
-      body = (
+      const body = (
         <div className="day-pick">
           <MonthCalendar value={wxDay} marked={weatherDates ?? []} fog={fogDates} snow={snowDates} onChange={(d) => { onWxDay(d); setOpen(null) }} />
           <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} fogHours={fogHours} />
         </div>
       )
-    } else if (id === 'base') {
+      return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day', title: wxDay ? `${label} · ${longDay(wxDay)}` : label, on: !!wxDay, dot: true, body }
+    }
+    if (id === 'base') {
       const withRelief = items.includes(RELIEF as Capability)
-      item = (
-        <DockItem label={`${label}: ${base.label}${withRelief && relief ? ' + relief' : ''}`} on expanded={open === id} onClick={stack(id)}>
-          {icon}
-        </DockItem>
-      )
-      body = (
+      const body = (
         <>
           <div className="tiles" role="radiogroup" aria-label={label}>
             {BASE_MAPS.map((b) => (
@@ -125,63 +147,92 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
           )}
         </>
       )
-    } else {
-      const shown = LEVELS.filter((l) => items.includes(l.id))
-      const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'look-at' ? !!onLookAt : c === 'my-hikes' ? FEATURES.myHikes : true))
-      if (!tiles.length) return null
-      const onNames = [
-        ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
-        ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
-      ]
-      // Like any folder, faded with nothing on; the one with Draw or Look at (wherever the layout puts them) is on
-      // while drawing or looking
-      const busy = (tiles.includes('draw') && drawing) || (tiles.includes('look-at') && looking)
-      item = (
-        <DockItem label={busy ? `${label}: ${drawing ? 'drawing' : 'looking'}` : onNames.length ? `${label}: ${onNames.join(', ')}` : label}
-          on={busy || onNames.length > 0} dot={busy || onNames.length > 0} expanded={open === id} onClick={stack(id)}>
-          {icon}
-        </DockItem>
-      )
-      body = (
-        <div className="tiles">
-          {tiles.map((c) => {
-            const level = shown.find((l) => l.id === c)
-            if (level)
-              return (
-                <TileButton key={c} checked={levels.includes(level.id)} label={level.short ?? level.label} onClick={() => onLevels(toggle(levels, level.id))}>
-                  <span className="tile tile-line">
-                    <LevelLine color={level.color} dashed={level.dashed} />
-                  </span>
-                </TileButton>
-              )
-            if (c === 'draw')
-              return (
-                <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} disabled={drawOff} onClick={() => { onDraw?.(); setOpen(null) }}>
-                  <span className="tile tile-icon"><DrawIcon /></span>
-                </TileButton>
-              )
-            if (c === 'look-at')
-              return (
-                <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} disabled={lookAtOff} onClick={() => { onLookAt?.(); setOpen(null) }}>
-                  <span className="tile tile-icon"><EyeIcon /></span>
-                </TileButton>
-              )
-            return isOverlay(c) ? overlayTile(c) : null
-          })}
-        </div>
-      )
+      return { id, label, icon, name: `${label}: ${base.label}${withRelief && relief ? ' + relief' : ''}`, title: label, on: true, dot: true, body }
     }
-    return (
-      <div className="dock-stack" key={id}>
-        {item}
-        {open === id && <Popover title={title}>{body}</Popover>}
+    const shown = LEVELS.filter((l) => items.includes(l.id))
+    const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'look-at' ? !!onLookAt : c === 'my-hikes' ? FEATURES.myHikes : true))
+    if (!tiles.length) return null
+    const onNames = [
+      ...shown.filter((l) => levels.includes(l.id)).map((l) => l.short ?? l.label),
+      ...tiles.filter((c) => isOverlay(c) && value.overlays.includes(c)).map((c) => OVERLAY_TILES[c as Exclude<OverlayCapability, 'relief'>].label),
+    ]
+    // Like any folder, faded with nothing on; the one with Draw or Look at (wherever the layout puts them) is on
+    // while drawing or looking
+    const busy = (tiles.includes('draw') && drawing) || (tiles.includes('look-at') && looking)
+    const name = busy ? `${label}: ${drawing ? 'drawing' : 'looking'}` : onNames.length ? `${label}: ${onNames.join(', ')}` : label
+    const body = (
+      <div className="tiles">
+        {tiles.map((c) => {
+          const level = shown.find((l) => l.id === c)
+          if (level)
+            return (
+              <TileButton key={c} checked={levels.includes(level.id)} label={level.short ?? level.label} onClick={() => onLevels(toggle(levels, level.id))}>
+                <span className="tile tile-line">
+                  <LevelLine color={level.color} dashed={level.dashed} />
+                </span>
+              </TileButton>
+            )
+          if (c === 'draw')
+            return (
+              <TileButton key={c} label={drawing ? 'Stop drawing' : 'Draw new hike'} disabled={drawOff} onClick={() => { onDraw?.(); setOpen(null) }}>
+                <span className="tile tile-icon"><DrawIcon /></span>
+              </TileButton>
+            )
+          if (c === 'look-at')
+            return (
+              <TileButton key={c} label={looking ? 'Stop looking' : 'Look at'} disabled={lookAtOff} onClick={() => { onLookAt?.(); setOpen(null) }}>
+                <span className="tile tile-icon"><EyeIcon /></span>
+              </TileButton>
+            )
+          return isOverlay(c) ? overlayTile(c) : null
+        })}
       </div>
     )
+    return { id, label, icon, name, title: label, on: busy || onNames.length > 0, dot: busy || onNames.length > 0, body, onNames: busy ? [label] : onNames }
   }
+
+  const renderStack = ({ id, icon, name, title, on, dot, body }: StackParts) => (
+    <div className="dock-stack" key={id}>
+      <DockItem label={name} on={on} dot={dot} expanded={open === id} onClick={stack(id)}>
+        {icon}
+      </DockItem>
+      {open === id && <Popover title={title}>{body}</Popover>}
+    </div>
+  )
+
+  // On a phone the dock holds only the icons that fit at a finger's width (44 px): with too many folders, the hiking
+  // day, the base map and the first others keep their icons, one slot left for Layers, which holds the rest
+  const parts = preset.dock.map(stackParts).filter((p): p is StackParts => p !== null)
+  let kept = parts
+  let grouped: StackParts[] = []
+  if (parts.length > slots) {
+    let room = slots - 1 - parts.filter((p) => isFixed(p.id)).length
+    const keep = new Set(parts.filter((p) => isFixed(p.id) || room-- > 0))
+    kept = parts.filter((p) => keep.has(p))
+    grouped = parts.filter((p) => !keep.has(p))
+  }
+  const groupOn = grouped.flatMap((p) => p.onNames ?? [])
+  const layers: StackParts | null = grouped.length
+    ? {
+        id: LAYERS, label: 'Layers', icon: <FolderIconView icon="services" />, title: 'Layers',
+        name: groupOn.length ? `Layers: ${groupOn.join(', ')}` : 'Layers', on: groupOn.length > 0, dot: groupOn.length > 0,
+        body: (
+          <div className="dock-sections">
+            {grouped.map((p) => (
+              <section key={p.id}>
+                <h5>{p.label}</h5>
+                {p.body}
+              </section>
+            ))}
+          </div>
+        ),
+      }
+    : null
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Map layers" style={{ '--dock-icon': `${size}px` } as CSSProperties}>
-      {preset.dock.map(renderStack)}
+      {kept.map(renderStack)}
+      {layers && renderStack(layers)}
 
       <DockSeparator size={size} onSize={setSize} />
       <div className="dock-stack">

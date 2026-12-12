@@ -5,7 +5,12 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
+  /* The round map buttons (compass, 2D/3D, the preset switch) and the search box and filter chips: on a touch screen a
+     finger's 44 px (Apple's and Google's minimum tap target), else smaller */
+  --btn: 40px;
+  --bar-h: 32px;
 }
+@media (pointer: coarse) { :root { --btn: 44px; --bar-h: 44px; } }
 .map { position: absolute; inset: 0; z-index: 0; } /* its own stacking context: markers and tooltips stay under the panels and docks */
 .sun-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; transition: background 0.2s, opacity 0.2s; } /* the light of the picked time, over the map (layers/sunLight.ts) */
 .muted { color: var(--muted); }
@@ -32,7 +37,7 @@ a { color: inherit; }
   position: absolute;
   top: calc(12px + var(--safe-t));
   left: calc(12px + var(--safe-l));
-  bottom: calc(12px + 40px + 10px + var(--safe-b)); /* stops above the preset switcher */
+  bottom: calc(12px + var(--btn) + 10px + var(--safe-b)); /* stops above the preset switcher */
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -62,7 +67,7 @@ a { color: inherit; }
 .sidebar-cards .results-head .in-view, .sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
 .sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
-.search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: 32px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
+.search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:focus-within { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* Walter, merged with the menu button: toggles the results; a divider separates it from the search text */
 .brand-toggle { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
@@ -71,7 +76,7 @@ a { color: inherit; }
 /* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
 .filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 36px - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chip-wrap { position: relative; }
-.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h); padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
 .filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
 .filter-chip[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, #000); }
 .filter-clear:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
@@ -80,7 +85,7 @@ a { color: inherit; }
 .filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
-.filter-clear { height: 32px; padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
+.filter-clear { height: var(--bar-h); padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 /* Phone, landscape phone and narrow window (too little room for the chips beside the search box): one row of
@@ -89,7 +94,7 @@ a { color: inherit; }
 @media (max-width: 1100px), (max-height: 500px) {
   .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
   .filter-row::-webkit-scrollbar { display: none; }
-  .filter-popover { position: fixed; top: calc(92px + var(--safe-t)); left: calc(12px + var(--safe-l)); width: min(380px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
+  .filter-popover { position: fixed; top: calc(28px + 2 * var(--bar-h) + var(--safe-t)); /* below the search box and the chips */ left: calc(12px + var(--safe-l)); width: min(380px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
 }
 /* Narrow window, but no phone: room beside the search column, so the chips wrap over it instead of scrolling
    (clear of the route panel on the right); each popover opens under its own chip again */
@@ -440,7 +445,7 @@ span.stop-button { padding-left: 0; }
 /* Preset switcher, bottom left (under the search drawer when it's open): a round button in the preset's colour that
    pops the presets up above it */
 .preset-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
-.preset-button { box-sizing: border-box; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
+.preset-button { box-sizing: border-box; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
 .preset-button:hover { transform: scale(1.08); }
 .preset-button.summer, .preset-dot.summer { background: #f0a81e; }
 .preset-button.winter, .preset-dot.winter { background: #3d8fd6; }
@@ -505,6 +510,9 @@ span.stop-button { padding-left: 0; }
 .dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-popover h4 { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); white-space: nowrap; }
 .dock-popover-body { display: flex; gap: 8px; }
+.dock-sections { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dock-sections h5 { margin: 0 0 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-2); }
+.dock-sections .tiles { flex-wrap: wrap; }
 .dock-popover-body .tiles + .tiles { padding-left: 8px; border-left: 1px solid var(--border); }
 .month-cal { width: 232px; }
 .month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-md); }
@@ -571,7 +579,7 @@ span.stop-button { padding-left: 0; }
 .tile-day.off { color: var(--muted); background: var(--hover); }
 /* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */
 .map-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.map-controls button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
+.map-controls button { width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
 .map-controls button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); } /* the hover tint is see-through: keep the panel under it */
 .map-controls .zoom button { background: none; }
 .map-controls .zoom button:hover { background: var(--hover); }
@@ -587,7 +595,7 @@ span.stop-button { padding-left: 0; }
 /* Landscape phone: too short to stop above the docks. The panel takes the full height beside the navigation
    buttons, and the layer dock steps aside while it is open */
 @media (min-width: 721px) and (max-height: 500px) {
-  .panel { right: calc(64px + var(--safe-r)); max-height: calc(100% - 24px - var(--safe-t) - var(--safe-b)); }
+  .panel { right: calc(24px + var(--btn) + var(--safe-r)); max-height: calc(100% - 24px - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
   body:has(.panel) .maplibregl-ctrl-bottom-right { display: none; }
 }
@@ -595,6 +603,7 @@ span.stop-button { padding-left: 0; }
   .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
   .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
+  .dock-popover:has(.dock-sections) { width: 100%; max-height: calc(100dvh - 200px - var(--safe-t) - var(--safe-b)); overflow-y: auto; } /* Layers: the dock's width, its sections' tiles wrapping, scrolling if taller */
   .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* the dock is as wide as the screen: above its right end */
   /* the dock takes the full width: navigation and the scale bar ride above it */
   /* the preset switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
@@ -607,7 +616,7 @@ span.stop-button { padding-left: 0; }
   .dock-separator { width: 5px; cursor: default; pointer-events: none; } /* no resizing: the dock already fits the width */
   .dock-separator::before { left: 2px; }
   .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
-  .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 0; max-width: 44px; width: auto; } /* share the dock's width: fits any phone */
+  .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 44px; max-width: 64px; width: auto; } /* share the dock's width, a finger wide at least: the folders that don't fit are in Layers (LayerDock) */
   .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
     .panel:not(.sheet) ~ .map-dock, .panel:not(.sheet) ~ .layer-dock, body:has(.panel:not(.sheet)) .preset-switch { display: none; } /* a webcam's or a place's sheet takes the full width (a detail sheet leaves the dock be) */
 }
@@ -777,7 +786,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .station-hint button { font: inherit; font-size: var(--fs-md); font-weight: 600; padding: 6px 12px; border: none; border-radius: 6px; background: var(--blue); color: #fff; cursor: pointer; }
 .station-hint button:hover { filter: brightness(1.15); }
 /* Scale bar bottom right, just left of the navigation buttons */
-.maplibregl-ctrl-bottom-right { right: calc(60px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); }
+.maplibregl-ctrl-bottom-right { right: calc(20px + var(--btn) + var(--safe-r)); bottom: calc(12px + var(--safe-b)); }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
 @media (max-width: 720px) {
   .maplibregl-ctrl-bottom-right { right: var(--scale-r); bottom: var(--float-b); }
@@ -930,7 +939,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 @media (max-width: 720px) {
   /* Edit's bar and the mini dock as wide as their buttons, between the preset switch on the left and the map's
      buttons on the right (--row-l, --row-r); Preview's the whole width (its scrubber) */
-  :root { --row-l: calc(60px + var(--safe-l)); --row-r: calc(108px + var(--safe-r)); }
+  :root { --row-l: calc(20px + var(--btn) + var(--safe-l)); --row-r: calc(28px + 2 * var(--btn) + var(--safe-r)); }
   .mode-bar { left: var(--row-l); right: var(--row-r); width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   .mode-bar.mode-preview { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); width: auto; margin: 0; }
   .mode-edit { gap: 4px; padding-left: 10px; }
@@ -986,13 +995,13 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   /* --row-b: the bottom of the preset switch and the map's buttons (40 px tall): above the dock, or centred on the
      mini dock or Edit's bar beside them, or above Preview's; --scale-r: the scale bar beside the map's buttons, or
      on the right above a sheet */
-  :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(72px + var(--safe-b)); --scale-r: calc(108px + var(--safe-r)); }
-  :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); --row-b: calc(var(--mode-bar-top, 124px) - var(--mode-bar-h, 52px) / 2 - 20px); }
+  :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(72px + var(--safe-b)); --scale-r: calc(28px + 2 * var(--btn) + var(--safe-r)); }
+  :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); --row-b: calc(var(--mode-bar-top, 124px) - var(--mode-bar-h, 52px) / 2 - var(--btn) / 2); }
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); --scale-r: calc(12px + var(--safe-r)); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); --scale-r: calc(12px + var(--safe-r)); }
   /* no mini dock to sit beside (a centre's sheet) or the results over their place: above the sheet */
-  :root:has(.panel.sheet):not(:has(.mode-bar)), :root:has(.sidebar-cards.sheet.shown) { --row-b: var(--float-b); --scale-r: calc(108px + var(--safe-r)); }
+  :root:has(.panel.sheet):not(:has(.mode-bar)), :root:has(.sidebar-cards.sheet.shown) { --row-b: var(--float-b); --scale-r: calc(28px + 2 * var(--btn) + var(--safe-r)); }
   .panel.sheet {
     top: auto;
     left: calc(8px + var(--safe-l));
@@ -1049,7 +1058,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .sidebar > .sidebar-cards.sheet.shown { transform: none; }
   .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
   .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }
-  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 108px - var(--safe-t)); max-height: none; }
+  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 44px - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the chips */
   .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
   .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
   .sidebar-cards .results { flex: 1 1 auto; }
