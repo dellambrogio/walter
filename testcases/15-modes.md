@@ -36,7 +36,9 @@ hike, a yellow lunch), ×. The train part takes about 1 min 36 s (a lift about 2
 and above the train, tilted far over, the train the Animation layer's 3D model (head and a car) running on the line
 ahead of it in the lower part of the view, turning with the bends; the hike about a minute, the bar counting "Hike, 1.5 km of
 15.6". At lunch the marker stops for a moment. The map's light follows the clock: dim and warm early, the
-mountains' shadows moving through the day. Clicking the map opens nothing; Draw and Look at are greyed out.
+mountains' shadows moving through the day; at each change of light (every 5 minutes of the clock) the marker and the
+clock wait, a moment at most, until the map has drawn it (with the network slowed in DevTools the waits grow,
+up to 4 s each, and the shadows never lag behind the clock). Clicking the map opens nothing; Draw and Look at are greyed out.
 
 ### MD-04 Play, pause, speed, scrub
 1. In a stage's preview, press Pause; drag the scrubber back to the train, then forward to the afternoon.
@@ -49,11 +51,13 @@ map can be dragged only while paused. The light slider jumps the preview to that
 the day it stops; Play starts again from the beginning.
 
 ### MD-05 Leaving Preview puts the map back
-1. Note the map's view, light time and 2D/3D. Open a stage's preview, let it play.
+1. Settings → **Animation: On**; the stage's trains, buses and hikers move along its route. Note the map's view,
+   light time and 2D/3D. Open a stage's preview, let it play.
 2. Leave with ×. Again, leave with **Escape**. Again, leave with the browser's **Back**.
 
 **Expected:** each time the bar goes, the stage's panel is still open, and the map is where it was, in 2D or 3D as
-it was, with the light as it was (no warm tint if there was none). After leaving by × or Escape, one Back closes the
+it was, with the light as it was (no warm tint if there was none), and the Animation's vehicles moving again; while
+previewing they're gone (only the preview's marker or vehicle moves), Settings still saying Animation On. After leaving by × or Escape, one Back closes the
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike

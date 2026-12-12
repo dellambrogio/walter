@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import * as maplibregl from 'maplibre-gl'
+import { useEffect, useRef, useState } from 'react'
 import { fogLegend, fogSource, windLegend, windSource, type FogHour, type FogIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
 import { FOG_RGBA, OVERCAST_ALPHA, OVERCAST_LIGHT, OVERCAST_SHADE } from '../../layers/fog'
 import { DECK_COLOR, SEA_COLOR } from '../../layers/fogSea'
@@ -13,6 +14,17 @@ const OVERCAST_3D = rgb(DECK_COLOR)
 
 const Swatch = ({ background }: { background: string }) => <span className="legend-swatch" style={{ background }} aria-hidden="true" />
 
+/** The map's scale bar (MapLibre's, kept up to date as the map moves), in the legend rather than on the map */
+function Scale({ map }: { map: maplibregl.Map }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const control = new maplibregl.ScaleControl({ maxWidth: 140 })
+    box.current?.appendChild(control.onAdd(map))
+    return () => control.onRemove()
+  }, [map])
+  return <div ref={box} className="legend-scale" />
+}
+
 export type LegendFog = { index: FogIndex | null; day: string; hour: FogHour | null }
 export type LegendWind = { index: WindIndex | null; day: string; hour: WindHour | null }
 
@@ -20,13 +32,13 @@ export type LegendWind = { index: WindIndex | null; day: string; hour: WindHour 
 let chosen = false
 
 /**
- * The map's legend while a weather layer is on (Fog, Wind): a drawer, the whole height of the screen, sliding in from
- * its right edge; closed, only its handle ("Legend", written down it) shows, on the edge halfway down. In it a section
- * per layer with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
+ * The map's legend: a drawer, the whole height of the screen, sliding in from
+ * its right edge; closed, only its handle ("Legend", written down it) shows, on the edge halfway down. In it the map's scale, and a section
+ * per weather layer that's on (Fog, Wind) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
  * the sources and runs. It opens by itself when a layer has no forecast for the day: an empty map would look broken.
  */
-export function MapLegend({ fog, wind, terrain }: { fog: LegendFog | null; wind: LegendWind | null; terrain: boolean }) {
+export function MapLegend({ map, fog, wind, terrain }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; terrain: boolean }) {
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const missing = [fogRow, windRow].some((row) => row && !row.when) ? `${fog?.day}|${wind?.day}` : null
@@ -53,7 +65,7 @@ export function MapLegend({ fog, wind, terrain }: { fog: LegendFog | null; wind:
           <span className="legend-title">Legend</span>
           <button type="button" className="close" aria-label="Close the legend" onClick={() => toggle(false)}>×</button>
         </figcaption>
-        <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>
+        {(fog || wind) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
         {fogRow && (
           <dl className="legend-section">
             <dt>Fog</dt>
@@ -78,10 +90,16 @@ export function MapLegend({ fog, wind, terrain }: { fog: LegendFog | null; wind:
               : <dd className="legend-message">{windRow.message && windRow.message[0].toUpperCase() + windRow.message.slice(1)}</dd>}
           </dl>
         )}
-        <div className="legend-sources">
+        {map && (
+          <dl className="legend-section">
+            <dt>Scale</dt>
+            <dd><Scale map={map} /></dd>
+          </dl>
+        )}
+        {(fog || wind) && <div className="legend-sources">
           {fog && <p>{fog.index ? fogSource(fog.index) : 'Fog: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
           {wind && <p>{wind.index ? windSource(wind.index) : 'Wind: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
-        </div>
+        </div>}
       </figure>
     </aside>
   )

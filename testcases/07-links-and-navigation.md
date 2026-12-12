@@ -41,8 +41,8 @@ Filters changed while the panel was open are kept after Back.
 1. Click + and − (bottom right).
 2. Switch to 3D, turn the map (right-drag or Ctrl+drag), click the compass.
 
-**Expected:** zoom steps; 3D tilts the terrain; the compass turns back north and flat. The scale bar sits bottom
-right, clear of the dock.
+**Expected:** zoom steps; 3D tilts the terrain; the compass turns back north and flat. No scale bar on the map: the
+legend (handle on the right edge) shows it under **Scale**, following the zoom.
 
 ### LN-08 The Transport filter in a link (regression)
 **Needs:** a local build with the personal bundle (travel times) and a start station.

@@ -95,7 +95,15 @@ type Animator = {
 const animators = new WeakMap<maplibregl.Map, Animator>()
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-const canAnimate = () => loadAnimation() && !reducedMotion()
+let paused = false // a route's Preview is playing its own day: the Animation setting's vehicles stand down meanwhile
+const canAnimate = () => loadAnimation() && !reducedMotion() && !paused
+
+/** While a route's Preview is open, no Animation (its vehicles gone, the static lift cabins back); then as the setting says */
+export function pauseAnimation(map: maplibregl.Map, on: boolean) {
+  paused = on
+  const anim = animators.get(map)
+  if (anim) sync(map, anim)
+}
 const is3dView = (map: maplibregl.Map) => !!map.getTerrain() || map.getPitch() > 5
 
 function uprightLayer(source: string, id: string, filter: maplibregl.FilterSpecification): maplibregl.AddLayerObject {

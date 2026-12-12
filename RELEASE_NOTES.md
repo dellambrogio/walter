@@ -13,7 +13,11 @@ About; a new version that changes what this browser keeps also brings a store mi
   Under it the hours are one strip coloured like the day's light, the hour picked ringed, the sunrise and sunset
   above it, the hours' numbers under it, then Play, the hour picked and Daylight (the fog forecast's hours are no
   longer marked: the map legend says which hour the fog is for). Play waits for the map to draw each hour (its
-  shadows, fog and wind) before going on to the next.
+  shadows, fog and wind) before going on to the next, and so does a route's Preview at each change of its light.
+- **The scale in the legend:** the map's scale bar (e.g. "20 km") moved from the map's corner into the legend, under
+  Scale. The legend (its handle on the right edge) is now always there, with only the scale when Fog and Wind are off.
+- **Preview without the Animation's vehicles:** with Animation on in Settings, a route's Preview hides the trains,
+  buses and hikers moving along the route while it plays its own, and they come back when you leave it.
 - **Fog, wind and snow depth for 5 days:** the hiking day can be up to four days ahead with the sea of fog, the
   gusts and the model's snow depth on the map (they stopped at tomorrow). Today and tomorrow are from MeteoSwiss's
   ~1 km model as before; the 3 days after from its ~2 km one, a little blockier, and the legend says so. The

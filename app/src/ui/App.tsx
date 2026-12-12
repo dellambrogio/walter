@@ -449,7 +449,7 @@ function App() {
     [preview, openPlan, filters.wxDay, origin?.name],
   )
   // The light follows Preview's clock; the time picked before comes back after
-  const player = usePreview(mapInstance, timeline, previewing, setLightTime, !!preview?.skis)
+  const player = usePreview(mapInstance, timeline, previewing, setLightTime, !!preview?.skis, lightRendered)
   const canPreview = FEATURES.preview && allowed.preview
   const startPreview = (route: PreviewRoute | null) => {
     if (!route) return
@@ -975,8 +975,9 @@ function App() {
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
       />
-      {((showFog && fogIndex !== undefined) || (showWind && wind.index !== undefined)) && !looking && (
+      {!looking && (
         <MapLegend
+          map={mapInstance}
           fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
           wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
           terrain={mapLayers.terrain}

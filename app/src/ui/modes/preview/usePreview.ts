@@ -1,14 +1,17 @@
 // Preview's player (spec R10–R13, R16): owns the map while a preview is open, like Look at (ui/lookat/useLookAt):
-// the camera follows the marker along the timeline, the map's gestures are off while playing, and leaving puts
-// back the camera and the gestures in one place (the session's cleanup).
+// the camera follows the marker along the timeline, the map's gestures are off while playing, the Animation
+// setting's vehicles stand down, and leaving puts back the camera, the gestures and the Animation in one place (the
+// session's cleanup).
 //
 // The play time moves every frame, so it lives outside React: the map is moved directly, the bar reads it from
 // this player's own little store (useSyncExternalStore), and App hears only the clock's minute, a few times a
-// second at most (the light and shadows aren't cheap).
+// second at most (the light and shadows aren't cheap). At each of those steps the clock holds until the map has
+// drawn the new light (`rendered`), as the dock's Play does, then goes on.
 
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef } from 'react'
 import { has3dVehicle, previewIcon, removePreviewMarker, setPreviewMarker, setPreviewVehicle } from '../../../layers/previewMarker'
+import { pauseAnimation } from '../../../layers/trip'
 import { aheadPoint, bearingDeg, poseFor, previewFlat, smoothBearing, targetBearing } from './camera'
 import { momentAt, type Moment, type Timeline } from './timeline'
 
@@ -36,16 +39,19 @@ type Saved = { camera: { center: maplibregl.LngLat; zoom: number; bearing: numbe
 
 /**
  * The player for `timeline` on `map` while `active`. `onMinute` hears the clock (rounded to MINUTE_STEP) for the
- * map's light. The play time is kept when the timeline changes (e.g. the connections' lines come in).
+ * map's light; while playing, the clock then holds until `rendered` resolves (the map has drawn that light). The
+ * play time is kept when the timeline changes (e.g. the connections' lines come in).
  */
-export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null, active: boolean, onMinute: (minute: number) => void, skis = false): Player {
+export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null, active: boolean, onMinute: (minute: number) => void, skis = false, rendered?: () => Promise<void>): Player {
   const tl = useRef(timeline)
   const onSkis = useRef(skis)
   const minuteCb = useRef(onMinute)
+  const renderedCb = useRef(rendered)
   useEffect(() => {
     tl.current = timeline
     minuteCb.current = onMinute
     onSkis.current = skis
+    renderedCb.current = rendered
   })
 
   const player = useMemo(() => {
@@ -84,11 +90,13 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
       gestures: Object.fromEntries(GESTURES.map((g) => [g, map[g].isEnabled()])) as Saved['gestures'],
     }
     map.stop()
+    pauseAnimation(map, true) // the preview's marker or vehicle is the only thing moving along the route
     player.set({ playMs: 0, playing: !reducedMotion(), speed: player.state().speed })
     return () => {
       player.reset()
       map.stop()
       removePreviewMarker(map)
+      pauseAnimation(map, false)
       for (const g of GESTURES) if (saved.gestures[g]) map[g].enable()
       map.jumpTo({ ...saved.camera, roll: 0 })
     }
@@ -106,6 +114,8 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
     let last = performance.now()
     let frame = 0
     let shownMs = -1
+    let held = 0 // while non-zero, the clock waits for the map to draw the light of this step (its number)
+    let steps = 0
 
     const place = (playMs: number, dt: number) => {
       const t = tl.current
@@ -137,6 +147,13 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
       if (minute !== lastMinute) {
         lastMinute = minute
         minuteCb.current(minute)
+        const wait = renderedCb.current
+        if (wait && player.state().playing) {
+          const step = (held = ++steps)
+          wait().then(() => {
+            if (held === step) held = 0
+          })
+        }
       }
       shownMs = playMs
       player.set({ moment: m, duration: t.duration })
@@ -154,6 +171,11 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
       const t = tl.current
       if (!s.playing || !t) {
         frame = 0
+        return
+      }
+      if (held) {
+        // the map is still drawing this step's light: the clock waits, the frames go on
+        frame = requestAnimationFrame(tick)
         return
       }
       const next = Math.min(t.duration, s.playMs + dt * s.speed)

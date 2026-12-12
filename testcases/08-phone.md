@@ -7,8 +7,8 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); the dock
 spans the width with all icons visible at 360 px; one row above the dock: the preset switch on the left, the compass and 3D
-side by side on the right, the scale bar beside them (with a stage open, the mini dock between them, the scale bar
-above its card); the page never
+side by side on the right (with a stage open, the mini dock between them); no scale bar on the map (it's in the
+legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
@@ -41,8 +41,7 @@ showing where its details should be. Run it on a phone, or device mode with touc
 **Expected:** the card opens the details to half the screen, the grip to the full height (just below the top),
 then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
 The details scroll inside the sheet, the grip and × stay at its top. The preset switch, the mini dock, the
-compass and 3D stay in their row under the sheet; the scale bar rides above the card and the half, hidden at the
-full height. A tap on the map lowers it to the card; another
+compass and 3D stay in their row under the sheet. A tap on the map lowers it to the card; another
 stage (trail, centre, hike) opens as its card. The layer dock and the mini dock stay in view at any height; the ×
 closes the stage, the sheet with it. With reduced motion the heights change without sliding.
 
