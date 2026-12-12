@@ -521,22 +521,28 @@ span.stop-button { padding-left: 0; }
 .month-cal-head button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 .month-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .month-cal-wd { padding: 2px 0 4px; font-size: var(--fs-xs); font-weight: 600; text-align: center; color: var(--muted); }
-.month-cal-grid button { position: relative; height: 30px; padding: 0; font: inherit; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--fg); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.month-cal-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 34px; padding: 5px 0 0; font: inherit; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .month-cal-grid button:hover:not(:disabled) { background: var(--hover); }
 .month-cal-grid button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 .month-cal-grid button.today { box-shadow: inset 0 0 0 1px var(--fg-2); }
 .month-cal-grid button.selected { color: #fff; background: var(--accent); font-weight: 700; }
-.month-cal-note { margin: 6px 0 0 !important; font-size: var(--fs-xs) !important; color: var(--muted); }
-/* A day's forecasts: a dot each under the number, side by side (weather yellow, fog blue, snow depth violet) */
-.month-cal-dots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
-.month-cal-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.month-cal-dots .weather, .month-cal-note .weather i { color: var(--amber); }
-.month-cal-dots .fog, .month-cal-note .fog i { color: var(--blue); }
-.month-cal-dots .snow, .month-cal-note .snow i { color: #a274e0; } /* violet, as the snow layer's deep snow, lighter to show on a dark panel */
-.month-cal-grid button.selected .month-cal-dots i { background: #fff; }
-.month-cal-note span { white-space: nowrap; }
-.month-cal-note span + span { margin-left: 6px; }
-.month-cal-note i { font-style: normal; }
+/* A day's forecasts: a short bar each under the number, always in the same place (weather yellow on the left, fog
+   blue in the middle, snow depth violet on the right; an empty place for a forecast the day doesn't have) */
+.month-cal-bars { display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.month-cal-bars i { width: 6px; height: 3px; border-radius: 2px; }
+.month-cal-bars .weather { background: var(--amber); }
+.month-cal-bars .fog { background: var(--blue); }
+.month-cal-bars .snow { background: #a274e0; }
+.month-cal-grid button.selected .month-cal-bars i[class] { box-shadow: 0 0 0 1px #fff; } /* their colours kept, ringed to show on the fill */
+.month-cal-glyph { width: 9px; height: 9px; flex: none; }
+.month-cal-glyph.weather { color: var(--amber); }
+.month-cal-glyph.fog { color: var(--blue); }
+.month-cal-glyph.snow { color: #a274e0; } /* violet, as the snow layer's deep snow, lighter to show on a dark panel */
+.month-cal-grid button.selected .month-cal-glyph { color: #fff; }
+/* Under the month, on one line: each forecast's icon in its colour and its name */
+.month-cal-legend { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding: 6px 2px 0; list-style: none; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--fg-2); }
+.month-cal-legend li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.month-cal-legend .month-cal-glyph { width: 11px; height: 11px; }
 .day-pick { display: flex; flex-direction: column; width: 232px; }
 .day-light { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--fg-2); }
 .day-light-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }

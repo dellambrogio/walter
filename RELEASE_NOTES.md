@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Clearer forecast days in the calendar:** each day shows a short coloured bar for each forecast it has, always
+  in the same place: yellow on the left for the weather, blue in the middle for the fog, violet on the right for
+  the snow depth. Under the month a one-line legend gives each colour's icon and name (hover it for the days it
+  covers). Hovering a day lists its forecasts.
 - **Fog, wind and snow depth for 5 days:** the hiking day can be up to four days ahead with the sea of fog, the
   gusts and the model's snow depth on the map (they stopped at tomorrow). Today and tomorrow are from MeteoSwiss's
   ~1 km model as before; the 3 days after from its ~2 km one, a little blockier, and the legend says so. The

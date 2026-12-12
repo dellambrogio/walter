@@ -44,7 +44,7 @@ const MENU = ' menu' // the app menu: Presets, Settings and About, after the sep
 const LAYERS = ' layers' // on a phone, the folders that don't fit, in one popover
 
 // onNames: what is on in a folder of tiles, for the Layers icon's name on a phone
-type StackParts = { id: string; label: string; icon: ReactNode; name: string; title: string; on: boolean; dot: boolean; body: ReactNode; onNames?: string[] }
+type StackParts = { id: string; label: string; icon: ReactNode; name: string; title: string; on: boolean; dot: boolean; body: ReactNode; onNames?: string[]; untitled?: boolean }
 
 const NARROW = '(max-width: 720px)' // App.css's phone layout: the dock as wide as the screen
 const TAP = 44 // a finger's width (App.css's narrow .dock-item min-width)
@@ -125,7 +125,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
           <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} fogHours={fogHours} />
         </div>
       )
-      return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day', title: wxDay ? `${label} · ${longDay(wxDay)}` : label, on: !!wxDay, dot: true, body }
+      return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day', title: wxDay ? `${label} · ${longDay(wxDay)}` : label, untitled: true, on: !!wxDay, dot: true, body }
     }
     if (id === 'base') {
       const withRelief = items.includes(RELIEF as Capability)
@@ -191,12 +191,12 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
     return { id, label, icon, name, title: label, on: busy || onNames.length > 0, dot: busy || onNames.length > 0, body, onNames: busy ? [label] : onNames }
   }
 
-  const renderStack = ({ id, icon, name, title, on, dot, body }: StackParts) => (
+  const renderStack = ({ id, icon, name, title, untitled, on, dot, body }: StackParts) => (
     <div className="dock-stack" key={id}>
       <DockItem label={name} on={on} dot={dot} expanded={open === id} onClick={stack(id)}>
         {icon}
       </DockItem>
-      {open === id && <Popover title={title}>{body}</Popover>}
+      {open === id && <Popover title={title} untitled={untitled}>{body}</Popover>}
     </div>
   )
 
@@ -334,11 +334,12 @@ function DockItem({ label, on, dot = true, pressed, expanded, onClick, children 
   )
 }
 
-/** A popover above its dock icon: a title, then rows of tiles. */
-function Popover({ title, children }: { title: string; children: ReactNode }) {
+/** A popover above its dock icon: a title, then rows of tiles. Untitled (the hiking day's: its calendar says the
+ *  month and marks the day), the title only names it for a screen reader. */
+function Popover({ title, untitled, children }: { title: string; untitled?: boolean; children: ReactNode }) {
   return (
     <div className="dock-popover" role="dialog" aria-label={title}>
-      <h4>{title}</h4>
+      {!untitled && <h4>{title}</h4>}
       <div className="dock-popover-body">{children}</div>
     </div>
   )
