@@ -6,8 +6,8 @@
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
 Alt+click or right-click it to remove it; drag a dot on the line to add a point there."
-The cursor over the map is a (+). Under the tools in the mode bar, one line: "Click the map to add points" (on a
-phone "Tap…"); with two points the line goes (no "Drag a dot…" tip under the tools).
+The cursor over the map is a (+). In the mode bar, after the tools and on the same line: "Click the map to add
+points" (on a phone "Tap…"); with two points it goes (no "Drag a dot…" tip in the bar).
 
 ### MH-02 Add points, line along the trails
 1. Click the map at two places on hiking trails a few km apart.
@@ -215,3 +215,16 @@ leg is shorter than about 50 px, and come back zooming in. Not while only lookin
 follows it within a second, with a white dot where the point will snap onto the trail; far from any path the last
 dashed line stays. 3: on letting go the point sits on the snap dot, the dashed line stays (the old one faded) until
 the line is routed again, then the line is solid and the dot gone. The same with the dot on the line (a new point).
+
+### MH-28 The mode bar is always one line
+Regression: a text in the mode bar or the mini dock (the drawing hint, "Link copied") made it a second line.
+**Needs:** a desktop window, then a phone or device mode at 360, 411 and 600 px.
+1. Draw a new hike (no points yet); look at Edit's bar at each width.
+2. Open a stage (e.g. `#stage=2.12`) and click its share icon; look at the mini dock while "Link copied" (or
+   "Copy failed") shows.
+
+**Expected:** each bar is one line at every width, never under the compass or 2D/3D. Where there's room it shows
+"Edit" and "Click / Tap the map to add points" after the tools (600 px and wider); where there isn't, the hint goes
+first, then "Edit", the tools keeping their size (360 and 411 px: tools only, the hint still on the hike's card).
+The share note shows beside the icon on the same line, or not at all. Preview's player isn't affected (on a phone
+its timeline on a row of its own, as before).

@@ -336,7 +336,7 @@ export function ShareButton({ title, what = 'hike' }: { title: string; what?: st
   return (
     <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={note ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
-      {note && <span>{note}</span>}
+      {note && <span className="bar-note">{note}</span>}
     </button>
   )
 }

@@ -10,6 +10,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   the results only put the keyboard away and the hike didn't open; now it opens, and the map flies to it.
 - **Search results stay in their sheet on a phone:** with many places found (Brienz) and no hikes in the map area,
   the list ran out of the sheet over the dock; the places now scroll in their own part of it.
+- **The bar above the dock stays on one line:** Edit's bar and a hike's or stage's small toolbar no longer grow a
+  second line for a text ("Tap the map to add points", "Link copied"): where there's no room for it, the text is
+  left out and the buttons keep their size.
 - **More weather days to the side:** on a phone, the 7-day forecast in a hike's details now fades at the edge
   where more days are hidden, so you can tell there's more to scroll to.
 - **A tap on the map no longer closes the hike on a phone:** with its details at half the screen, a tap on the map
