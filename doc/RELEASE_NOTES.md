@@ -4,6 +4,13 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Send one of My Hikes to the swisstopo app:** on a phone, Export GPX now opens the share sheet with the hike's
+  GPX file, so you can open it straight in the swisstopo app (or any other hiking app) and follow it there, offline
+  maps included. Where the phone's browser can't share the file (Chrome on Android), it is downloaded as before: open
+  it from your downloads with the swisstopo app.
+
 ## 0.7.7 (13 Dec 2026)
 
 - **Your trains at a glance on a phone:** with a stage, a winter trail or one of My Hikes open and the panel pulled

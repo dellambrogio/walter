@@ -78,7 +78,7 @@ export function MyHikesPanel(p: Props) {
         </span>
       )}
       <span>
-        <IconButton label="Export GPX" onClick={() => route && downloadGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+        <IconButton label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
         <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
       </span>
       {saved && !editing && (
@@ -420,8 +420,12 @@ function StopLine({ label, stop }: { label: string; stop: Stop | null }) {
   )
 }
 
-/** Save the line as a GPX track, with elevations */
-function downloadGpx(name: string, route: TrailRoute) {
+/**
+ * Save the line as a GPX track, with elevations. On a phone the file goes to the share sheet, where the swisstopo
+ * app (or another) opens it; where the browser can't share a GPX file (Chrome on Android allows only some types) it
+ * is downloaded, to open from the downloads.
+ */
+async function exportGpx(name: string, route: TrailRoute) {
   const title = name.trim() || 'My hike'
   const escape = (s: string) => s.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
   const points = route.geometry.coordinates
@@ -438,10 +442,22 @@ ${points}
   </trk>
 </gpx>
 `
-  const url = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }))
+  const fileName = `${title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'my-hike'}.gpx`
+  const blob = new Blob([gpx], { type: 'application/gpx+xml' })
+  if (isPhone() && navigator.canShare) {
+    const file = new File([blob], fileName, { type: blob.type })
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        return await navigator.share({ files: [file], title })
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return // closed the share sheet
+      }
+    }
+  }
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `${title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'my-hike'}.gpx`
+  link.download = fileName
   link.click()
   URL.revokeObjectURL(url)
 }
