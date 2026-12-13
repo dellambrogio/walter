@@ -7,20 +7,27 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); the dock
 spans the width with all icons visible at 360 px; one row above the dock: the preset switch on the left, the compass and 3D
-side by side on the right (with a stage open, the mini dock between them); no scale bar on the map (it's in the
+side by side on the right (with a stage open, the mini dock between them and only 3D on the right); no scale bar on the map (it's in the
 legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
+Regression: with many places found and no hikes in the map area (`Brienz` zoomed in on the Gotthard), the places,
+the sort, Map area only and "None in this part of the map" ran out of the results sheet over the dock.
 1. Tap the search box, type, tap the keyboard's **Search** key.
+2. Zoom in on the Gotthard, search `Brienz`, tap **Search**.
 
 **Expected:** iOS doesn't zoom the page in; the key reads Search and puts the keyboard away, showing the results.
+With `Brienz` everything stays inside the sheet: the places scroll in their own part, the sort, Map area only and
+"None in this part of the map" below them, nothing over the dock.
 
 ### PH-03 Pick from the list
-1. Tap the search box and type; tap a result.
+Regression: on a real phone the first tap on a result, with the keyboard up, only put the keyboard away: the sheet
+dropped under the finger and the tap landed on the map, the stage not opened. Run it on a phone.
+1. Tap the search box and type; with the keyboard still up, tap a result once.
 
 **Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the chips and
-the list. A tap on a result closes the list and the keyboard; the map flies to the stage, below the chips and above
+the list. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the chips and above
 its summary card. The card (the route's name and stage, km · time · ascent · from → to, a ×) sits above the mini
 dock (star, share, clone, Preview), the mini dock above the layer dock.
 
@@ -32,16 +39,17 @@ dock (star, share, clone, Preview), the mini dock above the layer dock.
 ### PH-05 The details sheet
 Regression: on a real phone (not a narrow desktop window) the closed drawer, off the right edge, made the browser
 zoom the page out: the mini dock was placed above the top of the screen and the drawer opened 32 px tall, the map
-showing where its details should be. Run it on a phone, or device mode with touch.
+showing where its details should be. Run it on a phone, or device mode with touch. Regression too: at half, a
+tap on an empty spot of the map closed the stage instead of lowering it to its card.
 1. Open a stage; tap its summary card; tap the grip at the top; tap it again.
 2. Drag the grip up to the top, then down to the bottom; drag it half way up.
-3. At half, tap the map. Then open it again and pick another stage.
+3. At half, tap an empty spot of the map; tap it again. Then open it again and pick another stage.
 4. Do the same with a ski trail, a cross-country centre and a saved hike.
 
 **Expected:** the card opens the details to half the screen, the grip to the full height (just below the top),
 then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
 The details scroll inside the sheet, the grip and × stay at its top. The preset switch, the mini dock, the
-compass and 3D stay in their row under the sheet. A tap on the map lowers it to the card; another
+compass and 3D stay in their row under the sheet. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
 stage (trail, centre, hike) opens as its card. The layer dock and the mini dock stay in view at any height; the ×
 closes the stage, the sheet with it. With reduced motion the heights change without sliding.
 
@@ -78,11 +86,12 @@ has all its groups as before.
 1. Dock → My Hikes → **Draw new hike**.
 2. Tap the map twice.
 3. Drag a point with a finger.
-4. Tap a point.
+4. Tap a point, then **Remove point** in its menu.
 
 **Expected:** Edit's bar above the dock, as wide as its tools, between the preset switch and the compass and 3D
 (no overlap at 360 px), the hike's summary card above it ("Tap the map to add points"); opened, the hint says "Tap the map to add points … tap
-it to remove it."; the point follows the finger and the map doesn't pan under it; a tap removes the point;
+it to remove it (Remove in its menu)."; the point follows the finger and the map doesn't pan under it; a tap on a
+point opens its small menu (its name, **Remove point**), not removing it at once, and Remove point removes it;
 working on the map puts the keyboard away.
 
 ### PH-10 Look at a hike
@@ -153,14 +162,6 @@ off as usual. Drawing a hike doesn't keep it on.
 **Expected:** in the details, the weather shows 5 days, scrolling sideways to the other 2 (fading at the edge with
 more); the hiking day is scrolled into view and highlighted.
 
-### PH-20 Panels fit the screen (regression)
-**Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open the dock's App menu, then About; scroll it to the end; close it. The same for Settings and Presets.
-2. Open the Legend from its tab at the right edge, then close it.
-
-**Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page
-doesn't zoom out or pan sideways; About and Settings scroll to their end. The closed legend never widens the page.
-
 ### PH-21 The mini dock and the edit bar stay clear of 2D/3D (regression)
 **Needs:** a phone, or a narrow touch window (360 and 412 px wide).
 1. Open `#hike=8.99,46.19/9.01,46.2&name=Test&ov=my-hikes&3d=1` (it opens drawing).
@@ -182,3 +183,11 @@ one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
 scrolled to the end (the title and × stay at the top while the rest scrolls under them); the × closes it.
 (Regression: About filled the screen with its × under the status bar and no backdrop to tap, so it couldn't be
 closed.)
+
+### PH-23 Panels fit the screen (regression)
+**Needs:** a phone (or an emulated one, 390 px wide, touch).
+1. Open the dock's App menu, then About; scroll it to the end; close it. The same for Settings and Presets.
+2. Open the Legend from its tab at the right edge, then close it.
+
+**Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page
+doesn't zoom out or pan sideways; About and Settings scroll to their end. The closed legend never widens the page.

@@ -10,6 +10,12 @@ export type LayerContext = {
   busy: () => boolean // the map is taken by a tool (drawing a hike, Look at): clicks and hovers leave the layers be
 }
 
+/** A phone's sheet at half lowers to its card on a tap on the map (ui/shared/useSheet.ts): that tap does only that,
+ *  it doesn't also close the stage (a tap on nothing closes it, stages.ts). */
+let sheetTapAt = -Infinity
+export const markSheetTap = () => { sheetTapAt = performance.now() }
+export const sheetTookTap = () => performance.now() - sheetTapAt < 1000
+
 export const INK = '#0b0b0b'
 export const EMPTY = { type: 'FeatureCollection' as const, features: [] }
 export const ROUND = { 'line-cap': 'round' as const, 'line-join': 'round' as const }

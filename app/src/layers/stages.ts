@@ -11,7 +11,7 @@ import { formatHours } from '../ui/shared/format'
 import { STAGE_TILES, type StageDetail } from '../data_providers/swissmobility/api'
 import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
-import { INK, ROUND, resetCursor, tip, type LayerContext } from './common'
+import { INK, ROUND, resetCursor, sheetTookTap, tip, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
 import { setStageVehicles } from './trip'
 
@@ -182,6 +182,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (busy() || myHikeAt(map, e.point)) return // one of My Hikes is on top: it opens (myHikes.ts)
     const feature = stageAt(map, e.point)
     if (!feature && (ownFeatureAt(map, e.point) || sportTrailAt(map, e.point))) return // it opens itself
+    if (!feature && sheetTookTap()) return // the tap lowered a phone's sheet to its card: the stage stays open
     events.onSelect(feature ? String(feature.id) : null)
   })
 }

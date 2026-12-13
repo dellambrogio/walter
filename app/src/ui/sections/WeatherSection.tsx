@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { StageWeather } from '../../data_providers/meteoswiss/api'
 import { Section } from './Section'
+import { useScrollFade } from '../shared/useScrollFade'
 import { icon, temp } from '../../data_providers/meteoswiss/weather'
 
 const DAYS = 7
@@ -9,6 +10,7 @@ const DAYS = 7
  *  sideways, 5 in view, the hiking day scrolled into it. */
 export function WeatherSection({ weather, dates, highlight }: { weather: StageWeather; dates: string[]; highlight: string }) {
   const ref = useRef<HTMLOListElement>(null)
+  useScrollFade(ref) // on a phone the row fades at an edge with more days beyond it, like the filter chips
   useLayoutEffect(() => {
     const list = ref.current
     const day = list?.querySelector<HTMLElement>('li.selected')

@@ -1,6 +1,7 @@
 // A bottom sheet's height on a phone (ui/shared/Sheet.tsx)
 
 import { useEffect, useState } from 'react'
+import { markSheetTap } from '../../layers/common'
 
 export type Snap = 'peek' | 'half' | 'full'
 
@@ -16,7 +17,10 @@ export function useSheet(key: unknown, initial: Snap = 'peek'): [Snap, (snap: Sn
   useEffect(() => {
     if (snap !== 'half' || initial !== 'peek') return
     const map = document.querySelector('.map')
-    const onDown = () => setSnap('peek')
+    const onDown = () => {
+      markSheetTap() // the click that follows leaves the stage open (layers/stages.ts)
+      setSnap('peek')
+    }
     map?.addEventListener('pointerdown', onDown)
     return () => map?.removeEventListener('pointerdown', onDown)
   }, [snap, initial])

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { SheetHead } from '../shared/Sheet'
 import { sheetClass, useSheet } from '../shared/useSheet'
 import { useScrollFade } from '../shared/useScrollFade'
@@ -210,7 +210,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
 
       <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
         <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
-      <section className="card results" aria-label="Results">
+      <section className="card results" aria-label="Results" onMouseDown={keepSearchFocus}>
             <PlaceResults places={places ?? []} onPick={(p) => {
               onPlace(p)
               set('text', '') // the words found the place: kept, they'd hide every stage there whose name doesn't match
@@ -307,6 +307,14 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       </div>
     </div>
   )
+}
+
+/** A press on a result while the search box has the focus keeps it there: on a phone the blur would take the
+ *  keyboard away and the results sheet down with it before the finger lifts, so the click landed on the map
+ *  instead of the result. The result's click then closes the list and the keyboard itself (closeOnPhone). */
+function keepSearchFocus(e: MouseEvent<HTMLElement>) {
+  const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('search')
+  if (typing && (e.target as Element).closest('button')) e.preventDefault()
 }
 
 type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow'

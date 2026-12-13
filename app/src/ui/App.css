@@ -188,7 +188,9 @@ a { color: inherit; }
 .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-text .muted { font-size: var(--fs-sm); }
 /* Places named like the search (PlaceResults), above the hikes or trails */
-.place-results { flex: none; border-bottom: 1px solid var(--border); padding-top: 6px; }
+/* it shrinks and scrolls like the hikes below it: many places (Brienz) and no hikes in the map area overflowed the
+   phone's results sheet onto the dock */
+.place-results { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-bottom: 1px solid var(--border); padding-top: 6px; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 .results .place-results ol { overflow: visible; }
 .place-pin { flex: none; color: var(--accent); transform: translateY(2px); }
