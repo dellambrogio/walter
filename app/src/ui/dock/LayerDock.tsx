@@ -145,19 +145,19 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
             ))}
           </div>
           <div className="tiles">
+            {/* Shadow: the light of an hour (12:00 to start with, then the hour picked under the calendar); off, the plain map */}
+            <TileButton checked={lightTime !== null} label="Shadow" onClick={() => onLightTime(lightTime === null ? NOON : null)}>
+              <span className="tile tile-icon"><ShadowIcon /></span>
+            </TileButton>
             {withRelief && (
               <TileButton checked={relief} label="Relief" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
                 <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
               </TileButton>
             )}
-            {/* Shadow: the light of an hour (12:00 to start with, then the hour picked under the calendar); off, the plain map */}
-            <TileButton checked={lightTime !== null} label="Shadow" onClick={() => onLightTime(lightTime === null ? NOON : null)}>
-              <span className="tile tile-icon"><ShadowIcon /></span>
-            </TileButton>
           </div>
         </>
       )
-      const extras = `${withRelief && relief ? ' + relief' : ''}${lightTime !== null ? ' + shadow' : ''}`
+      const extras = `${lightTime !== null ? ' + shadow' : ''}${withRelief && relief ? ' + relief' : ''}`
       return { id, label, icon, name: `${label}: ${base.label}${extras}`, title: label, on: true, dot: true, body }
     }
     const shown = LEVELS.filter((l) => items.includes(l.id))
