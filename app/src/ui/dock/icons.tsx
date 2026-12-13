@@ -28,22 +28,38 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
 export function HikerIcon() {
   return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
 }
-/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen. */
-export function CalendarIcon({ day }: { day: string }) {
+/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen;
+ *  with an hour picked for the map's light (minutes since midnight), that hour under the day, as "12:00". */
+export function CalendarIcon({ day, time = null }: { day: string; time?: number | null }) {
+  const text = { textAnchor: 'middle', fontWeight: 700, fontFamily: 'system-ui, sans-serif' } as const
+  const hour = time === null ? null : `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
       <path d="M0 8a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v3H0z" fill="#e5322d" />
-      {day ? (
+      {day && (
+        <text x="16" y="8.6" fontSize="7" fill="#fff" {...text}>
+          {weekday(day).toUpperCase()}
+        </text>
+      )}
+      {day && hour === null && (
+        <text x="16" y="27" fontSize="15" fill="#1a1a1a" {...text}>
+          {dayOfMonth(day)}
+        </text>
+      )}
+      {hour !== null && (
         <>
-          <text x="16" y="8.6" textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">
-            {weekday(day).toUpperCase()}
-          </text>
-          <text x="16" y="27" textAnchor="middle" fontSize="15" fontWeight="700" fill="#1a1a1a" fontFamily="system-ui, sans-serif">
-            {dayOfMonth(day)}
+          {day && (
+            <text x="16" y="21.5" fontSize="10.5" fill="#1a1a1a" {...text}>
+              {dayOfMonth(day)}
+            </text>
+          )}
+          <text x="16" y={day ? 29.5 : 24.5} fontSize={day ? 7 : 9} fill="#c2410c" {...text}>
+            {hour}
           </text>
         </>
-      ) : (
+      )}
+      {!day && hour === null && (
         <g fill="#c9c7c0">
           {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={6 + c * 5.5} y={14 + r * 5} width="3.5" height="3" rx="0.8" />))}
         </g>
@@ -125,6 +141,18 @@ export function SnowIcon() {
     </svg>
   )
 }
+/** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
+export function ShadowIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#9ec5e8" />
+      <circle cx="8" cy="8" r="3.5" fill="#ffcc33" />
+      <path d="M3 26 15 10l12 16z" fill="#e9d8b4" />
+      <path d="M15 10l12 16H15z" fill="#5a6478" />
+    </svg>
+  )
+}
+
 export function SunIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -413,10 +441,10 @@ export function PlacesIcon() {
   )
 }
 
-/** A folder's icon: one of the dock's own (the hiking day's shows the day), or one from the gallery */
-export function FolderIconView({ icon, day = '' }: { icon: FolderIcon; day?: string }) {
+/** A folder's icon: one of the dock's own (the hiking day's shows the day, and the light's hour), or one from the gallery */
+export function FolderIconView({ icon, day = '', time = null }: { icon: FolderIcon; day?: string; time?: number | null }) {
   switch (icon) {
-    case 'day': return <CalendarIcon day={day} />
+    case 'day': return <CalendarIcon day={day} time={time} />
     case 'base': return <BaseMapIcon />
     case 'hikes': return <HikerIcon />
     case 'trails': return <SignpostIcon />

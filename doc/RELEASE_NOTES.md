@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Shadow in the base map folder:** a Shadow tile beside Relief turns on the mountains' shadows and the light of
+  the day, starting at 12:00 (change the hour under the calendar). Turn it off and the map is back to plain
+  daylight; the Daylight button under the calendar is gone. The calendar's icon in the dock shows the hour under
+  the day, and in the calendar the hour and the Play button sit between sunrise and sunset, now shown as icons.
 - **About and Settings can always be closed on a phone:** they no longer fill the whole screen with their ×
   hidden under the status bar; they stay clear of the notch and the home bar, and the title and × stay in view while
   you scroll.

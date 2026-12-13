@@ -5,11 +5,12 @@ import type { LayerChoice } from '../../layers/overlays'
 import { isFixed, stackIcon, stackLabel, type Capability, type DockStack, type Preset, type OverlayCapability } from '../presets/presets'
 import { FEATURES } from '../shared/features'
 import { LEVELS } from '../shared/levels'
-import { DrawIcon, EyeIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PanoramaIcon, PresetsIcon } from './icons'
+import { DrawIcon, EyeIcon, ShadowIcon, FolderIconView, GearIcon, InfoIcon, LevelLine, MenuIcon, PanoramaIcon, PresetsIcon } from './icons'
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
 import { todayIso } from '../shared/dates'
+import { hhmm } from '../../data_providers/sbb/clock'
 import { ActivityIndicator } from './ActivityIndicator'
 
 type Props = {
@@ -43,6 +44,7 @@ type Props = {
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
+const NOON = 12 * 60 // Shadow's hour when it's switched on: lunch time
 const MENU = ' menu' // the app menu: Presets, Settings and About, after the separator (a space: never a folder's id)
 const LAYERS = ' layers' // on a phone, the folders that don't fit, in one popover
 
@@ -120,7 +122,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
   const stackParts = (folder: DockStack): StackParts | null => {
     const { stack: id, items } = folder
     const label = stackLabel(folder)
-    const icon = <FolderIconView icon={stackIcon(folder)} day={wxDay} />
+    const icon = <FolderIconView icon={stackIcon(folder)} day={wxDay} time={lightTime} />
     if (id === 'day') {
       const body = (
         <div className="day-pick">
@@ -128,7 +130,8 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
           <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} rendered={lightRendered} />
         </div>
       )
-      return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}` : 'Choose the hiking day', title: wxDay ? `${label} · ${longDay(wxDay)}` : label, untitled: true, on: !!wxDay, dot: true, body }
+      const at = lightTime === null ? '' : `, ${hhmm(lightTime)}`
+      return { id, label, icon, name: wxDay ? `${label}: ${longDay(wxDay)}${at}` : lightTime === null ? 'Choose the hiking day' : `Choose the hiking day (light at ${hhmm(lightTime)})`, title: wxDay ? `${label} · ${longDay(wxDay)}` : label, untitled: true, on: !!wxDay, dot: true, body }
     }
     if (id === 'base') {
       const withRelief = items.includes(RELIEF as Capability)
@@ -141,16 +144,21 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
               </TileButton>
             ))}
           </div>
-          {withRelief && (
-            <div className="tiles">
+          <div className="tiles">
+            {withRelief && (
               <TileButton checked={relief} label="Relief" onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
                 <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
               </TileButton>
-            </div>
-          )}
+            )}
+            {/* Shadow: the light of an hour (12:00 to start with, then the hour picked under the calendar); off, the plain map */}
+            <TileButton checked={lightTime !== null} label="Shadow" onClick={() => onLightTime(lightTime === null ? NOON : null)}>
+              <span className="tile tile-icon"><ShadowIcon /></span>
+            </TileButton>
+          </div>
         </>
       )
-      return { id, label, icon, name: `${label}: ${base.label}${withRelief && relief ? ' + relief' : ''}`, title: label, on: true, dot: true, body }
+      const extras = `${withRelief && relief ? ' + relief' : ''}${lightTime !== null ? ' + shadow' : ''}`
+      return { id, label, icon, name: `${label}: ${base.label}${extras}`, title: label, on: true, dot: true, body }
     }
     const shown = LEVELS.filter((l) => items.includes(l.id))
     const tiles = items.filter((c) => (c === 'draw' ? !!onDraw : c === 'my-hikes' ? FEATURES.myHikes : true))

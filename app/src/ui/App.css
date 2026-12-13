@@ -590,14 +590,16 @@ span.stop-button { padding-left: 0; }
 .month-cal-legend .month-cal-glyph { width: 11px; height: 11px; }
 .day-pick { display: flex; flex-direction: column; width: 232px; }
 .day-light { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--fg-2); }
-/* Above the hours sunrise and sunset; below them Play, the hour picked in the middle and Daylight */
-.day-light-sun { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.day-light-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 2px; }
-.day-light-foot strong { font-size: var(--fs-md); color: var(--fg); font-variant-numeric: tabular-nums; }
-.day-light-foot button { height: 24px; padding: 0 8px; font: inherit; font-size: var(--fs-xs); color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
-.day-light-foot button:first-child { justify-self: start; }
-.day-light-foot button:last-child { justify-self: end; }
-.day-light-foot button[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
+/* Above the hours: sunrise, then Play and the hour picked in the middle, then sunset */
+.day-light-sun { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 6px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-light-rise, .day-light-set { display: inline-flex; align-items: center; gap: 4px; }
+.day-light-set { justify-self: end; }
+.day-light-sun-icon { width: 20px; height: 16px; }
+.day-light-now { display: inline-flex; align-items: center; gap: 8px; }
+.day-light-now strong { min-width: 5ch; font-size: var(--fs-md); color: var(--fg); font-variant-numeric: tabular-nums; }
+.day-light-play { display: inline-grid; place-items: center; width: 26px; height: 24px; padding: 0; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.day-light-play svg { width: 12px; height: 12px; }
+.day-light-play:hover, .day-light-play[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
 /* The hours: one strip coloured like the light, the picked hour ringed; under it every third hour's number, each
    under its hour; ‹ › beside the strip */
 .day-light-row { display: flex; align-items: flex-start; gap: 4px; }

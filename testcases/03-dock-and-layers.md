@@ -170,18 +170,19 @@ have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails
 Hikes). No folder named Services, nor two folders with the same kind of thing.
 
 ### DL-21 The light of an hour
-1. Open the calendar in the dock: under the month, the day's sunrise and sunset (Sunrise 07:57, Sunset
-   16:39 in early December), a strip of hours coloured like the day's light (an hour before sunrise to an hour after
-   sunset, every third hour's number under it), **‹** and **›** at its ends, and under it **▶ Play** and **Daylight**
-   (pressed), nothing between them.
+1. Open the calendar in the dock: under the month, the day's sunrise and sunset, each a sun-on-the-horizon icon
+   (arrow up, arrow down) and its time, no words (07:57 and 16:39 in early December), between them a play button
+   (an icon, no text) and the hour picked; under them a strip of hours coloured like the day's light (an hour before sunrise to an hour after
+   sunset, every third hour's number under it), **‹** and **›** at its ends; no time beside
+   Play and no Daylight button.
 2. Tap 12, then the hour after the sunset's, then **›** until 21:00.
-3. Turn 3D on and tap a few hours; then tap **Daylight**.
+3. Turn 3D on and tap a few hours; then open the base map folder and turn **Shadow** off; on again.
 4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
-5. Tap **▶ Play**; let it run; tap it again, then **Pause** halfway and tap an hour.
+5. Tap **▶** (Play); let it run; tap it again, then **❚❚** (Pause) halfway and tap an hour.
 6. Pick a day in June and open the calendar again.
 
 **Expected:** only whole hours: the light jumps from one to the next, nothing in between; the hour tapped is
-ringed and its time shows between Play and Daylight ("12:00"). **‹ ›** step an hour, past the row's ends too (the row
+ringed and its time shows beside Play ("12:00"), and on the calendar's dock icon under the day. **‹ ›** step an hour, past the row's ends too (the row
 grows to the hour picked), up to 00:00 and 23:00 (then greyed); from "any time" they start at 12:00. At noon the
 relief is shaded from the south, at 16:00 from the south-west (the shadows on the mountains' east sides), the map
 warm orange around sunrise and sunset, blue at dusk and dark blue at night (no shading once the sun is down); the
@@ -189,12 +190,13 @@ trails, labels and panels stay readable and clickable. In 3D the sky turns with 
 mountains cast their shadows north-west: Lauterbrunnen's valley floor and the north slopes in shadow, a soft-edged
 dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey under the south shore's mountains,
 light blue where the sun reaches it); at 15:00 they fall north-east, longer. They come in a tile at a time within a
-second or two, follow the sun while Play runs, and fade out as the sun sets. **Daylight** (ringed while no time is
-picked) puts the plain map back and no time shows between Play and Daylight. **Play** starts at the first whole hour after
+second or two, follow the sun while Play runs, and fade out as the sun sets. The base map folder's **Shadow** is on
+while an hour is picked; off, it puts the plain map back, no time beside Play nor on the calendar's icon; on again,
+12:00. **Play** starts at the first whole hour after
 sunrise (from wherever the light was) and steps hour by hour to the last before sunset in about 20 s, each hour
 staying until the map has drawn it (its tiles, shadows, fog and wind in: with the network slowed in DevTools, Play
 slows down rather than going on over a half-drawn map), then stops
-there and reads **▶ Play** again; **❚❚ Pause** stops it where it is, and an hour or Daylight stops it too. In June
+there and shows **▶** again; **❚❚** stops it where it is, and an hour or Shadow off stops it too. In June
 the sunrise and sunset move (about 05:30 and 21:25), the row with them. Nothing is kept on reload.
 
 ### DL-22 Forest, tree types and vegetation height
@@ -227,11 +229,11 @@ always. Hovering and clicking the stages still work.
 ### DL-24 The fog of the hour
 **Needs:** the fog layer on, a day the fog forecast covers (today or tomorrow; `just fog` locally).
 1. Open the calendar in the dock: its hours say nothing about the fog (no marks, no "fog forecast").
-2. Tap 8, then 14, then an hour the forecast doesn't have (e.g. 22 with **›**), then **Daylight**.
+2. Tap 8, then 14, then an hour the forecast doesn't have (e.g. 22 with **›**), then turn off **Shadow** in the base map folder.
 
 **Expected:** the fog on the map and the map legend follow the hour: "<day> 08:00" (Fog: "under fog, top ~… m"), then 14:00, its sea of
 fog changing with it (where the forecast changes); an hour the forecast doesn't have shows the nearest one it has
-(the legend says which); Daylight goes back to the day's usual hour, 10:00.
+(the legend says which); Shadow off goes back to the day's usual hour, 10:00.
 
 ### DL-25 Avalanches
 **Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).

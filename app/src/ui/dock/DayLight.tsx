@@ -8,7 +8,7 @@ const PLAY_MS = 20_000 // Play: sunrise to sunset in about this long, whatever t
 
 type Props = {
   day: string
-  /** minutes since midnight, a whole hour; null: no time, the plain map ("Daylight") */
+  /** minutes since midnight, a whole hour; null: no time, the plain map (the base map folder's Shadow off) */
   value: number | null
   onChange: (minutes: number | null) => void
   /** resolves once the map has drawn the hour just picked: Play waits for it before the next (none: no wait) */
@@ -25,9 +25,9 @@ function hourColour(day: string, hour: number): string {
  * Under the dock's calendar: an hour of the hiking day, and the map takes its light (the sun's shading, warm at
  * sunrise and sunset, dark at night), and the fog layer that hour's forecast when it has one. A strip of hours from
  * before sunrise to after sunset, each coloured like its light, every third hour's number under it; sunrise and sunset
- * above, and below Play, the hour picked (nothing for no time) and Daylight. ‹ › for the hour before or after
- * (any hour of the day); Daylight puts the plain map back (no time). Play steps from sunrise to sunset, each hour once
- * the map has drawn it, and stops there; Pause, an hour or Daylight stop it.
+ * above, with Play and the hour picked (nothing for no time) between them. ‹ › for the hour before or after (any hour of the
+ * day). The plain map (no time) comes back with the base map folder's Shadow off. Play steps from sunrise to sunset,
+ * each hour once the map has drawn it, and stops there; Pause or an hour stop it.
  */
 export function DayLight({ day, value, onChange, rendered }: Props) {
   const times = sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
@@ -81,6 +81,8 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
       clearTimeout(timer)
     }
   }, [playing, start, end])
+  // No time any more (Shadow turned off): Play stops
+  if (playing && value === null) setPlaying(false)
   const play = () => {
     if (start === null) return
     onChange(start) // from sunrise, each time
@@ -96,8 +98,23 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
   return (
     <div className="day-light">
       <div className="day-light-sun">
-        <span>{times && `Sunrise ${hhmm(times.rise)}`}</span>
-        <span>{times && `Sunset ${hhmm(times.set)}`}</span>
+        <span className="day-light-rise" title={times ? `Sunrise ${hhmm(times.rise)}` : undefined} aria-label={times ? `Sunrise ${hhmm(times.rise)}` : undefined}>{times && <><SunriseIcon up />{hhmm(times.rise)}</>}</span>
+        <span className="day-light-now">
+          {times && (
+            <button
+              type="button"
+              className="day-light-play"
+              onClick={playing ? () => setPlaying(false) : play}
+              aria-pressed={playing}
+              aria-label={playing ? 'Pause' : 'Play'}
+              title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}
+            >
+              <PlayIcon playing={playing} />
+            </button>
+          )}
+          <strong aria-live="polite">{value !== null && hhmm(hour! * HOUR)}</strong>
+        </span>
+        <span className="day-light-set" title={times ? `Sunset ${hhmm(times.set)}` : undefined} aria-label={times ? `Sunset ${hhmm(times.set)}` : undefined}>{times && <><SunriseIcon />{hhmm(times.set)}</>}</span>
       </div>
       <div className="day-light-row">
         <button type="button" className="day-light-step" onClick={() => step(-1)} disabled={hour === 0} aria-label="An hour earlier" title="An hour earlier">
@@ -123,19 +140,25 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
           ›
         </button>
       </div>
-      <div className="day-light-foot">
-        {times ? (
-            <button type="button" onClick={playing ? () => setPlaying(false) : play} aria-pressed={playing} title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}>
-              {playing ? '❚❚ Pause' : '▶ Play'}
-            </button>
-          ) : (
-            <span />
-          )}
-        <strong aria-live="polite">{value !== null && hhmm(hour! * HOUR)}</strong>
-        <button type="button" onClick={() => pick(null)} aria-pressed={value === null} title="No time: the plain map">
-          Daylight
-        </button>
-      </div>
     </div>
+  )
+}
+
+/** A sun half over the horizon, an arrow up (sunrise) or down (sunset) */
+function SunriseIcon({ up = false }: { up?: boolean }) {
+  return (
+    <svg className="day-light-sun-icon" viewBox="0 0 20 16" aria-hidden="true">
+      <path d="M5 12a5 5 0 0 1 10 0z" fill="#f5a524" />
+      <path d="M2 12.5h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d={up ? 'M10 1v4M8 3l2-2 2 2' : 'M10 1v4M8 3l2 2 2-2'} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function PlayIcon({ playing }: { playing: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      {playing ? <path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /> : <path d="M3.5 1.8v8.4L10 6z" fill="currentColor" />}
+    </svg>
   )
 }
