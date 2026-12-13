@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.10 (13 Dec 2026)
 
 - **Picking a search result on a phone takes one tap:** with the keyboard up, the first tap on a hike or place in
   the results only put the keyboard away and the hike didn't open; now it opens, and the map flies to it.
