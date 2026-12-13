@@ -85,9 +85,15 @@ leaves the map with the panel. Without the key, no line and no error.
 ### SP-12 Photos
 1. Scroll to **Photos** at the bottom and open it.
 2. Hover a photo.
+3. Fold **Photos**, then click one of the camera icons (white on a black disc) on the stage's line on the map.
+4. Close the photo, then close the stage.
 
-**Expected:** a loading icon, then a carousel of credited photos (MySwitzerland, Wikimedia Commons); hovering a
-Commons photo marks where it was taken; a stage without photos shows a mountain silhouette.
+**Expected:** Photos is folded when the stage opens (opened while the photos load, it stays open); a loading
+icon, then a carousel of credited photos (MySwitzerland, Wikimedia Commons, Mapillary);
+hovering a Commons or Mapillary photo marks where it was taken; a stage without photos shows a mountain silhouette.
+Once the photos are found, each one with a place (Commons, Mapillary) has a camera icon on the map where it was
+taken; clicking one opens that photo enlarged, even with Photos folded, and the stage stays selected (the click
+picks nothing under the icon). Closing the stage takes the icons away.
 
 ### SP-13 Share a stage
 1. Click the share icon in the stage's mini dock, above the layer dock (desktop).
@@ -212,3 +218,15 @@ it) the same. The plain stage and the Monte Generoso loop (it only crosses the r
 **Expected:** hovering shows the stage's tooltip and a pointer; the click opens its panel (Pragelpass-Weg). Before
 the fix, nothing on the map could be clicked or hovered once the top of the screen showed sky (a MapLibre bug,
 patched in `app/vite.config.ts`).
+
+### SP-25 Street-level photos on the trail (Mapillary)
+**Needs:** a build with the Mapillary token (`.secrets/mapillary.access.token` locally, the `MAPILLARY_TOKEN`
+secret on the site).
+1. Open `#stage=84.07` (Rapperswil SG → Stäfa) and open **Photos**.
+2. Step through the carousel to a photo credited `<user> · CC BY-SA 4.0 · Mapillary ↗` and hover it.
+3. Click **Mapillary ↗**.
+
+**Expected:** among the Commons photos, start to end, a few street-level photos taken on the trail itself (at most
+12, one per stretch); hovering one puts the pin where it was taken with a grey wedge the way the camera looked,
+roughly the way the stage goes there, and the wedge turns with the map. The link opens the photo in Mapillary's
+viewer. A stage with no Mapillary photos, or Mapillary not reachable, shows the other photos as before.

@@ -411,6 +411,33 @@ span.stop-button { padding-left: 0; }
 .stage-text .muted { font-size: var(--fs-xs); white-space: nowrap; }
 .stage-text a { color: inherit; }
 
+/* An open stage's photo on the map (StagePhotos): a small camera where it was taken; a click opens it. The look is
+   on the inner span: MapLibre places the button itself with a transform */
+.photo-spot { padding: 0; border: 0; background: none; cursor: pointer; }
+.photo-spot > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #0b0b0b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s;
+}
+.photo-spot svg { width: 18px; height: 18px; display: block; }
+.photo-spot:hover > span, .photo-spot:focus-visible > span { transform: scale(1.2); }
+
+/* A street-level photo's direction (Mapillary): a wedge from where it was taken, the way the camera looked */
+.photo-cone {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: conic-gradient(from -30deg, rgba(11, 11, 11, 0.38) 0deg 60deg, transparent 60deg);
+  mask: radial-gradient(circle, transparent 7px, #000 8px);
+  pointer-events: none;
+}
+
 .photo-pin {
   width: 18px;
   height: 18px;

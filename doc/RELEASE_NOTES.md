@@ -6,6 +6,12 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Photos taken on the trail itself:** a stage's Photos now also has street-level photos from Mapillary, taken on
+  the path and looking the way the stage goes, among the Wikimedia Commons ones from start to end. Hover one to see
+  where it was taken and, as a wedge on the map, which way it looks. There are more in the valleys than up high.
+- **See on the map where the photos are:** with a stage open, a small camera marks each of its photos on the map
+  (Wikimedia Commons and Mapillary); click one to see that photo enlarged.
+
 - **Send one of My Hikes to the swisstopo app:** on a phone, Export GPX now opens the share sheet with the hike's
   GPX file, so you can open it straight in the swisstopo app (or any other hiking app) and follow it there, offline
   maps included. Where the phone's browser can't share the file (Chrome on Android), it is downloaded as before: open

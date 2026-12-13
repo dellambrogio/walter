@@ -51,6 +51,7 @@ import { AboutDialog } from './dialogs/AboutDialog'
 import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
+import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
 import { WebcamPanel } from './panels/WebcamPanel'
@@ -82,6 +83,7 @@ const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the st
 const SHARED_HIKE = FEATURES.drawHike ? readHike(LINK) : null
 // A link that opens straight into Preview (#mode=preview with a stage, trail or hike): once its route is in (R19)
 const LINK_PREVIEW = FEATURES.preview && LINK.get('mode') === 'preview'
+const NO_PHOTOS: MapPhoto[] = [] // no stage open: no photo icons (one array, so the map's icons aren't redrawn)
 const pointsBox = (points: LonLat[]): BBox => {
   const lons = points.map((p) => p[0])
   const lats = points.map((p) => p[1])
@@ -116,7 +118,10 @@ function App() {
   const [error, setError] = useState<{ id: string; message: string } | null>(null)
   const [focus, setFocus] = useState<BBox | null>(() => (SHARED_HIKE && !LINK_CAMERA ? pointsBox(SHARED_HIKE.waypoints) : null))
   const [highlightId, setHighlightId] = useState<string | null>(null)
-  const [photoPoint, setPhotoPoint] = useState<LonLat | null>(null)
+  const [photoPoint, setPhotoPoint] = useState<PhotoPoint | null>(null)
+  const [stagePhotos, setStagePhotos] = useState<MapPhoto[]>([]) // the open stage's photos with a place: icons on the map
+  const [photoPick, setPhotoPick] = useState<{ key: string } | null>(null) // one clicked there
+  const pickPhoto = useCallback((key: string) => setPhotoPick({ key }), [])
   const [profilePoint, setProfilePoint] = useState<LonLat | null>(null) // hovered in the elevation profile
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [weather, setWeather] = useState<Weather | null>(null)
@@ -1072,6 +1077,8 @@ function App() {
           setCamera(view)
         }}
         photoAt={current ? photoPoint : null}
+        photos={current ? stagePhotos : NO_PHOTOS}
+        onPhoto={pickPhoto}
         profileAt={profilePoint}
         found={found}
         onSelect={selectFromMap}
@@ -1218,6 +1225,8 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}
+          onPhotos={setStagePhotos}
+          photoPick={photoPick}
           onTrack={setTripTrack}
           onStops={setStageStops}
           onStop={focusStop}

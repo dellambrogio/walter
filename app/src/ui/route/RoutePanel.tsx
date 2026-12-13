@@ -12,7 +12,7 @@ import { brief, dayFor } from '../../data_providers/meteoswiss/weather'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
-import { StagePhotos } from './StagePhotos'
+import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
@@ -34,7 +34,9 @@ type Props = {
   onShowRoute: () => void
   onSettings: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
-  onPhotoPoint: (point: LonLat | null) => void // where the hovered photo was taken, for the map
+  onPhotoPoint: (point: PhotoPoint | null) => void // where the hovered photo was taken (and which way it looks), for the map
+  onPhotos: (photos: MapPhoto[]) => void // the stage's photos with a place, for their icons on the map
+  photoPick: { key: string } | null // a photo's icon clicked on the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onPreview?: () => void // Preview the day; no button without it
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
@@ -48,7 +50,7 @@ type Props = {
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(stage?.id)
   return (
@@ -72,7 +74,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
         </div>
         {error && <p className="err">Could not load the stage ({error}).</p>}
         {!stage && loading && <p className="muted">Loading…</p>}
-        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
       </aside>
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
@@ -96,11 +98,13 @@ function Details({
   onSettings,
   onProfilePoint,
   onPhotoPoint,
+  onPhotos,
+  photoPick,
   onTrack,
   onStops,
   onStop,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
 }) {
   const { route } = stage
@@ -206,7 +210,7 @@ function Details({
         />
       )}
 
-      {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} />}
+      {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} onPhotos={onPhotos} pick={photoPick} />}
 
     </>
   )

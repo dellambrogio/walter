@@ -23,6 +23,7 @@ connections need the stage and the start station (`../storage`).
 | [`schweizmobil/`](schweizmobil/README.md) | schweizmobil.ch's own API (WISPO, the Swiss snow report) | whether a snowshoe or winter hiking trail is open today, and its resort's snow report | asked live when a winter trail opens, once per trail and page load |
 | [`geoadmin/`](geoadmin/README.md) | geo.admin.ch API (federal geoportal) | the hiking trail closures and detours at a clicked point; places by name for the search (towns, regions, peaks, valleys, lakes) | asked live from api3.geo.admin.ch |
 | [`wikimedia/`](wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage | asked live, cached 30 days in the browser |
+| [`mapillary/`](mapillary/README.md) | Mapillary (Meta), street-level photos | photos taken on a stage's trail, looking along it, with their direction | asked live (needs a [client token](https://www.mapillary.com/dashboard/developers), in the build), cached 7 days in the browser |
 | [`myswitzerland/`](myswitzerland/README.md) | Switzerland Tourism open data (SchweizMobil stages and cross-country routes), with OpenStreetMap | stage descriptions, credited photos, cross-country centres and the routes a ski trail is on | prepared at build time into the static bundle (needs an [API key](https://developer.myswitzerland.io/sign-up/)) |
 
 The base map tiles (swisstopo WMTS) are not here: the map loads them itself, see `../basemap/`.

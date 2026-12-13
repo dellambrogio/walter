@@ -124,15 +124,24 @@ add it as the repository secret `OJP_API_KEY`. `vite.config.ts` puts it into the
 `Authorization: Bearer <key>`. Unlike the MySwitzerland key, the browser calls the API with it, so it is in the
 public bundle. Without it the app works the same, just without the line.
 
+The street-level photos in a stage's Photos (Mapillary) need a free client token: sign in at
+https://www.mapillary.com/dashboard/developers, register an application with Read access (the callback URL isn't
+used), click **View** in its **Client token** column and copy that Access Token (it starts with `MLY|`) into
+`.secrets/mapillary.access.token` (git-ignored) or `MAPILLARY_TOKEN`; for the site, add it as the repository secret
+`MAPILLARY_TOKEN`. Not the Client secret: it looks the same and works for Mapillary's map tiles, but its photo
+searches come back empty. Like the OJP key, the browser calls the API with it, so it is in the public bundle (a
+client token can only read public photos). Without it the app works the same, just without those photos.
+
 ### Secrets
 
 | Key | Local file (git-ignored) | Environment | GitHub repository secret | Used | Public? |
 |---|---|---|---|---|---|
 | MySwitzerland | `.secrets/developer.myswitzerland.io` | `MYSWITZERLAND_API_KEY` | none (the data is built locally) | `just export-static` | no |
 | Open Journey Planner | `.secrets/opentransportdata.swiss` | `OJP_API_KEY` | `OJP_API_KEY` | `vite build` / `just dev` | yes, in the site's JavaScript |
+| Mapillary | `.secrets/mapillary.access.token` | `MAPILLARY_TOKEN` | `MAPILLARY_TOKEN` | `vite build` / `just dev` | yes, in the site's JavaScript |
 
 The environment variable wins over the file. The deploy workflow (`.github/workflows/deploy.yml`) passes the
-repository secret `OJP_API_KEY` to the build. To set it, or to replace it after a new key (a key that leaked
+repository secrets `OJP_API_KEY` and `MAPILLARY_TOKEN` to the build. To set it, or to replace it after a new key (a key that leaked
 or was revoked on api-manager.opentransportdata.swiss), from the local file:
 
 ```bash

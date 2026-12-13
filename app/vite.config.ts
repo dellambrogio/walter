@@ -87,6 +87,11 @@ function maplibrePitchFix(): Plugin {
 const OJP_SECRET = resolve(import.meta.dirname, '../.secrets/opentransportdata.swiss')
 const OJP_KEY = (process.env.OJP_API_KEY ?? (existsSync(OJP_SECRET) ? readFileSync(OJP_SECRET, 'utf8') : '')).trim()
 
+// Mapillary's client token for the street-level photos (data_providers/mapillary): the same way. A client token is
+// meant for the browser (it can only read public photos), so it too ends up in the site.
+const MAPILLARY_SECRET = resolve(import.meta.dirname, '../.secrets/mapillary.access.token')
+const MAPILLARY_TOKEN = (process.env.MAPILLARY_TOKEN ?? (existsSync(MAPILLARY_SECRET) ? readFileSync(MAPILLARY_SECRET, 'utf8') : '')).trim()
+
 // The version (package.json) and what it was built from, for the About dialog and storage/version.ts
 const VERSION = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version as string
 function commit(): string {
@@ -102,6 +107,7 @@ export default defineConfig({
   base: BASE,
   define: {
     __OJP_KEY__: JSON.stringify(OJP_KEY),
+    __MAPILLARY_TOKEN__: JSON.stringify(MAPILLARY_TOKEN),
     __APP_VERSION__: JSON.stringify(VERSION),
     __BUILD_COMMIT__: JSON.stringify(commit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),

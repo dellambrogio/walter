@@ -93,6 +93,7 @@ jobs:
         working-directory: app
         env:
           OJP_API_KEY: ${{ secrets.OJP_API_KEY }} # the trip line on the map (README, Configuration); optional
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }} # the street-level photos of a stage (README, Configuration); optional
         run: |
           npm ci --no-fund --no-audit
           npm test

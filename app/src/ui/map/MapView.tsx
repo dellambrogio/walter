@@ -42,6 +42,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 import { halfOpacity } from './opacity'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
+import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
 
 export type { StopWalk }
 
@@ -65,7 +66,9 @@ type Props = {
   stage: StageDetail | null
   routeNr: string | null
   focus: BBox | null
-  photoAt: [number, number] | null // where the hovered photo was taken
+  photoAt: PhotoPoint | null // where the hovered photo was taken, and which way it looks when known
+  photos: MapPhoto[] // the open stage's photos with a place: a camera icon each
+  onPhoto: (key: string) => void // one clicked
   profileAt: LonLat | null // the spot hovered in the elevation profile
   found: { center: LonLat; bbox: BBox | null; name: string; seq: number; pin: boolean } | null // a place picked in the search: the map shows it, a pin on a peak or village
   layers: LayerChoice // base map + overlays (layers.ts)
@@ -127,7 +130,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -135,6 +138,7 @@ export function MapView(props: Props) {
   const onWebcamRef = useRef(onWebcam)
   const favouritesRef = useRef(favourites)
   const onPlaceRef = useRef(onPlace)
+  const onPhotoRef = useRef(onPhoto)
   const onCentreRef = useRef(onCentre)
   const onClosureRef = useRef(onClosure)
   const hikingDayRef = useRef(hikingDay)
@@ -154,6 +158,7 @@ export function MapView(props: Props) {
     onWebcamRef.current = onWebcam
     favouritesRef.current = favourites
     onPlaceRef.current = onPlace
+    onPhotoRef.current = onPhoto
     onCentreRef.current = onCentre
     onClosureRef.current = onClosure
     hikingDayRef.current = hikingDay
@@ -734,15 +739,44 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !photoAt) return
+    if (!map || !photos.length) return
+    const markers = photos.map((p) => {
+      const el = document.createElement('button')
+      el.type = 'button'
+      el.className = 'photo-spot'
+      el.title = p.title
+      el.setAttribute('aria-label', `Photo: ${p.title}`)
+      el.innerHTML = `<span>${CAMERA_SVG}</span>` // the look on the inner span: MapLibre places the button with its transform
+      for (const type of ['mousedown', 'touchstart', 'pointerdown'] as const) el.addEventListener(type, (e) => e.stopPropagation()) // the map's own handlers
+      el.addEventListener('click', (e) => {
+        e.stopPropagation() // not a map click: that would pick what's under it
+        onPhotoRef.current(p.key)
+      })
+      return new maplibregl.Marker({ element: el }).setLngLat(p.at).addTo(map)
+    })
+    return () => markers.forEach((m) => m.remove())
+  }, [photos])
+
+  const photoLon = photoAt?.at[0], photoLat = photoAt?.at[1], photoBearing = photoAt?.bearing ?? null
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || photoLon === undefined || photoLat === undefined) return
+    const at: [number, number] = [photoLon, photoLat]
+    const markers: maplibregl.Marker[] = []
+    if (photoBearing !== null) {
+      // A street-level photo: a wedge on the map the way the camera looked, turning with the map
+      const cone = document.createElement('div')
+      cone.className = 'photo-cone'
+      cone.setAttribute('aria-hidden', 'true')
+      markers.push(new maplibregl.Marker({ element: cone, anchor: 'center', rotation: photoBearing, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at))
+    }
     const el = document.createElement('div')
     el.className = 'photo-pin'
     el.setAttribute('aria-hidden', 'true')
-    const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(photoAt).addTo(map)
-    return () => {
-      marker.remove()
-    }
-  }, [photoAt])
+    markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(at))
+    markers.forEach((m) => m.addTo(map))
+    return () => markers.forEach((m) => m.remove())
+  }, [photoLon, photoLat, photoBearing])
 
   useEffect(() => {
     const map = mapRef.current
@@ -799,6 +833,9 @@ export function MapView(props: Props) {
     </>
   )
 }
+
+/** A photo's icon on the map: a small camera */
+const CAMERA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5h6.8l1.4 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2h2.2z" fill="#fff"/><circle cx="12" cy="13" r="3.9" fill="#0b0b0b"/><circle cx="12" cy="13" r="2.2" fill="#fff" opacity=".35"/><circle cx="17.6" cy="9.6" r=".9" fill="#0b0b0b"/></svg>'
 
 function endpointMarker(label: string, name: string): maplibregl.Marker {
   const el = document.createElement('div')
