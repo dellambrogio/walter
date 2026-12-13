@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.9 (13 Dec 2026)
 
 - **Shadow in the base map folder:** a Shadow tile beside Relief turns on the mountains' shadows and the light of
   the day, starting at 12:00 (change the hour under the calendar). Turn it off and the map is back to plain
