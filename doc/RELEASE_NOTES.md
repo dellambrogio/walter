@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **About and Settings can always be closed on a phone:** they no longer fill the whole screen with their ×
+  hidden under the status bar; they stay clear of the notch and the home bar, and the title and × stay in view while
+  you scroll.
+
 ## 0.7.8 (13 Dec 2026)
 
 - **Photos taken on the trail itself:** a stage's Photos now also has street-level photos from Mapillary, taken on

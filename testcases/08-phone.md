@@ -171,3 +171,14 @@ doesn't zoom out or pan sideways; About and Settings scroll to their end. The cl
 the stage's mini dock) stays between them, centred, never under 2D/3D; there's no compass while the hike or the stage
 is open. On a 360 px screen Edit's tools get a little narrower rather than reach 2D/3D (regression: the edit bar ran
 under 2D/3D).
+
+### PH-22 A dialog can always be closed (regression)
+**Needs:** a phone with a notch or a home bar (an iPhone, in Safari and added to the home screen), or an emulated
+one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
+1. Open the dock's App menu, then About; scroll it to the end; tap its ×.
+2. The same for Settings.
+
+**Expected:** each dialog sits between the status bar and the home bar, the × fully visible and tappable, even
+scrolled to the end (the title and × stay at the top while the rest scrolls under them); the × closes it.
+(Regression: About filled the screen with its × under the status bar and no backdrop to tap, so it couldn't be
+closed.)
