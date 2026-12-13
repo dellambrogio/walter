@@ -20,6 +20,10 @@ type Props = {
 
 const GAP = 8
 
+// The bars on screen, each with its measuring: one leaving (Edit's, as the mini dock comes back) measures for the
+// one that stays instead of taking the shared --mode-bar-h / --mode-bar-top away from under it
+const placers = new Set<() => void>()
+
 export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -39,6 +43,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Prop
       root.style.setProperty('--mode-bar-top', `${Math.round(bottom - bar.getBoundingClientRect().top)}px`)
     }
     place()
+    placers.add(place)
     const watch = new ResizeObserver(place)
     watch.observe(bar)
     const dock = document.querySelector('.layer-dock')
@@ -51,8 +56,12 @@ export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Prop
       watch.disconnect()
       panels.disconnect()
       window.removeEventListener('resize', place)
-      root.style.removeProperty('--mode-bar-h')
-      root.style.removeProperty('--mode-bar-top')
+      placers.delete(place)
+      if (placers.size) placers.forEach((other) => other())
+      else {
+        root.style.removeProperty('--mode-bar-h')
+        root.style.removeProperty('--mode-bar-top')
+      }
     }
   }, [])
 

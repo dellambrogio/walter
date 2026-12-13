@@ -34,12 +34,6 @@ export function closeLoop(points: LonLat[]): LonLat[] {
   return [...points, points[0]]
 }
 
-/** There and back the same way: the points again in reverse, back to the start */
-export function outAndBack(points: LonLat[]): LonLat[] {
-  if (points.length < 2) return points
-  return [...points, ...points.slice(0, -1).reverse()]
-}
-
 /** A point put between points leg and leg + 1 */
 export function insertAt(points: LonLat[], leg: number, point: LonLat): LonLat[] {
   return [...points.slice(0, leg + 1), point, ...points.slice(leg + 1)]
@@ -93,8 +87,7 @@ export function legMidpoints(points: LonLat[], line: readonly (readonly number[]
   return handles
 }
 
-/** The one line under the drawing tools: how to draw, for what there is so far (touch: no right-click, a tap) */
-export function editHint(points: number, touch: boolean): string {
+/** The line under the drawing tools until there is a line: how to start (touch: a tap); none after */
+export function editHint(points: number, touch: boolean): string | undefined {
   if (points < 2) return touch ? 'Tap the map to add points' : 'Click the map to add points'
-  return touch ? 'Drag a dot on the line to add a point · tap a point to remove it' : 'Drag a dot on the line to add a point · right-click a point to remove it'
 }

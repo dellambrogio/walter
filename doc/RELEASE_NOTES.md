@@ -4,6 +4,20 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Your trains at a glance on a phone:** with a stage, a winter trail or one of My Hikes open and the panel pulled
+  down to its small card, the card now also shows the connection there and the one back, each after an SBB logo,
+  and on the same line the day in a few characters: the weather and temperatures, "in fog" and the snow depth with
+  those layers on, a ski trail's wind. No need to open the panel to see them. The compass steps aside then, and
+  the stage's or hike's buttons sit in the middle.
+- **My Hikes' drawing tools are simpler:** Out and back is gone (Close the loop, Reverse and the others stay), and
+  once the hike has a line the tip under the tools ("Drag a dot on the line…") no longer takes room; "Click the map
+  to add points" still shows until then.
+- **Picking a place in the search no longer hides the routes there:** the letters typed to find it are cleared, so the
+  map shows every hike around the place, not only those whose name matched them. A peak's pin stays until you type
+  again.
+
 ## 0.7.6 (13 Dec 2026)
 
 - **The map moves more smoothly:** panning, turning and zooming the whole of Switzerland no longer stutters (twice

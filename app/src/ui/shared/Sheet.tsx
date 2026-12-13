@@ -111,8 +111,8 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
   )
 }
 
-/** A summary card's two lines: the name, then km · time · ascent */
-export function SheetSummary({ swatch, title, line }: { swatch?: string; title: ReactNode; line: ReactNode }) {
+/** A summary card's lines: the name, then km · time · ascent, then e.g. the picked connections (ui/trip/TripSummary) */
+export function SheetSummary({ swatch, title, line, extra }: { swatch?: string; title: ReactNode; line: ReactNode; extra?: ReactNode }) {
   return (
     <>
       <span className="sheet-title">
@@ -120,6 +120,7 @@ export function SheetSummary({ swatch, title, line }: { swatch?: string; title: 
         {title}
       </span>
       {line && <span className="sheet-line">{line}</span>}
+      {extra}
     </>
   )
 }

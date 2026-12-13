@@ -17,6 +17,7 @@ import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { TripSummary } from '../trip/TripSummary'
 import { sheetClass, useSheet } from '../shared/useSheet'
 
 type Props = {
@@ -45,7 +46,8 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
         <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="trail"
           summary={trail && (
             <SheetSummary swatch={TRAIL_COLOR[trail.kind]} title={trail.name}
-              line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')} />
+              line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')}
+              extra={<TripSummary planKey={`trail:${trail.id}`} day={wxDay} conditions={(day) => [day === wxDay && wind && `💨 ${wind.gust} km/h`]} />} />
           )} />
         {/* The toolbar: stays at the top while the rest scrolls; the trail's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Trail">

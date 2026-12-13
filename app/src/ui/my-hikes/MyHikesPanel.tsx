@@ -13,6 +13,8 @@ import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
+import { TripSummary } from '../trip/TripSummary'
+import { brief } from '../../data_providers/meteoswiss/weather'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, useSheet } from '../shared/useSheet'
 
@@ -54,6 +56,18 @@ export function MyHikesPanel(p: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(`${draft.id}:${editing}`)
   const inDock = p.dock && !editing
+  // The line's forecast: the weather section's, and the small card's on a phone
+  const coordinates = route?.geometry.coordinates
+  const [lineWx, setLineWx] = useState<{ for: unknown; weather: LineWeather } | null>(null)
+  useEffect(() => {
+    if (!coordinates) return
+    const controller = new AbortController()
+    fetchLineWeather(coordinates, controller.signal)
+      .then((weather) => setLineWx({ for: coordinates, weather }))
+      .catch(() => {}) // optional, like the stages' forecast
+    return () => controller.abort()
+  }, [coordinates])
+  const weather = lineWx && lineWx.for === coordinates ? lineWx.weather : null
   const actions = (
     <>
       {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
@@ -81,7 +95,11 @@ export function MyHikesPanel(p: Props) {
           summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
             line={route && draft.waypoints.length >= 2
               ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
-              : editing ? 'Tap the map to add points' : null} />} />
+              : editing ? 'Tap the map to add points' : null}
+            extra={route && draft.waypoints.length >= 2 && <TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
+              const wx = weather?.weather.days[weather.dates.indexOf(day)]
+              return [wx && brief(wx)]
+            }} />} />} />
         {/* The toolbar, icons only: stays at the top while the rest scrolls; looking at a hike, its actions are in
             the mini dock and the toolbar is just its × */}
         <div className={`panel-bar my-hikes-tools${inDock ? ' compact' : ''}`} role="toolbar" aria-label="Hike">
@@ -159,7 +177,7 @@ export function MyHikesPanel(p: Props) {
 
 
         {route && draft.waypoints.length >= 2 && (
-          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
+          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
         )}
 
       </aside>
@@ -242,14 +260,6 @@ export const LoopIcon = () => (
     <circle cx="12" cy="12" r="1.6" fill="currentColor" />
   </Glyph>
 )
-export const OutAndBackIcon = () => (
-  <Glyph>
-    <path d="M4 9h13" />
-    <path d="M14 5l4 4-4 4" />
-    <path d="M20 16H7" />
-    <path d="M10 12l-4 4 4 4" />
-  </Glyph>
-)
 export const ReverseIcon = () => (
   <Glyph>
     <path d="M7 4L3 8l4 4" />
@@ -322,6 +332,7 @@ type DayPlanProps = {
   originName: string | null
   onSettings: () => void
   wxDay: string
+  weather: LineWeather | null // the line's forecast (MyHikesPanel's, for its small card too)
   onConnections: (data: Connections | null) => void
   onTrack: (track: TripTrack | null) => void
 }
@@ -330,24 +341,24 @@ type DayPlanProps = {
  * Like the stage panel: the stops nearest the start and end, the weather and the Plan Overview. Follows the
  * line as it's drawn, saved or not: moving the start or end looks for new stops and connections.
  */
-function DayPlan({ route, name, originName, wxDay, onConnections, onTrack, onSettings }: DayPlanProps) {
-  const [weather, setWeather] = useState<LineWeather | null>(null)
+/** The day plan's key: picked connections belong to the hike's start, end and hiking time */
+const linePlanKey = (route: TrailRoute) => {
+  const line = route.geometry.coordinates
+  const [startLon, startLat] = line[0]
+  const [endLon, endLat] = line[line.length - 1]
+  return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
+}
+
+function DayPlan({ route, name, originName, wxDay, weather, onConnections, onTrack, onSettings }: DayPlanProps) {
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchLineWeather(line, controller.signal)
-      .then(setWeather)
-      .catch(() => {}) // optional, like the stages' forecast
-    return () => controller.abort()
-  }, [line])
   useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
 
   // Picked connections belong to this start, end and hiking time
   const [startLon, startLat] = line[0]
   const [endLon, endLat] = line[line.length - 1]
   const timeH = route.time_h
-  const planKey = `line:${startLon},${startLat}/${endLon},${endLat}/${timeH}`
+  const planKey = linePlanKey(route)
   const connections = useCallback<FetchConnections>(
     (date, pauseMin, backAfter, signal) =>
       fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal),

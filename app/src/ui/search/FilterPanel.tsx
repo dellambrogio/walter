@@ -213,6 +213,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       <section className="card results" aria-label="Results">
             <PlaceResults places={places ?? []} onPick={(p) => {
               onPlace(p)
+              set('text', '') // the words found the place: kept, they'd hide every stage there whose name doesn't match
               closeOnPhone()
             }} />
             {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}

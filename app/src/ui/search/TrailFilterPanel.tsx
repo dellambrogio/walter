@@ -201,6 +201,7 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
         <section className="card results" aria-label="Results">
           <PlaceResults places={places ?? []} onPick={(p) => {
             onPlace(p)
+            onText('') // the words found the place: kept, they'd hide every trail there whose name doesn't match
             close()
           }} />
           <div className="results-head">

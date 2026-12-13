@@ -160,3 +160,14 @@ more); the hiking day is scrolled into view and highlighted.
 
 **Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page
 doesn't zoom out or pan sideways; About and Settings scroll to their end. The closed legend never widens the page.
+
+### PH-21 The mini dock and the edit bar stay clear of 2D/3D (regression)
+**Needs:** a phone, or a narrow touch window (360 and 412 px wide).
+1. Open `#hike=8.99,46.19/9.01,46.2&name=Test&ov=my-hikes&3d=1` (it opens drawing).
+2. Save it; then switch the preset to Winter hiking and back to Hiking.
+3. Open a stage (e.g. `#stage=2.12`).
+
+**Expected:** at every step the bar between the preset switch and the 2D/3D button (Edit's tools, then the hike's or
+the stage's mini dock) stays between them, centred, never under 2D/3D; there's no compass while the hike or the stage
+is open. On a 360 px screen Edit's tools get a little narrower rather than reach 2D/3D (regression: the edit bar ran
+under 2D/3D).

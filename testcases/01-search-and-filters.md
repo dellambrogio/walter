@@ -147,5 +147,17 @@ chip shows, pressed, and filters (with a hiking day the forecast covers).
 **Expected:** a **Places** group, up to 6, lists above the hikes (each with a red pin, its kind and its canton and
 municipality; no buildings, roads or rail tracks); the hikes matching the text still list under it. Picking the
 peak flies the map there, close up and clear of the list, with a red pin on the summit; picking the landscape
-fits all of it to the right of the list, without a pin. Clearing the search takes the pin away. The trails' search
+fits all of it to the right of the list, without a pin. Picking a place empties the search; typing again takes the
+pin away. The trails' search
 lists places too. On a phone the list closes after the pick so the place shows.
+
+### SF-17 Picking a place shows all the routes there (regression)
+**Needs:** the network (swisstopo's search, api3.geo.admin.ch).
+1. Type `bell` in **Search hikes and places**.
+2. Click **Bellinzona** (Municipality · TI) under **Places**.
+3. Switch to Cross-country skiing, type `davos` in **Search ski trails** and click **Davos** (Municipality · GR).
+
+**Expected:** the search box is empty after each pick, and the map around Bellinzona shows every stage there (the
+ViaGottardo, the regional and local routes), not only the ones whose name has a word starting with "bell"
+(regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every
+ski trail shows.

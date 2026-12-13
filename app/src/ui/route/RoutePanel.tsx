@@ -7,6 +7,8 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
+import { TripSummary } from '../trip/TripSummary'
+import { brief, dayFor } from '../../data_providers/meteoswiss/weather'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
@@ -42,18 +44,25 @@ type Props = {
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
   dock: boolean // the stage's mini dock (favourite, share, clone, preview) above the layer dock: Navigation only
+  outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
+  snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(stage?.id)
   return (
     <>
-      <aside className={`panel ${sheetClass(snap)}`} aria-live="polite">
+      <aside className={`panel stage-panel ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="stage"
           summary={stage && (
             <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
-              line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`} />
+              line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`}
+              extra={<TripSummary planKey={`stage:${stage.id}`} day={wxDay} conditions={(day) => {
+                const wx = dayFor(weather, stage.id, day)
+                const hikingDay = day === wxDay // fog and snow are the hiking day's
+                return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', hikingDay && !!snowCm && `❄ ${snowCm} cm`]
+              }} />} />
           )} />
         {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Stage">

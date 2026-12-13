@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LonLat } from '../../data_providers/swisstopo/api'
-import { closeLoop, editHint, insertAt, legMidpoints, NO_HISTORY, outAndBack, record, redo, undo } from './editing'
+import { closeLoop, editHint, insertAt, legMidpoints, NO_HISTORY, record, redo, undo } from './editing'
 
 const A: LonLat = [7.9, 46.6]
 const B: LonLat = [7.91, 46.6]
@@ -29,15 +29,11 @@ describe('history', () => {
   })
 })
 
-describe('closeLoop and outAndBack', () => {
+describe('closeLoop', () => {
   it('goes back to the start', () => {
     expect(closeLoop([A, B, C])).toEqual([A, B, C, A])
     expect(closeLoop([A, B, A])).toEqual([A, B, A]) // a loop already
     expect(closeLoop([A])).toEqual([A])
-  })
-  it('comes back the same way', () => {
-    expect(outAndBack([A, B, C])).toEqual([A, B, C, B, A])
-    expect(outAndBack([A])).toEqual([A])
   })
 })
 
@@ -74,10 +70,10 @@ describe('legMidpoints', () => {
 })
 
 describe('editHint', () => {
-  it('asks for points first, then tells how to add and remove one', () => {
+  it('asks for points first, then says nothing', () => {
     expect(editHint(1, false)).toBe('Click the map to add points')
     expect(editHint(1, true)).toBe('Tap the map to add points')
-    expect(editHint(3, false)).toContain('right-click a point to remove it')
-    expect(editHint(3, true)).toContain('tap a point to remove it')
+    expect(editHint(3, false)).toBeUndefined()
+    expect(editHint(3, true)).toBeUndefined()
   })
 })

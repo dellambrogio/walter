@@ -462,6 +462,7 @@ span.stop-button { padding-left: 0; }
 /* Preset switcher, bottom left (under the search drawer when it's open): a round button in the preset's colour that
    pops the presets up above it */
 .preset-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
+.preset-switch:has(.preset-pop) { z-index: 30; } /* its pop over everything: panels, sheets, the dock, the legend, dialogs */
 .preset-button { box-sizing: border-box; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
 .preset-button:hover { transform: scale(1.08); }
 .preset-button.summer, .preset-dot.summer { background: #f0a81e; }
@@ -1006,6 +1007,9 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .mode-bar.mode-preview { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); width: auto; margin: 0; }
   .mode-edit { gap: 4px; padding-left: 10px; }
   .mode-edit .mode-controls .icon-button.primary { margin-left: 2px; }
+  /* its tools give a little of their width rather than run under the 2D/3D button on a narrow phone */
+  .mode-edit { width: max-content; max-width: calc(100% - var(--row-l) - var(--row-r)); }
+  .mode-edit .mode-controls .icon-button { flex-shrink: 1; min-width: 26px; }
   @media (max-width: 400px) { .mode-edit .mode-name { display: none; } .mode-edit { padding-left: 4px; } } /* too narrow for its name: the tools first */
   body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + 12px + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
 }
@@ -1083,6 +1087,10 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
   :root:has(.panel.sheet-full):not(:has(.mode-bar)) :is(.map-dock, .preset-switch) { visibility: hidden; } /* a centre's: no mini dock row to sit in */
+  /* a stage or one of My Hikes open: its mini dock's row keeps only 2D/3D beside it, one button each side, so the
+     dock is centred */
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet) { --row-r: calc(20px + var(--btn) + var(--safe-r)); }
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet) .map-dock .compass { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }
@@ -1098,6 +1106,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
   .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
+  .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
   .panel .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 40px; height: 40px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
   .sheet-peek .sheet-head .close.sheet-close { top: 10px; }
   /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room

@@ -44,7 +44,7 @@ import { allPresets, DEFAULT_PRESET, fitToPreset, isOn, loadPreset, presetById, 
 import { clearCustomPresets, deleteCustomPresetData, loadCustomPresets, saveCustomPresets } from './presets/customPresets'
 import { PresetsDialog } from './dialogs/PresetsDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
-import { closeLoop, insertAt, NO_HISTORY, outAndBack, record, redo, undo, type History } from './my-hikes/editing'
+import { closeLoop, insertAt, NO_HISTORY, record, redo, undo, type History } from './my-hikes/editing'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { AboutDialog } from './dialogs/AboutDialog'
@@ -452,7 +452,8 @@ function App() {
   const fogShown = fogIndex ? fogHour(fogIndex, fogDay, lightTime === null ? undefined : Math.floor(lightTime / 60)) : null
   // The Fog filter: the hour's grid, while the layer is on and the filter picked
   const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid; deck: FogGrid | null } | null>(null)
-  const fogWanted = showFog && filters.fog && fogIndex && fogShown ? fogShown : null
+  // for the Above fog filter, and for an open stage's small card on a phone (RoutePanel: in fog)
+  const fogWanted = showFog && (filters.fog || !!selected) && fogIndex && fogShown ? fogShown : null
   useEffect(() => {
     if (!fogWanted || !fogIndex) return
     let live = true
@@ -490,7 +491,8 @@ function App() {
   const sunAt = preview ? { lon: preview.centre[0], lat: preview.centre[1] } : SWISS_MIDDLE
   const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lightDay, lightTime, sunAt.lat, sunAt.lon])
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
-  const snowWanted = showSnow && !isOpen('snow', filters.snow) && snowShown ? snowShown : null
+  // for the Snow filter, and for an open stage's small card on a phone (RoutePanel: its depth)
+  const snowWanted = showSnow && (!isOpen('snow', filters.snow) || !!selected) && snowShown ? snowShown : null
   useEffect(() => {
     if (!snowWanted || !snowIndex) return
     let live = true
@@ -702,6 +704,8 @@ function App() {
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const current = stage && stage.id === selected?.id ? stage : null
+  // The open stage's summary, for its conditions on the hiking day (fog, snow) in the phone's small card
+  const currentSummary = useMemo(() => (current && stages?.find((s) => s.id === current.id)) || null, [current, stages])
   const currentError = error && error.id === selected?.id ? error.message : null
   // The route previewed is gone (its panel closed, another opened): so is the preview
   const openRouteKey = current ? `stage:${current.id}` : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : null
@@ -880,13 +884,21 @@ function App() {
     const pad = 0.002 // ~200 m, so the two aren't on the map's edge
     setFocus([Math.min(slon, tlon) - pad, Math.min(slat, tlat) - pad, Math.max(slon, tlon) + pad, Math.max(slat, tlat) + pad])
   }
-  // A place picked in the search: the map shows it (MapView), a peak or village with a pin while the search names it
+  // A place picked in the search: the map shows it (MapView), a peak or village with a pin until the search changes.
+  // The pick empties the search (FilterPanel, TrailFilterPanel): kept, its words would hide every stage there whose
+  // name doesn't match them.
   const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
   const found = useMemo(() => {
     if (!foundPlace) return null
     const { center, bbox, name } = foundPlace.place
-    return { center, bbox, name, seq: foundPlace.seq, pin: !bbox && filters.text.trim().length >= 2 }
+    return { center, bbox, name, seq: foundPlace.seq, pin: !bbox && !filters.text.trim() }
   }, [foundPlace, filters.text])
+  // Typing again takes the place's pin away
+  const [pinText, setPinText] = useState(filters.text)
+  if (filters.text !== pinText) {
+    setPinText(filters.text)
+    if (filters.text.trim() && foundPlace && !foundPlace.place.bbox) setFoundPlace(null)
+  }
   const goToPlace = (place: Place) => setFoundPlace((f) => ({ place, seq: (f?.seq ?? 0) + 1 }))
   const selectAndFly = (id: string) => {
     if (!leaveDraft()) return
@@ -1183,7 +1195,6 @@ function App() {
           onUndo={() => stepHistory(undo)}
           onRedo={() => stepHistory(redo)}
           onLoop={() => editWaypoints(closeLoop)}
-          onOutAndBack={() => editWaypoints(outAndBack)}
           onReverse={() => editWaypoints((points) => [...points].reverse())}
           onClear={() => editWaypoints(() => [])}
           onSave={saveDraft}
@@ -1216,6 +1227,8 @@ function App() {
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
           dock={mode === 'navigation'}
+          outOfFog={currentSummary && layerTests.fog ? layerTests.fog(currentSummary) : null}
+          snowCm={currentSummary && layerTests.snow ? layerTests.snow(currentSummary) : null}
         />
       )}
       {trailId && !draft && (

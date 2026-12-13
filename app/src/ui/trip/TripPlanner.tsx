@@ -11,6 +11,7 @@ import { TripLegs } from './TripLegs'
 import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
 import { publishPlan } from './openPlan'
+import { SbbLogo } from './SbbLogo'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -260,14 +261,6 @@ type DirectionProps = {
   lift?: Stop['lift'] // between the stop and the trail end
   liftNote?: string // where it goes: "to the start", "from the end"
 }
-
-/** The SBB logo: the white double arrow on red */
-const SbbLogo = () => (
-  <svg viewBox="0 0 80 50" width="22" height="14" aria-hidden="true">
-    <rect width="80" height="50" fill="#eb0000" />
-    <path fill="#fff" d="M37 8.5h6V22h19.5L49 8.5h8.5L74 25 57.5 41.5H49L62.5 28H43v13.5h-6V28H17.5L31 41.5h-8.5L6 25 22.5 8.5H31L17.5 22H37z" />
-  </svg>
-)
 
 function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, liftNote }: DirectionProps) {
   return (

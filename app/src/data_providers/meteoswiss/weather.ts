@@ -51,6 +51,11 @@ export function summary(d: DayWeather): string {
   return `${parts[0]} ${parts.slice(1).join(' · ')}`
 }
 
+/** The day in a few characters, for a phone's small card: "☀ −1…10°" (the icon alone without temperatures) */
+export function brief(d: DayWeather): string {
+  return d.tmin !== null && d.tmax !== null ? `${icon(d)} ${temp(d.tmin)}…${temp(d.tmax)}°` : icon(d)
+}
+
 /** "Sat 31" */
 export const shortDay = (iso: string) =>
   new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })

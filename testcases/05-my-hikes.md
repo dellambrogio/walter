@@ -7,8 +7,7 @@
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
 Alt+click or right-click it to remove it; drag a dot on the line to add a point there."
 The cursor over the map is a (+). Under the tools in the mode bar, one line: "Click the map to add points" (on a
-phone "Tap…"); with two points it becomes "Drag a dot on the line to add a point · right-click a point to remove it"
-(on a phone "· tap a point to remove it").
+phone "Tap…"); with two points the line goes (no "Drag a dot…" tip under the tools).
 
 ### MH-02 Add points, line along the trails
 1. Click the map at two places on hiking trails a few km apart.
@@ -191,14 +190,12 @@ point stays on the street it was put on, and the line goes along the streets to 
 it was clicked, not moved to a junction. The Time is the walking time, also on the streets. **On streets** shows the
 part of the Length off the hiking trails (a few hundred metres to 1 km in 1), "none" once every point is on a trail.
 
-### MH-25 Close the loop, out and back
+### MH-25 Close the loop
 1. Draw new hike with three points along a valley.
-2. Click **Close the loop** in the mode bar, then Undo.
-3. Click **Out and back**.
+2. Click **Close the loop** in the mode bar.
 
-**Expected:** 2: a fourth point on the start, the line routed back to it (the end flag on the start); Close the loop
-and Out and back are then disabled ("It ends where it starts"). 3: the points again in reverse, back to the start,
-twice the length of the three points' line. Both are disabled with fewer than two points.
+**Expected:** a fourth point on the start, the line routed back to it (the end flag on the start); Close the loop is
+then disabled ("It ends where it starts"). It's disabled with fewer than two points. There's no Out and back button.
 
 ### MH-26 Add a point between two others
 1. Draw new hike with two points a few km apart: a small dot sits halfway along the line.
