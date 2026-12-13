@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.8 (13 Dec 2026)
 
 - **Photos taken on the trail itself:** a stage's Photos now also has street-level photos from Mapillary, taken on
   the path and looking the way the stage goes, among the Wikimedia Commons ones from start to end. Hover one to see
