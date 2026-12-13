@@ -110,7 +110,7 @@ Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files 
    in on the Gotthard or Davos.
 2. Hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
-4. Pick tomorrow in the hiking day (calendar), then a day three days ahead.
+4. Pick tomorrow in the hiking day (calendar), then four days ahead (the last day with a snow dot), then five days ahead.
 5. Copy the link and open it in a private window; turn the layer off.
 
 **Expected:** a dot per station that measured in the last three days: coloured by the depth (pale blue for a few cm,
@@ -120,7 +120,8 @@ colours where the model has snow: the valleys (the Rhône, the Rhine, Ticino) st
 shifted. The tip gives the station and its height, "45 cm of snow" (or "No snow"), and when: "today 07:00, by an
 observer" for the manual stations, "today 10:30, automatic" for the automatic ones. With Weather on, every snow dot
 stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
-model's tomorrow), the dots don't (they are measured); three days ahead the wash goes, the dots stay. About lists
+model's tomorrow), the dots don't (they are measured); four days ahead the wash is still there (the model covers 5
+days, today included), five days ahead it goes and the dots stay. About lists
 MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
 Snow depth is also in Hiking's Weather.
 
