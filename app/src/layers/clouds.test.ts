@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CloudsGrid } from '../data_providers/meteoswiss/types'
-import { cloudsShapeMeter, particlesOn, gridTexture, groundTexture, layersTexture, LOW_BASE_M, BASE_STEP, MAX_TILES, mercator, mercatorPerMetre, seeds, tilesInView } from './clouds'
+import { cameraFrom, cloudsShapeMeter, particlesOn, gridTexture, groundTexture, layersTexture, LOW_BASE_M, BASE_STEP, MAX_TILES, mercator, mercatorPerMetre, seeds, tilesInView } from './clouds'
 
 const grid: CloudsGrid = {
   box: { west: 6, south: 46, east: 10, north: 48, width: 2, height: 1 },
@@ -20,6 +20,24 @@ describe('clouds layer', () => {
   it('packs the grid for the GPU: the storm flag in its own channel, so filtering blends it cleanly', () => {
     expect([...gridTexture(grid)]).toEqual([12, 0, 255, 255, 0, 25, 127, 0])
     expect([...groundTexture(grid)]).toEqual([26, 255])
+  })
+
+  it('finds the camera in the view matrix', () => {
+    // a perspective (looking down -z) after moving the world by -camera, column-major; then turned about z
+    const [cx, cy, cz] = [0.52, 0.36, 0.0004]
+    const [a, b] = [-1.002, -0.002]
+    const view = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, a, -1, -cx, -cy, -cz * a + b, cz]
+    const camera = cameraFrom(view)!
+    expect(camera.x).toBeCloseTo(cx, 9)
+    expect(camera.y).toBeCloseTo(cy, 9)
+    expect(camera.z).toBeCloseTo(cz, 9)
+    const t = 0.7
+    const turned = [Math.cos(t), Math.sin(t), 0, 0, -Math.sin(t), Math.cos(t), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+    const mul = (p: number[], q: number[]) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((s, k) => s + p[k * 4 + (i % 4)] * q[Math.floor(i / 4) * 4 + k], 0))
+    const c2 = cameraFrom(mul(turned, view))!
+    expect(c2.x).toBeCloseTo(cx, 9)
+    expect(c2.z).toBeCloseTo(cz, 9)
+    expect(cameraFrom([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])).toBeNull() // no perspective: w never 0 at a point
   })
 
   it('lets the rain and snow fall only in 3D, with the Animation setting on and no reduced motion', () => {

@@ -13,7 +13,9 @@
 // the high ones at HIGH_M; with the Animation setting on (Settings), the rain falls as streaks from the low clouds'
 // base to the ground, a little oblique (the way the clouds drift), the snow as flakes drifting down onto it, only under
 // the rain and snow clouds, more of it and faster the harder it falls; the mountains in front hide them, and towards
-// the horizon they fade. With it off (or reduced motion asked), the clouds alone, as in 2D.
+// the horizon they fade. With it off (or reduced motion asked), the clouds alone, as in 2D. In 3D each cloud layer is
+// a few thin slices through its depth (CLOUD_SLICES), not one flat sheet, faded at the grid's edges and where seen
+// edge-on, so the three layers blend instead of standing out as planes.
 // The particles are laid out in square tiles of the map (TILE_PX on the screen, at whole zooms) so they stay in place
 // as the map moves. The animation runs only while the layer is shown (MapLibre draws it each frame).
 
@@ -46,6 +48,16 @@ const LOW_TOP_M = 2000
 const MID_M = 4000
 const MID_ABOVE_M = 800
 const HIGH_M = 9000
+/** 3D: each cloud layer (low, mid, high) is this many thin slices through its depth, not one flat sheet, so it reads
+ *  as a volume and the layers blend into each other. The low ones most: where a mountain rises through the clouds each
+ *  slice meets it in a line, fainter the more slices there are */
+export const CLOUD_SLICES = [8, 4, 3]
+/** 3D: the layers' depth, m: the low ones from their base up, the mid and high ones around their height */
+const LOW_DEPTH_M = 600
+const MID_DEPTH_M = 900
+const HIGH_DEPTH_M = 500
+/** 3D: the clouds fade out over this many cells at the grid's edges (no straight line across the sky) */
+const EDGE_CELLS = 8
 /** 3D: how oblique the rain falls, m sideways per m down (light rain; up to 1.6 × that in the heaviest): ~11-17° */
 const RAIN_LEAN = 0.2
 /** 3D: the rain falls at least this far, m: a cloud base on the ground (fog) still shows some */
@@ -97,6 +109,20 @@ export const mercator = (lon: number, lat: number): [number, number] => [
   (lon + 180) / 360,
   (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2,
 ]
+
+/**
+ * The camera's position (Mercator, z up) from the view's matrix (column-major, world to clip): the one point with clip
+ * x, y and w all 0, from the 3 × 3 minors of those rows; null for a matrix without one (no perspective)
+ */
+export function cameraFrom(m: ArrayLike<number>): { x: number; y: number; z: number } | null {
+  const rows = [0, 1, 3].map((r) => [0, 1, 2, 3].map((c) => m[c * 4 + r]))
+  const minor = (skip: number) => {
+    const [a, b, c] = rows.map((row) => row.filter((_, i) => i !== skip))
+    return a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])
+  }
+  const [x, y, z, w] = [minor(0), -minor(1), minor(2), -minor(3)]
+  return Math.abs(w) < 1e-30 ? null : { x: x / w, y: y / w, z: z / w }
+}
 
 /** Mercator units per metre at a latitude */
 export const mercatorPerMetre = (lat: number) => 1 / (40075016.686 * Math.cos((lat * Math.PI) / 180))
@@ -268,20 +294,32 @@ void main() {
 /** A cloud layer (u_layer: 0 low, 1 mid, 2 high): a mesh over the grid (a vertex per cell corner), on the ground (2D);
  *  in 3D the low one at the cloud base above the ground, the mid and high ones at MID_M and HIGH_M */
 const CLOUD_VS = `${COMMON}
+${CLOUD_SHAPES}
 uniform float u_layer;
+uniform float u_slice;  // 3D: the slice's place through the layer's depth, 0 bottom to 1 top
+uniform float u_slices;
+uniform vec2 u_cells;   // the grid's size in cells
+uniform vec3 u_camera;  // 3D: the camera, Mercator (z up)
 in vec2 a_uv;
 out vec2 v_uv;
 out vec2 v_m;
+out float v_facing;     // 1 the sheet seen from straight above or below, 0 edge-on
 void main() {
   vec2 m = u_box.xy + a_uv * (u_box.zw - u_box.xy);
   float g = ground(a_uv) * u_exag;
   float e = max(u_exag, 1.0);
+  // each slice undulates by up to ±0.7 of the gap to the next, on a noise of its own (~6 km): flat parallel slices
+  // seen at a slant show a cloud's edge once per slice, as stripes; these cross each other instead
+  float wave = u_slices > 1.0 ? (noise(a_uv * u_cells / 3.0 + u_slice * 17.3) - 0.5) * 1.4 / (u_slices - 1.0) : 0.0;
+  float s = clamp(u_slice + wave, -0.2, 1.2);
   float z = u_mode < 0.5 ? g
-    : u_layer < 0.5 ? g + min(cloudBase(a_uv), ${LOW_TOP_M.toFixed(1)}) * e
-    : u_layer < 1.5 ? max(${MID_M.toFixed(1)} * e, g + ${MID_ABOVE_M.toFixed(1)} * e)
-    : ${HIGH_M.toFixed(1)} * e;
+    : u_layer < 0.5 ? g + min(cloudBase(a_uv), ${LOW_TOP_M.toFixed(1)}) * e + max(s, 0.0) * ${LOW_DEPTH_M.toFixed(1)} * e
+    : u_layer < 1.5 ? max(${MID_M.toFixed(1)} * e, g + ${MID_ABOVE_M.toFixed(1)} * e) + (s - 0.5) * ${MID_DEPTH_M.toFixed(1)} * e
+    : ${HIGH_M.toFixed(1)} * e + (s - 0.5) * ${HIGH_DEPTH_M.toFixed(1)} * e;
   v_uv = a_uv;
   v_m = m;
+  vec3 toCamera = u_camera - vec3(m, z * u_meter);
+  v_facing = u_mode < 0.5 ? 1.0 : abs(toCamera.z) / max(length(toCamera), 1e-12);
   gl_Position = u_matrix * vec4(m, z * u_meter, 1.0);
 }`
 
@@ -296,34 +334,54 @@ uniform float u_shapeMeter;
 uniform float u_zoomFade; // 1 zoomed out, down to a faint wash zoomed in
 uniform float u_mode;     // 0: 2D, 1: 3D
 uniform vec2 u_cells;     // the grid's size in cells
+uniform float u_slice;    // 3D: the slice, 0 bottom to 1 top
+uniform float u_slices;   // 3D: CLOUD_SLICES; 2D: 1
 in vec2 v_uv;
 in vec2 v_m;
+in float v_facing;
 out vec4 color;
 ${CLOUD_SHAPES}
+// 3D: each slice frays the shapes' edges with a finer noise of its own (so the slices' edges don't line up into one
+// hard sheet, nor into parallel copies) and cuts them a little thinner towards the layer's faces (the low ones towards
+// their top), so a cloud is denser inside
+float sliceFray(vec2 km) { return u_slices > 1.0 ? 0.16 * (noise(km * 3.1 + u_slice * 23.7) - 0.5) : 0.0; }
+float sliceThin(float face) { return u_slices > 1.0 ? 0.12 * face : 0.0; }
+// The slice's share of the layer: the slices together as opaque as one sheet; in 3D faded at the grid's edges and
+// where the sheet is seen edge-on (towards the horizon a flat sheet looks like a solid band)
+vec4 finish(vec4 c) {
+  if (u_slices <= 1.0 || c.a <= 0.0) return c;
+  float a = 1.0 - pow(1.0 - min(c.a, 0.999), 1.0 / u_slices);
+  vec2 cells = min(v_uv, 1.0 - v_uv) * u_cells;
+  float edge = smoothstep(0.0, ${EDGE_CELLS.toFixed(1)}, min(cells.x, cells.y));
+  float facing = smoothstep(0.04, 0.3, v_facing);
+  return c * (a / c.a) * edge * facing;
+}
 // The mid clouds: bigger, lighter shapes of their own; the high ones: thin streaks, stretched east-west, faster
 vec4 upper(vec4 layers) {
   vec2 km = v_m / u_shapeMeter / 8000.0;
+  float face = abs(u_slice - 0.5) * 2.0;
   if (u_layer < 1.5) {
     float cover = layers.g;
-    float shape = fbm(km / 1.7 + vec2(41.0, 13.0) + vec2(u_time * 0.016, u_time * 0.004));
-    float cloud = smoothstep(1.0 - cover, 1.0 - cover + 0.4, shape + 0.15 * cover) * cover;
+    float shape = fbm(km / 1.7 + vec2(41.0, 13.0) + vec2(u_time * 0.016, u_time * 0.004)) + sliceFray(km / 1.7);
+    float cloud = smoothstep(1.0 - cover + sliceThin(face), 1.0 - cover + 0.4 + sliceThin(face), shape + 0.15 * cover) * cover;
     float a = cloud * 0.42 * u_zoomFade;
     return vec4(mix(vec3(0.98, 0.985, 1.0), vec3(0.74, 0.77, 0.82), cloud * 0.7) * a, a);
   }
   float cover = layers.b;
-  float shape = fbm(vec2(km.x * 0.35, km.y * 1.8) + vec2(97.0, 5.0) + vec2(u_time * 0.03, 0.0));
-  float cloud = smoothstep(1.0 - cover * 0.9, 1.0 - cover * 0.9 + 0.3, shape + 0.1 * cover) * cover;
+  float shape = fbm(vec2(km.x * 0.35, km.y * 1.8) + vec2(97.0, 5.0) + vec2(u_time * 0.03, 0.0)) + sliceFray(km);
+  float cloud = smoothstep(1.0 - cover * 0.9 + sliceThin(face), 1.0 - cover * 0.9 + 0.3 + sliceThin(face), shape + 0.1 * cover) * cover;
   float a = cloud * 0.26 * u_zoomFade;
   return vec4(vec3(1.0, 1.0, 1.0) * a, a);
 }
 void main() {
   vec4 d = texture(u_data, v_uv);
   vec4 layers = texture(u_layers, v_uv);
-  if (u_layer > 0.5) { color = upper(layers); return; }
+  if (u_layer > 0.5) { color = finish(upper(layers)); return; }
   float cover = layers.r;
   float storm = d.a;
   float shape = cloudShape(v_m, u_shapeMeter, u_time);
-  float cloud = smoothstep(1.0 - cover, 1.0 - cover + 0.35, shape + 0.15 * cover) * cover;
+  float frayed = shape + sliceFray(v_m / u_shapeMeter / 8000.0);
+  float cloud = smoothstep(1.0 - cover + sliceThin(u_slice), 1.0 - cover + 0.35 + sliceThin(u_slice), frayed + 0.15 * cover) * cover;
   // a flash now and then, per block of ~4 × 4 cells, each on its own beat
   vec2 block = floor(v_uv * u_cells / 4.0);
   float beat = fract(u_time / (3.0 + 4.0 * hash(block)) + hash(block + 3.1));
@@ -348,7 +406,7 @@ void main() {
   float fa = min(flash, 1.0) * 0.6;
   pre = pre * (1.0 - fa) + vec3(1.0, 0.98, 0.85) * fa;
   a = a * (1.0 - fa) + fa;
-  color = vec4(pre, a);
+  color = finish(vec4(pre, a));
 }`
 
 // --- The layer ---
@@ -509,6 +567,7 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
   const shapeMeter = cloudsShapeMeter(grid)
   const time = ((performance.now() - state.start) / 1000) % 3600 // within float precision; a jump once an hour
   // the clip w of the centre (on the ground): what's farther fades (3D)
+  const camera = cameraFrom(matrix) ?? { x: cx, y: cy, z: 1 }
   const centreW = matrix[3] * cx + matrix[7] * cy + matrix[11] * (map.getCameraTargetElevation() * meter) + matrix[15]
 
   gl.enable(gl.BLEND)
@@ -544,16 +603,24 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
     gl.uniform2f(u('u_cells'), grid.box.width, grid.box.height)
     gl.uniform1f(u('u_centreW'), centreW)
     gl.uniform2f(u('u_viewport'), gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.uniform3f(u('u_camera'), camera.x, camera.y, camera.z)
     gl.bindVertexArray(p.vao)
     return u('u_tile')
   }
 
   // the cloud layers, low (0), mid (1) and high (2): the low ones (and storms) before the rain and snow under them,
   // the others after (from above, nearer the camera)
+  // in 3D each layer as CLOUD_SLICES slices through its depth, bottom first; in 2D one sheet on the ground
   const layer = (n: number) => {
+    const slices = mode ? CLOUD_SLICES[n] : 1
     set(cloud)
-    gl.uniform1f(cloud.uniforms.get('u_layer') ?? null, n)
-    gl.drawElements(gl.TRIANGLES, cloud.count, gl.UNSIGNED_INT, 0)
+    const u = (name: string) => cloud.uniforms.get(name) ?? null
+    gl.uniform1f(u('u_layer'), n)
+    gl.uniform1f(u('u_slices'), slices)
+    for (let i = 0; i < slices; i++) {
+      gl.uniform1f(u('u_slice'), slices > 1 ? i / (slices - 1) : 0)
+      gl.drawElements(gl.TRIANGLES, cloud.count, gl.UNSIGNED_INT, 0)
+    }
   }
   layer(0)
 

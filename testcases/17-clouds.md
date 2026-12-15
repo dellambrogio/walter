@@ -28,7 +28,9 @@ in they stay visible (fainter); the plain cloud wash elsewhere fades so the map 
 
 **Expected:** the clouds float above the ground in up to three layers: low ones at their own height (lower in a
 valley under stratus, never more than ~2,000 m above the ground), lighter mid ones above the mountains, thin pale high
-veils far above. With Animation off, nothing falls: the clouds alone. With it on, the rain falls as streaks, a little
+veils far above. Each layer looks soft, with some depth, not a flat sheet: no hard line where a mountain rises
+through the clouds (at most faint soft bands), no straight edge across the sky where the forecast's area ends, and
+far off towards the horizon the sheets fade instead of turning into a solid band. With Animation off, nothing falls: the clouds alone. With it on, the rain falls as streaks, a little
 slanted (all the same way, the way the clouds drift), from the dark low rain clouds' base to the ground: only under them, nowhere else (no rain under a light cloud or a clear sky), more streaks and
 longer the harder it rains. The snow drifts down as flakes under the snow clouds. The mountains in front hide what's
 behind them, and towards the horizon the particles fade out. Tilted less than 30°: clouds only, as in 2D.
