@@ -4,7 +4,7 @@
 //
 // local (default): this checkout, built for production (vite build) and served by vite preview with the local data
 //   bundle (`just export-static`, and `just fog`, `just snow`, `just wind` for the weather layers), so it measures the
-//   code as it is now. live: the site, https://dellambrogio.github.io/walter/.
+//   code as it is now. live: the site, https://heywalter.ch/.
 // desktop (default): 1280 × 800. mobile: 390 × 844 at 2×, touch, the CPU slowed 4× and a 4G network (9 Mbit/s down,
 //   150 ms), roughly a mid-range phone.
 // Each scenario opens in a fresh headless Chrome (an empty cache, as a first visit) on this machine's GPU, so frame rates
@@ -30,7 +30,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const OUT = join(ROOT, '.perf')
 const HISTORY = join(OUT, 'history.json')
 const FINDMAP = readFileSync(join(ROOT, 'tools', 'demo', 'findmap.js'), 'utf8')
-const LIVE = 'https://dellambrogio.github.io/walter/'
+const LIVE = 'https://heywalter.ch/'
 const PORT = 4199
 
 // The day after today in Switzerland: the weather, fog and snow forecasts all cover it

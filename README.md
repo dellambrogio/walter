@@ -3,7 +3,7 @@
 Find and plan day hikes in Switzerland on swisstopo maps: every SchweizMobil hiking stage, filtered by
 distance, time, ascent and difficulty, with the weather and the train connections for the day you pick.
 
-**Live: https://dellambrogio.github.io/walter/**
+**Live: https://heywalter.ch/**
 
 ![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
 
@@ -58,7 +58,7 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 
 ```bash
 just export-static     # build database -> data/processed/static (add --personal for my hikes and travel times)
-just dev               # the app on http://localhost:5173/walter/ with hot reload
+just dev               # the app on http://localhost:5173/ with hot reload
 just fog               # MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs -> the sea of fog in the bundle (data/processed/static/fog)
 just snow              # and the snow depth (data/processed/static/snow)
 just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)

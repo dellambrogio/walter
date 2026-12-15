@@ -1,4 +1,4 @@
-# Builds and deploys the client-only site to GitHub Pages (https://dellambrogio.github.io/walter/).
+# Builds and deploys the client-only site to GitHub Pages (https://heywalter.ch/).
 #
 # - on push to main, by hand, and every hour for a fresh fog, snow, wind and rain forecast (the browser fetches the rest
 #   of the weather from MeteoSwiss itself)
@@ -59,7 +59,7 @@ jobs:
 
       - id: runs
         env:
-          SITE: https://dellambrogio.github.io/walter/data
+          SITE: https://heywalter.ch/data
         run: |
           newer=false
           python -m pip install --quiet numpy || newer=true

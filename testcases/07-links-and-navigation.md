@@ -52,7 +52,7 @@ legend (handle on the right edge) shows it under **Scale**, following the zoom.
 filter. It must not be lost: it was `ov=` too, and the layers overwrote it.
 
 ### LN-09 Close a route opened from a link (regression)
-**Needs:** a link to a stage, e.g. `…/walter/#stage=2.09&route=2`, opened in a new tab (also on a phone, and from
+**Needs:** a link to a stage, e.g. `…/#stage=2.09&route=2`, opened in a new tab (also on a phone, and from
 the home screen icon).
 1. Close the route panel with **×**.
 2. Open the link again, then press Back (the phone's back gesture or button).

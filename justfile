@@ -8,7 +8,7 @@ compose := "docker compose -f data/infra/docker-compose.yml"
 default:
     @just --list
 
-# The app with hot reload on http://localhost:5173/walter/, reading data/processed (needs `just export-static`)
+# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`)
 dev:
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 

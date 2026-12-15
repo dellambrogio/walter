@@ -5,8 +5,8 @@ import { createGzip } from 'node:zlib'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
-// Served from GitHub Pages at https://dellambrogio.github.io/walter/
-const BASE = '/walter/'
+// Served from GitHub Pages at https://heywalter.ch/ (the repo's custom domain; dellambrogio.github.io/walter/ redirects there)
+const BASE = '/'
 const PROCESSED = resolve(import.meta.dirname, '../data/processed')
 
 const TYPES: Record<string, string> = {

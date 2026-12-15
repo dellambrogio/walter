@@ -1,7 +1,7 @@
 # Walter app
 
 A static site (React + MapLibre) with no server of its own, deployed to GitHub Pages at
-https://dellambrogio.github.io/walter/ by `.github/workflows/deploy.yml`. Tasks are in the repo-root
+https://heywalter.ch/ by `.github/workflows/deploy.yml`. Tasks are in the repo-root
 `justfile`; run `just` to list them.
 
 ## How it works
@@ -28,11 +28,11 @@ runs on every push to `main` and by hand.
 ```bash
 just export-static              # bundle -> data/processed/static (starts the build database)
 just export-static --personal   # also data/processed/personal: my hikes and travel times (personal)
-just dev                        # http://localhost:5173/walter/, hot reload
+just dev                        # http://localhost:5173/, hot reload
 ```
 
-`just dev` serves `data/processed/static` as `/walter/data/`, and
-the personal bundle as `/walter/data/personal/`. With the personal bundle the app shows
+`just dev` serves `data/processed/static` as `/data/`, and
+the personal bundle as `/data/personal/`. With the personal bundle the app shows
 the travel-time filters; without it (as on the site) they are hidden. (`hikes.geojson` is still exported but
 the app no longer shows it.)
 

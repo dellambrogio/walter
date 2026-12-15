@@ -11,7 +11,7 @@ if (!work) throw new Error('usage: node record.mjs <work folder>')
 const frameDir = join(work, 'frames')
 
 const W = 1280, H = 800
-const SITE = 'https://dellambrogio.github.io/walter/'
+const SITE = 'https://heywalter.ch/'
 rmSync(frameDir, { recursive: true, force: true })
 mkdirSync(frameDir, { recursive: true })
 const b = await launch({ width: W, height: H, scheme: 'dark' }) // the system's dark look

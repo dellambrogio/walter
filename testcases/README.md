@@ -25,7 +25,7 @@ deep links and data providers; these cover what only shows in the page.
 
 ## Setup
 
-- Local: `just dev`, then http://localhost:5173/walter/. Live: https://dellambrogio.github.io/walter/.
+- Local: `just dev`, then http://localhost:5173/. Live: https://heywalter.ch/.
 - Desktop: a current Chrome or Firefox, window at least 1280 × 800.
 - Phone: Android Chrome and iOS Safari, or the browser's device mode (360 × 740) for a first pass.
 - A fresh profile, or Settings → Delete my data, unless a case says otherwise.
@@ -56,7 +56,7 @@ just qa-status                 # each case's last verdict, regressions first
 QA_DRY=1 just qa mobile PH     # list what would run, without running it
 QA_DRY=1 just qa --for 30m     # the order a 30-minute run would take, and why
 QA_JOBS=6 QA_BUDGET=1 just qa  # six agents at a time, at most $1 a case
-QA_URL=https://dellambrogio.github.io/walter/ just qa desktop LN  # against the live site
+QA_URL=https://heywalter.ch/ just qa desktop LN  # against the live site
 ```
 
 Each case goes to its own AI agent: a headless Claude Code (`claude -p`) or Antigravity (`agy -p`) — picked

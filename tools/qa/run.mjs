@@ -33,7 +33,7 @@ import { isQuotaError, parseAgentOutput } from './verdict.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CASES_DIR = join(ROOT, 'testcases')
-const URL_ = process.env.QA_URL ?? 'http://localhost:5173/walter/'
+const URL_ = process.env.QA_URL ?? 'http://localhost:5173/'
 const JOBS = Number(process.env.QA_JOBS ?? 3)
 const AGENT = (process.env.QA_AGENT || (process.env.ANTIGRAVITY_AGENT ? 'agy' : 'claude')).trim().toLowerCase()
 if (!['claude', 'agy'].includes(AGENT)) {
