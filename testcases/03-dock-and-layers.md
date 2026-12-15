@@ -195,11 +195,12 @@ light blue where the sun reaches it); at 15:00 they fall north-east, longer. The
 second or two, follow the sun while Play runs, and fade out as the sun sets. Picking an hour alone doesn't light the map
 (regression: it turned **Shadow** on): only the weather layers follow it. Shadow off puts the plain map back and keeps
 the hour beside Play and on the calendar's icon; on again, the light of that hour (12:00 when none is picked). The
-hour picked, tapped again: no time. **Play** starts at the first whole hour after
-sunrise (from wherever the light was) and steps hour by hour to the last before sunset in about 20 s, each hour
+hour picked, tapped again: no time. **Play** closes the popover and starts at the first whole hour after
+sunrise (from wherever the light was); it goes on with the popover closed (the hour moves on the calendar's dock icon;
+regression: it used to stop with the popover, and the popover hid the map) and steps hour by hour to the last before sunset in about 20 s, each hour
 staying until the map has drawn it (its tiles, shadows, fog and wind in: with the network slowed in DevTools, Play
 slows down rather than going on over a half-drawn map), then stops
-there and shows **▶** again; **❚❚** stops it where it is, and an hour, or no time, stops it too. In June
+there and shows **▶** again; the popover opened again while it plays shows **❚❚**, which stops it where it is, and an hour, or no time, stops it too. In June
 the sunrise and sunset move (about 05:30 and 21:25), the row with them. Nothing is kept on reload.
 
 ### DL-22 Forest, tree types and vegetation height

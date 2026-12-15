@@ -4,6 +4,13 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **The legend stays closed until you open it:** it no longer opens by itself, for example when you turn on
+  Clouds or Fog just after opening Walter on a phone.
+- **Play the day's light with the map in view:** Play under the calendar now closes the calendar and the hours go
+  on over the map; the hour shows on the calendar's icon, and opening the calendar again lets you pause.
+
 ## 0.7.11 (15 Dec 2026)
 
 - **Clouds on the map:** a new layer in the Weather folder, in every preset, shows the forecast clouds for the

@@ -9,6 +9,7 @@ import { DrawIcon, EyeIcon, ShadowIcon, FolderIconView, GearIcon, InfoIcon, Leve
 import { isOverlay, OVERLAY_TILES } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
+import { useLightPlay } from './useLightPlay'
 import { todayIso } from '../shared/dates'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { ActivityIndicator } from './ActivityIndicator'
@@ -90,6 +91,9 @@ function useFolderSlots(ref: RefObject<HTMLDivElement | null>): number {
 export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, shadow, onShadow, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff, panoramaOpen, onPanorama, panoramaOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
+  // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
+  const lightPlay = useLightPlay({ day: wxDay || todayIso(), value: lightTime, onChange: onLightTime, rendered: lightRendered })
+  const playLight = { ...lightPlay, start: () => { lightPlay.start(); setOpen(null) } }
   const ref = useRef<HTMLDivElement>(null)
   const slots = useFolderSlots(ref)
   const base = BASE_MAPS.find((b) => b.id === value.base) ?? BASE_MAPS[0]
@@ -128,7 +132,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
       const body = (
         <div className="day-pick">
           <MonthCalendar value={wxDay} marked={weatherDates ?? []} fog={fogDates} snow={snowDates} onChange={(d) => { onWxDay(d); setOpen(null) }} />
-          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} rendered={lightRendered} />
+          <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} play={playLight} />
         </div>
       )
       const at = lightTime === null ? '' : `, ${hhmm(lightTime)}`

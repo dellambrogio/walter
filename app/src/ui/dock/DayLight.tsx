@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { lightAt } from '../../layers/sunLight'
 import { sunPosition, sunTimes, SWISS_MIDDLE } from '../shared/sun'
+import type { LightPlay } from './useLightPlay'
 
 const HOUR = 60 // minutes: the light goes by whole hours
-const PLAY_MS = 20_000 // Play: sunrise to sunset in about this long, whatever the day's length (longer when the map is slow)
 
 type Props = {
   day: string
   /** minutes since midnight, a whole hour; null: no time (the hour picked, clicked again) */
   value: number | null
   onChange: (minutes: number | null) => void
-  /** resolves once the map has drawn the hour just picked: Play waits for it before the next (none: no wait) */
-  rendered?: () => Promise<void>
+  /** Play, kept by the dock (useLightPlay) so it goes on with the popover closed */
+  play: LightPlay
 }
 
 /** The hour's colour: the map's light at that hour, as the old slider's track */
@@ -27,10 +26,10 @@ function hourColour(day: string, hour: number): string {
  * sunset, dark at night). A strip of hours from
  * before sunrise to after sunset, each coloured like its light, every third hour's number under it; sunrise and sunset
  * above, with Play and the hour picked (nothing for no time) between them. ‹ › for the hour before or after (any hour of the
- * day). The hour picked, clicked again: no time. Play steps from sunrise to sunset,
- * each hour once the map has drawn it, and stops there; Pause or an hour stop it.
+ * day). The hour picked, clicked again: no time. Play (useLightPlay) steps from sunrise to sunset and closes the popover;
+ * Pause or an hour stop it.
  */
-export function DayLight({ day, value, onChange, rendered }: Props) {
+export function DayLight({ day, value, onChange, play }: Props) {
   const times = sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
   const rise = times?.rise ?? null
   const set = times?.set ?? null
@@ -48,49 +47,9 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
   })()
   const colours = new Map(hours.map((h) => [h, hourColour(day, h)]))
 
-  const [playing, setPlaying] = useState(false)
-  const valueRef = useRef(value)
-  const onChangeRef = useRef(onChange)
-  const renderedRef = useRef(rendered)
-  useEffect(() => {
-    valueRef.current = value
-    onChangeRef.current = onChange
-    renderedRef.current = rendered
-  })
-  // Play: the first whole hour after sunrise to the last before sunset
-  const start = rise === null ? null : Math.ceil(rise / HOUR) * HOUR
-  const end = set === null ? null : Math.floor(set / HOUR) * HOUR
-  useEffect(() => {
-    if (!playing || start === null || end === null) return
-    // Each hour stays at least its share of PLAY_MS, and until the map has drawn it; then the next, up to sunset
-    const share = PLAY_MS / Math.max(1, (end - start) / HOUR)
-    let live = true
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const next = async () => {
-      const since = performance.now()
-      await (renderedRef.current?.() ?? Promise.resolve())
-      await new Promise<void>((resolve) => (timer = setTimeout(resolve, Math.max(0, share - (performance.now() - since)))))
-      if (!live) return
-      const now = valueRef.current ?? start
-      if (now >= end) return setPlaying(false)
-      onChangeRef.current(Math.min(now + HOUR, end))
-      next()
-    }
-    next()
-    return () => {
-      live = false
-      clearTimeout(timer)
-    }
-  }, [playing, start, end])
-  // No time any more (Shadow turned off): Play stops
-  if (playing && value === null) setPlaying(false)
-  const play = () => {
-    if (start === null) return
-    onChange(start) // from sunrise, each time
-    setPlaying(true)
-  }
+  const playing = play.playing
   const pick = (h: number | null) => {
-    setPlaying(false)
+    play.stop()
     onChange(h === null ? null : Math.min(23, Math.max(0, h)) * HOUR)
   }
   // ‹ ›: an hour before or after; from no time, noon
@@ -105,7 +64,7 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
             <button
               type="button"
               className="day-light-play"
-              onClick={playing ? () => setPlaying(false) : play}
+              onClick={playing ? play.stop : play.start}
               aria-pressed={playing}
               aria-label={playing ? 'Pause' : 'Play'}
               title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}
