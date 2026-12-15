@@ -186,3 +186,65 @@ export type WindAt = { speed: number; from: number; gust: number }
 export type TrailWindHour = WindAt & { hour: number }
 /** A trail's wind over a day: per hour, and the day's highest gust and mean wind */
 export type TrailWind = { hours: TrailWindHour[]; gust: number; speed: number }
+
+// Rain, snowfall, cloud cover and thunderstorms, from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last hour):
+// converted at build time (data/weather/clouds.py) into the static bundle, read by clouds.ts. On the wind's grid.
+
+/** One hour of the precipitation */
+export type CloudsHour = {
+  /** Swiss time: 8, 10 … 16 */
+  hour: number
+  /** UTC, ISO */
+  time: string
+  model?: ModelName
+  /** Its RGB PNG, in the clouds folder */
+  file: string
+  /** The heaviest rain on the grid, mm/h */
+  max_rain_mm: number
+  /** The heaviest snowfall on the grid, mm/h of water */
+  max_snow_mm: number
+  /** A thunderstorm somewhere on the grid */
+  storm: boolean
+  /** The low, mid and high cloud cover's RGB PNG; none in a bundle from before they were added */
+  layers?: string
+  /** The cloud base's 8-bit PNG (m above the ground in the index's base_step_m steps, base_none: none) */
+  base?: string
+}
+/** One day's hours */
+export type CloudsDay = { day: string; hours: CloudsHour[] }
+/** clouds/index.json */
+export type CloudsIndex = {
+  run: string
+  runs?: ModelRuns
+  source: string
+  /** A rate's value × step_mm = mm/h */
+  step_mm: number
+  /** Added to the cloud cover where a thunderstorm is likely */
+  storm: number
+  /** The ground height's 8-bit PNG and its step, m */
+  ground: string
+  ground_step_m: number
+  base_step_m?: number
+  base_none?: number
+  grid: FogGridBox
+  rows: 'mercator'
+  days: CloudsDay[]
+}
+/** One hour's grid, row 0 north: per cell the rain and the snow (in step_mm mm/h steps), the cloud cover (0-100 %,
+ *  plus `storm` where a thunderstorm is likely), the low, mid and high cover (0-100 %), the cloud base (m above the
+ *  ground, NaN: none) and the model's ground height (in m) */
+export type CloudsGrid = {
+  box: FogGridBox
+  step_mm: number
+  storm: number
+  rain: Uint8Array
+  snow: Uint8Array
+  cloud: Uint8Array
+  low: Uint8Array
+  mid: Uint8Array
+  high: Uint8Array
+  base: Float32Array
+  ground: Float32Array
+}
+/** What a place has: rain and snow in mm/h, the cloud cover in %, a thunderstorm */
+export type CloudsAt = { rain: number; snow: number; cloud: number; storm: boolean }

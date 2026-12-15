@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
-import { fogLegend, fogSource, windLegend, windSource, type FogHour, type FogIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
+import { fogLegend, fogSource, cloudsLegend, cloudsSource, windLegend, windSource, type FogHour, type FogIndex, type CloudsHour, type CloudsIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
 import { FOG_RGBA, OVERCAST_ALPHA, OVERCAST_LIGHT, OVERCAST_SHADE } from '../../layers/fog'
 import { DECK_COLOR, SEA_COLOR } from '../../layers/fogSea'
 import { arrowImage, GUST_BANDS } from '../../layers/wind'
@@ -138,6 +138,13 @@ function Scale({ map }: { map: maplibregl.Map }) {
 
 export type LegendFog = { index: FogIndex | null; day: string; hour: FogHour | null }
 export type LegendWind = { index: WindIndex | null; day: string; hour: WindHour | null }
+export type LegendClouds = { index: CloudsIndex | null; day: string; hour: CloudsHour | null }
+
+// Clouds' swatches, as the layer draws them (layers/clouds.ts)
+const RAIN_SWATCH = 'repeating-linear-gradient(100deg, transparent 0 3px, #29579e 3px 4.5px)'
+const SNOW_SWATCH = 'radial-gradient(circle at 30% 40%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), radial-gradient(circle at 72% 65%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), #dfe6f0'
+const CLOUD_SWATCH = '#cdd2da'
+const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
 export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: boolean }
 
@@ -149,16 +156,17 @@ let chosen = false
  * its right edge; closed, only its handle ("Legend", written down it) shows, on the edge halfway down. In it the map's scale, and a section
  * for the routes (the levels shown, the favourites) and each overlay that's on (its lines, symbols or colours: ours drawn from
  * the layers' own colours and images, the map tiles' from geo.admin.ch's legends), and one
- * per weather layer that's on (Fog, Wind) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
+ * per weather layer that's on (Fog, Wind, Clouds) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
  * the sources and runs. It opens by itself when a layer has no forecast for the day: an empty map would look broken.
  */
-export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; terrain: boolean; layers: LegendLayers }) {
+export function MapLegend({ map, fog, wind, clouds, terrain, layers }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; terrain: boolean; layers: LegendLayers }) {
   const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
   const on = (id: string) => layers.overlays.includes(id)
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
-  const missing = [fogRow, windRow].some((row) => row && !row.when) ? `${fog?.day}|${wind?.day}` : null
+  const cloudsRow = clouds && cloudsLegend(clouds.index, clouds.day, clouds.hour)
+  const missing = [fogRow, windRow, cloudsRow].some((row) => row && !row.when) ? `${fog?.day}|${wind?.day}|${clouds?.day}` : null
   const [open, setOpen] = useState(() => !!missing || chosen)
   const [opened, setOpened] = useState(missing) // once per day picked
   if (missing !== opened) {
@@ -169,7 +177,7 @@ export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl
     chosen = to
     setOpen(to)
   }
-  const whens = [...new Set([fogRow?.when, windRow?.when].filter((w): w is string => !!w))]
+  const whens = [...new Set([fogRow?.when, windRow?.when, cloudsRow?.when].filter((w): w is string => !!w))]
   const shared = whens.length <= 1
   const own = (when: string | null) => (!shared && when ? <dd className="legend-when">{when}</dd> : null)
   return (
@@ -182,7 +190,7 @@ export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl
           <span className="legend-title">Legend</span>
           <button type="button" className="close" aria-label="Close the legend" onClick={() => toggle(false)}>×</button>
         </figcaption>
-        {(fog || wind) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
+        {(fog || wind || clouds) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
         {fogRow && (
           <dl className="legend-section">
             <dt>Fog</dt>
@@ -205,6 +213,21 @@ export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl
                   <dd key={from}><Swatch background={color ?? 'transparent'} />{name} km/h</dd>
                 )).concat(<dd key="arrow"><MapIcon draw={arrowImage} />Wind, the way it blows (longer when stronger)</dd>)
               : <dd className="legend-message">{windRow.message && windRow.message[0].toUpperCase() + windRow.message.slice(1)}</dd>}
+          </dl>
+        )}
+        {cloudsRow && (
+          <dl className="legend-section">
+            <dt>Clouds</dt>
+            {own(cloudsRow.when)}
+            {cloudsRow.when ? (
+              <>
+                <dd><Swatch background={RAIN_SWATCH} />Rain{clouds?.hour?.max_rain_mm ? `, up to ${clouds.hour.max_rain_mm} mm/h` : ': none'}</dd>
+                <dd><Swatch background={SNOW_SWATCH} />Snow{clouds?.hour?.max_snow_mm ? `, up to ${clouds.hour.max_snow_mm} mm/h (water)` : ': none'}</dd>
+                <dd><Swatch background={CLOUD_SWATCH} />Clouds, thicker where the cover is</dd>
+                <dd><Swatch background={STORM_SWATCH} />Thunderstorm{clouds?.hour?.storm ? ', flashes' : ': none'}</dd>
+                <dd className="legend-message">A model forecast, not radar: the darker the cloud, the harder it rains or snows. In 3D, tilted, it falls from the clouds</dd>
+              </>
+            ) : <dd className="legend-message">{cloudsRow.message && cloudsRow.message[0].toUpperCase() + cloudsRow.message.slice(1)}</dd>}
           </dl>
         )}
         {(levels.length > 0 || layers.favourites) && (
@@ -292,9 +315,10 @@ export function MapLegend({ map, fog, wind, terrain, layers }: { map: maplibregl
             <dd><Scale map={map} /></dd>
           </dl>
         )}
-        {(fog || wind) && <div className="legend-sources">
+        {(fog || wind || clouds) && <div className="legend-sources">
           {fog && <p>{fog.index ? fogSource(fog.index) : 'Fog: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
           {wind && <p>{wind.index ? windSource(wind.index) : 'Wind: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
+          {clouds && <p>{clouds.index ? cloudsSource(clouds.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
         </div>}
       </figure>
     </aside>

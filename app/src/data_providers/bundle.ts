@@ -22,6 +22,7 @@ export function bundleName(path: string): string {
     'fog/index.json': 'Fog forecast',
     'snow/index.json': 'Snow depth forecast',
     'wind/index.json': 'Wind forecast',
+    'clouds/index.json': 'Clouds forecast',
     'xc_centres.json': 'Cross-country centres',
     'xc_routes.json': 'Cross-country routes',
     'webcams.geojson': 'Webcams',

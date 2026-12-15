@@ -4,6 +4,24 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Clouds on the map:** a new layer in the Weather folder, in every preset, shows the forecast clouds for the
+  hiking day's hour, drifting over the map. Where it rains or snows the clouds are darker, and the harder it falls
+  the bigger and darker they get; a thunderstorm flashes now and then. With Animation on (Settings), tilt the map
+  in 3D and the rain falls from those clouds to the ground, slightly slanted the way the clouds drift, more of it the
+  harder it rains, and the snow drifts down onto the mountains. The clouds
+  come in three layers at their forecast heights: low ones at their real base above the ground (the rain falls from
+  there), lighter mid ones at about 4,000 m and thin high veils at about 9,000 m.
+- **Weather symbols show the hiking day, not the night:** a symbol showed rain whenever a day had 1 mm or more,
+  even if it all fell at night. Now it's MeteoSwiss's own symbol for the daytime, on the map and on the stages: sun,
+  sun and clouds, clouds, rain (showers and thunderstorms too) or snow. Pick a time in the dock and the map's symbols
+  show the forecast for that hour instead, as the Clouds layer does (for the next five days).
+- **Picking an hour no longer turns on the shadows:** the hour under the calendar sets the weather layers' hour (fog,
+  wind, clouds, the weather symbols); the sun's light and the mountains' shadows come only with **Shadow** in the base
+  map folder, at that hour. Tap the hour picked again to go back to no time.
+  It's MeteoSwiss's model forecast on a ~2 km grid, not radar; the legend says how heavy it gets and when.
+
 ## 0.7.10 (13 Dec 2026)
 
 - **Picking a search result on a phone takes one tap:** with the keyboard up, the first tap on a hike or place in

@@ -43,6 +43,11 @@ export { fetchSnowGrid, fetchSnowIndex, hikeSnow, snowAt, loadSnow as fetchSnow,
 export { compass, fetchWindDay, fetchWindGrid, fetchWindIndex, trailWind, windAt, windDay, windHour, windLegend, windSource } from './wind'
 export type { WindLegend } from './wind'
 
+/** Rain, snowfall, cloud cover and thunderstorms (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's
+ *  grid, what a point has, the map's note */
+export { fetchCloudsGrid, fetchCloudsIndex, cloudsAt, cloudsCell, cloudsDay, cloudsHour, cloudsLegend, cloudsSky, cloudsSource, cloudsWords } from './clouds'
+export type { CloudsLegend } from './clouds'
+
 /** The sea of fog (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, what a point has, the map's note */
 export { aboveFog, edgeCells, deckAt, fetchDeckGrid, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogLegend, fogSource, gridEdge, FOG_HOUR, FOG_OVERCAST } from './fog'
 export type { FogLegend } from './fog'

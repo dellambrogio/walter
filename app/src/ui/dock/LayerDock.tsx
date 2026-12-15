@@ -27,6 +27,8 @@ type Props = {
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
   onLightTime: (minutes: number | null) => void
   lightRendered?: () => Promise<void> // resolves once the map has drawn the light's hour just picked (Play waits for it)
+  shadow: boolean // the map lit as at lightTime (Shadow on)
+  onShadow: (on: boolean) => void // Shadow on (at noon when no hour is picked) or off; the hour stays
   onPresets: () => void // the Presets dialog: make and edit your own presets
   onSettings: () => void // start station and your data
   onAbout: () => void // about Walter, its data and credits
@@ -44,7 +46,6 @@ type Props = {
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
-const NOON = 12 * 60 // Shadow's hour when it's switched on: lunch time
 const MENU = ' menu' // the app menu: Presets, Settings and About, after the separator (a space: never a folder's id)
 const LAYERS = ' layers' // on a phone, the folders that don't fit, in one popover
 
@@ -86,7 +87,7 @@ function useFolderSlots(ref: RefObject<HTMLDivElement | null>): number {
  * and About. On a phone, so each icon is a finger wide, the folders that don't fit (the last ones; never the hiking day
  * or the base map) are sections of one Layers popover, the last icon.
  */
-export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff, panoramaOpen, onPanorama, panoramaOff }: Props) {
+export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, shadow, onShadow, onPresets, onSettings, onAbout, drawing, onDraw, looking, onLookAt, drawOff, lookAtOff, panoramaOpen, onPanorama, panoramaOff }: Props) {
   const [open, setOpen] = useState<string | null>(null) // a folder's id, or MENU
   const [size, setSize] = useState(loadDockSize)
   const ref = useRef<HTMLDivElement>(null)
@@ -145,8 +146,8 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
             ))}
           </div>
           <div className="tiles">
-            {/* Shadow: the light of an hour (12:00 to start with, then the hour picked under the calendar); off, the plain map */}
-            <TileButton checked={lightTime !== null} label="Shadow" onClick={() => onLightTime(lightTime === null ? NOON : null)}>
+            {/* Shadow: the light of the hour picked under the calendar (12:00 when none is); off, the plain map. Picking an hour alone doesn't turn it on */}
+            <TileButton checked={shadow} label="Shadow" onClick={() => onShadow(!shadow)}>
               <span className="tile tile-icon"><ShadowIcon /></span>
             </TileButton>
             {withRelief && (
@@ -157,7 +158,7 @@ export function LayerDock({ preset, value, onChange, levels, onLevels, weatherDa
           </div>
         </>
       )
-      const extras = `${lightTime !== null ? ' + shadow' : ''}${withRelief && relief ? ' + relief' : ''}`
+      const extras = `${shadow ? ' + shadow' : ''}${withRelief && relief ? ' + relief' : ''}`
       return { id, label, icon, name: `${label}: ${base.label}${extras}`, title: label, on: true, dot: true, body }
     }
     const shown = LEVELS.filter((l) => items.includes(l.id))

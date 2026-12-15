@@ -8,7 +8,7 @@ const SOURCES: Source[] = [
   { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails and their status, cycling, mountain bike and skating routes' },
   { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts, forest, the heights of the ski trails and sledge runs (swissALTI3D)' },
   { name: 'SLF', url: 'https://www.slf.ch', what: 'avalanche bulletin (CC BY 4.0)' },
-  { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams, fog (ICON-CH1 model), snow depth (with the SLF)' },
+  { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams, fog, wind, rain and snow on the map (ICON-CH1 and ICON-CH2 models), snow depth (with the SLF)' },
   { name: 'FOEN', url: 'https://www.bafu.admin.ch', what: 'wildlife areas, guardian dogs, Swiss Parks, tree types and vegetation height (with the WSL)' },
   { name: 'sharedmobility.ch', url: 'https://sharedmobility.ch', what: 'car sharing stations' },
   { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, accommodation and services, ski trails, sledge runs, peaks, lift websites' },

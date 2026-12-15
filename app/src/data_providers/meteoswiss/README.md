@@ -4,6 +4,8 @@ The weather forecast for the next days (up to 9), for every stage and for a hike
 weather type, rain and snow, minimum and maximum temperature. The weather cameras. The snow depth measured at the
 stations. The sea of fog.
 
+The rain, snowfall, clouds and storms animated on the map (ICON-CH1/CH2, see below).
+
 **Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch, read by the
 browser itself: no server or GitHub Action of ours. About 5,800 forecast points (stations, postcode
 centres, mountain points). MeteoSwiss publishes a new run every 3 hours, one CSV file per parameter.
@@ -70,6 +72,34 @@ day over its sample points (`samples` in `winter_trails.json`, about one per km)
 them, and the day's highest gust and mean wind. A model at ~2 km: stronger than in a forest, and a narrow valley may
 have its own wind; said so in the panel.
 
+## Clouds, rain and snow (`clouds.ts`)
+
+The rain, the snowfall, the cloud cover and the thunderstorms, for the Clouds layer (the weather animated on the map,
+`../../layers/clouds.ts`). ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day):
+`TOT_PREC` and `SNOW_GSP` (the total and the snow since the run's start, mm: an hour's rate is what fell over the 2 hours
+before it, so only the hours of the wind are needed, 6 to 16; rain is the total less the snow), `CLCT` (the total cloud
+cover, %), `LPI` (the lightning potential, J/kg: a storm from 2), `CLCL`, `CLCM` and `CLCH` (the low, mid and high
+cover, %) and `CEILING` (the cloud base: m above the ground of the lowest layer covering more than half the sky; ~20,900
+where there's none). `data/weather/clouds.py` (`just clouds`; the
+deploy's hourly run, beside the fog, the snow and the wind) converts the newest run into the static bundle, `clouds/`:
+per hour 8, 10, 12, 14 and 16 (Swiss time) one RGB PNG on the wind's ~2 km grid: R the rain, G the snow (0.1 mm/h steps,
+255: 25.5 or more), B the cloud cover (0-100) plus 128 where a storm is likely; one RGB PNG of the layers (R low, G
+mid, B high, 0-100); one greyscale PNG of the cloud base (50 m steps, 255: none; a cell has one where more than half of
+the model's cells in it do); `ground.png`, ICON-CH1's ground height
+per cell (20 m steps: where the 3D rain and snow stop falling); and `index.json` (the run, the grid, the days and their
+hours, each with its heaviest rain and snow and whether it has a storm). ~55 kB an hour. In 3D the low clouds float at the cloud base above
+the ground (at most 2,000 m: where the low ones cover less than half, the base is a higher layer's; 1,500 m without
+one), the mid ones at 4,000 m, the high ones at 9,000 m; the rain falls from the base. A bundle from before the layers
+(no `layers` in an hour) shows its total cover as low clouds. `cloudsHour` picks the hour
+nearest the dock's light (as the fog's and the wind's), `fetchCloudsGrid` reads it with the ground, `cloudsAt` a point.
+A model at ~2 km, not radar: said so in the legend.
+
+The map's weather symbols (`layers/weather.ts`) are MeteoSwiss's daily pictogram (`sky` in `weather.ts`: the
+number's meaning from MeteoSwiss's list of weather symbols, valid for the daytime; not the 00-24 h rain total, which
+counts the night). With a time picked in the dock they come from this model instead, where it reaches the day
+(`ui/map/useCloudsSky.ts`): `cloudsSky` makes a point's symbol from that hour's values, rain or snow from 0.1 mm/h,
+else sun, partly sunny or cloudy from the cloud cover, so they agree with the Clouds layer.
+
 ## The sea of fog (`fog.ts`)
 
 MeteoSwiss's ICON-CH1-EPS weather model (open data, CC BY, ~1 km, a run every 3 h, 33 h ahead), then for the hours
@@ -81,7 +111,9 @@ alike (ICON-CH2's cells are bigger: its map is blockier). The browser can't
 read its GRIB files, so `data/weather/fog.py` (`just fog`, by hand for now; a scheduled GitHub Action later) converts
 the newest run into the static bundle, `fog/`: per hour 06:00-18:00 Swiss time, an 8-bit greyscale PNG on a ~1 km
 WGS84 grid over Switzerland (392 × 245): the fog top in 20 m steps, 0 none, 255 overcast; and `index.json` (the run,
-the grid, the hours, each hour's fog top and overcast share on the Plateau). About 200 kB.
+the grid, the hours, each hour's fog top and overcast share on the Plateau). About 200 kB. `just weather` (and the deploy) runs
+the fog, snow, wind and clouds scripts sharing one folder of the run's files (`WALTER_ICON_FILES`), so the files
+two of them need (CLCL and CLCM: the fog and the clouds) are downloaded once.
 
 The rule, per model cell: fog where the low cloud cover (CLCL) is at least 50 %, the mid cloud (CLCM) under 50 %, and
 the cloud top (CDCT) above the ground and at most 2,500 m; its top is CDCT, smoothed over the fog cells around it.
@@ -105,6 +137,7 @@ What comes out:
 - `WebcamCollection` / `WebcamProperties`: the weather cameras
 - `SnowCollection` / `SnowProperties`: the snow depth at the stations
 - `SnowIndex` / `SnowDay` / `SnowGrid`: the model's snow depth files and one day's grid
+- `CloudsIndex` / `CloudsDay` / `CloudsHour`: the rain and snow files' index; `CloudsGrid`: one hour's grid; `CloudsAt`: what a point has
 - `FogIndex` / `FogHour` / `FogGridBox`: the fog files' index; `FogGrid`: one hour's grid; `FogAt`: what a point has
 
 In between:
@@ -117,6 +150,7 @@ In between:
   depth (`fetchSnow`, `snowWhen`; the model's: `fetchSnowIndex`, `snowDay`, `fetchSnowGrid`); the fog
   (`fetchFogIndex`, `fetchFogGrid`, `fogHour`, `fogAt`, `fogLegend`)
 - `fog.ts`: reading the fog files from the bundle
+- `clouds.ts`: the rain, snow, clouds and storms (from the bundle): an hour's grid, a point's weather, its row in the map's legend
 - `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
 - `source.ts`: downloading MeteoSwiss's files, condensing, caching
 - `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, its row in the map's legend

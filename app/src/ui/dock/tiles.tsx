@@ -26,6 +26,7 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   xcski: { label: 'Ski trails', icon: <GalleryIconView icon="tree-pine:indigo" /> },
   sledging: { label: 'Sledge runs', icon: <GalleryIconView icon="mountain-snow:brown" /> },
   weather: { label: 'Weather', icon: <SunIcon /> },
+  clouds: { label: 'Clouds', icon: <GalleryIconView icon="cloud-rain:blue" /> },
   fog: { label: 'Fog', icon: <FogIcon /> },
   snow: { label: 'Snow depth', icon: <SnowIcon /> },
   wind: { label: 'Wind', icon: <GalleryIconView icon="wind:blue" /> },

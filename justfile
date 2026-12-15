@@ -45,6 +45,22 @@ snow:
 wind:
     .venv/bin/python data/weather/wind.py data/processed/static/wind
 
+# Rain, snowfall, cloud cover and storms from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/clouds/; ~90 MB download)
+clouds:
+    .venv/bin/python data/weather/clouds.py data/processed/static/clouds
+
+# The fog, snow depth, wind and clouds at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
+weather:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    export WALTER_ICON_FILES="$(mktemp -d)"
+    trap 'rm -rf "$WALTER_ICON_FILES"' EXIT
+    failed=0
+    for script in fog snow wind clouds; do
+        .venv/bin/python "data/weather/$script.py" "data/processed/static/$script" || { echo "$script.py failed" >&2; failed=1; }
+    done
+    exit $failed
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

@@ -34,6 +34,8 @@ import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
 import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
+import { useClouds } from './map/useClouds'
+import { useCloudsSky } from './map/useCloudsSky'
 import { whenRendered } from './map/rendered'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
@@ -110,6 +112,7 @@ function App() {
   })
   // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
   const [lightTime, setLightTime] = useState<number | null>(null)
+  const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
@@ -216,10 +219,13 @@ function App() {
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
   const wind = useWind({ layer: showWind, preset: isOn(preset, 'wind'), day: filters.wxDay || todayIso(), lightTime })
-  // The dock's Play waits for the map to draw each hour: its tiles and sources, and the wind's grid when it's on
+  // The rain, snow, clouds and storms on the map (the Clouds layer), for the same day and hour
+  const showClouds = layers.overlays.includes('clouds')
+  const clouds = useClouds({ layer: showClouds, day: filters.wxDay || todayIso(), lightTime })
+  // The dock's Play waits for the map to draw each hour: its tiles and sources, and the wind's and the rain's grids when they're on
   const windLoading = useRef(false)
   useEffect(() => {
-    windLoading.current = wind.loading
+    windLoading.current = wind.loading || clouds.loading
   })
   const lightRendered = useCallback(() => whenRendered(mapInstance, () => windLoading.current), [mapInstance])
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
@@ -443,6 +449,7 @@ function App() {
   const weatherDate = weatherPoints
     ? (weatherPoints.dates.includes(filters.wxDay) ? filters.wxDay : weatherPoints.dates[0] ?? null)
     : null
+  const weatherModel = useCloudsSky({ on: showWeather, day: weatherDate, lightTime })
 
   // And the fog forecast: the hour shown for the weather filter's day
   const showFog = layers.overlays.includes('fog')
@@ -494,7 +501,8 @@ function App() {
   const lightDay = (previewing && timeline?.day) || filters.wxDay || todayIso()
   // The sun where the route is while previewing (R12), else over the middle of Switzerland
   const sunAt = preview ? { lon: preview.centre[0], lat: preview.centre[1] } : SWISS_MIDDLE
-  const sun = useMemo(() => (lightTime === null ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lightDay, lightTime, sunAt.lat, sunAt.lon])
+  const lit = (shadow || previewing) && lightTime !== null // Preview always shows its clock's light
+  const sun = useMemo(() => (!lit ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lit, lightDay, lightTime, sunAt.lat, sunAt.lon])
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
   // for the Snow filter, and for an open stage's small card on a phone (RoutePanel: its depth)
   const snowWanted = showSnow && (!isOpen('snow', filters.snow) || !!selected) && snowShown ? snowShown : null
@@ -1064,8 +1072,10 @@ function App() {
         winterNumbers={winterNumbers}
         weather={weatherPoints}
         weatherDate={weatherDate}
+        weatherModel={weatherModel}
         fog={{ index: fogIndex ?? null, hour: fogShown }}
         wind={wind.grid}
+        clouds={clouds.grid}
         centres={centres}
         onCentre={openCentre}
         hikingDay={filters.wxDay}
@@ -1108,6 +1118,7 @@ function App() {
           map={mapInstance}
           fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
           wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
+          clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
           terrain={mapLayers.terrain}
           layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
         />
@@ -1293,6 +1304,11 @@ function App() {
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         lightRendered={lightRendered}
+        shadow={shadow}
+        onShadow={(on) => {
+          if (on && lightTime === null) setLightTime(12 * 60) // lunch time
+          setShadow(on)
+        }}
         onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

@@ -1,8 +1,11 @@
 // The weather (MeteoSwiss forecast): a symbol and the day's maximum per forecast point, for the day chosen
-// above the map; thinned out where they collide, the higher point winning. On top of everything.
+// above the map; thinned out where they collide, the higher point winning. On top of everything. The symbol is
+// MeteoSwiss's for the day (its daytime pictogram); with a time picked in the dock, the model's (the Clouds
+// forecast's) at the point for that hour, as the Clouds layer shows it, when it reaches the day.
 
 import type * as maplibregl from 'maplibre-gl'
-import type { WeatherPoints } from '../data_providers/meteoswiss/api'
+import { cloudsAt, cloudsSky, type WeatherPoints } from '../data_providers/meteoswiss/api'
+import type { CloudsSky } from '../ui/map/useCloudsSky'
 import { SKIES, sky, summary, temp, type Sky } from '../data_providers/meteoswiss/weather'
 import { EMPTY, INK, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
@@ -35,23 +38,27 @@ export function addWeather(ctx: LayerContext) {
     },
     paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
   })
-  hoverTooltip(ctx, [ID], (f) => tip(`${f.properties.name} · ${Number(f.properties.height_m).toLocaleString('de-CH')} m`, String(f.properties.summary)))
+  hoverTooltip(ctx, [ID], (f) => tip(`${f.properties.name} · ${Number(f.properties.height_m).toLocaleString('de-CH')} m`, ...[f.properties.summary, f.properties.basis].filter(Boolean).map(String)))
 }
 
 /** The symbols for `date`, shown or hidden */
-export function setWeather(map: maplibregl.Map, weather: WeatherPoints | null, date: string | null, visible: boolean) {
+export function setWeather(map: maplibregl.Map, weather: WeatherPoints | null, date: string | null, visible: boolean, model: CloudsSky | null = null) {
   const i = weather && date ? weather.dates.indexOf(date) : -1
   const features = i < 0 ? [] : weather!.points.flatMap((p) => {
     const d = p.days[i]
-    const s = d && sky(d)
-    if (!d || !s) return []
+    if (!d) return []
+    const at = model && cloudsAt(model.grid, p.lon, p.lat)
+    const fromModel = at ? cloudsSky([at]) : null
+    const s = fromModel ?? sky(d)
+    if (!s) return []
     const properties = {
       sky: s satisfies Sky,
       label: d.tmax === null ? '' : `${temp(d.tmax)}°`,
       rank: -p.height_m, // where they collide, the higher point wins: closer to where hikes go
       name: p.name,
       height_m: p.height_m,
-      summary: summary(d),
+      summary: summary(d, s),
+      basis: fromModel ? `Symbol: at ${model!.hour} (model)` : '',
     }
     return [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] }, properties }]
   })

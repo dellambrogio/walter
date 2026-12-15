@@ -137,7 +137,7 @@ export function CalendarField({ id, value, onChange }: { id: string; value: Cale
 
 const ANIMATION_OPTIONS: Option<boolean>[] = [
   { value: false, label: 'Off', title: 'No moving vehicles or people on the map' },
-  { value: true, label: 'On', title: 'Animate trains, buses, lifts, hikers and skiers on the selected route' },
+  { value: true, label: 'On', title: 'Animate trains, buses, lifts, hikers and skiers on the selected route, and the rain and snow falling in 3D' },
 ]
 
 /** Whether moving trains, buses, lifts, hikers and skiers animate along the selected route */

@@ -23,16 +23,21 @@ app/src/data_providers/meteoswiss/fog.ts. Next to each, an hour's cloud deck (`d
 Runs unattended (later in a GitHub Action): everything is written to a new folder that replaces OUT_DIR only
 when all of it worked, so a failed run leaves the files as they were; without an ICON-CH2 run it's ICON-CH1's
 days only. The models' grids (37 MB and 11 MB, constant) are kept in data/raw/icon/; ~40 files of ~2.2 MB
-(ICON-CH1) and ~140 of ~0.6 MB (ICON-CH2) are downloaded per run.
+(ICON-CH1) and ~140 of ~0.6 MB (ICON-CH2) are downloaded per run. With WALTER_ICON_FILES set to a folder,
+the run's files are kept there and shared with snow.py, wind.py and clouds.py (FILES_ENV; `just weather`, the
+deploy).
 """
 
 import datetime as dt
+import hashlib
 import json
 import os
 import shutil
 import struct
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import warnings
 import zlib
@@ -281,11 +286,28 @@ def in_day(time: dt.datetime) -> bool:
 # --- MeteoSwiss: finding the run, downloading, reading GRIB ---
 
 
-def request(url: str, body: dict[str, object] | None = None) -> bytes:
+# s to wait before each new try: MeteoSwiss's servers reset a connection now and then
+RETRIES = (2, 5, 15, 30)
+
+
+def request(url: str, body: dict[str, object] | None = None, waits: tuple[float, ...] = RETRIES) -> bytes:
+    """The response's body; a reset connection, a timeout or a server error (5xx) is tried again after each of
+    `waits`"""
     data = json.dumps(body).encode() if body is not None else None
     headers = {"User-Agent": USER_AGENT, **({"Content-Type": "application/json"} if data else {})}
-    with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=300) as response:
-        return response.read()
+    for wait in (*waits, None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=300) as response:
+                return response.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or wait is None:
+                raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if wait is None:
+                raise
+        print(f"{url}: no answer, trying again in {wait:g} s", file=sys.stderr)
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 Item = tuple[str, str, dt.datetime, str]  # variable, reference time, valid time, file url
@@ -404,9 +426,28 @@ def read_grib(path: Path) -> dict[str, Field]:
     return out
 
 
+# A folder to share the run's files between the scripts run one after the other (the deploy, `just weather`):
+# fog.py and clouds.py both need CLCL and CLCM. Unset: each script downloads its own into a temporary folder.
+FILES_ENV = "WALTER_ICON_FILES"
+
+
 def download(url: str, path: Path) -> Path:
-    path.write_bytes(request(url))
-    return path
+    """The file at url: written to path, or with FILES_ENV set, kept in that folder (named by its url without
+    the query, MeteoSwiss's signature, so a newer run's file is a new one) and read from there when a script
+    before has downloaded it."""
+    shared = os.environ.get(FILES_ENV)
+    if not shared:
+        path.write_bytes(request(url))
+        return path
+    folder = Path(shared)
+    folder.mkdir(parents=True, exist_ok=True)
+    file = url.split("?", 1)[0]
+    kept = folder / f"{hashlib.sha256(file.encode()).hexdigest()[:16]}-{file.rsplit('/', 1)[-1]}"
+    if not kept.exists():
+        part = kept.with_name(kept.name + ".part")
+        part.write_bytes(request(url))
+        part.replace(kept)
+    return kept
 
 
 def constants(cells_in_run: int, model: Model = CH1) -> dict[str, Field]:

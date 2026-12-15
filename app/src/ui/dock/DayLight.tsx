@@ -8,7 +8,7 @@ const PLAY_MS = 20_000 // Play: sunrise to sunset in about this long, whatever t
 
 type Props = {
   day: string
-  /** minutes since midnight, a whole hour; null: no time, the plain map (the base map folder's Shadow off) */
+  /** minutes since midnight, a whole hour; null: no time (the hour picked, clicked again) */
   value: number | null
   onChange: (minutes: number | null) => void
   /** resolves once the map has drawn the hour just picked: Play waits for it before the next (none: no wait) */
@@ -22,11 +22,12 @@ function hourColour(day: string, hour: number): string {
 }
 
 /**
- * Under the dock's calendar: an hour of the hiking day, and the map takes its light (the sun's shading, warm at
- * sunrise and sunset, dark at night), and the fog layer that hour's forecast when it has one. A strip of hours from
+ * Under the dock's calendar: an hour of the hiking day, for the weather layers (the fog's, wind's and clouds' forecast
+ * at that hour) and, with the base map folder's Shadow on, the map's light (the sun's shading, warm at sunrise and
+ * sunset, dark at night). A strip of hours from
  * before sunrise to after sunset, each coloured like its light, every third hour's number under it; sunrise and sunset
  * above, with Play and the hour picked (nothing for no time) between them. ‹ › for the hour before or after (any hour of the
- * day). The plain map (no time) comes back with the base map folder's Shadow off. Play steps from sunrise to sunset,
+ * day). The hour picked, clicked again: no time. Play steps from sunrise to sunset,
  * each hour once the map has drawn it, and stops there; Pause or an hour stop it.
  */
 export function DayLight({ day, value, onChange, rendered }: Props) {
@@ -130,7 +131,7 @@ export function DayLight({ day, value, onChange, rendered }: Props) {
                 aria-pressed={h === hour}
                 aria-label={`${String(h).padStart(2, '0')}:00`}
                 title={`${String(h).padStart(2, '0')}:00`}
-                onClick={() => pick(h)}
+                onClick={() => pick(h === hour ? null : h)} // the hour picked again: no time
               />
               <span className="day-light-tick">{h % 3 === 0 ? h : ''}</span>
             </div>

@@ -31,12 +31,13 @@
   words for the people using Walter, to the Unreleased section of `doc/RELEASE_NOTES.md`. An item
   with nothing for them to see (a refactor, a deploy fix, research) just goes.
 
-## Fog, snow and wind in the local app
+## Fog, snow, wind and clouds in the local app
 
-- The local bundle's fog, snow depth and wind (`data/processed/static/fog/`, `snow/`, `wind/`) aren't refreshed by
+- The local bundle's fog, snow depth, wind and clouds (`data/processed/static/fog/`, `snow/`, `wind/`, `clouds/`) aren't refreshed by
   anything local (only the deploy makes fresh ones for the site), and a forecast covers only ~33 hours. Before
-  running or checking the app locally (`just dev`, a browser check, the fog, snow or wind test cases), run `just
-  fog`, `just snow` and `just wind` if their files are older than today's runs, so the local app has a forecast for
+  running or checking the app locally (`just dev`, a browser check, the fog, snow, wind or rain test cases), run `just
+  fog`, `just snow`, `just wind` and `just clouds` if their files are older than today's runs (`just weather` runs
+  all four and downloads the files they share once), so the local app has a forecast for
   tomorrow.
 
 ## QA results

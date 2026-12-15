@@ -21,6 +21,7 @@ deep links and data providers; these cover what only shows in the page.
 | [14-xc-skiing.md](14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
 | [15-modes.md](15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
 | [16-panorama.md](16-panorama.md) | Panorama: a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
+| [17-clouds.md](17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
 
 ## Setup
 

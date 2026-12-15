@@ -35,6 +35,8 @@ export const LAYER_ORDER = [
   'overlay-fog',
   // and its mean wind's arrows, over the fog, under the trails
   'wind-arrows',
+  // The animated rain, snow, clouds and storms (MeteoSwiss; a WebGL layer of ours), under the trails
+  'clouds',
   'overlay-trails',
   'overlay-closures',
   'overlay-steep',

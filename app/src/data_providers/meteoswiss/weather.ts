@@ -24,16 +24,23 @@ export function meets(conditions: Condition[], weather: Weather, stageId: string
 }
 
 /**
- * Our own weather type (MeteoSwiss's pictograms may not be reused, their numbers may): rain or snow from the
- * precipitation; otherwise from the pictogram number, 1-2 sunny, 3 partly sunny, anything else cloudy (fog,
- * overcast, the showery and stormy ones without much rain).
+ * Our own weather type (MeteoSwiss's pictograms may not be reused, their numbers and texts may) from MeteoSwiss's
+ * daily pictogram number, valid for the daytime (jp2000d0), as their list of weather symbols (XLSX, February 2022)
+ * says: 1-2 sunny, 3 partly sunny, 4-5 and 26-28 and 35 cloudy (overcast, high cloud, stratus, fog, overcast and
+ * dry), the snow showers and snowfalls snow, the rest rain (showers, sleet, thunderstorms). The night ones (101-142)
+ * as the day's. Not the day's total precipitation: it counts the night too.
  */
 export type Sky = 'sun' | 'partly' | 'cloud' | 'rain' | 'snow'
 export const SKIES: Sky[] = ['sun', 'partly', 'cloud', 'rain', 'snow']
+const CLOUDY = new Set([4, 5, 26, 27, 28, 35])
+const SNOWY = new Set([8, 11, 16, 19, 22, 30, 34, 37, 39, 42])
+export function symbolSky(symbol: number): Sky | null {
+  const n = symbol > 100 ? symbol - 100 : symbol
+  if (n < 1 || n > 42) return null
+  return n <= 2 ? 'sun' : n === 3 ? 'partly' : CLOUDY.has(n) ? 'cloud' : SNOWY.has(n) ? 'snow' : 'rain'
+}
 export function sky(d: DayWeather): Sky | null {
-  if (d.precip_mm !== null && d.precip_mm >= 1) return d.tmax !== null && d.tmax < 2 ? 'snow' : 'rain'
-  if (d.symbol === null) return null
-  return d.symbol <= 2 ? 'sun' : d.symbol === 3 ? 'partly' : 'cloud'
+  return d.symbol === null ? null : symbolSky(d.symbol)
 }
 const EMOJI: Record<Sky, string> = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧', snow: '🌨' }
 export function icon(d: DayWeather): string {
@@ -43,9 +50,9 @@ export function icon(d: DayWeather): string {
 
 export const temp = (t: number) => `${Math.round(t)}`.replace('-', '−')
 
-/** "☀️ 0 mm · −1…16 °C" */
-export function summary(d: DayWeather): string {
-  const parts = [icon(d)]
+/** "☀️ 0 mm · −1…16 °C"; the symbol `shown`'s when given (the map's, from the model) */
+export function summary(d: DayWeather, shown?: Sky): string {
+  const parts = [shown ? EMOJI[shown] : icon(d)]
   if (d.precip_mm !== null) parts.push(`${d.precip_mm < 0.1 ? 0 : d.precip_mm.toFixed(1)} mm`)
   if (d.tmin !== null && d.tmax !== null) parts.push(`${temp(d.tmin)}…${temp(d.tmax)} °C`)
   return `${parts[0]} ${parts.slice(1).join(' · ')}`

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toWgs84 } from '../swisstopo/geo'
-import { lineWeather, stagePoints, stageWeather } from './weather'
+import { lineWeather, sky, stagePoints, stageWeather } from './weather'
 import type { ForecastFile, StagePoint } from './types'
 
 // Two made-up forecast points, one made-up day (20 July 1969): [symbol, precip_mm, tmin, tmax]
@@ -36,5 +36,23 @@ describe('weather', () => {
     const points = stagePoints(file, [stage], toWgs84).points
     expect(points.map((p) => p.name)).toEqual(['3818 Grindelwald'])
     expect(points[0].days[0]?.tmin).toBe(10)
+  })
+})
+
+describe('sky', () => {
+  const day = (symbol: number | null, precip_mm = 0) => ({ symbol, precip_mm, tmin: 1, tmax: 5 })
+  it('follows the daily pictogram, not the day total (the night counts there)', () => {
+    expect(sky(day(1, 6))).toBe('sun')
+    expect(sky(day(2))).toBe('sun')
+    expect(sky(day(3))).toBe('partly')
+    for (const s of [4, 5, 26, 27, 28, 35]) expect(sky(day(s, 3))).toBe('cloud')
+    for (const s of [6, 7, 9, 12, 14, 17, 20, 25, 29, 32, 33, 36, 38, 41]) expect(sky(day(s))).toBe('rain')
+    for (const s of [8, 11, 16, 19, 22, 30, 34, 37, 39, 42]) expect(sky(day(s))).toBe('snow')
+  })
+  it('reads a night symbol as the day one, and nothing else', () => {
+    expect(sky(day(116))).toBe('snow')
+    expect(sky(day(101))).toBe('sun')
+    expect(sky(day(null))).toBeNull()
+    expect(sky(day(99))).toBeNull()
   })
 })

@@ -3,6 +3,7 @@
 import datetime as dt
 import struct
 import sys
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -214,3 +215,72 @@ def test_runs_go_on_without_the_second_model() -> None:
 
     with pytest.raises(OSError):
         fog.runs(none)
+
+
+class Answer:
+    """What urlopen gives back, as a context manager"""
+
+    def __enter__(self) -> "Answer":
+        return self
+
+    def __exit__(self, *_: object) -> bool:
+        return False
+
+    def read(self) -> bytes:
+        return b"ok"
+
+
+def test_request_tries_again_after_a_reset(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[int] = []
+
+    def urlopen(*_args: object, **_kwargs: object) -> Answer:
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return Answer()
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fog.time, "sleep", lambda _s: None)
+    assert fog.request("https://example.org/x", waits=(0, 0, 0)) == b"ok"
+    assert len(calls) == 3
+
+
+def test_request_gives_up_after_the_last_try(monkeypatch: pytest.MonkeyPatch) -> None:
+    def urlopen(*_args: object, **_kwargs: object) -> Answer:
+        raise ConnectionResetError(104, "Connection reset by peer")
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fog.time, "sleep", lambda _s: None)
+    with pytest.raises(ConnectionResetError):
+        fog.request("https://example.org/x", waits=(0, 0))
+
+
+def test_download_shares_a_file_between_scripts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fetched: list[str] = []
+
+    def request(url: str) -> bytes:
+        fetched.append(url)
+        return url.encode()
+
+    monkeypatch.setattr(fog, "request", request)
+    monkeypatch.setenv(fog.FILES_ENV, str(tmp_path / "shared"))
+    a, b = "https://example.org/run1/clcl.grib2", "https://example.org/run2/clcl.grib2"
+    first = fog.download(a, tmp_path / "fog-CLCL.grib2")
+    again = fog.download(a, tmp_path / "clouds-CLCL.grib2")  # clouds.py after fog.py: not downloaded again
+    signed = fog.download(a + "?Signature=other", tmp_path / "wind.grib2")  # signed again: the same file
+    other = fog.download(b, tmp_path / "clouds-CLCL.grib2")  # the same name in a newer run: its own file
+    assert fetched == [a, b]
+    assert signed == first and first.name.endswith("-clcl.grib2")
+    assert first == again != other
+    assert first.read_bytes() == a.encode() and other.read_bytes() == b.encode()
+    assert not list((tmp_path / "shared").glob("*.part"))
+
+
+def test_download_without_a_shared_folder_writes_the_path(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(fog, "request", lambda url: b"x")
+    monkeypatch.delenv(fog.FILES_ENV, raising=False)
+    path = tmp_path / "CLCL.grib2"
+    assert fog.download("https://example.org/clcl.grib2", path) == path
+    assert path.read_bytes() == b"x"
