@@ -158,7 +158,7 @@ let chosen = false
  * the layers' own colours and images, the map tiles' from geo.admin.ch's legends), and one
  * per weather layer that's on (Fog, Wind, Clouds) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
- * the sources and runs. It opens by itself when a layer has no forecast for the day: an empty map would look broken.
+ * the sources and runs. It opens only when the person opens it, never by itself (a day without a forecast says so in it).
  */
 export function MapLegend({ map, fog, wind, clouds, terrain, layers }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; terrain: boolean; layers: LegendLayers }) {
   const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
@@ -166,13 +166,7 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers }: { map: ma
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const cloudsRow = clouds && cloudsLegend(clouds.index, clouds.day, clouds.hour)
-  const missing = [fogRow, windRow, cloudsRow].some((row) => row && !row.when) ? `${fog?.day}|${wind?.day}|${clouds?.day}` : null
-  const [open, setOpen] = useState(() => !!missing || chosen)
-  const [opened, setOpened] = useState(missing) // once per day picked
-  if (missing !== opened) {
-    setOpened(missing)
-    if (missing) setOpen(true)
-  }
+  const [open, setOpen] = useState(chosen)
   const toggle = (to: boolean) => {
     chosen = to
     setOpen(to)

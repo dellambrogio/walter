@@ -36,7 +36,7 @@ at the border of France or Germany). It compares with sunmap.ch's map of the sam
 
 **Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead too, blockier
 (~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue bar.
-Six days ahead the map has no fog and the legend opens by itself, its Fog section saying "No forecast for <day> (until
+Six days ahead the map has no fog; the legend stays closed, and opened its Fog section says "No forecast for <day> (until
 <the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend keeps only its Scale (and Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
 
 ### FG-04 The sea of fog in 3D
@@ -95,6 +95,7 @@ in the map's colours: 2D "Under fog, top ~… m" (pale blue-grey) and "Overcast�
 and the cloud deck's grey; with Wind on a **Gusts** section, a row per band (20-40 … 80+ km/h). The day and hour once
 while both layers show the same hour (else in each section, the top says "Forecast"). Then **Scale**, the map's scale bar
 (e.g. "20 km"), changing as the map zooms; at the bottom one source per layer, with its run. With Fog and Wind off
-the legend is still there, with only the Scale. It starts closed and stays as left, until a day without a forecast, which opens it with the
-reason ("No forecast for <day> (until …)"). On a phone the drawer is most of the width. While a stage, trail, centre or
+the legend is still there, with only the Scale. It starts closed and stays as left: it never opens by itself, not on a day without a forecast
+(opened, it says "No forecast for <day> (until …)") nor when Fog or Clouds is turned on as the app starts (regression: on a
+phone it opened by itself). On a phone the drawer is most of the width. While a stage, trail, centre or
 webcam is open the legend is gone, handle and drawer; it's back when that closes. A screen reader reads "Map legend", the handle as a button that shows or hides it.

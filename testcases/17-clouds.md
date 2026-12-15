@@ -50,7 +50,7 @@ a square).
 
 **Expected:** the legend has a **Clouds** section: Rain (up to … mm/h, or "none"), Snow, Clouds, Thunderstorm,
 "A model forecast, not radar", and the day and hour shown (the nearest of 08, 10, 12, 14, 16). The map follows the hour
-and the day. Six days ahead nothing falls and the legend opens by itself: "No forecast for <day> (until <the last
+and the day. Six days ahead nothing falls; the legend stays closed, and opened it says "No forecast for <day> (until <the last
 day>)". Its foot names "Clouds: MeteoSwiss (ICON-CH1, run …)". Off: nothing is drawn and the section is gone.
 
 ### RS-06 The weather symbols: the day, or the hour
