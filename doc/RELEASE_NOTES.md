@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.11 (15 Dec 2026)
 
 - **Clouds on the map:** a new layer in the Weather folder, in every preset, shows the forecast clouds for the
   hiking day's hour, drifting over the map. Where it rains or snows the clouds are darker, and the harder it falls
