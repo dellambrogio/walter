@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Walter has its own address: [heywalter.ch](https://heywalter.ch/).** The old one, dellambrogio.github.io/walter,
+  now takes you there. What the browser kept for the old address (favourites, My Hikes, settings) doesn't come
+  along: set them up again, or import My Hikes if you exported them.
+
 ## 0.7.12 (15 Dec 2026)
 
 - **The legend stays closed until you open it:** it no longer opens by itself, for example when you turn on
