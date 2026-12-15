@@ -25,7 +25,7 @@ deep links and data providers; these cover what only shows in the page.
 
 ## Setup
 
-- Local: `just dev`, then http://localhost:5173/. Live: https://heywalter.ch/.
+- Local, always: `just dev`, then http://localhost:5173/ (never the live site).
 - Desktop: a current Chrome or Firefox, window at least 1280 × 800.
 - Phone: Android Chrome and iOS Safari, or the browser's device mode (360 × 740) for a first pass.
 - A fresh profile, or Settings → Delete my data, unless a case says otherwise.
@@ -56,7 +56,6 @@ just qa-status                 # each case's last verdict, regressions first
 QA_DRY=1 just qa mobile PH     # list what would run, without running it
 QA_DRY=1 just qa --for 30m     # the order a 30-minute run would take, and why
 QA_JOBS=6 QA_BUDGET=1 just qa  # six agents at a time, at most $1 a case
-QA_URL=https://heywalter.ch/ just qa desktop LN  # against the live site
 ```
 
 Each case goes to its own AI agent: a headless Claude Code (`claude -p`) or Antigravity (`agy -p`) — picked
@@ -91,8 +90,8 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
 - **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
-  time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another address (e.g. the live site:
-  a production build, so without `window.__walterMap`, and cases that pick things on the map are harder).
+  time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
+  (the default is the dev server; QA never runs against the live site).
 
 ### The HTML report
 
