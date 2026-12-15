@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.12 (15 Dec 2026)
 
 - **The legend stays closed until you open it:** it no longer opens by itself, for example when you turn on
   Clouds or Fog just after opening Walter on a phone.
