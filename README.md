@@ -3,7 +3,7 @@
 Find and plan day hikes in Switzerland on swisstopo maps: every SchweizMobil hiking stage, filtered by
 distance, time, ascent and difficulty, with the weather and the train connections for the day you pick.
 
-**Live: https://heywalter.ch/**
+**Live: [heywalter.ch](https://heywalter.ch/)**
 
 ![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
 
