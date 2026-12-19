@@ -21,11 +21,11 @@ function hourColour(day: string, hour: number): string {
 }
 
 /**
- * Under the dock's calendar: an hour of the hiking day, for the weather layers (the fog's, wind's and clouds' forecast
+ * In the dock's Time popover: an hour of the hiking day, for the weather layers (the fog's, wind's and clouds' forecast
  * at that hour) and, with the base map folder's Shadow on, the map's light (the sun's shading, warm at sunrise and
- * sunset, dark at night). A strip of hours from
- * before sunrise to after sunset, each coloured like its light, every third hour's number under it; sunrise and sunset
- * above, with Play and the hour picked (nothing for no time) between them. ‹ › for the hour before or after (any hour of the
+ * sunset, dark at night). On top the hour picked, large ("Any time" for none, × to clear it), the day under it, and
+ * Play; then a strip of hours from before sunrise to after sunset, each coloured like its light, every third hour's
+ * number under it; sunrise and sunset under its ends. ‹ › for the hour before or after (any hour of the
  * day). The hour picked, clicked again: no time. Play (useLightPlay) steps from sunrise to sunset and closes the popover;
  * Pause or an hour stop it.
  */
@@ -55,26 +55,34 @@ export function DayLight({ day, value, onChange, play }: Props) {
   // ‹ ›: an hour before or after; from no time, noon
   const step = (by: number) => pick(hour === null ? 12 : hour + by)
 
+  const longDay = new Date(`${day}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+
   return (
     <div className="day-light">
-      <div className="day-light-sun">
-        <span className="day-light-rise" title={times ? `Sunrise ${hhmm(times.rise)}` : undefined} aria-label={times ? `Sunrise ${hhmm(times.rise)}` : undefined}>{times && <><SunriseIcon up />{hhmm(times.rise)}</>}</span>
-        <span className="day-light-now">
-          {times && (
-            <button
-              type="button"
-              className="day-light-play"
-              onClick={playing ? play.stop : play.start}
-              aria-pressed={playing}
-              aria-label={playing ? 'Pause' : 'Play'}
-              title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}
-            >
-              <PlayIcon playing={playing} />
-            </button>
-          )}
-          <strong aria-live="polite">{value !== null && hhmm(hour! * HOUR)}</strong>
-        </span>
-        <span className="day-light-set" title={times ? `Sunset ${hhmm(times.set)}` : undefined} aria-label={times ? `Sunset ${hhmm(times.set)}` : undefined}>{times && <><SunriseIcon />{hhmm(times.set)}</>}</span>
+      {/* The hour picked, large, the day under it; Play on the right */}
+      <div className="day-light-head">
+        <div className="day-light-now">
+          <strong aria-live="polite">{value !== null ? hhmm(hour! * HOUR) : 'Any time'}</strong>
+          <span>{longDay}</span>
+        </div>
+        {value !== null && (
+          <button type="button" className="day-light-clear" onClick={() => pick(null)} aria-label="No time" title="No time: the map's plain daylight">
+            ×
+          </button>
+        )}
+        {times && (
+          <button
+            type="button"
+            className="day-light-play"
+            onClick={playing ? play.stop : play.start}
+            aria-pressed={playing}
+            aria-label={playing ? 'Pause' : 'Play'}
+            title={playing ? 'Stop the light here' : 'Play the light from sunrise to sunset, hour by hour'}
+          >
+            <PlayIcon playing={playing} />
+            {playing ? 'Pause' : 'Play'}
+          </button>
+        )}
       </div>
       <div className="day-light-row">
         <button type="button" className="day-light-step" onClick={() => step(-1)} disabled={hour === 0} aria-label="An hour earlier" title="An hour earlier">
@@ -100,6 +108,13 @@ export function DayLight({ day, value, onChange, play }: Props) {
           ›
         </button>
       </div>
+      {/* Under the strip's ends: sunrise and sunset */}
+      {times && (
+        <div className="day-light-sun">
+          <span className="day-light-rise" title={`Sunrise ${hhmm(times.rise)}`} aria-label={`Sunrise ${hhmm(times.rise)}`}><SunriseIcon up />{hhmm(times.rise)}</span>
+          <span className="day-light-set" title={`Sunset ${hhmm(times.set)}`} aria-label={`Sunset ${hhmm(times.set)}`}><SunriseIcon />{hhmm(times.set)}</span>
+        </div>
+      )}
     </div>
   )
 }

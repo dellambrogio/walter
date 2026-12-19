@@ -45,7 +45,7 @@ a square).
 
 ### RS-05 The hour, the day and the legend
 1. With Clouds on, open the legend (the handle on the right edge).
-2. Change the hour under the calendar (e.g. 08:00, then 16:00), pick tomorrow, then a day six days ahead.
+2. Change the hour under Time (the dock's clock) (e.g. 08:00, then 16:00), pick tomorrow, then a day six days ahead.
 3. Turn Clouds off.
 
 **Expected:** the legend has a **Clouds** section: Rain (up to … mm/h, or "none"), Snow, Clouds, Thunderstorm,

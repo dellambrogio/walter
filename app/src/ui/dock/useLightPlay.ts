@@ -1,5 +1,5 @@
 // Play the hiking day's light, hour by hour from sunrise to sunset: kept by the dock, so it goes on once Play has
-// closed the calendar's popover (DayLight shows its button).
+// closed the Time popover (DayLight shows its button).
 
 import { useEffect, useRef, useState } from 'react'
 import { sunTimes, SWISS_MIDDLE } from '../shared/sun'

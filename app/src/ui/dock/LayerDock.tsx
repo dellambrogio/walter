@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Preset } from '../presets/presets'
-import { CalendarIcon, MyHikesIcon, PanoramaIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
+import { CalendarIcon, ClockIcon, MyHikesIcon, PanoramaIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
@@ -33,19 +33,20 @@ type Props = {
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 /**
- * The dock, centred at the bottom: the hiking day (its calendar and the day's light); the layers that matter most, at
+ * The dock, centred at the bottom: the hiking day (its calendar) and its time (the hour, for the light and the weather
+ * layers' forecast); the layers that matter most, at
  * hand: the Weather folder (the preset's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
  * then the tools: My Hikes (the list of your hikes, New hike) and Panorama (the view from a point). Each in a preset that has it.
  * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
 export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes, panoramaOpen, onPanorama, panoramaOff }: Props) {
-  const [pop, setPop] = useState<'day' | 'weather' | null>(null) // the popover open: the hiking day's or the Weather folder's
+  const [pop, setPop] = useState<'day' | 'time' | 'weather' | null>(null) // the popover open: the hiking day's, its time's or the Weather folder's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
   // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
   const lightPlay = useLightPlay({ day: wxDay || todayIso(), value: lightTime, onChange: onLightTime, rendered: lightRendered })
-  const playLight = { ...lightPlay, start: () => { lightPlay.start(); setOpen(false) } }
+  const playLight = { ...lightPlay, start: () => { lightPlay.start(); setPop(null) } }
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -67,8 +68,8 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
 
   const dayFolder: DockStack = preset.dock.find((s) => s.stack === 'day') ?? { stack: 'day', items: [] }
   const dayLabel = stackLabel(dayFolder)
-  const at = lightTime === null ? '' : `, ${hhmm(lightTime)}`
-  const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}${at}` : lightTime === null ? 'Choose the hiking day' : `Choose the hiking day (light at ${hhmm(lightTime)})`
+  const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}` : 'Choose the hiking day'
+  const timeName = lightTime === null ? 'Time: choose an hour' : `Time: ${hhmm(lightTime)}`
   const tools = !!(onMyHikes || onPanorama)
   // the Weather folder: the preset's own (its name, its layers), webcams aside (an icon of their own)
   const weatherFolder = preset.dock.find((s) => s.stack === 'conditions')
@@ -82,12 +83,24 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Hiking day, layers and tools">
       <div className="dock-stack">
         <DockItem label={dayName} on={!!wxDay} expanded={open} onClick={() => setOpen(!open)}>
-          <CalendarIcon day={wxDay} time={lightTime} />
+          <CalendarIcon day={wxDay} />
         </DockItem>
         {open && (
           <Popover title={wxDay ? `${dayLabel} · ${longDay(wxDay)}` : dayLabel} untitled>
             <div className="day-pick">
               <MonthCalendar value={wxDay} marked={weatherDates ?? []} fog={fogDates} snow={snowDates} onChange={(d) => { onWxDay(d); setOpen(false) }} />
+            </div>
+          </Popover>
+        )}
+      </div>
+      {/* The hiking day's time: the hour for the map's light (with Shadow) and the weather layers' forecast; Play */}
+      <div className="dock-stack">
+        <DockItem label={timeName} on={lightTime !== null || lightPlay.playing} expanded={pop === 'time'} onClick={() => setPop(pop === 'time' ? null : 'time')}>
+          <ClockIcon time={lightTime} />
+        </DockItem>
+        {pop === 'time' && (
+          <Popover title={timeName} untitled>
+            <div className="day-time">
               <DayLight day={wxDay || todayIso()} value={lightTime} onChange={onLightTime} play={playLight} />
             </div>
           </Popover>
@@ -119,7 +132,7 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
           <WebcamIcon />
         </DockItem>
       )}
-      {/* Shadow: the light of the hour picked under the calendar (12:00 when none is); off, the plain map */}
+      {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
       <DockItem label="Shadow" on={shadow} pressed={shadow} onClick={() => { setPop(null); onShadow(!shadow) }}>
         <ShadowIcon />
       </DockItem>
@@ -152,7 +165,7 @@ function DockItem({ label, on, dot = true, pressed, expanded, disabled, onClick,
 }
 
 /** A popover above its dock icon: a title, then rows of tiles. Untitled (the hiking day's: its calendar says the
- *  month and marks the day), the title only names it for a screen reader. */
+ *  month and marks the day; the time's: it shows the hour), the title only names it for a screen reader. */
 function Popover({ title, untitled, children }: { title: string; untitled?: boolean; children: ReactNode }) {
   return (
     <div className="dock-popover" role="dialog" aria-label={title}>

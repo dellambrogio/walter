@@ -41,7 +41,7 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
           <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
         </LayerRow>
       )}
-      {/* Shadow: the light of the hour picked under the calendar (12:00 when none is); off, the plain map */}
+      {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
       <LayerRow label="Shadow" on={shadow} onClick={() => onShadow(!shadow)}>
         <ShadowIcon />
       </LayerRow>

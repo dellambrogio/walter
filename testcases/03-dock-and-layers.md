@@ -1,6 +1,6 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the hiking day (calendar); the layers that matter most: the **Weather** folder (a
+The dock, bottom centre, holds the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
 popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tools: **My Hikes** (the list of your
 hikes) and **Panorama** (the view from a point), each in a preset that has it. Settings and About are in the **☰ Walter** menu at the left of the search box, the
 presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
@@ -180,20 +180,20 @@ have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails
 Hikes). No section named Services, nor two with the same kind of thing; no Hiking day (it's in the dock).
 
 ### DL-21 The light of an hour
-1. Open the calendar in the dock: under the month, the day's sunrise and sunset, each a sun-on-the-horizon icon
-   (arrow up, arrow down) and its time, no words (07:57 and 16:39 in early December), between them a play button
-   (an icon, no text) and the hour picked; under them a strip of hours coloured like the day's light (an hour before sunrise to an hour after
-   sunset, every third hour's number under it), **‹** and **›** at its ends; no time beside
-   Play and no Daylight button.
+1. Open **Time** (the Swiss railway clock right of the calendar) in the dock: on top "Any time" in large type, the
+   day under it ("Saturday 19 December") and a **▶ Play** button on the right; under them a strip of hours coloured
+   like the day's light (an hour before sunrise to an hour after sunset, every third hour's number under it),
+   **‹** and **›** at its ends; under the strip's ends the day's sunrise and sunset, each a sun-on-the-horizon icon
+   (arrow up, arrow down) and its time, no words (08:08 and 16:40 in mid-December). No Daylight button.
 2. Tap 12 (the map stays plain), then open **Layers** and, under Base map, turn **Shadow** on; tap the hour after the sunset's,
    then **›** until 21:00.
 3. Turn 3D on and tap a few hours; then turn **Shadow** off; on again; then tap the hour picked again.
 4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
 5. Tap **▶** (Play); let it run; tap it again, then **❚❚** (Pause) halfway and tap an hour.
-6. Pick a day in June and open the calendar again.
+6. Pick a day in June and open Time again.
 
 **Expected:** only whole hours: the light jumps from one to the next, nothing in between; the hour tapped is
-ringed and its time shows beside Play ("12:00"), and on the calendar's dock icon under the day. **‹ ›** step an hour, past the row's ends too (the row
+ringed and its time replaces "Any time" ("12:00", a **×** beside it for no time), and the clock's hands point to it on the Time icon (the calendar's icon shows only the day; its popover only the month). **‹ ›** step an hour, past the row's ends too (the row
 grows to the hour picked), up to 00:00 and 23:00 (then greyed); from "any time" they start at 12:00. At noon the
 relief is shaded from the south, at 16:00 from the south-west (the shadows on the mountains' east sides), the map
 warm orange around sunrise and sunset, blue at dusk and dark blue at night (no shading once the sun is down); the
@@ -203,20 +203,20 @@ dark grey wash over the relief's shading, on the lakes too (Lake Brienz grey und
 light blue where the sun reaches it); at 15:00 they fall north-east, longer. They come in a tile at a time within a
 second or two, follow the sun while Play runs, and fade out as the sun sets. Picking an hour alone doesn't light the map
 (regression: it turned **Shadow** on): only the weather layers follow it. Shadow off puts the plain map back and keeps
-the hour beside Play and on the calendar's icon; on again, the light of that hour (12:00 when none is picked). The
-hour picked, tapped again: no time. **Play** closes the popover and starts at the first whole hour after
-sunrise (from wherever the light was); it goes on with the popover closed (the hour moves on the calendar's dock icon;
+the hour on top and on the Time icon; on again, the light of that hour (12:00 when none is picked). The
+hour picked, tapped again, or **×**: no time ("Any time"). **Play** closes the popover and starts at the first whole hour after
+sunrise (from wherever the light was); it goes on with the popover closed (the clock's hands move on the Time icon;
 regression: it used to stop with the popover, and the popover hid the map) and steps hour by hour to the last before sunset in about 20 s, each hour
 staying until the map has drawn it (its tiles, shadows, fog and wind in: with the network slowed in DevTools, Play
 slows down rather than going on over a half-drawn map), then stops
-there and shows **▶** again; the popover opened again while it plays shows **❚❚**, which stops it where it is, and an hour, or no time, stops it too. In June
+there and shows **▶ Play** again; the popover opened again while it plays shows **❚❚ Pause**, which stops it where it is, and an hour, or no time, stops it too. In June
 the sunrise and sunset move (about 05:30 and 21:25), the row with them. Nothing is kept on reload.
 
 ### DL-22 Forest, tree types and vegetation height
 1. In Hiking, open **Hiking trails** and turn on **Forest**; zoom to the Sihlwald (south of Zurich), then to zoom 8.
 2. Turn Forest off and **Tree types** on; zoom to the Ticino (Locarno), then to the Engadine.
 3. Turn Tree types off and **Vegetation height** on, over the Sihlwald, then above the tree line (Engadine, 2300 m).
-4. Set a time under the calendar (10:00); then switch to Winter hiking.
+4. Set a time under Time (10:00); then switch to Winter hiking.
 
 **Expected:** Forest is a see-through green wash over the woods (swissTLM3D), from zoom 8, credited © swisstopo.
 Tree types colours the forest by its mix: dark blue-green where it's conifers (the Engadine's larches and pines,
@@ -241,7 +241,7 @@ always. Hovering and clicking the stages still work.
 
 ### DL-24 The fog of the hour
 **Needs:** the fog layer on, a day the fog forecast covers (today or tomorrow; `just fog` locally).
-1. Open the calendar in the dock: its hours say nothing about the fog (no marks, no "fog forecast").
+1. Open Time in the dock: its hours say nothing about the fog (no marks, no "fog forecast").
 2. Tap 8, then 14, then an hour the forecast doesn't have (e.g. 22 with **›**), then tap the hour picked again (no time).
 
 **Expected:** the fog on the map and the map legend follow the hour: "<day> 08:00" (Fog: "under fog, top ~… m"), then 14:00, its sea of
@@ -310,5 +310,5 @@ step aside, as the Legend always did. On a phone the same, the drawer most of th
 **Expected:** Weather opens a popover above it with a switch for each layer of the preset's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
 gets its dot and full colour; a click outside closes the popover. Webcams and Shadow switch at a click, a dot under
-each while on (Shadow with no hour picked lights the map at 12:00, shown on the calendar's icon). Layers shows the
+each while on (Shadow with no hour picked lights the map at 12:00). Layers shows the
 same switches on. Each preset shows its own Weather folder; a preset without webcams has no Webcams icon.

@@ -17,11 +17,9 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
     </g>
   </svg>
 )
-/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen;
- *  with an hour picked for the map's light (minutes since midnight), that hour under the day, as "12:00". */
-export function CalendarIcon({ day, time = null }: { day: string; time?: number | null }) {
+/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen */
+export function CalendarIcon({ day }: { day: string }) {
   const text = { textAnchor: 'middle', fontWeight: 700, fontFamily: 'system-ui, sans-serif' } as const
-  const hour = time === null ? null : `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
@@ -31,28 +29,43 @@ export function CalendarIcon({ day, time = null }: { day: string; time?: number 
           {weekday(day).toUpperCase()}
         </text>
       )}
-      {day && hour === null && (
+      {day && (
         <text x="16" y="27" fontSize="15" fill="#1a1a1a" {...text}>
           {dayOfMonth(day)}
         </text>
       )}
-      {hour !== null && (
-        <>
-          {day && (
-            <text x="16" y="21.5" fontSize="10.5" fill="#1a1a1a" {...text}>
-              {dayOfMonth(day)}
-            </text>
-          )}
-          <text x="16" y={day ? 29.5 : 24.5} fontSize={day ? 7 : 9} fill="#c2410c" {...text}>
-            {hour}
-          </text>
-        </>
-      )}
-      {!day && hour === null && (
+      {!day && (
         <g fill="#c9c7c0">
           {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={6 + c * 5.5} y={14 + r * 5} width="3.5" height="3" rx="0.8" />))}
         </g>
       )}
+    </svg>
+  )
+}
+/** The Swiss railway clock: a white face, black bars for the hours (thin ones for the minutes), black bar hands at
+ *  the hour picked for the map's light (minutes since midnight, 10:10 with none) and the red second hand with its
+ *  disc, on 12 */
+export function ClockIcon({ time = null }: { time?: number | null }) {
+  const minutes = time ?? 10 * 60 + 10
+  const hourAngle = ((minutes / 60) % 12) * 30
+  const minuteAngle = (minutes % 60) * 6
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
+      <circle cx="16" cy="16" r="13.6" fill="#fff" stroke="#1a1a1a" strokeWidth="0.9" />
+      {Array.from({ length: 60 }, (_, i) =>
+        i % 5 === 0 ? (
+          <rect key={i} x="15.35" y="3.4" width="1.3" height="3.6" fill="#1a1a1a" transform={`rotate(${i * 6} 16 16)`} />
+        ) : (
+          <rect key={i} x="15.8" y="3.4" width="0.4" height="1.1" fill="#1a1a1a" transform={`rotate(${i * 6} 16 16)`} />
+        ),
+      )}
+      <path d="M15.1 19.2h1.8l-.25-11.6h-1.3z" fill="#1a1a1a" transform={`rotate(${hourAngle} 16 16)`} />
+      <path d="M15.3 19.6h1.4l-.2-15.6h-1z" fill="#1a1a1a" transform={`rotate(${minuteAngle} 16 16)`} />
+      <g fill="#e5322d">
+        <rect x="15.7" y="9" width="0.6" height="11" />
+        <circle cx="16" cy="8.6" r="2" />
+      </g>
     </svg>
   )
 }

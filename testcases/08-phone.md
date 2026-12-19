@@ -6,7 +6,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
-bottom: the preset switch on the left, the dock in the middle (calendar, Weather, Webcams, Shadow, My Hikes,
+bottom: the preset switch on the left, the dock in the middle (calendar, Time, Weather, Webcams, Shadow, My Hikes,
 Panorama), 3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
 turns it back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock, the preset switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never

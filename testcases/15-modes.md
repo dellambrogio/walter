@@ -44,7 +44,7 @@ up to 4 s each, and the shadows never lag behind the clock). Clicking the map op
 1. In a stage's preview, press Pause; drag the scrubber back to the train, then forward to the afternoon.
 2. Press 1× until it says 4×, then Play.
 3. While paused, drag and zoom the map; while playing, try again.
-4. Move the dock's light slider (under the calendar) to midday.
+4. Move the dock's hour strip (under Time) to midday.
 
 **Expected:** dragging moves the marker, camera, clock and light at once, either way. 2× and 4× play faster. The
 map can be dragged only while paused. The light slider jumps the preview to that time and pauses it. At the end of
