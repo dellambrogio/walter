@@ -1,15 +1,14 @@
 # 16 Panorama
 
-A panel onto the view from a point (dock → App menu → **Panorama**): click the map and a panel opens with the view from
-there, at eye level, drawn by a map of its own: a base map of its own choosing with the main map's layers on the 3D
-terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
+A panel onto the view from a point (dock → **Panorama**): click the map and a panel opens with the view from
+there, at eye level, drawn by a map of its own: the aerial photos alone on the 3D terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
 
 ### PA-01 Opening and picking
-1. Open the App menu in the dock, in Hiking.
+1. Look at the dock, in Hiking.
 2. **Panorama**. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
 
-**Expected:** **Panorama** (a window onto mountains) is in the App menu, after Look at. After picking it, the bar (top
-right) says "Click where the panorama looks from", with Cancel; the App menu carries its dot ("App menu: panorama open").
+**Expected:** **Panorama** (a window onto mountains) is in the dock, after Look at. After picking it, the bar (top
+right) says "Click where the panorama looks from", with Cancel; Panorama carries its dot ("Close panorama").
 The click doesn't open the stage's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
 "Panorama" and nothing more (no height, no facing, no hint, no credits). The view is at eye height: sky above, the
 ground below, not inside the hill. Within a few seconds the peaks' names appear and the view turns to face the one
@@ -38,7 +37,7 @@ doesn't pan; the panorama moves only once it's dropped, as for a click, facing t
 
 ### PA-04 Closing
 1. Open the panorama at a point; press Escape.
-2. Open it again; press **×**. Open it again; open the App menu and press **Close panorama**.
+2. Open it again; press **×**. Open it again; press **Panorama** in the dock (**Close panorama**).
 3. Open it, and while it waits for the first click, press **Cancel**.
 
 **Expected:** each time the panel, the bar and the marker go, the main map is as it was (its camera, layers and 3D
@@ -52,37 +51,27 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-1. Open the panorama, then start **Look at** from the App menu.
-2. Open the panorama, then **Draw new hike**. While drawing, open the App menu.
-3. Open a stage's **Preview**, then open the App menu.
+1. Open the panorama, then start **Look at** from the dock.
+2. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock.
+3. Open a stage's **Preview**, then look at the dock.
 
-**Expected:** Look at and Draw close the panorama; while drawing and in Preview the App menu's Panorama is greyed out
+**Expected:** Look at and Draw close the panorama; while drawing and in Preview the dock's Panorama is greyed out
 and does nothing. Starting the panorama while Look at is on leaves Look at.
 
-### PA-07 The main map's layers
-1. On the main map have Webcams and Public transport stops on, and open the panorama near Grindelwald, facing the
-   village (Layers on).
+### PA-07 The aerial photos alone
+1. On the main map have Winter as base map, Webcams and Public transport stops on, and open the panorama near
+   Grindelwald, facing the village.
 2. With the panorama open, switch Webcams off and on; open a stage (its line drawn); change the hour of the light in
    the calendar; switch the main map's base map to National.
 3. Switch the main map to 2D.
 
-**Expected:** the panorama shows the main map's layers on its own base map and terrain: the webcams' and stops' symbols
-(none missing, no "could not be loaded" warnings in the console), the stage's line. Each change shows in the panorama
-within about half a second, without the view moving; the main map's base map doesn't change the panorama's. In 2D on
-the main map the panorama stays in 3D at eye level. Lift cables, the sea of fog and 3D vehicles (drawn by deck.gl)
-aren't in the panorama.
+**Expected:** the panorama shows the aerial photos on the terrain, nothing else of the main map's: no webcams, stops,
+trails or stage line, and no warnings in the console. The hour of the light shows in the panorama within about half a
+second, without the view moving; the layers switched and the main map's base map don't change it. In 2D on the main
+map the panorama stays in 3D at eye level.
 
-### PA-08 What the panorama shows, chosen in its panel
-1. With the main map on Winter and Webcams on, open the panorama (no choice made before: Settings → Delete my data, or
-   walter.panorama not in Stored data).
-2. Pick the **Winter** thumbnail under the view, then **Grey**.
-3. Switch **Layers** off (the last tile of the row); switch it on again.
-4. Pick Grey, close the panorama, reload the page and open it again.
+### PA-08 No choices in the panel
+1. Open the panorama.
 
-**Expected:** under the view one row: Light, National, Winter, Grey and Aerial (each a tile of that map), the chosen
-one ringed in red with a ✓, then after a thin line the Layers tile (a layers glyph over a small switch, red when on).
-No "As map" choice. It starts at Aerial, Layers on. Each base map shows in the panorama only: the main map stays on
-Winter. Layers off, the webcams, trails and stops go from the panorama (not from the main map), the base map and the
-light of the hour stay; on again, they're back. Each change shows at once, the view not moving. After the reload the
-panorama opens on Grey again (kept in this browser, listed in Settings → Stored data as walter.panorama). On the view only
-the round frosted-glass ‹ › buttons, bottom right.
+**Expected:** under the view no base maps and no Layers switch: the panel is the title, the ×, and the view with its
+peaks' names and the round frosted-glass ‹ › buttons, bottom right.

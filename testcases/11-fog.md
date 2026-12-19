@@ -75,7 +75,7 @@ squares anywhere, also when the map turns.
 Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
 Preview's bar covered it.
 1. Turn **Fog** and **Wind** on (the legend has both rows). Open a stage (e.g. `#stage=1.05`).
-2. Close it; Dock → **Draw new hike** (the pencil).
+2. Close it; Dock → **My Hikes** → **+ New hike**.
 3. On a computer and on a phone (a phone with the panel folded down).
 
 **Expected:** with the stage open the legend is gone (handle and drawer); in Edit's bar's drawing, with no panel

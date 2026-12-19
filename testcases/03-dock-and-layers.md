@@ -1,14 +1,16 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the hiking day (calendar), **Draw new hike** (the pencil, in a preset that draws) and
-the ☰ App menu. The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
+The dock, bottom centre, holds the hiking day (calendar), then the tools: **My Hikes** (the list of your hikes),
+**Look at** and **Panorama**, each in a preset that has it. Settings and About are in the gear menu top right, the
+presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
-**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Draw new hike`,
-`Stop drawing` while drawing, `App menu`); the hiking day without a day picked is faded.
+**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `My Hikes`, `Look at`
+or `Stop looking`, `Panorama` or `Close panorama`); the hiking day without a day picked is faded; a tool in use has a
+dot under it, one that can't be used now (Look at while drawing) is greyed out.
 
 ### DL-02 Popovers and drawers close
 1. Click the calendar icon, then click on the map.
@@ -75,36 +77,35 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 
 **Expected:** the same choice comes back from the browser; a link with `base=` wins over it.
 
-### DL-11 Resize the dock (desktop)
-1. Drag the separator before the ☰ icon up, then down.
-2. Focus it with Tab and press the arrow keys.
-3. Double click it.
-4. Reload.
+### DL-11 Settings and About (top right)
+1. Click the gear top right; click **Settings**, close it; the gear again, **About Walter**.
+2. Open a stage, look for the gear; close the stage.
 
-**Expected:** the icons grow and shrink between 24 and 64 px; arrows step 2 px; a double click goes back to the
-usual size; the size is remembered. On a touch screen the separator doesn't resize.
+**Expected:** the gear opens a small menu with Settings and About Walter, each closing it (Escape and a click outside
+too); Settings opens (06), About shows the developers, the data providers and the credits of the layers on now.
+With a panel open the gear steps aside. On a phone it's right of the search box, the box a little shorter.
 
-### DL-12 Draw new hike and Show my hikes
-1. Click the pencil in the dock; then click it again.
-2. Open **Layers**, the My Hikes section.
+### DL-12 My Hikes in the dock
+1. Click **My Hikes** in the dock; then click it again.
+2. Open the list again; click **+ New hike**; click My Hikes in the dock.
+3. Open **Layers**, the My Hikes section.
 
-**Expected:** the pencil starts drawing (its tip `Stop drawing`, a dot under it) and leaves it; in Preview it's greyed
-out. The My Hikes section has only **Show my hikes**, no Draw. Winter hiking and the sports have no pencil. Details in 05.
+**Expected:** My Hikes opens the list of your hikes in the panel's place (what was there closes), with a dot under the
+icon; a second click closes it. While drawing it's on too, and a click on it leaves drawing (asking first about an
+unsaved hike). The My Hikes section of Layers has only **Show my hikes**. Winter hiking has My Hikes without
+**+ New hike** (it doesn't draw); the sports have no My Hikes. Details in 05 (MH-20).
 
-### DL-13 App menu
-1. Click the ☰ icon at the end of the dock.
-2. Click **Settings**, close; open ☰ again and click **About**; then ☰ → **Presets**.
+### DL-13 Edit presets from the preset switch
+1. Open the preset switch (bottom left); click **Edit presets…** under the presets.
 
-**Expected:** ☰ opens a popover titled "App menu" with three tiles, Presets, Settings and About; each closes the
-popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
-now; Presets opens the Presets dialog (09).
+**Expected:** the list closes and the Presets dialog opens (09); the presets are listed above it as before.
 
 ### DL-14 My Hikes in Hiking and Winter hiking (regression: custom presets)
 1. In Hiking, open **Layers**: the My Hikes section with **Show my hikes**; switch it on, then off.
 2. Switch to Winter hiking and look at Layers again.
 
 **Expected:** the section's heading reads `My Hikes · 1` while Show my hikes is on, `My Hikes` when off; Winter
-hiking has the My Hikes section too (Show my hikes, no pencil in the dock). The other sections as in DL-20.
+hiking has the My Hikes section too (Show my hikes; My Hikes in the dock without New hike). The other sections as in DL-20.
 
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
@@ -167,7 +168,7 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 2. Do the same in Winter hiking and Cycling.
 
 **Expected:** Hiking: Base map (the base maps, Relief, Shadow), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
-(Weather, Fog, Snow depth, Webcams; no Look at, it's in the App menu), Getting there (Public transport, Lifts, Car sharing, Bike rental),
+(Weather, Fog, Snow depth, Webcams; no Look at, it's in the dock), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same sections in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My

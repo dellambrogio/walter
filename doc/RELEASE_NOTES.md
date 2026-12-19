@@ -6,10 +6,14 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A tidier dock:** it keeps the hiking day and three tools: **My Hikes**, the list of your saved hikes (open one,
+  or start a **New hike**), **Look at** and **Panorama**. Settings and About moved to a gear button top right; your
+  presets are edited from **Edit presets…** at the end of the preset switch, bottom left.
+- **The panorama shows the aerial photos alone:** no base maps to pick and no Layers switch under the view any
+  more; trails, stops and webcams stay on the main map, the light of the hour still shows.
 - **The layers have their own drawer:** a **Layers** tab on the right, above the Legend, opens every layer by name
   with a switch, grouped as before (Base map, Hiking trails, Weather, Getting there…); a heading says how many are
-  on. Only one of Layers and Legend is open at a time. The dock at the bottom keeps the hiking day, **Draw new
-  hike** (the pencil) and the app menu. In your own presets, folders no longer have an icon: their names head the
+  on. Only one of Layers and Legend is open at a time. In your own presets, folders no longer have an icon: their names head the
   drawer's sections.
 - **The filter chips show only while you search or filter:** they appear with the results (tap the search box or
   ☰ Walter) and go when the results close, leaving the map clear. With filters set, a **Filters · 3** pill says

@@ -1,7 +1,7 @@
 # 05 My Hikes
 
 ### MH-01 Start drawing
-1. Dock → **Draw new hike** (the pencil).
+1. Dock → **My Hikes** → **+ New hike**.
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
@@ -100,7 +100,7 @@ results list and on the map).
 ### MH-13 Leaving unsaved work asks first
 1. Draw two points of a new hike, then click a result in the list.
 2. Click Cancel in the dialog; then repeat and click OK.
-3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and the dock's pencil (**Stop drawing**).
+3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and **My Hikes** in the dock (it closes the list too).
 
 **Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
 closes without asking.
@@ -228,3 +228,17 @@ Regression: a text in the mode bar or the mini dock (the drawing hint, "Link cop
 first, then "Edit", the tools keeping their size (360 and 411 px: tools only, the hint still on the hike's card).
 The share note shows beside the icon on the same line, or not at all. Preview's player isn't affected (on a phone
 its timeline on a row of its own, as before).
+
+### MH-20 The list of My Hikes
+Needs: two saved hikes or more.
+1. Click **My Hikes** in the dock.
+2. Click a hike in the list; close its panel with **×**.
+3. Click **+ New hike**, draw two points, leave with the mode bar's **×** (discard).
+4. Click **Settings** in the list's last line; close Settings; click My Hikes in the dock.
+
+**Expected:** the list in the panel's place, titled My Hikes: **+ New hike**, then every hike, the newest first, each
+with its name, km · time · ascent and the day it was last saved; with none, "No hikes yet". The hikes show on the map
+while it's open. A hike clicked opens its own panel (as from the map or the results); closing it comes back to the
+list, as does leaving a new hike. The last line says they're kept in this browser, Settings has the export and
+import. A click on My Hikes in the dock closes the list. On a phone the list is a sheet at the bottom, over the dock.
+

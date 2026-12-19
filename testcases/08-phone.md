@@ -6,7 +6,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); the dock
-spans the width, its three icons (calendar, pencil, ☰) in the middle; the Layers and Legend tabs on the right edge; one row above the dock: the preset switch on the left, the compass and 3D
+spans the width, its icons (calendar, My Hikes, Look at, Panorama) in the middle; the gear right of the search box; the Layers and Legend tabs on the right edge; one row above the dock: the preset switch on the left, the compass and 3D
 side by side on the right (with a stage open, the mini dock between them and only 3D on the right); no scale bar on the map (it's in the
 legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
@@ -68,7 +68,7 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the hiking day, the pencil, the app menu; no pencil in Cross-country skiing) are at
+**Expected:** the dock's icons (the hiking day, My Hikes, Look at, Panorama; no My Hikes in Cross-country skiing) are at
 least 44 px wide, in the middle of the dock. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
 following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; the preset
@@ -81,7 +81,7 @@ between them, nothing overlapping).
 **Expected:** the phone's share sheet opens; closing it does nothing else.
 
 ### PH-09 Draw a hike by touch
-1. Dock → **Draw new hike** (the pencil).
+1. Dock → **My Hikes** → **+ New hike**.
 2. Tap the map twice.
 3. Drag a point with a finger.
 4. Tap a point, then **Remove point** in its menu.
@@ -174,7 +174,7 @@ under 2D/3D).
 ### PH-22 A dialog can always be closed (regression)
 **Needs:** a phone with a notch or a home bar (an iPhone, in Safari and added to the home screen), or an emulated
 one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
-1. Open the dock's App menu, then About; scroll it to the end; tap its ×.
+1. Open the gear menu (top right), then About Walter; scroll it to the end; tap its ×.
 2. The same for Settings.
 
 **Expected:** each dialog sits between the status bar and the home bar, the × fully visible and tappable, even
@@ -184,7 +184,8 @@ closed.)
 
 ### PH-23 Panels fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open the dock's App menu, then About; scroll it to the end; close it. The same for Settings and Presets.
+1. Open the gear menu (top right), then About Walter; scroll it to the end; close it. The same for Settings, and
+   for Presets (the preset switch → Edit presets…).
 2. Open the Legend from its tab at the right edge, then close it.
 
 **Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page

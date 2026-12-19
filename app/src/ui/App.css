@@ -121,7 +121,7 @@ a { color: inherit; }
 .filter-popover .range.active .range-track::after { background: var(--accent); }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
 @media (max-width: 720px) {
-  .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
+  .sidebar { right: calc(20px + var(--bar-h) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; } /* the gear (AppMenu) right of the search */
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -503,6 +503,28 @@ span.stop-button { padding-left: 0; }
 .preset-button.summer, .preset-dot.summer { background: #f0a81e; }
 .preset-button.winter, .preset-dot.winter { background: #3d8fd6; }
 .preset-button.custom, .preset-dot.custom { background: #8a5cc2; }
+.preset-choices { display: contents; }
+.preset-edit { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
+.preset-edit:hover { color: var(--fg); background: var(--hover); }
+/* Settings and About, top right (ui/dock/AppMenu.tsx): over the bare map, not while a panel has the place */
+.app-menu { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); z-index: 3; }
+body:has(.panel) .app-menu { display: none; }
+.app-menu-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; color: var(--fg); background: var(--panel); border: none; border-radius: 50%; box-shadow: var(--shadow); cursor: pointer; }
+.app-menu-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
+.app-menu-pop { position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.app-menu-pop button { padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.app-menu-pop button:hover { background: var(--hover); }
+/* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
+.my-hikes-list h2 { margin: 0 0 10px; }
+.my-hikes-new { margin: 0 0 10px; padding: 8px 14px; font: inherit; font-weight: 600; color: #fff; background: var(--my-hikes); border: none; border-radius: 999px; cursor: pointer; }
+.my-hikes-new:hover { filter: brightness(1.1); }
+.my-hikes-items { margin: 0 -8px; padding: 0; list-style: none; }
+.my-hikes-items button { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; font: inherit; text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.my-hikes-items button:hover { background: var(--hover); }
+.my-hikes-items .result-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.my-hikes-items .swatch { flex: none; width: 4px; align-self: stretch; border-radius: 2px; }
+.my-hikes-note { margin: 12px 0 0; font-size: var(--fs-sm); }
+button.link { padding: 0; font: inherit; color: inherit; text-decoration: underline; background: none; border: none; cursor: pointer; }
 .preset-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: preset-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes preset-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .preset-pop { animation: none; } .preset-button { transition: none; } }
@@ -520,21 +542,16 @@ span.stop-button { padding-left: 0; }
 .dock-item:hover { background: var(--hover); }
 .dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
 .layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
-/* The separator before Settings: a thin line in a wider grip, dragged up or down to resize the dock */
-.dock-separator { align-self: stretch; width: 9px; margin: 2px 0; cursor: ns-resize; touch-action: none; position: relative; }
-.dock-separator::before { content: ''; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 1px; background: var(--border); }
-.dock-separator:hover::before, .dock-separator:focus-visible::before { background: var(--muted); }
-.dock-separator:focus-visible { outline: none; }
-/* Resizing is for desktops: on touch screens the separator is just the line, the icons the usual size */
-@media (hover: none), (pointer: coarse) {
-  .layer-dock { --dock-icon: 34px !important; }
-  .dock-separator { cursor: default; pointer-events: none; }
-}
-.dock-item.off .dock-icon { opacity: 0.45; } /* nothing on in it: faded, its colour kept (a colour picked for it shows) */
+/* The line between the hiking day and the tools */
+.dock-separator { align-self: stretch; width: 1px; margin: 6px 4px; background: var(--border); }
+.dock-item.off .dock-icon { opacity: 0.45; } /* the hiking day without a day: faded, its colour kept */
+.dock-item:disabled { cursor: default; }
+.dock-item:disabled .dock-icon { filter: grayscale(1); opacity: 0.4; }
+.dock-item:disabled:hover { background: none; }
 .dock-dot { width: 4px; height: 4px; border-radius: 50%; }
 .dock-dot.on { background: var(--fg); }
 @media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
-.dock-item[data-tip]:hover::after, .dock-separator:hover::after {
+.dock-item[data-tip]:hover::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 12px);
@@ -621,18 +638,8 @@ span.stop-button { padding-left: 0; }
 @media (pointer: coarse) { .day-light-hour, .day-light-step { height: 32px; } }
 .credits { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
-.tiles { display: flex; gap: 4px; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
 .tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
-.tile-button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 56px; padding: 0 0 2px; border: none; background: none; font-size: var(--fs-xs); line-height: 1.2; text-align: center; color: var(--muted); }
-.tile-button:hover { background: none; }
-.tile-button .tile { width: 52px; height: 52px; border-width: 2px; border-color: transparent; }
-.tile-button:hover .tile { border-color: var(--fg-2); }
-.tile-button:disabled { opacity: 0.4; cursor: default; }
-.tile-button:disabled:hover .tile { border-color: transparent; }
-/* The app menu's tiles: the icon is the whole tile, no border */
-.tile-button .tile-icon { border: none; background: none; }
-.tile-icon .dock-icon { width: 52px; height: 52px; border-radius: 12px; }
 /* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */
 .map-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .map-controls button { width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
@@ -655,22 +662,23 @@ span.stop-button { padding-left: 0; }
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
-  .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: center; padding: 4px 4px 2px; } /* as wide as the screen, its few icons in the middle: the popovers (the calendar) get the dock's width */
-  .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
-  .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
-  .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* the dock is as wide as the screen: above its right end */
-  /* the dock takes the full width: navigation and the scale bar ride above it */
+  /* One row at the bottom: the preset switch on the left, the dock in the middle as wide as its icons (narrower
+     on a narrow phone), the map's buttons on the right (--row-l, --row-r, --row-b) */
+  :root { --dock-row: 52px; }
+  .layer-dock { left: var(--row-l); right: var(--row-r); width: max-content; max-width: calc(100% - var(--row-l) - var(--row-r)); height: var(--dock-row); box-sizing: border-box; margin: 0 auto; transform: none; padding: 4px 4px 2px; gap: 4px; }
+  .layer-dock > .dock-item, .dock-stack { width: 48px; flex-shrink: 1; min-width: 0; } /* a finger wide, all narrower alike on a narrow phone */
+  .dock-stack { position: static; }
+  .dock-stack > .dock-item { width: 100%; }
+  .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
+  /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
+  .dock-popover { position: fixed; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); bottom: calc(24px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
+  .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* above the dock's right end: the map's buttons are beside it */
+  /* the scale bar rides above the row */
   /* the preset switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
      row (--row-b, below); the scale bar beside them or above the open sheet */
   .map-dock { bottom: var(--row-b); }
   .map-dock .map-controls { flex-direction: row; }
   .preset-switch { bottom: var(--row-b); }
-  .layer-dock { gap: 12px; }
-  .layer-dock { --dock-icon: 34px !important; } /* the size set on a wider screen doesn't apply */
-  .dock-separator { width: 5px; cursor: default; pointer-events: none; } /* no resizing: the dock already fits the width */
-  .dock-separator::before { left: 2px; }
-  .layer-dock > .dock-item, .dock-stack > .dock-item { width: 56px; } /* a finger wide and more */
-  .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
     .panel:not(.sheet) ~ .map-dock, .panel:not(.sheet) ~ .layer-dock, body:has(.panel:not(.sheet)) .preset-switch { display: none; } /* a webcam's or a place's sheet takes the full width (a detail sheet leaves the dock be) */
 }
 
@@ -1113,9 +1121,9 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
    (--float-b); the preset switch and the map's buttons sit in the mini dock's row, left and right of it (--row-b). */
 .sheet-head { display: none; }
 @media (max-width: 720px) {
-  /* --row-b: the bottom of the preset switch and the map's buttons (40 px tall): above the dock, or centred on the
-     mini dock or Edit's bar beside them, or above Preview's */
-  :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(72px + var(--safe-b)); }
+  /* --row-b: the bottom of the preset switch and the map's buttons (40 px tall): centred on the dock beside them,
+     or on the mini dock or Edit's bar, or above Preview's */
+  :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(12px + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); --row-b: calc(var(--mode-bar-top, 124px) - var(--mode-bar-h, 52px) / 2 - var(--btn) / 2); }
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
@@ -1229,24 +1237,4 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .panorama-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .panorama-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
 .panorama-turn .panorama-glass { width: 34px; }
-.panorama-bases { display: flex; gap: 10px; margin: -2px -12px 0; padding: 8px 10px 4px; overflow-x: auto; scrollbar-width: none; }
-.panorama-bases button { flex: 1 0 52px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: none; background: none; font: inherit; font-size: var(--fs-xs); color: var(--fg-2); cursor: pointer; }
-.panorama-thumb { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 44px; border-radius: 10px; background: var(--grid) center / cover no-repeat; box-shadow: 0 0 0 1px var(--border); transition: box-shadow 0.15s, transform 0.15s; }
-.panorama-thumb.light { filter: brightness(1.15) contrast(0.6); }
-.panorama-bases button:hover .panorama-thumb { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--fg-2), 0 3px 8px rgba(0, 0, 0, 0.18); }
 /* the chosen base map (the Layers switch has its own look, below) */
-.panorama-bases button[role='radio'][aria-checked='true'] { color: var(--fg); font-weight: 600; }
-.panorama-bases button[role='radio'][aria-checked='true'] .panorama-thumb { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
-.panorama-bases button[role='radio'][aria-checked='true'] .panorama-thumb::after { content: '✓'; position: absolute; right: -5px; top: -5px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
-.panorama-bases button:focus-visible { outline: none; }
-.panorama-bases button:focus-visible .panorama-thumb { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--my-hikes); }
-.panorama-sep { flex: none; align-self: center; width: 1px; height: 36px; margin-bottom: 18px; background: var(--border); }
-.panorama-layers-toggle .panorama-thumb { color: var(--fg-2); background: var(--surface); }
-.panorama-layers-toggle svg { width: 20px; height: 20px; margin-top: -8px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.panorama-knob { position: absolute; left: 50%; bottom: 5px; width: 24px; height: 12px; margin-left: -12px; border-radius: 999px; background: var(--border); transition: background 0.2s; }
-.panorama-knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.2s; }
-.panorama-layers-toggle[aria-checked='true'] { color: var(--fg); font-weight: 600; }
-.panorama-layers-toggle[aria-checked='true'] .panorama-thumb { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: 0 0 0 1px var(--accent); }
-.panorama-layers-toggle[aria-checked='true'] .panorama-knob { background: var(--accent); }
-.panorama-layers-toggle[aria-checked='true'] .panorama-knob::after { transform: translateX(12px); }
-.panorama-radios { display: contents; }

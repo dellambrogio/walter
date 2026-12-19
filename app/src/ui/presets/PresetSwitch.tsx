@@ -3,10 +3,11 @@ import { GlyphView } from '../dock/gallery'
 import { COLORS, parseGallery } from './gallery'
 import { presetIcon, type Preset } from './presets'
 
-type Props = { presets: Preset[]; preset: Preset; onPreset: (preset: Preset) => void } // presets: the built-in ones, then the visitor's own
+type Props = { presets: Preset[]; preset: Preset; onPreset: (preset: Preset) => void; onEdit: () => void } // presets: the built-in ones, then the visitor's own; onEdit: the Presets dialog
 
-/** The preset switcher, bottom left: a round button in the current preset's colour, popping up the presets above it. */
-export function PresetSwitch({ presets, preset, onPreset }: Props) {
+/** The preset switcher, bottom left: a round button in the current preset's colour, popping up the presets above it,
+ *  and last Edit presets… (the Presets dialog: make and edit your own). */
+export function PresetSwitch({ presets, preset, onPreset, onEdit }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -31,7 +32,8 @@ export function PresetSwitch({ presets, preset, onPreset }: Props) {
   return (
     <div className="preset-switch" ref={ref}>
       {open && (
-        <div className="preset-pop" role="radiogroup" aria-label="Preset">
+        <div className="preset-pop">
+          <div className="preset-choices" role="radiogroup" aria-label="Preset">
           {presets.map((m) => (
             <button key={m.id} role="radio" aria-checked={m.id === preset.id} className={`preset-choice ${presetClass(m)}`}
               onClick={() => { onPreset(m); setOpen(false) }}>
@@ -39,6 +41,10 @@ export function PresetSwitch({ presets, preset, onPreset }: Props) {
               {m.name}
             </button>
           ))}
+          </div>
+          <button className="preset-edit" onClick={() => { setOpen(false); onEdit() }}>
+            Edit presets…
+          </button>
         </div>
       )}
       <button className={`preset-button ${presetClass(preset)}`} style={presetStyle(preset)} aria-label={`Preset: ${preset.name}`} title={`${preset.name} preset: change`}

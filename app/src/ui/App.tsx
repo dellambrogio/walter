@@ -48,6 +48,8 @@ import { allPresets, DEFAULT_PRESET, fitToPreset, isOn, loadPreset, presetById, 
 import { clearCustomPresets, deleteCustomPresetData, loadCustomPresets, saveCustomPresets } from './presets/customPresets'
 import { PresetsDialog } from './dialogs/PresetsDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
+import { MyHikesList } from './my-hikes/MyHikesList'
+import { AppMenu } from './dock/AppMenu'
 import { closeLoop, insertAt, NO_HISTORY, record, redo, undo, type History } from './my-hikes/editing'
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -115,6 +117,7 @@ function App() {
   // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
   const [lightTime, setLightTime] = useState<number | null>(null)
   const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
+  const [hikesList, setHikesList] = useState(false) // the My Hikes list (the dock's My Hikes), under any panel opened from or over it
   const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers or Legend), one at a time; none at first
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
@@ -252,7 +255,7 @@ function App() {
   useEffect(() => {
     if (otherPanel) closeTrail()
   }, [otherPanel, closeTrail])
-  const showMyHikes = FEATURES.myHikes && ((canMyHikes && layers.overlays.includes('my-hikes')) || draft !== null)
+  const showMyHikes = FEATURES.myHikes && ((canMyHikes && (layers.overlays.includes('my-hikes') || hikesList)) || draft !== null)
   const changeLayers = (choice: LayerChoice, inPreset = preset) => {
     setLayers(choice)
     saveLayers(inPreset.id, choice)
@@ -798,6 +801,16 @@ function App() {
     setSelected(null)
     openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
+  // The dock's My Hikes: the list of your hikes in the panel's place (what was there closes); a click on it again, or
+  // while one of its hikes is open, closes it all (asking first about an unsaved hike)
+  const openHikesList = () => {
+    selectFromMap(null)
+    setHikesList(true)
+  }
+  const closeMyHikes = () => {
+    if (!leaveDraft()) return
+    setHikesList(false)
+  }
   const openMyHike = (id: number) => {
     if (!leaveDraft()) return
     fetchMyHike(id)
@@ -1148,7 +1161,8 @@ function App() {
           )}
         />
       )}
-      <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} />
+      <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} onEdit={() => setPresetsOpen(true)} />
+      <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} />
       {listsTrails ? (
         <TrailFilterPanel
           text={filters.text}
@@ -1295,6 +1309,10 @@ function App() {
         />
       )}
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
+      {hikesList && canMyHikes && !draft && !selected && !trailId && !webcam && !place && !closure && !centreId && !panorama.active && (
+        <MyHikesList hikes={myHikes ? myHikes.features.map((f) => f.properties) : null} onOpen={openMyHike}
+          onNew={canDraw && allowed.draw ? newDraft : undefined} onSettings={() => setSettingsOpen(true)} onClose={() => setHikesList(false)} />
+      )}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
@@ -1325,14 +1343,10 @@ function App() {
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         lightRendered={lightRendered}
-        onPresets={() => setPresetsOpen(true)}
-        onSettings={() => setSettingsOpen(true)}
-        onAbout={() => setAboutOpen(true)}
-        drawing={drawing}
-        onDraw={canDraw ? () => (drawing ? leaveDraft() : newDraft()) : undefined}
+        myHikesOn={hikesList || !!draft}
+        onMyHikes={canMyHikes ? () => (hikesList || draft ? closeMyHikes() : openHikesList()) : undefined}
         looking={looking}
         onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && (panorama.stop(), lookAt.start())) : undefined}
-        drawOff={!allowed.draw}
         lookAtOff={!allowed.lookAt && !looking}
         panoramaOpen={panorama.active}
         onPanorama={canPanorama ? () => (panorama.active ? panorama.stop() : openPanorama()) : undefined}

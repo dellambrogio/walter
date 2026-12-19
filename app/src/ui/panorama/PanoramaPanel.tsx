@@ -1,13 +1,11 @@
 // The panorama's panel: the view from a point, at eye level, drawn by a second MapLibre map of its own: the same
-// engine, terrain (at its true height) and layers as the main map (mirror.ts), or a base map of its own and without
-// the layers (the panel's choice, kept in this browser), the sky in the main map's light. Drag (or the arrow keys)
+// engine and terrain (at its true height) as the main map, the aerial photos alone (mirror.ts), the sky in the main
+// map's light. Drag (or the arrow keys)
 // to look round, the wheel to look nearer; the peaks seen from there are named, as in Look at (the same worker and
 // labels).
 
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
-import { BASE_MAPS } from '../../basemap/basemaps'
-import { loadPanoramaLayers, savePanoramaLayers, type PanoramaLayers } from '../../storage/store'
 import { lightAt } from '../../layers/sunLight'
 import { pitchFor, type LngLat } from '../lookat/geo'
 import { PeakLabels } from '../lookat/PeakLabels'
@@ -33,15 +31,6 @@ function skyFor(sunAltitude: number | null): maplibregl.SkySpecification {
   return { 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': 0 }
 }
 
-/** Layers: three sheets stacked */
-const LayersGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="m12 3 9 5-9 5-9-5 9-5z" />
-    <path d="m3 12.5 9 5 9-5" />
-    <path d="m3 17 9 5 9-5" />
-  </svg>
-)
-
 export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<maplibregl.Map | null>(null)
@@ -50,11 +39,9 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
   const view = useRef<View>({ bearing: startBearing, pitch: PITCH.start, across: ACROSS.start })
   const touched = useRef(false) // turned, by hand or to the first point's peak: the view keeps its way from then on
   const placeRef = useRef<(() => void) | null>(null)
-  const [choice, setChoice] = useState<PanoramaLayers>(loadPanoramaLayers)
-  const mirrored = useRef<ReturnType<typeof mirror> | null>(null)
-  const latest = useRef({ onFace, sunAltitude, at, main, choice })
+  const latest = useRef({ onFace, sunAltitude, at, main })
   useEffect(() => {
-    latest.current = { onFace, sunAltitude, at, main, choice }
+    latest.current = { onFace, sunAltitude, at, main }
   })
 
   // The map, made once; the panorama's camera is ours alone (no gestures of the map's own)
@@ -65,7 +52,7 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
     const sky = () => skyFor(latest.current.sunAltitude)
     const m = new maplibregl.Map({
       container,
-      style: panoramaStyle(main, sky(), latest.current.choice),
+      style: panoramaStyle(main, sky()),
       center: latest.current.at,
       zoom: 13,
       interactive: false,
@@ -73,13 +60,11 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
       maxPitch: PITCH.max,
       centerClampedToGround: false, // the centre is in the air along the line of sight: kept on the ground, it pulls the camera under the hills
     })
-    const mirroring = mirror(main, m, sky, () => latest.current.choice)
-    mirrored.current = mirroring
+    const mirroring = mirror(main, m, sky)
     if (import.meta.env.DEV) Object.assign(window, { __walterPanorama: m }) // for the AI test runner, as __walterMap
     m.on('load', () => setMap(m))
     return () => {
       mirroring.stop()
-      mirrored.current = null
       setMap(null)
       m.remove()
     }
@@ -88,14 +73,6 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
   useEffect(() => {
     if (map) map.setSky(skyFor(sunAltitude))
   }, [map, sunAltitude])
-
-  // A new choice of what it shows: drawn at once, and kept for next time
-  const choose = (next: PanoramaLayers) => {
-    setChoice(next)
-    savePanoramaLayers(next)
-    latest.current.choice = next
-    mirrored.current?.sync()
-  }
 
   // The eye and the peaks seen from it, whenever the point changes
   useEffect(() => {
@@ -230,25 +207,6 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
           </button>
         </div>
-      </div>
-      <div className="panorama-bases" aria-label="What the panorama shows">
-        <div className="panorama-radios" role="radiogroup" aria-label="Base map">
-        {BASE_MAPS.map((b) => (
-          <button key={b.id} type="button" role="radio" aria-checked={choice.base === b.id} onClick={() => choose({ ...choice, base: b.id })}>
-            <span className={`panorama-thumb ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} aria-hidden="true" />
-            <span>{b.label}</span>
-          </button>
-        ))}
-        </div>
-        <span className="panorama-sep" aria-hidden="true" />
-        <button type="button" className="panorama-layers-toggle" role="switch" aria-checked={choice.layers}
-          onClick={() => choose({ ...choice, layers: !choice.layers })} title="The main map's layers: trails, stops, webcams…">
-          <span className="panorama-thumb" aria-hidden="true">
-            <LayersGlyph />
-            <span className="panorama-knob" />
-          </span>
-          <span>Layers</span>
-        </button>
       </div>
     </aside>
   )

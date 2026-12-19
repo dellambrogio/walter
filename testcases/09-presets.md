@@ -1,10 +1,10 @@
 # 09 Presets
 
-Hiking and Winter hiking are built in; your own presets are copies of them, edited in the Presets dialog (dock → ☰ App menu →
-**Presets**) and kept in this browser.
+Hiking and Winter hiking are built in; your own presets are copies of them, edited in the Presets dialog (the preset switch →
+**Edit presets…**) and kept in this browser.
 
 ### MO-01 Presets list
-1. Dock → ☰ → **Presets**.
+1. The preset switch (bottom left) → **Edit presets…**.
 
 **Expected:** a dialog "Presets": **Built in** lists Hiking (· in use) and Winter hiking, each with **Copy**; **Your presets**
 says "None yet. Copy a preset to make your own…". Escape, × and a click outside close it.

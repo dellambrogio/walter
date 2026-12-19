@@ -56,42 +56,6 @@ export function CalendarIcon({ day, time = null }: { day: string; time?: number 
     </svg>
   )
 }
-/** The app menu: a hamburger, white on grey, for the rarely used. */
-export function MenuIcon() {
-  return (
-    <Icon bg="#6b6a66">
-      <path d="M9 10.5h14M9 16h14M9 21.5h14" />
-    </Icon>
-  )
-}
-/** Presets: three layers stacked, white on grey (a preset is a set of layers) */
-export function PresetsIcon() {
-  return (
-    <Icon bg="#6b6a66">
-      <path d="M16 7l9 4.5-9 4.5-9-4.5z" />
-      <path d="M7 16l9 4.5 9-4.5" />
-      <path d="M7 20.5l9 4.5 9-4.5" />
-    </Icon>
-  )
-}
-export function InfoIcon() {
-  return (
-    <Icon bg="#6b6a66">
-      <circle cx="16" cy="16" r="9" />
-      <path d="M16 15v6" />
-      <circle cx="16" cy="11" r="0.6" fill="#fff" />
-    </Icon>
-  )
-}
-export function GearIcon() {
-  return (
-    <Icon bg="#6b6a66">
-      <circle cx="16" cy="16" r="3.6" />
-      <path d="M16 6.5v3M16 22.5v3M6.5 16h3M22.5 16h3M9.3 9.3l2.1 2.1M20.6 20.6l2.1 2.1M9.3 22.7l2.1-2.1M20.6 11.4l2.1-2.1" />
-      <circle cx="16" cy="16" r="7" />
-    </Icon>
-  )
-}
 /** Fog: a sunny peak above a sea of fog, on the weather's sky blue */
 export function FogIcon() {
   return (
@@ -269,6 +233,17 @@ export function WebcamIcon() {
   )
 }
 /** Draw a hike: a pencil and the line it leaves, white on the magenta of drawn hikes. */
+/** My Hikes: a dotted path to a pin (the dock's tool that opens the list) */
+export function MyHikesIcon() {
+  return (
+    <Icon bg="#a8329b">
+      <path d="M6 26c2-4 6-3 8-6s1-6 4-7" strokeDasharray="0.1 3.2" />
+      <path d="M22 17s-4.5-3.8-4.5-7.6a4.5 4.5 0 0 1 9 0C26.5 13.2 22 17 22 17z" />
+      <circle cx="22" cy="9.6" r="1.3" />
+    </Icon>
+  )
+}
+
 export function DrawIcon() {
   return (
     <Icon bg="#a8329b">
