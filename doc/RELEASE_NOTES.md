@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.14 (19 Dec 2026)
 
 - **Drawing a hike on a phone keeps the bottom row in place:** the preset switch and 2D/3D stay beside the dock,
   and the zoom buttons no longer show over the map while you draw.
