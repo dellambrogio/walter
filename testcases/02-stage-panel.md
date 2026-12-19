@@ -230,3 +230,17 @@ secret on the site).
 12, one per stretch); hovering one puts the pin where it was taken with a grey wedge the way the camera looked,
 roughly the way the stage goes there, and the wedge turns with the map. The link opens the photo in Mapillary's
 viewer. A stage with no Mapillary photos, or Mapillary not reachable, shows the other photos as before.
+
+### SP-26 Fold a stage to its summary card, and open the next one the same way
+**Needs:** a computer (a window wider than 720 px), then a phone (or device mode).
+1. In a fresh browser, open a stage (e.g. `#stage=1.11`).
+2. Click the grip at the top of the panel.
+3. Open another stage (**Stage N →**, or one on the map); reload the page.
+4. Click the summary card; open another stage.
+5. On a phone: open a stage, drag the sheet to the full height; open another stage.
+
+**Expected:** on a computer the stage opens whole, with a grip at its top and a × beside it (the × closes it). The
+grip folds it to its summary card, as on a phone: the route's name and stage, km · time · ascent · from → to and the
+picked connections, the stage still highlighted. The next stage, and the stage after a reload, open folded too;
+a click on the card (or the grip) opens it whole, and from then on stages open whole. On a phone the next stage
+opens at the full height too; the computer and the phone keep their heights apart.

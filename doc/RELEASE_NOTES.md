@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A stage's panel folds to its summary card on a computer too**, as on a phone: the grip at its top leaves just
+  the name, km · time · ascent and your connections, and a click on the card opens it whole again. **Walter keeps
+  the size you pick:** the next stage you open, on a computer or a phone, opens folded, half or whole, as you
+  left the last one.
 - **The hour has its own icon in the dock: Time**, a Swiss railway clock right of the calendar, its hands at the
   hour picked. Tap it for a roomier panel: the hour in large type with the day under it, Play, the strip of hours
   and the day's sunrise and sunset; × goes back to any time. The calendar now holds just the month.

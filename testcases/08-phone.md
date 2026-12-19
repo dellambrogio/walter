@@ -51,7 +51,8 @@ tap on an empty spot of the map closed the stage instead of lowering it to its c
 then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
 The details scroll inside the sheet, the grip and × stay at its top. The mini dock stays under the sheet, the
 preset switch and 3D in the bottom row with the dock. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
-stage (trail, centre, hike) opens as its card. The layer dock and the mini dock stay in view at any height; the ×
+stage opens at the height last picked with the grip or a drag (here half: the map's tap doesn't count, see SP-26),
+a trail, centre or hike as its card. The layer dock and the mini dock stay in view at any height; the ×
 closes the stage, the sheet with it. With reduced motion the heights change without sliding.
 
 ### PH-06 Back gesture

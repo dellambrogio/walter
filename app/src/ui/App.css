@@ -1129,6 +1129,25 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
    (--float-b); the preset switch and the map's buttons sit in the mini dock's row, left and right of it (--row-b). */
 .sheet-head { display: none; }
+/* Desktop: a stage's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
+   opens it whole again); the head has the × in place of the toolbar's */
+@media (min-width: 721px) {
+  .panel.desk-sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
+  .panel.desk-sheet .panel-bar.compact { display: none; }
+  .panel.desk-sheet .sheet-head { position: sticky; top: -16px; z-index: 3; display: block; margin: -16px -18px 6px; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
+  .panel.desk-sheet .sheet-head { padding-bottom: 10px; } /* the content below the × */
+  .panel.desk-sheet.sheet-peek .sheet-head { margin-bottom: 0; padding-bottom: 12px; }
+  .desk-sheet .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 20px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 12px 12px 0 0; background: none; cursor: pointer; }
+  .desk-sheet .sheet-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
+  .desk-sheet .sheet-grip:hover span { background: color-mix(in srgb, var(--fg) 45%, transparent); }
+  .desk-sheet .sheet-summary { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; text-align: left; color: var(--fg); border: none; background: none; cursor: pointer; }
+  .desk-sheet .sheet-title, .desk-sheet .sheet-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .desk-sheet .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
+  .desk-sheet .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+  .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
+  .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
+  .panel.desk-sheet .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 32px; height: 32px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
+}
 @media (max-width: 720px) {
   /* --row-b: the bottom of the preset switch and the map's buttons (40 px tall): centred on the dock beside them
      (a route's mini dock open too), or on Edit's bar, or above Preview's */

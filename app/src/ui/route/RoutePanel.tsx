@@ -20,7 +20,7 @@ import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../dat
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, useSheet } from '../shared/useSheet'
+import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 type Props = {
   stage: StageDetail | null
@@ -51,12 +51,13 @@ type Props = {
 }
 
 export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
-  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(stage?.id)
+  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
+  // the card. Either opens at the height last picked (useSheet's remember).
+  const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
   return (
     <>
-      <aside className={`panel stage-panel ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="stage"
+      <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="stage"
           summary={stage && (
             <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
               line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`}
