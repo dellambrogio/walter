@@ -30,12 +30,14 @@ type Props = {
   onHover: (point: PhotoPoint | null) => void
   onPhotos: (photos: MapPhoto[]) => void // those with a place, for their icons on the map ([] when it closes)
   pick: { key: string } | null // an icon clicked on the map: that photo, enlarged
+  carousel?: boolean // the Photos section in the panel; without, only the icons on the map (a click opens the photo)
 }
 
 /** A folding "Photos" section with a carousel of the stage's photos: Switzerland Tourism's (when credited), then
  *  Wikimedia Commons' and Mapillary's street-level ones taken on the trail, together start to end. A mountain
- *  silhouette while they load or when the stage has none. */
-export function StagePhotos({ stageId, info, onHover, onPhotos, pick }: Props) {
+ *  silhouette while they load or when the stage has none. Without `carousel`, no section: the photos are only
+ *  their icons on the map, each opening its photo enlarged. */
+export function StagePhotos({ stageId, info, onHover, onPhotos, pick, carousel = true }: Props) {
   const [wiki, setWiki] = useState<{ id: string; photos: Photo[] | null } | null>(null)
   const [street, setStreet] = useState<{ id: string; photos: StreetPhoto[] } | null>(null)
   const [index, setIndex] = useState(0)
@@ -86,6 +88,11 @@ export function StagePhotos({ stageId, info, onHover, onPhotos, pick }: Props) {
   useEffect(() => {
     if (hovered) onHover(lon === null || lat === null ? null : { at: [lon, lat], bearing })
   }, [hovered, lon, lat, bearing, onHover])
+  // No section: only the photo an icon opened, enlarged
+  if (!carousel) {
+    const at = Math.min(index, slides.length - 1)
+    return open && slides.length ? <Lightbox slides={slides} index={at} onIndex={setIndex} onClose={() => setOpen(false)} /> : null
+  }
   // In a fragment like the carousel's below, so it's the same Section to React: opened while the photos load, it
   // stays open when they come
   if (slides.length === 0)

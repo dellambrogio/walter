@@ -6,6 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A stage's photos are only on the map now:** the panel has no Photos section; the camera icons on the stage's
+  line stay, and a click on one opens its photo full size.
+- **The results list has a heading for the hikes** (or Ski trails, Sledge runs, Trails), like the places' above
+  them, so it's clear where the places end and the hikes begin. The places keep their heading in view while
+  their list scrolls.
 - **Canton borders on the map:** a new switch under Layers → Base map, in every preset, draws the cantons'
   borders (swisstopo) in lilac over any base map, under the trails and hikes.
 - **Group the results by canton:** next to Sort by, a Group by choice (**Canton**) puts the hikes under a heading

@@ -211,7 +211,8 @@ function Details({
         />
       )}
 
-      {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} onPhotos={onPhotos} pick={photoPick} />}
+      {/* the photos only as icons on the map, a click opening one: no Photos section in the panel */}
+      {photos && <StagePhotos key={stage.id} stageId={stage.id} info={info} onHover={onPhotoPoint} onPhotos={onPhotos} pick={photoPick} carousel={false} />}
 
     </>
   )

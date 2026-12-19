@@ -65,8 +65,8 @@ a { color: inherit; }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
 .sidebar-cards .results-head { padding: 12px 16px 8px; }
 .sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
-.sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
+.sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, Settings and About under it; a divider separates it from the search text */
@@ -211,10 +211,14 @@ a { color: inherit; }
 .result-text .muted { font-size: var(--fs-sm); }
 /* Places named like the search (PlaceResults), above the hikes or trails */
 /* it shrinks and scrolls like the hikes below it: many places (Brienz) and no hikes in the map area overflowed the
-   phone's results sheet onto the dock */
-.place-results { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-bottom: 1px solid var(--border); padding-top: 6px; }
+   phone's results sheet onto the dock. Its heading stays put, like the hikes': only the list under it scrolls */
+.place-results { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
+.place-results-head { flex: none; }
+.results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.results .place-results ol { overflow: visible; }
+/* the hikes' (or trails') own heading under the places, like theirs; the sort row right under it */
+.results-kind { flex: none; padding-top: 10px; }
+.sidebar-cards .results-kind + .results-head { padding-top: 4px; }
 .place-pin { flex: none; color: var(--accent); transform: translateY(2px); }
 
 /* Details: sidebar on desktop; on a phone a bottom sheet (.sheet, below: a stage, a trail, a hike, a centre; or a webcam, a place) */

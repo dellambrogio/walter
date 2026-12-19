@@ -274,6 +274,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
               closeOnPhone()
             }} />
             {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
+            {lists && <h3 className="place-results-head results-kind muted">Hikes</h3>}
             {lists && <div className="results-head">
               <label className="sort">
                 <SortIcon />

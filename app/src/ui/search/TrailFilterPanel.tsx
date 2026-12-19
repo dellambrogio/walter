@@ -222,6 +222,7 @@ export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChang
             onText('') // the words found the place: kept, they'd hide every trail there whose name doesn't match
             close()
           }} />
+          <h3 className="place-results-head results-kind muted">{both ? 'Trails' : kinds[0] === 'sledge' ? 'Sledge runs' : 'Ski trails'}</h3>
           <div className="results-head">
             <label className="sort">
               <SortIcon />

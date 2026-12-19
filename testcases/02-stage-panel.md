@@ -82,18 +82,15 @@ at each change, and none where you stay on board (ViaJacobi stage 11 from Bern o
 bus 53 runs on as the 50 at Blumenstein, Dorf, so the only circle is at Thun); the line changes with the pick and
 leaves the map with the panel. Without the key, no line and no error.
 
-### SP-12 Photos
-1. Scroll to **Photos** at the bottom and open it.
-2. Hover a photo.
-3. Fold **Photos**, then click one of the camera icons (white on a black disc) on the stage's line on the map.
-4. Close the photo, then close the stage.
+### SP-12 Photos on the map
+1. Open `#stage=1.11` (Via Alpina, Grindelwald → Lauterbrunnen) and look along the stage's line on the map.
+2. Click one of the camera icons (white on a black disc); step through with ‹ and ›.
+3. Close the photo, then close the stage.
 
-**Expected:** Photos is folded when the stage opens (opened while the photos load, it stays open); a loading
-icon, then a carousel of credited photos (MySwitzerland, Wikimedia Commons, Mapillary);
-hovering a Commons or Mapillary photo marks where it was taken; a stage without photos shows a mountain silhouette.
-Once the photos are found, each one with a place (Commons, Mapillary) has a camera icon on the map where it was
-taken; clicking one opens that photo enlarged, even with Photos folded, and the stage stays selected (the click
-picks nothing under the icon). Closing the stage takes the icons away.
+**Expected:** the panel has no Photos section (regression: it once ended with one, folded, holding a carousel).
+Once the photos are found, each one with a place (Wikimedia Commons, Mapillary) has a camera icon on the map where
+it was taken; clicking one opens that photo enlarged and credited, the others a step away, and the stage stays
+selected (the click picks nothing under the icon). Closing the stage takes the icons away.
 
 ### SP-13 Share a stage
 1. Click the share icon in the stage's mini dock, above the layer dock (desktop).
@@ -147,7 +144,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 
 ### SP-19 The toolbar and Add to calendar
 **Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
-1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to Photos.
+1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to the bottom.
 2. Right of the Plan's title, tap **Add to calendar** (Google Calendar, the first time).
 3. In Settings, set Your calendar to **Apple**; tap **Add to calendar** again and open the file. Then **Outlook**.
 4. Remove the start station in Settings and open the stage again.
@@ -222,14 +219,14 @@ patched in `app/vite.config.ts`).
 ### SP-25 Street-level photos on the trail (Mapillary)
 **Needs:** a build with the Mapillary token (`.secrets/mapillary.access.token` locally, the `MAPILLARY_TOKEN`
 secret on the site).
-1. Open `#stage=84.07` (Rapperswil SG → Stäfa) and open **Photos**.
-2. Step through the carousel to a photo credited `<user> · CC BY-SA 4.0 · Mapillary ↗` and hover it.
+1. Open `#stage=84.07` (Rapperswil SG → Stäfa).
+2. Click the camera icons along the stage on the map until a photo credited `<user> · CC BY-SA 4.0 · Mapillary ↗`
+   opens.
 3. Click **Mapillary ↗**.
 
-**Expected:** among the Commons photos, start to end, a few street-level photos taken on the trail itself (at most
-12, one per stretch); hovering one puts the pin where it was taken with a grey wedge the way the camera looked,
-roughly the way the stage goes there, and the wedge turns with the map. The link opens the photo in Mapillary's
-viewer. A stage with no Mapillary photos, or Mapillary not reachable, shows the other photos as before.
+**Expected:** besides the Commons photos' icons, a few on the trail itself (at most 12, one per stretch) open
+street-level photos. The link opens the photo in Mapillary's viewer. A stage with no Mapillary photos, or Mapillary
+not reachable, shows the other photos' icons as before.
 
 ### SP-26 Fold a stage to its summary card, and open the next one the same way
 **Needs:** a computer (a window wider than 720 px), then a phone (or device mode).
