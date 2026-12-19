@@ -58,7 +58,7 @@ OK removes My Hikes, the favourites (no star left, the Favourites chip lists non
 and says "Deleted."
 
 ### SD-10 About
-1. **☰ Walter** (left of the search box) → **About Walter**.
+1. **☰ Walter** (left of the search box) → **About**.
 2. Switch the base map to Aerial and open About again.
 
 **Expected:** the developers, the data providers and licences, and the credits of the sources on the map now

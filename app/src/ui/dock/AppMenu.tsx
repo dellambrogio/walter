@@ -38,7 +38,7 @@ export function AppMenu({ onSettings, onAbout }: Props) {
       </button>
       {open && (
         <div className="app-menu-pop" role="menu" aria-label="Menu">
-          <button role="menuitem" onClick={pick(onAbout)}>About Walter</button>
+          <button role="menuitem" onClick={pick(onAbout)}>About</button>
           <button role="menuitem" onClick={pick(onSettings)}>Settings</button>
         </div>
       )}

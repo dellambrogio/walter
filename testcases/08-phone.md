@@ -176,7 +176,7 @@ under 2D/3D).
 ### PH-22 A dialog can always be closed (regression)
 **Needs:** a phone with a notch or a home bar (an iPhone, in Safari and added to the home screen), or an emulated
 one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
-1. Open **☰ Walter** (left of the search box), then About Walter; scroll it to the end; tap its ×.
+1. Open **☰ Walter** (left of the search box), then About; scroll it to the end; tap its ×.
 2. The same for Settings.
 
 **Expected:** each dialog sits between the status bar and the home bar, the × fully visible and tappable, even
@@ -186,7 +186,7 @@ closed.)
 
 ### PH-23 Panels fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open **☰ Walter** (left of the search box), then About Walter; scroll it to the end; close it. The same for Settings, and
+1. Open **☰ Walter** (left of the search box), then About; scroll it to the end; close it. The same for Settings, and
    for Presets (the preset switch → Edit presets…).
 2. Open the Legend from its tab at the right edge, then close it.
 
