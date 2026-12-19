@@ -5,7 +5,7 @@ import { useScrollFade } from '../shared/useScrollFade'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { formatHours } from '../shared/format'
 import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
-import { ChipIcon, GradeField, RangeField, SortIcon, type IconId } from './chips'
+import { ChipIcon, FiltersPill, GradeField, RangeField, SortIcon, type IconId } from './chips'
 import { rangeText } from './filters'
 import {
   DEFAULT_TRAIL_FILTERS,
@@ -68,7 +68,7 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
   const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open
   const [sort, setSort] = useState<TrailSort>('name')
   const rowRef = useRef<HTMLDivElement>(null)
-  useScrollFade(rowRef)
+  useScrollFade(rowRef, visible)
   // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
@@ -93,7 +93,12 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
   const ski = kinds.includes('ski') && (!both || filters.kinds.includes('ski'))
   const sledge = kinds.includes('sledge') && (!both || filters.kinds.includes('sledge'))
   const chips = CHIPS.filter((c) => (c.id !== 'station' || !!originName) && (c.id !== 'ascent' || ski) && (c.id !== 'descent' || sledge) && (c.id !== 'style' || ski))
-  const active = chips.some((c) => c.value(filters)) || filters.lit || filters.wind !== null || (both && filters.kinds.length !== TRAIL_KINDS.length)
+  const activeCount =
+    chips.filter((c) => c.value(filters)).length +
+    (filters.lit ? 1 : 0) +
+    (wind !== 'off' && filters.wind !== null ? 1 : 0) +
+    (both && filters.kinds.length !== TRAIL_KINDS.length ? 1 : 0)
+  const active = activeCount > 0
   const clear = () => {
     onChange(DEFAULT_TRAIL_FILTERS)
     setChip(null)
@@ -129,7 +134,9 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
           value={text} onFocus={() => setVisible(true)} onChange={(e) => { onText(e.target.value); setVisible(true) }} />
       </div>
 
-      <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+      {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
+      {!visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
+      {visible && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
         {both && TRAIL_KINDS.map((k) => (
           <button key={k} className="filter-chip" aria-pressed={filters.kinds.length === 1 && filters.kinds[0] === k}
             title={`Only the ${k === 'ski' ? 'cross-country ski trails' : 'sledge runs'}`} onClick={() => pickKind(k)}>
@@ -194,7 +201,7 @@ export function TrailFilterPanel({ text, onText, onPlace, filters, onChange, res
             Clear
           </button>
         )}
-      </div>
+      </div>}
 
       <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
         <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />

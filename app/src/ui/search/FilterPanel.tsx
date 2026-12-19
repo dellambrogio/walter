@@ -11,7 +11,7 @@ import { CONDITIONS, dayFor, summary, type Condition } from '../../data_provider
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { StarIcon } from '../shared/StarIcon'
-import { ChipIcon, GradeField, RangeField, SortIcon } from './chips'
+import { ChipIcon, FiltersPill, GradeField, RangeField, SortIcon } from './chips'
 import { PlaceResults } from './PlaceResults'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
@@ -58,7 +58,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
-  useScrollFade(rowRef, lists)
+  useScrollFade(rowRef, lists && visible)
   // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
@@ -143,7 +143,9 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
       </div>
 
-      {lists && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+      {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
+      {lists && !visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
+      {lists && visible && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
         {chips.map((c) => {
           // The Snow chip filters only while the Snow layer has the hiking day
           const off = c.id === 'snow' ? snowTip : null

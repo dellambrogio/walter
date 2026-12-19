@@ -18,6 +18,23 @@ export function Chip({ pressed, onClick, title, disabled, children }: { pressed:
   )
 }
 
+/** In place of the filter chips while the results are closed, with filters set: how many, a click opens the
+ *  results and the chips again, × clears them. No filters set, nothing shows. */
+export function FiltersPill({ count, onOpen, onClear }: { count: number; onOpen: () => void; onClear: () => void }) {
+  return (
+    <div className="filter-row" role="toolbar" aria-label="Filters">
+      <span className="filters-pill">
+        <button className="filters-pill-open" onClick={onOpen} title="Show the filters and the results">
+          Filters · {count}
+        </button>
+        <button className="filters-pill-clear" onClick={onClear} aria-label="Clear the filters" title="Clear the filters">
+          ×
+        </button>
+      </span>
+    </div>
+  )
+}
+
 /** A filter's value on its label row: "any" while unset; else the value (if any) and × to clear it. */
 export function FieldValue({ text, onClear }: { text: string | null; onClear?: () => void }) {
   if (!onClear) return <span className="field-value any">any</span>

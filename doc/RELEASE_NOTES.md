@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The filter chips show only while you search or filter:** they appear with the results (tap the search box or
+  ☰ Walter) and go when the results close, leaving the map clear. With filters set, a **Filters · 3** pill says
+  so: tap it to see the chips again, or × to clear them.
 - **Walter has its own address: [heywalter.ch](https://heywalter.ch/).** The old one, dellambrogio.github.io/walter,
   now takes you there. What the browser kept for the old address (favourites, My Hikes, settings) doesn't come
   along: set them up again, or import My Hikes if you exported them.

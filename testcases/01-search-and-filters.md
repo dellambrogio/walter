@@ -1,5 +1,8 @@
 # 01 Search and filters
 
+The filter chips show only with the results open (click ☰ **Walter** or into the search box first); closed, with
+filters set, a **Filters · N** pill stands for them (SF-18).
+
 ### SF-01 Results open from the search
 **Needs:** the page freshly loaded.
 1. Click **Walter** (☰) left of the search box.
@@ -161,3 +164,15 @@ lists places too. On a phone the list closes after the pick so the place shows.
 ViaGottardo, the regional and local routes), not only the ones whose name has a word starting with "bell"
 (regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every
 ski trail shows.
+
+### SF-18 The chips only while searching and filtering
+1. Open the page with no filters in the link and close the results if they're open.
+2. Click into **Search hikes and places**, open **Length** and set 5–15 km, tap **Favourites**.
+3. Close the results with **‹** (on a phone, swipe the sheet down).
+4. Click **Filters · 2**, then close the results again and click **×** on the pill.
+5. Switch to Cross-country skiing and do steps 2–4 with **Lit** and a length.
+
+**Expected:** with the results closed and no filters set, no chips show next to (or under) the search box; with
+the results open the chips show. Closed with filters set, only a **Filters · 2** pill shows (the map stays
+filtered); clicking it opens the results and the chips, × clears every filter and the pill goes. The ski
+trails' chips do the same.

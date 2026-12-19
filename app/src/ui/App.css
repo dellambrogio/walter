@@ -86,6 +86,12 @@ a { color: inherit; }
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
 .filter-clear { height: var(--bar-h); padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
+/* The filters set, while the results (and the chips) are closed: "Filters · 3", a click opens them, × clears */
+.filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--accent); box-shadow: var(--shadow); }
+.filters-pill button { font: inherit; font-size: var(--fs-md); font-weight: 600; color: #fff; background: none; border: none; cursor: pointer; }
+.filters-pill-open { padding: 0 6px 0 14px; white-space: nowrap; border-radius: 999px 0 0 999px; }
+.filters-pill-clear { padding: 0 12px 0 6px; font-size: 16px; border-radius: 0 999px 999px 0; }
+.filters-pill button:hover { background: color-mix(in srgb, #000 15%, transparent); }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 /* Phone, landscape phone and narrow window (too little room for the chips beside the search box): one row of
