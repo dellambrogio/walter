@@ -1,7 +1,7 @@
 # 05 My Hikes
 
 ### MH-01 Start drawing
-1. Dock → My Hikes → **Draw new hike**.
+1. Dock → **Draw new hike** (the pencil).
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
@@ -100,7 +100,7 @@ results list and on the map).
 ### MH-13 Leaving unsaved work asks first
 1. Draw two points of a new hike, then click a result in the list.
 2. Click Cancel in the dialog; then repeat and click OK.
-3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and dock → **Stop drawing**.
+3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and the dock's pencil (**Stop drawing**).
 
 **Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
 closes without asking.
@@ -139,7 +139,7 @@ by hand.
 **Expected:** `Delete “<name>”?`; OK removes it from the map and the results, and closes the panel.
 
 ### MH-19 Show my hikes off
-1. Dock → My Hikes → untick **Show my hikes**.
+1. **Layers** → My Hikes → switch **Show my hikes** off.
 2. Start drawing.
 
 **Expected:** saved hikes leave the map (still in the results); while a hike is open or drawn they show again.

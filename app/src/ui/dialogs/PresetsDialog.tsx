@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { GalleryIconView } from '../dock/gallery'
-import { FolderIconView } from '../dock/icons'
 import { PresetBadge } from '../presets/PresetSwitch'
 import { IconGallery } from './IconGallery'
 import { itemTile } from '../dock/tiles'
 import {
   addFolder, copyPreset, deleteFolder, isFixed, isOn, moveFolder, moveItem, nameProblem, offItems, removeItem, renameFolder, renamePreset,
-  presetIcon, setAction, setFolderIcon, setPresetIcon, setRelief, stackIcon, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack,
+  presetIcon, setAction, setPresetIcon, setRelief, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack,
   type Preset, type SwitchAction,
 } from '../presets/presets'
 import { FEATURES } from '../shared/features'
@@ -86,7 +85,7 @@ export function PresetsDialog({ presets, current, onChange, onClose }: Props) {
                 </PresetRow>
               ))}
               <p className="settings-hint">
-                {custom.length ? '' : 'None yet. '}Copy a preset to make your own: choose what it shows and lay out its dock. Kept in this
+                {custom.length ? '' : 'None yet. '}Copy a preset to make your own: choose what it shows and lay out its layers. Kept in this
                 browser only.
               </p>
             </section>
@@ -165,7 +164,7 @@ function PresetEditor({ preset, presets, onChange }: { preset: Preset; presets: 
       )}
 
       <section className="settings-section">
-        <h3>Dock, left to right</h3>
+        <h3>Layers drawer, top to bottom</h3>
         {preset.dock.map((folder, i) => {
           const fixed = isFixed(folder.stack)
           const items = folder.items.filter(inBuild)
@@ -176,31 +175,19 @@ function PresetEditor({ preset, presets, onChange }: { preset: Preset; presets: 
               onDrop={(e) => drop(e, (d) => onChange(d.kind === 'folder' ? moveFolder(preset, d.index, i) : moveItem(preset, d.item, folder.stack)), (d) => d.kind === 'folder' || !fixed)}>
               <div className="presets-folder-head" draggable onDragStart={(e) => start(e, { kind: 'folder', index: i })} onDragEnd={end}>
                 <span className="presets-grip" aria-hidden="true">⠿</span>
-                {fixed ? (
-                  <span className="presets-icon"><FolderIconView icon={stackIcon(folder)} /></span>
-                ) : (
-                  <button className="presets-icon" aria-label={`Icon of ${stackLabel(folder)}: change`} title="Change the icon" aria-expanded={picking === folder.stack}
-                    onClick={() => setPicking(picking === folder.stack ? null : folder.stack)}>
-                    <FolderIconView icon={stackIcon(folder)} />
-                  </button>
-                )}
                 <NameField label="Folder name" bare value={stackLabel(folder)} problem={(v) => (validFolderName(v) ? null : 'A name of 1 to 30 characters')}
                   onChange={(v) => onChange(renameFolder(preset, folder.stack, v))} />
                 <span className="presets-buttons">
-                  <button aria-label={`Move ${stackLabel(folder)} left`} title="Earlier in the dock" disabled={i === 0} onClick={() => onChange(moveFolder(preset, i, i - 1))}>↑</button>
-                  <button aria-label={`Move ${stackLabel(folder)} right`} title="Later in the dock" disabled={i === preset.dock.length - 1} onClick={() => onChange(moveFolder(preset, i, i + 1))}>↓</button>
+                  <button aria-label={`Move ${stackLabel(folder)} up`} title="Higher up in the drawer" disabled={i === 0} onClick={() => onChange(moveFolder(preset, i, i - 1))}>↑</button>
+                  <button aria-label={`Move ${stackLabel(folder)} down`} title="Lower down in the drawer" disabled={i === preset.dock.length - 1} onClick={() => onChange(moveFolder(preset, i, i + 1))}>↓</button>
                   {!fixed && (
                     <button aria-label={`Delete the folder ${stackLabel(folder)}`} title="Delete the folder (what it holds is turned off)"
                       onClick={() => onChange(deleteFolder(preset, folder.stack))}>✕</button>
                   )}
                 </span>
               </div>
-              {picking === folder.stack && (
-                <IconGallery value={stackIcon(folder)} label={`the folder ${stackLabel(folder)}`} dockIcons
-                  onPick={(icon) => onChange(setFolderIcon(preset, folder.stack, icon))} onClose={() => setPicking(null)} />
-              )}
               {folder.stack === 'day' ? (
-                <p className="settings-hint">The hiking day’s calendar.</p>
+                <p className="settings-hint">The hiking day’s calendar, in the dock.</p>
               ) : folder.stack === 'base' ? (
                 <label className="presets-switch">
                   <input type="checkbox" checked={isOn(preset, 'relief')} onChange={(e) => onChange(setRelief(preset, e.target.checked))} />
@@ -224,13 +211,13 @@ function PresetEditor({ preset, presets, onChange }: { preset: Preset; presets: 
                             {folders.filter((f) => f.stack !== folder.stack).map((f) => <option key={f.stack} value={f.stack}>{stackLabel(f)}</option>)}
                           </select>
                         )}
-                        <button aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the dock" onClick={() => onChange(removeItem(preset, c))}>✕</button>
+                        <button aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the layers" onClick={() => onChange(removeItem(preset, c))}>✕</button>
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className={`settings-hint presets-empty${over === `b${folder.stack}` ? ' over' : ''}`}>Empty, so not in the dock: add or drop something here.</p>
+                <p className={`settings-hint presets-empty${over === `b${folder.stack}` ? ' over' : ''}`}>Empty, so not in the layers: add or drop something here.</p>
               )}
             </div>
           )

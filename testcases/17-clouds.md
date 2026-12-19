@@ -1,6 +1,6 @@
 # 17 Clouds
 
-The clouds animated on the map (dock → Weather → **Clouds**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days
+The clouds animated on the map (**Layers** → Weather → **Clouds**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days
 3-5), converted with `just clouds` into the bundle. Clouds drift as a grey wash, darker rain and snow clouds where it
 falls (bigger and darker the harder), storms flash. In 2D only the clouds; in 3D (tilted) the clouds float above the
 ground and the rain and snow fall from them.
@@ -10,7 +10,7 @@ with rain or snow in the forecast; on a dry day only RS-01, RS-04 and RS-05 have
 the legend's "none").
 
 ### RS-01 The tile
-1. Open Weather in the dock, in Hiking, in Winter hiking, in Cycling and in Cross-country skiing.
+1. Open Weather in **Layers**, in Hiking, in Winter hiking, in Cycling and in Cross-country skiing.
 
 **Expected:** in each, **Clouds** (a cloud with rain, blue) is right after Weather.
 

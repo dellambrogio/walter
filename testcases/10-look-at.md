@@ -4,7 +4,7 @@ The view from a point (dock → App menu → **Look at**): click where you'd sta
 to eye level there, with the names of the peaks that can be seen.
 
 ### LA-01 The tile
-1. Open the App menu in the dock, in Hiking; then in Winter hiking. Open Weather.
+1. Open the App menu in the dock, in Hiking; then in Winter hiking. Open **Layers** → Weather.
 2. In a custom preset made before Look at existed, open the Presets editor.
 3. In a custom preset that had Look at in a folder (before it moved to the App menu), open the dock and the editor.
 

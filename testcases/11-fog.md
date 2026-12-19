@@ -1,6 +1,6 @@
 # 11 Fog
 
-The sea of fog (dock → Weather → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
+The sea of fog (**Layers** → Weather → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
 bundle. In 2D the areas under the fog are pale blue-grey and overcast areas a white-grey cloud cover; in 3D the fog is a white surface
 at its top, with the mountains coming out of it.
 
@@ -10,7 +10,7 @@ evening), ICON-CH2 after it. The cases are best run on a fog day (autumn, winter
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
-1. Open Weather in the dock, in Hiking; then in Winter hiking.
+1. Open Weather in **Layers**, in Hiking; then in Winter hiking.
 2. In a custom preset made before Fog existed, open the Presets editor.
 
 **Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom preset lists Fog
@@ -75,7 +75,7 @@ squares anywhere, also when the map turns.
 Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
 Preview's bar covered it.
 1. Turn **Fog** and **Wind** on (the legend has both rows). Open a stage (e.g. `#stage=1.05`).
-2. Close it; Dock → My Hikes → **Draw new hike**.
+2. Close it; Dock → **Draw new hike** (the pencil).
 3. On a computer and on a phone (a phone with the panel folded down).
 
 **Expected:** with the stage open the legend is gone (handle and drawer); in Edit's bar's drawing, with no panel

@@ -6,6 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The layers have their own drawer:** a **Layers** tab on the right, above the Legend, opens every layer by name
+  with a switch, grouped as before (Base map, Hiking trails, Weather, Getting there…); a heading says how many are
+  on. Only one of Layers and Legend is open at a time. The dock at the bottom keeps the hiking day, **Draw new
+  hike** (the pencil) and the app menu. In your own presets, folders no longer have an icon: their names head the
+  drawer's sections.
 - **The filter chips show only while you search or filter:** they appear with the results (tap the search box or
   ☰ Walter) and go when the results close, leaving the map clear. With filters set, a **Filters · 3** pill says
   so: tap it to see the chips again, or × to clear them.

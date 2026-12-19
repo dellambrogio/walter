@@ -13,7 +13,7 @@ says "None yet. Copy a preset to make your own…". Escape, × and a click outsi
 1. In Presets, **Copy** Hiking.
 2. Back (‹), **Copy** Hiking again.
 
-**Expected:** the editor opens on "Hiking copy" with Hiking's dock; the second is "Hiking copy 2". Both are listed
+**Expected:** the editor opens on "Hiking copy" with Hiking's folders; the second is "Hiking copy 2". Both are listed
 under **Your presets** with Edit, Copy and Delete, and in the preset switcher (bottom left) after Winter hiking: a copy of Hiking
 with a sun on violet, a copy of Winter hiking a snowflake on violet.
 
@@ -24,13 +24,13 @@ with a sun on violet, a copy of Winter hiking a snowflake on violet.
 walks` (spaces and all) is saved, in the list and the switcher.
 
 ### MO-04 Folders
-1. In the editor: **+ Add folder**, name it `Favourites`, click its icon and pick the heart (MO-13).
+1. In the editor: **+ Add folder**, name it `Favourites`.
 2. Move it with ↑ to just after Hiking Switzerland Mobility.
 3. Delete the Getting there folder (✕ in its header).
 
-**Expected:** the new folder is empty ("Empty, so not in the dock"), named and with a heart; ↑/↓ move it a place
-at a time (disabled at the ends); Getting there's items go to **Not in this preset**. Hiking day and Base map have ↑/↓ but
-no ✕ and no icon picker.
+**Expected:** the new folder is empty ("Empty, so not in the layers"), named, with no icon to pick (folders have
+none); ↑/↓ move it a place at a time (disabled at the ends); Getting there's items go to **Not in this preset**.
+Hiking day and Base map have ↑/↓ but no ✕. The list's heading reads "Layers drawer, top to bottom".
 
 ### MO-05 Items
 1. Move **Webcams** to Favourites with its **Move to…** select; move it up/down inside Favourites.
@@ -52,15 +52,15 @@ or Base map. The same moves as the buttons, saved at once.
 ### MO-07 Using a custom preset
 1. Switch to the edited preset in the preset switcher.
 
-**Expected:** the round button has the preset's icon and colour (MO-13); the dock shows its folders in its order, with their names and
-icons (Favourites with a heart, a tip `Favourites: Webcams` when on); what it turned off isn't in the dock, on the
+**Expected:** the round button has the preset's icon and colour (MO-13); **Layers** shows its folders as sections in
+its order, with their names (Favourites, `Favourites · 1` with Webcams on); what it turned off isn't in Layers, on the
 map or in the panels (no relief tile without Relief; no Clone in the stage panel's toolbar without it). The URL says
 `preset=c-…`.
 
 ### MO-08 Editing the preset in use
 1. With the custom preset in use and Lifts on the map, open Presets → Edit and ✕ **Lifts**.
 
-**Expected:** the lifts leave the map and the dock at once (the URL's `ov=` loses `lifts`); no Save button.
+**Expected:** the lifts leave the map and Layers at once (the URL's `ov=` loses `lifts`); no Save button.
 
 ### MO-09 Remembered
 1. Reload the page.
@@ -88,26 +88,21 @@ its ↑ ↓ Move to… ✕ below it, big enough to tap; every move works with th
 ### MO-13 Icon gallery
 1. Edit a custom preset; click the icon left of its name.
 2. Pick teal, then type `mount` in the search and pick the snowy mountain.
-3. Click a folder's icon (not Hiking day or Base map); pick the amber signpost; open it again, pick red.
-4. Open a gallery and press Escape; press Escape again.
-5. Reload.
+3. Open the gallery and press Escape; press Escape again.
+4. Reload.
 
 **Expected:** the gallery opens under what it's for: 11 colours, a search box and about 90 icons in the chosen
-colour (the one in use outlined); a folder's also starts with the dock's own icons (SchweizMobil, trails, My Hikes,
-Services, Places). Picking an icon closes it; a new colour recolours the icon in use at once. The preset's icon and
-colour show in the list, in the switcher (the round button in the preset's colour) and the folder's in the dock.
+colour (the one in use outlined). Picking an icon closes it; a new colour recolours the icon in use at once. The preset's icon and
+colour show in the list and in the switcher (the round button in the preset's colour). No folder has an icon to pick.
 The first Escape closes only the gallery, the second the dialog. All as left after the reload.
 
-### MO-14 A colour on a dock icon (regression)
-**Needs:** the custom preset in use, its Places folder still with the dock's own icon.
-1. Edit the preset; open the gallery of Places; click green.
-2. Pick the Places icon in the gallery's top row.
+### MO-14 A preset made with folder icons still loads (regression)
+**Needs:** a custom preset made before folders lost their icons (one with a folder icon picked, e.g. a heart), or
+`walter.presets` edited to give a folder `"icon": "heart:pink"`.
+1. Reload and switch to that preset; open **Layers** and the Presets editor.
 
-**Expected:** at once, in the editor and in the dock, Places becomes a map pin on green (the dock's own icons
-have their own colours, so a colour turns them into their nearest glyph: Services a grid, My Hikes a route,
-SchweizMobil footprints, Hiking trails a signpost); the gallery stays open with the pin marked. Step 2 brings the
-original Places icon back. Not: the colour marked but the icon unchanged, nor the icon grey (a folder with
-nothing on is only faded, its colour still showing).
+**Expected:** the preset loads with its folders, names and layers; Layers shows the folder by its name (no icon); the
+editor shows no icon for it and nothing breaks.
 
 ### MO-15 Winter hiking's base map
 **Needs:** a private window (no layers kept for any preset yet).
@@ -128,7 +123,7 @@ step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy
 SchweizMobil's cycling routes, its folder Routes also holding the mountain bike and skating routes
 (geo.admin.ch tiles, © FEDRO / SchweizMobil); in Cross-country skiing the ski trails (blue) in its folder Ski trails, on the winter map, and no sledge runs (no
 built-in preset has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
-tip with the name and grading ("classic and skating, easy"). Their dock: the sport's folder, Terrain, Weather, Getting there, Places, Accommodation; no
+tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Terrain, Weather, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `preset=xcski` opens there;
 one with `preset=mtb` or `preset=skating` (from before the merge) opens Cycling, `preset=sledging` Cross-country skiing.
 

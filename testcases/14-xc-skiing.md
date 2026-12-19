@@ -8,10 +8,10 @@ Needs, for all: Cross-country skiing (the preset switch); locally `just wind` (a
 today. XC-06 needs a start station in Settings.
 
 ### XC-01 The preset
-1. Open the preset switch; pick Cross-country skiing. Open the dock's folders.
+1. Open the preset switch; pick Cross-country skiing. Open **Layers**.
 2. Open a link with `preset=xcski&ov=xcski,sledging`.
 
-**Expected:** the preset is called Cross-country skiing (no Snow sports); its dock has Ski trails, Wind,
+**Expected:** the preset is called Cross-country skiing (no Snow sports); its Layers has Ski trails, Wind,
 Cross-country centres and Ski rental among the rest, no Sledge runs. The link shows the ski trails only: the
 sledge runs aren't turned on, and the list has no Ski / Sledge chips.
 

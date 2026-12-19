@@ -1,19 +1,12 @@
-// The dock's icons: app-style, a white glyph on a coloured rounded square, and the tiles' icons. The Presets editor
-// shows them too.
+// The dock's icons and the layers' (the Layers drawer's rows, the Presets editor's list): app-style, a white glyph
+// on a coloured rounded square.
 
 import type { ReactNode } from 'react'
 import type { Glyph } from '../../layers/places'
-import type { FolderIcon } from '../presets/presets'
-import { GalleryIconView } from './gallery'
 
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
 
-
-/** Base map: the swisstopo app icon (used with their authorization). */
-export function BaseMapIcon() {
-  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/swisstopo.png`} alt="" />
-}
 
 // App-style icons: a white glyph on a coloured rounded square
 const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
@@ -24,10 +17,6 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
     </g>
   </svg>
 )
-/** The SchweizMobil logo mark, the red square (used with their authorization). */
-export function HikerIcon() {
-  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
-}
 /** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen;
  *  with an hour picked for the map's light (minutes since midnight), that hour under the day, as "12:00". */
 export function CalendarIcon({ day, time = null }: { day: string; time?: number | null }) {
@@ -168,33 +157,6 @@ export function SunIcon() {
     </svg>
   )
 }
-/** The Hiking trails group: a Swiss trail signpost (two yellow arrows on a grey pole, the red-white-red band of
- *  a mountain trail below them) against a sky over green hills. */
-export function SignpostIcon() {
-  return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="dock-trail-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cc0ef" />
-          <stop offset="1" stopColor="#bfe2f7" />
-        </linearGradient>
-        <clipPath id="dock-trail-clip">
-          <rect width="32" height="32" rx="8" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#dock-trail-clip)">
-        <rect width="32" height="32" fill="url(#dock-trail-sky)" />
-        <path d="M0 25 Q8 19 16 23 T32 21 V32 H0Z" fill="#4f9a3f" />
-        <rect x="14.6" y="5" width="2.8" height="24" rx="0.8" fill="#8d8b85" />
-        <rect x="14.6" y="20" width="2.8" height="1.4" fill="#fff" />
-        <rect x="14.6" y="18.6" width="2.8" height="1.4" fill="#e30613" />
-        <rect x="14.6" y="21.4" width="2.8" height="1.4" fill="#e30613" />
-        <path d="M17.4 6.5H25.5L29 9.5 25.5 12.5H17.4Z" fill="#f2d21b" stroke="#c9a900" strokeWidth="0.6" />
-        <path d="M14.6 12.5H6.5L3 15.5 6.5 18.5H14.6Z" fill="#f2d21b" stroke="#c9a900" strokeWidth="0.6" />
-      </g>
-    </svg>
-  )
-}
 /** Hiking trails: one big yellow trail sign on dark grey, after the Schweizer Wanderwege signpost. */
 export function TrailIcon() {
   return (
@@ -306,51 +268,6 @@ export function WebcamIcon() {
     </svg>
   )
 }
-/** Services: an app folder of what it holds: train, cable car, hut and webcam, each on its own colour. */
-export function ServicesIcon() {
-  const [red, blue, orange, green] = ['#eb0000', '#2f8fe0', '#e8822a', '#2fa36b']
-  return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="dock-services" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a4a5c" />
-          <stop offset="1" stopColor="#232e3a" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill="url(#dock-services)" />
-      {/* train, top left */}
-      <rect x="3.5" y="3.5" width="11.5" height="11.5" rx="3" fill={red} />
-      <rect x="6.2" y="5.3" width="6" height="7" rx="1.8" fill="#fff" />
-      <rect x="7.2" y="6.4" width="4" height="2.4" rx="0.5" fill={red} />
-      <path d="M7.4 12.3l-0.9 1.4M11 12.3l0.9 1.4" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
-      {/* cable car, top right */}
-      <rect x="17" y="3.5" width="11.5" height="11.5" rx="3" fill={blue} />
-      <path d="M18 6.6L27.5 4.8M22.7 5.7v1.9" stroke="#fff" strokeWidth="0.8" />
-      <rect x="19.6" y="7.6" width="6.2" height="5.6" rx="1.2" fill="#fff" />
-      <rect x="20.5" y="8.5" width="4.4" height="2" rx="0.4" fill={blue} />
-      {/* hut, bottom left */}
-      <rect x="3.5" y="17" width="11.5" height="11.5" rx="3" fill={orange} />
-      <path d="M5.2 24L9.25 19.6L13.3 24" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M6.6 23.2V26.8H11.9V23.2L9.25 20.4Z" fill="#fff" />
-      <rect x="8.4" y="24.4" width="1.7" height="2.4" fill={orange} />
-      {/* webcam, bottom right */}
-      <rect x="17" y="17" width="11.5" height="11.5" rx="3" fill={green} />
-      <circle cx="22.75" cy="21.9" r="3.1" fill="#fff" />
-      <circle cx="22.75" cy="21.9" r="1.3" fill={green} />
-      <path d="M20.6 26.8h4.3M22.75 25v1.8" stroke="#fff" strokeWidth="1" strokeLinecap="round" />
-    </svg>
-  )
-}
-/** My Hikes: a dashed trail to a pin, white on the magenta of my hikes. */
-export function MyHikesIcon() {
-  return (
-    <Icon bg="#a8329b">
-      <path d="M6 26c2-4 6-3 8-6s1-6 4-7" strokeDasharray="0.1 3.2" />
-      <path d="M22 17s-4.5-3.8-4.5-7.6a4.5 4.5 0 0 1 9 0C26.5 13.2 22 17 22 17z" />
-      <circle cx="22" cy="9.6" r="1.3" />
-    </Icon>
-  )
-}
 /** Draw a hike: a pencil and the line it leaves, white on the magenta of drawn hikes. */
 export function DrawIcon() {
   return (
@@ -422,37 +339,6 @@ function Glyphs({ color, glyph, transform }: { color: string; glyph: Glyph; tran
       {glyph.over?.map((d) => <path key={d} d={d} fill="#fff" />)}
     </g>
   )
-}
-
-/** Places: a white map pin with a mountain in it, on teal (unlike Services' folder of four) */
-export function PlacesIcon() {
-  return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="dock-places" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1fb0ac" />
-          <stop offset="1" stopColor="#0b6f7a" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill="url(#dock-places)" />
-      <path d="M16 4.2c-5.1 0-9 3.9-9 8.9 0 6.4 9 14.7 9 14.7s9-8.3 9-14.7c0-5-3.9-8.9-9-8.9z" fill="#fff" />
-      <path d="M10.8 16.6 14.3 11.4l1.9 2.6 1.6-2 3.4 4.6z" fill="#0f8a8e" />
-    </svg>
-  )
-}
-
-/** A folder's icon: one of the dock's own (the hiking day's shows the day, and the light's hour), or one from the gallery */
-export function FolderIconView({ icon, day = '', time = null }: { icon: FolderIcon; day?: string; time?: number | null }) {
-  switch (icon) {
-    case 'day': return <CalendarIcon day={day} time={time} />
-    case 'base': return <BaseMapIcon />
-    case 'hikes': return <HikerIcon />
-    case 'trails': return <SignpostIcon />
-    case 'mine': return <MyHikesIcon />
-    case 'services': return <ServicesIcon />
-    case 'places': return <PlacesIcon />
-    default: return <GalleryIconView icon={icon} />
-  }
 }
 
 /** A level's tile: its line, in its colour */

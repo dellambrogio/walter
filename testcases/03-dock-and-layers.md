@@ -1,19 +1,23 @@
 # 03 Dock and layers
 
-### DL-01 Names on hover, dots when on
+The dock, bottom centre, holds the hiking day (calendar), **Draw new hike** (the pencil, in a preset that draws) and
+the ☰ App menu. The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
+folders as sections, each layer a row with a switch.
+
+### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
-**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Base map: Light
-+ relief`, `Getting there: Lifts, Car sharing`); groups with something on carry a dot, groups with nothing on are faded
-(in their own colours, not grey).
+**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Draw new hike`,
+`Stop drawing` while drawing, `App menu`); the hiking day without a day picked is faded.
 
-### DL-02 Popovers open and close
-1. Click the base map icon, then click on the map.
+### DL-02 Popovers and drawers close
+1. Click the calendar icon, then click on the map.
 2. Click it again and press Escape.
 3. Open a stage, open a dock popover, press Escape.
+4. Open **Layers** and press Escape.
 
 **Expected:** the popover closes on an outside click and on Escape; in step 3 Escape closes only the popover,
-not the stage panel.
+not the stage panel; the Layers drawer closes on Escape too.
 
 ### DL-03 Hiking day
 1. Click the calendar icon.
@@ -23,7 +27,7 @@ not the stage panel.
 forecasts and plans use that day; the URL carries it.
 
 ### DL-04 Base map and relief
-1. Pick each of Light, National, Winter, Grey, Aerial.
+1. Open **Layers**; under Base map pick each of Light, National, Winter, Grey, Aerial.
 2. Toggle **Relief**.
 
 **Expected:** the map changes with each; only one base map is checked; relief shades the terrain on top; the
@@ -33,10 +37,11 @@ With Relief on Light or Winter, the base map's fills only fade over the shading:
 forests stay faint (no neon yellow, no solid green), at every zoom.
 
 ### DL-05 Hiking Switzerland Mobility levels
-1. In the **Hiking** preset, untick **Regional** in the hikes popover.
-2. Switch to the **Winter hiking** preset and open its **Snow trails** popover; untick **Snowshoe**, then tick it again.
+1. In the **Hiking** preset, open **Layers** and switch **Regional** off under Hiking Switzerland Mobility.
+2. Switch to the **Winter hiking** preset; under **Snow trails** switch **Snowshoe** off, then on again.
 
-**Expected:** regional stages leave the map and the results; Hiking's popover has no Snowshoe or Winter. In
+**Expected:** regional stages leave the map and the results, and the section's count drops by one (`Hiking
+Switzerland Mobility · 2`); Hiking's section has no Snowshoe or Winter. In
 Winter hiking, **Snowshoe** (violet) and **Winter** (violet, dashed) are both on at first, and unticking one takes
 its trails off the map and the results.
 
@@ -44,10 +49,10 @@ its trails off the map and the results.
 1. Toggle **Trails**, **Closures & detours**, **Slopes over 30°**, **Wildlife areas** one by one (zoom in to
    a mountain area).
 
-**Expected:** each draws its layer from geo.admin.ch; the signpost icon's tip lists those on.
+**Expected:** each draws its layer from geo.admin.ch; the section's heading counts those on (`Hiking trails · 3`).
 
 ### DL-07 Weather and Getting there groups
-1. In Weather, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public
+1. In **Layers**, under Weather, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public
    transport**, **Lifts**, **Car sharing**, **Bike rental**.
 
 **Expected:** each layer appears the first time it's switched on (loaded then, not with the page); the weather
@@ -79,11 +84,12 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 **Expected:** the icons grow and shrink between 24 and 64 px; arrows step 2 px; a double click goes back to the
 usual size; the size is remembered. On a touch screen the separator doesn't resize.
 
-### DL-12 My Hikes group
-1. Open the My Hikes popover.
+### DL-12 Draw new hike and Show my hikes
+1. Click the pencil in the dock; then click it again.
+2. Open **Layers**, the My Hikes section.
 
-**Expected:** **Draw new hike** and **Show my hikes**; while drawing the first reads **Stop drawing** and the
-icon's tip `My Hikes: drawing`. Details in 05.
+**Expected:** the pencil starts drawing (its tip `Stop drawing`, a dot under it) and leaves it; in Preview it's greyed
+out. The My Hikes section has only **Show my hikes**, no Draw. Winter hiking and the sports have no pencil. Details in 05.
 
 ### DL-13 App menu
 1. Click the ☰ icon at the end of the dock.
@@ -93,20 +99,17 @@ icon's tip `My Hikes: drawing`. Details in 05.
 popover. Settings opens (06); About shows the developers, the data providers and the credits of the layers on
 now; Presets opens the Presets dialog (09).
 
-### DL-14 My Hikes folder in Hiking and Winter hiking (regression: custom presets, faded while off)
-1. In Hiking, look at the My Hikes icon with **Show my hikes** off; start drawing a hike; stop; turn Show my
-   hikes on.
-2. Switch to Winter hiking; look at the My Hikes icon with Show my hikes off, then on.
+### DL-14 My Hikes in Hiking and Winter hiking (regression: custom presets)
+1. In Hiking, open **Layers**: the My Hikes section with **Show my hikes**; switch it on, then off.
+2. Switch to Winter hiking and look at Layers again.
 
-**Expected:** with Show my hikes off (and not drawing) the My Hikes icon is faded like any folder with nothing on;
-while drawing it is full colour with the dot (tip `My Hikes: drawing`); with Show my hikes on, full colour with the
-dot. The rest of the dock is as before: Hiking's seven folders, Winter hiking's Snow trails and
-Terrain.
+**Expected:** the section's heading reads `My Hikes · 1` while Show my hikes is on, `My Hikes` when off; Winter
+hiking has the My Hikes section too (Show my hikes, no pencil in the dock). The other sections as in DL-20.
 
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
 (`data/processed/static/snow/`, made today).
-1. In Winter hiking, open Weather and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
+1. In Winter hiking, open **Layers** → Weather and turn on **Snow depth** (right after Fog); look at the whole of Switzerland, then zoom
    in on the Gotthard or Davos.
 2. Hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
@@ -132,7 +135,7 @@ Needs: `data/processed/static/snow/` renamed (or a deployed site without snow fi
 **Expected:** the station dots as in DL-15, no wash; nothing breaks.
 
 ### DL-17 Guardian dogs and Swiss Parks
-1. In Hiking, open **Hiking trails** and turn on **Guardian dogs**, then **Swiss Parks**; zoom to the Lower
+1. In Hiking, open **Layers** → **Hiking trails** and turn on **Guardian dogs**, then **Swiss Parks**; zoom to the Lower
    Engadine (Scuol).
 2. Switch to Winter hiking.
 
@@ -142,7 +145,7 @@ Terrain has Swiss Parks, not the dogs (they're on the alps in summer only).
 
 ### DL-18 Accommodation
 Needs: the bundle's `places/` built with the new kinds (`osm_places.py`, Dec 2026 or later).
-1. In Hiking, open **Accommodation** (the pink hotel folder) and turn each on: SAC huts, Mountain huts, Hotels,
+1. In Hiking, open **Layers** → **Accommodation** and turn each on: SAC huts, Mountain huts, Hotels,
    Guest houses & B&Bs, Camping; then Bike rental (Getting there), Swimming and Sights (Places); zoom into Bern.
 2. Hover one of each, click a hotel.
 
@@ -159,16 +162,16 @@ hotels and guest houses.
 local), white text, upright, every so often along its stages; they hide with their stages (levels and filters). Winter
 trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no empty box.
 
-### DL-20 Folders by category
-1. In Hiking, hover each dock icon left to right; open each folder.
+### DL-20 Sections by category
+1. In Hiking, open **Layers** and read its sections top to bottom.
 2. Do the same in Winter hiking and Cycling.
 
-**Expected:** Hiking: Hiking day, Base map, Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
+**Expected:** Hiking: Base map (the base maps, Relief, Shadow), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
 (Weather, Fog, Snow depth, Webcams; no Look at, it's in the App menu), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
-huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same folders in the same order, less those they
+huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same sections in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
-Hikes). No folder named Services, nor two folders with the same kind of thing.
+Hikes). No section named Services, nor two with the same kind of thing; no Hiking day (it's in the dock).
 
 ### DL-21 The light of an hour
 1. Open the calendar in the dock: under the month, the day's sunrise and sunset, each a sun-on-the-horizon icon
@@ -176,7 +179,7 @@ Hikes). No folder named Services, nor two folders with the same kind of thing.
    (an icon, no text) and the hour picked; under them a strip of hours coloured like the day's light (an hour before sunrise to an hour after
    sunset, every third hour's number under it), **‹** and **›** at its ends; no time beside
    Play and no Daylight button.
-2. Tap 12 (the map stays plain), then open the base map folder and turn **Shadow** on; tap the hour after the sunset's,
+2. Tap 12 (the map stays plain), then open **Layers** and, under Base map, turn **Shadow** on; tap the hour after the sunset's,
    then **›** until 21:00.
 3. Turn 3D on and tap a few hours; then turn **Shadow** off; on again; then tap the hour picked again.
 4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
@@ -242,7 +245,7 @@ stays plain throughout (Shadow off).
 
 ### DL-25 Avalanches
 **Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).
-1. In Winter hiking, open Weather in the dock and turn on **Avalanches**; the whole of Switzerland in view.
+1. In Winter hiking, open **Layers** → Weather and turn on **Avalanches**; the whole of Switzerland in view.
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.
 4. In Hiking, open Weather; in a custom preset made before Avalanches existed, open the Presets editor.
@@ -257,7 +260,7 @@ custom preset lists it under **Not in this preset**.
 
 ### DL-26 Public transport stops
 **Needs:** the bundle's `stops.json` (`just export-static`, or `data/export/bav_stops.py` alone).
-1. In Hiking, open Getting there in the dock and turn on **Public transport**; zoom to Interlaken at zoom 10, then
+1. In Hiking, open **Layers** → Getting there and turn on **Public transport**; zoom to Interlaken at zoom 10, then
    14 (Interlaken West, Interlaken Ost, the Heimwehfluh funicular, the boat piers on the Aare).
 2. Hover Interlaken Ost, then a bus stop.
 3. Open the legend.
@@ -273,10 +276,21 @@ line, the stations a train.
 
 ### DL-27 Toilets
 **Needs:** the bundle's `places/toilets.geojson` (`just export-static`, or `data/export/osm_places.py` alone).
-1. In Hiking, open Places in the dock and turn on **Toilets**; zoom to Interlaken at zoom 12, then 14.
+1. In Hiking, open **Layers** → Places and turn on **Toilets**; zoom to Interlaken at zoom 12, then 14.
 2. Hover one, then click it.
-3. Open the legend. Check Cycling, Winter hiking and Cross-country skiing's docks.
+3. Open the legend. Check Cycling, Winter hiking and Cross-country skiing's Layers.
 
 **Expected:** from zoom 12 grey-blue dots with a man and a woman, the public toilets (not those for a
 restaurant's customers only). Hovering shows "Toilets" and what's known ("Toilets, free, wheelchair accessible");
-a click opens its panel. The legend lists Toilets. Toilets is in each of those modes' Places folder.
+a click opens its panel. The legend lists Toilets. Toilets is in each of those modes' Places section.
+
+### DL-28 Layers and Legend: one drawer at a time
+1. Open the site fresh (a private window).
+2. Click the **Layers** tab on the right edge; then the **Legend** tab (riding on the open drawer's edge); then
+   Legend again.
+3. Open Layers, then a stage (from the results).
+
+**Expected:** at first neither drawer is open, only their two tabs on the right edge, Layers above Legend. Layers
+slides in with its sections; clicking Legend swaps it for the Legend (never both), the tab of the open one marked;
+clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open the drawers and their tabs
+step aside, as the Legend always did. On a phone the same, the drawer most of the screen's width.

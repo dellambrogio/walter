@@ -1,29 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { GalleryIconView } from '../dock/gallery'
-import { FolderIconView } from '../dock/icons'
 import { COLOR_IDS, COLORS, galleryIcon, GLYPHS, glyphName, parseGallery, type ColorId, type GalleryIcon } from '../presets/gallery'
-import { recolour as recolourIcon, type FolderIcon } from '../presets/presets'
 
-// The dock's own icons a folder can take (not the hiking day's or the base map's)
-const DOCK_CHOICES: { icon: FolderIcon; name: string }[] = [
-  { icon: 'hikes', name: 'Hiking Switzerland Mobility' },
-  { icon: 'trails', name: 'Hiking trails' },
-  { icon: 'mine', name: 'My Hikes' },
-  { icon: 'services', name: 'Services' },
-  { icon: 'places', name: 'Places' },
-]
-
-type Props<T extends FolderIcon> = {
-  value: T
-  label: string // what the icon is for, e.g. "the folder Favourites"
-  dockIcons?: boolean // offer the dock's own icons too (folders)
-  onPick: (icon: T | GalleryIcon) => void
+type Props = {
+  value: GalleryIcon
+  label: string // what the icon is for, e.g. "the preset"
+  onPick: (icon: GalleryIcon) => void
   onClose: () => void
 }
 
-/** The icon gallery, open under what it's for: a colour, then a glyph (searchable), or one of the dock's own icons.
- *  A new colour recolours the icon in use at once (a dock icon becomes its nearest glyph); a glyph picked closes it. */
-export function IconGallery<T extends FolderIcon>({ value, label, dockIcons, onPick, onClose }: Props<T>) {
+/** The icon gallery, open under what it's for (a preset's icon): a colour, then a glyph (searchable). A new colour
+ *  recolours the icon in use at once; a glyph picked closes it. */
+export function IconGallery({ value, label, onPick, onClose }: Props) {
   const current = parseGallery(value)
   const [color, setColor] = useState<ColorId>(current?.color ?? 'violet')
   const [query, setQuery] = useState('')
@@ -48,24 +36,14 @@ export function IconGallery<T extends FolderIcon>({ value, label, dockIcons, onP
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
-  // A colour applies at once: to the glyph in use, or (a dock icon, which has its own colours) to its nearest glyph
+  // A colour applies at once, to the glyph in use
   const recolour = (c: ColorId) => {
     setColor(c)
-    onPick(recolourIcon(value, c))
+    onPick(galleryIcon(current?.glyph ?? 'folder', c))
   }
 
   return (
     <div className="icon-gallery" ref={ref} role="group" aria-label={`Icon of ${label}`}>
-      {dockIcons && (
-        <div className="icon-gallery-row" role="radiogroup" aria-label="The dock's icons">
-          {DOCK_CHOICES.map((d) => (
-            <button key={d.icon} className="presets-icon" role="radio" aria-checked={value === d.icon} aria-label={d.name} title={d.name}
-              onClick={() => { onPick(d.icon as T); onClose() }}>
-              <FolderIconView icon={d.icon} />
-            </button>
-          ))}
-        </div>
-      )}
       <div className="icon-gallery-row" role="radiogroup" aria-label="Colour">
         {COLOR_IDS.map((c) => (
           <button key={c} className="icon-swatch" role="radio" aria-checked={c === color} aria-label={c} title={c}

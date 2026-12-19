@@ -24,6 +24,8 @@ import type { Place } from '../data_providers/geoadmin/api'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
+import { LayersDrawer } from './dock/LayersDrawer'
+import { MapDrawers, type Drawer } from './map/MapDrawers'
 import { MapControls } from './map/MapControls'
 import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
 import { writeTrailParams } from './search/trailFilters'
@@ -113,6 +115,7 @@ function App() {
   // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
   const [lightTime, setLightTime] = useState<number | null>(null)
   const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
+  const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers or Legend), one at a time; none at first
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
@@ -1114,13 +1117,35 @@ function App() {
         trails={trails.map}
       />
       {!looking && (
-        <MapLegend
-          map={mapInstance}
-          fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
-          wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
-          clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
-          terrain={mapLayers.terrain}
-          layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
+        <MapDrawers
+          open={drawer}
+          onOpen={setDrawer}
+          layers={
+            <LayersDrawer
+              preset={preset}
+              value={layers}
+              onChange={changeLayers}
+              levels={filters.levels}
+              onLevels={(levels) => setFilters({ ...filters, levels })}
+              shadow={shadow}
+              onShadow={(on) => {
+                if (on && lightTime === null) setLightTime(12 * 60) // lunch time
+                setShadow(on)
+              }}
+            />
+          }
+          legend={(open) => (
+            <MapLegend
+              map={mapInstance}
+              fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
+              wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
+              clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
+              terrain={mapLayers.terrain}
+              layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
+              open={open}
+              onClose={() => setDrawer(null)}
+            />
+          )}
         />
       )}
       <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} />
@@ -1292,10 +1317,6 @@ function App() {
       )}
       <LayerDock
         preset={preset}
-        value={layers}
-        onChange={changeLayers}
-        levels={filters.levels}
-        onLevels={(levels) => setFilters({ ...filters, levels })}
         weatherDates={isOn(preset, 'weather') ? (weather?.dates ?? null) : []}
         fogDates={fogInPreset ? fogDates : undefined}
         snowDates={snowInPreset && snowIndex ? snowIndex.days.map((d) => d.day) : undefined}
@@ -1304,11 +1325,6 @@ function App() {
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         lightRendered={lightRendered}
-        shadow={shadow}
-        onShadow={(on) => {
-          if (on && lightTime === null) setLightTime(12 * 60) // lunch time
-          setShadow(on)
-        }}
         onPresets={() => setPresetsOpen(true)}
         onSettings={() => setSettingsOpen(true)}
         onAbout={() => setAboutOpen(true)}

@@ -17,7 +17,7 @@ bar is above the dock too, the stage's details its summary card above the bar (P
 replaces it.
 
 ### MD-02 Edit's bar
-1. Dock → My Hikes → **Draw new hike**. Click three points.
+1. Dock → **Draw new hike** (the pencil). Click three points.
 2. Open the dock's App menu and see its **Look at** tile.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
 

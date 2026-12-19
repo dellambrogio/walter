@@ -1,0 +1,88 @@
+// The Layers drawer's inside (in MapDrawers, beside the Legend): the preset's folders as sections, each layer a row
+// with its icon, its name and a switch. The base map's section: the base maps (a choice of one), Relief and Shadow.
+
+import type { ReactNode } from 'react'
+import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
+import type { Level } from '../../data_providers/swissmobility/api'
+import type { LayerChoice } from '../../layers/overlays'
+import type { Preset } from '../presets/presets'
+import { FEATURES } from '../shared/features'
+import { ShadowIcon } from './icons'
+import { isLevel, layerSections, onCount, type LayerSection } from './layerSections'
+import { itemTile } from './tiles'
+
+type Props = {
+  preset: Preset
+  value: LayerChoice
+  onChange: (value: LayerChoice) => void
+  levels: Level[] // SchweizMobil hike levels drawn
+  onLevels: (levels: Level[]) => void
+  shadow: boolean
+  onShadow: (on: boolean) => void
+}
+
+const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
+
+export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow, onShadow }: Props) {
+  const sections = layerSections(preset, { myHikes: FEATURES.myHikes })
+  const relief = value.overlays.includes(RELIEF)
+  const base = (s: LayerSection) => (
+    <>
+      <div className="layer-bases" role="radiogroup" aria-label={s.label}>
+        {BASE_MAPS.map((b) => (
+          <button key={b.id} type="button" role="radio" aria-checked={value.base === b.id} className="layer-base" onClick={() => onChange({ ...value, base: b.id })}>
+            <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
+            {b.label}
+          </button>
+        ))}
+      </div>
+      {s.relief && (
+        <LayerRow label="Relief" on={relief} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
+          <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
+        </LayerRow>
+      )}
+      {/* Shadow: the light of the hour picked under the calendar (12:00 when none is); off, the plain map */}
+      <LayerRow label="Shadow" on={shadow} onClick={() => onShadow(!shadow)}>
+        <ShadowIcon />
+      </LayerRow>
+    </>
+  )
+  return (
+    <div className="layers-body">
+      {sections.map((s) => {
+        const n = onCount(s, levels, value.overlays)
+        return (
+          <section key={s.id} className="layer-section" aria-label={s.label}>
+            <h3>
+              {s.label}
+              {n > 0 && <span className="layer-count"> · {n}</span>}
+            </h3>
+            {s.base
+              ? base(s)
+              : s.rows.map((c) => {
+                  const tile = itemTile(c)
+                  const on = isLevel(c) ? levels.includes(c) : value.overlays.includes(c)
+                  const flip = () => (isLevel(c) ? onLevels(toggle(levels, c)) : onChange({ ...value, overlays: toggle(value.overlays, c) }))
+                  return (
+                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)}>
+                      {tile.icon}
+                    </LayerRow>
+                  )
+                })}
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
+/** One layer: its icon, its name and a switch, the whole row clickable */
+function LayerRow({ label, on, onClick, line, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="layer-row" onClick={onClick}>
+      <span className={`layer-row-icon${line ? ' line' : ''}`} aria-hidden="true">{children}</span>
+      <span className="layer-row-name">{label}</span>
+      <span className="layer-switch" aria-hidden="true" />
+    </button>
+  )
+}

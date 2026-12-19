@@ -518,7 +518,7 @@ span.stop-button { padding-left: 0; }
 .dock-stack { position: relative; }
 .dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: calc(var(--dock-icon, 34px) + 12px); padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
 .dock-item:hover { background: var(--hover); }
-.dock-icon, .dock-tile { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
+.dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
 .layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
 /* The separator before Settings: a thin line in a wider grip, dragged up or down to resize the dock */
 .dock-separator { align-self: stretch; width: 9px; margin: 2px 0; cursor: ns-resize; touch-action: none; position: relative; }
@@ -563,10 +563,6 @@ span.stop-button { padding-left: 0; }
 .dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-popover h4 { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); white-space: nowrap; }
 .dock-popover-body { display: flex; gap: 8px; }
-.dock-sections { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.dock-sections h5 { margin: 0 0 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-2); }
-.dock-sections .tiles { flex-wrap: wrap; }
-.dock-popover-body .tiles + .tiles { padding-left: 8px; border-left: 1px solid var(--border); }
 .month-cal { width: 232px; }
 .month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-md); }
 .month-cal-head button { width: 28px; height: 28px; font-size: 18px; line-height: 1; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }
@@ -632,19 +628,11 @@ span.stop-button { padding-left: 0; }
 .tile-button:hover { background: none; }
 .tile-button .tile { width: 52px; height: 52px; border-width: 2px; border-color: transparent; }
 .tile-button:hover .tile { border-color: var(--fg-2); }
-.tile-button[aria-checked='true'], .tile-button[aria-pressed='true'] { color: var(--fg); font-weight: 600; }
 .tile-button:disabled { opacity: 0.4; cursor: default; }
 .tile-button:disabled:hover .tile { border-color: transparent; }
-.tile-button[aria-checked='true'] .tile, .tile-button[aria-pressed='true'] .tile { border-color: var(--fg); }
-.tile-line { display: grid; place-items: center; background: #f4f3ef; }
-.tile-line svg { width: 44px; height: 44px; }
-/* Services tiles: the icon is the whole tile, no border; greyed out while off, like the dock */
+/* The app menu's tiles: the icon is the whole tile, no border */
 .tile-button .tile-icon { border: none; background: none; }
 .tile-icon .dock-icon { width: 52px; height: 52px; border-radius: 12px; }
-.tile-button[aria-pressed='false'] .tile-icon .dock-icon { filter: grayscale(1); opacity: 0.5; }
-.tile-button:hover .tile-icon .dock-icon { opacity: 1; }
-.tile-day { display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(#3aa0ef, #1f6fc9); }
-.tile-day.off { color: var(--muted); background: var(--hover); }
 /* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */
 .map-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .map-controls button { width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
@@ -667,10 +655,9 @@ span.stop-button { padding-left: 0; }
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
-  .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: space-between; padding: 4px 4px 2px; } /* narrower icons so the dock fits a phone without scrolling (scrolling would clip the popovers) */
+  .layer-dock { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); transform: none; justify-content: center; padding: 4px 4px 2px; } /* as wide as the screen, its few icons in the middle: the popovers (the calendar) get the dock's width */
   .dock-stack { position: static; } /* popovers centre on the full-width dock, not their icon, so they stay on screen */
   .dock-popover { max-width: 100%; box-sizing: border-box; overflow-x: auto; }
-  .dock-popover:has(.dock-sections) { width: 100%; max-height: calc(100dvh - 200px - var(--safe-t) - var(--safe-b)); overflow-y: auto; } /* Layers: the dock's width, its sections' tiles wrapping, scrolling if taller */
   .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* the dock is as wide as the screen: above its right end */
   /* the dock takes the full width: navigation and the scale bar ride above it */
   /* the preset switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
@@ -678,13 +665,12 @@ span.stop-button { padding-left: 0; }
   .map-dock { bottom: var(--row-b); }
   .map-dock .map-controls { flex-direction: row; }
   .preset-switch { bottom: var(--row-b); }
-  .layer-dock { gap: 2px; }
+  .layer-dock { gap: 12px; }
   .layer-dock { --dock-icon: 34px !important; } /* the size set on a wider screen doesn't apply */
   .dock-separator { width: 5px; cursor: default; pointer-events: none; } /* no resizing: the dock already fits the width */
   .dock-separator::before { left: 2px; }
-  .dock-stack { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } /* a popover's icon shares the width too */
-  .layer-dock > .dock-item, .dock-stack > .dock-item { flex: 1 1 0; min-width: 44px; max-width: 64px; width: auto; } /* share the dock's width, a finger wide at least: the folders that don't fit are in Layers (LayerDock) */
-  .dock-icon, .dock-tile { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
+  .layer-dock > .dock-item, .dock-stack > .dock-item { width: 56px; } /* a finger wide and more */
+  .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
     .panel:not(.sheet) ~ .map-dock, .panel:not(.sheet) ~ .layer-dock, body:has(.panel:not(.sheet)) .preset-switch { display: none; } /* a webcam's or a place's sheet takes the full width (a detail sheet leaves the dock be) */
 }
 
@@ -967,11 +953,39 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .map-legend { --legend-w: min(300px, 85vw); position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
 .map-legend.open { transform: none; }
 body:has(.panel) .map-legend { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open */
-.legend-tab { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); box-sizing: border-box; width: 28px; padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
+/* The two tabs, Layers above Legend, on the drawer's left edge halfway down: on the screen's edge while closed, riding
+   on the open one's edge so the other is a click away (ui/map/MapDrawers.tsx) */
+.drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.legend-tab.current { color: var(--accent); }
+.legend-tab { box-sizing: border-box; width: 28px; padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
 .legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 .legend-key { box-sizing: border-box; height: 100%; margin: 0; overflow-y: auto; padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
 .map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .map-legend, .legend-key { transition: none; } }
+/* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
+.layers-body { margin-top: 10px; }
+.layer-section { margin: 0 0 16px; }
+.layer-section h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
+.layer-count { font-weight: 600; color: var(--accent); }
+.layer-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 4px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.layer-row:hover { background: var(--hover); }
+.layer-row-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
+.layer-row-icon .dock-icon, .layer-row-icon .tile { width: 26px; height: 26px; border-radius: 6px; }
+.layer-row-icon.line { border-radius: 6px; background: #f4f3ef; }
+.layer-row-icon.line svg { width: 24px; height: 24px; }
+.layer-row[aria-checked='false'] .layer-row-icon { filter: grayscale(1); opacity: 0.55; }
+.layer-row-name { flex: 1; min-width: 0; }
+.layer-switch { flex: none; position: relative; width: 32px; height: 18px; border-radius: 9px; background: var(--border); transition: background 0.15s; }
+.layer-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.layer-row[aria-checked='true'] .layer-switch { background: var(--accent); }
+.layer-row[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
+.layer-bases { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 2px 0 6px; }
+.layer-base { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 60px; padding: 0; font: inherit; font-size: var(--fs-xs); color: var(--muted); background: none; border: none; cursor: pointer; }
+.layer-base .tile { width: 56px; height: 40px; border-width: 2px; border-color: transparent; }
+.layer-base:hover .tile { border-color: var(--fg-2); }
+.layer-base[aria-checked='true'] { color: var(--fg); font-weight: 600; }
+.layer-base[aria-checked='true'] .tile { border-color: var(--fg); }
+@media (prefers-reduced-motion: reduce) { .layer-switch, .layer-switch::after { transition: none; } }
 .legend-head { display: flex; align-items: center; justify-content: space-between; }
 .legend-title { font-size: var(--fs-lg, 17px); font-weight: 700; }
 .legend-head .close { width: 32px; height: 32px; padding: 0; font-size: 22px; line-height: 1; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
@@ -1059,8 +1073,8 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-navigation { padding: 4px; }
 .mode-navigation .mode-controls { justify-content: center; position: relative; }
 @media (max-width: 720px) {
-  body:has(.dock-popover) .mode-bar.mode-navigation { display: none; } /* a dock folder open: it opens where the mini dock is */
-  .layer-dock:has(.dock-popover) { z-index: 6; } /* a dock folder open: in front of the navigation buttons and the preset switch */
+  body:has(.dock-popover) .mode-bar.mode-navigation { display: none; } /* a dock popover open (the calendar, the app menu): it opens where the mini dock is */
+  .layer-dock:has(.dock-popover) { z-index: 6; } /* a dock popover open: in front of the navigation buttons and the preset switch */
   .dock-popover { background: var(--surface); } /* solid: nothing behind it shows through */
 }
 .mode-controls > button:not(.icon-button):not(.star) { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, moveFolder, moveItem, nameProblem, offItems,
-  OVERLAY_CAPABILITIES, recolour, removeItem, setPresetIcon, presetIcon, renameFolder, setAction, setFolderIcon, setRelief, stackIcon, stackLabel, suggestFolder, validName, type Preset,
+  OVERLAY_CAPABILITIES, removeItem, setPresetIcon, presetIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Preset,
 } from './presets'
 
 const summer = BUILT_IN.find((m) => m.id === 'summer')!
@@ -141,11 +141,10 @@ describe('custom presets', () => {
     let m = addFolder(mine)
     const id = m.dock.at(-1)!.stack
     expect(stackLabel(m.dock.at(-1)!)).toBe('New folder')
-    expect(stackIcon(m.dock.at(-1)!)).toBe('folder:slate')
-    m = setFolderIcon(renameFolder(m, id, ' Favourites '), id, 'heart:pink')
+    expect(m.dock.at(-1)).not.toHaveProperty('icon') // folders have none
+    m = renameFolder(m, id, ' Favourites ')
     expect(stackLabel(m.dock.at(-1)!)).toBe('Favourites')
-    expect(stackIcon(m.dock.at(-1)!)).toBe('heart:pink')
-    expect(stackIcon(m.dock[0])).toBe('day') // a built-in stack's own
+    expect(stackLabel(m.dock[0])).toBe('Hiking day') // a built-in stack's own
     m = moveFolder(m, m.dock.length - 1, 0)
     expect(stacks(m)[0]).toBe(id)
     m = moveItem(m, 'webcams', id)
@@ -182,13 +181,6 @@ describe('custom presets', () => {
     expect(isOn(moveItem(m, 'webcams', 'places'), 'copy')).toBe(false) // an edit keeps the switches
   })
 
-  it('recolours icons, the dock\'s own into their nearest glyph', () => {
-    expect(recolour('signpost:amber', 'red')).toBe('signpost:red')
-    expect(recolour('services', 'green')).toBe('layout-grid:green')
-    expect(recolour('places', 'blue')).toBe('map-pin:blue')
-    expect(recolour('hikes', 'teal')).toBe('footprints:teal')
-  })
-
   it('suggests the usual folder for an item turned on again', () => {
     expect(suggestFolder(mine, 'carsharing')).toBe('transport')
     expect(suggestFolder(mine, 'snowshoe')).toBe('hikes') // its category
@@ -216,13 +208,12 @@ describe('custom presets', () => {
     expect(stacks(m)).toEqual(['day', 'base', 'f-1', 'f-2'])
     expect(holding(m, 'f-1')).toEqual(['webcams'])
     expect(holding(m, 'f-2')).toEqual([])
-    expect(m.dock[2].icon).toBeUndefined()
     const icons = cleanPreset({
       id: 'c-2', name: 'Icons', icon: 'tent:teal',
       dock: [{ stack: 'a', icon: 'star', items: [] }, { stack: 'b', icon: 'mountain:red', items: [] }, { stack: 'c', icon: 'mountain:plaid', items: [] }, { stack: 'd', icon: 'places', items: [] }],
     })!
     expect(icons.icon).toBe('tent:teal')
-    expect(icons.dock.slice(2).map((s) => s.icon)).toEqual(['star:amber', 'mountain:red', undefined, 'places']) // an old one converted, a bad one dropped
+    expect(icons.dock.slice(2).every((s) => !('icon' in s))).toBe(true) // folder icons from before are dropped
     expect(cleanPreset({ id: 'c-3', name: 'Bad', icon: 'unicorn:red', dock: [] })!.icon).toBeUndefined()
     expect(m.capabilities.sort()).toEqual(['copy', 'webcams'])
   })

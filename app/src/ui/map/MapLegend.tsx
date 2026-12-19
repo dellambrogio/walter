@@ -148,41 +148,28 @@ const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
 export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: boolean }
 
-/** Open or closed as the person last left it since the page loaded; until then closed */
-let chosen = false
-
 /**
- * The map's legend: a drawer, the whole height of the screen, sliding in from
- * its right edge; closed, only its handle ("Legend", written down it) shows, on the edge halfway down. In it the map's scale, and a section
+ * The map's legend: one of the map's drawers (MapDrawers, beside Layers), opened from its tab. In it the map's scale, and a section
  * for the routes (the levels shown, the favourites) and each overlay that's on (its lines, symbols or colours: ours drawn from
  * the layers' own colours and images, the map tiles' from geo.admin.ch's legends), and one
  * per weather layer that's on (Fog, Wind, Clouds) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
  * the sources and runs. It opens only when the person opens it, never by itself (a day without a forecast says so in it).
  */
-export function MapLegend({ map, fog, wind, clouds, terrain, layers }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; terrain: boolean; layers: LegendLayers }) {
+export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClose }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; terrain: boolean; layers: LegendLayers; open: boolean; onClose: () => void }) {
   const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
   const on = (id: string) => layers.overlays.includes(id)
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const cloudsRow = clouds && cloudsLegend(clouds.index, clouds.day, clouds.hour)
-  const [open, setOpen] = useState(chosen)
-  const toggle = (to: boolean) => {
-    chosen = to
-    setOpen(to)
-  }
   const whens = [...new Set([fogRow?.when, windRow?.when, cloudsRow?.when].filter((w): w is string => !!w))]
   const shared = whens.length <= 1
   const own = (when: string | null) => (!shared && when ? <dd className="legend-when">{when}</dd> : null)
   return (
-    <aside className={`map-legend${open ? ' open' : ''}`} aria-label="Map legend">
-      <button type="button" className="legend-tab" aria-expanded={open} aria-controls="map-legend-key" title={open ? 'Hide the legend' : 'Show the legend'} onClick={() => toggle(!open)}>
-        Legend
-      </button>
-      <figure id="map-legend-key" className="legend-key" inert={!open}>
+      <figure id="map-legend-key" className="legend-key drawer-panel" inert={!open}>
         <figcaption className="legend-head">
           <span className="legend-title">Legend</span>
-          <button type="button" className="close" aria-label="Close the legend" onClick={() => toggle(false)}>×</button>
+          <button type="button" className="close" aria-label="Close the legend" onClick={onClose}>×</button>
         </figcaption>
         {(fog || wind || clouds) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
         {fogRow && (
@@ -315,6 +302,5 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers }: { map: ma
           {clouds && <p>{clouds.index ? cloudsSource(clouds.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
         </div>}
       </figure>
-    </aside>
   )
 }

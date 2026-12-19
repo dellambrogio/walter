@@ -1,12 +1,13 @@
 // Presets: summer, winter and the other sports (built in), and the visitor's own (custom, made in the Presets dialog, kept in this browser:
-// customPresets.ts). A preset is a name, the capabilities it turns on (everything else is off: not in the dock, not on
-// the map, not offered in the panels), and the layout of the dock: its folders ("stacks"), in order, and what each
-// holds. Add a built-in preset by adding one here, with what it holds: its folders are its tiles' categories (CATEGORY).
-// The dock's preset switcher lists them all.
+// customPresets.ts). A preset is a name, the capabilities it turns on (everything else is off: not in the Layers
+// drawer, not on the map, not offered in the panels), and its folders ("stacks", in `dock` for the links and what
+// this browser keeps): in order, and what each holds. The hiking day's is the dock's calendar, the others are the
+// Layers drawer's sections. Add a built-in preset by adding one here, with what it holds: its folders are its tiles'
+// categories (CATEGORY). The preset switcher lists them all.
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
-import { isGallery, parseGallery, galleryIcon, type ColorId, type GalleryIcon, type GlyphId } from './gallery'
+import { parseGallery, galleryIcon, type GalleryIcon } from './gallery'
 import { BASE_MAPS } from '../../basemap/basemaps'
 
 // What a preset can turn on or off
@@ -58,24 +59,9 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
 }
 const TILE_ORDER = Object.keys(CATEGORY) as TileCapability[]
-// A folder's icon: one of the dock's own, or one from the gallery (gallery.ts)
-export const DOCK_ICONS = ['day', 'base', 'hikes', 'trails', 'mine', 'services', 'places'] as const
-export type FolderIcon = (typeof DOCK_ICONS)[number] | GalleryIcon
-export const isFolderIcon = (icon: unknown): icon is FolderIcon => (DOCK_ICONS as readonly unknown[]).includes(icon) || isGallery(icon)
-const NEW_FOLDER_ICON: GalleryIcon = 'folder:slate'
-// The gallery glyph nearest each dock icon: what a colour turns it into (the dock's own are pictures, not tintable)
-const DOCK_GLYPHS: Record<(typeof DOCK_ICONS)[number], GlyphId> = {
-  day: 'calendar', base: 'map', hikes: 'footprints', trails: 'signpost', mine: 'route', services: 'layout-grid', places: 'map-pin',
-}
-/** The icon in another colour: a gallery glyph keeps its glyph, a dock icon becomes its nearest glyph */
-export function recolour(icon: FolderIcon, color: ColorId): GalleryIcon {
-  const glyph = parseGallery(icon)?.glyph ?? DOCK_GLYPHS[icon as (typeof DOCK_ICONS)[number]] ?? 'folder'
-  return galleryIcon(glyph, color)
-}
-// The first custom presets' folder icons, before the gallery
-const OLD_ICONS: Record<string, GalleryIcon> = { folder: NEW_FOLDER_ICON, star: 'star:amber', heart: 'heart:pink', flag: 'flag:green' }
-// stack: its id (a built-in one, or f-… for a folder made in the editor); label and icon: instead of the stack's own
-export type DockStack = { stack: string; label?: string; icon?: FolderIcon; items: Capability[] }
+// stack: its id (a built-in one, or f-… for a folder made in the editor); label: instead of the stack's own. A folder has
+// no icon (its name heads its section in the Layers drawer); an icon kept by an older preset is dropped when read.
+export type DockStack = { stack: string; label?: string; items: Capability[] }
 export type DockLayout = DockStack[]
 
 // icon: a custom preset's, from the gallery, and the sports presets' (summer and winter have their own sun and snowflake).
@@ -83,31 +69,29 @@ export type DockLayout = DockStack[]
 // else the default's. overlays: the ones it turns on when first chosen (a sport's routes), with those that were on
 export type Preset = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
 
-// Each built-in stack's own name and icon
-const STACK_DEFAULTS: Record<StackId, { label: string; icon: FolderIcon }> = {
-  day: { label: 'Hiking day', icon: 'day' },
-  base: { label: 'Base map', icon: 'base' },
-  hikes: { label: 'Hiking Switzerland Mobility', icon: 'hikes' },
-  trails: { label: 'Hiking trails', icon: 'trails' },
-  mine: { label: 'My Hikes', icon: 'mine' },
-  sport: { label: 'Routes', icon: 'route:blue' }, // each sports preset names it after its sport
-  conditions: { label: 'Weather', icon: 'cloud-sun:blue' },
-  transport: { label: 'Getting there', icon: 'train-front:red' },
-  places: { label: 'Places', icon: 'places' },
-  stay: { label: 'Accommodation', icon: 'hotel:pink' },
+// Each built-in stack's own name
+const STACK_DEFAULTS: Record<StackId, string> = {
+  day: 'Hiking day',
+  base: 'Base map',
+  hikes: 'Hiking Switzerland Mobility',
+  trails: 'Hiking trails',
+  mine: 'My Hikes',
+  sport: 'Routes', // each sports preset names it after its sport
+  conditions: 'Weather',
+  transport: 'Getting there',
+  places: 'Places',
+  stay: 'Accommodation',
 }
-const builtInStack = (id: string): { label: string; icon: FolderIcon } | undefined => STACK_DEFAULTS[id as StackId]
-export const stackLabel = (s: DockStack) => s.label ?? builtInStack(s.stack)?.label ?? 'Folder'
-export const stackIcon = (s: DockStack): FolderIcon => s.icon ?? builtInStack(s.stack)?.icon ?? NEW_FOLDER_ICON
+export const stackLabel = (s: DockStack) => s.label ?? STACK_DEFAULTS[s.stack as StackId] ?? 'Folder'
 export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
 /** A built-in preset's dock: what it holds, each tile in its category's folder, the folders in the categories' order
  *  (the hiking day and the base map always, the others when they hold something). names: a folder this preset names
- *  (or pictures) otherwise. */
-export function categoryDock(items: TileCapability[], names: Partial<Record<CategoryId, { label?: string; icon?: FolderIcon }>> = {}): DockLayout {
+ *  otherwise. */
+export function categoryDock(items: TileCapability[], names: Partial<Record<CategoryId, string>> = {}): DockLayout {
   return CATEGORIES.flatMap((c) => {
     const held = TILE_ORDER.filter((i) => CATEGORY[i] === c && items.includes(i))
-    return held.length || isFixed(c) ? [{ stack: c, ...names[c], items: held }] : []
+    return held.length || isFixed(c) ? [{ stack: c, ...(names[c] ? { label: names[c] } : {}), items: held }] : []
   })
 }
 
@@ -121,11 +105,11 @@ const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'tree
 const WINTER_DOCK = categoryDock([
   'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'clouds', 'fog', 'snow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
-], { hikes: { label: 'Snow trails' }, trails: { label: 'Terrain' } })
+], { hikes: 'Snow trails', trails: 'Terrain' })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
-const sportDock = (label: string, icon: GalleryIcon, items: TileCapability[]): DockLayout =>
-  categoryDock(['relief', ...TERRAIN, ...items], { sport: { label, icon }, trails: { label: 'Terrain' } })
+const sportDock = (label: string, items: TileCapability[]): DockLayout =>
+  categoryDock(['relief', ...TERRAIN, ...items], { sport: label, trails: 'Terrain' })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'clouds', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'clouds', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportPreset = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Preset => ({
@@ -134,11 +118,11 @@ const sportPreset = (id: string, name: string, icon: GalleryIcon, routes: Overla
 const SPORT_PRESETS: Preset[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
   sportPreset('cycling', 'Cycling', 'bike:blue', ['cycling'],
-    sportDock('Routes', 'bike:blue', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets'])),
+    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets'])),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in preset (TODO
   // C.3); a custom preset can still have them.
   sportPreset('xcski', 'Cross-country skiing', 'tree-pine:indigo', ['xcski'],
-    sportDock('Ski trails', 'tree-pine:indigo', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
 
 /** A preset's capabilities: what its dock holds, and the actions it allows */
@@ -242,10 +226,9 @@ const mapStack = (preset: Preset, stack: string, f: (s: DockStack) => DockStack)
 
 /** A new empty folder at the end */
 export function addFolder(preset: Preset): Preset {
-  return recompute(preset, [...preset.dock, { stack: `f-${randomId()}`, label: 'New folder', icon: NEW_FOLDER_ICON, items: [] }])
+  return recompute(preset, [...preset.dock, { stack: `f-${randomId()}`, label: 'New folder', items: [] }])
 }
 export const renameFolder = (preset: Preset, stack: string, label: string): Preset => ({ ...preset, dock: mapStack(preset, stack, (s) => ({ ...s, label: label.trim() })) })
-export const setFolderIcon = (preset: Preset, stack: string, icon: FolderIcon): Preset => ({ ...preset, dock: mapStack(preset, stack, (s) => ({ ...s, icon })) })
 export const validFolderName = (label: string) => { const t = label.trim(); return t.length > 0 && t.length <= NAME_MAX }
 
 /** The folder at `from` moved to `to` (indexes in the dock, clamped) */
@@ -310,7 +293,7 @@ export function cleanPreset(raw: unknown): Preset | null {
   const dock: DockLayout = []
   for (const s of r.dock as unknown[]) {
     if (!s || typeof s !== 'object') continue
-    const { stack, label, icon, items } = s as Partial<DockStack>
+    const { stack, label, items } = s as Partial<DockStack>
     if (typeof stack !== 'string' || seenStacks.has(stack) || !Array.isArray(items)) continue
     seenStacks.add(stack)
     const allowed = stack === 'base' ? ['relief'] : stack === 'day' ? [] : FOLDER_ITEMS
@@ -323,7 +306,6 @@ export function cleanPreset(raw: unknown): Preset | null {
     dock.push({
       stack,
       ...(typeof label === 'string' && label.trim() ? { label: label.trim().slice(0, NAME_MAX) } : {}),
-      ...(isFolderIcon(icon) ? { icon } : typeof icon === 'string' && OLD_ICONS[icon] ? { icon: OLD_ICONS[icon] } : {}),
       items: kept,
     })
   }
