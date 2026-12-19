@@ -8,6 +8,7 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const CENTRES: Overlay = { id: 'centres', label: 'Cross-country centres', minzoom: 0, opacity: 1 }
 
@@ -22,7 +23,7 @@ type Props = { id: string; name: string; trails: number; routes: number }
 export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: string) => void }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  map.addImage(IMAGE, centreImage(), { pixelRatio: 2 })
+  provideImage(map, IMAGE, centreImage, { pixelRatio: 2 })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',

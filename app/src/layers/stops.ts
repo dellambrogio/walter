@@ -12,6 +12,7 @@ import type { Overlay } from './overlays'
 import type { Glyph } from './places'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const STOPS: Overlay = { id: 'stops', label: 'ÖV stops', minzoom: 10, opacity: 1 }
 
@@ -141,7 +142,7 @@ export function addStops(ctx: LayerContext) {
   map.addSource(TILES, { type: 'raster', tiles: [wmts('ch.bav.haltestellen-oev', 'png')], tileSize: 256, bounds: SWISS_BOUNDS, attribution: ATTRIBUTION })
   addLayer(map, { id: TILES, type: 'raster', source: TILES, minzoom: 11, layout: HIDDEN })
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  for (const s of STOP_SYMBOLS) map.addImage(imageId(s), stopImage(s), { pixelRatio: 2 })
+  for (const s of STOP_SYMBOLS) provideImage(map, imageId(s), () => stopImage(s), { pixelRatio: 2 })
   for (const [id, major, minzoom] of [[LAYERS.major, true, 10], [LAYERS.minor, false, 12]] as const) {
     addLayer(map, {
       id,

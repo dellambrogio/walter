@@ -6,6 +6,8 @@
 import type { Layer } from '@deck.gl/core'
 import type { MapboxOverlay } from '@deck.gl/mapbox'
 import type * as maplibregl from 'maplibre-gl'
+import { alive } from './common'
+import { track } from '../ui/shared/activity'
 
 export type DeckKit = typeof import('./deckKit')
 
@@ -14,7 +16,8 @@ export type MakeLayers = (deck: DeckKit) => Layer[]
 
 let kit: DeckKit | null = null
 let loading: Promise<DeckKit> | null = null
-const loadKit = () => (loading ??= import('./deckKit').then((loaded) => (kit = loaded)))
+// in the indicator: a large download the first time (the sea of fog, lift cables, vehicles, the hover marker wait for it)
+const loadKit = () => (loading ??= track('Map layers', import('./deckKit')).then((loaded) => (kit = loaded)))
 
 /**
  * No polygon offset. deck.gl gives each layer one by default ([0, -100 × its index], against z-fighting) and leaves
@@ -99,7 +102,7 @@ function apply(map: maplibregl.Map, host: DeckHost) {
   }
 
   if (!combined.length) {
-    if (host.overlay && map.getStyle()) {
+    if (host.overlay && alive(map)) {
       map.removeControl(host.overlay)
       map.triggerRepaint()
     }

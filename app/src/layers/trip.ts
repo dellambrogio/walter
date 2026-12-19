@@ -12,7 +12,7 @@ import { TERRAIN } from '../basemap/basemaps'
 import type { TrailDetail } from '../data_providers/openstreetmap/api'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import type { BBox, LiftCollection, LiftFeature, TrailRoute } from '../data_providers/swisstopo/api'
-import { EMPTY, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
+import { EMPTY, ROUND, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
 import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
 import { loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
@@ -30,7 +30,8 @@ import {
   type VehicleInstance,
 } from './tripVehicles'
 import { buildVehicleMeshScene, type ElevationSample } from './vehicleMeshes'
-import { VEHICLE_PIXEL_RATIO, vehicleSprites } from './vehicleSprites'
+import { VEHICLE_PIXEL_RATIO, VEHICLE_SPRITES } from './vehicleSprites'
+import { provideImage } from './lazyImages'
 
 type Props = Partial<TrackProps>
 
@@ -151,8 +152,8 @@ export function addTrip(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY })
   map.addSource(VEHICLES, { type: 'geojson', data: EMPTY })
-  map.addImage(CABIN_IMAGE, cabinImage(), { pixelRatio: 2 })
-  for (const [id, img] of Object.entries(vehicleSprites())) map.addImage(id, img, { pixelRatio: VEHICLE_PIXEL_RATIO })
+  provideImage(map, CABIN_IMAGE, cabinImage, { pixelRatio: 2 })
+  for (const [id, draw] of Object.entries(VEHICLE_SPRITES)) provideImage(map, id, draw, { pixelRatio: VEHICLE_PIXEL_RATIO })
   const layers: maplibregl.AddLayerObject[] = [
     { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.9 } },
     { id: 'trip', type: 'line', source: SOURCE, filter: RAIL, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
@@ -282,7 +283,7 @@ function stop(anim: Animator) {
 function removeOverlay(map: maplibregl.Map, anim: Animator) {
   if (!anim.has3d) return
   anim.has3d = false
-  if (map.getStyle()) setDeckLayers(map, 'vehicles', null)
+  if (alive(map)) setDeckLayers(map, 'vehicles', null)
 }
 
 function clear2d(map: maplibregl.Map, anim: Animator) {
@@ -425,7 +426,7 @@ function sync(map: maplibregl.Map, anim: Animator) {
   anim.lastPush = anim.lastTs
   const tick = (now: number) => {
     anim.raf = 0
-    if (!map.getStyle() || !hasLegs(anim) || !canAnimate() || anim.moving) return
+    if (!alive(map) || !hasLegs(anim) || !canAnimate() || anim.moving) return
     const dt = (now - anim.lastTs) / 1000
     anim.lastTs = now
     const zoom = map.getZoom()

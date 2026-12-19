@@ -24,6 +24,10 @@ export const HIDDEN = { visibility: 'none' as const }
 export const show = (map: maplibregl.Map, id: string, visible: boolean) =>
   map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
 
+/** Whether the map is still there (not removed, nor its style lost with the WebGL context): what `map.getStyle()`
+ *  tells, without copying the whole style (every base map's layers: ~1.5 ms, on each frame of the trip's animation) */
+export const alive = (map: maplibregl.Map) => Boolean(map.style)
+
 export const setData = (map: maplibregl.Map, source: string, data: GeoJSON.GeoJSON) =>
   (map.getSource(source) as maplibregl.GeoJSONSource).setData(data)
 

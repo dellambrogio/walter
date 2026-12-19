@@ -9,6 +9,7 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 /** A white glyph in a 24×24 box: `fill` paths in white, `cut` paths in the place's colour, then `over` in white */
 export type Glyph = { fill: string[]; cut?: string[]; over?: string[] }
@@ -152,7 +153,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
   for (const place of PLACES) {
     const id = layerId(place.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-    map.addImage(id, placeImage(place), { pixelRatio: 2 })
+    provideImage(map, id, () => placeImage(place), { pixelRatio: 2 })
     addLayer(map, {
       id,
       type: 'symbol',

@@ -8,8 +8,12 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **About and Settings are under ☰ Walter**, at the left end of the search box: no more gear button top right.
   The results list now opens with the lens 🔍 at the other end of the search box; the ‹ in its place closes it.
-- **The spinning ring that says Walter is still loading is now beside the search box**, in a circle of its own,
-  instead of by the dock, and it shows while the map first loads too. Tap it to see what it is waiting for.
+- **The spinning ring that says Walter is still loading is now red and beside the search box**, in a circle of its
+  own, instead of by the dock. It shows from the moment the page opens, while the map first loads, while another
+  base map, 3D terrain or the panorama fills in, and the first time the sea of fog, lift cables or vehicles load.
+  Tap it to see what it is waiting for.
+- **Walter starts faster**: the map's own icons (stage numbers, stops, places, weather symbols, vehicles…) are drawn
+  the first time they show instead of all at startup, about 2 seconds less before the map moves smoothly.
 
 ## 0.7.13 (19 Dec 2026)
 

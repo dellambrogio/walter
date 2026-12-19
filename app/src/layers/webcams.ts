@@ -9,6 +9,7 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const WEBCAMS: Overlay = { id: 'webcams', label: 'Webcams', minzoom: 0, opacity: 1 }
 
@@ -80,8 +81,8 @@ export function hasPicture(w: Webcam): boolean {
 export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webcam) => void }) {
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  map.addImage(IMAGE, cameraImage(), { pixelRatio: 2 })
-  map.addImage(LINK_IMAGE, linkCameraImage(), { pixelRatio: 2 })
+  provideImage(map, IMAGE, cameraImage, { pixelRatio: 2 })
+  provideImage(map, LINK_IMAGE, linkCameraImage, { pixelRatio: 2 })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',

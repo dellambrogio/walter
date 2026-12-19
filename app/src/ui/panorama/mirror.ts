@@ -7,6 +7,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { baseLayersOf, baseVisibility, isBaseLayer } from '../../basemap/baseLayers'
+import { drawImage } from '../../layers/lazyImages'
 
 const THROTTLE_MS = 400
 /** The panorama's base map: the aerial photos, the clearest at eye level */
@@ -39,6 +40,7 @@ export function panoramaStyle(main: maplibregl.Map, sky: maplibregl.SkySpecifica
 /** Copies an image of the main map's into the panorama's, when the panorama's needs it */
 function copyImage(main: maplibregl.Map, panorama: maplibregl.Map, id: string) {
   if (panorama.hasImage(id)) return
+  drawImage(main, id) // the main map draws its icons when first needed: maybe not yet
   const image = main.getImage(id)
   if (!image) return
   const { data, pixelRatio, sdf, stretchX, stretchY, content, textFitWidth, textFitHeight } = image

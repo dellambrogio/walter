@@ -8,6 +8,7 @@ import type { LonLat } from '../data_providers/swisstopo/types'
 import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
 import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from './tripVehicles'
 import { buildVehicleMeshScene } from './vehicleMeshes'
+import { alive } from './common'
 
 const SOURCE = 'preview-marker'
 const DISC = 'preview-marker-disc'
@@ -65,7 +66,7 @@ export function setPreviewMarker(map: maplibregl.Map, marker: { at: LonLat; icon
 }
 
 export function removePreviewMarker(map: maplibregl.Map): void {
-  if (!map.getStyle()) return
+  if (!alive(map)) return
   setDeckLayers(map, SLOT, null)
   for (const id of [ICON, DISC]) if (map.getLayer(id)) map.removeLayer(id)
   if (map.getSource(SOURCE)) map.removeSource(SOURCE)
@@ -99,7 +100,7 @@ export const has3dVehicle = (mode: string | null): boolean => {
 export function setPreviewVehicle(map: maplibregl.Map, vehicle: { at: LonLat; bearing: number; mode: string } | null): void {
   const kind = vehicle ? vehicleKind(vehicle.mode) : null
   const part = kind ? PARTS[kind] : undefined
-  if (!vehicle || !kind || !part || !map.getStyle()) return void (map.getStyle() && setDeckLayers(map, SLOT, null))
+  if (!vehicle || !kind || !part || !alive(map)) return void (alive(map) && setDeckLayers(map, SLOT, null))
   const [lon, lat] = vehicle.at
   const scale = vehicleWorldScale(kind, map.getZoom(), lat) * BIGGER
   const cosLat = Math.cos((lat * Math.PI) / 180)

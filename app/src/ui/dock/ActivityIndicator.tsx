@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { summary, useActivities } from '../shared/activity'
 
 const SHOW_AFTER_MS = 400 // quick work (a cached file, a short request) doesn't make it blink
+const BOOT = 'boot-activity' // index.html's circle, shown while the app's code loads
+const removeBoot = () => document.getElementById(BOOT)?.remove()
 
 /**
  * A small spinning ring in a circle of its own beside the search box while the app waits for its own downloads or workers (not the map's
@@ -10,7 +12,8 @@ const SHOW_AFTER_MS = 400 // quick work (a cached file, a short request) doesn't
 export function ActivityIndicator() {
   const names = useActivities()
   const busy = names.length > 0
-  const [shown, setShown] = useState(false)
+  // straight after index.html's circle, without the delay: it takes over from it
+  const [shown, setShown] = useState(() => document.getElementById(BOOT) !== null)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -23,6 +26,15 @@ export function ActivityIndicator() {
       setOpen(false)
     }
   }, [busy])
+
+  // index.html's circle goes once this one shows, or the app has nothing to wait for
+  useEffect(() => {
+    if (busy && shown) removeBoot()
+  }, [busy, shown])
+  useEffect(() => {
+    const timer = window.setTimeout(removeBoot, 1000)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!open) return

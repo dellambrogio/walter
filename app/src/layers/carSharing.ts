@@ -9,6 +9,7 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const CAR_SHARING: Overlay = { id: 'carsharing', label: 'Car sharing', minzoom: 0, opacity: 1 }
 
@@ -25,7 +26,7 @@ const RENT_TO = 18
 export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () => string }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  map.addImage(CAR_IMAGE, carImage(), { pixelRatio: 2 })
+  provideImage(map, CAR_IMAGE, carImage, { pixelRatio: 2 })
   addLayer(map, {
     id: DOTS,
     type: 'circle',

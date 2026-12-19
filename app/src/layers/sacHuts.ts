@@ -7,6 +7,7 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const SAC_HUTS: Overlay = { id: 'huts', label: 'SAC huts', minzoom: 0, opacity: 1 }
 
@@ -19,7 +20,7 @@ const ATTRIBUTION = '© OpenStreetMap contributors'
 export function addSacHuts(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  map.addImage(IMAGE, hutImage(), { pixelRatio: 2 })
+  provideImage(map, IMAGE, hutImage, { pixelRatio: 2 })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',

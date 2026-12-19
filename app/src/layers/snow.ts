@@ -11,6 +11,7 @@ import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { SWISS_BOUNDS } from '../basemap/basemaps'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const SNOW: Overlay = { id: 'snow', label: 'Snow depth', minzoom: 0, opacity: 1 }
 
@@ -43,7 +44,7 @@ const image = (i: number) => `snow-${i}`
 
 export function addSnow(ctx: LayerContext) {
   const { map } = ctx
-  SNOW_CLASSES.forEach(([, color], i) => map.addImage(image(i), dotImage(color, i === 0 ? 4 : 10), { pixelRatio: 2 }))
+  SNOW_CLASSES.forEach(([, color], i) => provideImage(map, image(i), () => dotImage(color, i === 0 ? 4 : 10), { pixelRatio: 2 }))
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   map.addSource(RASTER, { type: 'image', url: blankImage(), coordinates: SWISS_CORNERS })
   addLayer(map, { id: RASTER, type: 'raster', source: RASTER, layout: HIDDEN, paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } })

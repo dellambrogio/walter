@@ -9,6 +9,7 @@ import type { WindGrid } from '../data_providers/meteoswiss/types'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
+import { provideImage } from './lazyImages'
 
 export const WIND: Overlay = { id: 'wind', label: 'Wind', minzoom: 0, opacity: 1 }
 
@@ -54,7 +55,7 @@ export function addWind(ctx: LayerContext) {
   const { map } = ctx
   const state: State = { grid: null, visible: false }
   states.set(map, state)
-  map.addImage(ARROW, arrowImage(), { pixelRatio: 2 })
+  provideImage(map, ARROW, arrowImage, { pixelRatio: 2 })
   map.addSource(RASTER, { type: 'image', url: blankImage(), coordinates: [[0, 1], [1, 1], [1, 0], [0, 0]] })
   addLayer(map, { id: RASTER, type: 'raster', source: RASTER, layout: HIDDEN, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 9, 1, 13, 0.6], 'raster-fade-duration': 0 } })
   map.addSource(ARROWS, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })

@@ -15,6 +15,7 @@ import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../..
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/activity'
+import { trackUntilIdle } from './untilIdle'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
@@ -204,10 +205,8 @@ export function MapView(props: Props) {
     })
     mapRef.current = map
     // The first view in the indicator too, base map and relief, until the map has drawn it all once (later tiles,
-    // panning and zooming, aren't counted); a map closed before that settles it
-    let firstViewDone = () => {}
-    track('Map', new Promise<void>((resolve) => { firstViewDone = resolve }))
-    map.once('idle', () => firstViewDone())
+    // panning and zooming, aren't counted; another base map and 3D are, below)
+    trackUntilIdle(map, 'Map')
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
 
     map.on('load', async () => {
@@ -308,16 +307,19 @@ export function MapView(props: Props) {
 
     return () => {
       gone = true
-      firstViewDone()
       map.remove()
     }
   }, [])
 
   // Base map and overlays: one vector map shows (light, or winter), or a raster one over the light map, hidden but for
   // its labels with aerial
+  const shownBase = useRef<string | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
+    // Another base map: in the indicator until it's in (the first is the map's first view)
+    if (shownBase.current !== null && shownBase.current !== layers.base) trackUntilIdle(map, 'Map')
+    shownBase.current = layers.base
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     showTileOverlays(map, layers.overlays)
@@ -350,6 +352,7 @@ export function MapView(props: Props) {
     if (layers.terrain) {
       map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
+      trackUntilIdle(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
     } else {
       map.setTerrain(null)
       if (map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 600 })

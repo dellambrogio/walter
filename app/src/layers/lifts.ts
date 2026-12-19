@@ -6,7 +6,7 @@ import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { LiftCollection, LiftFeature, LiftKind, LiftProperties } from '../data_providers/swisstopo/api'
 import { TERRAIN } from '../basemap/basemaps'
-import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, type LayerContext } from './common'
+import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
@@ -93,7 +93,7 @@ export function showLifts(map: maplibregl.Map, visible: boolean, terrain: boolea
   if (!visible || !terrain || !lifts) return
   setDeckLayers(map, 'lifts', (deck) => liftLayers3d(deck, lifts, TERRAIN.exaggeration))
   return () => {
-    if (map.getStyle()) setDeckLayers(map, 'lifts', null)
+    if (alive(map)) setDeckLayers(map, 'lifts', null)
   }
 }
 const KIND: Record<LiftKind, string> = { cable_car: 'Cable car', gondola: 'Gondola', chairlift: 'Chairlift', lift: 'Lift' }

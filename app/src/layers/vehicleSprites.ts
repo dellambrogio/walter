@@ -531,26 +531,24 @@ function skier(facingLeft: boolean, step: 0 | 1): ImageData {
   })
 }
 
-/** All vehicle sprites keyed by their MapLibre image id */
-export function vehicleSprites(): Record<VehicleIcon, ImageData> {
-  return {
-    'vehicle-train-head': trainHead(),
-    'vehicle-train-car': trainCar(),
-    'vehicle-tram-head': tramHead(),
-    'vehicle-tram-car': tramCar(),
-    'vehicle-bus': bus(),
-    'vehicle-cable-car': cableCar(),
-    'vehicle-gondola': gondola(),
-    'vehicle-chairlift': chairlift(),
-    'vehicle-funicular': funicular(),
-    'vehicle-boat': boat(),
-    'vehicle-hiker-r0': hiker(false, 0),
-    'vehicle-hiker-r1': hiker(false, 1),
-    'vehicle-hiker-l0': hiker(true, 0),
-    'vehicle-hiker-l1': hiker(true, 1),
-    'vehicle-skier-r0': skier(false, 0),
-    'vehicle-skier-r1': skier(false, 1),
-    'vehicle-skier-l0': skier(true, 0),
-    'vehicle-skier-l1': skier(true, 1),
-  }
+/** Each vehicle's sprite by its MapLibre image id, drawn when first needed (layers/lazyImages.ts) */
+export const VEHICLE_SPRITES: Record<VehicleIcon, () => ImageData> = {
+  'vehicle-train-head': () => trainHead(),
+  'vehicle-train-car': () => trainCar(),
+  'vehicle-tram-head': () => tramHead(),
+  'vehicle-tram-car': () => tramCar(),
+  'vehicle-bus': () => bus(),
+  'vehicle-cable-car': () => cableCar(),
+  'vehicle-gondola': () => gondola(),
+  'vehicle-chairlift': () => chairlift(),
+  'vehicle-funicular': () => funicular(),
+  'vehicle-boat': () => boat(),
+  'vehicle-hiker-r0': () => hiker(false, 0),
+  'vehicle-hiker-r1': () => hiker(false, 1),
+  'vehicle-hiker-l0': () => hiker(true, 0),
+  'vehicle-hiker-l1': () => hiker(true, 1),
+  'vehicle-skier-r0': () => skier(false, 0),
+  'vehicle-skier-r1': () => skier(false, 1),
+  'vehicle-skier-l0': () => skier(true, 0),
+  'vehicle-skier-l1': () => skier(true, 1),
 }

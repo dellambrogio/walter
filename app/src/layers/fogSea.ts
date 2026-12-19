@@ -6,6 +6,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
 import { setDeckLayers, type DeckKit } from './deckShared'
+import { alive } from './common'
 
 /**
  * A surface: its vertices (lon and lat from origin, the grid's centre, and height in m × exaggeration), each one's
@@ -185,6 +186,6 @@ export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | n
     ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
   ])
   return () => {
-    if (map.getStyle()) setDeckLayers(map, 'fog', null)
+    if (alive(map)) setDeckLayers(map, 'fog', null)
   }
 }

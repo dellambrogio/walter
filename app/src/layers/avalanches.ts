@@ -4,7 +4,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, LEVEL_NAMES, type DangerLevel } from '../data_providers/slf/api'
-import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
+import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
@@ -48,7 +48,7 @@ export function showAvalanches(map: maplibregl.Map, visible: boolean) {
   loaded = true
   fetchAvalanches()
     .then((data) => {
-      if (map.getStyle()) setData(map, SOURCE, data)
+      if (alive(map)) setData(map, SOURCE, data)
     })
     .catch(() => {
       loaded = false // try again next time the layer is turned on
