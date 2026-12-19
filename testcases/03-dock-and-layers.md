@@ -84,7 +84,7 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 2. Click the lens 🔍 at the right end of the search box, then again.
 3. Switch to a winter preset with trails (13) and open ☰ Walter again.
 
-**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with Settings and About Walter,
+**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About Walter, then Settings,
 each closing it (Escape and a click outside too); Settings opens (06), About shows the developers, the data
 providers and the credits of the layers on now. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the

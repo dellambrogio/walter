@@ -1,4 +1,4 @@
-// The app menu: ☰ Walter at the left end of the search bar, opening Settings and About. The lens at the bar's other
+// The app menu: ☰ Walter at the left end of the search bar, opening About and Settings. The lens at the bar's other
 // end shows and hides the results (FilterPanel, TrailFilterPanel).
 
 import { useEffect, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ export function AppMenu({ onSettings, onAbout }: Props) {
   }
   return (
     <div className="app-menu" ref={ref}>
-      <button className="app-menu-button" aria-label="Walter: Settings and About" title="Settings and About" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="app-menu-button" aria-label="Walter: About and Settings" title="About and Settings" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
@@ -38,8 +38,8 @@ export function AppMenu({ onSettings, onAbout }: Props) {
       </button>
       {open && (
         <div className="app-menu-pop" role="menu" aria-label="Menu">
-          <button role="menuitem" onClick={pick(onSettings)}>Settings</button>
           <button role="menuitem" onClick={pick(onAbout)}>About Walter</button>
+          <button role="menuitem" onClick={pick(onSettings)}>Settings</button>
         </div>
       )}
     </div>

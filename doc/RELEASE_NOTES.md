@@ -6,7 +6,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Settings and About are under ☰ Walter**, at the left end of the search box: no more gear button top right.
+- **About and Settings are under ☰ Walter**, at the left end of the search box: no more gear button top right.
   The results list now opens with the lens 🔍 at the other end of the search box; the ‹ in its place closes it.
 
 ## 0.7.13 (19 Dec 2026)
