@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.7.13 (19 Dec 2026)
 
 - **A tidier dock:** the hiking day; **Weather** (one icon for weather, clouds, fog and the rest of the preset's
   weather layers), **Webcams** and **Shadow**; then two tools: **My Hikes**, the list of your saved hikes (open one,
