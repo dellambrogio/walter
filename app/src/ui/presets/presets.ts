@@ -22,7 +22,6 @@ export const OVERLAY_CAPABILITIES = [
 ] as const
 export const ACTION_CAPABILITIES = [
   'draw', // Draw new hike, in the My Hikes stack
-  'look-at', // Look at: the view from a point, with the peaks' names, in the app menu (a tool, not a layer)
   'copy', // Clone to My Hikes, in the stage panel's toolbar
   'photos', // the selected stage's photos
 ] as const
@@ -39,7 +38,7 @@ export type StackId = CategoryId
 export const FIXED_STACKS = ['day', 'base'] as const
 
 /** The actions with a switch of their own in the editor, not a tile in the dock */
-export const SWITCH_ACTIONS = ['look-at', 'copy', 'photos'] as const satisfies readonly Capability[]
+export const SWITCH_ACTIONS = ['copy', 'photos'] as const satisfies readonly Capability[]
 export type SwitchAction = (typeof SWITCH_ACTIONS)[number]
 /** What can be a tile in the dock: everything but the switches */
 export type TileCapability = Exclude<Capability, SwitchAction>
@@ -133,9 +132,9 @@ function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
 // Hiking and Winter hiking keep the ids summer and winter they had before the other sports: links and what this
 // browser kept (layers, the preset in use) still find them
 export const BUILT_IN: Preset[] = [
-  { id: 'summer', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['look-at', 'copy', 'photos']) },
+  { id: 'summer', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']) },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
-  { id: 'winter', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['look-at', 'photos']), baseMap: 'winter' },
+  { id: 'winter', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter' },
   ...SPORT_PRESETS,
 ]
 export const DEFAULT_PRESET = BUILT_IN[0]
@@ -180,7 +179,7 @@ export function savePreset(preset: Preset): void {
 // Editing a custom preset. Each edit returns a new preset, its capabilities worked out again from its folders (and the
 // action switches), so the dock and the capabilities never disagree.
 
-/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike, Look at */
+/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike */
 export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => c !== 'relief' && !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
 
 const recompute = (preset: Preset, dock: DockLayout, actions = SWITCH_ACTIONS.filter((a) => isOn(preset, a))): Preset => ({

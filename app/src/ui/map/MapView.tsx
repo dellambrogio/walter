@@ -104,7 +104,7 @@ type Props = {
   myHikes: MyHikeCollection | null // My Hikes, the saved ones, for the 'my-hikes' overlay
   // Drawing a hike: clicks add waypoints instead of selecting stages
   drawing: boolean
-  busy: boolean // the map is taken by a tool (Look at, or drawing): clicks on the layers do nothing
+  busy: boolean // the map is taken by a tool (the Panorama's pick, or drawing): clicks on the layers do nothing
   editingId: number | null // the hike open in the My Hikes panel: drawn as the draft, not in the overlay
   waypoints: LonLat[]
   draftLine: TrailRoute['geometry'] | null // the open hike's line, looked at or drawn

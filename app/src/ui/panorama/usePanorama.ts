@@ -81,7 +81,7 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
       '<span class="lookat-marker from"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.6" fill="#fff"/><path d="M12 10v6m0 0-3 5m3-5 3 5M8 12.5l4-2 4 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
     const m = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(map)
     marker.current = { m, path: el.querySelector('path')! }
-    // The person can be dragged elsewhere (our own drag, from pointer events as Look at's markers: the same for a
+    // The person can be dragged elsewhere (our own drag, from pointer events: the same for a
     // mouse and a finger, and the map doesn't pan under it); the panorama moves there when it's dropped
     const person = el.querySelector<HTMLElement>('.lookat-marker')!
     person.title = 'Where the panorama looks from: drag to move'

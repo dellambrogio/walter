@@ -7,7 +7,7 @@ import { type MapLayerMouseEvent, type MapGeoJSONFeature } from 'maplibre-gl'
 export type LayerContext = {
   map: maplibregl.Map
   popup: maplibregl.Popup
-  busy: () => boolean // the map is taken by a tool (drawing a hike, Look at): clicks and hovers leave the layers be
+  busy: () => boolean // the map is taken by a tool (drawing a hike, picking the Panorama's point): clicks and hovers leave the layers be
 }
 
 /** A phone's sheet at half lowers to its card on a tap on the map (ui/shared/useSheet.ts): that tap does only that,

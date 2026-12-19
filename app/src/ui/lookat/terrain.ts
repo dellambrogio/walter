@@ -1,4 +1,4 @@
-// The terrain's heights for Look at, read from the same Terrarium tiles as the map's 3D (TERRAIN.tiles, so mostly
+// The terrain's heights for the Panorama's peaks (and the shadows), read from the same Terrarium tiles as the map's 3D (TERRAIN.tiles, so mostly
 // from the browser's cache): each tile decoded once into a Float32Array of 256 × 256 heights. Works in the page
 // and in a Web Worker (fetch, createImageBitmap, OffscreenCanvas).
 

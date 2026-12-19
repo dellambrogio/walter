@@ -1,4 +1,4 @@
-// Look at's peak labels on screen, without overlaps (spec R11): each label stands on a thin line above its summit;
+// The Panorama's peak labels on screen, without overlaps (spec R11): each label stands on a thin line above its summit;
 // where it would cover one already placed, it tries a longer line (higher up), and is left out when none fits.
 // Placed in order of priority: the target's peak first, then the higher, then the nearer. Pure; O(n·k) for n
 // labels and k placed near each, fine for the few hundred in a view.

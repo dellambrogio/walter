@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Preset } from '../presets/presets'
-import { CalendarIcon, EyeIcon, MyHikesIcon, PanoramaIcon } from './icons'
+import { CalendarIcon, MyHikesIcon, PanoramaIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
+import { LayerRow } from './LayersDrawer'
+import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
 import { useLightPlay } from './useLightPlay'
@@ -18,11 +20,12 @@ type Props = {
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
   onLightTime: (minutes: number | null) => void
   lightRendered?: () => Promise<void> // resolves once the map has drawn the light's hour just picked (Play waits for it)
+  overlays: string[] // the overlays on
+  onOverlay: (id: string) => void // switches one on or off
+  shadow: boolean // the map lit as at the hour picked
+  onShadow: (on: boolean) => void
   myHikesOn: boolean // the My Hikes list open, or a hike of it (drawn or looked at)
   onMyHikes?: () => void // opens or closes the My Hikes list; no tool without it
-  looking: boolean // Look at is in use
-  onLookAt?: () => void // starts or leaves Look at; no tool without it
-  lookAtOff?: boolean // Look at there but not usable in this mode (Edit, Preview)
   panoramaOpen?: boolean // the Panorama is open
   onPanorama?: () => void // opens or closes the Panorama; no tool without it
   panoramaOff?: boolean // the Panorama there but not usable in this mode (Edit, Preview)
@@ -31,24 +34,28 @@ type Props = {
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 /**
- * The dock, centred at the bottom: the hiking day (its calendar and the day's light), then the tools: My Hikes (the
- * list of your hikes, New hike), Look at and Panorama, each in a preset that has it. The layers are in the Layers
- * drawer on the right (MapDrawers), the presets in the switch bottom left, Settings and About top right (AppMenu).
+ * The dock, centred at the bottom: the hiking day (its calendar and the day's light); the layers that matter most, at
+ * hand: the Weather folder (the preset's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
+ * then the tools: My Hikes (the list of your hikes, New hike) and Panorama (the view from a point). Each in a preset that has it.
+ * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
+ * and About top right (AppMenu).
  */
-export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, myHikesOn, onMyHikes, looking, onLookAt, lookAtOff, panoramaOpen, onPanorama, panoramaOff }: Props) {
-  const [open, setOpen] = useState(false) // the hiking day's popover
+export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes, panoramaOpen, onPanorama, panoramaOff }: Props) {
+  const [pop, setPop] = useState<'day' | 'weather' | null>(null) // the popover open: the hiking day's or the Weather folder's
+  const open = pop === 'day'
+  const setOpen = (on: boolean) => setPop(on ? 'day' : null)
   // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
   const lightPlay = useLightPlay({ day: wxDay || todayIso(), value: lightTime, onChange: onLightTime, rendered: lightRendered })
   const playLight = { ...lightPlay, start: () => { lightPlay.start(); setOpen(false) } }
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => ref.current?.contains(e.target as Node) || setOpen(false)
+    if (!pop) return
+    const onDown = (e: PointerEvent) => ref.current?.contains(e.target as Node) || setPop(null)
     // Capture phase, so Escape closes the popover and not the whole stage panel
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      setOpen(false)
+      setPop(null)
       e.stopImmediatePropagation()
     }
     document.addEventListener('pointerdown', onDown)
@@ -57,16 +64,23 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
       document.removeEventListener('pointerdown', onDown)
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [open])
+  }, [pop])
 
   const dayFolder: DockStack = preset.dock.find((s) => s.stack === 'day') ?? { stack: 'day', items: [] }
   const dayLabel = stackLabel(dayFolder)
   const at = lightTime === null ? '' : `, ${hhmm(lightTime)}`
   const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}${at}` : lightTime === null ? 'Choose the hiking day' : `Choose the hiking day (light at ${hhmm(lightTime)})`
-  const tools = !!(onMyHikes || onLookAt || onPanorama)
+  const tools = !!(onMyHikes || onPanorama)
+  // the Weather folder: the preset's own (its name, its layers), webcams aside (an icon of their own)
+  const weatherFolder = preset.dock.find((s) => s.stack === 'conditions')
+  const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
+  const weatherLabel = weatherFolder ? stackLabel(weatherFolder) : 'Weather'
+  const weatherOn = weatherItems.some((c) => overlays.includes(c))
+  const webcams = preset.dock.some((s) => s.items.includes('webcams'))
+  const webcamsOn = overlays.includes('webcams')
 
   return (
-    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Hiking day and tools">
+    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Hiking day, layers and tools">
       <div className="dock-stack">
         <DockItem label={dayName} on={!!wxDay} expanded={open} onClick={() => setOpen(!open)}>
           <CalendarIcon day={wxDay} time={lightTime} />
@@ -80,20 +94,45 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
           </Popover>
         )}
       </div>
+      {weatherItems.length > 0 && (
+        <div className="dock-stack">
+          <DockItem label={weatherLabel} on={weatherOn} expanded={pop === 'weather'} onClick={() => setPop(pop === 'weather' ? null : 'weather')}>
+            <SunIcon />
+          </DockItem>
+          {pop === 'weather' && (
+            <Popover title={weatherLabel}>
+              <div className="dock-layers">
+                {weatherItems.map((c) => {
+                  const tile = itemTile(c)
+                  return (
+                    <LayerRow key={c} label={tile.label} on={overlays.includes(c)} onClick={() => onOverlay(c)}>
+                      {tile.icon}
+                    </LayerRow>
+                  )
+                })}
+              </div>
+            </Popover>
+          )}
+        </div>
+      )}
+      {webcams && (
+        <DockItem label="Webcams" on={webcamsOn} pressed={webcamsOn} onClick={() => { setPop(null); onOverlay('webcams') }}>
+          <WebcamIcon />
+        </DockItem>
+      )}
+      {/* Shadow: the light of the hour picked under the calendar (12:00 when none is); off, the plain map */}
+      <DockItem label="Shadow" on={shadow} pressed={shadow} onClick={() => { setPop(null); onShadow(!shadow) }}>
+        <ShadowIcon />
+      </DockItem>
       {tools && <span className="dock-separator" aria-hidden="true" />}
-      {/* The tools: a dot under one in use, a click leaves them; greyed out where they can't be used */}
+      {/* The tools: a dot under one in use, a click leaves it; greyed out where it can't be used */}
       {onMyHikes && (
-        <DockItem label="My Hikes" on dot={myHikesOn} pressed={myHikesOn} onClick={() => { setOpen(false); onMyHikes() }}>
+        <DockItem label="My Hikes" on dot={myHikesOn} pressed={myHikesOn} onClick={() => { setPop(null); onMyHikes() }}>
           <MyHikesIcon />
         </DockItem>
       )}
-      {onLookAt && (
-        <DockItem label={looking ? 'Stop looking' : 'Look at'} on dot={looking} pressed={looking} disabled={lookAtOff} onClick={() => { setOpen(false); onLookAt() }}>
-          <EyeIcon />
-        </DockItem>
-      )}
       {onPanorama && (
-        <DockItem label={panoramaOpen ? 'Close panorama' : 'Panorama'} on dot={!!panoramaOpen} pressed={!!panoramaOpen} disabled={panoramaOff} onClick={() => { setOpen(false); onPanorama() }}>
+        <DockItem label={panoramaOpen ? 'Close panorama' : 'Panorama'} on dot={!!panoramaOpen} pressed={!!panoramaOpen} disabled={panoramaOff} onClick={() => { setPop(null); onPanorama() }}>
           <PanoramaIcon />
         </DockItem>
       )}

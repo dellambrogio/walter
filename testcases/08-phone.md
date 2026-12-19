@@ -5,10 +5,11 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 ### PH-01 Layout
 1. Open the site.
 
-**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); the dock
-spans the width, its icons (calendar, My Hikes, Look at, Panorama) in the middle; the gear right of the search box; the Layers and Legend tabs on the right edge; one row above the dock: the preset switch on the left, the compass and 3D
-side by side on the right (with a stage open, the mini dock between them and only 3D on the right); no scale bar on the map (it's in the
-legend); the page never
+**Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
+bottom: the preset switch on the left, the dock in the middle (calendar, Weather, Webcams, Shadow, My Hikes,
+Panorama), 3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
+turns it back); the gear right of the search box; the Layers and Legend tabs on the right edge (with a stage open, the
+mini dock just above the dock, the preset switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
@@ -48,8 +49,8 @@ tap on an empty spot of the map closed the stage instead of lowering it to its c
 
 **Expected:** the card opens the details to half the screen, the grip to the full height (just below the top),
 then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
-The details scroll inside the sheet, the grip and × stay at its top. The preset switch, the mini dock, the
-compass and 3D stay in their row under the sheet. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
+The details scroll inside the sheet, the grip and × stay at its top. The mini dock stays under the sheet, the
+preset switch and 3D in the bottom row with the dock. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
 stage (trail, centre, hike) opens as its card. The layer dock and the mini dock stay in view at any height; the ×
 closes the stage, the sheet with it. With reduced motion the heights change without sliding.
 
@@ -68,12 +69,12 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the hiking day, My Hikes, Look at, Panorama; no My Hikes in Cross-country skiing) are at
-least 44 px wide, in the middle of the dock. Layers slides in from the right, most of the screen wide, scrolling if
+**Expected:** the dock's icons (the hiking day, Weather, Webcams, Shadow, My Hikes, Panorama; no My Hikes in
+Cross-country skiing) all the same size, about 30 px at 390 px wide, smaller on a narrower screen, never under the
+preset switch or 3D; Weather's popover centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
 following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; the preset
-switch, the compass and 3D are 44 px round, side by side in one row above the dock (with a stage open, the mini dock
-between them, nothing overlapping).
+switch and 3D are 44 px round, in the dock's row (with a stage open too: the mini dock above, nothing overlapping).
 
 ### PH-08 Share sheet
 1. In a stage, tap the share icon; in a saved hike, tap **Share**.
@@ -92,7 +93,7 @@ it to remove it (Remove in its menu)."; the point follows the finger and the map
 point opens its small menu (its name, **Remove point**), not removing it at once, and Remove point removes it;
 working on the map puts the keyboard away.
 
-### PH-10 Look at a hike
+### PH-10 Open a hike
 1. Save the hike, or open one from the list.
 
 **Expected:** the hike's summary card (name, km · time · ascent), its mini dock (pencil, Preview, export, share,
@@ -166,9 +167,10 @@ more); the hiking day is scrolled into view and highlighted.
 2. Save it; then switch the preset to Winter hiking and back to Hiking.
 3. Open a stage (e.g. `#stage=2.12`).
 
-**Expected:** at every step the bar between the preset switch and the 2D/3D button (Edit's tools, then the hike's or
-the stage's mini dock) stays between them, centred, never under 2D/3D; there's no compass while the hike or the stage
-is open. On a 360 px screen Edit's tools get a little narrower rather than reach 2D/3D (regression: the edit bar ran
+**Expected:** at every step the bar (Edit's tools, then the hike's or the stage's mini dock) stays centred, never
+under the preset switch or 2D/3D: Edit's bar between them, in their row; with the hike or the stage open the preset
+switch and 2D/3D stay at the bottom, in the dock's row, the mini dock just above; there's no compass while the hike or
+the stage is open. On a 360 px screen Edit's tools get a little narrower rather than reach 2D/3D (regression: the edit bar ran
 under 2D/3D).
 
 ### PH-22 A dialog can always be closed (regression)

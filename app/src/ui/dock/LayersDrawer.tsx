@@ -77,7 +77,7 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
 }
 
 /** One layer: its icon, its name and a switch, the whole row clickable */
-function LayerRow({ label, on, onClick, line, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; children: ReactNode }) {
+export function LayerRow({ label, on, onClick, line, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; children: ReactNode }) {
   return (
     <button type="button" role="switch" aria-checked={on} className="layer-row" onClick={onClick}>
       <span className={`layer-row-icon${line ? ' line' : ''}`} aria-hidden="true">{children}</span>

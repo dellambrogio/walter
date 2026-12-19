@@ -6,9 +6,13 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **A tidier dock:** it keeps the hiking day and three tools: **My Hikes**, the list of your saved hikes (open one,
-  or start a **New hike**), **Look at** and **Panorama**. Settings and About moved to a gear button top right; your
+- **A tidier dock:** the hiking day; **Weather** (one icon for weather, clouds, fog and the rest of the preset's
+  weather layers), **Webcams** and **Shadow**; then two tools: **My Hikes**, the list of your saved hikes (open one,
+  or start a **New hike**), and **Panorama**. On a phone the dock shares the bottom row with the preset
+  switch and 3D; the compass shows only once you've turned the map. Settings and About moved to a gear button top right; your
   presets are edited from **Edit presets…** at the end of the preset switch, bottom left.
+- **Look at is gone: the Panorama does it all.** Pick a point and look round, the peaks named, with your map
+  kept beside it.
 - **The panorama shows the aerial photos alone:** no base maps to pick and no Layers switch under the view any
   more; trails, stops and webcams stay on the main map, the light of the hour still shows.
 - **The layers have their own drawer:** a **Layers** tab on the right, above the Legend, opens every layer by name

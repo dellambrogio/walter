@@ -32,10 +32,10 @@ swissALTI3D (`data/export/swissalti.py`: lowest and highest point, a line's asce
 full (its line or pieces, profile, website, the nearest station), loaded when its panel opens; each line in
 `sports/` carries the id of the trail a click on it opens (the shortest it's in).
 
-**Peaks** for Look at's labels, the same way (`data/export/osm_peaks.py`): every `natural=peak` with a name and
+**Peaks** for the Panorama's labels, the same way (`data/export/osm_peaks.py`): every `natural=peak` with a name and
 a height in Switzerland and a band around it (longitude 5.0–11.6, latitude 45.2–48.2: Mont Blanc, Aosta, the
 Grisons' and Tyrol's Alps, the Black Forest), a peak mapped twice once. They come as `peaks.json`, compact rows
-`[lon, lat, height_m, name]` highest first (~24,000 peaks, ~400 kB compressed), loaded when Look at is first used.
+`[lon, lat, height_m, name]` highest first (~24,000 peaks, ~400 kB compressed), loaded when the Panorama is first used.
 
 ## Types (`types.ts`)
 

@@ -107,15 +107,10 @@ export function ShadowIcon() {
 }
 
 export function SunIcon() {
+  // a plain sky, no gradient: a gradient's url(#id) fill drew nothing in some views of the page
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="dock-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3aa0ef" />
-          <stop offset="1" stopColor="#1f6fc9" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill="url(#dock-sky)" />
+      <rect width="32" height="32" rx="8" fill="#2b88dc" />
       <circle cx="13" cy="13" r="5" fill="#ffcc33" />
       <path d="M11 24h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 11 24z" fill="#fff" />
     </svg>
@@ -253,7 +248,6 @@ export function DrawIcon() {
     </Icon>
   )
 }
-/** Look at: an eye over a mountain's skyline, white on a rock brown. */
 /** Panorama: a window onto mountains */
 export function PanoramaIcon() {
   return (
@@ -265,15 +259,6 @@ export function PanoramaIcon() {
   )
 }
 
-export function EyeIcon() {
-  return (
-    <Icon bg="#8a5a2e">
-      <path d="M5 14s4-6 11-6 11 6 11 6-4 6-11 6S5 14 5 14z" />
-      <circle cx="16" cy="14" r="2.6" />
-      <path d="M5 26l5-3.5 3 2 4.5-4 4 3 2.5-1.5L28 26" />
-    </Icon>
-  )
-}
 export function PinIcon() {
   return (
     <Icon bg="#a8329b">

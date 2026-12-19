@@ -1,8 +1,8 @@
 // The panorama's panel: the view from a point, at eye level, drawn by a second MapLibre map of its own: the same
 // engine and terrain (at its true height) as the main map, the aerial photos alone (mirror.ts), the sky in the main
 // map's light. Drag (or the arrow keys)
-// to look round, the wheel to look nearer; the peaks seen from there are named, as in Look at (the same worker and
-// labels).
+// to look round, the wheel to look nearer; the peaks seen from there are named (ui/lookat/: the worker and
+// the labels).
 
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'

@@ -9,7 +9,8 @@ type Props = {
   onZoom: (delta: 1 | -1) => void
 }
 
-/** Map navigation, just buttons, top to bottom: compass, 2D/3D, zoom in, zoom out. */
+/** Map navigation, just buttons, top to bottom: compass, 2D/3D, zoom in, zoom out. The compass says when north is
+ *  up (data-north): on a phone it shows only once the map is turned. */
 export function MapControls({ terrain, onTerrain, map, onNorth, onZoom }: Props) {
   // the bearing here, not in App: a rotation re-renders only these buttons, not the whole app, each frame
   const [bearing, setBearing] = useState(0)
@@ -22,7 +23,7 @@ export function MapControls({ terrain, onTerrain, map, onNorth, onZoom }: Props)
   }, [map])
   return (
     <div className="map-controls" role="toolbar" aria-label="Map navigation">
-      <button className="compass" aria-label="Reset rotation" title="North up, no tilt" onClick={onNorth}>
+      <button className="compass" aria-label="Reset rotation" title="North up, no tilt" data-north={Math.abs(bearing) < 0.5 || undefined} onClick={onNorth}>
         <svg viewBox="0 0 24 24" width="22" height="22" style={{ transform: `rotate(${-bearing}deg)` }} aria-hidden="true">
           <path d="M12 2 L16 12 L8 12 Z" fill="var(--err)" />
           <path d="M12 22 L16 12 L8 12 Z" fill="var(--muted)" />

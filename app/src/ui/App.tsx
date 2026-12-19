@@ -61,9 +61,6 @@ import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
 import { WebcamPanel } from './panels/WebcamPanel'
-import { LookAtBar } from './lookat/LookAtBar'
-import { PeakLabels } from './lookat/PeakLabels'
-import { useLookAt } from './lookat/useLookAt'
 import { PanoramaPanel } from './panorama/PanoramaPanel'
 import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
@@ -176,8 +173,6 @@ function App() {
   const [editing, setEditing] = useState(!(SHARED_HIKE && LINK_PREVIEW)) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed (a shared one too, opened to preview)
   const drawing = draft !== null && editing
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
-  const lookAt = useLookAt(mapInstance)
-  const looking = lookAt.active
   const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own (TODO C.9)
   // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner
   const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null }) | null>(null) // the light time picked before, put back after
@@ -185,12 +180,8 @@ function App() {
   const openPlan = useOpenPlan()
   const mode = modeOf({ previewing, drawing })
   const allowed = allows(mode)
-  // Look at's view: the 3D terrain under the aerial photos, no overlays (at eye level a map's lines smear into
-  // streaks), whatever the layers say and without changing them (nothing of it is kept)
-  const mapLayers = useMemo(
-    () => (lookAt.terrain ? { ...layers, terrain: true, base: 'aerial', overlays: [] } : previewing ? { ...layers, terrain: !previewFlat() } : layers),
-    [layers, lookAt.terrain, previewing],
-  )
+  // Preview's flight: the terrain as its camera wants it, without changing the layers (nothing of it is kept)
+  const mapLayers = useMemo(() => (previewing ? { ...layers, terrain: !previewFlat() } : layers), [layers, previewing])
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [history, setHistory] = useState<History>(NO_HISTORY) // the draft's points before each change, to undo it
   if (!draft && history !== NO_HISTORY) setHistory(NO_HISTORY) // the draft left: its changes go with it
@@ -213,7 +204,6 @@ function App() {
   const showWeather = layers.overlays.includes('weather')
   // What the preset allows, of what the build has
   const canDraw = FEATURES.drawHike && isOn(preset, 'draw')
-  const canLookAt = FEATURES.lookAt && isOn(preset, 'look-at')
   const canPanorama = FEATURES.panorama
   const canMyHikes = FEATURES.myHikes && isOn(preset, 'my-hikes')
   // A preset with no level and no My Hikes (the other sports) lists nothing: no filters there
@@ -256,6 +246,11 @@ function App() {
     if (otherPanel) closeTrail()
   }, [otherPanel, closeTrail])
   const showMyHikes = FEATURES.myHikes && ((canMyHikes && (layers.overlays.includes('my-hikes') || hikesList)) || draft !== null)
+  // Shadow on: the light of the hour picked, lunch time when none is
+  const changeShadow = (on: boolean) => {
+    if (on && lightTime === null) setLightTime(12 * 60)
+    setShadow(on)
+  }
   const changeLayers = (choice: LayerChoice, inPreset = preset) => {
     setLayers(choice)
     saveLayers(inPreset.id, choice)
@@ -496,7 +491,6 @@ function App() {
   const canPreview = FEATURES.preview && allowed.preview
   const startPreview = (route: PreviewRoute | null) => {
     if (!route) return
-    lookAt.stop()
     panorama.stop()
     setPreview({ ...route, lightBefore: lightTime })
   }
@@ -787,17 +781,15 @@ function App() {
     setHistory(NO_HISTORY)
     setPlanError(null)
   }
-  // The Panorama, from the App menu (pick a point) or a viewpoint's panel (there): it leaves Look at and drawing
+  // The Panorama, from the dock (pick a point) or a viewpoint's panel (there): it leaves drawing
   const openPanorama = (at?: [number, number]) => {
     if (!leaveDraft()) return
-    lookAt.stop()
     if (at) setPlace(null)
     panorama.start(at)
   }
   const newDraft = () => {
     if (!leaveDraft()) return
-    lookAt.stop() // Draw, Look at and the Panorama exclude each other
-    panorama.stop()
+    panorama.stop() // Draw and the Panorama exclude each other
     setSelected(null)
     openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
@@ -1098,7 +1090,7 @@ function App() {
         sun={sun}
         camera={LINK_CAMERA}
         onView={(bounds, view) => {
-          if (lookAt.terrain || previewing) return // Look at's view, Preview's flight: not where the map is, nor for the link
+          if (previewing) return // Preview's flight: not where the map is, nor for the link
           setView(bounds)
           setCamera(view)
         }}
@@ -1114,7 +1106,7 @@ function App() {
         onMap={setMap}
         myHikes={showMyHikes ? myHikes : null}
         drawing={drawing}
-        busy={looking || panorama.active || !allowed.mapClicks}
+        busy={panorama.active || !allowed.mapClicks}
         editingId={draft?.id ?? null}
         waypoints={drawing ? draft.waypoints : []}
         draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}
@@ -1129,38 +1121,33 @@ function App() {
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
       />
-      {!looking && (
-        <MapDrawers
-          open={drawer}
-          onOpen={setDrawer}
-          layers={
-            <LayersDrawer
-              preset={preset}
-              value={layers}
-              onChange={changeLayers}
-              levels={filters.levels}
-              onLevels={(levels) => setFilters({ ...filters, levels })}
-              shadow={shadow}
-              onShadow={(on) => {
-                if (on && lightTime === null) setLightTime(12 * 60) // lunch time
-                setShadow(on)
-              }}
-            />
-          }
-          legend={(open) => (
-            <MapLegend
-              map={mapInstance}
-              fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
-              wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
-              clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
-              terrain={mapLayers.terrain}
-              layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
-              open={open}
-              onClose={() => setDrawer(null)}
-            />
-          )}
-        />
-      )}
+      <MapDrawers
+        open={drawer}
+        onOpen={setDrawer}
+        layers={
+          <LayersDrawer
+            preset={preset}
+            value={layers}
+            onChange={changeLayers}
+            levels={filters.levels}
+            onLevels={(levels) => setFilters({ ...filters, levels })}
+            shadow={shadow}
+            onShadow={changeShadow}
+          />
+        }
+        legend={(open) => (
+          <MapLegend
+            map={mapInstance}
+            fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
+            wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
+            clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
+            terrain={mapLayers.terrain}
+            layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
+            open={open}
+            onClose={() => setDrawer(null)}
+          />
+        )}
+      />
       <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} onEdit={() => setPresetsOpen(true)} />
       <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} />
       {listsTrails ? (
@@ -1316,7 +1303,7 @@ function App() {
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
-          onPanorama={canPanorama && allowed.lookAt ? () => openPanorama([place.lon, place.lat]) : undefined} />
+          onPanorama={canPanorama && allowed.panorama ? () => openPanorama([place.lon, place.lat]) : undefined} />
       )}
       {centre && !draft && !selected && (
         <CentrePanel
@@ -1343,14 +1330,15 @@ function App() {
         lightTime={lightTime}
         onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         lightRendered={lightRendered}
+        overlays={layers.overlays}
+        onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
+        shadow={shadow}
+        onShadow={changeShadow}
         myHikesOn={hikesList || !!draft}
         onMyHikes={canMyHikes ? () => (hikesList || draft ? closeMyHikes() : openHikesList()) : undefined}
-        looking={looking}
-        onLookAt={canLookAt ? () => (looking ? lookAt.stop() : leaveDraft() && (panorama.stop(), lookAt.start())) : undefined}
-        lookAtOff={!allowed.lookAt && !looking}
         panoramaOpen={panorama.active}
         onPanorama={canPanorama ? () => (panorama.active ? panorama.stop() : openPanorama()) : undefined}
-        panoramaOff={!allowed.lookAt && !panorama.active}
+        panoramaOff={!allowed.panorama && !panorama.active}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls
@@ -1361,7 +1349,6 @@ function App() {
           onZoom={zoom}
         />
       </div>
-      {lookAt.step === 'view' && lookAt.seen && lookAt.to && mapInstance && <PeakLabels map={mapInstance} seen={lookAt.seen} to={lookAt.to} />}
       {panorama.picking && (
         <div className="lookat-bar" role="status" aria-live="polite">
           <span className="lookat-text">{matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the panorama looks from</span>
@@ -1370,9 +1357,6 @@ function App() {
       )}
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
-      )}
-      {lookAt.step && (
-        <LookAtBar step={lookAt.step} hint={lookAt.hint} target={lookAt.target ?? undefined} onCancel={lookAt.stop} onMove={lookAt.move} onLook={lookAt.look} />
       )}
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (

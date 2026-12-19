@@ -7,22 +7,22 @@ stage's star, share, clone and Preview; a trail's share and Preview; a hike's pe
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
-1. Open Walter, open a webcam, Look at.
+1. Open Walter, open a webcam, then the Panorama (pick a point).
 2. Open a stage (e.g. `#stage=1.05`), then close it. Open it again and press **Escape**.
 3. On a phone, open the stage again.
 
-**Expected:** no bar for the webcam or Look at. With the stage open, a bar above the dock: star, share, clone,
+**Expected:** no bar for the webcam or the Panorama. With the stage open, a bar above the dock: star, share, clone,
 Preview (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
 ### MD-02 Edit's bar
 1. Dock → **My Hikes** → **+ New hike**. Click three points.
-2. Look at the dock's **Look at**.
+2. Look at the dock's **Panorama**.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
 
 **Expected:** a bar above the dock: **Edit**, Undo, Reverse, Clear, Save (purple), ×. The My Hikes panel has no
-drawing buttons of its own. Look at in the dock is greyed out and does nothing while drawing. Escape leaves Edit (asking
+drawing buttons of its own. Panorama in the dock is greyed out and does nothing while drawing. Escape leaves Edit (asking
 first, as × would); the bar goes.
 
 ### MD-03 Preview a stage
@@ -38,7 +38,7 @@ ahead of it in the lower part of the view, turning with the bends; the hike abou
 15.6". At lunch the marker stops for a moment. The map's light follows the clock: dim and warm early, the
 mountains' shadows moving through the day; at each change of light (every 5 minutes of the clock) the marker and the
 clock wait, a moment at most, until the map has drawn it (with the network slowed in DevTools the waits grow,
-up to 4 s each, and the shadows never lag behind the clock). Clicking the map opens nothing; Draw and Look at are greyed out.
+up to 4 s each, and the shadows never lag behind the clock). Clicking the map opens nothing; Draw and Panorama are greyed out.
 
 ### MD-04 Play, pause, speed, scrub
 1. In a stage's preview, press Pause; drag the scrubber back to the train, then forward to the afternoon.

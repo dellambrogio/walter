@@ -65,7 +65,7 @@ export function addMyHikes(
   map.on('click', (e) => {
     // Drawing: a click adds a waypoint
     if (drawing()) return events.onAddWaypoint([e.lngLat.lng, e.lngLat.lat])
-    if (busy()) return // Look at: the clicks are its own
+    if (busy()) return // the Panorama's pick: the clicks are its own
     // Otherwise one of My Hikes opens, also where a stage is under it (stages.ts leaves it be)
     const hike = map.queryRenderedFeatures(e.point, { layers: [HIT] })[0]
     if (!hike) return

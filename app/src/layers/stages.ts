@@ -164,7 +164,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (id) map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE_LAYER, id }, { hover: true })
   }
   map.on('mousemove', HIT, (e) => {
-    if (busy()) return // drawing or Look at: no stage tooltips in the way
+    if (busy()) return // drawing or the Panorama: no stage tooltips in the way
     // Touch: a tap is a mousemove too, but the tooltip would stay stuck over the map; the tapped stage's panel says it all
     if (!matchMedia('(hover: hover)').matches) return
     const feature = topFeature(e.features)

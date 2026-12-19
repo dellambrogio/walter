@@ -17,14 +17,14 @@ function start(): Worker {
     if (!handlers || handlers.id !== data.id) return // superseded
     if ('eye' in data) handlers.eye(data.eye)
     else if ('seen' in data) {
-      if (import.meta.env.DEV) console.debug(`Look at: ${data.seen.length} peaks seen; ${data.tiles} tiles in ${data.loadMs} ms, worked out in ${data.computeMs} ms`)
+      if (import.meta.env.DEV) console.debug(`Peaks: ${data.seen.length} peaks seen; ${data.tiles} tiles in ${data.loadMs} ms, worked out in ${data.computeMs} ms`)
       handlers.seen(data.seen)
     } else handlers.error(new Error(data.error))
   }
   // the worker failed (its script didn't load, or it crashed): the look fails, and the next one starts another
   w.onerror = (e) => {
     e.preventDefault()
-    handlers?.error(new Error(e.message || 'Look at failed'))
+    handlers?.error(new Error(e.message || 'Finding the peaks failed'))
     w.terminate()
     if (worker === w) worker = null
   }

@@ -16,15 +16,15 @@ describe('modeOf', () => {
 
 describe('allows', () => {
   it('lets Navigation do everything', () => {
-    expect(allows('navigation')).toEqual({ mapClicks: true, draw: true, lookAt: true, preview: true })
+    expect(allows('navigation')).toEqual({ mapClicks: true, draw: true, panorama: true, preview: true })
   })
-  it('keeps Look at and Preview out of Edit', () => {
+  it('keeps the Panorama and Preview out of Edit', () => {
     const edit = allows('edit')
-    expect(edit.lookAt).toBe(false)
+    expect(edit.panorama).toBe(false)
     expect(edit.preview).toBe(false)
     expect(edit.draw).toBe(true) // Draw's tile leaves the drawing
   })
   it('lets nothing else start in Preview, and the map opens nothing', () => {
-    expect(allows('preview')).toEqual({ mapClicks: false, draw: false, lookAt: false, preview: false })
+    expect(allows('preview')).toEqual({ mapClicks: false, draw: false, panorama: false, preview: false })
   })
 })

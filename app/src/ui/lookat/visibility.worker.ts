@@ -1,4 +1,4 @@
-// Look at's terrain work in a Web Worker, so the view keeps turning meanwhile (spec R12): for a standing point,
+// The peaks' terrain work in a Web Worker, so the view keeps turning meanwhile (spec R12): for a standing point,
 // first the eye's height (2 m above the highest ground within 30 m), then the peaks that can be seen from it.
 // The terrain tiles stay decoded between requests (moving the points a little reuses them); a newer request
 // supersedes an older one.
@@ -34,6 +34,6 @@ self.onmessage = async ({ data: { id, from } }: MessageEvent<Request>) => {
     const seen = visiblePeaks(eye, peaks, mercatorHeightsFrom(tiles))
     post({ id, seen, tiles: keys.size, loadMs: Math.round(t1 - t0), computeMs: Math.round(performance.now() - t1) })
   } catch (e) {
-    post({ id, error: `Look at: ${(e as Error).message}` })
+    post({ id, error: `Peaks: ${(e as Error).message}` })
   }
 }

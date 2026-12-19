@@ -1,4 +1,4 @@
-// Preview's player (spec R10–R13, R16): owns the map while a preview is open, like Look at (ui/lookat/useLookAt):
+// Preview's player (spec R10–R13, R16): owns the map while a preview is open:
 // the camera follows the marker along the timeline, the map's gestures are off while playing, the Animation
 // setting's vehicles stand down, and leaving puts back the camera, the gestures and the Animation in one place (the
 // session's cleanup).

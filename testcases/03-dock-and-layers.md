@@ -1,16 +1,18 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the hiking day (calendar), then the tools: **My Hikes** (the list of your hikes),
-**Look at** and **Panorama**, each in a preset that has it. Settings and About are in the gear menu top right, the
+The dock, bottom centre, holds the hiking day (calendar); the layers that matter most: the **Weather** folder (a
+popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tools: **My Hikes** (the list of your
+hikes) and **Panorama** (the view from a point), each in a preset that has it. Settings and About are in the gear menu top right, the
 presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
-**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `My Hikes`, `Look at`
-or `Stop looking`, `Panorama` or `Close panorama`); the hiking day without a day picked is faded; a tool in use has a
-dot under it, one that can't be used now (Look at while drawing) is greyed out.
+**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Webcams`,
+`Shadow`, `My Hikes`, `Panorama` or `Close panorama`); the hiking day without a day picked
+is faded, and so is a layer that's off (Weather with none of its layers on); a tool in use has a
+dot under it, one that can't be used now (Panorama while drawing) is greyed out.
 
 ### DL-02 Popovers and drawers close
 1. Click the calendar icon, then click on the map.
@@ -168,7 +170,7 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 2. Do the same in Winter hiking and Cycling.
 
 **Expected:** Hiking: Base map (the base maps, Relief, Shadow), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
-(Weather, Fog, Snow depth, Webcams; no Look at, it's in the dock), Getting there (Public transport, Lifts, Car sharing, Bike rental),
+(Weather, Fog, Snow depth, Webcams), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same sections in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
@@ -295,3 +297,15 @@ a click opens its panel. The legend lists Toilets. Toilets is in each of those m
 slides in with its sections; clicking Legend swaps it for the Legend (never both), the tab of the open one marked;
 clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open the drawers and their tabs
 step aside, as the Legend always did. On a phone the same, the drawer most of the screen's width.
+
+### DL-29 Weather, Webcams and Shadow in the dock
+1. In Hiking, click **Weather** in the dock; switch **Fog** on in its popover; click the map.
+2. Click **Webcams**, then **Shadow**.
+3. Open **Layers**.
+4. Switch to Winter hiking and open Weather again; then to Cycling.
+
+**Expected:** Weather opens a popover above it with a switch for each layer of the preset's Weather folder (in Hiking:
+Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
+gets its dot and full colour; a click outside closes the popover. Webcams and Shadow switch at a click, a dot under
+each while on (Shadow with no hour picked lights the map at 12:00, shown on the calendar's icon). Layers shows the
+same switches on. Each preset shows its own Weather folder; a preset without webcams has no Webcams icon.

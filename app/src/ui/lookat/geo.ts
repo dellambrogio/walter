@@ -1,4 +1,4 @@
-// Look at's geometry on the Earth: distances, directions, the curvature's drop and the camera's tilt. Pure.
+// The view from a point's geometry on the Earth: distances, directions, the curvature's drop and the camera's tilt. Pure.
 
 export type LngLat = [lon: number, lat: number]
 

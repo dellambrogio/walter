@@ -7,7 +7,7 @@ there, at eye level, drawn by a map of its own: the aerial photos alone on the 3
 1. Look at the dock, in Hiking.
 2. **Panorama**. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
 
-**Expected:** **Panorama** (a window onto mountains) is in the dock, after Look at. After picking it, the bar (top
+**Expected:** **Panorama** (a window onto mountains) is in the dock, after My Hikes. After picking it, the bar (top
 right) says "Click where the panorama looks from", with Cancel; Panorama carries its dot ("Close panorama").
 The click doesn't open the stage's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
 "Panorama" and nothing more (no height, no facing, no hint, no credits). The view is at eye height: sky above, the
@@ -51,12 +51,11 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-1. Open the panorama, then start **Look at** from the dock.
-2. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock.
-3. Open a stage's **Preview**, then look at the dock.
+1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock.
+2. Open a stage's **Preview**, then look at the dock.
 
-**Expected:** Look at and Draw close the panorama; while drawing and in Preview the dock's Panorama is greyed out
-and does nothing. Starting the panorama while Look at is on leaves Look at.
+**Expected:** New hike closes the panorama; while drawing and in Preview the dock's Panorama is greyed out and does
+nothing. No **Look at** anywhere: not in the dock, not in the Presets editor's actions.
 
 ### PA-07 The aerial photos alone
 1. On the main map have Winter as base map, Webcams and Public transport stops on, and open the panorama near
