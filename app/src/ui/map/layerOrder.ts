@@ -37,6 +37,8 @@ export const LAYER_ORDER = [
   'wind-arrows',
   // The animated rain, snow, clouds and storms (MeteoSwiss; a WebGL layer of ours), under the trails
   'clouds',
+  // The canton borders (swissBOUNDARIES3D): over the washes, under the trails
+  'overlay-cantons',
   'overlay-trails',
   'overlay-closures',
   'overlay-steep',

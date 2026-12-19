@@ -64,7 +64,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
 .sidebar-cards .results-head { padding: 12px 16px 8px; }
-.sidebar-cards .results-head .in-view, .sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
+.sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
 .sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
@@ -181,10 +181,12 @@ a { color: inherit; }
 .range-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .results { display: flex; flex-direction: column; min-height: 0; }
-.results-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: var(--fs-sm); color: var(--fg-2); }
-.results-head .in-view { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-.results-head .in-view input { margin: 0; }
-.results-head .sort { display: flex; align-items: center; gap: 4px; }
+.results-head { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: var(--fs-sm); color: var(--fg-2); }
+/* one line: the sort and the grouping shrink (their text cut short), the count keeps its room */
+.results-head .sort { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 9em; } /* the sort and the grouping as wide as each other */
+.results-head .sort svg { flex: none; }
+.results-head .sort select { flex: 1 1 0; min-width: 0; width: 100%; text-overflow: ellipsis; }
+.results-head > p { flex: none; white-space: nowrap; }
 .results-head select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
 .results .empty { padding: 0 14px; }
 .results ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; }
@@ -198,6 +200,10 @@ a { color: inherit; }
   border-radius: 8px;
   padding: 6px 8px;
 }
+/* Group by canton: a heading over each canton's hikes, staying at the top while they scroll by */
+.results .result-group ol { overflow: visible; padding: 0 0 4px; }
+.results .result-group h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 8px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-2); background: var(--surface); }
+.results .result-group h3 .muted { font-weight: 400; font-variant-numeric: tabular-nums; }
 .results li button.selected { background: var(--hover); box-shadow: inset 2px 0 0 var(--fg); }
 .results .swatch { flex: none; transform: translateY(1px); }
 .result-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-md); }
@@ -891,10 +897,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .station-hint button:hover { filter: brightness(1.15); }
 /* Phone: results-list controls big enough to tap */
 @media (max-width: 720px) {
-  .sidebar-cards .results-head .in-view input { width: 20px; height: 20px; }
   .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: var(--fs-md); }
-  .sidebar-cards .results-head .in-view { min-height: 32px; font-size: var(--fs-md); white-space: nowrap; }
-  .sidebar-cards .results-head { flex-wrap: wrap; row-gap: 4px; }
 }
 /* Touch: iOS Safari zooms the page into any text field or select under 16px when it gets focus */
 @media (hover: none) and (pointer: coarse) {

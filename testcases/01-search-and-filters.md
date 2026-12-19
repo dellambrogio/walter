@@ -75,14 +75,15 @@ shows only with a start station, **Travel (OV)** only with travel times.
 
 ### SF-09 Map area only
 1. Zoom the map into one valley with the results open.
-2. Untick **Map area only**.
-3. Tick it again and pan to an area with no stages (e.g. a lake).
+2. Tap the **Map area only** chip (the first of the filter chips) to turn it off.
+3. Tap it again and pan to an area with no stages (e.g. a lake).
 
-**Expected:** ticked, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
-filters") and follows the map; unticked it reads `M of 976 hikes` (887 of 976 with the default levels): the
+**Expected:** the chip is pressed when the page opens; pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
+filters") and follows the map; off, it reads `M of 976 hikes` (887 of 976 with the default levels): the
 total is the stages the preset can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
-out or move the map."
+out or move the map." The chip doesn't count in the filters pill, and **Clear** leaves it as it is; the same
+chip is in the ski trails' and sledge runs' list.
 
 ### SF-10 Hover and click a result
 1. Hover a result.
@@ -96,7 +97,7 @@ result is marked selected.
 1. Open the results with an empty search.
 2. Type the first word of one hike's name.
 3. Set **Length** to exclude that hike.
-4. Move the map away from it with **Map area only** ticked.
+4. Move the map away from it with **Map area only** pressed.
 
 **Expected:** My Hikes come first, with the My Hikes colour and `My Hikes · 8.4 km · 3 h · ↑600 m`; the search,
 Length, Time, Ascent and the map area filter them like stages; Fitness, Technique, station and weather don't.
@@ -176,3 +177,17 @@ ski trail shows.
 the results open the chips show. Closed with filters set, only a **Filters · 2** pill shows (the map stays
 filtered); clicking it opens the results and the chips, × clears every filter and the pill goes. The ski
 trails' chips do the same.
+
+### SF-19 Group the results by canton
+**Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
+there).
+1. Open the results; turn off **Map area only**.
+2. Next to **Sort by**, in **Group by** (the select after it), pick **Canton**; scroll down the list.
+3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on again.
+4. In Group by, pick **None**.
+
+**Expected:** the hikes come under a heading per canton (`AARGAU 13`, `APPENZELL AUSSERRHODEN 17`…), the cantons
+in alphabetical order, **Outside Switzerland** last (e.g. the Liechtenstein and Italian stages); a stage is under
+the canton it starts in (Vaduz → Sargans: St. Gallen, its start being abroad). While scrolling, the canton's
+heading stays at the top of the list. Each group keeps the sort, and only the cantons with hikes in the map area
+show. None: the plain list again. My Hikes stay first, outside the groups. A bundle without cantons has no Group by.

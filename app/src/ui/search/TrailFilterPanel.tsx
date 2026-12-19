@@ -142,6 +142,12 @@ export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChang
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
       {!visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
       {visible && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+        {/* the map area: a scope, not a filter; not counted in the pill, and Clear leaves it */}
+        <button className="filter-chip" aria-pressed={inViewOnly} title="Only the trails in the part of the map you see"
+          onClick={() => onInViewOnly(!inViewOnly)}>
+          <ChipIcon id="area" />
+          Map area only
+        </button>
         {both && TRAIL_KINDS.map((k) => (
           <button key={k} className="filter-chip" aria-pressed={filters.kinds.length === 1 && filters.kinds[0] === k}
             title={`Only the ${k === 'ski' ? 'cross-country ski trails' : 'sledge runs'}`} onClick={() => pickKind(k)}>
@@ -226,10 +232,6 @@ export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChang
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="in-view">
-              <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
-              Map area only
             </label>
             <p className="muted">{count}</p>
           </div>

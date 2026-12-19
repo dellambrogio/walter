@@ -14,12 +14,12 @@ scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
 Regression: with many places found and no hikes in the map area (`Brienz` zoomed in on the Gotthard), the places,
-the sort, Map area only and "None in this part of the map" ran out of the results sheet over the dock.
+the sort and "None in this part of the map" ran out of the results sheet over the dock.
 1. Tap the search box, type, tap the keyboard's **Search** key.
 2. Zoom in on the Gotthard, search `Brienz`, tap **Search**.
 
 **Expected:** iOS doesn't zoom the page in; the key reads Search and puts the keyboard away, showing the results.
-With `Brienz` everything stays inside the sheet: the places scroll in their own part, the sort, Map area only and
+With `Brienz` everything stays inside the sheet: the places scroll in their own part, the sort and
 "None in this part of the map" below them, nothing over the dock.
 
 ### PH-03 Pick from the list

@@ -58,6 +58,10 @@ export const BASE_MAPS: BaseMap[] = [
 ]
 
 export const RELIEF = 'relief'
+// The cantons' borders (swissBOUNDARIES3D, lilac lines): beside the base maps too, in every preset
+export const CANTONS = 'cantons'
+export const CANTONS_TILES = wmts('ch.swisstopo.swissboundaries3d-kanton-flaeche.fill', 'png')
+export const CANTONS_PREVIEW = CANTONS_TILES.replace('{z}/{x}/{y}', '8/133/90')
 export const RELIEF_PREVIEW = preview('ch.swisstopo.leichte-basiskarte_reliefschattierung', 'png')
 
 export const RELIEF_TILES = wmts('ch.swisstopo.leichte-basiskarte_reliefschattierung', 'png')

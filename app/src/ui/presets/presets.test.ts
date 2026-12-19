@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OVERLAYS } from '../../layers/overlays'
+import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, removeItem, setPresetIcon, presetIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Preset,
@@ -27,7 +27,9 @@ describe('presets', () => {
   })
 
   it('knows every overlay', () => {
-    expect(OVERLAYS.map((o) => o.id).filter((id) => !(OVERLAY_CAPABILITIES as readonly string[]).includes(id))).toEqual([])
+    // but the canton borders, in every preset's base map section
+    const presetsOwn = OVERLAYS.filter((o) => o !== CANTON_BORDERS).map((o) => o.id)
+    expect(presetsOwn.filter((id) => !(OVERLAY_CAPABILITIES as readonly string[]).includes(id))).toEqual([])
   })
 
   it('keeps summer and winter apart', () => {

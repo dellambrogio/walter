@@ -11,7 +11,8 @@ import { CONDITIONS, dayFor, summary, type Condition } from '../../data_provider
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { StarIcon } from '../shared/StarIcon'
-import { ChipIcon, FiltersPill, GradeField, RangeField, SortIcon } from './chips'
+import { ChipIcon, FiltersPill, GradeField, GroupIcon, RangeField, SortIcon } from './chips'
+import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
 import { ActivityIndicator } from '../dock/ActivityIndicator'
 import { usePlaces } from './usePlaces'
@@ -79,6 +80,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     }
   }, [chip])
   const [sort, setSort] = useState<Sort>('km')
+  const [groupBy, setGroupBy] = useState<GroupBy>('none')
   // On a phone (either way up) a panel or the place leaves little map: close the list (and the keyboard)
   const closeOnPhone = () => {
     if (!matchMedia('(max-width: 720px), (max-height: 500px)').matches) return
@@ -97,6 +99,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   }, [listed, sort])
 
   const hasStation = !!results?.some((s) => s.station_km !== null)
+  const hasCanton = !!results?.some((s) => s.canton !== null) // none in a bundle from before the cantons
+  const groups = useMemo(() => (groupBy === 'canton' && hasCanton ? groupByCanton(sorted) : null), [groupBy, hasCanton, sorted])
   const hasTravel = !!results?.some((s) => s.travel_h !== null)
   const wxDay = weather?.dates.includes(filters.wxDay) ? filters.wxDay : null
   const count = loadError
@@ -132,6 +136,46 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     setChip(null)
   }
 
+  const item = (s: StageSummary) => (
+    <li key={s.id}>
+      <button
+        className={s.id === selectedId ? 'selected' : undefined}
+        onClick={() => {
+          onSelect(s.id)
+          closeOnPhone() // so the hike shows
+        }}
+        onMouseEnter={() => onHover(s.id)}
+        onFocus={() => onHover(s.id)}
+      >
+        <span className="swatch" style={{ background: levelColor(s.level) }} />
+        <span className="result-text">
+          <strong>
+            {favourites.has(s.id) && (
+              <span className="result-star" title="Favourite">
+                <StarIcon filled size={13} />
+              </span>
+            )}
+            {s.route_name}
+            {s.nr > 0 && <span className="muted"> · {s.nr}</span>}
+          </strong>
+          <span>
+            {s.from_name} → {s.to_name}
+          </span>
+          <span className="muted">
+            {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
+            {s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
+          </span>
+          <span className="muted">
+            {s.travel_h !== null
+              ? `OV ${formatHours(s.travel_h)} each way · day ${formatHours(s.day_h!)}`
+              : hasTravel && 'No OV there and back'}
+          </span>
+          {wxDay && <WeatherLine day={dayFor(weather, s.id, wxDay)} />}
+        </span>
+      </button>
+    </li>
+  )
+
   return (
     <div className="sidebar">
       <div className="search-bar">
@@ -151,6 +195,12 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
       {lists && !visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
       {lists && visible && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
+        {/* the map area: a scope, not a filter; not counted in the pill, and Clear leaves it */}
+        <button className="filter-chip" aria-pressed={inViewOnly} title="Only the hikes in the part of the map you see"
+          onClick={() => onInViewOnly(!inViewOnly)}>
+          <ChipIcon id="area" />
+          Map area only
+        </button>
         {chips.map((c) => {
           // The Snow chip filters only while the Snow layer has the hiking day
           const off = c.id === 'snow' ? snowTip : null
@@ -235,10 +285,15 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   ))}
                 </select>
               </label>
-              <label className="in-view">
-                <input type="checkbox" checked={inViewOnly} onChange={(e) => onInViewOnly(e.target.checked)} />
-                Map area only
-              </label>
+              {hasCanton && (
+                <label className="sort">
+                  <GroupIcon />
+                  <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} aria-label="Group by" title="Group by">
+                    <option value="none">None</option>
+                    <option value="canton">Canton</option>
+                  </select>
+                </label>
+              )}
               <p className="muted" title={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}>
                 {count}
               </p>
@@ -270,45 +325,16 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   </button>
                 </li>
               ))}
-              {sorted.map((s) => (
-                <li key={s.id}>
-                  <button
-                    className={s.id === selectedId ? 'selected' : undefined}
-                    onClick={() => {
-                      onSelect(s.id)
-                      closeOnPhone() // so the hike shows
-                    }}
-                    onMouseEnter={() => onHover(s.id)}
-                    onFocus={() => onHover(s.id)}
-                  >
-                    <span className="swatch" style={{ background: levelColor(s.level) }} />
-                    <span className="result-text">
-                      <strong>
-                        {favourites.has(s.id) && (
-                          <span className="result-star" title="Favourite">
-                            <StarIcon filled size={13} />
-                          </span>
-                        )}
-                        {s.route_name}
-                        {s.nr > 0 && <span className="muted"> · {s.nr}</span>}
-                      </strong>
-                      <span>
-                        {s.from_name} → {s.to_name}
-                      </span>
-                      <span className="muted">
-                        {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
-                        {s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
-                      </span>
-                      <span className="muted">
-                        {s.travel_h !== null
-                          ? `OV ${formatHours(s.travel_h)} each way · day ${formatHours(s.day_h!)}`
-                          : hasTravel && 'No OV there and back'}
-                      </span>
-                      {wxDay && <WeatherLine day={dayFor(weather, s.id, wxDay)} />}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {groups
+                ? groups.map((g) => (
+                    <li key={`group-${g.key}`} className="result-group">
+                      <h3>
+                        {g.name} <span className="muted">{g.stages.length.toLocaleString('de-CH')}</span>
+                      </h3>
+                      <ol>{g.stages.map(item)}</ol>
+                    </li>
+                  ))
+                : sorted.map(item)}
             </ol>
       </section>
       </div>

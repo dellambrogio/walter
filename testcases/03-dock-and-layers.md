@@ -172,7 +172,7 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 1. In Hiking, open **Layers** and read its sections top to bottom.
 2. Do the same in Winter hiking and Cycling.
 
-**Expected:** Hiking: Base map (the base maps, Relief, Shadow), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
+**Expected:** Hiking: Base map (the base maps, Relief, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
 (Weather, Fog, Snow depth, Webcams), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same sections in the same order, less those they
@@ -312,3 +312,14 @@ Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers dr
 gets its dot and full colour; a click outside closes the popover. Webcams and Shadow switch at a click, a dot under
 each while on (Shadow with no hour picked lights the map at 12:00). Layers shows the
 same switches on. Each preset shows its own Weather folder; a preset without webcams has no Webcams icon.
+
+### DL-30 Canton borders
+1. Open **Layers**; in Base map, turn on **Canton borders**.
+2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Aerial; turn on Relief.
+3. Switch the preset to Winter hiking, then Cycling; reload; copy the link and open it in a new tab.
+4. Turn it off.
+
+**Expected:** lilac lines along the cantons' borders (swisstopo's swissBOUNDARIES3D), the national border too, at
+every zoom and on every base map, over the relief and the snow or wind washes, under the trails and the hikes.
+Every preset has the switch, in Base map after Shadow; it's kept per preset like the other layers, and the link
+(`ov=…,cantons`) brings it along. Off, no borders.

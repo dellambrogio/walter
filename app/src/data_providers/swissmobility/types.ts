@@ -46,6 +46,8 @@ export type StageSummary = StageRef & {
   travel_h: number | null
   day_h: number | null
   travel_day: DayTravel['day'] | null
+  /** The canton its start is in (its end's when the start is abroad), e.g. "BE"; null when both ends are abroad */
+  canton: string | null
 }
 
 /** One stage in full, for its panel */
@@ -96,6 +98,8 @@ export type RouteDetail = {
 // --- The files as the bundle stores them ---
 
 /** stages.json: one row per stage, the summary plus what the browser works out from (both ends, forecast point) */
-export type StageRow = Omit<StageSummary, 'station_km' | 'travel_h' | 'day_h' | 'travel_day'> & StagePoint
+export type StageRow = Omit<StageSummary, 'station_km' | 'travel_h' | 'day_h' | 'travel_day' | 'canton'> & StagePoint & {
+  canton?: string | null // missing in a bundle from before the cantons (data/export/cantons.py)
+}
 /** stages/<id>.json */
 export type StageFile = Omit<StageDetail, 'travel'> & { travel?: DayTravel[] }

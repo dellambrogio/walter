@@ -13,7 +13,7 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
 ## Files
 
 - `types.ts`: what comes out
-  - `StageSummary`: one stage in the list and on the map (km, time, ascent, ratings, bbox)
+  - `StageSummary`: one stage in the list and on the map (km, time, ascent, ratings, bbox, canton)
   - `StageDetail`: one stage in full (profile, both ends, previous and next stage, link to schweizmobil.ch)
   - `RouteDetail`: a route with its stages in order
   - `Level` (national, regional, local, accessible, snowshoe, winter hiking), `Grade` (easy, medium,
@@ -26,7 +26,7 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
 
 | File | Type | Content |
 |---|---|---|
-| `stages.json` | `StageRow[]` | every stage, plus its trail ends and nearest forecast point |
+| `stages.json` | `StageRow[]` | every stage, plus its trail ends, nearest forecast point and canton (`data/export/cantons.py`, swissBOUNDARIES3D) |
 | `stages/<id>.json` | `StageFile` | one stage in full |
 | `routes.json` | `Record<nr, RouteDetail>` | every route |
 | `stages.pmtiles` | vector tiles | the stage lines for the map |

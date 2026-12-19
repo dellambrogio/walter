@@ -9,7 +9,7 @@ Needs, for all: Cross-country skiing (the preset switch), a start station in Set
 connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
 ### WT-01 The list and its chips
-1. Open the results list (the lens at the end of the search box); untick Map area only.
+1. Open the results list (the lens at the end of the search box); turn off the Map area only chip.
 2. Open Length, Time, Ascent, Difficulty, Style and Distance from <station> in turn, move a slider or untick an
    option; then tap **Lit**; then **Clear**.
 
@@ -65,14 +65,14 @@ and a trail replaces theirs.
 chips and list again, its filters as left.
 
 ### WT-08 No closed trails (regression)
-1. In the list (Map area only unticked), search "rellerli", then "alter verlauf".
+1. In the list (the Map area only chip off), search "rellerli", then "alter verlauf".
 2. Zoom to the Rellerli above Schönried (Saanenland), sledge runs on *(sledge, parked)*.
 
 **Expected:** nothing found for either (a closed sledge run and the Engadin marathon's old course before 2021); no
 sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.
 
 ### WT-09 The count leaves out the kind not shown (regression)
-1. In Cross-country skiing, open the results list; untick Map area only.
+1. In Cross-country skiing, open the results list; turn off the Map area only chip.
 2. Tap **Lit**; then **Clear**.
 
 **Expected:** the count is "469 of 469 trails" (about 470), then "… of 469 trails" with Lit: the total counts the

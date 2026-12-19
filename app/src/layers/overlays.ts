@@ -4,7 +4,7 @@
 // huts, places, weather, rain & snow, fog, snow depth, wind, avalanches; ski trails and sledge runs). The stages are always on (stages.ts).
 
 import type * as maplibregl from 'maplibre-gl'
-import { BASE_MAPS, RELIEF_TILES, SWISS_BOUNDS } from '../basemap/basemaps'
+import { BASE_MAPS, CANTONS, CANTONS_TILES, RELIEF_TILES, SWISS_BOUNDS } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import { AVALANCHES } from './avalanches'
 import { CAR_SHARING } from './carSharing'
@@ -36,8 +36,10 @@ export type Overlay = {
 
 // Relief is switched in the base map picker, not the overlay list; it's drawn like a tile overlay
 const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, minzoom: 0, opacity: 0.5 }
+// The canton borders too, in the base map's section of every preset (not a capability: no preset turns them off)
+export const CANTON_BORDERS: Overlay = { id: CANTONS, label: 'Canton borders', tiles: CANTONS_TILES, minzoom: 0, opacity: 0.8 }
 
-export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
+export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, CANTON_BORDERS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
 
 /** The tile overlays (relief, the trails group, the other sports), hidden until chosen, under the base map's labels */
 export function addTileOverlays({ map }: LayerContext) {

@@ -7,7 +7,8 @@ go-pmtiles build the stage tiles). Writes:
 
 - data/processed/static/   public Swiss data only; `just publish-data` uploads it as a GitHub Release
     stages.json            every stage, for the list, filters and map (what /api/stages returned, without
-                           the travel fields), plus both ends in LV95 and the nearest MeteoSwiss point
+                           the travel fields), plus both ends in LV95, the nearest MeteoSwiss point and
+                           the canton (cantons.py)
     stages/{id}.json       one stage (what /api/stages/{id} returned), plus its line for the photo search and
                            its legs not walked (stage_legs.py)
     routes.json            every route with its stages (what /api/routes/{nr} returned)
@@ -53,6 +54,7 @@ import shapely
 
 sys.path.insert(0, str(Path(__file__).parent))
 import bav_stops  # noqa: E402
+import cantons  # noqa: E402
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
@@ -105,6 +107,7 @@ ATTRIBUTION = """# Data sources
   OpenStreetMap (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
 - Lift timetables, and the stations the ski trails are named after: the Swiss public transport timetable
   (opentransportdata.swiss GTFS).
+- Cantons (the results list's Group by): swissBOUNDARIES3D, © swisstopo (open government data).
 - Public transport stops: öV-Haltestellen Bundesamt für Verkehr BAV (FOT, open data via data.geo.admin.ch).
 """
 
@@ -389,7 +392,7 @@ def export_static() -> None:
     STATIC.mkdir(parents=True, exist_ok=True)
     with psycopg.connect(DB) as conn, conn.cursor() as cur:
         load_meteo_points(cur)
-        stages = stage_list(cur)
+        stages = cantons.add(stage_list(cur))
         write_json(STATIC / "stages.json", stages)
         for stage_id, detail in stage_details(cur).items():
             write_json(STATIC / "stages" / f"{stage_id}.json", detail)

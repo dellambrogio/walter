@@ -37,6 +37,7 @@ export async function fetchStages(signal?: AbortSignal): Promise<StageSummary[]>
       travel_h: best?.travel_h ?? null,
       day_h: best?.day_h ?? null,
       travel_day: best?.day ?? null,
+      canton: s.canton ?? null,
     }
   })
 }

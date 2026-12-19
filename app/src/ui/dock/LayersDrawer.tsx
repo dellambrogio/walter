@@ -1,8 +1,9 @@
 // The Layers drawer's inside (in MapDrawers, beside the Legend): the preset's folders as sections, each layer a row
-// with its icon, its name and a switch. The base map's section: the base maps (a choice of one), Relief and Shadow.
+// with its icon, its name and a switch. The base map's section: the base maps (a choice of one), Relief, Shadow and
+// the canton borders.
 
 import type { ReactNode } from 'react'
-import { BASE_MAPS, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
+import { BASE_MAPS, CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Preset } from '../presets/presets'
@@ -44,6 +45,10 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
       {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
       <LayerRow label="Shadow" on={shadow} onClick={() => onShadow(!shadow)}>
         <ShadowIcon />
+      </LayerRow>
+      {/* The canton borders: in every preset, like Shadow */}
+      <LayerRow label="Canton borders" on={value.overlays.includes(CANTONS)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, CANTONS) })}>
+        <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />
       </LayerRow>
     </>
   )

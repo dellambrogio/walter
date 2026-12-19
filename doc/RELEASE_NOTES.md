@@ -6,6 +6,13 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Canton borders on the map:** a new switch under Layers → Base map, in every preset, draws the cantons'
+  borders (swisstopo) in lilac over any base map, under the trails and hikes.
+- **Group the results by canton:** next to Sort by, a Group by choice (**Canton**) puts the hikes under a heading
+  for each canton they start in, in alphabetical order, with those wholly abroad last; the heading stays in view
+  as you scroll. **None** gives the plain list back. Sort by, Group by and the count stay on one line.
+- **Map area only is now a filter chip**, the first in the row above the results (hikes, ski trails and sledge
+  runs), instead of a tick box in the list. Tap it to list everything that matches, wherever it is on the map.
 - **A stage's panel folds to its summary card on a computer too**, as on a phone: the grip at its top leaves just
   the name, km · time · ascent and your connections, and a click on the card opens it whole again. **Walter keeps
   the size you pick:** the next stage you open, on a computer or a phone, opens folded, half or whole, as you
