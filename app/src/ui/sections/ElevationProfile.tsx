@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { pointAlong, type LonLat } from '../../data_providers/swisstopo/geo'
+import { runs } from './profileRuns'
 
 const HEIGHT = 150
 const M = { top: 10, right: 12, bottom: 22, left: 44 }
@@ -11,19 +12,6 @@ type Props = {
   line?: LonLat[] // the hike on the map, start to end
   onPoint?: (point: LonLat | null) => void // where the hovered spot lies on the map
   legs?: { from_m: number; to_m: number }[] // stretches not walked (a boat, a cable car): dashed, not filled
-}
-
-/** The profile's points split into runs, walked or not: each run's indices, consecutive runs sharing an end */
-export function runs(count: number, stepM: number, legs: { from_m: number; to_m: number }[]): { walked: boolean; from: number; to: number }[] {
-  const out: { walked: boolean; from: number; to: number }[] = []
-  for (let i = 0; i < count - 1; i++) {
-    const mid = (i + 0.5) * stepM
-    const walked = !legs.some((leg) => mid >= leg.from_m && mid <= leg.to_m)
-    const last = out[out.length - 1]
-    if (last && last.walked === walked) last.to = i + 1
-    else out.push({ walked, from: i, to: i + 1 })
-  }
-  return out
 }
 
 /** Single-series area chart of elevation over distance, with a crosshair tooltip and the spot on the map. */

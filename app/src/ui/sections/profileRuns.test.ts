@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { runs } from './ElevationProfile'
+import { runs } from './profileRuns'
 
 describe('the profile runs', () => {
   it('splits the walked stretches from a leg not walked', () => {
