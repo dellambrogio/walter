@@ -150,6 +150,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [presetsOpen, setPresetsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} />
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [stops, setStops] = useState<StopRow[] | null | undefined>(undefined) // null: not in the bundle
@@ -1149,12 +1150,12 @@ function App() {
         )}
       />
       <PresetSwitch presets={presets} preset={preset} onPreset={(m) => changePreset(m)} onEdit={() => setPresetsOpen(true)} />
-      <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} />
       {listsTrails ? (
         <TrailFilterPanel
           text={filters.text}
           onText={(text) => setFilters({ ...filters, text })}
           onPlace={goToPlace}
+          menu={appMenu}
           filters={trails.filters}
           onChange={(f) => {
             trails.setFilters(f)
@@ -1199,6 +1200,7 @@ function App() {
           favourites={favourites}
           lists={listsHikes}
           onPlace={goToPlace}
+          menu={appMenu}
         />
       )}
       {draft && (

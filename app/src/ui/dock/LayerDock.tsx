@@ -38,7 +38,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * hand: the Weather folder (the preset's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
  * then the tools: My Hikes (the list of your hikes, New hike) and Panorama (the view from a point). Each in a preset that has it.
  * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
- * and About top right (AppMenu).
+ * and About under the ☰ at the left of the search bar (AppMenu).
  */
 export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes, panoramaOpen, onPanorama, panoramaOff }: Props) {
   const [pop, setPop] = useState<'day' | 'weather' | null>(null) // the popover open: the hiking day's or the Weather folder's

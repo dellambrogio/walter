@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Settings and About are under ☰ Walter**, at the left end of the search box: no more gear button top right.
+  The results list now opens with the lens 🔍 at the other end of the search box; the ‹ in its place closes it.
+
 ## 0.7.13 (19 Dec 2026)
 
 - **A tidier dock:** the hiking day; **Weather** (one icon for weather, clouds, fog and the rest of the preset's

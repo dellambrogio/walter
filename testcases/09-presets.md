@@ -139,7 +139,7 @@ it is now under `walter.presets` and `walter.modes` is gone (0.6.0). `walter.ver
 version; a second reload changes nothing.
 
 ### MO-18 No hike filters where no hikes are listed (regression)
-1. Switch to Cycling; open the results (☰ Walter).
+1. Switch to Cycling; open the results (the lens at the end of the search box).
 2. Switch back to Hiking.
 3. Make a custom preset with no hike levels but My Hikes on.
 

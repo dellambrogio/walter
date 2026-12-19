@@ -1,4 +1,4 @@
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { SheetHead } from '../shared/Sheet'
 import { sheetClass, useSheet } from '../shared/useSheet'
 import { useScrollFade } from '../shared/useScrollFade'
@@ -51,9 +51,10 @@ type Props = {
   favourites: ReadonlySet<string> // the starred stages
   lists: boolean // the preset lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   onPlace: (place: Place) => void // a place picked from the search: the map goes there
+  menu: ReactNode // the app menu (☰ Walter: Settings and About), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists, onPlace }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists, onPlace, menu }: Props) {
   const places = usePlaces(filters.text)
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
@@ -133,14 +134,16 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   return (
     <div className="sidebar">
       <div className="search-bar">
-        <button className="brand-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
-          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
-          <span className="brand-icon" aria-hidden="true">{visible ? '‹' : '☰'}</span>
-          Walter
-        </button>
+        {menu}
         <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places" enterKeyHint="search"
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /* phone: Search on the keyboard puts it away to show the results */
           value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
+        <button className="results-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
+          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {visible ? <path d="M15 5l-7 7 7 7" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></>}
+          </svg>
+        </button>
       </div>
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}

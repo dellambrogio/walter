@@ -8,7 +8,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
 bottom: the preset switch on the left, the dock in the middle (calendar, Weather, Webcams, Shadow, My Hikes,
 Panorama), 3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
-turns it back); the gear right of the search box; the Layers and Legend tabs on the right edge (with a stage open, the
+turns it back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock, the preset switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
@@ -133,11 +133,11 @@ over it on the map.
 scrolled; no fade at an end with nothing past it. A chip's popover opens whole, not faded.
 
 ### PH-16 Results as a sheet
-1. Tap **Walter** (☰) to show the results without typing.
+1. Tap the lens 🔍 at the end of the search box to show the results without typing.
 2. Drag the list's grip up, then down past its bottom.
 
 **Expected:** the results are a sheet above the dock at half the screen, the map in view above them ("Map area
-only" counts what's in view); dragged up, they fill the screen to just below the top; dragged down, they go (☰
+only" counts what's in view); dragged up, they fill the screen to just below the top; dragged down, they go (the lens
 shows them again). With a stage open, its card steps aside while the results are shown and comes back after.
 
 ### PH-17 The welcome on a phone
@@ -176,7 +176,7 @@ under 2D/3D).
 ### PH-22 A dialog can always be closed (regression)
 **Needs:** a phone with a notch or a home bar (an iPhone, in Safari and added to the home screen), or an emulated
 one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
-1. Open the gear menu (top right), then About Walter; scroll it to the end; tap its ×.
+1. Open **☰ Walter** (left of the search box), then About Walter; scroll it to the end; tap its ×.
 2. The same for Settings.
 
 **Expected:** each dialog sits between the status bar and the home bar, the × fully visible and tappable, even
@@ -186,7 +186,7 @@ closed.)
 
 ### PH-23 Panels fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open the gear menu (top right), then About Walter; scroll it to the end; close it. The same for Settings, and
+1. Open **☰ Walter** (left of the search box), then About Walter; scroll it to the end; close it. The same for Settings, and
    for Presets (the preset switch → Edit presets…).
 2. Open the Legend from its tab at the right edge, then close it.
 

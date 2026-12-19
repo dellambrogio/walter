@@ -2,7 +2,7 @@
 
 The dock, bottom centre, holds the hiking day (calendar); the layers that matter most: the **Weather** folder (a
 popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tools: **My Hikes** (the list of your
-hikes) and **Panorama** (the view from a point), each in a preset that has it. Settings and About are in the gear menu top right, the
+hikes) and **Panorama** (the view from a point), each in a preset that has it. Settings and About are in the **☰ Walter** menu at the left of the search box, the
 presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
 folders as sections, each layer a row with a switch.
 
@@ -79,13 +79,16 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 
 **Expected:** the same choice comes back from the browser; a link with `base=` wins over it.
 
-### DL-11 Settings and About (top right)
-1. Click the gear top right; click **Settings**, close it; the gear again, **About Walter**.
-2. Open a stage, look for the gear; close the stage.
+### DL-11 Settings and About (☰ Walter)
+1. Click **☰ Walter** at the left end of the search box; click **Settings**, close it; ☰ Walter again, **About Walter**.
+2. Click the lens 🔍 at the right end of the search box, then again.
+3. Switch to a winter preset with trails (13) and open ☰ Walter again.
 
-**Expected:** the gear opens a small menu with Settings and About Walter, each closing it (Escape and a click outside
-too); Settings opens (06), About shows the developers, the data providers and the credits of the layers on now.
-With a panel open the gear steps aside. On a phone it's right of the search box, the box a little shorter.
+**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with Settings and About Walter,
+each closing it (Escape and a click outside too); Settings opens (06), About shows the developers, the data
+providers and the credits of the layers on now. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
+trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the
+right edge.
 
 ### DL-12 My Hikes in the dock
 1. Click **My Hikes** in the dock; then click it again.

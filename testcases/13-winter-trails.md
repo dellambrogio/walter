@@ -9,7 +9,7 @@ Needs, for all: Cross-country skiing (the preset switch), a start station in Set
 connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
 ### WT-01 The list and its chips
-1. Open the results list (☰ Walter); untick Map area only.
+1. Open the results list (the lens at the end of the search box); untick Map area only.
 2. Open Length, Time, Ascent, Difficulty, Style and Distance from <station> in turn, move a slider or untick an
    option; then tap **Lit**; then **Clear**.
 

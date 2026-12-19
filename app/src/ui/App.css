@@ -68,11 +68,19 @@ a { color: inherit; }
 .sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
-.search-bar:focus-within { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
-/* Walter, merged with the menu button: toggles the results; a divider separates it from the search text */
-.brand-toggle { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
-.brand-toggle:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-.brand-icon { width: 12px; font-size: 14px; font-weight: 400; color: var(--fg-2); text-align: center; }
+.search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
+/* The app menu (AppMenu): ☰ Walter at the bar's left end, Settings and About under it; a divider separates it from the search text */
+.app-menu { position: relative; flex: none; display: flex; }
+.app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
+.app-menu-button svg { color: var(--fg-2); }
+.app-menu-button:hover, .app-menu-button[aria-expanded='true'] { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+/* The lens at the bar's right end: shows and hides the results */
+.results-toggle { flex: none; display: grid; place-items: center; width: calc(var(--bar-h) + 4px); padding: 0 4px 0 0; color: var(--fg-2); background: none; border: none; border-radius: 0 999px 999px 0; cursor: pointer; }
+.results-toggle:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.results-toggle[aria-expanded='true'] { color: var(--fg); }
+.app-menu-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.app-menu-pop button { padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.app-menu-pop button:hover { background: var(--hover); }
 /* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
 .filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 36px - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chip-wrap { position: relative; }
@@ -108,7 +116,7 @@ a { color: inherit; }
   .filter-row { width: calc(100vw - 380px - 36px); flex-wrap: wrap; overflow: visible; }
   .filter-popover { position: absolute; top: calc(100% + 6px); left: 0; width: 260px; }
 }
-.search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0 999px 999px 0; box-shadow: none; }
+.search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
@@ -121,7 +129,7 @@ a { color: inherit; }
 .filter-popover .range.active .range-track::after { background: var(--accent); }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
 @media (max-width: 720px) {
-  .sidebar { right: calc(20px + var(--bar-h) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; } /* the gear (AppMenu) right of the search */
+  .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -506,14 +514,6 @@ span.stop-button { padding-left: 0; }
 .preset-choices { display: contents; }
 .preset-edit { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
 .preset-edit:hover { color: var(--fg); background: var(--hover); }
-/* Settings and About, top right (ui/dock/AppMenu.tsx): over the bare map, not while a panel has the place */
-.app-menu { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); z-index: 3; }
-body:has(.panel) .app-menu { display: none; }
-.app-menu-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; color: var(--fg); background: var(--panel); border: none; border-radius: 50%; box-shadow: var(--shadow); cursor: pointer; }
-.app-menu-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
-.app-menu-pop { position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
-.app-menu-pop button { padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
-.app-menu-pop button:hover { background: var(--hover); }
 /* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
 .my-hikes-list h2 { margin: 0 0 10px; }
 .my-hikes-new { margin: 0 0 10px; padding: 8px 14px; font: inherit; font-weight: 600; color: #fff; background: var(--my-hikes); border: none; border-radius: 999px; cursor: pointer; }

@@ -1,12 +1,12 @@
 # 01 Search and filters
 
-The filter chips show only with the results open (click ☰ **Walter** or into the search box first); closed, with
+The filter chips show only with the results open (click the lens 🔍 at the end of the search box, or into the box, first); closed, with
 filters set, a **Filters · N** pill stands for them (SF-18).
 
 ### SF-01 Results open from the search
 **Needs:** the page freshly loaded.
-1. Click **Walter** (☰) left of the search box.
-2. Click it again (‹).
+1. Click the lens 🔍 at the right end of the search box.
+2. Click it again (now a ‹).
 3. Click into the search box.
 
 **Expected:** the results list opens under the search, shows a count like `123/887` and closes again; focusing

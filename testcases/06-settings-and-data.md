@@ -1,7 +1,7 @@
 # 06 Settings and your data
 
 ### SD-01 Open and close Settings
-1. The gear top right → **Settings**. Close with **×**.
+1. **☰ Walter** (left of the search box) → **Settings**. Close with **×**.
 2. Open again, press Escape.
 3. Open again, click outside the dialog.
 
@@ -58,7 +58,7 @@ OK removes My Hikes, the favourites (no star left, the Favourites chip lists non
 and says "Deleted."
 
 ### SD-10 About
-1. The gear top right → **About Walter**.
+1. **☰ Walter** (left of the search box) → **About Walter**.
 2. Switch the base map to Aerial and open About again.
 
 **Expected:** the developers, the data providers and licences, and the credits of the sources on the map now
