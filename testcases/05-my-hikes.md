@@ -229,6 +229,15 @@ first, then "Edit", the tools keeping their size (360 and 411 px: tools only, th
 The share note shows beside the icon on the same line, or not at all. Preview's player isn't affected (on a phone
 its timeline on a row of its own, as before).
 
+### MH-29 Edit on a phone: the bottom row stays put (regression)
+Regression: on a phone, drawing lifted the preset switch and 2D/3D up beside Edit's bar, and + and − showed there.
+**Needs:** a phone, or device mode at 390 px (with touch, then without: a narrow window with a mouse).
+1. Click **My Hikes** in the dock, then **+ New hike**.
+2. Look at the bottom of the screen; leave with the mode bar's **×**.
+
+**Expected:** Edit's bar just above the dock; the preset switch at the bottom left and 2D/3D at the bottom right,
+beside the dock, as before drawing; no + and − buttons. After leaving, all is as it was (with a mouse, + and − back).
+
 ### MH-20 The list of My Hikes
 Needs: two saved hikes or more.
 1. Click **My Hikes** in the dock.

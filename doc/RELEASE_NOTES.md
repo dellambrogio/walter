@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Drawing a hike on a phone keeps the bottom row in place:** the preset switch and 2D/3D stay beside the dock,
+  and the zoom buttons no longer show over the map while you draw.
 - **A stage's photos are only on the map now:** the panel has no Photos section; the camera icons on the stage's
   line stay, and a click on one opens its photo full size.
 - **The results list has a heading for the hikes** (or Ski trails, Sledge runs, Trails), like the places' above

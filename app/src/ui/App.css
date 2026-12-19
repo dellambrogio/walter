@@ -1160,8 +1160,9 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
      (a route's mini dock open too), or on Edit's bar, or above Preview's */
   :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(12px + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
-  /* Edit's bar: the preset switch and 2D/3D beside it; a route's mini dock leaves them in the dock's row, at the bottom */
-  :root:has(.mode-bar:not(.mode-navigation)) { --row-b: calc(var(--mode-bar-top, 124px) - var(--mode-bar-h, 52px) / 2 - var(--btn) / 2); }
+  /* Edit's bar and a route's mini dock leave the preset switch and 2D/3D in the dock's row, at the bottom; Edit
+     hides + and − too (a finger zooms; a narrow window with a mouse showed them beside its bar) */
+  body:has(.mode-edit) .map-controls .zoom { display: none; }
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
