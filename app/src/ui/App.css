@@ -569,10 +569,13 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 }
 .dock-item[aria-expanded='true']::after { display: none; }
 /* Beside the dock while the app waits for its data or workers (ActivityIndicator): out of the dock, so it never moves its icons */
-.activity { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
-.activity-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
+/* At the search bar's right end, after the lens (ui/dock/ActivityIndicator.tsx): its list drops down under it */
+.activity { position: relative; flex: none; display: flex; align-items: center; padding-right: 8px; }
+.results-toggle:has(+ .activity) { width: var(--bar-h); padding: 0; border-radius: 0; }
+.activity-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
+.activity-button:hover { background: var(--hover); }
 .activity-button .spinner { width: 14px; height: 14px; }
-.activity-list { position: absolute; bottom: calc(100% + 10px); right: 0; z-index: 4; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.activity-list { position: absolute; top: calc(100% + 12px); right: 0; z-index: 5; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .activity-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .activity-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
 .activity-list li + li { margin-top: 3px; }
@@ -673,7 +676,6 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
   /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
   .dock-popover { position: fixed; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); bottom: calc(24px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
-  .activity { left: auto; right: 0; top: auto; bottom: calc(100% + 8px); transform: none; } /* above the dock's right end: the map's buttons are beside it */
   /* the scale bar rides above the row */
   /* the preset switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
      row (--row-b, below); the scale bar beside them or above the open sheet */

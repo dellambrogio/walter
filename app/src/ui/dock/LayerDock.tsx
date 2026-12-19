@@ -8,7 +8,6 @@ import { DayLight } from './DayLight'
 import { useLightPlay } from './useLightPlay'
 import { todayIso } from '../shared/dates'
 import { hhmm } from '../../data_providers/sbb/clock'
-import { ActivityIndicator } from './ActivityIndicator'
 
 type Props = {
   preset: Preset // its hiking day folder's name
@@ -136,7 +135,6 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
           <PanoramaIcon />
         </DockItem>
       )}
-      <ActivityIndicator />
     </div>
   )
 }

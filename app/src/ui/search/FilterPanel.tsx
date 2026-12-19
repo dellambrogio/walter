@@ -13,6 +13,7 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { StarIcon } from '../shared/StarIcon'
 import { ChipIcon, FiltersPill, GradeField, RangeField, SortIcon } from './chips'
 import { PlaceResults } from './PlaceResults'
+import { ActivityIndicator } from '../dock/ActivityIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
@@ -144,6 +145,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             {visible ? <path d="M15 5l-7 7 7 7" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></>}
           </svg>
         </button>
+        <ActivityIndicator />
       </div>
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}

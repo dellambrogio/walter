@@ -4,7 +4,7 @@ import { summary, useActivities } from '../shared/activity'
 const SHOW_AFTER_MS = 400 // quick work (a cached file, a short request) doesn't make it blink
 
 /**
- * A small spinning ring beside the dock while the app waits for its own downloads or workers (not the map's
+ * A small spinning ring in the search bar, after the lens, while the app waits for its own downloads or workers (not the map's
  * tiles). Hover for what it is waiting for; a tap lists it.
  */
 export function ActivityIndicator() {
