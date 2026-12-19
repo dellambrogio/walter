@@ -130,6 +130,8 @@ a { color: inherit; }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
 @media (max-width: 720px) {
   .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
+  .sidebar:has(> .activity) { right: calc(20px + var(--bar-h) + var(--safe-r)); } /* room for the activity circle while it shows */
+  .sidebar .activity-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -569,13 +571,14 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 }
 .dock-item[aria-expanded='true']::after { display: none; }
 /* Beside the dock while the app waits for its data or workers (ActivityIndicator): out of the dock, so it never moves its icons */
-/* At the search bar's right end, after the lens (ui/dock/ActivityIndicator.tsx): its list drops down under it */
-.activity { position: relative; flex: none; display: flex; align-items: center; padding-right: 8px; }
-.results-toggle:has(+ .activity) { width: var(--bar-h); padding: 0; border-radius: 0; }
-.activity-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
-.activity-button:hover { background: var(--hover); }
+/* A circle of its own beside the search box (ui/dock/ActivityIndicator.tsx), its list dropping down under it; the
+   chips beside the search column make room for it, and on a phone the search box does */
+.activity { position: absolute; top: 0; left: calc(100% + 8px); }
+.activity-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
+.activity-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 .activity-button .spinner { width: 14px; height: 14px; }
-.activity-list { position: absolute; top: calc(100% + 12px); right: 0; z-index: 5; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.sidebar:has(> .activity) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
+.activity-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .activity-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .activity-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
 .activity-list li + li { margin-top: 3px; }

@@ -203,6 +203,11 @@ export function MapView(props: Props) {
       zoomLevelsToOverscale: undefined,
     })
     mapRef.current = map
+    // The first view in the indicator too, base map and relief, until the map has drawn it all once (later tiles,
+    // panning and zooming, aren't counted); a map closed before that settles it
+    let firstViewDone = () => {}
+    track('Map', new Promise<void>((resolve) => { firstViewDone = resolve }))
+    map.once('idle', () => firstViewDone())
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
 
     map.on('load', async () => {
@@ -303,6 +308,7 @@ export function MapView(props: Props) {
 
     return () => {
       gone = true
+      firstViewDone()
       map.remove()
     }
   }, [])

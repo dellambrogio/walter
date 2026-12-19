@@ -136,8 +136,8 @@ export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChang
             {visible ? <path d="M15 5l-7 7 7 7" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></>}
           </svg>
         </button>
-        <ActivityIndicator />
       </div>
+      <ActivityIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
       {!visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}

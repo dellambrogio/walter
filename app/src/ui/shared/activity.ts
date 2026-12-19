@@ -1,5 +1,6 @@
-// What the app is waiting for (its own downloads and workers, and the map tiles it makes itself: the fog's and the
-// shadows'; not the tiles the map downloads), for the indicator by the dock (ActivityIndicator). A provider wraps the
+// What the app is waiting for (its own downloads and workers, the map tiles it makes itself: the fog's and the
+// shadows', and the map's first view; not the tiles it downloads after that), for the indicator beside the search box
+// (ActivityIndicator). A provider wraps the
 // work it starts in track(), with a name a hiker understands.
 
 import { useSyncExternalStore } from 'react'
