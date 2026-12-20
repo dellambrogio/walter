@@ -14,7 +14,7 @@ import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, sheetTookTap, tip, alive, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
 import { setStageVehicles } from './trip'
-import { provideImage } from './lazyImages'
+import { drawImage, provideImage } from './lazyImages'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
@@ -138,7 +138,9 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
       minzoom: 10,
       layout: {
         'symbol-placement': 'line',
-        'symbol-spacing': 360,
+        // further apart with every zoom from 16: in 3D the mountains' ground is nearer the camera than sea level, so
+        // its tiles are laid out a zoom or two deeper than the view and the numbers came that much closer on screen
+        'symbol-spacing': ['interpolate', ['exponential', 1.5], ['zoom'], 16, 360, 20, 1823],
         'symbol-sort-key': ['-', 0, sortKey],
         ...numberLayout({}),
         'text-font': ['Frutiger Neue Condensed Bold'],
@@ -156,7 +158,11 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     },
   ]
   // one box per level's colour, stretched in its middle only, so the corners stay round
-  for (const level of LEVELS) provideImage(map, `${NUMBER_BOX}-${level.id}`, () => numberBox(level.color), { pixelRatio: 2, stretchX: [[8, 16]], stretchY: [[8, 16]], content: [6, 6, 18, 18] })
+  // drawn now, not when first missing: a tile laid out before its box is there keeps box-less numbers
+  for (const level of LEVELS) {
+    provideImage(map, `${NUMBER_BOX}-${level.id}`, () => numberBox(level.color), { pixelRatio: 2, stretchX: [[8, 16]], stretchY: [[8, 16]], content: [6, 6, 18, 18] })
+    drawImage(map, `${NUMBER_BOX}-${level.id}`)
+  }
   layers.forEach((layer) => addLayer(map, layer))
   map.addSource(LEGS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   addLayer(map, { id: LEGS, type: 'line', source: LEGS, layout: { 'line-cap': 'butt' }, paint: { 'line-color': '#fff', 'line-width': width(1.5, 3), 'line-dasharray': [1.5, 1.5] } })

@@ -369,3 +369,13 @@ hour (Start 09:41 → 10:00), ringed like the hour tapped, and the light and wea
 mini dock steps aside while Time is open (regression: it covered the popover's bottom). A later connection moves the
 lane and the times. Without a stage, or for a day other than the plan's, no lane and no buttons; with the stage
 open on another day, they come back once its connections are in.
+
+### DL-34 Route numbers close up in 3D (regression)
+Needs: the local dev server.
+1. Open `#stage=628.00&map=18.08/46.19335/8.99051/0/75&base=aerial&3d=1&activity=hiking` (Giro del ponte tibetano,
+   above Monte Carasso, zoom 18, tilted).
+2. Turn 3D off, then zoom out to 16 and 14.
+
+**Expected:** a handful of 628s along the trail (about 4 across the view), each in its light green box with dark
+text, upright, not one every few metres, and none small, box-less or turned along the line. In 2D at zoom 18 at
+least one shows; at 16 and 14 they keep their usual spacing.
