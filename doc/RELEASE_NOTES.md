@@ -8,8 +8,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Route numbers close up:** zoomed right in, in 3D especially, a route's number no longer repeats every few metres
   along the trail, small and without its box: it shows a few times, in its box, as further out.
-- **Tidier photo icons on a hike:** the camera icons for a hike's photos are smaller, and smaller still when you zoom
-  out. Photos taken close together share one icon with their count; tap it to zoom in until they part.
+- **Tidier photo icons on a hike:** the camera icons for a hike's photos are smaller, smaller still when you zoom
+  out, and gone when you zoom out a long way. Where icons would overlap, only one is shown (the others appear as you zoom in, and are a step away in
+  the photo viewer).
 - **A clearer Time panel:** the hour you pick is large between ‹ and › (the day, until you pick one). The day's hours sit in an even bar coloured
   like their light, numbered underneath, and sunrise and sunset are flagged above it at their exact time. With a
   hike open and your start station set, the panel also shows your day on the same timeline: the train there, the

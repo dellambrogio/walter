@@ -444,7 +444,7 @@ span.stop-button { padding-left: 0; }
 
 /* An open stage's photo on the map (StagePhotos): a small camera where it was taken; a click opens it. The look is
    on the inner span: MapLibre places the button itself with a transform */
-.photo-spot { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
+.photo-spot { padding: 0; border: 0; background: none; cursor: pointer; }
 .photo-spot > span {
   display: grid;
   place-items: center;
@@ -461,23 +461,6 @@ span.stop-button { padding-left: 0; }
 .photo-spot.small > span { width: 17px; height: 17px; border-width: 1px; }
 .photo-spot.small svg { width: 11px; height: 11px; }
 .photo-spot:hover > span, .photo-spot:focus-visible > span { transform: scale(1.2); }
-/* a group of photos: their count, top right */
-.photo-count {
-  position: absolute;
-  top: -6px;
-  right: -8px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 3px;
-  box-sizing: border-box;
-  border: 1.5px solid #0b0b0b;
-  border-radius: 8px;
-  background: #fff;
-  color: #0b0b0b;
-  font: 700 9px/12px system-ui, sans-serif;
-  text-align: center;
-  pointer-events: none;
-}
 
 /* A street-level photo's direction (Mapillary): a wedge from where it was taken, the way the camera looked */
 .photo-cone {

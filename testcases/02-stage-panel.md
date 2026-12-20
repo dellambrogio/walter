@@ -85,16 +85,15 @@ leaves the map with the panel. Without the key, no line and no error.
 ### SP-12 Photos on the map
 1. Open `#stage=1.11` (Via Alpina, Grindelwald → Lauterbrunnen) and look along the stage's line on the map.
 2. Click one of the camera icons (white on a black disc); step through with ‹ and ›.
-3. Close the photo. Zoom out two steps with −: click an icon with a number on it.
+3. Close the photo. Zoom out two steps with −, then on until the whole Bernese Oberland shows, then back in.
 4. Close the stage.
 
 **Expected:** the panel has no Photos section (regression: it once ended with one, folded, holding a carousel).
 Once the photos are found, each one with a place (Wikimedia Commons, Mapillary) has a camera icon on the map where
 it was taken; clicking one opens that photo enlarged and credited, the others a step away, and the stage stays
-selected (the click picks nothing under the icon). The icons never overlap: photos whose icons would touch are one
-icon with their count at its top right, regrouped after each zoom or move, and zoomed out (below ~13) the icons are
-smaller. Clicking a group zooms in on its photos until they part (one taken at a single spot, or zoomed right in,
-opens its first photo instead). Closing the stage takes the icons away.
+selected (the click picks nothing under the icon). The icons never overlap: a photo whose icon would touch one
+already shown has no icon, and none carries a number; zooming out leaves fewer icons, zooming back in brings the
+hidden ones back, zoomed out (below ~13) the icons are smaller, and further out (below ~11) there are none. Closing the stage takes the icons away.
 
 ### SP-13 Share a stage
 1. Click the share icon in the stage's mini dock, above the layer dock (desktop).
