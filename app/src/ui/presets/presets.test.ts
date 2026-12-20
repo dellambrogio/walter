@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, moveFolder, moveItem, nameProblem, offItems,
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, seasonPreset, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, removeItem, setPresetIcon, presetIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Preset,
 } from './presets'
 
@@ -9,6 +9,12 @@ const summer = BUILT_IN.find((m) => m.id === 'summer')!
 const winter = BUILT_IN.find((m) => m.id === 'winter')!
 
 describe('presets', () => {
+  it('picks the season\'s preset: Winter hiking from December to February, else Hiking', () => {
+    const at = (month: number) => seasonPreset(new Date(2026, month, 15)).id
+    expect([11, 0, 1].map(at)).toEqual(['winter', 'winter', 'winter'])
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(at).every((id) => id === 'summer')).toBe(true)
+  })
+
   it('turns on only known capabilities, and has each stack once', () => {
     for (const preset of BUILT_IN) {
       expect(preset.capabilities.filter((c) => !CAPABILITIES.includes(c))).toEqual([])

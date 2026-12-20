@@ -160,11 +160,18 @@ export function fitToPreset(preset: Preset, levels: Level[], overlays: string[])
 // Remembered per browser, like the layers; a link's preset=winter (or mode=winter, from before presets) wins
 const KEY = 'walter.preset'
 
-export function loadPreset(presets: Preset[] = BUILT_IN): Preset {
+/** The preset for the season, for a browser that has none yet: Winter hiking in winter (December to February), Hiking
+ *  in spring, summer and autumn */
+export function seasonPreset(date: Date = new Date()): Preset {
+  const month = date.getMonth() // 0: January
+  return presetById(month === 11 || month <= 1 ? 'winter' : 'summer') ?? DEFAULT_PRESET
+}
+
+export function loadPreset(presets: Preset[] = BUILT_IN, date: Date = new Date()): Preset {
   try {
-    return presetById(localStorage.getItem(KEY), presets) ?? DEFAULT_PRESET
+    return presetById(localStorage.getItem(KEY), presets) ?? seasonPreset(date)
   } catch {
-    return DEFAULT_PRESET // storage blocked
+    return seasonPreset(date) // storage blocked
   }
 }
 

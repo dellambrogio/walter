@@ -19,6 +19,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   stages, your hikes, lifts and the picked trip instead of under them. The areas (steep slopes, wildlife areas,
   guardian dogs, parks) lie under the canton borders and the trails, and the animated vehicles and hikers move
   over the weather symbols.
+- **A first visit opens in the season's preset:** Winter hiking from December to February, Hiking in spring,
+  summer and autumn. Once you pick a preset, Walter keeps it.
 
 ## 0.7.14 (19 Dec 2026)
 

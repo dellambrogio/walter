@@ -76,8 +76,8 @@ Hiking's layers.
 ### MO-11 A link to a custom preset elsewhere
 1. Copy the URL of a custom preset; open it in a private window.
 
-**Expected:** Walter opens in Hiking (that browser doesn't have the preset); the rest of the link (stage, map,
-layers Hiking has) still works.
+**Expected:** Walter opens in the season's preset, Winter hiking from December to February and Hiking the rest of
+the year (that browser doesn't have the preset); the rest of the link (stage, map, layers that preset has) still works.
 
 ### MO-12 Phone
 1. On a phone (or device preset at 360 × 740): Presets → Copy Hiking → edit.
