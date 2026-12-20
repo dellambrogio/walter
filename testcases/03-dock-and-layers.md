@@ -92,6 +92,8 @@ trails' search box has the same ☰ Walter and lens. Nothing is left top right; 
 right edge.
 
 ### DL-12 My Hikes in the dock
+Off for now, with My Hikes (05): skip. DL-32 checks it's gone.
+
 1. Click **My Hikes** in the dock; then click it again.
 2. Open the list again; click **+ New hike**; click My Hikes in the dock.
 3. Open **Layers**, the My Hikes section; switch **Show my hikes** off, then on, watching the dock's My Hikes.
@@ -108,6 +110,8 @@ there while the list or a hike is open), with it on in full colour. Winter hikin
 **Expected:** the list closes and the Activities dialog opens (09); the activities are listed above it as before.
 
 ### DL-14 My Hikes in Hiking and Winter hiking (regression: custom activities)
+Off for now, with My Hikes (05): skip.
+
 1. In Hiking, open **Layers**: the My Hikes section with **Show my hikes**; switch it on, then off.
 2. Switch to Winter hiking and look at Layers again.
 
@@ -337,3 +341,12 @@ Every activity has the switch, in Base map after Shadow; it's kept per activity 
 flat roofs; in 3D they stand on the slopes (none floating or sunk), on every base map. The trails, routes, stops
 and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base map after
 Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.
+
+### DL-32 At most 5 icons in the dock, no My Hikes (while My Hikes is off)
+1. In Hiking, Winter hiking, Cycling and Cross-country skiing, look at the dock.
+2. ☰ Walter → **Edit activities…**; copy Hiking and look through its folders, **Not in this activity** and **Actions**.
+3. Open **Layers** and **Settings**.
+
+**Expected:** the dock has at most 5 icons: the hiking day, Time, Weather, Webcams and Shadow (Webcams only in an
+activity that has them), never My Hikes. The editor offers no My Hikes, Draw new hike or Clone to My Hikes (the
+copy's My Hikes folder, which held only them, isn't listed); Layers has no My Hikes section, Settings no export or import of hikes.

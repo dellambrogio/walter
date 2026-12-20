@@ -35,7 +35,7 @@ Hiking day and Base map have ↑/↓ but no ✕. The list's heading reads "Layer
 ### MO-05 Items
 1. Move **Webcams** to Favourites with its **Move to…** select; move it up/down inside Favourites.
 2. ✕ **Car sharing**; in **Not in this activity** check its folder and **Add** it back.
-3. Untick **Relief** in Base map; untick **Clone to My Hikes** in Actions.
+3. Untick **Relief** in Base map; untick **The stage’s photos** in Actions.
 
 **Expected:** each item is in one folder only; ✕ moves it to Not in this activity, where its **Add to** folder is the one
 it has in Hiking (or the first folder when this activity has no such one). Snowshoe and Winter hiking are listed there
@@ -54,7 +54,7 @@ or Base map. The same moves as the buttons, saved at once.
 
 **Expected:** the round button has the activity's icon and colour (MO-13); **Layers** shows its folders as sections in
 its order, with their names (Favourites, `Favourites · 1` with Webcams on); what it turned off isn't in Layers, on the
-map or in the panels (no relief tile without Relief; no Clone in the stage panel's toolbar without it). The URL says
+map or in the panels (no relief tile without Relief; no photos in the stage panel without them). The URL says
 `activity=c-…`.
 
 ### MO-08 Editing the activity in use
@@ -142,7 +142,7 @@ version; a second reload changes nothing.
 ### MO-18 No hike filters where no hikes are listed (regression)
 1. Switch to Cycling; open the results (the lens at the end of the search box).
 2. Switch back to Hiking.
-3. Make a custom activity with no hike levels but My Hikes on.
+3. Make a custom activity with no hike levels but My Hikes on (skip while My Hikes is off, 05).
 
 **Expected:** in Cycling (and the other sports) no filter chips under the search; the list says the activity lists no
 hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as left. The custom activity keeps the chips

@@ -33,12 +33,16 @@ appears among the chips; stage panels show connections.
 lunch picked in a plan holds only for that plan.
 
 ### SD-06 Export My Hikes
+Off for now, with My Hikes (05): skip.
+
 **Needs:** two saved hikes.
 1. Click **Export…**.
 
 **Expected:** `walter-my-hikes-YYYY-MM-DD.json` downloads with both hikes.
 
 ### SD-07 Import My Hikes
+Off for now, with My Hikes (05): skip.
+
 1. Reset (SD-09), then **Import…** the file from SD-06.
 2. Import a JSON that isn't a Walter file.
 

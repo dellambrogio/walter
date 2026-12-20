@@ -1,5 +1,8 @@
 # 05 My Hikes
 
+Off for now (`FEATURES.myHikes` and `FEATURES.drawHike` false: no My Hikes in the dock, Layers, Settings or the
+activity editor): skip these cases until it's back.
+
 ### MH-01 Start drawing
 1. Dock → **My Hikes** → **+ New hike**.
 

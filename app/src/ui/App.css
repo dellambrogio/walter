@@ -677,6 +677,13 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .map-controls .compass svg { transition: transform 0.1s; }
 .map-controls .motion[aria-pressed='true'] { color: #fff; background: var(--accent); } /* a switch, lit when on */
 .map-controls .motion[aria-pressed='true']:hover { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.map-controls .motion .motion-cut { fill: var(--panel); } /* the train's windows and lamps: the button's colour */
+.map-controls .motion[aria-pressed='true'] .motion-cut { fill: var(--accent); }
+.map-controls .motion .motion-train { opacity: 0; }
+.map-controls .motion[aria-pressed='true'] .motion-runner { animation: motion-runner 6s ease-in-out infinite; }
+.map-controls .motion[aria-pressed='true'] .motion-train { animation: motion-train 6s ease-in-out infinite; }
+@keyframes motion-runner { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes motion-train { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
 .map-controls .mode { font-size: var(--fs-md); font-weight: 700; }
 .map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
 .map-controls .zoom button { border-radius: 0; box-shadow: none; }
@@ -1169,8 +1176,10 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
-  /* no mini dock to sit beside (a centre's sheet) or the results over their place: above the sheet */
-  :root:has(.panel.sheet):not(:has(.mode-bar)), :root:has(.sidebar-cards.sheet.shown) { --row-b: var(--float-b); }
+  /* no mini dock to sit beside (a centre's sheet): above the sheet; the results' sheet leaves the activity switch
+     and 2D/3D in the dock's row, below it, and hides Motion and the compass (they'd stand over the results) */
+  :root:has(.panel.sheet):not(:has(.mode-bar)):not(:has(.sidebar-cards.sheet.shown)) { --row-b: var(--float-b); }
+  body:has(.sidebar-cards.sheet.shown) .map-dock :is(.compass, .motion) { display: none; }
   .panel.sheet {
     top: auto;
     left: calc(8px + var(--safe-l));

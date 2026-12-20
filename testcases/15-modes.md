@@ -17,6 +17,8 @@ bar is above the dock too, the stage's details its summary card above the bar (P
 replaces it.
 
 ### MD-02 Edit's bar
+Off for now, with My Hikes (05): skip.
+
 1. Dock → **My Hikes** → **+ New hike**. Click three points.
 2. Look at the dock and the bar.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
@@ -61,6 +63,8 @@ previewing they're gone (only the preview's marker or vehicle moves), Settings s
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike
+While My Hikes is off (05): skip step 2 and the hike's part.
+
 1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button in the mini dock (share and Preview there, the
    panel's toolbar just its ×).
 2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil, in the mini dock.

@@ -52,6 +52,8 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
+While My Hikes is off (05): skip step 1 and the drawing's part.
+
 1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 

@@ -4,6 +4,18 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Motion in place of Play and Pause:** the map's Play / Pause button is now a **Motion** switch, so the only Play
+  left is the Time button's, which moves the clock. Tap it to turn on or off everything that moves: the vehicles,
+  hikers and lifts, the clouds drifting, the rain and snow. It lights up when on, and its runner and train take
+  turns while things move. In Settings it's now Map → **Motion** (was Animation).
+- **A dock of five:** the dock now holds at most five icons: the hiking day, Time, Weather, Webcams and Shadow.
+  My Hikes is gone for now, with drawing a new hike and Clone to My Hikes, from the dock, Layers, Settings and the
+  activity editor. The hikes you saved stay in this browser for when it's back.
+- **Search results on a phone:** with the results open, the activity button and 2D/3D stay down in the dock's row
+  instead of floating over the results, and the Motion switch steps aside until they close.
+
 ## 0.8.0 (20 Dec 2026)
 
 - **A fresh start:** after so many changes, Walter forgets what it kept in this browser the first time you open
@@ -44,10 +56,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   and winter routes are as wide as the others, and the snow depths and avalanche levels are printed larger.
 - **A clearer 3D view:** switching **3D** on tilts the map less (45°), so less is hidden behind the mountains. The
   far stops and places no longer pile up towards the horizon, and the sky by day is a quiet grey-blue.
-- **Motion on the map:** a new switch by **3D**, a walker with speed lines, turns on or off everything that moves: the
-  vehicles, hikers and lifts, the clouds drifting, the rain and snow. It lights up when on, and is the same as
-  Settings → Map → **Motion** (was Animation). With it off, the clouds stand still too. Play stays the Time
-  button's: it moves the clock. While the day plays from the Time button, the hour shows over the clock, and a tap on it pauses.
+- **Play and Pause on the map:** a new button by **3D** starts or stops everything that moves: the vehicles, hikers
+  and lifts, the clouds drifting, the rain and snow (the same as Animation in Settings). With it paused, the clouds
+  stand still too. While the day plays from the Time button, the hour shows over the clock, and a tap on it pauses.
   Storms flash much less often.
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
