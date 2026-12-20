@@ -93,8 +93,16 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
       </div>
       {/* The hiking day's time: the hour for the map's light (with Shadow) and the weather layers' forecast; Play */}
       <div className="dock-stack">
-        <DockItem label={timeName} on={lightTime !== null || lightPlay.playing} expanded={pop === 'time'} onClick={() => setPop(pop === 'time' ? null : 'time')}>
+        {/* While Play runs (its popover closed): the hour shown over the clock, and a tap pauses (Harrower 2003: the
+            time and the controls in sight, cartography skill, animations.md) */}
+        <DockItem
+          label={lightPlay.playing ? `Pause: ${lightTime === null ? 'the day' : hhmm(lightTime)}` : timeName}
+          on={lightTime !== null || lightPlay.playing}
+          expanded={pop === 'time'}
+          onClick={() => (lightPlay.playing ? lightPlay.stop() : setPop(pop === 'time' ? null : 'time'))}
+        >
           <ClockIcon time={lightTime} />
+          {lightPlay.playing && lightTime !== null && <span className="dock-hour" aria-hidden="true">{hhmm(lightTime)} ❚❚</span>}
         </DockItem>
         {pop === 'time' && (
           <Popover title={timeName} untitled>

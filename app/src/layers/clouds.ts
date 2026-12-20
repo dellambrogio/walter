@@ -5,7 +5,7 @@
 // - clouds: soft shapes drifting over the cells with cloud cover, fainter as you zoom in so the map stays readable;
 // - rain and snow clouds: where it rains or snows, darker clouds in the same shapes, bigger and darker the harder it
 //   falls (light rain a few small pale ones, heavy rain a wide dark mass), at any zoom;
-// - thunderstorms: the cloud darker, and now and then a soft flash.
+// - thunderstorms: the cloud darker, and now and then (every 20 to 30 s) a soft flash.
 // The clouds come in three layers, as the forecast has them: low (with the rain clouds and storms), mid (lighter,
 // bigger) and high (thin pale streaks, cirrus). Their shapes are ours; how much of each cell they cover, the model's.
 // 2D (a flat or nearly flat map): the clouds alone, lying on the ground. 3D (terrain, tilted past PITCH_3D): the
@@ -332,6 +332,7 @@ uniform float u_time;
 uniform float u_meter;
 uniform float u_shapeMeter;
 uniform float u_zoomFade; // 1 zoomed out, down to a faint wash zoomed in
+uniform float u_flash;    // 1 while the clouds move, 0 standing still (no flash held on)
 uniform float u_mode;     // 0: 2D, 1: 3D
 uniform vec2 u_cells;     // the grid's size in cells
 uniform float u_slice;    // 3D: the slice, 0 bottom to 1 top
@@ -382,13 +383,14 @@ void main() {
   float shape = cloudShape(v_m, u_shapeMeter, u_time);
   float frayed = shape + sliceFray(v_m / u_shapeMeter / 8000.0);
   float cloud = smoothstep(1.0 - cover + sliceThin(u_slice), 1.0 - cover + 0.35 + sliceThin(u_slice), frayed + 0.15 * cover) * cover;
-  // a flash now and then, per block of ~4 × 4 cells, each on its own beat
+  // a flash now and then, per block of ~4 × 4 cells, each on its own beat: rare (every 20 to 30 s), as a flash that
+  // keeps coming pulls the eye from everything else (Harrower 2003, cartography skill, animations.md)
   vec2 block = floor(v_uv * u_cells / 4.0);
-  float beat = fract(u_time / (3.0 + 4.0 * hash(block)) + hash(block + 3.1));
+  float beat = fract(u_time / (20.0 + 10.0 * hash(block)) + hash(block + 3.1));
   // soft and round inside its block (centre moved a little per block), never a square
   vec2 inBlock = fract(v_uv * u_cells / 4.0) - 0.5 - 0.25 * (vec2(hash(block + 7.0), hash(block + 9.0)) - 0.5);
   float glow = 1.0 - smoothstep(0.1, 0.5, length(inBlock));
-  float flash = storm * glow * (step(beat, 0.025) + 0.6 * step(0.045, beat) * step(beat, 0.06));
+  float flash = u_flash * storm * glow * (step(beat, 0.004) + 0.6 * step(0.007, beat) * step(beat, 0.009));
   vec3 grey = mix(vec3(0.97, 0.98, 1.0), vec3(0.62, 0.66, 0.72), cloud * 0.8);
   float a = cloud * 0.55 * u_zoomFade;
   // the rain (and snow) clouds over the wash: the rain falls only under these; darker and denser the harder it
@@ -403,7 +405,7 @@ void main() {
   float sa = storm * 0.35 * max(u_zoomFade, 0.55);
   pre = pre * (1.0 - sa) + vec3(0.38, 0.40, 0.48) * sa;
   a = a * (1.0 - sa) + sa;
-  float fa = min(flash, 1.0) * 0.6;
+  float fa = min(flash, 1.0) * 0.45;
   pre = pre * (1.0 - fa) + vec3(1.0, 0.98, 0.85) * fa;
   a = a * (1.0 - fa) + fa;
   color = finish(vec4(pre, a));
@@ -423,9 +425,10 @@ type State = {
   layers: WebGLTexture | null
   grid: CloudsGrid | null
   uploaded: CloudsGrid | null
-  start: number
+  time: number // s: the clouds' clock, which runs only while they move
+  last: number // performance.now() at the last frame
   timer: number // 2D: the pending repaint
-  animation: boolean // the Animation setting: the rain and snow fall only with it on
+  animation: boolean // the Animation setting: the clouds drift and the rain and snow fall only with it on
 }
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -565,7 +568,13 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
   // the clouds' shapes are noise over metres: measured at the grid's middle, not the view's centre, else a drag
   // north or south rescales the noise and the clouds change shape under the finger
   const shapeMeter = cloudsShapeMeter(grid)
-  const time = ((performance.now() - state.start) / 1000) % 3600 // within float precision; a jump once an hour
+  // The clouds' clock: it stops with the Animation setting off or reduced motion asked, so nothing moves (the clouds
+  // stand still, as they were; no storm flashes) and nothing is redrawn for them
+  const moving = state.animation && !reducedMotion()
+  const now = performance.now()
+  if (moving) state.time = (state.time + (now - state.last) / 1000) % 3600 // within float precision; a jump once an hour
+  state.last = now
+  const time = state.time
   // the clip w of the centre (on the ground): what's farther fades (3D)
   const camera = cameraFrom(matrix) ?? { x: cx, y: cy, z: 1 }
   const centreW = matrix[3] * cx + matrix[7] * cy + matrix[11] * (map.getCameraTargetElevation() * meter) + matrix[15]
@@ -594,6 +603,7 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
     gl.uniform1i(u('u_ground'), 1)
     gl.uniform1i(u('u_layers'), 2)
     gl.uniform1f(u('u_time'), time)
+    gl.uniform1f(u('u_flash'), moving ? 1 : 0)
     gl.uniform1f(u('u_meter'), meter)
     gl.uniform1f(u('u_shapeMeter'), shapeMeter)
     gl.uniform1f(u('u_px'), px)
@@ -648,7 +658,7 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
   // the next frame: at the screen's rate with the rain and snow falling, else ~20 a second (only the clouds drift,
   // slowly: less CPU)
   if (particles) map.triggerRepaint()
-  else if (!state.timer) state.timer = window.setTimeout(() => {
+  else if (moving && !state.timer) state.timer = window.setTimeout(() => {
     state.timer = 0
     map.triggerRepaint()
   }, 50)
@@ -656,7 +666,7 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
 
 export function addClouds(ctx: LayerContext) {
   const { map } = ctx
-  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, uploaded: null, start: performance.now(), timer: 0, animation: loadAnimation() }
+  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, uploaded: null, time: 0, last: performance.now(), timer: 0, animation: loadAnimation() }
   states.set(map, state)
   onAnimationChange(() => {
     state.animation = loadAnimation()
