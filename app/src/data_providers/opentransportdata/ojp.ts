@@ -5,7 +5,7 @@
 
 import type { Trip } from '../sbb/types'
 import type { TrackLeg, TripTrack } from './types'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 
 const API = 'https://api.opentransportdata.swiss/ojp20'
 const KEY: string = __OJP_KEY__

@@ -6,7 +6,7 @@
 // (~1.3 MB each) and the point list (~0.8 MB): about 6 MB, uncompressed. Only the file names are sent.
 
 import { getOne, put, CACHE } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { ForecastDay, ForecastFile, ForecastPoint } from './types'
 
 const COLLECTION = 'ch.meteoschweiz.ogd-local-forecasting'

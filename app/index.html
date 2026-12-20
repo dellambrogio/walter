@@ -14,24 +14,24 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Walter" />
     <title>Walter</title>
-    <!-- Before the app starts (its code still loading): the activity circle where the app's own will be, beside the
-         search box (ui/App.css .activity); the app takes over from it (ActivityIndicator) -->
+    <!-- Before the app starts (its code still loading): the loading circle where the app's own will be, beside the
+         search box (ui/App.css .loading); the app takes over from it (LoadingIndicator) -->
     <style>
-      #boot-activity { position: fixed; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(400px + env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 252, 251, 0.96); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08); }
-      #boot-activity span { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid rgba(11, 11, 11, 0.1); border-top-color: #e5322d; border-radius: 50%; animation: boot-spin 0.8s linear infinite; }
+      #boot-loading { position: fixed; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(400px + env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 252, 251, 0.96); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08); }
+      #boot-loading span { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid rgba(11, 11, 11, 0.1); border-top-color: #e5322d; border-radius: 50%; animation: boot-spin 0.8s linear infinite; }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
-      @media (pointer: coarse) { #boot-activity { width: 44px; height: 44px; } }
-      @media (max-width: 720px) { #boot-activity { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); } }
+      @media (pointer: coarse) { #boot-loading { width: 44px; height: 44px; } }
+      @media (max-width: 720px) { #boot-loading { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); } }
       @media (prefers-color-scheme: dark) {
-        #boot-activity { background: rgba(26, 26, 25, 0.96); }
-        #boot-activity span { border-color: rgba(255, 255, 255, 0.1); border-top-color: #f0534e; }
+        #boot-loading { background: rgba(26, 26, 25, 0.96); }
+        #boot-loading span { border-color: rgba(255, 255, 255, 0.1); border-top-color: #f0534e; }
       }
-      @media (prefers-reduced-motion: reduce) { #boot-activity span { animation-duration: 2.4s; } }
+      @media (prefers-reduced-motion: reduce) { #boot-loading span { animation-duration: 2.4s; } }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <div id="boot-activity" role="status" aria-label="Loading"><span></span></div>
+    <div id="boot-loading" role="status" aria-label="Loading"><span></span></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

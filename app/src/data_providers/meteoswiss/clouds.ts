@@ -4,7 +4,7 @@
 // height), on the wind's ~2 km grid (rows even in Web Mercator y).
 
 import { DATA, getOptionalJson } from '../bundle'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import { coarser, decodeGrey, modelRuns } from './fog'
 import { decodeRgb, windCell } from './wind'
 import type { CloudsAt, CloudsDay, CloudsGrid, CloudsHour, CloudsIndex } from './types'

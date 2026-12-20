@@ -12,7 +12,7 @@ import { MyHikesIcon } from '../dock/icons'
 type Props = {
   hikes: MyHikeProperties[] | null // null while loading
   onOpen: (id: number) => void
-  onNew?: () => void // no New hike without it (a preset that doesn't draw)
+  onNew?: () => void // no New hike without it (an activity that doesn't draw)
   onSettings: () => void // import and export are there
   shown: boolean // the hikes on the map
   onShown: (on: boolean) => void

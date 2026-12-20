@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { GalleryIconView } from '../dock/gallery'
-import { COLOR_IDS, COLORS, galleryIcon, GLYPHS, glyphName, parseGallery, type ColorId, type GalleryIcon } from '../presets/gallery'
+import { COLOR_IDS, COLORS, galleryIcon, GLYPHS, glyphName, parseGallery, type ColorId, type GalleryIcon } from '../activities/gallery'
 
 type Props = {
   value: GalleryIcon
-  label: string // what the icon is for, e.g. "the preset"
+  label: string // what the icon is for, e.g. "the activity"
   onPick: (icon: GalleryIcon) => void
   onClose: () => void
 }
 
-/** The icon gallery, open under what it's for (a preset's icon): a colour, then a glyph (searchable). A new colour
+/** The icon gallery, open under what it's for (an activity's icon): a colour, then a glyph (searchable). A new colour
  *  recolours the icon in use at once; a glyph picked closes it. */
 export function IconGallery({ value, label, onPick, onClose }: Props) {
   const current = parseGallery(value)
@@ -56,7 +56,7 @@ export function IconGallery({ value, label, onPick, onClose }: Props) {
         {glyphs.map((g) => {
           const icon = galleryIcon(g, color)
           return (
-            <button key={g} className="presets-icon" role="radio" aria-checked={current?.glyph === g} aria-label={glyphName(g)} title={glyphName(g)}
+            <button key={g} className="activities-icon" role="radio" aria-checked={current?.glyph === g} aria-label={glyphName(g)} title={glyphName(g)}
               onClick={() => { onPick(icon); onClose() }}>
               <GalleryIconView icon={icon} />
             </button>

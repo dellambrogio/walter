@@ -2,7 +2,7 @@
 // today's danger level and avalanche problems, asked live from aws.slf.ch (CAAML as GeoJSON, ~170 kB compressed),
 // once per page load. Open data, CC BY 4.0: "Source: SLF" must show wherever it's used.
 
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { AvalancheCollection, AvalancheRegion, BulletinFeature, DangerLevel } from './types'
 
 export type * from './types'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { stackLabel, type DockStack, type Preset } from '../presets/presets'
+import { stackLabel, type DockStack, type Activity } from '../activities/activities'
 import { CalendarIcon, ClockIcon, MyHikesIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
@@ -10,10 +10,10 @@ import { todayIso } from '../shared/dates'
 import { hhmm } from '../../data_providers/sbb/clock'
 
 type Props = {
-  preset: Preset // its hiking day folder's name
+  activity: Activity // its hiking day folder's name
   weatherDates: string[] | null // forecast days, null while loading
-  fogDates?: string[] // the fog forecast's days, in a preset with Fog
-  snowDates?: string[] // the snow model's days, in a preset with Snow depth
+  fogDates?: string[] // the fog forecast's days, in an activity with Fog
+  snowDates?: string[] // the snow model's days, in an activity with Snow depth
   wxDay: string // the day the weather layer shows
   onWxDay: (day: string) => void
   lightTime: number | null // the time of day the map's light shows (minutes since midnight, a whole hour), null: plain daylight
@@ -33,13 +33,13 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
 /**
  * The dock, centred at the bottom: the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
- * hand: the Weather folder (the preset's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
- * then the tool My Hikes (the list of your hikes, New hike), in a preset that has it. The Panorama is in Preview's bar
+ * hand: the Weather folder (the activity's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
+ * then the tool My Hikes (the list of your hikes, New hike), in an activity that has it. The Panorama is in Preview's bar
  * and a viewpoint's panel.
- * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
+ * All the layers are in the Layers drawer on the right (MapDrawers), the activities in the switch bottom left, Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, myHikesShown, onMyHikes }: Props) {
+export function LayerDock({ activity, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, myHikesShown, onMyHikes }: Props) {
   const [pop, setPop] = useState<'day' | 'time' | 'weather' | null>(null) // the popover open: the hiking day's, its time's or the Weather folder's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
@@ -65,16 +65,16 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
     }
   }, [pop])
 
-  const dayFolder: DockStack = preset.dock.find((s) => s.stack === 'day') ?? { stack: 'day', items: [] }
+  const dayFolder: DockStack = activity.dock.find((s) => s.stack === 'day') ?? { stack: 'day', items: [] }
   const dayLabel = stackLabel(dayFolder)
   const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}` : 'Choose the hiking day'
   const timeName = lightTime === null ? 'Time: choose an hour' : `Time: ${hhmm(lightTime)}`
-  // the Weather folder: the preset's own (its name, its layers), webcams aside (an icon of their own)
-  const weatherFolder = preset.dock.find((s) => s.stack === 'conditions')
+  // the Weather folder: the activity's own (its name, its layers), webcams aside (an icon of their own)
+  const weatherFolder = activity.dock.find((s) => s.stack === 'conditions')
   const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
   const weatherLabel = weatherFolder ? stackLabel(weatherFolder) : 'Weather'
   const weatherOn = weatherItems.some((c) => overlays.includes(c))
-  const webcams = preset.dock.some((s) => s.items.includes('webcams'))
+  const webcams = activity.dock.some((s) => s.items.includes('webcams'))
   const webcamsOn = overlays.includes('webcams')
 
   return (

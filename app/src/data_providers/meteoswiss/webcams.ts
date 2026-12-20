@@ -5,7 +5,7 @@
 // description), so we keep the Roundshot id and build the image links ourselves: see webcamImage.
 
 import { CACHE, getOne, put } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import { toWgs84 } from '../swisstopo/geo'
 import type { WebcamCollection } from './types'
 

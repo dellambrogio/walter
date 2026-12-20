@@ -1,6 +1,6 @@
 // 3D buildings: swisstopo's base map buildings (vectortiles.geo.admin.ch, the `building` layer of the tiles the light
 // and winter maps already load) raised to their height (render_height, from render_min_height for the parts that
-// hang over the ground). Flat roofs, no roof shapes. A switch in Layers' Base map section, in every preset, like the
+// hang over the ground). Flat roofs, no roof shapes. A switch in Layers' Base map section, in every activity, like the
 // canton borders; it shows from zoom 14, rising from the ground between 14 and 15.
 
 import type * as maplibregl from 'maplibre-gl'

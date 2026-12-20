@@ -11,10 +11,10 @@ under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-01 The tile
 1. Open Weather in **Layers**, in Hiking; then in Winter hiking.
-2. In a custom preset made before Fog existed, open the Presets editor.
+2. In a custom activity made before Fog existed, open the Activities editor.
 
-**Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom preset lists Fog
-under **Not in this preset**, and can add it to a folder.
+**Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom activity lists Fog
+under **Not in this activity**, and can add it to a folder.
 
 ### FG-02 The fog in 2D
 1. Turn **Fog** on, the day set to today; Light base map, the whole of Switzerland in view.

@@ -5,7 +5,7 @@
 
 import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
 import { hhmm } from './clock'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { LonLat } from '../swisstopo/geo'
 
 const API = 'https://transport.opendata.ch/v1'

@@ -4,7 +4,7 @@
 import type { LngLat } from './geo'
 import type { Eye, Seen } from './visibility'
 import type { Request, Response } from './visibility.worker'
-import { track } from '../shared/activity'
+import { track } from '../shared/loading'
 
 let worker: Worker | null = null
 let nextId = 1

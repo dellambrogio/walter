@@ -6,10 +6,10 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
-bottom: the preset switch on the left, the dock in the middle (calendar, Time, Weather, Webcams, Shadow, My Hikes),
+bottom: the activity switch on the left, the dock in the middle (calendar, Time, Weather, Webcams, Shadow, My Hikes),
 3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
 turns it back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
-mini dock just above the dock, the preset switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never
+mini dock just above the dock, the activity switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
 ### PH-02 No zoom on focus, Search key
@@ -50,7 +50,7 @@ tap on an empty spot of the map closed the stage instead of lowering it to its c
 **Expected:** the card opens the details to half the screen, the grip to the full height (just below the top),
 then back to the card; a drag follows the finger and settles at the nearest of the three, never below the card.
 The details scroll inside the sheet, the grip and × stay at its top. The mini dock stays under the sheet, the
-preset switch and 3D in the bottom row with the dock. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
+activity switch and 3D in the bottom row with the dock. A tap on the map lowers it to the card, the stage still open (a second tap on nothing closes it); another
 stage opens at the height last picked with the grip or a drag (here half: the map's tap doesn't count, see SP-26),
 a trail, centre or hike as its card. The layer dock and the mini dock stay in view at any height; the ×
 closes the stage, the sheet with it. With reduced motion the heights change without sliding.
@@ -72,9 +72,9 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 
 **Expected:** the dock's icons (the hiking day, Weather, Webcams, Shadow, My Hikes; no My Hikes in
 Cross-country skiing) all the same size, about 30 px at 390 px wide, smaller on a narrower screen, never under the
-preset switch or 3D; Weather's popover centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
+activity switch or 3D; Weather's popover centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
-following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; the preset
+following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; the activity
 switch and 3D are 44 px round, in the dock's row (with a stage open too: the mini dock above, nothing overlapping).
 
 ### PH-08 Share sheet
@@ -88,7 +88,7 @@ switch and 3D are 44 px round, in the dock's row (with a stage open too: the min
 3. Drag a point with a finger.
 4. Tap a point, then **Remove point** in its menu.
 
-**Expected:** Edit's bar above the dock, as wide as its tools, between the preset switch and the compass and 3D
+**Expected:** Edit's bar above the dock, as wide as its tools, between the activity switch and the compass and 3D
 (no overlap at 360 px), the hike's summary card above it ("Tap the map to add points"); opened, the hint says "Tap the map to add points … tap
 it to remove it (Remove in its menu)."; the point follows the finger and the map doesn't pan under it; a tap on a
 point opens its small menu (its name, **Remove point**), not removing it at once, and Remove point removes it;
@@ -120,7 +120,7 @@ full screen without browser bars, with the light or dark background.
 dock or the buttons.
 
 ### PH-14 A tap opens only the panel
-**Needs:** a phone; Weather → Webcams on (also a place, a cross-country centre and a ski trail, in their presets).
+**Needs:** a phone; Weather → Webcams on (also a place, a cross-country centre and a ski trail, in their activities).
 1. Tap a webcam.
 2. Close it, then tap a place, a cross-country centre and a ski trail in turn.
 
@@ -165,11 +165,11 @@ more); the hiking day is scrolled into view and highlighted.
 ### PH-21 The mini dock and the edit bar stay clear of 2D/3D (regression)
 **Needs:** a phone, or a narrow touch window (360 and 412 px wide).
 1. Open `#hike=8.99,46.19/9.01,46.2&name=Test&ov=my-hikes&3d=1` (it opens drawing).
-2. Save it; then switch the preset to Winter hiking and back to Hiking.
+2. Save it; then switch the activity to Winter hiking and back to Hiking.
 3. Open a stage (e.g. `#stage=2.12`).
 
 **Expected:** at every step the bar (Edit's tools, then the hike's or the stage's mini dock) stays centred, never
-under the preset switch or 2D/3D: Edit's bar between them, in their row; with the hike or the stage open the preset
+under the activity switch or 2D/3D: Edit's bar between them, in their row; with the hike or the stage open the activity
 switch and 2D/3D stay at the bottom, in the dock's row, the mini dock just above; there's no compass while the hike or
 the stage is open. On a 360 px screen Edit's tools get a little narrower rather than reach 2D/3D (regression: the edit bar ran
 under 2D/3D).
@@ -188,7 +188,7 @@ closed.)
 ### PH-23 Panels fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
 1. Open **☰ Walter** (left of the search box), then About; scroll it to the end; close it. The same for Settings, and
-   for Presets (the preset switch → Edit presets…).
+   for Activities (the activity switch → Edit activities…).
 2. Open the Legend from its tab at the right edge, then close it.
 
 **Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page

@@ -159,7 +159,7 @@ without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status
 Needs: winter (December to April), network to schweizmobil.ch.
-1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#preset=winter&stage=S68997.00`), then **140**
+1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#activity=winter-hiking&stage=S68997.00`), then **140**
    (Wetterhorn Trail), then a cantonal trail (no number in the eyebrow).
 
 **Expected:** under the eyebrow a line with a dot: green **Open today**, red **Closed today**, or grey **No status
@@ -207,7 +207,7 @@ it) the same. The plain stage and the Monte Generoso loop (it only crosses the r
 
 ### SP-24 Open a stage from a steep 3D view (regression)
 **Needs:** a desktop window.
-1. Open `#lvl=local,regional,national&map=13.65/47.04076/8.90237/-13/73&base=aerial&3d=1&preset=summer` (3D,
+1. Open `#lvl=local,regional,national&map=13.65/47.04076/8.90237/-13/73&base=aerial&3d=1&activity=hiking` (3D,
    tilted 73°, the sky showing at the top).
 2. Hover, then click, the orange regional route 55 / 29 line in the valley near the bottom (Pragelpass).
 3. Tilt the map to the maximum and click another stage line.

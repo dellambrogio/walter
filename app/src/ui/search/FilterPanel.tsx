@@ -14,7 +14,7 @@ import { StarIcon } from '../shared/StarIcon'
 import { ChipIcon, FiltersPill, GradeField, GroupIcon, RangeField, SortIcon } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
-import { ActivityIndicator } from '../dock/ActivityIndicator'
+import { LoadingIndicator } from '../dock/LoadingIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
@@ -51,7 +51,7 @@ type Props = {
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
-  lists: boolean // the preset lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
+  lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   onPlace: (place: Place) => void // a place picked from the search: the map goes there
   menu: ReactNode // the app menu (☰ Walter: Settings and About), at the bar's left end; the lens at its right end shows the results
 }
@@ -190,7 +190,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           </svg>
         </button>
       </div>
-      <ActivityIndicator />
+      <LoadingIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
       {lists && !visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
@@ -273,7 +273,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
               set('text', '') // the words found the place: kept, they'd hide every stage there whose name doesn't match
               closeOnPhone()
             }} />
-            {!lists && <p className="muted empty">This preset lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
+            {!lists && <p className="muted empty">This activity lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
             {lists && <h3 className="place-results-head results-kind muted">Hikes</h3>}
             {lists && <div className="results-head">
               <label className="sort">

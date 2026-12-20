@@ -20,7 +20,7 @@ import {
   type TrailSort,
 } from './trailFilters'
 import { PlaceResults } from './PlaceResults'
-import { ActivityIndicator } from '../dock/ActivityIndicator'
+import { LoadingIndicator } from '../dock/LoadingIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
@@ -41,8 +41,8 @@ type Props = {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
-  kinds: TrailKind[] // the kinds the preset has (Cross-country skiing: the ski trails only)
-  wind: 'off' | 'loading' | 'ready' | 'none' // the Wind filter: not in the preset, the forecast loading, ready, none for the day
+  kinds: TrailKind[] // the kinds the activity has (Cross-country skiing: the ski trails only)
+  wind: 'off' | 'loading' | 'ready' | 'none' // the Wind filter: not in the activity, the forecast loading, ready, none for the day
 }
 
 type ChipId = 'km' | 'time' | 'ascent' | 'descent' | 'difficulty' | 'style' | 'station'
@@ -62,8 +62,8 @@ const CHIPS: { id: ChipId; label: string; value: (f: TrailFilters) => string | n
 ]
 const CHIP_ICON: Record<ChipId, IconId> = { km: 'km', time: 'time', ascent: 'ascent', descent: 'descent', difficulty: 'difficulty', style: 'style', station: 'station' }
 
-/** The ski trails' and sledge runs' search, filter chips and results list (a preset that lists trails, e.g. Cross-country
- *  skiing). A preset with one kind has no Ski / Sledge chip, nor the other kind's chips. */
+/** The ski trails' and sledge runs' search, filter chips and results list (an activity that lists trails, e.g. Cross-country
+ *  skiing). An activity with one kind has no Ski / Sledge chip, nor the other kind's chips. */
 export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, wind }: Props) {
   const places = usePlaces(text)
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
@@ -137,7 +137,7 @@ export function TrailFilterPanel({ text, onText, onPlace, menu, filters, onChang
           </svg>
         </button>
       </div>
-      <ActivityIndicator />
+      <LoadingIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
       {!visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}

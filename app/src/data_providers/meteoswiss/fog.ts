@@ -2,7 +2,7 @@
 // bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
 
 import { DATA, getOptionalJson } from '../bundle'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex, ModelName, ModelRuns } from './types'
 
 /** The PNG value for overcast */

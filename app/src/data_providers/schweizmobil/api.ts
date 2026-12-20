@@ -1,7 +1,7 @@
 // Live from schweizmobil.ch: whether a snowshoe or winter hiking trail is open today, as its resort reports it to
 // the Swiss snow report (WISPO), and that report's page. The same as the SchweizMobil app shows at the top of a trail.
 
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { TrailStatus, WinterLand, WinterStatus } from './types'
 
 export type * from './types'

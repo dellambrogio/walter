@@ -28,7 +28,7 @@ type Props = {
   originName: string | null
   wxDay: string
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
-  wind: TrailWind | null // its wind over the hiking day; null: none (no forecast, or the preset has no wind)
+  wind: TrailWind | null // its wind over the hiking day; null: none (no forecast, or the activity has no wind)
   onClose: () => void
   onSettings: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map

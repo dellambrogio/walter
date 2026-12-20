@@ -3,7 +3,7 @@
 import type { LonLat } from '../geo'
 import type { Route } from './route'
 import type { Request, Response } from './worker'
-import { track } from '../../../ui/shared/activity'
+import { track } from '../../../ui/shared/loading'
 
 let worker: Worker | null = null
 let nextId = 1

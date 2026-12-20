@@ -6,7 +6,7 @@
 // cached in this browser for half an hour.
 
 import { CACHE, getOne, put } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import { DATA, getOptionalJson } from '../bundle'
 import { decodeGrey } from './fog'
 import { toWgs84 } from '../swisstopo/geo'

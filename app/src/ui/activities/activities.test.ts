@@ -2,24 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, seasonPreset, moveFolder, moveItem, nameProblem, offItems,
-  OVERLAY_CAPABILITIES, removeItem, setPresetIcon, presetIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Preset,
-} from './presets'
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
+  OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Activity,
+} from './activities'
 
-const summer = BUILT_IN.find((m) => m.id === 'summer')!
-const winter = BUILT_IN.find((m) => m.id === 'winter')!
+const summer = BUILT_IN.find((m) => m.id === 'hiking')!
+const winter = BUILT_IN.find((m) => m.id === 'winter-hiking')!
 
-describe('presets', () => {
-  it('picks the season\'s preset: Winter hiking from December to February, else Hiking', () => {
-    const at = (month: number) => seasonPreset(new Date(2026, month, 15)).id
-    expect([11, 0, 1].map(at)).toEqual(['winter', 'winter', 'winter'])
-    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(at).every((id) => id === 'summer')).toBe(true)
+describe('activities', () => {
+  it('picks the season\'s activity: Winter hiking from December to February, else Hiking', () => {
+    const at = (month: number) => seasonActivity(new Date(2026, month, 15)).id
+    expect([11, 0, 1].map(at)).toEqual(['winter-hiking', 'winter-hiking', 'winter-hiking'])
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(at).every((id) => id === 'hiking')).toBe(true)
   })
 
   it('turns on only known capabilities, and has each stack once', () => {
-    for (const preset of BUILT_IN) {
-      expect(preset.capabilities.filter((c) => !CAPABILITIES.includes(c))).toEqual([])
-      const stacks = preset.dock.map((s) => s.stack)
+    for (const activity of BUILT_IN) {
+      expect(activity.capabilities.filter((c) => !CAPABILITIES.includes(c))).toEqual([])
+      const stacks = activity.dock.map((s) => s.stack)
       expect(new Set(stacks).size).toBe(stacks.length)
       expect(stacks).toContain('day')
       expect(stacks).toContain('base')
@@ -27,16 +27,16 @@ describe('presets', () => {
   })
 
   it('has a tile in the dock for every overlay it turns on', () => {
-    for (const preset of BUILT_IN) {
-      const inDock = preset.dock.flatMap((s) => s.items)
-      expect(OVERLAY_CAPABILITIES.filter((c) => isOn(preset, c) && !inDock.includes(c))).toEqual([])
+    for (const activity of BUILT_IN) {
+      const inDock = activity.dock.flatMap((s) => s.items)
+      expect(OVERLAY_CAPABILITIES.filter((c) => isOn(activity, c) && !inDock.includes(c))).toEqual([])
     }
   })
 
   it('knows every overlay', () => {
-    // but the canton borders and 3D buildings, in every preset's base map section
-    const presetsOwn = OVERLAYS.filter((o) => o !== CANTON_BORDERS && o !== BUILDINGS).map((o) => o.id)
-    expect(presetsOwn.filter((id) => !(OVERLAY_CAPABILITIES as readonly string[]).includes(id))).toEqual([])
+    // but the canton borders and 3D buildings, in every activity's base map section
+    const activitiesOwn = OVERLAYS.filter((o) => o !== CANTON_BORDERS && o !== BUILDINGS).map((o) => o.id)
+    expect(activitiesOwn.filter((id) => !(OVERLAY_CAPABILITIES as readonly string[]).includes(id))).toEqual([])
   })
 
   it('keeps summer and winter apart', () => {
@@ -45,25 +45,25 @@ describe('presets', () => {
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
   })
 
-  it('has a preset for each other sport, with its routes on at first and no hikes', () => {
+  it('has an activity for each other sport, with its routes on at first and no hikes', () => {
     const sports = { cycling: ['cycling'], xcski: ['xcski'] } as const
     for (const [id, routes] of Object.entries(sports)) {
-      const preset = BUILT_IN.find((m) => m.id === id)!
-      expect(preset.overlays).toEqual(routes)
-      for (const route of routes) expect(isOn(preset, route)).toBe(true)
-      expect(fitToPreset(preset, ['national', 'snowshoe'], []).levels).toEqual([]) // no hikes listed there
-      expect(presetIcon(preset)).toBe(preset.icon)
+      const activity = BUILT_IN.find((m) => m.id === id)!
+      expect(activity.overlays).toEqual(routes)
+      for (const route of routes) expect(isOn(activity, route)).toBe(true)
+      expect(fitToActivity(activity, ['national', 'snowshoe'], []).levels).toEqual([]) // no hikes listed there
+      expect(activityIcon(activity)).toBe(activity.icon)
     }
     expect(BUILT_IN.find((m) => m.id === 'xcski')!.baseMap).toBe('winter')
   })
 
-  it('has cycling, mountain bike and skating in one preset, Cycling, that the old ids still open', () => {
+  it('has cycling, mountain bike and skating in one activity, Cycling, that the old ids still open', () => {
     const bike = BUILT_IN.find((m) => m.id === 'cycling')!
     expect(bike.name).toBe('Cycling')
     expect(bike.dock.find((s) => s.stack === 'sport')!.items).toEqual(['cycling', 'mtb', 'skating'])
     expect(BUILT_IN.some((m) => m.id === 'mtb' || m.id === 'skating')).toBe(false)
-    expect(presetById('mtb')).toBe(bike)
-    expect(presetById('skating')).toBe(bike)
+    expect(activityById('mtb')).toBe(bike)
+    expect(activityById('skating')).toBe(bike)
   })
 
   it('has Cross-country skiing, without the sledge runs, that the old id still opens', () => {
@@ -72,19 +72,25 @@ describe('presets', () => {
     expect(snow.dock.find((s) => s.stack === 'sport')!.items).toEqual(['xcski'])
     expect(BUILT_IN.some((m) => isOn(m, 'sledging'))).toBe(false)
     expect(BUILT_IN.some((m) => m.id === 'sledging')).toBe(false)
-    expect(presetById('sledging')).toBe(snow)
+    expect(activityById('sledging')).toBe(snow)
+  })
+
+  it("calls Hiking and Winter hiking hiking and winter-hiking, the old ids summer and winter still opening them", () => {
+    expect(BUILT_IN.map((m) => m.id)).toEqual(['hiking', 'winter-hiking', 'cycling', 'xcski'])
+    expect(activityById('summer')).toBe(summer)
+    expect(activityById('winter')).toBe(winter)
   })
 
   it('has the guardian dogs in summer only, the parks and accommodation in both', () => {
     expect(isOn(summer, 'dogs') && !isOn(winter, 'dogs')).toBe(true)
-    for (const preset of [summer, winter]) expect(isOn(preset, 'parks') && isOn(preset, 'hotels')).toBe(true)
+    for (const activity of [summer, winter]) expect(isOn(activity, 'parks') && isOn(activity, 'hotels')).toBe(true)
     expect(stackLabel(summer.dock.find((s) => s.stack === 'stay')!)).toBe('Accommodation')
   })
 
   it('puts each tile in its category\'s folder, the folders in the categories\' order', () => {
-    for (const preset of BUILT_IN) {
-      for (const s of preset.dock) for (const item of s.items) expect([item, CATEGORY[item as keyof typeof CATEGORY]]).toEqual([item, s.stack])
-      const order = preset.dock.map((s) => CATEGORIES.indexOf(s.stack as never))
+    for (const activity of BUILT_IN) {
+      for (const s of activity.dock) for (const item of s.items) expect([item, CATEGORY[item as keyof typeof CATEGORY]]).toEqual([item, s.stack])
+      const order = activity.dock.map((s) => CATEGORIES.indexOf(s.stack as never))
       expect(order).toEqual([...order].sort((a, b) => a - b))
     }
     expect(stacks(summer)).toEqual(['day', 'base', 'hikes', 'trails', 'mine', 'conditions', 'transport', 'places', 'stay'])
@@ -96,36 +102,36 @@ describe('presets', () => {
     expect(FOLDER_ITEMS.filter((c) => !(c in CATEGORY))).toEqual([])
   })
 
-  it('drops Look at (gone, the Panorama does it) from a preset that had it, as an action or in a folder', () => {
-    const older = cleanPreset({ id: 'c-8', name: 'Foldered', capabilities: ['weather', 'look-at'], dock: [{ stack: 'conditions', items: ['weather', 'look-at'] }] } as never)!
+  it('drops Look at (gone, the Panorama does it) from an activity that had it, as an action or in a folder', () => {
+    const older = cleanActivity({ id: 'c-8', name: 'Foldered', capabilities: ['weather', 'look-at'], dock: [{ stack: 'conditions', items: ['weather', 'look-at'] }] } as never)!
     expect(older.capabilities).not.toContain('look-at')
     expect(older.dock.find((s) => s.stack === 'conditions')!.items).toEqual(['weather'])
   })
 
-  it('drops what a preset turns off, and falls back to its usual levels', () => {
-    expect(fitToPreset(winter, ['national', 'snowshoe'], ['trails', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
-    expect(fitToPreset(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
-    expect(fitToPreset(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local'])
-    expect(fitToPreset(summer, [], []).levels).toEqual([]) // none chosen stays none
+  it('drops what an activity turns off, and falls back to its usual levels', () => {
+    expect(fitToActivity(winter, ['national', 'snowshoe'], ['trails', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
+    expect(fitToActivity(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
+    expect(fitToActivity(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local'])
+    expect(fitToActivity(summer, [], []).levels).toEqual([]) // none chosen stays none
   })
 })
 
-const stacks = (m: Preset) => m.dock.map((s) => s.stack)
-const holding = (m: Preset, stack: string) => m.dock.find((s) => s.stack === stack)!.items
+const stacks = (m: Activity) => m.dock.map((s) => s.stack)
+const holding = (m: Activity, stack: string) => m.dock.find((s) => s.stack === stack)!.items
 
-describe('custom presets', () => {
-  const mine = copyPreset(summer, BUILT_IN)
+describe('custom activities', () => {
+  const mine = copyActivity(summer, BUILT_IN)
 
-  it('copies a preset under a new name and id', () => {
+  it('copies an activity under a new name and id', () => {
     expect(mine.name).toBe('Hiking copy')
     expect(mine.id).toMatch(/^c-/)
     expect(mine.custom).toBe(true)
     expect(mine.icon).toBe('sun:violet') // summer's glyph, not its colour
-    expect(copyPreset(winter, BUILT_IN).icon).toBe('snowflake:violet')
-    expect(copyPreset(setPresetIcon(mine, 'tent:teal'), BUILT_IN).icon).toBe('tent:teal')
-    expect(presetIcon(mine)).toBe('sun:violet')
+    expect(copyActivity(winter, BUILT_IN).icon).toBe('snowflake:violet')
+    expect(copyActivity(setActivityIcon(mine, 'tent:teal'), BUILT_IN).icon).toBe('tent:teal')
+    expect(activityIcon(mine)).toBe('sun:violet')
     expect(mine.capabilities).toEqual(summer.capabilities)
-    expect(copyPreset(summer, [...BUILT_IN, mine]).name).toBe('Hiking copy 2')
+    expect(copyActivity(summer, [...BUILT_IN, mine]).name).toBe('Hiking copy 2')
     mine.dock[2].items.push('snowshoe')
     expect(summer.dock[2].items).not.toContain('snowshoe') // a deep copy
     mine.dock[2].items.pop()
@@ -134,10 +140,10 @@ describe('custom presets', () => {
   it('checks names', () => {
     expect(validName('  Ticino ', BUILT_IN)).toBe('Ticino')
     expect(validName('hiking', BUILT_IN)).toBeNull()
-    expect(validName('Hiking', BUILT_IN, 'summer')).toBe('Hiking') // its own
+    expect(validName('Hiking', BUILT_IN, 'hiking')).toBe('Hiking') // its own
     expect(validName('   ', BUILT_IN)).toBeNull()
     expect(validName('x'.repeat(31), BUILT_IN)).toBeNull()
-    expect(nameProblem('WINTER HIKING', BUILT_IN)).toBe('Another preset has this name')
+    expect(nameProblem('WINTER HIKING', BUILT_IN)).toBe('Another activity has this name')
     expect(nameProblem('', BUILT_IN)).toBe('A name is needed')
   })
 
@@ -194,31 +200,31 @@ describe('custom presets', () => {
   it('starts winter, and a copy of it, on the winter base map', () => {
     expect(winter.baseMap).toBe('winter')
     expect(summer.baseMap).toBeUndefined()
-    const copy = copyPreset(winter, BUILT_IN)
+    const copy = copyActivity(winter, BUILT_IN)
     expect(copy.baseMap).toBe('winter')
-    expect(cleanPreset(JSON.parse(JSON.stringify(copy)))!.baseMap).toBe('winter')
-    expect(cleanPreset({ ...copy, baseMap: 'moon' })!.baseMap).toBeUndefined()
+    expect(cleanActivity(JSON.parse(JSON.stringify(copy)))!.baseMap).toBe('winter')
+    expect(cleanActivity({ ...copy, baseMap: 'moon' })!.baseMap).toBeUndefined()
   })
 
-  it('reads stored presets safely', () => {
-    expect(cleanPreset(JSON.parse(JSON.stringify(mine)))).toEqual(mine)
-    expect(cleanPreset(null)).toBeNull()
-    expect(cleanPreset({ id: 'summer', name: 'Summer', dock: [] })).toBeNull() // not a custom id
-    expect(cleanPreset({ id: 'c-1', name: ' ', dock: [] })).toBeNull()
-    const m = cleanPreset({
+  it('reads stored activities safely', () => {
+    expect(cleanActivity(JSON.parse(JSON.stringify(mine)))).toEqual(mine)
+    expect(cleanActivity(null)).toBeNull()
+    expect(cleanActivity({ id: 'summer', name: 'Summer', dock: [] })).toBeNull() // not a custom id
+    expect(cleanActivity({ id: 'c-1', name: ' ', dock: [] })).toBeNull()
+    const m = cleanActivity({
       id: 'c-1', name: 'Odd', capabilities: ['copy', 'teleport'],
       dock: [{ stack: 'f-1', icon: 'unicorn', items: ['webcams', 'teleport', 'relief', 'webcams'] }, { stack: 'f-2', items: ['webcams'] }, 'junk'],
     })!
     expect(stacks(m)).toEqual(['day', 'base', 'f-1', 'f-2'])
     expect(holding(m, 'f-1')).toEqual(['webcams'])
     expect(holding(m, 'f-2')).toEqual([])
-    const icons = cleanPreset({
+    const icons = cleanActivity({
       id: 'c-2', name: 'Icons', icon: 'tent:teal',
       dock: [{ stack: 'a', icon: 'star', items: [] }, { stack: 'b', icon: 'mountain:red', items: [] }, { stack: 'c', icon: 'mountain:plaid', items: [] }, { stack: 'd', icon: 'places', items: [] }],
     })!
     expect(icons.icon).toBe('tent:teal')
     expect(icons.dock.slice(2).every((s) => !('icon' in s))).toBe(true) // folder icons from before are dropped
-    expect(cleanPreset({ id: 'c-3', name: 'Bad', icon: 'unicorn:red', dock: [] })!.icon).toBeUndefined()
+    expect(cleanActivity({ id: 'c-3', name: 'Bad', icon: 'unicorn:red', dock: [] })!.icon).toBeUndefined()
     expect(m.capabilities.sort()).toEqual(['copy', 'webcams'])
   })
 })

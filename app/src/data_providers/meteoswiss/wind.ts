@@ -3,7 +3,7 @@
 // blows from, B the gust) on a ~2 km grid whose rows are even in Web Mercator y (as the snow's).
 
 import { DATA, getOptionalJson } from '../bundle'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import { coarser, modelRuns } from './fog'
 import type { FogGridBox, TrailWind, WindAt, WindDay, WindGrid, WindHour, WindIndex } from './types'
 

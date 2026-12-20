@@ -1,10 +1,10 @@
 // The static data bundle (data/export/export_static.py), served next to the app under <base>/data/.
 
-import { track } from '../ui/shared/activity'
+import { track } from '../ui/shared/loading'
 
 export const DATA = `${import.meta.env.BASE_URL}data/`
 
-/** A bundle file's name in the activity indicator */
+/** A bundle file's name in the loading indicator */
 export function bundleName(path: string): string {
   if (path.startsWith('stages/')) return 'Stage'
   if (path.startsWith('places/')) return 'Places'

@@ -13,13 +13,13 @@ type Props = {
   onMyHikesChanged: () => void // after an import or delete
   myHikes: boolean // show the My Hikes export/import
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
-  onPresetsCleared: () => void // Delete my data: your own presets go too
-  onResetLayers: () => void // every preset's layers and levels back to its defaults
+  onActivitiesCleared: () => void // Delete my data: your own activities go too
+  onResetLayers: () => void // every activity's layers and levels back to its defaults
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onPresetsCleared, onResetLayers, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onActivitiesCleared, onResetLayers, onClose }: Props) {
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
@@ -71,7 +71,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     }
   }
   const forget = async () => {
-    if (!window.confirm('Delete My Hikes, your favourites, your settings, your own presets and cached photos from this browser?')) return
+    if (!window.confirm('Delete My Hikes, your favourites, your settings, your own activities and cached photos from this browser?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
     choose(null)
     clearFavourites()
@@ -83,7 +83,7 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
     setAnimation(loadAnimation())
     onWeekday(null)
     setWeekday(null)
-    onPresetsCleared()
+    onActivitiesCleared()
     onMyHikesChanged()
     if (stored) setStored({ local: webStorageEntries(), stores: await indexedDbStores().catch((e: Error) => e.message) })
     setMessage('Deleted.')
@@ -131,14 +131,14 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           <div className="settings-row">
             Layers
             <button onClick={() => {
-              if (!window.confirm('Put the layers of every preset back to their defaults?')) return
+              if (!window.confirm('Put the layers of every activity back to their defaults?')) return
               onResetLayers()
               setMessage('Layers reset.')
             }}>
               Reset layers
             </button>
           </div>
-          <p className="settings-hint">Each preset starts again with its default base map, routes and layers.</p>
+          <p className="settings-hint">Each activity starts again with its default base map, routes and layers.</p>
         </section>
 
         <section className="settings-section">

@@ -5,7 +5,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  /* The round map buttons (compass, 2D/3D, the preset switch) and the search box and filter chips: on a touch screen a
+  /* The round map buttons (compass, 2D/3D, the activity switch) and the search box and filter chips: on a touch screen a
      finger's 44 px (Apple's and Google's minimum tap target), else smaller */
   --btn: 40px;
   --bar-h: 32px;
@@ -37,7 +37,7 @@ a { color: inherit; }
   position: absolute;
   top: calc(12px + var(--safe-t));
   left: calc(12px + var(--safe-l));
-  bottom: calc(12px + var(--btn) + 10px + var(--safe-b)); /* stops above the preset switcher */
+  bottom: calc(12px + var(--btn) + 10px + var(--safe-b)); /* stops above the activity switcher */
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -130,8 +130,8 @@ a { color: inherit; }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
 @media (max-width: 720px) {
   .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
-  .sidebar:has(> .activity) { right: calc(20px + var(--bar-h) + var(--safe-r)); } /* room for the activity circle while it shows */
-  .sidebar .activity-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
+  .sidebar:has(> .loading) { right: calc(20px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
+  .sidebar .loading-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -517,18 +517,18 @@ span.stop-button { padding-left: 0; }
 /* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
 :root { --dock-h: 136px; }
 .map-dock { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); z-index: 3; }
-/* Preset switcher, bottom left (under the search drawer when it's open): a round button in the preset's colour that
-   pops the presets up above it */
-.preset-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
-.preset-switch:has(.preset-pop) { z-index: 30; } /* its pop over everything: panels, sheets, the dock, the legend, dialogs */
-.preset-button { box-sizing: border-box; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
-.preset-button:hover { transform: scale(1.08); }
-.preset-button.summer, .preset-dot.summer { background: #f0a81e; }
-.preset-button.winter, .preset-dot.winter { background: #3d8fd6; }
-.preset-button.custom, .preset-dot.custom { background: #8a5cc2; }
-.preset-choices { display: contents; }
-.preset-edit { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
-.preset-edit:hover { color: var(--fg); background: var(--hover); }
+/* Activity switcher, bottom left (under the search drawer when it's open): a round button in the activity's colour that
+   pops the activities up above it */
+.activity-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
+.activity-switch:has(.activity-pop) { z-index: 30; } /* its pop over everything: panels, sheets, the dock, the legend, dialogs */
+.activity-button { box-sizing: border-box; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
+.activity-button:hover { transform: scale(1.08); }
+.activity-button.hiking, .activity-dot.hiking { background: #f0a81e; }
+.activity-button.winter-hiking, .activity-dot.winter-hiking { background: #3d8fd6; }
+.activity-button.custom, .activity-dot.custom { background: #8a5cc2; }
+.activity-choices { display: contents; }
+.activity-edit { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
+.activity-edit:hover { color: var(--fg); background: var(--hover); }
 /* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
 .my-hikes-list h2 { margin: 0 0 10px; }
 .my-hikes-shown { margin: 0 -4px 8px; } /* the switch: its row lined up with the list */
@@ -541,15 +541,15 @@ span.stop-button { padding-left: 0; }
 .my-hikes-items .swatch { flex: none; width: 4px; align-self: stretch; border-radius: 2px; }
 .my-hikes-note { margin: 12px 0 0; font-size: var(--fs-sm); }
 button.link { padding: 0; font: inherit; color: inherit; text-decoration: underline; background: none; border: none; cursor: pointer; }
-.preset-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: preset-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
-@keyframes preset-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .preset-pop { animation: none; } .preset-button { transition: none; } }
-.preset-choice { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border: none; border-radius: 999px; background: none; font: inherit; font-size: var(--fs-md); color: var(--fg); white-space: nowrap; }
-.preset-choice:hover { background: var(--hover); }
-.preset-choice[aria-checked='true'] { font-weight: 700; }
-.preset-dot { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--fg-2); }
-.preset-choice[aria-checked='false'] .preset-dot { opacity: 0.55; }
-.preset-dot svg { width: 18px; height: 18px; }
+.activity-pop { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom left; animation: activity-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes activity-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .activity-pop { animation: none; } .activity-button { transition: none; } }
+.activity-choice { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border: none; border-radius: 999px; background: none; font: inherit; font-size: var(--fs-md); color: var(--fg); white-space: nowrap; }
+.activity-choice:hover { background: var(--hover); }
+.activity-choice[aria-checked='true'] { font-weight: 700; }
+.activity-dot { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--fg-2); }
+.activity-choice[aria-checked='false'] .activity-dot { opacity: 0.55; }
+.activity-dot svg { width: 18px; height: 18px; }
 /* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
    each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
 .layer-dock { position: absolute; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
@@ -586,18 +586,18 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 }
 }
 .dock-item[aria-expanded='true']::after { display: none; }
-/* Beside the dock while the app waits for its data or workers (ActivityIndicator): out of the dock, so it never moves its icons */
-/* A circle of its own beside the search box (ui/dock/ActivityIndicator.tsx), its list dropping down under it; the
+/* Beside the dock while the app waits for its data or workers (LoadingIndicator): out of the dock, so it never moves its icons */
+/* A circle of its own beside the search box (ui/dock/LoadingIndicator.tsx), its list dropping down under it; the
    chips beside the search column make room for it, and on a phone the search box does */
-.activity { position: absolute; top: 0; left: calc(100% + 8px); }
-.activity-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
-.activity-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
-.activity-button .spinner { width: 14px; height: 14px; border-top-color: var(--accent); } /* a red ring: index.html's the same */
-.sidebar:has(> .activity) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
-.activity-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
-.activity-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
-.activity-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
-.activity-list li + li { margin-top: 3px; }
+.loading { position: absolute; top: 0; left: calc(100% + 8px); }
+.loading-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
+.loading-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
+.loading-button .spinner { width: 14px; height: 14px; border-top-color: var(--accent); } /* a red ring: index.html's the same */
+.sidebar:has(> .loading) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
+.loading-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.loading-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.loading-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
+.loading-list li + li { margin-top: 3px; }
 /* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
 .dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-popover h4 { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -690,7 +690,7 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
-  /* One row at the bottom: the preset switch on the left, the dock in the middle as wide as its icons (narrower
+  /* One row at the bottom: the activity switch on the left, the dock in the middle as wide as its icons (narrower
      on a narrow phone), the map's buttons on the right (--row-l, --row-r, --row-b) */
   :root { --dock-row: 52px; }
   .layer-dock { left: var(--row-l); right: var(--row-r); width: max-content; max-width: calc(100% - var(--row-l) - var(--row-r)); height: var(--dock-row); box-sizing: border-box; margin: 0 auto; transform: none; padding: 4px 4px 2px; gap: 4px; }
@@ -701,12 +701,12 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
   .dock-popover { position: fixed; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); bottom: calc(24px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
   /* the scale bar rides above the row */
-  /* the preset switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
+  /* the activity switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
      row (--row-b, below); the scale bar beside them or above the open sheet */
   .map-dock { bottom: var(--row-b); }
   .map-dock .map-controls { flex-direction: row; }
-  .preset-switch { bottom: var(--row-b); }
-    .panel:not(.sheet) ~ .map-dock, .panel:not(.sheet) ~ .layer-dock, body:has(.panel:not(.sheet)) .preset-switch { display: none; } /* a webcam's or a place's sheet takes the full width (a detail sheet leaves the dock be) */
+  .activity-switch { bottom: var(--row-b); }
+    .panel:not(.sheet) ~ .map-dock, .panel:not(.sheet) ~ .layer-dock, body:has(.panel:not(.sheet)) .activity-switch { display: none; } /* a webcam's or a place's sheet takes the full width (a detail sheet leaves the dock be) */
 }
 
 /* Drawing one of My Hikes: waypoints on the map, the My Hikes panel in the stage panel's place */
@@ -816,7 +816,7 @@ button.danger { color: var(--err); }
 .segmented { display: flex; padding: 2px; gap: 2px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, var(--panel)); border: 1px solid var(--border); }
 .segmented button { flex: 1 1 0; min-width: 0; padding: 5px 0; border: none; border-radius: 6px; background: none; font: inherit; font-size: var(--fs-sm); color: var(--fg-2); }
 .segmented button:hover { background: var(--hover); color: var(--fg); }
-.segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark preset too */
+.segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark activity too */
 .segmented.weekdays button:first-child { flex-grow: 1.6; } /* None: a little wider */
 @media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
 .dialog .settings-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
@@ -846,58 +846,58 @@ button.danger { color: var(--err); }
 .dialog .welcome-later { margin-top: 12px; }
 .welcome-actions { flex: none; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -18px 0; padding: 10px 18px 0; border-top: 1px solid var(--border); }
 
-/* Presets dialog: the list of presets, and the editor of your own */
-.dialog.presets { width: min(520px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
-.dialog.presets header { gap: 6px; }
-.dialog.presets header h2 { flex: 1; }
+/* Activities dialog: the list of activities, and the editor of your own */
+.dialog.activities { width: min(520px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
+.dialog.activities header { gap: 6px; }
+.dialog.activities header h2 { flex: 1; }
 .dialog .back { width: 36px; height: 36px; margin: -6px 0 -6px -8px; padding: 0; border: none; border-radius: 50%; font-size: 24px; line-height: 1; }
-.presets-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.presets-name .preset-dot { flex: none; width: 24px; height: 24px; }
-.presets-name .preset-dot svg { width: 14px; height: 14px; }
-.presets-name-field { flex: 1; }
-.presets-preset-head { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
-.presets-preset-head > .presets-icon { margin-bottom: 1px; }
+.activities-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.activities-name .activity-dot { flex: none; width: 24px; height: 24px; }
+.activities-name .activity-dot svg { width: 14px; height: 14px; }
+.activities-name-field { flex: 1; }
+.activities-activity-head { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+.activities-activity-head > .activities-icon { margin-bottom: 1px; }
 .icon-gallery { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--hover); }
 .icon-gallery-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .icon-swatch { width: 22px; height: 22px; padding: 0; border: 2px solid transparent; border-radius: 50%; }
 .icon-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--fg); border-color: var(--panel); }
 .icon-gallery-search { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); }
 .icon-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; max-height: 196px; overflow-y: auto; }
-.icon-gallery-grid .presets-icon { width: 32px; height: 32px; }
-.presets-name-field input, .presets-folder-name input { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
+.icon-gallery-grid .activities-icon { width: 32px; height: 32px; }
+.activities-name-field input, .activities-folder-name input { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
 input[aria-invalid='true'] { border-color: var(--err); }
-.presets-error { font-size: var(--fs-sm); color: var(--err); }
-.presets-folder { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
-.presets-folder.over { outline: 2px dashed #8a5cc2; outline-offset: 1px; }
-.presets-folder-head { display: flex; align-items: center; gap: 6px; cursor: grab; }
-.presets-folder-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-md); }
-.presets-grip { color: var(--muted); cursor: grab; user-select: none; }
-.presets-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; }
-.presets-icon .dock-icon, .presets-icon svg { width: 26px; height: 26px; }
-.presets-icon[role='radio'][aria-checked='true'] { outline: 2px solid var(--fg); border-radius: 8px; }
-.presets-buttons { display: flex; align-items: center; gap: 4px; flex: none; }
-.presets-buttons button { min-width: 28px; padding: 2px 6px; }
-.presets-buttons select { max-width: 110px; font: inherit; font-size: var(--fs-sm); }
-.presets-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; }
-.presets-items li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px; font-size: var(--fs-md); cursor: grab; }
-.presets-items li:hover { background: var(--hover); }
-.presets-items.over, .presets-items li.over, .settings-hint.over, .presets-empty.over { background: rgba(138, 92, 194, 0.14); }
-.presets-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.presets-items .presets-icon, .presets-items .presets-icon svg, .presets-items .presets-icon .dock-icon { width: 22px; height: 22px; }
-.presets-empty { padding: 4px; border-radius: 6px; }
-.presets-switch { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); }
-.presets-add { align-self: flex-start; }
+.activities-error { font-size: var(--fs-sm); color: var(--err); }
+.activities-folder { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.activities-folder.over { outline: 2px dashed #8a5cc2; outline-offset: 1px; }
+.activities-folder-head { display: flex; align-items: center; gap: 6px; cursor: grab; }
+.activities-folder-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-md); }
+.activities-grip { color: var(--muted); cursor: grab; user-select: none; }
+.activities-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; }
+.activities-icon .dock-icon, .activities-icon svg { width: 26px; height: 26px; }
+.activities-icon[role='radio'][aria-checked='true'] { outline: 2px solid var(--fg); border-radius: 8px; }
+.activities-buttons { display: flex; align-items: center; gap: 4px; flex: none; }
+.activities-buttons button { min-width: 28px; padding: 2px 6px; }
+.activities-buttons select { max-width: 110px; font: inherit; font-size: var(--fs-sm); }
+.activities-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; }
+.activities-items li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px; font-size: var(--fs-md); cursor: grab; }
+.activities-items li:hover { background: var(--hover); }
+.activities-items.over, .activities-items li.over, .settings-hint.over, .activities-empty.over { background: rgba(138, 92, 194, 0.14); }
+.activities-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activities-items .activities-icon, .activities-items .activities-icon svg, .activities-items .activities-icon .dock-icon { width: 22px; height: 22px; }
+.activities-empty { padding: 4px; border-radius: 6px; }
+.activities-switch { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); }
+.activities-add { align-self: flex-start; }
 /* Phones: an item's name on its own line, its buttons below on the right, so neither is squeezed */
 @media (max-width: 480px) {
-  .presets-items li { flex-wrap: wrap; row-gap: 2px; padding: 4px; }
-  .presets-item { flex-basis: calc(100% - 24px); }
-  .presets-items .presets-buttons { margin-left: auto; }
-  .presets-buttons select { max-width: 140px; }
+  .activities-items li { flex-wrap: wrap; row-gap: 2px; padding: 4px; }
+  .activities-item { flex-basis: calc(100% - 24px); }
+  .activities-items .activities-buttons { margin-left: auto; }
+  .activities-buttons select { max-width: 140px; }
 }
 @media (pointer: coarse) {
-  .presets-buttons button { min-width: 36px; min-height: 36px; }
-  .presets-buttons select { min-height: 36px; }
-  .presets-grip { display: none; }
+  .activities-buttons button { min-width: 36px; min-height: 36px; }
+  .activities-buttons select { min-height: 36px; }
+  .activities-grip { display: none; }
 }
 .danger { color: var(--err); }
 .station-hint { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 6px; background: var(--hover); }
@@ -1081,7 +1081,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-bar .squeezed { display: none !important; }
 .mode-hint { flex: none; margin: 0 4px; font-size: var(--fs-sm); color: var(--fg-2); }
 @media (max-width: 720px) {
-  /* Edit's bar and the mini dock as wide as their buttons, between the preset switch on the left and the map's
+  /* Edit's bar and the mini dock as wide as their buttons, between the activity switch on the left and the map's
      buttons on the right (--row-l, --row-r); Preview's the whole width (its scrubber) */
   :root { --row-l: calc(20px + var(--btn) + var(--safe-l)); --row-r: calc(20px + var(--btn) + var(--safe-r)); } /* one button each side: 2D/3D on the right, the compass above it */
   .mode-bar { left: var(--row-l); right: var(--row-r); width: fit-content; max-width: none; margin: 0 auto; transform: none; }
@@ -1099,7 +1099,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-navigation .mode-controls { justify-content: center; position: relative; }
 @media (max-width: 720px) {
   body:has(.dock-popover) .mode-bar.mode-navigation { display: none; } /* a dock popover open (the calendar, the app menu): it opens where the mini dock is */
-  .layer-dock:has(.dock-popover) { z-index: 6; } /* a dock popover open: in front of the navigation buttons and the preset switch */
+  .layer-dock:has(.dock-popover) { z-index: 6; } /* a dock popover open: in front of the navigation buttons and the activity switch */
   .dock-popover { background: var(--surface); } /* solid: nothing behind it shows through */
 }
 .mode-controls > button:not(.icon-button):not(.star) { display: inline-flex; align-items: center; gap: 6px; flex: none; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; font-size: var(--fs-sm); color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
@@ -1135,7 +1135,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
    (ui/shared/Sheet.tsx) above the dock, or above the mode bar (Edit, Preview, the mini dock). A detail panel opens as
    its peek, the summary card in its head; dragged or tapped, half the screen, then the full height (--sheet-max: from
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
-   (--float-b); the preset switch and the map's buttons sit in the mini dock's row, left and right of it (--row-b). */
+   (--float-b); the activity switch and the map's buttons sit in the mini dock's row, left and right of it (--row-b). */
 .sheet-head { display: none; }
 /* Desktop: a stage's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
    opens it whole again); the head has the × in place of the toolbar's */
@@ -1157,11 +1157,11 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .panel.desk-sheet .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 32px; height: 32px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
 }
 @media (max-width: 720px) {
-  /* --row-b: the bottom of the preset switch and the map's buttons (40 px tall): centred on the dock beside them
+  /* --row-b: the bottom of the activity switch and the map's buttons (40 px tall): centred on the dock beside them
      (a route's mini dock open too), or on Edit's bar, or above Preview's */
   :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(12px + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
-  /* Edit's bar and a route's mini dock leave the preset switch and 2D/3D in the dock's row, at the bottom; Edit
+  /* Edit's bar and a route's mini dock leave the activity switch and 2D/3D in the dock's row, at the bottom; Edit
      hides + and − too (a finger zooms; a narrow window with a mouse showed them beside its bar) */
   body:has(.mode-edit) .map-controls .zoom { display: none; }
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
@@ -1188,7 +1188,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .panel.sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
-  :root:has(.panel.sheet-full):not(:has(.mode-bar)) :is(.map-dock, .preset-switch) { visibility: hidden; } /* a centre's: no mini dock row to sit in */
+  :root:has(.panel.sheet-full):not(:has(.mode-bar)) :is(.map-dock, .activity-switch) { visibility: hidden; } /* a centre's: no mini dock row to sit in */
   /* the compass above 2D/3D, out of the row (the dock has its room), and only once the map is turned (two fingers
      turn it): north up, none */
   /* Play / Pause above 2D/3D, out of the row too; the compass, when shown, above it */

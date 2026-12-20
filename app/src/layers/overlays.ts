@@ -37,7 +37,7 @@ export type Overlay = {
 
 // Relief is switched in the base map picker, not the overlay list; it's drawn like a tile overlay
 const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, minzoom: 0, opacity: 0.5 }
-// The canton borders too, in the base map's section of every preset (not a capability: no preset turns them off)
+// The canton borders too, in the base map's section of every activity (not a capability: no activity turns them off)
 export const CANTON_BORDERS: Overlay = { id: CANTONS, label: 'Canton borders', tiles: CANTONS_TILES, minzoom: 0, opacity: 0.8 }
 
 export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, CANTON_BORDERS, BUILDINGS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
@@ -71,9 +71,9 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
 export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails'], terrain: false }
 
-// Remembered per browser (a viewer convenience, so localStorage is enough), one choice per preset (ui/presets): summer's
-// under the key used before there were presets
-const key = (preset: string) => (preset === 'summer' ? 'walter.layers' : `walter.layers.${preset}`)
+// Remembered per browser (a viewer convenience, so localStorage is enough), one choice per activity (ui/activities), under
+// walter.layers.<its id>
+const key = (activity: string) => `walter.layers.${activity}`
 
 /** A layer choice from storage or a link, with unknown base maps and overlays dropped; null if unusable */
 export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | null {
@@ -85,24 +85,24 @@ export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | nul
   }
 }
 
-/** The preset's saved choice; null when there is none */
-export function loadLayers(preset: string): LayerChoice | null {
+/** The activity's saved choice; null when there is none */
+export function loadLayers(activity: string): LayerChoice | null {
   try {
-    return cleanLayers(JSON.parse(localStorage.getItem(key(preset)) ?? 'null') as LayerChoice | null)
+    return cleanLayers(JSON.parse(localStorage.getItem(key(activity)) ?? 'null') as LayerChoice | null)
   } catch {
     return null // storage blocked or corrupt
   }
 }
 
-export function saveLayers(preset: string, choice: LayerChoice): void {
+export function saveLayers(activity: string, choice: LayerChoice): void {
   try {
-    localStorage.setItem(key(preset), JSON.stringify(choice))
+    localStorage.setItem(key(activity), JSON.stringify(choice))
   } catch {
     // storage blocked: the choice just isn't remembered
   }
 }
 
-/** Every preset's saved choice forgotten (Reset layers in Settings): each starts again from its defaults */
+/** Every activity's saved choice forgotten (Reset layers in Settings): each starts again from its defaults */
 export function clearLayers(): void {
   try {
     for (const k of Object.keys(localStorage)) if (k === 'walter.layers' || k.startsWith('walter.layers.')) localStorage.removeItem(k)
@@ -111,10 +111,10 @@ export function clearLayers(): void {
   }
 }
 
-/** The preset's saved choice forgotten (a custom preset deleted) */
-export function removeLayers(preset: string): void {
+/** The activity's saved choice forgotten (a custom activity deleted) */
+export function removeLayers(activity: string): void {
   try {
-    localStorage.removeItem(key(preset))
+    localStorage.removeItem(key(activity))
   } catch {
     // storage blocked: nothing was kept
   }

@@ -38,9 +38,9 @@ const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE', { time
 
 /** What is measured: the app as it opens from a link, in a fresh browser */
 const SCENARIOS = {
-  'hiking-2d': { about: 'Hiking, 2D, light base map', hash: '#map=7.3/46.8/8.23&base=light&preset=summer' },
-  'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: `#wxd=${tomorrow}&map=8.5/46.6/8.2/20/60&base=winter&ov=snow,fog,weather&3d=1&preset=summer` },
-  'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski,wind&3d=1&preset=xcski' },
+  'hiking-2d': { about: 'Hiking, 2D, light base map', hash: '#map=7.3/46.8/8.23&base=light&activity=hiking' },
+  'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: `#wxd=${tomorrow}&map=8.5/46.6/8.2/20/60&base=winter&ov=snow,fog,weather&3d=1&activity=hiking` },
+  'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski,wind&3d=1&activity=xcski' },
 }
 
 const PLATFORMS = {

@@ -1,9 +1,9 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tool **My Hikes** (the list of your
-hikes), in a preset that has it (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
-presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
+popover with the activity's Weather layers), **Webcams** and **Shadow**; then the tool **My Hikes** (the list of your
+hikes), in an activity that has it (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
+activities' editor at the end of the activity switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the activity's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
@@ -42,8 +42,8 @@ With Relief on Light or Winter, the base map's fills only fade over the shading:
 forests stay faint (no neon yellow, no solid green), at every zoom.
 
 ### DL-05 Hiking Switzerland Mobility levels
-1. In the **Hiking** preset, open **Layers** and switch **Regional** off under Hiking Switzerland Mobility.
-2. Switch to the **Winter hiking** preset; under **Snow trails** switch **Snowshoe** off, then on again.
+1. In the **Hiking** activity, open **Layers** and switch **Regional** off under Hiking Switzerland Mobility.
+2. Switch to the **Winter hiking** activity; under **Snow trails** switch **Snowshoe** off, then on again.
 
 **Expected:** regional stages leave the map and the results, and the section's count drops by one (`Hiking
 Switzerland Mobility · 2`); Hiking's section has no Snowshoe or Winter. In
@@ -83,7 +83,7 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 ### DL-11 Settings and About (☰ Walter)
 1. Click **☰ Walter** at the left end of the search box; click **About**, close it; ☰ Walter again, **Settings**.
 2. Click the lens 🔍 at the right end of the search box, then again.
-3. Switch to a winter preset with trails (13) and open ☰ Walter again.
+3. Switch to a winter activity with trails (13) and open ☰ Walter again.
 
 **Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, then Settings,
 each closing it (Escape and a click outside too); Settings opens (06), About shows the developers, the data
@@ -102,12 +102,12 @@ unsaved hike). The My Hikes section of Layers has only **Show my hikes**; with i
 there while the list or a hike is open), with it on in full colour. Winter hiking has My Hikes without
 **+ New hike** (it doesn't draw); the sports have no My Hikes. Details in 05 (MH-20).
 
-### DL-13 Edit presets from the preset switch
-1. Open the preset switch (bottom left); click **Edit presets…** under the presets.
+### DL-13 Edit activities from the activity switch
+1. Open the activity switch (bottom left); click **Edit activities…** under the activities.
 
-**Expected:** the list closes and the Presets dialog opens (09); the presets are listed above it as before.
+**Expected:** the list closes and the Activities dialog opens (09); the activities are listed above it as before.
 
-### DL-14 My Hikes in Hiking and Winter hiking (regression: custom presets)
+### DL-14 My Hikes in Hiking and Winter hiking (regression: custom activities)
 1. In Hiking, open **Layers**: the My Hikes section with **Show my hikes**; switch it on, then off.
 2. Switch to Winter hiking and look at Layers again.
 
@@ -177,7 +177,7 @@ trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no em
 **Expected:** Hiking: Base map (the base maps, Relief, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
 (Weather, Fog, Snow depth, Webcams), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
-huts, Hotels, Guest houses & B&Bs, Camping). The other presets the same sections in the same order, less those they
+huts, Hotels, Guest houses & B&Bs, Camping). The other activities the same sections in the same order, less those they
 have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails; Cycling: its routes, Terrain, no My
 Hikes). No section named Services, nor two with the same kind of thing; no Hiking day (it's in the dock).
 
@@ -256,7 +256,7 @@ stays plain throughout (Shadow off).
 1. In Winter hiking, open **Layers** → Weather and turn on **Avalanches**; the whole of Switzerland in view.
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.
-4. In Hiking, open Weather; in a custom preset made before Avalanches existed, open the Presets editor.
+4. In Hiking, open Weather; in a custom activity made before Avalanches existed, open the Activities editor.
 
 **Expected:** the warning regions are coloured by today's danger level, see-through over the map and under the
 trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
@@ -264,7 +264,7 @@ with thin grey borders. Hovering a region shows its name, "Danger 3+ · Consider
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
 (SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
 the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
-custom preset lists it under **Not in this preset**.
+custom activity lists it under **Not in this activity**.
 
 ### DL-26 Public transport stops
 **Needs:** the bundle's `stops.json` (`just export-static`, or `data/export/bav_stops.py` alone).
@@ -309,31 +309,31 @@ step aside, as the Legend always did. On a phone the same, the drawer most of th
 3. Open **Layers**.
 4. Switch to Winter hiking and open Weather again; then to Cycling.
 
-**Expected:** Weather opens a popover above it with a switch for each layer of the preset's Weather folder (in Hiking:
+**Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
 gets its dot and full colour; a click outside closes the popover. Webcams and Shadow switch at a click, a dot under
 each while on (Shadow with no hour picked lights the map at 12:00). Layers shows the
-same switches on. Each preset shows its own Weather folder; a preset without webcams has no Webcams icon.
+same switches on. Each activity shows its own Weather folder; an activity without webcams has no Webcams icon.
 
 ### DL-30 Canton borders
 1. Open **Layers**; in Base map, turn on **Canton borders**.
 2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Aerial; turn on Relief.
-3. Switch the preset to Winter hiking, then Cycling; reload; copy the link and open it in a new tab.
+3. Switch the activity to Winter hiking, then Cycling; reload; copy the link and open it in a new tab.
 4. Turn it off.
 
 **Expected:** lilac lines along the cantons' borders (swisstopo's swissBOUNDARIES3D), the national border too, at
 every zoom and on every base map, over the relief and the snow or wind washes, under the trails and the hikes.
-Every preset has the switch, in Base map after Shadow; it's kept per preset like the other layers, and the link
+Every activity has the switch, in Base map after Shadow; it's kept per activity like the other layers, and the link
 (`ov=…,cantons`) brings it along. Off, no borders.
 
 ### DL-31 3D buildings
 1. Open **Layers**; in Base map, turn on **3D buildings**.
 2. Zoom into a town (e.g. Zürich HB) past zoom 14, then into a mountain village (e.g. Zermatt) with **3D** on and the
    map tilted; switch to Winter, then Aerial.
-3. Switch the preset to Winter hiking; reload; copy the link and open it in a new tab.
+3. Switch the activity to Winter hiking; reload; copy the link and open it in a new tab.
 4. Turn it off.
 
 **Expected:** from zoom 14 the base map's buildings rise from the ground to their height (swisstopo's), light grey with
 flat roofs; in 3D they stand on the slopes (none floating or sunk), on every base map. The trails, routes, stops
-and the base map's labels stay over them. Zoomed out below 14, none. Every preset has the switch, in Base map after
-Canton borders; it's kept per preset, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.
+and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base map after
+Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.

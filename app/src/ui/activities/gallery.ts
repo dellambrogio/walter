@@ -1,5 +1,5 @@
-// The icon gallery for your own presets and folders: a glyph (from Lucide, drawn by dock/gallery.tsx) in white on one
-// of a few colours, kept as "glyph:colour" (e.g. "mountain-snow:teal"). Only ids here: presets.ts checks stored icons
+// The icon gallery for your own activities and folders: a glyph (from Lucide, drawn by dock/gallery.tsx) in white on one
+// of a few colours, kept as "glyph:colour" (e.g. "mountain-snow:teal"). Only ids here: activities.ts checks stored icons
 // against them without loading any icons.
 
 export const GLYPHS = [

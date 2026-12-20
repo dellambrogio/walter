@@ -56,7 +56,7 @@ the viewpoint. Other places (a fountain, a hut) have no such button.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 
 **Expected:** New hike closes the panorama; while drawing and in Preview there's no Panorama anywhere (the mini dock
-gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Presets editor's actions.
+gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 
 ### PA-07 The aerial photos alone
 1. On the main map have Winter as base map, Webcams and Public transport stops on, and open the panorama near

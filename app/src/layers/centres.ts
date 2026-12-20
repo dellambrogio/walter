@@ -12,7 +12,7 @@ import { provideImage } from './lazyImages'
 
 export const CENTRES: Overlay = { id: 'centres', label: 'Cross-country centres', minzoom: 0, opacity: 1 }
 
-export const CENTRE_COLOR = '#4f5bd5' // the indigo of the ski trails' preset
+export const CENTRE_COLOR = '#4f5bd5' // the indigo of the ski trails' activity
 const SOURCE = 'centres'
 const LAYER = 'centres'
 const IMAGE = 'centre'

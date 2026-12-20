@@ -6,7 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Reset layers:** a new button in Settings, under Map, puts every preset's layers back to how they start: its
+- **Presets are now activities:** Hiking, Winter hiking, Cycling, Cross-country skiing and your own are called
+  activities (the switch bottom left, and **Edit activities…** at its end). Your own activities, the one in use,
+  their layers and links shared before still work. New links say `activity=hiking` (no longer `preset=summer`),
+  `activity=winter-hiking`, `activity=cycling` or `activity=xcski`.
+- **Reset layers:** a new button in Settings, under Map, puts every activity's layers back to how they start: its
   own base map, its default routes and layers, relief off. Your hikes, favourites and settings stay.
 - **Clearer colours on the map:** the picked trip is dark teal, a colour nothing else on the map has, and the
   Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
@@ -38,8 +42,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **3D buildings:** a new switch in Layers, under Base map, raises the buildings from swisstopo's map to their
   height when you zoom in on a town or a village. With **3D** on they stand on the slopes; the trails and the
   names stay over them.
-- **A first visit opens in the season's preset:** Winter hiking from December to February, Hiking in spring,
-  summer and autumn. Once you pick a preset, Walter keeps it.
+- **A first visit opens in the season's activity:** Winter hiking from December to February, Hiking in spring,
+  summer and autumn. Once you pick an activity, Walter keeps it.
 
 ## 0.7.14 (19 Dec 2026)
 

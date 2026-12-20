@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { summary, useActivities } from '../shared/activity'
+import { summary, useLoading } from '../shared/loading'
 
 const SHOW_AFTER_MS = 400 // quick work (a cached file, a short request) doesn't make it blink
-const BOOT = 'boot-activity' // index.html's circle, shown while the app's code loads
+const BOOT = 'boot-loading' // index.html's circle, shown while the app's code loads
 const removeBoot = () => document.getElementById(BOOT)?.remove()
 
 /**
  * A small spinning ring in a circle of its own beside the search box while the app waits for its own downloads or workers (not the map's
  * tiles). Hover for what it is waiting for; a tap lists it.
  */
-export function ActivityIndicator() {
-  const names = useActivities()
+export function LoadingIndicator() {
+  const names = useLoading()
   const busy = names.length > 0
   // straight after index.html's circle, without the delay: it takes over from it
   const [shown, setShown] = useState(() => document.getElementById(BOOT) !== null)
@@ -47,12 +47,12 @@ export function ActivityIndicator() {
   const lines = summary(names)
   const label = `Loading: ${lines.join(', ')}`
   return (
-    <div className="activity" ref={ref}>
-      <button className="activity-button" aria-label={label} aria-expanded={open} title={label} onClick={() => setOpen(!open)}>
+    <div className="loading" ref={ref}>
+      <button className="loading-button" aria-label={label} aria-expanded={open} title={label} onClick={() => setOpen(!open)}>
         <span className="spinner" aria-hidden="true" />
       </button>
       {open && (
-        <div className="activity-list" role="status">
+        <div className="loading-list" role="status">
           <h4>Loading</h4>
           <ul>
             {lines.map((l) => (

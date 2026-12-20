@@ -5,7 +5,7 @@
 import type { LonLat } from '../swisstopo/types'
 import type { Closure, Place } from './types'
 import { SEARCH, toPlaces, type SearchResult } from './places'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 
 export type { Closure } from './types'
 

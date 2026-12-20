@@ -5,7 +5,7 @@
 import type { Photo } from './types'
 import { locate, toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php'
 export const MAX_DISTANCE_M = 500 // from the trail

@@ -9,7 +9,7 @@ import { mercator } from '../ui/lookat/terrain'
 import { EMPTY, ROUND, setData, type LayerContext } from './common'
 import { beforeId } from '../ui/map/layerOrder'
 import { VEGETATION } from './trails'
-import { track } from '../ui/shared/activity'
+import { track } from '../ui/shared/loading'
 
 const ID = 'canopy'
 // The lines drawn again (as the map draws them: the levels and the filters chosen), each with its casing

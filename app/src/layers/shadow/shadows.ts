@@ -6,7 +6,7 @@ import * as maplibregl from 'maplibre-gl'
 import { SWISS_BOUNDS } from '../../basemap/basemaps'
 import { addLayer } from '../../ui/map/layerOrder'
 import type { LayerContext } from '../common'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { Request, Response } from './shadow.worker'
 
 const ID = 'sun-cast'

@@ -1,4 +1,4 @@
-// The dock's icons and the layers' (the Layers drawer's rows, the Presets editor's list): app-style, a white glyph
+// The dock's icons and the layers' (the Layers drawer's rows, the Activities editor's list): app-style, a white glyph
 // on a coloured rounded square.
 
 import type { ReactNode } from 'react'

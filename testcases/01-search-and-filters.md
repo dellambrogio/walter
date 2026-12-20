@@ -80,7 +80,7 @@ shows only with a start station, **Travel (OV)** only with travel times.
 
 **Expected:** the chip is pressed when the page opens; pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
 filters") and follows the map; off, it reads `M of 976 hikes` (887 of 976 with the default levels): the
-total is the stages the preset can list, in Hiking without the snowshoe and winter trails (regression: it once read
+total is the stages the activity can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
 out or move the map." The chip doesn't count in the filters pill, and **Clear** leaves it as it is; the same
 chip is in the ski trails' and sledge runs' list.

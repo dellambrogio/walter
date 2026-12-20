@@ -10,7 +10,7 @@ import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { showFogSea } from './fogSea'
-import { track } from '../ui/shared/activity'
+import { track } from '../ui/shared/loading'
 
 export const FOG: Overlay = { id: 'fog', label: 'Fog', minzoom: 0, opacity: 1, attribution: 'Fog: MeteoSwiss' }
 
@@ -118,7 +118,7 @@ async function pixels(url: string, signal: AbortSignal): Promise<Uint8ClampedArr
 }
 
 // fog://<hour's file>/<all|overcast>/{z}/{x}/{y}: a tile made here
-// (each tile in the activity indicator while it's made, as "Fog map", the forecast's download too)
+// (each tile in the loading indicator while it's made, as "Fog map", the forecast's download too)
 maplibregl.addProtocol('fog', async (params, abort) => {
   const [file, tiles, z, x, y] = params.url.slice('fog://'.length).split('/')
   const hour = index?.hours.find((h) => h.file === file)

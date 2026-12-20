@@ -7,7 +7,7 @@ import type { Layer } from '@deck.gl/core'
 import type { MapboxOverlay } from '@deck.gl/mapbox'
 import type * as maplibregl from 'maplibre-gl'
 import { alive } from './common'
-import { track } from '../ui/shared/activity'
+import { track } from '../ui/shared/loading'
 
 export type DeckKit = typeof import('./deckKit')
 

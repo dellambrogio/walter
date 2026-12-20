@@ -6,7 +6,7 @@
 import type { StreetPhoto } from './types'
 import { toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 
 const GRAPH = 'https://graph.mapillary.com/images'
 const TOKEN: string = __MAPILLARY_TOKEN__

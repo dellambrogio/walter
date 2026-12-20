@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BUILT_IN, type Preset } from '../presets/presets'
+import { BUILT_IN, type Activity } from '../activities/activities'
 import { layerSections, onCount } from './layerSections'
 
-const summer = BUILT_IN.find((p) => p.id === 'summer')!
+const summer = BUILT_IN.find((p) => p.id === 'hiking')!
 
 describe('layerSections', () => {
-  it("lists the preset's folders but the hiking day, the base map first", () => {
+  it("lists the activity's folders but the hiking day, the base map first", () => {
     const sections = layerSections(summer)
     expect(sections.map((s) => s.id)).not.toContain('day')
     expect(sections[0]).toMatchObject({ id: 'base', base: true, relief: true, rows: [] })
@@ -21,8 +21,8 @@ describe('layerSections', () => {
     expect(layerSections(summer, { myHikes: false }).some((s) => s.id === 'mine')).toBe(false)
   })
 
-  it("names a custom preset's folders as it does", () => {
-    const custom: Preset = { id: 'c', name: 'Mine', custom: true, capabilities: ['fog'], dock: [{ stack: 'day', items: [] }, { stack: 'f-1', label: 'Sky', items: ['fog', 'draw'] }] }
+  it("names a custom activity's folders as it does", () => {
+    const custom: Activity = { id: 'c', name: 'Mine', custom: true, capabilities: ['fog'], dock: [{ stack: 'day', items: [] }, { stack: 'f-1', label: 'Sky', items: ['fog', 'draw'] }] }
     expect(layerSections(custom)).toEqual([{ id: 'f-1', label: 'Sky', base: false, relief: false, rows: ['fog'] }])
   })
 

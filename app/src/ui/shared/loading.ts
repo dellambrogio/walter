@@ -1,6 +1,6 @@
 // What the app is waiting for (its own downloads and workers, the map tiles it makes itself: the fog's and the
 // shadows', and the map's first view; not the tiles it downloads after that), for the indicator beside the search box
-// (ActivityIndicator). A provider wraps the
+// (LoadingIndicator). A provider wraps the
 // work it starts in track(), with a name a hiker understands.
 
 import { useSyncExternalStore } from 'react'
@@ -36,14 +36,14 @@ export function track<T>(name: string, work: Promise<T>): Promise<T> {
 }
 
 /** The names of what is running, in the order they started (one per piece of work: a name can repeat) */
-export const activities = (): readonly string[] => snapshot
+export const loads = (): readonly string[] => snapshot
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
-export const useActivities = () => useSyncExternalStore(subscribe, activities)
+export const useLoading = () => useSyncExternalStore(subscribe, loads)
 
 /** The names once each, with how many of each are running: "Photos ×2" */
 export function summary(names: readonly string[]): string[] {

@@ -5,7 +5,7 @@
 // (~1,900) as GeoJSON points. Where its cars are, not how many are free right now: that's booked in their app.
 
 import { CACHE, getOne, put } from '../../storage/store'
-import { track } from '../../ui/shared/activity'
+import { track } from '../../ui/shared/loading'
 import type { CarSharingCollection } from './types'
 
 // The api. host: sharedmobility.ch itself sends two Access-Control-Allow-Origin values, which browsers refuse

@@ -1,8 +1,8 @@
-// A map's tiles coming in, in the activity indicator: from a change that sets it loading (its first view, another
+// A map's tiles coming in, in the loading indicator: from a change that sets it loading (its first view, another
 // base map, 3D on) until it's next idle (all in and drawn), or it's removed first
 
 import type * as maplibregl from 'maplibre-gl'
-import { track } from '../shared/activity'
+import { track } from '../shared/loading'
 
 /** Shows `name` in the indicator until `map` is next idle, or removed */
 export function trackUntilIdle(map: maplibregl.Map, name: string) {

@@ -4,6 +4,7 @@
 import { migration_0_2_0 } from './0.2.0'
 import { migration_0_6_0 } from './0.6.0'
 import { migration_0_7_5 } from './0.7.5'
+import { migration_0_8_0 } from './0.8.0'
 
 export type Migration = {
   version: string // the version that brings it (app/package.json): it runs where the newest version used is older
@@ -14,4 +15,5 @@ export const MIGRATIONS: Migration[] = [
   migration_0_2_0, // the custom modes' folders by category
   migration_0_6_0, // modes renamed presets: walter.mode and walter.modes
   migration_0_7_5, // the Portal renamed Panorama: walter.portal
+  migration_0_8_0, // presets renamed activities: walter.preset and walter.presets; summer and winter now hiking and winter-hiking
 ]
