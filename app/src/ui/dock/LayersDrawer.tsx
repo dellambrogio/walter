@@ -1,6 +1,6 @@
 // The Layers drawer's inside (in MapDrawers, beside the Legend): the preset's folders as sections, each layer a row
 // with its icon, its name and a switch. The base map's section: the base maps (a choice of one: each a row with a
-// switch too, switching one on switches the other off), Relief, Shadow and the canton borders.
+// switch too, switching one on switches the other off), Relief, Shadow, the canton borders and 3D buildings.
 
 import type { ReactNode } from 'react'
 import { BASE_MAPS, CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
@@ -8,7 +8,8 @@ import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Preset } from '../presets/presets'
 import { FEATURES } from '../shared/features'
-import { ShadowIcon } from './icons'
+import { BuildingsIcon, ShadowIcon } from './icons'
+import { BUILDINGS_ID } from '../../layers/buildings'
 import { isLevel, layerSections, onCount, type LayerSection } from './layerSections'
 import { itemTile } from './tiles'
 
@@ -48,6 +49,10 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
       {/* The canton borders: in every preset, like Shadow */}
       <LayerRow label="Canton borders" on={value.overlays.includes(CANTONS)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, CANTONS) })}>
         <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />
+      </LayerRow>
+      {/* The base map's buildings in 3D, from zoom 14: in every preset too */}
+      <LayerRow label="3D buildings" on={value.overlays.includes(BUILDINGS_ID)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, BUILDINGS_ID) })}>
+        <BuildingsIcon />
       </LayerRow>
     </>
   )

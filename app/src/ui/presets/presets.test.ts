@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanPreset, copyPreset, deleteFolder, fitToPreset, isOn, presetById, seasonPreset, moveFolder, moveItem, nameProblem, offItems,
@@ -33,8 +34,8 @@ describe('presets', () => {
   })
 
   it('knows every overlay', () => {
-    // but the canton borders, in every preset's base map section
-    const presetsOwn = OVERLAYS.filter((o) => o !== CANTON_BORDERS).map((o) => o.id)
+    // but the canton borders and 3D buildings, in every preset's base map section
+    const presetsOwn = OVERLAYS.filter((o) => o !== CANTON_BORDERS && o !== BUILDINGS).map((o) => o.id)
     expect(presetsOwn.filter((id) => !(OVERLAY_CAPABILITIES as readonly string[]).includes(id))).toEqual([])
   })
 

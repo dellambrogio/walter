@@ -45,6 +45,9 @@ export const LAYER_ORDER = [
   'overlay-parks',
   // The canton borders (swissBOUNDARIES3D): over the washes and the areas, under the routes
   'overlay-cantons',
+  // The base map's buildings raised in 3D (layers/buildings.ts): the reference map, so under the routes and points,
+  // which are drawn over them (an exception to 3D over 2D: they're the background, the routes the figure)
+  'buildings-3d',
   // Lines, from the general network to what the user picked. The hiking trails, then their closures
   'overlay-trails',
   'overlay-closures',

@@ -41,6 +41,7 @@ import { addTrip, setTrip, setVehicleLifts } from '../../layers/trip'
 import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
+import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/buildings'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { addLayer, moveToPlace } from './layerOrder'
 import { halfOpacity } from './opacity'
@@ -258,6 +259,7 @@ export function MapView(props: Props) {
       })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
+      addBuildings(ctx)
       addSunLight(ctx)
       addShadows(ctx)
       addFog(ctx)
@@ -324,6 +326,7 @@ export function MapView(props: Props) {
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     showTileOverlays(map, layers.overlays)
     setCanopy(map, layers.overlays.includes('vegetation'))
+    showBuildings(map, layers.overlays.includes(BUILDINGS_ID))
 
     // With relief: the relief goes under the base map, and the base map is half transparent over it
     const relief = layers.overlays.includes(RELIEF)

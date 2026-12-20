@@ -325,3 +325,15 @@ same switches on. Each preset shows its own Weather folder; a preset without web
 every zoom and on every base map, over the relief and the snow or wind washes, under the trails and the hikes.
 Every preset has the switch, in Base map after Shadow; it's kept per preset like the other layers, and the link
 (`ov=…,cantons`) brings it along. Off, no borders.
+
+### DL-31 3D buildings
+1. Open **Layers**; in Base map, turn on **3D buildings**.
+2. Zoom into a town (e.g. Zürich HB) past zoom 14, then into a mountain village (e.g. Zermatt) with **3D** on and the
+   map tilted; switch to Winter, then Aerial.
+3. Switch the preset to Winter hiking; reload; copy the link and open it in a new tab.
+4. Turn it off.
+
+**Expected:** from zoom 14 the base map's buildings rise from the ground to their height (swisstopo's), light grey with
+flat roofs; in 3D they stand on the slopes (none floating or sunk), on every base map. The trails, routes, stops
+and the base map's labels stay over them. Zoomed out below 14, none. Every preset has the switch, in Base map after
+Canton borders; it's kept per preset, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.

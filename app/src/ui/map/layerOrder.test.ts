@@ -43,6 +43,13 @@ describe('layer order', () => {
     expect(at('draft')).toBeGreaterThan(at(LABELS))
   })
 
+  it('puts the 3D buildings over the areas and canton borders, under the trails and the labels', () => {
+    const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
+    expect(at('buildings-3d')).toBeGreaterThan(at('overlay-cantons'))
+    expect(at('buildings-3d')).toBeLessThan(at('overlay-trails'))
+    expect(at('buildings-3d')).toBeLessThan(at(LABELS))
+  })
+
   it('puts points over lines, labels over both, and what moves over the flat symbols', () => {
     const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
     for (const point of ['stops', 'webcams', 'huts', 'place-viewpoints', 'lift-stations', 'trip-change'])

@@ -22,6 +22,7 @@ import { WEBCAMS } from './webcams'
 import { WIND } from './wind'
 import { CLOUDS } from './clouds'
 import { CENTRES } from './centres'
+import { BUILDINGS } from './buildings'
 import { addLayer } from '../ui/map/layerOrder'
 
 // An overlay is either raster map tiles, or (no tiles) one of our own data layers
@@ -39,7 +40,7 @@ const RELIEF: Overlay = { id: 'relief', label: 'Relief', tiles: RELIEF_TILES, mi
 // The canton borders too, in the base map's section of every preset (not a capability: no preset turns them off)
 export const CANTON_BORDERS: Overlay = { id: CANTONS, label: 'Canton borders', tiles: CANTONS_TILES, minzoom: 0, opacity: 0.8 }
 
-export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, CANTON_BORDERS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
+export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, CANTON_BORDERS, BUILDINGS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
 
 /** The tile overlays (relief, the trails group, the other sports), hidden until chosen, under the base map's labels */
 export function addTileOverlays({ map }: LayerContext) {

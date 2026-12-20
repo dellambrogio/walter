@@ -119,6 +119,19 @@ export function ShadowIcon() {
   )
 }
 
+export function BuildingsIcon() {
+  // two blocks standing up, lit from the left: the 3D buildings' switch
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#e8ecef" />
+      <path d="M6 26V14l6-3 6 3v12z" fill="#c9c2b8" />
+      <path d="M12 11l6 3v12h-6z" fill="#8f877c" />
+      <path d="M16 26V9l5-3 5 3v17z" fill="#d8d2c9" />
+      <path d="M21 6l5 3v17h-5z" fill="#9d958a" />
+    </svg>
+  )
+}
+
 export function SunIcon() {
   // a plain sky, no gradient: a gradient's url(#id) fill drew nothing in some views of the page
   return (
