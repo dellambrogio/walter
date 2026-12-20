@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Fog and clouds easier to see:** the fog, the overcast and the clouds are now a darker grey, so they stand out on
+  the winter map's snow (and the light map) instead of fading into its white.
 - **Hiking routes in greens:** national, regional and local routes are now three greens, darkest for national and
   lightest for local, so you can see at a glance how far a route goes.
 - **Winter trails in pinks:** snowshoe trails are now old rose and winter hiking trails a lighter pink (dashed, as

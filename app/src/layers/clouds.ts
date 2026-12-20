@@ -366,13 +366,13 @@ vec4 upper(vec4 layers) {
     float shape = fbm(km / 1.7 + vec2(41.0, 13.0) + vec2(u_time * 0.016, u_time * 0.004)) + sliceFray(km / 1.7);
     float cloud = smoothstep(1.0 - cover + sliceThin(face), 1.0 - cover + 0.4 + sliceThin(face), shape + 0.15 * cover) * cover;
     float a = cloud * 0.42 * u_zoomFade;
-    return vec4(mix(vec3(0.98, 0.985, 1.0), vec3(0.74, 0.77, 0.82), cloud * 0.7) * a, a);
+    return vec4(mix(vec3(0.80, 0.82, 0.85), vec3(0.74, 0.77, 0.82), cloud * 0.7) * a, a);
   }
   float cover = layers.b;
   float shape = fbm(vec2(km.x * 0.35, km.y * 1.8) + vec2(97.0, 5.0) + vec2(u_time * 0.03, 0.0)) + sliceFray(km);
   float cloud = smoothstep(1.0 - cover * 0.9 + sliceThin(face), 1.0 - cover * 0.9 + 0.3 + sliceThin(face), shape + 0.1 * cover) * cover;
   float a = cloud * 0.26 * u_zoomFade;
-  return vec4(vec3(1.0, 1.0, 1.0) * a, a);
+  return vec4(vec3(0.82, 0.84, 0.87) * a, a); // grey, as the fog: white vanishes on the winter map
 }
 void main() {
   vec4 d = texture(u_data, v_uv);
@@ -391,7 +391,7 @@ void main() {
   vec2 inBlock = fract(v_uv * u_cells / 4.0) - 0.5 - 0.25 * (vec2(hash(block + 7.0), hash(block + 9.0)) - 0.5);
   float glow = 1.0 - smoothstep(0.1, 0.5, length(inBlock));
   float flash = u_flash * storm * glow * (step(beat, 0.004) + 0.6 * step(0.007, beat) * step(beat, 0.009));
-  vec3 grey = mix(vec3(0.97, 0.98, 1.0), vec3(0.62, 0.66, 0.72), cloud * 0.8);
+  vec3 grey = mix(vec3(0.80, 0.82, 0.85), vec3(0.58, 0.62, 0.68), cloud * 0.8);
   float a = cloud * 0.55 * u_zoomFade;
   // the rain (and snow) clouds over the wash: the rain falls only under these; darker and denser the harder it
   // falls, and kept at any zoom (fainter zoomed in) so the rain is always under a cloud you can see

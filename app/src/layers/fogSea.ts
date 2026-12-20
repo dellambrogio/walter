@@ -14,9 +14,9 @@ import { alive } from './common'
  */
 export type SeaMesh = { origin: [number, number]; positions: Float32Array; alphas: Float32Array; indices: Uint32Array }
 
-export const SEA_COLOR = [246, 248, 252] as const
+export const SEA_COLOR = [185, 191, 200] as const
 const ALPHA = 0.88
-export const DECK_COLOR = [222, 226, 234] as const // a little greyer than the fog: cloud seen from above, no sun on it
+export const DECK_COLOR = [175, 180, 190] as const // a little greyer than the fog: cloud seen from above, no sun on it
 const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much more of the map
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000

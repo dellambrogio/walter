@@ -1,7 +1,7 @@
 # 11 Fog
 
 The sea of fog (**Layers** → Weather → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
-bundle. In 2D the areas under the fog are pale blue-grey and overcast areas a white-grey cloud cover; in 3D the fog is a white surface
+bundle. In 2D the areas under the fog are mid grey and overcast areas a lighter grey cloud cover; in 3D the fog is a mid grey surface
 at its top, with the mountains coming out of it.
 
 Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) and the dev server. The forecast covers
@@ -21,9 +21,9 @@ under **Not in this activity**, and can add it to a folder.
 2. Zoom in to the Napf or the Jura foot at zoom 11-12.
 
 **Expected:** the map legend (the **Legend** handle on the right edge, tapped): "<today> 10:00" and a **Fog** section, its swatches in the map's colours:
-"under fog, top ~… m" (pale blue-grey), with "overcast in places" (white-grey) on such a day. The
-Plateau and the valleys up to about that height are pale blue-grey, the hills and the Alps above it are not; overcast
-areas are a mottled white-grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
+"under fog, top ~… m" (mid grey), with "overcast in places" (light grey) on such a day. The
+Plateau and the valleys up to about that height are mid grey, the hills and the Alps above it are not; overcast
+areas are a mottled light grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
 seams), mountains included, its edge frayed rather than a straight line (no rectangle around Switzerland on an
 overcast day). Zoomed in, the fog's edge follows the slopes' contours (not 1 km
 squares); the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
@@ -43,7 +43,7 @@ Six days ahead the map has no fog; the legend stays closed, and opened its Fog s
 1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.
 2. Turn the map around for a few seconds; switch back to 2D.
 
-**Expected:** a smooth white, slightly see-through surface lies at the fog top over the Plateau; the hills and the
+**Expected:** a smooth mid grey, slightly see-through surface lies at the fog top over the Plateau; the hills and the
 Alps rise out of it, and those in front of it hide it (it never draws over a mountain nearer than it). Its edge fades
 out, without blocks at a normal hiking distance (close up, a fine stepping of the fade can show). Overcast areas have the
 same mottled cloud cover on the ground and, where their clouds' top is below 4,000 m, a greyer, more see-through
@@ -91,7 +91,7 @@ open, the handle is on the right edge, halfway down, clear of the bar; its drawe
 **Expected:** closed, only a small handle with "Legend" written down it (top to bottom), on the right edge halfway
 down. A tap slides a drawer the whole height of the screen in from the right (over what's there, the handle on its
 left edge), × or the handle slides it out again. In it "Legend", the day and hour, a **Fog** section with swatches
-in the map's colours: 2D "Under fog, top ~… m" (pale blue-grey) and "Overcast…" (white-grey), 3D "Sea of fog" (white)
+in the map's colours: 2D "Under fog, top ~… m" (mid grey) and "Overcast…" (light grey), 3D "Sea of fog" (mid grey)
 and the cloud deck's grey; with Wind on a **Gusts** section, a row per band (20-40 … 80+ km/h). The day and hour once
 while both layers show the same hour (else in each section, the top says "Forecast"). Then **Scale**, the map's scale bar
 (e.g. "20 km"), changing as the map zooms; at the bottom one source per layer, with its run. With Fog and Wind off

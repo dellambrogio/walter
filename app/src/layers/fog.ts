@@ -1,6 +1,6 @@
 // The sea of fog (MeteoSwiss ICON-CH1 and ICON-CH2, data_providers/meteoswiss/fog.ts), for the day chosen above the map.
 // 2D: map tiles made in the browser: each pixel's ground height (the 3D terrain's tiles) against the fog top
-// there; pale blue-grey under the fog, mottled white-grey cloud cover where it's overcast. 3D: the cloud cover only, draped; the fog
+// there; mid grey under the fog, mottled light grey cloud cover where it's overcast. 3D: the cloud cover only, draped; the fog
 // itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).
 
 import * as maplibregl from 'maplibre-gl'
@@ -18,10 +18,12 @@ const ID = 'overlay-fog'
 const SIZE = 256
 const MAXZOOM = 13 // ~13 m a pixel: finer than the terrain (~30 m); MapLibre scales them up past it
 const EDGE_M = 50 // the fog fades out over this much height below its top
-export const FOG_RGBA = [205, 217, 232, 0.85] as const // a pale blue-grey: white would vanish on the light map
-// Overcast as cloud cover: a soft white-grey, lighter and darker in patches (cloudNoise) as clouds seen from above
-export const OVERCAST_LIGHT = [240, 242, 246] as const
-export const OVERCAST_SHADE = [172, 179, 192] as const
+// Fog and clouds are a cool mid grey, clearly darker than the snow: white or a pale blue-grey vanish on the light and
+// the winter maps
+export const FOG_RGBA = [167, 175, 186, 0.75] as const
+// Overcast as cloud cover: a light grey, lighter and darker in patches (cloudNoise) as clouds seen from above
+export const OVERCAST_LIGHT = [205, 209, 216] as const
+export const OVERCAST_SHADE = [150, 157, 168] as const
 export const OVERCAST_ALPHA = 0.68
 
 /** What the tiles draw: everything, or (in 3D, under the sea of fog) only the overcast cloud cover */
