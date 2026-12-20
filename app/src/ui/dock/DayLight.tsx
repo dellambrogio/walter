@@ -1,6 +1,8 @@
-import { hhmm } from '../../data_providers/sbb/clock'
+import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { lightAt } from '../../layers/sunLight'
 import { sunPosition, sunTimes, SWISS_MIDDLE } from '../shared/sun'
+import { useOpenPlan } from '../trip/openPlan'
+import type { DayPlan } from '../trip/calendar'
 import type { LightPlay } from './useLightPlay'
 
 const HOUR = 60 // minutes: the light goes by whole hours
@@ -20,51 +22,86 @@ function hourColour(day: string, hour: number): string {
   return `color-mix(in srgb, ${tint} ${Math.round(Math.min(1, strength * 1.6) * 100)}%, #ffe9a8)`
 }
 
+/** The open hike's day, in minutes since midnight: leaving, on the trail, back home (null: no plan for this day) */
+type Day = { leave: number; there: number; start: number; end: number; backAt: number | null; home: number | null; plan: DayPlan }
+
+function planDay(plan: DayPlan | null | undefined, day: string): Day | null {
+  if (!plan || plan.day !== day) return null
+  return {
+    leave: minutesOf(plan.out.depart, day),
+    there: minutesOf(plan.out.arrive, day),
+    start: plan.hike.start,
+    end: plan.hike.end,
+    backAt: plan.back ? minutesOf(plan.back.depart, day) : null,
+    home: plan.back ? minutesOf(plan.back.arrive, day) : null,
+    plan,
+  }
+}
+
 /**
  * In the dock's Time popover: an hour of the hiking day, for the weather layers (the fog's, wind's and clouds' forecast
- * at that hour) and, with the base map folder's Shadow on, the map's light (the sun's shading, warm at sunrise and
- * sunset, dark at night). On top the hour picked, large ("Any time" for none, × to clear it), the day under it, and
- * Play; then a strip of hours from before sunrise to after sunset, each coloured like its light, every third hour's
- * number under it; sunrise and sunset under its ends. ‹ › for the hour before or after (any hour of the
- * day). The hour picked, clicked again: no time. Play (useLightPlay) steps from sunrise to sunset and closes the popover;
- * Pause or an hour stop it.
+ * at that hour) and, with Shadow on, the map's light (the sun's shading, warm at sunrise and sunset, dark at night).
+ *
+ * On top the hour picked, large, between ‹ and › (an hour before or after; from no time, noon), the day in its place
+ * while none is (× clears it), Play on the right. Then the day as a timeline: a bar of hours from before sunrise
+ * to after sunset, each coloured like its light, the hours' numbers under their starts, sunrise and sunset flagged
+ * above the bar at their minute. With a hike open and planned for this day (its panel's TripPlanner, ./openPlan): a
+ * lane under the bar on the same scale (the way there, the hike, the way back) and Leave, Start, End and Home, each
+ * picking its hour. The hour picked, clicked again: no time. Play (useLightPlay) steps from sunrise to sunset and
+ * closes the popover; Pause or an hour stop it.
  */
 export function DayLight({ day, value, onChange, play }: Props) {
   const times = sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
   const rise = times?.rise ?? null
   const set = times?.set ?? null
   const hour = value === null ? null : Math.floor(value / HOUR)
+  const trip = planDay(useOpenPlan()?.plan, day)
 
-  // The hours shown: an hour before sunrise to an hour after sunset (06-20 without them), and the one picked
-  const hours = (() => {
-    let first = rise === null ? 6 : Math.max(0, Math.floor(rise / HOUR) - 1)
-    let last = set === null ? 20 : Math.min(23, Math.ceil(set / HOUR))
-    if (hour !== null) {
-      first = Math.min(first, hour)
-      last = Math.max(last, hour)
+  // The hours shown: an hour before sunrise to an hour after sunset (06-20 without them), the hike's day, the one picked
+  const [first, last] = (() => {
+    let a = rise === null ? 6 : Math.max(0, Math.floor(rise / HOUR) - 1)
+    let b = set === null ? 20 : Math.min(23, Math.ceil(set / HOUR))
+    if (trip) {
+      a = Math.min(a, Math.floor(trip.leave / HOUR))
+      b = Math.max(b, Math.min(23, Math.floor((trip.home ?? trip.end) / HOUR)))
     }
-    return Array.from({ length: last - first + 1 }, (_, i) => first + i)
+    if (hour !== null) {
+      a = Math.min(a, hour)
+      b = Math.max(b, hour)
+    }
+    return [Math.max(0, a), Math.min(23, b)]
   })()
-  const colours = new Map(hours.map((h) => [h, hourColour(day, h)]))
+  const hours = Array.from({ length: last - first + 1 }, (_, i) => first + i)
+  const span = hours.length * HOUR
+  // a time of day as a share of the bar (clamped to its ends)
+  const at = (minutes: number) => `${(Math.min(1, Math.max(0, (minutes - first * HOUR) / span)) * 100).toFixed(2)}%`
+  const width = (from: number, to: number) => `${(Math.max(0, Math.min(span, to - first * HOUR) - Math.max(0, from - first * HOUR)) / span * 100).toFixed(2)}%`
+  const labelEvery = hours.length > 12 ? 2 : 1
 
   const playing = play.playing
   const pick = (h: number | null) => {
     play.stop()
     onChange(h === null ? null : Math.min(23, Math.max(0, h)) * HOUR)
   }
-  // ‹ ›: an hour before or after; from no time, noon
   const step = (by: number) => pick(hour === null ? 12 : hour + by)
+  // a time of the hike's day: its nearest whole hour
+  const pickAt = (minutes: number) => pick(Math.round(minutes / HOUR))
 
-  const longDay = new Date(`${day}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+  const longDay = new Date(`${day}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' }) // "Wed 23 December": fits a phone
 
   return (
     <div className="day-light">
-      {/* The hour picked, large, the day under it; Play on the right */}
       <div className="day-light-head">
+        <button type="button" className="day-light-step" onClick={() => step(-1)} disabled={hour === 0} aria-label="An hour earlier" title="An hour earlier">
+          ‹
+        </button>
         <div className="day-light-now">
-          <strong aria-live="polite">{value !== null ? hhmm(hour! * HOUR) : 'Any time'}</strong>
-          <span>{longDay}</span>
+          {/* the hour picked, else the day */}
+          <strong aria-live="polite" className={value === null ? 'none' : undefined}>{value !== null ? hhmm(hour! * HOUR) : longDay}</strong>
         </div>
+        <button type="button" className="day-light-step" onClick={() => step(1)} disabled={hour === 23} aria-label="An hour later" title="An hour later">
+          ›
+        </button>
         {value !== null && (
           <button type="button" className="day-light-clear" onClick={() => pick(null)} aria-label="No time" title="No time: the map's plain daylight">
             ×
@@ -84,38 +121,70 @@ export function DayLight({ day, value, onChange, play }: Props) {
           </button>
         )}
       </div>
-      <div className="day-light-row">
-        <button type="button" className="day-light-step" onClick={() => step(-1)} disabled={hour === 0} aria-label="An hour earlier" title="An hour earlier">
-          ‹
-        </button>
+
+      <div className="day-light-line">
+        {/* Sunrise and sunset, flagged above the bar at their minute */}
+        {times && (
+          <div className="day-light-sun" aria-hidden="true">
+            <span className="day-light-flag" style={{ left: at(times.rise) }} title={`Sunrise ${hhmm(times.rise)}`}><SunriseIcon up />{hhmm(times.rise)}</span>
+            <span className="day-light-flag" style={{ left: at(times.set) }} title={`Sunset ${hhmm(times.set)}`}><SunriseIcon />{hhmm(times.set)}</span>
+          </div>
+        )}
         <div className="day-light-hours" role="group" aria-label="Hour of the day for the map's light">
           {hours.map((h) => (
-            <div key={h} className="day-light-col">
-              <button
-                type="button"
-                className="day-light-hour"
-                style={{ background: colours.get(h) }}
-                aria-pressed={h === hour}
-                aria-label={`${String(h).padStart(2, '0')}:00`}
-                title={`${String(h).padStart(2, '0')}:00`}
-                onClick={() => pick(h === hour ? null : h)} // the hour picked again: no time
-              />
-              <span className="day-light-tick">{h % 3 === 0 ? h : ''}</span>
-            </div>
+            <button
+              key={h}
+              type="button"
+              className="day-light-hour"
+              style={{ background: hourColour(day, h) }}
+              aria-pressed={h === hour}
+              aria-label={`${String(h).padStart(2, '0')}:00`}
+              title={`${String(h).padStart(2, '0')}:00`}
+              onClick={() => pick(h === hour ? null : h)} // the hour picked again: no time
+            />
           ))}
+          {times && <i className="day-light-mark" style={{ left: at(times.rise) }} aria-hidden="true" />}
+          {times && <i className="day-light-mark" style={{ left: at(times.set) }} aria-hidden="true" />}
         </div>
-        <button type="button" className="day-light-step" onClick={() => step(1)} disabled={hour === 23} aria-label="An hour later" title="An hour later">
-          ›
-        </button>
+        <div className="day-light-ticks" aria-hidden="true">
+          {hours.map((h) => (h % labelEvery === 0 ? <span key={h} style={{ left: at(h * HOUR) }}>{h}</span> : null))}
+        </div>
+        {/* The open hike's day on the same scale: the way there, the hike, the way back */}
+        {trip && (
+          <div className="day-light-lane" aria-hidden="true">
+            <i className="ride" style={{ left: at(trip.leave), width: width(trip.leave, trip.there) }} title={`${trip.plan.origin} → ${trip.plan.startStop}`} />
+            <i className="walk" style={{ left: at(trip.start), width: width(trip.start, trip.end) }} title={trip.plan.title} />
+            {trip.backAt !== null && trip.home !== null && (
+              <i className="ride" style={{ left: at(trip.backAt), width: width(trip.backAt, trip.home) }} title={`${trip.plan.endStop} → ${trip.plan.origin}`} />
+            )}
+          </div>
+        )}
       </div>
-      {/* Under the strip's ends: sunrise and sunset */}
-      {times && (
-        <div className="day-light-sun">
-          <span className="day-light-rise" title={`Sunrise ${hhmm(times.rise)}`} aria-label={`Sunrise ${hhmm(times.rise)}`}><SunriseIcon up />{hhmm(times.rise)}</span>
-          <span className="day-light-set" title={`Sunset ${hhmm(times.set)}`} aria-label={`Sunset ${hhmm(times.set)}`}><SunriseIcon />{hhmm(times.set)}</span>
+
+      {trip && (
+        <div className="day-light-trip" role="group" aria-label="The hike's day: pick its hour">
+          <TripTime kind="ride" label="Leave" minutes={trip.leave} hint={`From ${trip.plan.origin}`} hour={hour} onPick={pickAt} />
+          <TripTime kind="walk" label="Start" minutes={trip.start} hint={`On the trail at ${trip.plan.startStop}`} hour={hour} onPick={pickAt} />
+          <TripTime kind="walk" label="End" minutes={trip.end} hint={`At ${trip.plan.endStop}, lunch included`} hour={hour} onPick={pickAt} />
+          {trip.home !== null ? (
+            <TripTime kind="ride" label="Home" minutes={trip.home} hint={`Back in ${trip.plan.origin}`} hour={hour} onPick={pickAt} />
+          ) : (
+            <span className="day-light-trip-none">No way back</span>
+          )}
         </div>
       )}
     </div>
+  )
+}
+
+/** One time of the hike's day: its name, its time; a click picks its nearest whole hour */
+function TripTime({ kind, label, minutes, hint, hour, onPick }: { kind: 'ride' | 'walk'; label: string; minutes: number; hint: string; hour: number | null; onPick: (m: number) => void }) {
+  const h = Math.min(23, Math.round(minutes / HOUR))
+  return (
+    <button type="button" className={`day-light-trip-time ${kind}`} aria-pressed={hour === h} onClick={() => onPick(minutes)} title={`${hint}: the light at ${String(h).padStart(2, '0')}:00`}>
+      <span>{label}</span>
+      <strong>{hhmm(minutes)}</strong>
+    </button>
   )
 }
 

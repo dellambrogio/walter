@@ -6,6 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A clearer Time panel:** the hour you pick is large between ‹ and › (the day, until you pick one). The day's hours sit in an even bar coloured
+  like their light, numbered underneath, and sunrise and sunset are flagged above it at their exact time. With a
+  hike open and your start station set, the panel also shows your day on the same timeline: the train there, the
+  hike, the train home. Tap **Leave**, **Start**, **End** or **Home** to see the light and the weather at that hour,
+  so you can see whether you'll still be walking after sunset.
 - **Motion in place of Play and Pause:** the map's Play / Pause button is now a **Motion** switch, so the only Play
   left is the Time button's, which moves the clock. Tap it to turn on or off everything that moves: the vehicles,
   hikers and lifts, the clouds drifting, the rain and snow. It lights up when on, and its runner and train take

@@ -632,37 +632,52 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .month-cal-legend li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .month-cal-legend .month-cal-glyph { width: 11px; height: 11px; }
 .day-pick { display: flex; flex-direction: column; width: 232px; }
-/* The time's popover: the hour picked large with the day under it and Play on the right, the strip of hours, then
-   sunrise and sunset under the strip's ends */
-.day-time { width: 272px; }
-.day-light { font-size: var(--fs-sm); color: var(--fg-2); }
-.day-light-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.day-light-now { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.day-light-now strong { font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--fg); font-variant-numeric: tabular-nums; }
-.day-light-now span { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.day-light-clear { flex: none; width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
+/* The Time popover (DayLight): on top ‹ the hour › and the day, Play on the right; under it the day as a timeline (hours
+   coloured like their light, the picked one raised and ringed, sunrise and sunset flagged above at their minute, the
+   hours' numbers under their starts); with a hike planned for the day, its lane (rides, hike) and Leave / Start / End
+   / Home */
+.day-time { width: 340px; max-width: calc(100vw - 48px); }
+.day-light { font-size: var(--fs-sm); color: var(--fg-2); padding: 2px 2px 0; }
+.day-light-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.day-light-now { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.day-light-now strong { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--fg); font-variant-numeric: tabular-nums; }
+.day-light-now strong.none { font-size: 16px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } /* the day, no hour picked */
+.day-light-step { flex: none; width: 30px; height: 30px; padding: 0; font: inherit; font-size: 18px; line-height: 1; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.day-light-step:hover:not(:disabled) { color: var(--fg); border-color: var(--fg); }
+.day-light-step:disabled { opacity: 0.35; cursor: default; }
+.day-light-clear { flex: none; width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .day-light-clear:hover { color: var(--fg); background: var(--hover); }
-.day-light-play { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; font: inherit; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 15px; cursor: pointer; }
+.day-light-play { flex: none; margin-left: 4px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; font: inherit; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 15px; cursor: pointer; }
 .day-light-play svg { width: 11px; height: 11px; }
 .day-light-play:hover, .day-light-play[aria-pressed='true'] { border-color: var(--fg); }
-.day-light-sun { display: flex; justify-content: space-between; margin: 4px 22px 0; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.day-light-rise, .day-light-set { display: inline-flex; align-items: center; gap: 4px; }
-.day-light-sun-icon { width: 20px; height: 16px; }
-/* The hours: one strip coloured like the light, the picked hour ringed; under it every third hour's number, each
-   under its hour; ‹ › beside the strip */
-.day-light-row { display: flex; align-items: flex-start; gap: 4px; }
-.day-light-hours { flex: 1; display: flex; min-width: 0; }
-.day-light-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
-.day-light-hour { position: relative; height: 24px; padding: 0; border: none; border-radius: 0; cursor: pointer; }
-.day-light-col:first-child .day-light-hour { border-radius: 6px 0 0 6px; }
-.day-light-col:last-child .day-light-hour { border-radius: 0 6px 6px 0; }
-.day-light-hour[aria-pressed='true'] { z-index: 1; border-radius: 4px; box-shadow: 0 0 0 2px var(--fg), 0 0 0 3px var(--bg, #000); }
-.day-light-hour:hover { filter: brightness(1.1); }
-.day-light-tick { height: 14px; margin-top: 2px; font-size: 10px; line-height: 14px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; overflow: visible; white-space: nowrap; }
-.day-light-step { flex: 0 0 auto; width: 24px; height: 24px; padding: 0; font: inherit; font-size: var(--fs-md); line-height: 1; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
-.day-light-step:hover:not(:disabled) { color: var(--fg); }
-.day-light-step:disabled { opacity: 0.4; cursor: default; }
-@media (pointer: coarse) { .day-light-hour, .day-light-step { height: 32px; } }
+/* The timeline: positions are shares of the bar (DayLight's at()), so everything on it lines up */
+.day-light-line { position: relative; margin: 0 10px; }
+.day-light-sun { position: relative; height: 20px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-light-flag { position: absolute; bottom: 2px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.day-light-sun-icon { width: 18px; height: 14px; }
+.day-light-hours { position: relative; display: flex; gap: 2px; height: 28px; }
+.day-light-hour { flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: none; border-radius: 3px; cursor: pointer; transition: transform 0.12s; }
+.day-light-hour:first-child { border-radius: 7px 3px 3px 7px; }
+.day-light-hour:last-child { border-radius: 3px 7px 7px 3px; }
+.day-light-hour:hover { filter: brightness(1.08); transform: scaleY(1.12); }
+.day-light-hour[aria-pressed='true'] { position: relative; z-index: 1; border-radius: 5px; transform: scaleY(1.25); box-shadow: 0 0 0 2px var(--fg), 0 0 0 4px var(--surface); }
+.day-light-mark { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1.5px dashed var(--fg-2); opacity: 0.55; pointer-events: none; z-index: 2; }
+.day-light-ticks { position: relative; height: 16px; margin-top: 4px; font-size: 10px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-light-ticks span { position: absolute; transform: translateX(-50%); }
+.day-light-lane { position: relative; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--hover); }
+.day-light-lane i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.day-light-lane .ride { background: var(--blue); }
+.day-light-lane .walk { background: var(--ok); }
+/* Leave, Start, End, Home: each picks its hour */
+.day-light-trip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.day-light-trip-time { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 6px; cursor: pointer; }
+.day-light-trip-time.walk { border-left-color: var(--ok); }
+.day-light-trip-time span { font-size: var(--fs-xs); color: var(--muted); }
+.day-light-trip-time strong { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.day-light-trip-time:hover, .day-light-trip-time[aria-pressed='true'] { border-color: var(--fg); }
+.day-light-trip-time[aria-pressed='true'] { background: var(--hover); }
+.day-light-trip-none { align-self: center; font-size: var(--fs-xs); color: var(--err); }
+@media (pointer: coarse) { .day-light-hours { height: 36px; } .day-light-step { width: 36px; height: 36px; } }
 .credits { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-layers { display: flex; flex-direction: column; min-width: 210px; } /* the Weather folder's layers, a switch each */
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
@@ -1086,6 +1101,8 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-exit:hover { background: var(--hover); }
 /* always one line: a text that doesn't fit is hidden (.squeezed, ui/modes/ModeBar.tsx fit), never wrapped */
 .mode-bar { flex-wrap: nowrap; white-space: nowrap; }
+/* a dock popover open (the calendar, Time): the mini dock steps aside, as it opens where the mini dock is */
+body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
 .mode-bar.measuring, .mode-bar.measuring * { flex-shrink: 0 !important; }
 .mode-bar .squeezed { display: none !important; }
 .mode-hint { flex: none; margin: 0 4px; font-size: var(--fs-sm); color: var(--fg-2); }

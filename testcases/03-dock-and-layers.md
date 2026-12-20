@@ -186,11 +186,12 @@ have nothing in (Winter hiking: Snow trails and Terrain for the hikes and trails
 Hikes). No section named Services, nor two with the same kind of thing; no Hiking day (it's in the dock).
 
 ### DL-21 The light of an hour
-1. Open **Time** (the Swiss railway clock right of the calendar) in the dock: on top "Any time" in large type, the
-   day under it ("Saturday 19 December") and a **▶ Play** button on the right; under them a strip of hours coloured
-   like the day's light (an hour before sunrise to an hour after sunset, every third hour's number under it),
-   **‹** and **›** at its ends; under the strip's ends the day's sunrise and sunset, each a sun-on-the-horizon icon
-   (arrow up, arrow down) and its time, no words (08:08 and 16:40 in mid-December). No Daylight button.
+1. Open **Time** (the Swiss railway clock right of the calendar) in the dock: on top the day ("Sat 19 December", no hour yet)
+   between **‹** and **›**, and a **▶ Play** button on the right; under them the
+   day's hours as one bar of cells, a small gap between them, coloured like the day's light (an hour before sunrise
+   to an hour after sunset), the hours' numbers under their starts (every hour, every second one on a long summer
+   day); above the bar the sunrise and sunset, each a sun-on-the-horizon icon (arrow up, arrow down) and its time,
+   no words, over a dashed line on the bar at their minute (08:08 and 16:40 in mid-December). No Daylight button.
 2. Tap 12 (the map stays plain), then open **Layers** and, under Base map, turn **Shadow** on; tap the hour after the sunset's,
    then **›** until 21:00.
 3. Turn 3D on and tap a few hours; then turn **Shadow** off; on again; then tap the hour picked again.
@@ -199,7 +200,7 @@ Hikes). No section named Services, nor two with the same kind of thing; no Hikin
 6. Pick a day in June and open Time again.
 
 **Expected:** only whole hours: the light jumps from one to the next, nothing in between; the hour tapped is
-ringed and its time replaces "Any time" ("12:00", a **×** beside it for no time), and the clock's hands point to it on the Time icon (the calendar's icon shows only the day; its popover only the month). **‹ ›** step an hour, past the row's ends too (the row
+raised and ringed and its time replaces the day ("12:00", alone: no day under it; a **×** beside it for no time), and the clock's hands point to it on the Time icon (the calendar's icon shows only the day; its popover only the month). **‹ ›** step an hour, past the row's ends too (the row
 grows to the hour picked), up to 00:00 and 23:00 (then greyed); from "any time" they start at 12:00. At noon the
 relief is shaded from the south, at 16:00 from the south-west (the shadows on the mountains' east sides), the map
 warm orange around sunrise and sunset, blue at dusk and dark blue at night (no shading once the sun is down); the
@@ -210,7 +211,7 @@ light blue where the sun reaches it); at 15:00 they fall north-east, longer. The
 second or two, follow the sun while Play runs, and fade out as the sun sets. Picking an hour alone doesn't light the map
 (regression: it turned **Shadow** on): only the weather layers follow it. Shadow off puts the plain map back and keeps
 the hour on top and on the Time icon; on again, the light of that hour (12:00 when none is picked). The
-hour picked, tapped again, or **×**: no time ("Any time"). **Play** closes the popover and starts at the first whole hour after
+hour picked, tapped again, or **×**: no time (the day again). **Play** closes the popover and starts at the first whole hour after
 sunrise (from wherever the light was); it goes on with the popover closed (the clock's hands move on the Time icon;
 regression: it used to stop with the popover, and the popover hid the map) and steps hour by hour to the last before sunset in about 20 s, each hour
 staying until the map has drawn it (its tiles, shadows, fog and wind in: with the network slowed in DevTools, Play
@@ -350,3 +351,21 @@ Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings
 **Expected:** the dock has at most 5 icons: the hiking day, Time, Weather, Webcams and Shadow (Webcams only in an
 activity that has them), never My Hikes. The editor offers no My Hikes, Draw new hike or Clone to My Hikes (the
 copy's My Hikes folder, which held only them, isn't listed); Layers has no My Hikes section, Settings no export or import of hikes.
+
+### DL-33 The hike's day under Time
+Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).
+1. Pick tomorrow as the hiking day, open a stage (Via Alpina stage 11, Grindelwald → Lauterbrunnen) and wait for its
+   Connections.
+2. Open **Time** in the dock.
+3. Tap **Start**, then **End**; then pick a later connection there in the stage's panel and open Time again.
+4. Close the stage (×) and open Time again; then open the stage again, pick another day in the calendar and open Time.
+
+**Expected:** under the hours a lane on the same scale: the ride there (blue), the hike (green) and the ride back
+(blue), lined up with the hours above it (the bar grows to take in the day's first departure and the last hour
+before home). Under it four buttons, **Leave**, **Start**, **End** and **Home**, each with its time (Leave the
+connection's departure, Start the arrival plus the walk to the trail, End the start plus the hiking time and lunch,
+Home the way back's arrival; "No way back" in red without one), as the panel's Plan. A button picks its nearest whole
+hour (Start 09:41 → 10:00), ringed like the hour tapped, and the light and weather follow it; on a desktop the stage's
+mini dock steps aside while Time is open (regression: it covered the popover's bottom). A later connection moves the
+lane and the times. Without a stage, or for a day other than the plan's, no lane and no buttons; with the stage
+open on another day, they come back once its connections are in.
