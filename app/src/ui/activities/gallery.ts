@@ -33,6 +33,7 @@ export const COLORS = {
   amber: '#b88700',
   green: '#3d8a5a',
   teal: '#0f8a8e',
+  turquoise: '#0a9d95', // the cross-country ski trails' colour (layers/sports.ts)
   blue: '#2f7fd0',
   indigo: '#4f5bd5',
   violet: '#8a5cc2',

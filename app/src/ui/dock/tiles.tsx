@@ -23,7 +23,7 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   cycling: { label: 'Cycling routes', icon: <GalleryIconView icon="bike:blue" /> },
   mtb: { label: 'Mountain bike routes', icon: <GalleryIconView icon="bike:green" /> },
   skating: { label: 'Skating routes', icon: <GalleryIconView icon="wind:orange" /> },
-  xcski: { label: 'Ski trails', icon: <GalleryIconView icon="tree-pine:indigo" /> },
+  xcski: { label: 'Ski trails', icon: <GalleryIconView icon="tree-pine:turquoise" /> },
   sledging: { label: 'Sledge runs', icon: <GalleryIconView icon="mountain-snow:brown" /> },
   weather: { label: 'Weather', icon: <SunIcon /> },
   clouds: { label: 'Clouds', icon: <GalleryIconView icon="cloud-rain:blue" /> },

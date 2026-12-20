@@ -28,9 +28,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   keeps in this browser (My Hikes, favourites, settings, your own activities, every activity's layers, cached photos)
   and opens Walter again from its plain address, as on a first visit.
 - **Clearer colours on the map:** the picked trip is dark teal, a colour nothing else on the map has, and the
-  Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
-  deeper the snow, the darker its colour, all the way to the deepest. The avalanche bulletin's regions show their
-  danger level as a number.
+  Preview marker's ring matches it. Cross-country ski trails are turquoise, as is the Cross-country skiing
+  activity's icon, so they stand out on the snow depth and apart from the hiking greens. The deeper the snow, the
+  darker its colour, all the way to the deepest. The avalanche bulletin's regions show their danger level as a number.
 - **Map symbols easier to read:** places and SAC huts grow as you zoom in, so you can read their pictograms. SAC
   huts show a hut in front of a peak, hotels an H and guest houses a bed, and sights and picnic sites have colours
   of their own. A trip's legs are all as wide: trains solid, buses dashed, lifts dash and dot, walks dotted. Accessible

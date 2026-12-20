@@ -3,7 +3,7 @@ import type { Level } from '../../data_providers/swissmobility/api'
 // National, regional and local are ranked, so they are one sequential green, darker for the higher level (light
 // colours for low, dark for high: colours.md), and wider too (stages.ts). National and regional hold white route
 // numbers; local is too light for them, so its number is dark (stages.ts). Regional is a yellower green than the
-// cross-country ski trails' (#0b7a3e). Accessible (barrier-free) routes are a dashed dark green,
+// cross-country ski trails' turquoise (#0a9d95). Accessible (barrier-free) routes are a dashed dark green,
 // darker than national's, the dash telling them apart. The winter
 // trails are pinks (off by default, and rarely shown together with the summer routes): snowshoe a darker old rose,
 // solid, with white numbers; winter hiking a lighter pink, dashed, with dark numbers (stages.ts). Both stay rosier

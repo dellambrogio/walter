@@ -23,10 +23,10 @@ export const SKATING: Overlay = { id: 'skating', label: 'Skating routes', tiles:
 
 export type SportLine = { id: SportKind; label: string; color: string; dashed?: boolean; minzoom: number }
 
-// Their own colours, apart from the stages' levels: ski trails green (as the Swiss ski trails' signposts; blue vanished on
-// the snow depth's blues), sledge runs brown (as on piste maps)
+// Their own colours, apart from the stages' levels: ski trails turquoise (apart from the hiking greens and the picked trip's
+// dark teal, #0f5257; blue vanished on the snow depth's blues), sledge runs brown (as on piste maps)
 export const SPORT_LINES: SportLine[] = [
-  { id: 'xcski', label: 'Cross-country ski trails', color: '#0b7a3e', minzoom: 8 },
+  { id: 'xcski', label: 'Cross-country ski trails', color: '#0a9d95', minzoom: 8 },
   { id: 'sledging', label: 'Sledge runs', color: '#8d4a1c', dashed: true, minzoom: 8 },
 ]
 const LINE_OVERLAYS: Overlay[] = SPORT_LINES.map((s) => ({ id: s.id, label: s.label, minzoom: s.minzoom, opacity: 1 }))
