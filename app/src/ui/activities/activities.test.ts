@@ -43,6 +43,7 @@ describe('activities', () => {
     expect(isOn(summer, 'national') && !isOn(summer, 'snowshoe')).toBe(true)
     expect(isOn(winter, 'snowshoe') && !isOn(winter, 'national')).toBe(true)
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
+    expect(winter.overlays).toEqual(['clouds']) // the clouds on at first, over the winter map
   })
 
   it('has an activity for each other sport, with its routes on at first and no hikes', () => {
@@ -111,7 +112,7 @@ describe('activities', () => {
   it('drops what an activity turns off, and falls back to its usual levels', () => {
     expect(fitToActivity(winter, ['national', 'snowshoe'], ['trails', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
     expect(fitToActivity(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
-    expect(fitToActivity(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local'])
+    expect(fitToActivity(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local', 'handicap'])
     expect(fitToActivity(summer, [], []).levels).toEqual([]) // none chosen stays none
   })
 })
@@ -197,9 +198,9 @@ describe('custom activities', () => {
     expect(suggestFolder(deleteFolder(mine, 'transport'), 'carsharing')).toBe('hikes') // the first folder
   })
 
-  it('starts winter, and a copy of it, on the winter base map', () => {
+  it('starts winter, and a copy of it, on the winter base map, and summer on the aerial photos', () => {
     expect(winter.baseMap).toBe('winter')
-    expect(summer.baseMap).toBeUndefined()
+    expect(summer.baseMap).toBe('aerial')
     const copy = copyActivity(winter, BUILT_IN)
     expect(copy.baseMap).toBe('winter')
     expect(cleanActivity(JSON.parse(JSON.stringify(copy)))!.baseMap).toBe('winter')

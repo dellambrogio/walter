@@ -8,6 +8,12 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Fog and clouds easier to see:** the fog, the overcast and the clouds are now a darker grey, so they stand out on
   the winter map's snow (and the light map) instead of fading into its white.
+- **Clouds in Winter hiking:** Winter hiking now opens with the clouds on, the first time you choose it. Turn them
+  off; your choice is kept, as before.
+- **Hiking on the aerial photos:** Hiking now opens on the Aerial base map, the first time you choose it. Pick
+  another; your choice is kept, as before.
+- **Accessible routes on in Hiking, in dark green:** the accessible routes are now on at first, with the national,
+  regional and local ones, and a dark green dashed line in place of the grey one. Turn them off in Layers as before.
 - **Hiking routes in greens:** national, regional and local routes are now three greens, darkest for national and
   lightest for local, so you can see at a glance how far a route goes.
 - **Winter trails in pinks:** snowshoe trails are now old rose and winter hiking trails a lighter pink (dashed, as

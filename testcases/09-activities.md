@@ -104,15 +104,15 @@ The first Escape closes only the gallery, the second the dialog. All as left aft
 **Expected:** the activity loads with its folders, names and layers; Layers shows the folder by its name (no icon); the
 editor shows no icon for it and nothing breaks.
 
-### MO-15 Winter hiking's base map
+### MO-15 Winter hiking's and Hiking's base maps
 **Needs:** a private window (no layers kept for any activity yet).
-1. Switch to **Winter hiking** with the activity switcher (bottom left).
+1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (bottom left).
 2. Pick **Grey** in the base map stack, switch to Hiking, then back to Winter hiking.
 3. In Activities, **Copy** Winter hiking and switch to the copy.
 
 **Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
-snowshoe and winter trails; the base map stack says "Winter"), Hiking is still on Light;
-step 2 keeps Grey for Winter hiking and Light for Hiking; step 3 starts the copy on the winter map. A link with
+snowshoe and winter trails; the base map stack says "Winter"), Hiking started on Aerial;
+step 2 keeps Grey for Winter hiking and Aerial for Hiking; step 3 starts the copy on the winter map. A link with
 `activity=winter-hiking&base=…` opens on the link's base map.
 
 ### MO-16 The other sports
