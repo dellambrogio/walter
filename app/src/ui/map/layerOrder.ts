@@ -25,6 +25,8 @@ export const LAYER_ORDER = [
   'sun-shade',
   // and the mountains' cast shadows (layers/shadow)
   'sun-cast',
+  // and the sunshine where the forecast has sun (layers/sunSpots.ts): light, so with the shading, under the washes
+  'sun-spots',
   // The avalanche bulletin's regions (SLF), coloured by the danger level
   'avalanches-fill',
   'avalanches-line',

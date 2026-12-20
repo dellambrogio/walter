@@ -22,6 +22,7 @@ import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addAvalanches, showAvalanches } from '../../layers/avalanches'
 import { addWind, setWind } from '../../layers/wind'
 import { addClouds, setClouds } from '../../layers/clouds'
+import { addSunSpots, setSunSpots, type SunSpots } from '../../layers/sunSpots'
 import { addCentres, setCentres, showCentres } from '../../layers/centres'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
@@ -94,6 +95,7 @@ type Props = {
   fog: { index: FogIndex | null; hour: FogHour | null } // for the 'fog' overlay: the forecast and the hour shown
   wind: WindGrid | null // for the 'wind' overlay: the hour shown's grid
   clouds: CloudsGrid | null // for the 'clouds' overlay (Clouds): the hour shown's grid
+  sunSpots: SunSpots | null // for the 'sunlight' overlay: the forecast's hour and the sun's altitude then
   centres: XcCentre[] | null // for the 'centres' overlay
   onCentre: (id: string) => void
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
@@ -138,7 +140,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, clouds, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -264,6 +266,7 @@ export function MapView(props: Props) {
       addBuildings(ctx)
       addSunLight(ctx)
       addShadows(ctx)
+      addSunSpots(ctx)
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
@@ -721,6 +724,12 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setClouds(map, clouds, cloudsOn)
   }, [clouds, cloudsOn, ready])
+
+  const sunlightOn = layers.overlays.includes('sunlight')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setSunSpots(map, sunSpots, sunlightOn)
+  }, [sunSpots, sunlightOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

@@ -37,6 +37,7 @@ import { MapView, type StopWalk } from './map/MapView'
 import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
 import { useClouds } from './map/useClouds'
+import type { SunSpots } from '../layers/sunSpots'
 import { useCloudsSky } from './map/useCloudsSky'
 import { whenRendered } from './map/rendered'
 import { FEATURES } from './shared/features'
@@ -218,7 +219,9 @@ function App() {
   const wind = useWind({ layer: showWind, activity: isOn(activity, 'wind'), day: filters.wxDay || todayIso(), lightTime })
   // The rain, snow, clouds and storms on the map (the Clouds layer), for the same day and hour
   const showClouds = layers.overlays.includes('clouds')
-  const clouds = useClouds({ layer: showClouds, day: filters.wxDay || todayIso(), lightTime })
+  // and the sunshine where they leave the sun through (the Sunlight layer), from the same forecast
+  const showSunlight = layers.overlays.includes('sunlight')
+  const clouds = useClouds({ layer: showClouds || showSunlight, day: filters.wxDay || todayIso(), lightTime })
   // The dock's Play waits for the map to draw each hour: its tiles and sources, and the wind's and the rain's grids when they're on
   const windLoading = useRef(false)
   useEffect(() => {
@@ -451,8 +454,8 @@ function App() {
   const showFog = layers.overlays.includes('fog')
   const fogInActivity = isOn(activity, 'fog') // the calendar marks the fog forecast's days, the layer on or not
   useEffect(() => {
-    if ((showFog || fogInActivity) && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
-  }, [showFog, fogInActivity, fogIndex])
+    if ((showFog || fogInActivity || showSunlight) && fogIndex === undefined) fetchFogIndex().then(setFogIndex)
+  }, [showFog, fogInActivity, showSunlight, fogIndex])
   // the hiking day's (today when none is picked, as the dock's light), at the hour of the dock's light when one is
   // picked (the nearest the forecast has), else the day's usual hour
   const fogDay = filters.wxDay || todayIso()
@@ -474,6 +477,16 @@ function App() {
     }
   }, [fogIndex, fogWanted])
   const fogGridNow = fogWanted && fogGrid?.file === fogWanted.file ? fogGrid : null
+  // The Sunlight layer: the clouds' hour, the fog's at the same time (the peaks above it in the sun) and the sun's
+  // altitude then (at the time picked, else the forecast's hour)
+  const sunSpots = useMemo<SunSpots | null>(() => {
+    if (!showSunlight || !clouds.index || !clouds.hour) return null
+    const at = clouds.hour.time
+    const fogAtHour = fogIndex?.hours.find((h) => h.time === at) ?? null
+    const minutes = lightTime ?? clouds.hour.hour * 60
+    const { altitude } = sunPosition(clouds.day, minutes, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
+    return { clouds: clouds.index, cloudsHour: clouds.hour, fog: fogAtHour ? fogIndex! : null, fogHour: fogAtHour, altitude }
+  }, [showSunlight, clouds.index, clouds.hour, clouds.day, fogIndex, lightTime])
   // The Snow filter: the model's day, the same way
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
   // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
@@ -1083,6 +1096,7 @@ function App() {
         fog={{ index: fogIndex ?? null, hour: fogShown }}
         wind={wind.grid}
         clouds={clouds.grid}
+        sunSpots={sunSpots}
         centres={centres}
         onCentre={openCentre}
         hikingDay={filters.wxDay}
@@ -1140,6 +1154,7 @@ function App() {
             fog={showFog && fogIndex !== undefined ? { index: fogIndex, day: fogDay, hour: fogShown } : null}
             wind={showWind && wind.index !== undefined ? { index: wind.index, day: wind.day, hour: wind.hour } : null}
             clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
+            sunlight={showSunlight && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
             terrain={mapLayers.terrain}
             layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
             open={open}

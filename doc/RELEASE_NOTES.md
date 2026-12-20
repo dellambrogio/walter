@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Sunlight on the map:** a new layer, **Layers** → Weather → **Sunlight**, lights the map with a soft warm glow wherever
+  the forecast has sun at the hour shown: between the clouds, and above the sea of fog, so you can see at a glance
+  which peaks rise out of the fog into the sun. Brighter where the sky is clear, fainter when the sun is low, and
+  gone after sunset; it follows the hour under **Time**.
 - **Route numbers close up:** zoomed right in, in 3D especially, a route's number no longer repeats every few metres
   along the trail, small and without its box: it shows a few times, in its box, as further out.
 - **Tidier photo icons on a hike:** the camera icons for a hike's photos are smaller, smaller still when you zoom

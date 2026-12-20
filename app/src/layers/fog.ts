@@ -109,7 +109,8 @@ export function terrarium(rgba: Uint8ClampedArray): Float32Array {
   return out
 }
 
-async function pixels(url: string, signal: AbortSignal): Promise<Uint8ClampedArray> {
+/** A 256 px tile's pixels (RGBA, unpremultiplied) */
+export async function pixels(url: string, signal: AbortSignal): Promise<Uint8ClampedArray> {
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
   const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
@@ -139,7 +140,8 @@ maplibregl.addProtocol('fog', async (params, abort) => {
 })
 
 let blank: Promise<ArrayBuffer> | null = null
-const empty = () => {
+/** An empty PNG tile */
+export const empty = () => {
   if (!blank) {
     const canvas = new OffscreenCanvas(1, 1)
     canvas.getContext('2d') // a canvas without a context can't be encoded

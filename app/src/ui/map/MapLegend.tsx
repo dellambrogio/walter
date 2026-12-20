@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { fogLegend, fogSource, cloudsLegend, cloudsSource, windLegend, windSource, type FogHour, type FogIndex, type CloudsHour, type CloudsIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
 import { FOG_RGBA, OVERCAST_ALPHA, OVERCAST_LIGHT, OVERCAST_SHADE } from '../../layers/fog'
 import { DECK_COLOR, SEA_COLOR } from '../../layers/fogSea'
+import { SUN_ALPHA, SUN_RGB } from '../../layers/sunSpots'
 import { arrowImage, GUST_BANDS } from '../../layers/wind'
 import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
@@ -144,6 +145,7 @@ export type LegendClouds = { index: CloudsIndex | null; day: string; hour: Cloud
 const RAIN_SWATCH = 'repeating-linear-gradient(100deg, transparent 0 3px, #29579e 3px 4.5px)'
 const SNOW_SWATCH = 'radial-gradient(circle at 30% 40%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), radial-gradient(circle at 72% 65%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), #dfe6f0'
 const CLOUD_SWATCH = '#cdd2da'
+const SUN_SWATCH = `rgba(${SUN_RGB.join(', ')}, ${SUN_ALPHA})`
 const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
 export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: boolean }
@@ -152,17 +154,18 @@ export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: bo
  * The map's legend: one of the map's drawers (MapDrawers, beside Layers), opened from its tab. In it the map's scale, and a section
  * for the routes (the levels shown, the favourites) and each overlay that's on (its lines, symbols or colours: ours drawn from
  * the layers' own colours and images, the map tiles' from geo.admin.ch's legends), and one
- * per weather layer that's on (Fog, Wind, Clouds) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
+ * per weather layer that's on (Fog, Wind, Clouds, Sunlight) with the colours it draws on the map and what they stand for (the fog top, the gusts' km/h) or why
  * there's nothing (no forecast for the day), the day and hour once when the layers agree (else in each section), and
  * the sources and runs. It opens only when the person opens it, never by itself (a day without a forecast says so in it).
  */
-export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClose }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; terrain: boolean; layers: LegendLayers; open: boolean; onClose: () => void }) {
+export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, open, onClose }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; sunlight: LegendClouds | null; terrain: boolean; layers: LegendLayers; open: boolean; onClose: () => void }) {
   const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
   const on = (id: string) => layers.overlays.includes(id)
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const cloudsRow = clouds && cloudsLegend(clouds.index, clouds.day, clouds.hour)
-  const whens = [...new Set([fogRow?.when, windRow?.when, cloudsRow?.when].filter((w): w is string => !!w))]
+  const sunRow = sunlight && cloudsLegend(sunlight.index, sunlight.day, sunlight.hour)
+  const whens = [...new Set([fogRow?.when, windRow?.when, cloudsRow?.when, sunRow?.when].filter((w): w is string => !!w))]
   const shared = whens.length <= 1
   const own = (when: string | null) => (!shared && when ? <dd className="legend-when">{when}</dd> : null)
   return (
@@ -171,7 +174,7 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClo
           <span className="legend-title">Legend</span>
           <button type="button" className="close" aria-label="Close the legend" onClick={onClose}>×</button>
         </figcaption>
-        {(fog || wind || clouds) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
+        {(fog || wind || clouds || sunlight) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
         {fogRow && (
           <dl className="legend-section">
             <dt>Fog</dt>
@@ -209,6 +212,18 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClo
                 <dd className="legend-message">A model forecast, not radar: the darker the cloud, the harder it rains or snows. In 3D, tilted, it falls from the clouds</dd>
               </>
             ) : <dd className="legend-message">{cloudsRow.message && cloudsRow.message[0].toUpperCase() + cloudsRow.message.slice(1)}</dd>}
+          </dl>
+        )}
+        {sunRow && (
+          <dl className="legend-section">
+            <dt>Sunlight</dt>
+            {own(sunRow.when)}
+            {sunRow.when ? (
+              <>
+                <dd><Swatch background={SUN_SWATCH} />Sun, between the clouds and above the fog</dd>
+                <dd className="legend-message">Brighter where the sky is clearer, fainter when the sun is low; none after sunset</dd>
+              </>
+            ) : <dd className="legend-message">{sunRow.message && sunRow.message[0].toUpperCase() + sunRow.message.slice(1)}</dd>}
           </dl>
         )}
         {(levels.length > 0 || layers.favourites) && (
@@ -296,10 +311,11 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClo
             <dd><Scale map={map} /></dd>
           </dl>
         )}
-        {(fog || wind || clouds) && <div className="legend-sources">
+        {(fog || wind || clouds || sunlight) && <div className="legend-sources">
           {fog && <p>{fog.index ? fogSource(fog.index) : 'Fog: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
           {wind && <p>{wind.index ? windSource(wind.index) : 'Wind: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
           {clouds && <p>{clouds.index ? cloudsSource(clouds.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
+          {sunlight && !clouds && <p>{sunlight.index ? cloudsSource(sunlight.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
         </div>}
       </figure>
   )
