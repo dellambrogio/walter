@@ -136,15 +136,15 @@ export function CalendarField({ id, value, onChange }: { id: string; value: Cale
 }
 
 const ANIMATION_OPTIONS: Option<boolean>[] = [
-  { value: false, label: 'Off', title: 'No moving vehicles or people on the map' },
-  { value: true, label: 'On', title: 'Animate trains, buses, lifts, hikers and skiers on the selected route, and the rain and snow falling in 3D' },
+  { value: false, label: 'Off', title: 'Motion off: the map stands still' },
+  { value: true, label: 'On', title: 'Motion on: trains, buses, lifts, hikers and skiers move along the selected route, clouds drift, rain and snow fall in 3D' },
 ]
 
 /** Whether moving trains, buses, lifts, hikers and skiers animate along the selected route */
 export function AnimationField({ id, value, onChange }: { id: string; value: boolean; onChange: (on: boolean) => void }) {
   return (
     <div className="settings-field">
-      <span id={id}>Animation</span>
+      <span id={id}>Motion</span>
       <Segmented
         label={id}
         value={value}

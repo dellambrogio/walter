@@ -44,9 +44,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   and winter routes are as wide as the others, and the snow depths and avalanche levels are printed larger.
 - **A clearer 3D view:** switching **3D** on tilts the map less (45°), so less is hidden behind the mountains. The
   far stops and places no longer pile up towards the horizon, and the sky by day is a quiet grey-blue.
-- **Play and Pause on the map:** a new button by **3D** starts or stops everything that moves: the vehicles, hikers
-  and lifts, the clouds drifting, the rain and snow (the same as Animation in Settings). With it paused, the clouds
-  stand still too. While the day plays from the Time button, the hour shows over the clock, and a tap on it pauses.
+- **Motion on the map:** a new switch by **3D**, a walker with speed lines, turns on or off everything that moves: the
+  vehicles, hikers and lifts, the clouds drifting, the rain and snow. It lights up when on, and is the same as
+  Settings → Map → **Motion** (was Animation). With it off, the clouds stand still too. Play stays the Time
+  button's: it moves the clock. While the day plays from the Time button, the hour shows over the clock, and a tap on it pauses.
   Storms flash much less often.
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's

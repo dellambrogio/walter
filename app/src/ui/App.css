@@ -675,6 +675,8 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .map-controls .zoom button { background: none; }
 .map-controls .zoom button:hover { background: var(--hover); }
 .map-controls .compass svg { transition: transform 0.1s; }
+.map-controls .motion[aria-pressed='true'] { color: #fff; background: var(--accent); } /* a switch, lit when on */
+.map-controls .motion[aria-pressed='true']:hover { background: color-mix(in srgb, var(--accent) 85%, #000); }
 .map-controls .mode { font-size: var(--fs-md); font-weight: 700; }
 .map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
 .map-controls .zoom button { border-radius: 0; box-shadow: none; }
@@ -1192,11 +1194,11 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   /* the compass above 2D/3D, out of the row (the dock has its room), and only once the map is turned (two fingers
      turn it): north up, none */
   /* Play / Pause above 2D/3D, out of the row too; the compass, when shown, above it */
-  .map-dock .animation { position: absolute; right: 0; bottom: calc(100% + 8px); }
+  .map-dock .motion { position: absolute; right: 0; bottom: calc(100% + 8px); }
   .map-dock .compass { position: absolute; right: 0; bottom: calc(100% + 16px + var(--btn)); }
   .map-controls .compass[data-north] { display: none; }
   /* a stage or one of My Hikes open: no compass over its sheet */
-  :root:has(:is(.stage-panel, .my-hikes-panel).sheet) .map-dock :is(.compass, .animation) { display: none; }
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet) .map-dock :is(.compass, .motion) { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }
