@@ -4,8 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.0 (20 Dec 2026)
 
+- **A fresh start:** after so many changes, Walter forgets what it kept in this browser the first time you open
+  this version: your settings, favourites, your own activities and each activity's layers. The Welcome shows again
+  to pick your start station. My Hikes and cached photos stay.
 - **Fog and clouds easier to see:** the fog, the overcast and the clouds are now a darker grey, so they stand out on
   the winter map's snow (and the light map) instead of fading into its white.
 - **Fog in Cycling:** the fog is now in Cycling's Weather folder, after the clouds; it's off until you turn it on.
