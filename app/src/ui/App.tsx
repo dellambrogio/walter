@@ -791,6 +791,8 @@ function App() {
   }
   // The mini dock's Panorama (a route open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
+  // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
+  const pickWxDay = (wxDay: string) => setFilters({ ...filters, wxDay })
   const newDraft = () => {
     if (!leaveDraft()) return
     panorama.stop() // Draw and the Panorama exclude each other
@@ -1219,6 +1221,7 @@ function App() {
           originName={origin?.name ?? null}
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
+          onWxDay={pickWxDay}
           onConnections={setPlanStops}
           onTrack={setTripTrack}
           onName={(name) => setDraft((d) => d && { ...d, name })}
@@ -1261,6 +1264,7 @@ function App() {
           originName={origin?.name ?? null}
           weather={weather}
           wxDay={filters.wxDay}
+          onWxDay={pickWxDay}
           loading={!current && !currentError}
           error={currentError}
           onClose={close}
@@ -1294,6 +1298,7 @@ function App() {
           error={trails.error}
           originName={origin?.name ?? null}
           wxDay={filters.wxDay}
+          onWxDay={pickWxDay}
           wind={(isOn(preset, 'wind') && trailId && trails.winds?.get(trailId)) || null}
           onClose={closeTrail}
           onSettings={() => setSettingsOpen(true)}
@@ -1323,6 +1328,7 @@ function App() {
           centre={centre}
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
           wxDay={filters.wxDay}
+          onWxDay={pickWxDay}
           wind={isOn(preset, 'wind') ? wind.dayGrids : null}
           originName={origin?.name ?? null}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}

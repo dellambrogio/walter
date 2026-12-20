@@ -33,6 +33,7 @@ type Props = {
   centre: XcCentre
   trailName: (id: string) => string | undefined // the trail's name, when the trails are loaded
   wxDay: string
+  onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   wind: Map<number, WindGrid> | null // the hiking day's wind, by hour
   originName: string | null
   onTrail: (id: string) => void
@@ -42,7 +43,7 @@ type Props = {
   onTrack: (track: TripTrack | null) => void
 }
 
-export function CentrePanel({ centre, trailName, wxDay, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
+export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
   const [lon, lat] = centre.point
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(centre.id)
@@ -167,7 +168,7 @@ export function CentrePanel({ centre, trailName, wxDay, wind, originName, onTrai
         )}
 
         {atCentre && <WindSection wind={atCentre} where="at the centre" />}
-        {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} />}
+        {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
         {!originName && <StationHint onSettings={onSettings} />}
         {originName && (
           <TripPlanner

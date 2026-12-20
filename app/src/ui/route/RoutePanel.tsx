@@ -28,6 +28,7 @@ type Props = {
   originName: string | null
   weather: Weather | null
   wxDay: string // highlighted forecast day
+  onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   loading: boolean
   error: string | null
   onClose: () => void
@@ -53,7 +54,7 @@ type Props = {
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, panoramaOpen = false, onPanorama, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, panoramaOpen = false, onPanorama, photos, favourite, onFavourite, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
@@ -78,7 +79,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
         </div>
         {error && <p className="err">Could not load the stage ({error}).</p>}
         {!stage && loading && <p className="muted">Loading…</p>}
-        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
       </aside>
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
@@ -98,6 +99,7 @@ function Details({
   originName,
   weather,
   wxDay,
+  onWxDay,
   onSelect,
   onShowRoute,
   onSettings,
@@ -109,7 +111,7 @@ function Details({
   onStops,
   onStop,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onWxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
 }) {
   const { route } = stage
@@ -200,7 +202,7 @@ function Details({
       </Section>
 
       {weather?.stages[stage.id] && (
-        <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} highlight={wxDay} />
+        <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />
       )}
 
       {!originName && <StationHint onSettings={onSettings} />}

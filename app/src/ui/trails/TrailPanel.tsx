@@ -27,6 +27,7 @@ type Props = {
   error: string | null
   originName: string | null
   wxDay: string
+  onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   wind: TrailWind | null // its wind over the hiking day; null: none (no forecast, or the preset has no wind)
   onClose: () => void
   onSettings: () => void
@@ -40,7 +41,7 @@ type Props = {
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
-export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, panoramaOpen = false, onPanorama, dock }: Props) {
+export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, panoramaOpen = false, onPanorama, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(trail?.id)
   return (
@@ -60,7 +61,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
         </div>
         {error && <p className="err">Could not load the trail ({error}).</p>}
         {!trail && loading && <p className="muted">Loading…</p>}
-        {trail && <Details trail={trail} originName={originName} wxDay={wxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
+        {trail && <Details trail={trail} originName={originName} wxDay={wxDay} onWxDay={onWxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
       </aside>
       {trail && dock && (
         <ModeBar mode="navigation" label="Trail actions">
@@ -73,7 +74,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
   )
 }
 
-function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview' | 'panoramaOpen' | 'onPanorama' | 'dock'> & { trail: TrailDetail }) {
+function Details({ trail, originName, wxDay, onWxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview' | 'panoramaOpen' | 'onPanorama' | 'dock'> & { trail: TrailDetail }) {
   const color = TRAIL_COLOR[trail.kind]
   const line = useMemo(() => (trail.geometry.type === 'LineString' ? trail.geometry.coordinates : null), [trail.geometry])
   const drop = trail.top_m !== undefined && trail.low_m !== undefined ? trail.top_m - trail.low_m : null
@@ -148,7 +149,7 @@ function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, o
       )}
 
       {wind && <WindSection wind={wind} />}
-      <DayOut trail={trail} originName={originName} wxDay={wxDay} onSettings={onSettings} onConnections={onConnections} onTrack={onTrack} />
+      <DayOut trail={trail} originName={originName} wxDay={wxDay} onWxDay={onWxDay} onSettings={onSettings} onConnections={onConnections} onTrack={onTrack} />
       <p className="muted trail-note">
         Trail: © OpenStreetMap contributors. Heights: swissALTI3D © swisstopo. Routes: SchweizMobil via Switzerland Tourism (CC BY-SA). Time: skiing at 8 km/h (10 skating) plus 600 m an hour up; a sledge run walked up (DIN 33466) and ridden down at
         15 km/h. Whether it's groomed or open today: ask the resort.
@@ -157,7 +158,7 @@ function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, o
   )
 }
 
-function DayOut({ trail, originName, wxDay, onSettings, onConnections, onTrack }: Pick<Props, 'originName' | 'wxDay' | 'onSettings' | 'onConnections' | 'onTrack'> & { trail: TrailDetail }) {
+function DayOut({ trail, originName, wxDay, onWxDay, onSettings, onConnections, onTrack }: Pick<Props, 'originName' | 'wxDay' | 'onWxDay' | 'onSettings' | 'onConnections' | 'onTrack'> & { trail: TrailDetail }) {
   const [weather, setWeather] = useState<LineWeather | null>(null)
   useEffect(() => {
     // the weather along it, at about its middle height (the line's heights aren't in the file, only its profile)
@@ -189,7 +190,7 @@ function DayOut({ trail, originName, wxDay, onSettings, onConnections, onTrack }
   )
   return (
     <>
-      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} />}
+      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
       {!originName && <StationHint onSettings={onSettings} />}
       {originName && (
         <TripPlanner

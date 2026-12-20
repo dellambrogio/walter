@@ -11,6 +11,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   **See the view from here** stays as it was.
 - **Show or hide your hikes from the My Hikes list:** a **Show my hikes on the map** switch under **+ New hike**,
   the same as the one in Layers. The dock's My Hikes is faded while they're hidden.
+- **Click a day in a panel's Weather to make it the hiking day**, in a stage's, a trail's, a hike's or a centre's
+  panel, as if picked in the calendar.
 
 ## 0.7.14 (19 Dec 2026)
 

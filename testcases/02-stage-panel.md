@@ -241,3 +241,12 @@ grip folds it to its summary card, as on a phone: the route's name and stage, km
 picked connections, the stage still highlighted. The next stage, and the stage after a reload, open folded too;
 a click on the card (or the grip) opens it whole, and from then on stages open whole. On a phone the next stage
 opens at the full height too; the computer and the phone keep their heights apart.
+
+### SP-27 A forecast day clicked becomes the hiking day (regression)
+1. Open a stage (e.g. `#stage=1.05`); in its Weather, click a day other than the highlighted one (or any day, with
+   none picked in the dock).
+2. Do the same in a trail's, a saved hike's and a centre's Weather.
+
+**Expected:** the day clicked is highlighted and becomes the hiking day: the dock's calendar shows it, the Plan
+Overview's connections and the weather layers follow it, as when it's picked in the calendar. A day hovered (not the
+highlighted one) is shaded; its tooltip reads "Make <day> the hiking day".

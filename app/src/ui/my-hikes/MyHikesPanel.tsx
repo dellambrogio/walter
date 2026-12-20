@@ -36,6 +36,7 @@ type Props = {
   originName: string | null
   onSettings: () => void
   wxDay: string // highlighted forecast day
+  onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onName: (name: string | null) => void // null: back to the automatic name
@@ -181,7 +182,7 @@ export function MyHikesPanel(p: Props) {
 
 
         {route && draft.waypoints.length >= 2 && (
-          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
+          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
         )}
 
       </aside>
@@ -336,6 +337,7 @@ type DayPlanProps = {
   originName: string | null
   onSettings: () => void
   wxDay: string
+  onWxDay?: (day: string) => void
   weather: LineWeather | null // the line's forecast (MyHikesPanel's, for its small card too)
   onConnections: (data: Connections | null) => void
   onTrack: (track: TripTrack | null) => void
@@ -353,7 +355,7 @@ const linePlanKey = (route: TrailRoute) => {
   return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
 }
 
-function DayPlan({ route, name, originName, wxDay, weather, onConnections, onTrack, onSettings }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onSettings }: DayPlanProps) {
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
   useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
@@ -388,7 +390,7 @@ function DayPlan({ route, name, originName, wxDay, weather, onConnections, onTra
           <StopLine label="End" stop={stops.end_stop} />
         </ul>
       )}
-      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} />}
+      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
       {originName && (
         <TripPlanner
           planKey={planKey}

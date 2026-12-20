@@ -403,7 +403,10 @@ span.stop-button { padding-left: 0; }
 .sbb-link svg { display: block; border-radius: 2px; }
 .connections .direction .trip-head p { margin: 0; }
 .weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: var(--fs-xs); text-align: center; }
-.weather-days li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 6px; }
+.weather-days li { display: flex; border-radius: 6px; }
+.weather-days .weather-pick { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font: inherit; color: inherit; background: none; border: none; border-radius: 6px; cursor: pointer; }
+.weather-days .weather-pick:disabled { cursor: default; opacity: 1; }
+.weather-days li:not(.selected) .weather-pick:hover:not(:disabled) { background: var(--hover); }
 .weather-days li.selected { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .weather-days .weather-day { color: var(--fg-2); white-space: nowrap; }
 .weather-days .weather-icon { font-size: 20px; line-height: 1.2; }

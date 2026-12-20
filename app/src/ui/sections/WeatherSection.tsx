@@ -7,8 +7,8 @@ import { icon, temp } from '../../data_providers/meteoswiss/weather'
 const DAYS = 7
 
 /** MeteoSwiss forecast for the next 7 days at the stage's nearest forecast point. On a phone the days scroll
- *  sideways, 5 in view, the hiking day scrolled into it. */
-export function WeatherSection({ weather, dates, highlight }: { weather: StageWeather; dates: string[]; highlight: string }) {
+ *  sideways, 5 in view, the hiking day scrolled into it. A click on a day makes it the hiking day (`onDay`). */
+export function WeatherSection({ weather, dates, highlight, onDay }: { weather: StageWeather; dates: string[]; highlight: string; onDay?: (day: string) => void }) {
   const ref = useRef<HTMLOListElement>(null)
   useScrollFade(ref) // on a phone the row fades at an edge with more days beyond it, like the filter chips
   useLayoutEffect(() => {
@@ -25,8 +25,11 @@ export function WeatherSection({ weather, dates, highlight }: { weather: StageWe
         {dates.slice(0, DAYS).map((date, i) => {
           const d = weather.days[i]
           const at = new Date(`${date}T12:00`)
+          const name = at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
           return (
             <li key={date} className={date === highlight ? 'selected' : undefined}>
+              <button type="button" className="weather-pick" disabled={!onDay} aria-pressed={date === highlight}
+                aria-label={`Hiking day: ${name}`} title={onDay && date !== highlight ? `Make ${name} the hiking day` : undefined} onClick={() => onDay?.(date)}>
               <span className="weather-day">
                 {at.toLocaleDateString('en-GB', { weekday: 'short' })} <b>{at.getDate()}</b>
               </span>
@@ -42,6 +45,7 @@ export function WeatherSection({ weather, dates, highlight }: { weather: StageWe
               ) : (
                 <span className="muted">–</span>
               )}
+              </button>
             </li>
           )
         })}
