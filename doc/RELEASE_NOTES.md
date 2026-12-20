@@ -10,6 +10,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
   deeper the snow, the darker its colour, all the way to the deepest. The avalanche bulletin's regions show their
   danger level as a number.
+- **Map symbols easier to read:** places and SAC huts grow as you zoom in, so you can read their pictograms. SAC
+  huts show a hut in front of a peak, hotels an H and guest houses a bed, and sights and picnic sites have colours
+  of their own. A trip's legs are all as wide: trains solid, buses dashed, lifts dash and dot, walks dotted. Accessible
+  and winter routes are as wide as the others, and the snow depths and avalanche levels are printed larger.
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
   **See the view from here** stays as it was.

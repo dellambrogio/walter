@@ -46,7 +46,7 @@ export const PLACES: Place[] = [
   {
     id: 'picnic',
     label: 'Picnic & fire',
-    color: '#e0592a',
+    color: '#d6604d', // coral: orange read as the mountain huts' with red-green colour blindness
     minzoom: 12,
     glyph: { fill: ['M12 2c.8 3.8 6.5 6.2 6.5 12.3a6.5 6.5 0 0 1-13 0c0-3 1.6-5.2 3-6.8.2 2 1 3.3 2.3 3.6-.4-3.4.2-6.6 1.2-9.1z'] },
   },
@@ -63,16 +63,16 @@ export const PLACES: Place[] = [
     label: 'Hotels',
     color: '#9c2f6b',
     minzoom: 11,
-    // a bed: headboard, pillow, mattress and legs
-    glyph: { fill: ['M2 5.5h2.6V19H2z', 'M4.6 13h17.4v3H4.6z', 'M19.4 16H22v3h-2.6z', 'M10.5 8.5h8a3.5 3.5 0 0 1 3.5 3.5v1H10.5z', 'M7.5 8.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z'] },
+    // an H, as on hotel signs (the bed is the guest houses', the house the huts')
+    glyph: { fill: ['M5 3.5h3.6v6.7h6.8V3.5H19v17h-3.6v-6.7H8.6v6.7H5z'] },
   },
   {
     id: 'guesthouses',
     label: 'Guest houses & B&Bs',
     color: '#c0507c',
     minzoom: 12,
-    // a house with a window
-    glyph: { fill: ['M12 3 21.5 11.5H19V21H5v-9.5H2.5z'], cut: ['M9.5 13h5v4.5h-5z'] },
+    // a bed: headboard, pillow, mattress and legs (the house is the huts')
+    glyph: { fill: ['M2 5.5h2.6V19H2z', 'M4.6 13h17.4v3H4.6z', 'M19.4 16H22v3h-2.6z', 'M10.5 8.5h8a3.5 3.5 0 0 1 3.5 3.5v1H10.5z', 'M7.5 8.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z'] },
   },
   {
     id: 'camping',
@@ -119,7 +119,7 @@ export const PLACES: Place[] = [
   {
     id: 'sights',
     label: 'Sights',
-    color: '#b5651d',
+    color: '#8a7a1e', // olive: the orange-browns are the huts'
     minzoom: 11,
     // a star
     glyph: { fill: ['M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'] },
@@ -153,7 +153,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
   for (const place of PLACES) {
     const id = layerId(place.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-    provideImage(map, id, () => placeImage(place), { pixelRatio: 2 })
+    provideImage(map, id, () => placeImage(place), { pixelRatio: ICON_RATIO })
     addLayer(map, {
       id,
       type: 'symbol',
@@ -162,7 +162,8 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
       layout: {
         ...HIDDEN,
         'icon-image': id,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2],
+        // Growing on from 14, so the glyph can be read when zoomed in, not only the dot's colour
+        'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2, 16, 1.8],
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
       },
@@ -196,12 +197,16 @@ function tooltip(place: Place, props: PlaceProperties): HTMLElement {
   return tip(props.name ?? kind, [...facts, 'click for more'].join(' · '))
 }
 
-/** The glyph in white on a dot of the place's colour with a white ring, 28 px for a 14 px icon */
+/** The icons' pixel ratio: drawn at 4 px a CSS px, sharp when they grow to 1.8 times on a 2x screen */
+export const ICON_RATIO = 4
+
+/** The glyph in white on a dot of the place's colour with a white ring, 56 px for a 14 px icon */
 export function placeImage({ color, glyph }: Place): ImageData {
-  const size = 28
+  const size = 14 * ICON_RATIO
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const c = canvas.getContext('2d')!
+  c.scale(ICON_RATIO / 2, ICON_RATIO / 2) // drawn in a 28 px square
   c.fillStyle = '#ffffff'
   c.beginPath()
   c.arc(14, 14, 13.5, 0, Math.PI * 2)

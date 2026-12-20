@@ -44,7 +44,7 @@ export function addAvalanches(ctx: LayerContext) {
       ...HIDDEN,
       'text-field': ['get', 'label'],
       'text-font': ['Frutiger Neue Condensed Bold'],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 11, 14],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 13, 11, 15], // 10 pt at least on screen
       'text-padding': 8,
     },
     paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5, 'text-opacity': 0.8 },

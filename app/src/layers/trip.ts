@@ -156,11 +156,13 @@ export function addTrip(ctx: LayerContext) {
   map.addSource(VEHICLES, { type: 'geojson', data: EMPTY })
   provideImage(map, CABIN_IMAGE, cabinImage, { pixelRatio: 2 })
   for (const [id, draw] of Object.entries(VEHICLE_SPRITES)) provideImage(map, id, draw, { pixelRatio: VEHICLE_PIXEL_RATIO })
+  // Every leg as wide as the others (a width would read as more or less): the kinds by their pattern, rail solid,
+  // road dashed, a cable long dash and dot (its cabins hidden while the vehicles move), on foot dotted
   const layers: maplibregl.AddLayerObject[] = [
     { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.9 } },
     { id: 'trip', type: 'line', source: SOURCE, filter: RAIL, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
     { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round' }, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5, 'line-dasharray': [2, 1.5] } },
-    { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 2 } },
+    { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5, 'line-dasharray': [3, 1.2, 0.01, 1.2] } },
     {
       id: 'trip-lift',
       type: 'symbol',
@@ -168,7 +170,7 @@ export function addTrip(ctx: LayerContext) {
       filter: LIFT,
       layout: { 'symbol-placement': 'line', 'symbol-spacing': 28, 'icon-image': CABIN_IMAGE, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map' },
     },
-    { id: 'trip-walk', type: 'line', source: SOURCE, filter: WALK, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 2, 'line-dasharray': [0.5, 2] } },
+    { id: 'trip-walk', type: 'line', source: SOURCE, filter: WALK, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5, 'line-dasharray': [0.01, 2] } },
     {
       id: 'trip-change',
       type: 'circle',

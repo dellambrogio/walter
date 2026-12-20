@@ -107,7 +107,8 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
       ...line,
       id: 'stages-dashed',
       filter: isDashed,
-      paint: { 'line-color': levelColor, 'line-width': width(1.5, 3, 1.5), 'line-dasharray': [2, 1.5] },
+      // as wide as the solid ones: the dash tells the kind (accessible, winter), a thinner line would read as less
+      paint: { 'line-color': levelColor, 'line-width': width(1.5, 4, 2), 'line-dasharray': [2, 1.5] },
     },
     {
       ...line,

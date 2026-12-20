@@ -8,7 +8,7 @@ import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
 import { hutImage } from '../../layers/sacHuts'
 import { cameraImage, linkCameraImage } from '../../layers/webcams'
-import { PLACES, placeImage } from '../../layers/places'
+import { ICON_RATIO, PLACES, placeImage } from '../../layers/places'
 import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
@@ -39,9 +39,9 @@ const Line = ({ color, dashed, casing }: { color: string; dashed?: boolean; casi
   />
 )
 
-/** A symbol as the map draws it: the layer's own image (drawn at 2× for the map), at its size on the map, at most 22 px tall; on
- * a dot of the colour given when the map draws it over one (the car sharing's car) */
-function MapIcon({ draw, dot }: { draw: () => ImageData; dot?: string }) {
+/** A symbol as the map draws it: the layer's own image (drawn at `ratio`× for the map, 2 unless given), at its size on the
+ * map, at most 22 px tall; on a dot of the colour given when the map draws it over one (the car sharing's car) */
+function MapIcon({ draw, dot, ratio = 2 }: { draw: () => ImageData; dot?: string; ratio?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   useEffect(() => {
@@ -51,9 +51,9 @@ function MapIcon({ draw, dot }: { draw: () => ImageData; dot?: string }) {
     c.width = image.width
     c.height = image.height
     c.getContext('2d')?.putImageData(image, 0, 0)
-    const scale = Math.min(0.5, 22 / image.height)
+    const scale = Math.min(1 / ratio, 22 / image.height)
     setSize({ w: image.width * scale, h: image.height * scale })
-  }, [draw])
+  }, [draw, ratio])
   return (
     <span className={`legend-icon${dot ? ' dot' : ''}`} style={dot ? { background: dot } : undefined} aria-hidden="true">
       <canvas ref={canvas} style={size ? { width: size.w, height: size.h } : { visibility: 'hidden' }} />
@@ -68,14 +68,14 @@ const PLACE_DRAW = Object.fromEntries(PLACES.map((p) => [p.id, () => placeImage(
 const STOP_DRAW = Object.fromEntries(STOP_SYMBOLS.map((s) => [s.id, () => stopImage(s)]))
 
 /** The symbols of the point layers, each when its overlay is on: what it is */
-const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string }[] = [
+const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string; ratio?: number }[] = [
   ...STOP_SYMBOLS.map((s) => ({ overlay: 'stops', name: s.label, draw: STOP_DRAW[s.id] })),
   { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
   { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage },
   { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage },
-  { overlay: 'huts', name: 'SAC hut', draw: hutImage },
+  { overlay: 'huts', name: 'SAC hut', draw: hutImage, ratio: ICON_RATIO },
   { overlay: 'centres', name: 'Cross-country centre', draw: centreImage },
-  ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id] })),
+  ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id], ratio: ICON_RATIO })),
 ]
 
 /** The tile overlays (geo.admin.ch's layers): their legend is the layer's own image from geo.admin.ch, keyed by overlay */
@@ -241,7 +241,7 @@ export function MapLegend({ map, fog, wind, clouds, terrain, layers, open, onClo
         {SYMBOLS.some((s) => on(s.overlay)) && (
           <dl className="legend-section">
             <dt>Symbols</dt>
-            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.name}><MapIcon draw={s.draw} dot={s.dot} />{s.name}</dd>)}
+            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.name}><MapIcon draw={s.draw} dot={s.dot} ratio={s.ratio} />{s.name}</dd>)}
           </dl>
         )}
         {on('weather') && (

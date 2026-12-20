@@ -59,7 +59,7 @@ export function addSnow(ctx: LayerContext) {
       'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 11, 1.1],
       'text-field': ['case', ['>', depth, 0], ['to-string', depth], ''],
       'text-font': ['Frutiger Neue Condensed Bold'],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 10, 11, 12],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 13, 11, 14], // 10 pt at least on screen
       // every dot is drawn, with its number (as the dots overlap, so do they), the deeper snow on top; what is
       // placed after them (the weather symbols, the base map's labels) gives way
       'icon-allow-overlap': true,
