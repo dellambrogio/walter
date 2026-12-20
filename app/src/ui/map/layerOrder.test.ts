@@ -43,10 +43,19 @@ describe('layer order', () => {
     expect(at('draft')).toBeGreaterThan(at(LABELS))
   })
 
+  it('puts points over lines, labels over both, and what moves over the flat symbols', () => {
+    const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
+    for (const point of ['stops', 'webcams', 'huts', 'place-viewpoints', 'lift-stations', 'trip-change'])
+      for (const line of ['stages', 'selected', 'my-hikes', 'trip', 'lifts']) expect(at(point)).toBeGreaterThan(at(line))
+    expect(at(LABELS)).toBeGreaterThan(at('place-toilets'))
+    expect(at('trip-vehicles')).toBeGreaterThan(at('weather'))
+    expect(at('trip-vehicles')).toBeGreaterThan(at('snow'))
+  })
+
   it('places each layer by the list, whatever order they are added in', () => {
     const { map, ids } = baseMap()
     for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'lifts']) addLayer(map, line(id))
-    expect(ids()).toEqual(['background', 'roads', 'trip', 'lifts', 'stages', 'my-hikes', 'peaks', 'towns', 'draft', 'weather'])
+    expect(ids()).toEqual(['background', 'roads', 'lifts', 'stages', 'my-hikes', 'trip', 'peaks', 'towns', 'draft', 'weather'])
   })
 
   it('moves a layer back to its place', () => {

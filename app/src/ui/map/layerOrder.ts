@@ -1,7 +1,8 @@
 // The order of the map's layers, bottom to top: the one place that decides what is drawn over what. MapLibre has no
 // z-index: a layer's place is set when it's added, before another layer. Every layer of ours is added with
 // addLayer() below, which puts it under the next layer of this list already on the map, so the order holds
-// whatever order the layers are added in. Move a line here to move a layer on the map.
+// whatever order the layers are added in. Move a line here to move a layer on the map. The rules for what goes
+// over what are the cartography skill's (.claude/skills/cartography/SKILL.md).
 
 import type * as maplibregl from 'maplibre-gl'
 
@@ -37,14 +38,16 @@ export const LAYER_ORDER = [
   'wind-arrows',
   // The animated rain, snow, clouds and storms (MeteoSwiss; a WebGL layer of ours), under the trails
   'clouds',
-  // The canton borders (swissBOUNDARIES3D): over the washes, under the trails
-  'overlay-cantons',
-  'overlay-trails',
-  'overlay-closures',
+  // Areas over the land (geo.admin.ch): steep slopes, wildlife areas, guardian dogs' alps, parks
   'overlay-steep',
   'overlay-wildlife',
   'overlay-dogs',
   'overlay-parks',
+  // The canton borders (swissBOUNDARIES3D): over the washes and the areas, under the routes
+  'overlay-cantons',
+  // Lines, from the general network to what the user picked. The hiking trails, then their closures
+  'overlay-trails',
+  'overlay-closures',
   // The other sports' routes (geo.admin.ch tiles), then the ski trails and sledge runs (OpenStreetMap)
   'overlay-cycling',
   'overlay-mtb',
@@ -57,24 +60,39 @@ export const LAYER_ORDER = [
   'sport-sledging-hit',
   'trail-picked-casing', // the picked trail (layers/sports.ts)
   'trail-picked',
-  'overlay-stops',
-  // The picked public transport trip
+  // Lifts
+  'lifts-casing',
+  'lifts',
+  'lifts-hit',
+  // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
+  'route-halo',
+  'favourite-casing',
+  'stages-casing',
+  'stages',
+  'stages-dashed',
+  'selected-casing',
+  'selected',
+  'selected-legs', // its legs not walked (boat, cable car...), dashed white over it
+  // With Vegetation height on, the stages and My Hikes drawn again, dashed under the trees (layers/canopy.ts)
+  'canopy',
+  'stages-hit',
+  // My Hikes: the user's own, above the published stages (and its hike wins a click there: layers/stages.ts)
+  'my-hikes-casing',
+  'my-hikes',
+  'my-hikes-hit',
+  // The picked public transport trip: what the user is acting on, over the other lines
   'trip-casing',
   'trip',
   'trip-bus',
   'trip-lift-cable',
   'trip-lift',
   'trip-walk',
-  'trip-change',
-  // Lifts
-  'lifts-casing',
-  'lifts',
-  'lifts-hit',
+  // Points, over every line: the lift stations, car sharing, then the public transport stops (map tiles, then
+  // layers/stops.ts: the bus and tram stops under the stations, lifts and piers)
   'lift-stations',
-  // Car sharing
   'carsharing',
   'carsharing-car',
-  // Public transport stops (layers/stops.ts): the bus and tram stops under the stations, lifts and piers
+  'overlay-stops',
   'stops',
   'stops-major',
   // Webcams, SAC huts, places from OpenStreetMap
@@ -94,25 +112,11 @@ export const LAYER_ORDER = [
   'place-swimming',
   'place-sights',
   'place-toilets',
-  // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
-  'route-halo',
-  'favourite-casing',
-  'stages-casing',
-  'stages',
-  'stages-dashed',
-  'selected-casing',
-  'selected',
-  'selected-legs', // its legs not walked (boat, cable car...), dashed white over it
-  // With Vegetation height on, the stages and My Hikes drawn again, dashed under the trees (layers/canopy.ts)
-  'canopy',
-  'stages-hit',
-  // The route numbers on the stages, in a box of their level's colour
+  // The picked trip's changes, over the other points
+  'trip-change',
+  // The route numbers on the stages, in a box of their level's colour: text, over the lines and points
   'route-numbers',
-  // My Hikes: above the stages (and its hike wins a click there: layers/stages.ts)
-  'my-hikes-casing',
-  'my-hikes',
-  'my-hikes-hit',
-  // The base map's labels
+  // The base map's labels: over the background, the routes and the points; only the active subject goes over them
   LABELS,
   // The hike being drawn and the walks from the stops to its ends
   'stop-walks',
@@ -120,12 +124,14 @@ export const LAYER_ORDER = [
   'draft',
   'draft-preview', // while a point is dragged: the line routed through where it is, and where it snaps
   'draft-snap',
-  'trip-vehicles', // the animated vehicles, hikers and skiers on every selected route (layers/trip.ts)
-  'trip-vehicles-upright',
   // Weather symbols
   'weather',
   // Snow depth at the stations: over the weather symbols, which give way to them (layers/snow.ts)
   'snow',
+  // The animated vehicles, hikers and skiers on every selected route (layers/trip.ts): what moves and stands up
+  // from the map, over every flat symbol
+  'trip-vehicles',
+  'trip-vehicles-upright',
 ] as const
 
 const ours = new Set<string>(LAYER_ORDER)

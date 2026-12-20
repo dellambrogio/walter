@@ -15,6 +15,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   panel, as if picked in the calendar.
 - **The base maps in Layers are rows with a switch,** like every other layer: switch one on and the one before
   goes off.
+- **Places stay visible over the routes:** stops, stations, webcams, huts and places are now drawn over the
+  stages, your hikes, lifts and the picked trip instead of under them. The areas (steep slopes, wildlife areas,
+  guardian dogs, parks) lie under the canton borders and the trails, and the animated vehicles and hikers move
+  over the weather symbols.
 
 ## 0.7.14 (19 Dec 2026)
 
