@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Tidier photo icons on a hike:** the camera icons for a hike's photos are smaller, and smaller still when you zoom
+  out. Photos taken close together share one icon with their count; tap it to zoom in until they part.
 - **A clearer Time panel:** the hour you pick is large between ‹ and › (the day, until you pick one). The day's hours sit in an even bar coloured
   like their light, numbered underneath, and sunrise and sunset are flagged above it at their exact time. With a
   hike open and your start station set, the panel also shows your day on the same timeline: the train there, the

@@ -48,6 +48,7 @@ import { addLayer, moveToPlace } from './layerOrder'
 import { halfOpacity } from './opacity'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
+import { groupPhotos } from './photoGroups'
 
 export type { StopWalk }
 
@@ -766,21 +767,47 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !photos.length) return
-    const markers = photos.map((p) => {
+    // Photos whose icons would touch become one icon with their count, regrouped after each move; smaller when the
+    // map is zoomed out, so they don't hide the trail
+    let markers: maplibregl.Marker[] = []
+    let shown = ''
+    const draw = () => {
+      const small = map.getZoom() < PHOTO_SMALL_BELOW_ZOOM
+      const groups = groupPhotos(photos, (p) => map.project(p.at), small ? 34 : 40) // px: an icon and its count
+      const signature = `${small}|${groups.map((g) => g.map((p) => p.key).join(',')).join('|')}`
+      if (signature === shown) return
+      shown = signature
+      markers.forEach((m) => m.remove())
+      markers = groups.map((group) => photoMarker(map, group, small).addTo(map))
+    }
+    const photoMarker = (map: maplibregl.Map, group: MapPhoto[], small: boolean) => {
+      const first = group[0]
       const el = document.createElement('button')
       el.type = 'button'
-      el.className = 'photo-spot'
-      el.title = p.title
-      el.setAttribute('aria-label', `Photo: ${p.title}`)
-      el.innerHTML = `<span>${CAMERA_SVG}</span>` // the look on the inner span: MapLibre places the button with its transform
+      el.className = `photo-spot${small ? ' small' : ''}`
+      el.title = group.length > 1 ? `${group.length} photos` : first.title
+      el.setAttribute('aria-label', group.length > 1 ? `${group.length} photos here` : `Photo: ${first.title}`)
+      // the look on the inner span: MapLibre places the button with its transform
+      el.innerHTML = `<span>${CAMERA_SVG}</span>${group.length > 1 ? `<b class="photo-count">${group.length}</b>` : ''}`
       for (const type of ['mousedown', 'touchstart', 'pointerdown'] as const) el.addEventListener(type, (e) => e.stopPropagation()) // the map's own handlers
       el.addEventListener('click', (e) => {
         e.stopPropagation() // not a map click: that would pick what's under it
-        onPhotoRef.current(p.key)
+        const bounds = new maplibregl.LngLatBounds(first.at, first.at)
+        group.forEach((p) => bounds.extend(p.at))
+        const spread = group.some((p) => p.at[0] !== first.at[0] || p.at[1] !== first.at[1])
+        // A group: zoom in until its photos part; one that won't (taken at one spot, or zoomed right in) opens its first
+        if (group.length > 1 && spread && map.getZoom() < PHOTO_MAX_ZOOM - 0.5) map.fitBounds(bounds, { padding: fitPadding(), maxZoom: PHOTO_MAX_ZOOM })
+        else onPhotoRef.current(first.key)
       })
-      return new maplibregl.Marker({ element: el }).setLngLat(p.at).addTo(map)
-    })
-    return () => markers.forEach((m) => m.remove())
+      // at its first photo: the others are within the radius of it, and other groups' first photos beyond, so no two overlap
+      return new maplibregl.Marker({ element: el }).setLngLat(first.at)
+    }
+    draw()
+    map.on('moveend', draw)
+    return () => {
+      map.off('moveend', draw)
+      markers.forEach((m) => m.remove())
+    }
   }, [photos])
 
   const photoLon = photoAt?.at[0], photoLat = photoAt?.at[1], photoBearing = photoAt?.bearing ?? null
@@ -859,6 +886,9 @@ export function MapView(props: Props) {
     </>
   )
 }
+
+const PHOTO_SMALL_BELOW_ZOOM = 13 // the photo icons' smaller size below this zoom
+const PHOTO_MAX_ZOOM = 17 // a group of photos clicked zooms in at most this far
 
 /** A photo's icon on the map: a small camera */
 const CAMERA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5h6.8l1.4 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2h2.2z" fill="#fff"/><circle cx="12" cy="13" r="3.9" fill="#0b0b0b"/><circle cx="12" cy="13" r="2.2" fill="#fff" opacity=".35"/><circle cx="17.6" cy="9.6" r=".9" fill="#0b0b0b"/></svg>'
