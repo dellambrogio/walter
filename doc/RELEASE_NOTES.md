@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Hiking routes in greens:** national, regional and local routes are now three greens, darkest for national and
+  lightest for local, so you can see at a glance how far a route goes.
 - **Presets are now activities:** Hiking, Winter hiking, Cycling, Cross-country skiing and your own are called
   activities (the switch bottom left, and **Edit activities…** at its end). Your own activities, the one in use,
   their layers and links shared before still work. New links say `activity=hiking` (no longer `preset=summer`),
