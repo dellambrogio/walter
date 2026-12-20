@@ -2,7 +2,7 @@
 // z-index: a layer's place is set when it's added, before another layer. Every layer of ours is added with
 // addLayer() below, which puts it under the next layer of this list already on the map, so the order holds
 // whatever order the layers are added in. Move a line here to move a layer on the map. The rules for what goes
-// over what are the cartography skill's (.claude/skills/cartography/SKILL.md).
+// over what are the cartography skill's (.claude/skills/cartography/z-index.md).
 
 import type * as maplibregl from 'maplibre-gl'
 
@@ -117,6 +117,8 @@ export const LAYER_ORDER = [
   'place-toilets',
   // The picked trip's changes, over the other points
   'trip-change',
+  // The avalanche regions' danger levels as numbers: text, over the lines and points, under the route numbers
+  'avalanches-label',
   // The route numbers on the stages, in a box of their level's colour: text, over the lines and points
   'route-numbers',
   // The base map's labels: over the background, the routes and the points; only the active subject goes over them

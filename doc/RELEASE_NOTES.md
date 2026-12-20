@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Clearer colours on the map:** the picked trip is dark teal, a colour nothing else on the map has, and the
+  Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
+  deeper the snow, the darker its colour, all the way to the deepest. The avalanche bulletin's regions show their
+  danger level as a number.
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
   **See the view from here** stays as it was.

@@ -4,7 +4,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, LEVEL_NAMES, type DangerLevel } from '../data_providers/slf/api'
-import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
+import { EMPTY, HIDDEN, INK, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
@@ -14,6 +14,7 @@ export const AVALANCHES: Overlay = { id: 'avalanches', label: 'Avalanches', minz
 const SOURCE = 'avalanches'
 const FILL = 'avalanches-fill'
 const LINE = 'avalanches-line'
+const LABEL = 'avalanches-label'
 
 /** The danger levels' colours (EAWS): none, low, moderate, considerable, high, very high */
 export const DANGER_COLORS = ['rgba(0,0,0,0)', '#ccff66', '#ffff00', '#ff9900', '#ff0000', '#a00000'] as const
@@ -32,6 +33,22 @@ export function addAvalanches(ctx: LayerContext) {
     paint: { 'fill-color': ['match', level, 1, DANGER_COLORS[1], 2, DANGER_COLORS[2], 3, DANGER_COLORS[3], 4, DANGER_COLORS[4], 5, DANGER_COLORS[5], DANGER_COLORS[0]], 'fill-opacity': 0.35 },
   })
   addLayer(map, { id: LINE, type: 'line', source: SOURCE, layout: HIDDEN, paint: { 'line-color': '#5a5a5a', 'line-width': 0.6, 'line-opacity': 0.6 } })
+  // Each region's level as a number (2, 3+...): the colours, see-through, are close in lightness (1 and 2, 4 and 5)
+  // and some can't be told apart with red-green colour blindness (cartography skill, colours.md)
+  addLayer(map, {
+    id: LABEL,
+    type: 'symbol',
+    source: SOURCE,
+    filter: ['>', level, 0],
+    layout: {
+      ...HIDDEN,
+      'text-field': ['get', 'label'],
+      'text-font': ['Frutiger Neue Condensed Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 11, 14],
+      'text-padding': 8,
+    },
+    paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5, 'text-opacity': 0.8 },
+  })
   const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(ctx, [FILL], (f) => tooltip(f.properties as { name: string; level: DangerLevel; label: string; problems: string }), { skip, cursor: 'pointer' })
   map.on('click', FILL, (e) => {
@@ -44,6 +61,7 @@ export function addAvalanches(ctx: LayerContext) {
 export function showAvalanches(map: maplibregl.Map, visible: boolean) {
   show(map, FILL, visible)
   show(map, LINE, visible)
+  show(map, LABEL, visible)
   if (!visible || loaded) return
   loaded = true
   fetchAvalanches()

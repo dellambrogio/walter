@@ -21,15 +21,16 @@ const RASTER = 'snow-raster'
 const RASTER_ALPHA = 0.55
 const ATTRIBUTION = 'Snow depth: MeteoSwiss, SLF'
 
-/** The depth classes, from (cm) and colour: pale to deep blue, then violet for a lot */
+/** The depth classes, from (cm) and colour: pale to deep blue, then dark violet for a lot, each darker than the one
+ *  before (the deeper, the darker) */
 export const SNOW_CLASSES = [
   [0, '#b9bec6'],
   [1, '#cfe9f7'],
   [10, '#8fcbee'],
   [30, '#4a9de0'],
   [60, '#2c62b8'],
-  [100, '#4b3a9e'],
-  [200, '#7a2b8c'],
+  [100, '#45349a'],
+  [200, '#3b1a5c'],
 ] as const
 
 /** The colour of a depth (cm) */

@@ -9,8 +9,8 @@ import { formatHours } from '../shared/format'
  *  no forecast) */
 export type ListedTrail = TrailRow & { station_km: number | null; wind?: TrailWind | null }
 
-/** The trails' colours on the map (layers/sports.ts): ski trails blue, sledge runs brown */
-export const TRAIL_COLOR: Record<TrailKind, string> = { ski: '#1565c0', sledge: '#8d4a1c' }
+/** The trails' colours on the map (layers/sports.ts): ski trails green, sledge runs brown */
+export const TRAIL_COLOR: Record<TrailKind, string> = { ski: '#0b7a3e', sledge: '#8d4a1c' }
 export const KIND_LABEL: Record<TrailKind, string> = { ski: 'Ski trail', sledge: 'Sledge run' }
 export const STYLE_LABEL = { classic: 'classic', skating: 'skating', both: 'classic and skating', backcountry: 'backcountry' }
 

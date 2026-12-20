@@ -37,7 +37,9 @@ type Props = Partial<TrackProps>
 
 const SOURCE = 'trip-track'
 const VEHICLES = 'trip-vehicles' // one source for every animated route: a single worker update per frame
-const TRIP_COLOR = '#c8102e'
+/** The trip's own colour, a dark teal: no other line or point on the map has it (the red it had was the train
+ *  stops', car sharing's and the mountain trails') */
+export const TRIP_COLOR = '#0f5257'
 const CABIN_IMAGE = 'trip-cabin'
 const ROAD = ['bus', 'coach', 'trolleyBus'] // OJP's modes on the road
 const CABLE = ['telecabin', 'gondola', 'chairlift', 'lift'] // on a cable; the rest runs on rails or water

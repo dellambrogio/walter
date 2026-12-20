@@ -1,6 +1,6 @@
 // Preview's marker (spec R10): the hiker on foot, the vehicle on a ride, larger than the trip's miniature ones,
-// on a light disc so it stands out on any map; shown whatever the Animation setting says. The sprites are the
-// trip layer's (added with it, layers/trip.ts).
+// on a light disc ringed in the trip's colour (magenta is the user's own hikes) so it stands out on any map; shown
+// whatever the Animation setting says. The sprites are the trip layer's (added with it, layers/trip.ts).
 
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
@@ -9,6 +9,7 @@ import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
 import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from './tripVehicles'
 import { buildVehicleMeshScene } from './vehicleMeshes'
 import { alive } from './common'
+import { TRIP_COLOR } from './trip'
 
 const SOURCE = 'preview-marker'
 const DISC = 'preview-marker-disc'
@@ -48,7 +49,7 @@ export function setPreviewMarker(map: maplibregl.Map, marker: { at: LonLat; icon
     id: DISC,
     type: 'circle',
     source: SOURCE,
-    paint: { 'circle-radius': 15, 'circle-color': '#ffffff', 'circle-opacity': 0.9, 'circle-stroke-width': 3, 'circle-stroke-color': '#a8329b', 'circle-pitch-alignment': 'viewport' },
+    paint: { 'circle-radius': 15, 'circle-color': '#ffffff', 'circle-opacity': 0.9, 'circle-stroke-width': 3, 'circle-stroke-color': TRIP_COLOR, 'circle-pitch-alignment': 'viewport' },
   })
   map.addLayer({
     id: ICON,

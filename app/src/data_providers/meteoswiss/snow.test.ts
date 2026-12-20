@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SNOW_MAX_AGE_MS, hikeSnow, snowAt, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
-import { snowColor, snowPixels } from '../../layers/snow'
+import { SNOW_CLASSES, snowColor, snowPixels } from '../../layers/snow'
 
 const NOW = Date.parse('2026-12-05T10:35:00Z')
 const station = (id: string, value: number | null, reference_ts: string, east = 2771330, altitude = '1845.00') => ({
@@ -56,7 +56,7 @@ describe('snowColor', () => {
     expect(snowColor(0)).toBe('#b9bec6')
     expect(snowColor(5)).toBe('#cfe9f7')
     expect(snowColor(45)).toBe('#4a9de0')
-    expect(snowColor(250)).toBe('#7a2b8c')
+    expect(snowColor(250)).toBe('#3b1a5c')
   })
 })
 
@@ -80,7 +80,7 @@ describe('the model snow', () => {
     expect([...px.slice(0, 4)]).toEqual([0, 0, 0, 0])
     expect([...px.slice(4, 7)]).toEqual([0xcf, 0xe9, 0xf7]) // 6 cm
     expect([...px.slice(8, 11)]).toEqual([0x4a, 0x9d, 0xe0]) // 50 cm
-    expect([...px.slice(12, 15)]).toEqual([0x7a, 0x2b, 0x8c]) // 4 m
+    expect([...px.slice(12, 15)]).toEqual([0x3b, 0x1a, 0x5c]) // 4 m
     expect(px[7]).toBeGreaterThan(100)
   })
 })
@@ -101,5 +101,20 @@ describe('the model at a point', () => {
     expect(hikeSnow(grid, [[6.5, 46.9], [7.5, 46.9]], [6.5, 46.1, 9.5, 46.9])).toBe(120) // the middle (8, 46.5): the south row, third column
     expect(hikeSnow(grid, [[6.5, 46.9]], [6.4, 46.8, 6.6, 46.95])).toBe(0)
     expect(hikeSnow(grid, [[2, 40]], [1, 39, 3, 41])).toBeNull()
+  })
+})
+
+describe('the snow classes', () => {
+  // Lightness alone must give the order (cartography skill, colours.md): from 1 cm up, each class darker than the last
+  const luminance = (hex: string) => {
+    const lin = (i: number) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5)
+  }
+  it('get darker with every class, the deeper the darker', () => {
+    const lums = SNOW_CLASSES.slice(1).map(([, c]) => luminance(c))
+    lums.slice(1).forEach((l, i) => expect(l).toBeLessThan(lums[i]))
   })
 })
