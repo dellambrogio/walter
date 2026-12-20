@@ -21,7 +21,7 @@ import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
 import type { Place } from '../data_providers/geoadmin/api'
-import { clearLayers, DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
+import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
@@ -43,9 +43,9 @@ import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
 import { ActivitySwitch } from './activities/ActivitySwitch'
-import { DEFAULT_LEVELS, LEVELS } from './shared/levels'
+import { LEVELS } from './shared/levels'
 import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
-import { clearCustomActivities, deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
+import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
 import { ActivitiesDialog } from './dialogs/ActivitiesDialog'
 import { MyHikesPanel, type Draft } from './my-hikes/MyHikesPanel'
 import { MyHikesList } from './my-hikes/MyHikesList'
@@ -292,23 +292,6 @@ function App() {
       changeLayers({ ...layers, overlays: fit.overlays }, edited)
     }
   }
-  // Delete my data: the custom activities too
-  const forgetActivities = () => {
-    clearCustomActivities()
-    setCustomActivities([])
-    if (activity.custom) changeActivity(DEFAULT_ACTIVITY, 'deleted')
-  }
-
-  // Reset layers (Settings): every activity's kept layers and levels forgotten, this one's defaults on the map now
-  const resetLayers = () => {
-    clearLayers()
-    activityLevels.current = {}
-    const choice = activityDefaults(activity)
-    const fit = fitToActivity(activity, DEFAULT_LEVELS, choice.overlays)
-    setFilters((f) => ({ ...f, levels: fit.levels }))
-    changeLayers({ ...choice, overlays: fit.overlays })
-  }
-
   // The usual hiking weekday: saved, and the hiking day moved to the next one
   const changeWeekday = (day: number | null) => {
     saveWeekday(day)
@@ -1386,8 +1369,7 @@ function App() {
       )}
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
-        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
-          onActivitiesCleared={forgetActivities} onResetLayers={resetLayers} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
       )}
       {welcomeOpen && (
         <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday}

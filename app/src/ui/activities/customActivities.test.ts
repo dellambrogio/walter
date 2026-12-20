@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearCustomActivities, deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './customActivities'
+import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './customActivities'
 import { BUILT_IN, copyActivity, removeItem } from './activities'
 
 const store = new Map<string, string>()
@@ -27,15 +27,13 @@ describe('custom activities in storage', () => {
     expect(loadCustomActivities().map((m) => m.name)).toEqual(['Ok'])
   })
 
-  it('forgets a deleted activity\'s layers, and everything on Delete my data', () => {
+  it('forgets a deleted activity\'s layers', () => {
     const a = copyActivity(BUILT_IN[0], BUILT_IN)
     saveCustomActivities([a])
     store.set(`walter.layers.${a.id}`, '{}')
     store.set('walter.layers.hiking', '{}') // Hiking's stay
     deleteCustomActivityData(a.id)
     expect(store.has(`walter.layers.${a.id}`)).toBe(false)
-    store.set(`walter.layers.${a.id}`, '{}')
-    clearCustomActivities()
-    expect([...store.keys()]).toEqual(['walter.layers.hiking'])
+    expect(store.has('walter.layers.hiking')).toBe(true)
   })
 })

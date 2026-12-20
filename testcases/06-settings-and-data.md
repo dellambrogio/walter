@@ -39,7 +39,7 @@ lunch picked in a plan holds only for that plan.
 **Expected:** `walter-my-hikes-YYYY-MM-DD.json` downloads with both hikes.
 
 ### SD-07 Import My Hikes
-1. Delete my data (SD-09), then **Import…** the file from SD-06.
+1. Reset (SD-09), then **Import…** the file from SD-06.
 2. Import a JSON that isn't a Walter file.
 
 **Expected:** "Imported 2 hikes into My Hikes." and they appear on the map and in the results without a reload;
@@ -50,12 +50,17 @@ a wrong file: "Not a Walter My Hikes file".
 
 **Expected:** only the station's name and stop ids go to transport.opendata.ch; nothing about My Hikes is sent.
 
-### SD-09 Delete my data
-1. Click **Delete my data**, Cancel; then again, OK.
+### SD-09 Reset
+**Needs:** a start station, a favourite, a saved hike, your own activity in use with its layers changed, and a link
+open (e.g. `#stage=1.02`).
+1. Settings → **Reset** (the last section), Cancel; then again, OK.
 
-**Expected:** "Delete My Hikes, your favourites, your settings, your own activities and cached photos from this browser?";
-OK removes My Hikes, the favourites (no star left, the Favourites chip lists none), the start station, the weekday, the lunch break and your own activities (if one was in use, Walter is in Hiking),
-and says "Deleted."
+**Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities,
+layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads at the plain address (no
+`#…` or `?…` left), the Welcome shows as on a first visit, and nothing is left: no start station, favourite, saved
+hike or own activity, Hiking with its default layers, and Settings → Stored data shows no `walter.…` key and empty
+IndexedDB stores. The Map section no longer has a Reset layers button, nor Your data a Delete my data one, nor a
+text under either.
 
 ### SD-10 About
 1. **☰ Walter** (left of the search box) → **About**.
@@ -65,7 +70,7 @@ and says "Deleted."
 (they change with the base map and overlays).
 
 ### SD-11 Welcome on the first visit
-**Needs:** a fresh profile (no Walter data in this browser, not even after Delete my data).
+**Needs:** a fresh profile (no Walter data in this browser, or after Reset).
 1. Open Walter.
 2. Pick a start station, a weekday and a lunch break, then **Done**. Open Settings.
 3. Reload.
@@ -81,8 +86,8 @@ Welcome again. 4: the stage opens without the Welcome; it comes on the next plai
 **Needs:** a start station, a favourite and a saved hike.
 1. Settings → Your data → **Stored data: Show**.
 2. Open `walter.origin`.
-3. **Delete my data** (OK), then **Hide**.
+3. **Hide**.
 
 **Expected:** 1: Walter's localStorage keys (`walter.…`, no other app's) in order, each with its size, and
 the IndexedDB stores (`my-hikes`, `photos`, `cache`) with their entries and size. 2: the station as indented
-JSON. 3: the list updates (the station, the favourites and My Hikes gone); Hide folds it away.
+JSON. 3: Hide folds it away.

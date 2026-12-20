@@ -69,7 +69,7 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
 }
 
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
-export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails'], terrain: false }
+export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails', 'weather'], terrain: true }
 
 // Remembered per browser (a viewer convenience, so localStorage is enough), one choice per activity (ui/activities), under
 // walter.layers.<its id>
@@ -102,14 +102,6 @@ export function saveLayers(activity: string, choice: LayerChoice): void {
   }
 }
 
-/** Every activity's saved choice forgotten (Reset layers in Settings): each starts again from its defaults */
-export function clearLayers(): void {
-  try {
-    for (const k of Object.keys(localStorage)) if (k === 'walter.layers' || k.startsWith('walter.layers.')) localStorage.removeItem(k)
-  } catch {
-    // storage blocked: nothing was kept
-  }
-}
 
 /** The activity's saved choice forgotten (a custom activity deleted) */
 export function removeLayers(activity: string): void {

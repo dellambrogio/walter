@@ -4,7 +4,7 @@ A stage's star (first in its mini dock, the bar above the layer dock while it's 
 a ★ before it in the results list, a gold outline around it on the map, and the **Favourites** chip (after Sunny)
 shows only the favourites.
 
-Needs, for all: a fresh profile (or Settings → Delete my data), Hiking.
+Needs, for all: a fresh profile (or Settings → Reset), Hiking.
 
 ### FA-01 Star a stage
 1. Open a stage (e.g. ViaBerna 16, Grindelwald, First → Rosenlaui) from the results list; tap the star in the mini dock

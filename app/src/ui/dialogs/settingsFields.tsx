@@ -77,7 +77,7 @@ export function DepartureField({ origin, onOrigin }: { origin: Origin; onOrigin:
   )
 }
 
-/** The usual hiking weekday; `value`/`onChange` let the caller reset it (Delete my data) */
+/** The usual hiking weekday; `value`/`onChange` let the caller hold it */
 export function WeekdayField({ id, value, onChange }: { id: string; value: number | null; onChange: (day: number | null) => void }) {
   return (
     <div className="settings-field">

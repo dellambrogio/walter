@@ -28,9 +28,3 @@ export function saveCustomActivities(activities: Activity[]): void {
 
 /** What a deleted activity leaves behind: its saved layers */
 export const deleteCustomActivityData = (id: string) => removeLayers(id)
-
-/** Every custom activity and its layers gone (Delete my data) */
-export function clearCustomActivities(): void {
-  for (const m of loadCustomActivities()) removeLayers(m.id)
-  saveCustomActivities([])
-}

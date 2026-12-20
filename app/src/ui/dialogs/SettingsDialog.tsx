@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
-import { clearFavourites } from '../../storage/favourites'
 import type { Origin } from '../../storage/store'
-import { clear, loadAnimation, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveAnimation, saveCalendar, saveLunch, saveOrigin } from '../../storage/store'
+import { CACHE, clear, loadAnimation, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveOrigin } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 import { AnimationField, CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
@@ -13,13 +12,11 @@ type Props = {
   onMyHikesChanged: () => void // after an import or delete
   myHikes: boolean // show the My Hikes export/import
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
-  onActivitiesCleared: () => void // Delete my data: your own activities go too
-  onResetLayers: () => void // every activity's layers and levels back to its defaults
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onActivitiesCleared, onResetLayers, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onClose }: Props) {
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
@@ -70,23 +67,13 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
       setStored({ local, stores: (e as Error).message })
     }
   }
-  const forget = async () => {
-    if (!window.confirm('Delete My Hikes, your favourites, your settings, your own activities and cached photos from this browser?')) return
-    await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS)])
-    choose(null)
-    clearFavourites()
-    saveLunch(null)
-    setLunch(loadLunch())
-    saveCalendar(null)
-    setCalendar(loadCalendar())
-    saveAnimation(null)
-    setAnimation(loadAnimation())
-    onWeekday(null)
-    setWeekday(null)
-    onActivitiesCleared()
-    onMyHikesChanged()
-    if (stored) setStored({ local: webStorageEntries(), stores: await indexedDbStores().catch((e: Error) => e.message) })
-    setMessage('Deleted.')
+  // Reset: everything Walter keeps in this browser gone (localStorage, My Hikes, photos, the cache), then Walter
+  // opens again from its plain address, with no link's stage, activity or layers
+  const reset = async () => {
+    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities, layers, cached photos) and start again?')) return
+    await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS), clear(CACHE)]).catch(() => {})
+    localStorage.clear()
+    window.location.replace(window.location.pathname)
   }
 
   return (
@@ -128,17 +115,6 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           <h3>Map</h3>
           <AnimationField id="settings-animation" value={animation} onChange={setAnimation} />
           <p className="settings-hint">Show moving trains, buses, lifts, hikers and skiers on the selected route.</p>
-          <div className="settings-row">
-            Layers
-            <button onClick={() => {
-              if (!window.confirm('Put the layers of every activity back to their defaults?')) return
-              onResetLayers()
-              setMessage('Layers reset.')
-            }}>
-              Reset layers
-            </button>
-          </div>
-          <p className="settings-hint">Each activity starts again with its default base map, routes and layers.</p>
         </section>
 
         <section className="settings-section">
@@ -160,16 +136,16 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
             </button>
           </div>
           {stored && <StoredData local={stored.local} stores={stored.stores} />}
+        </section>
+
+        <section className="settings-section">
+          <h3>Reset</h3>
           <div className="settings-row">
-            Everything above
-            <button className="danger" onClick={forget}>
-              Delete my data
+            Layers and your data
+            <button className="danger" onClick={reset}>
+              Reset
             </button>
           </div>
-          <p className="settings-hint">
-            Kept in this browser only{myHikes ? ': export My Hikes to keep a copy or move them to another device' : ''}.
-            Nothing leaves it but the start station's name, sent to transport.opendata.ch for the connections.
-          </p>
         </section>
         {message && <p className="settings-message">{message}</p>}
       </section>

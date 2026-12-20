@@ -14,6 +14,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   another; your choice is kept, as before.
 - **Accessible routes on in Hiking, in dark green:** the accessible routes are now on at first, with the national,
   regional and local ones, and a dark green dashed line in place of the grey one. Turn them off in Layers as before.
+- **3D and weather by default:** every activity now opens in 3D, with the weather on, the first time you choose it.
+  Turn either off; your choice is kept for that activity, as before.
 - **Hiking routes in greens:** national, regional and local routes are now three greens, darkest for national and
   lightest for local, so you can see at a glance how far a route goes.
 - **Winter trails in pinks:** snowshoe trails are now old rose and winter hiking trails a lighter pink (dashed, as
@@ -22,8 +24,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   activities (the switch bottom left, and **Edit activities…** at its end). Your own activities, the one in use,
   their layers and links shared before still work. New links say `activity=hiking` (no longer `preset=summer`),
   `activity=winter-hiking`, `activity=cycling` or `activity=xcski`.
-- **Reset layers:** a new button in Settings, under Map, puts every activity's layers back to how they start: its
-  own base map, its default routes and layers, relief off. Your hikes, favourites and settings stay.
+- **Reset in Settings:** a new last section, **Reset**, in place of Delete my data. It deletes everything Walter
+  keeps in this browser (My Hikes, favourites, settings, your own activities, every activity's layers, cached photos)
+  and opens Walter again from its plain address, as on a first visit.
 - **Clearer colours on the map:** the picked trip is dark teal, a colour nothing else on the map has, and the
   Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
   deeper the snow, the darker its colour, all the way to the deepest. The avalanche bulletin's regions show their

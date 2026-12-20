@@ -49,9 +49,6 @@ export function setFavourite(id: string, on: boolean): void {
   save(on ? [...ids, id] : ids.filter((x) => x !== id))
 }
 
-/** All stars gone (Delete my data) */
-export const clearFavourites = () => save([])
-
 /** Calls `listener` whenever the favourites change, here or in another tab */
 export function onFavouritesChange(listener: () => void): () => void {
   const other = (e: StorageEvent) => (e.key === KEY || e.key === null) && listener()
