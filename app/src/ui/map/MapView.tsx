@@ -38,7 +38,8 @@ import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
 import { addTrip, setTrip, setVehicleLifts } from '../../layers/trip'
-import { addSunLight, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
+import { addSunLight, DAY_HORIZON, DAY_SKY, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
+import { declutter } from '../../layers/declutter'
 import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
 import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/buildings'
@@ -355,10 +356,12 @@ export function MapView(props: Props) {
     if (layers.terrain) {
       map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
+      declutter(map, true)
       trackUntilIdle(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
     } else {
       map.setTerrain(null)
       if (map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 600 })
+      declutter(map, false)
     }
   }, [layers.terrain, ready])
 
@@ -374,8 +377,8 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready || !layers.terrain) return
-    const sky = light?.sky ?? '#9ec5e8'
-    const horizon = light?.horizon ?? '#e6eef4'
+    const sky = light?.sky ?? DAY_SKY
+    const horizon = light?.horizon ?? DAY_HORIZON
     map.setSky({ 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6 })
   }, [light?.sky, light?.horizon, layers.terrain, ready])
 

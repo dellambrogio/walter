@@ -72,6 +72,6 @@ export const TERRAIN = {
   maxzoom: 15,
   attribution: 'Terrain © Mapzen, AWS Open Data',
   exaggeration: 1.2, // a little more relief reads better at hiking scales
-  pitch: 60, // tilt when switching 3D on
+  pitch: 45, // tilt when switching 3D on: Häberling's 45° on average (cartography skill, symbols-3d.md)
 }
 

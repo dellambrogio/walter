@@ -9,6 +9,10 @@ import type { LayerContext } from './common'
 
 const ID = 'sun-shade'
 
+/** The 3D sky by day: a light grey-blue, close to the horizon's haze */
+export const DAY_SKY = '#d8e1ea'
+export const DAY_HORIZON = '#e6eef4'
+
 /** Where the sun is: azimuth clockwise from north, altitude above the horizon, both in degrees */
 export type Sun = { azimuth: number; altitude: number }
 
@@ -25,9 +29,10 @@ const KEYS: { at: number; tint: string; strength: number; sky: string; horizon: 
   { at: -6, tint: '#3c3f78', strength: 0.45, sky: '#1b2350', horizon: '#5a4a78' }, // dusk
   { at: -1, tint: '#c8643c', strength: 0.32, sky: '#4a5a9a', horizon: '#f08a50' }, // the sun on the horizon
   { at: 3, tint: '#f0a050', strength: 0.22, sky: '#7aa0d8', horizon: '#f6c08a' },
-  { at: 12, tint: '#ffd9a0', strength: 0.08, sky: '#94bfe6', horizon: '#eee6d8' },
-  { at: 25, tint: '#ffffff', strength: 0, sky: '#9ec5e8', horizon: '#e6eef4' }, // day: as without a time
-  { at: 90, tint: '#ffffff', strength: 0, sky: '#9ec5e8', horizon: '#e6eef4' },
+  { at: 12, tint: '#ffd9a0', strength: 0.08, sky: '#bccfe2', horizon: '#eee6d8' }, // on the way to the day's neutral sky
+  // day, as without a time: a neutral sky, close to the haze, that doesn't draw the eye (Häberling, symbols-3d.md)
+  { at: 25, tint: '#ffffff', strength: 0, sky: DAY_SKY, horizon: DAY_HORIZON },
+  { at: 90, tint: '#ffffff', strength: 0, sky: DAY_SKY, horizon: DAY_HORIZON },
 ]
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))

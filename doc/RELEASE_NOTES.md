@@ -14,6 +14,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   huts show a hut in front of a peak, hotels an H and guest houses a bed, and sights and picnic sites have colours
   of their own. A trip's legs are all as wide: trains solid, buses dashed, lifts dash and dot, walks dotted. Accessible
   and winter routes are as wide as the others, and the snow depths and avalanche levels are printed larger.
+- **A clearer 3D view:** switching **3D** on tilts the map less (45°), so less is hidden behind the mountains. The
+  far stops and places no longer pile up towards the horizon, and the sky by day is a quiet grey-blue.
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
   **See the view from here** stays as it was.
