@@ -1,0 +1,41 @@
+# Cartography: Walter's own guidelines
+
+Walter's internal rules, where they go beyond the sources in the other files or differ from them. Where a rule here
+and a source disagree, this file wins for Walter's map. Each rule says whether it **adds to** the sources (they
+don't cover it) or **differs** from them.
+
+## Z-index
+
+What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.md](z-index.md):
+
+- **Adds to.** 3D objects go over 2D symbols: something that stands up from the map (a vehicle, a hiker, an
+  upright or 3D model) is drawn above the flat symbols it moves over.
+- **Adds to.** Within a theme, from general to specific:
+  - light and shadow (shading, cast shadows) go over the colour of the ground, and under everything drawn on it;
+  - weather and conditions over the land (snow, wind, fog, clouds) go over the terrain, and under the routes and
+    places the reader acts on;
+  - boundaries go over the washes, and under the routes;
+  - a line's casing goes directly under the line;
+  - a network's main lines go over its minor ones, the main stations over the minor stops.
+- **Adds to.** State: the selected, highlighted or hovered feature goes above the rest of its group. The user's own
+  content (their hikes) goes above the matching published content (official routes). Something being drawn or
+  edited goes above the finished map. Something that moves goes above what stands still.
+- **Adds to.** Labels: the base map's labels go above every background and middle-ground layer and above the
+  routes. Only the active figure may go over them: what's being drawn, what moves, and the few symbols the map
+  exists to show right now (weather, live values).
+- **Differs.** The 3D buildings are the reference map, so they go under the routes and points, against "3D over
+  2D".
+- **Differs.** The relief moves under the base map while it's shown on its own.
+- An exception is written next to its layer in the stack, so the next change doesn't undo it.
+
+## Colours
+
+- **Adds to.** Magenta (`#a8329b`) is the user's own content: My hikes, a hike being drawn. Nothing else uses it.
+- **Adds to.** The picked trip has a colour no other line or point uses: dark teal (`#0f5257`). The preview
+  marker's ring has the trip's colour.
+- **Adds to.** Cross-country ski trails are dark green (`#0b7a3e`), as the Swiss ski trails' signposts, so they
+  stand out on the snow depth's blues.
+- **Adds to.** Snow depth is a sequential scale, each class darker than the one before (pale blue to dark violet).
+  A test checks it.
+- **Adds to.** The avalanche regions keep the European danger scale's colours, and show their level as a number, as
+  the see-through colours are hard to tell apart.
