@@ -34,7 +34,8 @@ forecasts and plans use that day; the URL carries it.
 1. Open **Layers**; under Base map pick each of Light, National, Winter, Grey, Aerial.
 2. Toggle **Relief**.
 
-**Expected:** the map changes with each; only one base map is checked; relief shades the terrain on top; the
+**Expected:** each base map is a row like the other layers (its tile, its name, a switch on the right); the map
+changes with each; only one base map's switch is on (switching one on switches the last off; the one on stays on); relief shades the terrain on top; the
 choice survives a reload. Winter is a vector map like Light: labels and icons stay sharp when zooming, the trails go
 under its labels, and nothing of Light shows through it (nor of Winter under Aerial, which keeps Light's labels).
 With Relief on Light or Winter, the base map's fills only fade over the shading: the faint sunny-slope wash and the

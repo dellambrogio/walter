@@ -1,6 +1,6 @@
 // The Layers drawer's inside (in MapDrawers, beside the Legend): the preset's folders as sections, each layer a row
-// with its icon, its name and a switch. The base map's section: the base maps (a choice of one), Relief, Shadow and
-// the canton borders.
+// with its icon, its name and a switch. The base map's section: the base maps (a choice of one: each a row with a
+// switch too, switching one on switches the other off), Relief, Shadow and the canton borders.
 
 import type { ReactNode } from 'react'
 import { BASE_MAPS, CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
@@ -31,10 +31,9 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
     <>
       <div className="layer-bases" role="radiogroup" aria-label={s.label}>
         {BASE_MAPS.map((b) => (
-          <button key={b.id} type="button" role="radio" aria-checked={value.base === b.id} className="layer-base" onClick={() => onChange({ ...value, base: b.id })}>
+          <LayerRow key={b.id} label={b.label} on={value.base === b.id} radio onClick={() => onChange({ ...value, base: b.id })}>
             <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
-            {b.label}
-          </button>
+          </LayerRow>
         ))}
       </div>
       {s.relief && (
@@ -81,10 +80,10 @@ export function LayersDrawer({ preset, value, onChange, levels, onLevels, shadow
   )
 }
 
-/** One layer: its icon, its name and a switch, the whole row clickable */
-export function LayerRow({ label, on, onClick, line, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; children: ReactNode }) {
+/** One layer: its icon, its name and a switch, the whole row clickable; `radio`, one of a choice (a base map) */
+export function LayerRow({ label, on, onClick, line, radio, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; radio?: boolean; children: ReactNode }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className="layer-row" onClick={onClick}>
+    <button type="button" role={radio ? 'radio' : 'switch'} aria-checked={on} className="layer-row" onClick={onClick}>
       <span className={`layer-row-icon${line ? ' line' : ''}`} aria-hidden="true">{children}</span>
       <span className="layer-row-name">{label}</span>
       <span className="layer-switch" aria-hidden="true" />
