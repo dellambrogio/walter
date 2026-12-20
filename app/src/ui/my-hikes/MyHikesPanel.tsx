@@ -12,6 +12,7 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
@@ -44,6 +45,8 @@ type Props = {
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // Preview the day (a saved hike, looked at); no button without it
+  panoramaOpen?: boolean
+  onPanorama?: () => void // the Panorama, from a point picked on the map (a hike looked at); no button without it
   dock: boolean // looking at it (not drawing), its actions in the mini dock above the layer dock: Navigation only
 }
 
@@ -75,6 +78,7 @@ export function MyHikesPanel(p: Props) {
         <span>
           <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
           {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
+          {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
         </span>
       )}
       <span>

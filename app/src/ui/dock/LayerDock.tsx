@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Preset } from '../presets/presets'
-import { CalendarIcon, ClockIcon, MyHikesIcon, PanoramaIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
+import { CalendarIcon, ClockIcon, MyHikesIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
@@ -25,9 +25,6 @@ type Props = {
   onShadow: (on: boolean) => void
   myHikesOn: boolean // the My Hikes list open, or a hike of it (drawn or looked at)
   onMyHikes?: () => void // opens or closes the My Hikes list; no tool without it
-  panoramaOpen?: boolean // the Panorama is open
-  onPanorama?: () => void // opens or closes the Panorama; no tool without it
-  panoramaOff?: boolean // the Panorama there but not usable in this mode (Edit, Preview)
 }
 
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -36,11 +33,12 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * The dock, centred at the bottom: the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand: the Weather folder (the preset's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow;
- * then the tools: My Hikes (the list of your hikes, New hike) and Panorama (the view from a point). Each in a preset that has it.
+ * then the tool My Hikes (the list of your hikes, New hike), in a preset that has it. The Panorama is in Preview's bar
+ * and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes, panoramaOpen, onPanorama, panoramaOff }: Props) {
+export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes }: Props) {
   const [pop, setPop] = useState<'day' | 'time' | 'weather' | null>(null) // the popover open: the hiking day's, its time's or the Weather folder's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
@@ -70,7 +68,7 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
   const dayLabel = stackLabel(dayFolder)
   const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}` : 'Choose the hiking day'
   const timeName = lightTime === null ? 'Time: choose an hour' : `Time: ${hhmm(lightTime)}`
-  const tools = !!(onMyHikes || onPanorama)
+  const tools = !!onMyHikes
   // the Weather folder: the preset's own (its name, its layers), webcams aside (an icon of their own)
   const weatherFolder = preset.dock.find((s) => s.stack === 'conditions')
   const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
@@ -141,11 +139,6 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
       {onMyHikes && (
         <DockItem label="My Hikes" on dot={myHikesOn} pressed={myHikesOn} onClick={() => { setPop(null); onMyHikes() }}>
           <MyHikesIcon />
-        </DockItem>
-      )}
-      {onPanorama && (
-        <DockItem label={panoramaOpen ? 'Close panorama' : 'Panorama'} on dot={!!panoramaOpen} pressed={!!panoramaOpen} disabled={panoramaOff} onClick={() => { setPop(null); onPanorama() }}>
-          <PanoramaIcon />
         </DockItem>
       )}
     </div>

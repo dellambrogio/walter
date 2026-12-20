@@ -782,12 +782,14 @@ function App() {
     setHistory(NO_HISTORY)
     setPlanError(null)
   }
-  // The Panorama, from the dock (pick a point) or a viewpoint's panel (there): it leaves drawing
+  // The Panorama, from a route's mini dock (pick a point) or a viewpoint's panel (there): it leaves drawing
   const openPanorama = (at?: [number, number]) => {
     if (!leaveDraft()) return
     if (at) setPlace(null)
     panorama.start(at)
   }
+  // The mini dock's Panorama (a route open, in Navigation): pick a point; again, it closes
+  const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   const newDraft = () => {
     if (!leaveDraft()) return
     panorama.stop() // Draw and the Panorama exclude each other
@@ -1225,6 +1227,8 @@ function App() {
           onClose={leaveDraft}
           onProfilePoint={setProfilePoint}
           onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
+          panoramaOpen={panorama.active}
+          onPanorama={editing ? undefined : togglePanorama}
           dock={mode === 'navigation'}
         />
       )}
@@ -1271,6 +1275,8 @@ function App() {
           onStop={focusStop}
           onCopy={canMyHikes && isOn(preset, 'copy') ? copyStage : null}
           onPreview={canPreview && current ? () => startPreview(stageRoute(current)) : undefined}
+          panoramaOpen={panorama.active}
+          onPanorama={togglePanorama}
           photos={FEATURES.photos && isOn(preset, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
@@ -1294,6 +1300,8 @@ function App() {
           onConnections={setTrailStops}
           onTrack={setTripTrack}
           onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
+          panoramaOpen={panorama.active}
+          onPanorama={togglePanorama}
           dock={mode === 'navigation'}
         />
       )}
@@ -1338,9 +1346,6 @@ function App() {
         onShadow={changeShadow}
         myHikesOn={hikesList || !!draft}
         onMyHikes={canMyHikes ? () => (hikesList || draft ? closeMyHikes() : openHikesList()) : undefined}
-        panoramaOpen={panorama.active}
-        onPanorama={canPanorama ? () => (panorama.active ? panorama.stop() : openPanorama()) : undefined}
-        panoramaOff={!allowed.panorama && !panorama.active}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

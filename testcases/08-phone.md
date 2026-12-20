@@ -6,8 +6,8 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
-bottom: the preset switch on the left, the dock in the middle (calendar, Time, Weather, Webcams, Shadow, My Hikes,
-Panorama), 3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
+bottom: the preset switch on the left, the dock in the middle (calendar, Time, Weather, Webcams, Shadow, My Hikes),
+3D on the right; no compass while north is up (turn the map with two fingers and it shows above 3D; a tap
 turns it back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock, the preset switch and 3D staying in the bottom row); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
@@ -70,7 +70,7 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the hiking day, Weather, Webcams, Shadow, My Hikes, Panorama; no My Hikes in
+**Expected:** the dock's icons (the hiking day, Weather, Webcams, Shadow, My Hikes; no My Hikes in
 Cross-country skiing) all the same size, about 30 px at 390 px wide, smaller on a narrower screen, never under the
 preset switch or 3D; Weather's popover centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count

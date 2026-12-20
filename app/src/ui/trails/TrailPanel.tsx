@@ -15,6 +15,7 @@ import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR, dayEnds } from './trailText'
 import { WindSection } from './WindSection'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { TripSummary } from '../trip/TripSummary'
@@ -33,11 +34,13 @@ type Props = {
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onPreview?: () => void // Preview the day; no button without it
+  panoramaOpen?: boolean
+  onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
   dock: boolean // the trail's mini dock (share, preview) above the layer dock: Navigation only
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
-export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, dock }: Props) {
+export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, panoramaOpen = false, onPanorama, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(trail?.id)
   return (
@@ -63,13 +66,14 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, wind, onC
         <ModeBar mode="navigation" label="Trail actions">
           <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />
           {onPreview && <PreviewButton onPreview={onPreview} />}
+          {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}
         </ModeBar>
       )}
     </>
   )
 }
 
-function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview' | 'dock'> & { trail: TrailDetail }) {
+function Details({ trail, originName, wxDay, wind, onSettings, onProfilePoint, onConnections, onTrack }: Omit<Props, 'trail' | 'loading' | 'error' | 'onClose' | 'onPreview' | 'panoramaOpen' | 'onPanorama' | 'dock'> & { trail: TrailDetail }) {
   const color = TRAIL_COLOR[trail.kind]
   const line = useMemo(() => (trail.geometry.type === 'LineString' ? trail.geometry.coordinates : null), [trail.geometry])
   const drop = trail.top_m !== undefined && trail.low_m !== undefined ? trail.top_m - trail.low_m : null

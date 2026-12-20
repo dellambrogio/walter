@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
+  hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
+  **See the view from here** stays as it was.
+
 ## 0.7.14 (19 Dec 2026)
 
 - **Drawing a hike on a phone keeps the bottom row in place:** the preset switch and 2D/3D stay beside the dock,

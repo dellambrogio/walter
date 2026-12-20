@@ -1,8 +1,8 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tools: **My Hikes** (the list of your
-hikes) and **Panorama** (the view from a point), each in a preset that has it. Settings and About are in the **☰ Walter** menu at the left of the search box, the
+popover with the preset's Weather layers), **Webcams** and **Shadow**; then the tool **My Hikes** (the list of your
+hikes), in a preset that has it (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
 presets' editor at the end of the preset switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the preset's
 folders as sections, each layer a row with a switch.
 
@@ -10,9 +10,9 @@ folders as sections, each layer a row with a switch.
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Webcams`,
-`Shadow`, `My Hikes`, `Panorama` or `Close panorama`); the hiking day without a day picked
+`Shadow`, `My Hikes`); the hiking day without a day picked
 is faded, and so is a layer that's off (Weather with none of its layers on); a tool in use has a
-dot under it, one that can't be used now (Panorama while drawing) is greyed out.
+dot under it. No Panorama in the dock.
 
 ### DL-02 Popovers and drawers close
 1. Click the calendar icon, then click on the map.

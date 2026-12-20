@@ -18,6 +18,7 @@ import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
+import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -39,6 +40,8 @@ type Props = {
   photoPick: { key: string } | null // a photo's icon clicked on the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onPreview?: () => void // Preview the day; no button without it
+  panoramaOpen?: boolean
+  onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
@@ -50,7 +53,7 @@ type Props = {
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, panoramaOpen = false, onPanorama, photos, favourite, onFavourite, dock, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
@@ -83,6 +86,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <PreviewButton onPreview={onPreview} />}
+          {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}
         </ModeBar>
       )}
     </>

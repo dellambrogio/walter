@@ -1,14 +1,15 @@
 # 16 Panorama
 
-A panel onto the view from a point (dock → **Panorama**): click the map and a panel opens with the view from
+A panel onto the view from a point (an open stage's, trail's or saved hike's mini dock → **Panorama**): click the map and a panel opens with the view from
 there, at eye level, drawn by a map of its own: the aerial photos alone on the 3D terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
 
 ### PA-01 Opening and picking
-1. Look at the dock, in Hiking.
-2. **Panorama**. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
+1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`); look at its mini dock above the dock.
+2. **Panorama** in the mini dock. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
 
-**Expected:** **Panorama** (a window onto mountains) is in the dock, after My Hikes. After picking it, the bar (top
-right) says "Click where the panorama looks from", with Cancel; Panorama carries its dot ("Close panorama").
+**Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the stage's mini dock, after Preview
+(a trail's and a saved hike's too). After picking it, the bar (top
+right) says "Click where the panorama looks from", with Cancel; the mini dock's Panorama shows pressed ("Close panorama").
 The click doesn't open the stage's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
 "Panorama" and nothing more (no height, no facing, no hint, no credits). The view is at eye height: sky above, the
 ground below, not inside the hill. Within a few seconds the peaks' names appear and the view turns to face the one
@@ -37,7 +38,7 @@ doesn't pan; the panorama moves only once it's dropped, as for a click, facing t
 
 ### PA-04 Closing
 1. Open the panorama at a point; press Escape.
-2. Open it again; press **×**. Open it again; press **Panorama** in the dock (**Close panorama**).
+2. Open it again; press **×**. Open it again; press **Panorama** in the mini dock (**Close panorama**).
 3. Open it, and while it waits for the first click, press **Cancel**.
 
 **Expected:** each time the panel, the bar and the marker go, the main map is as it was (its camera, layers and 3D
@@ -51,11 +52,11 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock.
-2. Open a stage's **Preview**, then look at the dock.
+1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
+2. Open a stage's **Preview**, then look at the dock and the mode bar.
 
-**Expected:** New hike closes the panorama; while drawing and in Preview the dock's Panorama is greyed out and does
-nothing. No **Look at** anywhere: not in the dock, not in the Presets editor's actions.
+**Expected:** New hike closes the panorama; while drawing and in Preview there's no Panorama anywhere (the mini dock
+gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Presets editor's actions.
 
 ### PA-07 The aerial photos alone
 1. On the main map have Winter as base map, Webcams and Public transport stops on, and open the panorama near

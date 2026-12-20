@@ -1,6 +1,6 @@
 // The app's modes (spec R1): one at a time, derived from App's state, and what each one allows.
 //
-// Navigation is the default: browsing, filtering, opening stages, trails and hikes (the Panorama is one of its tools).
+// Navigation is the default: browsing, filtering, opening stages, trails and hikes (an open route's mini dock and a viewpoint's panel open the Panorama).
 // Edit is drawing a hike: a new one (Draw) or a saved one (its pencil). Preview plays an opened route's day.
 
 export type Mode = 'navigation' | 'edit' | 'preview'
@@ -17,7 +17,7 @@ export type Allowed = {
   mapClicks: boolean
   /** Draw (a new hike) can be started from the dock */
   draw: boolean
-  /** The Panorama can be started (from the dock, a place's panel) */
+  /** The Panorama can be started (from a route's mini dock, a viewpoint's panel) */
   panorama: boolean
   /** A route's panel offers Preview */
   preview: boolean
