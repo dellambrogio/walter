@@ -102,6 +102,15 @@ export function saveLayers(preset: string, choice: LayerChoice): void {
   }
 }
 
+/** Every preset's saved choice forgotten (Reset layers in Settings): each starts again from its defaults */
+export function clearLayers(): void {
+  try {
+    for (const k of Object.keys(localStorage)) if (k === 'walter.layers' || k.startsWith('walter.layers.')) localStorage.removeItem(k)
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}
+
 /** The preset's saved choice forgotten (a custom preset deleted) */
 export function removeLayers(preset: string): void {
   try {

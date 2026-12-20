@@ -21,7 +21,7 @@ import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
 import type { Place } from '../data_providers/geoadmin/api'
-import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
+import { clearLayers, DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
@@ -43,7 +43,7 @@ import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
 import { PresetSwitch } from './presets/PresetSwitch'
-import { LEVELS } from './shared/levels'
+import { DEFAULT_LEVELS, LEVELS } from './shared/levels'
 import { allPresets, DEFAULT_PRESET, fitToPreset, isOn, loadPreset, presetById, savePreset, type Preset } from './presets/presets'
 import { clearCustomPresets, deleteCustomPresetData, loadCustomPresets, saveCustomPresets } from './presets/customPresets'
 import { PresetsDialog } from './dialogs/PresetsDialog'
@@ -144,7 +144,7 @@ function App() {
   }, [])
   useKeyboardInset() // a phone's keyboard: the results sheet rises above it
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const choice = readLayers(LINK) ?? loadLayers(preset.id) ?? { ...DEFAULT_LAYERS, base: preset.baseMap ?? DEFAULT_LAYERS.base, overlays: withPresetOverlays(preset, DEFAULT_LAYERS.overlays) }
+    const choice = readLayers(LINK) ?? loadLayers(preset.id) ?? presetDefaults(preset)
     return { ...choice, overlays: fitToPreset(preset, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -297,6 +297,16 @@ function App() {
     clearCustomPresets()
     setCustomPresets([])
     if (preset.custom) changePreset(DEFAULT_PRESET, 'deleted')
+  }
+
+  // Reset layers (Settings): every preset's kept layers and levels forgotten, this one's defaults on the map now
+  const resetLayers = () => {
+    clearLayers()
+    presetLevels.current = {}
+    const choice = presetDefaults(preset)
+    const fit = fitToPreset(preset, DEFAULT_LEVELS, choice.overlays)
+    setFilters((f) => ({ ...f, levels: fit.levels }))
+    changeLayers({ ...choice, overlays: fit.overlays })
   }
 
   // The usual hiking weekday: saved, and the hiking day moved to the next one
@@ -1377,7 +1387,7 @@ function App() {
       {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday}
-          onPresetsCleared={forgetPresets} onClose={() => setSettingsOpen(false)} />
+          onPresetsCleared={forgetPresets} onResetLayers={resetLayers} onClose={() => setSettingsOpen(false)} />
       )}
       {welcomeOpen && (
         <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday}
@@ -1393,6 +1403,8 @@ function App() {
 
 /** The overlays on, and those a preset turns on when first chosen (a sport's routes) */
 const withPresetOverlays = (preset: Preset, overlays: string[]) => [...new Set([...overlays, ...(preset.overlays ?? [])])]
+/** A preset's layers before any choice is kept: the default ones on its own base map, with the routes it turns on */
+const presetDefaults = (preset: Preset): LayerChoice => ({ ...DEFAULT_LAYERS, base: preset.baseMap ?? DEFAULT_LAYERS.base, overlays: withPresetOverlays(preset, DEFAULT_LAYERS.overlays) })
 
 /** A line's ends as a key: the automatic name belongs to them */
 const endsKey = (line: number[][]) => JSON.stringify([line[0].slice(0, 2), line[line.length - 1].slice(0, 2)])

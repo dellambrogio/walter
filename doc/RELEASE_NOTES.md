@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Reset layers:** a new button in Settings, under Map, puts every preset's layers back to how they start: its
+  own base map, its default routes and layers, relief off. Your hikes, favourites and settings stay.
 - **Clearer colours on the map:** the picked trip is dark teal, a colour nothing else on the map has, and the
   Preview marker's ring matches it. Cross-country ski trails are green, so they stand out on the snow depth. The
   deeper the snow, the darker its colour, all the way to the deepest. The avalanche bulletin's regions show their

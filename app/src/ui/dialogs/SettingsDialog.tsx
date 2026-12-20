@@ -14,11 +14,12 @@ type Props = {
   myHikes: boolean // show the My Hikes export/import
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
   onPresetsCleared: () => void // Delete my data: your own presets go too
+  onResetLayers: () => void // every preset's layers and levels back to its defaults
   onClose: () => void
 }
 
 /** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onPresetsCleared, onClose }: Props) {
+export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onPresetsCleared, onResetLayers, onClose }: Props) {
   const [message, setMessage] = useState<string | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
@@ -127,6 +128,17 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           <h3>Map</h3>
           <AnimationField id="settings-animation" value={animation} onChange={setAnimation} />
           <p className="settings-hint">Show moving trains, buses, lifts, hikers and skiers on the selected route.</p>
+          <div className="settings-row">
+            Layers
+            <button onClick={() => {
+              if (!window.confirm('Put the layers of every preset back to their defaults?')) return
+              onResetLayers()
+              setMessage('Layers reset.')
+            }}>
+              Reset layers
+            </button>
+          </div>
+          <p className="settings-hint">Each preset starts again with its default base map, routes and layers.</p>
         </section>
 
         <section className="settings-section">
