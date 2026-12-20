@@ -120,8 +120,9 @@ step 2 keeps Grey for Winter hiking and Aerial for Hiking; step 3 starts the cop
 2. Hover a ski trail; switch back to Hiking.
 
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
-SchweizMobil's cycling routes, its folder Routes also holding the mountain bike and skating routes
-(geo.admin.ch tiles, © FEDRO / SchweizMobil); in Cross-country skiing the ski trails (blue) in its folder Ski trails, on the winter map, and no sledge runs (no
+SchweizMobil's cycling and mountain bike routes, on Aerial, its folder Routes also holding the skating routes
+(geo.admin.ch tiles, © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
+trails (turquoise) in its folder Ski trails, on the winter map, and no sledge runs (no
 built-in activity has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
 tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Terrain, Weather, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `activity=xcski` opens there;

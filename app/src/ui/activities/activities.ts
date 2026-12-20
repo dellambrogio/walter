@@ -109,15 +109,16 @@ const WINTER_DOCK = categoryDock([
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
 const sportDock = (label: string, items: TileCapability[]): DockLayout =>
   categoryDock(['relief', ...TERRAIN, ...items], { sport: label, trails: 'Terrain' })
-const SUMMER_SERVICES: TileCapability[] = ['weather', 'clouds', 'stops', 'lifts', 'carsharing', 'webcams']
+const SUMMER_SERVICES: TileCapability[] = ['weather', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'clouds', 'fog', 'snow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({
   id, name, icon, dock, capabilities: withDock(dock, []), overlays: routes, ...(baseMap ? { baseMap } : {}),
 })
 const SPORT_ACTIVITIES: Activity[] = [
-  // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling routes on at first
-  sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets'])),
+  // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
+  // routes on at first, on the aerial photos
+  sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb'],
+    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in activity (TODO
   // C.3); a custom activity can still have them.
   sportActivity('xcski', 'Cross-country skiing', 'tree-pine:turquoise', ['xcski'],

@@ -8,6 +8,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Fog and clouds easier to see:** the fog, the overcast and the clouds are now a darker grey, so they stand out on
   the winter map's snow (and the light map) instead of fading into its white.
+- **Fog in Cycling:** the fog is now in Cycling's Weather folder, after the clouds; it's off until you turn it on.
+- **Cycling on the aerial photos, with the mountain bike routes:** Cycling now opens on the Aerial base map, with
+  the mountain bike routes on next to the cycling routes, the first time you choose it. Change either; your choice is
+  kept, as before.
 - **Clouds in Winter hiking:** Winter hiking now opens with the clouds on, the first time you choose it. Turn them
   off; your choice is kept, as before.
 - **Hiking on the aerial photos:** Hiking now opens on the Aerial base map, the first time you choose it. Pick
