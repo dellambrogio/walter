@@ -245,9 +245,11 @@ Needs: two saved hikes or more.
 3. Click **+ New hike**, draw two points, leave with the mode bar's **×** (discard).
 4. Click **Settings** in the list's last line; close Settings; click My Hikes in the dock.
 
-**Expected:** the list in the panel's place, titled My Hikes: **+ New hike**, then every hike, the newest first, each
+**Expected:** the list in the panel's place, titled My Hikes: **+ New hike**, a **Show my hikes on the map** switch
+(the same as the Layers drawer's Show my hikes: switching one switches the other, and the dock's My Hikes fades
+when it's off), then every hike, the newest first, each
 with its name, km · time · ascent and the day it was last saved; with none, "No hikes yet". The hikes show on the map
-while it's open. A hike clicked opens its own panel (as from the map or the results); closing it comes back to the
+while the switch is on, and leave it when it's off, the list open or not. A hike clicked opens its own panel (as from the map or the results); closing it comes back to the
 list, as does leaving a new hike. The last line says they're kept in this browser, Settings has the export and
 import. A click on My Hikes in the dock closes the list. On a phone the list is a sheet at the bottom, over the dock.
 

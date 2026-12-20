@@ -9,6 +9,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The Panorama is in an open route's mini dock, no longer in the dock:** open a stage, a trail or one of your
   hikes and its bar has **Panorama** after Preview; pick a point on the map for the view from there. A viewpoint's
   **See the view from here** stays as it was.
+- **Show or hide your hikes from the My Hikes list:** a **Show my hikes on the map** switch under **+ New hike**,
+  the same as the one in Layers. The dock's My Hikes is faded while they're hidden.
 
 ## 0.7.14 (19 Dec 2026)
 

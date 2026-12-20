@@ -246,7 +246,8 @@ function App() {
   useEffect(() => {
     if (otherPanel) closeTrail()
   }, [otherPanel, closeTrail])
-  const showMyHikes = FEATURES.myHikes && ((canMyHikes && (layers.overlays.includes('my-hikes') || hikesList)) || draft !== null)
+  const myHikesShown = layers.overlays.includes('my-hikes') // the Layers drawer's My Hikes, the list's switch
+  const showMyHikes = FEATURES.myHikes && ((canMyHikes && myHikesShown) || draft !== null)
   // Shadow on: the light of the hour picked, lunch time when none is
   const changeShadow = (on: boolean) => {
     if (on && lightTime === null) setLightTime(12 * 60)
@@ -1308,7 +1309,8 @@ function App() {
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
       {hikesList && canMyHikes && !draft && !selected && !trailId && !webcam && !place && !closure && !centreId && !panorama.active && (
         <MyHikesList hikes={myHikes ? myHikes.features.map((f) => f.properties) : null} onOpen={openMyHike}
-          onNew={canDraw && allowed.draw ? newDraft : undefined} onSettings={() => setSettingsOpen(true)} onClose={() => setHikesList(false)} />
+          onNew={canDraw && allowed.draw ? newDraft : undefined} onSettings={() => setSettingsOpen(true)} onClose={() => setHikesList(false)}
+          shown={myHikesShown} onShown={(on) => changeLayers({ ...layers, overlays: on ? [...layers.overlays, 'my-hikes'] : layers.overlays.filter((o) => o !== 'my-hikes') })} />
       )}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
@@ -1345,6 +1347,7 @@ function App() {
         shadow={shadow}
         onShadow={changeShadow}
         myHikesOn={hikesList || !!draft}
+        myHikesShown={myHikesShown}
         onMyHikes={canMyHikes ? () => (hikesList || draft ? closeMyHikes() : openHikesList()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>

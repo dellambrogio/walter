@@ -1,23 +1,27 @@
 // My Hikes, the list (the dock's My Hikes tool): every saved hike, the newest first, a click opens it (its own panel,
 // MyHikesPanel); New hike starts drawing one. Shown while nothing else has the panel's place: a hike opened from it,
-// closed, comes back to the list.
+// closed, comes back to the list. Its switch shows or hides them on the map (the Layers drawer's My Hikes).
 
 import { useEffect } from 'react'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { formatHours } from '../shared/format'
+import { LayerRow } from '../dock/LayersDrawer'
+import { MyHikesIcon } from '../dock/icons'
 
 type Props = {
   hikes: MyHikeProperties[] | null // null while loading
   onOpen: (id: number) => void
   onNew?: () => void // no New hike without it (a preset that doesn't draw)
   onSettings: () => void // import and export are there
+  shown: boolean // the hikes on the map
+  onShown: (on: boolean) => void
   onClose: () => void
 }
 
 const updated = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function MyHikesList({ hikes, onOpen, onNew, onSettings, onClose }: Props) {
+export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown, onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -35,6 +39,11 @@ export function MyHikesList({ hikes, onOpen, onNew, onSettings, onClose }: Props
           + New hike
         </button>
       )}
+      <div className="my-hikes-shown">
+        <LayerRow label="Show my hikes on the map" on={shown} onClick={() => onShown(!shown)}>
+          <MyHikesIcon />
+        </LayerRow>
+      </div>
       {hikes === null ? (
         <p className="muted">Loading…</p>
       ) : hikes.length === 0 ? (

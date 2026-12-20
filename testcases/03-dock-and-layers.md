@@ -93,11 +93,12 @@ right edge.
 ### DL-12 My Hikes in the dock
 1. Click **My Hikes** in the dock; then click it again.
 2. Open the list again; click **+ New hike**; click My Hikes in the dock.
-3. Open **Layers**, the My Hikes section.
+3. Open **Layers**, the My Hikes section; switch **Show my hikes** off, then on, watching the dock's My Hikes.
 
 **Expected:** My Hikes opens the list of your hikes in the panel's place (what was there closes), with a dot under the
 icon; a second click closes it. While drawing it's on too, and a click on it leaves drawing (asking first about an
-unsaved hike). The My Hikes section of Layers has only **Show my hikes**. Winter hiking has My Hikes without
+unsaved hike). The My Hikes section of Layers has only **Show my hikes**; with it off the dock's My Hikes is faded (its dot still
+there while the list or a hike is open), with it on in full colour. Winter hiking has My Hikes without
 **+ New hike** (it doesn't draw); the sports have no My Hikes. Details in 05 (MH-20).
 
 ### DL-13 Edit presets from the preset switch

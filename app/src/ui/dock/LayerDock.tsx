@@ -24,6 +24,7 @@ type Props = {
   shadow: boolean // the map lit as at the hour picked
   onShadow: (on: boolean) => void
   myHikesOn: boolean // the My Hikes list open, or a hike of it (drawn or looked at)
+  myHikesShown: boolean // My Hikes on the map (the Layers drawer's switch): faded without
   onMyHikes?: () => void // opens or closes the My Hikes list; no tool without it
 }
 
@@ -38,7 +39,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * All the layers are in the Layers drawer on the right (MapDrawers), the presets in the switch bottom left, Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, onMyHikes }: Props) {
+export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, myHikesOn, myHikesShown, onMyHikes }: Props) {
   const [pop, setPop] = useState<'day' | 'time' | 'weather' | null>(null) // the popover open: the hiking day's, its time's or the Weather folder's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
@@ -68,7 +69,6 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
   const dayLabel = stackLabel(dayFolder)
   const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}` : 'Choose the hiking day'
   const timeName = lightTime === null ? 'Time: choose an hour' : `Time: ${hhmm(lightTime)}`
-  const tools = !!onMyHikes
   // the Weather folder: the preset's own (its name, its layers), webcams aside (an icon of their own)
   const weatherFolder = preset.dock.find((s) => s.stack === 'conditions')
   const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
@@ -134,10 +134,9 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
       <DockItem label="Shadow" on={shadow} pressed={shadow} onClick={() => { setPop(null); onShadow(!shadow) }}>
         <ShadowIcon />
       </DockItem>
-      {tools && <span className="dock-separator" aria-hidden="true" />}
-      {/* The tools: a dot under one in use, a click leaves it; greyed out where it can't be used */}
+      {/* My Hikes: a dot under it while in use, a click leaves it; faded while the hikes are hidden on the map */}
       {onMyHikes && (
-        <DockItem label="My Hikes" on dot={myHikesOn} pressed={myHikesOn} onClick={() => { setPop(null); onMyHikes() }}>
+        <DockItem label="My Hikes" on={myHikesShown} inUse={myHikesOn} pressed={myHikesOn} onClick={() => { setPop(null); onMyHikes() }}>
           <MyHikesIcon />
         </DockItem>
       )}
@@ -145,14 +144,14 @@ export function LayerDock({ preset, weatherDates, fogDates, snowDates, wxDay, on
   )
 }
 
-type ItemProps = { label: string; on: boolean; dot?: boolean; pressed?: boolean; expanded?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }
+type ItemProps = { label: string; on: boolean; dot?: boolean; inUse?: boolean; pressed?: boolean; expanded?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }
 
-/** One dock icon: its name shows on hover, a dot below while it is on, faded while off (in its own colours). */
-function DockItem({ label, on, dot = true, pressed, expanded, disabled, onClick, children }: ItemProps) {
+/** One dock icon: its name shows on hover, a dot below while it is on (a tool: while in use), faded while off (in its own colours). */
+function DockItem({ label, on, dot = true, inUse, pressed, expanded, disabled, onClick, children }: ItemProps) {
   return (
     <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} disabled={disabled} data-tip={label} onClick={onClick}>
       {children}
-      <span className={`dock-dot${on && dot ? ' on' : ''}`} aria-hidden="true" />
+      <span className={`dock-dot${(inUse ?? (on && dot)) ? ' on' : ''}`} aria-hidden="true" />
     </button>
   )
 }

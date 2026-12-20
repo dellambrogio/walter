@@ -528,6 +528,7 @@ span.stop-button { padding-left: 0; }
 .preset-edit:hover { color: var(--fg); background: var(--hover); }
 /* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
 .my-hikes-list h2 { margin: 0 0 10px; }
+.my-hikes-shown { margin: 0 -4px 8px; } /* the switch: its row lined up with the list */
 .my-hikes-new { margin: 0 0 10px; padding: 8px 14px; font: inherit; font-weight: 600; color: #fff; background: var(--my-hikes); border: none; border-radius: 999px; cursor: pointer; }
 .my-hikes-new:hover { filter: brightness(1.1); }
 .my-hikes-items { margin: 0 -8px; padding: 0; list-style: none; }
@@ -555,7 +556,6 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
 .layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
 /* The line between the hiking day and the tools */
-.dock-separator { align-self: stretch; width: 1px; margin: 6px 4px; background: var(--border); }
 .dock-item.off .dock-icon { opacity: 0.45; } /* the hiking day without a day: faded, its colour kept */
 .dock-item:disabled { cursor: default; }
 .dock-item:disabled .dock-icon { filter: grayscale(1); opacity: 0.4; }
