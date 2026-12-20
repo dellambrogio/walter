@@ -1,5 +1,5 @@
 // The SchweizMobil stages: always on, coloured by level (national, regional, local; accessible dashed; the
-// snowshoe and winter hiking trails violet, winter hiking dashed),
+// snowshoe trails old rose, winter hiking a lighter pink, dashed),
 // the selected stage outlined and its whole route as a soft halo; the favourites (starred in their panel) with a gold
 // outline. Hover shows a tooltip, click selects. From zoom 10, each route's number in a box of its level's colour along
 // its stages, as on SchweizMobil's map (the summer routes' number is their nr; a winter trail's comes from routes.json).
@@ -29,8 +29,9 @@ const HIT = 'stages-hit'
 const isDashed: ExpressionSpecification = ['in', ['get', 'level'], ['literal', DASHED]]
 const solid: ExpressionSpecification = ['!', isDashed]
 
-/** The route number on local's light green box: a dark green */
+/** The route number on the light boxes, where white wouldn't read: dark green on local's, dark rose on winter hiking's */
 const LOCAL_NUMBER = '#0b3d20'
+const WINTER_NUMBER = '#5a1f33'
 const levelColor: ExpressionSpecification = [
   'match',
   ['get', 'level'],
@@ -128,7 +129,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     },
     // Invisible, wider than the lines: the hit target for hover and click
     { ...line, id: HIT, layout: round, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } },
-    // The route numbers: white on a box of the level's colour (dark on local's light green), upright, every so often along the line
+    // The route numbers: white on a box of the level's colour (dark on local's light green and winter hiking's light pink), upright, every so often along the line
     {
       type: 'symbol',
       source: SOURCE,
@@ -151,7 +152,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
         'icon-rotation-alignment': 'viewport',
         'icon-pitch-alignment': 'viewport',
       },
-      paint: { 'text-color': ['match', ['get', 'level'], 'local', LOCAL_NUMBER, '#ffffff'] },
+      paint: { 'text-color': ['match', ['get', 'level'], 'local', LOCAL_NUMBER, 'winter', WINTER_NUMBER, '#ffffff'] },
     },
   ]
   // one box per level's colour, stretched in its middle only, so the corners stay round
