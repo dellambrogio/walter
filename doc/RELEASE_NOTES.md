@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.1 (20 Dec 2026)
 
 - **Sunlight on the map:** a new layer, **Layers** → Weather → **Sunlight**, lights the map with a soft warm glow wherever
   the forecast has sun at the hour shown: between the clouds, and above the sea of fog, so you can see at a glance
