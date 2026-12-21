@@ -204,6 +204,10 @@ export function MapView(props: Props) {
       pitch: start?.pitch ?? 0,
       attributionControl: false, // the credits are listed behind the dock's info button
       maxPitch: 75,
+      // Out to Switzerland with its neighbours round it, in to a house or a path's turns: further out is all of
+      // Europe and nothing of ours to see, further in the base maps' tiles are stretched past their last zoom
+      minZoom: 6,
+      maxZoom: 18,
       // Every zoom past a source's last overscales its tiles, as in MapLibre 5 (6 splits them up to 4 zooms below
       // the map's last, which changes the labels and what a click or hover finds there)
       zoomLevelsToOverscale: undefined,
