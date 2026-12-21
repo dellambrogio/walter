@@ -13,6 +13,9 @@ calendar; `useLightPlay.ts`: Play).
 
 ## Its icons, left to right
 
+**At most five**: the hiking day, Time, Weather, Webcams, Shadow. My Hikes would be a sixth, but it's switched off
+for now (`FEATURES.myHikes` in `app/src/ui/shared/features.ts`), the dock keeping to five.
+
 | Icon | Shown | A click |
 | --- | --- | --- |
 | **Hiking day** (a calendar with the day) | always; the activity's day folder names it | opens the calendar: the forecast's days marked (fog and snow too, when the activity has them); a pick sets the day and closes it |
@@ -20,7 +23,7 @@ calendar; `useLightPlay.ts`: Play).
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Wind, Avalanches…), a switch each; on while one is |
 | **Webcams** | when the activity has them | switches them on or off |
 | **Shadow** | always | switches the map's light at the hour picked (12:00 without one) on or off |
-| **My Hikes** | when the activity has it | opens or closes the My Hikes list; dot while in use, faded while the hikes are hidden on the map |
+| **My Hikes** (off for now) | with `FEATURES.myHikes`, when the activity has it | opens or closes the My Hikes list; dot while in use, faded while the hikes are hidden on the map |
 
 ## The Time popover
 

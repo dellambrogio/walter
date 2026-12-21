@@ -1,5 +1,9 @@
 # My Hikes
 
+**Switched off for now** while the UI is reworked: `FEATURES.myHikes` and `FEATURES.drawHike` are `false` in
+`app/src/ui/shared/features.ts` (the code stays; a flag brings it back). Nothing below shows in the app until then:
+no My Hikes in the dock, no drawing, no Edit mode, no Clone to My Hikes, no export or import in Settings.
+
 The visitor's own hikes: drawn on the map, saved in this browser, shared as a link. The code is in
 `app/src/ui/my-hikes/` (`MyHikesList.tsx`: the list; `MyHikesPanel.tsx`: a hike; `editing.ts`: the drawing;
 `hikeName.ts`: its automatic name), the drawing on the map in `map/MapView.tsx`, Edit's bar in `modes/EditBar.tsx`.

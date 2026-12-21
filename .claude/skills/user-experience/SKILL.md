@@ -35,6 +35,10 @@ Across all of them:
 | [states.md](states.md) | loading, empty and error states; the loading indicator |
 | [wording.md](wording.md) | wording and accessibility: words, names, roles, keyboard, reduced motion |
 
+Some features are switched off for now (`app/src/ui/shared/features.ts`): My Hikes and drawing a hike (so Edit,
+Clone to My Hikes and the dock's sixth icon too). The files describe them as the code has them; check the flags
+before relying on one.
+
 Always read [mode.md](mode.md) too: every element's rules hold in the modes it allows. For a new element, also
 read the files across all of them.
 
