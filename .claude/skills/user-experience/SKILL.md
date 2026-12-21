@@ -1,69 +1,54 @@
 ---
 name: user-experience
-description: Walter's user-experience rules, starting with its modes (Navigation, Search, Detail, Edit, Preview, Panorama), what each is for and what it allows. Use before adding or changing a panel, a bar, a button or a flow, deciding what a click on the map does, or where a control belongs, and when asked how something in the app should behave.
+description: Walter's user-experience rules: its modes (Navigation, Search, Detail, Edit, Preview, Panorama), what each is for and what it allows, and its UI elements (the activity switch, the dock, the legend, search and filters, the navigation buttons, the panels, the panorama, the dialogs, the Layers drawer, the mode bar, the map's clicks and hovers, the day there, photos, My Hikes), and the rules across them (closing, the phone, links, loading and empty states, wording and accessibility), what each holds and how it behaves. Use before adding or changing a panel, a bar, a button or a flow, deciding what a click on the map does, or where a control belongs, and when asked how something in the app should behave.
 ---
 
 # User experience
 
-## Modes
+Walter's rules for what the screen offers and how it behaves, one file per topic. Read the files the task touches:
 
-Walter is always in one mode, which says what the visitor is doing and so what the screen offers them. The code is
-in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`: the bar above the dock).
+| File | Topic |
+| --- | --- |
+| [mode.md](mode.md) | the modes: what each is for, what it allows, how it ends; what isn't a mode |
+| [activity.md](activity.md) | the activity switch, bottom left: what an activity is and what changing it does |
+| [dock.md](dock.md) | the dock, centred at the bottom: its icons and their popovers |
+| [legend.md](legend.md) | the Legend drawer, on the right: what it shows and when |
+| [search.md](search.md) | the search bar, the filter chips and the results: what they find and keep |
+| [navigation.md](navigation.md) | the navigation buttons, bottom right: compass, Motion, 2D/3D, zoom |
+| [panel.md](panel.md) | the panels: a stage's details, a trail, My Hikes, a centre, a webcam, a place, a closure |
+| [panorama.md](panorama.md) | the Panorama: picking the point, the view, the marker on the map |
+| [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Activities |
+| [layers.md](layers.md) | the Layers drawer, on the right: its sections and switches |
+| [mode-bar.md](mode-bar.md) | the mode bar above the dock: the mini dock, Edit's tools, Preview's player |
+| [map.md](map.md) | the map: what a click and a hover do, how what's picked shows, drawing |
+| [trip.md](trip.md) | the day there: connections there and back, lunch, the plan, Add to calendar |
+| [photos.md](photos.md) | photos: their icons on the map, the viewer, the credits |
+| [my-hikes.md](my-hikes.md) | My Hikes: the list, a hike, drawing, sharing, GPX |
 
-| Mode | When | What it's for |
-| --- | --- | --- |
-| **Navigation** | Exploring the map: nothing opened, or a webcam, a place or a hut | Looking around: moving the map, searching, filtering, switching layers and the activity, opening what's under a click |
-| **Search** | Using the search bar, the filter chips or the results: typing in the search box, the lens, a chip or the filters pill opens the results (`visible` in `search/FilterPanel.tsx`, `TrailFilterPanel.tsx`) | Finding a hike or a place: the search text, the chips (Map area only, Length, Time, Ascent…) and their popovers, the results list sorted and grouped (places, hikes); a result opens it on the map |
-| **Detail** | After a click on a hike (a stage, a trail, a saved hike): its panel is open | Reading about that one hike: its profile, the weather, the connections, the photos; acting on it (favourite, share, clone, Preview) |
-| **Edit** | Drawing a hike: a new one, or a saved one after its pencil | Making the hike: adding, moving and removing points; Undo, Reverse, Clear, Save |
-| **Preview** | Playing the whole hike as an animation along its route | Watching the day: the walker moving along the line, the clock and the light following |
-| **Panorama** | The view from a point: first picking it ("Click where the panorama looks from", Cancel), then a panel with a second map at eye level | Seeing what's visible from there: the peaks named; a click on the main map, or dragging the marker, moves the point, and the marker's wedge shows which way it faces |
+Across all of them:
 
-### Rules
+| File | Topic |
+| --- | --- |
+| [closing.md](closing.md) | Escape, ×, Back: what closes what, in which order; what asks first |
+| [phone.md](phone.md) | on a phone: the bottom row, the sheets, what steps aside, touch |
+| [links.md](links.md) | links and sharing: what a link keeps, old links, Share |
+| [states.md](states.md) | loading, empty and error states; the loading indicator |
+| [wording.md](wording.md) | wording and accessibility: words, names, roles, keyboard, reduced motion |
 
-- **One mode at a time.** Preview wins over Edit (`modeOf`); a new mode starts only after the one before has ended
-  (finished, saved or left), never on top of it.
-- **Navigation is home.** Every other mode has a way back to it: Search the search bar's ‹ (Hide results), or on a
-  phone dragging the results' sheet down; Detail its panel's ×, Edit and Preview the mode bar's
-  × and **Escape** (unless typing in a field). Leaving Edit with unsaved changes asks first.
-- **The mode bar says where you are.** Edit and Preview show the mode's name, its controls and its exit in the bar just
-  above the dock; Detail shows the opened hike's mini dock there (favourite, share, clone, Preview), with no name and
-  no exit (its panel has the ×); Navigation and Search show nothing there.
-- **Each mode allows only what fits** (`allows`):
-  - Navigation: map clicks open what's under them; Draw, the Panorama and Preview can start.
-  - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it
-    (a hike goes to Detail, a place to its panel) and, on a phone, closes the results and the keyboard. Closed with
-    filters set, a pill under the search box says how many and opens them again. On a phone the results are a
-    sheet in the open panel's place (it's back when they close); the activity switch and 2D/3D stay in the dock's
-    row below it, and Motion and the compass step aside, so nothing floats over the results.
-  - Detail: as Navigation; a click on another hike opens that one in its place.
-  - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
-    done.
-  - Preview: the animation owns the map: nothing opens from a click and nothing else starts; the dock's Time follows
-    the player.
-  - Panorama: a map click moves the point instead of opening what's under it; the webcam, place, closure and My Hikes
-    panels wait; Draw and Preview close it (it starts only from Navigation or Detail: a route's mini dock, a
-    viewpoint's panel). It leaves by its ×, Cancel or Escape.
-- **The dock stays put** in every mode (at most five icons: the hiking day, Time, Weather, Webcams, Shadow): the mode's
-  own controls go in the mode bar, never in the dock.
-- **A link keeps the mode** when it can be shared: Detail through the hike in the link (`#stage=…`), Preview through
-  `mode=preview`; Edit is never in a link (an unsaved drawing is the visitor's own).
+Always read [mode.md](mode.md) too: every element's rules hold in the modes it allows. For a new element, also
+read the files across all of them.
 
-Search, Detail and Panorama aren't yet a `Mode` in `mode.ts`: Search is the results' `visible` in the filter panels
-(seen in CSS as `.sidebar-cards.shown`), Detail is Navigation with a hike's panel open, Panorama
-its own state (`usePanorama`: `active`, `picking`), checked by hand in `App.tsx` (`panorama.active`). A change that gives
-either its own rules adds it there, with its `allows`.
+## Where things are on the screen
 
-### Not modes
+| Where | What |
+| --- | --- |
+| Top left | The [search bar](search.md): ☰ Walter (About, Settings: `dock/AppMenu.tsx`), the search box, the lens; the filter chips under it |
+| Left | The [results](search.md), sliding in from the left |
+| Bottom left | The [activity switch](activity.md) |
+| Bottom centre | The [dock](dock.md); the [mode bar](mode-bar.md) just above it |
+| Bottom right | The [navigation buttons](navigation.md): compass, Motion, 2D/3D, + and − |
+| Right | The drawers, [Layers](layers.md) and [Legend](legend.md) (`map/MapDrawers.tsx`): closed, only their tabs on the edge |
+| Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…): a sheet on a phone |
+| Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Activities) |
 
-These change the screen but leave the mode as it is:
-
-- **Panels of a thing that isn't a hike** (a webcam, a place, a closure, a cross-country centre): Navigation, with a
-  panel (a sheet on a phone).
-- **A saved hike looked at, not edited**: Detail; its pencil goes to Edit.
-- **Show whole route**: Detail, the stage's whole route drawn.
-- **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Motion**: things moving in
-  whatever mode it is; the map stays usable, a tap on Time pauses.
-- **The drawers** (Layers, Legend): beside the map, in any mode.
-- **The dialogs** (Welcome, Settings, Activities, About): modal over everything, closed with × or Escape, back to
-  the mode they opened over.
+On a phone (up to 720 px wide) the activity switch, the dock and the map's buttons share one row at the bottom.

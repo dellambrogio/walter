@@ -1,0 +1,47 @@
+# Panels
+
+What the visitor opened on the map: a hike, a trail, a place, a point. The code is beside what each shows:
+`route/RoutePanel.tsx` (a stage), `trails/TrailPanel.tsx`, `my-hikes/MyHikesPanel.tsx`, `centres/CentrePanel.tsx`,
+`panels/` (webcam, place, closure), `panorama/PanoramaPanel.tsx` ([panorama.md](panorama.md)); their sections in
+`sections/` and `trip/`, the phone's sheet in `shared/Sheet.tsx`.
+
+## The panels
+
+| Panel | Opened by | What's in it |
+| --- | --- | --- |
+| **Stage** (Detail) | a click on a hike, a result, a link | its route, stage *n* of *m* and SchweizMobil ↗; a winter trail's status today; ← Stage, Whole route, Stage → ; the route's name, from → to, Length, Time, Ascent, Descent; the stops at its ends; SchweizMobil's text; Elevation (the profile, its spot shown on the map); the weather by day; the day there by public transport (or a hint to set a start station) |
+| **Trail** | a ski trail or sledge run | like a stage: its facts, profile, weather, wind, the routes it's on and their status, the day there |
+| **My Hikes** | the dock's My Hikes, or one of them | the list of the visitor's hikes; one opened: like a stage (stops, weather, the day there), Edit by its pencil, Share as a link |
+| **Centre** | a cross-country centre | what's there, its trails and routes, the webcam, the day's weather, snow and wind, the day there |
+| **Webcam** | a webcam | its latest image: a 360° panorama scrolled sideways, renewed while open |
+| **Place** | a viewpoint, hut, fountain… | what OpenStreetMap knows, its links, Wikimedia Commons photos sideways; a viewpoint's opens the [Panorama](panorama.md) |
+| **Closure** | a trail closure | where, why, how long, the cantons' links |
+| **Panorama** | Panorama | the view from a point ([panorama.md](panorama.md)) |
+
+## Where it is
+
+- **On a wide screen, top right**, 360 px wide, as tall as its content, stopping above the dock; in landscape on a
+  phone the full height, the dock stepping aside.
+- **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre) opens as a **peek**, its
+  summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
+  picked; its head is dragged or tapped up to half and full height, and down again. A webcam's or a place's takes the
+  full width, the dock and the activity switch hidden behind it.
+- A stage's panel folds to its summary card on a wide screen too, and opens at the height last picked.
+
+## Rules
+
+- **One panel at a time**: a click on another thing opens it in its place. The Legend hides while one is open; the
+  results' sheet takes its place on a phone, and it's back when they close.
+- **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the × stays in the toolbar at the top while
+  the rest scrolls.
+- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Share, Clone to My Hikes, Preview and
+  Panorama sit in the mode bar above the dock (Navigation only); the panel's toolbar has just the ×.
+- **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the
+  stops, the profile, the weather, the day there. A new kind of hike gets them too.
+- **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail
+  end, the connections' line.
+- **What depends on the day says which**: the hiking day's weather highlighted, a click on a forecast day makes it the
+  hiking day.
+- **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
+  there; the whole stage failing says so.
+- A shared link reopens it (`#stage=…`).

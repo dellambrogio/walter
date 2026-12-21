@@ -1,0 +1,41 @@
+# The legend
+
+What the colours, lines and symbols on the map stand for, only for what's on the map now. The code is in
+`app/src/ui/map/MapLegend.tsx` (the legend) and `app/src/ui/map/MapDrawers.tsx` (the drawers it shares with Layers).
+
+## The drawer
+
+- One of the two **drawers on the right**, Layers and Legend: the whole height of the screen, sliding in from the
+  right edge over what's there. Closed, only their tabs show on the edge, halfway down ("Layers" above "Legend",
+  written down them).
+- **One open at a time**; its tabs ride on its edge, so the other is a click away. A tab, the drawer's **×** or
+  Escape (not while typing in a field) closes it.
+- It **opens only when the visitor opens it**, never by itself (a day without a forecast says so inside it).
+- **Only over the bare map**: hidden while a panel is open (a hike, a trail, a centre, a webcam…).
+- Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
+
+## What it shows
+
+Only a section for each thing on the map, top to bottom:
+
+1. **The forecast's day and hour**, once, when the weather layers agree (else in each one's section; "No forecast"
+   when there's none).
+2. **The weather layers on**: Fog (under fog or a sea of fog, its top; overcast), Gusts (the bands in km/h, the wind's
+   arrow), Clouds (rain, snow, cloud, thunderstorm, with the hour's highest), Sunlight; or why there's nothing (no
+   forecast for that day).
+3. **Routes**: the hike levels shown, the favourites' outline; My Hikes; the sports' trails; Lifts.
+4. **Symbols**: the point layers on (stops, car sharing, webcams, huts, centres, places), each drawn as the map draws it.
+5. **Weather**: the sky icons, and the number beside them (the day's highest °C).
+6. **The overlays on**: Hiking trails, Wildlife areas, Swiss Parks, the geo.admin.ch layers (closures, slopes, guardian
+   dogs, forest, tree types, vegetation, cycling, mountain bike and skating routes), Snow depth, Avalanche danger.
+7. **Scale**: the map's scale bar, kept up to date as the map moves (here, not on the map).
+8. **The sources**: the weather models and their runs.
+
+## Rules
+
+- **It shows what the map draws**: its swatches, lines and icons come from the layers' own colours and images, never
+  copies of them; a layer from geo.admin.ch gets geo.admin.ch's own legend (in English; one only in German is
+  redrawn here in English). A new layer with colours or symbols gets its section.
+- **Only what's on**: a layer switched off leaves no section; nothing on, nothing but the scale.
+- **2D and 3D differ where the map does**: the fog's swatch is the 2D tile's colour in 2D, the sea of fog's in 3D.
+- Words for people out on their day, not the data's ("Slopes over 30°", "Rest zone, binding").

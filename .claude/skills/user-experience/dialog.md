@@ -1,0 +1,27 @@
+# Dialogs
+
+What isn't about the map: Walter itself, the visitor's settings and data, their activities. The code is in
+`app/src/ui/dialogs/` (`SettingsDialog.tsx`, `settingsFields.tsx`: the fields Settings and Welcome share;
+`AboutDialog.tsx`, `WelcomeDialog.tsx`, `ActivitiesDialog.tsx`, `IconGallery.tsx`).
+
+## The dialogs
+
+| Dialog | Opened from | What's in it |
+| --- | --- | --- |
+| **Welcome** | by itself, on a first visit (not on a link to a stage or a hike) | what Walter is, and the settings worth setting first: where you leave from, your hiking day (weekday, lunch break); Skip or Done |
+| **Settings** | ☰ Walter → Settings | Transportation (the start station), Hiking day (leaving at, the weekday, the lunch break), Calendar (where "Add to calendar" puts the day), Map (Motion), Your data (Export…, Import… My Hikes; what's kept in this browser), Reset |
+| **About** | ☰ Walter → About | the version, what Walter is, thanks for the inspiration, the data providers, the credits for the map as shown |
+| **Activities** | the [activity switch](activity.md) → Edit activities… | the built-in activities and the visitor's own: copy, rename, icon (the gallery, under it), folders and what they hold ([activity.md](activity.md)) |
+
+## Rules
+
+- **Modal, over everything**: a backdrop over the map and the panels, the dialog centred, scrolling inside with its
+  header (name and ×) kept on top. Not a mode: closed, back to the mode it opened over ([mode.md](mode.md)).
+- **Closed with ×, Escape or a click on the backdrop.** Welcome alone ignores the backdrop (a stray tap on the map
+  would lose it for good); its × is Skip. Escape in the icon gallery closes the gallery, not the dialog.
+- **Saved as picked**: no Save or Cancel; each field keeps its choice at once, and the app follows it.
+- **Kept in this browser only**, and the dialogs say so; Welcome says it can be changed later in ☰ → Settings, with
+  the same fields.
+- **Asks first only what can't be undone**: Reset (everything Walter keeps here gone, then it opens again from its
+  plain address).
+- A dialog is for what isn't on the map. Something about a hike, a place or a point goes in a [panel](panel.md).

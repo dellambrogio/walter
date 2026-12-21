@@ -1,0 +1,43 @@
+# The day there
+
+Getting to a hike and back by public transport, and the day it makes. The code is in `app/src/ui/trip/`
+(`TripPlanner.tsx`: the Connections and the Plan; `PlanCalendar.tsx`: the day view; `CalendarButton.tsx`,
+`calendar.ts`: Add to calendar; `TripSummary.tsx`: the phone's card; `openPlan.ts`: the plan for Preview and Time).
+
+## Where it is
+
+- In every panel of something walked or skied ([panel.md](panel.md)): a stage, a trail, one of My Hikes, a centre.
+- **Without a start station**, a hint in its place that opens Settings ([dialog.md](dialog.md)).
+- **The day** is the hiking day (the [dock's](dock.md) calendar), else the coming Saturday.
+
+## Connections
+
+- **There**: from the start station to the stop nearest the start; **back**: from the stop nearest the end. Each a
+  row of choices (departure → arrival, the hours and the changes on hover), the first picked at first; each with its
+  SBB link (the search on sbb.ch, the SBB app on a phone).
+- A **lift** between a stop and the trail end is said ("to the start", "from the end").
+- **Picking another connection there moves the finish**, so the ways back are searched again from the new time (the
+  last answer stays while they're asked).
+- Nothing there says why: "No connection that morning", "No stop within 1.5 km of the start", "No connection back
+  after the hike".
+
+## Plan
+
+- **Lunch**: a break (from Settings, or picked here for this plan), halfway through the hike.
+- **The day as a calendar's day view**: the hours, a block per trip, the hike with its lunch, the time to spare before
+  the way back, sunrise and sunset where they fall.
+- **Add to calendar** on its title row: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
+  one click; one event from leaving to being back, the legs and the hike in its notes. Greyed out without a plan.
+
+## What else uses it
+
+- **The map**: the picked connections' line, the stops at both ends.
+- **The dock's Time**: a lane for the day under the hours, and Leave, Start, End, Home to pick ([dock.md](dock.md)).
+- **Preview**: plays this day, the rides and the walk ([mode-bar.md](mode-bar.md)).
+- **The phone's card**: the picked connections in one line, then the day's conditions in a few characters.
+
+## Rules
+
+- **Choices are kept per plan and day**: another hike or another day starts from the defaults again.
+- **One planned day per open hike**: what the panel picked is what the map, Time and Preview show.
+- The timetable can't be reached: the section says so; the rest of the panel stays.

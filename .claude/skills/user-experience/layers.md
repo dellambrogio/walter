@@ -1,0 +1,33 @@
+# The Layers drawer
+
+Every layer the activity offers, each with a switch. The code is `app/src/ui/dock/LayersDrawer.tsx` (the inside),
+`dock/layerSections.ts` (its sections), `dock/tiles.tsx` (each layer's name and icon) and `map/MapDrawers.tsx` (the
+drawer it shares with the [Legend](legend.md)).
+
+## The drawer
+
+- On the right, the whole height of the screen, sliding in over what's there; closed, only its tab ("Layers", above
+  "Legend") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
+  itself.
+- Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
+
+## What's in it
+
+- **A section for each of the activity's folders** ([activity.md](activity.md)), in its order and under its name, with
+  how many of its layers are on ("Weather · 2"). The hiking day isn't one (it's in the [dock](dock.md)), nor Draw new
+  hike (an action, not a layer); a folder left with nothing has no section.
+- **Each layer a row**: its icon, its name and a switch, the whole row clickable. A hike level's icon is its line.
+- **The base map's section**, always there: the base maps (a choice of one, each with its preview: picking one
+  unpicks the other), then Relief (when the activity has it), Shadow, Canton borders and 3D buildings (in every
+  activity).
+
+## Rules
+
+- **The drawer has every layer the activity has; the dock only the few that matter most** (the Weather folder,
+  Webcams, Shadow, My Hikes). The same switch in both stays in step: one state, two places.
+- **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
+  Activities dialog), not the drawer's.
+- **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
+- **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather popover, the Activities
+  editor. A new layer gets its tile there, its category in `activities.ts`, and its [Legend](legend.md) section if it
+  draws colours or symbols.

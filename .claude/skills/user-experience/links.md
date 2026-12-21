@@ -1,0 +1,41 @@
+# Links and sharing
+
+A link opens Walter as it was seen: the same hike, map and layers. The code is `app/src/ui/shared/deeplink.ts` (the
+map, the layers, a shared hike, the history), `search/filters.ts` and `search/trailFilters.ts` (the filters), and the
+URL kept up to date in `App.tsx`.
+
+## What a link keeps
+
+All in the hash, only what differs from the defaults:
+
+| Key | What |
+| --- | --- |
+| `stage=5.05`, `route=5` | the stage open (Detail), its whole route shown |
+| `trail=…` | the ski trail or sledge run open |
+| `hike=lon,lat/…&name=…` | a shared hike: its points and its name ([my-hikes.md](my-hikes.md)) |
+| `map=zoom/lat/lon[/bearing/pitch]` | where the map looks (bearing and tilt only when turned or tilted) |
+| `base=`, `ov=`, `3d=1` | the base map, the overlays on, 3D |
+| `activity=` | the activity ([activity.md](activity.md)) |
+| `mode=preview` | Preview, once its route is in |
+| `wxd=` | the hiking day |
+| `q=`, `km=`, `fit=`, `fav=1`…, `tk=`, `tkm=`… | the filters ([search.md](search.md)); the trails' start with `t` |
+
+## Rules
+
+- **Shareable state is in the link, the visitor's own isn't**: no unsaved drawing, no Edit, no settings, no start
+  station, no stars (Favourites in a link shows the favourites of whoever opens it).
+- **A link wins over this browser** (its activity, its layers), for that visit; without one, the browser's own choices.
+- **Old links still open**: old ids find their new ones (`summer`, `winter`, `mtb`, `skating`, `sledging`; `preset=`,
+  `mode=` for the activity); a key that's gone is ignored, never an error.
+- **A link opened on a stage or a hike** skips the Welcome dialog ([dialog.md](dialog.md)).
+- **The URL follows as the visitor goes** (replaced, not a new history entry each move); a panel and Preview get an
+  entry of their own, so Back closes them ([closing.md](closing.md)).
+- **A new piece of shareable state gets a key**: short, not already taken (`ov` is the overlays', hence `pt` for
+  public transport), written only when it differs from the default, read leniently.
+
+## Sharing
+
+- **Share** (a hike's mini dock, one of My Hikes): the phone's share sheet where there is one, else the link copied
+  ("Link copied" beside the button). A stage's link is the page's as seen; one of My Hikes' holds the hike itself.
+- One of My Hikes' link can't be copied: it's shown in a field, selected, to copy by hand.
+- Other ways out: SchweizMobil ↗, SBB ↗, Add to calendar ([trip.md](trip.md)), Export GPX.

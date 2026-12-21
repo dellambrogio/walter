@@ -1,0 +1,60 @@
+# The map
+
+What a hover and a click on the map do, and how what's picked shows. The code is `app/src/ui/map/MapView.tsx` (the
+map, the drawn hike, the selection, the photos) and each layer's own module in `app/src/layers/` (its hover and click);
+what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
+
+## A click
+
+| On | Opens |
+| --- | --- |
+| A **stage** | its [panel](panel.md) (Detail) |
+| One of **My Hikes** | its panel; it lies above the stages and wins the click |
+| A **ski trail** or **sledge run** (listed) | its panel |
+| A **webcam**, a **place**, a **cross-country centre** | its panel |
+| A **trail closure** | the closure's panel |
+| An **SAC hut**, a **lift**, a **car sharing** station, an **avalanche** region | its website (the hut's, the lift's or its timetable, mobility.ch, the bulletin), in a new tab |
+| A **photo's** icon | that photo, enlarged |
+| **Nothing** | closes the stage open (back to Navigation) |
+
+- **Our own things win over a stage** under the same point; a stage wins over the other layers' tooltips.
+- On a phone, a tap that lowers a sheet to its card is only that: the stage stays open.
+- **The mode decides first** ([mode.md](mode.md)): in Edit a click adds a point, in the Panorama it moves the point, in
+  Preview nothing happens.
+
+## A hover
+
+- On a stage: it thickens, and a **tooltip** says the route, from → to, its length and time (a star if a favourite).
+  The layers with a tooltip (places, webcams, My Hikes, avalanche regions…) show theirs; what can be clicked gets the
+  hand.
+- **No tooltips on a touch screen** (a tap would leave one stuck; the panel says it all), nor while drawing or in the
+  Panorama.
+- A result hovered in the list is highlighted on the map the same way.
+
+## What's picked
+
+- **The selected stage** outlined, its **whole route** as a soft halo; **Whole route** (`#route=`) draws all its stages.
+  Its start and end, and the stops near them, marked.
+- **The favourites** with a gold outline, on the map as in the lists.
+- **What the panel points at** shows on the map: the profile's spot, a stop and its trail end, the connections' line,
+  a photo's place and the way it looked.
+- **Photo icons** along the hike: none below zoom 11, smaller when zoomed out, one hidden where it would touch another
+  (no counts; a click always opens its photo).
+- **A place found** in the search: the map fits it (an area whole, a point close up), its pin there while the search
+  names it.
+- The map fits what's picked **clear of the panel**: on a wide screen beside it, on a phone above its card, the mini
+  dock and the dock, and below the search.
+
+## Drawing (Edit)
+
+- The cursor a **(+)** over the whole map; a click adds a point, routed along the trails.
+- A point is **dragged** to move it; **Alt+click** removes it (a (−) shows with Alt held); a right-click, or a tap on
+  a touch screen, opens its menu. A handle halfway along each leg drags or clicks a new point in between.
+- The **start** green with a ▶, the **end** a chequered flag.
+
+## Rules
+
+- **The map's limits**: zoom 6 (Switzerland and its neighbours) to 18 (a house, a path's turns).
+- **A click opens one thing**, the one on top; a click that opens nothing closes the stage open.
+- **What moves** (vehicles, hikers, clouds, rain) follows Motion ([navigation.md](navigation.md)); Preview owns the
+  camera while it plays.
