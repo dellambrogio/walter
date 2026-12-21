@@ -130,7 +130,7 @@ publish-data:
 # Tests: the app (vitest; the router comparison runs when the bundle exists) and the data scripts (pytest)
 test: venv
     cd app && npm test
-    .venv/bin/python -m pytest -q data
+    .venv/bin/python -m pytest -q data experimental
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
 # (regressions first, then new or changed cases, then the least recently run; --for: at most that long)
@@ -183,7 +183,7 @@ load-lifts: venv db-up
 
 # Load my detected hikes (data/processed/walks.geojson from detect_hikes.py), for the personal bundle
 load-hikes: venv db-up
-    .venv/bin/python data/ingest/load_hikes.py
+    .venv/bin/python experimental/ingest/load_hikes.py
 
 # Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see data/infra/otp/README.md)
 otp-build:

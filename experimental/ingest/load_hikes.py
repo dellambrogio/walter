@@ -1,6 +1,7 @@
 """Load my detected hikes into PostGIS (table my_hike), for the "My hikes" map layer.
 
-Usage: .venv/bin/python data/ingest/load_hikes.py [data/processed/walks.geojson]   (or `just load-hikes`)
+Usage: .venv/bin/python experimental/ingest/load_hikes.py [data/processed/walks.geojson]
+       (or `just load-hikes`)
 Input: the output of detect_hikes.py. Needs the build database (`just db-up`, which creates the tables).
 Replaces whatever was loaded before. Personal data: stays in the local database.
 """

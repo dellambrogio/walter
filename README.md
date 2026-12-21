@@ -86,19 +86,19 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/load_winter.py` (`just load-winter`) | snowshoe and winter hiking trails (geo.admin STAC; downloaded when missing) | the same tables, each trail a route with one stage |
 | `data/preprocessing/download_tlm_strassen.py` (`just download-tlm`) | swissTLM3D (geo.admin STAC) | `data/ref/swisstlm3d/`: roads and paths, lifts |
 | `data/preprocessing/load_trails.py` (`just load-trails`) | swissTLM3D roads and paths | PostGIS `trail_vertex`, `trail_edge`: the routing graph for drawing hikes |
-| `data/preprocessing/schweizmobil_routes.py` | `data/ref/wanderland_2056.gpkg` | `data/processed/schweizmobil_routes.geojson` |
+| `experimental/prototype/schweizmobil_routes.py` | `data/ref/wanderland_2056.gpkg` | `data/processed/schweizmobil_routes.geojson` |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle; `--personal` also `data/processed/personal/` |
 | `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (needs a key, see Configuration) | `myswitzerland.json`: stage descriptions and credited photos |
 | `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` (`just weather`) | MeteoSwiss ICON-CH1-EPS, then ICON-CH2-EPS for days 3-5 (data.geo.admin.ch STAC, GRIB2; grids cached in `data/raw/icon/`) | `data/processed/static/{fog,snow,wind,clouds}/`: PNGs per hour or day and `index.json`; kept by `just export-static`, made afresh by every deploy |
 | `data/webcam/crawl.py` (`just webcams`) | webcam links from OpenStreetMap, SchweizMobil and the websites of the bundle's places | `data/processed/webcam/`; not in the bundle yet (see [data/webcam/README.md](data/webcam/README.md)) |
-| `data/ingest/detect_hikes.py` | Timeline export, `data/raw/Timeline_full.json` | `data/processed/walks.geojson`: walks with stats and a `kind` (hike / long_walk / walk) |
-| `data/ingest/load_hikes.py` (`just load-hikes`) | `data/processed/walks.geojson` | PostGIS `my_hike` (personal bundle) |
-| `data/ingest/swisstopo_tours.py` | swisstopo app GPX exports, `data/raw/swisstopo/` | `data/processed/swisstopo_tours.geojson` |
+| `experimental/ingest/detect_hikes.py` | Timeline export, `data/raw/Timeline_full.json` | `data/processed/walks.geojson`: walks with stats and a `kind` (hike / long_walk / walk) |
+| `experimental/ingest/load_hikes.py` (`just load-hikes`) | `data/processed/walks.geojson` | PostGIS `my_hike` (personal bundle) |
+| `experimental/ingest/swisstopo_tours.py` | swisstopo app GPX exports, `data/raw/swisstopo/` | `data/processed/swisstopo_tours.geojson` |
 | `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | the trimmed feed and the OpenTripPlanner graph |
 | `data/preprocessing/travel_times.py` (`just travel-times`) | stages, start station from `config.local.json`, OTP (`just otp`) | PostGIS `sm_stage_travel` (personal bundle) |
 | `experimental/prototype/build_hikes_map.py` | walks, tours, routes above | `data/processed/hikes_map.html`, a standalone Leaflet map |
 
-`data/weather/digest.py` (a MeteoSwiss forecast digest) isn't used now: the browser reads MeteoSwiss itself.
+`experimental/weather/digest.py` (a MeteoSwiss forecast digest) isn't used now: the browser reads MeteoSwiss itself.
 
 To get the Timeline export: on Android, *Settings → Location → Location services → Timeline → Export
 Timeline data*; on iOS, *Google Maps → Settings → Personal content → Export Timeline data*.
@@ -145,14 +145,14 @@ data/preprocessing/  prepare public Swiss data
 data/export/    the site's data bundle
 data/weather/   fog, snow depth, wind and clouds from MeteoSwiss's ICON models
 data/webcam/    webcam crawler
-data/ingest/    import personal data (Timeline, GPX)
 data/raw/       personal exports       ┐
 data/ref/       downloaded open data   ├ git-ignored
 data/processed/ generated output       ┘
 doc/            release notes, cron setup
 testcases/      manual test cases (just qa)
 tools/          demo recording, performance, QA
-experimental/   prototype/ (standalone Leaflet map)
+experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),
+                prototype/ (standalone Leaflet map)
 ```
 
 ## Privacy

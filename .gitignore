@@ -1,9 +1,4 @@
-# data: keep code (data/ingest, data/preprocessing), ignore the data itself
-data/raw/
-data/ref/
-data/processed/
-data/samples/
-
+# general
 .venv/
 __pycache__/
 config.local.json

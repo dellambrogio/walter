@@ -1,6 +1,6 @@
 """Detect hikes in a Google Timeline on-device export.
 
-Usage: .venv/bin/python data/ingest/detect_hikes.py [data/raw/Timeline_full.json]
+Usage: .venv/bin/python experimental/ingest/detect_hikes.py [data/raw/Timeline_full.json]
 
 Writes data/processed/walks.geojson (all merged walks with stats and a `kind`:
 hike / long_walk / walk) and prints a per-year summary.

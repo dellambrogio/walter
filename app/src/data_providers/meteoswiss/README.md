@@ -26,7 +26,7 @@ shifted to the stage's heights (0.65 °C per 100 m): the minimum to the highest 
 lowest one.
 
 **Not available** in the browser: sunshine hours and the freezing level only exist as hourly files (30+ MB
-each). `data/weather/digest.py` can condense those for a scheduled GitHub Action, if we want them back later.
+each). `experimental/weather/digest.py` can condense those for a scheduled GitHub Action, if we want them back later.
 
 ## Weather cameras (`webcams.ts`)
 

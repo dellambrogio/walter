@@ -1,0 +1,11 @@
+# personal exports (Google Timeline, swisstopo GPX) and download caches (ICON grids, OSM, elevation): never commit
+raw/
+
+# downloaded open data (swissTLM3D, SchweizMobil, boundaries, the trip planner's files)
+ref/
+
+# what the scripts generate: the site's bundle (static/), the personal one (personal/), the webcam crawl
+processed/
+
+# sample data
+samples/

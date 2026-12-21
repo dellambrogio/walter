@@ -1,6 +1,6 @@
 """Export SchweizMobil (Wanderland) hiking routes as simplified WGS84 GeoJSON.
 
-Usage: .venv/bin/python data/preprocessing/schweizmobil_routes.py
+Usage: .venv/bin/python experimental/prototype/schweizmobil_routes.py
 Source: data/ref/wanderland_2056.gpkg (geo.admin STAC, ch.astra.wanderland)
 """
 

@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS sm_stage_travel (
     PRIMARY KEY (stage_id, day)
 );
 
--- Personal: hikes detected in my Google Timeline (data/ingest/detect_hikes.py, load_hikes.py), personal bundle only
+-- Personal: hikes detected in my Google Timeline (experimental/ingest/), personal bundle only
 CREATE TABLE IF NOT EXISTS my_hike (
     id serial PRIMARY KEY,
     date date NOT NULL,

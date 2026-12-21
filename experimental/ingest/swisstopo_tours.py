@@ -1,6 +1,7 @@
 """Import swisstopo app tour exports (GPX) into one GeoJSON file.
 
-Usage: python3 data/ingest/swisstopo_tours.py [data/raw/swisstopo] [data/processed/swisstopo_tours.geojson]
+Usage: python3 experimental/ingest/swisstopo_tours.py [data/raw/swisstopo] \
+       [data/processed/swisstopo_tours.geojson]
 
 Each tour becomes a LineString feature (lon, lat, ele) with name, creation
 date, distance and ascent/descent. These are planned tours: the date is when

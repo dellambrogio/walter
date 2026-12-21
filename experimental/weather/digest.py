@@ -4,7 +4,7 @@ Not used now: the browser reads MeteoSwiss's daily files itself (app/src/data_pr
 Kept for a scheduled GitHub Action later, which would also allow sunshine hours and the freezing level
 (hourly files, too big for the browser).
 
-Usage: python3 data/weather/digest.py OUT.json [--fallback URL]
+Usage: python3 experimental/weather/digest.py OUT.json [--fallback URL]
 
 MeteoSwiss local forecasts (open data, "Source: MeteoSwiss"): ~5,800 points (weather stations, postcode
 centres, mountain points), 9 days ahead. Per point and local day: sunshine hours, precipitation, minimum and
