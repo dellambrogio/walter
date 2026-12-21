@@ -1,6 +1,6 @@
 ---
 name: dev
-description: Walter's development workflow: git (main and branches, commits), pushing with or without a deploy, deploying the data (a GitHub Release) and the app (GitHub Pages), the Deploy GitHub Action and the cron jobs that refresh the forecast, versions and release notes. Use before committing, pushing, deploying, publishing data or changing .github/workflows/, and when asked how Walter gets to heywalter.ch or why the site did or didn't change.
+description: Walter's development workflow: git (main and branches, commits), pushing with or without a deploy, deploying the data (a GitHub Release) and the app (GitHub Pages), the Deploy GitHub Action and the cron jobs that refresh the forecast, versions and release notes, and the TODO list (a private GitHub project). Use before committing, pushing, deploying, publishing data or changing .github/workflows/, before reading, adding or changing TODO items, and when asked how Walter gets to heywalter.ch or why the site did or didn't change.
 ---
 
 # Development workflow
@@ -14,6 +14,22 @@ data scripts + PostGIS ─ publish-data ─► Release data-YYYYMMDD-HHMM ─┐
 app/ ─────────────── push to main ─────► Deploy (deploy.yml) ◄────────┘ ──────► heywalter.ch (Pages)
                      cron-job.org, hourly ─┘  + the newest MeteoSwiss forecast
 ```
+
+## The TODO list: a GitHub project
+
+What there is to do is in the private GitHub project **Walter**, https://github.com/users/dellambrogio/projects/1
+(number 1, owner `dellambrogio`), shared with Isabella (`flueler`). Its rules (status, priority, area, numbers, what
+to do when an item is done) are in `.claude/CLAUDE.md`, "TODO and planning notes".
+
+- **Read**: `gh project item-list 1 --owner dellambrogio --limit 200 --format json` (without `--limit` only 30 come).
+- **Add**: `gh project item-create 1 --owner dellambrogio --title "C.9 …" --body "…"`, then set its Status, Priority
+  and Area.
+- **Set a field**: `gh project item-edit --project-id <PVT_…> --id <PVTI_…> --field-id <PVTSSF_…>
+  --single-select-option-id <…>`; the ids from `gh project view 1` and `gh project field-list 1`, both with `--owner
+  dellambrogio --format json`.
+- **Change the text** of a draft: `gh project item-edit --id <DI_…> --title "…" --body "…"` (the draft's own id,
+  `content.id` in the list).
+- A "missing required scopes" error: the user runs `gh auth refresh -h github.com -s project`.
 
 ## Git: main and branches
 

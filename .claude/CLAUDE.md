@@ -20,16 +20,21 @@
 
 ## TODO and planning notes
 
-- The TODO list is `.tmp/TODO.md`, next to the other private planning notes (`BUGS.md`; `FUTURE.md`, ideas for
-  later that aren't planned: one that gets planned moves to the TODO). `.tmp/` is gitignored: never put the
-  TODO (or any planning note) at the repo root or anywhere else that gets committed.
-- Items are grouped under lettered headings (`## A. Deploy and operations`) and numbered in their group, with a
-  priority before the number (`- [ ] P1 A.1 …`: P0 now, broken or due within days; P1 next; P2 later), one item
-  per line, sorted by priority within the group. A new item gets the next number in its group and goes after the
-  last one of its priority; numbers aren't reused or shifted.
-- When an item is done, delete it from the TODO (no ticked items, no Done group) and add what it brings, in
-  words for the people using Walter, to the Unreleased section of `doc/RELEASE_NOTES.md`. An item
-  with nothing for them to see (a refactor, a deploy fix, research) just goes.
+- The TODO list is the private GitHub project **Walter**, https://github.com/users/dellambrogio/projects/1, shared
+  with Isabella (`gh project item-list 1 --owner dellambrogio --limit 200 --format json`; `gh` needs the `project`
+  scope; how to add and change items: the `dev` skill). Never keep a second list in a file.
+- **Status**: Future (ideas for later that aren't planned), Todo, In Progress, Done. **Priority**: P0 now, broken or
+  due within days; P1 next; P2 later. **Area**: the lettered groups (`A. Deploy and operations`).
+- A planned item's title starts with its number in its area (`B.4 …`), a short title, the details in the
+  description. A new item gets the next number in its area; numbers aren't reused or shifted. A Future item has no
+  number and no priority: it gets both when it's planned and moves to Todo.
+- The items are drafts, private to the project. Never turn one into an issue unless asked: the repository is public,
+  so its issues are too.
+- When an item is done, set its status to Done and add what it brings, in words for the people using Walter, to the
+  Unreleased section of `doc/RELEASE_NOTES.md`. One with nothing for them to see (a refactor, a deploy fix, research)
+  only gets the status.
+- Other private planning notes (`BUGS.md`, the QA runs' bug list; specs and plans) go in `.tmp/`, which is
+  gitignored: never at the repo root or anywhere else that gets committed.
 
 ## Fog, snow, wind and clouds in the local app
 
