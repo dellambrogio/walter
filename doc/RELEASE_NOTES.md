@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.2 (21 Dec 2026)
 
 - **My Hikes is back, in a drawer of its own:** a third tab on the right edge, under Layers and Legend, opens the list
   of your hikes, with those you saved before. Draw a new one with **+ New hike** (its tools are right under the panel), open one to see its details, laid out like a route's, or hide
