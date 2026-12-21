@@ -7,12 +7,14 @@ data/samples/
 .venv/
 __pycache__/
 config.local.json
+.DS_Store
 
 # private planning notes
 .tmp/
 .secrets
 .test-runs
 .perf
+.cheatsheet
 
 # caches
 .pytest_cache

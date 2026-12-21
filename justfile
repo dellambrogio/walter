@@ -8,9 +8,36 @@ compose := "docker compose -f data/infra/docker-compose.yml"
 default:
     @just --list
 
-# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`)
-dev:
+# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`); runs `just weather` first when a forecast is missing or older than today
+dev: weather-if-stale
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
+
+# `just weather` when the fog, snow, wind or clouds forecast is missing or from before today (a failure only warns)
+weather-if-stale:
+    #!/usr/bin/env bash
+    today=$(date +%F)
+    for d in fog snow wind clouds; do
+        f="data/processed/static/$d/index.json"
+        if [ ! -f "$f" ] || [ "$(date -r "$f" +%F)" != "$today" ]; then
+            echo "The $d forecast is missing or old: getting today's (just weather)…"
+            just weather || echo "just weather failed: the app starts with the forecast it has" >&2
+            exit 0
+        fi
+    done
+
+# The Python venv (.venv) with data/requirements.txt, made if missing with python3.14 (the deploy's; `brew install python@3.14`) or else python3 (macOS has no `python`)
+venv:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ ! -x .venv/bin/python ] || [ data/requirements.txt -nt .venv/.installed ]; then
+        if [ ! -x .venv/bin/python ]; then
+            py=$(command -v python3.14 || command -v python3)
+            "$py" -m venv .venv || { rm -rf .venv; exit 1; }
+        fi
+        .venv/bin/python -m pip install --quiet --upgrade pip
+        .venv/bin/python -m pip install --quiet -r data/requirements.txt
+        touch .venv/.installed
+    fi
 
 # Start the build database and create its tables if missing (data/db/schema.sql; data is kept in the db-data volume)
 db-up:
@@ -30,27 +57,27 @@ ps:
     {{compose}} ps
 
 # Write the data bundle to data/processed/static (`--personal`: also my hikes and travel times, git-ignored)
-export-static *flags: db-up
+export-static *flags: venv db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
 # The sea of fog from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/fog/; ~170 MB download)
-fog:
+fog: venv
     .venv/bin/python data/weather/fog.py data/processed/static/fog
 
 # The snow depth from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/snow/; ~7 MB download)
-snow:
+snow: venv
     .venv/bin/python data/weather/snow.py data/processed/static/snow
 
 # The wind and peak gusts from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/wind/; ~95 MB download)
-wind:
+wind: venv
     .venv/bin/python data/weather/wind.py data/processed/static/wind
 
 # Rain, snowfall, cloud cover and storms from MeteoSwiss's newest ICON-CH1 and ICON-CH2 runs into the bundle (data/processed/static/clouds/; ~90 MB download)
-clouds:
+clouds: venv
     .venv/bin/python data/weather/clouds.py data/processed/static/clouds
 
 # The fog, snow depth, wind and clouds at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
-weather:
+weather: venv
     #!/usr/bin/env bash
     set -uo pipefail
     export WALTER_ICON_FILES="$(mktemp -d)"
@@ -101,7 +128,7 @@ publish-data:
     echo "Published $tag. Commit data/release.txt and push to main to deploy it."
 
 # Tests: the app (vitest; the router comparison runs when the bundle exists) and the data scripts (pytest)
-test:
+test: venv
     cd app && npm test
     .venv/bin/python -m pytest -q data
 
@@ -120,42 +147,42 @@ perf *args:
     node tools/perf/run.mjs {{args}}
 
 # Lint the app and the data scripts
-lint:
+lint: venv
     .venv/bin/ruff check data config.py
     .venv/bin/ruff format --check data config.py
     cd app && npx tsc -b && npm run lint
 
 # Type-check the data scripts with pyrefly
-typecheck:
+typecheck: venv
     .venv/bin/pyrefly check
 
 # Webcams found by crawling (OSM, SchweizMobil, the places' websites, foto-webcam.eu's and Panomax's lists, a data/webcam/manual.csv if any) → data/processed/webcam:
 # just webcams [--only osm,schweizmobil,sites,networks,manual] [--refresh]
-webcams *args:
+webcams *args: venv
     .venv/bin/python data/webcam/crawl.py {{args}}
 
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
-load-schweizmobil: db-up
+load-schweizmobil: venv db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py
 
 # Load the snowshoe and winter hiking trails (geo.admin, downloaded into data/ref when missing) as one-stage routes
-load-winter: db-up
+load-winter: venv db-up
     .venv/bin/python data/preprocessing/load_winter.py
 
 # Download the swissTLM3D roads/paths and lifts (~530 MB; only TLM_STRASSE and TLM_UEBRIGE_BAHN from the national zip)
-download-tlm:
+download-tlm: venv
     .venv/bin/python data/preprocessing/download_tlm_strassen.py
 
 # Load the swissTLM3D hiking trails as a routing graph, for drawing planned hikes (needs `just download-tlm`)
-load-trails: db-up
+load-trails: venv db-up
     .venv/bin/python data/preprocessing/load_trails.py
 
 # Load cable cars, gondolas, chairlifts and lifts for the "Lifts" layer (needs `just download-tlm`)
-load-lifts: db-up
+load-lifts: venv db-up
     .venv/bin/python data/preprocessing/load_lifts.py
 
 # Load my detected hikes (data/processed/walks.geojson from detect_hikes.py), for the personal bundle
-load-hikes: db-up
+load-hikes: venv db-up
     .venv/bin/python data/ingest/load_hikes.py
 
 # Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see data/infra/otp/README.md)
@@ -174,7 +201,7 @@ otp-stop:
     {{compose}} --profile otp stop otp
 
 # Public transport times home <-> every stage, for the personal bundle (needs `just otp`); optional stage ids
-travel-times *stages: db-up
+travel-times *stages: venv db-up
     .venv/bin/python data/preprocessing/travel_times.py {{stages}}
 
 _wait-for url timeout:

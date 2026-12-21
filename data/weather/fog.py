@@ -461,7 +461,9 @@ def constants(cells_in_run: int, model: Model = CH1) -> dict[str, Field]:
     CACHE.mkdir(parents=True, exist_ok=True)
     collection = json.loads(request(f"{STAC}/collections/{model.collection}"))
     tmp = path.with_suffix(".part")
-    download(collection["assets"][model.constants]["href"], tmp)
+    got = download(collection["assets"][model.constants]["href"], tmp)
+    if got != tmp:  # kept in the shared folder (FILES_ENV), not written to tmp
+        shutil.copyfile(got, tmp)
     tmp.replace(path)
     return read_grib(path)
 
