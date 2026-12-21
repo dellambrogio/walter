@@ -21,7 +21,8 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **A webcam's or a place's** takes the full width: the dock, the activity switch and the map's buttons hide behind
   it; the mode bar takes the bottom and lifts the sheet above itself.
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
-  close ([search.md](search.md)). Motion and the compass step aside, so nothing floats over them.
+  close ([search.md](search.md)). Motion and the compass step aside, so nothing floats over them
+  (nor over a mini dock, as wide as its sheet).
 - **On its side**: the panel the full height beside the map's buttons, the dock stepping aside while it's open.
 
 ## Rules

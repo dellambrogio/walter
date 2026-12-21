@@ -1,6 +1,6 @@
 # 12 Favourites
 
-A stage's star (first in its mini dock, the bar above the layer dock while it's open) makes it a favourite, kept in this browser (localStorage):
+A stage's star (first in its mini dock, the bar just below its panel while it's open) makes it a favourite, kept in this browser (localStorage):
 a ★ before it in the results list, a gold outline around it on the map, and the **Favourites** chip (after Sunny)
 shows only the favourites.
 

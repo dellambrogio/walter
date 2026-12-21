@@ -91,6 +91,7 @@ export function PreviewButton({ onPreview }: { onPreview: () => void }) {
   return (
     <button type="button" className="icon-button" onClick={onPreview} aria-label="Preview the day: fly along the trip and the hike" title="Preview the day">
       <PreviewIcon />
+      <span className="bar-label">Preview</span>
     </button>
   )
 }

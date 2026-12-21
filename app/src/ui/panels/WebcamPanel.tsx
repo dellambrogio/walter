@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { webcamImage } from '../../data_providers/meteoswiss/api'
+import { ModeBar } from '../modes/ModeBar'
 import type { Webcam } from '../../layers/webcams'
 
 type Props = { webcam: Webcam; onClose: () => void }
@@ -40,34 +41,39 @@ export function WebcamPanel({ webcam, onClose }: Props) {
       ? `https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${id}`
       : page
   return (
-    <aside className="panel webcam-panel" aria-live="polite">
-      <button className="close" onClick={onClose} aria-label="Close webcam">
-        ×
-      </button>
-      <h2>{name}</h2>
-      <p className="muted">
-        {source === 'meteoswiss'
-          ? `MeteoSwiss weather camera${height_m != null ? `, ${height_m} m` : ''} · new panorama every 10 minutes`
-          : cam
-            ? `Webcam of ${site} · its latest panorama`
-            : `Webcam of ${site} · its latest image`}
-      </p>
-      <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded}>
-        {failed ? (
-          <p className="err">The image could not be loaded.</p>
-        ) : (
-          <img
-            key={src}
-            src={src}
-            alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
-            referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
-          />
-        )}
-        {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
-      </div>
-      <p className="webcam-links">
+    <>
+      <aside className="panel webcam-panel" aria-live="polite">
+        <button className="close" onClick={onClose} aria-label="Close webcam">
+          ×
+        </button>
+        <h2>{name}</h2>
+        <p className="muted">
+          {source === 'meteoswiss'
+            ? `MeteoSwiss weather camera${height_m != null ? `, ${height_m} m` : ''} · new panorama every 10 minutes`
+            : cam
+              ? `Webcam of ${site} · its latest panorama`
+              : `Webcam of ${site} · its latest image`}
+        </p>
+        <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded}>
+          {failed ? (
+            <p className="err">The image could not be loaded.</p>
+          ) : (
+            <img
+              key={src}
+              src={src}
+              alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
+              referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
+              onLoad={() => setLoaded(true)}
+              onError={() => setFailed(true)}
+            />
+          )}
+          {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
+        </div>
+        <p className="muted webcam-credit">
+          {source === 'meteoswiss' ? '© MeteoSwiss, images by Roundshot' : `© ${site}${cam ? ', images by Roundshot' : ''}`}
+        </p>
+      </aside>
+      <ModeBar mode="navigation" label="Webcam actions">
         <a href={src} target="_blank" rel="noopener noreferrer">
           Full size ↗
         </a>
@@ -76,10 +82,7 @@ export function WebcamPanel({ webcam, onClose }: Props) {
             {source === 'meteoswiss' ? 'About this camera ↗' : 'Webcam page ↗'}
           </a>
         )}
-      </p>
-      <p className="muted webcam-credit">
-        {source === 'meteoswiss' ? '© MeteoSwiss, images by Roundshot' : `© ${site}${cam ? ', images by Roundshot' : ''}`}
-      </p>
-    </aside>
+      </ModeBar>
+    </>
   )
 }

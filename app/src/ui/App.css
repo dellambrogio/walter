@@ -709,11 +709,13 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 @media (pointer: coarse) { .map-controls .zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
+  body:has(.mode-navigation) .panel { max-height: calc(100% - var(--dock-h) - 32px - 50px); } /* and leaving room for its mini dock below it (42 px and the gap) */
 }
 /* Landscape phone: too short to stop above the docks. The panel takes the full height beside the navigation
    buttons, and the layer dock steps aside while it is open */
 @media (min-width: 721px) and (max-height: 500px) {
   .panel { right: calc(24px + var(--btn) + var(--safe-r)); max-height: calc(100% - 24px - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation) .panel { max-height: calc(100% - 24px - 50px - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
@@ -1104,8 +1106,6 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-exit:hover { background: var(--hover); }
 /* always one line: a text that doesn't fit is hidden (.squeezed, ui/modes/ModeBar.tsx fit), never wrapped */
 .mode-bar { flex-wrap: nowrap; white-space: nowrap; }
-/* a dock popover open (the calendar, Time): the mini dock steps aside, as it opens where the mini dock is */
-body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
 .mode-bar.measuring, .mode-bar.measuring * { flex-shrink: 0 !important; }
 .mode-bar .squeezed { display: none !important; }
 .mode-hint { flex: none; margin: 0 4px; font-size: var(--fs-sm); color: var(--fg-2); }
@@ -1123,7 +1123,8 @@ body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
   body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + 12px + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
 }
 .mode-controls .icon-button.primary { margin-left: 6px; }
-/* A stage's mini dock in Navigation (ui/route/RoutePanel.tsx): favourite, share, clone, preview; no name, no × */
+/* An open panel's mini dock in Navigation (a stage's favourite, share, clone, preview; a webcam's or a place's links):
+   below its panel (placed by script), on a phone under its sheet; no name, no × */
 .mode-navigation { padding: 4px; }
 .mode-navigation .mode-controls { justify-content: center; position: relative; }
 @media (max-width: 720px) {
@@ -1135,6 +1136,16 @@ body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
 .mode-controls > button:not(.icon-button):not(.star):hover:not(:disabled) { background: var(--hover); }
 .mode-controls > button:disabled { opacity: 0.4; cursor: default; }
 .mode-controls > .copy-err { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); font-size: var(--fs-sm); white-space: nowrap; } /* above the bar */
+@media (min-width: 721px) { .mode-navigation .mode-controls > .copy-err { bottom: auto; top: calc(100% + 10px); } } /* below it: its panel is above */
+/* as wide as its panel, its buttons sharing the width, each with a text beside its icon when all of them fit */
+.mode-bar.mode-navigation .mode-controls :is(button, a) { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 5px; width: auto; min-width: 34px; height: 34px; box-sizing: border-box; padding: 0 5px; border: none; border-radius: 8px; font-size: var(--fs-sm); color: var(--fg); text-decoration: none; background: none; }
+.mode-bar.mode-navigation .mode-controls :is(button, a):hover:not(:disabled) { background: var(--hover); }
+.mode-bar.mode-navigation .mode-controls button.danger { color: var(--err); }
+.mode-bar.mode-navigation .mode-controls svg { flex: none; }
+.mode-bar.mode-navigation :is(.my-hikes-tools, .my-hikes-tools > span) { display: contents; }
+.panel-bar .bar-label { display: none; } /* the same buttons in a panel's toolbar: icons only */
+@media (min-width: 721px) { body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: hidden; } } /* the view covers the hike's panel, whose mini dock is now under the view */
+@media (max-width: 720px) { .mode-bar.mode-navigation { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); width: auto; } body:has(.mode-navigation) .panel:not(.sheet) { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); } } /* as wide as the sheet, a webcam's or a place's too */
 /* Preview's bar (ui/modes/preview/PreviewBar.tsx): play, speed, the clock, and the day's scrubber, its parts in
    colour (rides grey, walks pale, the hike in My Hikes' colour, lunch yellow); on a phone the scrubber on its own row */
 .mode-preview { width: min(760px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
@@ -1226,8 +1237,8 @@ body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
   .map-dock .motion { position: absolute; right: 0; bottom: calc(100% + 8px); }
   .map-dock .compass { position: absolute; right: 0; bottom: calc(100% + 16px + var(--btn)); }
   .map-controls .compass[data-north] { display: none; }
-  /* a stage or one of My Hikes open: no compass over its sheet */
-  :root:has(:is(.stage-panel, .my-hikes-panel).sheet) .map-dock :is(.compass, .motion) { display: none; }
+  /* a stage or one of My Hikes open, or any mini dock: no compass or Motion over its sheet or the mini dock's row */
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .map-dock :is(.compass, .motion) { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }
@@ -1293,8 +1304,6 @@ body:has(.dock-popover) .mode-bar.mode-navigation { display: none; }
 .panorama-view:focus-visible { box-shadow: 0 0 0 2px var(--my-hikes); }
 .panorama-map { position: absolute; inset: 0; }
 .panorama-note { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 4px 8px; border-radius: 6px; background: var(--panel); }
-.panorama-open { padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
-.panorama-open:hover { background: var(--hover); }
 .panorama-marker { position: relative; width: 120px; height: 120px; pointer-events: none; }
 .panorama-wedge { position: absolute; inset: 0; width: 100%; height: 100%; }
 .panorama-wedge path { fill: color-mix(in srgb, var(--my-hikes) 30%, transparent); stroke: var(--my-hikes); stroke-width: 1.5; }

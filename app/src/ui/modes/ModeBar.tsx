@@ -1,12 +1,16 @@
 // The mode bar (spec R3): in Edit and Preview, just above the dock, the mode's name, its controls and its exit.
-// Escape leaves the mode (R4), unless typing in a field. In Navigation it's the mini dock of what's open (a
-// stage's favourite, share, clone and preview): no name and no exit, its panel has the ×.
+// Escape leaves the mode (R4), unless typing in a field. In Navigation it's the mini dock of the open panel (a
+// stage's favourite, share, clone and preview, a place's links): no name and no exit, its panel has the ×.
 //
-// It sits above the layer dock wherever that is (measured, since the dock's height follows its icon size); on a
+// On a wide screen the mini dock hangs just below its panel, as wide, and follows its height; on a phone the
+// panel is a sheet at the bottom, so the mini dock sits under it like the other bars.
+//
+// The bar sits above the layer dock wherever that is (measured, since the dock's height follows its icon size); on a
 // phone with a bottom sheet open (a webcam, a place) the dock steps aside, so the bar takes the bottom and lifts the sheet
 // above itself (--mode-bar-h).
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { sheetLayout } from '../shared/useSheet'
 import { MODE_NAMES, type Mode } from './mode'
 
 type Props = {
@@ -22,18 +26,19 @@ const GAP = 8
 
 // The bar is always one line (Preview's player aside). Its texts go, in this order, when the bar would be wider than its room: the hint,
 // a button's note ("Link copied", class bar-note), then the mode's name; the icons stay
-const SQUEEZE = ['.mode-hint', '.bar-note', '.mode-name']
+// (the mini dock's icons have a text beside them, class bar-label: all of them or, when they don't all fit, none)
+const SQUEEZE = ['.mode-hint', '.bar-label', '.bar-note', '.mode-name']
 
 /** Hide the bar's texts, the least needed first, until it fits its room. Measured with nothing allowed to shrink
  *  (.measuring), so a text goes before Edit's tools get narrower. */
 function fit(bar: HTMLElement) {
   if (bar.classList.contains('mode-preview')) return // a player, its scrubber on a row of its own on a phone: not squeezed
-  const texts = SQUEEZE.flatMap((s) => [...bar.querySelectorAll<HTMLElement>(s)])
-  texts.forEach((t) => t.classList.remove('squeezed'))
+  const texts = SQUEEZE.map((s) => [...bar.querySelectorAll<HTMLElement>(s)]) // each kind goes whole
+  texts.flat().forEach((t) => t.classList.remove('squeezed'))
   bar.classList.add('measuring')
-  for (const t of texts) {
+  for (const kind of texts) {
     if (bar.scrollWidth <= bar.clientWidth + 1) break
-    t.classList.add('squeezed')
+    kind.forEach((t) => t.classList.add('squeezed'))
   }
   bar.classList.remove('measuring')
 }
@@ -42,6 +47,12 @@ function fit(bar: HTMLElement) {
 // one that stays instead of taking the shared --mode-bar-h / --mode-bar-top away from under it
 const placers = new Set<() => void>()
 
+/** The panel the mini dock hangs under: the Panorama's while it covers the bar's own, else the one before the bar */
+function panelOf(bar: HTMLElement): HTMLElement | null {
+  const own = bar.previousElementSibling
+  return document.querySelector<HTMLElement>('.panorama-panel') ?? (own instanceof HTMLElement && own.matches('.panel') ? own : null)
+}
+
 export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -49,7 +60,30 @@ export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Prop
     const bar = ref.current
     if (!bar) return
     const root = document.documentElement
+    const clear = () => {
+      root.style.removeProperty('--mode-bar-h')
+      root.style.removeProperty('--mode-bar-top')
+    }
+    let under: HTMLElement | null = null // the panel watched
     const place = () => {
+      const panel = mode === 'navigation' && !sheetLayout() ? panelOf(bar) : null
+      if (panel !== under) {
+        if (under) watch.unobserve(under)
+        if (panel) watch.observe(panel)
+        under = panel
+      }
+      if (panel && bar.offsetParent) {
+        const box = bar.offsetParent.getBoundingClientRect()
+        const at = panel.getBoundingClientRect()
+        bar.style.width = `${Math.round(at.width)}px`
+        bar.style.left = `${Math.round(at.left + at.width / 2 - box.left)}px`
+        bar.style.top = `${Math.round(at.bottom - box.top + GAP)}px`
+        bar.style.bottom = 'auto'
+        fit(bar)
+        clear() // nothing above the dock to stay clear of
+        return
+      }
+      bar.style.width = bar.style.left = bar.style.top = ''
       fit(bar)
       const dock = document.querySelector<HTMLElement>('.layer-dock')
       const shown = dock && dock.offsetParent !== null && getComputedStyle(dock).display !== 'none'
@@ -61,9 +95,9 @@ export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Prop
       // its top, from that bottom: the map's notes (fog, wind) and a detail sheet go above it
       root.style.setProperty('--mode-bar-top', `${Math.round(bottom - bar.getBoundingClientRect().top)}px`)
     }
+    const watch = new ResizeObserver(() => place())
     place()
     placers.add(place)
-    const watch = new ResizeObserver(place)
     watch.observe(bar)
     const dock = document.querySelector('.layer-dock')
     if (dock) watch.observe(dock)
@@ -81,12 +115,9 @@ export function ModeBar({ mode, label, exitLabel, onExit, hint, children }: Prop
       window.removeEventListener('resize', place)
       placers.delete(place)
       if (placers.size) placers.forEach((other) => other())
-      else {
-        root.style.removeProperty('--mode-bar-h')
-        root.style.removeProperty('--mode-bar-top')
-      }
+      else clear()
     }
-  }, [])
+  }, [mode])
 
   useEffect(() => {
     if (!onExit) return

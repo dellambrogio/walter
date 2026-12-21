@@ -64,7 +64,8 @@ page.
 
 **Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), dots say "Webcam · <its site>"; their tooltip
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
-<its site> · its latest image" (or panorama), the image, **Full size ↗**, **Webcam page ↗** and "© <its site>".
+<its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
+**Full size ↗** and **Webcam page ↗**.
 A camera without a picture is a white dot with a green camera and a ↗, and opens its own page in a new tab, no
 panel. The legend's Symbols list both: "Webcam, embedded" (green dot) and "Webcam, external" (white dot, ↗).
 

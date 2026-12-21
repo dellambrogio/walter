@@ -62,7 +62,7 @@ starts with nothing to undo.
 1. Draw a hike with a name, click **Save to My Hikes** in the mode bar.
 
 **Expected:** "Saving…" briefly, then the mode bar goes and the panel shows the hike to look at (eyebrow
-**My Hikes**; the pencil and Delete in the mini dock above the layer dock); **Show my hikes** gets switched on; the hike is on the map and
+**My Hikes**; the pencil and Delete in the mini dock below its panel); **Show my hikes** gets switched on; the hike is on the map and
 in the results list. Save is disabled with fewer than two points or no name ("Give it a name first").
 
 ### MH-08 Stops, weather and plan of a hike
@@ -165,7 +165,7 @@ again", instead of waiting.
 3. Tap **Add to calendar**, right of the Plan's title, once the Plan shows a day.
 
 **Expected:** looking at a saved hike, the panel's toolbar is a thin strip with just its ×, and the hike's actions
-(the pencil, Preview, export GPX, share, delete) are in the mini dock above the layer dock (on a phone too, the
+(the pencil, Preview, export GPX, share, delete) are in the mini dock below its panel (on a phone too, the
 details a bottom sheet above it, PH-05). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
 as the panel scrolls. While
 drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone too), not in

@@ -20,8 +20,8 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   phone dragging the results' sheet down; Detail its panel's ×, Edit and Preview the mode bar's
   × and **Escape** (unless typing in a field). Leaving Edit with unsaved changes asks first.
 - **The mode bar says where you are.** Edit and Preview show the mode's name, its controls and its exit in the bar just
-  above the dock; Detail shows the opened hike's mini dock there (favourite, share, clone, Preview), with no name and
-  no exit (its panel has the ×); Navigation and Search show nothing there.
+  above the dock; an open panel's mini dock (a hike's favourite, share, clone, Preview) is just below the panel
+  instead, with no name and no exit (the panel has the ×); Navigation and Search show nothing above the dock.
 - **Each mode allows only what fits** (`allows`):
   - Navigation: map clicks open what's under them; Draw, the Panorama and Preview can start.
   - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it

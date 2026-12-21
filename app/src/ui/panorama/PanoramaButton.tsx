@@ -2,7 +2,7 @@
 // the view from there opens; pressed again, it closes.
 
 /** A window onto mountains, in the line and colour of the mini dock's other icons */
-const PanoramaIcon = () => (
+export const PanoramaIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="3" y="3" width="18" height="18" rx="3" />
     <path d="M4 19l5-6.5 3.5 4 2.5-2.5 5 5" />
@@ -15,6 +15,7 @@ export function PanoramaButton({ open, onPanorama }: { open: boolean; onPanorama
   return (
     <button type="button" className="icon-button" onClick={onPanorama} aria-pressed={open} aria-label={label} title={open ? 'Close panorama' : 'Panorama'}>
       <PanoramaIcon />
+      <span className="bar-label">Panorama</span>
     </button>
   )
 }

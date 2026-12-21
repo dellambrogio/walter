@@ -4,7 +4,7 @@ A panel onto the view from a point (an open stage's, trail's or saved hike's min
 there, at eye level, drawn by a map of its own: the aerial photos alone on the 3D terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
 
 ### PA-01 Opening and picking
-1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`); look at its mini dock above the dock.
+1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`); look at its mini dock below its panel.
 2. **Panorama** in the mini dock. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
 
 **Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the stage's mini dock, after Preview
@@ -48,7 +48,7 @@ unchanged), and a click on the map opens what's under it again. No errors in the
 Needs: Places → Viewpoints on.
 1. Click a viewpoint on the map (e.g. one above Lake Thun).
 
-**Expected:** its panel has **See the view from here**; pressing it closes the place's panel and opens the panorama at
+**Expected:** the mini dock below its panel has **See the view from here**; pressing it closes the place's panel and opens the panorama at
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools

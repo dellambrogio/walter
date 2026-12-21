@@ -77,18 +77,18 @@ export function MyHikesPanel(p: Props) {
       {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
       {!editing && (
         <span>
-          <IconButton label="Edit: move, add or remove its points on the map" onClick={p.onEdit} icon={<EditIcon />} />
+          <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
           {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
           {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
         </span>
       )}
       <span>
-        <IconButton label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+        <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
         <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
       </span>
       {saved && !editing && (
         <span>
-          <IconButton label="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
+          <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
         </span>
       )}
     </>
@@ -224,17 +224,19 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
     }
   }
   return (
-    <IconButton label={copied ? 'Link copied' : isPhone() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
+    <IconButton text={copied ? 'Copied' : 'Share'} label={copied ? 'Link copied' : isPhone() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
   )
 }
 
-type IconButtonProps = { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string }
+type IconButtonProps = { label: string; text?: string; // beside the icon in the mini dock, when there's room
+  icon: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string }
 
-/** A button that's only an icon: its label is the tooltip and what screen readers say */
-export function IconButton({ label, icon, onClick, disabled, className }: IconButtonProps) {
+/** A button that's only an icon (but for the mini dock's text): its label is the tooltip and what screen readers say */
+export function IconButton({ label, text, icon, onClick, disabled, className }: IconButtonProps) {
   return (
     <button className={`icon-button${className ? ` ${className}` : ''}`} onClick={onClick} disabled={disabled} title={label} aria-label={label}>
       {icon}
+      {text && <span className="bar-label">{text}</span>}
     </button>
   )
 }

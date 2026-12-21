@@ -8,6 +8,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Zoom within bounds:** the map no longer zooms out past Switzerland and its neighbours, where there is nothing of
   Walter's to see, nor in past a single house or a path's turns, where the map only gets blurry.
+- **A hike's buttons under its panel:** Favourite, Share, Preview and Panorama moved from above the dock to a bar right
+  under the hike's details, as wide as the panel and with their names beside the icons where there's room. Webcams and
+  places have one too, with their links and a viewpoint's **See the view from here**.
 
 ## 0.8.1 (20 Dec 2026)
 

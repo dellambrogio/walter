@@ -20,7 +20,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 ## Where it is
 
-- **On a wide screen, top right**, 360 px wide, as tall as its content, stopping above the dock; in landscape on a
+- **On a wide screen, top right**, 360 px wide, as tall as its content, stopping above the dock with room for its mini dock; in landscape on a
   phone the full height, the dock stepping aside.
 - **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre) opens as a **peek**, its
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
@@ -35,7 +35,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the × stays in the toolbar at the top while
   the rest scrolls.
 - **Its actions are in the mini dock**, not in the panel: a stage's favourite, Share, Clone to My Hikes, Preview and
-  Panorama sit in the mode bar above the dock (Navigation only); the panel's toolbar has just the ×.
+  Panorama, a webcam's or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
+  [mode-bar.md](mode-bar.md)); the panel's toolbar has just the ×.
 - **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the
   stops, the profile, the weather, the day there. A new kind of hike gets them too.
 - **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail

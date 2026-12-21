@@ -1,17 +1,27 @@
 # The mode bar
 
-Where the visitor is and what they can do there: a bar just above the [dock](dock.md). The code is in
+Where the visitor is and what they can do there: Edit's and Preview's bar just
+above the [dock](dock.md), and the open panel's **mini dock** just below its [panel](panel.md). The code is in
 `app/src/ui/modes/` (`ModeBar.tsx`: the bar; `EditBar.tsx`: Edit's; `preview/PreviewBar.tsx`: Preview's) and the
-stage's mini dock in `route/RoutePanel.tsx`.
+stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 ## In each mode
 
 | Mode | The bar |
 | --- | --- |
+| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full size and its page; a place's Wikipedia, Website, OpenStreetMap, and a viewpoint's See the view from here |
 | **Navigation**, a hike open | the **mini dock**: favourite (the star), Share (or Copy link), Clone to My Hikes, Preview, Panorama; no name, no × (the panel has it) |
 | **Edit** | "Edit", the tools, a hint, the way out |
 | **Preview** | "Preview", the player, the way out |
 | Navigation, Search, nothing open | no bar |
+
+## The mini dock
+
+- **Just below its panel and exactly as wide**, following its height (folded, resized); on a phone under the sheet,
+  above the dock. Under the Panorama while that covers the hike's panel.
+- **A text beside each icon** (Favourite, Share, Preview…) when all of them fit; else icons only, never a mix.
+- Every panel with actions or links of its own has one; a closure (each has its own links) and a centre (no actions)
+  don't.
 
 ## Edit's bar
 
@@ -37,6 +47,7 @@ stage's mini dock in `route/RoutePanel.tsx`.
   taken it).
 - **Always one line** (Preview's scrubber aside, on a row of its own on a phone): when it doesn't fit, its texts go
   first, the hint, then a button's note ("Link copied"), then the mode's name; the icons stay.
-- **Above the dock wherever the dock is**; on a phone with a webcam's or a place's sheet open (the dock stepped
-  aside) it takes the bottom and the sheet goes above it. The mini dock steps aside while a dock popover is open.
-- A button's name is its tooltip and what a screen reader says; icons only.
+- **Edit's and Preview's above the dock wherever the dock is**; on a phone with a webcam's or a place's sheet open (the dock stepped
+  aside) it takes the bottom and the sheet goes above it. There the mini dock steps
+  aside while a dock popover is open.
+- A button's name is its tooltip and what a screen reader says; icons only, but for the mini dock's texts.

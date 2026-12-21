@@ -49,7 +49,7 @@ type Props = {
   photos: boolean // the stage's photos (off in some activities)
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
-  dock: boolean // the stage's mini dock (favourite, share, clone, preview) above the layer dock: Navigation only
+  dock: boolean // the stage's mini dock (favourite, share, clone, preview), below its panel: Navigation only
   outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
@@ -313,6 +313,7 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
   return (
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
       <FavouriteIcon on={on} />
+      <span className="bar-label">Favourite</span>
     </button>
   )
 }
@@ -335,16 +336,16 @@ export function ShareButton({ title, what = 'hike' }: { title: string; what?: st
     }
     try {
       await navigator.clipboard.writeText(url)
-      setNote('Link copied')
+      setNote('Copied')
     } catch {
       setNote('Copy failed')
     }
     window.setTimeout(() => setNote(null), 2000)
   }
   return (
-    <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={note ?? (sheet ? 'Share' : 'Copy link')}>
+    <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={(note === 'Copied' ? 'Link copied' : note) ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
-      {note && <span className="bar-note">{note}</span>}
+      <span className={note ? 'bar-note' : 'bar-label'}>{note ?? 'Share'}</span>
     </button>
   )
 }
@@ -364,6 +365,7 @@ function CloneButton({ onCopy }: { onCopy: () => Promise<void> }) {
     <>
       <button className="clone" onClick={copy} disabled={busy} aria-label={busy ? 'Cloning…' : 'Clone to My Hikes'} title="Clone to My Hikes: a copy of this stage to change as you like">
         <CloneIcon />
+        <span className="bar-label">Clone</span>
       </button>
       {failed && <p className="err copy-err">Not copied. {failed}.</p>}
     </>
