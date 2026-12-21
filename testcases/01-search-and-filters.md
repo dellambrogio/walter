@@ -93,8 +93,6 @@ chip is in the ski trails' and sledge runs' list.
 result is marked selected.
 
 ### SF-11 My Hikes in the results
-Off for now, with My Hikes (05): skip.
-
 **Needs:** two saved My Hikes with different names (see 05).
 1. Open the results with an empty search.
 2. Type the first word of one hike's name.

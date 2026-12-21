@@ -115,8 +115,7 @@ function App() {
   // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
   const [lightTime, setLightTime] = useState<number | null>(null)
   const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
-  const [hikesList, setHikesList] = useState(false) // the My Hikes list (the dock's My Hikes), under any panel opened from or over it
-  const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers or Legend), one at a time; none at first
+  const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers, Legend or My Hikes), one at a time; none at first
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
@@ -805,16 +804,6 @@ function App() {
     setSelected(null)
     openDraft({ id: null, name: null, waypoints: [] }, null, true)
   }
-  // The dock's My Hikes: the list of your hikes in the panel's place (what was there closes); a click on it again, or
-  // while one of its hikes is open, closes it all (asking first about an unsaved hike)
-  const openHikesList = () => {
-    selectFromMap(null)
-    setHikesList(true)
-  }
-  const closeMyHikes = () => {
-    if (!leaveDraft()) return
-    setHikesList(false)
-  }
   const openMyHike = (id: number) => {
     if (!leaveDraft()) return
     fetchMyHike(id)
@@ -1161,6 +1150,16 @@ function App() {
             onClose={() => setDrawer(null)}
           />
         )}
+        myHikes={canMyHikes && (
+          <MyHikesList
+            hikes={myHikes ? myHikes.features.map((f) => f.properties) : null}
+            onOpen={openMyHike}
+            onNew={canDraw && allowed.draw ? newDraft : undefined}
+            onSettings={() => setSettingsOpen(true)}
+            shown={myHikesShown}
+            onShown={(on) => changeLayers({ ...layers, overlays: on ? [...layers.overlays, 'my-hikes'] : layers.overlays.filter((o) => o !== 'my-hikes') })}
+          />
+        )}
       />
       <ActivitySwitch activities={activities} activity={activity} onActivity={(m) => changeActivity(m)} onEdit={() => setActivitiesOpen(true)} />
       {listsTrails ? (
@@ -1232,6 +1231,7 @@ function App() {
           onWxDay={pickWxDay}
           onConnections={setPlanStops}
           onTrack={setTripTrack}
+          onStop={focusStop}
           onName={(name) => setDraft((d) => d && { ...d, name })}
           onSave={saveDraft}
           onEdit={() => setEditing(true)}
@@ -1320,11 +1320,6 @@ function App() {
         />
       )}
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
-      {hikesList && canMyHikes && !draft && !selected && !trailId && !webcam && !place && !closure && !centreId && !panorama.active && (
-        <MyHikesList hikes={myHikes ? myHikes.features.map((f) => f.properties) : null} onOpen={openMyHike}
-          onNew={canDraw && allowed.draw ? newDraft : undefined} onSettings={() => setSettingsOpen(true)} onClose={() => setHikesList(false)}
-          shown={myHikesShown} onShown={(on) => changeLayers({ ...layers, overlays: on ? [...layers.overlays, 'my-hikes'] : layers.overlays.filter((o) => o !== 'my-hikes') })} />
-      )}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
@@ -1360,9 +1355,6 @@ function App() {
         onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
         shadow={shadow}
         onShadow={changeShadow}
-        myHikesOn={hikesList || !!draft}
-        myHikesShown={myHikesShown}
-        onMyHikes={canMyHikes ? () => (hikesList || draft ? closeMyHikes() : openHikesList()) : undefined}
       />
       <div className="map-dock" ref={dockRef}>
         <MapControls

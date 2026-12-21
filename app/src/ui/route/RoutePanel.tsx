@@ -272,22 +272,30 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
   }, [stage.id, onStops])
   if (stops === 'failed') return null
   const loop = stage.from_name === stage.to_name && stops?.start?.id === stops?.end?.id
-  const ends: { label: string; stop: Stop | null | undefined; trail: LonLat }[] = loop
-    ? [{ label: 'Start and end', stop: stops?.start, trail: stage.start }]
+  const found = (stop?: Stop | null) => (stops ? (stop ?? null) : undefined)
+  const ends: StopEnd[] = loop
+    ? [{ label: 'Start and end', stop: found(stops?.start), trail: stage.start }]
     : [
-        { label: 'Start', stop: stops?.start, trail: stage.start },
-        { label: 'End', stop: stops?.end, trail: stage.end },
+        { label: 'Start', stop: found(stops?.start), trail: stage.start },
+        { label: 'End', stop: found(stops?.end), trail: stage.end },
       ]
+  return <StopRows ends={ends} what="stage" onStop={onStop} />
+}
+
+type StopEnd = { label: string; stop: Stop | null | undefined; trail: LonLat } // stop undefined: still looking; null: none near
+
+/** The stops at a hike's ends, a button each (a stage's, one of My Hikes') */
+export function StopRows({ ends, what, onStop }: { ends: StopEnd[]; what: string; onStop: (stop: LonLat, trailEnd: LonLat) => void }) {
   return (
     <div className="stop-buttons" role="group" aria-label="Public transport stops">
       {ends.map(({ label, stop, trail }) =>
-        stops === null ? (
+        stop === undefined ? (
           <span key={label} className="stop-button muted">
             {label}: looking for the stop…
           </span>
         ) : stop?.lon != null && stop.lat != null ? (
           <button key={label} type="button" className="stop-button" onClick={() => onStop([stop.lon!, stop.lat!], trail)}
-            title={`Show ${stop.name} and the ${label.toLowerCase()} of the stage on the map`}>
+            title={`Show ${stop.name} and the ${label.toLowerCase()} of the ${what} on the map`}>
             <span className="stop-button-icon" aria-hidden="true">🚏</span>
             <span>
               <span className="stop-button-end">{label}</span> {stop.name}
@@ -345,7 +353,7 @@ export function ShareButton({ title, what = 'hike' }: { title: string; what?: st
   return (
     <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={(note === 'Copied' ? 'Link copied' : note) ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
-      <span className={note ? 'bar-note' : 'bar-label'}>{note ?? 'Share'}</span>
+      <span className="bar-label">{note ?? 'Share'}</span>
     </button>
   )
 }

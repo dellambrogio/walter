@@ -1,23 +1,20 @@
 # 05 My Hikes
 
-Off for now (`FEATURES.myHikes` and `FEATURES.drawHike` false: no My Hikes in the dock, Layers, Settings or the
-activity editor): skip these cases until it's back.
-
 ### MH-01 Start drawing
-1. Dock → **My Hikes** → **+ New hike**.
+1. **My Hikes** (its tab on the right edge) → **+ New hike**.
 
 **Expected:** the panel opens with eyebrow **New hike**, an empty name and the hint "Click the map to add
 points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it,
 Alt+click or right-click it to remove it; drag a dot on the line to add a point there."
-The cursor over the map is a (+). In the mode bar, after the tools and on the same line: "Click the map to add
-points" (on a phone "Tap…"); with two points it goes (no "Drag a dot…" tip in the bar).
+The cursor over the map is a (+). The mode bar is just below the panel and as wide (on a phone under the sheet, above the dock): Undo, Redo, Reverse,
+Loop, Clear and Save, each with its text under its icon; no "Edit", no hint and no ×.
 
 ### MH-02 Add points, line along the trails
 1. Click the map at two places on hiking trails a few km apart.
 2. Click a third place.
 
 **Expected:** the start has a green ▶, the end a chequered flag; the line follows the trails and the points
-snap onto the nearest point of a trail (not a junction further along it); the hint goes; Length, Time, On streets ("none" on the trails alone), Ascent, Descent, the elevation profile and the DIN
+snap onto the nearest point of a trail (not a junction further along it); the hint goes; Length, Time, Ascent, Descent, the elevation profile and the DIN
 33466 note appear; the stats and the line dim while the line is routed again.
 
 ### MH-03 Automatic name
@@ -47,7 +44,7 @@ remove it or add one; the map doesn't pan while dragging a point. The click besi
 added); Remove point removes it. On a phone the tap opens the same menu and removes nothing by itself.
 
 ### MH-06 Undo, Redo, Reverse, Clear
-1. With 3+ points, move a middle point, then click **Undo** in the mode bar (**Edit**, above the dock), then **Redo**.
+1. With 3+ points, move a middle point, then click **Undo** in the mode bar (below the panel), then **Redo**.
 2. Click **Reverse**, then **Clear all points**, then **Undo** twice.
 3. Ctrl+Z, Ctrl+Shift+Z (⌘ on a Mac) with the focus on the map; then in the name field.
 
@@ -68,8 +65,8 @@ in the results list. Save is disabled with fewer than two points or no name ("Gi
 ### MH-08 Stops, weather and plan of a hike
 1. Open a saved hike with and without a start station.
 
-**Expected:** without one, the "Choose start station" hint; with one, **Stops** with the start and end stops,
-distance and walk (`· 350 m, 5 min walk`, or "no stop within 1.5 km"), the walks to them drawn on the map, the
+**Expected:** without one, the "Choose start station" hint; with one, the start and end stops as a stage's buttons
+(`Start Wengen · 5 min walk`, or "no stop within 1.5 km"), a click showing the stop on the map, the walks to them drawn on the map, the
 weather and the same Connections and Plan as a stage (02), for the hiking day.
 
 ### MH-09 Open a saved hike
@@ -91,19 +88,19 @@ results list and on the map).
 2. Move a point.
 3. Press **Done** in the mode bar.
 
-**Expected:** the mode bar (**Edit**) shows while editing; eyebrow **My Hikes · editing**, then **· unsaved changes** after the move; Done's tooltip reads
+**Expected:** the mode bar shows while editing; eyebrow **My Hikes · editing**, then **· unsaved changes** after the move; Done's tooltip reads
 "Done: save the changes"; Done saves and goes back to looking at it. Done without changes just stops editing.
 
 ### MH-12 Edit, Cancel
 1. Edit a saved hike, move and add points, rename it.
-2. Press the mode bar's **×** (Cancel: back to it as saved). Repeat with **Escape**.
+2. Press **Escape** (back to it as saved).
 
 **Expected:** points, line and name are as saved; the mode bar goes and the panel is back to looking at it.
 
 ### MH-13 Leaving unsaved work asks first
 1. Draw two points of a new hike, then click a result in the list.
 2. Click Cancel in the dialog; then repeat and click OK.
-3. Same with the panel's **×**, the mode bar's **×** (Stop drawing), **Escape**, and **My Hikes** in the dock (it closes the list too).
+3. Same with the panel's **×** and **Escape**.
 
 **Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
 closes without asking.
@@ -158,18 +155,20 @@ by hand.
 **Expected:** "Walter is open in another tab with an older version: reload or close that tab, then try
 again", instead of waiting.
 
-### MH-22 The toolbar
+### MH-22 The panel looks like a stage's
 **Needs:** a start station (e.g. Zürich HB).
 1. Open a hike (e.g. `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg`) and scroll the panel down.
 2. Save it, then look at it; press the pencil to edit it.
 3. Tap **Add to calendar**, right of the Plan's title, once the Plan shows a day.
 
-**Expected:** looking at a saved hike, the panel's toolbar is a thin strip with just its ×, and the hike's actions
+**Expected:** looking at a saved hike, the panel has a stage's look (02): the grip and × at its top, the name as
+the title (its box only under the mouse, while typing or empty), four facts in a row, the stops as buttons, Elevation
+and the rest as folding sections; a click on the grip folds it to its card on a wide screen too. The hike's actions
 (the pencil, Preview, export GPX, share, delete) are in the mini dock below its panel (on a phone too, the
-details a bottom sheet above it, PH-05). While drawing, the toolbar has export GPX, share and ×. Either way it stays at the top
-as the panel scrolls. While
-drawing, undo, reverse, clear and save / done are in the mode bar above the dock (on a phone too), not in
-the panel. No calendar in the toolbar: Add to calendar is on the Plan's title row and puts the day in the calendar chosen in
+details a bottom sheet above it, PH-05). While drawing there's no export GPX or
+share. The grip and × stay at the top as the panel scrolls. While
+drawing, undo, reverse, clear and save / done are in the mode bar below the panel (on a phone above the dock), not in
+the panel. Add to calendar is on the Plan's title row and puts the day in the calendar chosen in
 Settings, as in SP-19, named after the hike.
 
 ### MH-23 Connections load when the hike opens (regression)
@@ -178,7 +177,7 @@ Settings, as in SP-19, named after the hike.
 2. Wait for the stops.
 
 **Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and **Add to calendar**
-on the Plan's title row is no longer greyed out. It must not stay at "Looking for stops…" / "Asking the timetable…": that was
+on the Plan's title row is no longer greyed out. It must not stay at "looking for the stop…" / "Asking the timetable…": that was
 the bug when a request the panel had cancelled was handed, cancelled, to its next lookup of the same URL.
 
 ### MH-24 Start from a station in town
@@ -190,8 +189,8 @@ the bug when a request the panel had cancelled was handed, cancelled, to its nex
 **Expected:** 1: the start stays in front of the station and the line walks the streets from there to the nearest
 hiking trail, then keeps to the trails up the Gurten (about 4.7 km, not 8 km round from a junction elsewhere). 2: the
 point stays on the street it was put on, and the line goes along the streets to the trails. 3: the point stays where
-it was clicked, not moved to a junction. The Time is the walking time, also on the streets. **On streets** shows the
-part of the Length off the hiking trails (a few hundred metres to 1 km in 1), "none" once every point is on a trail.
+it was clicked, not moved to a junction. The Time is the walking time, also on the streets. The note under the facts says
+how much is on streets (a few hundred metres to 1 km in 1), nothing once every point is on a trail.
 
 ### MH-25 Close the loop
 1. Draw new hike with three points along a valley.
@@ -220,39 +219,38 @@ dashed line stays. 3: on letting go the point sits on the snap dot, the dashed l
 the line is routed again, then the line is solid and the dot gone. The same with the dot on the line (a new point).
 
 ### MH-28 The mode bar is always one line
-Regression: a text in the mode bar or the mini dock (the drawing hint, "Link copied") made it a second line.
+Regression: a text in the mode bar or the mini dock ("Link copied") made it a second line.
 **Needs:** a desktop window, then a phone or device mode at 360, 411 and 600 px.
 1. Draw a new hike (no points yet); look at Edit's bar at each width.
 2. Open a stage (e.g. `#stage=2.12`) and click its share icon; look at the mini dock while "Link copied" (or
    "Copy failed") shows.
 
-**Expected:** each bar is one line at every width, never under the compass or 2D/3D. Where there's room it shows
-"Edit" and "Click / Tap the map to add points" after the tools (600 px and wider); where there isn't, the hint goes
-first, then "Edit", the tools keeping their size (360 and 411 px: tools only, the hint still on the hike's card).
-The share note shows beside the icon on the same line, or not at all. Preview's player isn't affected (on a phone
+**Expected:** each bar is one line at every width, never under the compass or 2D/3D. Edit's has
+its six buttons with their texts under the icons at every width, none cut.
+The mini dock's buttons have their texts below the icons too; Share's says "Copied" (or "Copy failed") for 2 s, the
+bar as tall as before. Preview's player isn't affected (on a phone
 its timeline on a row of its own, as before).
 
 ### MH-29 Edit on a phone: the bottom row stays put (regression)
 Regression: on a phone, drawing lifted the activity switch and 2D/3D up beside Edit's bar, and + and − showed there.
 **Needs:** a phone, or device mode at 390 px (with touch, then without: a narrow window with a mouse).
-1. Click **My Hikes** in the dock, then **+ New hike**.
-2. Look at the bottom of the screen; leave with the mode bar's **×**.
+1. Click the **My Hikes** tab on the right edge, then **+ New hike**.
+2. Look at the bottom of the screen; leave with the panel's **×**.
 
 **Expected:** Edit's bar just above the dock; the activity switch at the bottom left and 2D/3D at the bottom right,
 beside the dock, as before drawing; no + and − buttons. After leaving, all is as it was (with a mouse, + and − back).
 
 ### MH-20 The list of My Hikes
 Needs: two saved hikes or more.
-1. Click **My Hikes** in the dock.
+1. Click the **My Hikes** tab on the right edge.
 2. Click a hike in the list; close its panel with **×**.
-3. Click **+ New hike**, draw two points, leave with the mode bar's **×** (discard).
-4. Click **Settings** in the list's last line; close Settings; click My Hikes in the dock.
+3. Click **+ New hike**, draw two points, leave with the panel's **×** (discard).
+4. Click **Settings** in the list's last line; press Escape twice.
 
-**Expected:** the list in the panel's place, titled My Hikes: **+ New hike**, a **Show my hikes on the map** switch
-(the same as the Layers drawer's Show my hikes: switching one switches the other, and the dock's My Hikes fades
-when it's off), then every hike, the newest first, each
+**Expected:** the list in a drawer on the right, titled My Hikes: **+ New hike**, a **Show my hikes on the map** switch
+(the same as the Layers drawer's Show my hikes: switching one switches the other), then every hike, the newest first, each
 with its name, km · time · ascent and the day it was last saved; with none, "No hikes yet". The hikes show on the map
 while the switch is on, and leave it when it's off, the list open or not. A hike clicked opens its own panel (as from the map or the results); closing it comes back to the
 list, as does leaving a new hike. The last line says they're kept in this browser, Settings has the export and
-import. A click on My Hikes in the dock closes the list. On a phone the list is a sheet at the bottom, over the dock.
+import. The first Escape closes Settings, the second the drawer. On a phone the drawer is most of the screen's width.
 

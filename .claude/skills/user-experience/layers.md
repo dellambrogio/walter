@@ -2,12 +2,12 @@
 
 Every layer the activity offers, each with a switch. The code is `app/src/ui/dock/LayersDrawer.tsx` (the inside),
 `dock/layerSections.ts` (its sections), `dock/tiles.tsx` (each layer's name and icon) and `map/MapDrawers.tsx` (the
-drawer it shares with the [Legend](legend.md)).
+drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 ## The drawer
 
 - On the right, the whole height of the screen, sliding in over what's there; closed, only its tab ("Layers", above
-  "Legend") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
+  "Legend" and "My Hikes") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
   itself.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
 
@@ -24,7 +24,7 @@ drawer it shares with the [Legend](legend.md)).
 ## Rules
 
 - **The drawer has every layer the activity has; the dock only the few that matter most** (the Weather folder,
-  Webcams, Shadow, My Hikes). The same switch in both stays in step: one state, two places.
+  Webcams, Shadow). The same switch in both stays in step: one state, two places.
 - **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
   Activities dialog), not the drawer's.
 - **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.

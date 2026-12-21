@@ -6,11 +6,14 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **My Hikes is back, in a drawer of its own:** a third tab on the right edge, under Layers and Legend, opens the list
+  of your hikes, with those you saved before. Draw a new one with **+ New hike** (its tools are right under the panel), open one to see its details, laid out like a route's, or hide
+  them all on the map. Clone to My Hikes, and exporting and importing them in Settings, are back too.
 - **Zoom within bounds:** the map no longer zooms out past Switzerland and its neighbours, where there is nothing of
   Walter's to see, nor in past a single house or a path's turns, where the map only gets blurry.
 - **A hike's buttons under its panel:** Favourite, Share, Preview and Panorama moved from above the dock to a bar right
-  under the hike's details, as wide as the panel and with their names beside the icons where there's room. Webcams and
-  places have one too, with their links and a viewpoint's **See the view from here**.
+  under the hike's details, as wide as the panel and each button's name below its icon. Webcams and
+  places have one too, with their links and a viewpoint's **See the view**.
 
 ## 0.8.1 (20 Dec 2026)
 

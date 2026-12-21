@@ -1,8 +1,7 @@
-// My Hikes, the list (the dock's My Hikes tool): every saved hike, the newest first, a click opens it (its own panel,
-// MyHikesPanel); New hike starts drawing one. Shown while nothing else has the panel's place: a hike opened from it,
-// closed, comes back to the list. Its switch shows or hides them on the map (the Layers drawer's My Hikes).
+// The My Hikes drawer's inside (in MapDrawers, beside Layers and the Legend): every saved hike, the newest first, a
+// click opens it (its own panel, MyHikesPanel); New hike starts drawing one. A hike opened from it, closed, comes back
+// to the list. Its switch shows or hides them on the map (the Layers drawer's My Hikes).
 
-import { useEffect } from 'react'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { formatHours } from '../shared/format'
@@ -16,24 +15,13 @@ type Props = {
   onSettings: () => void // import and export are there
   shown: boolean // the hikes on the map
   onShown: (on: boolean) => void
-  onClose: () => void
 }
 
 const updated = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown, onClose }: Props) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
+export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown }: Props) {
   return (
-    <aside className="panel my-hikes-list" aria-label="My Hikes">
-      <button className="close" onClick={onClose} aria-label="Close My Hikes">
-        ×
-      </button>
-      <h2>My Hikes</h2>
+    <div className="my-hikes-list">
       {onNew && (
         <button className="my-hikes-new" onClick={onNew}>
           + New hike
@@ -72,6 +60,6 @@ export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown, 
         </button>
         .
       </p>
-    </aside>
+    </div>
   )
 }

@@ -2,7 +2,7 @@
 // dock (App.css .sheet). A detail panel opens as a peek, its summary card (name, km · time · ascent) so the map
 // shows what was picked; its head is dragged (or tapped) up to half the screen and to the full height, and down
 // again. The results open at half and go away dragged down. On a wider screen the head is hidden and the panel is
-// as before, but for a stage (.desk-sheet): there the head folds the panel to its summary card and back.
+// as before, but for a stage and a hike (.desk-sheet): there the head folds the panel to its summary card and back.
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
@@ -22,7 +22,7 @@ type Props = {
 const MOVED = 6 // px: less is a tap
 
 /** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the ×. Hidden on a wider screen, but
- *  for a stage's panel (.desk-sheet). */
+ *  for a stage's and a hike's panel (.desk-sheet). */
 export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', what }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)

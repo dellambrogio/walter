@@ -1,44 +1,51 @@
-// The map's drawers on the right: Layers and Legend, the whole height of the screen, sliding in from the right
-// edge. Closed, only their tabs show on the edge ("Layers" above "Legend", written down them); one open at a time,
-// its tabs riding on its edge, so the other is a click away. Neither opens by itself. Escape closes the open one.
+// The map's drawers on the right: Layers, Legend and My Hikes, the whole height of the screen, sliding in from the
+// right edge. Closed, only their tabs show on the edge (in that order, written down them); one open at a time, its
+// tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. Hidden
+// while a panel is open, the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-export type Drawer = 'layers' | 'legend'
+export type Drawer = 'layers' | 'legend' | 'my-hikes'
 
 type Props = {
   open: Drawer | null
   onOpen: (drawer: Drawer | null) => void
   layers: ReactNode // the Layers drawer's inside, its heading added here
   legend: (open: boolean) => ReactNode // the Legend's (MapLegend, its own heading)
+  myHikes?: ReactNode // My Hikes' list; no tab without it (an activity without My Hikes)
 }
 
-export function MapDrawers({ open, onOpen, layers, legend }: Props) {
+export function MapDrawers({ open: picked, onOpen, layers, legend, myHikes }: Props) {
+  const ref = useRef<HTMLElement>(null)
+  const open = picked === 'my-hikes' && !myHikes ? null : picked
   const [last, setLast] = useState<Drawer>('layers') // the one sliding out stays drawn while it goes
   if (open && open !== last) setLast(open)
-  const shown = open ?? last
+  const shown = open ?? (last === 'my-hikes' && !myHikes ? 'layers' : last)
   useEffect(() => {
     if (!open) return
     // Capture phase, so Escape closes the drawer and not what's behind it
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || (e.target as Element | null)?.closest?.('input, textarea, select')) return
+      // Hidden behind a panel, or under a dialog (Settings, from My Hikes): the key is theirs
+      if (!ref.current?.getClientRects().length || document.querySelector('[aria-modal="true"], dialog[open]')) return
       onOpen(null)
       e.stopImmediatePropagation()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [open, onOpen])
-  const tab = (id: Drawer, label: string, controls: string) => (
+  const tab = (id: Drawer, label: string, controls: string, name = `the ${label.toLowerCase()}`) => (
     <button type="button" className={`legend-tab${open === id ? ' current' : ''}`} aria-expanded={open === id} aria-controls={controls}
-      title={open === id ? `Hide the ${label.toLowerCase()}` : `Show the ${label.toLowerCase()}`} onClick={() => onOpen(open === id ? null : id)}>
+      title={`${open === id ? 'Hide' : 'Show'} ${name}`} onClick={() => onOpen(open === id ? null : id)}>
       {label}
     </button>
   )
   return (
-    <aside className={`map-legend${open ? ' open' : ''}`} aria-label="Map layers and legend">
+    <aside ref={ref} className={`map-legend${open ? ' open' : ''}`} aria-label={`Map layers${myHikes ? ', legend and My Hikes' : ' and legend'}`}>
       <div className="drawer-tabs">
         {tab('layers', 'Layers', 'map-layers')}
         {tab('legend', 'Legend', 'map-legend-key')}
+        {myHikes && tab('my-hikes', 'My Hikes', 'map-my-hikes', 'My Hikes')}
       </div>
       {shown === 'layers' ? (
         <div id="map-layers" className="legend-key drawer-panel" role="region" aria-label="Layers" inert={!open}>
@@ -47,6 +54,14 @@ export function MapDrawers({ open, onOpen, layers, legend }: Props) {
             <button type="button" className="close" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
           </div>
           {layers}
+        </div>
+      ) : shown === 'my-hikes' ? (
+        <div id="map-my-hikes" className="legend-key drawer-panel" role="region" aria-label="My Hikes" inert={!open}>
+          <div className="legend-head">
+            <span className="legend-title">My Hikes</span>
+            <button type="button" className="close" aria-label="Close My Hikes" onClick={() => onOpen(null)}>×</button>
+          </div>
+          {myHikes}
         </div>
       ) : legend(open === 'legend')}
     </aside>

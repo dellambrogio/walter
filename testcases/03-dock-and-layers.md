@@ -1,17 +1,16 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the activity's Weather layers), **Webcams** and **Shadow**; then the tool **My Hikes** (the list of your
-hikes), in an activity that has it (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
-activities' editor at the end of the activity switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's): the activity's
+popover with the activity's Weather layers), **Webcams** and **Shadow** (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
+activities' editor at the end of the activity switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Webcams`,
-`Shadow`, `My Hikes`); the hiking day without a day picked
-is faded, and so is a layer that's off (Weather with none of its layers on); a tool in use has a
+`Shadow`); the hiking day without a day picked
+is faded, and so is a layer that's off (Weather with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
 ### DL-02 Popovers and drawers close
@@ -91,18 +90,17 @@ providers and the credits of the layers on now. The lens only shows the results,
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the
 right edge.
 
-### DL-12 My Hikes in the dock
-Off for now, with My Hikes (05): skip. DL-32 checks it's gone.
+### DL-12 The My Hikes drawer
+1. In Hiking, click the **My Hikes** tab on the right edge (under Layers and Legend); then **Legend**; then My Hikes
+   again; then its **×**.
+2. Open it, click **+ New hike**, press Escape; press Escape again.
+3. Open **Layers**, the My Hikes section; switch **Show my hikes** off, then open My Hikes.
+4. With My Hikes open, switch to Winter hiking, then to Cycling.
 
-1. Click **My Hikes** in the dock; then click it again.
-2. Open the list again; click **+ New hike**; click My Hikes in the dock.
-3. Open **Layers**, the My Hikes section; switch **Show my hikes** off, then on, watching the dock's My Hikes.
-
-**Expected:** My Hikes opens the list of your hikes in the panel's place (what was there closes), with a dot under the
-icon; a second click closes it. While drawing it's on too, and a click on it leaves drawing (asking first about an
-unsaved hike). The My Hikes section of Layers has only **Show my hikes**; with it off the dock's My Hikes is faded (its dot still
-there while the list or a hike is open), with it on in full colour. Winter hiking has My Hikes without
-**+ New hike** (it doesn't draw); the sports have no My Hikes. Details in 05 (MH-20).
+**Expected:** My Hikes slides in like the other drawers, one open at a time. While drawing the drawers step aside;
+the first Escape leaves drawing and the list is back, the second closes the drawer. The My Hikes section of Layers has
+only **Show my hikes**, the same switch as the list's. Winter hiking has My Hikes without **+ New hike** (it doesn't
+draw); Cycling has no My Hikes tab, and no drawer open. No My Hikes in the dock. Details in 05 (MH-20).
 
 ### DL-13 Edit activities from the activity switch
 1. Open the activity switch (bottom left); click **Edit activities…** under the activities.
@@ -110,13 +108,11 @@ there while the list or a hike is open), with it on in full colour. Winter hikin
 **Expected:** the list closes and the Activities dialog opens (09); the activities are listed above it as before.
 
 ### DL-14 My Hikes in Hiking and Winter hiking (regression: custom activities)
-Off for now, with My Hikes (05): skip.
-
 1. In Hiking, open **Layers**: the My Hikes section with **Show my hikes**; switch it on, then off.
 2. Switch to Winter hiking and look at Layers again.
 
 **Expected:** the section's heading reads `My Hikes · 1` while Show my hikes is on, `My Hikes` when off; Winter
-hiking has the My Hikes section too (Show my hikes; My Hikes in the dock without New hike). The other sections as in DL-20.
+hiking has the My Hikes section too (Show my hikes; the My Hikes drawer without New hike). The other sections as in DL-20.
 
 ### DL-15 Snow depth
 Needs: winter (Nov-May), when the stations report snow; MeteoSwiss's snow files reachable; a fresh `just snow`
@@ -297,13 +293,13 @@ line, the stations a train.
 restaurant's customers only). Hovering shows "Toilets" and what's known ("Toilets, free, wheelchair accessible");
 a click opens its panel. The legend lists Toilets. Toilets is in each of those modes' Places section.
 
-### DL-28 Layers and Legend: one drawer at a time
+### DL-28 Layers, Legend and My Hikes: one drawer at a time
 1. Open the site fresh (a private window).
 2. Click the **Layers** tab on the right edge; then the **Legend** tab (riding on the open drawer's edge); then
    Legend again.
 3. Open Layers, then a stage (from the results).
 
-**Expected:** at first neither drawer is open, only their two tabs on the right edge, Layers above Legend. Layers
+**Expected:** at first no drawer is open, only their tabs on the right edge: Layers, Legend and, in Hiking and Winter hiking, My Hikes. Layers
 slides in with its sections; clicking Legend swaps it for the Legend (never both), the tab of the open one marked;
 clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open the drawers and their tabs
 step aside, as the Legend always did. On a phone the same, the drawer most of the screen's width.
@@ -343,14 +339,11 @@ flat roofs; in 3D they stand on the slopes (none floating or sunk), on every bas
 and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base map after
 Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.
 
-### DL-32 At most 5 icons in the dock, no My Hikes (while My Hikes is off)
+### DL-32 At most 5 icons in the dock
 1. In Hiking, Winter hiking, Cycling and Cross-country skiing, look at the dock.
-2. ☰ Walter → **Edit activities…**; copy Hiking and look through its folders, **Not in this activity** and **Actions**.
-3. Open **Layers** and **Settings**.
 
 **Expected:** the dock has at most 5 icons: the hiking day, Time, Weather, Webcams and Shadow (Webcams only in an
-activity that has them), never My Hikes. The editor offers no My Hikes, Draw new hike or Clone to My Hikes (the
-copy's My Hikes folder, which held only them, isn't listed); Layers has no My Hikes section, Settings no export or import of hikes.
+activity that has them), never My Hikes (a drawer on the right, DL-12).
 
 ### DL-33 The hike's day under Time
 Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).

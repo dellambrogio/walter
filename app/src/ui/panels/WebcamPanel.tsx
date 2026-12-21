@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { webcamImage } from '../../data_providers/meteoswiss/api'
+import { BarLink, CameraIcon, FullSizeIcon } from '../modes/BarLink'
 import { ModeBar } from '../modes/ModeBar'
 import type { Webcam } from '../../layers/webcams'
 
@@ -74,14 +75,8 @@ export function WebcamPanel({ webcam, onClose }: Props) {
         </p>
       </aside>
       <ModeBar mode="navigation" label="Webcam actions">
-        <a href={src} target="_blank" rel="noopener noreferrer">
-          Full size ↗
-        </a>
-        {about && (
-          <a href={about} target="_blank" rel="noopener noreferrer">
-            {source === 'meteoswiss' ? 'About this camera ↗' : 'Webcam page ↗'}
-          </a>
-        )}
+        <BarLink href={src} text="Full size" title="The image at its full size" icon={<FullSizeIcon />} />
+        {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}
       </ModeBar>
     </>
   )

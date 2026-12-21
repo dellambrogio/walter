@@ -1,14 +1,14 @@
 # The legend
 
 What the colours, lines and symbols on the map stand for, only for what's on the map now. The code is in
-`app/src/ui/map/MapLegend.tsx` (the legend) and `app/src/ui/map/MapDrawers.tsx` (the drawers it shares with Layers).
+`app/src/ui/map/MapLegend.tsx` (the legend) and `app/src/ui/map/MapDrawers.tsx` (the drawers it shares with Layers and My Hikes).
 
 ## The drawer
 
-- One of the two **drawers on the right**, Layers and Legend: the whole height of the screen, sliding in from the
-  right edge over what's there. Closed, only their tabs show on the edge, halfway down ("Layers" above "Legend",
+- One of the **drawers on the right**, Layers, Legend and [My Hikes](my-hikes.md): the whole height of the screen, sliding in from the
+  right edge over what's there. Closed, only their tabs show on the edge, halfway down ("Layers", "Legend", "My Hikes",
   written down them).
-- **One open at a time**; its tabs ride on its edge, so the other is a click away. A tab, the drawer's **×** or
+- **One open at a time**; its tabs ride on its edge, so the others are a click away. A tab, the drawer's **×** or
   Escape (not while typing in a field) closes it.
 - It **opens only when the visitor opens it**, never by itself (a day without a forecast says so inside it).
 - **Only over the bare map**: hidden while a panel is open (a hike, a trail, a centre, a webcam…).

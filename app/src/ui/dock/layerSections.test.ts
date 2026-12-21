@@ -11,7 +11,7 @@ describe('layerSections', () => {
     expect(sections[0]).toMatchObject({ id: 'base', base: true, relief: true, rows: [] })
   })
 
-  it('leaves Draw out (a dock icon) and keeps the My Hikes layer', () => {
+  it('leaves Draw out (it is in the My Hikes drawer) and keeps the My Hikes layer', () => {
     const mine = layerSections(summer).find((s) => s.id === 'mine')!
     expect(mine.rows).toEqual(['my-hikes'])
     expect(layerSections(summer).flatMap((s) => s.rows)).not.toContain('draw')

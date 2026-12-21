@@ -142,7 +142,7 @@ version; a second reload changes nothing.
 ### MO-18 No hike filters where no hikes are listed (regression)
 1. Switch to Cycling; open the results (the lens at the end of the search box).
 2. Switch back to Hiking.
-3. Make a custom activity with no hike levels but My Hikes on (skip while My Hikes is off, 05).
+3. Make a custom activity with no hike levels but My Hikes on.
 
 **Expected:** in Cycling (and the other sports) no filter chips under the search; the list says the activity lists no
 hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as left. The custom activity keeps the chips

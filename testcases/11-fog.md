@@ -72,12 +72,10 @@ mountains; a clearing in the clouds is a soft, round gap. No square holes, squar
 squares anywhere, also when the map turns.
 
 ### FG-08 The legend clear of the mode bar
-While My Hikes is off (05): skip step 2's New hike (the stage's mini dock and Preview's bar still apply).
-
 Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
 Preview's bar covered it.
 1. Turn **Fog** and **Wind** on (the legend has both rows). Open a stage (e.g. `#stage=1.05`).
-2. Close it; Dock → **My Hikes** → **+ New hike**.
+2. Close it; **My Hikes** (its tab on the right edge) → **+ New hike**.
 3. On a computer and on a phone (a phone with the panel folded down).
 
 **Expected:** with the stage open the legend is gone (handle and drawer); in Edit's bar's drawing, with no panel

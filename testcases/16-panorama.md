@@ -48,12 +48,10 @@ unchanged), and a click on the map opens what's under it again. No errors in the
 Needs: Places → Viewpoints on.
 1. Click a viewpoint on the map (e.g. one above Lake Thun).
 
-**Expected:** the mini dock below its panel has **See the view from here**; pressing it closes the place's panel and opens the panorama at
+**Expected:** the mini dock below its panel has **See the view**; pressing it closes the place's panel and opens the panorama at
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-While My Hikes is off (05): skip step 1 and the drawing's part.
-
 1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 

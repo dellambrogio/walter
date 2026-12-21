@@ -1,8 +1,8 @@
 # 15 Modes
 
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
-**Preview** (a route's day played along in 3D). Edit and Preview show a mode bar above the dock with the mode's name,
-its buttons and × to leave. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
+**Preview** (a route's day played along in 3D). Edit shows its tools in a mode bar below the panel; Preview its
+name, its buttons and × to leave in one above the dock. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
 stage's star, share, clone, Preview and Panorama; a trail's share, Preview and Panorama; a hike's pencil, Preview, Panorama, export, share and delete), no
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
@@ -11,21 +11,19 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 2. Open a stage (e.g. `#stage=1.05`), then close it. Open it again and press **Escape**.
 3. On a phone, open the stage again.
 
-**Expected:** no bar for the webcam. With the stage open, a bar above the dock: star, share, clone,
-Preview, Panorama (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+**Expected:** the webcam's bar, below its panel, has Full size ↗ and its page, icons with their text below. With the stage open, a bar just below its panel, as wide: Favourite, Share, Clone,
+Preview, Panorama, each an icon with its text below (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
 ### MD-02 Edit's bar
-Off for now, with My Hikes (05): skip.
-
-1. Dock → **My Hikes** → **+ New hike**. Click three points.
+1. **My Hikes** (its tab on the right edge) → **+ New hike**. Click three points.
 2. Look at the dock and the bar.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
 
-**Expected:** a bar above the dock: **Edit**, Undo, Reverse, Clear, Save (purple), ×. The My Hikes panel has no
+**Expected:** a bar just below the panel, as wide (on a phone above the dock): Undo, Redo, Reverse, Loop, Clear, Save (purple), each with its text, no name and no ×. The My Hikes panel has no
 drawing buttons of its own, and no Panorama anywhere while drawing. Escape leaves Edit (asking
-first, as × would); the bar goes.
+first, as the panel's × would); the bar goes.
 
 ### MD-03 Preview a stage
 **Needs:** a start station (e.g. Zürich HB).
@@ -63,8 +61,6 @@ previewing they're gone (only the preview's marker or vehicle moves), Settings s
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike
-While My Hikes is off (05): skip step 2 and the hike's part.
-
 1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press its Preview button in the mini dock (share and Preview there, the
    panel's toolbar just its ×).
 2. Open a saved hike in My Hikes (not editing) and press its Preview button next to the pencil, in the mini dock.

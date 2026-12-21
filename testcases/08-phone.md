@@ -82,13 +82,12 @@ switch and 3D are 44 px round, in the dock's row (with a stage open too: the min
 **Expected:** the phone's share sheet opens; closing it does nothing else.
 
 ### PH-09 Draw a hike by touch
-1. Dock → **My Hikes** → **+ New hike**.
+1. **My Hikes** (its tab on the right edge) → **+ New hike**.
 2. Tap the map twice.
 3. Drag a point with a finger.
 4. Tap a point, then **Remove point** in its menu.
 
-**Expected:** Edit's bar above the dock, as wide as its tools, between the activity switch and the compass and 3D
-(no overlap at 360 px), the hike's summary card above it ("Tap the map to add points"); opened, the hint says "Tap the map to add points … tap
+**Expected:** Edit's bar above the dock, as wide as the hike's card, each tool with its text (none cut at 360 px), the hike's summary card above it ("Tap the map to add points"); opened, the hint says "Tap the map to add points … tap
 it to remove it (Remove in its menu)."; the point follows the finger and the map doesn't pan under it; a tap on a
 point opens its small menu (its name, **Remove point**), not removing it at once, and Remove point removes it;
 working on the map puts the keyboard away.

@@ -1,7 +1,7 @@
 # Modes
 
 Walter is always in one mode, which says what the visitor is doing and so what the screen offers them. The code is
-in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`: the [bar above the dock](mode-bar.md)).
+in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`: the [mode bar](mode-bar.md)).
 
 | Mode | When | What it's for |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
 - **One mode at a time.** Preview wins over Edit (`modeOf`); a new mode starts only after the one before has ended
   (finished, saved or left), never on top of it.
 - **Navigation is home.** Every other mode has a way back to it: Search the search bar's ‹ (Hide results), or on a
-  phone dragging the results' sheet down; Detail its panel's ×, Edit and Preview the mode bar's
-  × and **Escape** (unless typing in a field). Leaving Edit with unsaved changes asks first.
-- **The mode bar says where you are.** Edit and Preview show the mode's name, its controls and its exit in the bar just
-  above the dock; an open panel's mini dock (a hike's favourite, share, clone, Preview) is just below the panel
-  instead, with no name and no exit (the panel has the ×); Navigation and Search show nothing above the dock.
+  phone dragging the results' sheet down; Detail and Edit their panel's ×, Preview the mode bar's
+  ×, and for Edit and Preview **Escape** (unless typing in a field). Leaving Edit with unsaved changes asks first.
+- **The mode bar says where you are.** Preview shows its name, its controls and its exit in a bar just
+  above the dock; Edit its tools in one just below the hike's panel, which says it's editing; an open panel's mini dock (a hike's favourite, share, clone, Preview) is just below the panel
+  too, with no name and no exit (the panel has the ×); Navigation and Search show nothing above the dock.
 - **Each mode allows only what fits** (`allows`):
   - Navigation: map clicks open what's under them; Draw, the Panorama and Preview can start.
   - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it
@@ -57,6 +57,6 @@ These change the screen but leave the mode as it is:
 - **Show whole route**: Detail, the stage's whole route drawn.
 - **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Motion**: things moving in
   whatever mode it is; the map stays usable, a tap on Time pauses.
-- **The drawers** ([Layers](layers.md), [Legend](legend.md)): beside the map, in any mode.
+- **The drawers** ([Layers](layers.md), [Legend](legend.md), [My Hikes](my-hikes.md)): beside the map, in any mode.
 - **The dialogs** (Welcome, Settings, Activities, About): modal over everything, closed with × or Escape, back to
   the mode they opened over.

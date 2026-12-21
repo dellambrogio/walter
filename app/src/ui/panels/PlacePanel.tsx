@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PlacePick } from '../../data_providers/openstreetmap/api'
 import { fetchPlacePhotos, type Photo } from '../../data_providers/wikimedia/api'
+import { BarLink, BookIcon, GlobeIcon, MapIcon } from '../modes/BarLink'
 import { ModeBar } from '../modes/ModeBar'
 import { PanoramaIcon } from '../panorama/PanoramaButton'
 import { PLACES, placeKind } from '../../layers/places'
@@ -71,22 +72,12 @@ export function PlacePanel({ pick, onClose, onPanorama }: Props) {
         {onPanorama && kind === 'viewpoints' && (
           <button type="button" onClick={onPanorama} aria-label="See the view from here" title="See the view from here">
             <PanoramaIcon />
-            <span className="bar-label">See the view from here</span>
+            <span className="bar-label">See the view</span>
           </button>
         )}
-        {place.wikipedia && (
-          <a href={place.wikipedia} target="_blank" rel="noopener noreferrer">
-            Wikipedia ↗
-          </a>
-        )}
-        {place.url && (
-          <a href={place.url} target="_blank" rel="noopener noreferrer">
-            Website ↗
-          </a>
-        )}
-        <a href={osm} target="_blank" rel="noopener noreferrer">
-          OpenStreetMap ↗
-        </a>
+        {place.wikipedia && <BarLink href={place.wikipedia} text="Wikipedia" title="Its Wikipedia article" icon={<BookIcon />} />}
+        {place.url && <BarLink href={place.url} text="Website" title="Its website" icon={<GlobeIcon />} />}
+        <BarLink href={osm} text="OpenStreetMap" title="On OpenStreetMap" icon={<MapIcon />} />
       </ModeBar>
     </>
   )

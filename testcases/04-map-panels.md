@@ -14,8 +14,8 @@ If the image fails: "The image could not be loaded."
 **Needs:** Places → Viewpoints (or another kind) on.
 1. Hover a place, then click it.
 
-**Expected:** the panel shows its name, description, Wikipedia, website and OpenStreetMap links where it has
-them, and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
+**Expected:** the panel shows its name and description; the mini dock below it the Wikipedia, website and OpenStreetMap
+links it has, each an icon with its text below; and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
 on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachable)".
 
 ### MP-03 Trail closure
@@ -65,7 +65,7 @@ page.
 **Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), dots say "Webcam · <its site>"; their tooltip
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
-**Full size ↗** and **Webcam page ↗**.
+**Full size ↗** and **Webcam page ↗**, each an icon with its text below.
 A camera without a picture is a white dot with a green camera and a ↗, and opens its own page in a new tab, no
 panel. The legend's Symbols list both: "Webcam, embedded" (green dot) and "Webcam, external" (white dot, ↗).
 

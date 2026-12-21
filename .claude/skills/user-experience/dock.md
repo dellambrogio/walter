@@ -1,20 +1,20 @@
 # The dock
 
-The things that matter most for the day, at hand: when, what the weather does, and the visitor's own hikes. The code
+The things that matter most for the day, at hand: when, and what the weather does. The code
 is in `app/src/ui/dock/` (`LayerDock.tsx`: the dock; `DayLight.tsx`: the Time popover; `MonthCalendar.tsx`: the
 calendar; `useLightPlay.ts`: Play).
 
 ## What it is
 
 - **Centred at the bottom**, in the manner of the macOS Dock: a row of colourful icons on a panel. Each icon's name
-  shows on hover, a **dot under it while it's on** (a tool's while in use), the icon faded while off, its colours kept.
-- It **stays put in every mode** ([mode.md](mode.md)): a mode's own controls go in the mode bar just above it, never
+  shows on hover, a **dot under it while it's on** the icon faded while off, its colours kept.
+- It **stays put in every mode** ([mode.md](mode.md)): a mode's own controls go in the [mode bar](mode-bar.md), never
   in the dock. All the layers are in the Layers drawer; the dock has only the few that matter most.
 
 ## Its icons, left to right
 
-**At most five**: the hiking day, Time, Weather, Webcams, Shadow. My Hikes would be a sixth, but it's switched off
-for now (`FEATURES.myHikes` in `app/src/ui/shared/features.ts`), the dock keeping to five.
+**At most five**: the hiking day, Time, Weather, Webcams, Shadow. My Hikes isn't one: it's a drawer
+on the right ([my-hikes.md](my-hikes.md)).
 
 | Icon | Shown | A click |
 | --- | --- | --- |
@@ -23,7 +23,6 @@ for now (`FEATURES.myHikes` in `app/src/ui/shared/features.ts`), the dock keepin
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Wind, Avalanches…), a switch each; on while one is |
 | **Webcams** | when the activity has them | switches them on or off |
 | **Shadow** | always | switches the map's light at the hour picked (12:00 without one) on or off |
-| **My Hikes** (off for now) | with `FEATURES.myHikes`, when the activity has it | opens or closes the My Hikes list; dot while in use, faded while the hikes are hidden on the map |
 
 ## The Time popover
 

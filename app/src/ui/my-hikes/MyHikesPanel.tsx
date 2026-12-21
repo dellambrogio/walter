@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchLineConnections, type Connections, type Stop } from '../../data_providers/sbb/api'
+// One of My Hikes in the panel, drawn or looked at: built from the stage panel's parts (its head, facts, stops,
+// sections), so the two look alike (route/RoutePanel.tsx).
+
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
 import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
-import { StationHint } from '../route/RoutePanel'
+import { Section } from '../sections/Section'
+import { ShareIcon } from '../route/toolbarIcons'
+import { StationHint, StopRows } from '../route/RoutePanel'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
@@ -17,7 +22,7 @@ import { ModeBar } from '../modes/ModeBar'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, useSheet } from '../shared/useSheet'
+import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 export const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point opens its menu, with Remove
 
@@ -39,6 +44,7 @@ type Props = {
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onName: (name: string | null) => void // null: back to the automatic name
   onSave: () => void // a new name typed while looking at a saved hike: saved straight away
   onEdit: () => void // a saved hike: drawn on the map
@@ -57,8 +63,9 @@ export function MyHikesPanel(p: Props) {
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
-  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(`${draft.id}:${editing}`)
+  // Like a stage's: on a phone a bottom sheet, on a wider screen whole or folded to its card, at the height last
+  // picked for either; while drawing, always its card on a phone (the map to draw on) and whole on a wider screen
+  const [snap, setSnap] = useSheet(`${draft.id}:${editing}`, editing && !sheetLayout() ? 'full' : 'peek', editing ? undefined : 'stage')
   const inDock = p.dock && !editing
   // The line's forecast: the weather section's, and the small card's on a phone
   const coordinates = route?.geometry.coordinates
@@ -72,31 +79,10 @@ export function MyHikesPanel(p: Props) {
     return () => controller.abort()
   }, [coordinates])
   const weather = lineWx && lineWx.for === coordinates ? lineWx.weather : null
-  const actions = (
-    <>
-      {/* Drawing, its tools and Save / Done / Cancel are in the mode bar (ui/modes/EditBar) */}
-      {!editing && (
-        <span>
-          <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
-          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
-          {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
-        </span>
-      )}
-      <span>
-        <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-        <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
-      </span>
-      {saved && !editing && (
-        <span>
-          <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />
-        </span>
-      )}
-    </>
-  )
   return (
     <>
-      <aside className={`panel my-hikes-panel ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} onClose={p.onClose} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
+      <aside className={`panel my-hikes-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={p.onClose} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
           summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
             line={route && draft.waypoints.length >= 2
               ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
@@ -105,14 +91,6 @@ export function MyHikesPanel(p: Props) {
               const wx = weather?.weather.days[weather.dates.indexOf(day)]
               return [wx && brief(wx)]
             }} />} />} />
-        {/* The toolbar, icons only: stays at the top while the rest scrolls; looking at a hike, its actions are in
-            the mini dock and the toolbar is just its × */}
-        <div className={`panel-bar my-hikes-tools${inDock ? ' compact' : ''}`} role="toolbar" aria-label="Hike">
-          {!inDock && actions}
-          <button className="close" onClick={p.onClose} aria-label={editing ? 'Stop drawing' : 'Close hike'} title={editing ? 'Stop drawing' : 'Close'}>
-            ×
-          </button>
-        </div>
         <p className="eyebrow">
           <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
           {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
@@ -136,7 +114,7 @@ export function MyHikesPanel(p: Props) {
         )}
 
         {editing && draft.waypoints.length < 2 && (
-          <p className="muted my-hikes-hint">
+          <p className="stage-text">
             {TOUCH
               ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
               : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
@@ -155,40 +133,36 @@ export function MyHikesPanel(p: Props) {
                 <dt>Time</dt>
                 <dd>{formatHours(route.time_h)}</dd>
               </div>
-              {route.street_km !== undefined && (
-                <div title="Of the length, on streets and roads off the hiking trails">
-                  <dt>On streets</dt>
-                  <dd>{route.street_km ? `${route.street_km.toFixed(1)} km` : 'none'}</dd>
-                </div>
-              )}
               <div>
                 <dt>Ascent</dt>
-                <dd>{route.ascent.toLocaleString('de-CH')} m</dd>
+                <dd>↑{route.ascent.toLocaleString('de-CH')} m</dd>
               </div>
               <div>
                 <dt>Descent</dt>
-                <dd>{route.descent.toLocaleString('de-CH')} m</dd>
+                <dd>↓{route.descent.toLocaleString('de-CH')} m</dd>
               </div>
             </dl>
-            {route.profile.elevations.length > 1 && (
-              <>
-                <h3>Elevation</h3>
-                <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
-              </>
-            )}
-            <p className="muted my-hikes-note">Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.</p>
+            <p className="muted my-hikes-note">
+              {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
+            </p>
+            <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onSettings={p.onSettings}>
+              {route.profile.elevations.length > 1 && (
+                <Section title="Elevation">
+                  <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
+                </Section>
+              )}
+            </DayPlan>
           </>
         )}
-
-
-        {route && draft.waypoints.length >= 2 && (
-          <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onSettings={p.onSettings} />
-        )}
-
       </aside>
       {inDock && (
         <ModeBar mode="navigation" label="Hike actions">
-          <div className="my-hikes-tools">{actions}</div>
+          <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
+          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
+          {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
+          <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+          {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
         </ModeBar>
       )}
     </>
@@ -288,14 +262,6 @@ const ExportIcon = () => (
     <path d="M4 17v3h16v-3" />
   </Glyph>
 )
-const ShareIcon = () => (
-  <Glyph>
-    <circle cx="18" cy="5" r="2.5" />
-    <circle cx="6" cy="12" r="2.5" />
-    <circle cx="18" cy="19" r="2.5" />
-    <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
-  </Glyph>
-)
 const CopiedIcon = () => (
   <Glyph>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -343,6 +309,8 @@ type DayPlanProps = {
   weather: LineWeather | null // the line's forecast (MyHikesPanel's, for its small card too)
   onConnections: (data: Connections | null) => void
   onTrack: (track: TripTrack | null) => void
+  onStop: Props['onStop']
+  children: ReactNode // the profile, between the stops and the weather
 }
 
 /**
@@ -357,7 +325,7 @@ const linePlanKey = (route: TrailRoute) => {
   return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
 }
 
-function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onSettings }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onSettings, children }: DayPlanProps) {
   const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
   const line = route.geometry.coordinates
   useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
@@ -383,16 +351,19 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
   )
   return (
     <>
-      <h3>Stops</h3>
-      {!originName && <StationHint onSettings={onSettings} />}
-      {originName && !stops && <p className="muted">Looking for stops…</p>}
-      {stops && (
-        <ul className="my-hikes-stops">
-          <StopLine label="Start" stop={stops.start_stop} />
-          <StopLine label="End" stop={stops.end_stop} />
-        </ul>
+      {originName && (
+        <StopRows
+          ends={[
+            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat] },
+            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat] },
+          ]}
+          what="hike"
+          onStop={onStop}
+        />
       )}
+      {children}
       {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
+      {!originName && <StationHint onSettings={onSettings} />}
       {originName && (
         <TripPlanner
           planKey={planKey}
@@ -405,26 +376,6 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
         />
       )}
     </>
-  )
-}
-
-function StopLine({ label, stop }: { label: string; stop: Stop | null }) {
-  return (
-    <li>
-      <span className="muted">{label}</span>{' '}
-      {stop ? (
-        <>
-          <strong>{stop.name}</strong>{' '}
-          <span className="muted">
-            {stop.lift
-              ? `· ${stop.distance_m.toLocaleString('de-CH')} m to the lift ${stop.lift.name}, ${stop.walk_min} min with the ride`
-              : `· ${stop.distance_m.toLocaleString('de-CH')} m, ${stop.walk_min} min walk`}
-          </span>
-        </>
-      ) : (
-        <span className="muted">no stop within 1.5 km</span>
-      )}
-    </li>
   )
 }
 

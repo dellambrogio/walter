@@ -1,5 +1,5 @@
 // The Layers drawer's sections (ui/dock/LayersDrawer.tsx): the activity's dock folders, but the hiking day (it stays in
-// the dock) and Draw new hike (a dock icon of its own). The base map's section is the base maps, Relief, Shadow,
+// the dock) and Draw new hike (in the My Hikes drawer). The base map's section is the base maps, Relief, Shadow,
 // the canton borders and 3D buildings.
 
 import type { Level } from '../../data_providers/swissmobility/api'

@@ -254,7 +254,7 @@ export function WebcamIcon() {
   )
 }
 /** Draw a hike: a pencil and the line it leaves, white on the magenta of drawn hikes. */
-/** My Hikes: a dotted path to a pin (the dock's tool that opens the list) */
+/** My Hikes: a dotted path to a pin (the switch that shows them on the map) */
 export function MyHikesIcon() {
   return (
     <Icon bg="#a8329b">

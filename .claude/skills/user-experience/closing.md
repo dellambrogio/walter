@@ -10,7 +10,8 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
    the icon gallery in the Activities dialog.
 2. **A photo** in the viewer ([photos.md](photos.md)).
 3. **A dialog** ([dialog.md](dialog.md)).
-4. **A drawer**, Layers or Legend ([layers.md](layers.md), [legend.md](legend.md)).
+4. **A drawer**, Layers, Legend or My Hikes ([layers.md](layers.md), [legend.md](legend.md),
+   [my-hikes.md](my-hikes.md)); one hidden behind a panel leaves the key to it.
 5. **The mode**: Edit (asking first with unsaved changes), Preview, the Panorama ([mode-bar.md](mode-bar.md),
    [panorama.md](panorama.md)).
 6. **A panel**, in Navigation ([panel.md](panel.md)).
