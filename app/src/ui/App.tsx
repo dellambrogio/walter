@@ -116,6 +116,7 @@ function App() {
   const [lightTime, setLightTime] = useState<number | null>(null)
   const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
   const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers, Legend or My Hikes), one at a time; none at first
+  const [dockDrawer, setDockDrawer] = useState<{ drawer: Drawer; over: string } | null>(null) // the one opened from the dock (More layers) over an open panel, which hides the others, and what that panel shows
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stages, setStages] = useState<StageSummary[] | null>(null)
@@ -222,6 +223,12 @@ function App() {
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
+  // More layers: over the panel, if one is open, until it's closed or another thing opens
+  const inPanel = JSON.stringify([selected?.id, trailId, centreId, webcam?.id, place && [place.kind, place.lon, place.lat], closure && [closure.lon, closure.lat], !!draft, panorama.active])
+  const drawerOver = dockDrawer?.over === inPanel ? dockDrawer.drawer : null
+  const openOver = (d: Drawer | null) => setDockDrawer(d && { drawer: d, over: inPanel })
+  const openLayers = () => (document.querySelector('.panel') ? openOver('layers') : setDrawer('layers'))
+  const openDrawer = drawerOver ? openOver : setDrawer
   const closeTrail = trails.close
   // A trail opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
   const [trailFor, setTrailFor] = useState(trailId)
@@ -1092,8 +1099,9 @@ function App() {
         trails={trails.map}
       />
       <MapDrawers
-        open={drawer}
-        onOpen={setDrawer}
+        open={drawerOver ?? drawer}
+        over={!!drawerOver}
+        onOpen={openDrawer}
         layers={
           <LayersDrawer
             activity={activity}
@@ -1115,7 +1123,7 @@ function App() {
             terrain={mapLayers.terrain}
             layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
             open={open}
-            onClose={() => setDrawer(null)}
+            onClose={() => openDrawer(null)}
           />
         )}
         myHikes={canMyHikes && (
@@ -1325,6 +1333,7 @@ function App() {
         onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
         shadow={shadow}
         onShadow={changeShadow}
+        onMoreLayers={openLayers}
         mapView={{ terrain: layers.terrain, onTerrain: (terrain) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom }}
       />
       <Compass map={mapInstance} onNorth={northUp} />

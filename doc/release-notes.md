@@ -12,6 +12,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   a route now opens it, not the route.
 - **Nothing over the dock in a small window:** a hike's details and the buttons under them no longer cover the top of the
   dock when the window is narrow.
+- **More layers:** the dock's Layers folder has a **More layers** button that opens the list of all the layers, over a hike's
+  details too.
 - **Share on phones and tablets:** Share now opens the share sheet on tablets used with a trackpad, mouse or pen too,
   and copies the link if the sheet can't open, where before nothing happened.
 - **Data, next to About:** ☰ Walter now has a **Data** entry with the data providers, each with its credit, a link to

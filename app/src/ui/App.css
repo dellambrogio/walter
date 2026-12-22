@@ -527,8 +527,8 @@ span.stop-button { padding-left: 0; }
 .activity-tile.winter-hiking, .activity-dot.winter-hiking { background: #3d8fd6; }
 .activity-tile.custom, .activity-dot.custom { background: #8a5cc2; }
 .activity-choices { display: flex; flex-direction: column; gap: 2px; }
-.activity-edit { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
-.activity-edit:hover { color: var(--fg); background: var(--hover); }
+.activity-edit, .dock-more { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
+:is(.activity-edit, .dock-more):hover { color: var(--fg); background: var(--hover); }
 /* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
 .my-hikes-list { margin-top: 10px; }
 .my-hikes-shown { margin: 0 -4px 8px; } /* the switch: its row lined up with the list */
@@ -998,7 +998,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
    from the right edge over what's there; closed, only its handle ("Legend") shows, on the edge halfway down */
 .map-legend { --legend-w: min(300px, 85vw); position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
 .map-legend.open { transform: none; }
-body:has(.panel) .map-legend { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open */
+body:has(.panel) .map-legend:not(.over) { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open, unless opened from the dock (More layers) */
 /* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
    on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
 .drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
@@ -1007,6 +1007,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 .legend-key { box-sizing: border-box; height: 100%; margin: 0; overflow-y: auto; padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
 .map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }
+.map-legend.over :is(.legend-key, .legend-tab) { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the panel behind doesn't show through */
 @media (prefers-reduced-motion: reduce) { .map-legend, .legend-key { transition: none; } }
 /* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
 .layers-body { margin-top: 10px; }

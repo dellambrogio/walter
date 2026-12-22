@@ -29,6 +29,7 @@ type Props = {
   onOverlay: (id: string) => void // switches one on or off
   shadow: boolean // the map lit as at the hour picked
   onShadow: (on: boolean) => void
+  onMoreLayers: () => void // opens the Layers drawer
   mapView: Omit<ComponentProps<typeof MapViewMenu>, 'onPicked'> // the map's 3D, north and zoom
 }
 
@@ -39,12 +40,12 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
- * (Shadow and Webcams: dockLayers).
+ * (Shadow and Webcams: dockLayers, and More layers, to the drawer with all of them).
  * The Panorama is in Preview's bar and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, mapView }: Props) {
+export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, onMoreLayers, mapView }: Props) {
   const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's or the map view's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
@@ -167,6 +168,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
                   </LayerRow>
                 )
               })}
+              <button type="button" className="dock-more" onClick={() => { setPop(null); onMoreLayers() }}>More layers</button>
             </div>
           </Popover>
         )}

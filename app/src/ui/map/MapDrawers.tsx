@@ -1,7 +1,7 @@
 // The map's drawers on the right: Layers, Legend and My Hikes, the whole height of the screen, sliding in from the
 // right edge. Closed, only their tabs show on the edge (in that order, written down them); one open at a time, its
 // tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. Hidden
-// while a panel is open, the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
+// while a panel is open (but for one opened over it from the dock: More layers), the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
@@ -9,13 +9,14 @@ export type Drawer = 'layers' | 'legend' | 'my-hikes'
 
 type Props = {
   open: Drawer | null
+  over?: boolean // shown over an open panel, not hidden by it
   onOpen: (drawer: Drawer | null) => void
   layers: ReactNode // the Layers drawer's inside, its heading added here
   legend: (open: boolean) => ReactNode // the Legend's (MapLegend, its own heading)
   myHikes?: ReactNode // My Hikes' list; no tab without it (an activity without My Hikes)
 }
 
-export function MapDrawers({ open: picked, onOpen, layers, legend, myHikes }: Props) {
+export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes }: Props) {
   const ref = useRef<HTMLElement>(null)
   const open = picked === 'my-hikes' && !myHikes ? null : picked
   const [last, setLast] = useState<Drawer>('layers') // the one sliding out stays drawn while it goes
@@ -41,7 +42,7 @@ export function MapDrawers({ open: picked, onOpen, layers, legend, myHikes }: Pr
     </button>
   )
   return (
-    <aside ref={ref} className={`map-legend${open ? ' open' : ''}`} aria-label={`Map layers${myHikes ? ', legend and My Hikes' : ' and legend'}`}>
+    <aside ref={ref} className={`map-legend${open ? ' open' : ''}${over ? ' over' : ''}`} aria-label={`Map layers${myHikes ? ', legend and My Hikes' : ' and legend'}`}>
       <div className="drawer-tabs">
         {tab('layers', 'Layers', 'map-layers')}
         {tab('legend', 'Legend', 'map-legend-key')}

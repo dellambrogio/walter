@@ -309,6 +309,7 @@ step aside, as the Legend always did. On a phone the same, the drawer most of th
 2. Click **Layers** in the dock (three stacked sheets, after Weather); switch **Shadow**, then **Webcams** on; click the map.
 3. Open the **Layers** drawer on the right.
 4. Switch to Winter hiking and open Weather and Layers again; then to Cycling and Cross-country skiing.
+5. Close the drawer; Layers in the dock → **More layers**; close it. Open a stage and do the same, then Escape twice.
 
 **Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
@@ -316,6 +317,8 @@ gets its dot and full colour; a click outside closes the popover. Layers opens a
 with a switch for Shadow and one for Webcams, staying open while they're switched, and has its dot while either is on
 (Shadow with no hour picked lights the map at 12:00). The Layers drawer shows the same switches on. Each activity shows
 its own Weather folder, and the same Layers folder; in an activity of your own without webcams it holds only Shadow.
+5: the popover closes and the Layers drawer opens; with a stage open it comes over its panel, the first Escape closes
+the drawer (the panel is back), the second the panel.
 
 ### DL-30 Canton borders
 1. Open **Layers**; in Base map, turn on **Canton borders**.
