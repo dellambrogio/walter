@@ -18,6 +18,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The loading ring tells the whole story:** it now also turns while the hikes and the layers you switch on (closures,
   wildlife areas, forests…) are loading, and until photos and places are all in. With Animate map on and a hike
   open, it no longer keeps turning for good.
+- **Webcams stay in 3D:** zooming in on the 3D map no longer makes webcams disappear where they touch a place name or
+  another symbol.
 - **No leftover tooltip:** clicking a hike on the map takes its tooltip away as its panel opens.
 
 ## 0.8.3 (22 Dec 2026)

@@ -85,3 +85,11 @@ screen; zoomed far in, they grow to their real size. Hikers and skiers go from t
 start of the hike to its end and face the way they go, also with the map rotated. Panning and zooming stay smooth, in 2D and in
 3D (lit models on the terrain). On a phone, while you drag or pinch the map, the vehicles
 wait where they are and carry on when you let go; on a computer they keep moving. With Animate map off, everything stops and the vehicles go.
+
+### MP-11 Webcams stay when zooming in, in 3D (regression)
+**Needs:** the dock's Layers → Webcams on.
+1. Open `#map=10/46.627/8.0456&base=light&ov=webcams&3d=1` (Grindelwald, in 3D).
+2. Zoom in step by step to 12, 15 and 17, then switch 3D off and on again at 12.
+
+**Expected:** a camera in view stays on the map as you zoom in, also where it touches a place name or another
+symbol, unless a mountain hides it; at each zoom 3D shows the cameras 2D shows in the same area.
