@@ -376,8 +376,8 @@ def stage_tiles(out: Path) -> None:
 
 # Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`),
 # the model's snow depth (data/weather/snow.py, `just snow`), the wind (data/weather/wind.py, `just wind`),
-# the crawled webcams (`just webcams`)
-KEEP = ["fog", "snow", "wind", "webcams.geojson"]
+# the rain, snowfall and clouds (data/weather/clouds.py, `just clouds`), the crawled webcams (`just webcams`)
+KEEP = ["fog", "snow", "wind", "clouds", "webcams.geojson"]
 
 
 def export_static() -> None:
