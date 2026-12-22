@@ -1,7 +1,7 @@
 // The public transport trip there and back for the open hike: the picked connections' legs along the rails and
-// roads (data_providers/opentransportdata), red with a white casing: trains (and trams, boats, funiculars) solid,
-// buses dashed, lifts a thin line with cabins along it (white dots edged red; also the ones outside the
-// timetable to the trail), the walks between platforms dotted, and a red circle where to change. Under the stage lines,
+// roads (data_providers/opentransportdata), dark teal (TRIP_COLOR) with a white casing: trains (and trams, boats, funiculars)
+// solid, buses dashed, lifts dash and dot with cabins along them (white dots edged teal; also the ones outside the
+// timetable to the trail), the walks between platforms dotted, and a white circle ringed in teal where to change. Under the stage lines,
 // so the hike stays on top; hover a leg or a circle for its line or station.
 // Miniature vehicles (trains, trams, buses, lifts, funiculars, boats) plus hikers and cross-country skiers glide
 // along the selected route: crisp 2D sprites in flat top-down view, and true lit 3D low-poly objects via deck.gl
@@ -448,7 +448,7 @@ function sync(map: maplibregl.Map, anim: Animator) {
   anim.raf = requestAnimationFrame(tick)
 }
 
-/** A lift's cabin along its line: a white dot edged red, 7 px across (drawn at twice the size) */
+/** A lift's cabin along its line: a white dot edged in the trip's teal, 7 px across (drawn at twice the size) */
 function cabinImage(): ImageData {
   const size = 14
   const canvas = document.createElement('canvas')

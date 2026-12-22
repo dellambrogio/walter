@@ -22,7 +22,8 @@ on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachab
 **Needs:** Hiking trails → Closures & detours on, and a reported closure (zoom into a canton that has some).
 1. Click a closure.
 
-**Expected:** the panel shows where, why, how long, the links and "Reported by …"; **×** closes it.
+**Expected:** the panel shows where, why, how long and "Reported by …", and **More information ↗** or **Document ↗**
+when the closure was reported with a link or a file (many have neither: then no links); **×** closes it.
 
 ### MP-04 Lift
 **Needs:** Getting there → Lifts on.

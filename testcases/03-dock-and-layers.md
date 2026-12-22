@@ -100,7 +100,7 @@ right edge.
 **Expected:** My Hikes slides in like the other drawers, one open at a time. While drawing the drawers step aside;
 the first Escape leaves drawing and the list is back, the second closes the drawer. The My Hikes section of Layers has
 only **Show my hikes**, the same switch as the list's. Winter hiking has My Hikes without **+ New hike** (it doesn't
-draw); Cycling has no My Hikes tab, and no drawer open. No My Hikes in the dock. Details in 05 (MH-20).
+draw); Cycling has no My Hikes tab, and no drawer open. No My Hikes in the dock. Details in 05 (MH-30).
 
 ### DL-13 Edit activities from the activity switch
 1. Open the activity switch (bottom left); click **Edit activities…** under the activities.

@@ -1,5 +1,8 @@
 # 05 My Hikes
 
+**Needs:** all of them, the **Hiking** activity (the switch, bottom left): in winter a fresh profile opens in Winter
+hiking, whose My Hikes drawer has no **+ New hike** (it draws on the summer trails).
+
 ### MH-01 Start drawing
 1. **My Hikes** (its tab on the right edge) → **+ New hike**.
 
@@ -240,8 +243,8 @@ Regression: on a phone, drawing lifted the activity switch and 2D/3D (now the ma
 **Expected:** Edit's bar just above the dock; the activity switch at the bottom left and the map view button at the bottom right,
 beside the dock, as before drawing. After leaving, all is as it was.
 
-### MH-20 The list of My Hikes
-Needs: two saved hikes or more.
+### MH-30 The list of My Hikes
+Needs: the Hiking activity; two saved hikes or more.
 1. Click the **My Hikes** tab on the right edge.
 2. Click a hike in the list; close its panel with **×**.
 3. Click **+ New hike**, draw two points, leave with the panel's **×** (discard).
