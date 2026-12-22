@@ -109,7 +109,7 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 ## Versions and release notes
 
 - **Release notes**: add to the Unreleased section of `doc/RELEASE_NOTES.md` as you go, in words for the people
-  using Walter (a TODO item done goes there; one with nothing for them to see just goes).
+  using Walter (a TODO issue done goes there, unless there is nothing for them to see; the `linear` skill).
 - **A version** (`version` in `app/package.json`, shown in About with the commit and build date) for a release worth
   noting, and always with a store migration (`app/src/storage/migrations/`, safe to run twice): bump it, give
   Unreleased that version and the date, commit "Version x.y.z".

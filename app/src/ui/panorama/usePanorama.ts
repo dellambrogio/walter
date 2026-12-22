@@ -1,4 +1,4 @@
-// Panorama (TODO C.9): pick a point on the map and a panel opens onto the view from there, drawn by a second map of
+// Panorama: pick a point on the map and a panel opens onto the view from there, drawn by a second map of
 // its own (PanoramaPanel), at eye level. While it's open the main map stays as it is: a click on it, or dragging the marker, moves the point,
 // and a marker there shows which way the panorama faces. Off with ×, Cancel or Escape.
 

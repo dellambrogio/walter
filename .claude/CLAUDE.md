@@ -20,17 +20,13 @@
 
 ## TODO and planning notes
 
-- The TODO list is `doc/TODO.md`, the only one (no GitHub project, no issues). It's gitignored, as the repository is
-  public: never commit it.
-- Items are grouped under lettered headings (`## A. Deploy and operations`) and numbered in their group, with a
-  priority before the number (`- [ ] P1 A.1 …`: P0 now, broken or due within days; P1 next; P2 later), one item
-  per line, sorted by priority within the group. A new item gets the next number in its group and goes after the
-  last one of its priority; numbers aren't reused or shifted.
-- Ideas for later that aren't planned are in its last section, `## Future`, by area, with no number and no priority:
-  one that gets planned moves up to its group and gets both.
-- When an item is done, delete it from the TODO (no ticked items, no Done group) and add what it brings, in
-  words for the people using Walter, to the Unreleased section of `doc/RELEASE_NOTES.md`. An item
-  with nothing for them to see (a refactor, a deploy fix, research) just goes.
+- The TODO list is in Linear (team Walter, https://linear.app/hey-walter/team/WAL/projects/all), the only one: the
+  `linear` skill has its sections and how to post, plan and close an issue. It's private, as the repository is public:
+  never copy its issues into a file that gets committed.
+- Planned items are `Todo`, numbered in their section and with a priority; ideas for later are `Backlog`, with neither.
+- When an item is done, set it to `Done` and add what it brings, in words for the people using Walter, to the
+  Unreleased section of `doc/RELEASE_NOTES.md`. An item with nothing for them to see (a refactor, a deploy fix,
+  research) needs no note.
 - Other private planning notes (`BUGS.md`, the QA runs' bug list; specs and plans) go in `.tmp/`, which is
   gitignored: never at the repo root or anywhere else that gets committed.
 

@@ -174,7 +174,7 @@ function App() {
   const [editing, setEditing] = useState(!(SHARED_HIKE && LINK_PREVIEW)) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed (a shared one too, opened to preview)
   const drawing = draft !== null && editing
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
-  const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own (TODO C.9)
+  const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own
   // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner
   const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null }) | null>(null) // the light time picked before, put back after
   const previewing = preview !== null

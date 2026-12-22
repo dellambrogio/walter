@@ -6,7 +6,6 @@ config.local.json
 
 # private planning notes
 .tmp/
-doc/TODO.md
 .secrets
 .test-runs
 .perf

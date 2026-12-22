@@ -1,0 +1,85 @@
+---
+name: linear
+description: Walter's TODO list in Linear (team Walter, key WAL): its sections (one project each, A. Deploy and operations to O. Research), and how to post, plan, change and close a TODO issue or a Future idea. Use when the user says "add to the TODO", "add an issue", "for later", "future idea", names an issue (WAL-12, C.4), asks what's planned or next, or when a TODO item is done.
+---
+
+# Walter's TODO in Linear
+
+The list: https://linear.app/hey-walter/team/WAL/projects/all (team **Walter**, key `WAL`), through the
+`claude.ai Linear` connector's tools. If they aren't there, say so: don't write the item somewhere else instead.
+
+The repository is public and the list isn't: never copy issues' contents into a file that gets committed.
+
+## Sections
+
+A section is a Linear **project**. Every issue goes in one:
+
+| Project | What goes in it |
+| --- | --- |
+| A. Deploy and operations | the deploy, cron jobs, the site's running, analytics |
+| B. Data providers | the services Walter gets data from: terms, credit, access, new data from them |
+| C. Map layers | what's drawn on the map: layers, symbols, colours, base maps |
+| D. Local hikes | hikes from regional sites, beyond SchweizMobil's |
+| E. Modes | the activities (hiking, cross-country skiing, sledging, canoeing…) |
+| F. Preview and fly | the flight along a route |
+| G. Stages and trip planning | the stage panel, the timetable, calendar, planning a day or several |
+| H. My Hikes | drawing, editing and keeping one's own hikes |
+| I. Phone | what's for the phone only |
+| J. Offline and install | offline maps, the installable app |
+| K. App | the app as a whole: search, settings, languages, shortcuts, accessibility |
+| L. Hikes from my history | hikes found in the Google Timeline, GPX files, photos |
+| M. Coverage | which trails and stages are done, and the stats |
+| N. Friends (would need accounts) | sharing with other people |
+| O. Research | looking at other apps and sources for ideas |
+
+B's "Terms" issues ask, for one provider: may Walter use its data on the public site? Its licence or terms, the credit it
+asks for and where Walter shows it, rate limits or fair use, whether it needs a key or a contract, and what to change
+or ask if not. A new provider gets one.
+
+If none fits, ask before making a new project (the next letter, `P. …`).
+
+## TODO or Future
+
+| | TODO: planned | Future: an idea for later |
+| --- | --- | --- |
+| Status | `Todo` | `Backlog` |
+| Title | with its number: `C.10 Wind: …` | no number |
+| Priority | always one (below) | `No priority` |
+
+"Add to the TODO" is a TODO; "for later", "an idea", "maybe one day" is Future.
+
+| Priority | In Linear | Means |
+| --- | --- | --- |
+| P0 | Urgent (1) | now: broken, or due within days |
+| P1 | High (2) | next |
+| P2 | Medium (3) | later; the default when the user doesn't say |
+
+## Posting an issue
+
+1. **Look for it first** (`SearchEntities`, type `Issue`): if it's there, update that one.
+2. **Find the project's id**: `ListProjects`, view `All`.
+3. **A TODO's number**: `ListIssues` with the view `Project`, `archiveMode: "all"`, every page. The next one is the
+   highest in the section plus one, counting done and canceled issues; numbers aren't reused, gaps aren't filled
+   (C.9 was the Panorama, done before the list was in Linear).
+4. **`CreateIssue`**, one call per issue:
+   - `team`: `{"key": "WAL"}`; `project`: `{"id": …}`
+   - `title`: short, in English, what it brings or what's wrong
+   - `description`: the details: what, why, files or layers it touches, links, where the idea comes from and when
+     (`From the SchweizMobil app, checked 6 Dec 2026`). None when the title says it all
+   - `state`: `{"name": "Todo"}` or `{"name": "Backlog"}`
+   - `priority`: 1, 2 or 3 for a TODO; 0 for Future
+   - `labels`: none, unless the user asks (`Bug`, `Feature` and `Improvement` exist); no assignee either
+5. **Tell the user** its identifier, title, section and priority, with the link.
+
+## Changing one
+
+`UpdateIssue` takes the issue's UUID, which `RetrieveEntities` gives from `WAL-12`. For a number like `C.4`, find it
+in its project: `C.4` and `WAL-4` are different issues.
+
+- **A Future idea gets planned**: status `Todo`, the next number in front of its title, a priority.
+- **Work starts**: `In Progress`.
+- **Done**: `Done`, once the change is made and checked, and what it brings goes in the Unreleased section of
+  `doc/RELEASE_NOTES.md`, in words for the people using Walter (nothing there if they'd see no difference).
+- **Not wanted any more**: `Canceled`, only when the user says so. Issues aren't deleted.
+
+QA's bugs stay in `.tmp/BUGS.md` (the `qa` skill); one becomes an issue only when the user asks.

@@ -119,8 +119,8 @@ const SPORT_ACTIVITIES: Activity[] = [
   // routes on at first, on the aerial photos
   sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb'],
     sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
-  // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in activity (TODO
-  // C.3); a custom activity can still have them.
+  // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
+  // activity; a custom activity can still have them.
   sportActivity('xcski', 'Cross-country skiing', 'tree-pine:turquoise', ['xcski'],
     sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
 ]
