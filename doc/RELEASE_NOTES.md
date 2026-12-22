@@ -4,19 +4,16 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.3 (22 Dec 2026)
 
+- **Animate map, a clearer name for what moves:** the Motion switch is now called **Animate map**, and its icon is a
+  folded map with a small play sign, in place of the runner and the train. It does the same: the trains, hikers and
+  lifts move along the open route, the clouds drift, the rain and snow fall. It's in the new menu at the bottom right
+  (below), and in Settings under Map → **Animate map**.
 - **More room for the map:** the dock, the search bar, the panels and the buttons sit closer to the edge of the window.
 - **One button for the map's view:** the buttons at the bottom right are now one, with a menu like the activity
   button's: **3D terrain**, **Animate map**, **North up**, **Zoom in** and **Zoom out**. When the map is turned, the compass shows
   beside it: click it to put north up again.
-
-## 0.8.3 (22 Dec 2026)
-
-- **Animate map, a clearer button for what moves:** the Motion switch is now called **Animate map**, and its icon is a
-  folded map with a small play sign, in place of the runner and the train. It does the same: the trains, hikers and
-  lifts move along the open route, the clouds drift, the rain and snow fall. It turns red when on. In Settings it's
-  now Map → **Animate map**.
 
 ## 0.8.2 (21 Dec 2026)
 
