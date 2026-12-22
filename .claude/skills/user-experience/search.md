@@ -68,7 +68,8 @@ with one kind has no kind chip, nor the other kind's chips.
 
 ## The results
 
-- Under the chips, in a drawer on the left; **on a phone a sheet**, opened at half the screen, in the open panel's
+- In a drawer on the left, as tall as its list, up to the bottom of the window (above the dock in one under 1180 px
+  wide); **on a phone a sheet**, opened at half the screen, in the open panel's
   place (it's back when they close), dragged down to close.
 - **Places**, then **Hikes**: a **Sort by** (Length, Time, Ascent, Distance from the station, Travel, Name), a **Group
   by** canton (the stages abroad last), and the count ("120 of 4,300 hikes", "12/120" with Map area only). The

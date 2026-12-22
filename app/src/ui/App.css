@@ -39,7 +39,7 @@ a { color: inherit; }
   position: absolute;
   top: calc(var(--edge) + var(--safe-t));
   left: calc(var(--edge) + var(--safe-l));
-  bottom: calc(var(--edge) + var(--btn) + 10px + var(--safe-b)); /* stops above the dock, which it reaches in a narrow window */
+  bottom: calc(var(--edge) + 63px + var(--safe-b)); /* stops above the dock (55 px, and the gap), which it reaches in a narrow window; to the bottom in a wide one, below */
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -695,6 +695,14 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - var(--btn) - 8px - 2 * var(--edge)); } /* as tall as its content, stopping above the compass and, in a narrow window, the dock */
   body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - var(--btn) - 8px - 2 * var(--edge) - 60px); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
+}
+/* Wide enough for a column on each side of the centred dock. The results, on the left: the whole height. The panel too, its mini dock or Edit's bar at the window's edge,
+   and the compass beside it. Not the wider panels (a webcam, a place, the Panorama): they'd reach the dock */
+@media (min-width: 1180px) and (min-height: 501px) {
+  .sidebar { bottom: calc(var(--edge) + var(--safe-b)); }
+  .panel:not(.webcam-panel, .place-panel, .panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation, .mode-edit) .panel:not(.webcam-panel, .place-panel, .panorama-panel) { max-height: calc(100% - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); }
+  body:not(:has(.panorama-panel)) .panel:not(.webcam-panel, .place-panel) ~ .compass { right: calc(var(--edge) + 360px + 8px + var(--safe-r)); }
 }
 /* Landscape phone: too short to stop above the dock. The panel takes the full height, and the dock steps aside while
    it is open; the compass goes to the free corner on the left, the results stopping above it */

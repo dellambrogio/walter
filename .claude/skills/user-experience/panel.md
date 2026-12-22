@@ -20,8 +20,9 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 ## Where it is
 
-- **On a wide screen, top right**, 360 px wide, as tall as its content, stopping above the dock with room for its mini dock or Edit's bar; in landscape on a
-  phone the full height, the dock stepping aside.
+- **On a wide screen, top right**, 360 px wide, as tall as its content, up to the whole height of the window with its mini dock or Edit's bar below it, the
+  compass beside it. In a window under 1180 px wide, and for the wider panels (a webcam, a place, the Panorama), it
+  stops above the dock; in landscape on a phone the full height, the dock stepping aside.
 - **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre) opens as a **peek**, its
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
   picked; its head is dragged or tapped up to half and full height, and down again. A webcam's or a place's takes the
