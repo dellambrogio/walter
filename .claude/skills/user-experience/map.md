@@ -9,7 +9,7 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 | On | Opens |
 | --- | --- |
 | A **stage** | its [panel](panel.md) (Detail) |
-| One of **My Hikes** | its panel; it lies above the stages and wins the click |
+| One of **My Hikes** | its panel; it lies above the stages and wins the click, but for an icon's |
 | A **ski trail** or **sledge run** (listed) | its panel |
 | A **webcam**, a **place**, a **cross-country centre** | its panel |
 | A **trail closure** | the closure's panel |
@@ -17,7 +17,9 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 | A **photo's** icon | that photo, enlarged |
 | **Nothing** | closes the stage open (back to Navigation) |
 
-- **Our own things win over a stage** under the same point; a stage wins over the other layers' tooltips.
+- **What's drawn on top wins**, hover and click: an icon (a webcam, place, hut, car sharing station or centre) over any
+  line under it, a stage or one of My Hikes (`iconAt` in `layers/stages.ts`); one of My Hikes over a stage; a stage over
+  the lifts, the ski trails, the areas and the tooltips of the stops and the snow.
 - On a phone, a tap that lowers a sheet to its card is only that: the stage stays open.
 - **The mode decides first** ([mode.md](mode.md)): in Edit a click adds a point, in the Panorama it moves the point, in
   Preview nothing happens.

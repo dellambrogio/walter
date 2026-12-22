@@ -7,7 +7,6 @@ import type * as maplibregl from 'maplibre-gl'
 import type { PlaceCollection, PlaceKind, PlacePick, PlaceProperties } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
 
@@ -168,11 +167,10 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
         'icon-ignore-placement': true,
       },
     })
-    const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
-    hoverTooltip(ctx, [id], (f) => tooltip(place, f.properties as PlaceProperties), { cursor: 'pointer', skip })
+    hoverTooltip(ctx, [id], (f) => tooltip(place, f.properties as PlaceProperties), { cursor: 'pointer' })
     map.on('click', id, (e) => {
       const feature = e.features?.[0]
-      if (!feature || ctx.busy() || skip(e)) return
+      if (!feature || ctx.busy()) return
       const [lon, lat] = (feature.geometry as GeoJSON.Point).coordinates
       ctx.popup.remove() // a tap shows the tooltip too: only the panel
       events.onSelect({ kind: place.id, place: feature.properties as PlaceProperties, lon, lat })

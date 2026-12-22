@@ -8,7 +8,7 @@ import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../storage/myHikes'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { MY_HIKES_HIT } from './stages'
+import { MY_HIKES_HIT, iconAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { setDraftVehicles } from './trip'
 
@@ -61,11 +61,12 @@ export function addMyHikes(
     paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-color': MY_HIKES_COLOR, 'circle-stroke-width': 2.5 },
   })
 
-  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: () => busy() })
+  hoverTooltip(ctx, [HIT], (f) => tooltip(f.properties), { cursor: 'pointer', skip: (e) => busy() || iconAt(map, e.point) })
   map.on('click', (e) => {
     // Drawing: a click adds a waypoint
     if (drawing()) return events.onAddWaypoint([e.lngLat.lng, e.lngLat.lat])
     if (busy()) return // the Panorama's pick: the clicks are its own
+    if (iconAt(map, e.point)) return // a webcam, place... drawn over the hike: it opens itself
     // Otherwise one of My Hikes opens, also where a stage is under it (stages.ts leaves it be)
     const hike = map.queryRenderedFeatures(e.point, { layers: [HIT] })[0]
     if (!hike) return

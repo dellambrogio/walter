@@ -7,7 +7,6 @@ import type * as maplibregl from 'maplibre-gl'
 import type { CarSharingCollection, CarSharingProperties } from '../data_providers/sharedmobility/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
 
@@ -53,14 +52,12 @@ export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () 
       'icon-ignore-placement': true,
     },
   })
-  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(ctx, [DOTS], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing · click to book'), {
     cursor: 'pointer',
-    skip,
   })
   map.on('click', DOTS, (e) => {
     const station = e.features?.[0]?.properties as CarSharingProperties | undefined
-    if (station && !ctx.busy() && !skip(e)) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
+    if (station && !ctx.busy()) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
   })
 }
 

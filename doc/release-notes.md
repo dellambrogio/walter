@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Webcams easier to see:** they're now bigger orange squares with a video camera, no longer green dots lost on the
   forests, and no longer look like the round black icons of a hike's photos.
+- **Icons on a route open again:** clicking a webcam, place, hut, car sharing station or cross-country centre that sits on
+  a route now opens it, not the route.
 - **Share on phones and tablets:** Share now opens the share sheet on tablets used with a trackpad, mouse or pen too,
   and copies the link if the sheet can't open, where before nothing happened.
 

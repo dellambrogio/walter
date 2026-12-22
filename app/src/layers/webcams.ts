@@ -9,7 +9,6 @@ import { webcamImage, type WebcamCollection } from '../data_providers/meteoswiss
 import type { CrawledWebcamCollection } from '../data_providers/webcams/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
 
@@ -101,7 +100,6 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       'icon-ignore-placement': true,
     },
   })
-  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
   hoverTooltip(
     ctx,
     [LAYER],
@@ -109,12 +107,12 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       popup.setMaxWidth('none')
       return tooltip(webcamOf(f.properties))
     },
-    { cursor: 'pointer', skip },
+    { cursor: 'pointer' },
   )
   map.on('mouseleave', LAYER, () => popup.setMaxWidth(DEFAULT_TIP_WIDTH))
   map.on('click', LAYER, (e) => {
     const props = e.features?.[0]?.properties
-    if (!props || ctx.busy() || skip(e)) return
+    if (!props || ctx.busy()) return
     const webcam = webcamOf(props)
     popup.remove() // a tap shows the tooltip too: only the panel (or the page)
     if (hasPicture(webcam)) events.onSelect(webcam)

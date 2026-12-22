@@ -5,7 +5,6 @@ import type * as maplibregl from 'maplibre-gl'
 import type { HutCollection, HutProperties } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
 import { ICON_RATIO } from './places'
@@ -34,12 +33,11 @@ export function addSacHuts(ctx: LayerContext) {
       'icon-ignore-placement': true,
     },
   })
-  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
-  hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as HutProperties), { cursor: 'pointer', skip })
+  hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as HutProperties), { cursor: 'pointer' })
   map.on('click', LAYER, (e) => {
     const hut = e.features?.[0]?.properties as HutProperties | undefined
     const link = hut && (hut.url || hut.booking)
-    if (link && !ctx.busy() && !skip(e)) window.open(link, '_blank', 'noopener')
+    if (link && !ctx.busy()) window.open(link, '_blank', 'noopener')
   })
 }
 

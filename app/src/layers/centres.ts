@@ -6,7 +6,6 @@ import type * as maplibregl from 'maplibre-gl'
 import type { XcCentre } from '../data_providers/myswitzerland/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
 
@@ -36,11 +35,10 @@ export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: str
       'icon-ignore-placement': true,
     },
   })
-  const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
-  hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as Props), { cursor: 'pointer', skip })
+  hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as Props), { cursor: 'pointer' })
   map.on('click', LAYER, (e) => {
     const id = (e.features?.[0]?.properties as Props | undefined)?.id
-    if (!id || ctx.busy() || skip(e)) return
+    if (!id || ctx.busy()) return
     ctx.popup.remove() // a tap shows the tooltip too: only the panel
     onSelect(id)
   })

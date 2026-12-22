@@ -52,10 +52,14 @@ page.
 
 **Expected:** each pick replaces the panel before it; the stage panel goes and `stage=` leaves the URL.
 
-### MP-08 A stage line wins over things under it
-1. Click where a stage line crosses a place or webcam, and leave the mouse still.
+### MP-08 An icon on a route opens itself, not the route (regression)
+**Needs:** the dock's Layers → Webcams on, a kind of place on; a saved hike in My Hikes that passes a webcam or place.
+1. Hover a webcam that sits on a stage line, then click it, and leave the mouse still.
+2. Click a place on a stage line, then a webcam or place on the saved hike's line.
+3. Click the stage line beside the icon.
 
-**Expected:** one panel opens, not two; the tooltip goes with the click (regression: it stayed stuck on the map).
+**Expected:** over an icon its own tooltip shows, not the route's, and the click opens the webcam or place, not the
+stage or the hike; the line beside it opens the stage. One panel opens, not two; the tooltip goes with the click (regression: it stayed stuck on the map).
 
 ### MP-09 Crawled webcams
 **Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
