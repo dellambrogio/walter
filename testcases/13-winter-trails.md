@@ -9,7 +9,7 @@ Needs, for all: Cross-country skiing (the activity switch), a start station in S
 connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
 ### WT-01 The list and its chips
-1. Open the results list (the lens at the end of the search box); turn off the Map area only chip.
+1. Open the results list (the lens at the end of the search box), the Map area only chip off.
 2. Open Length, Time, Ascent, Difficulty, Style and Distance from <station> in turn, move a slider or untick an
    option; then tap **Lit**; then **Clear**.
 
@@ -72,7 +72,7 @@ chips and list again, its filters as left.
 sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.
 
 ### WT-09 The count leaves out the kind not shown (regression)
-1. In Cross-country skiing, open the results list; turn off the Map area only chip.
+1. In Cross-country skiing, open the results list, the Map area only chip off.
 2. Tap **Lit**; then **Clear**.
 
 **Expected:** the count is "469 of 469 trails" (about 470), then "… of 469 trails" with Lit: the total counts the

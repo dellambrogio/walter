@@ -158,7 +158,7 @@ function App() {
   const [sports, setSports] = useState<Partial<Record<SportKind, SportCollection>>>({})
   const [winterNumbers, setWinterNumbers] = useState<Record<string, string> | null>(null) // for the route numbers on the map
   const [view, setView] = useState<BBox | null>(null)
-  const [inViewOnly, setInViewOnly] = useState(true)
+  const [inViewOnly, setInViewOnly] = useState(false)
   const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
   const [draft, setDraft] = useState<Draft | null>(() => SHARED_HIKE && { id: null, ...SHARED_HIKE }) // the hike in the My Hikes panel
   const [editing, setEditing] = useState(!(SHARED_HIKE && LINK_PREVIEW)) // drawing it on the map; a saved hike opens to look at, until its pencil is pressed (a shared one too, opened to preview)

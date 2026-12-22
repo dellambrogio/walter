@@ -42,7 +42,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places).
 
 | Chip | What it keeps |
 | --- | --- |
-| **Map area only** | the hikes in the part of the map seen (moving the map updates the list) |
+| **Map area only** | the hikes in the part of the map seen (moving the map updates the list); off when the page opens |
 | **Length**, **Time**, **Ascent** | ranges: km, hours, metres up |
 | **Fitness**, **Technique** | the grades: easy, medium, difficult |
 | **Distance from <station>** | straight line from the start station (Settings); only with one set |

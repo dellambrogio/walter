@@ -16,7 +16,7 @@ scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 Regression: with many places found and no hikes in the map area (`Brienz` zoomed in on the Gotthard), the places,
 the sort and "None in this part of the map" ran out of the results sheet over the dock.
 1. Tap the search box, type, tap the keyboard's **Search** key.
-2. Zoom in on the Gotthard, search `Brienz`, tap **Search**.
+2. Zoom in on the Gotthard, turn on **Map area only**, search `Brienz`, tap **Search**.
 
 **Expected:** iOS doesn't zoom the page in; the key reads Search and puts the keyboard away, showing the results.
 With `Brienz` everything stays inside the sheet: the places scroll in their own part, the sort and
@@ -135,8 +135,8 @@ scrolled; no fade at an end with nothing past it. A chip's popover opens whole, 
 1. Tap the lens 🔍 at the end of the search box to show the results without typing.
 2. Drag the list's grip up, then down past its bottom.
 
-**Expected:** the results are a sheet above the dock at half the screen, the map in view above them ("Map area
-only" counts what's in view); dragged up, they fill the screen to just below the top; dragged down, they go (the lens
+**Expected:** the results are a sheet above the dock at half the screen, the map in view above them (with **Map area
+only** on, the count follows it); dragged up, they fill the screen to just below the top; dragged down, they go (the lens
 shows them again). With a stage open, its card steps aside while the results are shown and comes back after.
 
 ### PH-17 The welcome on a phone

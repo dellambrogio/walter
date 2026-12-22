@@ -23,7 +23,7 @@ In the list it has a gold ★ before the route name. Other stages have none.
 
 ### FA-03 The Favourites chip
 1. Star two stages far apart (e.g. one near Grindelwald, one in Ticino); turn on **Favourites**.
-2. Turn off the Map area only chip; then turn Favourites off, or tap Clear.
+2. With the Map area only chip off, look at the list; then turn Favourites off, or tap Clear.
 
 **Expected:** with Favourites on the chip is pressed (red, its star gold), Clear shows; the map shows only the two
 starred stages, the list only those two (My Hikes aren't listed: they have no star); the other filters still apply

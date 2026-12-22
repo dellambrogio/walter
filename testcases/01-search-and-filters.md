@@ -9,7 +9,7 @@ filters set, a **Filters · N** pill stands for them (SF-18).
 2. Click it again (now a ‹).
 3. Click into the search box.
 
-**Expected:** the results list opens under the search, shows a count like `123/887` and closes again; focusing
+**Expected:** the results list opens under the search, shows a count like `887 of 976 hikes` and closes again; focusing
 the search box opens it too.
 
 ### SF-02 Search by word start, without accents
@@ -75,10 +75,11 @@ shows only with a start station, **Travel (OV)** only with travel times.
 
 ### SF-09 Map area only
 1. Zoom the map into one valley with the results open.
-2. Tap the **Map area only** chip (the first of the filter chips) to turn it off.
-3. Tap it again and pan to an area with no stages (e.g. a lake).
+2. Tap the **Map area only** chip (the first of the filter chips) to turn it on.
+3. Pan to an area with no stages (e.g. a lake); then tap the chip again.
+4. Turn it on and reload the page.
 
-**Expected:** the chip is pressed when the page opens; pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
+**Expected:** the chip is off whenever the page opens, also after the reload (regression: it was on by default); pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
 filters") and follows the map; off, it reads `M of 976 hikes` (887 of 976 with the default levels): the
 total is the stages the activity can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
@@ -181,9 +182,9 @@ trails' chips do the same.
 ### SF-19 Group the results by canton
 **Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
 there).
-1. Open the results; turn off **Map area only**.
+1. Open the results (**Map area only** off, as the page opens).
 2. Next to **Sort by**, in **Group by** (the select after it), pick **Canton**; scroll down the list.
-3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on again.
+3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on.
 4. In Group by, pick **None**.
 
 **Expected:** the hikes come under a heading per canton (`AARGAU 13`, `APPENZELL AUSSERRHODEN 17`…), the cantons
