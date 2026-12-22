@@ -77,9 +77,11 @@ following. The search box and the chips are 44 px tall, a chip's popover opens j
 the mini dock is above the dock, nothing overlapping.
 
 ### PH-08 Share sheet
-1. In a stage, tap the share icon; in a saved hike, tap **Share**.
+1. In a stage, tap the share icon; in a ski trail and in a saved hike, tap **Share**.
 
 **Expected:** the phone's share sheet opens; closing it does nothing else.
+If the sheet can't open (e.g. the site on plain http, or `navigator.share` made to reject), the link is copied, or the button says
+"Copy failed" (a saved hike shows the link to copy): never nothing.
 
 ### PH-09 Draw a hike by touch
 1. **My Hikes** (its tab on the right edge) → **+ New hike**.

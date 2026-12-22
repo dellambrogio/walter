@@ -14,6 +14,7 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
+import { hasShareSheet, shareLink } from '../shared/share'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
@@ -326,28 +327,14 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
   )
 }
 
-/** Shares the page's link (the stage, the filters, the map view, the layers): the phone's share sheet where there is
- *  one, else copied to the clipboard */
 /** Shares the page's link (what's open, as it's seen): the phone's share sheet, else the clipboard */
 export function ShareButton({ title, what = 'hike' }: { title: string; what?: string }) {
   const [note, setNote] = useState<string | null>(null)
-  const sheet = !!navigator.share && isPhone() // the phone's share sheet, else the clipboard
+  const sheet = hasShareSheet()
   const share = async () => {
-    const url = window.location.href
-    if (navigator.share && isPhone()) {
-      try {
-        await navigator.share({ title: `${title} · Walter`, url })
-      } catch {
-        // cancelled
-      }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      setNote('Copied')
-    } catch {
-      setNote('Copy failed')
-    }
+    const done = await shareLink(`${title} · Walter`, window.location.href)
+    if (done === 'shared') return
+    setNote(done === 'copied' ? 'Copied' : 'Copy failed')
     window.setTimeout(() => setNote(null), 2000)
   }
   return (

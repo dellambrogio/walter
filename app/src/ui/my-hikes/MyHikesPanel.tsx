@@ -16,6 +16,7 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
+import { hasShareSheet, openShareSheet, shareLink } from '../shared/share'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
@@ -182,23 +183,12 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
     return () => window.clearTimeout(timer)
   }, [copied])
   const share = async () => {
-    if (navigator.share && isPhone()) {
-      try {
-        return await navigator.share({ title: title || 'A hike', url: link })
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return // closed the share sheet
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(link)
-      onCopyFailed(false)
-      setCopied(true)
-    } catch {
-      onCopyFailed(true) // the panel shows the link to copy by hand
-    }
+    const done = await shareLink(title || 'A hike', link)
+    onCopyFailed(done === 'failed') // the panel then shows the link to copy by hand
+    if (done === 'copied') setCopied(true)
   }
   return (
-    <IconButton text={copied ? 'Copied' : 'Share'} label={copied ? 'Link copied' : isPhone() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
+    <IconButton text={copied ? 'Copied' : 'Share'} label={copied ? 'Link copied' : hasShareSheet() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
   )
 }
 
@@ -403,16 +393,7 @@ ${points}
 `
   const fileName = `${title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'my-hike'}.gpx`
   const blob = new Blob([gpx], { type: 'application/gpx+xml' })
-  if (isPhone() && navigator.canShare) {
-    const file = new File([blob], fileName, { type: blob.type })
-    if (navigator.canShare({ files: [file] })) {
-      try {
-        return await navigator.share({ files: [file], title })
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return // closed the share sheet
-      }
-    }
-  }
+  if (await openShareSheet({ files: [new File([blob], fileName, { type: blob.type })], title })) return
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
