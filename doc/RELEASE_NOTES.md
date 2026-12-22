@@ -4,6 +4,10 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **More room for the map:** the dock, the search bar, the panels and the buttons sit closer to the edge of the window.
+
 ## 0.8.3 (22 Dec 2026)
 
 - **Animate map, a clearer button for what moves:** the Motion switch is now called **Animate map**, and its icon is a

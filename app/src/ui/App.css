@@ -8,6 +8,8 @@
   /* The round map buttons (compass, 2D/3D, the activity switch) and the search box and filter chips: on a touch screen a
      finger's 44 px (Apple's and Google's minimum tap target), else smaller */
   --btn: 40px;
+  /* The gap between the window's frame and what floats along it: the dock, the search bar, the panels, the buttons */
+  --edge: 9px;
   --bar-h: 32px;
 }
 @media (pointer: coarse) { :root { --btn: 44px; --bar-h: 44px; } }
@@ -35,9 +37,9 @@ a { color: inherit; }
 /* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
 .sidebar {
   position: absolute;
-  top: calc(12px + var(--safe-t));
-  left: calc(12px + var(--safe-l));
-  bottom: calc(12px + var(--btn) + 10px + var(--safe-b)); /* stops above the activity switcher */
+  top: calc(var(--edge) + var(--safe-t));
+  left: calc(var(--edge) + var(--safe-l));
+  bottom: calc(var(--edge) + var(--btn) + 10px + var(--safe-b)); /* stops above the activity switcher */
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -82,7 +84,7 @@ a { color: inherit; }
 .app-menu-pop button { padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .app-menu-pop button:hover { background: var(--hover); }
 /* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
-.filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 36px - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 12px - 2 * var(--edge) - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chip-wrap { position: relative; }
 .filter-chip { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h); padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
 .filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
@@ -108,12 +110,12 @@ a { color: inherit; }
 @media (max-width: 1100px), (max-height: 500px) {
   .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
   .filter-row::-webkit-scrollbar { display: none; }
-  .filter-popover { position: fixed; top: calc(28px + 2 * var(--bar-h) + var(--safe-t)); /* below the search box and the chips */ left: calc(12px + var(--safe-l)); width: min(380px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
+  .filter-popover { position: fixed; top: calc(var(--edge) + 16px + 2 * var(--bar-h) + var(--safe-t)); /* below the search box and the chips */ left: calc(var(--edge) + var(--safe-l)); width: min(380px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
 }
 /* Narrow window, but no phone: room beside the search column, so the chips wrap over it instead of scrolling
    (clear of the route panel on the right); each popover opens under its own chip again */
 @media (min-width: 721px) and (max-width: 1100px) and (min-height: 501px) {
-  .filter-row { width: calc(100vw - 380px - 36px); flex-wrap: wrap; overflow: visible; }
+  .filter-row { width: calc(100vw - 380px - 12px - 2 * var(--edge)); flex-wrap: wrap; overflow: visible; }
   .filter-popover { position: absolute; top: calc(100% + 6px); left: 0; width: 260px; }
 }
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
@@ -129,8 +131,8 @@ a { color: inherit; }
 .filter-popover .range.active .range-track::after { background: var(--accent); }
 .filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
 @media (max-width: 720px) {
-  .sidebar { right: calc(12px + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
-  .sidebar:has(> .loading) { right: calc(20px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
+  .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
+  .sidebar:has(> .loading) { right: calc(var(--edge) + 8px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
   .sidebar .loading-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
 }
 
@@ -224,8 +226,8 @@ a { color: inherit; }
 /* Details: sidebar on desktop; on a phone a bottom sheet (.sheet, below: a stage, a trail, a hike, a centre; or a webcam, a place) */
 .panel {
   position: absolute;
-  top: calc(12px + var(--safe-t));
-  right: calc(12px + var(--safe-r));
+  top: calc(var(--edge) + var(--safe-t));
+  right: calc(var(--edge) + var(--safe-r));
   width: 360px;
   overflow-y: auto;
   padding: 16px 18px;
@@ -519,10 +521,10 @@ span.stop-button { padding-left: 0; }
 
 /* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
 :root { --dock-h: 136px; }
-.map-dock { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); z-index: 3; }
+.map-dock { position: absolute; right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + var(--safe-b)); z-index: 3; }
 /* Activity switcher, bottom left (under the search drawer when it's open): a round button in the activity's colour that
    pops the activities up above it */
-.activity-switch { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
+.activity-switch { position: absolute; left: calc(var(--edge) + var(--safe-l)); bottom: calc(var(--edge) + var(--safe-b)); }
 .activity-switch:has(.activity-pop) { z-index: 30; } /* its pop over everything: panels, sheets, the dock, the legend, dialogs */
 .activity-button { box-sizing: border-box; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: 3px solid var(--panel); border-radius: 50%; color: #fff; background: var(--fg-2); box-shadow: var(--shadow); transition: transform 0.15s; }
 .activity-button:hover { transform: scale(1.08); }
@@ -555,7 +557,7 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .activity-dot svg { width: 18px; height: 18px; }
 /* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
    each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
-.layer-dock { position: absolute; left: 50%; bottom: calc(12px + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+.layer-dock { position: absolute; left: 50%; bottom: calc(var(--edge) + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
 .dock-stack { position: relative; }
 .dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: calc(var(--dock-icon, 34px) + 12px); padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
 .dock-item:hover { background: var(--hover); }
@@ -706,14 +708,14 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .map-controls .zoom button + button { border-top: 1px solid var(--border); }
 @media (pointer: coarse) { .map-controls .zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
 @media (min-width: 721px) {
-  .panel { max-height: calc(100% - var(--dock-h) - 32px); } /* as tall as its content, stopping above the map dock */
-  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - var(--dock-h) - 32px - 60px); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
+  .panel { max-height: calc(100% - var(--dock-h) - 8px - 2 * var(--edge)); } /* as tall as its content, stopping above the map dock */
+  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - var(--dock-h) - 8px - 2 * var(--edge) - 60px); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
 }
 /* Landscape phone: too short to stop above the docks. The panel takes the full height beside the navigation
    buttons, and the layer dock steps aside while it is open */
 @media (min-width: 721px) and (max-height: 500px) {
-  .panel { right: calc(24px + var(--btn) + var(--safe-r)); max-height: calc(100% - 24px - var(--safe-t) - var(--safe-b)); }
-  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 24px - 60px - var(--safe-t) - var(--safe-b)); }
+  .panel { right: calc(var(--edge) + 12px + var(--btn) + var(--safe-r)); max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
@@ -726,7 +728,7 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   .dock-stack > .dock-item { width: 100%; }
   .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
   /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
-  .dock-popover { position: fixed; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); bottom: calc(24px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
+  .dock-popover { position: fixed; left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + 12px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
   /* the scale bar rides above the row */
   /* the activity switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
      row (--row-b, below); the scale bar beside them or above the open sheet */
@@ -931,7 +933,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .webcam-strip { display: block; margin-top: 6px; border-radius: 4px; background: var(--grid); max-width: calc(100vw - 48px); height: auto; }
 .webcam-shot { display: block; margin-top: 6px; border-radius: 4px; background: var(--grid); max-width: calc(100vw - 48px); height: auto; max-height: 220px; object-fit: contain; }
 /* The webcam panel: the 360° panorama at a readable height, scrolled sideways */
-.panel.webcam-panel { width: 520px; max-width: calc(100vw - 24px - var(--safe-r)); }
+.panel.webcam-panel { width: 520px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
 @media (max-width: 720px) { .panel.webcam-panel { width: auto; max-width: none; } }
 .webcam-pano { position: relative; margin: 12px -18px 0; min-height: 220px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--grid); }
 .webcam-pano img { display: block; height: 220px; width: auto; max-width: none; }
@@ -942,7 +944,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .webcam-credit { margin: 6px 0 0; font-size: var(--fs-sm); }
 
 /* The place panel (PlacePanel.tsx): like the webcam's, with a sideways strip of photos */
-.panel.place-panel { width: 480px; max-width: calc(100vw - 24px - var(--safe-r)); }
+.panel.place-panel { width: 480px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
 @media (max-width: 720px) { .panel.place-panel { width: auto; max-width: none; } }
 .place-description { margin: 10px 0 0; line-height: 1.45; }
 .place-photos-title { margin: 16px 0 6px; font-size: var(--fs-lg); }
@@ -960,13 +962,13 @@ input[aria-invalid='true'] { border-color: var(--err); }
 /* The Panorama's pick (ui/panorama/, with ui/lookat/'s peaks): its bar on top, the person marker, a crosshair while picking */
 .lookat-bar {
   position: absolute;
-  top: calc(12px + var(--safe-t));
-  right: calc(12px + var(--safe-r));
+  top: calc(var(--edge) + var(--safe-t));
+  right: calc(var(--edge) + var(--safe-r));
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100vw - 24px - var(--safe-l) - var(--safe-r));
+  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
   box-sizing: border-box;
   padding: 6px 6px 6px 14px;
   border-radius: 12px;
@@ -981,7 +983,7 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .lookat-marker { display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border: 2.5px solid #fff; border-radius: 50%; background: var(--my-hikes); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
 .lookat-marker svg { width: 18px; height: 18px; }
 @media (max-width: 640px) {
-  .lookat-bar { left: calc(12px + var(--safe-l)); }
+  .lookat-bar { left: calc(var(--edge) + var(--safe-l)); }
 }
 .lookat-view .maplibregl-canvas { cursor: grab; touch-action: none; }
 .lookat-turning .maplibregl-canvas { cursor: grabbing; }
@@ -1070,13 +1072,13 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-bar {
   position: absolute;
   left: 50%;
-  bottom: calc(12px + var(--safe-b));
+  bottom: calc(var(--edge) + var(--safe-b));
   transform: translateX(-50%);
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100vw - 24px - var(--safe-l) - var(--safe-r));
+  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
   box-sizing: border-box;
   padding: 4px 4px 4px 14px;
   border-radius: 14px;
@@ -1093,10 +1095,10 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 @media (max-width: 720px) {
   /* the bars between the activity switch on the left and the map's
      buttons on the right (--row-l, --row-r); Preview's the whole width (its scrubber) */
-  :root { --row-l: calc(20px + var(--btn) + var(--safe-l)); --row-r: calc(20px + var(--btn) + var(--safe-r)); } /* one button each side: 2D/3D on the right, the compass above it */
+  :root { --row-l: calc(var(--edge) + 8px + var(--btn) + var(--safe-l)); --row-r: calc(var(--edge) + 8px + var(--btn) + var(--safe-r)); } /* one button each side: 2D/3D on the right, the compass above it */
   .mode-bar { left: var(--row-l); right: var(--row-r); width: fit-content; max-width: none; margin: 0 auto; transform: none; }
-  .mode-bar.mode-preview { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); width: auto; margin: 0; }
-  body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + 12px + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
+  .mode-bar.mode-preview { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; margin: 0; }
+  body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + var(--edge) + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
 }
 /* An open panel's mini dock in Navigation (a stage's favourite, share, clone, preview; a webcam's or a place's links):
    below its panel (placed by script), on a phone under its sheet; no name, no ×.
@@ -1120,10 +1122,10 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 .mode-bar.mode-navigation .mode-controls button.danger { color: var(--err); }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls svg { flex: none; }
 @media (min-width: 721px) { body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: hidden; } } /* the view covers the hike's panel, whose mini dock is now under the view */
-@media (max-width: 720px) { .mode-bar:is(.mode-navigation, .mode-edit) { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); width: auto; } body:has(.mode-navigation) .panel:not(.sheet) { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); } } /* as wide as the sheet, a webcam's or a place's too */
+@media (max-width: 720px) { .mode-bar:is(.mode-navigation, .mode-edit) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; } body:has(.mode-navigation) .panel:not(.sheet) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); } } /* as wide as the sheet, a webcam's or a place's too */
 /* Preview's bar (ui/modes/preview/PreviewBar.tsx): play, speed, the clock, and the day's scrubber, its parts in
    colour (rides grey, walks pale, the hike in My Hikes' colour, lunch yellow); on a phone the scrubber on its own row */
-.mode-preview { width: min(760px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
+.mode-preview { width: min(760px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); }
 .mode-preview .mode-controls { gap: 6px; }
 .preview-play { flex: none; border-radius: 50%; color: #fff; background: var(--my-hikes); border: none; }
 .preview-speed { flex: none; min-width: 38px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: none; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
@@ -1174,7 +1176,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 @media (max-width: 720px) {
   /* --row-b: the bottom of the activity switch and the map's buttons (40 px tall): centred on the dock beside them
      (a route's mini dock open too), or on Edit's bar, or above Preview's */
-  :root { --sheet-b: calc(84px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - 12px - var(--safe-t)); --float-b: calc(72px + var(--safe-b)); --row-b: calc(12px + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
+  :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); --row-b: calc(var(--edge) + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
   /* Edit's bar and a route's mini dock leave the activity switch and 2D/3D in the dock's row, at the bottom; Edit
      hides + and − too (a finger zooms; a narrow window with a mouse showed them beside its bar) */
@@ -1188,8 +1190,8 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   body:has(.sidebar-cards.sheet.shown) .map-dock :is(.compass, .motion) { display: none; }
   .panel.sheet {
     top: auto;
-    left: calc(8px + var(--safe-l));
-    right: calc(8px + var(--safe-r));
+    left: calc(var(--edge) + var(--safe-l));
+    right: calc(var(--edge) + var(--safe-r));
     bottom: var(--sheet-b);
     z-index: 5;
     width: auto;
@@ -1236,8 +1238,8 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
      between the filter chips and the keyboard (--kb, ui/shared/phone.ts) */
   .sidebar > .sidebar-cards.sheet {
     position: fixed;
-    left: calc(8px + var(--safe-l));
-    right: calc(8px + var(--safe-r));
+    left: calc(var(--edge) + var(--safe-l));
+    right: calc(var(--edge) + var(--safe-r));
     bottom: max(var(--sheet-b), calc(var(--kb, 0px) + 8px));
     z-index: 5;
     height: calc(var(--sheet-max) * 0.5);
@@ -1250,7 +1252,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .sidebar > .sidebar-cards.sheet.shown { transform: none; }
   .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
   .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }
-  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 44px - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the chips */
+  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 32px - var(--edge) - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the chips */
   .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
   .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
   .sidebar-cards .results { flex: 1 1 auto; }
@@ -1274,7 +1276,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 
 
 /* Panorama (ui/panorama/): the view from a point in a panel, a second map of its own; on the main map, the point and the way it faces */
-.panel.panorama-panel { z-index: 4; width: 560px; max-width: calc(100vw - 24px - var(--safe-r)); }
+.panel.panorama-panel { z-index: 4; width: 560px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
 .panorama-view { position: relative; height: 320px; margin: 10px -6px 6px; border-radius: 10px; overflow: hidden; background: #b9bfa6; outline: none; }
 .panorama-view:focus-visible { box-shadow: 0 0 0 2px var(--my-hikes); }
 .panorama-map { position: absolute; inset: 0; }
