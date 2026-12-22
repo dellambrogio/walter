@@ -4,6 +4,13 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Animate map, a clearer button for what moves:** the Motion switch is now called **Animate map**, and its icon is a
+  folded map with a small play sign, in place of the runner and the train. It does the same: the trains, hikers and
+  lifts move along the open route, the clouds drift, the rain and snow fall. It turns red when on. In Settings it's
+  now Map → **Animate map**.
+
 ## 0.8.2 (21 Dec 2026)
 
 - **My Hikes is back, in a drawer of its own:** a third tab on the right edge, under Layers and Legend, opens the list

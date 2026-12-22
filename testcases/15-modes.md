@@ -33,7 +33,7 @@ first, as the panel's × would); the bar goes.
 **Expected:** the map goes 3D and the camera flies behind the marker. The bar: **Preview**, Pause, 1×, the clock and
 what's happening ("06:26 Train to Linthal, Bahnhof"), the day's scrubber in colours (grey rides, pale walks, purple
 hike, a yellow lunch), ×. The train part takes about 1 min 36 s (a lift about 24 s), followed as in a driving game: the camera low behind
-and above the train, tilted far over, the train Motion's 3D model (head and a car) running on the line
+and above the train, tilted far over, the train Animate map's 3D model (head and a car) running on the line
 ahead of it in the lower part of the view, turning with the bends; the hike about a minute, the bar counting "Hike, 1.5 km of
 15.6". At lunch the marker stops for a moment. The map's light follows the clock: dim and warm early, the
 mountains' shadows moving through the day; at each change of light (every 5 minutes of the clock) the marker and the
@@ -51,13 +51,13 @@ map can be dragged only while paused. The light slider jumps the preview to that
 the day it stops; Play starts again from the beginning.
 
 ### MD-05 Leaving Preview puts the map back
-1. Settings → **Motion: On**; the stage's trains, buses and hikers move along its route. Note the map's view,
+1. Settings → **Animate map: On**; the stage's trains, buses and hikers move along its route. Note the map's view,
    light time and 2D/3D. Open a stage's preview, let it play.
 2. Leave with ×. Again, leave with **Escape**. Again, leave with the browser's **Back**.
 
 **Expected:** each time the bar goes, the stage's panel is still open, and the map is where it was, in 2D or 3D as
-it was, with the light as it was (no warm tint if there was none), and Motion's vehicles moving again; while
-previewing they're gone (only the preview's marker or vehicle moves), Settings still saying Motion On. After leaving by × or Escape, one Back closes the
+it was, with the light as it was (no warm tint if there was none), and Animate map's vehicles moving again; while
+previewing they're gone (only the preview's marker or vehicle moves), Settings still saying Animate map On. After leaving by × or Escape, one Back closes the
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike

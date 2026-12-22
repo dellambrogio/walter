@@ -695,13 +695,11 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .map-controls .compass svg { transition: transform 0.1s; }
 .map-controls .motion[aria-pressed='true'] { color: #fff; background: var(--accent); } /* a switch, lit when on */
 .map-controls .motion[aria-pressed='true']:hover { background: color-mix(in srgb, var(--accent) 85%, #000); }
-.map-controls .motion .motion-cut { fill: var(--panel); } /* the train's windows and lamps: the button's colour */
-.map-controls .motion[aria-pressed='true'] .motion-cut { fill: var(--accent); }
-.map-controls .motion .motion-train { opacity: 0; }
-.map-controls .motion[aria-pressed='true'] .motion-runner { animation: motion-runner 6s ease-in-out infinite; }
-.map-controls .motion[aria-pressed='true'] .motion-train { animation: motion-train 6s ease-in-out infinite; }
-@keyframes motion-runner { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes motion-train { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.map-controls .motion .motion-map { fill: var(--muted); }
+.map-controls .motion .motion-fold { opacity: 0.6; } /* the middle panel, folded away from the light */
+.map-controls .motion .motion-play { fill: var(--err); stroke: var(--panel); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* the compass's red, cut out of the map */
+.map-controls .motion[aria-pressed='true'] .motion-map { fill: #fff; }
+.map-controls .motion[aria-pressed='true'] .motion-play { fill: #fff; stroke: var(--accent); }
 .map-controls .mode { font-size: var(--fs-md); font-weight: 700; }
 .map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
 .map-controls .zoom button { border-radius: 0; box-shadow: none; }
@@ -1185,7 +1183,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
   /* no mini dock to sit beside (a centre's sheet): above the sheet; the results' sheet leaves the activity switch
-     and 2D/3D in the dock's row, below it, and hides Motion and the compass (they'd stand over the results) */
+     and 2D/3D in the dock's row, below it, and hides Animate map and the compass (they'd stand over the results) */
   :root:has(.panel.sheet):not(:has(.mode-bar)):not(:has(.sidebar-cards.sheet.shown)) { --row-b: var(--float-b); }
   body:has(.sidebar-cards.sheet.shown) .map-dock :is(.compass, .motion) { display: none; }
   .panel.sheet {
@@ -1214,7 +1212,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .map-dock .motion { position: absolute; right: 0; bottom: calc(100% + 8px); }
   .map-dock .compass { position: absolute; right: 0; bottom: calc(100% + 16px + var(--btn)); }
   .map-controls .compass[data-north] { display: none; }
-  /* a stage or one of My Hikes open, or any mini dock: no compass or Motion over its sheet or the mini dock's row */
+  /* a stage or one of My Hikes open, or any mini dock: no compass or Animate map over its sheet or the mini dock's row */
   :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .map-dock :is(.compass, .motion) { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */

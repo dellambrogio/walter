@@ -28,7 +28,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
     (a hike goes to Detail, a place to its panel) and, on a phone, closes the results and the keyboard. Closed with
     filters set, a pill under the search box says how many and opens them again. On a phone the results are a
     sheet in the open panel's place (it's back when they close); the activity switch and 2D/3D stay in the dock's
-    row below it, and Motion and the compass step aside, so nothing floats over the results.
+    row below it, and Animate map and the compass step aside, so nothing floats over the results.
   - Detail: as Navigation; a click on another hike opens that one in its place.
   - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
     done.
@@ -55,7 +55,7 @@ These change the screen but leave the mode as it is:
   panel (a sheet on a phone).
 - **A saved hike looked at, not edited**: Detail; its pencil goes to Edit.
 - **Show whole route**: Detail, the stage's whole route drawn.
-- **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Motion**: things moving in
+- **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Animate map**: things moving in
   whatever mode it is; the map stays usable, a tap on Time pauses.
 - **The drawers** ([Layers](layers.md), [Legend](legend.md), [My Hikes](my-hikes.md)): beside the map, in any mode.
 - **The dialogs** (Welcome, Settings, Activities, About): modal over everything, closed with × or Escape, back to

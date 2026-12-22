@@ -70,10 +70,10 @@ A camera without a picture is a white dot with a green camera and a ↗, and ope
 panel. The legend's Symbols list both: "Webcam, embedded" (green dot) and "Webcam, external" (white dot, ↗).
 
 ### MP-10 Moving vehicles on the selected route
-**Needs:** Settings → Map → **Motion** on (off by default); a stage with a boat or cable car leg and a picked connection to it.
+**Needs:** Settings → Map → **Animate map** on (off by default); a stage with a boat or cable car leg and a picked connection to it.
 1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
 2. Tilt the map (or turn 3D on) and pan along the route.
-3. Switch Motion off in Settings.
+3. Switch Animate map off in Settings.
 
 **Expected:** trains, buses, boats and hikers come about a screen apart along their line, so a long train leg
 still has one in view, however far you zoom in or out: no convoys (a cable car two cabins passing, a gondola or
@@ -83,4 +83,4 @@ level), so they look quicker on screen the further out you are. Zooming out, the
 screen; zoomed far in, they grow to their real size. Hikers and skiers go from the
 start of the hike to its end and face the way they go, also with the map rotated. Panning and zooming stay smooth, in 2D and in
 3D (lit models on the terrain). On a phone, while you drag or pinch the map, the vehicles
-wait where they are and carry on when you let go; on a computer they keep moving. With Motion off, everything stops and the vehicles go.
+wait where they are and carry on when you let go; on a computer they keep moving. With Animate map off, everything stops and the vehicles go.
