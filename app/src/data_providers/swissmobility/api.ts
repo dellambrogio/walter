@@ -8,6 +8,7 @@ import { toLv95, toWgs84 } from '../swisstopo/geo'
 import type { RouteDetail, StageDetail, StageFile, StageRow, StageSummary } from './types'
 
 export type * from './types'
+export { StageTileSource } from './tiles'
 
 /** The stage lines as vector tiles, for the map */
 export const STAGE_TILES = `${DATA}stages.pmtiles`

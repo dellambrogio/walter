@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Hikes and webcams no longer go missing:** when the site was being updated, or the connection dropped for a moment, the
+  hikes or most webcams could stay off the map until the page was reloaded. Walter now asks for them again by itself.
+
 ## 0.8.3 (22 Dec 2026)
 
 - **Animate map, a clearer name for what moves:** the Motion switch is now called **Animate map**, and its icon is a

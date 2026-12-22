@@ -62,3 +62,12 @@ the home screen icon).
 
 **Expected:** the panel closes and stays closed, without the page reloading; the address no longer has the stage.
 Back closes the panel the same way, and a second Back leaves the site.
+
+### LN-10 The hikes and webcams show after a failed download (regression)
+**Needs:** Hiking, Weather → Webcams on; the browser's developer tools (Network, request blocking).
+1. Block `*stages.pmtiles*` and `*webcams.geojson*`, reload, and unblock both within about 3 seconds.
+2. Move the map around and zoom in.
+
+**Expected:** the hikes and the webcams (hundreds, not only MeteoSwiss's few) show within some seconds, without
+another reload, and stay as the map moves. They were missing until a reload, above all after a deploy: one failed
+answer was never asked again, and each deploy gives the hikes' file a new ETag, which the map took for an error.

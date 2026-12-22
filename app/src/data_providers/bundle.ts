@@ -31,6 +31,26 @@ export function bundleName(path: string): string {
   return names[path] ?? path
 }
 
+const RETRY_MS = [500, 1500, 4000] // the waits before another try
+
+/** `ask()` again, a few times, when it throws: the site's servers can fail for a moment (a deploy, a phone waking up),
+ *  and what isn't loaded then (the hikes, the webcams) would be missing until the page is reloaded. Not once aborted. */
+export async function retrying<T>(ask: () => Promise<T>, signal?: AbortSignal, waits: readonly number[] = RETRY_MS): Promise<T> {
+  for (const wait of waits) {
+    try {
+      return await ask()
+    } catch (e) {
+      if (signal?.aborted) throw e
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      if (signal?.aborted) throw e
+    }
+  }
+  return ask()
+}
+
+/** A server's passing trouble, worth another try; any other answer (a 404: not in the bundle) is final */
+export const isPassing = (status: number) => status >= 500 || status === 429
+
 const cache = new Map<string, Promise<unknown>>()
 
 /** A JSON file of the bundle, fetched once per page load. */
@@ -39,7 +59,11 @@ export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   if (!request) {
     request = track(
       bundleName(path),
-      fetch(DATA + path).then((r) => {
+      retrying(async () => {
+        const r = await fetch(DATA + path)
+        if (isPassing(r.status)) throw new Error(`${path}: ${r.status}`)
+        return r
+      }).then((r) => {
         if (!r.ok) throw new Error(`${path}: ${r.status}`)
         return r.json() as Promise<T>
       }),
