@@ -14,7 +14,7 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 | [dock.md](dock.md) | the dock, centred at the bottom: its icons and their popovers |
 | [legend.md](legend.md) | the Legend drawer, on the right: what it shows and when |
 | [search.md](search.md) | the search bar, the filter chips and the results: what they find and keep |
-| [navigation.md](navigation.md) | the navigation buttons, bottom right: compass, Animate map, 2D/3D, zoom |
+| [navigation.md](navigation.md) | the navigation button, bottom right, and its menu: 3D, Animate map, North up, zoom; the compass |
 | [panel.md](panel.md) | the panels: a stage's details, a trail, My Hikes, a centre, a webcam, a place, a closure |
 | [panorama.md](panorama.md) | the Panorama: picking the point, the view, the marker on the map |
 | [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Activities |
@@ -48,7 +48,7 @@ read the files across all of them.
 | Left | The [results](search.md), sliding in from the left |
 | Bottom left | The [activity switch](activity.md) |
 | Bottom centre | The [dock](dock.md); Preview's [mode bar](mode-bar.md) just above it (every bar on a phone) |
-| Bottom right | The [navigation buttons](navigation.md): compass, Animate map, 2D/3D, + and − |
+| Bottom right | The [navigation button](navigation.md) and its menu: 3D terrain, Animate map, North up, zoom; the compass while the map is turned |
 | Right | The drawers, [Layers](layers.md), [Legend](legend.md) and [My Hikes](my-hikes.md) (`map/MapDrawers.tsx`): closed, only their tabs on the edge |
 | Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…), its mini dock or Edit's bar just below it: a sheet on a phone |
 | Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Activities) |

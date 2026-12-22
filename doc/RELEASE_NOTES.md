@@ -7,6 +7,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **More room for the map:** the dock, the search bar, the panels and the buttons sit closer to the edge of the window.
+- **One button for the map's view:** the buttons at the bottom right are now one, with a menu like the activity
+  button's: **3D terrain**, **Animate map**, **North up**, **Zoom in** and **Zoom out**. When the map is turned, the compass shows
+  beside it: click it to put north up again.
 
 ## 0.8.3 (22 Dec 2026)
 

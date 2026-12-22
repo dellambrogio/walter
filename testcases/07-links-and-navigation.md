@@ -38,10 +38,13 @@ Filters changed while the panel was open are kept after Back.
 **Expected:** the panel closes.
 
 ### LN-07 Map controls
-1. Click + and − (bottom right).
-2. Switch to 3D, turn the map (right-drag or Ctrl+drag), click the compass.
+1. Open a stage. Click the map view button (four arrows, bottom right); in its menu click **Zoom in** twice, then **Zoom out**.
+2. Press Escape. From the menu, switch **3D terrain** off, then on, then **Animate map** on.
+3. Turn the map (right-drag or Ctrl+drag), click the compass; turn it again, then **North up** in the menu.
 
-**Expected:** zoom steps; 3D tilts the terrain; the compass turns back north and flat. No scale bar on the map: the
+**Expected:** the menu pops up above its button and stays open while zooming; Escape closes it alone, the
+stage still open; each switch closes it. Zoom steps; 3D tilts the terrain; the compass shows only while the map is turned, beside the button,
+and it and North up (which closes the menu too) turn the map back north and flat. No scale bar on the map: the
 legend (handle on the right edge) shows it under **Scale**, following the zoom.
 
 ### LN-08 The Transport filter in a link (regression)

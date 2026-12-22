@@ -5,7 +5,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  /* The round map buttons (compass, 2D/3D, the activity switch) and the search box and filter chips: on a touch screen a
+  /* The round map buttons (the map's menu, the compass, the activity switch) and the search box and filter chips: on a touch screen a
      finger's 44 px (Apple's and Google's minimum tap target), else smaller */
   --btn: 40px;
   /* The gap between the window's frame and what floats along it: the dock, the search bar, the panels, the buttons */
@@ -520,7 +520,7 @@ span.stop-button { padding-left: 0; }
 .lightbox-close { position: absolute; top: 12px; right: 12px; font-size: 24px; width: 40px; height: 40px; border-radius: 50%; padding: 0; }
 
 /* Navigation, bottom right. It measures itself into --dock-h so the stage panel above stops short of it. */
-:root { --dock-h: 136px; }
+:root { --dock-h: 40px; }
 .map-dock { position: absolute; right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + var(--safe-b)); z-index: 3; }
 /* Activity switcher, bottom left (under the search drawer when it's open): a round button in the activity's colour that
    pops the activities up above it */
@@ -688,25 +688,23 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
 .tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
-/* Navigation: floating buttons only, no panel. Compass and 2D/3D round, zoom as one +/− pill */
-.map-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.map-controls button { width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
-.map-controls button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); } /* the hover tint is see-through: keep the panel under it */
-.map-controls .zoom button { background: none; }
-.map-controls .zoom button:hover { background: var(--hover); }
+/* Navigation: floating buttons only, no panel. The menu button and the compass, round */
+.map-controls { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+:is(.compass, .map-menu-button) { width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
+:is(.compass, .map-menu-button):hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); } /* the hover tint is see-through: keep the panel under it */
 .map-controls .compass svg { transition: transform 0.1s; }
-.map-controls .motion[aria-pressed='true'] { color: #fff; background: var(--accent); } /* a switch, lit when on */
-.map-controls .motion[aria-pressed='true']:hover { background: color-mix(in srgb, var(--accent) 85%, #000); }
-.map-controls .motion .motion-map { fill: var(--muted); }
-.map-controls .motion .motion-fold { opacity: 0.6; } /* the middle panel, folded away from the light */
-.map-controls .motion .motion-play { fill: var(--err); stroke: var(--panel); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* the compass's red, cut out of the map */
-.map-controls .motion[aria-pressed='true'] .motion-map { fill: #fff; }
-.map-controls .motion[aria-pressed='true'] .motion-play { fill: #fff; stroke: var(--accent); }
-.map-controls .mode { font-size: var(--fs-md); font-weight: 700; }
-.map-controls .zoom { display: flex; flex-direction: column; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
-.map-controls .zoom button { border-radius: 0; box-shadow: none; }
-.map-controls .zoom button + button { border-top: 1px solid var(--border); }
-@media (pointer: coarse) { .map-controls .zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
+/* the compass, only while the map is turned: beside the menu button, so the panel above keeps its height */
+.map-controls .compass { position: absolute; top: 0; right: calc(100% + 8px); }
+/* The menu, popping up above its button like the activity switch's */
+.map-menu { position: relative; }
+.map-dock:has(.map-menu-pop) { z-index: 30; } /* over everything, like the activity switch's */
+.map-menu-pop { position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 1; box-sizing: border-box; width: 200px; padding: 6px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); transform-origin: bottom right; animation: activity-pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@media (prefers-reduced-motion: reduce) { .map-menu-pop { animation: none; } }
+@media (pointer: coarse) { .map-menu-pop .layer-row { min-height: 44px; } }
+.motion-map { fill: var(--muted); }
+.motion-fold { opacity: 0.6; } /* the middle panel, folded away from the light */
+.motion-play { fill: var(--err); stroke: var(--panel); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* the compass's red, cut out of the map */
+@media (pointer: coarse) { .map-menu-pop .map-menu-zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - var(--dock-h) - 8px - 2 * var(--edge)); } /* as tall as its content, stopping above the map dock */
   body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - var(--dock-h) - 8px - 2 * var(--edge) - 60px); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
@@ -717,6 +715,7 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   .panel { right: calc(var(--edge) + 12px + var(--btn) + var(--safe-r)); max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
   body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
+  .map-controls .compass { top: auto; right: 0; bottom: calc(100% + 8px); } /* above: beside, it would lie on the panel */
 }
 @media (max-width: 720px) {
   /* One row at the bottom: the activity switch on the left, the dock in the middle as wide as its icons (narrower
@@ -730,7 +729,7 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
   /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
   .dock-popover { position: fixed; left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + 12px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
   /* the scale bar rides above the row */
-  /* the activity switch bottom left, the map's buttons (compass, 2D/3D) side by side bottom right: in the mini dock's
+  /* the activity switch bottom left, the map's buttons menu button bottom right: in the mini dock's
      row (--row-b, below); the scale bar beside them or above the open sheet */
   .map-dock { bottom: var(--row-b); }
   .map-dock .map-controls { flex-direction: row; }
@@ -1095,7 +1094,7 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
 @media (max-width: 720px) {
   /* the bars between the activity switch on the left and the map's
      buttons on the right (--row-l, --row-r); Preview's the whole width (its scrubber) */
-  :root { --row-l: calc(var(--edge) + 8px + var(--btn) + var(--safe-l)); --row-r: calc(var(--edge) + 8px + var(--btn) + var(--safe-r)); } /* one button each side: 2D/3D on the right, the compass above it */
+  :root { --row-l: calc(var(--edge) + 8px + var(--btn) + var(--safe-l)); --row-r: calc(var(--edge) + 8px + var(--btn) + var(--safe-r)); } /* one button each side: the map's menu on the right, the compass above it */
   .mode-bar { left: var(--row-l); right: var(--row-r); width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   .mode-bar.mode-preview { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; margin: 0; }
   body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + var(--edge) + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
@@ -1178,16 +1177,14 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
      (a route's mini dock open too), or on Edit's bar, or above Preview's */
   :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); --row-b: calc(var(--edge) + var(--safe-b) + (var(--dock-row) - var(--btn)) / 2); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
-  /* Edit's bar and a route's mini dock leave the activity switch and 2D/3D in the dock's row, at the bottom; Edit
-     hides + and − too (a finger zooms; a narrow window with a mouse showed them beside its bar) */
-  body:has(.mode-edit, .mode-navigation) .map-controls .zoom { display: none; }
+  /* Edit's bar and a route's mini dock leave the activity switch and the map's menu in the dock's row, at the bottom */
   :root:has(.mode-preview) { --row-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
   /* no mini dock to sit beside (a centre's sheet): above the sheet; the results' sheet leaves the activity switch
-     and 2D/3D in the dock's row, below it, and hides Animate map and the compass (they'd stand over the results) */
+     and the map's menu in the dock's row, below it, and hides the compass (it'd stand over the results) */
   :root:has(.panel.sheet):not(:has(.mode-bar)):not(:has(.sidebar-cards.sheet.shown)) { --row-b: var(--float-b); }
-  body:has(.sidebar-cards.sheet.shown) .map-dock :is(.compass, .motion) { display: none; }
+  body:has(.sidebar-cards.sheet.shown) .map-dock .compass { display: none; }
   .panel.sheet {
     top: auto;
     left: calc(var(--edge) + var(--safe-l));
@@ -1208,14 +1205,10 @@ body:has(.panel) .map-legend { display: none; } /* only over the bare map: not w
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
   :root:has(.panel.sheet-full):not(:has(.mode-bar)) :is(.map-dock, .activity-switch) { visibility: hidden; } /* a centre's: no mini dock row to sit in */
-  /* the compass above 2D/3D, out of the row (the dock has its room), and only once the map is turned (two fingers
-     turn it): north up, none */
-  /* Play / Pause above 2D/3D, out of the row too; the compass, when shown, above it */
-  .map-dock .motion { position: absolute; right: 0; bottom: calc(100% + 8px); }
-  .map-dock .compass { position: absolute; right: 0; bottom: calc(100% + 16px + var(--btn)); }
-  .map-controls .compass[data-north] { display: none; }
-  /* a stage or one of My Hikes open, or any mini dock: no compass or Animate map over its sheet or the mini dock's row */
-  :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .map-dock :is(.compass, .motion) { display: none; }
+  /* the compass above the menu button, out of the row (the dock has its room) */
+  .map-controls .compass { top: auto; right: 0; bottom: calc(100% + 8px); }
+  /* a stage or one of My Hikes open, or any mini dock: no compass over its sheet or the mini dock's row */
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .map-dock .compass { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }

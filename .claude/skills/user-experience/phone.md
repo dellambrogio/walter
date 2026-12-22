@@ -9,7 +9,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 | Where | What |
 | --- | --- |
 | Top | the search bar, the chips under it while the results are open |
-| Bottom row | the [activity switch](activity.md) left, the [dock](dock.md) in the middle, the [navigation buttons](navigation.md) right (2D/3D in the row; Animate map, then the compass when shown, above it) |
+| Bottom row | the [activity switch](activity.md) left, the [dock](dock.md) in the middle, the [navigation button](navigation.md) right (the compass, when shown, above it) |
 | Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools, Preview's player) |
 | Over the bottom | a sheet: a panel or the results |
 
@@ -21,7 +21,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **A webcam's or a place's** takes the full width: the dock, the activity switch and the map's buttons hide behind
   it; the mode bar takes the bottom and lifts the sheet above itself.
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
-  close ([search.md](search.md)). Animate map and the compass step aside, so nothing floats over them
+  close ([search.md](search.md)). The compass steps aside, so nothing floats over them
   (nor over a mini dock, as wide as its sheet).
 - **On its side**: the panel the full height beside the map's buttons, the dock stepping aside while it's open.
 

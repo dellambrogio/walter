@@ -27,8 +27,8 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it
     (a hike goes to Detail, a place to its panel) and, on a phone, closes the results and the keyboard. Closed with
     filters set, a pill under the search box says how many and opens them again. On a phone the results are a
-    sheet in the open panel's place (it's back when they close); the activity switch and 2D/3D stay in the dock's
-    row below it, and Animate map and the compass step aside, so nothing floats over the results.
+    sheet in the open panel's place (it's back when they close); the activity switch and the map view button stay in the dock's
+    row below it, and the compass steps aside, so nothing floats over the results.
   - Detail: as Navigation; a click on another hike opens that one in its place.
   - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
     done.

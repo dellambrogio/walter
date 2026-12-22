@@ -225,20 +225,20 @@ Regression: a text in the mode bar or the mini dock ("Link copied") made it a se
 2. Open a stage (e.g. `#stage=2.12`) and click its share icon; look at the mini dock while "Link copied" (or
    "Copy failed") shows.
 
-**Expected:** each bar is one line at every width, never under the compass or 2D/3D. Edit's has
+**Expected:** each bar is one line at every width, never under the compass or the map view button. Edit's has
 its six buttons with their texts under the icons at every width, none cut.
 The mini dock's buttons have their texts below the icons too; Share's says "Copied" (or "Copy failed") for 2 s, the
 bar as tall as before. Preview's player isn't affected (on a phone
 its timeline on a row of its own, as before).
 
 ### MH-29 Edit on a phone: the bottom row stays put (regression)
-Regression: on a phone, drawing lifted the activity switch and 2D/3D up beside Edit's bar, and + and − showed there.
+Regression: on a phone, drawing lifted the activity switch and 2D/3D (now the map view button) up beside Edit's bar, and + and − showed there.
 **Needs:** a phone, or device mode at 390 px (with touch, then without: a narrow window with a mouse).
 1. Click the **My Hikes** tab on the right edge, then **+ New hike**.
 2. Look at the bottom of the screen; leave with the panel's **×**.
 
-**Expected:** Edit's bar just above the dock; the activity switch at the bottom left and 2D/3D at the bottom right,
-beside the dock, as before drawing; no + and − buttons. After leaving, all is as it was (with a mouse, + and − back).
+**Expected:** Edit's bar just above the dock; the activity switch at the bottom left and the map view button at the bottom right,
+beside the dock, as before drawing. After leaving, all is as it was.
 
 ### MH-20 The list of My Hikes
 Needs: two saved hikes or more.
