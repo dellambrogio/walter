@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.4 (22 Dec 2026)
 
 - **Everything in the dock:** the activity button and the map view button (3D terrain, Animate map, North up, zoom) are
   now the first and last icons of the dock, no longer in the corners. On a phone the dock takes the whole width.
