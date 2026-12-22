@@ -692,8 +692,8 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .motion-play { fill: var(--err); stroke: var(--panel); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* the compass's red, cut out of the map */
 @media (pointer: coarse) { .map-view-menu .map-menu-zoom { display: none; } } /* a phone or tablet zooms with two fingers (isPhone's test) */
 @media (min-width: 721px) {
-  .panel { max-height: calc(100% - var(--btn) - 8px - 2 * var(--edge)); } /* as tall as its content, stopping above the compass and, in a narrow window, the dock */
-  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - var(--btn) - 8px - 2 * var(--edge) - 60px); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
+  .panel { max-height: calc(100% - 63px - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); } /* as tall as its content, stopping above the dock (55 px, and the gap: .sidebar's), which it reaches in a narrow window, and the compass */
+  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 63px - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
 }
 /* Wide enough for a column on each side of the centred dock. The results, on the left: the whole height. The panel too, its mini dock or Edit's bar at the window's edge,
    and the compass beside it. Not the wider panels (a webcam, a place, the Panorama): they'd reach the dock */

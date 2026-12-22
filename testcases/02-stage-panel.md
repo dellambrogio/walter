@@ -259,7 +259,7 @@ highlighted one) is shaded; its tooltip reads "Make <day> the hiking day".
 **Needs:** a computer, a window at least 1180 px wide.
 1. Open a stage (e.g. `#stage=1.11`); turn the map (right-drag).
 2. Open the results (the lens in the search box).
-3. Make the window narrower than 1180 px.
+3. Make the window narrower than 1180 px, then about 900 px (the panel now over the dock's right end).
 
 **Expected:** the panel and its mini dock fill the window from top to bottom, with the same small gap at both ends (no
 empty strip below the mini dock); the dock and the compass, just left of the panel, stay clear of it. The

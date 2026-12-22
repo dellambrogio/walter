@@ -10,6 +10,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   forests, and no longer look like the round black icons of a hike's photos.
 - **Icons on a route open again:** clicking a webcam, place, hut, car sharing station or cross-country centre that sits on
   a route now opens it, not the route.
+- **Nothing over the dock in a small window:** a hike's details and the buttons under them no longer cover the top of the
+  dock when the window is narrow.
 - **Share on phones and tablets:** Share now opens the share sheet on tablets used with a trackpad, mouse or pen too,
   and copies the link if the sheet can't open, where before nothing happened.
 - **Data, next to About:** ☰ Walter now has a **Data** entry with the data providers, each with its credit, a link to
