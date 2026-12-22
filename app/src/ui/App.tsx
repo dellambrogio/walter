@@ -26,7 +26,7 @@ import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, wr
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
 import { MapDrawers, type Drawer } from './map/MapDrawers'
-import { MapControls } from './map/MapControls'
+import { Compass } from './map/MapControls'
 import { isOpen, matches, matchesMyHike, readParams, toExpression, usableFilters, writeParams, type Filters, type LayerTests } from './search/filters'
 import { writeTrailParams } from './search/trailFilters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
@@ -43,7 +43,6 @@ import { whenRendered } from './map/rendered'
 import { FEATURES } from './shared/features'
 import { useFavourites } from './shared/useFavourites'
 import { setFavourite } from '../storage/favourites'
-import { ActivitySwitch } from './activities/ActivitySwitch'
 import { LEVELS } from './shared/levels'
 import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
 import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
@@ -133,15 +132,6 @@ function App() {
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherPoints, setWeatherPoints] = useState<WeatherPoints | null>(null)
   const [fogIndex, setFogIndex] = useState<FogIndex | null | undefined>(undefined) // null: none in the bundle
-  // The map dock's height, so the stage panel above it stops short of it
-  const dockRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const dock = dockRef.current
-    if (!dock) return
-    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--dock-h', `${dock.offsetHeight}px`))
-    observer.observe(dock)
-    return () => observer.disconnect()
-  }, [])
   useKeyboardInset() // a phone's keyboard: the results sheet rises above it
   const [layers, setLayers] = useState<LayerChoice>(() => {
     const choice = readLayers(LINK) ?? loadLayers(activity.id) ?? activityDefaults(activity)
@@ -1017,6 +1007,7 @@ function App() {
     m.on('styledata', later)
     m.on('sourcedata', later)
   }, [])
+  const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
   const showRoute = () => {
     if (!current) return
@@ -1161,7 +1152,6 @@ function App() {
           />
         )}
       />
-      <ActivitySwitch activities={activities} activity={activity} onActivity={(m) => changeActivity(m)} onEdit={() => setActivitiesOpen(true)} />
       {listsTrails ? (
         <TrailFilterPanel
           text={filters.text}
@@ -1343,6 +1333,9 @@ function App() {
       )}
       <LayerDock
         activity={activity}
+        activities={activities}
+        onActivity={(m) => changeActivity(m)}
+        onEditActivities={() => setActivitiesOpen(true)}
         weatherDates={isOn(activity, 'weather') ? (weather?.dates ?? null) : []}
         fogDates={fogInActivity ? fogDates : undefined}
         snowDates={snowInActivity && snowIndex ? snowIndex.days.map((d) => d.day) : undefined}
@@ -1355,16 +1348,9 @@ function App() {
         onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
         shadow={shadow}
         onShadow={changeShadow}
+        mapView={{ terrain: layers.terrain, onTerrain: (terrain) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom }}
       />
-      <div className="map-dock" ref={dockRef}>
-        <MapControls
-          terrain={layers.terrain}
-          onTerrain={(terrain) => changeLayers({ ...layers, terrain })}
-          map={mapInstance}
-          onNorth={() => map.current?.easeTo({ bearing: 0, pitch: 0 })}
-          onZoom={zoom}
-        />
-      </div>
+      <Compass map={mapInstance} onNorth={northUp} />
       {panorama.picking && (
         <div className="lookat-bar" role="status" aria-live="polite">
           <span className="lookat-text">{matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the panorama looks from</span>

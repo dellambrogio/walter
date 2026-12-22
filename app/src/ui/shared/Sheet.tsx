@@ -28,7 +28,7 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
   const peeks = snaps.includes('peek')
 
-  // The peek's height, for the panel and for what floats above it (the map's buttons, the fog note): the head's own
+  // The peek's height, for the panel and for what floats above it (the compass, the fog note): the head's own
   useLayoutEffect(() => {
     const head = ref.current
     if (!head || !peeks) return

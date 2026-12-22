@@ -1,14 +1,14 @@
-# The navigation buttons
+# Map view and the compass
 
 Moving the map itself: which way is north, flat or 3D, closer or farther, still or moving. The code is
-`app/src/ui/map/MapControls.tsx`, in the map dock (`.map-dock`, bottom right).
+`app/src/ui/map/MapControls.tsx` (`MapViewMenu`, `Compass`).
 
-## The button and its menu
+## Map view and its popover
 
-- **One round button** (four arrows, `Map view`), level with the [activity switch](activity.md) opposite. A click pops
-  its menu up above it, over everything; a click outside, the button again or Escape (only the menu, not a panel behind
-  it) closes it.
-- **A pick closes the menu** (3D terrain, Animate map, North up); only the zoom leaves it open, to go more than a step.
+- **The [dock](dock.md)'s last icon** (four arrows on slate, `Map view`), never faded, with no dot. A click opens its
+  popover, like the dock's others: a click outside, the icon again or Escape (only the popover, not a panel behind it)
+  closes it.
+- **A pick closes it** (3D terrain, Animate map, North up); only the zoom leaves it open, to go more than a step.
 
 | Row | What it does | Notes |
 | --- | --- | --- |
@@ -17,12 +17,12 @@ Moving the map itself: which way is north, flat or 3D, closer or farther, still 
 | **North up** (the compass's needle) | north up and no tilt again (`easeTo` bearing 0, pitch 0) | |
 | **Zoom in**, **Zoom out** (+ and −) | a step closer or farther, a row each | not on a touch screen (two fingers zoom) |
 
-- **The compass** (a needle, red to the north) is a button of its own **only while the map is turned**: it says north
-  isn't up, turns with the map, and a click is North up. Beside the menu button; on a phone above it.
+- **The compass** (a needle, red to the north) is a round button of its own, bottom right, **only while the map is turned**: it says north
+  isn't up, turns with the map, and a click is North up.
 
 ## Rules
 
-- **Round buttons**, a finger wide on a touch screen; their names on hover and for a screen reader.
+- **The compass a finger wide** on a touch screen; its name on hover and for a screen reader.
 - **Not modes**: they act in any mode and change nothing else on the screen ([mode.md](mode.md)). The map's limits
   hold whatever they do (zoom 6 to 18).
 - **What the map does, not what's on it**: a row here moves or shows the map; layers go in the Layers drawer or the
@@ -31,6 +31,6 @@ Moving the map itself: which way is north, flat or 3D, closer or farther, still 
 
 ## On a phone
 
-- In the bottom row, beside the [dock](dock.md) and opposite the [activity switch](activity.md): the menu button in
-  the row, the compass above it when shown.
-- Hidden behind a webcam's or a place's sheet (a hike's leaves them), like the dock.
+- The compass above the dock, on the right, or above what's open there; it steps aside for a hike's sheet, the results and
+  a mini dock.
+- On its side, with a panel open: the compass bottom left, the dock (and Map view) stepping aside.

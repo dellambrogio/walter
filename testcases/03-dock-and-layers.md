@@ -1,15 +1,15 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
+The dock, bottom centre, holds the **activity** switch at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
 popover with the activity's Weather layers), **Webcams** and **Shadow** (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
-activities' editor at the end of the activity switch (bottom left). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
+activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Webcams`,
-`Shadow`); the hiking day without a day picked
+`Shadow`, and at the ends `Activity: Hiking` and `Map view`, never faded and with no dot); the hiking day without a day picked
 is faded, and so is a layer that's off (Weather with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
@@ -103,7 +103,7 @@ only **Show my hikes**, the same switch as the list's. Winter hiking has My Hike
 draw); Cycling has no My Hikes tab, and no drawer open. No My Hikes in the dock. Details in 05 (MH-30).
 
 ### DL-13 Edit activities from the activity switch
-1. Open the activity switch (bottom left); click **Edit activities…** under the activities.
+1. Open the activity switch (the dock's first icon); click **Edit activities…** under the activities.
 
 **Expected:** the list closes and the Activities dialog opens (09); the activities are listed above it as before.
 

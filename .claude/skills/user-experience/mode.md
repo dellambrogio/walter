@@ -27,8 +27,8 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it
     (a hike goes to Detail, a place to its panel) and, on a phone, closes the results and the keyboard. Closed with
     filters set, a pill under the search box says how many and opens them again. On a phone the results are a
-    sheet in the open panel's place (it's back when they close); the activity switch and the map view button stay in the dock's
-    row below it, and the compass steps aside, so nothing floats over the results.
+    sheet in the open panel's place (it's back when they close); the dock stays
+    below it, and the compass steps aside, so nothing floats over the results.
   - Detail: as Navigation; a click on another hike opens that one in its place.
   - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
     done.
@@ -37,7 +37,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   - Panorama: a map click moves the point instead of opening what's under it; the webcam, place, closure and My Hikes
     panels wait; Draw and Preview close it (it starts only from Navigation or Detail: a route's mini dock, a
     viewpoint's panel). It leaves by its ×, Cancel or Escape.
-- **The dock stays put** in every mode (at most five icons: the hiking day, Time, Weather, Webcams, Shadow;
+- **The dock stays put** in every mode (at most seven icons: the activity, the hiking day, Time, Weather, Webcams, Shadow, Map view;
   [dock.md](dock.md)): the mode's own controls go in the mode bar, never in the dock.
 - **A link keeps the mode** when it can be shared: Detail through the hike in the link (`#stage=…`), Preview through
   `mode=preview`; Edit is never in a link (an unsaved drawing is the visitor's own).

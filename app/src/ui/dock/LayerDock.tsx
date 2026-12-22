@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
-import { CalendarIcon, ClockIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
+import { ActivityChoices, ActivityTile } from '../activities/ActivitySwitch'
+import { MapViewMenu } from '../map/MapControls'
+import { CalendarIcon, ClockIcon, MapViewIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
@@ -10,7 +12,10 @@ import { todayIso } from '../shared/dates'
 import { hhmm } from '../../data_providers/sbb/clock'
 
 type Props = {
-  activity: Activity // its hiking day folder's name
+  activity: Activity // the current one: its icon, its hiking day folder's name, its weather layers
+  activities: Activity[] // the built-in ones, then the visitor's own
+  onActivity: (activity: Activity) => void
+  onEditActivities: () => void // the Activities dialog
   weatherDates: string[] | null // forecast days, null while loading
   fogDates?: string[] // the fog forecast's days, in an activity with Fog
   snowDates?: string[] // the snow model's days, in an activity with Snow depth
@@ -23,20 +28,22 @@ type Props = {
   onOverlay: (id: string) => void // switches one on or off
   shadow: boolean // the map lit as at the hour picked
   onShadow: (on: boolean) => void
+  mapView: Omit<ComponentProps<typeof MapViewMenu>, 'onPicked'> // the map's 3D, north and zoom
 }
 
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 /**
- * The dock, centred at the bottom: the hiking day (its calendar) and its time (the hour, for the light and the weather
+ * The dock, centred at the bottom: at its left end the activity switch, at its right end the map view (3D, animation,
+ * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand: the Weather folder (the activity's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow.
  * The Panorama is in Preview's bar and a viewpoint's panel.
- * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), the activities in the switch bottom left, Settings
+ * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ activity, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow }: Props) {
-  const [pop, setPop] = useState<'day' | 'time' | 'weather' | null>(null) // the popover open: the hiking day's, its time's or the Weather folder's
+export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, mapView }: Props) {
+  const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather folder's or the map view's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
   // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
@@ -74,7 +81,19 @@ export function LayerDock({ activity, weatherDates, fogDates, snowDates, wxDay, 
   const webcamsOn = overlays.includes('webcams')
 
   return (
-    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Hiking day, layers and tools">
+    <div className="layer-dock" ref={ref} role="toolbar" aria-label="Activity, hiking day, layers and map view">
+      {activities.length > 1 && (
+        <div className="dock-stack">
+          <DockItem label={`Activity: ${activity.name}`} on dot={false} expanded={pop === 'activity'} onClick={() => setPop(pop === 'activity' ? null : 'activity')}>
+            <ActivityTile activity={activity} />
+          </DockItem>
+          {pop === 'activity' && (
+            <Popover title="Activity" untitled>
+              <ActivityChoices activities={activities} activity={activity} onActivity={(m) => { onActivity(m); setPop(null) }} onEdit={() => { setPop(null); onEditActivities() }} />
+            </Popover>
+          )}
+        </div>
+      )}
       <div className="dock-stack">
         <DockItem label={dayName} on={!!wxDay} expanded={open} onClick={() => setOpen(!open)}>
           <CalendarIcon day={wxDay} />
@@ -138,6 +157,16 @@ export function LayerDock({ activity, weatherDates, fogDates, snowDates, wxDay, 
       <DockItem label="Shadow" on={shadow} pressed={shadow} onClick={() => { setPop(null); onShadow(!shadow) }}>
         <ShadowIcon />
       </DockItem>
+      <div className="dock-stack">
+        <DockItem label="Map view" on dot={false} expanded={pop === 'view'} onClick={() => setPop(pop === 'view' ? null : 'view')}>
+          <MapViewIcon />
+        </DockItem>
+        {pop === 'view' && (
+          <Popover title="Map view" untitled>
+            <MapViewMenu {...mapView} onPicked={() => setPop(null)} />
+          </Popover>
+        )}
+      </div>
     </div>
   )
 }
@@ -155,7 +184,7 @@ function DockItem({ label, on, dot = true, pressed, expanded, disabled, onClick,
 }
 
 /** A popover above its dock icon: a title, then rows of tiles. Untitled (the hiking day's: its calendar says the
- *  month and marks the day; the time's: it shows the hour), the title only names it for a screen reader. */
+ *  month and marks the day; the time's: it shows the hour; the activities' and the map view's: their rows say it), the title only names it for a screen reader. */
 function Popover({ title, untitled, children }: { title: string; untitled?: boolean; children: ReactNode }) {
   return (
     <div className="dock-popover" role="dialog" aria-label={title}>

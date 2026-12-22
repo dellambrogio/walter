@@ -2,7 +2,7 @@
 
 What the visitor is out to do on their day (hike, winter hike, cycle, ski), which says what the app offers them. The
 code is in `app/src/ui/activities/` (`activities.ts`: the activities and what each holds; `ActivitySwitch.tsx`: the
-switch; `customActivities.ts`: the visitor's own) and the editor in `app/src/ui/dialogs/ActivitiesDialog.tsx`.
+switch's icon and choices; `customActivities.ts`: the visitor's own) and the editor in `app/src/ui/dialogs/ActivitiesDialog.tsx`.
 
 ## What an activity is
 
@@ -22,12 +22,12 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 
 ## The switch
 
-- **Bottom left**, a round button in the activity's colour with its icon (`Activity: <name>` for a screen reader).
-- A click pops the activities up above it, each with its badge and name, the current one checked, and last **Edit
+- **The [dock](dock.md)'s first icon**, the activity's glyph on its colour (`Activity: <name>`), never faded, with no dot.
+- A click opens the activities in a popover above it, each with its badge and name, the current one checked, and last **Edit
   activities…** (the Activities dialog). A pick closes it; so do a click outside and Escape (only the pop, not a
   panel behind it).
-- The pop is over everything (panels, sheets, the dock, the legend, dialogs).
-- Hidden when there's only one activity; on a phone, hidden behind a webcam's or a place's sheet (a hike's leaves it).
+- It's a dock popover like the others: one open at a time, in front of the panels and the sheets.
+- Not in the dock when there's only one activity; it steps aside when the dock does.
 
 ## Changing the activity
 

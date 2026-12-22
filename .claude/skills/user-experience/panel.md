@@ -25,7 +25,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre) opens as a **peek**, its
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
   picked; its head is dragged or tapped up to half and full height, and down again. A webcam's or a place's takes the
-  full width, the dock and the activity switch hidden behind it.
+  full width, the dock hidden behind it.
 - A stage's and a hike's panel folds to its summary card on a wide screen too, and opens at the height last picked (the
   same for both; a hike being drawn opens whole).
 

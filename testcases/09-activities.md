@@ -4,7 +4,7 @@ Hiking and Winter hiking are built in; your own activities are copies of them, e
 **Edit activities…**) and kept in this browser.
 
 ### MO-01 Activities list
-1. The activity switch (bottom left) → **Edit activities…**.
+1. The activity switch (the dock's first icon) → **Edit activities…**.
 
 **Expected:** a dialog "Activities": **Built in** lists Hiking (· in use) and Winter hiking, each with **Copy**; **Your activities**
 says "None yet. Copy an activity to make your own…". Escape, × and a click outside close it.
@@ -14,7 +14,7 @@ says "None yet. Copy an activity to make your own…". Escape, × and a click ou
 2. Back (‹), **Copy** Hiking again.
 
 **Expected:** the editor opens on "Hiking copy" with Hiking's folders; the second is "Hiking copy 2". Both are listed
-under **Your activities** with Edit, Copy and Delete, and in the activity switcher (bottom left) after Winter hiking: a copy of Hiking
+under **Your activities** with Edit, Copy and Delete, and in the activity switcher (the dock's first icon) after Winter hiking: a copy of Hiking
 with a sun on violet, a copy of Winter hiking a snowflake on violet.
 
 ### MO-03 Name
@@ -52,7 +52,7 @@ or Base map. The same moves as the buttons, saved at once.
 ### MO-07 Using a custom activity
 1. Switch to the edited activity in the activity switcher.
 
-**Expected:** the round button has the activity's icon and colour (MO-13); **Layers** shows its folders as sections in
+**Expected:** the dock's first icon has the activity's glyph and colour (MO-13); **Layers** shows its folders as sections in
 its order, with their names (Favourites, `Favourites · 1` with Webcams on); what it turned off isn't in Layers, on the
 map or in the panels (no relief tile without Relief; no photos in the stage panel without them). The URL says
 `activity=c-…`.
@@ -93,7 +93,7 @@ its ↑ ↓ Move to… ✕ below it, big enough to tap; every move works with th
 
 **Expected:** the gallery opens under what it's for: 11 colours, a search box and about 90 icons in the chosen
 colour (the one in use outlined). Picking an icon closes it; a new colour recolours the icon in use at once. The activity's icon and
-colour show in the list and in the switcher (the round button in the activity's colour). No folder has an icon to pick.
+colour show in the list and in the switcher (the dock's first icon in the activity's colour). No folder has an icon to pick.
 The first Escape closes only the gallery, the second the dialog. All as left after the reload.
 
 ### MO-14 An activity made with folder icons still loads (regression)
@@ -106,7 +106,7 @@ editor shows no icon for it and nothing breaks.
 
 ### MO-15 Winter hiking's and Hiking's base maps
 **Needs:** a private window (no layers kept for any activity yet).
-1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (bottom left).
+1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (the dock's first icon).
 2. Pick **Grey** in the base map stack, switch to Hiking, then back to Winter hiking.
 3. In Activities, **Copy** Winter hiking and switch to the copy.
 

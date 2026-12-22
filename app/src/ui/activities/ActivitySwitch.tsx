@@ -1,58 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
 import { GlyphView } from '../dock/gallery'
 import { COLORS, parseGallery } from './gallery'
 import { activityIcon, type Activity } from './activities'
 
 type Props = { activities: Activity[]; activity: Activity; onActivity: (activity: Activity) => void; onEdit: () => void } // activities: the built-in ones, then the visitor's own; onEdit: the Activities dialog
 
-/** The activity switcher, bottom left: a round button in the current activity's colour, popping up the activities above it,
- *  and last Edit activities… (the Activities dialog: make and edit your own). */
-export function ActivitySwitch({ activities, activity, onActivity, onEdit }: Props) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => ref.current?.contains(e.target as Node) || setOpen(false)
-    // Capture phase, so Escape closes the pop and not a panel
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setOpen(false)
-      e.stopImmediatePropagation()
-    }
-    document.addEventListener('pointerdown', onDown)
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [open])
-
-  if (activities.length < 2) return null
+/** The activity switch's popover, above its icon in the dock (LayerDock): the activities, and last Edit activities… (the
+ *  Activities dialog: make and edit your own). */
+export function ActivityChoices({ activities, activity, onActivity, onEdit }: Props) {
   return (
-    <div className="activity-switch" ref={ref}>
-      {open && (
-        <div className="activity-pop">
-          <div className="activity-choices" role="radiogroup" aria-label="Activity">
-          {activities.map((m) => (
-            <button key={m.id} role="radio" aria-checked={m.id === activity.id} className={`activity-choice ${activityClass(m)}`}
-              onClick={() => { onActivity(m); setOpen(false) }}>
-              <ActivityBadge activity={m} className="activity-dot" />
-              {m.name}
-            </button>
-          ))}
-          </div>
-          <button className="activity-edit" onClick={() => { setOpen(false); onEdit() }}>
-            Edit activities…
+    <div className="activity-pop">
+      <div className="activity-choices" role="radiogroup" aria-label="Activity">
+        {activities.map((m) => (
+          <button key={m.id} role="radio" aria-checked={m.id === activity.id} className={`activity-choice ${activityClass(m)}`} onClick={() => onActivity(m)}>
+            <ActivityBadge activity={m} className="activity-dot" />
+            {m.name}
           </button>
-        </div>
-      )}
-      <button className={`activity-button ${activityClass(activity)}`} style={activityStyle(activity)} aria-label={`Activity: ${activity.name}`} title={`${activity.name} activity: change`}
-        aria-expanded={open} onClick={() => setOpen(!open)}>
-        <ActivityGlyph activity={activity} />
+        ))}
+      </div>
+      <button className="activity-edit" onClick={onEdit}>
+        Edit activities…
       </button>
     </div>
   )
+}
+
+/** The current activity as a dock icon: its glyph, white on its colour */
+export function ActivityTile({ activity }: { activity: Activity }) {
+  return <ActivityBadge activity={activity} className="dock-icon activity-tile" />
 }
 
 /** Its colour: summer's or winter's (in the CSS), or its icon's (a custom or a sports activity) */
@@ -63,7 +37,7 @@ const activityStyle = (m: Activity) => {
   return icon ? { background: COLORS[icon.color] } : undefined
 }
 
-/** An activity's round badge: its glyph, white on its colour (in the switcher and the Activities dialog) */
+/** An activity's badge: its glyph, white on its colour (round in the switch's popover and the Activities dialog) */
 export function ActivityBadge({ activity, className = 'activity-dot' }: { activity: Activity; className?: string }) {
   return (
     <span className={`${className} ${activityClass(activity)}`} style={activityStyle(activity)} aria-hidden="true">

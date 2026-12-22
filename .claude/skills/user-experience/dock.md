@@ -1,6 +1,6 @@
 # The dock
 
-The things that matter most for the day, at hand: when, and what the weather does. The code
+The things that matter most, at hand: what the day is for, when, what the weather does, and how the map is seen. The code
 is in `app/src/ui/dock/` (`LayerDock.tsx`: the dock; `DayLight.tsx`: the Time popover; `MonthCalendar.tsx`: the
 calendar; `useLightPlay.ts`: Play).
 
@@ -13,16 +13,19 @@ calendar; `useLightPlay.ts`: Play).
 
 ## Its icons, left to right
 
-**At most five**: the hiking day, Time, Weather, Webcams, Shadow. My Hikes isn't one: it's a drawer
+**At most seven**: the activity, the hiking day, Time, Weather, Webcams, Shadow, Map view, with no
+separators between them. My Hikes isn't one: it's a drawer
 on the right ([my-hikes.md](my-hikes.md)).
 
 | Icon | Shown | A click |
 | --- | --- | --- |
+| **Activity** (its glyph on its colour) | when there's more than one | opens the activities and Edit activities… ([activity.md](activity.md)) |
 | **Hiking day** (a calendar with the day) | always; the activity's day folder names it | opens the calendar: the forecast's days marked (fog and snow too, when the activity has them); a pick sets the day and closes it |
 | **Time** (a clock with the hour) | always | opens the Time popover; while Play runs, pauses |
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Wind, Avalanches…), a switch each; on while one is |
 | **Webcams** | when the activity has them | switches them on or off |
 | **Shadow** | always | switches the map's light at the hour picked (12:00 without one) on or off |
+| **Map view** (four arrows, slate) | always | opens 3D terrain, Animate map, North up and the zoom ([navigation.md](navigation.md)) |
 
 ## The Time popover
 
@@ -51,12 +54,10 @@ on the right ([my-hikes.md](my-hikes.md)).
 
 - One open at a time, **above its icon**; a click outside, another icon, or Escape (only the popover, not a panel
   behind it) closes it.
-- On a phone, centred on the screen above the dock's row so they stay on screen, solid, in front of the map's buttons
-  and the activity switch; the mini dock steps aside while one is open.
+- On a phone, centred on the screen above the dock's row so they stay on screen, solid, in front of the compass; the mini dock steps aside while one is open.
 
 ## On a phone
 
-- One row at the bottom: the activity switch left, the dock in the middle as wide as its icons (each a finger wide,
-  narrower alike on a narrow phone), the map's buttons right.
+- **The whole width**, like the sheets and the bars above it, its icons sharing it alike.
 - Hidden behind a webcam's or a place's sheet (a hike's leaves it). On a phone in landscape (too short to stop a
   panel above it) it steps aside while a panel is open.

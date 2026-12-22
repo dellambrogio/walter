@@ -27,7 +27,7 @@ distance, time, ascent and difficulty, with the weather and the train connection
   browser, edit it, share it as a link.
 - **Look at**: click where you'd stand and what you look at; the map turns to eye level there and names the peaks
   you can see.
-- **2D / 3D** and zoom (bottom right).
+- **2D / 3D** and zoom (Map view, at the dock's right end).
 
 ## How it runs
 
