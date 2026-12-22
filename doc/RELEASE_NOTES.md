@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.3 (22 Dec 2026)
 
 - **Animate map, a clearer button for what moves:** the Motion switch is now called **Animate map**, and its icon is a
   folded map with a small play sign, in place of the runner and the train. It does the same: the trains, hikers and
