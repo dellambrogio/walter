@@ -37,7 +37,7 @@ at the border of France or Germany). It compares with sunmap.ch's map of the sam
 **Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead too, blockier
 (~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue bar.
 Six days ahead the map has no fog; the legend stays closed, and opened its Fog section says "No forecast for <day> (until
-<the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend keeps only its Scale (and Wind's row, if Wind is on). About lists MeteoSwiss for the fog.
+<the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend keeps only its Scale (and Wind's row, if Wind is on). ☰ Walter → Data lists MeteoSwiss for the fog.
 
 ### FG-04 The sea of fog in 3D
 1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.

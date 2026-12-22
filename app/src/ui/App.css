@@ -71,7 +71,7 @@ a { color: inherit; }
 .sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
-/* The app menu (AppMenu): ☰ Walter at the bar's left end, Settings and About under it; a divider separates it from the search text */
+/* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
 .app-menu { position: relative; flex: none; display: flex; }
 .app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
 .app-menu-button svg { color: var(--fg-2); }
@@ -676,7 +676,6 @@ button.link { padding: 0; font: inherit; color: inherit; text-decoration: underl
 .day-light-trip-time[aria-pressed='true'] { background: var(--hover); }
 .day-light-trip-none { align-self: center; font-size: var(--fs-xs); color: var(--err); }
 @media (pointer: coarse) { .day-light-hours { height: 36px; } .day-light-step { width: 36px; height: 36px; } }
-.credits { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.6; white-space: nowrap; color: var(--fg-2); }
 .dock-layers { display: flex; flex-direction: column; min-width: 210px; } /* the Weather folder's layers, a switch each */
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
@@ -803,13 +802,27 @@ button.danger { color: var(--err); }
 .dialog-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; box-sizing: border-box; padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l)); background: rgba(0, 0, 0, 0.25); }
 .dialog { box-sizing: border-box; width: min(420px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); max-height: calc(100dvh - 24px - var(--safe-t) - var(--safe-b)); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 12px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); } /* opaque: nothing behind shows through the text */
 .dialog header { display: flex; align-items: center; justify-content: space-between; }
-/* The title and × stay at the top while a long dialog (About on a phone) scrolls under them */
+/* The title and × stay at the top while a long dialog (Settings on a phone) scrolls under them */
 .dialog > header { position: sticky; top: -16px; z-index: 1; margin: -16px -18px 0; padding: 16px 18px 4px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
 .dialog h2 { margin: 0; font-size: var(--fs-xl); }
 .dialog h3 { margin: 18px 0 4px; font-size: var(--fs-md); color: var(--fg-2); font-weight: 600; }
 .dialog p { margin: 0 0 8px; font-size: var(--fs-md); }
-.about-sources { margin: 0 0 10px; padding-left: 18px; font-size: var(--fs-md); line-height: 1.7; }
-.dialog.about .credits { white-space: normal; }
+/* About and Data share a look. In Data only the data providers scroll, in their own box, which gives way to the rest on a lower screen; on one too short for that (a phone on its side) the whole dialog does */
+.dialog.about { display: flex; flex-direction: column; }
+.dialog.about > * { flex: none; }
+/* Calm: under the title one text size, two colours (the text, and what's secondary), only the headings bold, the links' underlines faint */
+.dialog.about :is(h3, p, a, li, span) { font-size: var(--fs-md); }
+.dialog.about :is(h3, a) { color: inherit; }
+.dialog.about .muted { color: var(--fg-2); }
+.dialog.about a { font-weight: 400; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
+.dialog.about a:hover { text-decoration-color: currentColor; }
+.dialog.about > .about-sources { flex: 0 1 auto; min-height: 110px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; margin: 4px 0 10px; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-md); }
+.about-sent { margin: 0; padding-left: 18px; line-height: 1.4; }
+.about-sources-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.about-sources-head a { flex: none; white-space: nowrap; }
+.about-sources li { padding: 6px 12px; }
+.about-sources .muted { display: block; line-height: 1.4; }
+@media (max-height: 500px) { .dialog.about > .about-sources { flex: none; max-height: none; } }
 .dialog .close { width: 40px; height: 40px; margin: -8px -10px -8px 0; border: none; border-radius: 50%; font-size: 22px; line-height: 1; padding: 0; }
 .settings-section { margin-top: 12px; padding: 4px 12px 10px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
 .dialog .settings-section h3 { margin: 8px 0 0; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--fs-xs); }

@@ -46,9 +46,11 @@ lunch picked in a plan holds only for that plan.
 a wrong file: "Not a Walter My Hikes file".
 
 ### SD-08 What leaves the browser
-1. With devtools' network tab open, set a start station and open a stage.
+1. With devtools' network tab open, set a start station and open a stage, then one of My Hikes.
 
-**Expected:** only the station's name and stop ids go to transport.opendata.ch; nothing about My Hikes is sent.
+**Expected:** transport.opendata.ch gets only stations, the coordinates of the hike's start and end, the date and time (and
+opentransportdata.swiss stop ids and times, for a picked connection); a saved hike's name, line and notes are never sent.
+☰ Walter → Data → User data says the same.
 
 ### SD-09 Reset
 **Needs:** a start station, a favourite, a saved hike, your own activity in use with its layers changed, and a link
@@ -62,12 +64,14 @@ hike or own activity, Hiking with its default layers, and Settings → Stored da
 IndexedDB stores. The Map section no longer has a Reset layers button, nor Your data a Delete my data one, nor a
 text under either.
 
-### SD-10 About
-1. **☰ Walter** (left of the search box) → **About**.
-2. Switch the base map to Aerial and open About again.
+### SD-10 About and Data
+1. **☰ Walter** (left of the search box) → **About**, then close it.
+2. ☰ Walter → **Data**.
 
-**Expected:** the developers, the data providers and licences, and the credits of the sources on the map now
-(they change with the base map and overlays).
+**Expected:** 1: the version with the day and time it was built, the developers, the source code and the thanks; nothing
+about the data. 2: the data providers in one list, each with what it's used for and its credit (© swisstopo,
+© OpenStreetMap contributors…), the link to their details and licences, and User data (what stays
+in this browser, what is sent); only the list of data providers scrolls, the rest stays in view (on a phone on its side the whole dialog scrolls).
 
 ### SD-11 Welcome on the first visit
 **Needs:** a fresh profile (no Walter data in this browser, or after Reset).

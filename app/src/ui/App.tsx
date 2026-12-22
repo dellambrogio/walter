@@ -54,6 +54,7 @@ import { closeLoop, insertAt, NO_HISTORY, record, redo, undo, type History } fro
 import { hikeName } from './my-hikes/hikeName'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { AboutDialog } from './dialogs/AboutDialog'
+import { DataDialog } from './dialogs/DataDialog'
 import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
@@ -140,7 +141,8 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [activitiesOpen, setActivitiesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
-  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} />
+  const [dataOpen, setDataOpen] = useState(false)
+  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen(true)} />
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [lifts, setLifts] = useState<LiftCollection | null>(null)
   const [stops, setStops] = useState<StopRow[] | null | undefined>(undefined) // null: not in the bundle
@@ -978,34 +980,9 @@ function App() {
     return () => controller.abort()
   }, [ends, autoName])
   const draftName = (draft?.name ?? (ends && autoName?.key === ends ? autoName.name : null) ?? '').trim()
-  const [credits, setCredits] = useState<string[]>([])
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
     setMapInstance(m)
-    // The data credits of the sources that visible layers draw, for the About dialog: once per burst of style and
-    // source events (a tile load fires one), without getStyle(), which copies the whole style
-    const text = new Map<string, string>()
-    const plain = (html: string) => {
-      if (!text.has(html)) text.set(html, new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? '')
-      return text.get(html)!
-    }
-    const update = () => {
-      const used = new Set<string>()
-      for (const id of m.getLayersOrder()) {
-        const source = (m.getLayer(id) as { source?: string } | undefined)?.source
-        if (source && m.getLayoutProperty(id, 'visibility') !== 'none') used.add(source)
-      }
-      const list = [...used].map((id) => m.getSource(id)?.attribution).map((a) => (a ? plain(a) : ''))
-      const next = [...new Set(list.filter(Boolean))]
-      setCredits((prev) => (prev.join('|') === next.join('|') ? prev : next))
-    }
-    let pending: ReturnType<typeof setTimeout> | undefined
-    const later = () => {
-      clearTimeout(pending)
-      pending = setTimeout(update, 250)
-    }
-    m.on('styledata', later)
-    m.on('sourcedata', later)
   }, [])
   const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
@@ -1360,7 +1337,8 @@ function App() {
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
-      {aboutOpen && <AboutDialog credits={credits} onClose={() => setAboutOpen(false)} />}
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {dataOpen && <DataDialog onClose={() => setDataOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
       )}

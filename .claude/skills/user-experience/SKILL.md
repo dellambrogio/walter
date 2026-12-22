@@ -17,7 +17,7 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 | [navigation.md](navigation.md) | Map view, the dock's last icon: 3D, Animate map, North up, zoom; the compass |
 | [panel.md](panel.md) | the panels: a stage's details, a trail, My Hikes, a centre, a webcam, a place, a closure |
 | [panorama.md](panorama.md) | the Panorama: picking the point, the view, the marker on the map |
-| [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Activities |
+| [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Data, Activities |
 | [layers.md](layers.md) | the Layers drawer, on the right: its sections and switches |
 | [mode-bar.md](mode-bar.md) | the mode bar, under the panel or above the dock: the mini dock, Edit's tools, Preview's player |
 | [map.md](map.md) | the map: what a click and a hover do, how what's picked shows, drawing |
@@ -44,12 +44,12 @@ read the files across all of them.
 
 | Where | What |
 | --- | --- |
-| Top left | The [search bar](search.md): ☰ Walter (About, Settings: `dock/AppMenu.tsx`), the search box, the lens; the filter chips under it |
+| Top left | The [search bar](search.md): ☰ Walter (About, Data, Settings: `dock/AppMenu.tsx`), the search box, the lens; the filter chips under it |
 | Left | The [results](search.md), sliding in from the left |
 | Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to the [Map view](navigation.md); Preview's [mode bar](mode-bar.md) just above it (every bar on a phone) |
 | Bottom right | The [compass](navigation.md), only while the map is turned |
 | Right | The drawers, [Layers](layers.md), [Legend](legend.md) and [My Hikes](my-hikes.md) (`map/MapDrawers.tsx`): closed, only their tabs on the edge |
 | Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…), its mini dock or Edit's bar just below it: a sheet on a phone |
-| Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Activities) |
+| Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Data, Activities) |
 
 On a phone (up to 720 px wide) the dock takes the whole width at the bottom.

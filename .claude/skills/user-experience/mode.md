@@ -58,5 +58,5 @@ These change the screen but leave the mode as it is:
 - **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Animate map**: things moving in
   whatever mode it is; the map stays usable, a tap on Time pauses.
 - **The drawers** ([Layers](layers.md), [Legend](legend.md), [My Hikes](my-hikes.md)): beside the map, in any mode.
-- **The dialogs** (Welcome, Settings, Activities, About): modal over everything, closed with × or Escape, back to
+- **The dialogs** (Welcome, Settings, Activities, About, Data): modal over everything, closed with × or Escape, back to
   the mode they opened over.

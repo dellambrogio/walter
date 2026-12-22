@@ -175,8 +175,8 @@ Edit's tools get a little narrower (regression: the edit bar ran under the map v
 ### PH-22 A dialog can always be closed (regression)
 **Needs:** a phone with a notch or a home bar (an iPhone, in Safari and added to the home screen), or an emulated
 one (360 × 740, touch) with safe areas set (59 px top, 34 px bottom).
-1. Open **☰ Walter** (left of the search box), then About; scroll it to the end; tap its ×.
-2. The same for Settings.
+1. Open **☰ Walter** (left of the search box), then Data; scroll its data providers to the end; tap its ×.
+2. The same for About and Settings.
 
 **Expected:** each dialog sits between the status bar and the home bar, the × fully visible and tappable, even
 scrolled to the end (the title and × stay at the top while the rest scrolls under them); the × closes it.
@@ -185,9 +185,9 @@ closed.)
 
 ### PH-23 Panels fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open **☰ Walter** (left of the search box), then About; scroll it to the end; close it. The same for Settings, and
-   for Activities (the activity switch → Edit activities…).
+1. Open **☰ Walter** (left of the search box), then Data; scroll its data providers to the end; close it. The same for
+   About, Settings and Activities (the activity switch → Edit activities…).
 2. Open the Legend from its tab at the right edge, then close it.
 
 **Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page
-doesn't zoom out or pan sideways; About and Settings scroll to their end. The closed legend never widens the page.
+doesn't zoom out or pan sideways; Data's providers and Settings scroll to their end. The closed legend never widens the page.

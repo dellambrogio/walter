@@ -1,7 +1,7 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the **activity** switch at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the activity's Weather layers) and the **Layers** folder (**Shadow** and **Webcams**) (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
+popover with the activity's Weather layers) and the **Layers** folder (**Shadow** and **Webcams**) (the **Panorama** is in an open route's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
@@ -79,14 +79,14 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 
 **Expected:** the same choice comes back from the browser; a link with `base=` wins over it.
 
-### DL-11 Settings and About (☰ Walter)
-1. Click **☰ Walter** at the left end of the search box; click **About**, close it; ☰ Walter again, **Settings**.
+### DL-11 About, Data and Settings (☰ Walter)
+1. Click **☰ Walter** at the left end of the search box; click **About**, close it; the same for **Data**, then **Settings**.
 2. Click the lens 🔍 at the right end of the search box, then again.
 3. Switch to a winter activity with trails (13) and open ☰ Walter again.
 
-**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, then Settings,
-each closing it (Escape and a click outside too); Settings opens (06), About shows the developers, the data
-providers and the credits of the layers on now. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
+**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, then Settings,
+each closing it (Escape and a click outside too); Settings opens (06), About shows the version and the developers, Data the
+data providers with their credits. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the
 right edge.
 
@@ -132,7 +132,7 @@ shifted. The tip gives the station and its height, "45 cm of snow" (or "No snow"
 observer" for the manual stations, "today 10:30, automatic" for the automatic ones. With Weather on, every snow dot
 stays visible: a weather symbol that would cover one is left out (others still show). Tomorrow the wash changes (the
 model's tomorrow), the dots don't (they are measured); four days ahead the wash is still there (the model covers 5
-days, today included), five days ahead it goes and the dots stay. About lists
+days, today included), five days ahead it goes and the dots stay. ☰ Walter → Data lists
 MeteoSwiss for the snow depth. The link opens with Snow depth on (`ov=…snow…`); off, the dots and the wash go.
 Snow depth is also in Hiking's Weather.
 
@@ -263,7 +263,7 @@ stays plain throughout (Shadow off).
 trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
 with thin grey borders. Hovering a region shows its name, "Danger 3+ · Considerable" (its level and subdivision)
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
-(SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. About lists the SLF;
+(SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. ☰ Walter → Data lists the SLF;
 the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
 custom activity lists it under **Not in this activity**.
 

@@ -41,8 +41,8 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
  * (Shadow and Webcams: dockLayers).
  * The Panorama is in Preview's bar and a viewpoint's panel.
- * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), Settings
- * and About under the ☰ at the left of the search bar (AppMenu).
+ * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
+ * Data and Settings under the ☰ at the left of the search bar (AppMenu).
  */
 export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, mapView }: Props) {
   const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's or the map view's

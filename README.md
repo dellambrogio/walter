@@ -164,7 +164,8 @@ maps (for example `hikes_map.html`) contain personal locations, so don't publish
 The site and its data Release hold public Swiss data only. The personal bundle (`data/processed/personal/`:
 my hikes, travel times from my station) is served only on this machine by `just dev`; the deploy workflow never
 sees it and fails if a `personal/` folder ends up in the site. A visitor's My Hikes, favourites and start station
-stay in their browser; only the station name and stop ids go to transport.opendata.ch.
+stay in their browser; to look up connections, the start station, the hike's start and end and the time go to
+transport.opendata.ch, and a picked connection's stop ids and times to opentransportdata.swiss.
 
 ## Data and licences
 

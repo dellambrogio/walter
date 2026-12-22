@@ -19,7 +19,7 @@ stage and the start station (`../storage/`). A provider that needs another's typ
 
 1. Make its folder, with the three files above.
 2. Add its row and its licence to [`doc/data-providers.md`](../../../doc/data-providers.md).
-3. Add its credit to the map layer's `attribution`, to About (`../ui/dialogs/AboutDialog.tsx`) and, if its data goes in
+3. Add its credit to the map layer's `attribution`, with its provider to ☰ Walter → Data (`../ui/dialogs/DataDialog.tsx`) and, if its data goes in
    the bundle, to `ATTRIBUTION` in `data/export/export_static.py`.
 
 ## Shared helpers

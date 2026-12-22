@@ -12,6 +12,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   a route now opens it, not the route.
 - **Share on phones and tablets:** Share now opens the share sheet on tablets used with a trackpad, mouse or pen too,
   and copies the link if the sheet can't open, where before nothing happened.
+- **Data, next to About:** ☰ Walter now has a **Data** entry with the data providers, each with its credit, a link to
+  every source's details and licences, and what stays in your browser and what is sent. About keeps to Walter itself, and
+  says the time it was built too.
 
 ## 0.8.4 (22 Dec 2026)
 

@@ -53,7 +53,7 @@ type Props = {
   favourites: ReadonlySet<string> // the starred stages
   lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   onPlace: (place: Place) => void // a place picked from the search: the map goes there
-  menu: ReactNode // the app menu (☰ Walter: Settings and About), at the bar's left end; the lens at its right end shows the results
+  menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
 export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists, onPlace, menu }: Props) {

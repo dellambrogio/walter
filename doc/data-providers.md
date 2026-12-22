@@ -86,9 +86,8 @@ Rules that follow from these:
 - The MySwitzerland key never goes into the bundle: the terms forbid passing it on.
 - A site whose terms allow only a link (such as bergfex) is linked, not read by the webcam crawl.
 
-The credits show in three places: behind the dock's info button for what's on the map, in About, and in the
-bundle's `ATTRIBUTION.md` (written by `data/export/export_static.py`). A new source needs its credit there, and a
-row here.
+The credits show in two places: in ☰ Walter → Data, each with its provider, and in the bundle's
+`ATTRIBUTION.md` (written by `data/export/export_static.py`). A new source needs its credit there, and a row here.
 
 ## Keys
 

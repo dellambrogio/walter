@@ -202,7 +202,7 @@ export function MapView(props: Props) {
       zoom: start?.zoom ?? 7.3,
       bearing: start?.bearing ?? 0,
       pitch: start?.pitch ?? 0,
-      attributionControl: false, // the credits are listed behind the dock's info button
+      attributionControl: false, // the credits are in ☰ Walter → Data (DataDialog)
       maxPitch: 75,
       // Out to Switzerland with its neighbours round it, in to a house or a path's turns: further out is all of
       // Europe and nothing of ours to see, further in the base maps' tiles are stretched past their last zoom

@@ -27,7 +27,7 @@ import type { Place } from '../../data_providers/geoadmin/api'
 type Props = {
   text: string // the search, shared with the hikes
   onPlace: (place: Place) => void // a place picked from the search: the map goes there
-  menu: ReactNode // the app menu (☰ Walter: Settings and About), at the bar's left end; the lens at its right end shows the results
+  menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
   onText: (text: string) => void
   filters: TrailFilters
   onChange: (filters: TrailFilters) => void
