@@ -8,19 +8,19 @@ compose := "docker compose -f data/infra/docker-compose.yml"
 default:
     @just --list
 
-# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`); runs `just weather` first when a forecast is missing or older than today
-dev: weather-if-stale
+# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`); only says so when the forecast is old (`just weather` gets today's)
+dev: weather-check
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
-# `just weather` when the fog, snow, wind or clouds forecast is missing or from before today (a failure only warns)
-weather-if-stale:
+# Say when the fog, snow, wind or clouds forecast is missing or from before today (downloads nothing)
+[private]
+weather-check:
     #!/usr/bin/env bash
     today=$(date +%F)
     for d in fog snow wind clouds; do
         f="data/processed/static/$d/index.json"
         if [ ! -f "$f" ] || [ "$(date -r "$f" +%F)" != "$today" ]; then
-            echo "The $d forecast is missing or old: getting today's (just weather)…"
-            just weather || echo "just weather failed: the app starts with the forecast it has" >&2
+            echo "The $d forecast is missing or from before today: \`just weather\` gets today's." >&2
             exit 0
         fi
     done

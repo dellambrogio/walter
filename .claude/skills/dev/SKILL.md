@@ -104,7 +104,7 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
   (204 fine, 401 token expired, 403 no Actions write, 404 no access).
 - **Secrets**: `OJP_API_KEY`, `MAPILLARY_TOKEN` in the repository's Actions secrets (`gh secret set`), then
   `gh workflow run deploy.yml` to rebuild with them (README, Configuration).
-- **Locally nothing refreshes the forecast**: `just weather` (or `just dev`, which runs it when it's stale).
+- **Locally nothing refreshes the forecast**: run `just weather` (`just dev` only says when it's old).
 
 ## Versions and release notes
 
