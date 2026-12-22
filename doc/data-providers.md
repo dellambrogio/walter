@@ -1,13 +1,13 @@
 # Data providers
 
 Where Walter's data comes from. Each service has a folder in [`app/src/data_providers/`](../app/src/data_providers/),
-with its details in the folder's own README. The rules for adding one are in
-[`.claude/CLAUDE.md`](../.claude/CLAUDE.md).
+with its details in the folder's own README. How they work in the code, and how to add one, is in
+[`app/src/data_providers/README.md`](../app/src/data_providers/README.md).
 
 There are two ways for data to reach the browser:
 
 - **Live**: the browser asks the service itself; Walter has no server of its own.
-- **Bundle**: prepared beforehand into the [static bundle](#the-static-bundle), served with the site.
+- **Bundle**: prepared beforehand into the [static bundle](../app/src/data_providers/README.md#the-static-bundle), served with the site.
 
 ## Hikes, trails and places
 
@@ -53,35 +53,44 @@ There are two ways for data to reach the browser:
 - **The visitor's own data** (start station, My Hikes, favourites): kept in their browser, see
   [`app/src/storage/`](../app/src/storage/).
 
+## Licences and credits
+
+Walter shows other people's data, each under its own terms. This is what the code records for each source, not legal
+advice: the source's own terms decide.
+
+| Data | Licence or terms | Credit |
+|---|---|---|
+| SchweizMobil routes, stages, snowshoe and winter hiking trails (via geo.admin.ch) | open use with source | © FEDRO / SchweizMobil |
+| swisstopo base maps, swissTLM3D, swissALTI3D, swissBOUNDARIES3D | open government data | © swisstopo |
+| Public transport stops (via data.geo.admin.ch) | open data | © FOT (BAV) on the map; öV-Haltestellen Bundesamt für Verkehr BAV in the bundle |
+| Wildlife areas, guardian dogs, parks, forest layers (map tiles from geo.admin.ch) | not recorded | © FOEN, some with WSL |
+| Mobility car sharing stations | open data | © sharedmobility.ch (SFOE) |
+| MeteoSwiss forecast, weather cameras, snow measurements, ICON models | open data (the ICON models: CC BY) | MeteoSwiss; the snow depth also SLF |
+| SLF avalanche bulletin | CC BY 4.0 | SLF, wherever it's shown |
+| OpenStreetMap | [ODbL](https://opendatacommons.org/licenses/odbl/) | © OpenStreetMap contributors |
+| Wikidata | CC0 | none needed |
+| Stage descriptions and cross-country routes (Switzerland Tourism) | CC BY-SA 4.0, under the API's [terms](https://developer.myswitzerland.io/terms-and-conditions/) | SchweizMobil, with a link to the stage |
+| Stage photos (Switzerland Tourism) | each under its own copyright | the copyright holder, with the photo |
+| Wikimedia Commons photos | each under its own licence | author and licence, with the photo |
+| Mapillary photos | CC BY-SA 4.0 | author and licence, with the photo |
+| Crawled webcams | each site's own; the images aren't copied into the bundle | the site, in the webcam's panel |
+| 3D terrain (Terrain Tiles on AWS) | [each source's own](https://registry.opendata.aws/terrain-tiles/) | Terrain © Mapzen, AWS Open Data |
+
+No licence is recorded yet for schweizmobil.ch's snow report, api3.geo.admin.ch, transport.opendata.ch and Open
+Journey Planner.
+
+Rules that follow from these:
+
+- A photo without a known licence or copyright holder isn't shown.
+- SchweizMobil's own photos aren't used: they are copyrighted, to be viewed only on its site.
+- The MySwitzerland key never goes into the bundle: the terms forbid passing it on.
+- A site whose terms allow only a link (such as bergfex) is linked, not read by the webcam crawl.
+
+The credits show in three places: behind the dock's info button for what's on the map, in About, and in the
+bundle's `ATTRIBUTION.md` (written by `data/export/export_static.py`). A new source needs its credit there, and a
+row here.
+
 ## Keys
 
 Three providers need a free key: `myswitzerland` when the bundle is built, `opentransportdata` and `mapillary` when the
 site is. How to get each one and where it goes is in the [README](../README.md#secrets).
-
-## The static bundle
-
-The files the site serves under `<base>/data/`, built in `data/processed/static/`:
-
-| Files | Made by |
-|---|---|
-| `stages.json`, `stages/`, `stages.pmtiles`, `routes.json`, `lifts.geojson`, `trails/`, `streets/`, `stops.json`, `sac_huts.geojson`, `peaks.json`, `places/`, `sports/`, `winter_trails.json`, `winter_trails/`, `xc_centres.json`, `xc_routes.json`, `myswitzerland.json` | `just export-static` |
-| `fog/`, `snow/`, `wind/`, `clouds/` | `just weather`, and afresh by every deploy |
-| `webcams.geojson` | `just webcams`, by hand |
-
-`just export-static --personal` also makes a personal bundle (`hikes.geojson`, `travel.json`) in
-`data/processed/personal/`. It is served only locally and never deployed.
-
-## In the code
-
-Each provider's folder has:
-
-- `api.ts`: the functions the UI calls, and the provider's types re-exported
-- `types.ts`: exactly what data comes out
-- `README.md`: the source, its limits and its licence
-
-Two helpers are shared, and both show in the loading indicator:
-
-- `bundle.ts` loads the bundle's files, each JSON file once per page load, and asks again when the server or the
-  connection fails for a moment.
-- `json.ts` (`askJson`) asks a live service for JSON. Anything else fetched goes through `track()`
-  (`app/src/ui/shared/loading.ts`).
