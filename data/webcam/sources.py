@@ -30,6 +30,7 @@ WEBCAM_KEYS = ("contact:webcam", "webcam")  # their value is the webcam's URL
 PAGE_KEYS = ("website", "contact:website", "url", "image")
 URL = re.compile(r"https?://[^\s;,]+", re.I)
 HSTORE = re.compile(r'"((?:[^"\\]|\\.)*)"=>"((?:[^"\\]|\\.)*)"')
+OSM_URL_HINT = re.compile(r"webcam|live-?cam|roundshot|panomax|feratel|foto-webcam", re.I)
 
 
 # OpenStreetMap
@@ -54,7 +55,7 @@ def osm_links(ref: str, name: str | None, tags: dict[str, str], lon: float, lat:
     found: dict[str, str] = {}  # url → tag, the first tag that gave it
     for key, value in tags.items():
         for url in urls(value):
-            if key in WEBCAM_KEYS or (is_cam and key in PAGE_KEYS) or "webcam" in url.lower():
+            if key in WEBCAM_KEYS or (is_cam and key in PAGE_KEYS) or OSM_URL_HINT.search(url):
                 found.setdefault(url, key)
     order = {k: i for i, k in enumerate(WEBCAM_KEYS + PAGE_KEYS)}
     ranked = sorted(found.items(), key=lambda kv: order.get(kv[1], len(order)))
@@ -68,7 +69,10 @@ def osm(pbf: Path = OSM_PBF) -> list[Link]:
     import pyogrio
 
     links: list[Link] = []
-    where = "other_tags LIKE '%webcam%'"
+    where = (
+        "other_tags LIKE '%webcam%' OR other_tags LIKE '%livecam%' OR other_tags LIKE '%roundshot%' "
+        "OR other_tags LIKE '%panomax%' OR other_tags LIKE '%feratel%' OR other_tags LIKE '%foto-webcam%'"
+    )
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # GDAL's notes on the OSM driver's layers
         for layer in ("points", "lines", "multipolygons"):
@@ -123,16 +127,22 @@ PLACE_FILES = {
     "sac-hut": "sac_huts.geojson",
     "mountain-hut": "places/mountainhuts.geojson",
     "viewpoint": "places/viewpoints.geojson",
+    "shelter": "places/shelters.geojson",
     "hotel": "places/hotels.geojson",
     "guesthouse": "places/guesthouses.geojson",
     "campsite": "places/camping.geojson",
+    "swimming": "places/swimming.geojson",
     "xc-centre": "xc_centres.json",  # a list, not GeoJSON: its centres' tourist offices and resorts
+    "ski-rental": "places/skirental.geojson",
+    "bike-rental": "places/bikerental.geojson",
     "sight": "places/sights.geojson",  # last: mostly museums, a few observatories, towers, castles
 }
 URL_FIELDS = ("website", "url")
 # not "camera" alone: in Italian it's a room (hotel pages: "camera doppia"); the French needs its accent
 WEBCAM_WORDS = re.compile(
-    r"web-?cams?|live-?cams?|(?<![a-z])cams?(?![a-z])|kamera|caméra|telecamera|webkam", re.I
+    r"web-?cams?|live-?cams?|(?<![a-z])cams?(?![a-z])|kamera|caméra|telecamera|webkam"
+    r"|roundshot|panomax|feratel|foto-webcam|panocam|wettercam|bergcam|skicam|livebild",
+    re.I,
 )
 LIVE_WORD = re.compile(r"(?<![a-z])live(?![a-z])", re.I)
 MAX_FOLLOW = 3

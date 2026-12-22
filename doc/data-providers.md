@@ -45,7 +45,7 @@ There are two ways for data to reach the browser:
 |---|---|---|---|
 | [wikimedia](../app/src/data_providers/wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage or place | live, cached 30 days |
 | [mapillary](../app/src/data_providers/mapillary/README.md) | Mapillary (Meta) | street-level photos looking along the trail | live, cached 7 days; [key](#keys) |
-| [webcams](../app/src/data_providers/webcams/README.md) | our own [crawl](../data/webcam/README.md) of hotels', huts', lifts' and tourist offices' sites | webcams beyond MeteoSwiss's | bundle; images load from each camera's site |
+| [webcams](../app/src/data_providers/webcams/README.md) | our own [crawl](../data/webcam/README.md) of OpenStreetMap, SchweizMobil's route API, the bundle's places' websites (lifts, huts, viewpoints, shelters, hotels, guesthouses, campsites, swimming spots, cross-country centres, ski and bike rentals, sights), foto-webcam.eu's and Panomax's camera lists, and `manual.csv` | webcams beyond MeteoSwiss's | bundle; images load from each camera's site |
 
 ## Not a provider
 
