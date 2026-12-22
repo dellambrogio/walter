@@ -53,9 +53,9 @@ page.
 **Expected:** each pick replaces the panel before it; the stage panel goes and `stage=` leaves the URL.
 
 ### MP-08 A stage line wins over things under it
-1. Click where a stage line crosses a place or webcam.
+1. Click where a stage line crosses a place or webcam, and leave the mouse still.
 
-**Expected:** one panel opens, not two; the tooltip doesn't stay stuck on the map.
+**Expected:** one panel opens, not two; the tooltip goes with the click (regression: it stayed stuck on the map).
 
 ### MP-09 Crawled webcams
 **Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).

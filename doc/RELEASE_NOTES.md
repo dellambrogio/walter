@@ -8,6 +8,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Hikes and webcams no longer go missing:** when the site was being updated, or the connection dropped for a moment, the
   hikes or most webcams could stay off the map until the page was reloaded. Walter now asks for them again by itself.
+- **No leftover tooltip:** clicking a hike on the map takes its tooltip away as its panel opens.
 
 ## 0.8.3 (22 Dec 2026)
 

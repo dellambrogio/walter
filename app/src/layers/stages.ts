@@ -197,6 +197,11 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     const feature = stageAt(map, e.point)
     if (!feature && (ownFeatureAt(map, e.point) || sportTrailAt(map, e.point))) return // it opens itself
     if (!feature && sheetTookTap()) return // the tap lowered a phone's sheet to its card: the stage stays open
+    if (feature) {
+      // The panel opens and the map may move under a still mouse: no mouseleave would take the tooltip away
+      setHover(null)
+      popup.remove()
+    }
     events.onSelect(feature ? String(feature.id) : null)
   })
 }
