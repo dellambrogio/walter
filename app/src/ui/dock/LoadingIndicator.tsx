@@ -6,8 +6,8 @@ const BOOT = 'boot-loading' // index.html's circle, shown while the app's code l
 const removeBoot = () => document.getElementById(BOOT)?.remove()
 
 /**
- * A small spinning ring in a circle of its own beside the search box while the app waits for its own downloads or workers (not the map's
- * tiles). Hover for what it is waiting for; a tap lists it.
+ * A small spinning ring in a circle of its own beside the search box while the app waits for its own downloads or workers (not the base map's
+ * tiles after its first view). Hover for what it is waiting for; a tap lists it.
  */
 export function LoadingIndicator() {
   const names = useLoading()

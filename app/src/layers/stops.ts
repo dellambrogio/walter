@@ -137,6 +137,9 @@ export function stopFeatures(rows: StopRow[]): GeoJSON.FeatureCollection<GeoJSON
   }
 }
 
+/** FOT's tiles (without the bundle's stops): their source and its name for the loading indicator */
+export const STOP_TILES = { [TILES]: 'Stops' }
+
 export function addStops(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(TILES, { type: 'raster', tiles: [wmts('ch.bav.haltestellen-oev', 'png')], tileSize: 256, bounds: SWISS_BOUNDS, attribution: ATTRIBUTION })

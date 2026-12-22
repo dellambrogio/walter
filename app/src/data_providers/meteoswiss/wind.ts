@@ -2,7 +2,7 @@
 // static bundle: wind/index.json and one RGB PNG per hour (8, 10 … 16, Swiss time; R the mean wind, G the direction it
 // blows from, B the gust) on a ~2 km grid whose rows are even in Web Mercator y (as the snow's).
 
-import { DATA, getOptionalJson } from '../bundle'
+import { getBlob, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/loading'
 import { coarser, modelRuns } from './fog'
 import type { FogGridBox, TrailWind, WindAt, WindDay, WindGrid, WindHour, WindIndex } from './types'
@@ -40,11 +40,7 @@ export function fetchWindGrid(index: WindIndex, hour: WindHour): Promise<WindGri
   if (!grid) {
     grid = track(
       'Wind map',
-      fetch(`${DATA}wind/${hour.file}`)
-        .then((r) => {
-          if (!r.ok) throw new Error(`wind/${hour.file}: ${r.status}`)
-          return r.blob()
-        })
+      getBlob(`wind/${hour.file}`)
         .then((blob) => decodeRgb(blob, index.grid))
         .then(([speed, from, gust]) => ({ box: index.grid, speed, from, gust })),
     )

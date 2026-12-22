@@ -1,7 +1,8 @@
 // What the app is waiting for (its own downloads and workers, the map tiles it makes itself: the fog's and the
-// shadows', and the map's first view; not the tiles it downloads after that), for the indicator beside the search box
+// shadows', the map's first view, and the tiles of the hikes and the overlays: ui/map/mapLoading.ts; not the base map's after
+// its first view), for the indicator beside the search box
 // (LoadingIndicator). A provider wraps the
-// work it starts in track(), with a name a hiker understands.
+// work it starts in track(), its answer read to the end (not only fetch(), which settles with the first bytes), with a name a hiker understands.
 
 import { useSyncExternalStore } from 'react'
 

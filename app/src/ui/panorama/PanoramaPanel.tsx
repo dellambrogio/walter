@@ -11,7 +11,7 @@ import { pitchFor, type LngLat } from '../lookat/geo'
 import { PeakLabels } from '../lookat/PeakLabels'
 import { look } from '../lookat/seeing'
 import { EYE_ABOVE, type Eye, type Seen } from '../lookat/visibility'
-import { trackUntilIdle } from '../map/untilIdle'
+import { trackUntilLoaded } from '../map/mapLoading'
 import { mirror, panoramaStyle } from './mirror'
 import { ACROSS, dragged, PITCH, turned, verticalFov, zoomed, type View } from './view'
 
@@ -61,7 +61,7 @@ export function PanoramaPanel({ main, at, startBearing, sunAltitude, onFace, onC
       maxPitch: PITCH.max,
       centerClampedToGround: false, // the centre is in the air along the line of sight: kept on the ground, it pulls the camera under the hills
     })
-    trackUntilIdle(m, 'Panorama') // its aerial photos and terrain, until the first view is in
+    trackUntilLoaded(m, 'Panorama') // its aerial photos and terrain, until the first view is in
     const mirroring = mirror(main, m, sky)
     if (import.meta.env.DEV) Object.assign(window, { __walterPanorama: m }) // for the AI test runner, as __walterMap
     m.on('load', () => setMap(m))

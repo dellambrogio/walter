@@ -7,7 +7,7 @@
 
 import { CACHE, getOne, put } from '../../storage/store'
 import { track } from '../../ui/shared/loading'
-import { DATA, getOptionalJson } from '../bundle'
+import { getBlob, getOptionalJson } from '../bundle'
 import { decodeGrey } from './fog'
 import { toWgs84 } from '../swisstopo/geo'
 import type { SnowCollection, SnowDay, SnowGrid, SnowIndex, SnowProperties } from './types'
@@ -144,11 +144,7 @@ export function fetchSnowGrid(index: SnowIndex, day: SnowDay): Promise<SnowGrid>
   if (!grid) {
     grid = track(
       'Snow depth map',
-      fetch(`${DATA}snow/${day.file}`)
-        .then((r) => {
-          if (!r.ok) throw new Error(`snow/${day.file}: ${r.status}`)
-          return r.blob()
-        })
+      getBlob(`snow/${day.file}`)
         .then((blob) => decodeGrey(blob, index.grid))
         .then((values) => ({ box: index.grid, step_cm: index.step_cm, values })),
     )

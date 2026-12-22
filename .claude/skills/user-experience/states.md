@@ -6,13 +6,15 @@ What the screen says while it waits, when there's nothing, and when something ca
 ## The loading indicator
 
 - **A small spinning ring in a circle of its own beside the search box**, while the app waits for its own downloads
-  and workers (the stages, the forecasts, the fog's and the shadows' tiles, the map's first view), not the map's
-  tiles after that.
+  and workers: everything it fetches (the stages, the forecasts, photos, connections…), the fog's and the shadows'
+  tiles, the map's first view, and the tiles of the hikes and of the layers switched on (closures, wildlife areas…),
+  also as the map moves. Not the base map's tiles after its first view, nor a picture with its own place to load in.
 - **Shown after 400 ms**, so quick work doesn't make it blink; it takes over from the page's own circle while the
   code loads.
 - **Hover for what it's waiting for, a tap lists it**, in words a hiker understands ("Photos ×2"); outside the dock,
   so it never moves its icons.
-- Work worth waiting for goes through `track()` with such a name.
+- Every download goes through `track()` with such a name, until its answer is read to the end (`askJson`, `getJson` do
+  both); a layer's map tiles through `trackSources` (`app/src/ui/map/mapLoading.ts`).
 
 ## Loading
 

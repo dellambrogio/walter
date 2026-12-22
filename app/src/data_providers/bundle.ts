@@ -40,16 +40,39 @@ export async function retrying<T>(ask: () => Promise<T>, signal?: AbortSignal, w
     try {
       return await ask()
     } catch (e) {
-      if (signal?.aborted) throw e
-      await new Promise((resolve) => setTimeout(resolve, wait))
+      if (!signal?.aborted) await pause(wait, signal)
       if (signal?.aborted) throw e
     }
   }
   return ask()
 }
 
-/** A server's passing trouble, worth another try; any other answer (a 404: not in the bundle) is final */
-export const isPassing = (status: number) => status >= 500 || status === 429
+/** Waits, or until aborted */
+const pause = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const end = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', end)
+      resolve()
+    }
+    const timer = setTimeout(end, ms)
+    signal?.addEventListener('abort', end)
+  })
+
+/** A file of the bundle, read whole with `read`; asked again when the server or the connection fails, also halfway
+ *  through. Any other answer is final (a 404: not in the bundle) */
+async function getFile<T>(path: string, read: (r: Response) => Promise<T>): Promise<T> {
+  const found = await retrying(async () => {
+    const r = await fetch(DATA + path)
+    if (r.status >= 500 || r.status === 429) throw new Error(`${path}: ${r.status}`)
+    return r.ok ? { value: await read(r) } : { status: r.status }
+  })
+  if (!('value' in found)) throw new Error(`${path}: ${found.status}`)
+  return found.value as T
+}
+
+/** An image of the bundle (a forecast's grid); the caller puts it in the indicator, with its decoding */
+export const getBlob = (path: string): Promise<Blob> => getFile(path, (r) => r.blob())
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -57,17 +80,7 @@ const cache = new Map<string, Promise<unknown>>()
 export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   let request = cache.get(path) as Promise<T> | undefined
   if (!request) {
-    request = track(
-      bundleName(path),
-      retrying(async () => {
-        const r = await fetch(DATA + path)
-        if (isPassing(r.status)) throw new Error(`${path}: ${r.status}`)
-        return r
-      }).then((r) => {
-        if (!r.ok) throw new Error(`${path}: ${r.status}`)
-        return r.json() as Promise<T>
-      }),
-    )
+    request = track(bundleName(path), getFile(path, (r) => r.json() as Promise<T>))
     request.catch(() => cache.delete(path)) // not cached when it failed
     cache.set(path, request)
   }

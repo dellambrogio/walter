@@ -43,6 +43,9 @@ export const CANTON_BORDERS: Overlay = { id: CANTONS, label: 'Canton borders', t
 
 export const OVERLAYS: Overlay[] = [MY_HIKES, RELIEF, CANTON_BORDERS, BUILDINGS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, SUNLIGHT, CLOUDS, FOG, SNOW, WIND, AVALANCHES, CENTRES]
 
+/** The tile overlays' sources, each with its name for the loading indicator */
+export const TILE_SOURCES = Object.fromEntries(OVERLAYS.filter((o) => o.tiles).map((o) => [`overlay-${o.id}`, o.label]))
+
 /** The tile overlays (relief, the trails group, the other sports), hidden until chosen, under the base map's labels */
 export function addTileOverlays({ map }: LayerContext) {
   for (const overlay of OVERLAYS) {

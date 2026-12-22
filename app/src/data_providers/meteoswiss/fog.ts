@@ -1,7 +1,7 @@
 // The sea of fog: MeteoSwiss's ICON-CH1 forecast (ICON-CH2's after its last hour, to the 5th day) converted at build time (data/weather/fog.py) into the static
 // bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
 
-import { DATA, getOptionalJson } from '../bundle'
+import { getBlob, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/loading'
 import type { FogAt, FogGrid, FogGridBox, FogHour, FogIndex, ModelName, ModelRuns } from './types'
 
@@ -60,11 +60,7 @@ function fetchGrid(index: FogIndex, file: string): Promise<FogGrid> {
   if (!grid) {
     grid = track(
       'Fog map',
-      fetch(`${DATA}fog/${file}`)
-        .then((r) => {
-          if (!r.ok) throw new Error(`fog/${file}: ${r.status}`)
-          return r.blob()
-        })
+      getBlob(`fog/${file}`)
         .then((blob) => decodeGrey(blob, index.grid))
         .then((values) => ({ box: index.grid, step_m: index.step_m, values })),
     )

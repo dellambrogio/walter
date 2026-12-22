@@ -33,4 +33,5 @@ The visitor's own data (start station, My Hikes, photo cache) is in `../storage/
 
 The build (`data/export/export_static.py`) writes the bundle the site serves under `<base>/data/`:
 `stages.json`, `stages/<id>.json`, `routes.json`, `stages.pmtiles`, `lifts.geojson`, `trails/`, `myswitzerland.json`, `xc_centres.json`, `xc_routes.json`, `sac_huts.geojson`, `places/`, `sports/`, `stops.json`; `fog/` and `snow/` come from `data/weather/fog.py` and `snow.py` (`just fog`, `just snow`), `webcams.geojson` from `data/webcam/crawl.py` (`just webcams`); they are kept when the rest is rebuilt. A local build can add a personal bundle (`personal/hikes.geojson`,
-`personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load), asking again when the server or the connection fails for a moment.
+`personal/travel.json`), which is never deployed. `bundle.ts` loads all of these files (each once per page load), asking again when the server or the connection fails for a moment. A service's JSON is asked with `askJson` (`json.ts`), which
+puts it in the loading indicator; anything else fetched goes through `track()` (`../ui/shared/loading.ts`).

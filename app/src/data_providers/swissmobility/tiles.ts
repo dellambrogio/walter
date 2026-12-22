@@ -12,12 +12,15 @@
 import { EtagMismatch, type RangeResponse, type Source } from 'pmtiles'
 import { retrying } from '../bundle'
 
+// longer than the bundle's: nothing asks for the file's first part again once it has failed
+const WAITS_MS = [500, 1500, 4000, 10_000, 20_000]
+
 export class StageTileSource implements Source {
   private url: string
-  private waits: readonly number[] | undefined
+  private waits: readonly number[]
   private reload = false // a new file was found: the browser's cache still has parts of the old one
 
-  constructor(url: string, waits?: readonly number[]) {
+  constructor(url: string, waits: readonly number[] = WAITS_MS) {
     this.url = url
     this.waits = waits
   }

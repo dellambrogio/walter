@@ -5,7 +5,7 @@
 import type { LonLat } from '../swisstopo/types'
 import type { Closure, Place } from './types'
 import { SEARCH, toPlaces, type SearchResult } from './places'
-import { track } from '../../ui/shared/loading'
+import { askJson } from '../json'
 
 export type { Closure } from './types'
 
@@ -34,9 +34,7 @@ export async function fetchClosuresAt(
     lang: 'en',
     limit: '10',
   })
-  const res = await track('Trail closures', fetch(`${IDENTIFY}?${params}`, { signal }))
-  if (!res.ok) throw new Error(`geo.admin.ch: ${res.status}`)
-  const { results } = (await res.json()) as { results?: { id: number; attributes: Attributes }[] }
+  const { results } = await askJson<{ results?: { id: number; attributes: Attributes }[] }>('Trail closures', 'geo.admin.ch', `${IDENTIFY}?${params}`, signal)
   // A closure and its detour can be reported more than once (one per segment): one each is enough
   const seen = new Set<string>()
   return (results ?? []).map(({ attributes }) => closure(attributes)).filter((c) => {
@@ -70,8 +68,6 @@ export async function searchPlaces(text: string, signal?: AbortSignal): Promise<
   const query = text.trim()
   if (query.length < 2) return []
   const params = new URLSearchParams({ searchText: query, type: 'locations', sr: '4326', lang: 'en', limit: '50', origins: 'gg25,kantone,district,gazetteer' })
-  const res = await track('Places', fetch(`${SEARCH}?${params}`, { signal }))
-  if (!res.ok) throw new Error(`geo.admin.ch: ${res.status}`)
-  const { results } = (await res.json()) as { results?: SearchResult[] }
+  const { results } = await askJson<{ results?: SearchResult[] }>('Places', 'geo.admin.ch', `${SEARCH}?${params}`, signal)
   return toPlaces(query, results ?? [])
 }

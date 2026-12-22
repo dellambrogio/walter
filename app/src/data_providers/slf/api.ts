@@ -2,7 +2,7 @@
 // today's danger level and avalanche problems, asked live from aws.slf.ch (CAAML as GeoJSON, ~170 kB compressed),
 // once per page load. Open data, CC BY 4.0: "Source: SLF" must show wherever it's used.
 
-import { track } from '../../ui/shared/loading'
+import { askJson } from '../json'
 import type { AvalancheCollection, AvalancheRegion, BulletinFeature, DangerLevel } from './types'
 
 export type * from './types'
@@ -49,9 +49,7 @@ export function region(f: BulletinFeature): AvalancheRegion {
 
 /** Today's bulletin, its regions on the map */
 export async function fetchAvalanches(signal?: AbortSignal): Promise<AvalancheCollection> {
-  const response = await track('Avalanche bulletin', fetch(URL, { signal }))
-  if (!response.ok) throw new Error(`SLF bulletin: ${response.status}`)
-  const data = (await response.json()) as { features: BulletinFeature[] }
+  const data = await askJson<{ features: BulletinFeature[] }>('Avalanche bulletin', 'SLF bulletin', URL, signal)
   return {
     type: 'FeatureCollection',
     features: data.features.map((f) => {

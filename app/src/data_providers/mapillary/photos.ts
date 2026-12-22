@@ -6,7 +6,7 @@
 import type { StreetPhoto } from './types'
 import { toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
-import { track } from '../../ui/shared/loading'
+import { askJson } from '../json'
 
 const GRAPH = 'https://graph.mapillary.com/images'
 const TOKEN: string = __MAPILLARY_TOKEN__
@@ -36,9 +36,7 @@ const FIELDS = 'id,captured_at,compass_angle,computed_compass_angle,geometry,com
 
 async function search([north, west, south, east]: [number, number, number, number], signal?: AbortSignal): Promise<Image[]> {
   const params = new URLSearchParams({ access_token: TOKEN, fields: FIELDS, limit: String(LIMIT), bbox: [west, south, east, north].map((v) => v.toFixed(5)).join(',') })
-  const response = await track('Photos', fetch(`${GRAPH}?${params}`, { signal }))
-  if (!response.ok) throw new Error(`Mapillary: ${response.status}`)
-  return (await response.json()).data ?? []
+  return (await askJson<{ data?: Image[] }>('Photos', 'Mapillary', `${GRAPH}?${params}`, signal)).data ?? []
 }
 
 /** Where along the line a point is nearest, how far from it, and which way the line goes there (degrees from north) */

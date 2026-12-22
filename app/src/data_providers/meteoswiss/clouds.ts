@@ -3,7 +3,7 @@
 // 10 … 16, Swiss time; R the rain, G the snow, B the cloud cover plus a storm flag) and ground.png (the model's ground
 // height), on the wind's ~2 km grid (rows even in Web Mercator y).
 
-import { DATA, getOptionalJson } from '../bundle'
+import { getBlob, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/loading'
 import { coarser, decodeGrey, modelRuns } from './fog'
 import { decodeRgb, windCell } from './wind'
@@ -22,11 +22,7 @@ export function cloudsHour(index: CloudsIndex, day: string, hour: number): Cloud
   return hours.reduce<CloudsHour | null>((best, h) => (!best || Math.abs(h.hour - hour) < Math.abs(best.hour - hour) ? h : best), null)
 }
 
-async function file(name: string): Promise<Blob> {
-  const r = await fetch(`${DATA}clouds/${name}`)
-  if (!r.ok) throw new Error(`clouds/${name}: ${r.status}`)
-  return r.blob()
-}
+const file = (name: string) => getBlob(`clouds/${name}`)
 
 const grounds = new Map<string, Promise<Float32Array>>()
 

@@ -15,7 +15,7 @@ import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../..
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
-import { trackUntilIdle } from './untilIdle'
+import { trackSources, trackUntilLoaded } from './mapLoading'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
 import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
@@ -30,9 +30,9 @@ import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
 import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
-import { addStops, setStops, showStops } from '../../layers/stops'
+import { addStops, setStops, showStops, STOP_TILES } from '../../layers/stops'
 import type { StopRow } from '../../data_providers/bav/api'
-import { addTileOverlays, showTileOverlays, type LayerChoice } from '../../layers/overlays'
+import { addTileOverlays, showTileOverlays, TILE_SOURCES, type LayerChoice } from '../../layers/overlays'
 import { addMyHikes, setDraft, setDraftPreview, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
 import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
@@ -215,7 +215,7 @@ export function MapView(props: Props) {
     mapRef.current = map
     // The first view in the indicator too, base map and relief, until the map has drawn it all once (later tiles,
     // panning and zooming, aren't counted; another base map and 3D are, below)
-    trackUntilIdle(map, 'Map')
+    trackUntilLoaded(map, 'Map')
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
 
     map.on('load', async () => {
@@ -265,6 +265,7 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
+      trackSources(map, { stages: 'Hikes', ...TILE_SOURCES, ...STOP_TILES })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
       addBuildings(ctx)
@@ -329,7 +330,7 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (!map || !ready) return
     // Another base map: in the indicator until it's in (the first is the map's first view)
-    if (shownBase.current !== null && shownBase.current !== layers.base) trackUntilIdle(map, 'Map')
+    if (shownBase.current !== null && shownBase.current !== layers.base) trackUntilLoaded(map, 'Map')
     shownBase.current = layers.base
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
@@ -365,7 +366,7 @@ export function MapView(props: Props) {
       map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
       declutter(map, true)
-      trackUntilIdle(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
+      trackUntilLoaded(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
     } else {
       map.setTerrain(null)
       if (map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 600 })
