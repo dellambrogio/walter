@@ -7,7 +7,7 @@
   when two services serve the same kind of data. Never add a second endpoint's client to an existing folder.
 - Each folder has its own `README.md`, `api.ts` (what the UI imports) and `types.ts`. A provider that needs
   another's types imports them from that folder; the UI imports each provider's `api.ts` directly.
-- A new provider also gets a row in `app/src/data_providers/README.md`.
+- A new provider also gets a row in `doc/data-providers.md`.
 
 ## Test cases
 
@@ -25,7 +25,7 @@
   never copy its issues into a file that gets committed.
 - Planned items are `Todo`, numbered in their section and with a priority; ideas for later are `Backlog`, with neither.
 - When an item is done, set it to `Done` and add what it brings, in words for the people using Walter, to the
-  Unreleased section of `doc/RELEASE_NOTES.md`. An item with nothing for them to see (a refactor, a deploy fix,
+  Unreleased section of `doc/release-notes.md`. An item with nothing for them to see (a refactor, a deploy fix,
   research) needs no note.
 - Other private planning notes (`BUGS.md`, the QA runs' bug list; specs and plans) go in `.tmp/`, which is
   gitignored: never at the repo root or anywhere else that gets committed.

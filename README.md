@@ -35,7 +35,7 @@ A static site with no server of its own, on GitHub Pages. Everything runs in the
 (transport.opendata.ch), the trip's line (Open Journey Planner), the weather (MeteoSwiss) and photos (Wikimedia
 Commons, Mapillary) are asked by the browser. The data bundle is built locally and published as a GitHub
 Release; the Deploy workflow builds the site with it and refreshes the fog, snow, wind and clouds whenever
-MeteoSwiss has a newer run (see [doc/CRON.md](doc/CRON.md)).
+MeteoSwiss has a newer run (see [doc/cron-jobs.md](doc/cron-jobs.md)).
 
 ```
 your machine                         GitHub                                browser
@@ -72,7 +72,7 @@ for a release worth noting, and always with a store migration: each browser keep
 (`walter.version`) and at start runs the newer migrations in `app/src/storage/migrations/` (its README says how
 to add one). Migrations must be safe to run twice.
 
-What's new is in [doc/RELEASE_NOTES.md](doc/RELEASE_NOTES.md): add to its Unreleased section as you go, and give
+What's new is in [doc/release-notes.md](doc/release-notes.md): add to its Unreleased section as you go, and give
 it the version and date when you bump it.
 
 ## Data pipeline
@@ -148,7 +148,7 @@ data/webcam/    webcam crawler
 data/raw/       personal exports       ┐
 data/ref/       downloaded open data   ├ git-ignored
 data/processed/ generated output       ┘
-doc/            release notes, cron setup
+doc/            release notes, data providers, cron setup
 testcases/      manual test cases (just qa)
 tools/          demo recording, performance, QA
 experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),

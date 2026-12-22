@@ -79,7 +79,7 @@ in its project: `C.4` and `WAL-4` are different issues.
 - **A Future idea gets planned**: status `Todo`, the next number in front of its title, a priority.
 - **Work starts**: `In Progress`.
 - **Done**: `Done`, once the change is made and checked, and what it brings goes in the Unreleased section of
-  `doc/RELEASE_NOTES.md`, in words for the people using Walter (nothing there if they'd see no difference).
+  `doc/release-notes.md`, in words for the people using Walter (nothing there if they'd see no difference).
 - **Not wanted any more**: `Canceled`, only when the user says so. Issues aren't deleted.
 
 QA's bugs stay in `.tmp/BUGS.md` (the `qa` skill); one becomes an issue only when the user asks.

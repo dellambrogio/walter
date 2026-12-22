@@ -6,7 +6,7 @@ description: Walter's development workflow: git (main and branches, commits), pu
 # Development workflow
 
 How a change gets from this machine to https://heywalter.ch/. The pieces: `justfile` (`just deploy`, `just
-publish-data`), `.github/workflows/deploy.yml`, `data/release.txt`, `doc/CRON.md`, `doc/RELEASE_NOTES.md`.
+publish-data`), `.github/workflows/deploy.yml`, `data/release.txt`, `doc/cron-jobs.md`, `doc/release-notes.md`.
 
 ```
 this machine                            GitHub                                  browser
@@ -93,11 +93,11 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 - **The `fresh` job** (seconds) asks MeteoSwiss's catalogue for each model's newest run and compares it with the
   site's `data/<kind>/index.json`; on any doubt it says "newer", so the site is deployed. About one hour in three
   finds a newer run (ICON-CH1 runs every 3 h, online ~2 h later).
-- **cron-job.org** (`doc/CRON.md`): GitHub drops most scheduled runs (Dec 2026: ~2 of 24 started), so an outside
+- **cron-job.org** (`doc/cron-jobs.md`): GitHub drops most scheduled runs (Dec 2026: ~2 of 24 started), so an outside
   job, "Walter: hourly Deploy (only if newer forecast)", POSTs a `workflow_dispatch` with `only_if_newer` every hour
   at :37, Europe/Zurich. Its token is a fine-grained PAT with **Actions: Read and write** on this repository only,
   kept in `.secrets/github.token` (never committed). **It expires**: then the job gets 401 and the forecast stops
-  refreshing; renew it as `doc/CRON.md` says.
+  refreshing; renew it as `doc/cron-jobs.md` says.
 - **The keepalive** re-enables the workflow monthly, as GitHub turns schedules off after 60 days without a commit.
 - Checking: `gh run list --workflow deploy.yml` (the event says which trigger: `push`, `workflow_dispatch`,
   `schedule`), `gh run watch <id>`, `gh run view <id> --log-failed`; the cron-job.org dashboard for the job's calls
@@ -108,7 +108,7 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 
 ## Versions and release notes
 
-- **Release notes**: add to the Unreleased section of `doc/RELEASE_NOTES.md` as you go, in words for the people
+- **Release notes**: add to the Unreleased section of `doc/release-notes.md` as you go, in words for the people
   using Walter (a TODO issue done goes there, unless there is nothing for them to see; the `linear` skill).
 - **A version** (`version` in `app/package.json`, shown in About with the commit and build date) for a release worth
   noting, and always with a store migration (`app/src/storage/migrations/`, safe to run twice): bump it, give
