@@ -23,11 +23,11 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 ## Rules
 
-- **The drawer has every layer the activity has; the dock only the few that matter most** (the Weather folder,
-  Webcams, Shadow). The same switch in both stays in step: one state, two places.
+- **The drawer has every layer the activity has; the dock only the few that matter most** (its Weather
+  folder, and its Layers folder: Shadow and Webcams). The same switch in both stays in step: one state, two places.
 - **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
   Activities dialog), not the drawer's.
 - **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
-- **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather popover, the Activities
+- **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather and Layers popovers, the Activities
   editor. A new layer gets its tile there, its category in `activities.ts`, and its [Legend](legend.md) section if it
   draws colours or symbols.

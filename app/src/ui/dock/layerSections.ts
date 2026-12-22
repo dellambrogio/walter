@@ -3,7 +3,7 @@
 // the canton borders and 3D buildings.
 
 import type { Level } from '../../data_providers/swissmobility/api'
-import { stackLabel, type Capability, type Activity } from '../activities/activities'
+import { isOn, stackLabel, type Capability, type Activity, type OverlayCapability } from '../activities/activities'
 import { LEVELS } from '../shared/levels'
 
 export type LayerSection = { id: string; label: string; base: boolean; relief: boolean; rows: Capability[] }
@@ -20,6 +20,12 @@ export function layerSections(activity: Activity, { myHikes = true }: { myHikes?
     if (!base && !rows.length) return []
     return [{ id: s.stack, label: stackLabel(s), base, relief: s.items.includes('relief'), rows: base ? [] : rows }]
   })
+}
+
+/** What the dock's Layers folder holds, in order: Shadow in every activity, Webcams in those that have them. The same for
+ *  every activity for now; an activity's own choice would go here. */
+export function dockLayers(activity: Activity): ('shadow' | OverlayCapability)[] {
+  return ['shadow', ...(isOn(activity, 'webcams') ? (['webcams'] as const) : [])]
 }
 
 /** How many of a section's rows are on: its levels drawn, its overlays shown (the base map's: none counted) */

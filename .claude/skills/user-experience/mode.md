@@ -37,7 +37,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   - Panorama: a map click moves the point instead of opening what's under it; the webcam, place, closure and My Hikes
     panels wait; Draw and Preview close it (it starts only from Navigation or Detail: a route's mini dock, a
     viewpoint's panel). It leaves by its ×, Cancel or Escape.
-- **The dock stays put** in every mode (at most seven icons: the activity, the hiking day, Time, Weather, Webcams, Shadow, Map view;
+- **The dock stays put** in every mode (at most six icons: the activity, the hiking day, Time, Weather, Layers, Map view;
   [dock.md](dock.md)): the mode's own controls go in the mode bar, never in the dock.
 - **A link keeps the mode** when it can be shared: Detail through the hike in the link (`#stage=…`), Preview through
   `mode=preview`; Edit is never in a link (an unsaved drawing is the visitor's own).

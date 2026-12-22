@@ -107,7 +107,15 @@ export function SnowIcon() {
     </svg>
   )
 }
-/** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
+/** Layers: three sheets stacked, the top one filled, on teal */
+export function LayersIcon() {
+  return (
+    <Icon bg="#1f8a8a">
+      <path d="M16 6 26 11.5 16 17 6 11.5z" fill="#fff" />
+      <path d="M6 16.5 16 22l10-5.5M6 21.5 16 27l10-5.5" />
+    </Icon>
+  )
+}
 /** Map view: four arrows, moving the map, on slate */
 export function MapViewIcon() {
   return (
@@ -117,6 +125,7 @@ export function MapViewIcon() {
   )
 }
 
+/** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
 export function ShadowIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">

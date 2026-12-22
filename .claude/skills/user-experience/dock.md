@@ -13,7 +13,7 @@ calendar; `useLightPlay.ts`: Play).
 
 ## Its icons, left to right
 
-**At most seven**: the activity, the hiking day, Time, Weather, Webcams, Shadow, Map view, with no
+**At most six**: the activity, the hiking day, Time, Weather, Layers, Map view, with no
 separators between them. My Hikes isn't one: it's a drawer
 on the right ([my-hikes.md](my-hikes.md)).
 
@@ -23,8 +23,7 @@ on the right ([my-hikes.md](my-hikes.md)).
 | **Hiking day** (a calendar with the day) | always; the activity's day folder names it | opens the calendar: the forecast's days marked (fog and snow too, when the activity has them); a pick sets the day and closes it |
 | **Time** (a clock with the hour) | always | opens the Time popover; while Play runs, pauses |
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Wind, Avalanches…), a switch each; on while one is |
-| **Webcams** | when the activity has them | switches them on or off |
-| **Shadow** | always | switches the map's light at the hour picked (12:00 without one) on or off |
+| **Layers** (three stacked sheets, teal) | always | opens a popover with a switch each: Shadow (the map's light at the hour picked, 12:00 without one) and, when the activity has them, Webcams; on while one is. The same in every activity for now (`dockLayers` in `layerSections.ts`) |
 | **Map view** (four arrows, slate) | always | opens 3D terrain, Animate map, North up and the zoom ([navigation.md](navigation.md)) |
 
 ## The Time popover

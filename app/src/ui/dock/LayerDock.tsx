@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
 import { ActivityChoices, ActivityTile } from '../activities/ActivitySwitch'
 import { MapViewMenu } from '../map/MapControls'
-import { CalendarIcon, ClockIcon, MapViewIcon, ShadowIcon, SunIcon, WebcamIcon } from './icons'
+import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, ShadowIcon, SunIcon } from './icons'
+import { dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
@@ -37,13 +38,14 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * The dock, centred at the bottom: at its left end the activity switch, at its right end the map view (3D, animation,
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
- * hand: the Weather folder (the activity's Weather layers: weather, clouds, fog…, in a popover), Webcams and Shadow.
+ * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
+ * (Shadow and Webcams: dockLayers).
  * The Panorama is in Preview's bar and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), Settings
  * and About under the ☰ at the left of the search bar (AppMenu).
  */
 export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, mapView }: Props) {
-  const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather folder's or the map view's
+  const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's or the map view's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
   // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
@@ -72,13 +74,14 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
   const dayLabel = stackLabel(dayFolder)
   const dayName = wxDay ? `${dayLabel}: ${longDay(wxDay)}` : 'Choose the hiking day'
   const timeName = lightTime === null ? 'Time: choose an hour' : `Time: ${hhmm(lightTime)}`
-  // the Weather folder: the activity's own (its name, its layers), webcams aside (an icon of their own)
+  // the Weather folder: the activity's own (its name, its layers), webcams aside (in the Layers folder)
   const weatherFolder = activity.dock.find((s) => s.stack === 'conditions')
   const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
   const weatherLabel = weatherFolder ? stackLabel(weatherFolder) : 'Weather'
   const weatherOn = weatherItems.some((c) => overlays.includes(c))
-  const webcams = activity.dock.some((s) => s.items.includes('webcams'))
-  const webcamsOn = overlays.includes('webcams')
+  // the Layers folder: Shadow (the map's light, not an overlay) and the activity's overlays in it
+  const layerItems = dockLayers(activity)
+  const layerOn = (c: (typeof layerItems)[number]) => (c === 'shadow' ? shadow : overlays.includes(c))
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Activity, hiking day, layers and map view">
@@ -148,15 +151,26 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
           )}
         </div>
       )}
-      {webcams && (
-        <DockItem label="Webcams" on={webcamsOn} pressed={webcamsOn} onClick={() => { setPop(null); onOverlay('webcams') }}>
-          <WebcamIcon />
+      <div className="dock-stack">
+        <DockItem label="Layers" on={layerItems.some(layerOn)} expanded={pop === 'layers'} onClick={() => setPop(pop === 'layers' ? null : 'layers')}>
+          <LayersIcon />
         </DockItem>
-      )}
-      {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
-      <DockItem label="Shadow" on={shadow} pressed={shadow} onClick={() => { setPop(null); onShadow(!shadow) }}>
-        <ShadowIcon />
-      </DockItem>
+        {pop === 'layers' && (
+          <Popover title="Layers">
+            <div className="dock-layers">
+              {layerItems.map((c) => {
+                // Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map
+                const tile = c === 'shadow' ? { label: 'Shadow', icon: <ShadowIcon /> } : itemTile(c)
+                return (
+                  <LayerRow key={c} label={tile.label} on={layerOn(c)} onClick={() => (c === 'shadow' ? onShadow(!shadow) : onOverlay(c))}>
+                    {tile.icon}
+                  </LayerRow>
+                )
+              })}
+            </div>
+          </Popover>
+        )}
+      </div>
       <div className="dock-stack">
         <DockItem label="Map view" on dot={false} expanded={pop === 'view'} onClick={() => setPop(pop === 'view' ? null : 'view')}>
           <MapViewIcon />
@@ -171,12 +185,12 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
   )
 }
 
-type ItemProps = { label: string; on: boolean; dot?: boolean; pressed?: boolean; expanded?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }
+type ItemProps = { label: string; on: boolean; dot?: boolean; expanded?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }
 
 /** One dock icon: its name shows on hover, a dot below while it is on, faded while off (in its own colours). */
-function DockItem({ label, on, dot = true, pressed, expanded, disabled, onClick, children }: ItemProps) {
+function DockItem({ label, on, dot = true, expanded, disabled, onClick, children }: ItemProps) {
   return (
-    <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} disabled={disabled} data-tip={label} onClick={onClick}>
+    <button className={`dock-item${on ? '' : ' off'}`} aria-label={label} aria-expanded={expanded} disabled={disabled} data-tip={label} onClick={onClick}>
       {children}
       <span className={`dock-dot${on && dot ? ' on' : ''}`} aria-hidden="true" />
     </button>

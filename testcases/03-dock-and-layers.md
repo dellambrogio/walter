@@ -1,16 +1,16 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the **activity** switch at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the activity's Weather layers), **Webcams** and **Shadow** (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
+popover with the activity's Weather layers) and the **Layers** folder (**Shadow** and **Webcams**) (the **Panorama** is in an open route's mini dock, 16). Settings and About are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
 ### DL-01 Names on hover
 1. Hover each dock icon (desktop).
 
-**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Webcams`,
-`Shadow`, and at the ends `Activity: Hiking` and `Map view`, never faded and with no dot); the hiking day without a day picked
-is faded, and so is a layer that's off (Weather with none of its layers on); one that's on has a
+**Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Layers`,
+and at the ends `Activity: Hiking` and `Map view`, never faded and with no dot); the hiking day without a day picked
+is faded, and so is a layer that's off (Weather or Layers with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
 ### DL-02 Popovers and drawers close
@@ -304,17 +304,18 @@ slides in with its sections; clicking Legend swaps it for the Legend (never both
 clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open the drawers and their tabs
 step aside, as the Legend always did. On a phone the same, the drawer most of the screen's width.
 
-### DL-29 Weather, Webcams and Shadow in the dock
+### DL-29 The Weather and Layers folders in the dock
 1. In Hiking, click **Weather** in the dock; switch **Fog** on in its popover; click the map.
-2. Click **Webcams**, then **Shadow**.
-3. Open **Layers**.
-4. Switch to Winter hiking and open Weather again; then to Cycling.
+2. Click **Layers** in the dock (three stacked sheets, after Weather); switch **Shadow**, then **Webcams** on; click the map.
+3. Open the **Layers** drawer on the right.
+4. Switch to Winter hiking and open Weather and Layers again; then to Cycling and Cross-country skiing.
 
 **Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
-gets its dot and full colour; a click outside closes the popover. Webcams and Shadow switch at a click, a dot under
-each while on (Shadow with no hour picked lights the map at 12:00). Layers shows the
-same switches on. Each activity shows its own Weather folder; an activity without webcams has no Webcams icon.
+gets its dot and full colour; a click outside closes the popover. Layers opens a popover
+with a switch for Shadow and one for Webcams, staying open while they're switched, and has its dot while either is on
+(Shadow with no hour picked lights the map at 12:00). The Layers drawer shows the same switches on. Each activity shows
+its own Weather folder, and the same Layers folder; in an activity of your own without webcams it holds only Shadow.
 
 ### DL-30 Canton borders
 1. Open **Layers**; in Base map, turn on **Canton borders**.
@@ -339,11 +340,10 @@ flat roofs; in 3D they stand on the slopes (none floating or sunk), on every bas
 and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base map after
 Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.
 
-### DL-32 At most 5 icons in the dock
+### DL-32 At most 6 icons in the dock
 1. In Hiking, Winter hiking, Cycling and Cross-country skiing, look at the dock.
 
-**Expected:** the dock has at most 5 icons: the hiking day, Time, Weather, Webcams and Shadow (Webcams only in an
-activity that has them), never My Hikes (a drawer on the right, DL-12).
+**Expected:** the dock has at most 6 icons: the activity, the hiking day, Time, Weather, Layers and Map view, never My Hikes (a drawer on the right, DL-12).
 
 ### DL-33 The hike's day under Time
 Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).

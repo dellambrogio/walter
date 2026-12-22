@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Everything in the dock:** the activity button and the map view button (3D terrain, Animate map, North up, zoom) are
   now the first and last icons of the dock, no longer in the corners. On a phone the dock takes the whole width.
+- **A Layers folder in the dock:** Shadow and Webcams are now together under one icon, **Layers**, right after Weather, with
+  a switch each, in every activity.
 - **Hikes and webcams no longer go missing:** when the site was being updated, or the connection dropped for a moment, the
   hikes or most webcams could stay off the map until the page was reloaded. Walter now asks for them again by itself,
   and for the fog, snow, wind and cloud maps too.
