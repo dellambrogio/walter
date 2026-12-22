@@ -257,17 +257,13 @@ export function CarIcon() {
     </svg>
   )
 }
-/** Webcams: a white camera on green, the colour of the cameras on the map. */
+/** Webcams: a white video camera on orange, as the cameras on the map (layers/webcams.ts) */
 export function WebcamIcon() {
-  const green = '#2fa36b'
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill={green} />
-      <rect x="5" y="11" width="22" height="14" rx="3" fill="#fff" />
-      <rect x="11" y="8" width="8" height="4" rx="1" fill="#fff" />
-      <circle cx="16" cy="18" r="4.6" fill={green} />
-      <circle cx="16" cy="18" r="2.3" fill="#fff" />
-      <circle cx="23" cy="14.2" r="1.1" fill={green} />
+      <rect width="32" height="32" rx="8" fill="#e85d04" />
+      <rect x="5" y="9.5" width="14.5" height="13" rx="3" fill="#fff" />
+      <path d="M21 14.7l6-4.2v11l-6-4.2z" fill="#fff" />
     </svg>
   )
 }

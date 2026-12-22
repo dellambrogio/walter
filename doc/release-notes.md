@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Webcams easier to see:** they're now bigger orange squares with a video camera, no longer green dots lost on the
+  forests, and no longer look like the round black icons of a hike's photos.
+
 ## 0.8.4 (22 Dec 2026)
 
 - **Everything in the dock:** the activity button and the map view button (3D terrain, Animate map, North up, zoom) are

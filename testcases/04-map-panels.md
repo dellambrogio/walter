@@ -2,7 +2,7 @@
 
 ### MP-01 Webcam
 **Needs:** Weather → Webcams on.
-1. Hover a green camera dot.
+1. Hover an orange webcam tile (a white video camera).
 2. Click it.
 3. Scroll the panorama sideways, then click **×** (Close webcam).
 
@@ -59,16 +59,16 @@ page.
 
 ### MP-09 Crawled webcams
 **Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
-1. Zoom into a region with many camera dots (e.g. the Bernese Oberland), hover several; open the Legend.
-2. Click a green dot with a white camera whose tooltip shows an image.
-3. Close it, then click a white dot with a green camera and a ↗ (its tooltip says "click to open its page ↗").
+1. Zoom into a region with many webcams (e.g. the Bernese Oberland), hover several; open the Legend.
+2. Click an orange tile with a white camera whose tooltip shows an image.
+3. Close it, then click a white tile with an orange camera and a ↗ (its tooltip says "click to open its page ↗").
 
-**Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), dots say "Webcam · <its site>"; their tooltip
+**Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), cameras say "Webcam · <its site>"; their tooltip
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
 **Full size ↗** and **Webcam page ↗**, each an icon with its text below.
-A camera without a picture is a white dot with a green camera and a ↗, and opens its own page in a new tab, no
-panel. The legend's Symbols list both: "Webcam, embedded" (green dot) and "Webcam, external" (white dot, ↗).
+A camera without a picture is a white tile with an orange camera and a ↗, and opens its own page in a new tab, no
+panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Webcam, external" (white tile, ↗).
 
 ### MP-10 Moving vehicles on the selected route
 **Needs:** Settings → Map → **Animate map** on (off by default); a stage with a boat or cable car leg and a picked connection to it.

@@ -1,5 +1,7 @@
-// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), under the stages: a green
-// dot with a white camera for one the panel shows, a white dot with a green camera and a ↗ for one only linked. On hover its name and latest image; a click opens it in the webcam panel,
+// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), under the stages: an
+// orange tile with a white video camera for one the panel shows, a white tile with an orange one and a ↗ for one only linked.
+// Orange as no base map has it over an area (green was lost on the forests); a square and a video camera, as a hike's
+// photos are round with a still camera (App.css, .photo-spot). On hover its name and latest image; a click opens it in the webcam panel,
 // or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
 
 import type * as maplibregl from 'maplibre-gl'
@@ -13,11 +15,14 @@ import { provideImage } from './lazyImages'
 
 export const WEBCAMS: Overlay = { id: 'webcams', label: 'Webcams', minzoom: 0, opacity: 1 }
 
-export const WEBCAM_COLOR = '#2fa36b' // the green of the dock icon
+export const WEBCAM_COLOR = '#e85d04' // the orange of the dock icon
 const SOURCE = 'webcams'
 const LAYER = 'webcams'
 const IMAGE = 'webcam'
 const LINK_IMAGE = 'webcam-link'
+const EDGE_COLOR = '#3d1a00' // the thin dark edge that sets the tiles off a pale map
+/** The images are drawn at this many times their size on the map (at icon-size 1, 21 px), so they stay sharp enlarged */
+export const WEBCAM_ICON_RATIO = 3
 const ATTRIBUTION = '© MeteoSwiss, webcams: their owners'
 const TIP_WIDTH = 360 // px: the panorama strip is ~990×150
 const IMAGE_TIP_WIDTH = 280 // px: a camera's own image, ~4:3 or 16:9
@@ -81,8 +86,8 @@ export function hasPicture(w: Webcam): boolean {
 export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webcam) => void }) {
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  provideImage(map, IMAGE, cameraImage, { pixelRatio: 2 })
-  provideImage(map, LINK_IMAGE, linkCameraImage, { pixelRatio: 2 })
+  provideImage(map, IMAGE, cameraImage, { pixelRatio: WEBCAM_ICON_RATIO })
+  provideImage(map, LINK_IMAGE, linkCameraImage, { pixelRatio: WEBCAM_ICON_RATIO })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',
@@ -91,7 +96,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       ...HIDDEN,
       // as hasPicture; by value, not 'has': the tiles keep a null cam or image, so 'has' is true for every camera
       'icon-image': ['case', ['any', ['to-boolean', ['get', 'cam']], ['to-boolean', ['get', 'image']]], IMAGE, LINK_IMAGE],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1.1, 12, 1.4],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1, 10, 1.25, 13, 1.5],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
     },
@@ -152,43 +157,47 @@ function tooltip(w: Webcam): HTMLElement {
   return root
 }
 
-/** A white camera on a green dot, 28 px for a 14 px icon: a camera the panel shows */
+/** A white video camera on an orange tile: a camera the panel shows */
 export function cameraImage(): ImageData {
   return drawCamera(WEBCAM_COLOR, '#ffffff', false)
 }
 
-/** A green camera on a white dot ringed in green, a ↗ above it: a camera only linked, its page opening in a new tab */
+/** An orange video camera on a white tile ringed in orange, a ↗ above it: a camera only linked, its page opening in a new tab */
 export function linkCameraImage(): ImageData {
   return drawCamera('#ffffff', WEBCAM_COLOR, true)
 }
 
-function drawCamera(disc: string, ink: string, link: boolean): ImageData {
-  const size = 28
+function drawCamera(fill: string, ink: string, link: boolean): ImageData {
+  const size = 64
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const c = canvas.getContext('2d')!
-  c.fillStyle = link ? WEBCAM_COLOR : '#ffffff' // the ring: white round the green dot, green round the white one
-  c.beginPath()
-  c.arc(14, 14, 13.5, 0, Math.PI * 2)
-  c.fill()
-  c.fillStyle = disc
-  c.beginPath()
-  c.arc(14, 14, link ? 11.5 : 12, 0, Math.PI * 2)
-  c.fill()
-  // the body, the viewfinder bump, then the lens cut out
-  const dy = link ? 1.5 : 0 // a little lower, under the arrow
+  c.scale(2, 2)
+  c.translate(2, 2) // the tile is drawn in 28 units, with 2 around it for its shadow
+  const tile = (inset: number, color: string) => {
+    c.fillStyle = color
+    c.beginPath()
+    c.roundRect(inset, inset, 28 - 2 * inset, 28 - 2 * inset, 7 - inset)
+    c.fill()
+  }
+  c.shadowColor = 'rgba(0, 0, 0, 0.45)'
+  c.shadowBlur = 3
+  c.shadowOffsetY = 1
+  tile(0, EDGE_COLOR)
+  c.shadowColor = 'transparent'
+  tile(0.9, link ? WEBCAM_COLOR : '#ffffff') // the ring: white round the orange tile, orange round the white one
+  tile(link ? 3 : 2.5, fill)
+  // the body, then the lens hood widening to the right
+  const dy = link ? 3 : 0 // lower, under the arrow
   c.fillStyle = ink
   c.beginPath()
-  c.roundRect(6.5, 10 + dy, 15, 10, 2)
+  c.roundRect(5.5, 9 + dy, 11.5, 10, 2.5)
   c.fill()
-  c.fillRect(8.5, 8 + dy, 5, 3)
-  c.fillStyle = disc
   c.beginPath()
-  c.arc(14, 15 + dy, 3.2, 0, Math.PI * 2)
-  c.fill()
-  c.fillStyle = ink
-  c.beginPath()
-  c.arc(14, 15 + dy, 1.6, 0, Math.PI * 2)
+  c.moveTo(18, 13 + dy)
+  c.lineTo(22.8, 9.8 + dy)
+  c.lineTo(22.8, 18.2 + dy)
+  c.lineTo(18, 15 + dy)
   c.fill()
   if (link) {
     // ↗ in the top right, clear of the body
@@ -197,11 +206,11 @@ function drawCamera(disc: string, ink: string, link: boolean): ImageData {
     c.lineCap = 'round'
     c.lineJoin = 'round'
     c.beginPath()
-    c.moveTo(16, 9.5)
-    c.lineTo(20.5, 5)
-    c.moveTo(17, 5)
-    c.lineTo(20.5, 5)
-    c.lineTo(20.5, 8.5)
+    c.moveTo(17.5, 10)
+    c.lineTo(22, 5.5)
+    c.moveTo(18, 5.5)
+    c.lineTo(22, 5.5)
+    c.lineTo(22, 9.5)
     c.stroke()
   }
   return c.getImageData(0, 0, size, size)

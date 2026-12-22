@@ -8,7 +8,7 @@ import { arrowImage, GUST_BANDS } from '../../layers/wind'
 import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
 import { hutImage } from '../../layers/sacHuts'
-import { cameraImage, linkCameraImage } from '../../layers/webcams'
+import { cameraImage, linkCameraImage, WEBCAM_ICON_RATIO } from '../../layers/webcams'
 import { ICON_RATIO, PLACES, placeImage } from '../../layers/places'
 import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
@@ -72,8 +72,8 @@ const STOP_DRAW = Object.fromEntries(STOP_SYMBOLS.map((s) => [s.id, () => stopIm
 const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string; ratio?: number }[] = [
   ...STOP_SYMBOLS.map((s) => ({ overlay: 'stops', name: s.label, draw: STOP_DRAW[s.id] })),
   { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
-  { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage },
-  { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage },
+  { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage, ratio: WEBCAM_ICON_RATIO },
+  { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage, ratio: WEBCAM_ICON_RATIO },
   { overlay: 'huts', name: 'SAC hut', draw: hutImage, ratio: ICON_RATIO },
   { overlay: 'centres', name: 'Cross-country centre', draw: centreImage },
   ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id], ratio: ICON_RATIO })),
