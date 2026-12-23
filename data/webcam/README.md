@@ -108,7 +108,17 @@ In this folder, all git-ignored (`--out DIR`: in DIR instead).
 - `osm.json`, `switzerland.geojson`: the elements with a webcam link and the border, from the OSM extract, read again
   when the extract changes.
 
-For example, the slowest hosts of the last run, and a link's history:
+`just webcams-ui` shows the database in the browser (`ui/`: a local server and one page, on http://127.0.0.1:8095/, for
+this machine only, read only, also while a crawl runs):
+
+- **Overview**: a run's verdicts, sources, HTTP answers, errors and slowest hosts, what changed since the whole run
+  before, when the websites are read again, all the runs;
+- **Links**: what was found on each link, on a map and in a list, with filters; a click gives a link's sources, verdicts
+  run by run, answers, requests and the page's text as it was read. A camera's image is loaded, from its own site,
+  only on a click;
+- **Tables**: the rows of any table, filtered and sorted.
+
+Or in SQL: for example, the slowest hosts of the last run, and a link's history:
 
 ```
 sqlite3 data/webcam/raw/crawl.db "SELECT host, count(*), avg(ms) FROM fetches
@@ -124,4 +134,5 @@ next `just publish-data`.
 ## Tests
 
 `just test` (no network: a local HTTP server and made-up answers), in `tests/`: `test_fetch.py`, `test_store.py`, `test_workers.py`, `test_sources.py`,
-`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`.
+`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`,
+`test_ui.py`.

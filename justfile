@@ -161,6 +161,10 @@ typecheck: venv
 webcams *args: venv
     .venv/bin/python data/webcam/crawl.py {{args}}
 
+# The webcam crawl's database in the browser, read only, on http://127.0.0.1:8095/: just webcams-ui [--port 8096]
+webcams-ui *args: venv
+    .venv/bin/python data/webcam/ui/server.py --open {{args}}
+
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
 load-schweizmobil: venv db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam crawl</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f6f6f5, #111);
+  --surface: light-dark(#fff, #191919);
+  --text: light-dark(#191919, #efefef);
+  --muted: light-dark(#666, #9c9c9c);
+  --line: light-dark(#e4e4e2, #2e2e2e);
+  --hover: light-dark(#f0f4fa, #22272e);
+  --usable: light-dark(#257de0, #338ced);
+  --maybe: light-dark(#f47230, #e76624);
+  --out: light-dark(#a3a3a0, #6d6d6d);
+  --land: light-dark(#eeeeec, #242424);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 2px; }
+nav { display: flex; gap: 4px; }
+nav a { padding: 5px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+nav a[aria-current] { background: var(--usable); color: #fff; }
+header .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
+a { color: light-dark(#1b64be, #6aabf1); }
+input, select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--usable); outline-offset: 1px; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card > p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); margin-top: 14px; }
+.wide { grid-column: 1 / -1; }
+.tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tile b { display: block; font-size: 24px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; white-space: nowrap; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--usable); }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.n { text-align: right; }
+.cut { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+tr.pick { cursor: pointer; }
+tr.pick:hover, tr.pick:focus, tr.on { background: var(--hover); }
+.bar { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; padding: 3px 4px;
+  border-radius: 4px; color: inherit; text-decoration: none; }
+.bar.long { grid-template-columns: minmax(120px, 45%) 1fr; }
+a.bar:hover { background: var(--hover); }
+.bar .track { display: flex; align-items: center; gap: 6px; }
+.bar i { height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--c, var(--usable)); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filters input[type=search] { min-width: 260px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+svg.map { display: block; width: 100%; max-height: 520px; }
+svg.map path { fill: var(--land); stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.map circle { fill: var(--c); stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+svg.map circle:hover, svg.map circle.on { stroke: var(--text); stroke-width: 2; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--text); color: var(--page); font-size: 12px;
+  padding: 5px 8px; border-radius: 6px; max-width: 320px; overflow-wrap: anywhere; }
+#side { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); overflow: auto;
+  background: var(--surface); border-left: 1px solid var(--line); padding: 16px 18px; box-shadow: 0 0 30px #0003; }
+#side h3 { font-size: 13px; margin: 18px 0 6px; }
+#side img { max-width: 100%; max-height: 300px; border-radius: 6px; border: 1px solid var(--line); display: block; }
+#side td, #side p { overflow-wrap: anywhere; }
+#side td:last-child:not(:nth-child(2)) { min-width: 60px; }
+[hidden] { display: none !important; }
+.error { border-color: #dc3c3d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Webcam crawl</h1>
+  <nav aria-label="Views">
+    <a href="#overview">Overview</a><a href="#links">Links</a><a href="#tables">Tables</a>
+  </nav>
+  <div class="right">
+    <label id="run-label">Run <select id="run"></select></label>
+    <button id="reload">Reload</button>
+  </div>
+</header>
+<main id="main"></main>
+<aside id="side" aria-label="The link's details" hidden></aside>
+<div id="tip" hidden></div>
+<script>
+"use strict";
+const VERDICTS = {
+  image: ["usable", "a live image, its URL stays the same"],
+  "image-changing": ["usable", "a live image, its URL changes"],
+  viewer: ["usable", "a known viewer (Roundshot, Panomax…)"],
+  stale: ["maybe", "an image not renewed for 24 hours"],
+  "page-only": ["maybe", "about webcams, no image or viewer found"],
+  "link-only": ["maybe", "may only be linked"],
+  "not-webcam": ["out", "not about webcams"],
+  dead: ["out", "no answer, or an error"],
+  blocked: ["out", "robots.txt, 401/403/429 or a challenge"],
+};
+const GROUPS = { usable: "Usable", maybe: "A webcam, no live image", out: "Not a webcam, dead or blocked" };
+const color = (verdict) => `var(--${VERDICTS[verdict]?.[0] ?? "out"})`;
+const $ = (id) => document.getElementById(id);
+const main = $("main"), side = $("side"), tip = $("tip");
+const PER_PAGE = 100;
+
+// Everything from the crawl goes in as text, never as HTML
+function h(tag, attrs = {}, ...children) {
+  const [ns, name] = tag.startsWith("svg:") ? ["http://www.w3.org/2000/svg", tag.slice(4)] : ["http://www.w3.org/1999/xhtml", tag];
+  const el = document.createElementNS(ns, name);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "c") el.style.setProperty("--c", v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...children.flat(9).filter((c) => c != null && c !== false).map((c) => (c instanceof Node ? c : String(c))));
+  return el;
+}
+const num = (n) => (n == null ? "–" : Number(n).toLocaleString("en"));
+const size = (b) => (b == null ? "–" : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1e3 ? `${Math.round(b / 1e3)} kB` : `${b} B`);
+const when = (s) => (s == null ? "–" : new Date(s * 1000).toLocaleString("en-CH", { dateStyle: "medium", timeStyle: "medium" }));
+const lasted = (r) => (r.finished == null ? "not finished" : r.finished - r.started < 120 ? `${Math.round(r.finished - r.started)} s` : `${Math.round((r.finished - r.started) / 60)} min`);
+const web = (url) => /^https?:\/\//i.test(url);
+const out = (url, text = url) => (web(url) ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : h("span", {}, text));
+const verdictTag = (v) => h("span", { title: VERDICTS[v]?.[1] }, h("span", { class: "dot", c: color(v) }), v);
+const card = (title, note, ...body) => h("section", { class: "card" }, h("h2", {}, title), note && h("p", {}, note), body);
+const plain = (head, body) => h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, head.map(([t, n]) => h("th", { class: n && "n" }, t)))), h("tbody", {}, body)));
+
+async function api(path, params) {
+  const r = await fetch(`/api/${path}?${new URLSearchParams(params)}`);
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error ?? r.status);
+  return body;
+}
+
+// The address holds the view: #links?verdict=image&q=davos
+function place() {
+  const [view, query] = location.hash.slice(1).split(/\?(.*)/s);
+  return { view: view || "overview", q: new URLSearchParams(query) };
+}
+function address(view, params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of params instanceof URLSearchParams ? params : Object.entries(params)) if (v !== "" && v != null) q.append(k, v);
+  return `#${view}${q.size ? `?${q}` : ""}`;
+}
+const requests = (...is) => address("tables", new URLSearchParams([["name", "fetches"], ["sort", "id"], ["desc", "1"], ...is.map((i) => ["is", i])]));
+
+function bars(items, long) {
+  const most = Math.max(1, ...items.map((i) => i.n));
+  return items.map((i) =>
+    h(i.href ? "a" : "div", { class: long ? "bar long" : "bar", href: i.href, title: i.title },
+      h("span", { class: "cut" }, i.label),
+      h("span", { class: "track" }, h("i", { style: `width:${(i.n / most) * 80}%`, c: i.c }), i.text ?? num(i.n))));
+}
+
+let runList = [], links = null, outline = null;
+
+async function overview() {
+  const o = await api("overview", { run: $("run").value });
+  const run = runList.find((r) => r.id === o.run);
+  if (!run) return [h("p", {}, "No run in the database yet: just webcams")];
+  const verdicts = Object.keys(VERDICTS);
+  const count = Object.fromEntries(o.verdicts.map((v) => [v.verdict, v]));
+  const tile = (label, value, note) => h("div", { class: "card tile" }, label, h("b", {}, value), h("span", { class: "muted" }, note));
+  const bySource = {};
+  for (const s of o.sources) (bySource[s.source] ??= {})[s.verdict] = s.n;
+  const most = Math.max(1, ...o.sources.map((s) => s.n));
+  return [
+    h("div", { class: "tiles" },
+      tile("Links", num(run.links), `${num(o.verdicts.reduce((a, v) => a + v.n, 0))} findings on them`),
+      tile("Links with a usable camera", num(run.usable), "image, image-changing or viewer"),
+      tile("Cameras", num(run.cameras), "the same ones merged, in Switzerland"),
+      tile("Requests", num(run.requests), `${size(run.bytes ?? 0)}, ${num(run.failed ?? 0)} without an answer`),
+      tile("Time", lasted(run), when(run.started))),
+    h("div", { class: "grid" },
+      card("Verdicts", "Findings of the run; a page with several cameras has several.",
+        h("div", { class: "legend", style: "margin-bottom:8px" }, legend()),
+        bars(verdicts.map((v) => ({ label: v, n: count[v]?.n ?? 0, c: color(v), title: VERDICTS[v][1], href: address("links", { verdict: v }) })))),
+      card(o.before ? `Changed since run ${o.before}` : "Changes", o.before ? `${num(o.changes.length)} links whose verdicts aren't the same as in the whole run before.` : "No whole run before this one.",
+        o.changes.length > 0 && plain([["Link"], ["Before"], ["Now"]], o.changes.slice(0, 50).map((c) =>
+          h("tr", { class: "pick", tabindex: 0, "data-link": c.url }, h("td", { class: "cut" }, c.url), h("td", {}, c.before.join(", ") || "–"), h("td", {}, c.after.join(", ") || "–")))),
+        o.changes.length > 50 && h("p", {}, `and ${num(o.changes.length - 50)} more`)),
+      h("section", { class: "card wide" }, h("h2", {}, "Sources"), h("p", {}, "Links per source and verdict: a link counts for each source that gave it, and for each verdict found on it."),
+        plain([["Source"], ...verdicts.map((v) => [v, 1])], Object.entries(bySource).map(([s, by]) =>
+          h("tr", {}, h("td", {}, h("a", { href: address("links", { source: s }) }, s)), verdicts.map((v) =>
+            h("td", { class: "n", style: by[v] && `background:color-mix(in srgb, var(--usable) ${Math.round(6 + (by[v] / most) * 40)}%, transparent)` }, by[v] ?? "·")))))),
+      card("Answers", "HTTP status of the run's requests.",
+        o.statuses.length ? bars(o.statuses.map((s) => ({ label: s.status ?? "no answer", n: s.n, href: requests(`run:${o.run}`, `status:${s.status ?? ""}`) }))) : h("p", {}, "No requests.")),
+      card("Requests without an answer", "By error.",
+        o.errors.length ? bars(o.errors.map((e) => ({ label: e.error, title: e.error, n: e.n })), true) : h("p", {}, "None in this run.")),
+      card("Hosts that took the longest", "The time of all their requests in the run.",
+        o.hosts.length ? plain([["Host"], ["Requests", 1], ["Total", 1], ["Slowest", 1], ["Size", 1], ["Failed", 1]], o.hosts.map((x) =>
+          h("tr", {}, h("td", { class: "cut" }, h("a", { href: requests(`run:${o.run}`, `host:${x.host}`) }, x.host)), h("td", { class: "n" }, num(x.n)),
+            h("td", { class: "n" }, `${(x.ms / 1000).toFixed(1)} s`), h("td", { class: "n" }, `${(x.slowest / 1000).toFixed(1)} s`), h("td", { class: "n" }, size(x.bytes)), h("td", { class: "n" }, num(x.failed))))) : h("p", {}, "No requests.")),
+      card("Websites scanned", "As they stand now: how long until each is read again.",
+        plain([["Read again after"], ["Sites", 1], ["With webcam links", 1], ["Due now", 1]], o.sites.map((s) =>
+          h("tr", {}, h("td", {}, `${s.days} day${s.days === 1 ? "" : "s"}`), h("td", { class: "n" }, num(s.n)), h("td", { class: "n" }, num(s.with_links)), h("td", { class: "n" }, num(s.due)))))),
+      h("section", { class: "card wide" }, h("h2", {}, "Runs"), h("p", {}, "Whole: every source and every site."),
+        plain([["Run"], ["Started"], ["Time"], ["Whole"], ["Arguments"], ["Requests", 1], ["Size", 1], ["No answer", 1], ["Links", 1], ["Usable", 1], ["Cameras", 1]], runList.map((r) =>
+          h("tr", { class: r.id === o.run && "on" }, h("td", {}, r.id), h("td", {}, when(r.started)), h("td", {}, lasted(r)), h("td", {}, r.whole ? "yes" : "no"), h("td", { class: "cut", title: r.args }, r.args || "–"),
+            [num(r.requests), size(r.bytes), num(r.failed), num(r.links), num(r.usable), num(r.cameras)].map((x) => h("td", { class: "n" }, x))))))),
+  ];
+}
+const legend = () => Object.entries(GROUPS).map(([g, text]) => h("span", {}, h("span", { class: "dot", c: `var(--${g})` }), text));
+
+async function linksView(q) {
+  const run = $("run").value;
+  if (links?.run !== run) links = { run, rows: (await api("links", { run })).links };
+  outline ??= await api("border");
+  const all = links.rows;
+  const results = h("div");
+  const picker = (name, label, values) => h("select", { name, "aria-label": label },
+    h("option", { value: "" }, label), values.map((v) => h("option", { value: v, selected: q.get(name) === v }, GROUPS[v] ?? v)));
+  const values = (key) => [...new Set(all.flatMap((l) => l[key]))].sort();
+  const form = h("form", { class: "filters", onsubmit: (e) => e.preventDefault() },
+    h("input", { type: "search", name: "q", placeholder: "Name, URL or note", "aria-label": "Name, URL or note", value: q.get("q") ?? "" }),
+    picker("group", "All links", Object.keys(GROUPS)), picker("verdict", "Any verdict", Object.keys(VERDICTS)),
+    picker("source", "Any source", values("sources")), picker("kind", "Any kind", values("kinds")),
+    picker("viewer", "Any viewer", [...new Set(all.map((l) => l.viewer?.kind).filter(Boolean))].sort()),
+    picker("hotlink", "Any hotlink", ["ok", "refused", "unknown"]));
+  let page = 0;
+  function show() {
+    const f = Object.fromEntries(new FormData(form));
+    const text = f.q.trim().toLowerCase();
+    const found = all.filter((l) =>
+      (!f.group || VERDICTS[l.verdict]?.[0] === f.group) && (!f.verdict || l.verdict === f.verdict) &&
+      (!f.source || l.sources.includes(f.source)) && (!f.kind || l.kinds.includes(f.kind)) &&
+      (!f.viewer || l.viewer?.kind === f.viewer) && (!f.hotlink || l.image?.hotlink === f.hotlink) &&
+      (!text || [l.name, l.url, l.page, l.note, l.image?.url, l.viewer?.id].some((t) => t?.toLowerCase().includes(text))));
+    const shown = found.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
+    results.replaceChildren(
+      h("div", { class: "card" }, map(found), h("div", { class: "legend" }, legend(), h("span", { class: "muted" }, "A dot is a link's place, not the camera's own."))),
+      h("div", { class: "card", style: "margin-top:14px" },
+        pager(page, found.length, "findings", (p) => { page = p; show(); }),
+        plain([["Verdict"], ["Name"], ["Link"], ["Sources"], ["Kind"], ["Image or viewer"], ["Note"]], shown.map((l) =>
+          h("tr", { class: "pick", tabindex: 0, "data-link": l.url }, h("td", { style: "white-space:nowrap" }, verdictTag(l.verdict)), h("td", {}, l.name ?? "–"), h("td", { class: "cut", title: l.url }, l.url),
+            h("td", {}, l.sources.join(", ")), h("td", {}, l.kinds.join(", ")), h("td", { class: "cut" }, l.viewer ? `${l.viewer.kind} ${l.viewer.id}` : (l.image?.url ?? "–")), h("td", { class: "cut", title: l.note }, l.note ?? ""))))));
+    history.replaceState(null, "", address("links", f));
+  }
+  form.addEventListener("input", () => { page = 0; show(); });
+  show();
+  return [form, results];
+}
+
+function pager(page, total, what, go) {
+  const last = Math.max(0, Math.ceil(total / PER_PAGE) - 1);
+  return h("div", { class: "filters" }, h("b", {}, `${num(total)} ${what}`),
+    last > 0 && [h("button", { disabled: page === 0, onclick: () => go(page - 1) }, "Previous"), h("span", { class: "muted" }, `${page + 1} of ${last + 1}`), h("button", { disabled: page === last, onclick: () => go(page + 1) }, "Next")]);
+}
+
+function map(found) {
+  const W = 1000, H = 640, [w, s, e, n] = [5.9, 45.78, 10.55, 47.85];
+  const x = (lon) => ((lon - w) / (e - w)) * W, y = (lat) => ((n - lat) / (n - s)) * H;
+  const placed = found.filter((l) => l.lon != null);
+  const order = ["out", "maybe", "usable"]; // the usable ones on top
+  placed.sort((a, b) => order.indexOf(VERDICTS[a.verdict]?.[0]) - order.indexOf(VERDICTS[b.verdict]?.[0]));
+  return h("svg:svg", { class: "map", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Map of ${placed.length} findings with a place; the table below lists them` },
+    h("svg:path", { d: outline.map((r) => `M${r.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join("L")}Z`).join("") }),
+    placed.map((l) => h("svg:circle", { cx: x(l.lon).toFixed(1), cy: y(l.lat).toFixed(1), r: 5, c: color(l.verdict), "data-link": l.url, "data-tip": `${l.name ?? l.url} · ${l.verdict}` })));
+}
+
+async function tablesView(q) {
+  const list = await api("tables");
+  const name = q.get("name") ?? "runs";
+  const params = new URLSearchParams(q);
+  params.set("name", name);
+  const page = Number(q.get("page") ?? 0);
+  params.set("offset", page * PER_PAGE);
+  const t = await api("table", params);
+  const go = (changes) => { // null takes one out
+    const p = new URLSearchParams(q);
+    p.set("name", name);
+    p.delete("page");
+    for (const [k, v] of Object.entries(changes)) v == null ? p.delete(k) : p.set(k, v);
+    location.hash = address("tables", p);
+  };
+  const conditions = ["is", "has"].flatMap((how) => q.getAll(how).map((c) => [how, c]));
+  const drop = (how, c) => { const p = new URLSearchParams(q); p.delete(how, c); p.delete("page"); location.hash = address("tables", p); };
+  const add = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target), p = new URLSearchParams(q);
+    p.set("name", name);
+    p.delete("page");
+    if (f.get("column")) p.append("has", `${f.get("column")}:${f.get("q")}`); else p.set("q", f.get("q"));
+    location.hash = address("tables", p);
+  };
+  const cell = (column, v) => {
+    if (v == null) return h("span", { class: "muted" }, "null");
+    if (TIMES.includes(column) && typeof v === "number") return h("span", { title: v }, when(v));
+    if (column === "interval") return `${v / 86400} d`;
+    if (name === "answers" && column === "page") return h("a", { href: `/pages/${v}`, target: "_blank" }, `${v.slice(0, 12)}…`);
+    return typeof v === "string" && web(v) ? out(v) : String(v);
+  };
+  const TIMES = ["at", "started", "finished", "fetched", "updated", "scanned"];
+  const right = t.columns.map((c, i) => !TIMES.includes(c) && t.rows.some((r) => typeof r[i] === "number"));
+  const sorted = q.get("sort"), desc = q.get("desc");
+  return [
+    h("div", { class: "filters" }, list.map((x) => h("a", { href: address("tables", { name: x.name }), style: x.name === name ? "font-weight:700" : "" }, `${x.name} (${num(x.rows)})`))),
+    h("form", { class: "filters", onsubmit: add },
+      h("input", { type: "search", name: "q", placeholder: "Contains…", "aria-label": "Contains", value: q.get("q") ?? "" }),
+      h("select", { name: "column", "aria-label": "In" }, h("option", { value: "" }, "in any column"), t.columns.map((c) => h("option", { value: c }, `in ${c}`))),
+      h("button", {}, "Filter"),
+      q.get("q") && h("button", { type: "button", onclick: () => go({ q: null }) }, `contains “${q.get("q")}” ×`),
+      conditions.map(([how, c]) => { const [col, v] = c.split(/:(.*)/s); return h("button", { type: "button", onclick: () => drop(how, c) }, `${col} ${how === "is" ? "=" : "contains"} ${v || "null"} ×`); })),
+    h("div", { class: "card" }, pager(page, t.total, "rows", (p) => go({ page: p })),
+      h("div", { class: "scroll" }, h("table", {},
+        h("thead", {}, h("tr", {}, t.columns.map((c) => h("th", { class: right[t.columns.indexOf(c)] && "n", "aria-sort": c === sorted ? (desc ? "descending" : "ascending") : null },
+          h("button", { onclick: () => go({ sort: c, desc: c === sorted && !desc ? "1" : null }) }, c, c === sorted ? (desc ? " ↓" : " ↑") : ""))))),
+        h("tbody", {}, t.rows.map((r) => h("tr", {}, r.map((v, i) => h("td", { class: right[i] ? "n cut" : "cut", title: typeof v === "string" ? v : null }, cell(t.columns[i], v))))))))),
+  ];
+}
+
+// A link's details, at the side
+let opener = null;
+async function openLink(url) {
+  let d;
+  try { d = await api("link", { url }); } catch (e) { return fail(e); }
+  const newest = d.findings.filter((f) => f.run === d.findings[0]?.run);
+  const list = (rows) => h("table", {}, h("tbody", {}, rows.filter(([, v]) => v != null && v !== "").map(([k, v]) => h("tr", {}, h("td", { class: "muted" }, k), h("td", {}, v)))));
+  side.replaceChildren(
+    h("div", { class: "filters" }, h("h2", { style: "flex:1" }, d.links.find((l) => l.name)?.name ?? "Link"), h("button", { id: "close", onclick: closeLink }, "Close")),
+    h("p", {}, out(url)),
+    ...newest.flatMap((f) => {
+      const image = f.image && JSON.parse(f.image), viewer = f.viewer && JSON.parse(f.viewer);
+      const still = image?.url ?? viewer?.still;
+      const picture = still && web(still) && h("button", { type: "button", onclick: (e) => e.target.replaceWith(h("img", { src: still, alt: "The camera's image now", referrerpolicy: "no-referrer", onerror: (x) => x.target.replaceWith("The image doesn't load here.") })) }, "Load the image from its site");
+      return [h("h3", {}, verdictTag(f.verdict)), list([["Page", f.page !== url && out(f.page)], ["Status", f.status], ["Note", f.note], ["Checked", f.checked], ["Image", image && out(image.url)],
+        ["Size", image?.width && `${image.width} × ${image.height}`], ["Renewed", image?.updated], ["Every", image?.every_min && `${image.every_min} min`], ["On another site", image?.hotlink],
+        ["Viewer", viewer && `${viewer.kind} ${viewer.id}`]].map(([k, v]) => [k, v === false ? null : v])), picture || ""];
+    }),
+    h("h3", {}, "Given by"), plain([["Source"], ["Where"], ["Kind"], ["Found on"], ["Runs"]], d.links.map((l) => h("tr", {}, h("td", {}, l.source), h("td", {}, l.ref), h("td", {}, l.kind ?? ""), h("td", {}, l.found_on ? out(l.found_on) : ""), h("td", {}, `${l.first_run}–${l.last_run}`)))),
+    h("h3", {}, "Verdicts, run by run"), plain([["Run"], ["Verdict"], ["Note"]], [...new Set(d.findings.map((f) => f.run))].map((run) => {
+      const of = d.findings.filter((f) => f.run === run);
+      return h("tr", {}, h("td", {}, run), h("td", {}, Object.entries(Object.groupBy(of, (f) => f.verdict)).map(([v, x]) => h("div", {}, verdictTag(v), x.length > 1 && ` × ${x.length}`))), h("td", {}, [...new Set(of.map((f) => f.note).filter(Boolean))].join("; ")));
+    })),
+    h("h3", {}, "Last answers"), plain([["URL"], ["Asked"], ["Status"], ["When"], ["Text"]], d.answers.map((a) => h("tr", {}, h("td", {}, out(a.url)), h("td", {}, a.variant || "as is"), h("td", {}, a.status ?? a.error), h("td", {}, when(a.fetched)), h("td", {}, a.page && h("a", { href: `/pages/${a.page}`, target: "_blank" }, "source"))))),
+    h("h3", {}, "Last requests"), d.fetches.length ? plain([["Run"], ["When"], ["URL"], ["Status"], ["Time", 1]], d.fetches.map((x) => h("tr", {}, h("td", {}, x.run), h("td", {}, when(x.at)), h("td", {}, x.url), h("td", {}, x.status ?? x.error), h("td", { class: "n" }, `${num(x.ms)} ms`)))) : h("p", { class: "muted" }, "None kept: its answers are from before the database."));
+  side.hidden = false;
+  side.scrollTop = 0;
+  $("close").focus();
+  mark(url);
+}
+const mark = (url) => document.querySelectorAll("[data-link]").forEach((el) => el.classList.toggle("on", el.dataset.link === url));
+function closeLink() { side.hidden = true; mark(null); opener?.isConnected && opener.focus?.(); }
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest?.("[data-link]");
+  if (el && !e.target.closest("a")) { opener = el; openLink(el.dataset.link); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !side.hidden) closeLink();
+  if (e.key === "Enter" && e.target.matches?.("tr[data-link]")) e.target.click();
+});
+document.addEventListener("pointermove", (e) => {
+  const text = e.target.dataset?.tip;
+  tip.hidden = !text;
+  if (!text) return;
+  tip.textContent = text;
+  tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8)}px`;
+});
+
+const fail = (e) => main.prepend(h("div", { class: "card error", role: "alert" }, `Couldn't read the crawl: ${e.message}`));
+let turn = 0; // only the last view asked for is shown
+async function render() {
+  const mine = ++turn;
+  const { view, q } = place();
+  document.querySelectorAll("nav a").forEach((a) => (a.hash === `#${view}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("run-label").hidden = view === "tables"; // they hold every run
+  side.hidden = tip.hidden = true;
+  try {
+    const nodes = await (view === "links" ? linksView(q) : view === "tables" ? tablesView(q) : overview());
+    if (mine === turn) main.replaceChildren(...nodes);
+  } catch (e) { if (mine === turn) { main.replaceChildren(); fail(e); } }
+}
+async function load() {
+  links = null;
+  const run = $("run"), before = run.value;
+  try { runList = await api("runs"); } catch (e) { return fail(e); }
+  run.replaceChildren(...runList.map((r) => h("option", { value: r.id }, `${r.id} · ${when(r.started)}${r.finished == null ? " (not finished)" : ""}`)));
+  const ended = runList.find((r) => r.finished != null) ?? runList[0];
+  run.value = runList.some((r) => String(r.id) === before) ? before : (ended?.id ?? "");
+  await render();
+}
+$("run").addEventListener("change", render);
+$("reload").addEventListener("click", load);
+addEventListener("hashchange", render);
+load();
+</script>
+</body>
+</html>
