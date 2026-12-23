@@ -1,5 +1,5 @@
 # Type checking for the data scripts and config.py (`just typecheck`).
-project-includes = ["config.py", "data/**/*.py"]
+project-includes = ["config.py", "data/**/*.py", "tools/**/*.py"]
 python-interpreter-path = ".venv/bin/python"
 # Scripts that import their neighbours (sys.path) are searched from their own folder too
-search-path = [".", "data/export", "data/weather", "data/preprocessing", "data/webcam"]
+search-path = [".", "data/export", "data/weather", "data/preprocessing", "data/webcam", "tools"]

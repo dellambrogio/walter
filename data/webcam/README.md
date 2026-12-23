@@ -112,7 +112,7 @@ In this folder, all git-ignored (`--out DIR`: in DIR instead).
 - `osm.json`, `switzerland.geojson`: the elements with a webcam link and the border, from the OSM extract, read again
   when the extract changes.
 
-`just webcams-ui` shows the database in the browser (`ui/`: a local server and one page, on http://127.0.0.1:8095/, for
+`just webcams-ui` shows the database in the browser (`tools/webcams_ui/`: a local server and one page, on http://127.0.0.1:8095/, for
 this machine only, read only, also while a crawl runs):
 
 - **Overview**: a run's verdicts, sources, HTTP answers, errors and slowest hosts, what changed since the whole run
