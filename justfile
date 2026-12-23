@@ -139,7 +139,7 @@ test: venv
 qa target="all" *name:
     node qa/runner/run.mjs {{target}} {{name}}
 
-# Each test case's last verdict and how it's gone (.test-runs/qa.db): just qa-status [desktop|mobile|all] [name]
+# Each test case's last verdict and how it's gone (qa/.runs/qa.db): just qa-status [desktop|mobile|all] [name]
 qa-status target="all" *name:
     node qa/runner/run.mjs status {{target}} {{name}}
 

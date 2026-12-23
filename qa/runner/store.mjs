@@ -1,4 +1,4 @@
-// What the QA tools share: the test cases (testcases/*.md) and the results, in a SQLite database, .test-runs/qa.db.
+// What the QA tools share: the test cases (testcases/*.md) and the results, in a SQLite database, qa/.runs/qa.db.
 // run.mjs writes them as it goes, ../ui/server.mjs shows them.
 
 import { createHash } from 'node:crypto'
@@ -11,7 +11,7 @@ import { isQuotaError } from './verdict.mjs'
 export const QA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const ROOT = join(QA_DIR, '..')
 export const CASES_DIR = join(QA_DIR, 'testcases')
-export const RUNS_DIR = join(ROOT, '.test-runs')
+export const RUNS_DIR = join(QA_DIR, '.runs')
 
 /** The cases: each `### ID Title` of a file, with the file's title (area) and own intro (e.g. "Run on Android…") */
 export function readCases(dir = CASES_DIR) {
@@ -63,7 +63,7 @@ export function isFlaky(runs = []) {
   return flips >= 2
 }
 
-// A run's folder, .test-runs/<time>-<target>/. The runs from before the database, and those by hand, have only their
+// A run's folder, qa/.runs/<time>-<target>/. The runs from before the database, and those by hand, have only their
 // report.md: it's read as well as it can be.
 
 const RUN_ID = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-(desktop|mobile|all)$/
@@ -103,7 +103,7 @@ const alive = (pid) => {
   }
 }
 
-// The database, .test-runs/qa.db. A result with a `hash` (the case's text then) comes from the runner and says where
+// The database, qa/.runs/qa.db. A result with a `hash` (the case's text then) comes from the runner and says where
 // the case stands; one without is only a report's (by hand, or its history is lost) and shows, but doesn't count.
 // `queue` is what a run still has to do: `since` set, its agent is working now.
 const SCHEMA = `

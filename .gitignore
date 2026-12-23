@@ -7,7 +7,6 @@ config.local.json
 # private planning notes
 .tmp/
 .secrets
-.test-runs
 .cheatsheet
 
 # caches

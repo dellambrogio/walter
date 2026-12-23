@@ -1,5 +1,5 @@
 // The QA results in the browser: where each case stands, what fails and since when, every run, and the one going on.
-// Reads qa/testcases/ and .test-runs/qa.db (and brings into it a report.md put in .test-runs/ by hand). For this machine only (127.0.0.1).
+// Reads qa/testcases/ and qa/.runs/qa.db (and brings into it a report.md put in qa/.runs/ by hand). For this machine only (127.0.0.1).
 //
 //   node qa/ui/server.mjs [--port 8097] [--open]   (or: just qa-ui)
 
@@ -64,7 +64,7 @@ function answer(url) {
   else if (url.pathname === '/api/case') value = caseOf(id)
   else if (url.pathname === '/api/run') value = store.run(id)
   else if (url.pathname === '/image') {
-    // only a run's own pictures, by the names store.run lists: nothing else in .test-runs/ is served
+    // only a run's own pictures, by the names store.run lists: nothing else in qa/.runs/ is served
     const name = url.searchParams.get('name') ?? ''
     if (!store.run(id)?.images.includes(name)) return null
     const ext = name.split('.').pop().toLowerCase()

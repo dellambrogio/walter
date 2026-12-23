@@ -145,7 +145,7 @@ function runPage(run) {
   const results = [...run.results].sort((a, b) => bad.indexOf(a.verdict) - bad.indexOf(b.verdict))
   return [
     h('h1', null, `Run of ${when(run.at)}`),
-    h('p', { class: 'dim' }, [run.target, run.agent, run.name && `“${run.name}”`, run.state !== 'done' && run.state, run.stopped && `stopped: ${run.stopped}`, `.test-runs/${run.id}/`].filter(Boolean).join(' · ')),
+    h('p', { class: 'dim' }, [run.target, run.agent, run.name && `“${run.name}”`, run.state !== 'done' && run.state, run.stopped && `stopped: ${run.stopped}`, `qa/.runs/${run.id}/`].filter(Boolean).join(' · ')),
     run.results.length > 0 && h('div', { class: 'card' }, bar([...runTally(n), ['line', run.state === 'running' ? 'to do' : 'not run', run.waiting.length + run.running.length]])),
     run.running.length > 0 && [h('h2', null, run.state === 'running' ? 'Now' : 'Cut short'), run.running.map((r) => h('div', null, caseLink(r.id), ` ${r.title} [${r.target}] · since ${when(r.since)}`))],
     results.length > 0 && [h('h2', null, 'Results'), results.map((r) => account({ ...r, run: run.id }, r.verdict === 'FAIL' && results.length < 6, [caseLink(r.id, h('strong', null, r.id)), ` ${r.title} [${r.target}]`]))],

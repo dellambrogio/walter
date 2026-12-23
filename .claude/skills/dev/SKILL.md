@@ -119,5 +119,5 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 ## Never
 
 - Deploy, publish data or push to `main` unless the user's current message asks for it.
-- Push anything personal: `data/processed/personal/`, `.secrets/`, `.tmp/`, `.test-runs/` stay local (gitignored).
+- Push anything personal: `data/processed/personal/`, `.secrets/`, `.tmp/`, `qa/.runs/` stay local (gitignored).
 - Force-push `main`, skip hooks, or add AI attribution to a commit.

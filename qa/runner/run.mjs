@@ -1,7 +1,7 @@
 // The test cases of qa/testcases/*.md, run by an AI: one headless `claude -p` or `agy -p` agent per case and target,
 // driving its own headless Chrome through the Chrome DevTools MCP server. It follows the steps, checks the Expected
 // and ends with PASS, FAIL: <what happened> or SKIP: <why>. Each run gets a folder,
-// .test-runs/<time>-<target>/, with report.md and report.html.
+// qa/.runs/<time>-<target>/, with report.md and report.html.
 //
 //   node qa/runner/run.mjs [desktop|mobile|all] [name] [--max 10|--all] [--for 30m] [--html]   (or: just qa …)
 //   node qa/runner/run.mjs status                                               (or: just qa-status)
@@ -15,7 +15,7 @@
 //   duration); at the limit the agents still running are stopped and their cases count as not run.
 // Out of quota: if an agent hits the LLM's quota/rate limit, its verdict is QUOTA (not FAIL or ERROR), no new
 //   cases start, and it doesn't count in the case's history.
-// Every result goes to the database, .test-runs/qa.db, as soon as it's in: `status` prints where each case stands, and
+// Every result goes to the database, qa/.runs/qa.db, as soon as it's in: `status` prints where each case stands, and
 //   qa/ui/ (`just qa-ui`) shows it all in the browser, the run going on too.
 // A FAIL also goes into the private bug list, qa/BUGS.md, as soon as it's in: one line per case and target
 //   ("- QA SF-01 [desktop] …", with what differed and the run's report), replacing that case's line from before.

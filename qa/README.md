@@ -5,7 +5,7 @@
   results (SQLite, `node:sqlite`), `verdict.mjs` reads an agent's answer; their tests run with `just test`.
 - `ui/`: the results in the browser (`just qa-ui`, below).
 
-The results themselves are in `.test-runs/` at the repo root (gitignored): the database `qa.db`, and a folder per run.
+The results themselves are in `.runs/` here (gitignored): the database `qa.db`, and a folder per run.
 The bugs found are in `BUGS.md` here, gitignored too: it's private, as the repository is public.
 
 ## The test cases
@@ -91,19 +91,19 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
 - **--for** (`30m`, `1h`, `1h30m`, `45`: minutes): a time budget. A case starts only if it fits in the time left,
   judging by its last run (4 min if it has none); at the limit the agents still running are stopped, and their
   cases count as not run.
-- **Results**: each goes to the SQLite database `.test-runs/qa.db` (gitignored) as soon as it's in, with the agent's
+- **Results**: each goes to the SQLite database `qa/.runs/qa.db` (gitignored) as soon as it's in, with the agent's
   account and the hash of the case's text, so an edited case counts as new; the last 20 say where a case stands. If
   an agent hits the LLM's quota or rate limit, its verdict is `QUOTA` (not `FAIL` or `ERROR`), no new cases start,
   and it doesn't count for the case. `just qa-status` prints it: regressions, new, OK, skipped.
 - **The database**: `runs` (one row per run), `results` (one per case run: `run_id`, `case_id`, `target`, `verdict`,
   `note`, `seconds`, `at`, `account`, `hash`: null when it's only a report's, by hand, and doesn't count) and `queue`
   (what a run still has to do). It was made from `history.json` (no longer written) and the reports of before; a
-  folder with a `report.md` put in `.test-runs/` by hand is read into it too. For example:
-  `sqlite3 .test-runs/qa.db "SELECT case_id, target, count(*) FROM results WHERE verdict = 'FAIL' GROUP BY 1, 2 ORDER BY 3 DESC"`.
+  folder with a `report.md` put in `qa/.runs/` by hand is read into it too. For example:
+  `sqlite3 qa/.runs/qa.db "SELECT case_id, target, count(*) FROM results WHERE verdict = 'FAIL' GROUP BY 1, 2 ORDER BY 3 DESC"`.
 - **Bugs**: a `FAIL` also goes into the private bug list, `qa/BUGS.md` (gitignored), as soon as it's in: one line
   per case and target (`- QA DL-15 [desktop] …`, the day, the run's report and what differed), which replaces that
   case's line from an earlier run. Delete the line once the bug is fixed.
-- **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
+- **Reports**: each run gets a folder, `qa/.runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
   time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
@@ -122,7 +122,7 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
 
 ### A run's HTML report
 
-Every run writes it, `.test-runs/<time>-<target>/report.html`, next to `report.md`; its folder is printed at the
+Every run writes it, `qa/.runs/<time>-<target>/report.html`, next to `report.md`; its folder is printed at the
 end. Add `--html` at the end of any `just qa` command to open it in the browser (`xdg-open`) when the run is over.
 It shows:
 

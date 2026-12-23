@@ -6,7 +6,7 @@ description: Run Walter's test cases (qa/testcases/*.md) with AI agents, regress
 # QA: Walter's test cases
 
 The runner is `qa/runner/run.mjs` (`just qa`, documented in `qa/README.md`). Each case runs in its own
-headless `claude -p` or `agy -p` agent driving its own headless Chrome; every result goes to `.test-runs/qa.db`,
+headless `claude -p` or `agy -p` agent driving its own headless Chrome; every result goes to `qa/.runs/qa.db`,
 and each FAIL to the bug list `qa/BUGS.md` (one line per case and target, `- QA <id> [<target>] …`, replacing
 that case's earlier line).
 
@@ -50,4 +50,4 @@ text changed since), OK and SKIPPED, with when it last ran and how many of its r
 
 - Run the cases yourself in a browser instead of the runner: the history would miss them.
 - Pipe the runner's output through `head` or similar while it runs: a closed output stops the run.
-- Edit `.test-runs/qa.db` by hand.
+- Edit `qa/.runs/qa.db` by hand.
