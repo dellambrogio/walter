@@ -6,11 +6,6 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Route numbers from further out:** winding routes show their number on the map too, so zoomed out you can tell which route
-  is which (before, most had none until you zoomed in).
-- **Webcams under a weather symbol:** hovering one shows the webcam and its picture, as a click opens it, no longer the weather.
-  The same for huts, places and the other icons that open on a click.
-
 ## 0.8.7 (23 Dec 2026)
 
 - **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,
@@ -27,6 +22,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Easier to see what you're out to do:** the activity at the left of the dock now shows its name and an arrow, set apart from
   the map's tools: click it to switch between Hiking, Winter hiking, Cycling and Cross-country skiing. Hiking has a boot, Winter
   hiking snowshoes and Cross-country skiing a skier, no longer a sun, a snowflake and a tree.
+- **Route numbers from further out:** winding routes show their number on the map too, so zoomed out you can tell which route
+  is which (before, most had none until you zoomed in).
+- **Webcams under a weather symbol:** hovering one shows the webcam and its picture, as a click opens it, no longer the weather.
+  The same for huts, places and the other icons that open on a click.
 
 ## 0.8.6 (23 Dec 2026)
 
