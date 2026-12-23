@@ -4,8 +4,9 @@
 1. **☰ Walter** (left of the search box) → **Settings**. Close with **×**.
 2. Open again, press Escape.
 3. Open again, click outside the dialog.
+4. Open again, pick another lunch break, scroll to the end and click **Save**; open once more.
 
-**Expected:** all three close it; Escape closes only the dialog, not a stage panel behind it. The dialog is
+**Expected:** all four close it, and the lunch break picked is kept; Escape closes only the dialog, not a stage panel behind it. The dialog is
 opaque (nothing shows through, in dark mode too).
 
 ### SD-02 Choose a start station

@@ -9,7 +9,7 @@ What isn't about the map: Walter itself, the visitor's settings and data, their 
 | Dialog | Opened from | What's in it |
 | --- | --- | --- |
 | **Welcome** | by itself, on a first visit (not on a link to a stage or a hike) | what Walter is, and the settings worth setting first: where you leave from, your hiking day (weekday, lunch break); Skip or Done |
-| **Settings** | ☰ Walter → Settings | Transportation (the start station), Hiking day (leaving at, the weekday, the lunch break), Calendar (where "Add to calendar" puts the day), Map (Animate map), Your data (Export…, Import… My Hikes; what's kept in this browser), Reset |
+| **Settings** | ☰ Walter → Settings | Transportation (the start station), Hiking day (leaving at, the weekday, the lunch break), Calendar (where "Add to calendar" puts the day), Map (Animate map), Your data (Export…, Import… My Hikes; what's kept in this browser), Reset, and Save at the end |
 | **About** | ☰ Walter → About | the version and when it was built (day and time), who made Walter, the source code, thanks for the inspiration |
 | **Data** | ☰ Walter → Data | the data providers, each with its credit (the only part that scrolls, in its own box; the whole dialog on a phone on its side) and the link to their details and licences, User data (what stays in the browser, what is sent to whom) |
 | **Activities** | the [activity switch](activity.md) → Edit activities… | the built-in activities and the visitor's own: copy, rename, icon (the gallery, under it), folders and what they hold ([activity.md](activity.md)) |
@@ -20,7 +20,8 @@ What isn't about the map: Walter itself, the visitor's settings and data, their 
   header (name and ×) kept on top. Not a mode: closed, back to the mode it opened over ([mode.md](mode.md)).
 - **Closed with ×, Escape or a click on the backdrop.** Welcome alone ignores the backdrop (a stray tap on the map
   would lose it for good); its × is Skip. Escape in the icon gallery closes the gallery, not the dialog.
-- **Saved as picked**: no Save or Cancel; each field keeps its choice at once, and the app follows it.
+- **Saved as picked**: each field keeps its choice at once, and the app follows it; no Cancel. Settings' **Save**, at its
+  end, and Welcome's Done only close, for who looks for one; closing with × keeps the choices too.
 - **Kept in this browser only**, and the dialogs say so; Welcome says it can be changed later in ☰ → Settings, with
   the same fields.
 - **Asks first only what can't be undone**: Reset (everything Walter keeps here gone, then it opens again from its

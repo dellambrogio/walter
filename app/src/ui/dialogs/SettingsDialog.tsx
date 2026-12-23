@@ -148,6 +148,12 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           </div>
         </section>
         {message && <p className="settings-message">{message}</p>}
+        {/* each field is saved as it's picked: this closes, as Welcome's Done */}
+        <div className="settings-save">
+          <button className="primary" onClick={onClose}>
+            Save
+          </button>
+        </div>
       </section>
     </div>
   )

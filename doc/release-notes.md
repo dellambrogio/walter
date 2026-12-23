@@ -9,6 +9,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,
   **South** and **West** (or the arrow keys) take you to the closest webcam with a picture that way, and
   **Go there** back to the map, at the webcam you're looking at.
+- **Save in Settings:** a **Save** button at the end closes Settings. Your choices are still kept as soon as you pick them.
 
 ## 0.8.6 (23 Dec 2026)
 
