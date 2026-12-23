@@ -24,6 +24,12 @@ const tally = (results) => results.reduce((n, r) => ({ ...n, [r.verdict]: (n[r.v
 
 function overview() {
   const history = store.history()
+  const allStats = store.stats()
+  const fallbackSeconds = Math.round(allStats.totals.avg_seconds || 240)
+  const measuredTokPerSec = allStats.totals.tokens > 0 && allStats.totals.avg_seconds > 0 && allStats.totals.results > 0
+    ? allStats.totals.tokens / (allStats.totals.avg_seconds * allStats.totals.results)
+    : null
+  const tokPerSec = measuredTokPerSec ?? 1800 // ballpark (~250k tokens for a typical 140 s run incl. cache)
   const cases = readCases().map((c) => ({
     id: c.id,
     title: c.title,
@@ -32,7 +38,17 @@ function overview() {
       targetsOf(c).map((t) => {
         const runs = history[key(c, t)] ?? []
         const { at, note, seconds } = runs.at(-1) ?? {}
-        return [t, { ...standing(c, runs), at, note, seconds, flaky: isFlaky(runs), past: runs.map((r) => ({ verdict: r.verdict, at: r.at })) }]
+        const timed = runs.filter((r) => r.seconds > 0 && (r.verdict === 'PASS' || r.verdict === 'FAIL'))
+        const estSeconds = timed.length
+          ? Math.round(timed.reduce((n, r) => n + r.seconds, 0) / timed.length)
+          : seconds > 0 ? seconds : fallbackSeconds
+        const withTok = timed.filter((r) => r.tokens > 0)
+        const estTokens = withTok.length
+          ? Math.round(withTok.reduce((n, r) => n + r.tokens, 0) / withTok.length)
+          : Math.round(estSeconds * tokPerSec)
+        const timeBasis = timed.length ? `avg of ${timed.length} past run${timed.length === 1 ? '' : 's'}` : seconds > 0 ? 'last run' : 'global avg'
+        const tokenBasis = withTok.length ? `avg of ${withTok.length} measured run${withTok.length === 1 ? '' : 's'}` : measuredTokPerSec ? 'scaled from measured tokens/s' : 'rough estimate from duration (~1.8k tok/s incl. cache)'
+        return [t, { ...standing(c, runs), at, note, seconds, estSeconds, estTokens, timeBasis, tokenBasis, flaky: isFlaky(runs), past: runs.map((r) => ({ verdict: r.verdict, at: r.at })) }]
       }),
     ),
   }))
@@ -41,6 +57,8 @@ function overview() {
     tally: tally(results),
     waiting: waiting.length,
     tokens: results.reduce((n, r) => n + (r.tokens ?? 0), 0),
+    cached: results.reduce((n, r) => n + (r.cached ?? 0), 0),
+    cost: results.some((x) => x.cost != null) ? results.reduce((n, x) => n + (x.cost ?? 0), 0) : null,
     running,
     seconds: r.byRunner && r.finished ? (Date.parse(r.finished) - Date.parse(r.at)) / 1000 : null,
   }))
@@ -55,12 +73,24 @@ function caseOf(id) {
   return { ...rest, targets: Object.fromEntries(targetsOf(c).map((t) => [t, { ...standing(c, history[key(c, t)]), runs: store.caseResults(id, t).map((r) => ({ ...r, edited: Boolean(r.hash) && r.hash !== hash })) }])) }
 }
 
+function statsOf() {
+  const history = store.history()
+  const byArea = new Map()
+  for (const c of readCases()) {
+    const row = byArea.get(c.area) ?? { area: c.area, pass: 0, fail: 0, error: 0, skip: 0, changed: 0, new: 0 }
+    for (const t of targetsOf(c)) row[standing(c, history[key(c, t)]).state]++
+    byArea.set(c.area, row)
+  }
+  return { ...store.stats(), byArea: [...byArea.values()] }
+}
+
 function answer(url) {
   const id = url.searchParams.get('id') ?? ''
   if (url.pathname.startsWith('/api/')) store.sync()
   if (url.pathname === '/') return { type: 'text/html; charset=utf-8', body: readFileSync(join(QA_DIR, 'ui', 'index.html')) }
   let value = null
   if (url.pathname === '/api/overview') value = overview()
+  else if (url.pathname === '/api/stats') value = statsOf()
   else if (url.pathname === '/api/case') value = caseOf(id)
   else if (url.pathname === '/api/run') value = store.run(id)
   else if (url.pathname === '/image') {

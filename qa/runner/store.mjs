@@ -251,6 +251,56 @@ export function openStore(runsDir = RUNS_DIR) {
     caseResults: (id, target) =>
       all(`SELECT r.*, runs.agent FROM results r LEFT JOIN runs ON runs.id = r.run_id WHERE case_id = ? AND r.target = ? ORDER BY r.at DESC, r.id DESC`, id, target).map(result),
 
+    /** Aggregated stats for the UI's Stats tab */
+    stats() {
+      const [totals] = all(`SELECT count(*) AS results, count(DISTINCT case_id) AS cases, count(DISTINCT run_id) AS runs,
+        avg(CASE WHEN seconds > 0 THEN seconds END) AS avg_seconds,
+        sum(COALESCE(tokens, 0)) AS tokens,
+        CASE WHEN count(cost) > 0 THEN sum(cost) ELSE NULL END AS cost
+        FROM results`)
+      const verdicts = all('SELECT verdict, count(*) AS count FROM results GROUP BY verdict')
+      const byDay = all(`SELECT substr(at, 1, 10) AS day, verdict, count(*) AS count
+        FROM results WHERE length(at) >= 10 GROUP BY 1, 2 ORDER BY 1`)
+      const byAgent = all(`SELECT COALESCE(NULLIF(runs.agent, ''), 'claude') AS agent, count(*) AS count,
+        sum(CASE WHEN r.verdict = 'PASS' THEN 1 ELSE 0 END) AS pass,
+        sum(CASE WHEN r.verdict = 'FAIL' THEN 1 ELSE 0 END) AS fail,
+        sum(CASE WHEN r.verdict = 'ERROR' THEN 1 ELSE 0 END) AS error,
+        sum(CASE WHEN r.verdict = 'SKIP' THEN 1 ELSE 0 END) AS skip,
+        sum(CASE WHEN r.verdict = 'QUOTA' THEN 1 ELSE 0 END) AS quota,
+        avg(CASE WHEN r.seconds > 0 THEN r.seconds END) AS avg_seconds,
+        sum(COALESCE(r.tokens, 0)) AS tokens,
+        CASE WHEN count(r.cost) > 0 THEN sum(r.cost) ELSE NULL END AS cost
+        FROM results r LEFT JOIN runs ON runs.id = r.run_id GROUP BY 1 ORDER BY count DESC`)
+      const durations = all(`SELECT
+        CASE
+          WHEN seconds < 30 THEN '0–30 s'
+          WHEN seconds < 60 THEN '30–60 s'
+          WHEN seconds < 120 THEN '1–2 min'
+          WHEN seconds < 180 THEN '2–3 min'
+          WHEN seconds < 300 THEN '3–5 min'
+          ELSE '5+ min'
+        END AS bucket,
+        CASE
+          WHEN seconds < 30 THEN 0
+          WHEN seconds < 60 THEN 1
+          WHEN seconds < 120 THEN 2
+          WHEN seconds < 180 THEN 3
+          WHEN seconds < 300 THEN 4
+          ELSE 5
+        END AS ord,
+        count(*) AS count
+        FROM results WHERE seconds > 0 GROUP BY 1, 2 ORDER BY 2`)
+      const mostFailing = all(`SELECT case_id AS id, max(title) AS title,
+        sum(CASE WHEN verdict = 'FAIL' THEN 1 ELSE 0 END) AS fails,
+        count(*) AS total
+        FROM results GROUP BY case_id HAVING fails > 0 ORDER BY fails DESC, total DESC LIMIT 10`)
+      const slowest = all(`SELECT case_id AS id, max(title) AS title,
+        round(avg(seconds)) AS avg_seconds, count(*) AS total
+        FROM results WHERE seconds > 0 AND verdict IN ('PASS', 'FAIL')
+        GROUP BY case_id HAVING total >= 2 ORDER BY avg_seconds DESC LIMIT 10`)
+      return { totals, runCount: all('SELECT count(*) AS c FROM runs')[0].c, verdicts, byDay, byAgent, durations, mostFailing, slowest }
+    },
+
     // What the runner writes, as it goes: a run stopped halfway keeps what it did
     startRun: (id, { target, agent, name, budget }, jobs) =>
       together(() => {

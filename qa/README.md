@@ -39,6 +39,7 @@ deep links and data providers; these cover what only shows in the page.
 - Desktop: a current Chrome or Firefox, window at least 1280 × 800.
 - Phone: Android Chrome and iOS Safari, or the browser's device mode (360 × 740) for a first pass.
 - A fresh profile, or ☰ Walter → Data → User data → Reset, unless a case says otherwise.
+- Unless a case says otherwise, start in Hiking (`#activity=hiking`): from December to February Walter opens in Winter hiking.
 - Some cases need a start station (☰ Walter, left of the search box → Settings → Start station, e.g. Bern) or a hiking day (dock → calendar).
 
 ## Run by AI
@@ -105,9 +106,26 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   case's line from an earlier run. Delete the line once the bug is fixed.
 - **Reports**: each run gets a folder, `qa/.runs/<time>-<target>/` (gitignored), with `report.md` (a table of
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
-- **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_DRY=1` lists the cases without running them; `QA_JOBS` agents at a
-  time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
+- **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_MODEL` (`sonnet` for `claude`, CLI default for `agy`); `QA_EFFORT`
+  (`low` by default: `none`, `low`, `medium`, `high`, `xhigh`, `max`); `QA_DRY=1` lists the cases without running them;
+  `QA_JOBS` agents at a time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
   (the default is the dev server; QA never runs against the live site).
+
+### Backends: `claude` and `agy`
+
+The runner supports both backends and picks one automatically (`ANTIGRAVITY_AGENT` set → `agy`, otherwise `claude`, overridable with `QA_AGENT`). Both run one isolated subprocess per case/target in a temporary directory and process group with the same headless `npx -y chrome-devtools-mcp@latest --headless --isolated …` setup, and both share the same `PASS` / `FAIL: …` / `SKIP: …` verdict contract and `QUOTA` detection in `runner/verdict.mjs`.
+
+| | `claude` | `agy` |
+|---|---|---|
+| Executable | `claude` | `$ANTIGRAVITY_AGENTAPI_EXE` or `agy` |
+| MCP setup | `--mcp-config <tmp>/mcp.json --strict-mcp-config` | `<tmp>/.agents/plugins/chrome-devtools/{plugin.json,mcp_config.json}` |
+| Isolation & permissions | `--tools ""`, `--allowedTools mcp__chrome-devtools`, `--system-prompt …`, `--setting-sources ""`, `--disable-slash-commands`, `--no-session-persistence` | `--disable-slash-commands`, `--dangerously-skip-permissions` |
+| Default model (`QA_MODEL`) | `sonnet` | CLI default (empty; recorded as `default`) |
+| Default effort (`QA_EFFORT`) | `low` | `low` |
+| Cost & cap (`QA_BUDGET`) | Reports API-equivalent USD (`total_cost_usd`) and token usage per case; cap with `--max-budget-usd` | Not reported by CLI (uses Antigravity quota); no dollar cap |
+| Output parsing (`verdict.mjs`) | Reads JSON `result`, `is_error`, `api_error_status`, `usage`, `total_cost_usd` | Reads JSON `response` / `error` and `AGY_ERROR: {...}` payloads |
+
+Each run prints and stores the explicit backend, model, and effort (`<backend>/<model>/<effort>`). In `just qa-ui` (**Walter QA**), the **Runs** table splits these into **Backend**, **Model**, and **Effort** columns alongside **Tokens** and **Cost** (showing actual API-equivalent USD when reported, `≤$X/case` when `QA_BUDGET` is set, or `–` when not reported). Note that existing runs imported from before usage tracking have no stored token or cost values.
 
 ### The results in the browser
 

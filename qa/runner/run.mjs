@@ -47,7 +47,17 @@ if (EFFORT && !['none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(EFFORT
   process.exit(2)
 }
 const MODEL = (process.env.QA_MODEL ?? (AGENT === 'claude' ? 'sonnet' : '')).trim()
-const AGENT_LABEL = [AGENT, MODEL, EFFORT].filter(Boolean).join('/')
+const MODEL_LABEL = MODEL || 'default'
+const EFFORT_LABEL = EFFORT || 'default'
+const AGENT_LABEL = `${AGENT}/${MODEL_LABEL}/${EFFORT_LABEL}`
+const usd = (n) => (n == null ? '' : `$${n.toFixed(n < 0.01 ? 4 : 2)}`)
+const costSummary = (model, effort, budgetUsd) => {
+  const parts = [`backend: ${AGENT}`, `model: ${model}`, `effort: ${effort}`]
+  if (budgetUsd) parts.push(`cost cap: $${budgetUsd}/case`)
+  else if (AGENT === 'agy') parts.push('cost: not reported (uses Antigravity quota)')
+  else parts.push('cost: reported per case by claude CLI (API-equivalent USD)')
+  return parts.join(', ')
+}
 
 const TARGETS = {
   // headless Chrome says (hover: none) and no fine pointer, so the app took a desktop for a touch screen: told a mouse
@@ -294,7 +304,7 @@ async function main() {
   const leftOut = left ? `${left} more by priority left out (--max <n>, --all)` : ''
 
   if (process.env.QA_DRY) {
-    console.log(`(agent: ${AGENT_LABEL}${budget ? `; --for ${span(budget)}` : ''}${html ? '; --html: a report page would open after the run' : ''})`)
+    console.log(`(${costSummary(MODEL_LABEL, EFFORT_LABEL, process.env.QA_BUDGET)}${budget ? `; --for ${span(budget)}` : ''}${html ? '; --html: a report page would open after the run' : ''})`)
     for (const { c, t, p } of jobs) console.log(`[${t}] ${c.id} ${c.title}  (${p.why}; ~${Math.round(p.estimate / 60)} min)`)
     if (leftOut) console.log(leftOut)
     return
@@ -308,7 +318,7 @@ async function main() {
   }
 
   console.log(
-    `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}, ${AGENT_LABEL}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}${leftOut ? `; ${leftOut}` : ''}\n`,
+    `${jobs.length} case${jobs.length === 1 ? '' : 's'} (${targets.join(', ')}; ${costSummary(MODEL_LABEL, EFFORT_LABEL, process.env.QA_BUDGET)}), ${JOBS} at a time, by priority${budget ? `, for at most ${span(budget)}` : ''}${leftOut ? `; ${leftOut}` : ''}\n`,
   )
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const runId = `${stamp}-${target}`
@@ -336,7 +346,7 @@ async function main() {
       }
       results.push({ ...job, ...r })
       if (r.verdict === 'FAIL') recordBug(job.c, job.t, r, outDir)
-      console.log(`${r.verdict.padEnd(7)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s${r.tokens ? `, ${thousands(r.tokens)} tokens` : ''})`)
+      console.log(`${r.verdict.padEnd(7)} [${job.t}] ${job.c.id} ${job.c.title}${r.note ? ` — ${r.note}` : ''} (${r.seconds}s${r.tokens ? `, ${thousands(r.tokens)} tokens` : ''}${r.cost != null ? `, ${usd(r.cost)}` : ''})`)
     }
   }
   await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, worker))
@@ -349,11 +359,13 @@ async function main() {
   const tally = (v) => results.filter((r) => r.verdict === v).length
   const notRunReason = quotaStopped ? 'out of quota' : 'time limit'
   const used = () => results.reduce((n, r) => n + (r.tokens ?? 0), 0)
+  const spent = () => (results.some((r) => r.cost != null) ? results.reduce((n, r) => n + (r.cost ?? 0), 0) : null)
   const summary = () =>
     `${tally('PASS')} pass, ${tally('FAIL')} fail, ${tally('SKIP')} skipped, ${tally('ERROR')} errors` +
     `${tally('QUOTA') ? `, ${tally('QUOTA')} out of quota` : ''}` +
     `${tally('STOPPED') ? `, ${tally('STOPPED')} stopped at the time limit` : ''}${waiting.length ? `, ${waiting.length} not run` : ''}` +
     (used() ? `; ${thousands(used())} tokens` : '') +
+    (spent() != null ? ` (${usd(spent())})` : '') +
     (budget ? ` (${span((Date.now() - started) / 1000)} of ${span(budget)})` : '')
   store.endRun(runId, quotaStopped)
   const title = `QA run ${stamp} (${targets.join(', ')}, ${AGENT_LABEL}${name ? `, "${name}"` : ''})`
