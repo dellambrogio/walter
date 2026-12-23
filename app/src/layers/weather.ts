@@ -9,6 +9,7 @@ import type { CloudsSky } from '../ui/map/useCloudsSky'
 import { SKIES, sky, summary, temp, type Sky } from '../data_providers/meteoswiss/weather'
 import { EMPTY, INK, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
+import { iconAt } from './stages'
 import { drawSky } from './weatherSymbols'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
@@ -39,7 +40,8 @@ export function addWeather(ctx: LayerContext) {
     },
     paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
   })
-  hoverTooltip(ctx, [ID], (f) => tip(`${f.properties.name} · ${Number(f.properties.height_m).toLocaleString('de-CH')} m`, ...[f.properties.summary, f.properties.basis].filter(Boolean).map(String)))
+  // Drawn over the icons that open on a click (a webcam, hut, place…), but a click goes to them: so does the hover
+  hoverTooltip(ctx, [ID], (f) => tip(`${f.properties.name} · ${Number(f.properties.height_m).toLocaleString('de-CH')} m`, ...[f.properties.summary, f.properties.basis].filter(Boolean).map(String)), { skip: (e) => iconAt(map, e.point) })
 }
 
 /** The symbols for `date`, shown or hidden */

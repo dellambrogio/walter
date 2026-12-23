@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Route numbers from further out:** winding routes show their number on the map too, so zoomed out you can tell which route
   is which (before, most had none until you zoomed in).
+- **Webcams under a weather symbol:** hovering one shows the webcam and its picture, as a click opens it, no longer the weather.
+  The same for huts, places and the other icons that open on a click.
 
 ## 0.8.7 (23 Dec 2026)
 

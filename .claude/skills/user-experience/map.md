@@ -20,6 +20,7 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 - **What's drawn on top wins**, hover and click: an icon (a webcam, place, hut, car sharing station or centre) over any
   line under it, a stage or one of My Hikes (`iconAt` in `layers/stages.ts`); one of My Hikes over a stage; a stage over
   the lifts, the ski trails, the areas and the tooltips of the stops and the snow.
+  One exception: a weather symbol, drawn over the icons but doing nothing on a click, gives its hover to the icon under it.
 - On a phone, a tap that lowers a sheet to its card is only that: the stage stays open.
 - **The mode decides first** ([mode.md](mode.md)): in Edit a click adds a point, in the Panorama it moves the point, in
   Preview nothing happens.
