@@ -225,8 +225,8 @@ class Fetcher:
 
     def _store(self, variant: str, r: Response) -> None:
         """Keep the answer, unless it's a refusal: the proxy's may be gone by the next run, and robots.txt's
-        follows from the host's robots.txt, kept itself."""
-        if r["error"] == "robots" or proxy_refused(r):
+        follows from the host's robots.txt, kept itself (one met after a redirect is kept: where it led)."""
+        if r["error"] == "robots" and r["final_url"] == r["url"] or proxy_refused(r):
             return
         self.store.keep(variant, r)
 

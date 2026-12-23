@@ -223,6 +223,40 @@ def image_finding(
     return f
 
 
+def current(r: Response) -> bool:
+    """Whether a Roundshot's picture is there and renewed. Its link redirects to the newest one, on a host
+    whose robots.txt keeps crawlers out: it isn't loaded, the time in its URL says when it was taken
+    (storage2.roundshot.com/<id>/2026-12-23/11-20-00/…)."""
+    if r["error"] == "robots" and r["final_url"] != r["url"]:
+        taken = url_date(r["final_url"])
+    elif r["status"] == 200 and r["image"]:
+        taken = http_date(r["headers"].get("last-modified"))
+    else:
+        return False
+    return taken is not None and r["fetched"] - taken < FRESH
+
+
+def with_stills(fetcher: Getter, found: list[viewers.Viewer], r: Response) -> list[viewers.Viewer]:
+    """The viewers, each Roundshot page with the picture it names, when that is there and renewed: a camera
+    that is down keeps its last one. One camera linked in two ways (its page, its picture) counts once.
+    r: the page they were found on, a Roundshot page itself or not."""
+    out: list[viewers.Viewer] = []
+    stills: set[str] = set()
+    for v in found:
+        if v["kind"] == "roundshot" and v["still"] is None:
+            own = viewers.viewer(r["final_url"]) == v
+            page = r if own else fetcher.get(f"https://{v['id']}/")
+            still = viewers.roundshot_still(page["final_url"], page["text"] or "")
+            if still and page["status"] == 200 and current(fetcher.get(still)):
+                v = viewers.Viewer(kind=v["kind"], id=v["id"], still=still)
+        if v["still"] in stills:
+            continue
+        if v["still"]:
+            stills.add(v["still"])
+        out.append(v)
+    return out
+
+
 # The rules
 
 
@@ -383,7 +417,7 @@ def visit(
     found = [v for v in found if v["kind"] != "youtube" or about_webcams or "/live/" in url]
     if found:
         out = []
-        for v in found:
+        for v in with_stills(fetcher, found, r):
             f = finding(url, r, "viewer")
             f["viewer"] = v
             out.append(f)
@@ -409,11 +443,11 @@ def visit(
             out.append(image_finding(fetcher, url, r, inner, True, state))
             continue
         inside = read(inner)
-        for v in inside["viewers"]:
-            if v["kind"] != "youtube" or about_webcams:
-                f = finding(url, r, "viewer")
-                f["viewer"] = v
-                out.append(f)
+        embedded = [v for v in inside["viewers"] if v["kind"] != "youtube" or about_webcams]
+        for v in with_stills(fetcher, embedded, inner):
+            f = finding(url, r, "viewer")
+            f["viewer"] = v
+            out.append(f)
         if not out:
             out = shown_images(fetcher, url, inner, inside, False, state)
             for f in out:

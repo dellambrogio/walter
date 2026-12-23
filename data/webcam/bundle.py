@@ -5,8 +5,9 @@ Only what the app can use, one camera per page (a resort's page with 16 Roundsho
 its lift's point) and per place:
 - kind `image`: a live image (verdict image, the same URL each time, https, shown from another site: hotlink
   ok), or a foto-webcam.eu camera's still;
-- kind `roundshot`: a Roundshot whose backend id is known: its latest panorama, as MeteoSwiss's;
-- other viewers (feratel, panomax, youtube, yellow, a Roundshot page without its id), live images whose URL
+- kind `roundshot`: a Roundshot whose latest panorama is known: by its backend id, as MeteoSwiss's, or under
+  its customer's name (`cam` example.roundshot.com/cams/1969);
+- other viewers (feratel, panomax, youtube, yellow, a Roundshot page without a picture), live images whose URL
   changes or that the app can't show (http, refused to another site, a list's preview): links only, `image`
   and `cam` null.
 Their order of preference, when a page or a place has several: as in KINDS.
@@ -23,6 +24,7 @@ from model import Camera  # noqa: E402
 
 KINDS = ("image", "roundshot", "foto-webcam", "panomax", "feratel", "yellow", "youtube", "page")
 HEX = re.compile(r"^[0-9a-f]{8,}$", re.I)
+ROUNDSHOT_STILL = re.compile(r"^https://([a-z0-9-]+\.roundshot\.com/cams/[0-9a-f]+)/thumbnail$", re.I)
 # a list page's small previews of its cameras, often of other places than the page's: not this camera's image
 PREVIEW = re.compile(r"thumb|preview", re.I)
 
@@ -30,7 +32,7 @@ PREVIEW = re.compile(r"thumb|preview", re.I)
 class Props(TypedDict):
     id: str
     name: str
-    kind: str  # image, roundshot (cam: its backend id), or the viewer's kind for a link
+    kind: str  # image, roundshot (cam: backend id, or <host>/cams/<number>), or the viewer's kind for a link
     cam: str | None
     image: str | None
     page: str  # where a click leads: the camera's page or viewer
@@ -64,6 +66,9 @@ def entry(c: Camera) -> Props | None:
         kind, vid = viewer["kind"], viewer["id"]
         if kind == "roundshot" and HEX.match(vid):
             return {**base, "kind": "roundshot", "cam": vid.lower()}
+        if kind == "roundshot" and (still := ROUNDSHOT_STILL.match(viewer["still"] or "")):
+            page = c["page"] if "/cams/" in vid else f"https://{vid}/"
+            return {**base, "kind": "roundshot", "cam": still[1], "page": page}
         if kind == "foto-webcam" and viewer["still"]:
             return {
                 **base,

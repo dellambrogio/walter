@@ -40,6 +40,17 @@ def test_stills() -> None:
     assert v is not None and v["still"] == "https://backend.roundshot.com/cams/0123456789abcdef/thumbnail"
 
 
+def test_a_roundshot_under_its_customers_name() -> None:
+    v = viewers.viewer("https://examplepeak.roundshot.com/cams/1969/default")
+    assert v is not None and v["id"] == "examplepeak.roundshot.com/cams/1969"
+    assert v["still"] == "https://examplepeak.roundshot.com/cams/1969/thumbnail"
+    page = "https://examplepeak.roundshot.com/tower/"
+    for content in ("/cams/1969", "/cams/1969/thumbnail", "https://examplepeak.roundshot.com/cams/1969"):
+        html = f'<meta property="og:image" content="{content}">'
+        assert viewers.roundshot_still(page, html) == v["still"]
+    assert viewers.roundshot_still(page, '<meta property="og:image" content="/logo.png">') is None
+
+
 def test_not_viewers() -> None:
     for url in (
         "https://www.roundshot.com/",

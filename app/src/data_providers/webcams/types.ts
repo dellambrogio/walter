@@ -3,7 +3,8 @@
 /**
  * A crawled camera. `kind` says what the app can show:
  * - `image`: `image` is its latest picture (a URL that stays the same and is renewed);
- * - `roundshot`: `cam` is its Roundshot id: its latest panorama, as MeteoSwiss's cameras;
+ * - `roundshot`: `cam` is its Roundshot id, or `<name>.roundshot.com/cams/<number>`: its latest panorama, as
+ *   MeteoSwiss's cameras (webcamImage);
  * - anything else (`roundshot-page`, `feratel`, `panomax`, `youtube`, `yellow`, `page`): only a link, `page`.
  */
 export type CrawledWebcamProperties = {

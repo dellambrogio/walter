@@ -43,10 +43,12 @@ export function webcams(file: SourceFile): WebcamCollection {
 
 /**
  * A camera's latest panorama: `thumbnail` is a ~990×150 strip, `default` a few thousand pixels wide.
+ * `cam` is a Roundshot id, or for a crawled camera also `<name>.roundshot.com/cams/<number>` (webcams/types.ts).
  * The link redirects to the newest image; the 10-minute stamp keeps the browser from showing an old one.
  */
 export function webcamImage(cam: string, size: 'thumbnail' | 'default' = 'thumbnail'): string {
-  return `${ROUNDSHOT}/${cam}/${size}?t=${Math.floor(Date.now() / 600_000)}`
+  const base = cam.includes('/') ? `https://${cam}` : `${ROUNDSHOT}/${cam}`
+  return `${base}/${size}?t=${Math.floor(Date.now() / 600_000)}`
 }
 
 /** The cameras: from this browser's cache while it's fresh, else from data.geo.admin.ch (the old ones if that fails) */

@@ -65,6 +65,8 @@ class Site(BaseHTTPRequestHandler):
             body, ctype = jpeg(), "image/jpeg"
         elif self.path == "/moved":
             status, extra = 302, {"Location": "/page"}
+        elif self.path == "/newest":  # to where crawlers may not go
+            status, extra = 302, {"Location": "/private/1969-07-20.jpg"}
         elif self.path == "/loop":
             status, extra = 302, {"Location": "/loop"}
         else:
@@ -127,6 +129,13 @@ def test_robots_disallow_is_not_fetched(site: str, tmp_path: Path) -> None:
     r = fetcher(tmp_path).get(site + "/private/cam.jpg")
     assert r["error"] == "robots" and r["status"] is None
     assert "/private/cam.jpg" not in paths()
+
+
+def test_a_redirect_to_a_disallowed_address_says_where_it_leads(site: str, tmp_path: Path) -> None:
+    for _ in range(2):  # the second from the answers kept
+        r = fetcher(tmp_path).get(site + "/newest")
+        assert r["error"] == "robots" and r["final_url"] == site + "/private/1969-07-20.jpg"
+    assert paths() == ["/robots.txt", "/newest"]
 
 
 def test_proxy_refusal_is_not_the_sites_robots(site: str, tmp_path: Path) -> None:

@@ -92,3 +92,12 @@ def test_no_place_no_marker() -> None:
     c = cam("https://a.example.ch/", "image", image=image("https://a.example.ch/cam.jpg"))
     del c["lon"], c["lat"]
     assert bundle.features([c]) == []
+
+
+def test_a_roundshot_page_with_its_picture() -> None:
+    still = "https://examplepeak.roundshot.com/cams/1969/thumbnail"
+    v = {"kind": "roundshot", "id": "examplepeak.roundshot.com/tower", "still": still}
+    (f,) = bundle.features([cam("https://a.example.ch/", "viewer", viewer=v)])
+    p = f["properties"]
+    assert (p["kind"], p["cam"]) == ("roundshot", "examplepeak.roundshot.com/cams/1969")
+    assert p["page"] == "https://examplepeak.roundshot.com/tower/"

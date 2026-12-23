@@ -14,7 +14,7 @@ TOP_HOSTS = 25
 EXAMPLES = 3
 MAX_CHANGES = 40
 STILL = {
-    "roundshot": "yes, by its backend id (as MeteoSwiss's)",
+    "roundshot": "yes, by its backend id (as MeteoSwiss's) or the number its page names",
     "foto-webcam": "yes (current/1920.jpg)",
     "youtube": "no (a video)",
 }

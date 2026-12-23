@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Twice as many webcams with a picture:** most Roundshot cameras that only linked to their page now show their latest
+  panorama on the map and in the webcam panel.
+
 ## 0.8.5 (23 Dec 2026)
 
 - **Webcams easier to see:** they're now bigger orange squares with a video camera, no longer green dots lost on the

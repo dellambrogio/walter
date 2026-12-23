@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { webcams } from './webcams'
+import { webcamImage, webcams } from './webcams'
 
 describe('webcams', () => {
   it('keeps the cameras with a Roundshot panorama, in WGS84', () => {
@@ -20,5 +20,12 @@ describe('webcams', () => {
     const [lon, lat] = result[0].geometry.coordinates
     expect(lon).toBeCloseTo(8.566, 2)
     expect(lat).toBeCloseTo(47.378, 2)
+  })
+})
+
+describe('webcamImage', () => {
+  it("links a Roundshot by its id, or under its customer's name", () => {
+    expect(webcamImage('c270cf8b')).toMatch(/^https:\/\/backend\.roundshot\.com\/cams\/c270cf8b\/thumbnail\?t=\d+$/)
+    expect(webcamImage('examplepeak.roundshot.com/cams/1969', 'default')).toMatch(/^https:\/\/examplepeak\.roundshot\.com\/cams\/1969\/default\?t=\d+$/)
   })
 })

@@ -6,6 +6,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 from model import Viewer  # noqa: E402
@@ -30,7 +31,13 @@ VIEWERS = (
         p(r"https?://backend\.roundshot\.com/cams/(?P<id>[0-9a-f]{8,})"),
         "https://backend.roundshot.com/cams/{id}/thumbnail",
     ),
-    # a camera's page: <name>.roundshot.com[/<sub>]; its hex id is in the page (ROUNDSHOT_HEX)
+    # the same under a customer's own name, by a number
+    Kind(
+        "roundshot",
+        p(r"https?://(?P<id>(?!backend\.)[a-z0-9-]+\.roundshot\.com/cams/(?:[0-9a-f]{8,}|\d+))"),
+        "https://{id}/thumbnail",
+    ),
+    # a camera's page: <name>.roundshot.com[/<sub>]; the page names its still (roundshot_still)
     Kind(
         "roundshot",
         p(r"https?://(?P<id>[a-z0-9-]+\.roundshot\.com(?:/(?!#)[a-z0-9_-]+)?)"),
@@ -76,6 +83,10 @@ VIEWERS = (
     Kind("yellow", p(r"https?://(?:api\.)?yellow\.camera/.*?(?P<id>[0-9a-f]{8}-[0-9a-f-]{27})"), None),
     Kind("yellow", p(r"https?://(?:www\.)?webcamera\.io/.*?(?:webcam|cam)/(?P<id>[a-z0-9_-]+)"), None),
 )
+# the picture a Roundshot page gives for sharing: <meta property="og:image" content="/cams/1268">
+ROUNDSHOT_META = re.compile(
+    r"""<meta\b[^>]*\bcontent=["'](?:https?://[a-z0-9.-]+)?/cams/([0-9a-f]{8,}|\d+)(?=["'/?])""", re.I
+)
 ROUNDSHOT_HEX = re.compile(r"backend\.roundshot\.com/cams/([0-9a-f]{8,})", re.I)
 
 
@@ -87,6 +98,12 @@ def viewer(url: str) -> Viewer | None:
             id_ = m.group("id")
             return {"kind": kind.kind, "id": id_, "still": kind.still.format(id=id_) if kind.still else None}
     return None
+
+
+def roundshot_still(page: str, html: str) -> str | None:
+    """The latest picture of the camera a Roundshot page (its URL and source) shows, if the page names it."""
+    m = ROUNDSHOT_META.search(html)
+    return f"https://{urlsplit(page).netloc}/cams/{m.group(1)}/thumbnail" if m else None
 
 
 def in_page(html: str) -> list[Viewer]:

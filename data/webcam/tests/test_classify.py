@@ -1,3 +1,4 @@
+import datetime as dt
 import sys
 from pathlib import Path
 from typing import Any
@@ -100,6 +101,37 @@ def test_viewers_on_a_page() -> None:
         ("viewer", "roundshot"),
         ("viewer", "youtube"),  # a page about webcams: its video counts
     ]
+
+
+ROUNDSHOT = "https://examplepeak.roundshot.com/"
+STILL = ROUNDSHOT + "cams/1969/thumbnail"
+
+
+def roundshot(age: float) -> dict[str, Response | list[Response]]:
+    """A Roundshot page and the picture it names, taken so long ago: a link to a host closed to crawlers."""
+    now = dt.datetime(2026, 12, 23, 12, tzinfo=classify.SWISS)
+    taken = (now - dt.timedelta(seconds=age)).strftime("%Y-%m-%d/%H-%M-%S")
+    newest = f"https://storage2.roundshot.com/0123abcd.1969/{taken}/{taken.replace('/', '-')}_thumbnail.jpg"
+    return {
+        ROUNDSHOT: answer(ROUNDSHOT, text='<meta property="og:image" content="/cams/1969">'),
+        STILL: answer(STILL, None, final_url=newest, error="robots", fetched=now.timestamp()),
+    }
+
+
+def stills(fake: Fake, url: str) -> list[str | None]:
+    return [f["viewer"]["still"] for f in classify.visit(fake, url) if f["viewer"]]
+
+
+def test_a_roundshot_page_gives_its_picture() -> None:
+    assert stills(Fake(roundshot(HOUR)), ROUNDSHOT) == [STILL]
+    # found on another page, by its page and its picture: one camera
+    html = f'<iframe src="{ROUNDSHOT}"></iframe><img src="{STILL}">'
+    assert stills(Fake({**roundshot(HOUR), PAGE: answer(PAGE, text=html)}), PAGE) == [STILL]
+
+
+def test_a_roundshot_that_is_down_has_no_picture() -> None:
+    assert stills(Fake(roundshot(48 * HOUR)), ROUNDSHOT) == [None]
+    assert stills(Fake({ROUNDSHOT: roundshot(HOUR)[ROUNDSHOT]}), ROUNDSHOT) == [None]  # 404
 
 
 def test_a_youtube_film_on_a_hotel_page_is_no_webcam() -> None:

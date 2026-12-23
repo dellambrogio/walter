@@ -53,6 +53,10 @@ these, its hash differs from the last run's (the first run can't tell). Each ima
 more (once a week) with another site as Referer: `hotlink` says whether Walter could show it (`ok`) or not (`refused`), not
 whether the site's terms allow it.
 
+A Roundshot page names its camera's latest picture (`<name>.roundshot.com/cams/1969`): it's the viewer's `still` when
+it is under 24 hours old. The link redirects to a host whose robots.txt keeps crawlers out, so the picture isn't loaded: the
+time in the address it leads to says when it was taken.
+
 Links are merged into cameras (`merge.py`): the same image URL, viewer or page; else within 150 m with a shared
 name word (two cameras each with its own image stay apart). Cameras placed outside Switzerland (OSM's border,
 from the same extract) are left out; cameras without a place are kept.
