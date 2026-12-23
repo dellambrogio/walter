@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { neighbours, placeOf } from './webcamNeighbours'
+import { closestTo, neighbours, placeOf } from './webcamNeighbours'
 import type { Webcam, WebcamMapCollection } from './webcams'
 
 function cams(...list: [id: string, lon: number, lat: number, p?: Partial<Webcam>][]): WebcamMapCollection {
@@ -38,4 +38,10 @@ describe('neighbours', () => {
     expect(neighbours(all, all.features[0].properties).north?.webcam.source).toBe('meteoswiss')
     expect(placeOf(all, { ...all.features[0].properties, id: 'gone' })).toBeNull()
   })
+})
+
+it('finds the camera with a picture closest to a place', () => {
+  const all = cams(['link', 8, 46, { image: null }], ['a', 8.1, 46], ['b', 8, 46.09])
+  expect(closestTo(all, [8, 46])?.id).toBe('a') // on the ground: 0.1° east is shorter than 0.09° north
+  expect(closestTo(cams(['link', 8, 46, { image: null }]), [8, 46])).toBeNull()
 })

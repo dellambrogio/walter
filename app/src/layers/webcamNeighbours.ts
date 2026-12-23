@@ -19,6 +19,19 @@ export function placeOf(webcams: WebcamMapCollection, webcam: Webcam): LonLat | 
   return f ? [f.geometry.coordinates[0], f.geometry.coordinates[1]] : null
 }
 
+/** The camera with a picture closest to a place */
+export function closestTo(webcams: WebcamMapCollection, [lon, lat]: LonLat): Webcam | null {
+  const k = Math.cos((lat * Math.PI) / 180)
+  let best: Webcam | null = null
+  let least = Infinity
+  for (const f of webcams.features) {
+    if (!hasPicture(f.properties)) continue
+    const d = Math.hypot((f.geometry.coordinates[0] - lon) * k, f.geometry.coordinates[1] - lat)
+    if (d < least) [best, least] = [f.properties, d]
+  }
+  return best
+}
+
 /** The closest other camera with a picture in each direction, a quarter of the horizon each (north: from north-west
  *  to north-east); null where there is none. A camera exactly on the diagonal counts as north or south. */
 export function neighbours(webcams: WebcamMapCollection, webcam: Webcam): Record<Direction, Neighbour | null> {

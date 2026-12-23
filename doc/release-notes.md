@@ -8,7 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,
   **South** and **West** (or the arrow keys) take you to the closest webcam with a picture that way, and
-  **Go there** back to the map, at the webcam you're looking at. A minimap of Switzerland shows where it is.
+  **Go there** back to the map, at the webcam you're looking at. A minimap of Switzerland shows where it is;
+  click it to jump to a webcam elsewhere.
 - **Webcams no longer come and go as you zoom:** zoomed out you see the best ones, spread over the country (panoramas and
   sharp pictures first, then the best-known places), and zooming in adds more without taking any away.
 - **Save in Settings:** a **Save** button at the end closes Settings. Your choices are still kept as soon as you pick them.

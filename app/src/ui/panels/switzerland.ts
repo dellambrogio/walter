@@ -13,6 +13,11 @@ export function onMinimap([lon, lat]: LonLat): [number, number] {
   return [(lon - WEST) * K * 100, (NORTH - lat) * 100]
 }
 
+/** The place at an x and y of the minimap */
+export function fromMinimap(x: number, y: number): LonLat {
+  return [WEST + x / (K * 100), NORTH - y / 100]
+}
+
 export const BORDER = [
   'M11.2 143.4L12.8 140.6L11.8 138.5L17.6 130.5L14.4 127.4L26.1 115.9L32.3 112.6L33.9 110.2L37.8 107.6',
   'L38.2 106.1L36.3 103.8L38.3 99.9L38.6 96L36.5 92.1L40.8 87.6L41.4 88.4L49.1 85.8L52 82.3L56.1 79.9',

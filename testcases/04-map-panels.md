@@ -108,12 +108,13 @@ and in again gives the same ones. The white tiles (↗, no picture) show from zo
    mini dock below its panel.
 2. Drag the panorama sideways (on a phone, swipe it).
 3. Click **East**, then **South**, then press the up arrow key.
-4. Press Escape once, then once more.
-5. Open the carousel again, go two cameras north, then click **Go there** in the middle of the four.
+4. Move the mouse over the minimap, then click it in another part of the country.
+5. Press Escape once, then once more.
+6. Open the carousel again, go two cameras north, then click **Go there** in the middle of the four.
 
 **Expected:** the panorama fills the window's height, with the camera's name and credit at the top left,
 a minimap of Switzerland at the bottom right (on a phone top left, below the name) with the webcams as faint dots and this one
-as an orange dot, which moves with each camera, and
+as an orange dot, which moves with each camera; over it the closest camera is highlighted, and a click shows that one; and
 **North**, **East**, **South** and **West** together at the bottom, placed as on a compass, each with the name and distance of the closest camera with a
 picture that way (greyed where there is none, by the border). Each click or key shows that camera: a panorama as
 high as the window, another image whole. The first Escape closes the carousel only: the panel shows the last camera

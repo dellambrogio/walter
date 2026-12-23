@@ -956,9 +956,10 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .webcam-carousel-picture > p { padding: 0 110px; text-align: center; }
 .webcam-carousel-picture > .webcam-carousel-loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
 /* Bottom right, level with the buttons; smaller beside them in a narrow window, and just above them where there is no room beside; on a phone top left, below the title */
-.webcam-carousel-minimap { position: absolute; bottom: calc(24px + var(--safe-b)); right: calc(12px + var(--safe-r)); width: 200px; pointer-events: none; padding: 6px; box-sizing: border-box; border-radius: 10px; background: rgba(0, 0, 0, 0.6); }
+.webcam-carousel-minimap { position: absolute; bottom: calc(24px + var(--safe-b)); right: calc(12px + var(--safe-r)); width: 200px; cursor: pointer; touch-action: manipulation; padding: 6px; box-sizing: border-box; border-radius: 10px; background: rgba(0, 0, 0, 0.6); }
 .webcam-carousel-minimap path { fill: rgba(255, 255, 255, 0.16); stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; stroke-linejoin: round; }
 .webcam-carousel-minimap circle { fill: rgba(255, 255, 255, 0.45); }
+.webcam-carousel-minimap .over { fill: #fff; stroke: #e85d04; stroke-width: 3; }
 .webcam-carousel-minimap .here { fill: #e85d04; stroke: #fff; stroke-width: 3; } /* the webcams' orange (layers/webcams.ts) */
 @media (max-width: 960px) { .webcam-carousel-minimap { width: 132px; } }
 @media (max-width: 800px) { .webcam-carousel-minimap { bottom: calc(24px + 146px + 8px + var(--safe-b)); } }
