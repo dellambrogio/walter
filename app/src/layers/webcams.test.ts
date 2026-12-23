@@ -35,6 +35,13 @@ describe('mergeWebcams', () => {
     expect(merged.features[1].properties).toMatchObject({ image: 'https://cam1.example.ch/now.jpg', height_m: null, host: 'cam1.example.ch' })
   })
 
+  it("gives each camera its level, MeteoSwiss's from the bundle too; none with an older bundle", () => {
+    const { features } = crawled({ level: 9, rank: 4 })
+    const levels = (c: CrawledWebcamCollection) => mergeWebcams(meteo, c).features.map((f) => [f.properties.level, f.properties.rank])
+    expect(levels({ type: 'FeatureCollection', features, meteoswiss: { ABC: [6, 0] } })).toEqual([[6, 0], [9, 4]])
+    expect(levels(crawled({}))).toEqual([[undefined, undefined], [undefined, undefined]])
+  })
+
   it('takes either source alone', () => {
     expect(mergeWebcams(null, crawled({})).features).toHaveLength(1)
     expect(mergeWebcams(meteo, null).features).toHaveLength(1)

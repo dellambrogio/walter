@@ -1067,6 +1067,7 @@ function App() {
         stops={stops}
         carSharing={carSharing}
         webcams={webcams}
+        webcam={webcam}
         snow={snow}
         snowModel={{ index: snowIndex ?? null, day: snowShown }}
         huts={huts}

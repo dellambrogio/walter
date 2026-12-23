@@ -31,7 +31,7 @@ import workers  # noqa: E402
 from classify import Finding, Seen  # noqa: E402
 from fetch import Fetcher, Stopped, by_host  # noqa: E402
 from model import SOURCES, Camera, Link, Source  # noqa: E402
-from sources import foto_webcam, manual, osm, panomax, schweizmobil, sites  # noqa: E402
+from sources import foto_webcam, manual, meteoswiss, osm, panomax, schweizmobil, sites  # noqa: E402
 from store import Busy, Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -165,7 +165,7 @@ def crawl(args: argparse.Namespace, store: Store) -> None:
     write_cameras(results / "webcams.geojson", cams)
     # only a whole crawl, in its usual place, goes into the app's bundle
     if whole and args.out.resolve() == OUT:
-        n = bundle.write(cams, BUNDLE)
+        n = bundle.write(cams, meteoswiss.load(fetcher, args.out / "raw" / "meteoswiss.json"), BUNDLE)
         print(f"{n:,} cameras for the app → {BUNDLE}")
     if fetcher.refused:
         print(

@@ -1,11 +1,19 @@
+import type * as maplibregl from 'maplibre-gl'
 import { expect, test } from 'vitest'
-import { allowOverlap } from './declutter'
+import { declutter } from './declutter'
 
-test('flat, every point symbol shows', () => {
-  for (const id of ['webcams', 'huts', 'stops']) expect(allowOverlap(id, false)).toBe(true)
+function overlaps(tilted: boolean) {
+  const set: Record<string, unknown> = {}
+  const map = { getLayer: () => ({}), setLayoutProperty: (id: string, _: string, value: unknown) => (set[id] = value) }
+  declutter(map as unknown as maplibregl.Map, tilted)
+  return set
+}
+
+test('flat, every point symbol shows; in 3D the colliding ones give way', () => {
+  expect(overlaps(false)).toMatchObject({ huts: true, stops: true })
+  expect(overlaps(true)).toMatchObject({ huts: false, stops: false })
 })
 
-test('in 3D the colliding symbols give way, the webcams only zoomed out', () => {
-  expect(allowOverlap('huts', true)).toBe(false)
-  expect(allowOverlap('webcams', true)).toEqual(['step', ['zoom'], false, 10, true])
+test('the webcams never give way: their zoom levels keep them apart', () => {
+  expect(overlaps(true)).not.toHaveProperty('webcams')
 })

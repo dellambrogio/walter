@@ -135,8 +135,24 @@ A whole run (all sources, no `--sites`, no `--out`) also writes `data/processed/
 MeteoSwiss). The Webcams layer shows both (`app/src/data_providers/webcams/`). It reaches the site with the
 next `just publish-data`.
 
+## Which show first on the map
+
+The bundle says from which zoom each camera shows (`level`) and which is the better one (`rank`, 0 the best), MeteoSwiss's
+too (`meteoswiss`, by station), so the map only reads them (`levels.py`):
+
+1. from the whole country in, a camera joins if it's at least 44 px on the screen from those already there: they're
+   spread evenly, and one that shows stays when zooming in; from zoom 13 all show;
+2. the better picture is asked first: a 360° panorama, an image 1200 px wide or more, a smaller one. One without
+   a picture, only a link, comes last and shows from zoom 13 only, even alone in its region;
+3. then the more touristic place (`tourism.py`): the hotels (4 and 5 stars twice), lifts, sights and viewpoints of the
+   bundle within 3 km.
+
+`.venv/bin/python data/webcam/bundle.py` writes the app's file again from the last crawl's results, asking no site
+anything: for a change to these rules, or newer places. MeteoSwiss's list is read by each whole crawl (`sources/meteoswiss.py`, kept
+in `raw/meteoswiss.json`).
+
 ## Tests
 
 `just test` (no network: a local HTTP server and made-up answers), in `tests/`: `test_fetch.py`, `test_store.py`, `test_workers.py`, `test_sources.py`,
-`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`,
+`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`, `test_levels.py`,
 `test_ui.py`.

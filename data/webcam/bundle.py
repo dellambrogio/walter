@@ -11,6 +11,11 @@ its lift's point) and per place:
   changes or that the app can't show (http, refused to another site, a list's preview): links only, `image`
   and `cam` null.
 Their order of preference, when a page or a place has several: as in KINDS.
+
+Each with the zoom the map shows it from, `level`, and its `rank`, 0 the best (levels.py); MeteoSwiss's have
+theirs next to the features, in `meteoswiss`: {station id: [level, rank]}.
+
+`python3 data/webcam/bundle.py` writes it again from the last whole crawl's results, asking no site anything.
 """
 
 import json
@@ -20,10 +25,14 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 sys.path.insert(0, str(Path(__file__).parent))
+import levels  # noqa: E402
 from model import Camera  # noqa: E402
+from sources.meteoswiss import Station, kept  # noqa: E402
+from tourism import Tourism  # noqa: E402
 
 KINDS = ("image", "roundshot", "foto-webcam", "panomax", "feratel", "yellow", "youtube", "page")
 HEX = re.compile(r"^[0-9a-f]{8,}$", re.I)
+FOTO_WEBCAM_WIDTH = 1920  # its stills' (viewers.py)
 ROUNDSHOT_STILL = re.compile(r"^https://([a-z0-9-]+\.roundshot\.com/cams/[0-9a-f]+)/thumbnail$", re.I)
 # a list page's small previews of its cameras, often of other places than the page's: not this camera's image
 PREVIEW = re.compile(r"thumb|preview", re.I)
@@ -35,6 +44,7 @@ class Props(TypedDict):
     kind: str  # image, roundshot (cam: backend id, or <host>/cams/<number>), or the viewer's kind for a link
     cam: str | None
     image: str | None
+    width: int | None  # the image's, in pixels, when known: for its level, not in the file
     page: str  # where a click leads: the camera's page or viewer
     host: str  # whose camera it is, for the credit
 
@@ -48,6 +58,7 @@ def entry(c: Camera) -> Props | None:
         "kind": "page",
         "cam": None,
         "image": None,
+        "width": None,
         "page": c["page"],
         "host": c["host"],
     }
@@ -59,7 +70,7 @@ def entry(c: Camera) -> Props | None:
         and image["hotlink"] == "ok"
         and not PREVIEW.search(image["url"])
     ):
-        return {**base, "kind": "image", "image": image["url"]}
+        return {**base, "kind": "image", "image": image["url"], "width": image["width"]}
     if c["verdict"] in ("image", "image-changing"):
         return base  # an image the app can't show (http, refused, its URL changing): its page, as a link
     if c["verdict"] == "viewer" and viewer and not c.get("meteoswiss"):
@@ -74,6 +85,7 @@ def entry(c: Camera) -> Props | None:
                 **base,
                 "kind": "image",
                 "image": viewer["still"],
+                "width": FOTO_WEBCAM_WIDTH,
                 "page": f"https://www.foto-webcam.eu/webcam/{vid}/",
             }
         if kind == "roundshot":
@@ -110,12 +122,53 @@ def features(cams: list[Camera]) -> list[dict[str, Any]]:
     ]
 
 
-def write(cams: list[Camera], path: Path) -> int:
+def with_levels(feats: list[dict[str, Any]], meteo: list[Station], places: Tourism) -> dict[str, list[int]]:
+    """Gives each feature its level and rank; MeteoSwiss's by station. A crawled camera MeteoSwiss has too
+    isn't on the map (mergeWebcams, app/src/layers/webcams.ts), so it takes no room from the others."""
+    theirs = {s["cam"] for s in meteo}
+    ours = [f for f in feats if f["properties"]["cam"] not in theirs]
+    candidates = [
+        levels.Candidate(
+            s["lon"], s["lat"], levels.quality(s["cam"], None, None), places.at(s["lon"], s["lat"])
+        )
+        for s in meteo
+    ]
+    for f in ours:
+        p, (lon, lat) = f["properties"], f["geometry"]["coordinates"]
+        q = levels.quality(p["cam"], p["image"], p["width"])
+        candidates.append(levels.Candidate(lon, lat, q, places.at(lon, lat)))
+    found = levels.levels(candidates)
+    for f in feats:
+        del f["properties"]["width"]
+        f["properties"].update(level=levels.ALL_LEVEL, rank=len(candidates))
+    for f, (level, rank) in zip(ours, found[len(meteo) :], strict=True):
+        f["properties"].update(level=level, rank=rank)
+    return {s["id"]: list(at) for s, at in zip(meteo, found, strict=False)}
+
+
+def write(cams: list[Camera], meteo: list[Station], path: Path) -> int:
     feats = features(cams)
+    theirs = with_levels(feats, meteo, Tourism(path.parent))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
-            {"type": "FeatureCollection", "features": feats}, ensure_ascii=False, separators=(",", ":")
+            {"type": "FeatureCollection", "meteoswiss": theirs, "features": feats},
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
     )
     return len(feats)
+
+
+def main() -> None:
+    here = Path(__file__).resolve().parent
+    out = here.parents[1] / "data" / "processed" / "static" / "webcams.geojson"
+    cams: list[Any] = []
+    for f in json.loads((here / "results" / "webcams.geojson").read_text())["features"]:
+        lon, lat = f["geometry"]["coordinates"] if f["geometry"] else (None, None)
+        cams.append(f["properties"] if lon is None else {**f["properties"], "lon": lon, "lat": lat})
+    print(f"{write(cams, kept(here / 'raw' / 'meteoswiss.json'), out):,} cameras for the app → {out}")
+
+
+if __name__ == "__main__":
+    main()

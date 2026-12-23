@@ -17,7 +17,7 @@ import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
 import { trackSources, trackUntilLoaded } from './mapLoading'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
-import { addWebcams, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
+import { addWebcams, setOpenWebcam, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addAvalanches, showAvalanches } from '../../layers/avalanches'
 import { addWind, setWind } from '../../layers/wind'
@@ -83,6 +83,7 @@ type Props = {
   stops: StopRow[] | null | undefined // for the 'stops' overlay: undefined not loaded yet, null not in the bundle (FOT's tiles then)
   carSharing: CarSharingCollection | null // for the 'carsharing' overlay
   webcams: WebcamMapCollection | null // for the 'webcams' overlay: MeteoSwiss's and the crawl's
+  webcam: Webcam | null // the one open in its panel: on the map at every zoom
   snow: SnowCollection | null // for the 'snow' overlay: the stations
   snowModel: { index: SnowIndex | null; day: SnowDay | null } // and the model's snow depth for the hiking day
   huts: HutCollection | null // for the 'huts' overlay
@@ -140,7 +141,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, snow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -609,6 +610,11 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready && webcams) setWebcams(map, webcams)
   }, [webcams, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setOpenWebcam(map, webcam)
+  }, [webcam, ready])
 
   const webcamsOn = layers.overlays.includes('webcams')
   useEffect(() => {

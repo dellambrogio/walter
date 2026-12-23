@@ -63,7 +63,7 @@ stage or the hike; the line beside it opens the stage. One panel opens, not two;
 
 ### MP-09 Crawled webcams
 **Needs:** Weather → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
-1. Zoom into a region with many webcams (e.g. the Bernese Oberland), hover several; open the Legend.
+1. Zoom in to 13 or closer in a region with many webcams (e.g. the Bernese Oberland), hover several; open the Legend.
 2. Click an orange tile with a white camera whose tooltip shows an image.
 3. Close it, then click a white tile with an orange camera and a ↗ (its tooltip says "click to open its page ↗").
 
@@ -90,13 +90,17 @@ start of the hike to its end and face the way they go, also with the map rotated
 3D (lit models on the terrain). On a phone, while you drag or pinch the map, the vehicles
 wait where they are and carry on when you let go; on a computer they keep moving. With Animate map off, everything stops and the vehicles go.
 
-### MP-11 Webcams stay when zooming in, in 3D (regression)
+### MP-11 Webcams stay when zooming in, in 2D and 3D (regression)
 **Needs:** the dock's Layers → Webcams on.
 1. Open `#map=10/46.627/8.0456&base=light&ov=webcams&3d=1` (Grindelwald, in 3D).
 2. Zoom in step by step to 12, 15 and 17, then switch 3D off and on again at 12.
+3. In 2D, zoom out to the whole country, then in on Zermatt step by step and out again.
+4. Click a webcam zoomed in, then zoom out to the whole country with its panel open.
 
 **Expected:** a camera in view stays on the map as you zoom in, also where it touches a place name or another
-symbol, unless a mountain hides it; at each zoom 3D shows the cameras 2D shows in the same area.
+symbol, unless a mountain hides it. Zoomed out, a few dozen are spread over the country, not piled up, mostly panoramas and
+known places (Zurich, Zermatt, Bern…); each zoom level adds some between them, all of them from zoom 13, and zooming out
+and in again gives the same ones. The white tiles (↗, no picture) show from zoom 13 only. The one open in the panel stays on the map at every zoom.
 
 ### MP-12 Webcam carousel
 **Needs:** the dock's Layers → Webcams on; a bundle with `webcams.geojson` (`just webcams`).

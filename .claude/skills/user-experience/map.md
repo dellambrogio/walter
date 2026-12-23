@@ -47,6 +47,14 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 - The map fits what's picked **clear of the panel**: on a wide screen beside it, on a phone above its card, the mini
   dock and the dock, and below the search.
 
+## The webcams, zooming
+
+- Zoomed out, the best ones show, spread evenly over the map: a better picture first, then the more touristic place.
+  One without a picture (a link) shows only from zoom 13.
+  Zooming in adds more, all of them from zoom 13 (`data/webcam/levels.py`, worked out with the data).
+- **One that shows stays** while zooming in, and zooming back gives the same ones: a webcam never gives way to a place
+  name or another symbol. The one open in its panel shows at every zoom.
+
 ## Drawing (Edit)
 
 - The cursor a **(+)** over the whole map; a click adds a point, routed along the trails.

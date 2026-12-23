@@ -13,9 +13,15 @@ export type CrawledWebcamProperties = {
   kind: string
   cam: string | null
   image: string | null
+  /** the zoom the map shows it from, and 0 for the best camera (data/webcam/levels.py); not in an older bundle */
+  level?: number
+  rank?: number
   /** the camera's page or viewer, where a click leads */
   page: string
   /** whose camera it is (its page's host), for the credit */
   host: string
 }
-export type CrawledWebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, CrawledWebcamProperties>
+export type CrawledWebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, CrawledWebcamProperties> & {
+  /** the level and rank of MeteoSwiss's cameras, by station; not in an older bundle */
+  meteoswiss?: Record<string, [level: number, rank: number]>
+}

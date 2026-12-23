@@ -3,6 +3,8 @@
 // Orange as no base map has it over an area (green was lost on the forests); a square and a video camera, as a hike's
 // photos are round with a still camera (App.css, .photo-spot). On hover its name and latest image; a click opens it in the webcam panel,
 // or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
+// Zoomed out the best ones show, spread over the map, and more on the way in: each from a zoom of its own (data/webcam/levels.py),
+// whatever else is on the map, so none comes and goes. The one open in the panel always shows.
 
 import type * as maplibregl from 'maplibre-gl'
 import { webcamImage, type WebcamCollection } from '../data_providers/meteoswiss/api'
@@ -39,6 +41,9 @@ export type Webcam = {
   height_m: number | null
   cam: string | null
   image: string | null
+  /** the zoom it shows from and its place in the order, 0 the best (the bundle's); without them it always shows */
+  level?: number
+  rank?: number
   page: string | null
   /** whose camera (the crawl's: its page's host) */
   host: string | null
@@ -51,13 +56,14 @@ export function mergeWebcams(meteo: WebcamCollection | null, crawled: CrawledWeb
   const cams = new Set<string>()
   for (const f of meteo?.features ?? []) {
     const { id, name, height_m, cam } = f.properties
+    const [level, rank] = crawled?.meteoswiss?.[id] ?? []
     cams.add(cam)
-    features.push({ ...f, properties: { source: 'meteoswiss', id, name, height_m, cam, image: null, page: null, host: null } })
+    features.push({ ...f, properties: { source: 'meteoswiss', id, name, height_m, cam, image: null, page: null, host: null, level, rank } })
   }
   for (const f of crawled?.features ?? []) {
-    const { id, name, cam, image, page, host } = f.properties
+    const { id, name, cam, image, page, host, level, rank } = f.properties
     if (cam && cams.has(cam)) continue
-    features.push({ ...f, properties: { source: 'crawl', id, name, height_m: null, cam, image, page, host } })
+    features.push({ ...f, properties: { source: 'crawl', id, name, height_m: null, cam, image, page, host, level, rank } })
   }
   return { type: 'FeatureCollection', features }
 }
@@ -91,6 +97,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
     id: LAYER,
     type: 'symbol',
     source: SOURCE,
+    filter: shownFrom(null),
     layout: {
       ...HIDDEN,
       // as hasPicture; by value, not 'has': the tiles keep a null cam or image, so 'has' is true for every camera
@@ -98,6 +105,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1, 10, 1.25, 13, 1.5],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
+      'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]], // where two touch, the better one on top
     },
   })
   hoverTooltip(
@@ -122,6 +130,19 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
 
 export function setWebcams(map: maplibregl.Map, webcams: WebcamMapCollection) {
   setData(map, SOURCE, webcams)
+}
+
+/** The cameras of this zoom's level and those before it, and the open one at any zoom. In 3D the zoom is each tile's,
+ *  so towards the horizon there are fewer. */
+function shownFrom(open: Webcam | null): maplibregl.FilterSpecification {
+  const level: maplibregl.ExpressionSpecification = ['<=', ['coalesce', ['get', 'level'], 0], ['zoom']]
+  if (!open) return level
+  return ['any', level, ['all', ['==', ['get', 'source'], open.source], ['==', ['get', 'id'], open.id]]]
+}
+
+/** The camera open in the panel stays on the map at every zoom */
+export function setOpenWebcam(map: maplibregl.Map, open: Webcam | null) {
+  if (map.getLayer(LAYER)) map.setFilter(LAYER, shownFrom(open))
 }
 
 export function showWebcams(map: maplibregl.Map, visible: boolean) {
