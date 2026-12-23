@@ -20,6 +20,8 @@ const Glyph = ({ children }: { children: ReactNode }) => (
 )
 /** Four corners outwards: the image at its full size */
 export const FullSizeIcon = () => <Glyph><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></Glyph>
+/** A picture between the edges of two more: the webcams one after the other */
+export const CarouselIcon = () => <Glyph><rect x="7" y="5" width="10" height="14" rx="1.5" /><path d="M3 8v8M21 8v8" /></Glyph>
 /** A camera: its own page */
 export const CameraIcon = () => <Glyph><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3" /></Glyph>
 /** An open book: Wikipedia */

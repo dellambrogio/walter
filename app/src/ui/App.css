@@ -944,6 +944,36 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: var(--fs-md); }
 .webcam-credit { margin: 6px 0 0; font-size: var(--fs-sm); }
 
+/* The webcam carousel (WebcamCarousel.tsx): the picture over the whole window, a pad of four buttons for the closest camera each way */
+.webcam-carousel { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: #111; color: #fff; color-scheme: dark; outline: none; }
+.webcam-carousel p { margin: 0; }
+.webcam-carousel-picture { position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior: contain; }
+.webcam-carousel-picture > :is(img, p) { margin: auto; }
+.webcam-carousel-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.webcam-carousel-picture.pano img { flex: none; width: auto; max-width: none; cursor: grab; user-select: none; }
+.webcam-carousel-picture.pano img:active { cursor: grabbing; }
+.webcam-carousel-picture > p { padding: 0 110px; text-align: center; }
+.webcam-carousel-picture > .webcam-carousel-loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.webcam-carousel-title { position: absolute; top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); display: flex; flex-direction: column; max-width: min(320px, calc(100vw - 88px)); padding: 6px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.6); font-size: var(--fs-sm); }
+.webcam-carousel-title strong { font-size: var(--fs-lg); }
+.webcam-carousel-title > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.webcam-carousel button { border: none; color: #fff; background: rgba(0, 0, 0, 0.6); }
+.webcam-carousel button:hover:not(:disabled) { background: rgba(0, 0, 0, 0.8); }
+.webcam-carousel button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.webcam-carousel-close { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; }
+/* The four together, as on a compass; always the same size, so a button stays under the pointer from camera to camera */
+.webcam-carousel-pad { position: absolute; bottom: calc(24px + var(--safe-b)); left: 50%; transform: translateX(-50%); display: grid; grid-template-areas: '. north .' 'west there east' '. south .'; grid-template-rows: repeat(3, 46px); pointer-events: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: min(480px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); } /* above the panorama's scroll bar */
+.webcam-carousel-go { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 4px 8px; border-radius: 10px; font-size: var(--fs-md); }
+.webcam-carousel-go.north { grid-area: north; }
+.webcam-carousel-go.east { grid-area: east; }
+.webcam-carousel-go.south { grid-area: south; }
+.webcam-carousel-go.west { grid-area: west; }
+.webcam-carousel .webcam-carousel-go.there { grid-area: there; color: #111; background: rgba(255, 255, 255, 0.85); }
+.webcam-carousel .webcam-carousel-go.there:hover { background: #fff; }
+.webcam-carousel-go:disabled { color: rgba(255, 255, 255, 0.5); cursor: default; }
+.webcam-carousel-next { display: flex; gap: 6px; max-width: 100%; font-size: var(--fs-sm); white-space: nowrap; }
+.webcam-carousel-next > span { overflow: hidden; text-overflow: ellipsis; }
+
 /* The place panel (PlacePanel.tsx): like the webcam's, with a sideways strip of photos */
 .panel.place-panel { width: 480px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
 @media (max-width: 720px) { .panel.place-panel { width: auto; max-width: none; } }

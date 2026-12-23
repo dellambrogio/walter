@@ -97,3 +97,19 @@ wait where they are and carry on when you let go; on a computer they keep moving
 
 **Expected:** a camera in view stays on the map as you zoom in, also where it touches a place name or another
 symbol, unless a mountain hides it; at each zoom 3D shows the cameras 2D shows in the same area.
+
+### MP-12 Webcam carousel
+**Needs:** the dock's Layers → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
+1. Open `#map=14/47.02602/6.95817&base=light&ov=webcams` (Chaumont), click the camera in the middle, then **Carousel** in the
+   mini dock below its panel.
+2. Drag the panorama sideways (on a phone, swipe it).
+3. Click **East**, then **South**, then press the up arrow key.
+4. Press Escape once, then once more.
+5. Open the carousel again, go two cameras north, then click **Go there** in the middle of the four.
+
+**Expected:** the panorama fills the window's height, with the camera's name and credit at the top left, and
+**North**, **East**, **South** and **West** together at the bottom, placed as on a compass, each with the name and distance of the closest camera with a
+picture that way (greyed where there is none, by the border). Each click or key shows that camera: a panorama as
+high as the window, another image whole. The first Escape closes the carousel only: the panel shows the last camera
+and the map is on it; the second closes the panel. **Go there** closes the carousel too, and the map flies up close to the camera shown,
+its panel open. No button covers another, also on a phone.

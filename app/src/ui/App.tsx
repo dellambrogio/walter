@@ -4,6 +4,7 @@ import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeColl
 import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, windDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
 import { fetchCrawledWebcams } from '../data_providers/webcams/api'
 import { fetchStops, type StopRow } from '../data_providers/bav/api'
+import { placeOf } from '../layers/webcamNeighbours'
 import { mergeWebcams, type Webcam, type WebcamMapCollection } from '../layers/webcams'
 import { fetchPlaces, fetchSacHuts, fetchSports, type HutCollection, type PlaceCollection, type PlaceKind, type PlacePick, type SportCollection, type SportKind } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
@@ -61,6 +62,7 @@ import { RoutePanel } from './route/RoutePanel'
 import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
+import { WebcamCarousel } from './panels/WebcamCarousel'
 import { WebcamPanel } from './panels/WebcamPanel'
 import { PanoramaPanel } from './panorama/PanoramaPanel'
 import { usePanorama } from './panorama/usePanorama'
@@ -150,6 +152,7 @@ function App() {
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamMapCollection | null>(null) // MeteoSwiss's and the crawl's
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
+  const [carousel, setCarousel] = useState<Webcam | null>(null) // the one the carousel shows, over the whole window: the panel's
   const [snow, setSnow] = useState<SnowCollection | null>(null)
   const [snowIndex, setSnowIndex] = useState<SnowIndex | null | undefined>(undefined) // the model's; null: none in the bundle
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
@@ -939,6 +942,11 @@ function App() {
     setWebcam(w)
   }, [])
   const closeWebcam = useCallback(() => setWebcam(null), [])
+  // The carousel: a camera picked there is the panel's too, so closing it leaves the last one open, the map on it
+  const carouselTo = useCallback((w: Webcam) => {
+    setWebcam(w)
+    setCarousel(w)
+  }, [])
   // So does a place
   const openPlace = useCallback((p: PlacePick) => {
     setSelected(null)
@@ -991,6 +999,17 @@ function App() {
     map.current = m
     setMapInstance(m)
   }, [])
+  const closeCarousel = useCallback(() => {
+    setCarousel(null)
+    const at = webcams && webcam && placeOf(webcams, webcam)
+    if (at && map.current && !map.current.getBounds().contains(at)) map.current.easeTo({ center: at })
+  }, [webcams, webcam])
+  // Its Go there: closed too, the map up close on the camera
+  const goToWebcam = () => {
+    setCarousel(null)
+    const at = webcams && webcam && placeOf(webcams, webcam)
+    if (at) setFocus([...at, ...at])
+  }
   const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
   const showRoute = () => {
@@ -1294,7 +1313,8 @@ function App() {
           dock={mode === 'navigation'}
         />
       )}
-      {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onClose={closeWebcam} />}
+      {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onCarousel={() => setCarousel(webcam)} onClose={closeWebcam} />}
+      {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}

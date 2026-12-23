@@ -8,7 +8,7 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
 
 1. **A popover or menu**: a dock popover ([dock.md](dock.md)), a filter chip's, the activity switch's, ☰ Walter's,
    the icon gallery in the Activities dialog.
-2. **A photo** in the viewer ([photos.md](photos.md)).
+2. **A photo** in the viewer ([photos.md](photos.md)), or the webcam carousel ([panel.md](panel.md)).
 3. **A dialog** ([dialog.md](dialog.md)).
 4. **A drawer**, Layers, Legend or My Hikes ([layers.md](layers.md), [legend.md](legend.md),
    [my-hikes.md](my-hikes.md)); one hidden behind a panel leaves the key to it.

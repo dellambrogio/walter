@@ -9,7 +9,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 | Mode | The bar |
 | --- | --- |
-| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full size and its page; a place's Wikipedia, Website, OpenStreetMap, and a viewpoint's See the view from here |
+| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Carousel, Full size and its page; a place's Wikipedia, Website, OpenStreetMap, and a viewpoint's See the view from here |
 | **Navigation**, a hike open | the **mini dock**: favourite (the star), Share (or Copy link), Clone to My Hikes, Preview, Panorama; no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | "Preview", the player, the way out |

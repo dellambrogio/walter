@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,
+  **South** and **West** (or the arrow keys) take you to the closest webcam with a picture that way, and
+  **Go there** back to the map, at the webcam you're looking at.
+
 ## 0.8.6 (23 Dec 2026)
 
 - **Twice as many webcams with a picture:** most Roundshot cameras that only linked to their page now show their latest

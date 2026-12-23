@@ -13,7 +13,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 | **Trail** | a ski trail or sledge run | like a stage: its facts, profile, weather, wind, the routes it's on and their status, the day there |
 | **One of My Hikes** | the My Hikes drawer's list, the map, a result | like a stage (stops, weather, the day there), Edit by its pencil, Share as a link |
 | **Centre** | a cross-country centre | what's there, its trails and routes, the webcam, the day's weather, snow and wind, the day there |
-| **Webcam** | a webcam | its latest image: a 360° panorama scrolled sideways, renewed while open |
+| **Webcam** | a webcam | its latest image: a 360° panorama scrolled sideways, renewed while open; **Carousel** in its mini dock shows it over the whole window, with North, East, South and West (or the arrow keys) to the closest camera with a picture that way and **Go there** to the map up close on the one shown (`panels/WebcamCarousel.tsx`); closed, the panel and the map are on the last one |
 | **Place** | a viewpoint, hut, fountain… | what OpenStreetMap knows, its links, Wikimedia Commons photos sideways; a viewpoint's opens the [Panorama](panorama.md) |
 | **Closure** | a trail closure | where, why, how long, the cantons' links |
 | **Panorama** | Panorama | the view from a point ([panorama.md](panorama.md)) |
