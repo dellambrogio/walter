@@ -114,8 +114,8 @@ this machine only, read only, also while a crawl runs):
 - **Overview**: a run's verdicts, sources, HTTP answers, errors and slowest hosts, what changed since the whole run
   before, when the websites are read again, all the runs;
 - **Links**: what was found on each link, on a map and in a list, with filters; a click gives a link's sources, verdicts
-  run by run, answers, requests and the page's text as it was read. A camera's image is loaded, from its own site,
-  only on a click;
+  run by run, answers, requests and the page's text as it was read, and a preview of each camera, loaded from its own
+  site: its image, or its viewer (Roundshot, Panomax, Feratel, YouTube) when it has none;
 - **Tables**: the rows of any table, filtered and sorted.
 
 Or in SQL: for example, the slowest hosts of the last run, and a link's history:

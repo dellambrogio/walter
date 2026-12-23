@@ -31,7 +31,10 @@ PAGE = 100  # rows of a table at a time
 MAX_ROWS = 1000
 CSP = (
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-    "img-src http: https: data:; connect-src 'self'"
+    "img-src http: https: data:; connect-src 'self'; "
+    # the viewers a link's details preview (ui/index.html, live())
+    "frame-src https://*.roundshot.com https://*.panomax.com https://webtv.feratel.com "
+    "https://www.youtube-nocookie.com"
 )
 
 Row = dict[str, Any]

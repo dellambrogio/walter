@@ -73,6 +73,9 @@ svg.map circle:hover, svg.map circle.on { stroke: var(--text); stroke-width: 2; 
   background: var(--surface); border-left: 1px solid var(--line); padding: 16px 18px; box-shadow: 0 0 30px #0003; }
 #side h3 { font-size: 13px; margin: 18px 0 6px; }
 #side img { max-width: 100%; max-height: 300px; border-radius: 6px; border: 1px solid var(--line); display: block; }
+#side iframe { display: block; width: 100%; height: 340px; border: 1px solid var(--line); border-radius: 6px; }
+.preview { display: grid; gap: 6px; justify-items: start; margin-bottom: 8px; }
+.preview a { max-width: 100%; }
 #side td, #side p { overflow-wrap: anywhere; }
 #side td:last-child:not(:nth-child(2)) { min-width: 60px; }
 [hidden] { display: none !important; }
@@ -319,6 +322,28 @@ async function tablesView(q) {
   ];
 }
 
+// A camera's preview, from its own site: its picture, or else its viewer
+function live(viewer) {
+  const { kind, id } = viewer, number = /^\d+$/.test(id);
+  if (kind === "roundshot" && id.includes(".") && !id.includes("/cams")) return `https://${id}/`;
+  if (kind === "panomax") return number ? `https://share.panomax.com/${id}` : `https://${id}.panomax.com/`;
+  if (kind === "feratel" && number) return `https://webtv.feratel.com/webtv/?cam=${id}`;
+  if (kind === "youtube") return `https://www.youtube-nocookie.com/embed/${id}`;
+  return null;
+}
+function preview(image, viewer) {
+  // a Roundshot's still is a 150 px strip: the larger one
+  const still = image?.url ?? viewer?.still?.replace(/(roundshot\.com\/cams\/.*)\/thumbnail$/, "$1/default");
+  const src = viewer && live(viewer);
+  // a viewer runs its site's scripts, kept to its own frame; YouTube plays only when told the page's origin
+  const frame = () => h("iframe", { src, title: "The camera's viewer", loading: "lazy", allowfullscreen: "", referrerpolicy: "origin", sandbox: "allow-scripts allow-same-origin allow-popups" });
+  const open = () => h("button", { type: "button", onclick: (e) => e.target.replaceWith(frame()) }, "Open its live viewer here");
+  if (still && web(still)) return h("div", { class: "preview" },
+    h("a", { href: still, target: "_blank", rel: "noreferrer", title: "Open the image at its full size" },
+      h("img", { src: still, alt: "The camera's image now", loading: "lazy", referrerpolicy: "no-referrer", onerror: (e) => e.target.parentNode.replaceWith(h("p", { class: "muted" }, "The image doesn't load here.")) })), src && open());
+  return src && h("div", { class: "preview" }, frame());
+}
+
 // A link's details, at the side
 let opener = null;
 async function openLink(url) {
@@ -331,11 +356,9 @@ async function openLink(url) {
     h("p", {}, out(url)),
     ...newest.flatMap((f) => {
       const image = f.image && JSON.parse(f.image), viewer = f.viewer && JSON.parse(f.viewer);
-      const still = image?.url ?? viewer?.still;
-      const picture = still && web(still) && h("button", { type: "button", onclick: (e) => e.target.replaceWith(h("img", { src: still, alt: "The camera's image now", referrerpolicy: "no-referrer", onerror: (x) => x.target.replaceWith("The image doesn't load here.") })) }, "Load the image from its site");
-      return [h("h3", {}, verdictTag(f.verdict)), list([["Page", f.page !== url && out(f.page)], ["Status", f.status], ["Note", f.note], ["Checked", f.checked], ["Image", image && out(image.url)],
+      return [h("h3", {}, verdictTag(f.verdict)), preview(image, viewer) || "", list([["Page", f.page !== url && out(f.page)], ["Status", f.status], ["Note", f.note], ["Checked", f.checked], ["Image", image && out(image.url)],
         ["Size", image?.width && `${image.width} × ${image.height}`], ["Renewed", image?.updated], ["Every", image?.every_min && `${image.every_min} min`], ["On another site", image?.hotlink],
-        ["Viewer", viewer && `${viewer.kind} ${viewer.id}`]].map(([k, v]) => [k, v === false ? null : v])), picture || ""];
+        ["Viewer", viewer && `${viewer.kind} ${viewer.id}`]].map(([k, v]) => [k, v === false ? null : v]))];
     }),
     h("h3", {}, "Given by"), plain([["Source"], ["Where"], ["Kind"], ["Found on"], ["Runs"]], d.links.map((l) => h("tr", {}, h("td", {}, l.source), h("td", {}, l.ref), h("td", {}, l.kind ?? ""), h("td", {}, l.found_on ? out(l.found_on) : ""), h("td", {}, `${l.first_run}–${l.last_run}`)))),
     h("h3", {}, "Verdicts, run by run"), plain([["Run"], ["Verdict"], ["Note"]], [...new Set(d.findings.map((f) => f.run))].map((run) => {
