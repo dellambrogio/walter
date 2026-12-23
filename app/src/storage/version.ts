@@ -4,11 +4,31 @@
 
 import { MIGRATIONS } from './migrations'
 
+export const REPO = 'https://github.com/dellambrogio/walter'
 export const APP_VERSION: string = __APP_VERSION__
 /** The commit the app was built from (short hash), '' when unknown */
 export const BUILD_COMMIT: string = __BUILD_COMMIT__
 /** When the app was built (ISO 8601) */
 export const BUILD_DATE: string = __BUILD_DATE__
+/** The data bundle's Release (data-YYYYMMDD-HHMM), '' for the local bundle */
+export const DATA_RELEASE: string = __DATA_RELEASE__
+
+/** When a data Release was published, from its tag (`just publish-data` names it by Swiss time); null for another name */
+export function releaseDate(tag: string): string | null {
+  const m = /^data-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)$/.exec(tag)
+  if (!m) return null
+  const [y, mo, d, h, min] = m.slice(1).map(Number)
+  return formatDate(new Date(Date.UTC(y, mo - 1, d, h, min)), 'UTC')
+}
+
+/** "23 Dec 2026", from YYYY-MM-DD */
+export const formatDay = (day: string): string =>
+  new Date(day).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+
+/** "23 December 2026 at 12:10", in Swiss time as the app's other times */
+export function formatDate(date: Date, timeZone = 'Europe/Zurich', month: 'long' | 'short' = 'long'): string {
+  return date.toLocaleString('en-GB', { timeZone, day: 'numeric', month, year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
 
 const VERSION_KEY = 'walter.version'
 // Data from before the version was kept: any of these means Walter ran here at 0.0.0

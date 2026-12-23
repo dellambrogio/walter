@@ -1,5 +1,8 @@
-import { useEffect } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { fetchFreshness, type Freshness } from '../../data_providers/freshness'
+import { DATA_RELEASE, REPO, formatDate, formatDay, releaseDate } from '../../storage/version'
 import { FEATURES } from '../shared/features'
+import { UserData } from './UserData'
 
 type Source = {
   name: string
@@ -28,12 +31,31 @@ const SOURCES: Source[] = [
   { name: 'MapLibre', url: 'https://maplibre.org', what: 'map' },
 ]
 
+// The bundle's data in the order it ages, fastest first
+const DATES: [keyof Freshness['dates'], string][] = [
+  ['webcams', 'Webcams'],
+  ['stops', 'Public transport stops'],
+  ['trails', 'Hiking routes, trails, lifts'],
+  ['places', 'Huts, places, peaks, ski trails'],
+]
+
 type Props = {
+  onMyHikesChanged: () => void // after an import
   onClose: () => void
 }
 
-/** Where Walter's data comes from, each source with its credit, and what leaves the browser. */
-export function DataDialog({ onClose }: Props) {
+/** Walter's data, in sections, one open at a time (their shared name): how fresh it is, where it comes from (each source with its credit), and the
+ * visitor's own: what leaves the browser, what's kept in it, export, import and Reset. */
+export function DataDialog({ onMyHikesChanged, onClose }: Props) {
+  const [fresh, setFresh] = useState<Freshness | null>(null)
+  useEffect(() => {
+    let open = true
+    void fetchFreshness().then((f) => open && setFresh(f))
+    return () => {
+      open = false
+    }
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -53,32 +75,83 @@ export function DataDialog({ onClose }: Props) {
             ×
           </button>
         </header>
-        <div className="about-sources-head">
-          <h3 id="about-sources">Providers and credits</h3>
-          <a href="https://github.com/dellambrogio/walter/blob/main/doc/data-providers.md" target="_blank" rel="noreferrer">
-            Details and licences ↗
-          </a>
-        </div>
-        <ul className="about-sources" aria-labelledby="about-sources" tabIndex={0}>
-          {SOURCES.filter((d) => !d.photos || FEATURES.photos).map((d) => (
-            <li key={d.name}>
-              <a href={d.url} target="_blank" rel="noreferrer">
-                {d.name}
-              </a>
-              <span className="muted">{d.what}</span>
-              {d.credit && <span className="muted">{d.credit}</span>}
+        <details name="data-section" className="data-section" open>
+          <summary>
+            <h3>Last updated</h3>
+          </summary>
+          <dl className="about-fresh">
+            <dt>Weather, connections, closures</dt>
+            <dd>live</dd>
+            {fresh?.forecast && (
+              <>
+                <dt>Fog, snow, wind, rain forecast</dt>
+                <dd>{formatDate(new Date(fresh.forecast), 'Europe/Zurich', 'short')}</dd>
+              </>
+            )}
+            {DATES.map(([what, name]) => {
+              const date = fresh?.dates[what]
+              return (
+                date && (
+                  <Fragment key={what}>
+                    <dt>{name}</dt>
+                    <dd>{formatDay(date)}</dd>
+                  </Fragment>
+                )
+              )
+            })}
+          </dl>
+          <p className="muted">
+            {DATA_RELEASE ? (
+              <>
+                Data version{' '}
+                <a href={`${REPO}/releases/tag/${DATA_RELEASE}`} target="_blank" rel="noreferrer">
+                  {DATA_RELEASE}
+                </a>
+                {releaseDate(DATA_RELEASE) && <>, published {releaseDate(DATA_RELEASE)}</>}
+              </>
+            ) : (
+              'Data version: local bundle'
+            )}
+          </p>
+        </details>
+        <details name="data-section" className="data-section">
+          <summary>
+            <h3>Providers and credits</h3>
+          </summary>
+          <ul className="about-sources" aria-label="Providers and credits" tabIndex={0}>
+            {SOURCES.filter((d) => !d.photos || FEATURES.photos).map((d) => (
+              <li key={d.name}>
+                <a href={d.url} target="_blank" rel="noreferrer">
+                  {d.name}
+                </a>
+                <span className="muted">{d.what}</span>
+                {d.credit && <span className="muted">{d.credit}</span>}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <a href="https://github.com/dellambrogio/walter/blob/main/doc/data-providers.md" target="_blank" rel="noreferrer">
+              Details and licences ↗
+            </a>
+          </p>
+        </details>
+        <details name="data-section" className="data-section">
+          <summary>
+            <h3>User data</h3>
+          </summary>
+          <ul className="about-sent">
+            <li>
+              <strong>Only in this browser:</strong> your settings, favourites and My Hikes
             </li>
-          ))}
-        </ul>
-
-        <h3>User data</h3>
-        <p>Your settings, favourites and My Hikes are kept in this browser only.</p>
-        <p className="muted">Walter asks the providers directly, sending only what each needs:</p>
-        <ul className="about-sent muted">
-          <li>connections: your start station, the hike’s start and end, the time</li>
-          <li>search: the words you type</li>
-          <li>map, weather and photos: the area or hike you look at</li>
-        </ul>
+            <li>
+              <strong>Sent to find connections:</strong> your start station, the hike’s start and end, the time
+            </li>
+            <li>
+              <strong>Sent for search, map, weather and photos:</strong> the words you type, the area or hike you look at
+            </li>
+          </ul>
+          <UserData myHikes={FEATURES.myHikes} onMyHikesChanged={onMyHikesChanged} />
+        </details>
       </section>
     </div>
   )

@@ -114,11 +114,12 @@ deploy:
     gh run watch "$run" --exit-status
 
 # Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
-publish-data:
+publish-data: venv
     #!/usr/bin/env bash
     set -euo pipefail
     test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
     if [ -e data/processed/static/personal ]; then echo "personal data in the bundle: refusing" >&2; exit 1; fi
+    .venv/bin/python data/export/freshness.py
     tag="data-$(date +%Y%m%d-%H%M)"
     archive="$(mktemp -d)/walter-data.tar.gz"
     tar -czf "$archive" -C data/processed/static .

@@ -35,12 +35,12 @@ lunch picked in a plan holds only for that plan.
 
 ### SD-06 Export My Hikes
 **Needs:** two saved hikes.
-1. Click **Export…**.
+1. ☰ Walter → Data → User data → **Export…**.
 
 **Expected:** `walter-my-hikes-YYYY-MM-DD.json` downloads with both hikes.
 
 ### SD-07 Import My Hikes
-1. Reset (SD-09), then **Import…** the file from SD-06.
+1. Reset (SD-09), then Data → User data → **Import…** the file from SD-06.
 2. Import a JSON that isn't a Walter file.
 
 **Expected:** "Imported 2 hikes into My Hikes." and they appear on the map and in the results without a reload;
@@ -56,23 +56,27 @@ opentransportdata.swiss stop ids and times, for a picked connection); a saved hi
 ### SD-09 Reset
 **Needs:** a start station, a favourite, a saved hike, your own activity in use with its layers changed, and a link
 open (e.g. `#stage=1.02`).
-1. Settings → **Reset** (the last section), Cancel; then again, OK.
+1. ☰ Walter → Data → User data → **Reset** (at its end), Cancel; then again, OK.
 
 **Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities,
 layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads at the plain address (no
 `#…` or `?…` left), the Welcome shows as on a first visit, and nothing is left: no start station, favourite, saved
-hike or own activity, Hiking with its default layers, and Settings → Stored data shows no `walter.…` key and empty
-IndexedDB stores. The Map section no longer has a Reset layers button, nor Your data a Delete my data one, nor a
-text under either.
+hike or own activity, Hiking with its default layers, and Data → User data → Stored data shows no `walter.…` key and empty
+IndexedDB stores. Settings has no Your data or Reset section.
 
 ### SD-10 About and Data
 1. **☰ Walter** (left of the search box) → **About**, then close it.
-2. ☰ Walter → **Data**.
+2. ☰ Walter → **Data**; open and close each section.
 
-**Expected:** 1: the version with the day and time it was built, the developers, the source code and the thanks; nothing
-about the data. 2: the data providers in one list, each with what it's used for and its credit (© swisstopo,
-© OpenStreetMap contributors…), the link to their details and licences, and User data (what stays
-in this browser, what is sent); only the list of data providers scrolls, the rest stays in view (on a phone on its side the whole dialog scrolls).
+**Expected:** 1: the developers, the source code, the thanks and, at the end, Version: the app's, with the day and
+time it was built and the commit; nothing about the data. 2: three sections,
+only the first open; a click or Enter on another opens it and closes the one open, on the open one closes it. **Last updated**: weather, connections and
+closures live, the forecast's run (day and time), webcams, stops, trails and places each with a day, then the data's version
+("local bundle" locally; on the site the Release's name and when it was published). **Providers and credits**: each with what
+it's used for and its credit (© swisstopo, © OpenStreetMap contributors…), in a box that scrolls, and the link to their
+details and licences. **User data**: what stays in this browser, what is sent, then My Hikes' Export… and Import…, Stored
+data's Show and Reset. On a low window the dialog scrolls, its title and × staying on top.
+On a phone, the Layers, Legend and My Hikes tabs are hidden while a dialog is open and back when it closes.
 
 ### SD-11 Welcome on the first visit
 **Needs:** a fresh profile (no Walter data in this browser, or after Reset).
@@ -89,7 +93,7 @@ Welcome again. 4: the stage opens without the Welcome; it comes on the next plai
 
 ### SD-12 See the stored data
 **Needs:** a start station, a favourite and a saved hike.
-1. Settings → Your data → **Stored data: Show**.
+1. ☰ Walter → Data → User data → **Stored data: Show**.
 2. Open `walter.origin`.
 3. **Hide**.
 

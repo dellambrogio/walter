@@ -19,6 +19,7 @@ export function bundleName(path: string): string {
     'stops.json': 'Stops',
     'winter_trails.json': 'Ski trails and sledge runs',
     'myswitzerland.json': 'Stage descriptions',
+    'freshness.json': 'Data dates',
     'fog/index.json': 'Fog forecast',
     'snow/index.json': 'Snow depth forecast',
     'wind/index.json': 'Wind forecast',

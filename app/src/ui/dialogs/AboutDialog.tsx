@@ -1,16 +1,19 @@
 import { useEffect } from 'react'
-import { APP_VERSION, BUILD_COMMIT, BUILD_DATE } from '../../storage/version'
+import { APP_VERSION, BUILD_COMMIT, BUILD_DATE, REPO, formatDate } from '../../storage/version'
 
-const INSPIRATION = ['Lorenz Hurni', 'Rene Sieber', 'Raluca Nicola', 'Julia Mia Stirnemann', 'Sandra Greulich']
-
-// Swiss time, as the app's other times
-const BUILT = new Date(BUILD_DATE).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const INSPIRATION: { name: string; url?: string }[] = [
+  { name: 'Lorenz Hurni', url: 'https://de.wikipedia.org/wiki/Lorenz_Hurni' },
+  { name: 'Rene Sieber', url: 'https://atlasderschweiz.ch/' },
+  { name: 'Raluca Nicola', url: 'https://raluca-nicola.net/' },
+  { name: 'Julia Mia Stirnemann', url: 'https://www.worldmapgenerator.com/en/' },
+  { name: 'Sandra Greulich' },
+]
 
 type Props = {
   onClose: () => void
 }
 
-/** What Walter is, and who made it. Its data is in DataDialog. */
+/** What Walter is, who made it and, at its end, the app's version. Its data, with its own version, is in DataDialog. */
 export function AboutDialog({ onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -31,32 +34,46 @@ export function AboutDialog({ onClose }: Props) {
             ×
           </button>
         </header>
-        <p className="about-version">
-          Version {APP_VERSION}
+        <p>
+          Developed by Michele Dell'Ambrogio and Isabella Flüeler.
+        </p>
+        <p>
+          Source code on{' '}
+          <a href={REPO} target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        </p>
+
+        <h3>Thanks for the inspiration</h3>
+        <ul className="about-thanks">
+          {INSPIRATION.map(({ name, url }) => (
+            <li key={name}>
+              {url ? (
+                <a href={url} target="_blank" rel="noreferrer">
+                  {name} ↗
+                </a>
+              ) : (
+                name
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <h3>Version</h3>
+        <p>
+          {APP_VERSION}
           <span className="muted">
-            {' '}· built {BUILT}
+            {' '}· built {formatDate(new Date(BUILD_DATE))}
             {BUILD_COMMIT && (
               <>
                 {' '}from{' '}
-                <a href={`https://github.com/dellambrogio/walter/commit/${BUILD_COMMIT}`} target="_blank" rel="noreferrer">
+                <a href={`${REPO}/commit/${BUILD_COMMIT}`} target="_blank" rel="noreferrer">
                   {BUILD_COMMIT}
                 </a>
               </>
             )}
           </span>
         </p>
-        <p>
-          Developed by Michele Dell'Ambrogio and Isabella Flüeler.
-        </p>
-        <p>
-          Source code on{' '}
-          <a href="https://github.com/dellambrogio/walter" target="_blank" rel="noreferrer">
-            GitHub ↗
-          </a>
-        </p>
-
-        <h3>Thanks for the inspiration</h3>
-        <p>{INSPIRATION.join(', ')}</p>
       </section>
     </div>
   )

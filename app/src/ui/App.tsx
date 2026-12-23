@@ -1368,9 +1368,9 @@ function App() {
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
-      {dataOpen && <DataDialog onClose={() => setDataOpen(false)} />}
+      {dataOpen && <DataDialog onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
       {settingsOpen && (
-        <SettingsDialog myHikes={FEATURES.myHikes} origin={origin} onOrigin={setOrigin} onMyHikesChanged={reloadMyHikes} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
       )}
       {welcomeOpen && (
         <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday}

@@ -1,29 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
+import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
-import { CACHE, clear, loadAnimation, loadCalendar, loadLunch, loadWeekday, PHOTOS, MY_HIKES_STORE, saveOrigin } from '../../storage/store'
-import type { StoredEntry, StoredStore } from '../../storage/inspect'
-import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
+import { loadAnimation, loadCalendar, loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
 import { AnimationField, CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onMyHikesChanged: () => void // after an import or delete
-  myHikes: boolean // show the My Hikes export/import
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
   onClose: () => void
 }
 
-/** Start station, departure time, and the visitor's own data: everything is kept in this browser only. */
-export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, onWeekday, onClose }: Props) {
-  const [message, setMessage] = useState<string | null>(null)
+/** Start station, hiking day, calendar and map: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
+export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
   const [animation, setAnimation] = useState(loadAnimation)
-  const file = useRef<HTMLInputElement>(null)
-  const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -38,42 +30,6 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
   const choose = (next: Origin | null) => {
     saveOrigin(next)
     onOrigin(next)
-  }
-  const download = async () => {
-    const url = URL.createObjectURL(await exportMyHikes())
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `walter-my-hikes-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-  const upload = async (f: File | undefined) => {
-    if (!f) return
-    try {
-      const count = await importMyHikes(f)
-      setMessage(`Imported ${count} hike${count === 1 ? '' : 's'} into My Hikes.`)
-      onMyHikesChanged()
-    } catch (e) {
-      setMessage((e as Error).message)
-    }
-  }
-  const showStored = async () => {
-    if (stored) return setStored(null)
-    const local = webStorageEntries()
-    setStored({ local, stores: [] })
-    try {
-      setStored({ local, stores: await indexedDbStores() })
-    } catch (e) {
-      setStored({ local, stores: (e as Error).message })
-    }
-  }
-  // Reset: everything Walter keeps in this browser gone (localStorage, My Hikes, photos, the cache), then Walter
-  // opens again from its plain address, with no link's stage, activity or layers
-  const reset = async () => {
-    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities, layers, cached photos) and start again?')) return
-    await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS), clear(CACHE)]).catch(() => {})
-    localStorage.clear()
-    window.location.replace(window.location.pathname)
   }
 
   return (
@@ -116,38 +72,6 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           <AnimationField id="settings-animation" value={animation} onChange={setAnimation} />
           <p className="settings-hint">Show moving trains, buses, lifts, hikers and skiers on the selected route.</p>
         </section>
-
-        <section className="settings-section">
-          <h3>Your data</h3>
-          {myHikes && (
-            <div className="settings-row">
-              My Hikes
-              <span className="settings-actions">
-                <button onClick={download}>Export…</button>
-                <button onClick={() => file.current?.click()}>Import…</button>
-                <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
-              </span>
-            </div>
-          )}
-          <div className="settings-row">
-            Stored data
-            <button aria-expanded={stored !== null} onClick={showStored}>
-              {stored ? 'Hide' : 'Show'}
-            </button>
-          </div>
-          {stored && <StoredData local={stored.local} stores={stored.stores} />}
-        </section>
-
-        <section className="settings-section">
-          <h3>Reset</h3>
-          <div className="settings-row">
-            Layers and your data
-            <button className="danger" onClick={reset}>
-              Reset
-            </button>
-          </div>
-        </section>
-        {message && <p className="settings-message">{message}</p>}
         {/* each field is saved as it's picked: this closes, as Welcome's Done */}
         <div className="settings-save">
           <button className="primary" onClick={onClose}>
@@ -155,48 +79,6 @@ export function SettingsDialog({ myHikes, origin, onOrigin, onMyHikesChanged, on
           </button>
         </div>
       </section>
-    </div>
-  )
-}
-
-
-/** What's kept in this browser: each localStorage key (opens to its value) and each IndexedDB store's size. */
-function StoredData({ local, stores }: { local: StoredEntry[]; stores: StoredStore[] | string }) {
-  return (
-    <div className="stored-data">
-      <h4>localStorage</h4>
-      {local.length ? (
-        <ul>
-          {local.map((e) => (
-            <li key={e.key}>
-              <details>
-                <summary>
-                  <code>{e.key}</code>
-                  <span>{formatBytes(e.bytes)}</span>
-                </summary>
-                <pre>{e.value}</pre>
-              </details>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="settings-hint">Nothing.</p>
-      )}
-      <h4>IndexedDB</h4>
-      {typeof stores === 'string' ? (
-        <p className="settings-hint">{stores}</p>
-      ) : (
-        <ul>
-          {stores.map((s) => (
-            <li key={s.name} className="stored-store">
-              <code>{s.name}</code>
-              <span>
-                {s.entries} {s.entries === 1 ? 'entry' : 'entries'}, {formatBytes(s.bytes)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

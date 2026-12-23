@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MIGRATIONS as ALL, type Migration } from './migrations'
-import { APP_VERSION, compareVersions, loadLastVersion, upgradeStore } from './version'
+import { APP_VERSION, compareVersions, loadLastVersion, releaseDate, upgradeStore } from './version'
 
 const store = new Map<string, string>()
 vi.stubGlobal('localStorage', {
@@ -19,6 +19,11 @@ const step = (version: string): Migration => ({ version, run: () => void log.pus
 const MIGRATIONS = [step('0.2.0'), step('0.3.0'), step('1.0.0')]
 
 describe('versions', () => {
+  it("reads a data Release's date from its tag, as it stands", () => {
+    expect(releaseDate('data-20261223-1152')).toBe('23 December 2026 at 11:52')
+    expect(releaseDate('data-test')).toBeNull()
+  })
+
   beforeEach(() => {
     store.clear()
     log.length = 0

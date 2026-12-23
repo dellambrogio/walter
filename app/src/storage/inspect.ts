@@ -1,4 +1,4 @@
-// What Walter keeps in this browser, to show it in Settings (Your data → Stored data): its localStorage keys
+// What Walter keeps in this browser, to show it in ☰ Walter → Data (User data → Stored data): its localStorage keys
 // (those starting walter.: other apps on the same address, e.g. localhost, keep theirs there too) with their
 // values, and each IndexedDB store with how many entries and how much it holds.
 

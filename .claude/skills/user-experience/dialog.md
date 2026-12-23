@@ -2,16 +2,16 @@
 
 What isn't about the map: Walter itself, the visitor's settings and data, their activities. The code is in
 `app/src/ui/dialogs/` (`SettingsDialog.tsx`, `settingsFields.tsx`: the fields Settings and Welcome share;
-`AboutDialog.tsx`, `DataDialog.tsx`, `WelcomeDialog.tsx`, `ActivitiesDialog.tsx`, `IconGallery.tsx`).
+`AboutDialog.tsx`, `DataDialog.tsx`, `UserData.tsx`: Data's last section, `WelcomeDialog.tsx`, `ActivitiesDialog.tsx`, `IconGallery.tsx`).
 
 ## The dialogs
 
 | Dialog | Opened from | What's in it |
 | --- | --- | --- |
 | **Welcome** | by itself, on a first visit (not on a link to a stage or a hike) | what Walter is, and the settings worth setting first: where you leave from, your hiking day (weekday, lunch break); Skip or Done |
-| **Settings** | ☰ Walter → Settings | Transportation (the start station), Hiking day (leaving at, the weekday, the lunch break), Calendar (where "Add to calendar" puts the day), Map (Animate map), Your data (Export…, Import… My Hikes; what's kept in this browser), Reset, and Save at the end |
-| **About** | ☰ Walter → About | the version and when it was built (day and time), who made Walter, the source code, thanks for the inspiration |
-| **Data** | ☰ Walter → Data | the data providers, each with its credit (the only part that scrolls, in its own box; the whole dialog on a phone on its side) and the link to their details and licences, User data (what stays in the browser, what is sent to whom) |
+| **Settings** | ☰ Walter → Settings | Transportation (the start station), Hiking day (leaving at, the weekday, the lunch break), Calendar (where "Add to calendar" puts the day), Map (Animate map), and Save at the end |
+| **About** | ☰ Walter → About | who made Walter, the source code, thanks for the inspiration (a list of names, each with a link to their work where there is one); at the end the app's version (when it was built, its commit) |
+| **Data** | ☰ Walter → Data | three sections, one open at a time (opening one closes the other), the first at first: **Last updated** (how fresh each kind of data is: live, the forecast's run, or the day it was last taken from its source; the data's version, its Release, "local bundle" on a developer's machine), **Providers and credits** (each provider with its credit, in a box that scrolls, but not on a phone on its side; the link to their details and licences), **User data** (what stays in the browser, what is sent to whom; Export…, Import… My Hikes; Stored data: Show; Reset) |
 | **Activities** | the [activity switch](activity.md) → Edit activities… | the built-in activities and the visitor's own: copy, rename, icon (the gallery, under it), folders and what they hold ([activity.md](activity.md)) |
 
 ## Rules

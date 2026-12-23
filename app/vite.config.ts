@@ -103,6 +103,13 @@ function commit(): string {
   }
 }
 
+// The data Release the deploy puts on the site (data/release.txt), for the Data dialog; '' on this machine, where
+// the data is the local bundle, whatever was last published
+function dataRelease(): string {
+  const file = resolve(import.meta.dirname, '../data/release.txt')
+  return process.env.GITHUB_ACTIONS && existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
+}
+
 export default defineConfig({
   base: BASE,
   define: {
@@ -111,6 +118,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(VERSION),
     __BUILD_COMMIT__: JSON.stringify(commit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __DATA_RELEASE__: JSON.stringify(dataRelease()),
   },
   plugins: [react(), localData(), maplibrePitchFix()],
   optimizeDeps: { exclude: ['maplibre-gl'] }, // served as is (it's ESM), so maplibrePitchFix reaches it in dev too

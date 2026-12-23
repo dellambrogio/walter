@@ -30,6 +30,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **A finger wide**: the dock's icons share its width (about 48 px each at 390 px), the compass and the chips sized
   for a touch; a drawn hike's handles bigger.
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid, in front of the compass; the mini dock steps aside while one is open.
+- **A dialog open** (Settings, About, Data…): the drawers and their tabs hide, back as they were when it closes.
 - **No hover**: no tooltips on the map (a tap would leave one stuck), no zoom buttons (two fingers zoom), no compass
   until the map is turned (two fingers turn it).
 - **Picking closes**: a result, a place or a hike picked from a list closes the list and the keyboard, so the map shows

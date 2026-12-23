@@ -13,6 +13,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Webcams no longer come and go as you zoom:** zoomed out you see the best ones, spread over the country (panoramas and
   sharp pictures first, then the best-known places), and zooming in adds more without taking any away.
 - **Save in Settings:** a **Save** button at the end closes Settings. Your choices are still kept as soon as you pick them.
+- **How fresh the data is:** **Data** now starts with when the forecast, webcams, stops, trails and places were last updated,
+  and the data's version. The app's version is at the end of **About**.
+- **Your data in one place:** exporting and importing My Hikes, what Walter keeps in your browser and **Reset** moved from
+  Settings to ☰ Walter → **Data** → **User data**. Data's sections now open and close.
 
 ## 0.8.6 (23 Dec 2026)
 

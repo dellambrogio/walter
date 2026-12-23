@@ -85,7 +85,7 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 3. Switch to a winter activity with trails (13) and open ☰ Walter again.
 
 **Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, then Settings,
-each closing it (Escape and a click outside too); Settings opens (06), About shows the version and the developers, Data the
+each closing it (Escape and a click outside too); Settings opens (06), About shows the developers and the version, Data the
 data providers with their credits. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the
 right edge.

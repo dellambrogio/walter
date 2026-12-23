@@ -29,6 +29,7 @@ go-pmtiles build the stage tiles). Writes:
     xc_routes.json         the ski trails on SchweizMobil's cross-country routes, for their status
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
     stops.json             the public transport stops and what serves them, from FOT (bav_stops.py)
+    freshness.json         how fresh each kind of data is, for the Data dialog (freshness.py)
     ATTRIBUTION.md
 - data/processed/personal/  with --personal only: personal data, never published (git-ignored)
     hikes.geojson          my hikes from the Google Timeline (my_hike, from detect_hikes.py + load_hikes.py)
@@ -55,6 +56,7 @@ import shapely
 sys.path.insert(0, str(Path(__file__).parent))
 import bav_stops  # noqa: E402
 import cantons  # noqa: E402
+import freshness  # noqa: E402
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
 import myswitzerland  # noqa: E402
@@ -408,6 +410,7 @@ def export_static() -> None:
     osm_peaks.write(STATIC)
     bav_stops.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
+    freshness.main()
     total = sum(f.stat().st_size for f in STATIC.rglob("*") if f.is_file())
     trails, streets = stats["trails"], stats["streets"]
     print(

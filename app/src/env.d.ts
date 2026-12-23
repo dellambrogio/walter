@@ -8,3 +8,5 @@ declare const __APP_VERSION__: string
 declare const __BUILD_COMMIT__: string
 /** When the app was built (ISO 8601) */
 declare const __BUILD_DATE__: string
+/** The data bundle's Release (data-YYYYMMDD-HHMM), '' for the local bundle */
+declare const __DATA_RELEASE__: string
