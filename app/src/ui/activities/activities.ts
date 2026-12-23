@@ -63,10 +63,10 @@ const TILE_ORDER = Object.keys(CATEGORY) as TileCapability[]
 export type DockStack = { stack: string; label?: string; items: Capability[] }
 export type DockLayout = DockStack[]
 
-// icon: a custom activity's, from the gallery, and the sports activities' (summer and winter have their own sun and snowflake).
+// icon: a custom activity's, from the gallery, and the sports activities' (Hiking and Winter hiking have their glyph from activityIcon, their colour from the CSS).
 // baseMap: the base map (basemap/basemaps.ts) the activity starts with, until a choice is kept for it (layers/overlays.ts);
-// else the default's. overlays: the ones it turns on when first chosen (a sport's routes, Winter hiking's clouds), with those that were on
-export type Activity = { id: string; name: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
+// else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (a sport's routes, Winter hiking's clouds), with those that were on
+export type Activity = { id: string; name: string; short?: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
 
 // Each built-in stack's own name
 const STACK_DEFAULTS: Record<StackId, string> = {
@@ -121,8 +121,8 @@ const SPORT_ACTIVITIES: Activity[] = [
     sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
-  sportActivity('xcski', 'Cross-country skiing', 'tree-pine:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'),
+  { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */
@@ -136,7 +136,7 @@ export const BUILT_IN: Activity[] = [
   // Hiking starts on the aerial photos, Winter hiking on the winter map
   { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial' },
   // Drawing and copying route on the summer hiking trails, so they are off in winter; the clouds on at first
-  { id: 'winter-hiking', name: 'Winter hiking', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter', overlays: ['clouds'] },
+  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter', overlays: ['clouds'] },
   ...SPORT_ACTIVITIES,
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]
@@ -226,7 +226,7 @@ export function copyActivity(activity: Activity, activities: Activity[]): Activi
  *  doesn't pass for the original) */
 export function activityIcon(activity: Activity): GalleryIcon {
   if (activity.icon) return activity.icon
-  return galleryIcon(activity.id === 'winter-hiking' ? 'snowflake' : activity.id === 'hiking' ? 'sun' : 'star', 'violet')
+  return galleryIcon(activity.id === 'winter-hiking' ? 'snowshoes' : activity.id === 'hiking' ? 'boot' : 'star', 'violet')
 }
 export const setActivityIcon = (activity: Activity, icon: GalleryIcon): Activity => ({ ...activity, icon })
 

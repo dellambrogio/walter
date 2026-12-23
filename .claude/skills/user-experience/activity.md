@@ -11,10 +11,10 @@ folder holds is **off** in that activity: not in the Layers drawer, not on the m
 
 | Activity | Icon | Starts on | Holds |
 | --- | --- | --- | --- |
-| **Hiking** | a sun, amber | the aerial photos | the hikes, the trails and the terrain, My Hikes (Draw, Clone), the weather, getting there, places, accommodation |
-| **Winter hiking** | a snowflake, blue | the winter map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
+| **Hiking** | a boot, amber | the aerial photos | the hikes, the trails and the terrain, My Hikes (Draw, Clone), the weather, getting there, places, accommodation |
+| **Winter hiking** | snowshoes, blue | the winter map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
 | **Cycling** | a bike | the aerial photos, cycling and mountain bike routes on | the cycling, mountain bike and skating routes, and what goes with a ride (bike rental, swimming…) |
-| **Cross-country skiing** | a pine tree | the winter map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
+| **Cross-country skiing** | a skier, turquoise | the winter map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
 | *The visitor's own* | chosen from the gallery | the one copied's | what they put in its folders |
 
 Every activity has two fixed folders, always there: the **hiking day** (the dock's calendar, holding nothing) and the
@@ -22,7 +22,11 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 
 ## The switch
 
-- **The [dock](dock.md)'s first icon**, the activity's glyph on its colour (`Activity: <name>`), never faded, with no dot.
+- **A pill at the [dock](dock.md)'s left end**: the activity's glyph on its colour, its **name** and a **▾**, set apart from
+  the map's tools by a line, so it reads as a choice and not as a layer (`Activity: <name>`). Never faded, with no dot.
+- **The glyph shows the sport**, never the weather or the season (a sun or a snowflake would pass for a layer).
+- **A short name where there's little room** ("Winter", "XC ski"): under the icon on a phone, and in a window 1180 to
+  1299 px wide, where the dock sits between the results and the panel. A long name of the visitor's own is cut with an ellipsis.
 - A click opens the activities in a popover above it, each with its badge and name, the current one checked, and last **Edit
   activities…** (the Activities dialog). A pick closes it; so do a click outside and Escape (only the pop, not a
   panel behind it).

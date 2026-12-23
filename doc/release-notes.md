@@ -17,6 +17,9 @@ About; a new version that changes what this browser keeps also brings a store mi
   and the data's version. The app's version is at the end of **About**.
 - **Your data in one place:** exporting and importing My Hikes, what Walter keeps in your browser and **Reset** moved from
   Settings to ☰ Walter → **Data** → **User data**. Data's sections now open and close.
+- **Easier to see what you're out to do:** the activity at the left of the dock now shows its name and an arrow, set apart from
+  the map's tools: click it to switch between Hiking, Winter hiking, Cycling and Cross-country skiing. Hiking has a boot, Winter
+  hiking snowshoes and Cross-country skiing a skier, no longer a sun, a snowflake and a tree.
 
 ## 0.8.6 (23 Dec 2026)
 

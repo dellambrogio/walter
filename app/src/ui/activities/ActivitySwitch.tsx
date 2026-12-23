@@ -24,9 +24,17 @@ export function ActivityChoices({ activities, activity, onActivity, onEdit }: Pr
   )
 }
 
-/** The current activity as a dock icon: its glyph, white on its colour */
-export function ActivityTile({ activity }: { activity: Activity }) {
-  return <ActivityBadge activity={activity} className="dock-icon activity-tile" />
+/** The current activity in the dock, a selector and not a layer: its glyph, white on its colour, its name (the short one
+ *  where there's little room: the CSS shows one of the two) and an arrow */
+export function ActivityPill({ activity }: { activity: Activity }) {
+  return (
+    <span className="activity-pill">
+      <ActivityBadge activity={activity} className="dock-icon activity-tile" />
+      <span className="activity-pill-name">{activity.name}</span>
+      <span className="activity-pill-name short">{activity.short ?? activity.name}</span>
+      <svg className="activity-pill-arrow" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
+    </span>
+  )
 }
 
 /** Its colour: summer's or winter's (in the CSS), or its icon's (a custom or a sports activity) */
@@ -46,26 +54,8 @@ export function ActivityBadge({ activity, className = 'activity-dot' }: { activi
   )
 }
 
-/** A custom or sports activity's glyph from the gallery; summer's and winter's own */
+/** An activity's glyph, from the gallery: a boot, snowshoes, a bike, a skier, or the one chosen for the visitor's own */
 function ActivityGlyph({ activity }: { activity: Activity }) {
-  const icon = ownIcon(activity) ? parseGallery(activityIcon(activity)) : null
-  return icon ? <GlyphView glyph={icon.glyph} /> : <ActivityIcon id={activity.id} />
-}
-
-/** A sun for summer, a snowflake for winter, a dot for any other activity */
-function ActivityIcon({ id }: { id: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {id === 'hiking' ? (
-        <>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
-        </>
-      ) : id === 'winter-hiking' ? (
-        <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2M3.5 10.5l3.1-.6-1-3M20.5 13.5l-3.1.6 1 3M3.5 13.5l3.1.6-1 3M20.5 10.5l-3.1-.6 1-3" />
-      ) : (
-        <circle cx="12" cy="12" r="5" />
-      )}
-    </svg>
-  )
+  const icon = parseGallery(activityIcon(activity))
+  return icon && <GlyphView glyph={icon.glyph} />
 }

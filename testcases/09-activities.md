@@ -15,7 +15,7 @@ says "None yet. Copy an activity to make your own…". Escape, × and a click ou
 
 **Expected:** the editor opens on "Hiking copy" with Hiking's folders; the second is "Hiking copy 2". Both are listed
 under **Your activities** with Edit, Copy and Delete, and in the activity switcher (the dock's first icon) after Winter hiking: a copy of Hiking
-with a sun on violet, a copy of Winter hiking a snowflake on violet.
+with a boot on violet, a copy of Winter hiking snowshoes on violet.
 
 ### MO-03 Name
 1. Edit a copy; clear its name; type `winter hiking`; then `Ticino walks`.

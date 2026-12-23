@@ -1,6 +1,6 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the **activity** switch at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
+The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
 popover with the activity's Weather layers) and the **Layers** folder (**Shadow** and **Webcams**) (the **Panorama** is in an open route's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
-import { ActivityChoices, ActivityTile } from '../activities/ActivitySwitch'
+import { ActivityChoices, ActivityPill } from '../activities/ActivitySwitch'
 import { MapViewMenu } from '../map/MapControls'
 import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, ShadowIcon, SunIcon } from './icons'
 import { dockLayers } from './layerSections'
@@ -36,7 +36,7 @@ type Props = {
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 /**
- * The dock, centred at the bottom: at its left end the activity switch, at its right end the map view (3D, animation,
+ * The dock, centred at the bottom: at its left end the activity switch (a pill with its name, set apart by a line), at its right end the map view (3D, animation,
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
@@ -89,7 +89,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
       {activities.length > 1 && (
         <div className="dock-stack">
           <DockItem label={`Activity: ${activity.name}`} on dot={false} expanded={pop === 'activity'} onClick={() => setPop(pop === 'activity' ? null : 'activity')}>
-            <ActivityTile activity={activity} />
+            <ActivityPill activity={activity} />
           </DockItem>
           {pop === 'activity' && (
             <Popover title="Activity" untitled>
@@ -98,6 +98,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
           )}
         </div>
       )}
+      {activities.length > 1 && <span className="dock-divider" aria-hidden="true" />}
       <div className="dock-stack">
         <DockItem label={dayName} on={!!wxDay} expanded={open} onClick={() => setOpen(!open)}>
           <CalendarIcon day={wxDay} />

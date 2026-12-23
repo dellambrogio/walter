@@ -13,13 +13,13 @@ calendar; `useLightPlay.ts`: Play).
 
 ## Its icons, left to right
 
-**At most six**: the activity, the hiking day, Time, Weather, Layers, Map view, with no
-separators between them. My Hikes isn't one: it's a drawer
+**At most six**: the activity, the hiking day, Time, Weather, Layers, Map view. One line,
+after the activity: it changes what the app offers, the others how the map is seen. My Hikes isn't one: it's a drawer
 on the right ([my-hikes.md](my-hikes.md)).
 
 | Icon | Shown | A click |
 | --- | --- | --- |
-| **Activity** (its glyph on its colour) | when there's more than one | opens the activities and Edit activities… ([activity.md](activity.md)) |
+| **Activity** (a pill: its glyph on its colour, its name, ▾) | when there's more than one | opens the activities and Edit activities… ([activity.md](activity.md)) |
 | **Hiking day** (a calendar with the day) | always; the activity's day folder names it | opens the calendar: the forecast's days marked (fog and snow too, when the activity has them); a pick sets the day and closes it |
 | **Time** (a clock with the hour) | always | opens the Time popover; while Play runs, pauses |
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Wind, Avalanches…), a switch each; on while one is |
@@ -57,6 +57,7 @@ on the right ([my-hikes.md](my-hikes.md)).
 
 ## On a phone
 
-- **The whole width**, like the sheets and the bars above it, its icons sharing it alike.
+- **The whole width**, like the sheets and the bars above it, its icons sharing it alike;
+  the activity's short name is under its icon.
 - Hidden behind a webcam's or a place's sheet (a hike's leaves it). On a phone in landscape (too short to stop a
   panel above it) it steps aside while a panel is open.

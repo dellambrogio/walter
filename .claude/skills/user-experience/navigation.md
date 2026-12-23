@@ -24,6 +24,7 @@ Moving the map itself: which way is north, flat or 3D, closer or farther, still 
 
 - With a hike's, a trail's, a centre's or a closure's panel open in a wide window, it's just left of the panel ([panel.md](panel.md)).
 - **The compass a finger wide** on a touch screen; its name on hover and for a screen reader.
+- **Beside an open panel** in a window 1180 to 1379 px wide, it sits just above the dock's level, as the dock would reach it.
 - **Not modes**: they act in any mode and change nothing else on the screen ([mode.md](mode.md)). The map's limits
   hold whatever they do (zoom 6 to 18).
 - **What the map does, not what's on it**: a row here moves or shows the map; layers go in the Layers drawer or the

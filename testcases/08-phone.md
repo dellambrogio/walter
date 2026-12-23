@@ -70,7 +70,7 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers, Map view) all the same size and evenly spread over the whole width, each about
+**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers, Map view) evenly spread, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, over the whole width, each about
 48 px to tap at 390 px wide, less on a narrower screen; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
 following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; with a stage open

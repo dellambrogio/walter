@@ -1,4 +1,4 @@
-// The icon gallery for your own activities and folders: a glyph (from Lucide, drawn by dock/gallery.tsx) in white on one
+// The icon gallery for your own activities and folders: a glyph (from Lucide, or Walter's own: the boot, the snowshoes and the skier, drawn by dock/gallery.tsx) in white on one
 // of a few colours, kept as "glyph:colour" (e.g. "mountain-snow:teal"). Only ids here: activities.ts checks stored icons
 // against them without loading any icons.
 
@@ -9,7 +9,7 @@ export const GLYPHS = [
   'sun', 'sunrise', 'sunset', 'moon', 'snowflake', 'cloud', 'cloud-sun', 'cloud-rain', 'wind', 'umbrella', 'thermometer',
   'waves', 'droplet', 'flame',
   // hiking
-  'footprints', 'backpack', 'binoculars', 'compass', 'map', 'map-pin', 'navigation', 'route', 'signpost', 'flag', 'camera',
+  'boot', 'snowshoes', 'skier', 'footprints', 'backpack', 'binoculars', 'compass', 'map', 'map-pin', 'navigation', 'route', 'signpost', 'flag', 'camera',
   // getting there
   'bike', 'car', 'caravan', 'bus', 'train-front', 'tram-front', 'cable-car', 'ship', 'sailboat', 'anchor', 'plane',
   // places

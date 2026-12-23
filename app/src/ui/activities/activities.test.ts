@@ -128,10 +128,10 @@ describe('custom activities', () => {
     expect(mine.name).toBe('Hiking copy')
     expect(mine.id).toMatch(/^c-/)
     expect(mine.custom).toBe(true)
-    expect(mine.icon).toBe('sun:violet') // summer's glyph, not its colour
-    expect(copyActivity(winter, BUILT_IN).icon).toBe('snowflake:violet')
+    expect(mine.icon).toBe('boot:violet') // summer's glyph, not its colour
+    expect(copyActivity(winter, BUILT_IN).icon).toBe('snowshoes:violet')
     expect(copyActivity(setActivityIcon(mine, 'tent:teal'), BUILT_IN).icon).toBe('tent:teal')
-    expect(activityIcon(mine)).toBe('sun:violet')
+    expect(activityIcon(mine)).toBe('boot:violet')
     expect(mine.capabilities).toEqual(summer.capabilities)
     expect(copyActivity(summer, [...BUILT_IN, mine]).name).toBe('Hiking copy 2')
     mine.dock[2].items.push('snowshoe')
