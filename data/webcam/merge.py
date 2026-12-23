@@ -3,10 +3,11 @@
 Two findings are one camera when they show the same image URL or the same viewer camera, or lead to the same
 page; failing that, when they're within NEAR metres and their names share a word of 4 letters or more (not
 two cameras each with its own image or viewer: those stay apart). A page with several cameras gives one camera
-each. The merged camera keeps the best verdict (VERDICTS' order), the place and name of its most precise
-source (SOURCE_ORDER), every source. MeteoSwiss's Roundshots are marked. Cameras placed outside Switzerland
-(OpenStreetMap's border, relation 51701, from the same extract as the links) are dropped; those without a
-place are kept.
+each. The merged camera keeps the best verdict (VERDICTS' order) and every source. Its place and name are its
+viewer's own when it says them, else those of its most precise source (SOURCE_ORDER) whose place it is
+(places.own); with none, it has no place. Building sites' cameras are left out, MeteoSwiss's Roundshots
+marked. Cameras placed outside Switzerland (OpenStreetMap's border, relation 51701, from the same extract as
+the links) are dropped; those without a place are kept.
 """
 
 import json
@@ -21,12 +22,14 @@ from typing import TYPE_CHECKING
 sys.path.insert(0, str(Path(__file__).parent))
 from classify import Finding  # noqa: E402
 from fetch import host_of  # noqa: E402
-from model import VERDICTS, Camera, Link, SourceRef  # noqa: E402
+from model import VERDICTS, Camera, Link, SourceRef, Spot  # noqa: E402
+from places import building_site, own  # noqa: E402
 
 if TYPE_CHECKING:
     from shapely.geometry.base import BaseGeometry
 
 NEAR = 150.0  # m
+SAME_SPOT = 500.0  # m: OpenStreetMap's name for a camera holds when it's this close to where the viewer says
 SOURCE_ORDER = ("osm", "manual", "networks", "sites", "schweizmobil")  # whose place and name win
 WORD = re.compile(r"[a-z0-9]{4,}")
 # words every webcam's name may have: no sign of the same camera
@@ -69,6 +72,11 @@ def metres(a: tuple[float, float], b: tuple[float, float]) -> float:
     return math.hypot(dx, dy)
 
 
+def near(place: Link, spot: Spot) -> bool:
+    lon, lat = place["lon"], place["lat"]
+    return lon is not None and lat is not None and metres((lon, lat), (spot["lon"], spot["lat"])) < SAME_SPOT
+
+
 def slug(text: str) -> str:
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:60] or "camera"
@@ -83,8 +91,18 @@ class Group:
     def best(self) -> Finding:
         return min((f for _, f in self.items), key=lambda f: VERDICTS.index(f["verdict"]))
 
-    def placed(self) -> Link | None:
-        with_place = [lk for lk, _ in self.items if lk["lon"] is not None and lk["lat"] is not None]
+    def spot(self) -> Spot | None:
+        return next(
+            (f["viewer"]["spot"] for _, f in self.items if f["viewer"] and "spot" in f["viewer"]), None
+        )
+
+    def placed(self, sure: bool = True) -> Link | None:
+        """The link whose place is the camera's; not sure: whose place led to it, to compare with others."""
+        with_place = [
+            lk
+            for lk, f in self.items
+            if lk["lon"] is not None and lk["lat"] is not None and (own(lk, f) or not sure)
+        ]
         return min(with_place, key=lambda lk: SOURCE_ORDER.index(lk["source"])) if with_place else None
 
     def name(self) -> str | None:
@@ -100,6 +118,8 @@ def group(links: Iterable[Link], findings: dict[str, list[Finding]]) -> list[Gro
     for link in links:
         for f in findings.get(link["url"], []):
             k = key_of(f)
+            if building_site(f):
+                continue
             groups.setdefault(k, Group(k)).items.append((link, f))
     return list(groups.values())
 
@@ -108,7 +128,7 @@ def merge_by_place(groups: list[Group]) -> list[Group]:
     """Groups within NEAR m sharing a name word, unless both are cameras of their own."""
     placed = []
     for g in groups:
-        lk = g.placed()
+        lk = g.placed(sure=False)
         if lk is not None and lk["lon"] is not None and lk["lat"] is not None:
             placed.append((g, (lk["lon"], lk["lat"]), words(g.name())))
     parent = {id(g): g for g in groups}
@@ -139,7 +159,12 @@ def merge_by_place(groups: list[Group]) -> list[Group]:
 def camera(g: Group, used: set[str]) -> Camera:
     f = g.best()
     place = g.placed()
+    spot = g.spot()
     name = g.name()
+    if spot and not (place and place["source"] == "osm" and place["name"] and near(place, spot)):
+        name = spot["name"] or name
+    elif not spot and place and place["name"]:
+        name = place["name"]
     sources: list[SourceRef] = []
     for lk, _ in g.items:
         ref: SourceRef = {"source": lk["source"], "ref": lk["ref"]}
@@ -167,7 +192,9 @@ def camera(g: Group, used: set[str]) -> Camera:
         "status": f["status"],
         "note": "; ".join(notes) or None,
     }
-    if place is not None and place["lon"] is not None and place["lat"] is not None:
+    if spot:
+        cam["lon"], cam["lat"] = spot["lon"], spot["lat"]
+    elif place is not None and place["lon"] is not None and place["lat"] is not None:
         cam["lon"], cam["lat"] = place["lon"], place["lat"]
     kinds = sorted({lk["kind"] for lk, _ in g.items if lk["source"] == "sites" and lk.get("kind")})
     if kinds:

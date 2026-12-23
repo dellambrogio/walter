@@ -61,6 +61,19 @@ Links are merged into cameras (`merge.py`): the same image URL, viewer or page; 
 name word (two cameras each with its own image stay apart). Cameras placed outside Switzerland (OSM's border,
 from the same extract) are left out; cameras without a place are kept.
 
+### Where a camera is
+
+The place whose website led to a camera isn't where the camera is: a hotel's page on its resort's site has the resort's
+webcams in its menu. So (`places.py`):
+
+1. a Roundshot stands where its own settings say (`settings.json` next to its page, asked once a week), under its own
+   name; one linked by its backend id gets them when a page asked has the same `hash`. OpenStreetMap's name stays when
+   its place is within 500 m;
+2. another camera is at its source's place only when it looks like that place's own: from OpenStreetMap, a network's list or
+   `manual.csv`, yes; from SchweizMobil (a route's start), no; from a place's website, when the site is the place's (its
+   home page, or its name in the address) and so are the webcam's page and image;
+3. any other has no place, so it's in the results but not in the app. Building sites' cameras are left out altogether.
+
 ## Politeness
 
 `fetch.py`:
@@ -154,5 +167,5 @@ in `raw/meteoswiss.json`).
 ## Tests
 
 `just test` (no network: a local HTTP server and made-up answers), in `tests/`: `test_fetch.py`, `test_store.py`, `test_workers.py`, `test_sources.py`,
-`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_bundle.py`, `test_levels.py`,
+`test_schweizmobil.py`, `test_networks.py`, `test_viewers.py`, `test_classify.py`, `test_merge.py`, `test_places.py`, `test_bundle.py`, `test_levels.py`,
 `test_ui.py`.

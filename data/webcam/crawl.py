@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bundle  # noqa: E402
 import classify  # noqa: E402
 import merge  # noqa: E402
+import places  # noqa: E402
 import report  # noqa: E402
 import sources  # noqa: E402
 import workers  # noqa: E402
@@ -153,6 +154,7 @@ def crawl(args: argparse.Namespace, store: Store) -> None:
         return
 
     findings = visit_all(fetcher, links, store.images)
+    print(f"{places.locate(fetcher, findings):,} Roundshots placed by their own settings", flush=True)
     store.save_findings(findings)
     cams = merge.cameras(links, findings)
     if osm.PBF.exists():

@@ -125,3 +125,11 @@ picture that way (greyed where there is none, by the border). Each click or key 
 high as the window, another image whole. The first Escape closes the carousel only: the panel shows the last camera
 and the map is on it; the second closes the panel. **Go there** closes the carousel too, and the map flies up close to the camera shown,
 its panel open. No button covers another, also on a phone.
+
+### MP-13 A webcam is where it stands, not at the hotel that links to it (regression)
+**Needs:** the dock's Layers → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
+1. Open `#map=14/46.83491/8.29011&base=light&ov=webcams` (Hotel Gasthaus Nünalp).
+2. Open `#map=15/46.77424/8.27357&base=light&ov=webcams` (Melchsee-Frutt) and click the camera by the lake.
+
+**Expected:** no webcam at the hotel. The one by the lake is "Melchsee-Frutt - See", its panel showing the panorama
+of the lake.

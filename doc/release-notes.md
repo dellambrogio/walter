@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Webcams where they really are:** many webcams were shown at a hotel, hut or lift that only linked to them, some of them
+  kilometres away. They're now at their real place, with their own name, and those whose place isn't known are no longer on
+  the map.
+
 ## 0.8.7 (23 Dec 2026)
 
 - **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,

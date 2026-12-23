@@ -49,10 +49,19 @@ class Image(TypedDict):
     hotlink: Literal["ok", "refused", "unknown"]
 
 
+class Spot(TypedDict):
+    """Where a viewer says its camera stands, and what it calls it."""
+
+    name: str | None
+    lon: float
+    lat: float
+
+
 class Viewer(TypedDict):
     kind: str  # roundshot, panomax, feratel, foto-webcam, youtube, yellow
     id: str
     still: str | None  # how to get a still image by its id, when known
+    spot: NotRequired[Spot]  # roundshot: from its settings (places.py)
 
 
 class SourceRef(TypedDict):
