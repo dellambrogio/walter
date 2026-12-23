@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Route numbers from further out:** winding routes show their number on the map too, so zoomed out you can tell which route
+  is which (before, most had none until you zoomed in).
+
 ## 0.8.7 (23 Dec 2026)
 
 - **Webcam carousel:** an open webcam has a new **Carousel** button that shows it over the whole window. **North**, **East**,

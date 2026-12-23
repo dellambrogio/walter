@@ -151,7 +151,9 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
         'text-rotation-alignment': 'viewport',
         'text-pitch-alignment': 'viewport',
         'text-padding': 6,
-        'text-max-angle': 180, // upright boxes, not bent along the line: a winding (winter) trail keeps its number
+        // no limit: MapLibre adds up every bend within the box's length, so at zoom 10-11 a winding trail passes 180°
+        // and lost its number; the box is upright, not bent along the line, so the bends don't matter
+        'text-max-angle': 100000,
         'icon-text-fit': 'both',
         'icon-text-fit-padding': [2, 4, 2, 4],
         'icon-rotation-alignment': 'viewport',
