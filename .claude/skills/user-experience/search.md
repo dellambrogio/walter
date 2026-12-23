@@ -47,7 +47,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places).
 | **Fitness**, **Technique** | the grades: easy, medium, difficult |
 | **Distance from <station>** | straight line from the start station (Settings); only with one set |
 | **Transport**, **Whole day** | public transport each way, the day door to door; only when the travel times are known |
-| **Snow** | the snow depth on the hiking day; only with the Snow layer on |
+| **Snow** | the snow depth on the hiking day (today without one); only with the Snow layer on |
 | **Dry**, **Sunny**… | the weather on the hiking day; only with the Weather layer on |
 | **Above fog** | reaching above the sea of fog, or none, and not overcast; only with the Fog layer on |
 | **Favourites** | the hikes starred in their panel |
@@ -63,8 +63,10 @@ with one kind has no kind chip, nor the other kind's chips.
 
 - **Shown only while their layer is on** (Weather, Fog, Snow, Wind): a hidden chip keeps its value but doesn't filter
   and isn't counted.
-- **Greyed out, saying why**, while the layer can't answer: no hiking day picked ("Set a hiking day in the calendar
-  first"), its forecast loading, or no forecast for that day. It filters again once it can.
+- **Greyed out, saying why**, while the layer can't answer: its forecast loading, or no forecast for that day. It filters again
+  once it can.
+- **No hiking day picked**: Snow and Above fog go by today, as their layers on the map do; Dry and Sunny are greyed out ("Set a
+  hiking day in the calendar first").
 
 ## The results
 

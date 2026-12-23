@@ -125,7 +125,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const snowTip = {
     off: null,
     loading: 'Loading the snow model…',
-    none: filters.wxDay ? 'No snow model for the hiking day' : 'Set a hiking day in the calendar first',
+    none: filters.wxDay ? 'No snow model for the hiking day' : 'No snow model for today', // no day picked: today
     ready: null,
   }[snow]
   const active = activeCount > 0
@@ -228,7 +228,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   {c.id === 'travel' && <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />}
                   {c.id === 'day' && <RangeField label="Whole day, door to door" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />}
                   {c.id === 'snow' && (
-                    <RangeField label="Snow depth on the hiking day (MeteoSwiss model, the most at the ends and the middle)" bounds={BOUNDS.snow}
+                    <RangeField label={`Snow depth ${filters.wxDay ? 'on the hiking day' : 'today'} (MeteoSwiss model, the most at the ends and the middle)`} bounds={BOUNDS.snow}
                       value={filters.snow} onChange={(v) => set('snow', v)} format={cm} />
                   )}
                   {(c.id === 'fitness' || c.id === 'technique') && (
