@@ -45,8 +45,8 @@ forests stay faint (no neon yellow, no solid green), at every zoom.
 2. Switch to the **Winter hiking** activity; under **Snow trails** switch **Snowshoe** off, then on again.
 
 **Expected:** regional stages leave the map and the results, and the section's count drops by one (`Hiking
-Switzerland Mobility · 2`); Hiking's section has no Snowshoe or Winter. In
-Winter hiking, **Snowshoe** (violet) and **Winter** (violet, dashed) are both on at first, and unticking one takes
+Switzerland Mobility · 3`, of National, Regional, Local and Accessible); Hiking's section has no Snowshoe or Winter. In
+Winter hiking, **Snowshoe** (old rose) and **Winter hiking** (light pink, dashed) are both on at first, and unticking one takes
 its trails off the map and the results.
 
 ### DL-06 Hiking trails group
@@ -162,13 +162,15 @@ says what it is ("Hotel, 4 stars", "B&B", "Lido", "Bike rental, PubliBike", "Cas
 panel with its links and photos, as for the other places. Winter hiking's Accommodation has SAC huts, mountain huts,
 hotels and guest houses.
 
-### DL-19 Route numbers on the map
-1. In Hiking, zoom to 10 or closer anywhere with stages.
+### DL-19 Route numbers on the map (regression)
+1. In Hiking, zoom to 10, 11 and 12.5 anywhere with stages (e.g. Interlaken).
 2. In Winter hiking, zoom into the Jaunpass.
 
-**Expected:** each route's number in a box of its level's colour (blue national, orange regional, green
-local), white text, upright, every so often along its stages; they hide with their stages (levels and filters). Winter
-trails show SchweizMobil's number (e.g. 121, 770); cantonal ones none, and no empty box.
+**Expected:** each route's number in a box of its level's colour (Hiking's greens: darkest national, lightest local),
+white text (dark on local's light green and winter hiking's light pink), upright, every so often along its stages; they
+hide with their stages (levels and filters). At zoom 10 and 11 too, several national and regional routes in view show their
+number, winding ones included (not all: they give way to each other and to other symbols). Winter trails show SchweizMobil's number (e.g. 121,
+770); cantonal ones none, and no empty box. Not: a map full of routes at zoom 11 with no number, or only one.
 
 ### DL-20 Sections by category
 1. In Hiking, open **Layers** and read its sections top to bottom.
@@ -226,8 +228,9 @@ Tree types colours the forest by its mix: dark blue-green where it's conifers (t
 most of the Alps), bright green where it's broadleaves (Ticino's chestnuts, the Sihlwald's beeches), the shades
 between for the mix, credited © FOEN / WSL. Vegetation height colours what grows by its height: pale yellow
 for bushes of a metre or two, greens for trees, dark teal for the tallest (the Sihlwald's old beeches, 30 m and
-more), nothing on open ground above the tree line; credited © FOEN / WSL. All three lie under the trails, the labels, the relief's light and the
-mountains' shadows. Winter hiking's Terrain has all three.
+more), nothing on open ground above the tree line; credited © FOEN / WSL. All three lie under the trails, the labels, and the sun's
+shading and the mountains' shadows of the time picked (`sun-shade`, `sun-cast`). The Relief switch (Base map) is another
+thing: it stays at the bottom, under the half see-through base map (`overlay-relief`). Winter hiking's Terrain has all three.
 
 ### DL-23 Routes under the trees
 1. In Hiking, turn on **Vegetation height** and zoom to St. Moritz, zoom 13 (the stages round Lej da Staz and

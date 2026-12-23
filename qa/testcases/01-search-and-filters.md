@@ -127,10 +127,10 @@ all hikes are back.
 2. Turn on the Snow layer, pick a hiking day the model covers, open **Snow** and drag the range to 30 cm and more.
 3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
 
-**Expected:** with the layer off there's no **Snow** chip; on without a day it's greyed out ("Set a hiking day in
-the calendar first"). The range keeps the hikes whose snow depth (the most at their two trail ends and the
+**Expected:** with the layer off there's no **Snow** chip; on without a hiking day it works with today's
+snow, as the layer on the map does ("Snow depth today" over the range; with a day, "Snow depth on the hiking day"). The range keeps the hikes whose snow depth (the most at their two trail ends and the
 middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the chip reads "Snow ≥ 30 cm", the
-map and the list agree, `snow=30-150` is in the link. A day past the model greys it out, the layer off hides it; either
+map and the list agree, `snow=30-150` is in the link. A day past the model greys it out ("No snow model for the hiking day"), the layer off hides it; either
 way all hikes are back.
 
 ### SF-15 A layer's chips follow the layer

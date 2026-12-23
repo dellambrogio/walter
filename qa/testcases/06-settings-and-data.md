@@ -59,10 +59,12 @@ open (e.g. `#stage=1.02`).
 1. ☰ Walter → Data → User data → **Reset** (at its end), Cancel; then again, OK.
 
 **Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities,
-layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads at the plain address (no
-`#…` or `?…` left), the Welcome shows as on a first visit, and nothing is left: no start station, favourite, saved
-hike or own activity, Hiking with its default layers, and Data → User data → Stored data shows no `walter.…` key and empty
-IndexedDB stores. Settings has no Your data or Reset section.
+layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads without the old link (no
+`stage=…`; the address then shows the current view, as always), the Welcome shows as on a first visit, and nothing is
+left: no start station, favourite, saved hike or own activity, the season's activity (Winter hiking from December to
+February, else Hiking) with its default layers. Data → User data → Stored data shows only what a first visit writes:
+`walter.version`, `walter.onboarding` while the Welcome is due, and the weather downloaded again in `cache`; `my-hikes`
+and `photos` are empty. Settings has no Your data or Reset section.
 
 ### SD-10 About and Data
 1. **☰ Walter** (left of the search box) → **About**, then close it.

@@ -5,10 +5,13 @@
 1. Hover an orange webcam tile (a white video camera).
 2. Click it.
 3. Scroll the panorama sideways, then click **×** (Close webcam).
+4. With Weather on too, open `#map=9/47.572/7.687&base=winter&ov=weather,webcams` and hover the St. Chrischona webcam, where the weather
+   symbol covers part of it (regression); then a weather symbol with no icon under it.
 
 **Expected:** the tooltip has the name, height and latest panorama; the panel shows "MeteoSwiss weather camera,
 NNNN m · new panorama every 10 minutes", the 360° panorama (Loading… first), full size and MeteoSwiss links.
-If the image fails: "The image could not be loaded."
+If the image fails: "The image could not be loaded." 4: the webcam's tooltip with its picture, not the weather's (a click
+opens the webcam); the other symbol shows its weather.
 
 ### MP-02 Place
 **Needs:** Places → Viewpoints (or another kind) on.
@@ -75,7 +78,9 @@ A camera without a picture is a white tile with an orange camera and a ↗, and 
 panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Webcam, external" (white tile, ↗).
 
 ### MP-10 Moving vehicles on the selected route
-**Needs:** Settings → Map → **Animate map** on (off by default); a stage with a boat or cable car leg and a picked connection to it.
+**Needs:** Settings → Map → **Animate map** on (off by default); a start station (e.g. Bern) and a stage with a boat or cable
+car leg and a picked connection to it (e.g. Rigi Scheidegg-Weg, `#stage=831.00`). Without a station only the hiker moves. In 3D
+the vehicles are models: look at a screenshot, as the `trip-vehicles` layers are filled in 2D only (the dock's map view button).
 1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
 2. Tilt the map (or turn 3D on) and pan along the route.
 3. Switch Animate map off in Settings.

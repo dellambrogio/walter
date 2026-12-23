@@ -13,7 +13,7 @@ under fog); on a day without one, FG-02 and FG-04 have little to show.
 1. Open Weather in **Layers**, in Hiking; then in Winter hiking.
 2. In a custom activity made before Fog existed, open the Activities editor.
 
-**Expected:** in both, **Fog** (a peak over a sea of fog) is right after Weather. The older custom activity lists Fog
+**Expected:** in both, **Fog** (a peak over a sea of fog) comes after Weather, Sunlight and Clouds. The older custom activity lists Fog
 under **Not in this activity**, and can add it to a folder.
 
 ### FG-02 The fog in 2D
@@ -30,14 +30,15 @@ squares); the trails and hikes stay on top of it, sharp. The fog fades out at th
 at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
 ### FG-03 The day and the legend
-1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead, then one six days ahead.
+1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead, then one seven days ahead.
 2. Open the legend (the handle on the right edge).
 3. Turn Fog off.
 
 **Expected:** tomorrow shows tomorrow's fog (the legend's day and the top change); three days ahead too, blockier
-(~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 days with the fog's blue bar.
-Six days ahead the map has no fog; the legend stays closed, and opened its Fog section says "No forecast for <day> (until
-<the 5th day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend keeps only its Scale (and Wind's row, if Wind is on). ☰ Walter → Data lists MeteoSwiss for the fog.
+(~2 km), the legend's day and hour followed by "· ICON-CH2, ~2 km"; the calendar marks 5 or 6 days with the fog's blue bar
+(the forecast can end early on a 6th morning: that day shows its last hour, e.g. 07:00, whatever the hour picked).
+Seven days ahead the map has no fog; the legend stays closed, and opened its Fog section says "No forecast for <day> (until
+<the last marked day>)". Its foot shows "Fog: MeteoSwiss (ICON-CH1, run <time>; from <day> ICON-CH2, run <time>)". With Fog off the legend keeps only its Scale (and Wind's row, if Wind is on). ☰ Walter → Data lists MeteoSwiss for the fog.
 
 ### FG-04 The sea of fog in 3D
 1. With Fog on, today, switch to **3D**, Aerial base map; look at the Napf or the Rigi from the side, then from above.
@@ -74,16 +75,18 @@ squares anywhere, also when the map turns.
 ### FG-08 The legend clear of the mode bar
 Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
 Preview's bar covered it.
-1. Turn **Fog** and **Wind** on (the legend has both rows). Open a stage (e.g. `#stage=1.05`).
-2. Close it; **My Hikes** (its tab on the right edge) → **+ New hike**.
+1. In Cross-country skiing, turn **Fog** and **Wind** on and open the legend (it has both sections; Wind is only in this
+   activity). Then switch to Hiking, turn **Fog** on and open a stage (e.g. `#stage=1.05`).
+2. Close it; still in Hiking (Winter hiking, Walter's start in winter, has no New hike), **My Hikes** (its tab on the right edge) → **+ New hike**.
 3. On a computer and on a phone (a phone with the panel folded down).
 
-**Expected:** with the stage open the legend is gone (handle and drawer); in Edit's bar's drawing, with no panel
-open, the handle is on the right edge, halfway down, clear of the bar; its drawer opens over it and closes again.
+**Expected:** with the stage open the legend is gone (handle and drawer, with Layers' and My Hikes'); closed, the handle
+is back on the right edge, halfway down. While drawing, the New hike panel is open, so the legend is gone too: nothing
+covers Edit's bar, and the bar covers nothing.
 
 ### FG-09 The map legend
 1. Turn **Fog** on, in 2D; tap the **Legend** handle on the right edge; switch to 3D; then back to 2D.
-2. Turn **Wind** on as well.
+2. Turn **Wind** on as well (only in Cross-country skiing: switch to it first, and turn Fog on there).
 3. Close the legend (× or the handle); reload; turn Fog off and on again.
 4. With the legend closed, pick a hiking day past the forecast (in 3 days).
 5. Open a stage (on a phone, its card at the bottom), a ski trail or a webcam; close it.

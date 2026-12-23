@@ -52,10 +52,12 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-1. Open the panorama, then **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
+1. In Hiking, open a stage and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the stage, then
+   **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 
-**Expected:** New hike closes the panorama; while drawing and in Preview there's no Panorama anywhere (the mini dock
+**Expected:** with the panorama open the right edge's tabs (Layers, Legend, My Hikes) are hidden, as with any panel, and back once
+all is closed; while drawing and in Preview there's no Panorama anywhere (the mini dock
 gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 
 ### PA-07 The aerial photos alone

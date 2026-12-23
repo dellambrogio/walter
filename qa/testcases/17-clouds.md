@@ -12,7 +12,7 @@ the legend's "none").
 ### RS-01 The tile
 1. Open Weather in **Layers**, in Hiking, in Winter hiking, in Cycling and in Cross-country skiing.
 
-**Expected:** in each, **Clouds** (a cloud with rain, blue) is right after Weather.
+**Expected:** in each, **Clouds** (a cloud with rain, blue) comes after Weather and Sunlight.
 
 ### RS-02 Rain and snow clouds in 2D
 1. Turn **Clouds** on, the day set to one with rain or snow in the forecast (the legend's "up to … mm/h"); the whole of

@@ -6,8 +6,10 @@ Hiking and Winter hiking are built in; your own activities are copies of them, e
 ### MO-01 Activities list
 1. The activity switch (the dock's first icon) → **Edit activities…**.
 
-**Expected:** a dialog "Activities": **Built in** lists Hiking (· in use) and Winter hiking, each with **Copy**; **Your activities**
-says "None yet. Copy an activity to make your own…". Escape, × and a click outside close it.
+**Expected:** a dialog "Activities": **Built in** lists Hiking, Winter hiking, Cycling and Cross-country skiing, each with
+**Copy**, the one in use marked "· in use" (on a fresh profile Winter hiking from December to February, else Hiking); **Your activities**
+says "None yet. Copy an activity to make your own…". Escape, × and a click outside close it (a real mouse press:
+a scripted `.click()` on the backdrop does nothing).
 
 ### MO-02 Copy an activity
 1. In Activities, **Copy** Hiking.
@@ -91,7 +93,7 @@ its ↑ ↓ Move to… ✕ below it, big enough to tap; every move works with th
 3. Open the gallery and press Escape; press Escape again.
 4. Reload.
 
-**Expected:** the gallery opens under what it's for: 11 colours, a search box and about 90 icons in the chosen
+**Expected:** the gallery opens under what it's for: 12 colours, a search box and about 90 icons in the chosen
 colour (the one in use outlined). Picking an icon closes it; a new colour recolours the icon in use at once. The activity's icon and
 colour show in the list and in the switcher (the dock's first icon in the activity's colour). No folder has an icon to pick.
 The first Escape closes only the gallery, the second the dialog. All as left after the reload.
@@ -128,16 +130,15 @@ tip with the name and grading ("classic and skating, easy"). Their Layers: the s
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `activity=xcski` opens there;
 one with `activity=mtb` or `activity=skating` (from before the merge) opens Cycling, `activity=sledging` Cross-country skiing.
 
-### MO-17 A custom activity from before the categories (migration 0.2.0)
-**Needs:** a browser that ran 0.1.0 with a custom activity copied from Hiking: in DevTools, set `walter.version` to
-`0.1.0`, remove `walter.activities`, and give `walter.modes` (0.1.0's key) an activity with a `services` folder (weather,
-lifts, huts) and a folder of your own.
+### MO-17 A fresh start from before 0.8.0 (migration 0.8.0)
+**Needs:** a hike saved in My Hikes, a favourite, a start station and a custom activity; then in DevTools set
+`walter.version` to `0.7.14`.
 1. Reload.
+2. Close the Welcome and reload again.
 
-**Expected:** the activity keeps its name, icon and everything it had on, but its folders are the categories' (Weather
-& views, Getting there, Accommodation…, in the built-in order), its own folder and the Services folder gone (0.2.0);
-it is now under `walter.activities` and `walter.modes` is gone (0.6.0, then 0.8.0). `walter.version` and About say the current
-version; a second reload changes nothing.
+**Expected:** Walter starts as on a first visit: the Welcome shows, and the custom activity, the favourite, the start
+station and each activity's layers are gone (the defaults are back). The hike is still in My Hikes. `walter.version`
+and About say the current version. The second reload changes nothing, and the Welcome doesn't come back.
 
 ### MO-18 No hike filters where no hikes are listed (regression)
 1. Switch to Cycling; open the results (the lens at the end of the search box).
@@ -148,17 +149,10 @@ version; a second reload changes nothing.
 hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as left. The custom activity keeps the chips
 (they filter My Hikes). Not: Length, Time… chips over an empty list.
 
-### MO-19 Presets from before activities, the old ids, and old links (migration 0.8.0)
-**Needs:** a browser that ran 0.7.x with a custom preset in use: in DevTools, set `walter.version` to `0.7.14`, move
-`walter.activities` to `walter.presets` and `walter.activity` to `walter.preset` (the custom one's id), give the
-custom one some layers of its own (`walter.layers.<its id>`), and Hiking some under `walter.layers` (0.7's key for
-Hiking's: e.g. the aerial base map).
-1. Reload.
-2. Open a link with `preset=winter`, then one with `mode=winter`.
-3. Switch to Cycling and look at the address.
+### MO-19 Old links, from before activities
+1. Open a link with `preset=winter`, then one with `mode=winter`, then one with `activity=summer`.
+2. Switch to Cycling and look at the address.
 
-**Expected:** after the reload the custom activity is in use, with its name, icon, folders and layers; it is listed
-under **Your activities**; `walter.activity` and `walter.activities` hold them and `walter.preset` and
-`walter.presets` are gone; Hiking's layers are under `walter.layers.hiking` (switch to Hiking: the aerial map).
-Both old links open Winter hiking, and the address then says `activity=winter-hiking`; `activity=summer` opens Hiking
-(`activity=hiking`). The address now says `activity=cycling`, never `preset=`. The switch, the Activities dialog, Settings and the layers say activity, nowhere preset.
+**Expected:** the first two open Winter hiking, and the address then says `activity=winter-hiking`; the third opens
+Hiking (`activity=hiking`). After the switch the address says `activity=cycling`, never `preset=`. The switch, the
+Activities dialog, Settings and the layers say activity, nowhere preset.
