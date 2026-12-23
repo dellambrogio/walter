@@ -55,6 +55,10 @@ class Site(BaseHTTPRequestHandler):
                 status = 304
             else:
                 body = b"<html>Webcam</html>"
+        elif self.path == "/accents":  # an address in UTF-8, as it is
+            status, extra = 301, {"Location": "/aktivitäten".encode().decode("latin-1")}
+        elif self.path == "/aktivit%C3%A4ten":
+            body = b"<html>Webcam</html>"
         elif self.path == "/page":
             body = "<html>Webcam Gipfel – Säntis</html>".encode()
         elif self.path == "/cam.jpg":
@@ -164,6 +168,11 @@ def test_image_is_measured_not_kept(site: str, tmp_path: Path) -> None:
     OPEN[0].db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     cached = b"".join(p.read_bytes() for p in (tmp_path / "raw").rglob("*") if p.is_file())
     assert b"JFIF" not in cached and r["image"]["sha256"].encode() in cached
+
+
+def test_redirect_to_an_address_with_accents(site: str, tmp_path: Path) -> None:
+    r = fetcher(tmp_path).get(f"{site}/accents")
+    assert (r["status"], r["final_url"]) == (200, f"{site}/aktivitäten")
 
 
 def test_redirects_followed_and_limited(site: str, tmp_path: Path) -> None:

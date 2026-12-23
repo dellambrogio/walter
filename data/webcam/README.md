@@ -44,7 +44,8 @@ Rules in this order, the first that matches wins (`classify.py`):
 | `page-only` | a page about webcams where no image or viewer was found (often a JavaScript gallery) |
 
 A page's image: one whose URL or alt says webcam, cam or live, in an `<img>` (lazy-loaded ones too), else anywhere in
-its source (a gallery's script, a CSS background), else in one of its first 3 iframes. An image whose URL changes
+its source (a gallery's script, a CSS background), else in one of its first 3 iframes; 3 at most. One narrower than 200 px
+is passed over: a button, or a thumbnail of another page's camera. An image whose URL changes
 only in its query (`cam.jpg?t=…`) is kept without it when the site gives the same image that way.
 
 Renewed: its `Last-Modified`, else its EXIF date, else a date in its URL, is under 24 hours old; with none of

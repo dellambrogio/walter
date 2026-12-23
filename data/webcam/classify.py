@@ -26,7 +26,9 @@ from pages import WEBCAM_WORDS, parse, same_site  # noqa: E402
 
 FRESH = 24 * 3600.0  # an image older than this is stale
 WIDE = 640  # px: a page's big image from its own site counts as its webcam
-MAX_IMAGES = 3  # images tried per page
+SMALL = 200  # px: a page's image narrower than this is a button, or a thumbnail of another page's camera
+MAX_IMAGES = 3  # cameras taken from a page's images
+MAX_TRIED = 8  # images loaded to find them
 MAX_FRAMES = 3  # iframes looked into per page
 FOREIGN = "https://example.org/"  # the Referer of the hotlink check
 SWISS = ZoneInfo("Europe/Zurich")
@@ -285,19 +287,29 @@ def read(r: Response) -> Facts:
     return workers.run(facts, r["final_url"], r["text"] or "")
 
 
-def page_images(fetcher: Getter, page: Facts, big: bool = True) -> list[str]:
-    """Up to MAX_IMAGES of a page's images that look like its webcam: the URL or alt says webcam / cam / live;
-    failing those, one whose URL says so elsewhere in the page (a script, a CSS background); failing those too
-    (and if big), a big one (≥ WIDE px) from the page's own site."""
-    said = page["said"] or page["in_source"]
-    if said or not big:
-        return said[:MAX_IMAGES]
-    found: list[str] = []
-    for url in page["others"][:MAX_IMAGES]:
-        img = fetcher.get(url)
-        if img["image"] is not None and (img["image"]["width"] or 0) >= WIDE:
-            found.append(url)
-    return found
+def page_images(fetcher: Getter, page: Facts, big: bool = True) -> list[tuple[str, Response]]:
+    """Up to MAX_IMAGES of a page's images that look like its webcam, by URL, loaded: the URL or alt says
+    webcam / cam / live; when none of those is one (they don't load, or are SMALL), one whose URL says so
+    elsewhere in the page (a script, a CSS background); when no image says so at all (and if big), a big one
+    (≥ WIDE px) from the page's own site."""
+
+    def loaded(urls: list[str], tried: int, wide: int) -> list[tuple[str, Response]]:
+        found: list[tuple[str, Response]] = []
+        for url in urls[:tried]:
+            img = fetcher.get(url)
+            if img["image"] is None:
+                continue
+            width = img["image"]["width"]
+            if width is None and wide == WIDE or width is not None and width < wide:
+                continue
+            found.append((url, img))
+            if len(found) == MAX_IMAGES:
+                break
+        return found
+
+    if page["said"] or page["in_source"]:
+        return loaded(page["said"], MAX_TRIED, SMALL) or loaded(page["in_source"], MAX_TRIED, SMALL)
+    return loaded(page["others"], MAX_IMAGES, WIDE) if big else []
 
 
 def without_query(fetcher: Getter, img: Response) -> Response | None:
@@ -316,7 +328,7 @@ def without_query(fetcher: Getter, img: Response) -> Response | None:
 def shown_images(
     fetcher: Getter, url: str, page: Response, seen: Facts, big: bool, state: MutableMapping[str, Seen]
 ) -> list[Finding]:
-    """The cameras among a page's images: those that load."""
+    """The cameras among a page's images."""
     images = page_images(fetcher, seen, big)
     if not images:
         return []
@@ -324,10 +336,7 @@ def shown_images(
     again = read(fetcher.get(page["final_url"], max_age=WEEK, load=2))
     srcs = {*again["srcs"], *again["in_source"]}
     out = []
-    for src in images:
-        img = fetcher.get(src)
-        if img["image"] is None:
-            continue
+    for src, img in images:
         stable = src in srcs
         bare = None if stable else without_query(fetcher, img)
         out.append(image_finding(fetcher, url, page, bare or img, stable or bare is not None, state))

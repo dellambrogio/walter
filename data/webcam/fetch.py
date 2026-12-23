@@ -136,6 +136,17 @@ def sendable(url: str) -> str:
     return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, ""))
 
 
+def location_of(headers: dict[str, str]) -> str | None:
+    """Where a redirect leads. Python reads headers as Latin-1; an address with accents in it is UTF-8."""
+    value = headers.get("location")
+    if value is None or value.isascii():
+        return value
+    try:
+        return value.encode("latin-1").decode("utf-8")
+    except UnicodeError:  # it was Latin-1
+        return value
+
+
 def retry_after(headers: dict[str, str]) -> float:
     """Seconds to wait before asking a busy site again (its Retry-After in seconds; a date: RETRY_WAIT)."""
     value = headers.get("retry-after", "").strip()
@@ -341,7 +352,7 @@ class Fetcher:
             if r is None or time.time() - r["fetched"] > MAX_AGE:
                 r = self._raw(robots_url, None, True)
                 # a robots.txt behind a redirect (http → https, a www.): follow it once, on any host
-                location = r["headers"].get("location")
+                location = location_of(r["headers"])
                 if r["status"] in (301, 302, 303, 307, 308) and location:
                     r2 = self._raw(urllib.parse.urljoin(robots_url, location), None, True)
                     r2["url"] = robots_url
@@ -409,7 +420,7 @@ class Fetcher:
                 headers = {**kept["headers"], **r["headers"]}
                 r = {**kept, "headers": headers, "fetched": r["fetched"], "from_cache": False}
                 break
-            location = r["headers"].get("location")
+            location = location_of(r["headers"])
             if r["status"] not in (301, 302, 303, 307, 308) or not location:
                 break
             nxt = urllib.parse.urljoin(current, location)

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import workers  # noqa: E402
 from sources import manual, osm, sites  # noqa: E402
 
 
@@ -157,3 +158,17 @@ def test_osm_elements_are_kept_until_the_extract_changes(
     pbf.write_bytes(b"22")
     osm.links(pbf, keep)
     assert len(read) == 6
+
+
+def test_osm_is_read_in_the_processes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """GDAL lets no other thread run while it reads: in the crawler's own process, every request froze."""
+    handed: list[object] = []
+
+    def run(work: object, *args: object) -> list[osm.Element]:
+        handed.append(work)
+        return []
+
+    monkeypatch.setattr(workers, "run", run)
+    pbf = tmp_path / "x.osm.pbf"
+    pbf.write_bytes(b"1")
+    assert osm.links(pbf) == [] and handed == [osm.read] * len(osm.LAYERS)

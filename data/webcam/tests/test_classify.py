@@ -253,3 +253,27 @@ def test_a_logo_is_not_a_camera() -> None:
     assert not any("logo" in u for u in classify.facts(PAGE, html)["said"])
     without = classify.facts(PAGE, '<img src="/webcam/cam.php?id=1&amp;logo=0">')
     assert len(without["said"]) == 1 and without["said"][0].endswith("/webcam/cam.php?id=1&logo=0")
+
+
+def test_buttons_and_thumbnails_are_passed_over() -> None:
+    """They took the places of the page's camera, which only its source names."""
+    site = "https://berg.example.ch"
+    icons = [f"{site}/webcam/button{i}.png" for i in range(4)]
+    thumb, own = f"{site}/webcam/thumbnail/prague.jpg", f"{site}/webcam/preview/own.jpg"
+    html = "".join(f'<img src="{u}">' for u in [*icons, thumb]) + f"<script>show('{own}')</script>"
+    fresh = {"last-modified": http(NOW - HOUR)}
+    answers: dict[str, Response | list[Response]] = {
+        PAGE: answer(PAGE, text=html),
+        **{u: answer(u, headers=fresh, image=jpeg(width=24)) for u in icons},
+        thumb: answer(thumb, headers=fresh, image=jpeg(width=160)),
+        own: answer(own, headers=fresh, image=jpeg(width=800)),
+    }
+    (f,) = classify.visit(Fake(answers), PAGE)
+    assert f["verdict"] == "image" and f["image"] is not None and f["image"]["url"] == own
+    # after the buttons, one of the page's own images
+    answers[thumb] = answer(thumb, headers=fresh, image=jpeg(width=640))
+    (f,) = classify.visit(Fake(answers), PAGE)
+    assert f["image"] is not None and f["image"]["url"] == thumb
+    # nothing but buttons: no camera
+    answers[PAGE] = answer(PAGE, text=f'<img src="{icons[0]}">')
+    assert verdicts(Fake(answers), PAGE) == ["page-only"]
