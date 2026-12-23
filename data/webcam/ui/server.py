@@ -24,7 +24,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 HERE = Path(__file__).parent
-RAW = HERE.parents[1] / "data/webcam/raw"
+RAW = HERE.parent / "raw"
 PORT = 8095
 USABLE = ("image", "image-changing", "viewer")
 PAGE = 100  # rows of a table at a time
@@ -32,7 +32,7 @@ MAX_ROWS = 1000
 CSP = (
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
     "img-src http: https: data:; connect-src 'self'; "
-    # the viewers a link's details preview (index.html, live())
+    # the viewers a link's details preview (ui/index.html, live())
     "frame-src https://*.roundshot.com https://*.panomax.com https://webtv.feratel.com "
     "https://www.youtube-nocookie.com"
 )

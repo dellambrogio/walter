@@ -14,12 +14,11 @@ from urllib.parse import urlencode
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-sys.path.insert(0, str(Path(__file__).parents[3] / "tools"))
 from classify import finding  # noqa: E402
 from fetch import Response  # noqa: E402
 from model import Verdict  # noqa: E402
 from store import Store  # noqa: E402
-from webcams_ui import server  # noqa: E402
+from ui import server  # noqa: E402
 
 URL = "https://example.org/webcam"
 PAGE = "<script>alert(1)</script>"

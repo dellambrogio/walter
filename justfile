@@ -149,8 +149,8 @@ perf *args:
 
 # Lint the app and the data scripts
 lint: venv
-    .venv/bin/ruff check data tools config.py
-    .venv/bin/ruff format --check data tools config.py
+    .venv/bin/ruff check data config.py
+    .venv/bin/ruff format --check data config.py
     cd app && npx tsc -b && npm run lint
 
 # Type-check the data scripts with pyrefly
@@ -164,7 +164,7 @@ webcams *args: venv
 
 # The webcam crawl's database in the browser, read only, on http://127.0.0.1:8095/: just webcams-ui [--port 8096]
 webcams-ui *args: venv
-    .venv/bin/python tools/webcams_ui/server.py --open {{args}}
+    .venv/bin/python data/webcam/ui/server.py --open {{args}}
 
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
 load-schweizmobil: venv db-up

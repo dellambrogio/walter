@@ -150,7 +150,7 @@ data/ref/       downloaded open data   ├ git-ignored
 data/processed/ generated output       ┘
 doc/            release notes, data providers, cron setup
 testcases/      manual test cases (just qa)
-tools/          demo recording, performance, QA, the webcam crawl's viewer
+tools/          demo recording, performance, QA
 experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),
                 prototype/ (standalone Leaflet map)
 ```
