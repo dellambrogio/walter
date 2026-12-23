@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walter QA</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f3ef, #171716); --card: light-dark(#fff, #222120); --ink: light-dark(#161615, #eeede8);
+    --dim: light-dark(#66645f, #a5a39c); --line: light-dark(#e0ded7, #383633); --code: light-dark(#f7f6f2, #1b1a19); --link: light-dark(#1659b8, #82b1f5);
+    --pass: #1a9b6c; --fail: #d9302a; --error: #d86a1e; --changed: #c79a12; --new: #6f86a8; --skip: #96948d; --quota: #7c6f9f; --stopped: #96948d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+  header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header strong { font-size: 15px; } header a { color: var(--dim); padding: 4px 0; } header a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--ink); }
+  #offline { margin-left: auto; color: var(--fail); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 21px; margin: 4px 0 4px; } h2 { font-size: 16px; margin: 28px 0 8px; } h3 { font-size: 14px; margin: 16px 0 6px; }
+  .dim { color: var(--dim); } .right { text-align: right; } .nowrap { white-space: nowrap; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .bar { display: flex; gap: 2px; height: 12px; margin: 10px 0; border-radius: 4px; overflow: hidden; background: var(--line); } .bar i { min-width: 3px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; } .key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  .tag { display: inline-block; min-width: 58px; padding: 1px 6px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+  .chip { display: inline-block; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--dim); }
+  .scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+  th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); } th { font-size: 12px; color: var(--dim); font-weight: 600; } th.right, td.right { text-align: right; }
+  .past { display: inline-flex; gap: 2px; vertical-align: middle; } .past i { width: 7px; height: 14px; border-radius: 2px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } input, select, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; } input { flex: 1 1 220px; } button { cursor: pointer; }
+  pre { margin: 6px 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code); border-radius: 7px; font: 12.5px/1.5 ui-monospace, monospace; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; } summary { padding: 8px 12px; cursor: pointer; } details > div { padding: 0 12px 10px; }
+  .images { display: flex; flex-wrap: wrap; gap: 10px; } .images img { height: 220px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<header><strong>Walter QA</strong><a href="#overview">Overview</a><a href="#cases">Cases</a><a href="#runs">Runs</a><span id="offline" role="status"></span></header>
+<main id="main"></main>
+<script>
+const $ = (id) => document.getElementById(id)
+// Everything shown is text (the agents' accounts too), never HTML
+function h(tag, props, ...children) {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(props ?? {})) if (v != null && v !== false) k.startsWith('on') ? (e[k] = v) : k === 'colour' ? (e.style.background = `var(--${v})`) : e.setAttribute(k, v)
+  e.append(...children.flat(9).filter((c) => c != null && c !== false))
+  return e
+}
+const STATES = { fail: 'Failing', error: 'No verdict', changed: 'Case edited since', new: 'Never run', skip: 'Skipped', pass: 'Passing' }
+const TARGETS = ['desktop', 'mobile']
+const VERDICTS = ['PASS', 'FAIL', 'ERROR', 'SKIP', 'QUOTA', 'STOPPED']
+
+const span = (s) => (s == null ? '' : s < 120 ? `${Math.round(s)} s` : s < 7200 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
+const when = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const tokens = (n) => (!n ? '' : n < 1e6 ? `${Math.round(n / 1000)}k` : `${(n / 1e6).toFixed(1)}M`)
+function ago(at) {
+  const m = Math.round((Date.now() - Date.parse(at)) / 60000)
+  return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`
+}
+const tag = (v) => h('span', { class: 'tag', colour: v.toLowerCase() }, v.toUpperCase())
+const caseLink = (id, ...text) => h('a', { href: `#case/${id}` }, ...(text.length ? text : [id]))
+const past = (runs) => h('span', { class: 'past', role: 'img', 'aria-label': `last runs, oldest first: ${runs.map((r) => r.verdict).join(', ') || 'none'}` }, runs.slice(-12).map((r) => h('i', { colour: r.verdict.toLowerCase(), title: `${r.verdict} ${when(r.at)}` })))
+/** counts: [[css name, label, n, href]] → a bar and its key */
+function bar(counts) {
+  const some = counts.filter(([, , n]) => n)
+  return [
+    h('div', { class: 'bar' }, some.map(([c, label, n]) => { const i = h('i', { colour: c, title: `${n} ${label}` }); i.style.flex = n; return i })),
+    h('div', { class: 'key' }, some.map(([c, label, n, href]) => h(href ? 'a' : 'span', { href }, h('i', { colour: c }), `${n} ${label}`))),
+  ]
+}
+const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, heads.map((x) => (Array.isArray(x) ? h('th', { class: 'right' }, x[0]) : h('th', null, x))))), h('tbody', null, rows)))
+const runTally = (t) => VERDICTS.filter((v) => t[v]).map((v) => [v.toLowerCase(), { PASS: 'pass', FAIL: 'fail', ERROR: 'no verdict', SKIP: 'skipped', QUOTA: 'out of quota', STOPPED: 'stopped' }[v], t[v]])
+const casesHash = (f) => `#cases?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`
+const rowsOf = (cases) => cases.flatMap((c) => Object.entries(c.targets).map(([target, s]) => ({ c, target, s })))
+
+function liveRuns(runs) {
+  return runs.filter((r) => r.state === 'running').map((r) => {
+    const done = Object.values(r.tally).reduce((a, b) => a + b, 0)
+    return h('div', { class: 'card' }, h('strong', null, h('a', { href: `#run/${r.id}` }, 'A run is going on')), ` · ${done} of ${done + r.waiting + r.running.length} cases done · ${r.agent} · started ${ago(r.at)}`, bar([...runTally(r.tally), ['line', 'to do', r.waiting + r.running.length]]),
+      r.running.length > 0 && h('div', { class: 'dim' }, 'Now: ', r.running.map((x) => `${x.id} [${x.target}]`).join(', ')))
+  })
+}
+
+function overview({ cases, runs }) {
+  const rows = rowsOf(cases)
+  const failing = rows.filter((r) => r.s.state === 'fail').sort((a, b) => b.s.since.localeCompare(a.s.since))
+  const broke = failing.filter((r) => r.s.passedBefore)
+  const never = failing.filter((r) => !r.s.passedBefore)
+  const flaky = rows.filter((r) => r.s.flaky)
+  const list = (title, about, list) => list.length > 0 && [
+    h('h2', null, `${title} (${list.length})`), h('p', { class: 'dim' }, about),
+    table(['Case', 'Target', 'What differed', 'Since', 'Last runs'], list.map(({ c, target, s }) => h('tr', null, h('td', null, caseLink(c.id, h('strong', null, c.id), ` ${c.title}`), s.edited && h('div', null, h('span', { class: 'chip' }, 'case edited since'))), h('td', null, target), h('td', null, s.note ?? ''), h('td', { class: 'nowrap', title: when(s.since ?? s.at) }, ago(s.since ?? s.at)), h('td', null, past(s.past)))))]
+  const areas = [...new Set(cases.map((c) => c.area))]
+  return [
+    h('h1', null, 'Where the app stands'),
+    h('p', { class: 'dim' }, runs[0] ? ['Last run ', h('a', { href: `#run/${runs[0].id}` }, ago(runs[0].at)), `. Each case counts by its last run on each target.`] : 'No runs yet: just qa desktop SF-01'),
+    liveRuns(runs),
+    h('div', { class: 'two', style: 'margin-top:14px' }, TARGETS.map((t) => {
+      const mine = rows.filter((r) => r.target === t)
+      return h('div', { class: 'card' }, h('strong', null, t === 'desktop' ? 'Desktop' : 'Mobile'), h('span', { class: 'dim' }, ` · ${mine.length} cases`), bar(Object.keys(STATES).map((s) => [s, STATES[s].toLowerCase(), mine.filter((r) => r.s.state === s).length, casesHash({ state: s, target: t })])))
+    })),
+    list('Broke', 'Passed before, fails now.', broke),
+    list('Failing, never passed', 'The app, or the case’s own text, may be wrong.', never),
+    list('Unsteady', 'Went back and forth between pass and fail with the same text.', flaky),
+    h('h2', null, 'By area'),
+    table(['Area', ...TARGETS.flatMap((t) => [[`${t}: failing`], ['passing'], ['not known']])], areas.map((a) => h('tr', null, h('td', null, h('a', { href: casesHash({ area: a }) }, a)), TARGETS.map((t) => {
+      const mine = rows.filter((r) => r.c.area === a && r.target === t)
+      const n = (...s) => mine.filter((r) => s.includes(r.s.state)).length
+      const cell = (x, c) => { const e = h('td', { class: 'right' }, mine.length ? String(x) : '–'); if (x && c) { e.style.color = `var(--${c})`; e.style.fontWeight = 700 } else if (!x) e.className += ' dim'; return e }
+      return [cell(n('fail'), 'fail'), cell(n('pass')), cell(n('new', 'changed', 'skip', 'error'))]
+    })))),
+    h('p', { class: 'dim' }, 'Not known: never run, edited since its last run, skipped, or the agent gave no verdict.'),
+  ]
+}
+
+function casesPage({ cases }, params) {
+  const f = Object.fromEntries(params)
+  const set = (k, v) => { history.replaceState(null, '', casesHash({ ...f, [k]: v })); render() }
+  const pick = (k, label, options) => h('select', { 'aria-label': label, onchange: (e) => set(k, e.target.value) }, h('option', { value: '' }, label), options.map(([v, text]) => h('option', { value: v, selected: f[k] === v ? '' : null }, text)))
+  const words = (f.q ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+  const rows = rowsOf(cases).filter(({ c, target, s }) => (!f.state || s.state === f.state) && (!f.target || target === f.target) && (!f.area || c.area === f.area) && words.every((w) => `${c.id} ${c.title} ${s.note ?? ''}`.toLowerCase().includes(w)))
+  return [
+    h('h1', null, 'Cases'),
+    h('div', { class: 'filters' }, h('input', { id: 'q', type: 'search', placeholder: 'An id, words of a title or of what differed', 'aria-label': 'Search cases', value: f.q ?? '', oninput: (e) => set('q', e.target.value) }),
+      pick('state', 'Any state', Object.entries(STATES)), pick('target', 'Both targets', TARGETS.map((t) => [t, t])), pick('area', 'Every area', [...new Set(cases.map((c) => c.area))].map((a) => [a, a]))),
+    h('p', { class: 'dim' }, `${rows.length} shown`),
+    table(['Case', 'Target', 'State', 'Last run', 'Last runs', 'Note'], rows.map(({ c, target, s }) => h('tr', null, h('td', null, caseLink(c.id, h('strong', null, c.id), ` ${c.title}`)), h('td', null, target), h('td', { class: 'nowrap' }, h('span', { class: 'tag', colour: s.state }, STATES[s.state])), h('td', { class: 'nowrap' }, s.at ? ago(s.at) : ''), h('td', null, past(s.past)), h('td', { class: 'dim' }, s.note ?? '')))),
+  ]
+}
+
+function runsPage({ runs }) {
+  return [h('h1', null, 'Runs'), liveRuns(runs), h('p', { class: 'dim' }, `${runs.length} runs, newest first`),
+    table(['Started', 'Target', 'What', 'By', 'Result', ['Not run'], ['Took'], ['Tokens']], runs.map((r) => h('tr', null, h('td', { class: 'nowrap' }, h('a', { href: `#run/${r.id}` }, when(r.at))), h('td', null, r.target), h('td', null, r.name || (!r.agent ? r.title : r.agent.startsWith('by hand') ? 'by hand' : 'by priority')), h('td', null, r.agent || 'by hand'),
+      h('td', null, r.state !== 'done' && h('span', { class: 'chip' }, r.state), ' ', h('span', { class: 'key' }, runTally(r.tally).map(([c, label, n]) => h('span', null, h('i', { colour: c }), `${n} ${label}`)))), h('td', { class: 'right' }, r.waiting ? String(r.waiting) : ''), h('td', { class: 'right nowrap' }, span(r.seconds)), h('td', { class: 'right' }, tokens(r.tokens)))))]
+}
+
+const account = (r, open, label) => h('details', { open: open ? '' : null, 'data-key': `${r.run ?? ''} ${r.id ?? ''} ${r.target ?? ''} ${r.at ?? ''}` }, h('summary', null, tag(r.verdict), ' ', label, r.note ? ` · ${r.note}` : '', r.seconds > 0 && h('span', { class: 'dim' }, ` · ${span(r.seconds)}${r.tokens ? ` · ${tokens(r.tokens)} tokens` : ''}`)), h('div', null, h('pre', null, r.text || 'No account of this run was kept.')))
+
+function runPage(run) {
+  const n = {}
+  for (const r of run.results) n[r.verdict] = (n[r.verdict] ?? 0) + 1
+  const bad = ['FAIL', 'ERROR', 'QUOTA', 'STOPPED', 'SKIP', 'PASS']
+  const results = [...run.results].sort((a, b) => bad.indexOf(a.verdict) - bad.indexOf(b.verdict))
+  return [
+    h('h1', null, `Run of ${when(run.at)}`),
+    h('p', { class: 'dim' }, [run.target, run.agent, run.name && `“${run.name}”`, run.state !== 'done' && run.state, run.stopped && `stopped: ${run.stopped}`, `.test-runs/${run.id}/`].filter(Boolean).join(' · ')),
+    run.results.length > 0 && h('div', { class: 'card' }, bar([...runTally(n), ['line', run.state === 'running' ? 'to do' : 'not run', run.waiting.length + run.running.length]])),
+    run.running.length > 0 && [h('h2', null, run.state === 'running' ? 'Now' : 'Cut short'), run.running.map((r) => h('div', null, caseLink(r.id), ` ${r.title} [${r.target}] · since ${when(r.since)}`))],
+    results.length > 0 && [h('h2', null, 'Results'), results.map((r) => account({ ...r, run: run.id }, r.verdict === 'FAIL' && results.length < 6, [caseLink(r.id, h('strong', null, r.id)), ` ${r.title} [${r.target}]`]))],
+    run.report && h('pre', null, run.report),
+    run.images.length > 0 && [h('h2', null, 'Pictures'), h('div', { class: 'images' }, run.images.map((name) => { const src = `/image?${new URLSearchParams({ id: run.id, name })}`; return h('a', { href: src, target: '_blank' }, h('img', { src, alt: name, title: name, loading: 'lazy' })) }))],
+    run.waiting.length > 0 && [h('h2', null, `${run.state === 'running' ? 'Waiting' : 'Not run'} (${run.waiting.length})`), h('p', null, run.waiting.map((r) => [caseLink(r.id), ` ${r.target}  `]))],
+  ]
+}
+
+function casePage(c) {
+  return [
+    h('h1', null, `${c.id} ${c.title}`), h('p', { class: 'dim' }, h('a', { href: casesHash({ area: c.area }) }, c.area), ` · qa/testcases/${c.file}`),
+    c.intro && h('details', null, h('summary', null, 'About this area'), h('div', null, h('pre', null, c.intro))), h('pre', null, c.body),
+    Object.entries(c.targets).map(([t, s]) => [
+      h('h2', null, t === 'desktop' ? 'Desktop ' : 'Mobile ', h('span', { class: 'tag', colour: s.state }, STATES[s.state])),
+      h('p', null, h('code', null, `just qa ${t} ${c.id}`), ' ', h('button', { onclick: async (e) => { const b = e.currentTarget; await navigator.clipboard.writeText(`just qa ${t} ${c.id}`); b.textContent = 'Copied' } }, 'Copy')),
+      s.runs.map((r, i) => account({ ...r, target: t }, i === 0 && s.state === 'fail', [r.run ? h('a', { href: `#run/${r.run}` }, when(r.at)) : when(r.at), r.agent && ` · ${r.agent}`, r.edited && h('span', { class: 'chip', style: 'margin-left:6px' }, 'an earlier text of the case')])),
+      !s.runs.length && h('p', { class: 'dim' }, 'Never run.'),
+    ]),
+  ]
+}
+
+let shown = '' // the address and data on screen: drawn again only when either changes
+let data = {} // by API path, for the filters
+let turn = 0
+async function render() {
+  const mine = ++turn
+  const hash = location.hash.slice(1) || 'overview'
+  const [path, query = ''] = hash.split('?')
+  const [page, id = ''] = path.split('/')
+  const api = page === 'case' || page === 'run' ? `/api/${page}?id=${encodeURIComponent(id)}` : '/api/overview'
+  const draw = (text) => {
+    if (shown === hash + text) return
+    const same = shown.startsWith(hash)
+    const focus = document.activeElement?.id === 'q' ? $('q').selectionStart : null
+    const open = same && new Map([...document.querySelectorAll('details[data-key]')].map((d) => [d.dataset.key, d.open]))
+    const y = scrollY
+    const value = JSON.parse(text)
+    const view = { overview, cases: casesPage, runs: runsPage, run: runPage, case: casePage }[page] ?? overview
+    $('main').replaceChildren(...[view(value, new URLSearchParams(query))].flat(9).filter(Boolean))
+    if (open) for (const d of document.querySelectorAll('details[data-key]')) if (open.has(d.dataset.key)) d.open = open.get(d.dataset.key)
+    if (focus != null && $('q')) { $('q').focus(); $('q').setSelectionRange(focus, focus) }
+    scrollTo(0, same || focus != null ? y : 0)
+    shown = hash + text
+    document.title = `${page === 'case' ? id : page === 'run' ? 'Run' : page[0].toUpperCase() + page.slice(1)} · Walter QA`
+    for (const a of document.querySelectorAll('header a')) a.toggleAttribute('aria-current', a.hash === `#${{ case: 'cases', run: 'runs' }[page] ?? page}`)
+  }
+  if (data[api]) draw(data[api])
+  try {
+    const res = await fetch(api)
+    if (mine !== turn) return
+    $('offline').textContent = ''
+    if (!res.ok) { shown = ''; return $('main').replaceChildren(h('p', null, res.status === 404 ? `There is no ${page} “${id}”.` : `The server failed: ${await res.text()}`)) }
+    data[api] = await res.text()
+    if (mine === turn) draw(data[api])
+  } catch (e) {
+    if (e instanceof TypeError) $('offline').textContent = 'The server has stopped: just qa-ui'
+    else throw e
+  }
+}
+addEventListener('hashchange', render)
+setInterval(() => document.hidden || render(), 4000) // a run going on shows as it goes
+render()
+</script>
+</body>
+</html>

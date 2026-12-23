@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The demo from record.mjs's frames: walter.mp4 (1280×800, 15 fps) and walter.gif (720 px, 6 fps), both played
 # 1.5× faster than recorded, written to assets/.
-#   tools/demo/encode.sh <work folder>
+#   assets/runner/encode.sh <work folder>
 set -euo pipefail
 work="${1:?usage: encode.sh <work folder>}"
 here="$(cd "$(dirname "$0")/../../assets" && pwd)"

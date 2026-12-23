@@ -1,7 +1,7 @@
 // Records the README demo (assets/walter.mp4, assets/walter.gif) from the live site, in a fresh headless Chrome (no personal
 // data): search, a stage in 3D, the trail closures, drawing and saving a hike. Writes the frames and their
 // times into a work folder; encode.sh then makes the video and the GIF.
-//   node tools/demo/record.mjs /tmp/walter-demo && tools/demo/encode.sh /tmp/walter-demo
+//   node assets/runner/record.mjs /tmp/walter-demo && assets/runner/encode.sh /tmp/walter-demo
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { launch, sleep } from './cdp.mjs'

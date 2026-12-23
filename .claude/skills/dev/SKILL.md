@@ -45,7 +45,7 @@ app/ ─────────────── push to main ─────�
   commit goes live with it: a push, a run by hand, or the **hourly forecast refresh** (within about 3 hours, when
   MeteoSwiss has a newer run; below). "No deploy" means "not now", not "never": a change that must not go live
   stays off `main` (a branch).
-- A commit that only touches what the site doesn't show (`.claude/`, `testcases/`, `doc/`, `data/` scripts) gets
+- A commit that only touches what the site doesn't show (`.claude/`, `qa/`, `doc/`, `data/` scripts) gets
   `[skip ci]` too: a deploy would change nothing.
 
 ## Two deployments: the data and the app

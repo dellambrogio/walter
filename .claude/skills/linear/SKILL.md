@@ -82,4 +82,4 @@ in its project: `C.4` and `WAL-4` are different issues.
   `doc/release-notes.md`, in words for the people using Walter (nothing there if they'd see no difference).
 - **Not wanted any more**: `Canceled`, only when the user says so. Issues aren't deleted.
 
-QA's bugs stay in `.tmp/BUGS.md` (the `qa` skill); one becomes an issue only when the user asks.
+QA's bugs stay in `qa/BUGS.md` (the `qa` skill); one becomes an issue only when the user asks.

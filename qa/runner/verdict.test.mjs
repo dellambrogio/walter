@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { isQuotaError, parseAgentOutput, quotaNote } from './verdict.mjs'
+import { isQuotaError, parseAgentOutput, parseUsage, quotaNote } from './verdict.mjs'
 
 describe('LLM quota detection', () => {
   it('detects agy Individual quota reached on stderr even with empty JSON stdout', () => {
@@ -72,5 +72,16 @@ describe('LLM quota detection', () => {
   it('preserves STOPPED at the time limit', () => {
     const res = parseAgentOutput({ out: '', err: '', code: null, stopped: true })
     assert.equal(res.verdict, 'STOPPED')
+  })
+})
+
+describe('what an agent used', () => {
+  it('adds up what it read, the cache included, and wrote', () => {
+    const usage = { input_tokens: 10, cache_creation_input_tokens: 200, cache_read_input_tokens: 3000, output_tokens: 40 }
+    const r = parseAgentOutput({ out: JSON.stringify({ result: 'PASS', usage, total_cost_usd: 0.05 }) })
+    assert.deepEqual([r.verdict, r.tokens, r.cached, r.cost], ['PASS', 3250, 3000, 0.05])
+  })
+  it('says nothing when the agent does not', () => {
+    for (const out of ['', 'PASS', '{}', '{"usage":{}}']) assert.deepEqual(parseUsage(out), {})
   })
 })

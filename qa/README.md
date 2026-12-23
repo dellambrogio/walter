@@ -1,27 +1,37 @@
-# Walter: manual test cases
+# Walter: QA
+
+- `testcases/`: the test cases, one file per area (below).
+- `runner/`: `run.mjs` runs them with AI agents (`just qa`, `just qa-status`); `store.mjs` reads and writes the
+  results (SQLite, `node:sqlite`), `verdict.mjs` reads an agent's answer; their tests run with `just test`.
+- `ui/`: the results in the browser (`just qa-ui`, below).
+
+The results themselves are in `.test-runs/` at the repo root (gitignored): the database `qa.db`, and a folder per run.
+The bugs found are in `BUGS.md` here, gitignored too: it's private, as the repository is public.
+
+## The test cases
 
 Hand-run checks of the app in a browser, one file per area. The unit tests (`just test`) cover the filters,
 deep links and data providers; these cover what only shows in the page.
 
 | File | Area |
 |---|---|
-| [01-search-and-filters.md](01-search-and-filters.md) | Search box, filter chips, results list, sort, Map area only |
-| [02-stage-panel.md](02-stage-panel.md) | A stage's panel: stats, profile, weather, connections, plan, its photos on the map, share |
-| [03-dock-and-layers.md](03-dock-and-layers.md) | The dock (activity, hiking day, Time, Weather, Layers, Map view: at most 6), the ☰ Walter menu, Edit activities, and the Layers drawer: base map, hikes, trails, My Hikes, weather, getting there, places, accommodation |
-| [04-map-panels.md](04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
-| [05-my-hikes.md](05-my-hikes.md) | Drawing, saving, opening, editing, sharing, exporting and deleting My Hikes |
-| [06-settings-and-data.md](06-settings-and-data.md) | Settings: start station, lunch break; About; Data: My Hikes import/export, Reset; the first visit's Welcome |
-| [07-links-and-navigation.md](07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
-| [08-phone.md](08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
-| [09-activities.md](09-activities.md) | Activities: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
-| [11-fog.md](11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and the map legend |
-| [12-favourites.md](12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |
-| [13-winter-trails.md](13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
-| [14-xc-skiing.md](14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
-| [15-modes.md](15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
-| [16-panorama.md](16-panorama.md) | Panorama (from a route's mini dock): a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
-| [17-clouds.md](17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
-| [18-sunlight.md](18-sunlight.md) | Sunlight: the sunshine on the map where the forecast has sun (between the clouds, above the fog), its hour, the sun's height and the legend |
+| [01-search-and-filters.md](testcases/01-search-and-filters.md) | Search box, filter chips, results list, sort, Map area only |
+| [02-stage-panel.md](testcases/02-stage-panel.md) | A stage's panel: stats, profile, weather, connections, plan, its photos on the map, share |
+| [03-dock-and-layers.md](testcases/03-dock-and-layers.md) | The dock (activity, hiking day, Time, Weather, Layers, Map view: at most 6), the ☰ Walter menu, Edit activities, and the Layers drawer: base map, hikes, trails, My Hikes, weather, getting there, places, accommodation |
+| [04-map-panels.md](testcases/04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
+| [05-my-hikes.md](testcases/05-my-hikes.md) | Drawing, saving, opening, editing, sharing, exporting and deleting My Hikes |
+| [06-settings-and-data.md](testcases/06-settings-and-data.md) | Settings: start station, lunch break; About; Data: My Hikes import/export, Reset; the first visit's Welcome |
+| [07-links-and-navigation.md](testcases/07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
+| [08-phone.md](testcases/08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
+| [09-activities.md](testcases/09-activities.md) | Activities: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
+| [11-fog.md](testcases/11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and the map legend |
+| [12-favourites.md](testcases/12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |
+| [13-winter-trails.md](testcases/13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
+| [14-xc-skiing.md](testcases/14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
+| [15-modes.md](testcases/15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
+| [16-panorama.md](testcases/16-panorama.md) | Panorama (from a route's mini dock): a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
+| [17-clouds.md](testcases/17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
+| [18-sunlight.md](testcases/18-sunlight.md) | Sunlight: the sunshine on the map where the forecast has sun (between the clouds, above the fog), its hour, the sun's height and the legend |
 
 ## Setup
 
@@ -36,6 +46,7 @@ deep links and data providers; these cover what only shows in the page.
 ```
 just qa [desktop|mobile|all] [name] [--for 30m] [--html]
 just qa-status [desktop|mobile|all] [name]
+just qa-ui [--port 8098]
 ```
 
 For example:
@@ -80,11 +91,16 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
 - **--for** (`30m`, `1h`, `1h30m`, `45`: minutes): a time budget. A case starts only if it fits in the time left,
   judging by its last run (4 min if it has none); at the limit the agents still running are stopped, and their
   cases count as not run.
-- **History**: every result goes to `.test-runs/history.json` (gitignored) as soon as it's in, per case and
-  target (the last 20 runs, with the case text's hash so an edited case counts as new). If an agent hits the
-  LLM's quota or rate limit, its verdict is `QUOTA` (not `FAIL` or `ERROR`), no new cases start, and it is not
-  recorded in the history. `just qa-status` prints it: regressions, new, OK, skipped.
-- **Bugs**: a `FAIL` also goes into the private bug list, `.tmp/BUGS.md` (gitignored), as soon as it's in: one line
+- **Results**: each goes to the SQLite database `.test-runs/qa.db` (gitignored) as soon as it's in, with the agent's
+  account and the hash of the case's text, so an edited case counts as new; the last 20 say where a case stands. If
+  an agent hits the LLM's quota or rate limit, its verdict is `QUOTA` (not `FAIL` or `ERROR`), no new cases start,
+  and it doesn't count for the case. `just qa-status` prints it: regressions, new, OK, skipped.
+- **The database**: `runs` (one row per run), `results` (one per case run: `run_id`, `case_id`, `target`, `verdict`,
+  `note`, `seconds`, `at`, `account`, `hash`: null when it's only a report's, by hand, and doesn't count) and `queue`
+  (what a run still has to do). It was made from `history.json` (no longer written) and the reports of before; a
+  folder with a `report.md` put in `.test-runs/` by hand is read into it too. For example:
+  `sqlite3 .test-runs/qa.db "SELECT case_id, target, count(*) FROM results WHERE verdict = 'FAIL' GROUP BY 1, 2 ORDER BY 3 DESC"`.
+- **Bugs**: a `FAIL` also goes into the private bug list, `qa/BUGS.md` (gitignored), as soon as it's in: one line
   per case and target (`- QA DL-15 [desktop] …`, the day, the run's report and what differed), which replaces that
   case's line from an earlier run. Delete the line once the bug is fixed.
 - **Reports**: each run gets a folder, `.test-runs/<time>-<target>/` (gitignored), with `report.md` (a table of
@@ -93,7 +109,18 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
   (the default is the dev server; QA never runs against the live site).
 
-### The HTML report
+### The results in the browser
+
+`just qa-ui` opens http://127.0.0.1:8097/ (this machine only, read only; it refreshes itself):
+
+- **Overview**: how many cases pass, fail or aren't known on each target; what **broke** (passed before, fails now)
+  and since when, what never passed, what goes back and forth; the count by area; a run going on, as it goes.
+- **Cases**: every case and target, by state, target, area or words, with its last runs. A case opens to its text,
+  the command that runs it, and each run's verdict with the agent's account.
+- **Runs**: every run, the older ones and those by hand included (read from their folder's `report.md`),
+  with its results, pictures and what didn't run. A run stopped halfway shows as `interrupted`, with what it did.
+
+### A run's HTML report
 
 Every run writes it, `.test-runs/<time>-<target>/report.html`, next to `report.md`; its folder is printed at the
 end. Add `--html` at the end of any `just qa` command to open it in the browser (`xdg-open`) when the run is over.
@@ -105,8 +132,6 @@ It shows:
   case as written here and the agent's account of the run; failures and errors are open from the start.
 
 The page comes from a run: `QA_DRY=1` with `--html` only says that one would open.
-
-The runner is `tools/qa/run.mjs`.
 
 ## Format
 

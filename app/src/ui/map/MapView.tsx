@@ -217,7 +217,7 @@ export function MapView(props: Props) {
     // The first view in the indicator too, base map and relief, until the map has drawn it all once (later tiles,
     // panning and zooming, aren't counted; another base map and 3D are, below)
     trackUntilLoaded(map, 'Map')
-    if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (tools/qa, testcases/README.md)
+    if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (qa/runner, qa/README.md)
 
     map.on('load', async () => {
       const style = map.getStyle()

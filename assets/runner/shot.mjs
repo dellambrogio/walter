@@ -1,6 +1,6 @@
 // The README's 3D screenshot (assets/screenshot-3d.jpg): Via Alpina stage 11 from the north, towards the Eiger, Mönch
 // and Jungfrau, from the live site in a fresh headless Chrome.
-//   node tools/demo/shot.mjs
+//   node assets/runner/shot.mjs
 import { writeFileSync } from 'node:fs'
 import { launch, sleep } from './cdp.mjs'
 const b = await launch({ width: 1600, height: 1000, scheme: 'dark' }) // the system's dark look

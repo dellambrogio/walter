@@ -63,7 +63,7 @@ just                   # list all tasks
 
 The local fog, snow, wind and clouds aren't refreshed by anything else and cover only ~33 hours: run
 `just weather` before working on the app on a new day. Details on the app: [app/README.md](app/README.md);
-test cases: [testcases/README.md](testcases/README.md).
+test cases: [qa/README.md](qa/README.md).
 
 ## Versions
 
@@ -149,8 +149,8 @@ data/raw/       personal exports       ┐
 data/ref/       downloaded open data   ├ git-ignored
 data/processed/ generated output       ┘
 doc/            release notes, data providers, cron setup
-testcases/      manual test cases (just qa)
-tools/          demo recording, performance, QA
+qa/             test cases, their AI runner (just qa) and the results in the browser (just qa-ui)
+tools/          demo recording, performance
 experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),
                 prototype/ (standalone Leaflet map)
 ```

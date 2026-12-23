@@ -1,6 +1,6 @@
 // Walter's performance, measured the same way each time, to compare a change with the runs before it.
 //
-//   node tools/perf/run.mjs [local|live] [desktop|mobile] [--runs 3] [scenario …]   (or: just perf …)
+//   node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [scenario …]   (or: just perf …)
 //
 // local (default): this checkout, built for production (vite build) and served by vite preview with the local data
 //   bundle (`just export-static`, and `just fog`, `just snow`, `just wind` for the weather layers), so it measures the
@@ -15,8 +15,8 @@
 // network went quiet; kB fetched: the app's files, its data, the map's tiles and styles), the main thread's long frames
 // (over 50 ms: how many, the longest, their blocking time), the JS heap, and the frame rate (fps, the 95th percentile
 // and the worst frame, ms).
-// Results (.perf/, gitignored): <time>-<target>-<platform>/report.md (and result.json), each also in
-// .perf/history.json; the report compares with the last run of the same target and platform.
+// Results (perf/.runs/, gitignored): <time>-<target>-<platform>/report.md (and result.json), each also in
+// perf/.runs/history.json; the report compares with the last run of the same target and platform.
 
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -24,12 +24,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { launch, sleep } from '../demo/cdp.mjs'
+import { launch, sleep } from '../../assets/runner/cdp.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const OUT = join(ROOT, '.perf')
+const OUT = join(ROOT, 'perf', '.runs')
 const HISTORY = join(OUT, 'history.json')
-const FINDMAP = readFileSync(join(ROOT, 'tools', 'demo', 'findmap.js'), 'utf8')
+const FINDMAP = readFileSync(join(ROOT, 'assets', 'runner', 'findmap.js'), 'utf8')
 const LIVE = 'https://heywalter.ch/'
 const PORT = 4199
 
@@ -60,7 +60,7 @@ for (const s of picked) if (!(s in SCENARIOS)) usage(`no scenario "${s}" (${Obje
 const scenarios = picked.length ? picked : Object.keys(SCENARIOS)
 
 function usage(msg) {
-  console.error(`${msg}\nusage: node tools/perf/run.mjs [local|live] [desktop|mobile] [--runs 3] [${Object.keys(SCENARIOS).join('|')} …]`)
+  console.error(`${msg}\nusage: node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [${Object.keys(SCENARIOS).join('|')} …]`)
   process.exit(2)
 }
 

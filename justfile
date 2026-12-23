@@ -128,24 +128,30 @@ publish-data: venv
     echo "$tag" > data/release.txt
     echo "Published $tag. Commit data/release.txt and push to main to deploy it."
 
-# Tests: the app (vitest; the router comparison runs when the bundle exists) and the data scripts (pytest)
+# Tests: the app (vitest; the router comparison runs when the bundle exists), the QA runner (node --test) and the data scripts (pytest)
 test: venv
     cd app && npm test
+    node --test 'qa/runner/*.test.mjs'
     .venv/bin/python -m pytest -q data experimental
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
 # (regressions first, then new or changed cases, then the least recently run; --for: at most that long)
 qa target="all" *name:
-    node tools/qa/run.mjs {{target}} {{name}}
+    node qa/runner/run.mjs {{target}} {{name}}
 
-# Each test case's last verdict and how it's gone (.test-runs/history.json): just qa-status [desktop|mobile|all] [name]
+# Each test case's last verdict and how it's gone (.test-runs/qa.db): just qa-status [desktop|mobile|all] [name]
 qa-status target="all" *name:
-    node tools/qa/run.mjs status {{target}} {{name}}
+    node qa/runner/run.mjs status {{target}} {{name}}
 
-# Performance, measured the same way each time and compared with the last run (.perf/): load, long frames,
+# The QA results in the browser, read only, on http://127.0.0.1:8097/: what fails and since when, each case, every
+# run, the one going on as it goes: just qa-ui [--port 8098]
+qa-ui *args:
+    node qa/ui/server.mjs --open {{args}}
+
+# Performance, measured the same way each time and compared with the last run (perf/.runs/): load, long frames,
 # heap, fps idle and moving, bundle size. just perf [local|live] [desktop|mobile] [--runs 3] [scenario …]
 perf *args:
-    node tools/perf/run.mjs {{args}}
+    node perf/runner/run.mjs {{args}}
 
 # Lint the app and the data scripts
 lint: venv

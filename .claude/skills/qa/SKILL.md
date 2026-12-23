@@ -1,13 +1,13 @@
 ---
 name: qa
-description: Run Walter's test cases (testcases/*.md) with AI agents, regressions first, all of them, a set count (e.g. "run 12 testcases"), or for a set time, reporting after every test and writing bugs immediately to .tmp/BUGS.md. Use when the user says "run the tests", "run 12 testcases", "run test(s) for 30 min", "run the tests for an hour", "run QA", "run the test cases", or asks which test cases are failing or haven't run lately.
+description: Run Walter's test cases (qa/testcases/*.md) with AI agents, regressions first, all of them, a set count (e.g. "run 12 testcases"), or for a set time, reporting after every test and writing bugs immediately to qa/BUGS.md. Use when the user says "run the tests", "run 12 testcases", "run test(s) for 30 min", "run the tests for an hour", "run QA", "run the test cases", or asks which test cases are failing or haven't run lately.
 ---
 
 # QA: Walter's test cases
 
-The runner is `tools/qa/run.mjs` (`just qa`, documented in `testcases/README.md`). Each case runs in its own
-headless `claude -p` or `agy -p` agent driving its own headless Chrome; every result goes to `.test-runs/history.json`,
-and each FAIL to the bug list `.tmp/BUGS.md` (one line per case and target, `- QA <id> [<target>] …`, replacing
+The runner is `qa/runner/run.mjs` (`just qa`, documented in `qa/README.md`). Each case runs in its own
+headless `claude -p` or `agy -p` agent driving its own headless Chrome; every result goes to `.test-runs/qa.db`,
+and each FAIL to the bug list `qa/BUGS.md` (one line per case and target, `- QA <id> [<target>] …`, replacing
 that case's earlier line).
 
 ## "Run the tests" / "Run N testcases" / "Run test(s) for <time>"
@@ -19,16 +19,16 @@ that case's earlier line).
    - **Name**: an area (`SF`), a case (`SF-01`) or title words if they narrow it; else none.
 2. **Fog, snow and wind** (project rule): if `data/processed/static/fog/`, `snow/` or `wind/` is older than today's
    runs, run `just fog`, `just snow` and `just wind` first.
-3. **Get the priority order**: run `QA_DRY=1 node tools/qa/run.mjs <target> [name]` (recent regressions first, then
+3. **Get the priority order**: run `QA_DRY=1 node qa/runner/run.mjs <target> [name]` (recent regressions first, then
    new or changed cases, then the least recently run). Tell the user the cases queued.
 4. **Run and report after every test**:
-   - Run each case with `node tools/qa/run.mjs <target> <id>` so you get its result as soon as it finishes (do not
+   - Run each case with `node qa/runner/run.mjs <target> <id>` so you get its result as soon as it finishes (do not
      queue a silent background batch that only reports at the very end).
    - **After every single test**, immediately report to the user whether it **PASSED**, **FAILED**, **SKIPPED** or
      **ERRORED**, with the case ID, title, time, and (on failure) what differed and whether it looks like an app bug
      or test-case wording.
-   - **Write immediately to `.tmp/BUGS.md`** whenever a test fails or you find a bug: `tools/qa/run.mjs` appends/updates
-     the `- QA <id> [<target>] …` line on FAIL; verify it is in `.tmp/BUGS.md` right away and add any additional bug
+   - **Write immediately to `qa/BUGS.md`** whenever a test fails or you find a bug: `qa/runner/run.mjs` appends/updates
+     the `- QA <id> [<target>] …` line on FAIL; verify it is in `qa/BUGS.md` right away and add any additional bug
      spotted immediately (never wait until the end of the run).
 5. **When the run ends**, give a short final summary:
    - new failures (passed or never ran before, fails now), each with its one-line note;
@@ -40,6 +40,9 @@ that case's earlier line).
 
 ## "What's failing?" / "What hasn't run?"
 
+For the user to look at themselves: `just qa-ui` (http://127.0.0.1:8097/), what broke and since when, each case's
+history with the agents' accounts, every run, the one going on live.
+
 `just qa-status [target] [name]`: every case under REGRESSION (last run FAIL or ERROR), NEW (never run, or its
 text changed since), OK and SKIPPED, with when it last ran and how many of its runs failed.
 
@@ -47,4 +50,4 @@ text changed since), OK and SKIPPED, with when it last ran and how many of its r
 
 - Run the cases yourself in a browser instead of the runner: the history would miss them.
 - Pipe the runner's output through `head` or similar while it runs: a closed output stops the run.
-- Edit `.test-runs/history.json` by hand.
+- Edit `.test-runs/qa.db` by hand.

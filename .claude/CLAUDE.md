@@ -11,7 +11,7 @@
 
 ## Test cases
 
-- Add manual test cases in `testcases/` only for:
+- Add manual test cases in `qa/testcases/` only for:
   - a big new feature (a new capability, panel, layer group or flow), not for something small (a link, a
     label, a tweak to an existing behaviour);
   - a regression test after a bug is fixed, so it doesn't come back.
@@ -27,7 +27,7 @@
 - When an item is done, set it to `Done` and add what it brings, in words for the people using Walter, to the
   Unreleased section of `doc/release-notes.md`. An item with nothing for them to see (a refactor, a deploy fix,
   research) needs no note.
-- Other private planning notes (`BUGS.md`, the QA runs' bug list; specs and plans) go in `.tmp/`, which is
+- Other private planning notes (specs and plans) go in `.tmp/`, which is
   gitignored: never at the repo root or anywhere else that gets committed.
 
 ## Fog, snow, wind and clouds in the local app
@@ -44,8 +44,10 @@
 - Results of QA runs (`just qa`, or test cases run by hand or by an agent: reports, notes, screenshots) go in
   `.test-runs/` (repo root, gitignored), never anywhere that gets committed: one folder per run,
   `<DATETIME>-<PLATFORM>/` (e.g. `2026-12-09T08-30-00-desktop/`, platform `desktop`, `mobile` or `all`), holding
-  `report.md` and `report.html` with each case's pass / fail and its details. Each case's history is in
-  `.test-runs/history.json` (`just qa-status`); "run the tests for 30 min" is the `qa` skill.
+  `report.md` and `report.html` with each case's pass / fail and its details. Each case's history is in the SQLite
+  database `.test-runs/qa.db` (`just qa-status`; `just qa-ui` shows it all in the browser).
+- The QA runs' bug list is `qa/BUGS.md`: private, so gitignored (the repository is public). Never commit it.
+  "run the tests for 30 min" is the `qa` skill.
 
 ## After a deploy
 

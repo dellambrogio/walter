@@ -28,8 +28,26 @@ export function quotaNote(raw) {
   return hit.replace(/^error:\s*/i, '').slice(0, 200)
 }
 
-/** Parses an agent run's output into { verdict, note, text } */
-export function parseAgentOutput({ out = '', err = '', code = 0, stopped = false }) {
+/**
+ * What an agent used, from its JSON output: { tokens, cached, cost }: all it read and wrote over its steps, the part
+ * of it read from the cache (about a tenth of the price), and the dollars it would be at API prices. {} if not said.
+ */
+export function parseUsage(out) {
+  try {
+    const { usage: u, total_cost_usd: cost } = JSON.parse(out)
+    if (!u) return {}
+    const cached = u.cache_read_input_tokens ?? 0
+    const tokens = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + cached + (u.output_tokens ?? 0)
+    return tokens ? { tokens, cached, ...(cost == null ? {} : { cost }) } : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Parses an agent run's output into { verdict, note, text, tokens?, cached?, cost? } */
+export const parseAgentOutput = (run) => ({ ...readVerdict(run), ...parseUsage(run.out) })
+
+function readVerdict({ out = '', err = '', code = 0, stopped = false }) {
   if (stopped) return { verdict: 'STOPPED', note: 'stopped at the time limit', text: '' }
   let text = ''
   let isError = false
