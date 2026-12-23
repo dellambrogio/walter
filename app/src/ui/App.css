@@ -955,6 +955,14 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .webcam-carousel-picture.pano img:active { cursor: grabbing; }
 .webcam-carousel-picture > p { padding: 0 110px; text-align: center; }
 .webcam-carousel-picture > .webcam-carousel-loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+/* Bottom right, level with the buttons; smaller beside them in a narrow window, and just above them where there is no room beside; on a phone top left, below the title */
+.webcam-carousel-minimap { position: absolute; bottom: calc(24px + var(--safe-b)); right: calc(12px + var(--safe-r)); width: 200px; pointer-events: none; padding: 6px; box-sizing: border-box; border-radius: 10px; background: rgba(0, 0, 0, 0.6); }
+.webcam-carousel-minimap path { fill: rgba(255, 255, 255, 0.16); stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; stroke-linejoin: round; }
+.webcam-carousel-minimap circle { fill: rgba(255, 255, 255, 0.45); }
+.webcam-carousel-minimap .here { fill: #e85d04; stroke: #fff; stroke-width: 3; } /* the webcams' orange (layers/webcams.ts) */
+@media (max-width: 960px) { .webcam-carousel-minimap { width: 132px; } }
+@media (max-width: 800px) { .webcam-carousel-minimap { bottom: calc(24px + 146px + 8px + var(--safe-b)); } }
+@media (max-width: 720px), (max-height: 480px) { .webcam-carousel-minimap { top: calc(69px + var(--safe-t)); right: auto; bottom: auto; left: calc(12px + var(--safe-l)); width: 132px; } }
 .webcam-carousel-title { position: absolute; top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); display: flex; flex-direction: column; max-width: min(320px, calc(100vw - 88px)); padding: 6px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.6); font-size: var(--fs-sm); }
 .webcam-carousel-title strong { font-size: var(--fs-lg); }
 .webcam-carousel-title > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

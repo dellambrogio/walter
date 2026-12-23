@@ -111,7 +111,9 @@ and in again gives the same ones. The white tiles (↗, no picture) show from zo
 4. Press Escape once, then once more.
 5. Open the carousel again, go two cameras north, then click **Go there** in the middle of the four.
 
-**Expected:** the panorama fills the window's height, with the camera's name and credit at the top left, and
+**Expected:** the panorama fills the window's height, with the camera's name and credit at the top left,
+a minimap of Switzerland at the bottom right (on a phone top left, below the name) with the webcams as faint dots and this one
+as an orange dot, which moves with each camera, and
 **North**, **East**, **South** and **West** together at the bottom, placed as on a compass, each with the name and distance of the closest camera with a
 picture that way (greyed where there is none, by the border). Each click or key shows that camera: a panorama as
 high as the window, another image whole. The first Escape closes the carousel only: the panel shows the last camera

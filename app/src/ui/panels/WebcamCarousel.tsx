@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DIRECTIONS, neighbours, type Direction, type Neighbour } from '../../layers/webcamNeighbours'
 import type { Webcam, WebcamMapCollection } from '../../layers/webcams'
+import { SwissMinimap } from './SwissMinimap'
 import { useWebcamPicture, webcamCredit } from './useWebcamPicture'
 
 type Props = {
@@ -18,7 +19,7 @@ const KEYS: Record<string, Direction> = { ArrowUp: 'north', ArrowRight: 'east', 
 /**
  * The webcams over the whole window, one at a time: a panorama as high as the window, dragged or scrolled sideways.
  * North, East, South and West (or the arrow keys) go to the closest camera with a picture that way; Go there, in
- * their middle, back to the map at the one shown.
+ * their middle, back to the map at the one shown. A minimap of Switzerland says where that is.
  */
 export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -56,6 +57,7 @@ export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Pro
           <strong>Go there</strong>
         </button>
       </div>
+      <SwissMinimap webcam={webcam} webcams={webcams} />
       <button type="button" className="webcam-carousel-close" onClick={onClose} aria-label="Close the carousel" title="Close the carousel">
         ×
       </button>
