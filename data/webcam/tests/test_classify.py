@@ -39,7 +39,9 @@ class Fake:
         self.answers = answers
         self.asked: list[tuple[str, str | None]] = []
 
-    def get(self, url: str, referer: str | None = None, max_age: float = 0, body: bool = True) -> Response:
+    def get(
+        self, url: str, referer: str | None = None, max_age: float = 0, body: bool = True, load: int = 1
+    ) -> Response:
         self.asked.append((url, referer))
         a = self.answers.get(url) or answer(url, 404)
         if isinstance(a, list):
@@ -141,6 +143,7 @@ def test_image_by_hash_against_the_last_run() -> None:
         "updated": None,
         "renewed": None,
         "note": None,
+        "every_min": None,
     }
     fake = Fake({CAM: answer(CAM, image=jpeg("b"))})
     state = {CAM: before}
@@ -212,3 +215,41 @@ def test_url_date() -> None:
         "https://x.ch/1969/07/20/20-17.jpg"
     )
     assert classify.url_date("https://x.ch/cam.jpg?t=1796838805") is None
+
+
+def test_lazy_and_scripted_images() -> None:
+    lazy = f'<img src="data:image/gif;base64,R0" data-src="{CAM}"> Webcam'
+    script = '<script>var g = ["' + CAM.replace("/", "\\/") + '"]</script> Webcam'
+    for html in (lazy, script, f"<div style=\"background:url('{CAM}')\">Webcam</div>"):
+        fake = Fake({PAGE: answer(PAGE, text=html), CAM: answer(CAM, image=jpeg("a"))})
+        (f,) = classify.visit(fake, PAGE)
+        assert f["image"] is not None and f["image"]["url"] == CAM and f["verdict"] == "image", html
+
+
+def test_image_in_an_iframe() -> None:
+    inner = "https://cams.example.net/view"
+    fake = Fake(
+        {
+            PAGE: answer(PAGE, text=f'<iframe src="{inner}"></iframe>'),
+            inner: answer(inner, text=f'<img src="{CAM}">'),
+            CAM: answer(CAM, image=jpeg("a")),
+        }
+    )
+    (f,) = classify.visit(fake, PAGE, "Webcam")
+    assert (f["verdict"], f["page"]) == ("image", PAGE)
+
+
+def test_a_time_against_caches_is_left_out() -> None:
+    first, second = f"{CAM}?t=1", f"{CAM}?t=2"
+    pages = [answer(PAGE, text=f'<img src="{u}">') for u in (first, second)]
+    fake = Fake({PAGE: [*pages], first: answer(first, image=jpeg("a")), CAM: answer(CAM, image=jpeg("a"))})
+    (f,) = classify.visit(fake, PAGE, "Webcam")
+    assert f["verdict"] == "image" and f["image"] is not None and f["image"]["url"] == CAM
+
+
+def test_a_logo_is_not_a_camera() -> None:
+    html = '<img src="https://example.org/webcam/logo/1.jpg"><img src="/webcam/1.jpg">'
+    assert classify.facts(PAGE, html)["said"][0].endswith("/webcam/1.jpg")
+    assert not any("logo" in u for u in classify.facts(PAGE, html)["said"])
+    without = classify.facts(PAGE, '<img src="/webcam/cam.php?id=1&amp;logo=0">')
+    assert len(without["said"]) == 1 and without["said"][0].endswith("/webcam/cam.php?id=1&logo=0")

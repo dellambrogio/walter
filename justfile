@@ -156,7 +156,7 @@ lint: venv
 typecheck: venv
     .venv/bin/pyrefly check
 
-# Webcams found by crawling (OSM, SchweizMobil, the places' websites, foto-webcam.eu's and Panomax's lists, a data/webcam/manual.csv if any) → data/processed/webcam:
+# Webcams found by crawling (OSM, SchweizMobil, the places' websites, foto-webcam.eu's and Panomax's lists, a data/webcam/manual.csv if any) → data/webcam/results:
 # just webcams [--only osm,schweizmobil,sites,networks,manual] [--refresh]
 webcams *args: venv
     .venv/bin/python data/webcam/crawl.py {{args}}

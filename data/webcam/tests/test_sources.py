@@ -2,14 +2,16 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parents[1]))
-import sources  # noqa: E402
+from sources import manual, osm, sites  # noqa: E402
 
 
 def test_hstore() -> None:
     text = '"contact:webcam"=>"https://cam.example.org/a","name:de"=>"Gipfel \\"Ost\\""'
-    assert sources.hstore(text) == {"contact:webcam": "https://cam.example.org/a", "name:de": 'Gipfel "Ost"'}
-    assert sources.hstore(None) == {}
+    assert osm.hstore(text) == {"contact:webcam": "https://cam.example.org/a", "name:de": 'Gipfel "Ost"'}
+    assert osm.hstore(None) == {}
 
 
 def test_osm_links_of_a_webcam_tag() -> None:
@@ -17,7 +19,7 @@ def test_osm_links_of_a_webcam_tag() -> None:
         "contact:webcam": "https://cam.example.org/a; https://cam.example.org/b",
         "website": "https://x.ch/",
     }
-    links = sources.osm_links("node/1", "Gipfel", tags, 8.5, 46.5)
+    links = osm.element_links("node/1", "Gipfel", tags, 8.5, 46.5)
     assert [(lk["url"], lk["tag"]) for lk in links] == [
         ("https://cam.example.org/a", "contact:webcam"),
         ("https://cam.example.org/b", "contact:webcam"),
@@ -31,12 +33,12 @@ def test_osm_links_of_an_element_that_is_a_webcam() -> None:
         "website": "https://berg.example.ch/live",
         "image": "https://berg.example.ch/c.jpg",
     }
-    assert {lk["tag"] for lk in sources.osm_links("node/2", None, tags, 0, 0)} == {"website", "image"}
+    assert {lk["tag"] for lk in osm.element_links("node/2", None, tags, 0, 0)} == {"website", "image"}
 
 
 def test_osm_links_any_tag_saying_webcam() -> None:
     tags = {"website": "https://hotel.example.ch/", "website_1": "http://webcam.example.it"}
-    assert [lk["tag"] for lk in sources.osm_links("way/3", "Albergo", tags, 0, 0)] == ["website_1"]
+    assert [lk["tag"] for lk in osm.element_links("way/3", "Albergo", tags, 0, 0)] == ["website_1"]
 
 
 def test_manual(tmp_path: Path) -> None:
@@ -46,7 +48,7 @@ def test_manual(tmp_path: Path) -> None:
         "https://tourism.example.ch/webcams/,Hill panorama,8.9,47.3,from a flyer\n"
         "https://other.example.ch/cam,,,,\n"
     )
-    a, b = sources.manual(path)
+    a, b = manual.links(path)
     assert a == {
         "source": "manual",
         "ref": "manual.csv:1",
@@ -60,7 +62,7 @@ def test_manual(tmp_path: Path) -> None:
 
 
 def test_no_manual_list(tmp_path: Path) -> None:
-    assert sources.manual(tmp_path / "manual.csv") == []
+    assert manual.links(tmp_path / "manual.csv") == []
 
 
 HUT = """<html><body>
@@ -76,7 +78,7 @@ HOTEL = '<html><a href="/rooms">Rooms</a><img src="/hero.jpg" alt="Our hotel"></
 
 
 def test_webcam_links_of_a_hut() -> None:
-    found = dict(sources.webcam_links("https://www.examplehut.ch/", HUT))
+    found = dict(sites.webcam_links("https://www.examplehut.ch/", HUT))
     assert list(found) == [
         "https://www.examplehut.ch/de/aktuell/webcam",
         "https://www.examplehut.ch/live",
@@ -87,7 +89,7 @@ def test_webcam_links_of_a_hut() -> None:
 
 
 def test_webcam_links_of_a_hotel_without() -> None:
-    assert sources.webcam_links("https://hotel.example.ch/", HOTEL) == []
+    assert sites.webcam_links("https://hotel.example.ch/", HOTEL) == []
 
 
 def feature(props: dict[str, str], coords: list[float] | list[list[float]]) -> dict[str, object]:
@@ -108,7 +110,7 @@ def test_places_each_host_once(tmp_path: Path) -> None:
         feature({"name": "Hotel C"}, [9, 47]),  # no website
     ]
     (tmp_path / "places" / "hotels.geojson").write_text(json.dumps({"features": hotels}))
-    found = sources.places(tmp_path)
+    found = sites.places(tmp_path)
     assert [(s["kind"], s["ref"], s["url"], s["lon"]) for s in found] == [
         ("lift", "lift:l1", "https://www.example.ch/lift", 8.1),
         ("hotel", "hotel:Hotel B", "https://hotel-b.example.ch", 9),
@@ -126,7 +128,7 @@ def test_places_from_a_plain_list(tmp_path: Path) -> None:
         {"id": "c2", "name": "No site", "point": [8.8, 46.5]},
     ]
     (tmp_path / "xc_centres.json").write_text(json.dumps(centres))
-    (site,) = sources.places(tmp_path)
+    (site,) = sites.places(tmp_path)
     assert site == {
         "kind": "xc-centre",
         "ref": "xc-centre:c1",
@@ -135,3 +137,23 @@ def test_places_from_a_plain_list(tmp_path: Path) -> None:
         "lon": 6.46,
         "lat": 46.83,
     }
+
+
+def test_osm_elements_are_kept_until_the_extract_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    read: list[str] = []
+
+    def elements(pbf: Path, layer: str) -> list[osm.Element]:
+        read.append(layer)
+        tags = '"contact:webcam"=>"https://example.org/cam"'
+        return [{"ref": f"{layer}/1", "name": None, "tags": tags, "lon": 8.0, "lat": 47.0}]
+
+    monkeypatch.setattr(osm, "read", elements)
+    pbf, keep = tmp_path / "x.osm.pbf", tmp_path / "osm.json"
+    pbf.write_bytes(b"1")
+    first = osm.links(pbf, keep)
+    assert len(first) == 3 and osm.links(pbf, keep) == first and len(read) == 3
+    pbf.write_bytes(b"22")
+    osm.links(pbf, keep)
+    assert len(read) == 6

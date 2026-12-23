@@ -20,9 +20,8 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any, Protocol
 
-sys.path.insert(0, str(Path(__file__).parent))
-from fetch import WEEK, Response  # noqa: E402
-from model import Link  # noqa: E402
+from fetch import WEEK, Getter
+from model import Link
 
 API = "https://schweizmobil.ch/api/4"
 LANDS = ("hike", "snowshoe", "winterhike")
@@ -34,16 +33,10 @@ KINDS = {
     "detour": "detours",
 }  # the route's field → API path
 BATCH = 50
-STAGES = Path(__file__).resolve().parents[2] / "data" / "processed" / "static" / "stages.json"
+STAGES = Path(__file__).resolve().parents[3] / "data" / "processed" / "static" / "stages.json"
 HREF = re.compile(r"""https?://[^\s"'<>]+""")
 
 Json = Any
-
-
-class Getter(Protocol):
-    def get(
-        self, url: str, referer: str | None = None, max_age: float = ..., body: bool = True
-    ) -> Response: ...
 
 
 class Placed(Protocol):

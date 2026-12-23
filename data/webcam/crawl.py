@@ -2,20 +2,22 @@
 the webcam networks' own lists and a hand-kept list lead to a usable webcam image.
 
 Usage: python3 data/webcam/crawl.py [--only osm,schweizmobil,sites,networks,manual] [--refresh] [--out DIR]
-       (`just webcams`; DIR defaults to data/processed/webcam)
+       (`just webcams`; DIR defaults to this folder, data/webcam)
 
-Writes to DIR: links.jsonl (every candidate link, one per line, with its source), webcams.geojson (one
-feature per camera, sources merged, with its verdict and how to get its image) and report.md (the summary);
-cache/ keeps the HTTP answers so a re-run doesn't hit every site again (--refresh: ignore it).
+Writes to DIR/results: links.jsonl (every candidate link, one per line, with its source), webcams.geojson
+(one feature per camera, sources merged, with its verdict and how to get its image) and report.md (the
+summary). DIR/raw keeps the crawl itself (store.py: a SQLite database and the pages' text), so a re-run
+doesn't hit every site again (--refresh: ignore it) and one that was stopped goes on.
 See data/webcam/README.md.
 """
 
 import argparse
 import datetime as dt
 import json
+import signal
 import sys
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, MutableMapping
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,17 +25,17 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bundle  # noqa: E402
 import classify  # noqa: E402
 import merge  # noqa: E402
-import networks  # noqa: E402
 import report  # noqa: E402
-import schweizmobil  # noqa: E402
 import sources  # noqa: E402
+import workers  # noqa: E402
 from classify import Finding, Seen  # noqa: E402
-from fetch import Fetcher, by_host  # noqa: E402
+from fetch import Fetcher, Stopped, by_host  # noqa: E402
 from model import SOURCES, Camera, Link, Source  # noqa: E402
-from sources import OSM_PBF  # noqa: E402
+from sources import foto_webcam, manual, osm, panomax, schweizmobil, sites  # noqa: E402
+from store import Busy, Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data" / "processed" / "webcam"
+OUT = Path(__file__).resolve().parent
 BUNDLE = ROOT / "data" / "processed" / "static" / "webcams.geojson"  # kept by export_static.py
 
 
@@ -45,30 +47,32 @@ def parse_only(value: str) -> list[Source]:
     return [s for s in SOURCES if s in names]
 
 
-def gather(name: Source, fetcher: Fetcher, limit: int | None) -> list[Link]:
+def gather(name: Source, fetcher: Fetcher, store: Store, limit: int | None) -> list[Link]:
     t = time.monotonic()
     match name:
         case "osm":
-            found = sources.osm()
+            found = osm.links(keep=store.folder / "osm.json")
         case "manual":
-            found = sources.manual()
+            found = manual.links()
         case "sites":
-            found = sources.sites(fetcher, limit)
+            found = sites.links(fetcher, limit, store=store)
         case "schweizmobil":
             found = schweizmobil.links(fetcher)
         case "networks":
-            found = networks.links(fetcher)
+            found = foto_webcam.links(fetcher) + panomax.links(fetcher)
     print(f"{name}: {len(found):,} links ({time.monotonic() - t:.0f} s)", flush=True)
     return found
 
 
-def visit_all(fetcher: Fetcher, links: list[Link], state: dict[str, Seen]) -> dict[str, list[Finding]]:
-    """Every link's URL visited once (each host's one after the other, 16 hosts at once)."""
+def visit_all(
+    fetcher: Fetcher, links: list[Link], state: MutableMapping[str, Seen]
+) -> dict[str, list[Finding]]:
+    """Every link's URL visited once (each host's one after the other, many hosts at once: by_host)."""
     context: dict[str, list[str]] = {}
     for lk in links:
         context.setdefault(lk["url"], []).extend(str(v) for v in (lk["name"], lk.get("note")) if v)
     urls = list(context)
-    done = 0
+    done, started = 0, time.monotonic()
 
     def work(url: str) -> list[Finding]:
         nonlocal done
@@ -79,7 +83,7 @@ def visit_all(fetcher: Fetcher, links: list[Link], state: dict[str, Seen]) -> di
             found = [f]
         done += 1
         if done % 250 == 0:
-            print(f"  visited {done:,} of {len(urls):,}", flush=True)
+            print(f"  visited {done:,} of {len(urls):,} ({time.monotonic() - started:.0f} s)", flush=True)
         return found
 
     return dict(zip(urls, by_host(urls, lambda u: u, work), strict=True))
@@ -104,47 +108,82 @@ def write_cameras(path: Path, cameras: Iterable[Camera]) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", type=parse_only, default=list(SOURCES), help="sources, comma-separated")
-    ap.add_argument("--refresh", action="store_true", help="ignore the cache")
-    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--refresh", action="store_true", help="ignore the answers kept")
+    ap.add_argument("--out", type=Path, default=OUT, help="where raw/ and results/ go")
     ap.add_argument("--sites", type=int, help="scan only the first N sites (a trial)")
     ap.add_argument("--links-only", action="store_true", help="gather the links, visit nothing")
     args = ap.parse_args(argv)
-    out: Path = args.out
-    out.mkdir(parents=True, exist_ok=True)
+    try:
+        store = Store(args.out / "raw")
+    except Busy as e:
+        sys.exit(str(e))
+    try:
+        with workers.pool():
+            crawl(args, store)
+    except (KeyboardInterrupt, Stopped):
+        sys.exit("stopped: the next run goes on from here")
+    finally:
+        store.close()
 
+
+def crawl(args: argparse.Namespace, store: Store) -> None:
+    results: Path = args.out / "results"
+    results.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
-    fetcher = Fetcher(out / "cache", args.refresh)
+    whole = args.only == list(SOURCES) and args.sites is None and not args.links_only
+    store.start(whole, " ".join(sys.argv[1:]))
+    fetcher = Fetcher(store, args.refresh)
+
+    def stop(*_: object) -> None:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        fetcher.stopped.set()  # the threads first: leaving their pools waits for them
+        print("stopping (the requests under way end first)", file=sys.stderr, flush=True)
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, stop)
     # the sources at once: SchweizMobil's API is one slow host, the site scan many
     with ThreadPoolExecutor(len(args.only)) as pool:
-        lists = list(pool.map(lambda name: gather(name, fetcher, args.sites), args.only))
+        lists = list(pool.map(lambda name: gather(name, fetcher, store, args.sites), args.only))
     links = list(sources.dedupe(lk for found in lists for lk in found))
-    write_links(out / "links.jsonl", links)
+    store.save_links(links)
+    write_links(results / "links.jsonl", links)
     if args.links_only:
-        print(f"{len(links):,} links → {out / 'links.jsonl'}")
+        store.finish(fetcher.requests, len(links), 0)
+        print(f"{len(links):,} links → {results / 'links.jsonl'}")
         return
 
-    state_path = out / "state.json"
-    state: dict[str, Seen] = json.loads(state_path.read_text()) if state_path.exists() else {}
-    findings = visit_all(fetcher, links, state)
-    state_path.write_text(json.dumps(state))
+    findings = visit_all(fetcher, links, store.images)
+    store.save_findings(findings)
     cams = merge.cameras(links, findings)
-    if OSM_PBF.exists():
+    if osm.PBF.exists():
         cams, outside = merge.in_switzerland(
-            cams, merge.border(OSM_PBF, out / "cache" / "switzerland.geojson")
+            cams, merge.border(osm.PBF, args.out / "raw" / "switzerland.geojson")
         )
     else:
         outside = []
         print("no OSM extract: cameras not filtered by the border", file=sys.stderr)
-    write_cameras(out / "webcams.geojson", cams)
-    if args.only == list(SOURCES) and not args.sites:  # only a whole crawl goes into the app's bundle
+    write_cameras(results / "webcams.geojson", cams)
+    # only a whole crawl, in its usual place, goes into the app's bundle
+    if whole and args.out.resolve() == OUT:
         n = bundle.write(cams, BUNDLE)
         print(f"{n:,} cameras for the app → {BUNDLE}")
+    if fetcher.refused:
+        print(
+            f"warning: this machine's proxy refused {len(fetcher.refused):,} hosts, their cameras are out: "
+            + ", ".join(sorted(fetcher.refused)[:5]),
+            file=sys.stderr,
+        )
     minutes = (time.monotonic() - started) / 60
     day = dt.datetime.now(dt.UTC).strftime("%-d %b %Y")
-    (out / "report.md").write_text(report.build(day, links, cams, outside, minutes, fetcher.requests))
+    before = store.verdicts_before() if whole else {}
+    text = report.build(day, links, cams, outside, minutes, fetcher.requests)
+    (results / "report.md").write_text(text + "\n".join(report.changes(before, findings)))
+    store.finish(fetcher.requests, len(links), len(cams))
+    if whole:
+        store.prune()
     print(
         f"{len(links):,} links, {len(cams):,} cameras, {fetcher.requests:,} requests, {minutes:.0f} min",
-        f"→ {out}",
+        f"→ {results}",
     )
 
 

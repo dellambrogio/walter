@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-import schweizmobil as sm  # noqa: E402
 from fetch import Response  # noqa: E402
+from sources import schweizmobil as sm  # noqa: E402
 
 
 class FakeApi:
@@ -17,7 +17,9 @@ class FakeApi:
         self.answers = answers
         self.asked: list[str] = []
 
-    def get(self, url: str, referer: str | None = None, max_age: float = 0, body: bool = True) -> Response:
+    def get(
+        self, url: str, referer: str | None = None, max_age: float = 0, body: bool = True, load: int = 1
+    ) -> Response:
         path = url.removeprefix(sm.API + "/")
         self.asked.append(path)
         if path.startswith("routes/"):

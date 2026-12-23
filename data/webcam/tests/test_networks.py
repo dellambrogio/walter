@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-import networks  # noqa: E402
+from sources import foto_webcam, panomax  # noqa: E402
 
 
 def test_foto_webcam_in_the_box_and_online() -> None:
@@ -14,7 +14,7 @@ def test_foto_webcam_in_the_box_and_online() -> None:
             {"id": "noplace", "offline": False},
         ]
     }
-    (link,) = networks.foto_webcam(data)
+    (link,) = foto_webcam.cameras(data)
     assert link == {
         "source": "networks",
         "ref": "foto-webcam:pizol",
@@ -33,7 +33,7 @@ def test_panomax_instances() -> None:
             "7": {"id": 7, "name": "Grossglockner", "cam": {"latitude": 47.07, "longitude": 12.75}},
         }
     }
-    (link,) = networks.panomax(data)
+    (link,) = panomax.cameras(data)
     assert (link["url"], link["name"], link["ref"]) == (
         "https://share.panomax.com/2285",
         "Männlichen",
@@ -42,4 +42,4 @@ def test_panomax_instances() -> None:
 
 
 def test_no_list() -> None:
-    assert networks.foto_webcam(None) == [] and networks.panomax({}) == []
+    assert foto_webcam.cameras(None) == [] and panomax.cameras({}) == []

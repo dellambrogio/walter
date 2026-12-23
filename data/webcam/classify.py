@@ -6,9 +6,11 @@ A page can hold several cameras (a resort's webcam page): visit() gives one Find
 
 import datetime as dt
 import email.utils
+import html as htmllib
 import re
 import sys
 import time
+from collections.abc import MutableMapping
 from pathlib import Path
 from typing import TypedDict
 from urllib.parse import urljoin
@@ -17,14 +19,15 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).parent))
 import hosts  # noqa: E402
 import viewers  # noqa: E402
-from fetch import Response, utc  # noqa: E402
+import workers  # noqa: E402
+from fetch import WEEK, Getter, Response, utc  # noqa: E402
 from model import Image, Verdict  # noqa: E402
-from schweizmobil import Getter  # noqa: E402
-from sources import WEBCAM_WORDS, parse, same_site  # noqa: E402
+from pages import WEBCAM_WORDS, parse, same_site  # noqa: E402
 
 FRESH = 24 * 3600.0  # an image older than this is stale
 WIDE = 640  # px: a page's big image from its own site counts as its webcam
 MAX_IMAGES = 3  # images tried per page
+MAX_FRAMES = 3  # iframes looked into per page
 FOREIGN = "https://example.org/"  # the Referer of the hotlink check
 SWISS = ZoneInfo("Europe/Zurich")
 CAPTCHA = re.compile(
@@ -38,7 +41,28 @@ URL_DATE = re.compile(
     r"(?:[-_/T ]?([0-2]\d)[-_:]?([0-5]\d)(?:[-_:]?([0-5]\d))?)?(?!\d)"  # the time, if any
 )
 SCRIPT = re.compile(r"<(script|style)\b.*?</\1>", re.I | re.S)
+# an image's URL anywhere in a page: a script's gallery, a CSS background, a lazy-loading attribute
+IMAGE_URL = re.compile(r"""["'(]([^"'()\s<>]+?\.(?:jpe?g|webp)(?:\?[^"'()\s<>]*)?)["')]""", re.I)
+# iframes that are never a camera
+NO_CAMERA_FRAME = re.compile(
+    r"googletagmanager|google\.[a-z]+/(maps|recaptcha)|maps\.google|facebook\.", re.I
+)
+LOGO = re.compile(r"(?<![a-z])logos?(?![a-z])", re.I)  # in the path: cam.php?logo=0 is a camera
 TAG = re.compile(r"<[^>]+>")
+
+
+class Facts(TypedDict):
+    """What a page's HTML says, all that the rules ask of it (facts())."""
+
+    challenge: bool  # a captcha or bot-check page
+    live: bool  # its first words say webcam, cam or live
+    webcam: bool  # its text says webcam
+    viewers: list[viewers.Viewer]
+    said: list[str]  # images whose URL or alt says webcam / cam / live
+    others: list[str]  # its site's other images
+    in_source: list[str]  # image URLs that say so elsewhere in the source
+    srcs: list[str]  # every image and iframe URL
+    frames: list[str]  # iframes that may show its camera
 
 
 class Finding(TypedDict):
@@ -53,13 +77,14 @@ class Finding(TypedDict):
 
 
 class Seen(TypedDict):
-    """An image as a run saw it (state.json keeps them for the next run's hash check)."""
+    """An image as a run saw it (the database keeps them for the next run's hash check)."""
 
     sha256: str
     fetched: float  # epoch: when that answer was fetched
     updated: float | None
     renewed: bool | None
     note: str | None
+    every_min: int | None  # minutes between two updates, once two runs have seen them
 
 
 def visible_text(html: str) -> str:
@@ -121,7 +146,14 @@ def renewal(r: Response, seen: Seen | None) -> Seen:
         return seen
     now = r["fetched"]
     sha = r["image"]["sha256"]
-    out: Seen = {"sha256": sha, "fetched": now, "updated": None, "renewed": None, "note": None}
+    out: Seen = {
+        "sha256": sha,
+        "fetched": now,
+        "updated": None,
+        "renewed": None,
+        "note": None,
+        "every_min": None,
+    }
     updated = (
         http_date(r["headers"].get("last-modified"))
         or exif_date(r["image"]["exif_date"])
@@ -139,31 +171,37 @@ def renewal(r: Response, seen: Seen | None) -> Seen:
         )
     else:
         out["updated"], out["renewed"], out["note"] = seen["updated"], False, "the same image as the last run"
+    if seen:
+        out["every_min"] = every_min(seen, out) or seen["every_min"]
     return out
 
 
-def every_min(before: Seen | None, now: Seen) -> int | None:
+def every_min(before: Seen, now: Seen) -> int | None:
     """Minutes between two updates, the last run's and this one's, when both are known."""
-    if before and before["updated"] and now["updated"] and 0 < now["updated"] - before["updated"] < FRESH:
+    if before["updated"] and now["updated"] and 0 < now["updated"] - before["updated"] < FRESH:
         return round((now["updated"] - before["updated"]) / 60)
     return None
 
 
 def hotlink(fetcher: Getter, image: Image) -> None:
     """R12: the image once more, with another site as Referer: an image of the same size → ok."""
-    r = fetcher.get(image["url"], referer=FOREIGN, max_age=0)
-    if r["status"] is None:
-        return
-    size = (r["image"]["width"], r["image"]["height"]) if r["image"] else None
-    image["hotlink"] = "ok" if r["status"] == 200 and size == (image["width"], image["height"]) else "refused"
+
+    def shown(r: Response) -> bool:
+        size = (r["image"]["width"], r["image"]["height"]) if r["image"] else None
+        return r["status"] == 200 and size == (image["width"], image["height"])
+
+    r = fetcher.get(image["url"], referer=FOREIGN, max_age=WEEK)  # a site's rule on it changes rarely
+    if r["from_cache"] and not shown(r):
+        r = fetcher.get(image["url"], referer=FOREIGN, max_age=0)
+    if r["status"] is not None:
+        image["hotlink"] = "ok" if shown(r) else "refused"
 
 
 def image_finding(
-    fetcher: Getter, url: str, page: Response, img: Response, stable: bool, state: dict[str, Seen]
+    fetcher: Getter, url: str, page: Response, img: Response, stable: bool, state: MutableMapping[str, Seen]
 ) -> Finding:
     assert img["image"] is not None
-    before = state.get(img["final_url"])
-    now = renewal(img, before)
+    now = renewal(img, state.get(img["final_url"]))
     state[img["final_url"]] = now
     image: Image = {
         "url": img["final_url"],
@@ -172,7 +210,7 @@ def image_finding(
         "width": img["image"]["width"],
         "height": img["image"]["height"],
         "updated": utc(now["updated"]) if now["updated"] else None,
-        "every_min": every_min(before if before is not now else None, now),
+        "every_min": now["every_min"],
         "hotlink": "unknown",
     }
     verdict: Verdict = "stale" if now["renewed"] is False else ("image" if stable else "image-changing")
@@ -186,42 +224,121 @@ def image_finding(
 # The rules
 
 
-def challenge(r: Response) -> bool:
+def challenge(html: str, visible: str) -> bool:
     """A captcha or bot-check page: short, and saying so."""
-    text = r["text"] or ""
-    return bool(text) and bool(CAPTCHA.search(text[:20000])) and len(visible_text(text)) < 2000
+    return bool(CAPTCHA.search(html[:20000])) and len(visible) < 2000
 
 
-def page_images(fetcher: Getter, page: str, html: str, big: bool = True) -> list[str]:
-    """Up to MAX_IMAGES of a page's images that look like its webcam: the URL or alt says webcam / cam / live;
-    failing those (and if big), a big one (≥ WIDE px) from the page's own site."""
-    said: list[str] = []
-    others: list[str] = []
+def in_source(page: str, html: str) -> list[str]:
+    """The image URLs that say webcam / cam / live anywhere in a page's source."""
+    found: dict[str, None] = {}
+    for m in IMAGE_URL.finditer(html.replace("\\/", "/").replace("\\u0026", "&")):
+        url = urljoin(page, htmllib.unescape(m.group(1)).strip())
+        if (
+            url.startswith(("http://", "https://"))
+            and "\\" not in url
+            and LIVE.search(url)
+            and not LOGO.search(url.split("?")[0])
+        ):
+            found[url] = None
+    return list(found)
+
+
+def facts(page: str, html: str) -> Facts:
+    """Everything the rules need from a page, read at once: the crawl's heaviest work (workers.py)."""
+    visible = visible_text(html)
+    said: dict[str, None] = {}
+    others: dict[str, None] = {}
+    frames: dict[str, None] = {}
+    srcs: dict[str, None] = {}
     for tag, src, alt in parse(html):
-        if tag not in ("img", "source") or src.startswith("data:"):
+        try:
+            url = urljoin(page, src.strip())
+        except ValueError:  # not a URL ("http://[…")
             continue
-        url = urljoin(page, src.strip())
-        if url in said or url in others or url.lower().split("?")[0].endswith((".svg", ".gif", ".ico")):
+        srcs[url] = None
+        web = url.startswith(("http://", "https://"))
+        if tag == "iframe" and web and not NO_CAMERA_FRAME.search(url):
+            frames[url] = None
+        if tag not in ("img", "source") or not web:
+            continue
+        if url.lower().split("?")[0].endswith((".svg", ".gif", ".ico")) or LOGO.search(url.split("?")[0]):
             continue
         if LIVE.search(url + " " + alt):
-            said.append(url)
+            said[url] = None
         elif same_site(url, page):
-            others.append(url)
+            others[url] = None
+    return {
+        "challenge": challenge(html, visible),
+        "live": bool(LIVE.search(visible[:5000])),
+        "webcam": bool(WEBCAM_WORDS.search(visible)),
+        "viewers": viewers.in_page(html),
+        "said": list(said),
+        "others": list(others),
+        "in_source": in_source(page, html),
+        "srcs": list(srcs),
+        "frames": list(frames),
+    }
+
+
+def read(r: Response) -> Facts:
+    return workers.run(facts, r["final_url"], r["text"] or "")
+
+
+def page_images(fetcher: Getter, page: Facts, big: bool = True) -> list[str]:
+    """Up to MAX_IMAGES of a page's images that look like its webcam: the URL or alt says webcam / cam / live;
+    failing those, one whose URL says so elsewhere in the page (a script, a CSS background); failing those too
+    (and if big), a big one (≥ WIDE px) from the page's own site."""
+    said = page["said"] or page["in_source"]
     if said or not big:
         return said[:MAX_IMAGES]
     found: list[str] = []
-    for url in others[:MAX_IMAGES]:
+    for url in page["others"][:MAX_IMAGES]:
         img = fetcher.get(url)
         if img["image"] is not None and (img["image"]["width"] or 0) >= WIDE:
             found.append(url)
     return found
 
 
+def without_query(fetcher: Getter, img: Response) -> Response | None:
+    """An image's answer without its URL's query (a time against caches: cam.jpg?t=1766443200), when the
+    site gives the same image that way: a URL that stays."""
+    bare = img["final_url"].split("?")[0]
+    if bare == img["final_url"] or img["image"] is None:
+        return None
+    r = fetcher.get(bare)
+    if r["status"] != 200 or r["image"] is None or not r["image"]["width"]:
+        return None
+    same = all(r["image"][k] == img["image"][k] for k in ("type", "width", "height"))
+    return r if same else None
+
+
+def shown_images(
+    fetcher: Getter, url: str, page: Response, seen: Facts, big: bool, state: MutableMapping[str, Seen]
+) -> list[Finding]:
+    """The cameras among a page's images: those that load."""
+    images = page_images(fetcher, seen, big)
+    if not images:
+        return []
+    # the page a second time: do the images' URLs stay?
+    again = read(fetcher.get(page["final_url"], max_age=WEEK, load=2))
+    srcs = {*again["srcs"], *again["in_source"]}
+    out = []
+    for src in images:
+        img = fetcher.get(src)
+        if img["image"] is None:
+            continue
+        stable = src in srcs
+        bare = None if stable else without_query(fetcher, img)
+        out.append(image_finding(fetcher, url, page, bare or img, stable or bare is not None, state))
+    return out
+
+
 def visit(
-    fetcher: Getter, url: str, context: str = "", state: dict[str, Seen] | None = None
+    fetcher: Getter, url: str, context: str = "", state: MutableMapping[str, Seen] | None = None
 ) -> list[Finding]:
     """The findings of one link. context: what its source says about it (a name, the link's text), for the
-    rules that ask whether it is about webcams. state: the images of the last run, updated."""
+    rules that ask whether it is about webcams. state: the images as last seen, updated."""
     state = state if state is not None else {}
     host = (url.split("/")[2] if "://" in url else "").split(":")[0].lower()
     # 0. may only be linked; known not to be a camera
@@ -242,17 +359,17 @@ def visit(
         return [finding(url, r, "blocked", "robots.txt")]
     if r["status"] in (401, 403, 429):
         return [finding(url, r, "blocked", f"HTTP {r['status']}")]
-    if challenge(r):
+    page = read(r)
+    if page["challenge"]:
         return [finding(url, r, "blocked", f"HTTP {r['status']}, a challenge page")]
     # 2. no answer
     if r["status"] is None or r["status"] >= 400:
         return [finding(url, r, "dead", r["error"] or f"HTTP {r['status']}")]
 
     # 3. a known viewer: the URL, or what the page embeds
-    text = r["text"] or ""
-    about_webcams = bool(LIVE.search(url + " " + context + " " + visible_text(text)[:5000]))
+    about_webcams = page["live"] or bool(LIVE.search(url + " " + context))
     own = viewers.viewer(r["final_url"]) or viewers.viewer(url)
-    found = [own] if own else viewers.in_page(text)
+    found = [own] if own else page["viewers"]
     # a YouTube video is a webcam only on a page about webcams, or as a /live/ link
     found = [v for v in found if v["kind"] != "youtube" or about_webcams or "/live/" in url]
     if found:
@@ -271,20 +388,33 @@ def visit(
     # a big image counts only on a link that says webcam (its URL, or its source's words): else a shop's or a
     # tourist office's photo would pass for one
     big = bool(WEBCAM_WORDS.search(url + " " + r["final_url"] + " " + context))
-    images = page_images(fetcher, r["final_url"], text, big) if text else []
-    if images:
-        # the page once more (not from the cache): do the images' URLs stay?
-        again = fetcher.get(r["final_url"], max_age=0)
-        srcs = {urljoin(r["final_url"], src.strip()) for _, src, _ in parse(again["text"] or "")}
-        out = []
-        for src in images:
-            img = fetcher.get(src)
-            if img["image"] is not None:
-                out.append(image_finding(fetcher, url, r, img, src in srcs, state))
+    out = shown_images(fetcher, url, r, page, big, state)
+    if out:
+        return out
+    # or in an iframe, on a link that says webcam
+    for src in page["frames"][:MAX_FRAMES] if big else []:
+        inner = fetcher.get(src)
+        if inner["status"] != 200:
+            continue
+        if inner["image"] is not None:
+            out.append(image_finding(fetcher, url, r, inner, True, state))
+            continue
+        inside = read(inner)
+        for v in inside["viewers"]:
+            if v["kind"] != "youtube" or about_webcams:
+                f = finding(url, r, "viewer")
+                f["viewer"] = v
+                out.append(f)
+        if not out:
+            out = shown_images(fetcher, url, inner, inside, False, state)
+            for f in out:
+                f["page"] = r["final_url"]
         if out:
-            return out
+            break
+    if out:
+        return out
 
     # 6. a page about webcams without an image we could find; or no webcam at all
-    if WEBCAM_WORDS.search(url + " " + context + " " + visible_text(text)):
+    if page["webcam"] or WEBCAM_WORDS.search(url + " " + context):
         return [finding(url, r, "page-only")]
     return [finding(url, r, "not-webcam")]

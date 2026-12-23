@@ -6,11 +6,13 @@ from collections.abc import Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from classify import Finding  # noqa: E402
 from model import SOURCES, VERDICTS, Camera, Link  # noqa: E402
 
 USABLE = ("image", "image-changing", "viewer")
 TOP_HOSTS = 25
 EXAMPLES = 3
+MAX_CHANGES = 40
 STILL = {
     "roundshot": "yes, by its backend id (as MeteoSwiss's)",
     "foto-webcam": "yes (current/1920.jpg)",
@@ -177,3 +179,33 @@ def build(
         [2],
     )
     return "\n".join(lines)
+
+
+def changes(before: dict[str, set[str]], now: dict[str, list[Finding]]) -> list[str]:
+    """The links that became usable, or stopped being so, since the last whole run (none: no section)."""
+    if not before:
+        return []
+
+    def usable(verdicts: Iterable[str]) -> bool:
+        return any(v in USABLE for v in verdicts)
+
+    was = {url for url, verdicts in before.items() if usable(verdicts)}
+    found = {url: [f["verdict"] for f in fs] for url, fs in now.items()}
+    new = sorted(url for url, verdicts in found.items() if usable(verdicts) and url not in was)
+    lost = sorted(url for url in was if not usable(found.get(url, [])))
+    lines = [
+        "",
+        "## Since the last whole run",
+        "",
+        f"{len(new)} links became usable, {len(lost)} no longer are.",
+        "",
+    ]
+    for title, some in (("New", new), ("Gone", lost)):
+        if some:
+            lines += [f"**{title}**", ""]
+            for url in some[:MAX_CHANGES]:
+                then = ", ".join(sorted(before.get(url, {"not a link"})))
+                lines.append(f"- {url}: {then} → {', '.join(sorted(set(found.get(url, ['not a link']))))}")
+            lines += [f"- … and {len(some) - MAX_CHANGES} more"] if len(some) > MAX_CHANGES else []
+            lines.append("")
+    return lines
