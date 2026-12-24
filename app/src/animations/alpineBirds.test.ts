@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { birdInBounds, createAlpineBirds, stepBirds } from './alpineBirds'
+import { MIN_BIRD_ZOOM, MORE_BIRDS_ZOOM, birdInBounds, createAlpineBirds, stepBirds } from './alpineBirds'
+import { FAR_SITES, NEAR_SITES } from './birdSites'
 import { birdWings } from './birds3d'
 
 describe('alpineBirds', () => {
@@ -29,9 +30,19 @@ describe('alpineBirds', () => {
 
   it('culls birds outside the viewport bounds', () => {
     const birds = createAlpineBirds()
-    const matterhorn = birds[0]
-    expect(birdInBounds(matterhorn, [7.5, 45.8, 7.8, 46.1])).toBe(true)
-    expect(birdInBounds(matterhorn, [9.0, 47.0, 9.5, 47.5])).toBe(false)
+    const [lon, lat] = FAR_SITES[0]
+    expect(birdInBounds(birds[0], [lon - 0.1, lat - 0.1, lon + 0.1, lat + 0.1])).toBe(true)
+    expect(birdInBounds(birds[0], [lon + 1, lat, lon + 2, lat + 1])).toBe(false)
+  })
+
+  it('has summits all over the Alps, Ticino and the Jura, more of them closer up', () => {
+    const near = (lon: number, lat: number, km: number) =>
+      [...FAR_SITES, ...NEAR_SITES].some(([x, y]) => Math.hypot((x - lon) * 76.5, (y - lat) * 111.3) < km)
+    for (const [lon, lat] of [[7.66, 45.98], [9.04, 46.49], [8.91, 46.81], [9.02, 45.93], [9.34, 47.25], [7.5, 47.25], [10.2, 46.7]]) {
+      expect(near(lon, lat, 12)).toBe(true)
+    }
+    const zooms = new Set(createAlpineBirds().map((b) => b.minZoom))
+    expect([...zooms]).toEqual([MIN_BIRD_ZOOM, MORE_BIRDS_ZOOM])
   })
 
   it('spreads both wings from the body, across the way it flies, and flaps them', () => {

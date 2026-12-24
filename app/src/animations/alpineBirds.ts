@@ -1,12 +1,15 @@
-// Soaring Swiss alpine birds (golden eagles & alpine choughs) circling thermal updrafts around iconic peaks.
+// Soaring Swiss alpine birds (golden eagles & alpine choughs) circling thermal updrafts around summits near the hikes (birdSites.ts).
 // Pure simulation: zero API calls, zero allocations per step, deterministic orbits.
 
 import type { BBox } from '../data_providers/swisstopo/types'
+import { FAR_SITES, NEAR_SITES } from './birdSites'
 
 export type BirdKind = 'eagle' | 'chough'
 
 export type AlpineBird = {
   kind: BirdKind
+  /** The zoom it's shown from */
+  minZoom: number
   centerLon: number
   centerLat: number
   cosLat: number
@@ -34,45 +37,16 @@ const METRES_PER_DEG_LAT = 111_320
 /** Minimum zoom level at which birds appear (keeps wide country view clean) */
 export const MIN_BIRD_ZOOM = 10.5
 
-/** Iconic Swiss peaks where golden eagles and alpine choughs soar */
-const PEAKS: readonly [lon: number, lat: number][] = [
-  [7.6586, 45.9765], // Matterhorn
-  [8.0053, 46.5775], // Eiger
-  [7.9625, 46.5369], // Jungfrau
-  [7.9817, 46.5586], // Mönch
-  [8.2554, 46.9793], // Pilatus
-  [8.4852, 47.0567], // Rigi
-  [8.4378, 46.7720], // Titlis
-  [9.3432, 47.2494], // Säntis
-  [9.9081, 46.3822], // Piz Bernina
-  [7.8669, 45.9367], // Monte Rosa (Dufourspitze)
-  [7.7161, 46.1014], // Weisshorn
-  [8.1261, 46.5372], // Finsteraarhorn
-  [8.1156, 46.6389], // Wetterhorn
-  [9.9617, 46.3489], // Piz Palü
-  [6.9242, 46.1614], // Dents du Midi
-  [8.6889, 47.0297], // Grosser Mythen
-  [7.6525, 46.6461], // Niesen
-  [7.5375, 46.6939], // Stockhorn
-  [8.0469, 46.7872], // Brienzer Rothorn
-  [7.8350, 46.5572], // Schilthorn
-  [9.9694, 46.4106], // Diavolezza
-  [8.9197, 46.2564], // Rheinwaldhorn
-  [8.6156, 46.7844], // Tödi
-  [9.7239, 46.5206], // Piz Julier
-  [8.3486, 46.5975], // Galenstock
-  [7.2133, 46.3328], // Diablerets
-  [7.5964, 46.4694], // Wildstrubel
-  [8.4628, 46.8172], // Uri Rotstock
-  [9.3831, 46.9939], // Pizol
-  [8.9722, 46.0178], // Monte Generoso
-]
+/** The summits between the widely spread ones join from here */
+export const MORE_BIRDS_ZOOM = 12
 
 /** Creates deterministic soaring eagles and cohesive alpine chough flocks/swarms circling the Swiss peaks */
 export function createAlpineBirds(): AlpineBird[] {
   const out: AlpineBird[] = []
-  for (let i = 0; i < PEAKS.length; i++) {
-    const [lon, lat] = PEAKS[i]
+  const sites = [...FAR_SITES, ...NEAR_SITES]
+  for (let i = 0; i < sites.length; i++) {
+    const [lon, lat] = sites[i]
+    const minZoom = i < FAR_SITES.length ? MIN_BIRD_ZOOM : MORE_BIRDS_ZOOM
     const cosLat = Math.cos((lat * Math.PI) / 180)
     const dir = i % 2 === 0 ? 1 : -1
 
@@ -84,6 +58,7 @@ export function createAlpineBirds(): AlpineBird[] {
       const speed = 19 + (seed % 6)
       const bird: AlpineBird = {
         kind: 'eagle',
+        minZoom,
         centerLon: lon + ((seed % 7) - 3) * 0.0022,
         centerLat: lat + ((seed % 5) - 2) * 0.0016,
         cosLat,
@@ -114,6 +89,7 @@ export function createAlpineBirds(): AlpineBird[] {
       const radiusM = baseRadius + (k - swarmSize / 2) * 26 + ((seed % 11) - 5) * 6
       const bird: AlpineBird = {
         kind: 'chough',
+        minZoom: k % 3 === 0 ? minZoom : MORE_BIRDS_ZOOM, // further out the whole flock would be one blot
         centerLon: swarmCenterLon + ((seed % 5) - 2) * 0.0005,
         centerLat: swarmCenterLat + ((seed % 5) - 2) * 0.0004,
         cosLat,

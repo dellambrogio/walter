@@ -5,11 +5,11 @@ import type { AlpineBird } from './alpineBirds'
 /** [metres east, metres north, metres up] from the bird */
 export type WingPoint = readonly [number, number, number]
 
-/** The left wing's inner and outer triangle, then the right's. About 6.5 px (eagle) or 4 px (chough) from body to
+/** The left wing's inner and outer triangle, then the right's. About 13 px (eagle) or 7.5 px (chough) from body to
  *  wing tip at the map's centre, but never smaller than life-ish when zoomed in. */
 export function birdWings(bird: AlpineBird, metresPerPixel: number): WingPoint[][] {
   const isEagle = bird.kind === 'eagle'
-  const span = Math.max(isEagle ? 11 : 6, (isEagle ? 6.5 : 4) * metresPerPixel)
+  const span = Math.max(isEagle ? 11 : 6, (isEagle ? 13 : 7.5) * metresPerPixel)
   const bodyHalf = span * 0.34
   const chord = span * 0.38
   const flap = Math.sin(bird.flap) * (isEagle ? 0.65 : 0.85)

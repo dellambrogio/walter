@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Birds easier to find:** with **Animate map** on, eagles and choughs now circle some 400 summits near the hikes instead of 30, a few of
+  which were in the wrong place. They're bigger, with a pale edge, so they stand out from dark rock and in 3D.
+
 ## 0.8.8 (24 Dec 2026)
 
 - **Choose what moves on the map:** the **Layers** drawer ends with **Animation**, a switch each for guardian dogs, wildlife, birds, public

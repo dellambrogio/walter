@@ -391,3 +391,11 @@ least one shows; at 16 and 14 they keep their usual spacing.
 off goes, the others keep moving; without cabins, the lift's own dots come back. 4: the kinds are as they were left. 5: the
 same switch, always in step. Every activity has the section, last; one without the Wildlife areas or Guardian dogs layer has
 no row for them.
+
+### DL-36 Birds are easy to find (regression)
+**Needs:** **Animate map** and **Birds** on; no reduced motion.
+1. Open `#map=12.5/46.62/8.04&base=light&activity=hiking` (above Grindelwald), then turn 3D on.
+2. Look at other mountains: Säntis, Rheinwaldhorn, Monte Generoso. Zoom out to 10.8.
+
+**Expected:** eagles (brown) and choughs (dark, in a flock) circle summits in each view, clear against the rock, in 2D and 3D.
+Zoomed out there are fewer, on summits further apart, and a flock doesn't look like one blot.

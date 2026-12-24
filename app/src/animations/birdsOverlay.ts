@@ -28,51 +28,54 @@ function strokeBirdShape(ctx: CanvasRenderingContext2D, span: number, bodyLen: n
   ctx.stroke()
 }
 
+/** Pale edge, so they stand out from dark rock and forest */
+const HALO = 'rgba(255, 255, 255, 0.85)'
+const birdColor = (b: AlpineBird) => (b.kind === 'eagle' ? '#4a2c1a' : '#1e293b')
+
 function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angleRad: number, b: AlpineBird, zoom: number) {
   const isEagle = b.kind === 'eagle'
-  const baseSpan = isEagle ? 7.2 : 4.5
   const scale = Math.max(0.75, Math.min(1.45, 0.75 + (zoom - MIN_BIRD_ZOOM) * 0.14))
-  const span = baseSpan * scale
+  const span = (isEagle ? 13 : 7.5) * scale
   const flapAmt = Math.sin(b.flap) * (isEagle ? 0.9 : 1.0)
   const wingDip = flapAmt * span * (isEagle ? 0.62 : 0.72)
   const midBend = flapAmt * span * 0.18
   const bodyLen = span * 0.38
-
-  ctx.save()
-  ctx.translate(x + 6, y + 10)
-  ctx.rotate(angleRad)
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)'
-  ctx.lineWidth = isEagle ? 2.0 : 1.4
-  ctx.lineCap = 'round'
-  strokeBirdShape(ctx, span, bodyLen, wingDip, midBend)
-  ctx.restore()
+  const width = isEagle ? 3.2 : 2
 
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(angleRad)
-  ctx.strokeStyle = isEagle ? '#4a2c1a' : '#1e293b'
-  ctx.lineWidth = isEagle ? 2.2 : 1.5
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  strokeBirdShape(ctx, span, bodyLen, wingDip, midBend)
-  ctx.lineWidth = isEagle ? 1.8 : 1.2
-  ctx.beginPath()
-  ctx.moveTo(bodyLen * 0.2, 0)
-  ctx.lineTo(-bodyLen * 0.9, 0)
-  ctx.stroke()
+  for (const [color, extra] of [[HALO, 2.4], [birdColor(b), 0]] as const) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = width + extra
+    strokeBirdShape(ctx, span, bodyLen, wingDip, midBend)
+    ctx.beginPath()
+    ctx.moveTo(bodyLen * 0.2, 0)
+    ctx.lineTo(-bodyLen * 0.9, 0)
+    ctx.stroke()
+  }
   ctx.restore()
 }
 
 function drawBird3d(ctx: CanvasRenderingContext2D, view: MapView, bird: AlpineBird, altitude: number) {
-  ctx.fillStyle = bird.kind === 'eagle' ? '#4a2c1a' : '#1e293b'
+  const wings = new Path2D()
   for (const triangle of birdWings(bird, 1 / view.pixelsPerMetre)) {
-    ctx.beginPath()
-    for (const [east, north, up] of triangle) {
-      const p = view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up)
-      if (p) ctx.lineTo(p.x, p.y)
-    }
-    ctx.fill()
+    const points = triangle.map(([east, north, up]) =>
+      view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up))
+    if (points.some((p) => !p)) continue
+    points.forEach((p, i) => p && (i ? wings.lineTo(p.x, p.y) : wings.moveTo(p.x, p.y)))
+    wings.closePath()
   }
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = HALO
+  ctx.lineWidth = 3.4
+  ctx.stroke(wings)
+  ctx.fillStyle = ctx.strokeStyle = birdColor(bird)
+  ctx.lineWidth = 1
+  ctx.stroke(wings)
+  ctx.fill(wings)
 }
 
 export function addBirdsOverlay(map: maplibregl.Map): void {
@@ -85,6 +88,19 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
   let lastDraw = 0
   let moving = false
 
+  // The view and a margin around it: only its birds move and are drawn
+  const viewBounds = (): BBox => {
+    const b = map.getBounds()
+    const padLon = (b.getEast() - b.getWest()) * 0.12
+    const padLat = (b.getNorth() - b.getSouth()) * 0.12
+    return [b.getWest() - padLon, b.getSouth() - padLat, b.getEast() + padLon, b.getNorth() + padLat]
+  }
+  const birdsInView = () => {
+    const bounds = viewBounds()
+    const zoom = map.getZoom()
+    return birds.filter((b) => zoom >= b.minZoom && birdInBounds(b, bounds))
+  }
+
   const flying = () => canFly() && !moving && map.getZoom() >= MIN_BIRD_ZOOM
 
   canvas.add(({ ctx, view, width, height, spot }) => {
@@ -92,16 +108,9 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
     const tilted = !!map.getTerrain() || map.getPitch() > 5
     const bearing = (map.getBearing() * Math.PI) / 180
     const ground = (lon: number, lat: number) => map.queryTerrainElevation([lon, lat]) ?? 0
-    const b = map.getBounds()
-    const padLon = (b.getEast() - b.getWest()) * 0.12
-    const padLat = (b.getNorth() - b.getSouth()) * 0.12
-    const inView: BBox = [b.getWest() - padLon, b.getSouth() - padLat, b.getEast() + padLon, b.getNorth() + padLat]
     let drew = false
-    for (const bird of birds) {
+    for (const bird of birdsInView()) {
       const hover = tilted ? (bird.kind === 'eagle' ? 180 : 110) * TERRAIN.exaggeration : 0
-      // The terrain is only asked about birds in view: told by the place alone, as the height may be from before the
-      // terrain had loaded
-      if (!birdInBounds(bird, inView)) continue
       // Over the bird and its peak's centre, whichever is higher
       const { ground: under, hidden } = spot(bird, bird.lon, bird.lat, hover, () => Math.max(ground(bird.lon, bird.lat), ground(bird.centerLon, bird.centerLat)))
       const was = heights.get(bird)
@@ -126,7 +135,7 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
     raf = 0
     if (!alive(map) || document.hidden) return
     if (!flying()) return canvas.draw()
-    stepBirds(birds, (now - lastTs) / 1000)
+    stepBirds(birdsInView(), (now - lastTs) / 1000)
     lastTs = now
     if (now - lastDraw >= frameMs()) {
       lastDraw = now
