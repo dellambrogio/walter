@@ -36,10 +36,10 @@ const FLAT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot
 const UPRIGHT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot'], true], ['get', 'upright']]
 const VEHICLE_SIZE: maplibregl.ExpressionSpecification = ['get', 'size']
 const VEHICLE_ANCHOR: maplibregl.ExpressionSpecification = ['get', 'anchor']
-// Each update redraws the whole map (terrain included): ~60 fps in 2D on desktop so zooming stays locked to the
-// camera, ~42 fps in 3D on desktop, and ~15 fps on phones/tablets where a redraw costs more.
-const DESKTOP_2D_MS = 16
-const DESKTOP_3D_MS = 24
+// Each update redraws the whole map (terrain included): ~30 fps on desktop (2D & 3D) and ~15 fps on phones/tablets
+// to keep MapLibre worker updates and full WebGL repaints light.
+const DESKTOP_2D_MS = 33
+const DESKTOP_3D_MS = 33
 const PHONE_FRAME_MS = 66
 const frameMs = (is3d: boolean) => (isPhone() ? PHONE_FRAME_MS : is3d ? DESKTOP_3D_MS : DESKTOP_2D_MS)
 
@@ -432,7 +432,7 @@ function sync(map: maplibregl.Map, anim: Animator) {
     const pitch = map.getPitch()
     const is3d = is3dView(map)
     stepLegs(anim.legs, dt, zoom, is3d)
-    const cameraMoved = !isPhone() && (Math.abs(zoom - anim.lastZoom) > 0.005 || Math.abs(pitch - anim.lastPitch) > 0.25)
+    const cameraMoved = !isPhone() && (Math.abs(zoom - anim.lastZoom) > 0.08 || Math.abs(pitch - anim.lastPitch) > 1.5)
     if (now - anim.lastPush >= frameMs(is3d) || cameraMoved) {
       anim.lastPush = now
       push(map, anim)

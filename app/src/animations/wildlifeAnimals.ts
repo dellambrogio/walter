@@ -213,15 +213,20 @@ function chooseNextTarget(a: WildlifeAnimal): void {
   a.targetLat = a.lat
 }
 
-/** Advances every animal peacefully: grazes while dwelling, walks slowly inside its own polygon otherwise */
-export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): void {
+/** Advances every animal peacefully: grazes while dwelling, walks slowly inside its own polygon otherwise.
+ *  Returns true if any animal moved or changed walking/grazing state so callers can skip idle map redraws. */
+export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): boolean {
   const dt = Math.max(0, Math.min(dtSec, 0.1))
-  if (dt <= 0) return
+  if (dt <= 0) return false
+  let changed = false
 
   for (const a of animals) {
     if (a.dwellSec > 0) {
       a.dwellSec -= dt
-      if (a.dwellSec <= 0) chooseNextTarget(a)
+      if (a.dwellSec <= 0) {
+        chooseNextTarget(a)
+        changed = true
+      }
       continue
     }
 
@@ -237,6 +242,7 @@ export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): 
       a.lon = a.targetLon
       a.lat = a.targetLat
       a.dwellSec = 2.0 + dwellR * 4.5
+      changed = true
       continue
     }
 
@@ -251,6 +257,7 @@ export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): 
       ;[dwellR, a.rng] = nextRand(a.rng)
       a.dwellSec = 1.2 + dwellR * 2.5
       chooseNextTarget(a)
+      changed = true
       continue
     }
 
@@ -261,7 +268,9 @@ export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): 
     a.lon = nextLon
     a.lat = nextLat
     a.stride = (a.stride + dt * 3.8) % (Math.PI * 2)
+    changed = true
   }
+  return changed
 }
 
 const inBounds = (lon: number, lat: number, b: BBox) => lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3]

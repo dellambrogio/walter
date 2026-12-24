@@ -23,8 +23,9 @@ import { WILDLIFE_PIXEL_RATIO, WILDLIFE_SPRITES } from './wildlifeSprites'
 
 const MIN_FETCH_ZOOM = DOT_ZOOM
 const FETCH_DEBOUNCE_MS = 350
-const DESKTOP_FRAME_MS = 33
-const PHONE_FRAME_MS = 83
+// Animals walk slowly (1.8–3.8 m/s ≈ 0.25 px/s at z13): 5 fps desktop / ~3 fps phone keeps CPU minimal
+const DESKTOP_FRAME_MS = 200
+const PHONE_FRAME_MS = 330
 const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -44,6 +45,7 @@ type AreaAnimator = {
   areas: Map<number, AreaEntry>
   animals: WildlifeAnimal[]
   hasData: boolean
+  dirty: boolean
   raf: number
   lastTs: number
   lastPush: number
@@ -162,8 +164,9 @@ function sync(map: maplibregl.Map, anim: AreaAnimator) {
     if (!alive(map) || !canRun(anim) || !anim.animals.length || anim.moving) return
     const dt = (now - anim.lastTs) / 1000
     anim.lastTs = now
-    stepAnimals(anim.animals, dt)
-    if (now - anim.lastPush >= frameMs()) {
+    if (stepAnimals(anim.animals, dt)) anim.dirty = true
+    if (anim.dirty && now - anim.lastPush >= frameMs()) {
+      anim.dirty = false
       anim.lastPush = now
       push(map, anim)
     }
@@ -206,6 +209,7 @@ function createAreaAnimator(config: AreaConfig) {
       areas: new Map(),
       animals: [],
       hasData: false,
+      dirty: false,
       raf: 0,
       lastTs: 0,
       lastPush: 0,
