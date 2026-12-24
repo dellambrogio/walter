@@ -5,7 +5,7 @@ description: Walter's TODO list in Linear (team Walter, key WAL): its sections (
 
 # Walter's TODO in Linear
 
-The list: https://linear.app/hey-walter/team/WAL/projects/all (team **Walter**, key `WAL`), through the
+The list: https://linear.app/wolfi-research/team/WAL/projects/all (team **Walter**, key `WAL`), through the
 `claude.ai Linear` connector's tools. If they aren't there, say so: don't write the item somewhere else instead.
 
 The repository is public and the list isn't: never copy issues' contents into a file that gets committed.

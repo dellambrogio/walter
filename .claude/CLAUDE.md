@@ -20,7 +20,7 @@
 
 ## TODO and planning notes
 
-- The TODO list is in Linear (team Walter, https://linear.app/hey-walter/team/WAL/projects/all), the only one: the
+- The TODO list is in Linear (team Walter, https://linear.app/wolfi-research/team/WAL/projects/all), the only one: the
   `linear` skill has its sections and how to post, plan and close an issue. It's private, as the repository is public:
   never copy its issues into a file that gets committed.
 - Planned items are `Todo`, numbered in their section and with a priority; ideas for later are `Backlog`, with neither.
