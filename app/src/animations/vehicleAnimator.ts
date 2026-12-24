@@ -14,6 +14,7 @@ import { loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
 import {
+  DOT_ZOOM,
   buildVehicleFeatures,
   buildVehicles,
   prepareDraftLegs,
@@ -30,8 +31,9 @@ import { buildVehicleMeshScene, type ElevationSample } from './vehicleMeshes'
 import { VEHICLE_PIXEL_RATIO, VEHICLE_SPRITES } from './vehicleSprites'
 
 const VEHICLES = 'trip-vehicles' // one source for every animated route: a single worker update per frame
-const FLAT_VEHICLE: maplibregl.FilterSpecification = ['!', ['get', 'upright']]
-const UPRIGHT_VEHICLE: maplibregl.FilterSpecification = ['get', 'upright']
+const DOT_VEHICLE: maplibregl.FilterSpecification = ['==', ['get', 'dot'], true]
+const FLAT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot'], true], ['!', ['get', 'upright']]]
+const UPRIGHT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot'], true], ['get', 'upright']]
 const VEHICLE_SIZE: maplibregl.ExpressionSpecification = ['get', 'size']
 const VEHICLE_ANCHOR: maplibregl.ExpressionSpecification = ['get', 'anchor']
 // Each update redraws the whole map (terrain included): ~60 fps in 2D on desktop so zooming stays locked to the
@@ -106,6 +108,21 @@ function uprightLayer(source: string, id: string, filter: maplibregl.FilterSpeci
 
 function vehicleLayerPair(source: string, flatId: string, uprightId: string): maplibregl.AddLayerObject[] {
   return [
+    {
+      id: `${flatId}-dots`,
+      type: 'circle',
+      source,
+      filter: DOT_VEHICLE,
+      paint: {
+        'circle-radius': 4.5,
+        'circle-color': ['get', 'color'] as maplibregl.ExpressionSpecification,
+        'circle-opacity': ['get', 'opacity'] as maplibregl.ExpressionSpecification,
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': 1.5,
+        'circle-stroke-opacity': ['get', 'opacity'] as maplibregl.ExpressionSpecification,
+        'circle-pitch-alignment': 'viewport',
+      },
+    },
     {
       id: flatId,
       type: 'symbol',
@@ -349,7 +366,8 @@ function push(map: maplibregl.Map, anim: Animator) {
   anim.lastPitch = pitch
   const bounds = paddedBounds(map)
 
-  if (is3dView(map)) {
+  // At wide overview zooms (< DOT_ZOOM), always show small crisp colored dots (in both 2D and 3D)
+  if (is3dView(map) && zoom >= DOT_ZOOM) {
     clear2d(map, anim)
     const instances = buildVehicles(anim.legs, zoom, bounds, map.getBearing(), true, anim.instances)
     if (!instances.length) {

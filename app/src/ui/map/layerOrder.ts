@@ -137,6 +137,7 @@ export const LAYER_ORDER = [
   'snow',
   // The animated vehicles, hikers and skiers on every selected route (animations/vehicleAnimator.ts): what moves and stands up
   // from the map, over every flat symbol
+  'trip-vehicles-dots',
   'trip-vehicles',
   'trip-vehicles-upright',
 ] as const

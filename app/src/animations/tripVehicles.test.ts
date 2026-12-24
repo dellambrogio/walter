@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import {
+  DOT_ZOOM,
+  VEHICLE_DOT_COLOR,
   buildVehicleFeatures,
   buildVehicles,
   REAL_ZOOM,
@@ -331,5 +333,21 @@ describe('tripVehicles', () => {
     syncLegScale([leg], 12, true)
     const head3d = buildVehicles([leg], 12, undefined, 0, true).find((v) => v.part === 'train-head')!
     expect(Math.abs(head3d.distM - head2d.distM)).toBeLessThan(1)
+  })
+
+  it('shows only small colored dots (one per train) when zoomed out below DOT_ZOOM', () => {
+    const train = prepareLeg('rail', northLine, 0.5)!
+    const bus = prepareLeg('bus', eastLine, 0.5)!
+    const fc = buildVehicleFeatures([train, bus], DOT_ZOOM - 1.5)
+    expect(fc.features.length).toBe(2) // 1 dot for train, 1 dot for bus (no trailing train cars)
+    expect(fc.features.every((f) => f.properties.dot === true)).toBe(true)
+    const colors = fc.features.map((f) => f.properties.color)
+    expect(colors).toContain(VEHICLE_DOT_COLOR.train) // red
+    expect(colors).toContain(VEHICLE_DOT_COLOR.bus) // yellow
+
+    // Zoomed back in: full sprites, not dots
+    const close = buildVehicleFeatures([train], DOT_ZOOM + 0.5)
+    expect(close.features.length).toBeGreaterThanOrEqual(3)
+    expect(close.features.every((f) => f.properties.dot === false)).toBe(true)
   })
 })

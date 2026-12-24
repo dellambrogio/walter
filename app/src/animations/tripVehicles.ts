@@ -64,6 +64,10 @@ export type VehicleProps = {
   upright: boolean
   /** MapLibre icon-anchor ('top' for hanging lifts, 'bottom' for hikers/skiers, 'center' for flat vehicles) */
   anchor: VehicleAnchor
+  /** True when zoomed far out (< DOT_ZOOM): rendered as a small colored circle instead of a sprite */
+  dot: boolean
+  /** Signature livery dot color used when zoomed out */
+  color: string
 }
 
 export type VehicleCollection = GeoJSON.FeatureCollection<GeoJSON.Point, VehicleProps>
@@ -168,6 +172,23 @@ export function metersPerPixel(lat: number, zoom: number): number {
  */
 export function minIconScale(_zoom: number, kind?: VehicleKind): number {
   return kind === 'hiker' || kind === 'skier' ? 0.9 : 1.0
+}
+
+/** Below this zoom level, vehicles render as small colored circles (red, yellow, blue...) instead of detailed sprites/3D models */
+export const DOT_ZOOM = 12
+
+/** Signature Swiss livery color for each vehicle kind's zoomed-out dot */
+export const VEHICLE_DOT_COLOR: Record<VehicleKind, string> = {
+  train: '#eb0000',
+  tram: '#0072ce',
+  bus: '#ffcc00',
+  cable_car: '#d81e05',
+  gondola: '#d81e05',
+  chairlift: '#e85d04',
+  funicular: '#c8102e',
+  boat: '#2471b8',
+  hiker: '#1b7f5c',
+  skier: '#1565c0',
 }
 
 /** Natural real-world size (metres) and matching 2D sprite body size (CSS px at icon-size 1) */
@@ -611,7 +632,8 @@ export function buildVehicles(
     // Flow vehicles: train, tram, bus, boat
     const legFade = fadeRamp(legPx, 22, 38)
     if (legFade <= 0.01) continue
-    const parts =
+    const dotMode = zoom < DOT_ZOOM
+    const fullParts =
       leg.kind === 'train'
         ? TRAIN_PARTS
         : leg.kind === 'tram'
@@ -619,9 +641,11 @@ export function buildVehicles(
           : leg.kind === 'bus'
             ? BUS_PARTS
             : BOAT_PARTS
+    // When zoomed out to small dots, show one clean dot per train/tram instead of overlapping dots
+    const parts = dotMode && fullParts.length > 1 ? fullParts.slice(0, 1) : fullParts
     // Coaches nose to tail: matches stepLegs() via consistExtraM() so 2D & 3D stay locked during zooming
     const extraM = consistExtraM(leg.kind, zoom, leg.midLat, models3d)
-    const carGapM = parts.length > 1 ? extraM / (parts.length - 1) : 0
+    const carGapM = fullParts.length > 1 ? extraM / (fullParts.length - 1) : 0
     const runM = leg.totalM + extraM
     const fadeM = Math.min(leg.totalM * 0.14, Math.max(16 * mpp, extraM * 0.4))
     const isBoat = leg.kind === 'boat'
@@ -665,8 +689,9 @@ export function buildVehicles(
   return out
 }
 
-/** Builds the 2D GeoJSON point collection for MapLibre symbol layers */
+/** Builds the 2D GeoJSON point collection for MapLibre symbol/circle layers */
 export function buildVehicleFeatures(legs: readonly PreparedLeg[], zoom: number, bounds?: BBox, mapBearing = 0): VehicleCollection {
+  const dot = zoom < DOT_ZOOM
   const instances = buildVehicles(legs, zoom, bounds, mapBearing)
   const features: VehicleCollection['features'] = new Array(instances.length)
   for (let i = 0; i < instances.length; i++) {
@@ -676,11 +701,13 @@ export function buildVehicleFeatures(legs: readonly PreparedLeg[], zoom: number,
       geometry: { type: 'Point', coordinates: [v.lon, v.lat] },
       properties: {
         icon: v.icon,
-        bearing: v.upright ? 0 : Math.round(v.bearing * 100) / 100,
+        bearing: v.upright || dot ? 0 : Math.round(v.bearing * 100) / 100,
         opacity: Math.round(v.opacity * 1000) / 1000,
         size: Math.round(v.size * 1000) / 1000,
         upright: v.upright,
         anchor: v.anchor,
+        dot,
+        color: VEHICLE_DOT_COLOR[v.kind],
       },
     }
   }
