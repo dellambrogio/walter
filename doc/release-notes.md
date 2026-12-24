@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Preview starts at the hike:** a route's Preview now opens where the hike begins instead of on the train there. The
+  ride is still in it: drag the scrubber back to see it.
 - **Coloured trip lines by mode:** trains and metro are now red and white striped, buses yellow and white striped, boats
   blue and white striped, and lifts black and white striped (no longer all dark teal), with a soft dark edge so the white
   stripes stay clear on light maps.

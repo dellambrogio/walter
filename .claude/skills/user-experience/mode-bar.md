@@ -37,6 +37,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 ## Preview's bar
 
+- **It starts at the hike's start**, and Play at the end goes back there: the ride there is before it on the scrubber.
 - **Play / Pause**, **Speed** (1×, 2×, 4×, a click for the next), the **clock** and what's happening (on the train,
   "Hiking, 3.2 km of 12"), and a **scrubber** for the whole day, its parts marked (the rides, the walks, the hike,
   lunch). With reduced motion, no Play or Speed: the scrubber alone.

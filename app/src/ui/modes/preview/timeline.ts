@@ -282,6 +282,11 @@ export function momentAt(tl: Timeline, playMs: number): Moment {
   return momentIn(tl, part, part.from + (part.to - part.from) * f)
 }
 
+/** The play time the hike starts at, where Preview opens: the ride there and the walk to the start are before it */
+export function hikeStartAt(tl: Timeline): number {
+  return tl.parts.find((p) => p.kind === 'hike')?.playFrom ?? 0
+}
+
 /** The play time that shows a minute of the day (the first, where a minute is shown twice) */
 export function playAt(tl: Timeline, minute: number): number {
   if (minute <= tl.start) return 0

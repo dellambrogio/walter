@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { has3dVehicle, previewIcon, removePreviewMarker, setPreviewMarker, setPreviewVehicle } from '../../../layers/previewMarker'
 import { pauseAnimation } from '../../../animations/vehicleAnimator'
 import { aheadPoint, bearingDeg, poseFor, previewFlat, smoothBearing, targetBearing } from './camera'
-import { momentAt, type Moment, type Timeline } from './timeline'
+import { hikeStartAt, momentAt, type Moment, type Timeline } from './timeline'
 
 const GESTURES = ['dragPan', 'dragRotate', 'scrollZoom', 'touchZoomRotate', 'touchPitch', 'doubleClickZoom', 'keyboard', 'boxZoom'] as const
 export const SPEEDS = [1, 2, 4] as const
@@ -39,14 +39,16 @@ type Saved = { camera: { center: maplibregl.LngLat; zoom: number; bearing: numbe
 
 /**
  * The player for `timeline` on `map` while `active`. `onMinute` hears the clock (rounded to MINUTE_STEP) for the
- * map's light; while playing, the clock then holds until `rendered` resolves (the map has drawn that light). The
- * play time is kept when the timeline changes (e.g. the connections' lines come in).
+ * map's light; while playing, the clock then holds until `rendered` resolves (the map has drawn that light). It
+ * opens at the hike's start (the ride there is before it on the scrubber), and keeps its place from there when the
+ * timeline changes (e.g. the connections' lines come in and the ride there gets longer).
  */
 export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null, active: boolean, onMinute: (minute: number) => void, skis = false, rendered?: () => Promise<void>): Player {
   const tl = useRef(timeline)
   const onSkis = useRef(skis)
   const minuteCb = useRef(onMinute)
   const renderedCb = useRef(rendered)
+  const hikeStart = useRef(0) // the play time of the hike's start on the timeline shown
   useEffect(() => {
     tl.current = timeline
     minuteCb.current = onMinute
@@ -74,7 +76,7 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
       play: () => {
         const t = tl.current
         if (!t || reducedMotion()) return
-        set({ playing: true, playMs: box.state.playMs >= t.duration ? 0 : box.state.playMs })
+        set({ playing: true, playMs: box.state.playMs >= t.duration ? hikeStartAt(t) : box.state.playMs })
       },
       pause: () => set({ playing: false }),
       seek: (playMs: number) => set({ playMs: Math.max(0, Math.min(tl.current?.duration ?? 0, playMs)), playing: false }),
@@ -82,7 +84,7 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
     }
   }, [])
 
-  // The session: the map as it was, put back when the preview ends; the play time back to the start
+  // The session: the map as it was, put back when the preview ends; the play time at the hike's start
   useEffect(() => {
     if (!map || !active) return
     const saved: Saved = {
@@ -91,7 +93,8 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
     }
     map.stop()
     pauseAnimation(map, true) // the preview's marker or vehicle is the only thing moving along the route
-    player.set({ playMs: 0, playing: !reducedMotion(), speed: player.state().speed })
+    hikeStart.current = tl.current ? hikeStartAt(tl.current) : 0
+    player.set({ playMs: hikeStart.current, playing: !reducedMotion(), speed: player.state().speed })
     return () => {
       player.reset()
       map.stop()
@@ -212,10 +215,13 @@ export function usePreview(map: maplibregl.Map | null, timeline: Timeline | null
     }
   }, [map, active, player])
 
-  // A new timeline (e.g. the lines came in): show the same play time on it
+  // A new timeline (e.g. the lines came in): show the same place on it, counted from the hike's start
   useEffect(() => {
     if (!active || !timeline) return
-    player.set({ duration: timeline.duration, playMs: Math.min(player.state().playMs, timeline.duration) })
+    const start = hikeStartAt(timeline)
+    const playMs = player.state().playMs + start - hikeStart.current
+    hikeStart.current = start
+    player.set({ duration: timeline.duration, playMs: Math.max(0, Math.min(playMs, timeline.duration)) })
   }, [active, timeline, player])
 
   return player

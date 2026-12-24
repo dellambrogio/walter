@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TripTrack } from '../../../data_providers/opentransportdata/api'
 import type { Stop, Trip } from '../../../data_providers/sbb/api'
 import type { DayPlan } from '../../trip/calendar'
-import { buildTimeline, HIKE_ONLY_START, hikePlayMs, momentAt, playAt, type HikeLine } from './timeline'
+import { buildTimeline, HIKE_ONLY_START, hikePlayMs, hikeStartAt, momentAt, playAt, type HikeLine } from './timeline'
 
 // Made-up places and times: a day out on 20 July 1969
 const DAY = '1969-07-20'
@@ -79,6 +79,17 @@ describe('buildTimeline with a plan', () => {
       expect(tl.parts[i].from).toBeCloseTo(tl.parts[i - 1].to)
       expect(tl.parts[i].playFrom).toBe(tl.parts[i - 1].playTo)
     }
+  })
+  it('opens at the hike\'s start, whether the ride\'s lines are in or not', () => {
+    const cut = buildTimeline({ line: LINE, hikeHours: 2, plan: plan(), track: null, day: DAY })!
+    for (const t of [tl, cut]) {
+      const m = momentAt(t, hikeStartAt(t))
+      expect(m.part.kind).toBe('hike')
+      expect(m.minute).toBe(8 * 60 + 40)
+      expect(m.at).toEqual([8.0, 46.6])
+      expect(hikeStartAt(t)).toBeGreaterThan(0)
+    }
+    expect(hikeStartAt(buildTimeline({ line: LINE, hikeHours: 2, plan: null, track: null, day: DAY })!)).toBe(0)
   })
   it('gives each ride 4 s and the hike about a minute', () => {
     const rides = tl.parts.filter((p) => p.kind === 'ride')
