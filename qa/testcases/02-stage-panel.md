@@ -77,7 +77,7 @@ fails: "Could not load connections (…)".
 1. Open a stage with connections; look at the map around the stops.
 2. Pick another connection.
 
-**Expected:** the picked connections are drawn along rails and roads: dark teal (`#0f5257`), trains solid, buses dashed, a white
+**Expected:** the picked connections are drawn along rails and roads: trains and metro red (`#eb0000`) and white striped, buses yellow (`#ffcc00`) and white striped, boats blue (`#2471b8`) and white striped, lifts black and white striped, other rail legs dark teal (`#0f5257`) solid, a white
 circle ringed in teal at each change, and none where you stay on board (ViaJacobi stage 11 from Bern on a Saturday, the 15:47 return:
 bus 53 runs on as the 50 at Blumenstein, Dorf, so the only circle is at Thun); the line changes with the pick and
 leaves the map with the panel. Without the key, no line and no error.
@@ -120,9 +120,9 @@ The **SchweizMobil ↗** button (red logo), right of the first line, on one row 
 
 **Expected:** Connections go to the bus stop by the cable car's valley station (Monte Carasso) and back from it,
 each with "🚡 … the lift Monte Carasso-Mornera …, about 11 min with the wait (not in the timetable …)" and its
-website; the plan starts the hike after the ride. On the map the dark teal trip line goes on from the bus stop, dotted to the
-valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail dash and dot, as wide as the rest, with white cabin dots ringed in teal
-(the cable car; trains solid, buses dashed; with Animate map on, moving cabins in place of the dots). Not "No stop within 1.5 km of the start".
+website; the plan starts the hike after the ride. On the map the trip line goes on from the bus stop, dotted in dark teal to the
+valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail black and white striped, as wide as the rest, with white cabin dots ringed in teal
+(the cable car; trains red/white striped, buses yellow/white striped; with Animate map on, moving cabins in place of the dots). Not "No stop within 1.5 km of the start".
 
 
 ### SP-17 SBB links fill in the search (regression)

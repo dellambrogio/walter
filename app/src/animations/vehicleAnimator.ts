@@ -315,8 +315,13 @@ function sampleElevation3d(map: maplibregl.Map, anim: Animator, terrainOn: boole
   if (isAerial) {
     if (!terrainOn) return { z: 9 * inst.worldScale, slope: 0 }
     const frac = inst.leg.totalM > 0 ? inst.distM / inst.leg.totalM : 0
+    // Cabins hang downward from Z = 0 (-7.2 m cable car, -4.8 m gondola, -3.8 m chairlift), scaled by worldScale:
+    // keep enough ground clearance that the bottom of the cabin never clips below the terrain at any zoom
+    const cabinDropM = inst.kind === 'cable_car' ? 7.2 : inst.kind === 'gondola' ? 4.8 : 3.8
+    const minClearance = Math.max(22 * TERRAIN.exaggeration, (cabinDropM + 6) * inst.worldScale)
+    const minZ = groundZ + minClearance
     const cache = getLiftCache(inst.leg, anim)
-    if (cache.coords) return { z: cableHeightM(cache.coords, frac) * TERRAIN.exaggeration, slope: 0 }
+    if (cache.coords) return { z: Math.max(minZ, cableHeightM(cache.coords, frac) * TERRAIN.exaggeration + 4 * TERRAIN.exaggeration), slope: 0 }
     // Cache endpoint terrain heights once DEM returns real values (avoid caching null fallbacks before tiles load)
     if (cache.startZ === undefined) {
       const z0 = map.queryTerrainElevation(inst.leg.coords[0])
@@ -328,8 +333,8 @@ function sampleElevation3d(map: maplibregl.Map, anim: Animator, terrainOn: boole
     }
     const startZ = cache.startZ ?? groundZ
     const endZ = cache.endZ ?? groundZ
-    const cableLine = startZ + (endZ - startZ) * frac + 14 * TERRAIN.exaggeration
-    return { z: Math.max(groundZ + 14 * TERRAIN.exaggeration, cableLine), slope: 0 }
+    const cableLine = startZ + (endZ - startZ) * frac + minClearance
+    return { z: Math.max(minZ, cableLine), slope: 0 }
   }
 
   // Slight vertical bias keeps ground wheels/shadows cleanly above terrain facets and draped lines

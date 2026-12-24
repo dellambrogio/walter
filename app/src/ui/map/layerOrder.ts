@@ -87,7 +87,10 @@ export const LAYER_ORDER = [
   'my-hikes-hit',
   // The picked public transport trip: what the user is acting on, over the other lines
   'trip-casing',
+  'trip-bg',
   'trip',
+  'trip-boat',
+  'trip-other',
   'trip-bus',
   'trip-lift-cable',
   'trip-lift',

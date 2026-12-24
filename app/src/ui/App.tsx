@@ -779,7 +779,8 @@ function App() {
       setPlace(null)
       setClosure(null)
       setCentreId(null)
-      if (!id) closeTrail()
+      setTripTrack(null)
+      closeTrail()
     },
     [closeTrail],
   )
@@ -948,6 +949,8 @@ function App() {
     setWebcam(null)
     setPlace(null)
     setClosure(null)
+    setTripTrack(null)
+    closeTrail()
   }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {

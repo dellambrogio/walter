@@ -102,7 +102,7 @@ describe('tripVehicles', () => {
 
   it('emits an articulated 3-part train on a rail leg and bends smoothly', () => {
     const leg = prepareLeg('rail', northLine, 0.5)!
-    const fc = buildVehicleFeatures([leg], 11)
+    const fc = buildVehicleFeatures([leg], DOT_ZOOM)
     const icons = fc.features.map((f) => f.properties.icon)
     expect(icons).toContain('vehicle-train-head')
     expect(icons.filter((i) => i === 'vehicle-train-car').length).toBeGreaterThanOrEqual(2)
@@ -338,12 +338,14 @@ describe('tripVehicles', () => {
   it('shows only small colored dots (one per train) when zoomed out below DOT_ZOOM', () => {
     const train = prepareLeg('rail', northLine, 0.5)!
     const bus = prepareLeg('bus', eastLine, 0.5)!
-    const fc = buildVehicleFeatures([train, bus], DOT_ZOOM - 1.5)
-    expect(fc.features.length).toBe(2) // 1 dot for train, 1 dot for bus (no trailing train cars)
+    const lift = prepareLeg('telecabin', [[8.5, 47.0], [8.5, 47.02]], 0.25)!
+    const fc = buildVehicleFeatures([train, bus, lift], DOT_ZOOM - 1.5)
+    expect(fc.features.length).toBe(4) // 1 dot for train, 1 dot for bus, 2 opposing dots for cable car
     expect(fc.features.every((f) => f.properties.dot === true)).toBe(true)
     const colors = fc.features.map((f) => f.properties.color)
     expect(colors).toContain(VEHICLE_DOT_COLOR.train) // red
     expect(colors).toContain(VEHICLE_DOT_COLOR.bus) // yellow
+    expect(colors).toContain(VEHICLE_DOT_COLOR.cable_car) // black
 
     // Zoomed back in: full sprites, not dots
     const close = buildVehicleFeatures([train], DOT_ZOOM + 0.5)

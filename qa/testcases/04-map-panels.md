@@ -80,12 +80,12 @@ panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Web
 ### MP-10 Moving vehicles on the selected route
 **Needs:** Settings → Map → **Animate map** on (off by default); a start station (e.g. Bern) and a stage with a boat or cable
 car leg and a picked connection to it (e.g. Rigi Scheidegg-Weg, `#stage=831.00`). Without a station only the hiker moves. In 3D
-the vehicles are models: look at a screenshot, as the `trip-vehicles` layers are filled in 2D only (the dock's map view button).
+the vehicles are models: look at a screenshot, as the `trip-vehicles` sprite layers are filled in 2D only (below zoom 12, `trip-vehicles-dots` is filled in both 2D and 3D).
 1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
 2. Tilt the map (or turn 3D on) and pan along the route.
 3. Switch Animate map off in Settings.
 
-**Expected:** trains, buses, boats and hikers come about a screen apart along their line, so a long train leg
+**Expected:** below zoom 12 (in both 2D and 3D), vehicles show only as small colored circles with a white border (`trip-vehicles-dots`: red for trains, yellow for buses, black for lifts, blue for trams and boats, teal for hikers, sky blue for skiers — one dot per train or tram); at zoom 12 and closer they switch to detailed sprites (2D) or lit miniature models (3D). Trains, buses, boats and hikers come about a screen apart along their line, so a long train leg
 still has one in view, however far you zoom in or out: no convoys (a cable car two cabins passing, a gondola or
 chairlift at most two cabins each way). Zoomed in (zoom 16 and closer), trains, buses, boats and lifts move at their real speed, hikers and
 skiers at 10 times theirs, and no faster however far you zoom in; zoomed out, faster and faster (2.5 times a
@@ -93,7 +93,7 @@ level), so they look quicker on screen the further out you are. Zooming out, the
 screen; zoomed far in, they grow to their real size. Hikers and skiers go from the
 start of the hike to its end and face the way they go, also with the map rotated. Panning and zooming stay smooth, in 2D and in
 3D (lit models on the terrain). On a phone, while you drag or pinch the map, the vehicles
-wait where they are and carry on when you let go; on a computer they keep moving. With Animate map off, everything stops and the vehicles go.
+wait where they are and carry on when you let go; on a computer they keep moving. In 3D, lift cabins stay cleanly above the terrain at every zoom. Clicking a different route or trail clears the previous route's animation immediately. With Animate map off, everything stops and the vehicles go.
 
 ### MP-11 Webcams stay when zooming in, in 2D and 3D (regression)
 **Needs:** the dock's Layers → Webcams on.

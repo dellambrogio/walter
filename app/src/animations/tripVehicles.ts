@@ -171,6 +171,7 @@ export function metersPerPixel(lat: number, zoom: number): number {
  * zoom; only once its real size is bigger (zoomed far in) does it grow with the map
  */
 export function minIconScale(_zoom: number, kind?: VehicleKind): number {
+  if (kind === 'cable_car' || kind === 'gondola' || kind === 'chairlift') return 0.75
   return kind === 'hiker' || kind === 'skier' ? 0.9 : 1.0
 }
 
@@ -182,9 +183,9 @@ export const VEHICLE_DOT_COLOR: Record<VehicleKind, string> = {
   train: '#eb0000',
   tram: '#0072ce',
   bus: '#ffcc00',
-  cable_car: '#d81e05',
-  gondola: '#d81e05',
-  chairlift: '#e85d04',
+  cable_car: '#111827',
+  gondola: '#111827',
+  chairlift: '#111827',
   funicular: '#c8102e',
   boat: '#2471b8',
   hiker: '#1b7f5c',

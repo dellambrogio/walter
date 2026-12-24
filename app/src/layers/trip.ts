@@ -1,11 +1,12 @@
 // The public transport trip there and back for the open hike: the picked connections' legs along the rails and
-// roads (data_providers/opentransportdata), dark teal (TRIP_COLOR) with a white casing: trains (and trams, boats, funiculars)
-// solid, buses dashed, lifts dash and dot with cabins along them (white dots edged teal; also the ones outside the
-// timetable to the trail), the walks between platforms dotted, and a white circle ringed in teal where to change. Under the stage lines,
+// roads (data_providers/opentransportdata), with a soft dark casing: trains red/white striped, buses yellow/white striped,
+// boats blue/white striped, lifts black/white striped with cabins along them (white dots edged teal; also the ones outside the
+// timetable to the trail), other rail legs dark teal (TRIP_COLOR) solid, the walks between platforms dotted, and a white circle ringed in teal where to change. Under the stage lines,
 // so the hike stays on top; hover a leg or a circle for its line or station.
 // Animated vehicles along the trip are driven by animations/vehicleAnimator.ts.
 
 import type * as maplibregl from 'maplibre-gl'
+import { VEHICLE_DOT_COLOR } from '../animations/tripVehicles'
 import { addVehicleAnimator, setTripVehicles } from '../animations/vehicleAnimator'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import { addLayer } from '../ui/map/layerOrder'
@@ -21,9 +22,14 @@ export const TRIP_COLOR = '#0f5257'
 const CABIN_IMAGE = 'trip-cabin'
 const ROAD = ['bus', 'coach', 'trolleyBus'] // OJP's modes on the road
 const CABLE = ['telecabin', 'gondola', 'chairlift', 'lift'] // on a cable; the rest runs on rails or water
+const TRAIN_MODES = ['rail', 'metro'] // red/white striped
+const BOAT_MODES = ['water'] // blue/white striped
 const PT: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'pt']
-const RAIL: maplibregl.FilterSpecification = ['all', PT, ['!', ['in', ['get', 'mode'], ['literal', [...ROAD, ...CABLE]]]]]
+const TRAIN: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', TRAIN_MODES]]]
+const BOAT: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', BOAT_MODES]]]
+const OTHER_PT: maplibregl.FilterSpecification = ['all', PT, ['!', ['in', ['get', 'mode'], ['literal', [...ROAD, ...CABLE, ...TRAIN_MODES, ...BOAT_MODES]]]]]
 const BUS: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', ROAD]]]
+const STRIPED: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', [...TRAIN_MODES, ...ROAD, ...CABLE, ...BOAT_MODES]]]]
 const LIFT: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', CABLE]]]
 const WALK: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'walk']
 const CHANGE: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'change']
@@ -47,13 +53,17 @@ export function addTrip(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY })
   provideImage(map, CABIN_IMAGE, cabinImage, { pixelRatio: 2 })
-  // Every leg as wide as the others (a width would read as more or less): the kinds by their pattern, rail solid,
-  // road dashed, a cable long dash and dot (its cabins hidden while the vehicles move), on foot dotted
+  // Every leg as wide as the others (a width would read as more or less): trains red/white striped, buses
+  // yellow/white striped, other rail/water solid teal, a cable long dash and dot (its cabins hidden while the
+  // vehicles move), on foot dotted
   const layers: maplibregl.AddLayerObject[] = [
-    { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.9 } },
-    { id: 'trip', type: 'line', source: SOURCE, filter: RAIL, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
-    { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round' }, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5, 'line-dasharray': [2, 1.5] } },
-    { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5, 'line-dasharray': [3, 1.2, 0.01, 1.2] } },
+    { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#1f2937', 'line-width': 5.5, 'line-opacity': 0.45 } },
+    { id: 'trip-bg', type: 'line', source: SOURCE, filter: STRIPED, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 3.5 } },
+    { id: 'trip', type: 'line', source: SOURCE, filter: TRAIN, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.train, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip-boat', type: 'line', source: SOURCE, filter: BOAT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.boat, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip-other', type: 'line', source: SOURCE, filter: OTHER_PT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
+    { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.bus, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#111827', 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     {
       id: 'trip-lift',
       type: 'symbol',
@@ -74,7 +84,7 @@ export function addTrip(ctx: LayerContext) {
   addVehicleAnimator(map)
 
   const way = (p: Props) => (p.way === 'back' ? 'The way back' : 'The way there')
-  hoverTooltip(ctx, ['trip', 'trip-bus', 'trip-lift-cable', 'trip-lift'], (f) => {
+  hoverTooltip(ctx, ['trip', 'trip-boat', 'trip-other', 'trip-bus', 'trip-lift-cable', 'trip-lift'], (f) => {
     const p = f.properties as Props
     const kind = (p.mode && MODES[p.mode]) ?? 'Public transport'
     return tip(p.line ? `${kind} ${p.line}` : kind, way(p))
