@@ -6,6 +6,19 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Coloured trip lines by mode:** trains and metro are now red and white striped, buses yellow and white striped, boats
+  blue and white striped, and lifts black and white striped (no longer all dark teal), with a soft dark edge so the white
+  stripes stay clear on light maps.
+- **Smoother, calmer map animations:** with **Animate map** on, vehicles, hikers and skiers move more smoothly without
+  jumping as you zoom or switch between 2D and 3D, with richer miniature detail (headlights, pantographs, SBB yellow
+  first-class stripe, double boat wake, seated skiers on chairlifts, skier powder wisps) and lighter CPU use. Below
+  zoom 12 they show as small coloured dots (red trains, yellow buses, black lifts, blue trams and boats, teal hikers,
+  blue skiers). Lift cabins are slightly smaller and stay above the terrain in 3D, and clicking a different route clears
+  the previous route's animation straight away.
+- **Wildlife, guardian dogs and alpine birds:** with **Animate map** on and zoomed in, deer, ibex, chamois and marmots
+  wander inside enabled **Wildlife areas**, brown herd guardian dogs patrol enabled **Guardian dogs** alps, and flocks
+  of golden eagles and alpine choughs circle Swiss peaks with flapping wings (hidden behind ridges in 3D). They move
+  without the map being drawn again, so they take little of your battery.
 - **Layers without a forecast for your day are greyed out:** pick a hiking day further ahead than Fog, Wind, Clouds, Sunlight
   or Weather reach and they're greyed out in the dock and in Layers, with the last day they cover. They come back as you
   left them on a day they have.

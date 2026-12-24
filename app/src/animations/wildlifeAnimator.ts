@@ -1,21 +1,22 @@
 // Animates Swiss alpine wildlife inside FOEN wildlife areas (deer, ibex, chamois, marmots) and white herd guardian
 // dogs inside FOEN guardian-dog alps, only when each layer is enabled, zoomed in (>= DOT_ZOOM), and Animate map is on.
+// Drawn on the canvas over the map (mapCanvas.ts), so the map doesn't draw itself again at their every step.
 
 import type * as maplibregl from 'maplibre-gl'
 import { fetchDogAreas, fetchWildlifeAreas, type WildlifeArea } from '../data_providers/geoadmin/api'
 import type { BBox } from '../data_providers/swisstopo/types'
-import { EMPTY, alive, setData } from '../layers/common'
-import { provideImage } from '../layers/lazyImages'
+import { alive } from '../layers/common'
 import { loadAnimation, onAnimationChange } from '../storage/store'
-import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
+import { mapCanvas } from './mapCanvas'
 import { DOT_ZOOM } from './tripVehicles'
 import {
   DOG_SPECIES,
   WILDLIFE_SPECIES,
-  buildAnimalFeatures,
   seedAnimals,
+  shownAnimals,
   stepAnimals,
+  type AnimalIcon,
   type AnimalKind,
   type WildlifeAnimal,
 } from './wildlifeAnimals'
@@ -26,14 +27,15 @@ const FETCH_DEBOUNCE_MS = 350
 // Animals walk slowly (1.8–3.8 m/s ≈ 0.25 px/s at z13): 5 fps desktop / ~3 fps phone keeps CPU minimal
 const DESKTOP_FRAME_MS = 200
 const PHONE_FRAME_MS = 330
+const SPRITE_SIZE = 1.75
+/** How high over the ground an animal is looked for: its feet alone would hide behind every bump */
+const STANDS_M = 25
 const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 type AreaEntry = { area: WildlifeArea; animals: WildlifeAnimal[] }
 
 type AreaConfig = {
-  sourceId: string
-  layerId: string
   species: readonly AnimalKind[]
   maxPerArea: number
   fetch: (bounds: BBox, size: [number, number], signal?: AbortSignal) => Promise<WildlifeArea[]>
@@ -44,7 +46,6 @@ type AreaAnimator = {
   enabled: boolean
   areas: Map<number, AreaEntry>
   animals: WildlifeAnimal[]
-  hasData: boolean
   dirty: boolean
   raf: number
   lastTs: number
@@ -90,18 +91,19 @@ function cancelFetch(anim: AreaAnimator) {
   anim.abort = null
 }
 
-function clearData(map: maplibregl.Map, anim: AreaAnimator) {
-  if (!anim.hasData) return
-  anim.hasData = false
-  setData(map, anim.config.sourceId, EMPTY)
-}
-
-function push(map: maplibregl.Map, anim: AreaAnimator) {
-  if (!anim.animals.length) return clearData(map, anim)
-  const fc = buildAnimalFeatures(anim.animals, map.getZoom(), paddedBounds(map), map.getBearing())
-  if (!fc.features.length) return clearData(map, anim)
-  anim.hasData = true
-  setData(map, anim.config.sourceId, fc)
+const sprites = new Map<AnimalIcon, HTMLCanvasElement>()
+/** A sprite as a picture to draw, made the first time it's needed */
+function spriteOf(icon: AnimalIcon): HTMLCanvasElement {
+  let made = sprites.get(icon)
+  if (!made) {
+    const data = WILDLIFE_SPRITES[icon]()
+    made = document.createElement('canvas')
+    made.width = data.width
+    made.height = data.height
+    made.getContext('2d')?.putImageData(data, 0, 0)
+    sprites.set(icon, made)
+  }
+  return made
 }
 
 function scheduleFetch(map: maplibregl.Map, anim: AreaAnimator) {
@@ -152,10 +154,10 @@ function sync(map: maplibregl.Map, anim: AreaAnimator) {
   if (!canRun(anim)) {
     stopLoop(anim)
     cancelFetch(anim)
-    clearData(map, anim)
+    mapCanvas(map).draw()
     return
   }
-  push(map, anim)
+  mapCanvas(map).draw()
   if (!anim.animals.length || anim.raf || document.hidden || anim.moving) return
   anim.lastTs = performance.now()
   anim.lastPush = anim.lastTs
@@ -168,7 +170,7 @@ function sync(map: maplibregl.Map, anim: AreaAnimator) {
     if (anim.dirty && now - anim.lastPush >= frameMs()) {
       anim.dirty = false
       anim.lastPush = now
-      push(map, anim)
+      mapCanvas(map).draw()
     }
     if (canRun(anim) && anim.animals.length && !document.hidden && !anim.moving) {
       anim.raf = requestAnimationFrame(tick)
@@ -181,34 +183,11 @@ function createAreaAnimator(config: AreaConfig) {
   const animators = new WeakMap<maplibregl.Map, AreaAnimator>()
 
   const add = (map: maplibregl.Map) => {
-    map.addSource(config.sourceId, { type: 'geojson', data: EMPTY })
-    for (const [id, draw] of Object.entries(WILDLIFE_SPRITES)) {
-      if (id.startsWith(`wildlife-`) && config.species.some((s) => id.startsWith(`wildlife-${s}-`))) {
-        provideImage(map, id, draw, { pixelRatio: WILDLIFE_PIXEL_RATIO })
-      }
-    }
-    addLayer(map, {
-      id: config.layerId,
-      type: 'symbol',
-      source: config.sourceId,
-      layout: {
-        'icon-image': ['get', 'icon'] as maplibregl.ExpressionSpecification,
-        'icon-size': 1.75,
-        'icon-anchor': 'bottom',
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
-        'icon-rotation-alignment': 'viewport',
-        'icon-pitch-alignment': 'viewport',
-      },
-      paint: { 'icon-opacity': ['get', 'opacity'] as maplibregl.ExpressionSpecification },
-    })
-
     const anim: AreaAnimator = {
       config,
       enabled: false,
       areas: new Map(),
       animals: [],
-      hasData: false,
       dirty: false,
       raf: 0,
       lastTs: 0,
@@ -222,6 +201,24 @@ function createAreaAnimator(config: AreaConfig) {
       },
     }
     animators.set(map, anim)
+    mapCanvas(map).add(({ ctx, view, width, height, spot }) => {
+      if (!canRun(anim) || !anim.animals.length) return false
+      const shown = shownAnimals(anim.animals, map.getZoom(), paddedBounds(map), map.getBearing()).flatMap(({ animal, icon }) => {
+        const { ground, hidden } = spot(animal, animal.lon, animal.lat, STANDS_M)
+        const p = hidden ? null : view.project(animal.lon, animal.lat, ground)
+        return p && p.x > -40 && p.x < width + 40 && p.y > -10 && p.y < height + 40 ? [{ p, icon }] : []
+      })
+      shown.sort((a, b) => a.p.y - b.p.y) // the nearer ones over those behind
+      for (const { p, icon } of shown) {
+        const sprite = spriteOf(icon)
+        // Further away a little smaller, half as much as the ground (as MapLibre does its icons)
+        const size = (SPRITE_SIZE / WILDLIFE_PIXEL_RATIO) * (0.5 + 0.5 * Math.min(p.scale, 2))
+        const w = sprite.width * size
+        const h = sprite.height * size
+        ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
+      }
+      return shown.length > 0
+    })
     document.addEventListener('visibilitychange', anim.onVisibility)
     const offAnimation = onAnimationChange(() => {
       sync(map, anim)
@@ -259,16 +256,12 @@ function createAreaAnimator(config: AreaConfig) {
 }
 
 const wildlife = createAreaAnimator({
-  sourceId: 'wildlife-animals',
-  layerId: 'wildlife-animals',
   species: WILDLIFE_SPECIES,
   maxPerArea: 3,
   fetch: fetchWildlifeAreas,
 })
 
 const dogs = createAreaAnimator({
-  sourceId: 'guardian-dogs',
-  layerId: 'guardian-dogs',
   species: DOG_SPECIES,
   maxPerArea: 2,
   fetch: fetchDogAreas,

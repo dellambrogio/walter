@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { birdInBounds, createAlpineBirds, stepBirds } from './alpineBirds'
-import { buildBirdMeshScene } from './birds3d'
+import { birdWings } from './birds3d'
 
 describe('alpineBirds', () => {
   it('creates deterministic soaring eagles and choughs around Swiss peaks', () => {
@@ -34,13 +34,12 @@ describe('alpineBirds', () => {
     expect(birdInBounds(matterhorn, [9.0, 47.0, 9.5, 47.5])).toBe(false)
   })
 
-  it('packs valid 3D wing meshes for depth-tested mountain occlusion', () => {
-    const birds = createAlpineBirds().slice(0, 6)
-    const scene = buildBirdMeshScene(birds, [7.66, 45.98], 13, () => 4500)
-    expect(scene.vertexCount).toBe(6 * 12)
-    expect(scene.anchors[2]).toBe(4500)
-    expect(Number.isFinite(scene.offsets[0])).toBe(true)
-    const nLen = Math.hypot(scene.normals[0], scene.normals[1], scene.normals[2])
-    expect(nLen).toBeCloseTo(1, 4)
+  it('spreads both wings from the body, across the way it flies, and flaps them', () => {
+    const bird = { ...createAlpineBirds()[0], heading: 0, flap: Math.PI / 2 } // flying east, wings at their highest
+    const [, left, , right] = birdWings(bird, 10)
+    expect(left[1][1]).toBeGreaterThan(0) // the left tip to the north
+    expect(right[1][1]).toBeCloseTo(-left[1][1])
+    expect(left[1][2]).toBeGreaterThan(0)
+    expect(birdWings({ ...bird, flap: -Math.PI / 2 }, 10)[1][1][2]).toBeLessThan(0)
   })
 })

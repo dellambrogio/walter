@@ -3,7 +3,7 @@ import type { WildlifeArea } from '../data_providers/geoadmin/types'
 import { DOT_ZOOM } from './tripVehicles'
 import {
   DOG_SPECIES,
-  buildAnimalFeatures,
+  shownAnimals,
   pointInArea,
   pointInPolygon,
   seedAnimals,
@@ -102,14 +102,14 @@ describe('wildlifeAnimals', () => {
 
   it('hides animals below DOT_ZOOM (no circles) and shows species sprites when zoomed in', () => {
     const animals = seedAnimals(squareArea, 3)
-    expect(buildAnimalFeatures(animals, DOT_ZOOM - 1).features).toHaveLength(0)
+    expect(shownAnimals(animals, DOT_ZOOM - 1)).toHaveLength(0)
 
-    const sprites = buildAnimalFeatures(animals, DOT_ZOOM)
-    expect(sprites.features.length).toBe(animals.length)
-    expect(sprites.features.every((f) => f.properties.icon.startsWith('wildlife-'))).toBe(true)
+    const sprites = shownAnimals(animals, DOT_ZOOM)
+    expect(sprites.length).toBe(animals.length)
+    expect(sprites.every((f) => f.icon.startsWith('wildlife-'))).toBe(true)
 
     // Viewport culling
-    expect(buildAnimalFeatures(animals, DOT_ZOOM, [6.0, 45.0, 7.0, 45.5]).features).toHaveLength(0)
+    expect(shownAnimals(animals, DOT_ZOOM, [6.0, 45.0, 7.0, 45.5])).toHaveLength(0)
   })
 
   it('seeds only guardian dogs inside guardian-dog alp polygons', () => {
@@ -117,8 +117,8 @@ describe('wildlifeAnimals', () => {
     expect(dogs.length).toBeGreaterThan(0)
     expect(dogs.length).toBeLessThanOrEqual(2)
     expect(dogs.every((d) => d.kind === 'dog' && pointInArea(d.lon, d.lat, squareArea))).toBe(true)
-    expect(buildAnimalFeatures(dogs, DOT_ZOOM - 1).features).toHaveLength(0)
-    const shown = buildAnimalFeatures(dogs, DOT_ZOOM)
-    expect(shown.features.every((f) => f.properties.icon.startsWith('wildlife-dog-'))).toBe(true)
+    expect(shownAnimals(dogs, DOT_ZOOM - 1)).toHaveLength(0)
+    const shown = shownAnimals(dogs, DOT_ZOOM)
+    expect(shown.every((f) => f.icon.startsWith('wildlife-dog-'))).toBe(true)
   })
 })

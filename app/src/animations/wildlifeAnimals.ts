@@ -30,12 +30,8 @@ export type AnimalIcon =
   | 'wildlife-dog-l0'
   | 'wildlife-dog-l1'
 
-export type AnimalProps = {
-  icon: AnimalIcon
-  opacity: number
-}
-
-export type AnimalCollection = GeoJSON.FeatureCollection<GeoJSON.Point, AnimalProps>
+/** An animal in view and the sprite it shows */
+export type ShownAnimal = { animal: WildlifeAnimal; icon: AnimalIcon }
 
 export type WildlifeAnimal = {
   kind: AnimalKind
@@ -275,36 +271,20 @@ export function stepAnimals(animals: readonly WildlifeAnimal[], dtSec: number): 
 
 const inBounds = (lon: number, lat: number, b: BBox) => lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3]
 
-/** Builds the GeoJSON point collection for MapLibre wildlife sprite layer (hidden below DOT_ZOOM) */
-export function buildAnimalFeatures(
-  animals: readonly WildlifeAnimal[],
-  zoom: number,
-  bounds?: BBox,
-  mapBearing = 0,
-): AnimalCollection {
-  if (zoom < DOT_ZOOM) return { type: 'FeatureCollection', features: [] }
-  const features: AnimalCollection['features'] = []
+/** The animals in view, each with its sprite (none below DOT_ZOOM) */
+export function shownAnimals(animals: readonly WildlifeAnimal[], zoom: number, bounds?: BBox, mapBearing = 0): ShownAnimal[] {
+  if (zoom < DOT_ZOOM) return []
   const rad = (mapBearing * Math.PI) / 180
   const cosB = Math.cos(rad)
   const sinB = Math.sin(rad)
-
-  for (let i = 0; i < animals.length; i++) {
-    const a = animals[i]
+  const out: ShownAnimal[] = []
+  for (const a of animals) {
     if (bounds && !inBounds(a.lon, a.lat, bounds)) continue
     // Adjust facing direction when the map is rotated
-    const dx = a.targetLon - a.lon
-    const dy = a.targetLat - a.lat
-    const screenDx = dx * cosB - dy * sinB
+    const screenDx = (a.targetLon - a.lon) * cosB - (a.targetLat - a.lat) * sinB
     const left = a.dwellSec > 0 || Math.abs(screenDx) < 1e-6 ? a.facingLeft : screenDx < 0
-    const frame = a.dwellSec > 0 ? '0' : Math.sin(a.stride) >= 0 ? '0' : '1'
-    features.push({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-      properties: {
-        icon: `wildlife-${a.kind}-${left ? 'l' : 'r'}${frame}` as AnimalIcon,
-        opacity: 1,
-      },
-    })
+    const frame = a.dwellSec > 0 || Math.sin(a.stride) >= 0 ? '0' : '1'
+    out.push({ animal: a, icon: `wildlife-${a.kind}-${left ? 'l' : 'r'}${frame}` as AnimalIcon })
   }
-  return { type: 'FeatureCollection', features }
+  return out
 }

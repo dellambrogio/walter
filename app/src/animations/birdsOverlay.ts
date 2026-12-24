@@ -1,24 +1,24 @@
-// Soaring alpine birds (golden eagles & alpine choughs):
-// - In 2D (flat map, no terrain): lightweight transparent 2D <canvas> overlay (zero MapLibre worker/WebGL repaints).
-// - In 3D (terrain on or tilted): interleaved deck.gl VehicleMeshLayer so mountains naturally occlude birds behind
-//   ridges and birds stay locked to real peak altitudes during drags/rotations.
+// Soaring alpine birds (golden eagles & alpine choughs), on the canvas over the map (mapCanvas.ts), so they fly
+// without the map drawing itself again: seen from above on the flat map, their wings in 3D on the tilted one, hidden
+// behind the ridges by the canvas's own look at the terrain.
 
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import { alive } from '../layers/common'
-import { NO_POLYGON_OFFSET, setDeckLayers } from '../layers/deckShared'
 import { loadAnimation, onAnimationChange } from '../storage/store'
 import { isPhone } from '../ui/shared/platform'
+import type { BBox } from '../data_providers/swisstopo/types'
 import { MIN_BIRD_ZOOM, birdInBounds, createAlpineBirds, stepBirds, type AlpineBird } from './alpineBirds'
-import { buildBirdMeshScene } from './birds3d'
+import { birdWings } from './birds3d'
+import { mapCanvas } from './mapCanvas'
+import type { MapView } from './mapView'
 
 const DESKTOP_FRAME_MS = 33
 const PHONE_FRAME_MS = 66
-const SLOT = 'birds'
+const METRES_PER_DEG_LAT = 111_320
 const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const canFly = () => loadAnimation() && !reducedMotion()
-const is3dView = (map: maplibregl.Map) => !!map.getTerrain() || map.getPitch() > 5
 
 function strokeBirdShape(ctx: CanvasRenderingContext2D, span: number, bodyLen: number, wingDip: number, midBend: number) {
   ctx.beginPath()
@@ -63,182 +63,92 @@ function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angleRad:
   ctx.restore()
 }
 
-export function addBirdsOverlay(map: maplibregl.Map): void {
-  const container = map.getCanvasContainer()
-  const canvas = document.createElement('canvas')
-  canvas.style.position = 'absolute'
-  canvas.style.inset = '0'
-  canvas.style.width = '100%'
-  canvas.style.height = '100%'
-  canvas.style.pointerEvents = 'none'
-  canvas.style.zIndex = '1'
-  container.appendChild(canvas)
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) {
-    canvas.remove()
-    return
+function drawBird3d(ctx: CanvasRenderingContext2D, view: MapView, bird: AlpineBird, altitude: number) {
+  ctx.fillStyle = bird.kind === 'eagle' ? '#4a2c1a' : '#1e293b'
+  for (const triangle of birdWings(bird, 1 / view.pixelsPerMetre)) {
+    ctx.beginPath()
+    for (const [east, north, up] of triangle) {
+      const p = view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up)
+      if (p) ctx.lineTo(p.x, p.y)
+    }
+    ctx.fill()
   }
+}
 
+export function addBirdsOverlay(map: maplibregl.Map): void {
+  const canvas = mapCanvas(map)
   const birds = createAlpineBirds()
-  const visible: AlpineBird[] = []
+  // Their height glides to the one over the ground below, which is looked up only a few times a second
+  const heights = new WeakMap<AlpineBird, number>()
   let raf = 0
   let lastTs = 0
   let lastDraw = 0
   let moving = false
-  let has3d = false
-  let width = 0
-  let height = 0
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    width = container.clientWidth || map.getCanvas().clientWidth || 800
-    height = container.clientHeight || map.getCanvas().clientHeight || 600
-    canvas.width = Math.round(width * dpr)
-    canvas.height = Math.round(height * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  }
+  const flying = () => canFly() && !moving && map.getZoom() >= MIN_BIRD_ZOOM
 
-  const clear2d = () => {
-    if (width > 0 && height > 0) ctx.clearRect(0, 0, width, height)
-  }
-
-  const clear3d = () => {
-    if (!has3d) return
-    has3d = false
-    if (alive(map)) setDeckLayers(map, SLOT, null)
-  }
+  canvas.add(({ ctx, view, width, height, spot }) => {
+    if (!flying()) return false
+    const tilted = !!map.getTerrain() || map.getPitch() > 5
+    const bearing = (map.getBearing() * Math.PI) / 180
+    const ground = (lon: number, lat: number) => map.queryTerrainElevation([lon, lat]) ?? 0
+    const b = map.getBounds()
+    const padLon = (b.getEast() - b.getWest()) * 0.12
+    const padLat = (b.getNorth() - b.getSouth()) * 0.12
+    const inView: BBox = [b.getWest() - padLon, b.getSouth() - padLat, b.getEast() + padLon, b.getNorth() + padLat]
+    let drew = false
+    for (const bird of birds) {
+      const hover = tilted ? (bird.kind === 'eagle' ? 180 : 110) * TERRAIN.exaggeration : 0
+      // The terrain is only asked about birds in view: told by the place alone, as the height may be from before the
+      // terrain had loaded
+      if (!birdInBounds(bird, inView)) continue
+      // Over the bird and its peak's centre, whichever is higher
+      const { ground: under, hidden } = spot(bird, bird.lon, bird.lat, hover, () => Math.max(ground(bird.lon, bird.lat), ground(bird.centerLon, bird.centerLat)))
+      const was = heights.get(bird)
+      const now = was === undefined || Math.abs(under - was) > 400 ? under : was + (under - was) * 0.12
+      heights.set(bird, now)
+      if (hidden) continue
+      const p = view.project(bird.lon, bird.lat, now + hover)
+      if (!p || p.x < -30 || p.x > width + 30 || p.y < -30 || p.y > height + 30) continue
+      if (tilted) drawBird3d(ctx, view, bird, now + hover)
+      else drawBird(ctx, p.x, p.y, -bird.heading - bearing, bird, map.getZoom())
+      drew = true
+    }
+    return drew
+  })
 
   const stop = () => {
     if (raf) cancelAnimationFrame(raf)
     raf = 0
-    lastTs = 0
-  }
-
-  const altitudeFor = (bird: AlpineBird, terrainOn: boolean) => {
-    const hover = (bird.kind === 'eagle' ? 180 : 110) * TERRAIN.exaggeration
-    if (!terrainOn) return hover
-    // Query live terrain under both the bird and its peak center (avoids stale low-zoom DEM cache burying birds)
-    const underBird = map.queryTerrainElevation([bird.lon, bird.lat]) ?? 0
-    const underPeak = map.queryTerrainElevation([bird.centerLon, bird.centerLat]) ?? 0
-    return Math.max(underBird, underPeak) + hover
-  }
-
-  const render = () => {
-    if (!canFly() || !alive(map)) {
-      clear2d()
-      clear3d()
-      return
-    }
-    const zoom = map.getZoom()
-    if (zoom < MIN_BIRD_ZOOM) {
-      clear2d()
-      clear3d()
-      return
-    }
-    const b = map.getBounds()
-    const padLon = (b.getEast() - b.getWest()) * 0.12
-    const padLat = (b.getNorth() - b.getSouth()) * 0.12
-    const bounds: [number, number, number, number] = [b.getWest() - padLon, b.getSouth() - padLat, b.getEast() + padLon, b.getNorth() + padLat]
-
-    visible.length = 0
-    for (let i = 0; i < birds.length; i++) {
-      if (birdInBounds(birds[i], bounds)) visible.push(birds[i])
-    }
-
-    if (is3dView(map)) {
-      clear2d()
-      if (!visible.length) {
-        clear3d()
-        return
-      }
-      const center = map.getCenter()
-      const origin: [number, number] = [center.lng, center.lat]
-      const terrainOn = !!map.getTerrain()
-      const scene = buildBirdMeshScene(visible, origin, zoom, (bird) => altitudeFor(bird, terrainOn))
-      has3d = true
-      setDeckLayers(map, SLOT, ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
-        new VehicleMeshLayer({
-          id: 'alpine-birds-3d',
-          scene,
-          coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS,
-          coordinateOrigin: [origin[0], origin[1], 0],
-          getPolygonOffset: NO_POLYGON_OFFSET,
-          parameters: { depthWriteEnabled: true, cullMode: 'none' },
-        }),
-      ])
-      return
-    }
-
-    clear3d()
-    clear2d()
-    const mapBearingRad = (map.getBearing() * Math.PI) / 180
-    for (let i = 0; i < visible.length; i++) {
-      const bird = visible[i]
-      const p = map.project([bird.lon, bird.lat])
-      if (p.x < -30 || p.x > width + 30 || p.y < -30 || p.y > height + 30) continue
-      const canvasAngle = -bird.heading - mapBearingRad
-      drawBird(ctx, p.x, p.y, canvasAngle, bird, zoom)
-    }
   }
 
   const tick = (now: number) => {
     raf = 0
-    if (!alive(map) || !canFly() || document.hidden || moving) return
-    const dt = lastTs ? (now - lastTs) / 1000 : 0.033
+    if (!alive(map) || document.hidden) return
+    if (!flying()) return canvas.draw()
+    stepBirds(birds, (now - lastTs) / 1000)
     lastTs = now
-    stepBirds(birds, dt)
     if (now - lastDraw >= frameMs()) {
       lastDraw = now
-      render()
+      canvas.draw()
     }
-    if (map.getZoom() >= MIN_BIRD_ZOOM) {
-      raf = requestAnimationFrame(tick)
-    } else {
-      clear2d()
-      clear3d()
-    }
+    raf = requestAnimationFrame(tick)
   }
 
   const sync = () => {
-    if (!canFly() || document.hidden || moving || map.getZoom() < MIN_BIRD_ZOOM) {
-      stop()
-      clear2d()
-      clear3d()
-      return
-    }
-    render()
-    if (!raf) {
-      lastTs = performance.now()
-      lastDraw = lastTs
-      raf = requestAnimationFrame(tick)
-    }
+    canvas.draw()
+    if (!flying() || document.hidden) return stop()
+    if (raf) return
+    lastTs = lastDraw = performance.now()
+    raf = requestAnimationFrame(tick)
   }
 
-  const onVisibility = () => {
-    if (document.hidden) stop()
-    else sync()
-  }
   const offAnimation = onAnimationChange(sync)
-  const onResize = () => {
-    resize()
-    render()
-  }
-
-  resize()
-  document.addEventListener('visibilitychange', onVisibility)
-  map.on('resize', onResize)
-  map.on('render', () => {
-    // In 3D, WebGL already re-projects the birds using the exact camera matrix — only re-project 2D canvas on drag
-    if (!canFly() || map.getZoom() < MIN_BIRD_ZOOM || moving || is3dView(map)) return
-    if (map.isMoving() || map.isZooming() || map.isRotating()) render()
-  })
+  document.addEventListener('visibilitychange', sync)
   map.on('movestart', (e) => {
     if (!e.originalEvent || !isPhone()) return
     moving = true
-    stop()
-    clear2d()
-    clear3d()
+    sync()
   })
   map.on('moveend', () => {
     moving = false
@@ -246,10 +156,8 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
   })
   map.on('remove', () => {
     stop()
-    clear3d()
-    document.removeEventListener('visibilitychange', onVisibility)
+    document.removeEventListener('visibilitychange', sync)
     offAnimation()
-    canvas.remove()
   })
 
   sync()

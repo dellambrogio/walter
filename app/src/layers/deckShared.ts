@@ -55,7 +55,7 @@ type DeckHost = {
 const hosts = new WeakMap<maplibregl.Map, DeckHost>()
 
 // Draw order of the interleaved deck.gl slots (bottom to top)
-const SLOT_ORDER = ['fog', 'lifts', 'vehicles', 'birds']
+const SLOT_ORDER = ['fog', 'lifts', 'vehicles']
 
 /**
  * Sets the deck.gl layers for one named slot on `map` (null clears it), sharing a single MapboxOverlay. `make` runs
