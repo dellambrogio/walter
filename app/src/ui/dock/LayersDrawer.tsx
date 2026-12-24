@@ -12,6 +12,7 @@ import { BuildingsIcon, ShadowIcon } from './icons'
 import { BUILDINGS_ID } from '../../layers/buildings'
 import { isLevel, layerSections, onCount, type LayerSection } from './layerSections'
 import { itemTile } from './tiles'
+import type { Unavailable } from './forecastDays'
 
 type Props = {
   activity: Activity
@@ -21,11 +22,12 @@ type Props = {
   onLevels: (levels: Level[]) => void
   shadow: boolean
   onShadow: (on: boolean) => void
+  unavailable: Unavailable // the layers with no forecast for the hiking day, greyed out
 }
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 
-export function LayersDrawer({ activity, value, onChange, levels, onLevels, shadow, onShadow }: Props) {
+export function LayersDrawer({ activity, value, onChange, levels, onLevels, shadow, onShadow, unavailable }: Props) {
   const sections = layerSections(activity, { myHikes: FEATURES.myHikes })
   const relief = value.overlays.includes(RELIEF)
   const base = (s: LayerSection) => (
@@ -59,7 +61,7 @@ export function LayersDrawer({ activity, value, onChange, levels, onLevels, shad
   return (
     <div className="layers-body">
       {sections.map((s) => {
-        const n = onCount(s, levels, value.overlays)
+        const n = onCount(s, levels, value.overlays.filter((o) => !(o in unavailable)))
         return (
           <section key={s.id} className="layer-section" aria-label={s.label}>
             <h3>
@@ -73,7 +75,7 @@ export function LayersDrawer({ activity, value, onChange, levels, onLevels, shad
                   const on = isLevel(c) ? levels.includes(c) : value.overlays.includes(c)
                   const flip = () => (isLevel(c) ? onLevels(toggle(levels, c)) : onChange({ ...value, overlays: toggle(value.overlays, c) }))
                   return (
-                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)}>
+                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)} unavailable={unavailable[c]}>
                       {tile.icon}
                     </LayerRow>
                   )
@@ -85,12 +87,16 @@ export function LayersDrawer({ activity, value, onChange, levels, onLevels, shad
   )
 }
 
-/** One layer: its icon, its name and a switch, the whole row clickable; `radio`, one of a choice (a base map) */
-export function LayerRow({ label, on, onClick, line, radio, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; radio?: boolean; children: ReactNode }) {
+/** One layer: its icon, its name and a switch, the whole row clickable; `radio`, one of a choice (a base map);
+ *  `unavailable`, why it can't show now: greyed out, its switch kept as it was for when it can again */
+export function LayerRow({ label, on, onClick, line, radio, unavailable, children }: { label: string; on: boolean; onClick: () => void; line?: boolean; radio?: boolean; unavailable?: string; children: ReactNode }) {
   return (
-    <button type="button" role={radio ? 'radio' : 'switch'} aria-checked={on} className="layer-row" onClick={onClick}>
+    <button type="button" role={radio ? 'radio' : 'switch'} aria-checked={on} className="layer-row" disabled={!!unavailable} onClick={onClick}>
       <span className={`layer-row-icon${line ? ' line' : ''}`} aria-hidden="true">{children}</span>
-      <span className="layer-row-name">{label}</span>
+      <span className="layer-row-name">
+        {label}
+        {unavailable && <span className="layer-row-note">{unavailable}</span>}
+      </span>
       <span className="layer-switch" aria-hidden="true" />
     </button>
   )

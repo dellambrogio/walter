@@ -28,6 +28,10 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   folder, and its Layers folder: Shadow and Webcams). The same switch in both stays in step: one state, two places.
 - **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
   Activities dialog), not the drawer's.
+- **A layer with no forecast for the hiking day is greyed out**, here and in the dock's Weather folder, with why under its
+  name ("Until Sun 27 Dec"), and can't be switched: Weather, Sunlight, Clouds, Fog, Wind
+  (`dock/forecastDays.ts`). It isn't drawn nor counted as on, but its switch is kept: it's back on a day it has. Snow depth
+  stays: its stations' measurements show on any day.
 - **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
 - **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather and Layers popovers, the Activities
   editor. A new layer gets its tile there, its category in `activities.ts`, and its [Legend](legend.md) section if it

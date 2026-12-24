@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Layers without a forecast for your day are greyed out:** pick a hiking day further ahead than Fog, Wind, Clouds, Sunlight
+  or Weather reach and they're greyed out in the dock and in Layers, with the last day they cover. They come back as you
+  left them on a day they have.
 - **Webcams where they really are:** many webcams were shown at a hotel, hut or lift that only linked to them, some of them
   kilometres away. They're now at their real place, with their own name, and those whose place isn't known are no longer on
   the map.

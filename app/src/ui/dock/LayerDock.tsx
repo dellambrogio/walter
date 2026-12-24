@@ -8,6 +8,7 @@ import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
+import type { Unavailable } from './forecastDays'
 import { useLightPlay } from './useLightPlay'
 import { todayIso } from '../shared/dates'
 import { hhmm } from '../../data_providers/sbb/clock'
@@ -27,6 +28,7 @@ type Props = {
   lightRendered?: () => Promise<void> // resolves once the map has drawn the light's hour just picked (Play waits for it)
   overlays: string[] // the overlays on
   onOverlay: (id: string) => void // switches one on or off
+  unavailable: Unavailable // the layers with no forecast for the hiking day, greyed out
   shadow: boolean // the map lit as at the hour picked
   onShadow: (on: boolean) => void
   onMoreLayers: () => void // opens the Layers drawer
@@ -45,7 +47,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, shadow, onShadow, onMoreLayers, mapView }: Props) {
+export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, unavailable, shadow, onShadow, onMoreLayers, mapView }: Props) {
   const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's or the map view's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
@@ -79,7 +81,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
   const weatherFolder = activity.dock.find((s) => s.stack === 'conditions')
   const weatherItems = (weatherFolder?.items ?? []).filter((c) => c !== 'webcams')
   const weatherLabel = weatherFolder ? stackLabel(weatherFolder) : 'Weather'
-  const weatherOn = weatherItems.some((c) => overlays.includes(c))
+  const weatherOn = weatherItems.some((c) => overlays.includes(c) && !(c in unavailable))
   // the Layers folder: Shadow (the map's light, not an overlay) and the activity's overlays in it
   const layerItems = dockLayers(activity)
   const layerOn = (c: (typeof layerItems)[number]) => (c === 'shadow' ? shadow : overlays.includes(c))
@@ -143,7 +145,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
                 {weatherItems.map((c) => {
                   const tile = itemTile(c)
                   return (
-                    <LayerRow key={c} label={tile.label} on={overlays.includes(c)} onClick={() => onOverlay(c)}>
+                    <LayerRow key={c} label={tile.label} on={overlays.includes(c)} onClick={() => onOverlay(c)} unavailable={unavailable[c]}>
                       {tile.icon}
                     </LayerRow>
                   )

@@ -1,4 +1,5 @@
-// The rain, snow, clouds and storms for the hiking day, while the Clouds layer is on: the index, the hour shown on
+// The rain, snow, clouds and storms for the hiking day: the index (while the activity has the Clouds or Sunlight layer,
+// on or not: its days grey the layers out), and while one is on the hour shown on
 // the map (the fog's and the wind's: the dock's light's hour, else FOG_HOUR; the nearest the forecast has) and its grid.
 
 import { useEffect, useState } from 'react'
@@ -12,11 +13,11 @@ export type Clouds = {
   loading: boolean // the hour's grid is wanted and not here yet
 }
 
-export function useClouds({ layer, day, lightTime }: { layer: boolean; day: string; lightTime: number | null }): Clouds {
+export function useClouds({ layer, activity, day, lightTime }: { layer: boolean; activity: boolean; day: string; lightTime: number | null }): Clouds {
   const [index, setIndex] = useState<CloudsIndex | null | undefined>(undefined)
   useEffect(() => {
-    if (layer && index === undefined) fetchCloudsIndex().then(setIndex)
-  }, [layer, index])
+    if ((layer || activity) && index === undefined) fetchCloudsIndex().then(setIndex)
+  }, [layer, activity, index])
   const hour = index ? cloudsHour(index, day, lightTime === null ? FOG_HOUR : Math.floor(lightTime / 60)) : null
 
   const [grid, setGrid] = useState<{ file: string; grid: CloudsGrid } | null>(null)

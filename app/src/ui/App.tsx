@@ -38,6 +38,7 @@ import { MapView, type StopWalk } from './map/MapView'
 import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
 import { useClouds } from './map/useClouds'
+import { unavailableLayers } from './dock/forecastDays'
 import type { SunSpots } from '../layers/sunSpots'
 import { useCloudsSky } from './map/useCloudsSky'
 import { whenRendered } from './map/rendered'
@@ -177,8 +178,6 @@ function App() {
   const openPlan = useOpenPlan()
   const mode = modeOf({ previewing, drawing })
   const allowed = allows(mode)
-  // Preview's flight: the terrain as its camera wants it, without changing the layers (nothing of it is kept)
-  const mapLayers = useMemo(() => (previewing ? { ...layers, terrain: !previewFlat() } : layers), [layers, previewing])
   const [draftRoute, setDraftRoute] = useState<TrailRoute | null>(null)
   const [history, setHistory] = useState<History>(NO_HISTORY) // the draft's points before each change, to undo it
   if (!draft && history !== NO_HISTORY) setHistory(NO_HISTORY) // the draft left: its changes go with it
@@ -216,7 +215,7 @@ function App() {
   const showClouds = layers.overlays.includes('clouds')
   // and the sunshine where they leave the sun through (the Sunlight layer), from the same forecast
   const showSunlight = layers.overlays.includes('sunlight')
-  const clouds = useClouds({ layer: showClouds || showSunlight, day: filters.wxDay || todayIso(), lightTime })
+  const clouds = useClouds({ layer: showClouds || showSunlight, activity: isOn(activity, 'clouds') || isOn(activity, 'sunlight'), day: filters.wxDay || todayIso(), lightTime })
   // The dock's Play waits for the map to draw each hour: its tiles and sources, and the wind's and the rain's grids when they're on
   const windLoading = useRef(false)
   useEffect(() => {
@@ -462,6 +461,24 @@ function App() {
   const fogDay = filters.wxDay || todayIso()
   const fogDates = useMemo(() => (fogIndex ? fogDays(fogIndex) : undefined), [fogIndex])
   const fogShown = fogIndex ? fogHour(fogIndex, fogDay, lightTime === null ? undefined : Math.floor(lightTime / 60)) : null
+  // The layers with no forecast for the hiking day: greyed out in the Layers drawer and the dock's Weather folder.
+  // The Weather layer without a day picked shows its first
+  const unavailable = useMemo(
+    () => unavailableLayers({
+      weather: filters.wxDay ? weather?.dates : undefined,
+      fog: fogIndex && fogDays(fogIndex),
+      wind: wind.index && wind.index.days.filter((d) => d.hours.length).map((d) => d.day),
+      clouds: clouds.index && clouds.index.days.filter((d) => d.hours.length).map((d) => d.day),
+      sunlight: clouds.index && clouds.index.days.filter((d) => d.hours.length).map((d) => d.day),
+    }, filters.wxDay || todayIso()),
+    [filters.wxDay, weather, fogIndex, wind.index, clouds.index],
+  )
+  // What the map draws: not those (the Weather layer would show another day's symbols); and in Preview's flight the
+  // terrain as its camera wants it. The layers themselves don't change (nothing of it is kept)
+  const mapLayers = useMemo(
+    () => ({ ...layers, overlays: layers.overlays.filter((o) => !(o in unavailable)), terrain: previewing ? !previewFlat() : layers.terrain }),
+    [layers, unavailable, previewing],
+  )
   // The Fog filter: the hour's grid, while the layer is on and the filter picked
   const [fogGrid, setFogGrid] = useState<{ file: string; grid: FogGrid; deck: FogGrid | null } | null>(null)
   // for the Above fog filter, and for an open stage's small card on a phone (RoutePanel: in fog)
@@ -1131,6 +1148,7 @@ function App() {
             onLevels={(levels) => setFilters({ ...filters, levels })}
             shadow={shadow}
             onShadow={changeShadow}
+            unavailable={unavailable}
           />
         }
         legend={(open) => (
@@ -1352,6 +1370,7 @@ function App() {
         lightRendered={lightRendered}
         overlays={layers.overlays}
         onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
+        unavailable={unavailable}
         shadow={shadow}
         onShadow={changeShadow}
         onMoreLayers={openLayers}
