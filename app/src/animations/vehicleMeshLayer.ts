@@ -42,16 +42,22 @@ in vec4 vColor;
 
 out vec4 fragColor;
 
+// Pre-normalized directional vectors (saves 4 normalize() calls per fragment)
+const vec3 SUN_DIR = vec3(-0.42117, -0.52145, 0.74206);
+const vec3 RIM_DIR = vec3(0.68041, 0.68041, 0.27217);
+const vec3 HALF_VEC = vec3(-0.22274, -0.56217, 0.79647);
+
 void main(void) {
   if (vColor.a < 0.01) discard;
   vec3 n = normalize(vNormal);
-  // Warm alpine sunlight from the south-west + soft sky/ground hemisphere bounce
-  vec3 sunDir = normalize(vec3(-0.42, -0.52, 0.74));
-  float ndotl = max(dot(n, sunDir), 0.0);
+  // Warm alpine sunlight from the south-west + soft sky/ground hemisphere + subtle opposite rim bounce
+  float ndotl = max(dot(n, SUN_DIR), 0.0);
+  float rim = max(dot(n, RIM_DIR), 0.0) * 0.14;
+  float spec = pow(max(dot(n, HALF_VEC), 0.0), 22.0) * 0.16;
   float hemi = n.z * 0.5 + 0.5;
-  vec3 ambient = mix(vec3(0.42, 0.46, 0.54), vec3(0.66, 0.72, 0.80), hemi);
-  vec3 light = ambient + vec3(0.58, 0.56, 0.50) * ndotl;
-  vec3 rgb = min(vColor.rgb * light, vec3(1.0));
+  vec3 ambient = mix(vec3(0.44, 0.48, 0.56), vec3(0.68, 0.74, 0.82), hemi);
+  vec3 light = ambient + vec3(0.56, 0.54, 0.48) * ndotl + vec3(0.75, 0.85, 1.0) * rim;
+  vec3 rgb = min(vColor.rgb * light + vec3(1.0, 0.98, 0.92) * spec, vec3(1.0));
   fragColor = vec4(rgb, vColor.a * layer.opacity);
   DECKGL_FILTER_COLOR(fragColor, geometry);
 }

@@ -15,6 +15,7 @@ import {
   prepareTripLegs,
   samplePose,
   stepLegs,
+  syncLegScale,
   vehicleKind,
   vehicleSize,
   vehicleWorldScale,
@@ -88,10 +89,11 @@ describe('tripVehicles', () => {
   })
 
   it('ping-pongs cable cars with station dwell and opposing motion', () => {
-    expect(pingPong(0.05)).toEqual({ frac: 0, dir: 1 })
+    expect(pingPong(0.05)).toEqual({ frac: 0, dir: 1, moving: 0 })
     expect(pingPong(0.31).frac).toBeCloseTo(0.5, 2)
     expect(pingPong(0.31).dir).toBe(1)
-    expect(pingPong(0.55)).toEqual({ frac: 1, dir: -1 })
+    expect(pingPong(0.31).moving).toBeCloseTo(1, 2)
+    expect(pingPong(0.55)).toEqual({ frac: 1, dir: -1, moving: 0 })
     expect(pingPong(0.81).frac).toBeCloseTo(0.5, 2)
     expect(pingPong(0.81).dir).toBe(-1)
   })
@@ -248,5 +250,86 @@ describe('tripVehicles', () => {
     expect(scene.vertexCount).toBeGreaterThan(100)
     expect(scene.anchors[2]).toBe(1200)
     expect(Number.isFinite(scene.offsets[0])).toBe(true)
+  })
+
+  it('prevents hikers from flipping left/right when walking nearly due north or south', () => {
+    const leg = prepareLeg('hiker', eastLine, 0.5)!
+    // Clearly east -> faces right
+    expect(buildVehicles([leg], 14, undefined, 0)[0].icon.startsWith('vehicle-hiker-r')).toBe(true)
+    // Rotate map so trail points slightly west of north (354°) -> within ±14° deadband, stays right
+    expect(buildVehicles([leg], 14, undefined, 96)[0].icon.startsWith('vehicle-hiker-r')).toBe(true)
+    // Clearly west -> switches to left
+    expect(buildVehicles([leg], 14, undefined, 180)[0].icon.startsWith('vehicle-hiker-l')).toBe(true)
+    // Rotate map so trail points slightly east of north (6°) -> within ±14° deadband, stays left
+    expect(buildVehicles([leg], 14, undefined, 84)[0].icon.startsWith('vehicle-hiker-l')).toBe(true)
+  })
+
+  it('fades short legs in smoothly while zooming instead of popping', () => {
+    const leg = prepareLeg('bus', [[8.5, 47.0], [8.5, 47.005]], 0.5)! // ~556 m
+    // At zoom 12.5, leg is ~30 px (midway through the 22..38 px fade ramp)
+    const mid = buildVehicles([leg], 12.5)
+    expect(mid.length).toBeGreaterThan(0)
+    expect(mid[0].opacity).toBeGreaterThan(0.05)
+    expect(mid[0].opacity).toBeLessThan(0.95)
+    // Zoomed way in, full opacity
+    const close = buildVehicles([leg], 15)
+    expect(close[0].opacity).toBeCloseTo(1, 2)
+  })
+
+  it('applies gentle sway to aerial cabins and preserves unit normals in 3D scene builds', () => {
+    const cable = prepareLeg('telecabin', [[8.5, 47.0], [8.5, 47.02]], 0.31)!
+    stepLegs([cable], 0.05, 13, true)
+    const instances = buildVehicles([cable], 13, undefined, 0, true)
+    expect(instances.length).toBe(2)
+    expect(Math.abs(instances[0].sway ?? 0)).toBeLessThan(0.05)
+    const scene = buildVehicleMeshScene(instances, [8.5, 47.01], () => ({ z: 900, slope: 0 }))
+    expect(scene.vertexCount).toBeGreaterThan(0)
+    const nLen = Math.hypot(scene.normals[0], scene.normals[1], scene.normals[2])
+    expect(nLen).toBeCloseTo(1, 4)
+
+    // Boat carries subtle lake swell sway and bob
+    const boat = prepareLeg('boat', eastLine, 0.5)!
+    stepLegs([boat], 0.5, 13, true)
+    const boatInst = buildVehicles([boat], 13, undefined, 0, true)
+    expect(boatInst.length).toBeGreaterThan(0)
+    expect(Number.isFinite(boatInst[0].bob)).toBe(true)
+    expect(Math.abs(boatInst[0].sway ?? 0)).toBeLessThan(0.03)
+  })
+
+  it('reuses the output instance array in buildVehicles without stale entries', () => {
+    const leg = prepareLeg('bus', eastLine, 0.5)!
+    const buf: ReturnType<typeof buildVehicles> = []
+    buildVehicles([leg], 13, undefined, 0, true, buf)
+    expect(buf.length).toBeGreaterThan(0)
+    const same = buildVehicles([], 13, undefined, 0, true, buf)
+    expect(same).toBe(buf)
+    expect(buf.length).toBe(0)
+  })
+
+  it('keeps a 3D train head at the same track position when zooming changes consist length', () => {
+    const leg = prepareLeg('rail', northLine, 0.4)!
+    stepLegs([leg], 0.001, 10, true)
+    const before = buildVehicles([leg], 10, undefined, 0, true).find((v) => v.part === 'train-head')!
+    // Zoom in sharply from 10 to 14 with a tiny dt: head distance should barely move (no backward jump!)
+    stepLegs([leg], 0.001, 14, true)
+    const after = buildVehicles([leg], 14, undefined, 0, true).find((v) => v.part === 'train-head')!
+    expect(Math.abs(after.distM - before.distM)).toBeLessThan(10)
+  })
+
+  it('assigns distinct slotKeys to multiple vehicles and cars on the same leg', () => {
+    const longLine: [number, number][] = [[7.0, 46.5], [8.5, 47.5]]
+    const leg = prepareLeg('rail', longLine, 0.5)!
+    const instances = buildVehicles([leg], 12, undefined, 0, true)
+    const keys = instances.map((v) => v.slotKey)
+    expect(new Set(keys).size).toBe(instances.length)
+  })
+
+  it('keeps train head position locked across 2D-to-3D switches via syncLegScale', () => {
+    const leg = prepareLeg('rail', northLine, 0.45)!
+    syncLegScale([leg], 12, false)
+    const head2d = buildVehicles([leg], 12, undefined, 0, false).find((v) => v.part === 'train-head')!
+    syncLegScale([leg], 12, true)
+    const head3d = buildVehicles([leg], 12, undefined, 0, true).find((v) => v.part === 'train-head')!
+    expect(Math.abs(head3d.distM - head2d.distM)).toBeLessThan(1)
   })
 })

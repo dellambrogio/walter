@@ -88,6 +88,12 @@ export type VehicleInstance = {
   /** Reference back to its leg and distance for 3D terrain slope & cable height sampling */
   leg: PreparedLeg
   distM: number
+  /** Stable per-slot/car key so 3D terrain slope smoothing never mixes multiple vehicles on the same leg */
+  slotKey?: number
+  /** Subtle 3D pendulum sway (radians) for hanging lift cabins or gentle roll for boats */
+  sway?: number
+  /** Subtle 3D vertical bob (metres) for boats riding gentle lake swells */
+  bob?: number
 }
 
 export type PreparedLeg = {
@@ -103,6 +109,12 @@ export type PreparedLeg = {
   phase: number
   /** Accumulated stride angle in radians (for hiker/skier limb animation) */
   stride: number
+  /** Calm monotonic clock (seconds) for gentle sway/bob physics */
+  clock: number
+  /** Last screen-space facing direction per slot index (hysteresis prevents flipping near due north/south) */
+  facingLeftBySlot: boolean[]
+  /** Previous total run distance (metres) so zooming preserves the head position of multi-car trains/trams */
+  lastRunM?: number
 }
 
 const METRES_PER_DEG_LAT = 111_320
@@ -218,6 +230,8 @@ export function prepareLeg(mode: string | null | undefined, coordinates: LonLat[
     bbox: [west, south, east, north],
     phase: ((phaseOffset % 1) + 1) % 1,
     stride: (phaseOffset * Math.PI * 2) % (Math.PI * 2),
+    clock: phaseOffset * 17.3,
+    facingLeftBySlot: [],
   }
 }
 
@@ -265,11 +279,20 @@ export function prepareDraftLegs(line: { coordinates: [number, number, number][]
   return prepared ? [prepared] : []
 }
 
-/** Position at `distM` metres along a prepared leg */
-export function samplePos(leg: PreparedLeg, distM: number): LonLat {
+/** Writes position at `distM` into `out` to avoid allocating temporary [lon, lat] arrays inside pose sampling */
+function samplePosInto(leg: PreparedLeg, distM: number, out: [number, number]): void {
   const { coords, cumM, totalM } = leg
-  if (distM <= 0) return coords[0]
-  if (distM >= totalM) return coords[coords.length - 1]
+  if (distM <= 0) {
+    out[0] = coords[0][0]
+    out[1] = coords[0][1]
+    return
+  }
+  if (distM >= totalM) {
+    const last = coords[coords.length - 1]
+    out[0] = last[0]
+    out[1] = last[1]
+    return
+  }
   let lo = 1
   let hi = cumM.length - 1
   while (lo < hi) {
@@ -281,19 +304,31 @@ export function samplePos(leg: PreparedLeg, distM: number): LonLat {
   const t = span > 0 ? (distM - cumM[lo - 1]) / span : 0
   const a = coords[lo - 1]
   const b = coords[lo]
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+  out[0] = a[0] + (b[0] - a[0]) * t
+  out[1] = a[1] + (b[1] - a[1]) * t
+}
+
+const _poseCenter: [number, number] = [0, 0]
+const _poseBack: [number, number] = [0, 0]
+const _poseFwd: [number, number] = [0, 0]
+
+/** Position at `distM` metres along a prepared leg */
+export function samplePos(leg: PreparedLeg, distM: number): LonLat {
+  const out: [number, number] = [0, 0]
+  samplePosInto(leg, distM, out)
+  return out
 }
 
 /** Position and chord-smoothed bearing (degrees clockwise from north) at `distM` along a leg */
 export function samplePose(leg: PreparedLeg, distM: number, smoothM: number): { lon: number; lat: number; bearing: number } {
-  const [lon, lat] = samplePos(leg, distM)
+  samplePosInto(leg, distM, _poseCenter)
   const w = Math.min(smoothM, leg.totalM * 0.25)
-  const [aLon, aLat] = samplePos(leg, Math.max(0, distM - w))
-  const [bLon, bLat] = samplePos(leg, Math.min(leg.totalM, distM + w))
-  const dx = (bLon - aLon) * METRES_PER_DEG_LAT * leg.cosLat
-  const dy = (bLat - aLat) * METRES_PER_DEG_LAT
+  samplePosInto(leg, Math.max(0, distM - w), _poseBack)
+  samplePosInto(leg, Math.min(leg.totalM, distM + w), _poseFwd)
+  const dx = (_poseFwd[0] - _poseBack[0]) * METRES_PER_DEG_LAT * leg.cosLat
+  const dy = (_poseFwd[1] - _poseBack[1]) * METRES_PER_DEG_LAT
   const bearing = dx === 0 && dy === 0 ? 0 : ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360
-  return { lon, lat, bearing }
+  return { lon: _poseCenter[0], lat: _poseCenter[1], bearing }
 }
 
 /** Offsets a point laterally by `rightM` metres to the right of `bearing` (degrees clockwise from north) */
@@ -306,16 +341,22 @@ export function offsetRight(lon: number, lat: number, cosLat: number, bearing: n
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
-const smoothstep = (t: number) => t * t * (3 - 2 * t)
+/** Quintic easing: zero velocity AND zero acceleration at both ends for calm station stops */
+const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+const fadeRamp = (value: number, start: number, end: number) => smootherstep(clamp((value - start) / (end - start), 0, 1))
 
-/** Ping-pong curve for aerial tramways and funiculars: dwell at stations, smooth ease-in/out between them */
-export function pingPong(u: number): { frac: number; dir: 1 | -1 } {
+/** Ping-pong curve for aerial tramways and funiculars: dwell at stations, silky ease-in/out between them */
+export function pingPong(u: number): { frac: number; dir: 1 | -1; moving: number } {
   const p = ((u % 1) + 1) % 1
   const move = 0.5 - DWELL
-  if (p < DWELL) return { frac: 0, dir: 1 }
-  if (p < 0.5) return { frac: smoothstep((p - DWELL) / move), dir: 1 }
-  if (p < 0.5 + DWELL) return { frac: 1, dir: -1 }
-  return { frac: 1 - smoothstep((p - 0.5 - DWELL) / move), dir: -1 }
+  if (p < DWELL) return { frac: 0, dir: 1, moving: 0 }
+  if (p < 0.5) {
+    const t = (p - DWELL) / move
+    return { frac: smootherstep(t), dir: 1, moving: Math.sin(t * Math.PI) }
+  }
+  if (p < 0.5 + DWELL) return { frac: 1, dir: -1, moving: 0 }
+  const t = (p - 0.5 - DWELL) / move
+  return { frac: 1 - smootherstep(t), dir: -1, moving: Math.sin(t * Math.PI) }
 }
 
 /**
@@ -341,11 +382,33 @@ const CAR_PITCH_PX: Partial<Record<VehicleKind, number>> = {
   tram: 13,
 }
 
-/** Total length of a multi-car consist in screen pixels */
-function consistPx(kind: 'train' | 'tram' | 'bus' | 'boat' | 'hiker' | 'skier', size: number): number {
-  if (kind === 'train') return 2 * CAR_PITCH_PX.train! * size
-  if (kind === 'tram') return CAR_PITCH_PX.tram! * size
-  return 0
+/** Number of cars in a multi-car consist */
+const CONSIST_CARS: Partial<Record<VehicleKind, number>> = {
+  train: 3,
+  tram: 2,
+}
+
+/** Minimum chord smoothing window (metres) scaled to each vehicle's body length so corners never snap */
+const MIN_SMOOTH_M: Record<VehicleKind, number> = {
+  train: 11,
+  tram: 7,
+  bus: 5.5,
+  boat: 14,
+  funicular: 7,
+  cable_car: 6,
+  gondola: 5,
+  chairlift: 5,
+  hiker: 4,
+  skier: 4,
+}
+
+/** Extra distance (metres) a multi-car consist needs past the leg end; matches both 2D and 3D renderers identically */
+function consistExtraM(kind: VehicleKind, zoom: number, lat: number, models3d: boolean): number {
+  const cars = CONSIST_CARS[kind]
+  if (!cars) return 0
+  if (models3d) return (cars - 1) * NATURAL_SIZE[kind].metres * vehicleWorldScale(kind, zoom, lat) * 1.04
+  const size = vehicleSize(kind, zoom, lat)
+  return (cars - 1) * (CAR_PITCH_PX[kind] ?? 0) * size * metersPerPixel(lat, zoom)
 }
 
 /** Advances every leg's phase by `dtSec` at the current zoom (clamped so background-tab resumes never jump) */
@@ -358,11 +421,26 @@ export const ZOOM_OUT_SPEEDUP = 2.5
 /** Speed in metres per second at `zoom`: natural from REAL_ZOOM in, ZOOM_OUT_SPEEDUP times faster a level further out */
 export const legSpeed = (kind: VehicleKind, zoom: number) => SPEED_MPS[kind] * ZOOM_OUT_SPEEDUP ** Math.max(0, REAL_ZOOM - zoom)
 
-export function stepLegs(legs: PreparedLeg[], dtSec: number, zoom: number): void {
+/** Rescales normalized `phase` for multi-car consists when zoom or 2D/3D mode changes so heads never jump */
+export function syncLegScale(legs: readonly PreparedLeg[], zoom: number, models3d = false): void {
+  for (const leg of legs) {
+    if (leg.kind !== 'train' && leg.kind !== 'tram') continue
+    const runM = leg.totalM + consistExtraM(leg.kind, zoom, leg.midLat, models3d)
+    if (leg.lastRunM !== undefined && leg.lastRunM > 0 && leg.lastRunM !== runM) {
+      const headDist = leg.phase * leg.lastRunM
+      leg.phase = ((headDist / runM) % 1 + 1) % 1
+    }
+    leg.lastRunM = runM
+  }
+}
+
+export function stepLegs(legs: PreparedLeg[], dtSec: number, zoom: number, models3d = false): void {
+  syncLegScale(legs, zoom, models3d)
   const dt = clamp(dtSec, 0, 0.1)
   if (dt <= 0) return
   for (const leg of legs) {
     const speed = legSpeed(leg.kind, zoom)
+    leg.clock = (leg.clock + dt) % 3600
     if (leg.kind === 'cable_car' || leg.kind === 'funicular') {
       // There and back, each way at its speed, with the dwell at the stations on top
       const cycleSec = (2 * leg.totalM) / speed / (1 - 2 * DWELL)
@@ -370,12 +448,11 @@ export function stepLegs(legs: PreparedLeg[], dtSec: number, zoom: number): void
     } else if (leg.kind === 'gondola' || leg.kind === 'chairlift') {
       leg.phase = (leg.phase + (dt * speed) / leg.totalM) % 1
     } else {
-      // The whole consist goes past the end, so the run is the leg plus the train's own length
-      const mpp = metersPerPixel(leg.midLat, zoom)
-      const runM = leg.totalM + consistPx(leg.kind, vehicleSize(leg.kind, zoom, leg.midLat)) * mpp
+      const runM = leg.totalM + consistExtraM(leg.kind, zoom, leg.midLat, models3d)
       leg.phase = (leg.phase + (dt * speed) / runM) % 1
       if (leg.kind === 'hiker' || leg.kind === 'skier') {
-        const freq = leg.kind === 'skier' ? 9.5 : 8.5 // radians/sec (~1.4 strides/sec)
+        // Calm, natural alpine cadence (avoids frantic flickering on 2-frame 2D sprites)
+        const freq = leg.kind === 'skier' ? 6.2 : 5.4
         leg.stride = (leg.stride + dt * freq) % (Math.PI * 2)
       }
     }
@@ -388,34 +465,71 @@ export function stepLegs(legs: PreparedLeg[], dtSec: number, zoom: number): void
  */
 const SCREEN_SPACING_PX = 900
 
-/** Binary-subdivision slots around [0, 1): extra ones fade in gently as you zoom in, with zero jumps */
-function binarySlots(basePhase: number, runPx: number, targetSpacingPx: number, maxLevel: number): { phase: number; alpha: number }[] {
-  const out: { phase: number; alpha: number }[] = [{ phase: basePhase, alpha: 1 }]
-  for (let level = 1; level <= maxLevel; level++) {
-    const count = 1 << level
-    const spacingPx = runPx / count
-    const alpha = clamp((spacingPx - targetSpacingPx * 0.7) / (targetSpacingPx * 0.35), 0, 1)
-    if (alpha <= 0) break
-    for (let k = 1; k < count; k += 2) {
-      out.push({ phase: (basePhase + k / count) % 1, alpha })
-    }
-  }
-  return out
-}
-
 const intersects = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
 const inBounds = (lon: number, lat: number, b: BBox) => lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3]
 
-/** The walking figure facing the way it goes on screen: `bearing` relative to the map's own (rotated map) */
-function personIcon(kind: 'hiker' | 'skier', bearing: number, stride: number): VehicleIcon {
-  const right = bearing < 180
-  const frame = Math.sin(stride) >= 0 ? '0' : '1'
-  return `vehicle-${kind}-${right ? 'r' : 'l'}${frame}` as VehicleIcon
+/** Calls `emit(phase, alpha, slotIndex)` for binary-subdivision slots around [0, 1) with zero array allocations */
+function forEachBinarySlot(
+  basePhase: number,
+  runPx: number,
+  targetSpacingPx: number,
+  maxLevel: number,
+  emit: (phase: number, alpha: number, slotIndex: number) => void,
+): void {
+  emit(basePhase, 1, 0)
+  let idx = 1
+  for (let level = 1; level <= maxLevel; level++) {
+    const count = 1 << level
+    const spacingPx = runPx / count
+    const raw = clamp((spacingPx - targetSpacingPx * 0.7) / (targetSpacingPx * 0.35), 0, 1)
+    if (raw <= 0) break
+    const alpha = smootherstep(raw)
+    for (let k = 1; k < count; k += 2) {
+      emit((basePhase + k / count) % 1, alpha, idx++)
+    }
+  }
 }
 
+/** Facing hysteresis dead-band (±14°) prevents hikers/skiers from flipping left/right when walking nearly due north/south */
+const FACING_DEADBAND = 14
+
+function resolveFacingLeft(leg: PreparedLeg, slotIndex: number, relBearing: number): boolean {
+  let next: boolean
+  if (relBearing >= FACING_DEADBAND && relBearing <= 180 - FACING_DEADBAND) next = false
+  else if (relBearing >= 180 + FACING_DEADBAND && relBearing <= 360 - FACING_DEADBAND) next = true
+  else next = leg.facingLeftBySlot[slotIndex] ?? false
+  leg.facingLeftBySlot[slotIndex] = next
+  return next
+}
+
+/** The walking figure facing the way it goes on screen: `bearing` relative to the map's own (rotated map) */
+function personIcon(kind: 'hiker' | 'skier', facingLeft: boolean, stride: number): VehicleIcon {
+  const frame = Math.sin(stride) >= 0 ? '0' : '1'
+  return `vehicle-${kind}-${facingLeft ? 'l' : 'r'}${frame}` as VehicleIcon
+}
+
+const TRAIN_PARTS: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] = [
+  { icon: 'vehicle-train-head', part: 'train-head' },
+  { icon: 'vehicle-train-car', part: 'train-car' },
+  { icon: 'vehicle-train-car', part: 'train-car' },
+]
+const TRAM_PARTS: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] = [
+  { icon: 'vehicle-tram-head', part: 'tram-head' },
+  { icon: 'vehicle-tram-car', part: 'tram-car' },
+]
+const BUS_PARTS: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] = [{ icon: 'vehicle-bus', part: 'bus' }]
+const BOAT_PARTS: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] = [{ icon: 'vehicle-boat', part: 'boat' }]
+
 /** Builds the list of active animated instances (vehicles, hikers, skiers) for the current frame and viewport */
-export function buildVehicles(legs: readonly PreparedLeg[], zoom: number, bounds?: BBox, mapBearing = 0, models3d = false): VehicleInstance[] {
-  const out: VehicleInstance[] = []
+export function buildVehicles(
+  legs: readonly PreparedLeg[],
+  zoom: number,
+  bounds?: BBox,
+  mapBearing = 0,
+  models3d = false,
+  out: VehicleInstance[] = [],
+): VehicleInstance[] {
+  out.length = 0
 
   for (const leg of legs) {
     if (bounds && !intersects(leg.bbox, bounds)) continue
@@ -423,15 +537,16 @@ export function buildVehicles(legs: readonly PreparedLeg[], zoom: number, bounds
     const legPx = leg.totalM / mpp
     const size = vehicleSize(leg.kind, zoom, leg.midLat)
     const worldScale = vehicleWorldScale(leg.kind, zoom, leg.midLat)
-    const smoothM = Math.max(4, 6 * mpp)
+    const smoothM = Math.max(MIN_SMOOTH_M[leg.kind], 5.5 * mpp)
 
     if (leg.kind === 'cable_car' || leg.kind === 'funicular') {
-      if (legPx < 16) continue
+      const legFade = fadeRamp(legPx, 16, 28)
+      if (legFade <= 0.01) continue
       const upright = leg.kind === 'cable_car'
       const icon: VehicleIcon = upright ? 'vehicle-cable-car' : 'vehicle-funicular'
       const part: VehicleMeshPart = upright ? 'cable-car' : 'funicular'
       for (const side of [0, 1] as const) {
-        const { frac, dir } = pingPong(leg.phase + side * 0.5)
+        const { frac, dir, moving } = pingPong(leg.phase + side * 0.5)
         const distM = frac * leg.totalM
         const pose = samplePose(leg, distM, smoothM)
         // Cable cars run on parallel tracks; funiculars share one track and veer apart at the midpoint passing loop
@@ -439,92 +554,91 @@ export function buildVehicles(legs: readonly PreparedLeg[], zoom: number, bounds
         const [lon, lat] = offsetRight(pose.lon, pose.lat, leg.cosLat, pose.bearing, (side === 0 ? 1 : -1) * offsetPx * mpp)
         if (bounds && !inBounds(lon, lat, bounds)) continue
         const bearing = dir > 0 ? pose.bearing : (pose.bearing + 180) % 360
-        out.push({ kind: leg.kind, part, icon, lon, lat, bearing, opacity: 1, size, worldScale, stride: 0, upright, anchor: upright ? 'top' : 'center', leg, distM })
+        // Ultra-gentle breeze sway while moving (settles to 0 at station dwell)
+        const sway = upright ? Math.sin(leg.clock * 1.35 + side * Math.PI) * 0.03 * moving : 0
+        out.push({ kind: leg.kind, part, icon, lon, lat, bearing, opacity: legFade, size, worldScale, stride: 0, upright, anchor: upright ? 'top' : 'center', leg, distM, sway })
       }
       continue
     }
 
     if (leg.kind === 'gondola' || leg.kind === 'chairlift') {
-      if (legPx < 16) continue
+      const legFade = fadeRamp(legPx, 16, 28)
+      if (legFade <= 0.01) continue
       const icon: VehicleIcon = leg.kind === 'gondola' ? 'vehicle-gondola' : 'vehicle-chairlift'
       const part: VehicleMeshPart = leg.kind
       const spacingPx = (leg.kind === 'gondola' ? 54 : 38) * Math.max(1, size * 0.85)
-      const slots = binarySlots(leg.phase, legPx, spacingPx, 1) // at most 2 cabins each way
       const offsetM = 2.2 * size * mpp
-      for (const { phase, alpha } of slots) {
+      forEachBinarySlot(leg.phase, legPx, spacingPx, 1, (phase, alpha, slotIdx) => {
         for (const down of [false, true]) {
           const frac = down ? 1 - phase : phase
-          const edge = clamp(Math.min(frac, 1 - frac) / 0.05, 0, 1)
-          const opacity = alpha * edge * (down ? 0.78 : 1)
+          const edge = fadeRamp(Math.min(frac, 1 - frac), 0, 0.05)
+          const opacity = alpha * edge * legFade * (down ? 0.78 : 1)
           if (opacity <= 0.02) continue
           const distM = frac * leg.totalM
           const pose = samplePose(leg, distM, smoothM)
           const [lon, lat] = offsetRight(pose.lon, pose.lat, leg.cosLat, pose.bearing, (down ? -1 : 1) * offsetM)
           if (bounds && !inBounds(lon, lat, bounds)) continue
           const bearing = down ? (pose.bearing + 180) % 360 : pose.bearing
-          out.push({ kind: leg.kind, part, icon, lon, lat, bearing, opacity, size, worldScale, stride: 0, upright: true, anchor: 'top', leg, distM })
+          const sway = Math.sin(leg.clock * 1.55 + slotIdx * 1.9 + (down ? Math.PI : 0)) * 0.032
+          out.push({ kind: leg.kind, part, icon, lon, lat, bearing, opacity, size, worldScale, stride: 0, upright: true, anchor: 'top', leg, distM, sway })
         }
-      }
+      })
       continue
     }
 
     // Hiker and cross-country skier along the selected trail/stage
     if (leg.kind === 'hiker' || leg.kind === 'skier') {
-      if (legPx < 24) continue
+      const personKind = leg.kind
+      const legFade = fadeRamp(legPx, 24, 42)
+      if (legFade <= 0.01) continue
       const fadeM = Math.min(leg.totalM * 0.1, 14 * mpp)
-      const slots = binarySlots(leg.phase, legPx, SCREEN_SPACING_PX, 10) // about one a screen
-      for (let i = 0; i < slots.length; i++) {
-        const { phase, alpha } = slots[i]
+      forEachBinarySlot(leg.phase, legPx, SCREEN_SPACING_PX, 10, (phase, alpha, i) => {
         const distM = phase * leg.totalM
-        const edge = fadeM > 0 ? clamp(Math.min(distM, leg.totalM - distM) / fadeM, 0, 1) : 1
-        const opacity = alpha * edge
-        if (opacity <= 0.02) continue
+        const edge = fadeM > 0 ? fadeRamp(Math.min(distM, leg.totalM - distM), 0, fadeM) : 1
+        const opacity = alpha * edge * legFade
+        if (opacity <= 0.02) return
         const pose = samplePose(leg, distM, smoothM)
-        if (bounds && !inBounds(pose.lon, pose.lat, bounds)) continue
+        if (bounds && !inBounds(pose.lon, pose.lat, bounds)) return
         const stride = (leg.stride + i * 1.7) % (Math.PI * 2)
-        const icon = personIcon(leg.kind, (((pose.bearing - mapBearing) % 360) + 360) % 360, stride)
-        out.push({ kind: leg.kind, part: leg.kind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'bottom', leg, distM })
-      }
+        const relBearing = (((pose.bearing - mapBearing) % 360) + 360) % 360
+        const facingLeft = resolveFacingLeft(leg, i, relBearing)
+        const icon = personIcon(personKind, facingLeft, stride)
+        out.push({ kind: personKind, part: personKind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'bottom', leg, distM, slotKey: i })
+      })
       continue
     }
 
     // Flow vehicles: train, tram, bus, boat
-    if (legPx < 22) continue
-    const parts: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] =
+    const legFade = fadeRamp(legPx, 22, 38)
+    if (legFade <= 0.01) continue
+    const parts =
       leg.kind === 'train'
-        ? [
-            { icon: 'vehicle-train-head', part: 'train-head' },
-            { icon: 'vehicle-train-car', part: 'train-car' },
-            { icon: 'vehicle-train-car', part: 'train-car' },
-          ]
+        ? TRAIN_PARTS
         : leg.kind === 'tram'
-          ? [
-              { icon: 'vehicle-tram-head', part: 'tram-head' },
-              { icon: 'vehicle-tram-car', part: 'tram-car' },
-            ]
+          ? TRAM_PARTS
           : leg.kind === 'bus'
-            ? [{ icon: 'vehicle-bus', part: 'bus' }]
-            : [{ icon: 'vehicle-boat', part: 'boat' }]
-    // Coaches nose to tail: the flat sprites' pitch, or the 3D model's own length (bigger zoomed out)
-    const carGapM = models3d
-      ? NATURAL_SIZE[leg.kind].metres * worldScale * 1.04
-      : (CAR_PITCH_PX[leg.kind] ?? 0) * size * mpp
-    const extraM = (parts.length - 1) * carGapM
+            ? BUS_PARTS
+            : BOAT_PARTS
+    // Coaches nose to tail: matches stepLegs() via consistExtraM() so 2D & 3D stay locked during zooming
+    const extraM = consistExtraM(leg.kind, zoom, leg.midLat, models3d)
+    const carGapM = parts.length > 1 ? extraM / (parts.length - 1) : 0
     const runM = leg.totalM + extraM
     const fadeM = Math.min(leg.totalM * 0.14, Math.max(16 * mpp, extraM * 0.4))
-    const slots = binarySlots(leg.phase, runM / mpp, SCREEN_SPACING_PX, 10) // about one a screen
+    const isBoat = leg.kind === 'boat'
 
-    for (const { phase, alpha } of slots) {
+    forEachBinarySlot(leg.phase, runM / mpp, SCREEN_SPACING_PX, 10, (phase, alpha, slotIdx) => {
       const headDist = phase * runM
       // Emit tail-to-head so the locomotive/front draws on top if cars ever touch on sharp hairpins
       for (let c = parts.length - 1; c >= 0; c--) {
         const distM = headDist - c * carGapM
         if (distM < 0 || distM > leg.totalM) continue
-        const edge = fadeM > 0 ? clamp(Math.min(distM, leg.totalM - distM) / fadeM, 0, 1) : 1
-        const opacity = alpha * edge
+        const edge = fadeM > 0 ? fadeRamp(Math.min(distM, leg.totalM - distM), 0, fadeM) : 1
+        const opacity = alpha * edge * legFade
         if (opacity <= 0.02) continue
         const pose = samplePose(leg, distM, smoothM)
         if (bounds && !inBounds(pose.lon, pose.lat, bounds)) continue
+        const sway = isBoat ? Math.sin(leg.clock * 0.85) * 0.016 : 0
+        const bob = isBoat ? Math.sin(leg.clock * 1.15) * 0.08 : 0
         out.push({
           kind: leg.kind,
           part: parts[c].part,
@@ -540,9 +654,12 @@ export function buildVehicles(legs: readonly PreparedLeg[], zoom: number, bounds
           anchor: 'center',
           leg,
           distM,
+          slotKey: slotIdx * 8 + c,
+          sway,
+          bob,
         })
       }
-    }
+    })
   }
 
   return out
@@ -550,19 +667,22 @@ export function buildVehicles(legs: readonly PreparedLeg[], zoom: number, bounds
 
 /** Builds the 2D GeoJSON point collection for MapLibre symbol layers */
 export function buildVehicleFeatures(legs: readonly PreparedLeg[], zoom: number, bounds?: BBox, mapBearing = 0): VehicleCollection {
-  return {
-    type: 'FeatureCollection',
-    features: buildVehicles(legs, zoom, bounds, mapBearing).map((v) => ({
+  const instances = buildVehicles(legs, zoom, bounds, mapBearing)
+  const features: VehicleCollection['features'] = new Array(instances.length)
+  for (let i = 0; i < instances.length; i++) {
+    const v = instances[i]
+    features[i] = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [v.lon, v.lat] },
       properties: {
         icon: v.icon,
-        bearing: v.upright ? 0 : Math.round(v.bearing * 10) / 10,
-        opacity: Math.round(v.opacity * 100) / 100,
+        bearing: v.upright ? 0 : Math.round(v.bearing * 100) / 100,
+        opacity: Math.round(v.opacity * 1000) / 1000,
         size: Math.round(v.size * 1000) / 1000,
         upright: v.upright,
         anchor: v.anchor,
       },
-    })),
+    }
   }
+  return { type: 'FeatureCollection', features }
 }

@@ -22,6 +22,7 @@ import {
   prepareTripLegs,
   samplePos,
   stepLegs,
+  syncLegScale,
   type PreparedLeg,
   type VehicleInstance,
 } from './tripVehicles'
@@ -33,20 +34,28 @@ const FLAT_VEHICLE: maplibregl.FilterSpecification = ['!', ['get', 'upright']]
 const UPRIGHT_VEHICLE: maplibregl.FilterSpecification = ['get', 'upright']
 const VEHICLE_SIZE: maplibregl.ExpressionSpecification = ['get', 'size']
 const VEHICLE_ANCHOR: maplibregl.ExpressionSpecification = ['get', 'anchor']
-// Each update redraws the whole map (terrain included): ~30 a second on a computer, 12 on a phone or tablet, where a
-// redraw costs 4-6 times the CPU and ~10 times the pixels (measured Dec 2026); at their 7-35 px a second
-// the vehicles still look smooth
-const FRAME_MS = 33
-const PHONE_FRAME_MS = 83
-const frameMs = () => (isPhone() ? PHONE_FRAME_MS : FRAME_MS)
+// Each update redraws the whole map (terrain included): ~60 fps in 2D on desktop so zooming stays locked to the
+// camera, ~42 fps in 3D on desktop, and ~15 fps on phones/tablets where a redraw costs more.
+const DESKTOP_2D_MS = 16
+const DESKTOP_3D_MS = 24
+const PHONE_FRAME_MS = 66
+const frameMs = (is3d: boolean) => (isPhone() ? PHONE_FRAME_MS : is3d ? DESKTOP_3D_MS : DESKTOP_2D_MS)
+
+type LiftHeightCache = { coords: [number, number, number][] | null; startZ?: number; endZ?: number }
 
 type Animator = {
   tripLegs: PreparedLeg[]
   stageLegs: PreparedLeg[]
   trailLegs: PreparedLeg[]
   draftLegs: PreparedLeg[]
+  /** Cached concatenation of all active leg arrays (rebuilt only when a route changes, never per frame) */
+  legs: PreparedLeg[]
+  /** Reused instance array for 3D scene builds */
+  instances: VehicleInstance[]
   lifts: LiftCollection | null
-  liftHeights: WeakMap<PreparedLeg, [number, number, number][] | null>
+  liftHeights: WeakMap<PreparedLeg, LiftHeightCache>
+  /** Per-leg, per-slot smoothed terrain slope (radians) so multiple vehicles on one leg never fight */
+  smoothSlopes: WeakMap<PreparedLeg, Map<number, number>>
   has3d: boolean
   /** Whether the 2D vehicle source holds anything (so an empty one isn't sent to the worker again every frame) */
   has2d: boolean
@@ -55,6 +64,7 @@ type Animator = {
   lastPush: number
   lastZoom: number
   lastPitch: number
+  lastDt: number
   /** On a phone, the user is dragging or pinching the map: the vehicles wait where they are, so the gesture has the frames */
   moving: boolean
   onVisibility: () => void
@@ -126,8 +136,11 @@ export function addVehicleAnimator(map: maplibregl.Map) {
     stageLegs: [],
     trailLegs: [],
     draftLegs: [],
+    legs: [],
+    instances: [],
     lifts: null,
     liftHeights: new WeakMap(),
+    smoothSlopes: new WeakMap(),
     has3d: false,
     has2d: false,
     raf: 0,
@@ -135,6 +148,7 @@ export function addVehicleAnimator(map: maplibregl.Map) {
     lastPush: 0,
     lastZoom: -1,
     lastPitch: -1,
+    lastDt: 0.016,
     moving: false,
     onVisibility: () => {
       if (document.hidden) stop(anim)
@@ -165,11 +179,16 @@ export function addVehicleAnimator(map: maplibregl.Map) {
   })
 }
 
+function rebuildLegs(anim: Animator) {
+  anim.legs = [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs]
+}
+
 /** Animated vehicles along the picked public transport trip */
 export function setTripVehicles(map: maplibregl.Map, track: TripTrack | null) {
   const anim = animators.get(map)
   if (!anim) return
   anim.tripLegs = prepareTripLegs(track)
+  rebuildLegs(anim)
   sync(map, anim)
 }
 
@@ -178,6 +197,7 @@ export function setStageVehicles(map: maplibregl.Map, features: GeoJSON.Feature<
   const anim = animators.get(map)
   if (!anim) return
   anim.stageLegs = prepareStageLegs(features)
+  rebuildLegs(anim)
   sync(map, anim)
 }
 
@@ -186,6 +206,7 @@ export function setTrailVehicles(map: maplibregl.Map, trail: Pick<TrailDetail, '
   const anim = animators.get(map)
   if (!anim) return
   anim.trailLegs = prepareTrailLegs(trail)
+  rebuildLegs(anim)
   sync(map, anim)
 }
 
@@ -194,6 +215,7 @@ export function setDraftVehicles(map: maplibregl.Map, line: TrailRoute['geometry
   const anim = animators.get(map)
   if (!anim) return
   anim.draftLegs = prepareDraftLegs(line)
+  rebuildLegs(anim)
   sync(map, anim)
 }
 
@@ -223,8 +245,6 @@ function clear2d(map: maplibregl.Map, anim: Animator) {
   setData(map, VEHICLES, EMPTY)
 }
 
-const allLegs = (anim: Animator) => [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs]
-
 function paddedBounds(map: maplibregl.Map): BBox {
   const b = map.getBounds()
   const padLon = (b.getEast() - b.getWest()) * 0.15
@@ -233,30 +253,33 @@ function paddedBounds(map: maplibregl.Map): BBox {
 }
 
 /** Finds a 3D LiftFeature matching a cable leg's endpoints (within ~150 m) so 3D cabins hang on its real cable */
-function matchLiftCoords(leg: PreparedLeg, anim: Animator): [number, number, number][] | null {
-  if (anim.liftHeights.has(leg)) return anim.liftHeights.get(leg)!
+function getLiftCache(leg: PreparedLeg, anim: Animator): LiftHeightCache {
+  const existing = anim.liftHeights.get(leg)
+  if (existing) return existing
   const lifts = anim.lifts
-  if (!lifts) return null
-  const a = leg.coords[0]
-  const b = leg.coords[leg.coords.length - 1]
-  const near = (p: [number, number], q: [number, number]) => Math.abs(p[0] - q[0]) < 0.0025 && Math.abs(p[1] - q[1]) < 0.002
   let matched: [number, number, number][] | null = null
-  for (const f of lifts.features as LiftFeature[]) {
-    const c = f.geometry.coordinates
-    if (c.length < 2) continue
-    const first: [number, number] = [c[0][0], c[0][1]]
-    const last: [number, number] = [c[c.length - 1][0], c[c.length - 1][1]]
-    if (near(a, first) && near(b, last)) {
-      matched = c
-      break
-    }
-    if (near(a, last) && near(b, first)) {
-      matched = [...c].reverse()
-      break
+  if (lifts) {
+    const a = leg.coords[0]
+    const b = leg.coords[leg.coords.length - 1]
+    const near = (p: [number, number], q: [number, number]) => Math.abs(p[0] - q[0]) < 0.0025 && Math.abs(p[1] - q[1]) < 0.002
+    for (const f of lifts.features as LiftFeature[]) {
+      const c = f.geometry.coordinates
+      if (c.length < 2) continue
+      const first: [number, number] = [c[0][0], c[0][1]]
+      const last: [number, number] = [c[c.length - 1][0], c[c.length - 1][1]]
+      if (near(a, first) && near(b, last)) {
+        matched = c
+        break
+      }
+      if (near(a, last) && near(b, first)) {
+        matched = [...c].reverse()
+        break
+      }
     }
   }
-  anim.liftHeights.set(leg, matched)
-  return matched
+  const entry: LiftHeightCache = { coords: matched }
+  anim.liftHeights.set(leg, entry)
+  return entry
 }
 
 function cableHeightM(coords3d: [number, number, number][], frac: number): number {
@@ -275,26 +298,47 @@ function sampleElevation3d(map: maplibregl.Map, anim: Animator, terrainOn: boole
   if (isAerial) {
     if (!terrainOn) return { z: 9 * inst.worldScale, slope: 0 }
     const frac = inst.leg.totalM > 0 ? inst.distM / inst.leg.totalM : 0
-    const matched = matchLiftCoords(inst.leg, anim)
-    if (matched) return { z: cableHeightM(matched, frac) * TERRAIN.exaggeration, slope: 0 }
-    const startZ = map.queryTerrainElevation(inst.leg.coords[0]) ?? groundZ
-    const endZ = map.queryTerrainElevation(inst.leg.coords[inst.leg.coords.length - 1]) ?? groundZ
+    const cache = getLiftCache(inst.leg, anim)
+    if (cache.coords) return { z: cableHeightM(cache.coords, frac) * TERRAIN.exaggeration, slope: 0 }
+    // Cache endpoint terrain heights once DEM returns real values (avoid caching null fallbacks before tiles load)
+    if (cache.startZ === undefined) {
+      const z0 = map.queryTerrainElevation(inst.leg.coords[0])
+      if (z0 != null) cache.startZ = z0
+    }
+    if (cache.endZ === undefined) {
+      const z1 = map.queryTerrainElevation(inst.leg.coords[inst.leg.coords.length - 1])
+      if (z1 != null) cache.endZ = z1
+    }
+    const startZ = cache.startZ ?? groundZ
+    const endZ = cache.endZ ?? groundZ
     const cableLine = startZ + (endZ - startZ) * frac + 14 * TERRAIN.exaggeration
     return { z: Math.max(groundZ + 14 * TERRAIN.exaggeration, cableLine), slope: 0 }
   }
 
   // Slight vertical bias keeps ground wheels/shadows cleanly above terrain facets and draped lines
-  const liftBias = terrainOn ? 0.45 * Math.min(inst.worldScale, 4) : 0.2
+  const liftBias = (terrainOn ? 0.45 * Math.min(inst.worldScale, 4) : 0.2) + (inst.bob ?? 0)
   if (!terrainOn || inst.kind === 'boat') return { z: groundZ + liftBias, slope: 0 }
 
-  // Sample terrain elevation ahead & behind along the leg so trains, buses, hikers and skiers tilt along hills
-  const halfLen = inst.kind === 'hiker' || inst.kind === 'skier' ? 3 : 8
+  // Widen the slope sample window with worldScale and smooth per-slot over time so vehicles glide calmly over DEM crests
+  const halfLen = inst.kind === 'hiker' || inst.kind === 'skier'
+    ? Math.max(4, 3 * inst.worldScale)
+    : Math.max(8, 6 * inst.worldScale)
   const pBack = samplePos(inst.leg, Math.max(0, inst.distM - halfLen))
   const pFwd = samplePos(inst.leg, Math.min(inst.leg.totalM, inst.distM + halfLen))
   const zBack = map.queryTerrainElevation(pBack)
   const zFwd = map.queryTerrainElevation(pFwd)
   const span = Math.min(inst.leg.totalM, inst.distM + halfLen) - Math.max(0, inst.distM - halfLen)
-  const slope = zBack != null && zFwd != null && span > 0.5 ? clamp(Math.atan2(zFwd - zBack, span), -0.65, 0.65) : 0
+  const targetSlope = zBack != null && zFwd != null && span > 0.5 ? clamp(Math.atan2(zFwd - zBack, span), -0.65, 0.65) : 0
+  let legSlopes = anim.smoothSlopes.get(inst.leg)
+  if (!legSlopes) {
+    legSlopes = new Map()
+    anim.smoothSlopes.set(inst.leg, legSlopes)
+  }
+  const key = inst.slotKey ?? 0
+  const prev = legSlopes.get(key) ?? targetSlope
+  const alpha = 1 - Math.exp(-Math.max(0.016, anim.lastDt) * 6)
+  const slope = prev + (targetSlope - prev) * alpha
+  legSlopes.set(key, slope)
   return { z: groundZ + liftBias, slope }
 }
 
@@ -307,7 +351,7 @@ function push(map: maplibregl.Map, anim: Animator) {
 
   if (is3dView(map)) {
     clear2d(map, anim)
-    const instances = buildVehicles(allLegs(anim), zoom, bounds, map.getBearing(), true)
+    const instances = buildVehicles(anim.legs, zoom, bounds, map.getBearing(), true, anim.instances)
     if (!instances.length) {
       removeOverlay(map, anim)
       return
@@ -331,14 +375,13 @@ function push(map: maplibregl.Map, anim: Animator) {
   }
 
   removeOverlay(map, anim)
-  const features = buildVehicleFeatures(allLegs(anim), zoom, bounds, map.getBearing())
+  const features = buildVehicleFeatures(anim.legs, zoom, bounds, map.getBearing())
   if (!features.features.length) return clear2d(map, anim)
   anim.has2d = true
   setData(map, VEHICLES, features)
 }
 
-const hasLegs = (anim: Animator) =>
-  anim.tripLegs.length > 0 || anim.stageLegs.length > 0 || anim.trailLegs.length > 0 || anim.draftLegs.length > 0
+const hasLegs = (anim: Animator) => anim.legs.length > 0
 
 function sync(map: maplibregl.Map, anim: Animator) {
   const enabled = canAnimate()
@@ -351,6 +394,7 @@ function sync(map: maplibregl.Map, anim: Animator) {
     clear2d(map, anim)
     return
   }
+  syncLegScale(anim.legs, map.getZoom(), is3dView(map))
   push(map, anim)
   if (anim.raf || document.hidden || anim.moving) return
   anim.lastTs = performance.now()
@@ -360,13 +404,13 @@ function sync(map: maplibregl.Map, anim: Animator) {
     if (!alive(map) || !hasLegs(anim) || !canAnimate() || anim.moving) return
     const dt = (now - anim.lastTs) / 1000
     anim.lastTs = now
+    anim.lastDt = Math.min(dt, 0.1)
     const zoom = map.getZoom()
     const pitch = map.getPitch()
-    stepLegs(anim.tripLegs, dt, zoom)
-    stepLegs(anim.stageLegs, dt, zoom)
-    stepLegs(anim.trailLegs, dt, zoom)
-    stepLegs(anim.draftLegs, dt, zoom)
-    if (now - anim.lastPush >= frameMs() || Math.abs(zoom - anim.lastZoom) > 0.02 || Math.abs(pitch - anim.lastPitch) > 0.5) {
+    const is3d = is3dView(map)
+    stepLegs(anim.legs, dt, zoom, is3d)
+    const cameraMoved = !isPhone() && (Math.abs(zoom - anim.lastZoom) > 0.005 || Math.abs(pitch - anim.lastPitch) > 0.25)
+    if (now - anim.lastPush >= frameMs(is3d) || cameraMoved) {
       anim.lastPush = now
       push(map, anim)
     }

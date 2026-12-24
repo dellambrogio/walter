@@ -68,9 +68,19 @@ function trainHead(): ImageData {
     c.beginPath()
     c.roundRect(5.6, 7.2, 6.8, 4.2, 1.6)
     c.fill()
-    // Roof equipment strip
+    // Roof equipment strip + pantograph bar
     c.fillStyle = '#cfd7e0'
     c.fillRect(7.2, 14.5, 3.6, 15)
+    c.strokeStyle = DARK
+    c.lineWidth = 1
+    c.beginPath()
+    c.moveTo(6, 22)
+    c.lineTo(12, 22)
+    c.stroke()
+    // Warm front headlights
+    c.fillStyle = '#fff3a1'
+    c.fillRect(5.6, 3.8, 2, 1.6)
+    c.fillRect(10.4, 3.8, 2, 1.6)
     c.restore()
     c.strokeStyle = 'rgba(29, 42, 58, 0.35)'
     c.lineWidth = 0.9
@@ -98,6 +108,9 @@ function trainCar(): ImageData {
     c.fillStyle = DARK
     c.fillRect(6.2, 5.5, 0.9, 23)
     c.fillRect(10.9, 5.5, 0.9, 23)
+    // Iconic SBB yellow first-class stripe
+    c.fillStyle = POST_YELLOW
+    c.fillRect(5.2, 4.2, 7.6, 1.0)
     c.fillStyle = '#cfd7e0'
     c.fillRect(7.6, 6.5, 2.8, 21)
     c.restore()
@@ -129,6 +142,10 @@ function tramHead(): ImageData {
     c.beginPath()
     c.roundRect(5.6, 5.8, 6.8, 3.6, 1.4)
     c.fill()
+    // Warm front headlights
+    c.fillStyle = '#fff3a1'
+    c.fillRect(5.5, 3.6, 1.8, 1.2)
+    c.fillRect(10.7, 3.6, 1.8, 1.2)
     c.restore()
     c.strokeStyle = 'rgba(29, 42, 58, 0.35)'
     c.lineWidth = 0.9
@@ -189,6 +206,13 @@ function bus(): ImageData {
     c.fill()
     c.fillStyle = '#fff2a6'
     c.fillRect(7.3, 16.5, 3.4, 6.5)
+    // Warm front headlights & red rear lights
+    c.fillStyle = '#fff6b0'
+    c.fillRect(5.2, 3.2, 1.9, 1.1)
+    c.fillRect(10.9, 3.2, 1.9, 1.1)
+    c.fillStyle = '#e11d48'
+    c.fillRect(5.2, 29.8, 1.9, 1.0)
+    c.fillRect(10.9, 29.8, 1.9, 1.0)
     c.restore()
     c.strokeStyle = '#6b4f00'
     c.lineWidth = 1
@@ -230,6 +254,11 @@ function cableCar(): ImageData {
     c.fillRect(7, 16.5, 4, 6.5)
     c.fillRect(12, 16.5, 4, 6.5)
     c.fillRect(17, 16.5, 4, 6.5)
+    // Subtle glass reflection glint
+    c.fillStyle = 'rgba(255, 255, 255, 0.35)'
+    c.fillRect(7.5, 17, 1.2, 5.2)
+    c.fillRect(12.5, 17, 1.2, 5.2)
+    c.fillRect(17.5, 17, 1.2, 5.2)
     c.restore()
     c.strokeStyle = DARK
     c.lineWidth = 1.2
@@ -264,8 +293,8 @@ function gondola(): ImageData {
     c.fillRect(4.5, 11, 13, 15)
     c.fillStyle = RED
     c.fillRect(4.5, 19.5, 13, 7)
-    c.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    c.fillRect(6.5, 13, 3, 4.5)
+    c.fillStyle = 'rgba(255, 255, 255, 0.52)'
+    c.fillRect(6.5, 13, 2.2, 4.8)
     c.restore()
     c.strokeStyle = DARK
     c.lineWidth = 1.1
@@ -296,6 +325,11 @@ function chairlift(): ImageData {
     c.beginPath()
     c.roundRect(4, 13, 10, 9, 2.5)
     c.fill()
+    // Tiny seated skier helmet dot
+    c.fillStyle = RED
+    c.beginPath()
+    c.arc(9, 15.2, 1.7, 0, Math.PI * 2)
+    c.fill()
     c.fillStyle = '#e85d04'
     c.fillRect(5.2, 17.5, 7.6, 3)
   })
@@ -320,6 +354,10 @@ function funicular(): ImageData {
     c.fillRect(6, 6.2, 6, 5)
     c.fillRect(6, 13.4, 6, 5)
     c.fillRect(6, 20.6, 6, 5)
+    // Warm end lamps
+    c.fillStyle = '#fff3a1'
+    c.fillRect(6.2, 3.6, 1.6, 1.1)
+    c.fillRect(10.2, 3.6, 1.6, 1.1)
     c.restore()
     c.strokeStyle = DARK
     c.lineWidth = 1
@@ -331,9 +369,18 @@ function funicular(): ImageData {
 /** Swiss lake boat / steamer pointing north with a gentle stern wake (11 x 19 CSS px, hull 13 CSS px long) */
 function boat(): ImageData {
   return sprite(22, 38, (c) => {
-    c.strokeStyle = 'rgba(255, 255, 255, 0.72)'
-    c.lineWidth = 1.8
+    // Soft outer V-wake + crisp inner wake
+    c.strokeStyle = 'rgba(255, 255, 255, 0.34)'
+    c.lineWidth = 2.6
     c.lineCap = 'round'
+    c.beginPath()
+    c.moveTo(7.5, 27.5)
+    c.lineTo(2, 36.5)
+    c.moveTo(14.5, 27.5)
+    c.lineTo(20, 36.5)
+    c.stroke()
+    c.strokeStyle = 'rgba(255, 255, 255, 0.78)'
+    c.lineWidth = 1.6
     c.beginPath()
     c.moveTo(8, 28)
     c.lineTo(4, 36)
@@ -438,6 +485,11 @@ function hiker(facingLeft: boolean, step: 0 | 1): ImageData {
       }
     }
     halo(c, () => drawAll(true), 2.8)
+    // Soft ground contact shadow beneath boots
+    c.fillStyle = 'rgba(15, 23, 42, 0.22)'
+    c.beginPath()
+    c.ellipse(12, 29.6, 6.2, 1.9, 0, 0, Math.PI * 2)
+    c.fill()
     drawAll(false)
   })
 }
@@ -527,6 +579,11 @@ function skier(facingLeft: boolean, step: 0 | 1): ImageData {
       }
     }
     halo(c, () => drawAll(true), 2.8)
+    // Soft ground contact shadow beneath skis
+    c.fillStyle = 'rgba(15, 23, 42, 0.22)'
+    c.beginPath()
+    c.ellipse(16, 29.8, 10.5, 1.8, 0, 0, Math.PI * 2)
+    c.fill()
     drawAll(false)
   })
 }

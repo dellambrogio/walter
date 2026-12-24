@@ -57,8 +57,13 @@ const ORANGE: RGBA = [0.91, 0.39, 0.06, 1]
 const TEAL: RGBA = [0.11, 0.50, 0.36, 1]
 const SKIN: RGBA = [0.95, 0.77, 0.61, 1]
 const POLE: RGBA = [0.42, 0.48, 0.54, 1]
-const SHADOW: RGBA = [0.05, 0.08, 0.12, 0.34]
-const WAKE: RGBA = [0.96, 0.99, 1.0, 0.55]
+const SHADOW: RGBA = [0.05, 0.08, 0.12, 0.28]
+const SHADOW_SOFT: RGBA = [0.05, 0.08, 0.12, 0.12]
+const WAKE: RGBA = [0.96, 0.99, 1.0, 0.58]
+const WAKE_OUTER: RGBA = [0.96, 0.99, 1.0, 0.24]
+const HEADLIGHT: RGBA = [1.0, 0.96, 0.72, 1]
+const TAILLIGHT: RGBA = [0.92, 0.12, 0.10, 1]
+const SNOW_PUFF: RGBA = [0.97, 0.99, 1.0, 0.42]
 
 class Builder {
   private pos: number[] = []
@@ -139,8 +144,9 @@ class Builder {
     this.quad(rb[0], rb[1], rb[2], rb[3], color)
   }
 
-  /** Flat translucent ground shadow plate just above Z = 0 */
+  /** Layered soft translucent ground shadow just above Z = 0 for a tactile miniature diorama look */
   shadow(hw: number, hl: number, z = 0.08) {
+    this.quad([-hw * 1.18, -hl * 1.1, z - 0.01], [hw * 1.18, -hl * 1.1, z - 0.01], [hw * 1.18, hl * 1.1, z - 0.01], [-hw * 1.18, hl * 1.1, z - 0.01], SHADOW_SOFT)
     this.quad([-hw, -hl, z], [hw, -hl, z], [hw, hl, z], [-hw, hl, z], SHADOW)
   }
 
@@ -170,8 +176,13 @@ function makeTrainHead(): VehicleMesh {
   b.taperY(5.8, 1.6, 0.85, 3.85, 11.9, 1.05, 0.85, 1.9, RED, RED)
   // Sloped dark cockpit windshield
   b.taperY(5.4, 1.38, 2.55, 3.72, 8.6, 1.15, 2.25, 2.85, GLASS, GLASS)
-  // Roof equipment / AC pods
+  // Roof equipment / AC pods & Swiss locomotive pantograph
   b.box(-1.05, 1.05, -9.0, 3.0, 3.85, 4.2, SILVER)
+  b.rod([0, -5.8, 4.2], [0, -4.4, 5.1], 0.12, DARK)
+  b.rod([-1.0, -4.4, 5.1], [1.0, -4.4, 5.1], 0.1, DARK)
+  // Warm front headlights
+  b.box(-1.15, -0.65, 11.75, 12.02, 1.15, 1.55, HEADLIGHT)
+  b.box(0.65, 1.15, 11.75, 12.02, 1.15, 1.55, HEADLIGHT)
   return b.finish()
 }
 
@@ -183,7 +194,12 @@ function makeTrainCar(): VehicleMesh {
   b.box(-1.6, 1.6, -11.7, 11.7, 0.85, 3.85, WHITE, WHITE)
   b.box(-1.65, 1.65, -11.6, 11.6, 0.9, 1.7, RED)
   b.box(-1.66, 1.66, -10.8, 10.8, 2.05, 3.15, GLASS)
+  // Iconic Swiss SBB yellow first-class stripe above window band
+  b.box(-1.67, 1.67, -10.8, 10.8, 3.18, 3.38, YELLOW)
   b.box(-1.05, 1.05, -8.5, 8.5, 3.85, 4.15, SILVER)
+  // Inter-car rubber bellows / couplers
+  b.box(-1.05, 1.05, 11.7, 12.2, 1.0, 3.6, DARK)
+  b.box(-1.05, 1.05, -12.2, -11.7, 1.0, 3.6, DARK)
   return b.finish()
 }
 
@@ -197,9 +213,11 @@ function makeTramHead(): VehicleMesh {
   b.box(-1.35, 1.35, -6.6, 4.6, 1.9, 2.85, GLASS)
   b.taperY(5.2, 1.3, 0.65, 3.35, 7.5, 1.0, 0.65, 2.55, TRAM_BLUE, WHITE)
   b.taperY(5.0, 1.12, 1.9, 3.2, 7.2, 0.95, 1.85, 2.55, GLASS, GLASS)
-  // Roof pantograph
+  // Roof pantograph & warm front headlights
   b.rod([0, -1.5, 3.35], [0, 0.2, 4.2], 0.1, DARK)
   b.rod([-0.9, 0.2, 4.2], [0.9, 0.2, 4.2], 0.1, DARK)
+  b.box(-0.95, -0.55, 7.38, 7.6, 0.95, 1.3, HEADLIGHT)
+  b.box(0.55, 0.95, 7.38, 7.6, 0.95, 1.3, HEADLIGHT)
   return b.finish()
 }
 
@@ -230,8 +248,17 @@ function makeBus(): VehicleMesh {
   // Panoramic windshield & side windows
   b.taperY(4.8, 1.18, 1.7, 3.0, 6.04, 1.12, 1.55, 2.68, GLASS, GLASS)
   b.box(-1.35, 1.35, -5.2, 4.5, 1.75, 2.75, GLASS)
-  // Roof AC pod
+  // Roof AC pod, subtle alpine ski/luggage rack, miniature wheel arches, warm headlights & red tail lights
   b.box(-0.8, 0.8, -2.5, 2.2, 3.15, 3.55, WHITE)
+  b.rod([-1.05, -5.2, 3.38], [-1.05, 3.6, 3.38], 0.06, SILVER)
+  b.rod([1.05, -5.2, 3.38], [1.05, 3.6, 3.38], 0.06, SILVER)
+  b.box(-0.85, 0.85, 5.15, 5.42, 2.72, 2.98, DARK)
+  b.box(-1.38, 1.38, 2.8, 4.1, 0.05, 0.85, DARK)
+  b.box(-1.38, 1.38, -4.1, -2.8, 0.05, 0.85, DARK)
+  b.box(-1.12, -0.68, 5.95, 6.12, 0.92, 1.28, HEADLIGHT)
+  b.box(0.68, 1.12, 5.95, 6.12, 0.92, 1.28, HEADLIGHT)
+  b.box(-1.12, -0.68, -6.04, -5.88, 0.95, 1.28, TAILLIGHT)
+  b.box(0.68, 1.12, -6.04, -5.88, 0.95, 1.28, TAILLIGHT)
   return b.finish()
 }
 
@@ -251,9 +278,11 @@ function makeFunicular(): VehicleMesh {
 /** Swiss lake motor vessel / steamer (36 m x 8 m x 6.5 m) */
 function makeBoat(): VehicleMesh {
   const b = new Builder()
-  // Soft V-wake behind stern
-  b.quad([-2.5, -17, 0.15], [-0.8, -17, 0.15], [-5.2, -30, 0.15], [-7.5, -30, 0.15], WAKE)
-  b.quad([0.8, -17, 0.15], [2.5, -17, 0.15], [7.5, -30, 0.15], [5.2, -30, 0.15], WAKE)
+  // Double V-wake behind stern (inner crisp foam + outer wider trail)
+  b.quad([-2.8, -16.8, 0.14], [-0.2, -16.8, 0.14], [-7.5, -34, 0.14], [-11.5, -34, 0.14], WAKE_OUTER)
+  b.quad([0.2, -16.8, 0.14], [2.8, -16.8, 0.14], [11.5, -34, 0.14], [7.5, -34, 0.14], WAKE_OUTER)
+  b.quad([-2.5, -17, 0.16], [-0.8, -17, 0.16], [-5.2, -30, 0.16], [-7.5, -30, 0.16], WAKE)
+  b.quad([0.8, -17, 0.16], [2.5, -17, 0.16], [7.5, -30, 0.16], [5.2, -30, 0.16], WAKE)
   // Hull & pointed bow
   b.box(-4.0, 4.0, -16.5, 7.5, 0.15, 2.6, WHITE, WHITE)
   b.box(-4.08, 4.08, -16.4, 7.5, 0.15, 1.0, WATER_BLUE)
@@ -261,18 +290,22 @@ function makeBoat(): VehicleMesh {
   // Main passenger deckhouse
   b.box(-3.1, 3.1, -12.5, 6.5, 2.6, 5.2, WATER_BLUE, WHITE)
   b.box(-3.18, 3.18, -11.5, 5.5, 3.3, 4.5, GLASS)
-  // Upper bridge & red funnel
+  // Upper bridge, red funnel & Swiss red stern flag
   b.box(-2.0, 2.0, -2.0, 5.0, 5.2, 6.5, WHITE, WHITE)
   b.box(-2.06, 2.06, 2.5, 5.06, 5.4, 6.2, GLASS)
   b.box(-0.9, 0.9, -6.5, -3.5, 5.2, 7.8, RED, DARK)
+  b.rod([0, -14.8, 2.6], [0, -15.4, 6.8], 0.14, WHITE)
+  b.box(-0.12, 0.12, -17.3, -15.2, 5.2, 6.7, RED)
   return b.finish()
 }
 
 /** Classic red-and-white Swiss aerial tramway cabin hanging from Z = 0 down to -7.2 m */
 function makeCableCar(): VehicleMesh {
   const b = new Builder()
-  // Steel cable trolley at Z = 0
+  // Steel cable trolley at Z = 0 with yellow pulley accent
   b.box(-0.45, 0.45, -1.7, 1.7, -0.35, 0.35, DARK)
+  b.box(-0.5, 0.5, -1.35, -0.85, -0.18, 0.25, YELLOW)
+  b.box(-0.5, 0.5, 0.85, 1.35, -0.18, 0.25, YELLOW)
   // Hanger arm
   b.rod([0, 0, 0], [0, 0, -3.6], 0.22, DARK)
   b.rod([0, -0.9, -0.2], [0, 0, -3.6], 0.14, SILVER)
@@ -306,6 +339,10 @@ function makeChairlift(): VehicleMesh {
   b.box(-1.2, 1.2, -0.55, -0.3, -3.3, -2.35, DARK)
   // Bright orange safety bar in front
   b.box(-1.2, 1.2, 0.35, 0.55, -3.05, -2.85, ORANGE)
+  // Tiny seated skier figurine for SimCity ski-resort life
+  b.box(-0.24, 0.24, -0.25, 0.15, -3.28, -2.55, TRAM_BLUE, TRAM_BLUE)
+  b.box(-0.15, 0.15, -0.2, 0.1, -2.52, -2.24, SKIN, SKIN)
+  b.box(-0.17, 0.17, -0.22, 0.12, -2.28, -2.14, RED, RED)
   return b.finish()
 }
 
@@ -321,8 +358,9 @@ function makeHiker(stride: number): VehicleMesh {
   b.rod([-0.16, 0, 0.85 + bob], [-0.16, -swing * 0.34, 0.08], 0.10, DARK)
   // Torso in alpine teal jacket
   b.box(-0.26, 0.26, -0.15, 0.17, 0.84 + bob, 1.46 + bob, TEAL, TEAL)
-  // Bright red hiking backpack
+  // Bright red hiking backpack + blue sleeping-mat roll underneath
   b.box(-0.23, 0.23, -0.42, -0.15, 0.88 + bob, 1.52 + bob, RED, RED)
+  b.rod([-0.26, -0.30, 0.84 + bob], [0.26, -0.30, 0.84 + bob], 0.08, SKY_BLUE)
   // Head + bright orange cap
   b.box(-0.16, 0.16, -0.14, 0.18, 1.48 + bob, 1.76 + bob, SKIN, SKIN)
   b.box(-0.18, 0.18, -0.17, 0.26, 1.72 + bob, 1.86 + bob, ORANGE, ORANGE)
@@ -342,11 +380,13 @@ function makeSkier(stride: number): VehicleMesh {
   const bob = Math.abs(swing) * 0.04
   b.shadow(0.55, 1.1, 0.05)
 
-  // Two long cross-country skis sliding fore/aft with upturned bright tips
+  // Two long cross-country skis sliding fore/aft with upturned bright tips + tiny powder wisps
   b.box(0.10, 0.22, -1.0 + glide, 1.05 + glide, 0.04, 0.10, SKY_BLUE, SKY_BLUE)
   b.box(-0.22, -0.10, -1.0 - glide, 1.05 - glide, 0.04, 0.10, SKY_BLUE, SKY_BLUE)
   b.rod([0.16, 1.02 + glide, 0.07], [0.16, 1.20 + glide, 0.22], 0.05, TRAM_BLUE)
   b.rod([-0.16, 1.02 - glide, 0.07], [-0.16, 1.20 - glide, 0.22], 0.05, TRAM_BLUE)
+  b.quad([-0.34, -1.25 - Math.abs(glide) * 0.4, 0.12], [-0.04, -1.25 - Math.abs(glide) * 0.4, 0.12], [-0.42, -1.75 - Math.abs(glide) * 0.6, 0.18], [0.02, -1.75 - Math.abs(glide) * 0.6, 0.18], SNOW_PUFF)
+  b.quad([0.04, -1.25 - Math.abs(glide) * 0.4, 0.12], [0.34, -1.25 - Math.abs(glide) * 0.4, 0.12], [-0.02, -1.75 - Math.abs(glide) * 0.6, 0.18], [0.42, -1.75 - Math.abs(glide) * 0.6, 0.18], SNOW_PUFF)
 
   // Striding legs
   b.rod([0.16, 0.0, 0.84 + bob], [0.16, glide * 0.85, 0.10], 0.095, DARK)
@@ -363,11 +403,14 @@ function makeSkier(stride: number): VehicleMesh {
   b.rod([-0.30, 0.14, 1.34 + bob], [-0.36, swing * 0.42 + 0.16, 0.94 + bob], 0.065, TRAM_BLUE)
   b.rod([0.36, -swing * 0.42 + 0.16, 0.96 + bob], [0.40, -swing * 0.65 - 0.15, 0.08], 0.03, POLE)
   b.rod([-0.36, swing * 0.42 + 0.16, 0.96 + bob], [-0.40, swing * 0.65 - 0.15, 0.08], 0.03, POLE)
+  // Tiny ski-pole baskets
+  b.box(0.33, 0.47, -swing * 0.65 - 0.22, -swing * 0.65 - 0.08, 0.16, 0.20, RED)
+  b.box(-0.47, -0.33, swing * 0.65 - 0.22, swing * 0.65 - 0.08, 0.16, 0.20, RED)
   return b.finish()
 }
 
-// Static vehicle meshes are generated once and reused every frame; animated people use 8 pre-baked stride frames!
-const STRIDE_FRAMES = 8
+// Static vehicle meshes are generated once and reused every frame; animated people use 16 pre-baked stride frames for silky limb motion!
+const STRIDE_FRAMES = 16
 
 const STATIC_MESHES: Partial<Record<VehicleMeshPart, VehicleMesh>> = {}
 let hikerFrames: VehicleMesh[] | null = null
@@ -420,8 +463,9 @@ export const EMPTY_SCENE: VehicleScene = {
   version: 0,
 }
 
-// Reused between frames (grown when more vertices are needed) so 30 rebuilds a second allocate nothing
+// Reused between frames (grown when more vertices are needed) so 60 rebuilds a second allocate nothing
 let pool = { anchors: new Float32Array(0), offsets: new Float32Array(0), normals: new Float32Array(0), colors: new Float32Array(0) }
+const meshPool: VehicleMesh[] = []
 let version = 0
 
 /** Packs all active 3D vehicles, lifts, hikers and skiers into flat typed arrays for a single GPU draw call */
@@ -433,9 +477,13 @@ export function buildVehicleMeshScene(
   version++
   if (!instances.length) return { ...EMPTY_SCENE, origin, version }
 
-  const meshes = instances.map((v) => meshFor(v.part, v.stride))
+  meshPool.length = instances.length
   let totalVerts = 0
-  for (const m of meshes) totalVerts += m.vertexCount
+  for (let i = 0; i < instances.length; i++) {
+    const m = meshFor(instances[i].part, instances[i].stride)
+    meshPool[i] = m
+    totalVerts += m.vertexCount
+  }
 
   if (pool.anchors.length < totalVerts * 3) {
     const capacity = Math.max(totalVerts, (pool.anchors.length / 3) * 2, 2048)
@@ -453,19 +501,33 @@ export function buildVehicleMeshScene(
 
   for (let i = 0; i < instances.length; i++) {
     const inst = instances[i]
-    const mesh = meshes[i]
+    const mesh = meshPool[i]
     const { z, slope } = sampleElevation(inst)
 
-    // Right-handed ENU basis: R (right), F (forward tilted by slope), U (up tilted by slope)
+    // Right-handed ENU basis: R (right), F (forward tilted by slope), U (up tilted by slope),
+    // with optional gentle roll sway around F for hanging lift cabins and boats on lake swells.
     const rad = (inst.bearing * Math.PI) / 180
     const sinB = Math.sin(rad)
     const cosB = Math.cos(rad)
     const cosS = Math.cos(slope)
     const sinS = Math.sin(slope)
 
-    const rx = cosB, ry = -sinB, rz = 0
+    let rx = cosB, ry = -sinB, rz = 0
     const fx = sinB * cosS, fy = cosB * cosS, fz = sinS
-    const ux = -sinB * sinS, uy = -cosB * sinS, uz = cosS
+    let ux = -sinB * sinS, uy = -cosB * sinS, uz = cosS
+
+    const sway = inst.sway ?? 0
+    if (sway !== 0) {
+      const cosW = Math.cos(sway)
+      const sinW = Math.sin(sway)
+      const nrx = rx * cosW + ux * sinW
+      const nry = ry * cosW + uy * sinW
+      const nrz = rz * cosW + uz * sinW
+      ux = -rx * sinW + ux * cosW
+      uy = -ry * sinW + uy * cosW
+      uz = -rz * sinW + uz * cosW
+      rx = nrx; ry = nry; rz = nrz
+    }
 
     const dLon = inst.lon - oLon
     const dLat = inst.lat - oLat
