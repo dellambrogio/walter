@@ -39,6 +39,7 @@ import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
 import { setVehicleLifts } from '../../animations/vehicleAnimator'
+import { addBirdsOverlay } from '../../animations/birdsOverlay'
 import { addDogAnimator, addWildlifeAnimator, setDogsEnabled, setWildlifeEnabled } from '../../animations/wildlifeAnimator'
 import { addTrip, setTrip } from '../../layers/trip'
 import { addSunLight, DAY_HORIZON, DAY_SKY, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
@@ -281,6 +282,7 @@ export function MapView(props: Props) {
       addTrip(ctx)
       addWildlifeAnimator(map)
       addDogAnimator(map)
+      addBirdsOverlay(map)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addStops(ctx)
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
