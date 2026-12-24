@@ -143,6 +143,9 @@ export const LAYER_ORDER = [
   'trip-vehicles-dots',
   'trip-vehicles',
   'trip-vehicles-upright',
+  // Animated alpine wildlife inside FOEN wildlife areas & guardian dogs inside FOEN alps (animations/wildlifeAnimator.ts)
+  'wildlife-animals',
+  'guardian-dogs',
 ] as const
 
 const ours = new Set<string>(LAYER_ORDER)

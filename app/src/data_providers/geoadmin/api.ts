@@ -2,15 +2,17 @@
 // draws them itself, WMS tiles, ../../layers/trails.ts; this only asks what a clicked one is), and places by name
 // for the search (places.ts).
 
-import type { LonLat } from '../swisstopo/types'
-import type { Closure, Place } from './types'
+import type { BBox, LonLat } from '../swisstopo/types'
+import type { Closure, Place, WildlifeArea } from './types'
 import { SEARCH, toPlaces, type SearchResult } from './places'
 import { askJson } from '../json'
 
-export type { Closure } from './types'
+export type { Closure, WildlifeArea } from './types'
 
 const IDENTIFY = 'https://api3.geo.admin.ch/rest/services/api/MapServer/identify'
 export const CLOSURES_LAYER = 'ch.astra.wanderland-sperrungen_umleitungen'
+export const WILDLIFE_LAYER = 'ch.bafu.wrz-wildruhezonen_portal'
+export const DOGS_LAYER = 'ch.bafu.alpweiden-herdenschutzhunde'
 
 type Attributes = Record<string, string | null>
 
@@ -62,6 +64,94 @@ function closure(a: Attributes): Closure {
 const REASONS: Record<string, string> = { 'Stone chipping': 'Rockfall' }
 
 export type { Place } from './types'
+
+type RawGeometry = {
+  type?: string
+  coordinates?: unknown
+  rings?: LonLat[][]
+}
+
+type WildlifeResult = {
+  id?: number | string
+  featureId?: number | string
+  attributes?: Record<string, string | null>
+  properties?: Record<string, string | null>
+  geometry?: RawGeometry
+}
+
+function parsePolygons(geom?: RawGeometry): LonLat[][][] {
+  if (!geom) return []
+  if (geom.type === 'Polygon' && Array.isArray(geom.coordinates)) {
+    return [geom.coordinates as LonLat[][]]
+  }
+  if (geom.type === 'MultiPolygon' && Array.isArray(geom.coordinates)) {
+    return geom.coordinates as LonLat[][][]
+  }
+  if (Array.isArray(geom.rings) && geom.rings.length > 0) {
+    return [geom.rings]
+  }
+  return []
+}
+
+function polygonBBox(polygons: LonLat[][][]): BBox | null {
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity
+  for (const poly of polygons) {
+    const outer = poly[0]
+    if (!outer) continue
+    for (const [lon, lat] of outer) {
+      if (lon < west) west = lon
+      if (lon > east) east = lon
+      if (lat < south) south = lat
+      if (lat > north) north = lat
+    }
+  }
+  return Number.isFinite(west) ? [west, south, east, north] : null
+}
+
+async function fetchLayerPolygons(
+  layerId: string,
+  label: string,
+  bounds: BBox,
+  size: [number, number],
+  signal?: AbortSignal,
+): Promise<WildlifeArea[]> {
+  const params = new URLSearchParams({
+    geometryType: 'esriGeometryEnvelope',
+    geometry: bounds.join(','),
+    sr: '4326',
+    layers: `all:${layerId}`,
+    mapExtent: bounds.join(','),
+    imageDisplay: `${Math.round(size[0])},${Math.round(size[1])},96`,
+    tolerance: '0',
+    returnGeometry: 'true',
+    geometryFormat: 'geojson',
+    lang: 'en',
+    limit: '50',
+  })
+  const { results } = await askJson<{ results?: WildlifeResult[] }>(label, 'geo.admin.ch', `${IDENTIFY}?${params}`, signal)
+  const out: WildlifeArea[] = []
+  for (const r of results ?? []) {
+    const polygons = parsePolygons(r.geometry)
+    const bbox = polygonBBox(polygons)
+    if (!bbox || !polygons.length) continue
+    const rawId = r.featureId ?? r.id ?? out.length
+    const id = typeof rawId === 'number' ? rawId : Number.parseInt(String(rawId), 10) || out.length
+    const props = r.properties ?? r.attributes ?? {}
+    const name = props.name?.trim() || props.obj_name?.trim() || props.bezeichnung?.trim() || null
+    out.push({ id, name, polygons, bbox })
+  }
+  return out
+}
+
+/** Wildlife area polygons (`ch.bafu.wrz-wildruhezonen_portal`) overlapping `bounds` */
+export function fetchWildlifeAreas(bounds: BBox, size: [number, number], signal?: AbortSignal): Promise<WildlifeArea[]> {
+  return fetchLayerPolygons(WILDLIFE_LAYER, 'Wildlife areas', bounds, size, signal)
+}
+
+/** Guardian dog alp polygons (`ch.bafu.alpweiden-herdenschutzhunde`) overlapping `bounds` */
+export function fetchDogAreas(bounds: BBox, size: [number, number], signal?: AbortSignal): Promise<WildlifeArea[]> {
+  return fetchLayerPolygons(DOGS_LAYER, 'Guardian dogs', bounds, size, signal)
+}
 
 /** Places whose name matches `text` (at least 2 letters): towns, cantons, districts, villages, peaks, valleys, lakes */
 export async function searchPlaces(text: string, signal?: AbortSignal): Promise<Place[]> {

@@ -21,3 +21,12 @@ export type Place = {
   center: [lon: number, lat: number]
   bbox: [west: number, south: number, east: number, north: number] | null // an area's extent; null for a point
 }
+
+/** A wildlife rest zone or game reserve polygon from FOEN (`ch.bafu.wrz-wildruhezonen_portal`) */
+export type WildlifeArea = {
+  id: number
+  name: string | null
+  /** One or more polygons, each an array of rings (outer ring first, optional hole rings after) */
+  polygons: [lon: number, lat: number][][][]
+  bbox: [west: number, south: number, east: number, north: number]
+}

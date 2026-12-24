@@ -39,6 +39,7 @@ import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
 import { setVehicleLifts } from '../../animations/vehicleAnimator'
+import { addDogAnimator, addWildlifeAnimator, setDogsEnabled, setWildlifeEnabled } from '../../animations/wildlifeAnimator'
 import { addTrip, setTrip } from '../../layers/trip'
 import { addSunLight, DAY_HORIZON, DAY_SKY, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import { declutter } from '../../layers/declutter'
@@ -278,6 +279,8 @@ export function MapView(props: Props) {
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
       addTrip(ctx)
+      addWildlifeAnimator(map)
+      addDogAnimator(map)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addStops(ctx)
       addCarSharing(ctx, { hikingDay: () => hikingDayRef.current })
@@ -421,6 +424,18 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setTrip(map, tripTrack)
   }, [tripTrack, ready])
+
+  const wildlifeOn = layers.overlays.includes('wildlife')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setWildlifeEnabled(map, wildlifeOn)
+  }, [wildlifeOn, ready])
+
+  const dogsOn = layers.overlays.includes('dogs')
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setDogsEnabled(map, dogsOn)
+  }, [dogsOn, ready])
 
   useEffect(() => {
     const map = mapRef.current

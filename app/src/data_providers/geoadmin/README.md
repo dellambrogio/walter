@@ -19,5 +19,5 @@ not its buildings, roads, rail tracks, stops or field names (`places.ts`).
 
 ## Files
 
-- `api.ts`: `fetchClosuresAt`, `searchPlaces`
+- `api.ts`: `fetchClosuresAt`, `fetchWildlifeAreas`, `fetchDogAreas`, `searchPlaces`
 - `places.ts`: the search's results as places (which kinds are kept, each place once, the best matches first)
