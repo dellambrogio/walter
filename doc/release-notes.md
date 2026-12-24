@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.8 (24 Dec 2026)
 
 - **Choose what moves on the map:** the **Layers** drawer ends with **Animation**, a switch each for guardian dogs, wildlife, birds, public
   transport, and hikers and skiers, with **Animate map** over them all. The ☰ Walter menu has small icons too.
