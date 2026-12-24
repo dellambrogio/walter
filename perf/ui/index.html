@@ -11,7 +11,7 @@
     --bg: light-dark(#f4f3ef, #171716); --card: light-dark(#fff, #222120); --ink: light-dark(#161615, #eeede8);
     --dim: light-dark(#66645f, #a5a39c); --line: light-dark(#e0ded7, #383633); --link: light-dark(#1659b8, #82b1f5);
     --better: light-dark(#127350, #4cc798); --worse: light-dark(#c52620, #ff8078);
-    --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888);
+    --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); --s4: light-dark(#f2a600, #d28e05); --s5: light-dark(#ee7fac, #e24d8b);
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
@@ -196,7 +196,7 @@ function runsPage(runs) {
     h('h1', null, 'Runs'), live(runs),
     table(['Run', 'Measured', 'Commit', 'State', ['Better'], ['Worse'], 'Traces'], runs.map((r) => {
       const before = r.state === 'done' ? previousOf(r, runs) : null
-      const all = before ? [change(BUNDLE, before.gzipKB, r.gzipKB), ...Object.keys(r.scenarios).flatMap((n) => METRICS.map((m) => change(m, before.scenarios[n][m.key], r.scenarios[n][m.key])))].filter(Boolean) : null
+      const all = before ? [change(BUNDLE, before.gzipKB, r.gzipKB), ...Object.keys(r.scenarios).flatMap((n) => METRICS.map((m) => change(m, before.scenarios[n]?.[m.key], r.scenarios[n][m.key])))].filter(Boolean) : null
       const better = all?.filter((c) => c.better).length, worse = all && all.length - better
       return h('tr', null, h('td', { class: 'nowrap' }, runLink(r)), h('td', { class: 'nowrap' }, `${r.target}, ${r.platform}`), h('td', null, commit(r), h('div', { class: 'dim small' }, r.subject)), h('td', { class: r.state === 'failed' ? 'worse' : null }, STATE[r.state]),
         h('td', { class: `right ${better ? 'better' : 'dim'}` }, all ? String(better) : '–'), h('td', { class: `right ${worse ? 'worse' : 'dim'}` }, all ? String(worse) : '–'), h('td', null, r.traces.length ? String(r.traces.length) : ''))

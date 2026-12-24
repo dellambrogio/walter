@@ -131,7 +131,8 @@ async function measure(base, scenario, traceFile) {
         if (url.startsWith('data:') || url.startsWith('blob:')) return
         const kind = !url.startsWith(origin) ? 'map' : url.includes('/data/') ? 'data' : 'app'
         requests.set(params.requestId, { url, kind })
-        inflight.add(params.requestId)
+        // a worker's script never says it has finished
+        if (!/worker[^/]*\.m?js$/.test(url)) inflight.add(params.requestId)
         lastNet = Date.now()
       } else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
         const r = requests.get(params.requestId)
@@ -147,6 +148,7 @@ async function measure(base, scenario, traceFile) {
     }
     if (p.cpu) await b.send('Emulation.setCPUThrottlingRate', { rate: p.cpu })
     if (p.network) await b.send('Network.emulateNetworkConditions', { offline: false, ...p.network })
+    if (SCENARIOS[scenario].animate) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.animation', 'true')` })
     // the long frames from the start: an observer registered before the page's own code runs
     await b.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `window.__loaf = []; new PerformanceObserver((l) => window.__loaf.push(...l.getEntries().map((e) => [e.startTime, e.duration, e.blockingDuration]))).observe({ type: 'long-animation-frame', buffered: true })`,
@@ -173,7 +175,16 @@ async function measure(base, scenario, traceFile) {
       }
     })()`)
     if (!(await b.evaluate(FINDMAP))) throw new Error('the map was not found on the page')
-    const motion = await b.evaluate(`(async () => {
+    // the main thread's time at work, of the time gone by, while f runs
+    await b.send('Performance.enable')
+    const work = async () => Object.fromEntries((await b.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]))
+    const busy = async (f) => {
+      const before = await work()
+      const value = await f()
+      const after = await work()
+      return { ...value, busy: Math.round((100 * (after.TaskDuration - before.TaskDuration)) / (after.Timestamp - before.Timestamp)) }
+    }
+    await b.evaluate(`{
       const map = window.__map
       const sample = async (run) => {
         const t = []
@@ -186,19 +197,22 @@ async function measure(base, scenario, traceFile) {
         return { fps: Math.round((t.length - 1) / ((t.at(-1) - t[0]) / 1000)), p95Ms: Math.round(d[Math.floor(d.length * 0.95)]), worstMs: Math.round(d.at(-1)) }
       }
       const move = (opts) => new Promise((r) => { map.once('moveend', r); map.easeTo({ ...opts, duration: 2500 }) })
-      const idle = await sample(() => new Promise((r) => setTimeout(r, 2000)))
       const c = map.getCenter()
-      const moving = await sample(async () => {
+      window.__idle = () => sample(() => new Promise((r) => setTimeout(r, 4000)))
+      window.__moving = () => sample(async () => {
         await move({ bearing: map.getBearing() + 60 })
         await move({ center: [c.lng + 0.3, c.lat - 0.15] })
         await move({ zoom: map.getZoom() + 1.5 })
       })
-      return { idle, moving }
-    })()`)
+    }`)
+    const idle = await busy(() => b.evaluate('window.__idle()'))
+    const moving = await busy(() => b.evaluate('window.__moving()'))
     if (traceFile) writeFileSync(traceFile, await endTrace(b))
     for (const [k, v] of Object.entries(bytes)) load[`${k}KB`] = Math.round(v / 1024)
     load.heapMB = Math.max(load.heapMB, await b.evaluate(`Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6)`))
-    return { ...load, fpsIdle: motion.idle.fps, fps: motion.moving.fps, p95Ms: motion.moving.p95Ms, worstMs: motion.moving.worstMs }
+    await b.send('HeapProfiler.collectGarbage')
+    const keptMB = await b.evaluate(`Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6)`)
+    return { ...load, keptMB, busyIdle: idle.busy, busyMoving: moving.busy, fpsIdle: idle.fps, fps: moving.fps, p95Ms: moving.p95Ms, worstMs: moving.worstMs }
   } finally {
     browser = null
     await b.close()
@@ -283,7 +297,7 @@ try {
       process.stdout.write(`${name} ${i}/${RUNS}… `)
       const r = await measure(url, name)
       store.addSample(id, name, i, r)
-      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, heap ${r.heapMB} MB`)
+      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, kept ${r.keptMB} MB, busy ${r.busyIdle} % still, ${r.busyMoving} % moving`)
     }
     if (TRACE) {
       process.stdout.write(`${name} trace… `)

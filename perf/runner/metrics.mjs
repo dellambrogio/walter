@@ -1,11 +1,16 @@
 // What is measured and how two runs compare: shared by the runner, the database and the page (../ui/), so it uses
 // nothing of Node's.
 
+const ROUTE = '#stage=831.00&map=12.6/47.04/8.5/0/60&base=light&ov=wildlife,dogs,trails&3d=1&activity=hiking'
+
 /** What is measured: the app as it opens from a link, in a fresh browser. `day` (YYYY-MM-DD): one the forecasts cover */
 export const SCENARIOS = {
   'hiking-2d': { about: 'Hiking, 2D, light base map', hash: () => '#map=7.3/46.8/8.23&base=light&activity=hiking' },
   'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: (day) => `#wxd=${day}&map=8.5/46.6/8.2/20/60&base=winter&ov=snow,fog,weather&3d=1&activity=hiking` },
   'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: () => '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski,wind&3d=1&activity=xcski' },
+  // the same view twice: what Animate map costs
+  'route-3d-still': { about: 'A route on the Rigi, 3D, wildlife and guardian dogs, Animate map off', hash: () => ROUTE },
+  'route-3d-animated': { about: 'The same with Animate map on: a hiker, animals and birds (vehicles only with a connection picked)', hash: () => ROUTE, animate: true },
 }
 
 /** Each number of a result. Lower is better, but for those with `higher`; `div`: shown divided by it */
@@ -19,7 +24,10 @@ export const METRICS = [
   { key: 'appKB', label: 'App', unit: 'kB', group: 'Fetched', about: "the app's own files, compressed" },
   { key: 'dataKB', label: 'Data', unit: 'kB', group: 'Fetched', about: "the app's data, compressed" },
   { key: 'mapKB', label: 'Map', unit: 'kB', group: 'Fetched', about: "the map's tiles and styles, from other sites" },
-  { key: 'heapMB', label: 'JS heap', unit: 'MB', group: 'Running', about: 'the most of its two readings, after loading and after moving' },
+  { key: 'heapMB', label: 'JS heap', unit: 'MB', group: 'Running', about: 'the most of its two readings, after loading and after moving, garbage included: it varies' },
+  { key: 'keptMB', label: 'JS heap kept', unit: 'MB', group: 'Running', about: 'after moving, once the garbage is collected: what the app really holds' },
+  { key: 'busyIdle', label: 'Busy, still', unit: '%', group: 'Running', about: "the main thread's time at work with the map still" },
+  { key: 'busyMoving', label: 'Busy, moving', unit: '%', group: 'Running', about: 'the same while the camera moves' },
   { key: 'fpsIdle', label: 'Idle', unit: 'fps', higher: true, group: 'Running', about: 'frame rate with the map still' },
   { key: 'fps', label: 'Moving', unit: 'fps', higher: true, group: 'Running', about: 'frame rate while the camera turns, pans and zooms (7.5 s)' },
   { key: 'p95Ms', label: '95th percentile frame', unit: 'ms', group: 'Running', about: '95 % of the frames then took less' },
@@ -48,11 +56,11 @@ export function change(m, before, now) {
   return { by: d, percent: before ? Math.round((d / before) * 100) : null, better: m.higher ? d > 0 : d < 0 }
 }
 
-/** The run a run compares with: the last finished one before it of the same target, platform and GPU that measured
- *  all of its scenarios. `runs` in any order */
+/** The run a run compares with: of the finished ones before it of the same target, platform and GPU, the last of those
+ *  that measured the most of its scenarios. `runs` in any order */
 export function previousOf(run, runs) {
-  const names = Object.keys(run.scenarios)
+  const shared = (r) => Object.keys(run.scenarios).filter((n) => r.scenarios[n]).length
   return runs
-    .filter((r) => r.state === 'done' && r.id < run.id && r.target === run.target && r.platform === run.platform && r.gpu === run.gpu && names.every((n) => r.scenarios[n]))
-    .reduce((last, r) => (!last || r.id > last.id ? r : last), null)
+    .filter((r) => r.state === 'done' && r.id < run.id && r.target === run.target && r.platform === run.platform && r.gpu === run.gpu && shared(r) > 0)
+    .reduce((last, r) => (!last || shared(r) > shared(last) || (shared(r) === shared(last) && r.id > last.id) ? r : last), null)
 }

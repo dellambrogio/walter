@@ -29,6 +29,8 @@ describe('comparing', () => {
   it('compares with the last finished run of the same kind that measured as much', () => {
     const r = (id, over) => ({ id, state: 'done', target: 'local', platform: 'desktop', gpu: 'A', scenarios: { one: {} }, ...over })
     const good = r('2')
+    const part = r('0', { scenarios: { one: {}, two: {} } })
+    assert.equal(previousOf(r('8', { scenarios: { one: {}, two: {}, three: {} } }), [part, good]), part)
     const runs = [r('9'), r('7', { state: 'interrupted' }), r('6', { platform: 'mobile' }), r('5', { gpu: 'B' }), r('4', { scenarios: {} }), good, r('1')]
     assert.equal(previousOf(r('8'), runs), good)
     assert.equal(previousOf(r('1'), runs), null)

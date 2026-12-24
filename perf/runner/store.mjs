@@ -80,6 +80,11 @@ export function openStore(runsDir = RUNS_DIR) {
     }
     db.exec('PRAGMA user_version = 1')
   })
+  // a number added to METRICS since: the runs before it haven't got it
+  together(() => {
+    const have = new Set(all('PRAGMA table_info(samples)').map((c) => c.name))
+    for (const c of KEYS.map(column)) if (!have.has(c)) db.exec(`ALTER TABLE samples ADD COLUMN ${c} REAL`)
+  })
 
   return {
     close: () => db.close(),
