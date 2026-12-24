@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Choose what moves on the map:** the **Layers** drawer ends with **Animation**, a switch each for guardian dogs, wildlife, birds, public
+  transport, and hikers and skiers, with **Animate map** over them all. The ☰ Walter menu has small icons too.
 - **Preview starts at the hike:** a route's Preview now opens where the hike begins instead of on the train there. The
   ride is still in it: drag the scrubber back to see it.
 - **Coloured trip lines by mode:** trains and metro are now red and white striped, buses yellow and white striped, boats

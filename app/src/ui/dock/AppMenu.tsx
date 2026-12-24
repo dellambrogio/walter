@@ -1,6 +1,7 @@
 // The app menu: ☰ Walter at the left end of the search bar, opening About, Data and Settings. The lens at the bar's other
 // end shows and hides the results (FilterPanel, TrailFilterPanel).
 
+import { Database, Info, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 type Props = { onSettings: () => void; onAbout: () => void; onData: () => void }
@@ -38,9 +39,9 @@ export function AppMenu({ onSettings, onAbout, onData }: Props) {
       </button>
       {open && (
         <div className="app-menu-pop" role="menu" aria-label="Menu">
-          <button role="menuitem" onClick={pick(onAbout)}>About</button>
-          <button role="menuitem" onClick={pick(onData)}>Data</button>
-          <button role="menuitem" onClick={pick(onSettings)}>Settings</button>
+          <button role="menuitem" onClick={pick(onAbout)}><Info size={18} aria-hidden="true" />About</button>
+          <button role="menuitem" onClick={pick(onData)}><Database size={18} aria-hidden="true" />Data</button>
+          <button role="menuitem" onClick={pick(onSettings)}><Settings size={18} aria-hidden="true" />Settings</button>
         </div>
       )}
     </div>

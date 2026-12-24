@@ -57,12 +57,7 @@ export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked
       </LayerRow>
       {!reduced && (
         <LayerRow label="Animate map" on={animation} onClick={() => { saveAnimation(!animation); onPicked() }}>
-          {/* a folded map with a small play sign */}
-          <svg className="motion" viewBox="0 0 24 24" width="22" height="22">
-            <path className="motion-map" d="M2 6l6-3v15l-6 3zM16 6l6-3v15l-6 3z" />
-            <path className="motion-map motion-fold" d="M9 3l6 3v15l-6-3z" />
-            <path className="motion-play" d="M12.5 10.5v11.5l9.5-5.75z" />
-          </svg>
+          <AnimateMapIcon />
         </LayerRow>
       )}
       <button type="button" className="layer-row" title="North up, no tilt" onClick={() => { onNorth(); onPicked() }}>
@@ -83,6 +78,15 @@ export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked
     </div>
   )
 }
+
+/** Animate map: a folded map with a small play sign */
+export const AnimateMapIcon = () => (
+  <svg className="motion" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path className="motion-map" d="M2 6l6-3v15l-6 3zM16 6l6-3v15l-6 3z" />
+    <path className="motion-map motion-fold" d="M9 3l6 3v15l-6-3z" />
+    <path className="motion-play" d="M12.5 10.5v11.5l9.5-5.75z" />
+  </svg>
+)
 
 /** The compass's needle, red to the north */
 function Needle({ bearing }: { bearing: number }) {

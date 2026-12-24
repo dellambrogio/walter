@@ -70,7 +70,7 @@ export function onCalendarChange(listener: () => void): () => void {
 const ANIMATION_KEY = 'walter.animation'
 const ANIMATION_EVENT = 'walter-animation'
 
-/** Whether trains, buses, lifts, hikers and skiers animate on a selected route (Settings), off by default */
+/** Animate map: whether anything moves on the map (Map view, Settings, Layers → Animation), off by default */
 export function loadAnimation(): boolean {
   return localStorage.getItem(ANIMATION_KEY) === 'true'
 }
@@ -82,7 +82,28 @@ export function saveAnimation(on: boolean | null): void {
   window.dispatchEvent(new Event(ANIMATION_EVENT))
 }
 
-/** Calls `listener` whenever the animation setting changes */
+const ANIMATION_OFF_KEY = 'walter.animation-off'
+/** What Animate map moves, each with a switch of its own in Layers → Animation, in its order there */
+export const ANIMATED = ['dogs', 'wildlife', 'birds', 'transport', 'hikers'] as const
+export type Animated = (typeof ANIMATED)[number]
+
+const animatedOff = () => (localStorage.getItem(ANIMATION_OFF_KEY) ?? '').split(',')
+
+/** The kind's own switch, on by default, whatever Animate map says: it moves only with both on (`animates`) */
+export const loadAnimated = (kind: Animated): boolean => !animatedOff().includes(kind)
+
+/** Whether `kind` moves on the map: Animate map on, and its own switch too */
+export const animates = (kind: Animated): boolean => loadAnimation() && loadAnimated(kind)
+
+/** Saves a kind's switch: only those switched off are kept */
+export function saveAnimated(kind: Animated, on: boolean): void {
+  const off = ANIMATED.filter((k) => (k === kind ? !on : !loadAnimated(k)))
+  if (off.length) localStorage.setItem(ANIMATION_OFF_KEY, off.join(','))
+  else localStorage.removeItem(ANIMATION_OFF_KEY)
+  window.dispatchEvent(new Event(ANIMATION_EVENT))
+}
+
+/** Calls `listener` whenever the animation setting, or a kind's switch, changes */
 export function onAnimationChange(listener: () => void): () => void {
   window.addEventListener(ANIMATION_EVENT, listener)
   return () => window.removeEventListener(ANIMATION_EVENT, listener)

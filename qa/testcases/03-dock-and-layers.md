@@ -84,7 +84,7 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 2. Click the lens 🔍 at the right end of the search box, then again.
 3. Switch to a winter activity with trails (13) and open ☰ Walter again.
 
-**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, then Settings,
+**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, then Settings, each with a small icon,
 each closing it (Escape and a click outside too); Settings opens (06), About shows the developers and the version, Data the
 data providers with their credits. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the
@@ -378,3 +378,16 @@ Needs: the local dev server.
 **Expected:** a handful of 628s along the trail (about 4 across the view), each in its light green box with dark
 text, upright, not one every few metres, and none small, box-less or turned along the line. In 2D at zoom 18 at
 least one shows; at 16 and 14 they keep their usual spacing.
+
+### DL-35 Choose what moves on the map
+**Needs:** Hiking with the **Wildlife areas** and **Guardian dogs** layers on, a stage selected, zoom 13 or closer; no reduced motion.
+1. Open **Layers** and scroll to **Animation**, its last section; switch **Animate map** off, then on.
+2. Switch **Birds** off, then **Hikers and skiers**, looking at the map each time.
+3. With a start station and a connection picked, switch **Public transport** off (lifts too), then on.
+4. Switch **Animate map** off and on again; reload the page.
+5. Look at **Animate map** in the dock's Map view and in Settings.
+
+**Expected:** 1: off, the map stands still and the five kinds are greyed out; on, all move again. 2, 3: only the kind switched
+off goes, the others keep moving; without cabins, the lift's own dots come back. 4: the kinds are as they were left. 5: the
+same switch, always in step. Every activity has the section, last; one without the Wildlife areas or Guardian dogs layer has
+no row for them.

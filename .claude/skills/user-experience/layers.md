@@ -22,6 +22,11 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   unpicks the other), then Relief (when the activity has it), Shadow, Canton borders and 3D buildings (in every
   activity).
 
+- **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as
+  in [Map view](navigation.md) and Settings), then Guardian dogs, Wildlife (these two only where the activity has their
+  layer), Birds, Public transport (lifts too), Hikers and skiers, all on at first (`dock/AnimationSection.tsx`). With
+  Animate map off they're greyed out, each switch kept as it was; with reduced motion asked, all of it is.
+
 ## Rules
 
 - **The drawer has every layer the activity has; the dock only the few that matter most** (its Weather
@@ -33,6 +38,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   (`dock/forecastDays.ts`). It isn't drawn nor counted as on, but its switch is kept: it's back on a day it has. Snow depth
   stays: its stations' measurements show on any day.
 - **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
+  Animation's are the visitor's own: the same in every activity, never in a link.
 - **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather and Layers popovers, the Activities
   editor. A new layer gets its tile there, its category in `activities.ts`, and its [Legend](legend.md) section if it
   draws colours or symbols.

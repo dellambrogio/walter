@@ -1,12 +1,13 @@
 // Animates Swiss alpine wildlife inside FOEN wildlife areas (deer, ibex, chamois, marmots) and white herd guardian
-// dogs inside FOEN guardian-dog alps, only when each layer is enabled, zoomed in (>= DOT_ZOOM), and Animate map is on.
+// dogs inside FOEN guardian-dog alps, only when each layer is enabled, zoomed in (>= DOT_ZOOM), and Animate map is on
+// with their own switch (Layers → Animation).
 // Drawn on the canvas over the map (mapCanvas.ts), so the map doesn't draw itself again at their every step.
 
 import type * as maplibregl from 'maplibre-gl'
 import { fetchDogAreas, fetchWildlifeAreas, type WildlifeArea } from '../data_providers/geoadmin/api'
 import type { BBox } from '../data_providers/swisstopo/types'
 import { alive } from '../layers/common'
-import { loadAnimation, onAnimationChange } from '../storage/store'
+import { animates, onAnimationChange, type Animated } from '../storage/store'
 import { isPhone } from '../ui/shared/platform'
 import { mapCanvas } from './mapCanvas'
 import { DOT_ZOOM } from './tripVehicles'
@@ -36,6 +37,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 type AreaEntry = { area: WildlifeArea; animals: WildlifeAnimal[] }
 
 type AreaConfig = {
+  kind: Animated
   species: readonly AnimalKind[]
   maxPerArea: number
   fetch: (bounds: BBox, size: [number, number], signal?: AbortSignal) => Promise<WildlifeArea[]>
@@ -56,7 +58,7 @@ type AreaAnimator = {
   onVisibility: () => void
 }
 
-const canRun = (anim: AreaAnimator) => anim.enabled && loadAnimation() && !reducedMotion()
+const canRun = (anim: AreaAnimator) => anim.enabled && animates(anim.config.kind) && !reducedMotion()
 
 function viewportBounds(map: maplibregl.Map): BBox {
   const b = map.getBounds()
@@ -256,12 +258,14 @@ function createAreaAnimator(config: AreaConfig) {
 }
 
 const wildlife = createAreaAnimator({
+  kind: 'wildlife',
   species: WILDLIFE_SPECIES,
   maxPerArea: 3,
   fetch: fetchWildlifeAreas,
 })
 
 const dogs = createAreaAnimator({
+  kind: 'dogs',
   species: DOG_SPECIES,
   maxPerArea: 2,
   fetch: fetchDogAreas,

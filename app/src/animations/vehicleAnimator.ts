@@ -10,7 +10,7 @@ import type { BBox, LiftCollection, LiftFeature, TrailRoute } from '../data_prov
 import { EMPTY, alive, setData, show } from '../layers/common'
 import { NO_POLYGON_OFFSET, setDeckLayers } from '../layers/deckShared'
 import { provideImage } from '../layers/lazyImages'
-import { loadAnimation, onAnimationChange } from '../storage/store'
+import { animates, loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
 import {
@@ -50,7 +50,7 @@ type Animator = {
   stageLegs: PreparedLeg[]
   trailLegs: PreparedLeg[]
   draftLegs: PreparedLeg[]
-  /** Cached concatenation of all active leg arrays (rebuilt only when a route changes, never per frame) */
+  /** Cached concatenation of the leg arrays, those of the kinds switched on (rebuilt only when a route or a switch changes, never per frame) */
   legs: PreparedLeg[]
   /** Reused instance array for 3D scene builds */
   instances: VehicleInstance[]
@@ -174,7 +174,10 @@ export function addVehicleAnimator(map: maplibregl.Map) {
   }
   animators.set(map, anim)
   document.addEventListener('visibilitychange', anim.onVisibility)
-  const offAnimation = onAnimationChange(() => sync(map, anim))
+  const offAnimation = onAnimationChange(() => {
+    rebuildLegs(anim)
+    sync(map, anim)
+  })
   // On a phone or tablet only, where the gesture needs every frame; and only the user's own drags and pinches (they
   // carry the input event): with 3D on, the map also moves by itself as terrain loads, many times a second
   map.on('movestart', (e) => {
@@ -196,8 +199,10 @@ export function addVehicleAnimator(map: maplibregl.Map) {
   })
 }
 
+/** Layers → Animation: the hikers and skiers have a switch, all that carries them (trains, buses, boats, lifts) another */
 function rebuildLegs(anim: Animator) {
-  anim.legs = [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs]
+  const on = { hikers: animates('hikers'), transport: animates('transport') }
+  anim.legs = [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs].filter((l) => on[l.kind === 'hiker' || l.kind === 'skier' ? 'hikers' : 'transport'])
 }
 
 /** Animated vehicles along the picked public transport trip */
@@ -410,7 +415,7 @@ function sync(map: maplibregl.Map, anim: Animator) {
   const enabled = canAnimate()
   const animate = hasLegs(anim) && enabled
   // Hide the static lift dots while animated cabins are riding the cable
-  if (map.getLayer('trip-lift')) show(map, 'trip-lift', !(anim.tripLegs.length > 0 && enabled))
+  if (map.getLayer('trip-lift')) show(map, 'trip-lift', !(anim.tripLegs.length > 0 && enabled && animates('transport')))
   if (!animate) {
     stop(anim)
     removeOverlay(map, anim)

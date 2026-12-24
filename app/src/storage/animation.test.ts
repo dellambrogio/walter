@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadAnimation, onAnimationChange, saveAnimation } from './store'
+import { ANIMATED, animates, loadAnimated, loadAnimation, onAnimationChange, saveAnimated, saveAnimation } from './store'
 
 const store = new Map<string, string>()
 vi.stubGlobal('localStorage', {
@@ -31,5 +31,29 @@ describe('the animation setting', () => {
     expect(loadAnimation()).toBe(true)
     saveAnimation(null)
     expect(loadAnimation()).toBe(false)
+  })
+
+  it('moves a kind only with Animate map and its own switch on', () => {
+    expect(ANIMATED.every(loadAnimated)).toBe(true)
+    expect(ANIMATED.some(animates)).toBe(false)
+    saveAnimation(true)
+    saveAnimated('birds', false)
+    saveAnimated('dogs', false)
+    expect(ANIMATED.filter(animates)).toEqual(['wildlife', 'transport', 'hikers'])
+    saveAnimation(false)
+    saveAnimation(true) // the kinds' switches are kept
+    expect(animates('birds')).toBe(false)
+    saveAnimated('birds', true)
+    saveAnimated('dogs', true)
+    expect(ANIMATED.every(animates)).toBe(true)
+    expect(store.has('walter.animation-off')).toBe(false)
+  })
+
+  it('tells the listeners of a kind switched', () => {
+    const spy = vi.fn()
+    const off = onAnimationChange(spy)
+    saveAnimated('hikers', false)
+    off()
+    expect(spy).toHaveBeenCalledTimes(1)
   })
 })

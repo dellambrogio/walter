@@ -1,0 +1,52 @@
+// The Layers drawer's last section, Animation: what moves on the map. Animate map (the same switch as in Map view and
+// Settings) over all of it, then each kind of its own. Kept in this browser, the same in every activity.
+
+import { useEffect, useState, type ReactNode } from 'react'
+import { ANIMATED, loadAnimated, loadAnimation, onAnimationChange, saveAnimated, saveAnimation, type Animated } from '../../storage/store'
+import { isOn, type Activity } from '../activities/activities'
+import { AnimateMapIcon } from '../map/MapControls'
+import { GalleryIconView } from './gallery'
+import { BusIcon, WildlifeIcon } from './icons'
+import { LayerRow } from './LayersDrawer'
+
+const ROWS: Record<Animated, { label: string; note: string; icon: ReactNode }> = {
+  dogs: { label: 'Guardian dogs', note: 'With the Guardian dogs layer on, zoomed in', icon: <GalleryIconView icon="dog:amber" /> },
+  wildlife: { label: 'Wildlife', note: 'With the Wildlife areas layer on, zoomed in', icon: <WildlifeIcon /> },
+  birds: { label: 'Birds', note: 'Around the peaks, zoomed in', icon: <GalleryIconView icon="bird:blue" /> },
+  transport: { label: 'Public transport', note: 'Trains, buses, boats and lifts on the selected route', icon: <BusIcon /> },
+  hikers: { label: 'Hikers and skiers', note: 'On the selected route', icon: <GalleryIconView icon="boot:green" /> },
+}
+
+const read = () => ({ all: loadAnimation(), on: ANIMATED.filter(loadAnimated) })
+
+export function AnimationSection({ activity }: { activity: Activity }) {
+  const [animation, setAnimation] = useState(read)
+  useEffect(() => onAnimationChange(() => setAnimation(read())), [])
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  // The dogs and the wildlife come with their layer: not in an activity without it
+  const kinds = ANIMATED.filter((k) => (k !== 'dogs' && k !== 'wildlife') || isOn(activity, k))
+  const n = animation.all && !reduced ? kinds.filter((k) => animation.on.includes(k)).length : 0
+  return (
+    <section className="layer-section" aria-label="Animation">
+      <h3>
+        Animation
+        {n > 0 && <span className="layer-count"> · {n}</span>}
+      </h3>
+      <LayerRow label="Animate map" note="All of these, and clouds, rain and snow" on={animation.all} unavailable={reduced ? 'Your device asks for reduced motion' : undefined} onClick={() => saveAnimation(!animation.all)}>
+        <AnimateMapIcon />
+      </LayerRow>
+      {/* Animate map off, or not possible: the rows greyed out, their switches kept as they were */}
+      <fieldset className="animation-kinds" aria-label="What moves" disabled={reduced || !animation.all}>
+        {kinds.map((kind) => {
+          const on = animation.on.includes(kind)
+          const { label, note, icon } = ROWS[kind]
+          return (
+            <LayerRow key={kind} label={label} note={note} on={on} onClick={() => saveAnimated(kind, !on)}>
+              {icon}
+            </LayerRow>
+          )
+        })}
+      </fieldset>
+    </section>
+  )
+}

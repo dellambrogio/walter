@@ -5,7 +5,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import { alive } from '../layers/common'
-import { loadAnimation, onAnimationChange } from '../storage/store'
+import { animates, onAnimationChange } from '../storage/store'
 import { isPhone } from '../ui/shared/platform'
 import type { BBox } from '../data_providers/swisstopo/types'
 import { MIN_BIRD_ZOOM, birdInBounds, createAlpineBirds, stepBirds, type AlpineBird } from './alpineBirds'
@@ -18,7 +18,7 @@ const PHONE_FRAME_MS = 66
 const METRES_PER_DEG_LAT = 111_320
 const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-const canFly = () => loadAnimation() && !reducedMotion()
+const canFly = () => animates('birds') && !reducedMotion()
 
 function strokeBirdShape(ctx: CanvasRenderingContext2D, span: number, bodyLen: number, wingDip: number, midBend: number) {
   ctx.beginPath()
