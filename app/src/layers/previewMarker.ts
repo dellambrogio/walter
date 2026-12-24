@@ -1,13 +1,13 @@
 // Preview's marker (spec R10): the hiker on foot, the vehicle on a ride, larger than the trip's miniature ones,
 // on a light disc ringed in the trip's colour (magenta is the user's own hikes) so it stands out on any map; shown
-// whatever the Animation setting says. The sprites are the trip layer's (added with it, layers/trip.ts).
+// whatever the Animation setting says. The sprites are registered by animations/vehicleAnimator.ts.
 
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import type { LonLat } from '../data_providers/swisstopo/types'
 import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
-import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from './tripVehicles'
-import { buildVehicleMeshScene } from './vehicleMeshes'
+import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from '../animations/tripVehicles'
+import { buildVehicleMeshScene } from '../animations/vehicleMeshes'
 import { alive } from './common'
 import { TRIP_COLOR } from './trip'
 

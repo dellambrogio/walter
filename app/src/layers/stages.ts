@@ -13,7 +13,7 @@ import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, sheetTookTap, tip, alive, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
-import { setStageVehicles } from './trip'
+import { setStageVehicles } from '../animations/vehicleAnimator'
 import { drawImage, provideImage } from './lazyImages'
 
 // The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests

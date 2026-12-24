@@ -10,7 +10,7 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerConte
 import type { Overlay } from './overlays'
 import { MY_HIKES_HIT, iconAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { setDraftVehicles } from './trip'
+import { setDraftVehicles } from '../animations/vehicleAnimator'
 
 export const MY_HIKES: Overlay = { id: 'my-hikes', label: 'My Hikes', minzoom: 0, opacity: 1 }
 export const MY_HIKES_COLOR = '#a8329b' // magenta: apart from the level hues

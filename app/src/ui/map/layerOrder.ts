@@ -135,7 +135,7 @@ export const LAYER_ORDER = [
   'weather',
   // Snow depth at the stations: over the weather symbols, which give way to them (layers/snow.ts)
   'snow',
-  // The animated vehicles, hikers and skiers on every selected route (layers/trip.ts): what moves and stands up
+  // The animated vehicles, hikers and skiers on every selected route (animations/vehicleAnimator.ts): what moves and stands up
   // from the map, over every flat symbol
   'trip-vehicles',
   'trip-vehicles-upright',

@@ -13,7 +13,7 @@ import type { Overlay } from './overlays'
 import { ownFeatureAt, stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
-import { setTrailVehicles } from './trip'
+import { setTrailVehicles } from '../animations/vehicleAnimator'
 
 const ASTRA = '© FEDRO / SchweizMobil'
 

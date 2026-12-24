@@ -11,7 +11,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef } from 'react'
 import { has3dVehicle, previewIcon, removePreviewMarker, setPreviewMarker, setPreviewVehicle } from '../../../layers/previewMarker'
-import { pauseAnimation } from '../../../layers/trip'
+import { pauseAnimation } from '../../../animations/vehicleAnimator'
 import { aheadPoint, bearingDeg, poseFor, previewFlat, smoothBearing, targetBearing } from './camera'
 import { momentAt, type Moment, type Timeline } from './timeline'
 
