@@ -32,9 +32,9 @@ A section is a Linear **project**. Every issue goes in one:
 | N. Friends (would need accounts) | sharing with other people |
 | O. Research | looking at other apps and sources for ideas |
 
-B's "Terms" issues ask, for one provider: may Walter use its data on the public site? Its licence or terms, the credit it
+B's one "Terms" issue (B.20) asks, for each provider: may Walter use its data on the public site? Its licence or terms, the credit it
 asks for and where Walter shows it, rate limits or fair use, whether it needs a key or a contract, and what to change
-or ask if not. A new provider gets one.
+or ask if not. A new provider gets a line in its checklist, not an issue of its own.
 
 If none fits, ask before making a new project (the next letter, `P. …`).
 
