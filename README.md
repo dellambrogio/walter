@@ -150,7 +150,7 @@ data/ref/       downloaded open data   ├ git-ignored
 data/processed/ generated output       ┘
 doc/            release notes, data providers, cron setup
 qa/             test cases, their AI runner (just qa) and the results in the browser (just qa-ui)
-perf/           performance runner (just perf) and its results (git-ignored)
+perf/           performance runner (just perf) and its results (git-ignored) in the browser (just perf-ui)
 assets/runner/  demo recording
 experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),
                 prototype/ (standalone Leaflet map)

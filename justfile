@@ -128,10 +128,10 @@ publish-data: venv
     echo "$tag" > data/release.txt
     echo "Published $tag. Commit data/release.txt and push to main to deploy it."
 
-# Tests: the app (vitest; the router comparison runs when the bundle exists), the QA runner (node --test) and the data scripts (pytest)
+# Tests: the app (vitest; the router comparison runs when the bundle exists), the QA and performance runners (node --test) and the data scripts (pytest)
 test: venv
     cd app && npm test
-    node --test 'qa/runner/*.test.mjs'
+    node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs'
     .venv/bin/python -m pytest -q data experimental
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
@@ -149,9 +149,15 @@ qa-ui *args:
     node qa/ui/server.mjs --open {{args}}
 
 # Performance, measured the same way each time and compared with the last run (perf/.runs/): load, long frames,
-# heap, fps idle and moving, bundle size. just perf [local|live] [desktop|mobile] [--runs 3] [scenario …]
+# heap, fps idle and moving, bundle size. just perf [local|live] [desktop|mobile] [--runs 3] [--trace] [scenario …]
+# (--trace: also records each scenario for Perfetto)
 perf *args:
     node perf/runner/run.mjs {{args}}
+
+# The performance results in the browser, read only, on http://127.0.0.1:8096/: where it stands, each number over the
+# runs, any two runs compared, the traces: just perf-ui [--port 8095]
+perf-ui *args:
+    node perf/ui/server.mjs --open {{args}}
 
 # Lint the app and the data scripts
 lint: venv

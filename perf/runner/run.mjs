@@ -1,6 +1,6 @@
 // Walter's performance, measured the same way each time, to compare a change with the runs before it.
 //
-//   node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [scenario …]   (or: just perf …)
+//   node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [--trace] [scenario …]   (or: just perf …)
 //
 // local (default): this checkout, built for production (vite build) and served by vite preview with the local data
 //   bundle (`just export-static`, and `just fog`, `just snow`, `just wind` for the weather layers), so it measures the
@@ -9,14 +9,16 @@
 //   150 ms), roughly a mid-range phone.
 // Each scenario opens in a fresh headless Chrome (an empty cache, as a first visit) on this machine's GPU, so frame rates
 // are this machine's: compare runs on the same machine. It waits until the network is quiet, then measures the frame
-// rate idle and while the camera turns, pans and zooms. --runs: each scenario that many times, the median kept.
+// rate idle and while the camera turns, pans and zooms. --runs: each scenario that many times, the median told.
+// --trace: each scenario once more, not counted, recorded as a trace that Perfetto (ui.perfetto.dev) or Chrome's
+// Performance panel opens: what the main thread, the workers and the GPU were doing, frame by frame.
 //
 // Measured: the main bundle (local: its files, raw and gzipped), the load (page ready, the largest paint, when the
 // network went quiet; kB fetched: the app's files, its data, the map's tiles and styles), the main thread's long frames
 // (over 50 ms: how many, the longest, their blocking time), the JS heap, and the frame rate (fps, the 95th percentile
 // and the worst frame, ms).
-// Results (perf/.runs/, gitignored): <time>-<target>-<platform>/report.md (and result.json), each also in
-// perf/.runs/history.json; the report compares with the last run of the same target and platform.
+// Results (perf/.runs/, gitignored): every measurement in the database perf.db (store.mjs; `just perf-ui` shows it), and
+// <time>-<target>-<platform>/report.md, which compares with the last run like it (metrics.mjs), with its traces.
 
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -25,23 +27,16 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { launch, sleep } from '../../assets/runner/cdp.mjs'
+import { BUNDLE, change, METRICS, previousOf, SCENARIOS, show } from './metrics.mjs'
+import { openStore, runId, RUNS_DIR } from './store.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const OUT = join(ROOT, 'perf', '.runs')
-const HISTORY = join(OUT, 'history.json')
 const FINDMAP = readFileSync(join(ROOT, 'assets', 'runner', 'findmap.js'), 'utf8')
 const LIVE = 'https://heywalter.ch/'
 const PORT = 4199
 
 // The day after today in Switzerland: the weather, fog and snow forecasts all cover it
 const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
-
-/** What is measured: the app as it opens from a link, in a fresh browser */
-const SCENARIOS = {
-  'hiking-2d': { about: 'Hiking, 2D, light base map', hash: '#map=7.3/46.8/8.23&base=light&activity=hiking' },
-  'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: `#wxd=${tomorrow}&map=8.5/46.6/8.2/20/60&base=winter&ov=snow,fog,weather&3d=1&activity=hiking` },
-  'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski,wind&3d=1&activity=xcski' },
-}
 
 const PLATFORMS = {
   desktop: { width: 1280, height: 800 },
@@ -51,8 +46,10 @@ const PLATFORMS = {
 const argv = process.argv.slice(2)
 const runsAt = argv.indexOf('--runs')
 const RUNS = runsAt >= 0 ? Number(argv[runsAt + 1]) : 3
-if (!(RUNS >= 1)) usage('--runs: a number, 1 or more')
-const words = argv.filter((a, i) => !a.startsWith('--') && i !== runsAt + 1)
+if (!(Number.isInteger(RUNS) && RUNS >= 1)) usage('--runs: a whole number, 1 or more')
+const TRACE = argv.includes('--trace')
+for (const a of argv) if (a.startsWith('--') && a !== '--runs' && a !== '--trace') usage(`no option ${a}`)
+const words = argv.filter((a, i) => !a.startsWith('--') && (runsAt < 0 || i !== runsAt + 1))
 const target = words.find((w) => w === 'local' || w === 'live') ?? 'local'
 const platform = words.find((w) => w in PLATFORMS) ?? 'desktop'
 const picked = words.filter((w) => w !== target && w !== platform)
@@ -60,7 +57,7 @@ for (const s of picked) if (!(s in SCENARIOS)) usage(`no scenario "${s}" (${Obje
 const scenarios = picked.length ? picked : Object.keys(SCENARIOS)
 
 function usage(msg) {
-  console.error(`${msg}\nusage: node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [${Object.keys(SCENARIOS).join('|')} …]`)
+  console.error(`${msg}\nusage: node perf/runner/run.mjs [local|live] [desktop|mobile] [--runs 3] [--trace] [${Object.keys(SCENARIOS).join('|')} …]`)
   process.exit(2)
 }
 
@@ -97,9 +94,31 @@ async function preview(dir) {
 
 // --- One scenario in a fresh browser ---
 
-async function measure(base, scenario) {
+// What a trace records: the page's own work, its frames, the GPU's, and the JS functions sampled
+const TRACED = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'loading', 'v8.execute', 'blink.user_timing', 'gpu', 'latencyInfo', 'disabled-by-default-v8.cpu_profiler']
+
+/** Ends the trace and gives it whole, gzipped JSON */
+async function endTrace(b) {
+  const complete = new Promise((r) => b.on(({ method, params }) => method === 'Tracing.tracingComplete' && r(params)))
+  await b.send('Tracing.end')
+  const { stream, dataLossOccurred } = await complete
+  if (dataLossOccurred) console.warn('the trace filled its buffer: some of it is missing')
+  const chunks = []
+  for (;;) {
+    const { data, base64Encoded, eof } = await b.send('IO.read', { handle: stream, size: 1 << 20 })
+    chunks.push(Buffer.from(data, base64Encoded ? 'base64' : 'utf8'))
+    if (eof) break
+  }
+  await b.send('IO.close', { handle: stream })
+  return Buffer.concat(chunks)
+}
+
+let browser // the one open now, closed on Ctrl-C
+
+/** The scenario's numbers; with traceFile, also its trace (which slows it down: those numbers don't count) */
+async function measure(base, scenario, traceFile) {
   const p = PLATFORMS[platform]
-  const b = await launch({ width: p.width, height: p.height, gpu: true })
+  const b = (browser = await launch({ width: p.width, height: p.height, gpu: true }))
   try {
     const origin = new URL(base).origin
     const requests = new Map() // requestId → { url, kind }
@@ -133,8 +152,10 @@ async function measure(base, scenario) {
       source: `window.__loaf = []; new PerformanceObserver((l) => window.__loaf.push(...l.getEntries().map((e) => [e.startTime, e.duration, e.blockingDuration]))).observe({ type: 'long-animation-frame', buffered: true })`,
     })
 
+    if (traceFile) await b.send('Tracing.start', { transferMode: 'ReturnAsStream', streamFormat: 'json', streamCompression: 'gzip', traceConfig: { recordMode: 'recordUntilFull', traceBufferSizeInKb: 400_000, includedCategories: TRACED, excludedCategories: ['*'] } })
+
     const t0 = Date.now()
-    await b.send('Page.navigate', { url: base + SCENARIOS[scenario].hash })
+    await b.send('Page.navigate', { url: base + SCENARIOS[scenario].hash(tomorrow) })
     // quiet: nothing in flight (a long poll aside) for 2.5 s, at most 60 s
     while (Date.now() - t0 < 60_000) {
       await sleep(250)
@@ -174,95 +195,58 @@ async function measure(base, scenario) {
       })
       return { idle, moving }
     })()`)
-    load.kB = Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, Math.round(v / 1024)]))
+    if (traceFile) writeFileSync(traceFile, await endTrace(b))
+    for (const [k, v] of Object.entries(bytes)) load[`${k}KB`] = Math.round(v / 1024)
     load.heapMB = Math.max(load.heapMB, await b.evaluate(`Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6)`))
     return { ...load, fpsIdle: motion.idle.fps, fps: motion.moving.fps, p95Ms: motion.moving.p95Ms, worstMs: motion.moving.worstMs }
   } finally {
+    browser = null
     await b.close()
   }
 }
 
-const median = (xs) => {
-  const s = xs.filter((x) => x != null).sort((a, b) => a - b)
-  return s.length ? s[(s.length - 1) >> 1] : null
-}
-
-/** The median of each number over the runs (kB per kind too) */
-function medianOf(results) {
-  const out = {}
-  for (const k of Object.keys(results[0])) {
-    out[k] = typeof results[0][k] === 'object' && results[0][k] ? Object.fromEntries(Object.keys(results[0][k]).map((j) => [j, median(results.map((r) => r[k][j]))])) : median(results.map((r) => r[k]))
-  }
-  return out
-}
-
 // --- The report ---
 
-const COLUMNS = [
-  // [label, value of a result, lower is better]
-  ['Quiet (s)', (r) => r.quietMs / 1000, true],
-  ['Largest paint (s)', (r) => (r.lcpMs ?? 0) / 1000, true],
-  ['Long frames', (r) => r.longFrames, true],
-  ['Blocking (ms)', (r) => r.blockingMs, true],
-  ['App kB', (r) => r.kB.app, true],
-  ['Data kB', (r) => r.kB.data, true],
-  ['Map kB', (r) => r.kB.map, true],
-  ['Heap MB', (r) => r.heapMB, true],
-  ['fps idle', (r) => r.fpsIdle, false],
-  ['fps moving', (r) => r.fps, false],
-  ['p95 frame (ms)', (r) => r.p95Ms, true],
-  ['Worst frame (ms)', (r) => r.worstMs, true],
-]
-
-const fmt = (v) => (v == null ? '–' : Number.isInteger(v) ? String(v) : v.toFixed(2))
-
-/** A value with its change from before, when it changed by more than noise (5 % and one unit of its scale) */
-function cell(v, before, lowerBetter) {
-  if (before == null || v == null) return fmt(v)
-  const d = v - before
-  if (Math.abs(d) < Math.max(Math.abs(before) * 0.05, Number.isInteger(v) ? 1 : 0.05)) return fmt(v)
-  const better = lowerBetter ? d < 0 : d > 0
-  return `${fmt(v)} (${d > 0 ? '+' : ''}${fmt(Number.isInteger(d) ? d : Math.round(d * 100) / 100)} ${better ? '✓' : '✗'})`
+/** A value with its change from before, when it's more than noise */
+function cell(m, v, before) {
+  const c = change(m, before, v)
+  return c ? `${show(m, v)} (${c.by > 0 ? '+' : ''}${show(m, c.by)} ${c.better ? '✓' : '✗'})` : show(m, v)
 }
 
 function report(run, previous) {
   const lines = [
     `# Performance: ${run.target}, ${run.platform}`,
     '',
-    `${run.at} · ${run.url} · commit ${run.commit}${run.dirty ? ' (with uncommitted changes)' : ''} · ${run.gpu} · median of ${run.runs} run${run.runs > 1 ? 's' : ''}`,
-    previous ? `Compared with ${previous.at} (commit ${previous.commit}${previous.dirty ? ', with uncommitted changes' : ''}): ✓ better, ✗ worse, changes under 5 % not shown.` : 'No earlier run of this target and platform to compare with.',
+    `${run.at} · ${run.url} · commit ${run.commit}${run.dirty ? ' (with uncommitted changes)' : ''} · ${run.gpu} · median of ${run.repeats} run${run.repeats > 1 ? 's' : ''}`,
+    previous ? `Compared with ${previous.at} (commit ${previous.commit}${previous.dirty ? ', with uncommitted changes' : ''}): ✓ better, ✗ worse, changes under 5 % not shown.` : 'No earlier run like it to compare with.',
     '',
   ]
   if (run.bundle) {
-    const total = (k) => run.bundle.reduce((s, f) => s + f[k], 0)
-    const before = previous?.bundle && Object.fromEntries(['kB', 'gzipKB'].map((k) => [k, previous.bundle.reduce((s, f) => s + f[k], 0)]))
     lines.push('## Bundle', '', '| File | kB | gzip kB |', '|---|---:|---:|')
     for (const f of run.bundle) lines.push(`| ${f.file} | ${f.kB} | ${f.gzipKB} |`)
-    lines.push(`| **all** | **${cell(total('kB'), before?.kB, true)}** | **${cell(total('gzipKB'), before?.gzipKB, true)}** |`, '')
+    const kB = (r) => r?.bundle?.reduce((n, f) => n + f.kB, 0)
+    lines.push(`| **all** | **${cell(BUNDLE, kB(run), kB(previous))}** | **${cell(BUNDLE, run.gzipKB, previous?.gzipKB)}** |`, '')
   }
-  lines.push('## Scenarios', '', `| Scenario | ${COLUMNS.map(([l]) => l).join(' | ')} |`, `|---|${COLUMNS.map(() => '---:').join('|')}|`)
-  for (const [name, r] of Object.entries(run.scenarios)) {
-    const p = previous?.scenarios?.[name]
-    lines.push(`| ${name} | ${COLUMNS.map(([, f, low]) => cell(f(r), p ? f(p) : null, low)).join(' | ')} |`)
-  }
-  lines.push('', ...Object.keys(run.scenarios).map((n) => `- **${n}**: ${SCENARIOS[n].about}`), '')
-  lines.push(
-    'Quiet: when the network went quiet after opening the page. Long frames: main-thread frames over 50 ms while loading;',
-    'blocking: their time past 50 ms. kB: fetched over the network (compressed). fps moving: while the camera turns, pans',
-    'and zooms (7.5 s); p95 and worst: the frame times then.',
-  )
+  const names = Object.keys(run.scenarios)
+  lines.push('## Scenarios', '', `| | ${names.join(' | ')} |`, `|---|${names.map(() => '---:').join('|')}|`)
+  for (const m of METRICS) lines.push(`| ${m.label}${m.unit && ` (${m.unit})`} | ${names.map((n) => cell(m, run.scenarios[n][m.key], previous?.scenarios[n]?.[m.key])).join(' | ')} |`)
+  lines.push('', ...names.map((n) => `- **${n}**: ${SCENARIOS[n].about}`), '', ...METRICS.map((m) => `- ${m.label}: ${m.about}`))
   return lines.join('\n') + '\n'
 }
 
 // --- Run ---
 
 const git = (...a) => execFileSync('git', a, { cwd: ROOT }).toString().trim()
-let built, server
+let built, server, store, id
 const stopAll = () => {
   server?.stop()
   if (built) rmSync(built.dir, { recursive: true, force: true })
 }
-process.on('SIGINT', () => { stopAll(); process.exit(130) })
+process.on('SIGINT', async () => {
+  await browser?.close().catch(() => {})
+  stopAll()
+  process.exit(130)
+})
 
 try {
   let url = LIVE
@@ -284,37 +268,39 @@ try {
   })()
   if (/swiftshader|llvmpipe/i.test(gpu)) console.warn(`warning: software rendering (${gpu}): the frame rates mean little`)
 
-  const results = {}
-  for (const name of scenarios) {
-    const runs = []
-    for (let i = 0; i < RUNS; i++) {
-      process.stdout.write(`${name} ${i + 1}/${RUNS}… `)
-      const r = await measure(url, name)
-      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, heap ${r.heapMB} MB`)
-      runs.push(r)
-    }
-    results[name] = medianOf(runs)
-  }
-
-  const at = new Date()
-  const run = {
-    at: at.toISOString(), target, platform, url, runs: RUNS, gpu,
-    commit: git('rev-parse', '--short', 'HEAD'), dirty: target === 'local' && git('status', '--porcelain', '--', 'app').length > 0,
-    bundle: built?.files ?? null, scenarios: results,
-  }
-  mkdirSync(OUT, { recursive: true })
-  const history = existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, 'utf8')) : []
-  const previous = history.filter((h) => h.target === target && h.platform === platform).at(-1)
-  const folder = join(OUT, `${at.toISOString().slice(0, 19).replaceAll(':', '-')}-${target}-${platform}`)
+  const at = new Date().toISOString()
+  id = runId(at, target, platform)
+  const folder = join(RUNS_DIR, id)
+  store = openStore()
+  // live: the site's own commit isn't known, this is the checkout's
+  store.startRun({
+    id, at, target, platform, url, gpu, repeats: RUNS, planned: scenarios,
+    commit: git('rev-parse', '--short', 'HEAD'), subject: git('log', '-1', '--format=%s'), dirty: target === 'local' && git('status', '--porcelain', '--', 'app').length > 0,
+  }, built?.files)
   mkdirSync(folder, { recursive: true })
-  const md = report(run, previous)
+  for (const name of scenarios) {
+    for (let i = 1; i <= RUNS; i++) {
+      process.stdout.write(`${name} ${i}/${RUNS}… `)
+      const r = await measure(url, name)
+      store.addSample(id, name, i, r)
+      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, heap ${r.heapMB} MB`)
+    }
+    if (TRACE) {
+      process.stdout.write(`${name} trace… `)
+      await measure(url, name, join(folder, `${name}.trace.json.gz`))
+      console.log('saved')
+    }
+  }
+  store.endRun(id)
+
+  const runs = store.runs()
+  const run = runs.find((r) => r.id === id)
+  const md = report(run, previousOf(run, runs))
   writeFileSync(join(folder, 'report.md'), md)
-  writeFileSync(join(folder, 'result.json'), JSON.stringify(run, null, 2) + '\n')
-  history.push(run)
-  writeFileSync(HISTORY, JSON.stringify(history, null, 1) + '\n')
-  console.log('\n' + md + `\n${join(folder, 'report.md')}`)
+  console.log(`\n${md}\n${join(folder, 'report.md')}\nIn the browser: just perf-ui`)
 } catch (e) {
   console.error(e.message ?? e)
+  if (store) store.endRun(id, String(e.message ?? e))
   process.exitCode = 1
 } finally {
   stopAll()
