@@ -101,12 +101,12 @@ results list and on the map).
 **Expected:** points, line and name are as saved; the mode bar goes and the panel is back to looking at it.
 
 ### MH-13 Leaving unsaved work asks first
-1. Draw two points of a new hike, then click a result in the list.
-2. Click Cancel in the dialog; then repeat and click OK.
-3. Same with the panel's **×** and **Escape**.
+1. Draw two points of a new hike, then click the hike panel's **×** (Stop drawing).
+2. Click Cancel in the dialog; then click **×** again and click OK.
+3. Same with **Escape** (with the My Hikes drawer open, the first Escape only closes the drawer).
 
-**Expected:** "Discard the unsaved hike?"; Cancel keeps the drawing, OK drops it. A new hike with no points
-closes without asking.
+**Expected:** "Discard the unsaved hike?" (the browser's own dialog); Cancel keeps the drawing, OK drops it. A new hike
+with no points closes without asking. While drawing, the results list is hidden, so no result can be clicked.
 
 ### MH-14 Picking on the map replaces a hike being looked at
 1. Open a saved hike (not editing), then click a stage, a webcam, a place or a closure on the map.
