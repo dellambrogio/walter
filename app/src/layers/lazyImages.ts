@@ -1,5 +1,5 @@
-// The icons the layers draw themselves (canvas), drawn the first time the map asks for one (styleimagemissing: a
-// layer that's shown needs it), not all at startup, where they took ~2 s of the first load. A layer names each of its
+// The icons the layers draw themselves (canvas), drawn the first time the map asks for one (a layer that's shown
+// needs it), not all at startup, where they took ~2 s of the first load. A layer names each of its
 // icons with provideImage when it's added; what's never shown is never drawn.
 
 import type * as maplibregl from 'maplibre-gl'
@@ -16,7 +16,8 @@ export function provideImage(map: maplibregl.Map, id: string, draw: () => Image,
   if (!own) {
     own = new Map()
     provided.set(map, own)
-    map.on('styleimagemissing', (e: { id: string }) => drawImage(map, e.id))
+    // Not on styleimagemissing: it comes too late for the tile that asked, which stayed without its icons
+    map.setMissingStyleImageResolver((id) => void drawImage(map, id))
   }
   own.set(id, { draw, options })
 }

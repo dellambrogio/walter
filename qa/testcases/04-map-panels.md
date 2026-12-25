@@ -135,3 +135,10 @@ its panel open. No button covers another, also on a phone.
 
 **Expected:** no webcam at the hotel. The one by the lake is "Melchsee-Frutt - See", its panel showing the panorama
 of the lake.
+
+### MP-14 Webcams all there on a fresh load (regression)
+1. Open `#map=9/46.9/8.2&base=winter&ov=webcams` in a new tab and wait for the map; count the webcams, or note where they are.
+2. Switch **Webcams** off and on again in the dock's Layers.
+
+**Expected:** webcams all over the view from the start, in its middle too (Titlis, Stans, Weggis, Mürren), none added by
+step 2; no `Image "webcam" could not be loaded` in the browser's console.

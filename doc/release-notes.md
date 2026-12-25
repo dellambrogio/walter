@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **No more missing webcams:** part of the map could open without its webcams, car sharing stations or snow depths, and they didn't come
+  by waiting. They're all there from the start now.
+
 ## 0.8.10 (25 Dec 2026)
 
 - **Mark the hikes you've done:** open a stage and tap **Done**: it gets a green tick in the results and a ✓ on the map's tooltip. The new
