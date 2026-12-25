@@ -92,6 +92,7 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
   // The marker: a person in a wedge, the wedge turned the way the panorama faces and as wide as it sees
   const marker = useRef<{ m: maplibregl.Marker; path: SVGPathElement } | null>(null)
   const facingNow = useRef(facing)
+  const cancelDrag = useRef<(() => boolean) | null>(null) // puts a marker being dragged back; false: none is
   const turn = () => {
     const { bearing, across } = facingNow.current
     marker.current?.m.setRotation(bearing)
@@ -134,10 +135,16 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
     }
     person.addEventListener('pointerup', () => end(false))
     person.addEventListener('pointercancel', () => end(true))
+    cancelDrag.current = () => {
+      if (!dragging) return false
+      end(true)
+      return true
+    }
     turn()
     return () => {
       m.remove()
       marker.current = null
+      cancelDrag.current = null
     }
   }, [map, at])
   useEffect(() => {
@@ -145,15 +152,18 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
     turn()
   }, [facing])
 
-  // Escape closes it (not while typing somewhere)
+  // Escape cancels a drag of the marker, else closes the panorama (not while typing somewhere), and nothing more: heard
+  // on the document, after what's on top (popovers, dialogs: the window's capture phase) and before the panel behind it
+  // (the window)
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
-      stop()
+      e.stopPropagation()
+      if (!cancelDrag.current?.()) stop()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
   }, [active, stop])
 
   return { active, picking: active && !at, at, startBearing, start, stop, face }

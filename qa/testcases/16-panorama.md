@@ -35,14 +35,16 @@ and narrows or widens with it. The main map doesn't move meanwhile, nor scroll w
 **Expected:** the marker moves there and the panorama's view moves to the new point at eye height, its height and
 peaks those of the new place; it keeps facing the way it faced (and its tilt and width), not turning to a peak. Nothing under the click opens
 (no stage, webcam or place panel). Dragging, the marker follows the pointer (a grab cursor over it) and the main map
-doesn't pan; the panorama moves only once it's dropped, as for a click, facing the same way. A cancelled drag puts the marker back.
+doesn't pan; the panorama moves only once it's dropped, as for a click, facing the same way. A cancelled drag puts the marker back, and the
+panorama and the panel behind it stay open (regression: Escape closed them both).
 
 ### PA-04 Closing
-1. Open the panorama at a point; press Escape.
+1. Open the panorama at a point from a ski trail's mini dock; press Escape, then Escape again.
 2. Open it again; press **×**. Open it again; press **Panorama** in the mini dock (**Close panorama**).
 3. Open it, and while it waits for the first click, press **Cancel**.
 
-**Expected:** each time the panel, the bar and the marker go, the main map is as it was (its camera, layers and 3D
+**Expected:** the first Escape closes the panorama only, the trail's panel stays (regression: it closed too); the second
+closes the trail's panel. Each time the panorama's panel, the bar and the marker go, the main map is as it was (its camera, layers and 3D
 unchanged), and a click on the map opens what's under it again. No errors in the console.
 
 ### PA-05 From a viewpoint

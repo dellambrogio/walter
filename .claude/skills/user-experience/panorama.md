@@ -49,4 +49,4 @@ and the peaks in `app/src/ui/lookat/`.
 
 ## Ending it
 
-- Its **×**, **Cancel** while picking, **Escape** (not while typing), or the mini dock's Panorama button again.
+- Its **×**, **Cancel** while picking, **Escape** (not while typing; the panel behind it stays, and while the marker is dragged it only puts it back), or the mini dock's Panorama button again.

@@ -28,6 +28,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Closing a drawer is always at hand:** the name and the × of **Layers**, **Legend** and **My Hikes** stay in place while you scroll, and so does the Layers' search.
 - **Birds easier to find:** with **Animate map** on, eagles and choughs now circle some 400 summits near the hikes instead of 30, a few of
   which were in the wrong place. They're bigger, with a pale edge, so they stand out from dark rock and in 3D.
+- **Escape in the panorama closes only the panorama:** the trail or hike you opened it from stays open. While you drag the person on the map, Escape
+  puts it back where it was.
 
 ## 0.8.8 (24 Dec 2026)
 
