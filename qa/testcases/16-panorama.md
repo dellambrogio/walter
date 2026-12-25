@@ -92,7 +92,9 @@ gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in t
 3. Switch the main map to 2D.
 
 **Expected:** the panorama shows the aerial photos on the terrain, nothing else of the main map's: no webcams, stops,
-trails or stage line, and no warnings in the console. The hour of the light shows in the panorama within about half a
+trails or stage line, and no errors in the console (known warnings, not a failure:
+`Image "…" could not be loaded`, as the main map draws its icons when first needed, and the base map's own `Expected value to be of
+type number, but found null`). The hour of the light shows in the panorama within about half a
 second, without the view moving; the layers switched and the main map's base map don't change it. In 2D on the main
 map the panorama stays in 3D at eye level.
 
