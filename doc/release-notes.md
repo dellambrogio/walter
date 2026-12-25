@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.12 (26 Dec 2026)
 
 - **Clearer hiking trails:** Walter now draws the yellow, red and blue trails itself. They're sharp at every zoom, load with less data, and
   stand out better on the National, Grey and Aerial base maps; the legend shows their colours on the map you chose.
