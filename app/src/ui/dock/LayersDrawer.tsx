@@ -4,7 +4,7 @@
 // every activity, what moves on the map (AnimationSection). On top, a search over all their text (layerSearch.ts): only the
 // layers it finds stay, each with what it shows under its name.
 
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
@@ -36,6 +36,7 @@ export function LayersDrawer({ open, activity, value, onChange, levels, onLevels
   const sections = layerSections(activity, { myHikes: FEATURES.myHikes })
   const relief = value.overlays.includes(RELIEF)
   const [query, setQuery] = useState('')
+  const list = useRef<HTMLDivElement>(null)
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
@@ -88,36 +89,41 @@ export function LayersDrawer({ open, activity, value, onChange, levels, onLevels
     </>
   )
   return (
-    <div className="layers-body">
-      <input className="search" type="search" placeholder="Search layers, e.g. rain" aria-label="Search layers" enterKeyHint="search"
-        value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-      {shown.map((s) => {
-        const n = onCount({ ...s, rows: rowsOf(s) }, levels, value.overlays.filter((o) => !(o in unavailable)))
-        return (
-          <section key={s.id} className="layer-section" aria-label={s.label}>
-            <h3>
-              {s.label}
-              {n > 0 && <span className="layer-count"> · {n}</span>}
-            </h3>
-            {s.base
-              ? base(s)
-              : rowsOf(s).map((c) => {
-                  const tile = itemTile(c)
-                  const on = isLevel(c) ? levels.includes(c) : value.overlays.includes(c)
-                  const flip = () => (isLevel(c) ? onLevels(toggle(levels, c)) : onChange({ ...value, overlays: toggle(value.overlays, c) }))
-                  return (
-                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)} note={about(textOf(c))} unavailable={unavailable[c]}>
-                      {tile.icon}
-                    </LayerRow>
-                  )
-                })}
-          </section>
-        )
-      })}
-      <AnimationSection activity={activity} query={query} />
-      {/* Last, and shown by the CSS only when nothing is above it: Animation knows its own rows */}
-      <p className="layers-none" role="status">{search && `No layers match in ${activity.name}. Try another word, or another activity.`}</p>
-    </div>
+    <>
+      {/* Stays put under the drawer's header; the layers scroll */}
+      <div className="layers-search">
+        <input className="search" type="search" placeholder="Search layers, e.g. rain" aria-label="Search layers" enterKeyHint="search"
+          value={query} onChange={(e) => { setQuery(e.target.value); list.current?.scrollTo(0, 0) }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      </div>
+      <div ref={list} className="drawer-scroll">
+        {shown.map((s) => {
+          const n = onCount({ ...s, rows: rowsOf(s) }, levels, value.overlays.filter((o) => !(o in unavailable)))
+          return (
+            <section key={s.id} className="layer-section" aria-label={s.label}>
+              <h3>
+                {s.label}
+                {n > 0 && <span className="layer-count"> · {n}</span>}
+              </h3>
+              {s.base
+                ? base(s)
+                : rowsOf(s).map((c) => {
+                    const tile = itemTile(c)
+                    const on = isLevel(c) ? levels.includes(c) : value.overlays.includes(c)
+                    const flip = () => (isLevel(c) ? onLevels(toggle(levels, c)) : onChange({ ...value, overlays: toggle(value.overlays, c) }))
+                    return (
+                      <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)} note={about(textOf(c))} unavailable={unavailable[c]}>
+                        {tile.icon}
+                      </LayerRow>
+                    )
+                  })}
+            </section>
+          )
+        })}
+        <AnimationSection activity={activity} query={query} />
+        {/* Last, and shown by the CSS only when nothing is above it: Animation knows its own rows */}
+        <p className="layers-none" role="status">{search && `No layers match in ${activity.name}. Try another word, or another activity.`}</p>
+      </div>
+    </>
   )
 }
 

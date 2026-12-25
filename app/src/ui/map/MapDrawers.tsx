@@ -12,7 +12,7 @@ type Props = {
   open: Drawer | null
   over?: boolean // shown over an open panel, not hidden by it
   onOpen: (drawer: Drawer | null) => void
-  layers: ReactNode // the Layers drawer's inside, its heading added here
+  layers: ReactNode // the Layers drawer's inside (its search, and what scrolls), its heading added here
   legend: (open: boolean) => ReactNode // the Legend's (MapLegend, its own heading)
   myHikes?: ReactNode // My Hikes' list; no tab without it (an activity without My Hikes)
 }
@@ -55,7 +55,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
             <span className="legend-title">Layers</span>
             <button type="button" className="close" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
           </div>
-          <div className="drawer-scroll">{layers}</div>
+          {layers}
         </div>
       ) : shown === 'my-hikes' ? (
         <div id="map-my-hikes" className="legend-key drawer-panel" role="region" aria-label="My Hikes" inert={!open}>

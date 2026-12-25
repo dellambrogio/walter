@@ -15,7 +15,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 ## What's in it
 
-- **A search on top**, over all of a layer's text, not only its name: its section, what it shows, its legend's words and
+- **A search on top**, staying put under the header as the layers scroll, over all of a layer's text, not only its name: its section, what it shows, its legend's words and
   its source (`dock/layerSearch.ts`). Every word typed has to start one of the text's words ("rain" finds Clouds, not
   Relief's terrain). Only the sections and layers found stay, each with what it shows under its name, so it's clear why
   it's there, and a section's count is of those; Animate map stays with any of its kinds. Nothing found says so, and names the activity. The drawer opened
