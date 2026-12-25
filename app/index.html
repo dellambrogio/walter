@@ -16,12 +16,12 @@
     <title>Walter</title>
     <!-- Before the app starts (its code still loading): the loading circle where the app's own will be, beside the
          search box (ui/App.css .loading); the app takes over from it (LoadingIndicator) -->
-    <!-- And the splash, Walter's mark and name in the middle, until the map's first view is drawn (MapView's shown);
-         clicks go through it, so the search and the dock already work -->
+    <!-- And the splash, Walter's mark and name in the middle, above everything until the map's first view is drawn
+         (MapView's shown), then fades out -->
     <style>
       html { background: #f9f9f7; }
-      #splash { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; pointer-events: none; transition: opacity 0.2s; }
-      #splash.gone { opacity: 0; }
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; background: #0e0e0e; transition: opacity 0.2s; }
+      #splash.gone { opacity: 0; pointer-events: none; }
       #splash svg { width: min(260px, 68vw); height: auto; border-radius: 10px; }
       @media (prefers-color-scheme: dark) { html { background: #0d0d0d; } }
       @media (prefers-reduced-motion: reduce) { #splash { transition: none; } }
