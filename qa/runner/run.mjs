@@ -323,6 +323,7 @@ async function main() {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const runId = `${stamp}-${target}`
   const outDir = join(RUNS_DIR, runId)
+  mkdirSync(outDir, { recursive: true })
   const results = []
   const waiting = [...jobs]
   store.startRun(runId, { target, agent: AGENT_LABEL, name, budget }, jobs.map(({ c, t }) => ({ id: c.id, title: c.title, target: t })))
