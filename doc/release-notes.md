@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.9 (25 Dec 2026)
 
 - **Your hikes, from stop to stop:** while you draw a hike, **Start from** and **End at** its nearest stop add the walk there along the
   paths and streets: it counts in the length, time, ascent and profile, and the **Plan** doesn't count it twice. The stops now show
