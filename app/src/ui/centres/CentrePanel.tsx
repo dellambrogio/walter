@@ -15,6 +15,7 @@ import {
   type WindGrid,
 } from '../../data_providers/meteoswiss/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
+import { todayIso } from '../shared/dates'
 import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
 import { StationHint } from '../route/RoutePanel'
@@ -32,7 +33,7 @@ const SNOW_REPORT = 'https://snow.myswitzerland.com/schneebericht/langlauf/'
 type Props = {
   centre: XcCentre
   trailName: (id: string) => string | undefined // the trail's name, when the trails are loaded
-  wxDay: string
+  wxDay: string // '': no hiking day picked
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   wind: Map<number, WindGrid> | null // the hiking day's wind, by hour
   originName: string | null
@@ -59,7 +60,7 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originNam
   useEffect(() => {
     let live = true
     fetchSnowIndex().then((index) => {
-      const day = index && snowDay(index, wxDay)
+      const day = index && snowDay(index, wxDay || todayIso()) // no day picked: today
       if (!index || !day) return
       fetchSnowGrid(index, day)
         .then((grid) => live && setSnow({ day: wxDay, cm: snowAt(grid, lon, lat) }))

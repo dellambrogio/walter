@@ -30,6 +30,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   which were in the wrong place. They're bigger, with a pale edge, so they stand out from dark rock and in 3D.
 - **Escape in the panorama closes only the panorama:** the trail or hike you opened it from stays open. While you drag the person on the map, Escape
   puts it back where it was.
+- **Snow at a cross-country centre, without picking a day:** its details show today's snow depth, where before the line was missing until you
+  picked a hiking day.
 
 ## 0.8.8 (24 Dec 2026)
 

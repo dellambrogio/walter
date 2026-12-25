@@ -46,7 +46,8 @@ the filter leaves the list alone.
 
 **Expected:** about 130 centres nationwide, dots bigger than a stop's. Hover: its name, how many ski trails. The
 panel: "Cross-country skiing at Oberwald", what's within 1 km (eating, toilets, parking, …), the operator and
-website, the stop and its walk, the modelled snow, links to the snow report and the webcam, its ski trails (6) as
+website, the stop and its walk, the modelled snow (today's
+with no hiking day picked; regression: it was missing then), links to the snow report and the webcam, its ski trails (6) as
 buttons, the SchweizMobil route (640 Rottenloipe ↗), the wind at the centre, the weather and (with a station) the
 connections. A trail button opens the trail's panel in its place. Turning the layer off closes the panel.
 
