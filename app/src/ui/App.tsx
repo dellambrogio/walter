@@ -21,7 +21,7 @@ import { readLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
 import { MapDrawers, type Drawer } from './map/MapDrawers'
-import { Compass } from './map/MapControls'
+import { Compass, MapButtons } from './map/MapControls'
 import { readParams, type Filters } from './search/filters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
 import { TrailPanel } from './trails/TrailPanel'
@@ -68,7 +68,7 @@ import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/pr
 import { useOpenPlan } from './trip/openPlan'
 import { CentrePanel } from './centres/CentrePanel'
 import { useKeyboardInset, useWakeLock } from './shared/phone'
-import { isPhone } from './shared/platform'
+import { isDesktop, isPhone } from './shared/platform'
 import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox, withActivityOverlays } from './app/link'
 import { useForecast } from './app/useForecast'
 import { useLinkHistory } from './app/useLinkHistory'
@@ -182,11 +182,11 @@ function App() {
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
-  // More layers: over the panel, if one is open, until it's closed or another thing opens
+  // More layers: beside the panel on a desktop; elsewhere over it, if one is open, until it's closed or another thing opens
   const inPanel = JSON.stringify([selected?.id, trailId, centreId, webcam?.id, place && [place.kind, place.lon, place.lat], closure && [closure.lon, closure.lat], !!draft, panorama.active])
   const drawerOver = dockDrawer?.over === inPanel ? dockDrawer.drawer : null
   const openOver = (d: Drawer | null) => setDockDrawer(d && { drawer: d, over: inPanel })
-  const openLayers = () => (document.querySelector('.panel') ? openOver('layers') : setDrawer('layers'))
+  const openLayers = () => (document.querySelector('.panel') && !isDesktop() ? openOver('layers') : setDrawer('layers'))
   const openDrawer = drawerOver ? openOver : setDrawer
   const closeTrail = trails.close
   // A trail opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
@@ -392,6 +392,8 @@ function App() {
   }
   const openMyHike = (id: number) => {
     if (!leaveDraft()) return
+    panorama.stop() // the My Hikes drawer stays beside it, and beside Preview
+    if (previewing) stopPreview()
     fetchMyHike(id)
       .then((hike: MyHike) => {
         setSelected(null)
@@ -555,6 +557,7 @@ function App() {
   }
   const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
+  const mapView = { terrain: layers.terrain, onTerrain: (terrain: boolean) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom }
   const showRoute = () => {
     if (!current) return
     setRouteShown(current.route.nr)
@@ -903,9 +906,10 @@ function App() {
         shadow={shadow}
         onShadow={changeShadow}
         onMoreLayers={openLayers}
-        mapView={{ terrain: layers.terrain, onTerrain: (terrain) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom }}
+        mapView={mapView}
       />
       <Compass map={mapInstance} onNorth={northUp} />
+      <MapButtons {...mapView} />
       {panorama.picking && (
         <div className="lookat-bar" role="status" aria-live="polite">
           <span className="lookat-text">{matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the panorama looks from</span>

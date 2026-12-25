@@ -265,9 +265,9 @@ highlighted one) is shaded; its tooltip reads "Make <day> the hiking day".
 **Needs:** a computer, a window at least 1180 px wide.
 1. Open a stage (e.g. `#stage=1.11`); turn the map (right-drag).
 2. Open the results (the lens in the search box).
-3. Make the window narrower than 1180 px, then about 900 px (the panel now over the dock's right end).
+3. Make the window narrower than 1230 px, then about 900 px (the panel now over the dock's right end).
 
 **Expected:** the panel and its mini dock fill the window from top to bottom, with the same small gap at both ends (no
-empty strip below the mini dock); the dock and the compass, just left of the panel, stay clear of it. The
+empty strip below the mini dock); the dock, and the map buttons (3D, North up, zoom) bottom right on the window's edge, stay clear of it. The
 results, when there are enough to fill them, reach the same bottom edge on the left. In the narrower window the
 results, the panel and its mini dock stop above the dock, nothing overlapping.

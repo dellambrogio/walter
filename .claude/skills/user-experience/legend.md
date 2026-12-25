@@ -11,7 +11,9 @@ What the colours, lines and symbols on the map stand for, only for what's on the
 - **One open at a time**; its tabs ride on its edge, so the others are a click away. A tab, the drawer's **×** or
   Escape (not while typing in a field) closes it.
 - It **opens only when the visitor opens it**, never by itself (a day without a forecast says so inside it).
-- **Only over the bare map**: hidden while a panel is open (a hike, a trail, a centre, a webcam…).
+- **On a desktop, never hidden**: with a panel open (a hike, a trail, a centre, a webcam…) their tabs stay on the edge beside it, and an
+  open drawer pushes the panel, its mini dock or Edit's bar and the [map buttons](navigation.md) to its left, covering none of them.
+- **On a phone or a touch screen, only over the bare map**: hidden while a panel is open.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
 
 ## What it shows

@@ -57,13 +57,16 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
         const box = bar.offsetParent.getBoundingClientRect()
         const at = panel.getBoundingClientRect()
         bar.style.width = `${Math.round(at.width)}px`
-        bar.style.left = `${Math.round(at.left + at.width / 2 - box.left)}px`
+        // its right edge the panel's, in CSS: they move together when a drawer opens or closes
+        bar.style.left = 'auto'
+        bar.style.right = 'var(--panel-right)'
+        bar.style.transform = 'none'
         bar.style.top = `${Math.round(at.bottom - box.top + GAP)}px`
         bar.style.bottom = 'auto'
         clear() // nothing above the dock to stay clear of
         return
       }
-      bar.style.width = bar.style.left = bar.style.top = ''
+      bar.style.width = bar.style.left = bar.style.right = bar.style.transform = bar.style.top = ''
       const dock = document.querySelector<HTMLElement>('.layer-dock')
       const shown = dock && dock.offsetParent !== null && getComputedStyle(dock).display !== 'none'
       // Measured from the bottom of the box the bar is placed in, not window.innerHeight: on a phone that's the

@@ -1,5 +1,5 @@
 /* Panorama (ui/panorama/): the view from a point in a panel, a second map of its own; on the main map, the point and the way it faces */
-.panel.panorama-panel { z-index: 4; width: 560px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
+.panel.panorama-panel { z-index: 4; width: 560px; max-width: calc(100vw - var(--edge) - var(--panel-right)); }
 .panorama-view { position: relative; height: 320px; margin: 10px -6px 6px; border-radius: 10px; overflow: hidden; background: #b9bfa6; outline: none; }
 .panorama-view:focus-visible { box-shadow: 0 0 0 2px var(--my-hikes); }
 .panorama-map { position: absolute; inset: 0; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
 import { ActivityChoices, ActivityPill } from '../activities/ActivitySwitch'
-import { MapViewMenu } from '../map/MapControls'
+import { AnimateMapRow, MapViewMenu } from '../map/MapControls'
 import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, ShadowIcon, SunIcon } from './icons'
 import { dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
@@ -42,7 +42,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
- * (Shadow and Webcams: dockLayers, and More layers, to the drawer with all of them).
+ * (Shadow and Webcams: dockLayers, Animate map, and More layers, to the drawer with all of them).
  * The Panorama is in Preview's bar and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
@@ -171,12 +171,14 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
                   </LayerRow>
                 )
               })}
+              <AnimateMapRow />
               <button type="button" className="dock-more" onClick={() => { setPop(null); onMoreLayers() }}>More layers</button>
             </div>
           </Popover>
         )}
       </div>
-      <div className="dock-stack">
+      {/* not on a desktop, where the map buttons have it all (map-controls.css) */}
+      <div className="dock-stack dock-map-view">
         <DockItem label="Map view" on dot={false} expanded={pop === 'view'} onClick={() => setPop(pop === 'view' ? null : 'view')}>
           <MapViewIcon />
         </DockItem>

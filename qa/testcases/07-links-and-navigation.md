@@ -38,12 +38,14 @@ Filters changed while the panel was open are kept after Back.
 **Expected:** the panel closes.
 
 ### LN-07 Map controls
+**Needs:** for Map view and the compass, a touch screen (or its emulation); on a computer the dock has no Map view: use the buttons bottom right (3D, North up, Zoom in, Zoom out) for the same steps.
+
 1. Open a stage. Click **Map view** (four arrows, the dock's last icon); in its popover click **Zoom in** twice, then **Zoom out**.
-2. Press Escape. From the menu, switch **3D terrain** off, then on, then **Animate map** on.
-3. Turn the map (right-drag or Ctrl+drag), click the compass; turn it again, then **North up** in the popover.
+2. Press Escape. From the menu, switch **3D terrain** off, then on.
+3. Turn the map (right-drag or Ctrl+drag), click the compass (on a computer the needle in the buttons bottom right); turn it again, then **North up** in the popover.
 
 **Expected:** the popover opens above its icon and stays open while zooming; Escape closes it alone, the
-stage still open; each switch closes it. Zoom steps; 3D tilts the terrain; the compass shows only while the map is turned, bottom right,
+stage still open; each switch closes it. Zoom steps; 3D tilts the terrain; on a computer 3D, North up and the zoom are always bottom right too; elsewhere the compass shows only while the map is turned,
 and it and North up (which closes the popover too) turn the map back north and flat. No scale bar on the map: the
 legend (handle on the right edge) shows it under **Scale**, following the zoom.
 

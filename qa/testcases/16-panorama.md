@@ -80,8 +80,8 @@ hover, and a click opens that viewpoint's panorama, facing the same way.
    **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 
-**Expected:** with the panorama open the right edge's tabs (Layers, Legend, My Hikes) are hidden, as with any panel, and back once
-all is closed; while drawing and in Preview there's no Panorama anywhere (the mini dock
+**Expected:** with the panorama open the right edge's tabs (Layers, Legend, My Hikes) stay beside it on a computer, as with any panel (on a phone they're hidden, and back once
+all is closed); while drawing and in Preview there's no Panorama anywhere (the mini dock
 gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 
 ### PA-07 The aerial photos alone

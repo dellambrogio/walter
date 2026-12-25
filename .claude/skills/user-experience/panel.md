@@ -20,8 +20,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 ## Where it is
 
-- **On a wide screen, top right**, 360 px wide, as tall as its content, up to the whole height of the window with its mini dock or Edit's bar below it, the
-  compass beside it. In a window under 1180 px wide, and for the wider Panorama, it
+- **On a wide screen, top right**, left of the [map buttons](navigation.md)' strip, 360 px wide, as tall as its content, up to the whole height of the window with its mini dock or Edit's bar below it, the
+  compass beside it. In a window under 1230 px wide, and for the wider Panorama, it
   stops above the dock; in landscape on a phone the full height, the dock stepping aside.
 - **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre, place) opens as a **peek**, its
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
@@ -32,7 +32,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 ## Rules
 
-- **One panel at a time**: a click on another thing opens it in its place. The drawers hide while one is open (but for Layers opened from the dock's More layers, over it); the
+- **One panel at a time**: a click on another thing opens it in its place. The drawers stay beside it on a desktop ([legend.md](legend.md)), and hide while one is open elsewhere (but for Layers opened from the dock's More layers, over it); the
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the × stays in the toolbar at the top while
   the rest scrolls.

@@ -80,9 +80,9 @@ Preview's bar covered it.
 2. Close it; still in Hiking (Winter hiking, Walter's start in winter, has no New hike), **My Hikes** (its tab on the right edge) → **+ New hike**.
 3. On a computer and on a phone (a phone with the panel folded down).
 
-**Expected:** with the stage open the legend is gone (handle and drawer, with Layers' and My Hikes'); closed, the handle
-is back on the right edge, halfway down. While drawing, the New hike panel is open, so the legend is gone too: nothing
-covers Edit's bar, and the bar covers nothing.
+**Expected:** on a computer the legend stays with the stage open, and while drawing: open, the panel and its bar are to its
+left; closed, its tab is on the right edge, halfway down. On a phone it's gone (tabs and drawer, with Layers' and My Hikes')
+while a panel is open, and back once closed. Nothing covers Edit's bar, and the bar covers nothing.
 
 ### FG-09 The map legend
 1. Turn **Fog** on, in 2D; tap the **Legend** handle on the right edge; switch to 3D; then back to 2D.

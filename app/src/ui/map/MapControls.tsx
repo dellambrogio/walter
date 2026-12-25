@@ -16,7 +16,8 @@ function useBearing(map: maplibregl.Map | null) {
   return bearing
 }
 
-/** The compass, bottom right, only while the map is turned: where north is; a click puts it up again. */
+/** The compass, bottom right, only while the map is turned: where north is; a click puts it up again.
+ *  Where the map buttons aren't (a phone, a tablet: map-controls.css) */
 export function Compass({ map, onNorth }: { map: maplibregl.Map | null; onNorth: () => void }) {
   const bearing = useBearing(map)
   if (Math.abs(bearing) < 0.5) return null
@@ -24,6 +25,20 @@ export function Compass({ map, onNorth }: { map: maplibregl.Map | null; onNorth:
     <button className="compass" aria-label="North up" title="North up, no tilt" onClick={onNorth}>
       <Needle bearing={bearing} />
     </button>
+  )
+}
+
+/** The map buttons on a desktop, bottom right on the window's edge, as wide as the drawers' tabs: 3D, North up, zoom.
+ *  Always drawn, shown by map-controls.css */
+export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Omit<Props, 'onPicked'>) {
+  const bearing = useBearing(map)
+  return (
+    <div className="map-buttons" role="group" aria-label="Map view">
+      <button type="button" className="map-button-3d" aria-label="3D terrain" aria-pressed={terrain} title={terrain ? 'Flat map' : '3D terrain'} onClick={() => onTerrain(!terrain)}>3D</button>
+      <button type="button" aria-label="North up" title="North up, no tilt" onClick={onNorth}><Needle bearing={bearing} size={18} /></button>
+      <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(1)}><ZoomIcon delta={1} size={16} /></button>
+      <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => onZoom(-1)}><ZoomIcon delta={-1} size={16} /></button>
+    </div>
   )
 }
 
@@ -36,16 +51,9 @@ type Props = {
   onPicked: () => void // closes the popover: after every pick but the zoom, to go more than a step
 }
 
-/** The Map view popover, above its icon in the dock (LayerDock): 3D terrain, Animate map, North up, zoom. */
+/** The Map view popover, above its icon in the dock (LayerDock): 3D terrain, North up, zoom. */
 export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked }: Props) {
   const bearing = useBearing(map)
-  // Animate: the Animate map setting (Settings) at hand, as readers want to stop what moves on the map (Harrower 2003,
-  // cartography skill, animations.md): the vehicles, hikers and lifts, the clouds drifting, the rain and snow.
-  // Its ▶ is a small sign on the map, never a ▶ / ⏸ button of its own, as the one Play is the time's (DayLight),
-  // which moves the clock
-  const [animation, setAnimation] = useState(loadAnimation)
-  useEffect(() => onAnimationChange(() => setAnimation(loadAnimation())), [])
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <div className="map-view-menu">
       <LayerRow label="3D terrain" on={terrain} onClick={() => { onTerrain(!terrain); onPicked() }}>
@@ -55,11 +63,6 @@ export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked
           <path d="M11 4 L22 20 L11 20 Z" fill="var(--muted)" opacity="0.6" />
         </svg>
       </LayerRow>
-      {!reduced && (
-        <LayerRow label="Animate map" on={animation} onClick={() => { saveAnimation(!animation); onPicked() }}>
-          <AnimateMapIcon />
-        </LayerRow>
-      )}
       <button type="button" className="layer-row" title="North up, no tilt" onClick={() => { onNorth(); onPicked() }}>
         <span className="layer-row-icon" aria-hidden="true"><Needle bearing={bearing} /></span>
         <span className="layer-row-name">North up</span>
@@ -68,14 +71,27 @@ export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked
       {([['Zoom in', 1], ['Zoom out', -1]] as const).map(([label, delta]) => (
         <button key={label} type="button" className="layer-row map-menu-zoom" onClick={() => onZoom(delta)}>
           <span className="layer-row-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--muted)" strokeWidth="3" strokeLinecap="round">
-              <path d={delta > 0 ? 'M12 5v14M5 12h14' : 'M5 12h14'} />
-            </svg>
+            <ZoomIcon delta={delta} />
           </span>
           <span className="layer-row-name">{label}</span>
         </button>
       ))}
     </div>
+  )
+}
+
+/** The Animate map setting (Settings) at hand in the dock's Layers popover (LayerDock), as readers want to stop what moves on the
+ *  map (Harrower 2003, cartography skill, animations.md): the vehicles, hikers and lifts, the clouds drifting, the rain and snow.
+ *  Its ▶ is a small sign on the map, never a ▶ / ⏸ button of its own, as the one Play is the time's (DayLight), which moves
+ *  the clock. Not there with reduced motion */
+export function AnimateMapRow() {
+  const [animation, setAnimation] = useState(loadAnimation)
+  useEffect(() => onAnimationChange(() => setAnimation(loadAnimation())), [])
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+  return (
+    <LayerRow label="Animate map" on={animation} onClick={() => saveAnimation(!animation)}>
+      <AnimateMapIcon />
+    </LayerRow>
   )
 }
 
@@ -88,10 +104,17 @@ export const AnimateMapIcon = () => (
   </svg>
 )
 
+/** + or − */
+const ZoomIcon = ({ delta, size = 22 }: { delta: 1 | -1; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="var(--muted)" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+    <path d={delta > 0 ? 'M12 5v14M5 12h14' : 'M5 12h14'} />
+  </svg>
+)
+
 /** The compass's needle, red to the north */
-function Needle({ bearing }: { bearing: number }) {
+function Needle({ bearing, size = 22 }: { bearing: number; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" style={{ transform: `rotate(${-bearing}deg)` }} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} style={{ transform: `rotate(${-bearing}deg)` }} aria-hidden="true">
       <path d="M12 2 L16 12 L8 12 Z" fill="var(--err)" />
       <path d="M12 22 L16 12 L8 12 Z" fill="var(--muted)" />
     </svg>

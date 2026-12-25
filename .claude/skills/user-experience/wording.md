@@ -27,7 +27,7 @@ How Walter speaks and how everyone can use it, gathered from the other files.
 - **The keyboard reaches everything**: Escape closes ([closing.md](closing.md)), the panorama turns with the arrow
   keys, Edit undoes with Ctrl+Z, ranges are native inputs; a field keeps its own keys.
 - **A finger's target** on a touch screen ([phone.md](phone.md)).
-- **Reduced motion is respected**: no Animate map switch in the map's menu (the map stands still), no Play in Preview, no transitions.
+- **Reduced motion is respected**: no Animate map switch in the dock's Layers (the map stands still), no Play in Preview, no transitions.
 - **Colour is never alone**: a dash tells the kind of route, a dot under a dock icon says on, the forecasts' bars keep
   their place in the calendar, the legend names every colour ([legend.md](legend.md)).
 - **What changes is announced** where it matters: the hour picked (`aria-live`), a panel's content, the picking bar.

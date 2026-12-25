@@ -1,15 +1,15 @@
 /* The map's legend (ui/map/MapLegend.tsx), its scale and the colours and symbols of the layers on (routes, My Hikes, lifts, points, weather, trails, snow, avalanches, fog, wind): a drawer the whole height of the screen, sliding in
    from the right edge over what's there; closed, only its handle ("Legend") shows, on the edge halfway down */
-.map-legend { --legend-w: min(300px, 85vw); position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
+.map-legend { position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
 .map-legend.open { transform: none; }
-body:has(.panel) .map-legend:not(.over) { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open, unless opened from the dock (More layers) */
+@media (max-width: 720px), (max-height: 500px), (pointer: coarse) { body:has(.panel) .map-legend:not(.over) { display: none; } } /* not on a desktop, where the panel is beside it: only over the bare map, not while a stage, trail, centre, webcam… is open, unless opened from the dock (More layers) */
 @media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-legend { display: none; } } /* a phone: a dialog (Settings, About, Data…) takes the width, the tabs would stick out beside it */
 @media (max-width: 720px) { body:has(.sidebar-cards.sheet.shown) .map-legend:not(.open) { display: none; } } /* a phone: the tabs would stand over the results */
 /* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
    on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
 .drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
 .legend-tab.current { color: var(--accent); }
-.legend-tab { box-sizing: border-box; width: 28px; padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
+.legend-tab { box-sizing: border-box; width: var(--tab-w); padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
 .legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 .legend-key { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; margin: 0; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
 .map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }

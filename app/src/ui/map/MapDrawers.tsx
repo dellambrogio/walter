@@ -1,8 +1,8 @@
 // The map's drawers on the right: Layers, Legend and My Hikes, the whole height of the screen, sliding in from the
 // right edge. Closed, only their tabs show on the edge (in that order, written down them); one open at a time, its
 // header (its name and ×) staying put while the rest scrolls, its
-// tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. Hidden
-// while a panel is open (but for one opened over it from the dock: More layers), the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
+// tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. On a
+// desktop always there, an open panel beside them; elsewhere hidden while a panel is open (but for one opened over it from the dock: More layers), the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 

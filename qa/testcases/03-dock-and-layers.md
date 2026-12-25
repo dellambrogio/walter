@@ -1,7 +1,7 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end and the **Map view** (four arrows) at its right end; between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the activity's Weather layers) and the **Layers** folder (**Shadow** and **Webcams**) (the **Panorama** is in an open trail's or saved hike's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
+The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end and on a phone or tablet the **Map view** (four arrows) at its right end (a computer has the buttons bottom right instead); between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
+popover with the activity's Weather layers) and the **Layers** folder (**Shadow**, **Webcams** and **Animate map**) (the **Panorama** is in an open trail's or saved hike's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
@@ -9,7 +9,7 @@ folders as sections, each layer a row with a switch.
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Layers`,
-and at the ends `Activity: Hiking` and `Map view`, never faded and with no dot); the hiking day without a day picked
+and at the left end `Activity: Hiking`, never faded and with no dot; no Map view on a computer); the hiking day without a day picked
 is faded, and so is a layer that's off (Weather or Layers with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
@@ -304,8 +304,9 @@ a click opens its panel. The legend lists Toilets. Toilets is in each of those m
 
 **Expected:** at first no drawer is open, only their tabs on the right edge: Layers, Legend and, in Hiking and Winter hiking, My Hikes. Layers
 slides in with its sections; clicking Legend swaps it for the Legend (never both), the tab of the open one marked;
-clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open the drawers and their tabs
-step aside, as the Legend always did. On a phone the same, the drawer most of the screen's width.
+clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open on a computer the drawer
+stays open, the stage's panel and its mini dock moving to its left, nothing covered; closed, its tabs stay on the edge beside the panel.
+On a phone the drawer is most of the screen's width, and it and the tabs step aside while a stage is open.
 
 ### DL-29 The Weather and Layers folders in the dock
 1. In Hiking, click **Weather** in the dock; switch **Fog** on in its popover; click the map.
@@ -317,9 +318,9 @@ step aside, as the Legend always did. On a phone the same, the drawer most of th
 **Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
 gets its dot and full colour; a click outside closes the popover. Layers opens a popover
-with a switch for Shadow and one for Webcams, staying open while they're switched, and has its dot while either is on
+with a switch for Shadow, one for Webcams and one for Animate map, staying open while they're switched, and has its dot while Shadow or Webcams is on
 (Shadow with no hour picked lights the map at 12:00). The Layers drawer shows the same switches on. Each activity shows
-its own Weather folder, and the same Layers folder; in an activity of your own without webcams it holds only Shadow.
+its own Weather folder, and the same Layers folder; in an activity of your own without webcams it holds only Shadow and Animate map.
 5: the popover closes and the Layers drawer opens; with a stage open it comes over its panel, the first Escape closes
 the drawer (the panel is back), the second the panel.
 
@@ -349,7 +350,7 @@ Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings
 ### DL-32 At most 6 icons in the dock
 1. In Hiking, Winter hiking, Cycling and Cross-country skiing, look at the dock.
 
-**Expected:** the dock has at most 6 icons: the activity, the hiking day, Time, Weather, Layers and Map view, never My Hikes (a drawer on the right, DL-12).
+**Expected:** the dock has at most 6 icons: the activity, the hiking day, Time, Weather, Layers and, on a phone or tablet only, Map view, never My Hikes (a drawer on the right, DL-12).
 
 ### DL-33 The hike's day under Time
 Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).
@@ -385,7 +386,7 @@ least one shows; at 16 and 14 they keep their usual spacing.
 2. Switch **Birds** off, then **Hikers and skiers**, looking at the map each time.
 3. With a start station and a connection picked, switch **Public transport** off (lifts too), then on.
 4. Switch **Animate map** off and on again; reload the page.
-5. Look at **Animate map** in the dock's Map view and in Settings.
+5. Look at **Animate map** in the dock's Layers and in Settings.
 
 **Expected:** 1: off, the map stands still and the six kinds are greyed out; on, all move again. 2, 3: only the kind switched
 off goes, the others keep moving; without cabins, the lift's own dots come back. 4: the kinds are as they were left. 5: the

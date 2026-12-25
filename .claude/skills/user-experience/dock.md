@@ -13,7 +13,7 @@ calendar; `useLightPlay.ts`: Play).
 
 ## Its icons, left to right
 
-**At most six**: the activity, the hiking day, Time, Weather, Layers, Map view. One line,
+**At most six**: the activity, the hiking day, Time, Weather, Layers, Map view (five on a desktop, without Map view). One line,
 after the activity: it changes what the app offers, the others how the map is seen. My Hikes isn't one: it's a drawer
 on the right ([my-hikes.md](my-hikes.md)).
 
@@ -23,8 +23,8 @@ on the right ([my-hikes.md](my-hikes.md)).
 | **Hiking day** (a calendar with the day) | always; the activity's day folder names it | opens the calendar: the forecast's days marked (fog and snow too, when the activity has them); a pick sets the day and closes it |
 | **Time** (a clock with the hour) | always | opens the Time popover; while Play runs, pauses |
 | **Weather** (a sun) | when the activity's weather folder holds a layer | opens a popover of its layers (Weather, Sunlight, Clouds, Fog, Snow depth, Fresh snow, Wind, Avalanches…), a switch each; on while one is |
-| **Layers** (three stacked sheets, teal) | always | opens a popover with a switch each: Shadow (the map's light at the hour picked, 12:00 without one) and, when the activity has them, Webcams; on while one is; under them **More layers**, which closes it and opens the [Layers drawer](layers.md). The same in every activity for now (`dockLayers` in `layerSections.ts`) |
-| **Map view** (four arrows, slate) | always | opens 3D terrain, Animate map, North up and the zoom ([navigation.md](navigation.md)) |
+| **Layers** (three stacked sheets, teal) | always | opens a popover with a switch each: Shadow (the map's light at the hour picked, 12:00 without one) and, when the activity has them, Webcams; on while one is; then **Animate map** (a folded map with a small ▶, never a ▶ / ⏸ button of its own), the Settings' switch at hand for what moves on the map, which doesn't count for the icon's dot and isn't shown when the system asks for reduced motion; under them **More layers**, which closes it and opens the [Layers drawer](layers.md). The same in every activity for now (`dockLayers` in `layerSections.ts`) |
+| **Map view** (four arrows, slate) | not on a desktop, which has the [map buttons](navigation.md) | opens 3D terrain, North up and the zoom ([navigation.md](navigation.md)) |
 
 ## The Time popover
 

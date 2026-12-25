@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **3D, north and zoom at hand:** on a computer, **3D**, **North up**, **Zoom in** and **Zoom out** are now always at the bottom right of the map, a click each. **Map view** is gone from the dock there; phones and tablets keep it.
+- **Layers, Legend and My Hikes always there:** on a computer they no longer hide when you open a hike, a webcam or a place: its details move beside
+  the open drawer. Go through My Hikes one after the other with the list still open.
+- **Animate map in Layers:** its switch in the dock moved from **Map view** to **Layers**, with Shadow and Webcams.
 - **Fresh snow:** a new layer under **Weather** shows how much snow fell in the last 24 hours at MeteoSwiss's stations, as "+27" (cm),
   measured every morning at 07:00. It goes with **Snow depth**: turn both on to see how much of the snow is new. In Hiking,
   Winter hiking and Cross-country skiing.

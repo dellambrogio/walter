@@ -8,8 +8,8 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 - On the right, the whole height of the screen, sliding in over what's there; closed, only its tab ("Layers", above
   "Legend" and "My Hikes") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
-  itself. **More layers**, in the dock's Layers folder, opens it too: over a panel if one is open (the drawers
-  otherwise hide then), until it's closed or another thing opens.
+  itself. **More layers**, in the dock's Layers folder, opens it too: beside an open panel on a desktop
+  ([legend.md](legend.md)); elsewhere over it (the drawers otherwise hide then), until it's closed or another thing opens.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
 - Its header, the name and the **×**, stays put; what's under it scrolls. The same in the Legend and My Hikes.
 
@@ -29,7 +29,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   activity).
 
 - **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as
-  in [Map view](navigation.md) and Settings), then Guardian dogs, Wildlife (these two only where the activity has their
+  in the dock's [Layers](dock.md) and Settings), then Guardian dogs, Wildlife (these two only where the activity has their
   layer), Birds, Public transport (lifts too), Hikers and skiers, Rain and snow (only where it has Clouds; off, the clouds still drift), all on at first (`dock/AnimationSection.tsx`). With
   Animate map off they're greyed out, each switch kept as it was; with reduced motion asked, all of it is.
 

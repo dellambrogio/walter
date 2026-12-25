@@ -1,4 +1,4 @@
-// The Layers drawer's last section, Animation: what moves on the map. Animate map (the same switch as in Map view and
+// The Layers drawer's last section, Animation: what moves on the map. Animate map (the same switch as in the dock's Layers and
 // Settings) over all of it, then each kind of its own. Kept in this browser, the same in every activity.
 
 import { useEffect, useState, type ReactNode } from 'react'

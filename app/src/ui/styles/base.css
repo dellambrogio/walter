@@ -11,6 +11,10 @@
   /* The gap between the window's frame and what floats along it: the dock, the search bar, the panels, the buttons */
   --edge: 9px;
   --bar-h: 32px;
+  /* The drawers on the right, and their tabs, as wide as the map buttons (desktop) */
+  --legend-w: min(300px, 85vw);
+  --tab-w: 28px;
+  --panel-right: calc(var(--edge) + var(--safe-r)); /* a panel's and its mini dock's right edge; past the drawers on a desktop (map-controls.css) */
 }
 @media (pointer: coarse) { :root { --btn: 44px; --bar-h: 44px; } }
 .map { position: absolute; inset: 0; z-index: 0; } /* its own stacking context: markers and tooltips stay under the panels and docks */

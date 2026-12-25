@@ -13,6 +13,7 @@ import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
+import { isDesktop } from '../shared/platform'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
 import { trackSources, trackUntilLoaded, whenDrawn } from './mapLoading'
@@ -1021,7 +1022,10 @@ function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): 
  *  compass on the right */
 function fitPadding(): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
-  if (window.innerWidth > 720) return { top: 60, bottom: 60, left: 60, right: 380 }
+  if (window.innerWidth > 720) {
+    const drawer = isDesktop() && document.querySelector('.map-legend.open') ? 300 : 0 // beside the panel
+    return { top: 60, bottom: 60, left: 60, right: Math.min(410 + drawer, Math.max(410, window.innerWidth - 260)) }
+  }
   const root = getComputedStyle(document.documentElement)
   const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
   const sheetBottom = px('--mode-bar-top', 76) + 8
