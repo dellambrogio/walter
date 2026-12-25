@@ -7,6 +7,9 @@ export const ACROSS = { start: 60, min: 12, max: 100 }
 /** Looking down at 60° below level is plenty; up to just under level (the flat map can't look above it) */
 export const PITCH = { start: 87, min: 30, max: MAX_PITCH }
 
+/** Degrees an arrow key turns */
+export const KEY_TURN = 5
+
 export type View = { bearing: number; pitch: number; across: number }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -33,3 +36,17 @@ export const turned = (v: View, db: number, dp = 0): View => ({
 
 /** Zoomed by the wheel: `steps` > 0 nearer (narrower), < 0 wider; each step ~10% */
 export const zoomed = (v: View, steps: number): View => ({ ...v, across: clamp(v.across * 0.9 ** steps, ACROSS.min, ACROSS.max) })
+
+/** The wheel's steps for zoomed(): a notch (~100 px, or 3 lines) is under half a step, ~4%, and a fast spin or a
+ *  trackpad's flick no more than one at a time */
+export const wheelSteps = (deltaY: number, lines: boolean): number => clamp((-deltaY / (lines ? 3 : 100)) * 0.4, -1, 1)
+
+/** Which of the points are shown so that no two are nearer than `size` px: the first ones win (null: not in view) */
+export function spread(points: ({ x: number; y: number } | null)[], size: number): boolean[] {
+  const kept: { x: number; y: number }[] = []
+  return points.map((p) => {
+    if (!p || kept.some((k) => Math.hypot(k.x - p.x, k.y - p.y) < size)) return false
+    kept.push(p)
+    return true
+  })
+}

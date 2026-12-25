@@ -6,18 +6,19 @@
 import { fetchPeaks } from '../../data_providers/openstreetmap/api'
 import type { LngLat } from './geo'
 import { heightsFrom, highestNear, loadTiles, mercatorHeightsFrom, tilesNear, type Heights, type TileKey } from './terrain'
-import { EYE_ABOVE, EYE_RADIUS, tilesNeeded, visiblePeaks, type Eye, type Seen } from './visibility'
+import { EYE_ABOVE, EYE_RADIUS, spotPeaks, spotTiles, tilesNeeded, visiblePeaks, type Eye, type Seen } from './visibility'
 
-export type Request = { id: number; from: LngLat }
+export type Request = { id: number; from: LngLat; spots: LngLat[] }
 export type Response =
   | { id: number; eye: Eye }
   | { id: number; seen: Seen[]; tiles: number; loadMs: number; computeMs: number }
+  | { id: number; spots: Seen[] }
   | { id: number; error: string }
 
 const tiles = new Map<TileKey, Heights>()
 let latest = 0
 
-self.onmessage = async ({ data: { id, from } }: MessageEvent<Request>) => {
+self.onmessage = async ({ data: { id, from, spots } }: MessageEvent<Request>) => {
   latest = id
   const post = (r: Response) => id === latest && self.postMessage(r)
   try {
@@ -33,6 +34,13 @@ self.onmessage = async ({ data: { id, from } }: MessageEvent<Request>) => {
     const t1 = performance.now()
     const seen = visiblePeaks(eye, peaks, mercatorHeightsFrom(tiles))
     post({ id, seen, tiles: keys.size, loadMs: Math.round(t1 - t0), computeMs: Math.round(performance.now() - t1) })
+    if (!spots.length) return
+    // the places on the ground, after the peaks: their tiles are mostly the same ones
+    await loadTiles(spotTiles(spots), tiles)
+    const places = spotPeaks(spots, mercatorHeightsFrom(tiles))
+    await loadTiles(tilesNeeded(eye, places), tiles)
+    if (id !== latest) return
+    post({ id, spots: visiblePeaks(eye, places, mercatorHeightsFrom(tiles)) })
   } catch (e) {
     post({ id, error: `Peaks: ${(e as Error).message}` })
   }

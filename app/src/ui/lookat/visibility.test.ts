@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Peak } from '../../data_providers/openstreetmap/api'
 import { fromMercator, type MercatorHeightAt } from './terrain'
-import { tilesNeeded, visiblePeaks, type Eye } from './visibility'
+import { spotPeaks, spotTiles, tilesNeeded, visiblePeaks, type Eye } from './visibility'
 
 // Made-up terrain north of the eye at (8, 46): the ground's height by how far north a point is
 const KM_LAT = 1 / 111.195 // a kilometre north, in degrees
@@ -54,5 +54,11 @@ describe('visible peaks', () => {
     const zooms = new Set(keys.map((k) => k.split('/')[0]))
     expect(zooms).toEqual(new Set(['11', '9', '8']))
     expect(keys.length).toBeLessThan(10)
+  })
+
+  it('sees places on the ground, not those behind a ridge', () => {
+    const spots = [north(20, 0, ''), north(5, 0, '')].map((p): [number, number] => [p[0], p[1]])
+    expect(spotTiles(spots).every((k) => k.startsWith('11/'))).toBe(true)
+    expect(visiblePeaks(eye, spotPeaks(spots, ridge), ridge).map((s) => s.index)).toEqual([1])
   })
 })

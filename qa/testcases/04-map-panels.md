@@ -17,8 +17,9 @@ opens the webcam); the other symbol shows its weather.
 **Needs:** Places → Viewpoints (or another kind) on.
 1. Hover a place, then click it.
 
-**Expected:** the panel shows its name and description; the mini dock below it the Wikipedia, website and OpenStreetMap
-links it has, each an icon with its text below; and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
+**Expected:** the panel looks like a hike's: its type with a coloured dot, its name, description and height, folding
+sections, and a grip that folds it to its summary card (on a phone it opens as that card, the dock staying). Its Wikipedia link, if it has one, is in the text
+under the name; the mini dock below has its website (none, and not a viewpoint: no mini dock); the credit at the end links to the place on OpenStreetMap; and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
 on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachable)".
 
 ### MP-03 Trail closure

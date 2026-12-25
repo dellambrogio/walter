@@ -59,5 +59,5 @@ on the right ([my-hikes.md](my-hikes.md)).
 
 - **The whole width**, like the sheets and the bars above it, its icons sharing it alike;
   the activity's short name is under its icon.
-- Hidden behind a webcam's or a place's sheet (a hike's leaves it). On a phone in landscape (too short to stop a
+- Hidden behind a webcam's sheet (a hike's or a place's leaves it). On a phone in landscape (too short to stop a
   panel above it) it steps aside while a panel is open.

@@ -24,9 +24,7 @@ export const FullSizeIcon = () => <Glyph><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15
 export const CarouselIcon = () => <Glyph><rect x="7" y="5" width="10" height="14" rx="1.5" /><path d="M3 8v8M21 8v8" /></Glyph>
 /** A camera: its own page */
 export const CameraIcon = () => <Glyph><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3" /></Glyph>
-/** An open book: Wikipedia */
-export const BookIcon = () => <Glyph><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14" /></Glyph>
 /** A globe: a website */
 export const GlobeIcon = () => <Glyph><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18" /></Glyph>
-/** A folded map: OpenStreetMap */
-export const MapIcon = () => <Glyph><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></Glyph>
+/** Two pictures, one over the other: photos */
+export const PhotosIcon = () => <Glyph><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 3.5h12a2 2 0 0 1 2 2V16M3.5 17l4-4 3 3 2-2 4 4" /></Glyph>

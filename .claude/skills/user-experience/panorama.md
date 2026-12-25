@@ -2,7 +2,7 @@
 
 Seeing what's visible from a point: the view at eye level, the peaks named. It's the Panorama mode
 ([mode.md](mode.md)). The code is in `app/src/ui/panorama/` (`usePanorama.ts`: picking, the marker, Escape;
-`PanoramaPanel.tsx`: the view; `PanoramaButton.tsx`; `mirror.ts`: the main map's style copied; `view.ts`: the camera)
+`PanoramaView.tsx`: the view; `PanoramaPanel.tsx`: its panel; `PanoramaButton.tsx`; `mirror.ts`: the main map's style copied; `view.ts`: the camera)
 and the peaks in `app/src/ui/lookat/`.
 
 ## Starting it
@@ -10,8 +10,24 @@ and the peaks in `app/src/ui/lookat/`.
 - From the **mini dock** of a trail or one of My Hikes (not a stage's): the Panorama button, pressed again to close.
   Then **picking**: a bar on top says "Click where the panorama looks from" ("Tap" on a touch screen), with Cancel; a
   crosshair over the map.
-- From a **viewpoint's panel**: straight to the view from there, no picking.
+- A **viewpoint** has its own, in its panel and full screen (below): no picking, no Panorama mode.
 - Only from Navigation or Detail; Draw and Preview close it.
+
+## A viewpoint's
+
+- **In its panel**, the panorama or the photos, by the mini dock's **Panorama** and **Photos**, one shown at a time: the panorama first (Commons' photos
+  are often poor); without photos, Photos is greyed out, saying why. On the map only the **wedge**, on the viewpoint's icon. On a phone its
+  map is made only once the sheet is up.
+- **Full screen** (in the mini dock, and on the view): the one shown over the whole window, with a switch of its own
+  (`panels/ViewpointCarousel.tsx`), in the webcam carousel's frame (`panels/Carousel.tsx`), so both work the same:
+  North, East, South, West (or the arrow keys, or W A S D: the same everywhere here, with Shift too) to the closest viewpoint that way, at least 1 km away (nearer the view is
+  nearly the same); **Go there** to the map; the minimap; × or Escape, the panel and the map on the last one shown.
+  The switch is above the four, starts as the panel's and is kept from one viewpoint to the next (one without photos
+  shows its panorama) and back in the panel. The photos one at a time, ‹ › or a swipe for the next, each credited under the name.
+  In the panorama the **other viewpoints in sight** (up to 15 km, not behind a ridge) are marked where they are with the
+  layer's purple eye (`SpotMarkers.tsx`), name and distance on hover; a click goes there. Of two that would overlap, the nearer. Not in the panel's small view.
+  In the panorama, drag, ‹ › (at the sides) or Shift and the arrow keys to look round (with the photos, Shift and ← → for the next; in the
+  webcams' carousel they slide the picture); from one viewpoint to the next it keeps facing the same way.
 
 ## The panel
 

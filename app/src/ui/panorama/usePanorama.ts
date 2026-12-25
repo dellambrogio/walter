@@ -14,7 +14,7 @@ export type Panorama = {
   at: LngLat | null
   /** The way the panorama faces when it opens: the main map's bearing then */
   startBearing: number
-  start: (at?: LngLat) => void
+  start: () => void
   stop: () => void
   /** The panorama's view turned: the marker follows */
   face: (bearing: number, across: number) => void
@@ -29,6 +29,31 @@ const wedge = (across: number) => {
   return `M60 60 L${60 - x} ${60 - y} A${r} ${r} 0 0 1 ${60 + x} ${60 - y} Z`
 }
 
+/** The wedge alone, on a viewpoint whose panel shows the view (null: none): returns what turns it */
+export function useWedge(map: maplibregl.Map | null, at: LngLat | null): Panorama['face'] {
+  const marker = useRef<{ m: maplibregl.Marker; path: SVGPathElement } | null>(null)
+  const facing = useRef({ bearing: 0, across: ACROSS.start })
+  const face = useCallback((bearing: number, across: number) => {
+    facing.current = { bearing, across }
+    marker.current?.m.setRotation(bearing)
+    marker.current?.path.setAttribute('d', wedge(across))
+  }, [])
+  useEffect(() => {
+    if (!map || !at) return
+    const el = document.createElement('div')
+    el.className = 'panorama-marker'
+    el.innerHTML = '<svg class="panorama-wedge" viewBox="0 0 120 120" aria-hidden="true"><path/></svg>'
+    const m = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(map)
+    marker.current = { m, path: el.querySelector('path')! }
+    face(facing.current.bearing, facing.current.across)
+    return () => {
+      m.remove()
+      marker.current = null
+    }
+  }, [map, at, face])
+  return face
+}
+
 export function usePanorama(map: maplibregl.Map | null): Panorama {
   const [active, setActive] = useState(false)
   const [at, setAt] = useState<LngLat | null>(null)
@@ -40,11 +65,11 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
     setAt(null)
   }, [])
   const start = useCallback(
-    (point?: LngLat) => {
+    () => {
       const b = map?.getBearing() ?? 0
       setStartBearing(b)
       setFacing({ bearing: b, across: ACROSS.start })
-      setAt(point ?? null)
+      setAt(null)
       setActive(true)
     },
     [map],

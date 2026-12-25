@@ -21,7 +21,8 @@ person marker at the point with a pale wedge pointing the way the panorama faces
 2. Click into the view, press the arrow keys, then + and −. Scroll the wheel over the view.
 3. Press **‹** and **›** at the view's bottom right.
 
-**Expected:** dragging turns the view (the scene follows the pointer), up and down tilt it, never above level nor
+**Expected:** dragging turns the view (the scene follows the pointer: what was under it stays about there, a drag across the whole view turns about
+60°; regression: a small drag once spun it round), up and down tilt it, never above level nor
 further down than about 60° below it; the arrow keys turn by 5°, + and the wheel forward look nearer (narrower),
 − and the wheel back wider; ‹ and › turn 45°. The wedge on the main map turns with the view
 and narrows or widens with it. The main map doesn't move meanwhile, nor scroll with the wheel over the panel.
@@ -46,10 +47,31 @@ unchanged), and a click on the map opens what's under it again. No errors in the
 
 ### PA-05 From a viewpoint
 Needs: Places → Viewpoints on.
-1. Click a viewpoint on the map (e.g. one above Lake Thun).
+1. Click a viewpoint without photos (e.g. Hörnli, `#map=15/47.37092/8.94174`). Drag its view.
+2. Click a viewpoint with photos (e.g. by the Rhone glacier, `#map=16/46.57865/8.3864`); in the mini dock, press **Photos**, then **Panorama**.
+3. On a phone, click a viewpoint without photos, then raise its card.
 
-**Expected:** the mini dock below its panel has **See the view**; pressing it closes the place's panel and opens the panorama at
-the viewpoint. Other places (a fountain, a hut) have no such button.
+**Expected:** the mini dock has **Panorama** and **Photos**, the one shown pressed, and the panel shows it: the panorama first, with photos or
+without; without any, "No photos" is greyed out. With the panorama, its peaks are named and a wedge on the viewpoint turns with the view; with the photos
+there's no wedge. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
+Panorama.
+
+### PA-09 A viewpoint full screen
+Needs: Places → Viewpoints on.
+1. Click Hörnli (`#map=15/47.37092/8.94174`), then **Full screen** in the mini dock. Drag the view, and press **‹** and **›**.
+2. Press Shift and each arrow key: the panorama turns or tilts by 5°. Click **East**, then press the up arrow key, then **D**, then Shift and **D** (as Shift and the right arrow). Click the minimap in another part of the country.
+3. Press Escape once, then once more. Open it again and click **Go there**.
+4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**. Switch to **Photos**, press **›** and **‹**, then Escape.
+5. Open Hörnli full screen again and wait for the purple eyes in the view. Hover one, turn the view, then click one.
+
+**Expected:** as the webcam carousel (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
+the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens facing the same way
+as the one before. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
+By the Rhone glacier it opens on the panorama; the photos show one at a time, whole, with its number, author and licence under the name; the switch goes
+between **Panorama** and **Photos**, and the panel then shows the one picked last. Hörnli has "No photos" greyed out.
+No button covers another, also on a phone.
+The purple eyes (they may pass under the buttons) are the other viewpoints in sight, up to 15 km: they stay on their place as the view turns, show name and distance on
+hover, and a click opens that viewpoint's panorama, facing the same way.
 
 ### PA-06 Excluded by the other tools
 1. In Hiking, open a saved hike and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the hike, then

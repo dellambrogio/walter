@@ -1,13 +1,10 @@
 // The cameras around one, for the webcam carousel: the closest with a picture to the north, east, south and west
 
 import type { LonLat } from '../data_providers/swisstopo/geo'
+import { aroundPlace, closestOf, type Direction } from './neighbours'
 import { hasPicture, type Webcam, type WebcamMapCollection } from './webcams'
 
-export const DIRECTIONS = ['north', 'east', 'south', 'west'] as const
-export type Direction = (typeof DIRECTIONS)[number]
 export type Neighbour = { webcam: Webcam; distance_m: number }
-
-const M_PER_DEG = 111_320
 
 const same = (a: Webcam, b: Webcam) => a.source === b.source && a.id === b.id
 /** The same picture on two places of the map (a camera listed by two sites) is one camera */
@@ -20,35 +17,15 @@ export function placeOf(webcams: WebcamMapCollection, webcam: Webcam): LonLat | 
 }
 
 /** The camera with a picture closest to a place */
-export function closestTo(webcams: WebcamMapCollection, [lon, lat]: LonLat): Webcam | null {
-  const k = Math.cos((lat * Math.PI) / 180)
-  let best: Webcam | null = null
-  let least = Infinity
-  for (const f of webcams.features) {
-    if (!hasPicture(f.properties)) continue
-    const d = Math.hypot((f.geometry.coordinates[0] - lon) * k, f.geometry.coordinates[1] - lat)
-    if (d < least) [best, least] = [f.properties, d]
-  }
-  return best
-}
+export const closestTo = (webcams: WebcamMapCollection, at: LonLat): Webcam | null =>
+  closestOf(webcams.features.filter((f) => hasPicture(f.properties)), at)?.properties ?? null
 
-/** The closest other camera with a picture in each direction, a quarter of the horizon each (north: from north-west
- *  to north-east); null where there is none. A camera exactly on the diagonal counts as north or south. */
+/** The closest other camera with a picture in each direction (neighbours.ts) */
 export function neighbours(webcams: WebcamMapCollection, webcam: Webcam): Record<Direction, Neighbour | null> {
-  const found: Record<Direction, Neighbour | null> = { north: null, east: null, south: null, west: null }
   const at = placeOf(webcams, webcam)
-  if (!at) return found
-  const k = Math.cos((at[1] * Math.PI) / 180)
-  for (const f of webcams.features) {
-    const w = f.properties
-    if (!hasPicture(w) || same(w, webcam) || samePicture(w, webcam)) continue
-    const east = (f.geometry.coordinates[0] - at[0]) * k
-    const north = f.geometry.coordinates[1] - at[1]
-    if (!east && !north) continue // on the same spot: in no direction
-    const to: Direction = Math.abs(north) >= Math.abs(east) ? (north > 0 ? 'north' : 'south') : east > 0 ? 'east' : 'west'
-    const distance_m = Math.hypot(east, north) * M_PER_DEG
-    const best = found[to]
-    if (!best || distance_m < best.distance_m) found[to] = { webcam: w, distance_m }
-  }
-  return found
+  if (!at) return { north: null, east: null, south: null, west: null }
+  const others = webcams.features.filter(({ properties: w }) => hasPicture(w) && !same(w, webcam) && !samePicture(w, webcam))
+  const around = aroundPlace(others, at)
+  const of = (d: Direction): Neighbour | null => around[d] && { webcam: around[d].item.properties, distance_m: around[d].distance_m }
+  return { north: of('north'), east: of('east'), south: of('south'), west: of('west') }
 }

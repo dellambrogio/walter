@@ -17,6 +17,9 @@ const LIGHT_LAYERS = new Set(['sun-shade', 'sun-cast'])
 
 const visibility = (on: boolean) => (on ? 'visible' : 'none') as 'visible' | 'none'
 
+/** Names along a line (a river's, a road's) lie on the ground: from eye level, big smudges just ahead */
+const liesFlat = (layer: maplibregl.LayerSpecification) => layer.type === 'symbol' && (layer.layout?.['symbol-placement'] ?? 'point') !== 'point'
+
 /** The main map's style as the panorama draws it */
 export function panoramaStyle(main: maplibregl.Map, sky: maplibregl.SkySpecification): maplibregl.StyleSpecification {
   const style = main.getStyle()
@@ -26,7 +29,7 @@ export function panoramaStyle(main: maplibregl.Map, sky: maplibregl.SkySpecifica
     const own = base.get(layer.id)
     const hide = own === undefined && !LIGHT_LAYERS.has(layer.id) && !isBaseLayer(layer.id, vector)
     if (own === undefined && !hide) return layer
-    return { ...layer, layout: { ...layer.layout, visibility: visibility(own ?? false) } } as maplibregl.LayerSpecification
+    return { ...layer, layout: { ...layer.layout, visibility: visibility((own ?? false) && !liesFlat(layer)) } } as maplibregl.LayerSpecification
   })
   return {
     ...style,

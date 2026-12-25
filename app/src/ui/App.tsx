@@ -61,8 +61,10 @@ import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
 import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
+import type { Look } from './panels/look'
 import { PlacePanel } from './panels/PlacePanel'
 import { ClosurePanel } from './panels/ClosurePanel'
+import { ViewpointCarousel } from './panels/ViewpointCarousel'
 import { WebcamCarousel } from './panels/WebcamCarousel'
 import { WebcamPanel } from './panels/WebcamPanel'
 import { PanoramaPanel } from './panorama/PanoramaPanel'
@@ -87,6 +89,7 @@ const hashParams = () => new URLSearchParams(window.location.hash.slice(1))
 const LINK = hashParams() // as the page was opened
 const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the stage or the route
 // A hike someone shared (#hike=…): opened to be drawn, unsaved, until it's saved to this browser's My Hikes
+const NO_PLACES: PlaceCollection = { type: 'FeatureCollection', features: [] }
 const SHARED_HIKE = FEATURES.drawHike ? readHike(LINK) : null
 // A link that opens straight into Preview (#mode=preview with a stage, trail or hike): once its route is in (R19)
 const LINK_PREVIEW = FEATURES.preview && LINK.get('mode') === 'preview'
@@ -153,6 +156,8 @@ function App() {
   const [carSharing, setCarSharing] = useState<CarSharingCollection | null>(null)
   const [webcams, setWebcams] = useState<WebcamMapCollection | null>(null) // MeteoSwiss's and the crawl's
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
+  const [viewFull, setViewFull] = useState<PlacePick | null>(null) // the viewpoint that is full screen: the panel's
+  const [viewLook, setViewLook] = useState<Look | null>(null) // its panorama or its photos, as picked; another one from the map starts afresh
   const [carousel, setCarousel] = useState<Webcam | null>(null) // the one the carousel shows, over the whole window: the panel's
   const [snow, setSnow] = useState<SnowCollection | null>(null)
   const [freshSnow, setFreshSnow] = useState<SnowCollection | null>(null)
@@ -819,12 +824,6 @@ function App() {
     setHistory(NO_HISTORY)
     setPlanError(null)
   }
-  // The Panorama, from a trail's or a saved hike's mini dock (pick a point) or a viewpoint's panel (there): it leaves drawing
-  const openPanorama = (at?: [number, number]) => {
-    if (!leaveDraft()) return
-    if (at) setPlace(null)
-    panorama.start(at)
-  }
   // The mini dock's Panorama (a trail or a saved hike open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
@@ -985,9 +984,15 @@ function App() {
     setWebcam(null)
     setClosure(null)
     setCentreId(null)
+    setViewLook(null)
     setPlace(p)
   }, [])
   const closePlace = useCallback(() => setPlace(null), [])
+  // A viewpoint full screen: one picked there is the panel's too, as in the webcams' carousel
+  const viewFullTo = useCallback((p: PlacePick) => {
+    setPlace(p)
+    setViewFull(p)
+  }, [])
   // And a cross-country centre
   const openCentre = useCallback((id: string) => {
     setSelected(null)
@@ -1040,6 +1045,15 @@ function App() {
     setCarousel(null)
     const at = webcams && webcam && placeOf(webcams, webcam)
     if (at) setFocus([...at, ...at])
+  }
+  // The same for a viewpoint full screen
+  const closeViewFull = useCallback(() => {
+    setViewFull(null)
+    if (place && map.current && !map.current.getBounds().contains([place.lon, place.lat])) map.current.easeTo({ center: [place.lon, place.lat] })
+  }, [place])
+  const goToViewpoint = () => {
+    setViewFull(null)
+    if (place) setFocus([place.lon, place.lat, place.lon, place.lat])
   }
   const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
@@ -1351,7 +1365,10 @@ function App() {
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
-          onPanorama={canPanorama && allowed.panorama ? () => openPanorama([place.lon, place.lat]) : undefined} />
+          panorama={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, sunAltitude: sun?.altitude ?? null, look: viewLook, onLook: setViewLook, full: viewFull === place, onFull: (look) => { setViewLook(look); setViewFull(place) } } : undefined} />
+      )}
+      {place && viewFull === place && mapInstance && (
+        <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={sun?.altitude ?? null} look={viewLook} onLook={setViewLook} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />
       )}
       {centre && !draft && !selected && (
         <CentrePanel

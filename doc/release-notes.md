@@ -15,6 +15,14 @@ About; a new version that changes what this browser keeps also brings a store mi
   you picked: one opens the SBB app, one sbb.ch.
 - **Calendar and SchweizMobil at hand:** a hike's **Calendar** (Add to calendar) and **SchweizMobil ↗** are now with its other buttons, below
   the details, so they stay in view as you scroll. **Panorama** is no longer there: open it from a viewpoint, a ski trail or one of My Hikes.
+- **Places look like hikes:** the details of a viewpoint, a hut, a fountain and the other places now have the same layout as a hike's:
+  same width, sections that fold, and a small card on a phone, so you still see the map.
+- **A viewpoint's panorama, in its details and full screen:** a viewpoint now opens on its **Panorama**, the view from there with its peaks
+  named, and switches to **Photos**. **Full screen** shows either over the whole window, like the webcams: **North**, **East**, **South** and
+  **West** take you to the next viewpoint, **Go there** back to the map. The arrow keys or
+  **W A S D** do the same, and with **Shift** they turn the panorama. The other viewpoints you can see from there
+  are marked in the view with a purple eye: click one to jump to it.
+- **A calmer panorama:** dragging turns it along with the mouse, where before it spun wildly. The mouse wheel zooms it more slowly, and river names no longer show as blue smudges on the ground.
 - **Search the layers:** the **Layers** drawer has a search on top. It looks in what each layer shows, its legend and its source
   too, not only its name: "thunderstorm" finds Clouds, "satellite" the aerial photos.
 - **Closing a drawer is always at hand:** the name and the × of **Layers**, **Legend** and **My Hikes** stay in place while you scroll, and so does the Layers' search.

@@ -7,7 +7,7 @@
 
 import type { Peak } from '../../data_providers/openstreetmap/api'
 import { bearing, curvatureDrop, distance, elevationAngle, type LngLat } from './geo'
-import { mercator, pixelSize, TILE_SIZE, type MercatorHeightAt, type TileKey } from './terrain'
+import { mercator, pixelSize, TILE_SIZE, tilePosition, type MercatorHeightAt, type TileKey } from './terrain'
 
 /** Peaks up to this far away are labelled */
 export const MAX_DISTANCE = 150_000
@@ -28,6 +28,11 @@ const SLACK = 5
 /** The eye's height above the highest ground near it (R5), and how near */
 export const EYE_ABOVE = 2
 export const EYE_RADIUS = 30
+
+/** Places on the ground (other viewpoints) up to this far away are looked for: farther, a dot too small to pick */
+export const SPOTS_WITHIN = 15_000
+/** A place on the ground is looked for at this height above it: someone standing there, and the tiles' roughness */
+const SPOT_ABOVE = 5
 
 /** Where we stand: a point and the eye's height above the sea, metres */
 export type Eye = { lon: number; lat: number; height: number }
@@ -106,3 +111,11 @@ export function visiblePeaks(eye: Eye, peaks: Peak[], heightAt: MercatorHeightAt
   }
   return seen.sort((a, b) => a.distance - b.distance)
 }
+
+/** The terrain tiles under places on the ground, for spotPeaks */
+export const spotTiles = (spots: LngLat[]): TileKey[] => [...new Set(spots.map(([lon, lat]) => tilePosition(lon, lat, BANDS[0].zoom).key))]
+
+/** Places on the ground as peaks as high as it, for tilesNeeded and visiblePeaks (kept in order, so the index
+ *  holds); one whose ground is unknown is at sea level, so hidden */
+export const spotPeaks = (spots: LngLat[], heightAt: MercatorHeightAt): Peak[] =>
+  spots.map(([lon, lat]) => [lon, lat, (heightAt(...mercator(lon, lat), BANDS[0].zoom) ?? -SPOT_ABOVE) + SPOT_ABOVE, ''])

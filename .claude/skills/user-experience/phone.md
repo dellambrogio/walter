@@ -15,10 +15,10 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 
 ## Sheets
 
-- **A detail panel** (a stage, a trail, a hike, a centre) opens as a **peek**, its summary card, so the map shows
+- **A detail panel** (a stage, a trail, a hike, a centre, a place) opens as a **peek**, its summary card, so the map shows
   what was picked; its head is dragged or tapped up to half and full height, and down again
   ([panel.md](panel.md)). It leaves the dock be.
-- **A webcam's or a place's** takes the full width: the dock and the compass hide behind
+- **A webcam's** takes the full width: the dock and the compass hide behind
   it; the mode bar takes the bottom and lifts the sheet above itself.
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
   close ([search.md](search.md)). The compass steps aside, so nothing floats over them
