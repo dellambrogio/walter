@@ -1,0 +1,101 @@
+/* Photo carousel in the route panel: one photo at a time, ‹ › and a count over it, its credit under it */
+.carousel { margin: 2px 0 0; }
+.carousel-frame { position: relative; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: var(--grid); }
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--fg-2); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.carousel-placeholder { display: grid; background: var(--grid); }
+.carousel-placeholder svg { width: 100%; height: 100%; }
+.carousel-placeholder .sun { fill: var(--border); }
+.carousel-placeholder .far { fill: color-mix(in srgb, var(--muted) 35%, var(--grid)); }
+.carousel-placeholder .near { fill: color-mix(in srgb, var(--muted) 60%, var(--grid)); }
+.carousel-placeholder .snow { fill: color-mix(in srgb, #fff 70%, var(--grid)); }
+.carousel-photo { display: block; width: 100%; height: 100%; padding: 0; border: none; border-radius: 0; background: none; cursor: zoom-in; }
+.carousel-photo:hover { background: none; }
+.carousel-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.carousel-photo:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.carousel-nav { position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px; padding: 0; border: none; border-radius: 50%; font-size: 20px; line-height: 1; color: #fff; background: rgba(0, 0, 0, 0.45); }
+.carousel-nav:hover { background: rgba(0, 0, 0, 0.65); }
+.carousel-nav.prev { left: 8px; }
+.carousel-nav.next { right: 8px; }
+.carousel-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; font-size: var(--fs-xs); color: #fff; background: rgba(0, 0, 0, 0.55); pointer-events: none; }
+.carousel-credit { margin: 4px 2px 0; font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carousel-credit a { color: inherit; }
+.stage-text { margin: 10px 0 0; font-size: var(--fs-md); line-height: 1.45; color: var(--fg-2); }
+.stage-text .muted { font-size: var(--fs-xs); white-space: nowrap; }
+.stage-text a { color: inherit; }
+
+/* An open stage's photo on the map (StagePhotos): a small camera where it was taken; a click opens it. The look is
+   on the inner span: MapLibre places the button itself with a transform */
+.photo-spot { padding: 0; border: 0; background: none; cursor: pointer; }
+.photo-spot > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #0b0b0b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s;
+}
+.photo-spot svg { width: 14px; height: 14px; display: block; }
+/* zoomed out: smaller, so they don't hide the trail */
+.photo-spot.small > span { width: 17px; height: 17px; border-width: 1px; }
+.photo-spot.small svg { width: 11px; height: 11px; }
+.photo-spot:hover > span, .photo-spot:focus-visible > span { transform: scale(1.2); }
+
+/* A street-level photo's direction (Mapillary): a wedge from where it was taken, the way the camera looked */
+.photo-cone {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: conic-gradient(from -30deg, rgba(11, 11, 11, 0.38) 0deg 60deg, transparent 60deg);
+  mask: radial-gradient(circle, transparent 7px, #000 8px);
+  pointer-events: none;
+}
+
+.photo-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #0b0b0b;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* A place picked in the search (a peak, a village): a red pin standing on it */
+.search-pin {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 4px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--accent);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.profile-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0b0b0b;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.lightbox { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0, 0, 0, 0.85); }
+.lightbox figure { margin: 0; max-width: min(92vw, 1600px); display: flex; flex-direction: column; gap: 8px; }
+.lightbox img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 6px; }
+.lightbox figcaption { display: flex; flex-direction: column; gap: 2px; color: #f0efec; font-size: var(--fs-md); }
+.lightbox figcaption .muted { color: #c3c2b7; }
+.lightbox a { color: #f0efec; }
+.lightbox button { color: #fff; border: none; background: rgba(255, 255, 255, 0.12); }
+.lightbox button:hover { background: rgba(255, 255, 255, 0.24); }
+.lightbox-nav { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; font-size: 26px; padding: 0; }
+.lightbox-nav.prev { left: 16px; }
+.lightbox-nav.next { right: 16px; }
+.lightbox-close { position: absolute; top: 12px; right: 12px; font-size: 24px; width: 40px; height: 40px; border-radius: 50%; padding: 0; }

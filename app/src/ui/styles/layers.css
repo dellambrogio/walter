@@ -1,0 +1,65 @@
+/* The map's legend (ui/map/MapLegend.tsx), its scale and the colours and symbols of the layers on (routes, My Hikes, lifts, points, weather, trails, snow, avalanches, fog, wind): a drawer the whole height of the screen, sliding in
+   from the right edge over what's there; closed, only its handle ("Legend") shows, on the edge halfway down */
+.map-legend { --legend-w: min(300px, 85vw); position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: var(--legend-w); transform: translateX(100%); transition: transform 0.25s ease; }
+.map-legend.open { transform: none; }
+body:has(.panel) .map-legend:not(.over) { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open, unless opened from the dock (More layers) */
+@media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-legend { display: none; } } /* a phone: a dialog (Settings, About, Data…) takes the width, the tabs would stick out beside it */
+/* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
+   on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
+.drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.legend-tab.current { color: var(--accent); }
+.legend-tab { box-sizing: border-box; width: 28px; padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
+.legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
+.legend-key { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; margin: 0; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
+.map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }
+.map-legend.over :is(.legend-key, .legend-tab) { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the panel behind doesn't show through */
+@media (prefers-reduced-motion: reduce) { .map-legend, .legend-key { transition: none; } }
+/* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
+.layers-search { flex: none; padding: 6px calc(16px + var(--safe-r)) 0 16px; } /* put, under the header */
+.layers-none { margin: 0; color: var(--fg-2); }
+.layer-section ~ .layers-none { display: none; } /* something was found */
+.layer-section { margin: 0 0 16px; }
+.animation-kinds { min-width: 0; margin: 0; padding: 0; border: none; } /* Animation's kinds, under Animate map */
+.layer-section h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
+.layer-count { font-weight: 600; color: var(--accent); }
+.layer-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 4px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.layer-row:hover { background: var(--hover); }
+.layer-row-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
+.layer-row-icon .dock-icon, .layer-row-icon .tile { width: 26px; height: 26px; border-radius: 6px; }
+.layer-row-icon.line { border-radius: 6px; background: #f4f3ef; }
+.layer-row-icon.line svg { width: 24px; height: 24px; }
+.layer-row[aria-checked='false'] .layer-row-icon { filter: grayscale(1); opacity: 0.55; }
+.layer-row-name { flex: 1; min-width: 0; }
+.layer-row-note { display: block; font-size: var(--fs-sm); color: var(--fg-2); } /* why it's greyed out */
+.layer-row:disabled { cursor: default; color: var(--fg-2); }
+.layer-row:disabled:hover { background: none; }
+.layer-row:disabled .layer-row-icon { filter: grayscale(1); opacity: 0.4; }
+.layer-row:disabled .layer-switch { filter: grayscale(1); opacity: 0.4; }
+.layer-switch { flex: none; position: relative; width: 32px; height: 18px; border-radius: 9px; background: var(--border); transition: background 0.15s; }
+.layer-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.layer-row[aria-checked='true'] .layer-switch { background: var(--accent); }
+.layer-row[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
+.layer-bases { display: contents; } /* the base maps' radio group: rows like the others */
+@media (prefers-reduced-motion: reduce) { .layer-switch, .layer-switch::after { transition: none; } }
+/* The header stays put, what's under it scrolls */
+.drawer-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; }
+.legend-head { flex: none; padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) 4px 16px; display: flex; align-items: center; justify-content: space-between; }
+.legend-title { font-size: var(--fs-lg, 17px); font-weight: 700; }
+.legend-head .close { width: 32px; height: 32px; padding: 0; font-size: 22px; line-height: 1; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.legend-head .close:hover { color: var(--fg); background: var(--hover); }
+.legend-day { margin: 2px 0 14px; color: var(--muted); }
+.legend-section { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.legend-section dt { font-weight: 600; }
+.legend-section dd { display: flex; align-items: center; gap: 8px; margin: 0; }
+.legend-message, .legend-when { color: var(--muted); }
+.legend-sources { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; font-size: var(--fs-sm); color: var(--muted); border-top: 1px solid var(--border); }
+.legend-sources p { margin: 0; }
+.legend-scale .maplibregl-ctrl-scale { margin: 0; font-size: var(--fs-sm); color: var(--fg); background: none; border-color: var(--fg-2); }
+.legend-line { flex: none; width: 16px; height: 4px; margin: 6px 0; border-radius: 2px; }
+.legend-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+.legend-icon.dot { box-sizing: border-box; width: 20px; height: 20px; margin: 1px; border: 1.5px solid #fff; border-radius: 50%; }
+.legend-line.cased { box-shadow: 0 0 0 1.5px #fff; }
+.legend-image { display: block; max-width: 100%; height: auto; padding: 6px; background: #fff; border-radius: 6px; } /* geo.admin.ch's legends: dark text on transparent */
+.legend-cutout { width: 18px; height: 12px; margin: 2px 0; border-radius: 0; background-color: #fff; background-repeat: no-repeat; box-shadow: none; }
+.legend-station { flex: none; box-sizing: border-box; width: 8px; height: 8px; margin: 0 4px; background: #fff; border: 1.5px solid #0b0b0b; border-radius: 50%; }
+.legend-swatch { flex: none; width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }

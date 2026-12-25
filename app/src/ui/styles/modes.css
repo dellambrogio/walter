@@ -1,0 +1,76 @@
+/* The mode bar (ui/modes/ModeBar.tsx): in Edit and Preview, just above the layer dock (placed by script), the
+   mode's name, its controls and its exit; on a phone with a panel open (the dock stepped aside) at the bottom,
+   the bottom sheet lifted above it */
+.mode-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
+  box-sizing: border-box;
+  padding: 4px 4px 4px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-md);
+}
+.mode-name { flex: none; font-weight: 700; color: var(--my-hikes); }
+.mode-controls { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.mode-exit { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: none; font-size: 22px; line-height: 1; color: var(--fg-2); }
+.mode-exit:hover { background: var(--hover); }
+/* always one line */
+.mode-bar { white-space: nowrap; }
+@media (max-width: 720px) {
+  .mode-bar { max-width: none; transform: none; }
+  .mode-bar.mode-preview { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; margin: 0; }
+  body:has(.mode-bar) .panel { bottom: calc(var(--mode-bar-h, 52px) + var(--edge) + var(--safe-b)); border-radius: 14px; padding-bottom: 16px; }
+}
+/* An open panel's mini dock in Navigation (a stage's favourite, share, clone, preview; a webcam's or a place's links):
+   below its panel (placed by script), on a phone under its sheet; no name, no ×.
+   Edit's bar (ui/modes/EditBar.tsx) the same */
+.mode-navigation, .mode-edit { padding: 4px; }
+:is(.mode-navigation, .mode-edit) .mode-controls { justify-content: center; position: relative; }
+@media (max-width: 720px) {
+  body:has(.dock-popover) .mode-bar.mode-navigation { display: none; } /* a dock popover open (the calendar, the app menu): it opens where the mini dock is */
+  .dock-popover { background: var(--surface); } /* solid: nothing behind it shows through */
+}
+.mode-controls > .copy-err { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); font-size: var(--fs-sm); white-space: nowrap; } /* above the bar */
+@media (min-width: 721px) { .mode-navigation .mode-controls > .copy-err { bottom: auto; top: calc(100% + 10px); } } /* below it: its panel is above */
+/* as wide as its panel, its buttons sharing the width, each with its text below its icon, so they always fit */
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a) { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 2px; border: none; border-radius: 8px; color: var(--fg); text-decoration: none; background: none; cursor: pointer; }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):hover:not(:disabled) { background: var(--hover); }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):disabled { opacity: 0.4; cursor: default; }
+.mode-bar.mode-edit .mode-controls button { flex-basis: 0; }
+.mode-bar.mode-edit .mode-controls button.primary, .mode-bar.mode-edit .mode-controls button.primary:hover:not(:disabled) { margin-left: 2px; color: #fff; background: var(--my-hikes); }
+.mode-bar .bar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); line-height: 1.2; }
+.mode-bar.mode-navigation .mode-controls button.danger { color: var(--err); }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls svg { flex: none; }
+@media (min-width: 721px) { body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: hidden; } } /* the view covers the hike's panel, whose mini dock is now under the view */
+@media (max-width: 720px) { .mode-bar:is(.mode-navigation, .mode-edit) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; } body:has(.mode-navigation) .panel:not(.sheet) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); } } /* as wide as the sheet, a webcam's too */
+/* Preview's bar (ui/modes/preview/PreviewBar.tsx): play, speed, the clock, and the day's scrubber, its parts in
+   colour (rides grey, walks pale, the hike in My Hikes' colour, lunch yellow); on a phone the scrubber on its own row */
+.mode-preview { width: min(760px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); }
+.mode-preview .mode-controls { gap: 6px; }
+.preview-play { flex: none; border-radius: 50%; color: #fff; background: var(--my-hikes); border: none; }
+.preview-speed { flex: none; min-width: 38px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: none; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.preview-clock { flex: none; width: 15em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.preview-what { color: var(--muted); }
+.preview-scrubber { flex: 1 1 auto; min-width: 120px; height: 22px; margin: 0; background: transparent; accent-color: var(--fg); appearance: none; -webkit-appearance: none; }
+.preview-scrubber::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--preview-parts, var(--border)); }
+.preview-scrubber::-moz-range-track { height: 6px; border-radius: 3px; background: var(--preview-parts, var(--border)); }
+.preview-scrubber::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 2px solid var(--panel); border-radius: 50%; background: var(--fg); box-shadow: var(--shadow); }
+.preview-scrubber::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid var(--panel); border-radius: 50%; background: var(--fg); }
+@media (max-width: 720px) {
+  .mode-preview { width: auto; }
+  .mode-preview .mode-controls { flex-wrap: wrap; row-gap: 2px; }
+  .preview-clock { flex: 1 1 auto; width: auto; min-width: 0; }
+  .preview-scrubber { flex-basis: 100%; order: 9; }
+}
+@media (max-width: 720px) {
+  body:has(.mode-preview) .panel { display: none; } /* the map for the preview; the panel's back on leaving it */
+  body:has(.mode-preview) .panel ~ .layer-dock { display: flex; } /* the panel stepped aside: the dock is back */
+}

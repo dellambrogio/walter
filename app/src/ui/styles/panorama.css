@@ -1,0 +1,40 @@
+/* Panorama (ui/panorama/): the view from a point in a panel, a second map of its own; on the main map, the point and the way it faces */
+.panel.panorama-panel { z-index: 4; width: 560px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
+.panorama-view { position: relative; height: 320px; margin: 10px -6px 6px; border-radius: 10px; overflow: hidden; background: #b9bfa6; outline: none; }
+.panorama-view:focus-visible { box-shadow: 0 0 0 2px var(--my-hikes); }
+.panorama-map { position: absolute; inset: 0; }
+.panorama-note { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 4px 8px; border-radius: 6px; background: var(--panel); }
+.panorama-marker { position: relative; width: 120px; height: 120px; pointer-events: none; }
+.panorama-wedge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panorama-wedge path { fill: color-mix(in srgb, var(--my-hikes) 30%, transparent); stroke: var(--my-hikes); stroke-width: 1.5; }
+.panorama-marker .lookat-marker { position: absolute; left: 46px; top: 46px; pointer-events: auto; touch-action: none; cursor: grab; }
+.panorama-marker.dragging .lookat-marker { cursor: grabbing; }
+@media (max-width: 720px) {
+  .panel.panorama-panel { width: auto; max-width: none; max-height: 62vh; }
+  body:has(.mode-navigation) .panel.panorama-panel { bottom: var(--sheet-b); } /* above its mini dock, not over it */
+  .panorama-view { height: 38vh; }
+}
+/* The panorama's controls: frosted glass on the view, the base maps as thumbnails under it */
+.panorama-glass { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; color: #fff; background: rgba(20, 24, 30, 0.38); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18); font: 600 var(--fs-sm) / 1 system-ui, sans-serif; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+.panorama-glass:hover { background: rgba(20, 24, 30, 0.55); }
+.panorama-glass:active { transform: scale(0.94); }
+.panorama-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.panorama-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
+.panorama-turn .panorama-glass, .panorama-larger { width: 34px; }
+.panorama-larger { position: absolute; right: 10px; top: 10px; z-index: 2; }
+.place-look { padding-top: 12px; } /* a viewpoint's panorama or photos, picked in the mini dock */
+.mode-bar.mode-navigation .mode-controls button[aria-pressed='true']:not(.star) { background: color-mix(in srgb, var(--fg) 12%, transparent); font-weight: 600; } /* the one shown */
+.look-switch button:disabled { opacity: 0.5; cursor: default; background: none; }
+.place-look .panorama-view { height: 240px; margin: 0 -6px; }
+/* A viewpoint full screen (ViewpointCarousel.tsx), in the webcams' carousel: the turn buttons at the sides, the switch above its pad */
+.viewpoint-carousel .look-switch { position: absolute; bottom: calc(24px + 146px + 10px + var(--safe-b)); left: 50%; box-sizing: border-box; width: 220px; border: none; background: rgba(0, 0, 0, 0.6); transform: translateX(-50%); }
+.viewpoint-carousel .look-switch button { background: none; }
+.viewpoint-carousel .look-switch button[aria-checked='true'], .viewpoint-carousel .look-switch button[aria-checked='true']:hover { color: #111; background: rgba(255, 255, 255, 0.85); }
+.viewpoint-carousel .webcam-carousel-title a { color: inherit; }
+.viewpoint-photo { overflow: hidden; touch-action: none; }
+.viewpoint-carousel .panorama-view { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0; border-radius: 0; }
+.viewpoint-carousel .panorama-turn { z-index: auto; top: 50%; bottom: auto; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
+.viewpoint-carousel .panorama-turn .panorama-glass { width: 44px; height: 44px; pointer-events: auto; }
+.viewpoint-carousel .webcam-carousel-minimap .here { fill: #7b52c7; } /* the viewpoints' (layers/places.ts) */
+.viewpoint-carousel .webcam-carousel-minimap .over { stroke: #7b52c7; }
+/* the chosen base map (the Layers switch has its own look, below) */

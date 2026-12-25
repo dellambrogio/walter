@@ -1,0 +1,190 @@
+/* Title + level toggles */
+/* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
+.sidebar {
+  position: absolute;
+  top: calc(var(--edge) + var(--safe-t));
+  left: calc(var(--edge) + var(--safe-l));
+  bottom: calc(var(--edge) + 63px + var(--safe-b)); /* stops above the dock (55 px, and the gap), which it reaches in a narrow window; to the bottom in a wide one, below */
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none; /* the map stays usable between and below the cards */
+}
+.sidebar > * { pointer-events: auto; }
+/* The search drawer: filters above results in the left column, sliding in from the left when the dock's search button opens it */
+:root { --drawer-move: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sidebar > .sidebar-cards {
+  flex: 0 1 auto; /* as tall as its results, up to the bottom of the map */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transform: translateX(calc(-100% - 24px));
+  transition: transform var(--drawer-move);
+}
+.sidebar-cards.shown { transform: none; }
+.sidebar-cards:not(.shown) { pointer-events: none; }
+.sidebar-cards .card { border-radius: 0; background: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
+.sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
+.sidebar-cards .results-head { padding: 12px 16px 8px; }
+.sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
+.sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
+.sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
+.search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
+/* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
+.app-menu { position: relative; flex: none; display: flex; }
+.app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
+.app-menu-button svg { color: var(--fg-2); }
+.app-menu-button:hover, .app-menu-button[aria-expanded='true'] { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+/* The lens at the bar's right end: shows and hides the results */
+.results-toggle { flex: none; display: grid; place-items: center; width: calc(var(--bar-h) + 4px); padding: 0 4px 0 0; color: var(--fg-2); background: none; border: none; border-radius: 0 999px 999px 0; cursor: pointer; }
+.results-toggle:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.results-toggle[aria-expanded='true'] { color: var(--fg); }
+.app-menu-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.app-menu-pop button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.app-menu-pop svg { flex: none; color: var(--fg-2); }
+.app-menu-pop button:hover { background: var(--hover); }
+/* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
+.filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 12px - 2 * var(--edge) - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filter-chip-wrap { position: relative; }
+.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h); padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
+.filter-chip[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.filter-clear:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.filter-chip:disabled { opacity: 0.55; cursor: default; }
+.filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: var(--accent); border-color: var(--accent); }
+.filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
+.filter-chip-caret { font-size: 9px; color: var(--muted); }
+.filter-chip-icon { flex: none; margin-left: -2px; }
+.filter-clear { height: var(--bar-h); padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
+/* The filters set, while the results (and the chips) are closed: "Filters · 3", a click opens them, × clears */
+.filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--accent); box-shadow: var(--shadow); }
+.filters-pill button { font: inherit; font-size: var(--fs-md); font-weight: 600; color: #fff; background: none; border: none; cursor: pointer; }
+.filters-pill-open { padding: 0 6px 0 14px; white-space: nowrap; border-radius: 999px 0 0 999px; }
+.filters-pill-clear { padding: 0 12px 0 6px; font-size: 16px; border-radius: 0 999px 999px 0; }
+.filters-pill button:hover { background: color-mix(in srgb, #000 15%, transparent); }
+.filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+/* Phone, landscape phone and narrow window (too little room for the chips beside the search box): one row of
+   chips under the search box that scrolls sideways (no scrollbar, room for the shadows); the popovers are fixed
+   under it, as wide as the search column, since the scrolling row would clip them */
+@media (max-width: 1100px), (max-height: 500px) {
+  .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-popover { position: fixed; top: calc(var(--edge) + 16px + 2 * var(--bar-h) + var(--safe-t)); /* below the search box and the chips */ left: calc(var(--edge) + var(--safe-l)); width: min(380px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
+}
+/* Narrow window, but no phone: room beside the search column, so the chips wrap over it instead of scrolling
+   (clear of the route panel on the right); each popover opens under its own chip again */
+@media (min-width: 721px) and (max-width: 1100px) and (min-height: 501px) {
+  .filter-row { width: calc(100vw - 380px - 12px - 2 * var(--edge)); flex-wrap: wrap; overflow: visible; }
+  .filter-popover { position: absolute; top: calc(100% + 6px); left: 0; width: 260px; }
+}
+.search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
+.search-bar .search:focus { outline: none; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+/* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
+.filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
+.field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.field-value.any { font-weight: 400; color: var(--muted); }
+.field-clear { width: 16px; height: 16px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.field-clear:hover { color: var(--fg); background: var(--hover); }
+.filter-popover fieldset.active legend { color: var(--fg); }
+.filter-popover .range.active .range-track::after { background: var(--accent); }
+.filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
+@media (max-width: 720px) {
+  .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
+  .sidebar:has(> .loading) { right: calc(var(--edge) + 8px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
+  .sidebar .loading-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
+}
+
+.search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.filter-popover legend { padding: 0; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
+.filter-popover legend .muted { font-weight: 400; margin-left: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: var(--fs-sm); color: var(--muted); }
+.chip[aria-pressed='true'] { color: var(--fg); border-color: var(--fg-2); background: var(--hover); }
+.reset { font-size: var(--fs-sm); padding: 4px 8px; }
+.reset:disabled { opacity: 0.4; cursor: default; }
+
+/* Dual-thumb range: two native inputs stacked; only the thumbs take pointer events */
+.range-track { position: relative; height: 22px; }
+.range-track::before,
+.range-track::after { content: ''; position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.range-track::before { left: 0; right: 0; background: var(--grid); }
+.range-track::after { left: var(--lo); right: calc(100% - var(--hi)); background: var(--fg-2); }
+.range-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  pointer-events: none;
+  z-index: 1;
+}
+.range-track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--fg-2);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.range-track input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--fg-2);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.range-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.results { display: flex; flex-direction: column; min-height: 0; }
+.results-head { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: var(--fs-sm); color: var(--fg-2); }
+/* one line: the sort and the grouping shrink (their text cut short), the count keeps its room */
+.results-head .sort { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 9em; } /* the sort and the grouping as wide as each other */
+.results-head .sort svg { flex: none; }
+.results-head .sort select { flex: 1 1 0; min-width: 0; width: 100%; text-overflow: ellipsis; }
+.results-head > p { flex: none; white-space: nowrap; }
+.results-head select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.results .empty { padding: 0 14px; }
+.results ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; }
+.results li button {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+/* Group by canton: a heading over each canton's hikes, staying at the top while they scroll by */
+.results .result-group ol { overflow: visible; padding: 0 0 4px; }
+.results .result-group h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 8px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-2); background: var(--surface); }
+.results .result-group h3 .muted { font-weight: 400; font-variant-numeric: tabular-nums; }
+.results li button.selected { background: var(--hover); box-shadow: inset 2px 0 0 var(--fg); }
+.results .swatch { flex: none; transform: translateY(1px); }
+.result-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-md); }
+.result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-text .muted { font-size: var(--fs-sm); }
+/* Places named like the search (PlaceResults), above the hikes or trails */
+/* it shrinks and scrolls like the hikes below it: many places (Brienz) and no hikes in the map area overflowed the
+   phone's results sheet onto the dock. Its heading stays put, like the hikes': only the list under it scrolls */
+.place-results { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
+.place-results-head { flex: none; }
+.results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+/* the hikes' (or trails') own heading under the places, like theirs; the sort row right under it */
+.results-kind { flex: none; padding-top: 10px; }
+.sidebar-cards .results-kind + .results-head { padding-top: 4px; }
+.place-pin { flex: none; color: var(--accent); transform: translateY(2px); }

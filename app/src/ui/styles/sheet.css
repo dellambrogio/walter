@@ -1,0 +1,110 @@
+/* Phone: a detail panel (a stage, a trail, a hike, a centre) and the search results are a bottom sheet
+   (ui/shared/Sheet.tsx) above the dock, or above the mode bar (Edit, Preview, the mini dock). A detail panel opens as
+   its peek, the summary card in its head; dragged or tapped, half the screen, then the full height (--sheet-max: from
+   just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
+   (--float-b), the compass too. */
+.sheet-head { display: none; }
+/* Desktop: a stage's, a hike's or a place's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
+   opens it whole again); the head has the × in place of the toolbar's */
+@media (min-width: 721px) {
+  .panel.desk-sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
+  .panel.desk-sheet .panel-bar.compact { display: none; }
+  .panel.desk-sheet .sheet-head { position: sticky; top: -16px; z-index: 3; display: block; margin: -16px -18px 6px; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
+  .panel.desk-sheet .sheet-head { padding-bottom: 10px; } /* the content below the × */
+  .panel.desk-sheet.sheet-peek .sheet-head { margin-bottom: 0; padding-bottom: 12px; }
+  .desk-sheet .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 20px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 12px 12px 0 0; background: none; cursor: pointer; }
+  .desk-sheet .sheet-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
+  .desk-sheet .sheet-grip:hover span { background: color-mix(in srgb, var(--fg) 45%, transparent); }
+  .desk-sheet .sheet-summary { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; text-align: left; color: var(--fg); border: none; background: none; cursor: pointer; }
+  .desk-sheet .sheet-title, .desk-sheet .sheet-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .desk-sheet .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
+  .desk-sheet .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+  .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
+  .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
+  .panel.desk-sheet .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 32px; height: 32px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
+}
+@media (max-width: 720px) {
+  :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); }
+  :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
+  :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
+  :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
+  body:has(.sidebar-cards.sheet.shown) .compass { display: none; } /* it'd stand over the results */
+  .panel.sheet {
+    top: auto;
+    left: calc(var(--edge) + var(--safe-l));
+    right: calc(var(--edge) + var(--safe-r));
+    bottom: var(--sheet-b);
+    z-index: 5;
+    width: auto;
+    height: calc(var(--sheet-max) * 0.5);
+    max-height: var(--sheet-max);
+    padding-bottom: 16px;
+    border-radius: 14px;
+    background: var(--surface); /* opaque: it lies over the map and its buttons */
+    overscroll-behavior: contain;
+    transition: height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  body:has(.mode-bar) .panel.sheet { bottom: var(--sheet-b); border-radius: 14px; padding-bottom: 16px; }
+  .panel.sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
+  .panel.sheet.sheet-full { height: var(--sheet-max); }
+  .sheet.sheet-dragging { transition: none; }
+  :root:has(.panel.sheet-full) .compass { visibility: hidden; } /* no room above it */
+  /* a stage or one of My Hikes open, or any mini dock: no compass over its sheet or the mini dock's row */
+  :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .compass { display: none; }
+  body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
+  /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
+  .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }
+  .panel.sheet .panel-bar { position: static; margin: 0 -18px 8px; border-radius: 0; }
+  .sheet-head { position: sticky; top: -16px; z-index: 3; display: block; margin: -16px -18px 6px; padding: 0 48px 0 16px; border-radius: 14px 14px 0 0; background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 36px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 14px 14px 0 0; background: none; cursor: grab; }
+  .sheet-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
+  .sheet-grip:hover, .sheet-grip:active, .sheet-summary:hover, .sheet-summary:active { background: none; } /* a tap leaves :hover on a touch screen */
+  .sheet-peek .sheet-head { padding-bottom: 12px; }
+  .sheet-peek .sheet-grip { height: 16px; }
+  .sheet-summary { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; text-align: left; color: var(--fg); border: none; background: none; cursor: pointer; }
+  .sheet-title, .sheet-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
+  .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+  .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
+  .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
+  .panel .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 40px; height: 40px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
+  .sheet-peek .sheet-head .close.sheet-close { top: 10px; }
+  /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room
+     between the filter chips and the keyboard (--kb, ui/shared/phone.ts) */
+  .sidebar > .sidebar-cards.sheet {
+    position: fixed;
+    left: calc(var(--edge) + var(--safe-l));
+    right: calc(var(--edge) + var(--safe-r));
+    bottom: max(var(--sheet-b), calc(var(--kb, 0px) + 8px));
+    z-index: 5;
+    height: calc(var(--sheet-max) * 0.5);
+    max-height: var(--sheet-max);
+    border-radius: 14px;
+    background: var(--surface);
+    transform: translateY(calc(100% + var(--sheet-b)));
+    transition: transform var(--drawer-move), height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sidebar > .sidebar-cards.sheet.shown { transform: none; }
+  .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
+  .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }
+  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 32px - var(--edge) - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the chips */
+  .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
+  .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
+  .sidebar-cards .results { flex: 1 1 auto; }
+  .sidebar-cards .results-head { padding-top: 0; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
+/* A row that scrolls sideways fades out at an edge with more beyond it (ui/shared/useScrollFade.ts): the filter
+   chips, a phone's weather days; not while a chip's popover is open (it's inside the row: the mask would cut it) */
+.fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.fade-l { mask-image: linear-gradient(to right, transparent, #000 36px); }
+.fade-l.fade-r { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.filter-row:has(.filter-popover) { mask-image: none; }
+/* Phone: the weather's days scroll sideways, 5 in view, a bit bigger */
+@media (max-width: 720px) {
+  .weather-days { grid-auto-columns: calc((100% - 8px) / 5); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; font-size: var(--fs-sm); }
+  .weather-days::-webkit-scrollbar { display: none; }
+  .weather-days li { scroll-snap-align: start; }
+  .weather-days .weather-icon { font-size: 24px; }
+  .weather-days .weather-temp { font-size: var(--fs-md); }
+}

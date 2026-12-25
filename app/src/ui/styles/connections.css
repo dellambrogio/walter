@@ -1,0 +1,55 @@
+/* Public transport in the stage panel */
+.travel details { border-top: 1px solid var(--border); padding: 6px 0; }
+.travel summary { cursor: pointer; font-size: var(--fs-md); }
+.travel .trip { margin: 6px 0 0 4px; }
+.travel .trip-head { margin: 0 0 2px; font-size: var(--fs-md); }
+.travel ol { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
+.travel li { display: flex; gap: 8px; padding: 1px 0; }
+.travel li.walk { color: var(--muted); }
+.travel .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.travel .trip-empty { margin: 6px 0 0 4px; font-size: var(--fs-sm); }
+.travel .trip-lift { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--fg-2); }
+.cal { position: relative; margin: 12px 0 6px; }
+.cal-hour { position: absolute; left: 0; right: 0; }
+.cal-hour span { position: absolute; top: -7px; left: 0; width: 36px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
+.cal-block { position: absolute; left: 42px; right: 2px; box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: var(--fs-xs); line-height: 1.25; }
+.cal-block strong, .cal-block > span, .cal-label > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-block.trip { background: color-mix(in srgb, var(--blue) 22%, var(--panel)); border-left: 3px solid var(--blue); color: var(--fg); }
+.cal-label { position: relative; display: block; padding: 3px 6px; }
+.cal-block.hike { padding: 3px 6px; background: color-mix(in srgb, var(--my-hikes) 22%, var(--panel)); border-left: 3px solid var(--my-hikes); color: var(--fg); }
+.cal-block.hike > span { white-space: normal; color: var(--fg-2); }
+.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 4px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; color: var(--fg); background: color-mix(in srgb, var(--amber) 30%, var(--panel)); border: 1px solid var(--amber); } /* lunch: its own colour, amber, tinted like the trips and the hike */
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-grid { display: grid; grid-template-columns: auto; justify-content: end; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
+.plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.cal-sun { position: absolute; left: 42px; right: 2px; z-index: 1; border-top: 1px dashed var(--amber); pointer-events: none; }
+.cal-sun span { position: absolute; right: 0; top: -8px; padding: 0 4px; font-size: var(--fs-xs); line-height: 1.3; color: var(--fg-2); background: var(--panel); border-radius: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; /* the line lets the blocks under it be hovered; its label shows its tip */ }
+.cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
+.plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
+.trip-choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
+.trip-choices button { flex: 1 0 auto; /* fill the row; scroll when they don't fit */ display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.trip-choices button strong { font-size: var(--fs-md); color: var(--fg); }
+.trip-choices button small { font-size: var(--fs-xs); color: var(--muted); }
+.trip-choices button:hover { border-color: var(--fg-2); }
+.trip-choices button.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.trip-legs { margin-top: 4px; font-size: var(--fs-sm); }
+.trip-legs > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--fg-2); }
+.connections h3 { display: flex; align-items: center; gap: 6px; }
+.connections .direction { margin-top: 8px; }
+.connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.connections .direction .trip-head a { flex: none; }
+.sbb-link { align-self: flex-start; }
+.sbb-link svg { display: block; border-radius: 2px; }
+.connections .direction .trip-head p { margin: 0; }
+.weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: var(--fs-xs); text-align: center; }
+.weather-days li { display: flex; border-radius: 6px; }
+.weather-days .weather-pick { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font: inherit; color: inherit; background: none; border: none; border-radius: 6px; cursor: pointer; }
+.weather-days .weather-pick:disabled { cursor: default; opacity: 1; }
+.weather-days li:not(.selected) .weather-pick:hover:not(:disabled) { background: var(--hover); }
+.weather-days li.selected { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.weather-days .weather-day { color: var(--fg-2); white-space: nowrap; }
+.weather-days .weather-icon { font-size: 20px; line-height: 1.2; }
+.weather-days .weather-temp { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
+.weather-days .weather-temp small { margin-left: 3px; font-weight: 400; color: var(--muted); }
+.weather-days .weather-rain { color: var(--blue); white-space: nowrap; }
+.weather-conditions { margin-top: 6px; }

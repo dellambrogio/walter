@@ -2,7 +2,7 @@
 
 A link opens Walter as it was seen: the same hike, map and layers. The code is `app/src/ui/shared/deeplink.ts` (the
 map, the layers, a shared hike, the history), `search/filters.ts` and `search/trailFilters.ts` (the filters), and the
-URL kept up to date in `App.tsx`.
+URL kept up to date in `app/src/ui/app/useLinkHistory.ts`.
 
 ## What a link keeps
 

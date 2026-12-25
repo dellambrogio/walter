@@ -1,0 +1,71 @@
+/* Activities dialog: the list of activities, and the editor of your own */
+.dialog.activities { width: min(520px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
+.dialog.activities header { gap: 6px; }
+.dialog.activities header h2 { flex: 1; }
+.dialog .back { width: 36px; height: 36px; margin: -6px 0 -6px -8px; padding: 0; border: none; border-radius: 50%; font-size: 24px; line-height: 1; }
+.activities-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.activities-name .activity-dot { flex: none; width: 24px; height: 24px; }
+.activities-name .activity-dot svg { width: 14px; height: 14px; }
+.activities-name-field { flex: 1; }
+.activities-activity-head { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+.activities-activity-head > .activities-icon { margin-bottom: 1px; }
+.icon-gallery { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--hover); }
+.icon-gallery-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-swatch { width: 22px; height: 22px; padding: 0; border: 2px solid transparent; border-radius: 50%; }
+.icon-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--fg); border-color: var(--panel); }
+.icon-gallery-search { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); }
+.icon-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; max-height: 196px; overflow-y: auto; }
+.icon-gallery-grid .activities-icon { width: 32px; height: 32px; }
+.activities-name-field input, .activities-folder-name input { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
+input[aria-invalid='true'] { border-color: var(--err); }
+.activities-error { font-size: var(--fs-sm); color: var(--err); }
+.activities-folder { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.activities-folder.over { outline: 2px dashed #8a5cc2; outline-offset: 1px; }
+.activities-folder-head { display: flex; align-items: center; gap: 6px; cursor: grab; }
+.activities-folder-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-md); }
+.activities-grip { color: var(--muted); cursor: grab; user-select: none; }
+.activities-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; }
+.activities-icon .dock-icon, .activities-icon svg { width: 26px; height: 26px; }
+.activities-icon[role='radio'][aria-checked='true'] { outline: 2px solid var(--fg); border-radius: 8px; }
+.activities-buttons { display: flex; align-items: center; gap: 4px; flex: none; }
+.activities-buttons button { min-width: 28px; padding: 2px 6px; }
+.activities-buttons select { max-width: 110px; font: inherit; font-size: var(--fs-sm); }
+.activities-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; }
+.activities-items li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px; font-size: var(--fs-md); cursor: grab; }
+.activities-items li:hover { background: var(--hover); }
+.activities-items.over, .activities-items li.over, .settings-hint.over, .activities-empty.over { background: rgba(138, 92, 194, 0.14); }
+.activities-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activities-items .activities-icon, .activities-items .activities-icon svg, .activities-items .activities-icon .dock-icon { width: 22px; height: 22px; }
+.activities-empty { padding: 4px; border-radius: 6px; }
+.activities-switch { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); }
+.activities-add { align-self: flex-start; }
+/* Phones: an item's name on its own line, its buttons below on the right, so neither is squeezed */
+@media (max-width: 480px) {
+  .activities-items li { flex-wrap: wrap; row-gap: 2px; padding: 4px; }
+  .activities-item { flex-basis: calc(100% - 24px); }
+  .activities-items .activities-buttons { margin-left: auto; }
+  .activities-buttons select { max-width: 140px; }
+}
+@media (pointer: coarse) {
+  .activities-buttons button { min-width: 36px; min-height: 36px; }
+  .activities-buttons select { min-height: 36px; }
+  .activities-grip { display: none; }
+}
+.danger { color: var(--err); }
+.station-hint { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 6px; background: var(--hover); }
+.station-hint h3 { margin: 0 0 4px; }
+.station-hint p { margin: 0 0 10px; font-size: var(--fs-md); }
+.station-hint button { font: inherit; font-size: var(--fs-md); font-weight: 600; padding: 6px 12px; border: none; border-radius: 6px; background: var(--blue); color: #fff; cursor: pointer; }
+.station-hint button:hover { filter: brightness(1.15); }
+/* Phone: results-list controls big enough to tap */
+@media (max-width: 720px) {
+  .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: var(--fs-md); }
+}
+/* Touch: iOS Safari zooms the page into any text field or select under 16px when it gets focus */
+@media (hover: none) and (pointer: coarse) {
+  :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range']) { font-size: 16px !important; } /* any field, whatever its own size */
+}
+/* Touch: station suggestions tall enough to tap */
+@media (pointer: coarse) { .settings-stations button { padding: 11px 10px; font-size: 15px; } }
+.webcam-strip { display: block; margin-top: 6px; border-radius: 4px; background: var(--grid); max-width: calc(100vw - 48px); height: auto; }
+.webcam-shot { display: block; margin-top: 6px; border-radius: 4px; background: var(--grid); max-width: calc(100vw - 48px); height: auto; max-height: 220px; object-fit: contain; }

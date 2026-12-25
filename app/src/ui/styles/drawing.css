@@ -1,0 +1,71 @@
+/* Drawing one of My Hikes: waypoints on the map, the My Hikes panel in the stage panel's place */
+:root { --my-hikes: #a8329b; } /* MY_HIKES_COLOR */
+.drawing .maplibregl-canvas { cursor: var(--add-cursor) !important; } /* a click anywhere adds a waypoint */
+.waypoint {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--my-hikes);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  z-index: 1; /* above the stop pins, which come and go after them */
+}
+/* The start: a ▶ on green; the end: a chequered flag. Bigger than the points between, ringed in white */
+.waypoint.start, .waypoint.end { width: 24px; height: 24px; border: 2.5px solid #fff; box-shadow: 0 0 0 2px var(--my-hikes), 0 1px 4px rgba(0, 0, 0, 0.5); }
+.waypoint.start { display: grid; place-items: center; background: #2e9b4f; }
+.waypoint.start svg { width: 14px; height: 14px; }
+.waypoint.end { background: repeating-conic-gradient(#1a1a1a 0 25%, #fff 0 50%) 50% / 8px 8px; }
+/* Halfway along a leg: drag (or click) to put a point there */
+.waypoint-handle {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid var(--my-hikes);
+  opacity: 0.8;
+}
+.waypoint-handle:hover { opacity: 1; background: #fff; }
+@media (hover: none) {
+  .waypoint-handle { width: 18px; height: 18px; } /* a finger's target */
+}
+/* A waypoint's menu: what it is, and Remove */
+.waypoint-popup .maplibregl-popup-content { padding: 6px 8px; border-radius: 8px; }
+.waypoint-menu p { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--muted); }
+.waypoint-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: #b3261e;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.waypoint-menu button:hover { background: rgba(179, 38, 30, 0.08); }
+/* One of My Hikes' panel: the stage panel's look; its name is that title, a field whose box shows under the mouse,
+   while typing or while it's empty */
+.my-hikes-name { box-sizing: border-box; width: calc(100% + 14px); margin: 2px -7px 0; padding: 2px 6px; font: inherit; font-size: var(--fs-xl); font-weight: 700; letter-spacing: 0.01em; color: var(--fg); background: transparent; border: 1px solid transparent; border-radius: 6px; text-overflow: ellipsis; }
+.my-hikes-name:is(:hover, :focus, :placeholder-shown) { border-color: var(--border); }
+.my-hikes-panel .my-hikes-note { margin: 6px 0 0; font-size: var(--fs-xs); }
+.stats.stale { opacity: 0.5; }
+.panel-bar .icon-button, .mode-controls .icon-button { width: 34px; height: 34px; border-radius: 8px; }
+.panel-bar .icon-button:not(.primary), .mode-controls .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
+.panel-bar .icon-button.danger, .mode-controls .icon-button.danger { color: var(--err); }
+.panel-bar .icon-button:not(.primary):hover:not(:disabled), .mode-controls .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
+.icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
+.my-hikes-link { width: 100%; margin-top: 8px; font-size: var(--fs-sm); }
+.actions button:disabled { opacity: 0.4; cursor: default; }
+button.primary { color: #fff; background: var(--my-hikes); border-color: var(--my-hikes); }
+button.primary:hover:not(:disabled) { filter: brightness(1.1); }
+button.danger { color: var(--err); }
+.stop-pin {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #fff;
+  border: 3px solid var(--my-hikes);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}

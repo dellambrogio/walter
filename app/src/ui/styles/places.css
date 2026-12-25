@@ -1,0 +1,56 @@
+/* The place panel (PlacePanel.tsx): like a stage's, with a sideways strip of photos */
+.place-description { margin: 10px 0 0; line-height: 1.45; }
+.place-photos { display: flex; gap: 10px; margin: 0 -18px; padding: 0 18px 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 18px; }
+.place-photos figure { flex: 0 0 auto; margin: 0; width: 240px; scroll-snap-align: start; }
+.place-photos img { display: block; width: 240px; height: 170px; object-fit: cover; border-radius: 6px; background: var(--grid); }
+.place-photos figcaption { margin-top: 4px; font-size: var(--fs-xs); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A hiking trail closure or detour (ClosurePanel) */
+.closure + .closure { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.closure-kind { margin: 0; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.closure-kind.closed { color: var(--err); }
+.closure-kind.detour { color: var(--warn); }
+
+/* The Panorama's pick (ui/panorama/, with ui/lookat/'s peaks): its bar on top, the person marker, a crosshair while picking */
+.lookat-bar {
+  position: absolute;
+  top: calc(var(--edge) + var(--safe-t));
+  right: calc(var(--edge) + var(--safe-r));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
+  box-sizing: border-box;
+  padding: 6px 6px 6px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-md);
+}
+.lookat-text { flex: 1 1 auto; min-width: 0; }
+.lookat-bar button { flex: none; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: none; cursor: pointer; }
+.lookat-bar button:hover { background: var(--hover); }
+.lookat-picking .maplibregl-canvas { cursor: crosshair !important; }
+.lookat-marker { display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border: 2.5px solid #fff; border-radius: 50%; background: var(--my-hikes); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+.lookat-marker svg { width: 18px; height: 18px; }
+@media (max-width: 640px) {
+  .lookat-bar { left: calc(var(--edge) + var(--safe-l)); }
+}
+.lookat-view .maplibregl-canvas { cursor: grab; touch-action: none; }
+.lookat-turning .maplibregl-canvas { cursor: grabbing; }
+.lookat-marker.draggable { cursor: grab; }
+/* The peaks' names in the view (PeakLabels.tsx): placed by script, each on a line down to its summit */
+.lookat-labels { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.lookat-label { position: absolute; left: 0; top: 0; box-sizing: border-box; height: 20px; padding: 0 6px; border-radius: 4px; font: 600 12px/20px system-ui, sans-serif; white-space: nowrap; color: #fff; background: rgba(20, 20, 20, 0.62); }
+.lookat-label::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--lift); background: rgba(255, 255, 255, 0.85); }
+
+/* The other viewpoints in sight, in a viewpoint's full-screen panorama (SpotMarkers.tsx): placed by script, their name on hover */
+.panorama-spots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.panorama-spots .panorama-spot { position: absolute; left: -15px; top: -15px; display: grid; place-items: center; box-sizing: border-box; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #7b52c7; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); pointer-events: auto; cursor: pointer; }
+.panorama-spots .panorama-spot[hidden] { display: none; }
+.panorama-spots .panorama-spot:hover:not(:disabled), .panorama-spots .panorama-spot:focus-visible { z-index: 1; background: #5f3aa8; }
+.panorama-spots .panorama-spot svg { width: 18px; height: 18px; fill: currentColor; } /* the map's eye (layers/places.ts) */
+.panorama-spots .panorama-spot .cut { fill: #7b52c7; }
+.panorama-spots .panorama-spot span { position: absolute; left: 50%; top: calc(100% + 6px); display: none; padding: 0 6px; border-radius: 4px; font: 600 12px/20px system-ui, sans-serif; white-space: nowrap; background: rgba(20, 20, 20, 0.8); transform: translateX(-50%); pointer-events: none; }
+.panorama-spots .panorama-spot:hover span, .panorama-spot:focus-visible span { display: block; }

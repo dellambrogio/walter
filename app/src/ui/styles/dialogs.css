@@ -1,0 +1,73 @@
+/* Settings: start station and the visitor's own data */
+/* Clear of a phone's notch, status bar and home bar: the dialog's × and its bottom stay on screen (a full-height About had its × under the status bar, no backdrop left to tap: no way out) */
+.dialog-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; box-sizing: border-box; padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l)); background: rgba(0, 0, 0, 0.25); }
+.dialog { box-sizing: border-box; width: min(420px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); max-height: calc(100dvh - 24px - var(--safe-t) - var(--safe-b)); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 12px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); } /* opaque: nothing behind shows through the text */
+.dialog header { display: flex; align-items: center; justify-content: space-between; }
+/* The title and × stay at the top while a long dialog (Settings on a phone) scrolls under them */
+.dialog > header { position: sticky; top: -16px; z-index: 1; margin: -16px -18px 0; padding: 16px 18px 4px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
+.dialog h2 { margin: 0; font-size: var(--fs-xl); }
+.dialog h3 { margin: 18px 0 4px; font-size: var(--fs-md); color: var(--fg-2); font-weight: 600; }
+.dialog p { margin: 0 0 8px; font-size: var(--fs-md); }
+/* About and Data share a look. Data's sections open and close; the providers scroll in their own box, so the section after stays near (not on a phone on its side) */
+.dialog.about { display: flex; flex-direction: column; }
+.dialog.about > * { flex: none; }
+/* Calm: under the title one text size, two colours (the text, and what's secondary), only the headings bold, the links' underlines faint */
+.dialog.about :is(h3, p, a, li, span, dt, dd) { font-size: var(--fs-md); }
+.dialog.about :is(h3, a) { color: inherit; }
+.dialog.about .muted { color: var(--fg-2); }
+.dialog.about a { font-weight: 400; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
+.dialog.about a:hover { text-decoration-color: currentColor; }
+.about-sources { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; margin: 4px 0 10px; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-md); }
+.data-section { border-top: 1px solid var(--border); }
+.dialog > header + .data-section { margin-top: 8px; }
+.data-section > summary { padding: 10px 0; cursor: pointer; }
+.data-section > summary h3 { display: inline; margin: 0; }
+.data-section[open] { padding-bottom: 8px; }
+.data-section .settings-row { margin-top: 8px; }
+.data-section .stored-data { margin-top: 4px; }
+/* How fresh each kind of data is, its date on the right */
+.about-fresh { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 8px; line-height: 1.35; }
+.about-fresh dd { margin: 0; text-align: right; color: var(--fg-2); }
+.about-sent { display: grid; gap: 6px; margin: 0; padding-left: 18px; line-height: 1.4; }
+.about-thanks { display: grid; gap: 4px; margin: 0 0 8px; padding-left: 18px; line-height: 1.4; }
+.about-sources li { padding: 6px 12px; }
+.about-sources .muted { display: block; line-height: 1.4; }
+@media (max-height: 500px) { .about-sources { max-height: none; } }
+.dialog .close { width: 40px; height: 40px; margin: -8px -10px -8px 0; border: none; border-radius: 50%; font-size: 22px; line-height: 1; padding: 0; }
+.settings-section { margin-top: 12px; padding: 4px 12px 10px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
+.dialog .settings-section h3 { margin: 8px 0 0; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--fs-xs); }
+.dialog .settings-section .search { margin: 0; }
+.dialog .settings-section .settings-stations { margin: -4px 0 0; }
+.settings-field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-md); }
+.segmented { display: flex; padding: 2px; gap: 2px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, var(--panel)); border: 1px solid var(--border); }
+.segmented button { flex: 1 1 0; min-width: 0; padding: 5px 0; border: none; border-radius: 6px; background: none; font: inherit; font-size: var(--fs-sm); color: var(--fg-2); }
+.segmented button:hover { background: var(--hover); color: var(--fg); }
+.segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark activity too */
+.segmented.weekdays button:first-child { flex-grow: 1.6; } /* None: a little wider */
+@media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
+.dialog .settings-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.settings-current { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.settings-current strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-stations { list-style: none; margin: -6px 0 10px; padding: 0; border: 1px solid var(--border); border-radius: 6px; max-height: 200px; overflow-y: auto; }
+.settings-stations button { width: 100%; text-align: left; border: none; border-radius: 0; padding: 6px 8px; font-size: var(--fs-md); }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: var(--fs-md); }
+.settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Data → User data → Stored data: what's kept in this browser */
+.stored-data { font-size: var(--fs-sm); }
+.stored-data h4 { margin: 4px 0 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-2); }
+.stored-data ul { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--border); border-radius: 6px; max-height: 260px; overflow-y: auto; }
+.stored-data li + li { border-top: 1px solid var(--border); }
+.stored-data summary, .stored-store { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.stored-data summary { cursor: pointer; }
+.stored-data summary code, .stored-store code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stored-data summary span, .stored-store span { color: var(--muted); white-space: nowrap; }
+.stored-data pre { margin: 0; padding: 6px 8px; max-height: 180px; overflow: auto; font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-all; background: color-mix(in srgb, var(--fg) 5%, var(--panel)); }
+/* Welcome: a first visit's settings */
+/* The welcome: its middle scrolls on a short screen (a phone, either way up), the title and Skip / Done stay in view */
+.dialog.welcome { display: flex; flex-direction: column; overflow: hidden; max-height: calc(100dvh - 24px - var(--safe-t) - var(--safe-b)); padding-bottom: 12px; }
+.dialog.welcome > header { flex: none; }
+.welcome-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -18px; padding: 0 18px 4px; }
+.welcome-body > p:first-child { margin-top: 10px; }
+.dialog .welcome-later { margin-top: 12px; }
+.settings-save { display: flex; justify-content: flex-end; margin: 14px -18px 0; padding: 12px 18px 0; border-top: 1px solid var(--border); }
+.welcome-actions { flex: none; display: flex; justify-content: flex-end; gap: 8px; margin: 8px -18px 0; padding: 10px 18px 0; border-top: 1px solid var(--border); }

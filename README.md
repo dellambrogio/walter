@@ -72,7 +72,7 @@ for a release worth noting, and always with a store migration: each browser keep
 (`walter.version`) and at start runs the newer migrations in `app/src/storage/migrations/` (its README says how
 to add one). Migrations must be safe to run twice.
 
-What's new is in [doc/release-notes.md](doc/release-notes.md): add to its Unreleased section as you go, and give
+What's new is in [doc/release-notes.md](doc/release-notes.md) (older versions in [doc/release-notes-archive.md](doc/release-notes-archive.md)): add to its Unreleased section as you go, and give
 it the version and date when you bump it.
 
 ## Data pipeline

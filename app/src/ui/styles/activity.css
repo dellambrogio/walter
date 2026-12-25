@@ -1,0 +1,39 @@
+/* The activity switch, at the dock's left end: a pill with the activity's glyph on its colour, its name and an arrow, set
+   apart from the map's tools by a line; the activities in its popover */
+.dock-item:has(.activity-pill) { width: auto; padding-top: 0; }
+.dock-item:has(.activity-pill):hover { background: none; }
+.dock-item:has(.activity-pill) .dock-dot { display: none; } /* never on or off */
+.activity-pill { display: flex; align-items: center; gap: 7px; box-sizing: border-box; height: 42px; padding: 3px 10px 3px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--hover); color: var(--fg); }
+.dock-item:is(:hover, [aria-expanded='true']) .activity-pill { border-color: var(--muted); }
+.activity-pill-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: 600; }
+.activity-pill-name.short { display: none; }
+.activity-pill-arrow { flex: none; width: 10px; height: 6px; fill: none; stroke: var(--fg-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dock-divider { flex: none; align-self: center; width: 1px; height: 28px; margin: 0 2px; background: var(--border); }
+.dock-icon.activity-tile { display: grid; grid-template: 100% / 100%; place-items: center; }
+.activity-tile { color: #fff; background: var(--fg-2); }
+.activity-tile svg { width: 65%; height: 65%; }
+.activity-tile.hiking, .activity-dot.hiking { background: #f0a81e; }
+.activity-tile.winter-hiking, .activity-dot.winter-hiking { background: #3d8fd6; }
+.activity-tile.custom, .activity-dot.custom { background: #8a5cc2; }
+.activity-choices { display: flex; flex-direction: column; gap: 2px; }
+.activity-edit, .dock-more { margin-top: 4px; padding: 8px 10px; font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--fg-2); background: none; border: none; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
+:is(.activity-edit, .dock-more):hover { color: var(--fg); background: var(--hover); }
+/* My Hikes, the list (ui/my-hikes/MyHikesList.tsx) */
+.my-hikes-list { margin-top: 6px; }
+.my-hikes-shown { margin: 0 -4px 8px; } /* the switch: its row lined up with the list */
+.my-hikes-new { margin: 0 0 10px; padding: 8px 14px; font: inherit; font-weight: 600; color: #fff; background: var(--my-hikes); border: none; border-radius: 999px; cursor: pointer; }
+.my-hikes-new:hover { filter: brightness(1.1); }
+.my-hikes-items { margin: 0 -8px; padding: 0; list-style: none; }
+.my-hikes-items button { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; font: inherit; text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.my-hikes-items button:hover { background: var(--hover); }
+.my-hikes-items .result-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.my-hikes-items .swatch { flex: none; width: 4px; align-self: stretch; border-radius: 2px; }
+.my-hikes-note { margin: 12px 0 0; font-size: var(--fs-sm); }
+button.link { padding: 0; font: inherit; color: inherit; text-decoration: underline; background: none; border: none; cursor: pointer; }
+.activity-pop { display: flex; flex-direction: column; max-height: calc(100vh - 110px); overflow-y: auto; }
+.activity-choice { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border: none; border-radius: 999px; background: none; font: inherit; font-size: var(--fs-md); color: var(--fg); white-space: nowrap; }
+.activity-choice:hover { background: var(--hover); }
+.activity-choice[aria-checked='true'] { font-weight: 700; }
+.activity-dot { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--fg-2); }
+.activity-choice[aria-checked='false'] .activity-dot { opacity: 0.55; }
+.activity-dot svg { width: 18px; height: 18px; }

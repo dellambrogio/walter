@@ -1,0 +1,64 @@
+/* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
+   each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
+.layer-dock { position: absolute; left: 50%; bottom: calc(var(--edge) + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+.dock-stack { position: relative; }
+.dock-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: calc(var(--dock-icon, 34px) + 12px); padding: 4px 0 0; border: none; border-radius: 10px; background: none; }
+.dock-item:hover { background: var(--hover); }
+/* the hour over the Time item while the day plays (a tap pauses) */
+.dock-hour { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 2px 7px; border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.dock-item:has(.dock-hour)[data-tip]:hover::after { display: none; } /* the hour is in its place */
+.dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
+.layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
+.dock-item.off .dock-icon { opacity: 0.45; } /* the hiking day without a day: faded, its colour kept */
+.dock-item:disabled { cursor: default; }
+.dock-item:disabled .dock-icon { filter: grayscale(1); opacity: 0.4; }
+.dock-item:disabled:hover { background: none; }
+.dock-dot { width: 4px; height: 4px; border-radius: 50%; }
+.dock-dot.on { background: var(--fg); }
+.layer-dock:has(.dock-popover) { z-index: 6; } /* a popover open: in front of the panels, the mode bar and the compass */
+@media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
+.dock-item[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--fg);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+}
+.dock-item[aria-expanded='true']::after { display: none; }
+/* Beside the dock while the app waits for its data or workers (LoadingIndicator): out of the dock, so it never moves its icons */
+/* A circle of its own beside the search box (ui/dock/LoadingIndicator.tsx), its list dropping down under it; the
+   chips beside the search column make room for it, and on a phone the search box does */
+.loading { position: absolute; top: 0; left: calc(100% + 8px); }
+.loading-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
+.loading-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
+.loading-button .spinner { width: 14px; height: 14px; border-top-color: var(--accent); } /* a red ring: index.html's the same */
+.sidebar:has(> .loading) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
+.loading-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.loading-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.loading-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
+.loading-list li + li { margin-top: 3px; }
+/* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
+.dock-popover { position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%); z-index: 4; padding: 8px 10px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.dock-popover h4 { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dock-popover-body { display: flex; gap: 8px; }
+.month-cal { width: 232px; }
+.month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-md); }
+.month-cal-head button { width: 28px; height: 28px; font-size: 18px; line-height: 1; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }
+.month-cal-head button:hover:not(:disabled) { background: var(--hover); }
+.month-cal-head button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
+.month-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.month-cal-wd { padding: 2px 0 4px; font-size: var(--fs-xs); font-weight: 600; text-align: center; color: var(--muted); }
+.month-cal-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 34px; padding: 5px 0 0; font: inherit; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.month-cal-grid button:hover:not(:disabled) { background: var(--hover); }
+.month-cal-grid button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
+.month-cal-grid button.today { box-shadow: inset 0 0 0 1px var(--fg-2); }
+.month-cal-grid button.selected { color: #fff; background: var(--accent); font-weight: 700; }
