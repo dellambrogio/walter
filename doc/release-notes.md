@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.10 (25 Dec 2026)
 
 - **Mark the hikes you've done:** open a stage and tap **Done**: it gets a green tick in the results and a ✓ on the map's tooltip. The new
   **Hide done** filter leaves those stages out, to find what's still ahead. Kept in this browser only; **Export…** and **Import…** in
