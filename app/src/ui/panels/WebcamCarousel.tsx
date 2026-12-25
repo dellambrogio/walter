@@ -38,7 +38,7 @@ export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Pro
     document.querySelector('.webcam-carousel-picture')?.scrollBy({ left: by * 80 })
   }, [])
   return (
-    <Carousel what="webcam" label="Webcam carousel" name={webcam.name} credit={<span>{webcamCredit(webcam)}</span>} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
+    <Carousel what="webcam" label="Full-screen webcam" name={webcam.name} credit={<span>{webcamCredit(webcam)}</span>} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
       <Picture key={`${webcam.source}:${webcam.id}`} webcam={webcam} />
     </Carousel>
   )

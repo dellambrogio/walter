@@ -8,8 +8,9 @@
 4. With Weather on too, open `#map=9/47.572/7.687&base=winter&ov=weather,webcams` and hover the St. Chrischona webcam, where the weather
    symbol covers part of it (regression); then a weather symbol with no icon under it.
 
-**Expected:** the tooltip has the name, height and latest panorama; the panel shows "MeteoSwiss weather camera,
-NNNN m · new panorama every 10 minutes", the 360° panorama (Loading… first), full size and MeteoSwiss links.
+**Expected:** the tooltip has the name, height and latest panorama; the panel is laid out like a place's (MP-02), as wide: Webcam with an orange dot, the name,
+"MeteoSwiss weather camera · new panorama every 10 minutes", its height, the 360° panorama (Loading… first); below it **Full screen** and **About this camera ↗**.
+Its grip folds it to its summary card; on a phone it opens at half height, above the dock.
 If the image fails: "The image could not be loaded." 4: the webcam's tooltip with its picture, not the weather's (a click
 opens the webcam); the other symbol shows its weather.
 
@@ -74,7 +75,7 @@ stage or the hike; the line beside it opens the stage. One panel opens, not two;
 **Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), cameras say "Webcam · <its site>"; their tooltip
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
-**Full size ↗** and **Webcam page ↗**, each an icon with its text below.
+**Full screen** and **Webcam page ↗**, each an icon with its text below.
 A camera without a picture is a white tile with an orange camera and a ↗, and opens its own page in a new tab, no
 panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Webcam, external" (white tile, ↗).
 
@@ -108,23 +109,23 @@ symbol, unless a mountain hides it. Zoomed out, a few dozen are spread over the 
 known places (Zurich, Zermatt, Bern…); each zoom level adds some between them, all of them from zoom 13, and zooming out
 and in again gives the same ones. The white tiles (↗, no picture) show from zoom 13 only. The one open in the panel stays on the map at every zoom.
 
-### MP-12 Webcam carousel
+### MP-12 A webcam full screen
 **Needs:** the dock's Layers → Webcams on; a bundle with `webcams.geojson` (`just webcams`).
-1. Open `#map=14/47.02602/6.95817&base=light&ov=webcams` (Chaumont), click the camera in the middle, then **Carousel** in the
+1. Open `#map=14/47.02602/6.95817&base=light&ov=webcams` (Chaumont), click the camera in the middle, then **Full screen** in the
    mini dock below its panel.
 2. Drag the panorama sideways (on a phone, swipe it).
-3. Click **East**, then **South**, then press the up arrow key.
+3. Click **East**, then **South**, then press the up arrow key, then **W**, **A**, **S** and **D** (north, west, south, east), then Shift and **D**.
 4. Move the mouse over the minimap, then click it in another part of the country.
 5. Press Escape once, then once more.
-6. Open the carousel again, go two cameras north, then click **Go there** in the middle of the four.
+6. Open it full screen again, go two cameras north, then click **Go there** in the middle of the four.
 
 **Expected:** the panorama fills the window's height, with the camera's name and credit at the top left,
 a minimap of Switzerland at the bottom right (on a phone top left, below the name) with the webcams as faint dots and this one
 as an orange dot, which moves with each camera; over it the closest camera is highlighted, and a click shows that one; and
 **North**, **East**, **South** and **West** together at the bottom, placed as on a compass, each with the name and distance of the closest camera with a
 picture that way (greyed where there is none, by the border). Each click or key shows that camera: a panorama as
-high as the window, another image whole. The first Escape closes the carousel only: the panel shows the last camera
-and the map is on it; the second closes the panel. **Go there** closes the carousel too, and the map flies up close to the camera shown,
+high as the window, another image whole. Shift and **D** slides the panorama; with a mouse, each of the four shows its letter. The first Escape closes the full screen only: the panel shows the last camera
+and the map is on it; the second closes the panel. **Go there** closes it too, and the map flies up close to the camera shown,
 its panel open. No button covers another, also on a phone.
 
 ### MP-13 A webcam is where it stands, not at the hotel that links to it (regression)

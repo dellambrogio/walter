@@ -1,16 +1,17 @@
-/* The webcam panel: the 360° panorama at a readable height, scrolled sideways */
-.panel.webcam-panel { width: 520px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-r)); }
-@media (max-width: 720px) { .panel.webcam-panel { width: auto; max-width: none; } }
-.webcam-pano { position: relative; margin: 12px -18px 0; min-height: 220px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--grid); }
-.webcam-pano img { display: block; height: 220px; width: auto; max-width: none; }
-.webcam-photo { position: relative; margin: 12px -18px 0; min-height: 160px; background: var(--grid); }
+/* The webcam panel, laid out as a place's: a 360° panorama scrolled sideways, another image whole */
+.webcam-look { position: relative; padding-top: 12px; }
+.webcam-pano, .webcam-photo { position: relative; margin: 0 -6px; border-radius: 10px; background: var(--grid); }
+.webcam-pano { min-height: 240px; overflow-x: auto; overscroll-behavior-x: contain; }
+.webcam-pano img { display: block; height: 240px; width: auto; max-width: none; }
+.webcam-photo { min-height: 160px; overflow: hidden; }
 .webcam-photo img { display: block; width: 100%; height: auto; }
+.webcam-look .panorama-larger { top: 22px; right: 4px; }
 .webcam-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
 .webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: var(--fs-md); }
 .webcam-credit { margin: 6px 0 0; font-size: var(--fs-sm); }
 .webcam-credit a { color: inherit; }
 
-/* The webcam carousel (WebcamCarousel.tsx): the picture over the whole window, a pad of four buttons for the closest camera each way */
+/* A webcam full screen (WebcamCarousel.tsx): the picture over the whole window, a pad of four buttons for the closest camera each way */
 .webcam-carousel { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: #111; color: #fff; color-scheme: dark; outline: none; }
 .webcam-carousel p { margin: 0; }
 .webcam-carousel-picture { position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior: contain; }
@@ -46,5 +47,7 @@
 .webcam-carousel .webcam-carousel-go.there { grid-area: there; color: #111; background: rgba(255, 255, 255, 0.85); }
 .webcam-carousel .webcam-carousel-go.there:hover { background: #fff; }
 .webcam-carousel-go:disabled { color: rgba(255, 255, 255, 0.5); cursor: default; }
+.webcam-carousel-go kbd { margin-left: 4px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 4px; font: inherit; font-size: var(--fs-xs); font-weight: 400; }
+@media (hover: none) { .webcam-carousel-go kbd { display: none; } } /* no keyboard */
 .webcam-carousel-next { display: flex; gap: 6px; max-width: 100%; font-size: var(--fs-sm); white-space: nowrap; }
 .webcam-carousel-next > span { overflow: hidden; text-overflow: ellipsis; }

@@ -24,6 +24,8 @@ type Props = {
 
 const NAMES: Record<Direction, string> = { north: 'North', east: 'East', south: 'South', west: 'West' }
 const ARROWS: Record<Direction, string> = { north: '↑', east: '→', south: '↓', west: '←' }
+const ARROW_KEYS: Record<Direction, string> = { north: 'ArrowUp', east: 'ArrowRight', south: 'ArrowDown', west: 'ArrowLeft' }
+const LETTERS: Record<Direction, string> = { north: 'W', east: 'D', south: 'S', west: 'A' }
 const KEYS: Record<string, Direction> = { ArrowUp: 'north', ArrowRight: 'east', ArrowDown: 'south', ArrowLeft: 'west', w: 'north', d: 'east', s: 'south', a: 'west' }
 
 /**
@@ -77,9 +79,9 @@ function DirectionButton({ direction, to, what }: { direction: Direction; to: Pr
   const km = to && `${(to.distance_m / 1000).toFixed(to.distance_m < 9950 ? 1 : 0)} km`
   const label = to ? `${NAMES[direction]}: ${to.name}, ${km}` : `No ${what} further ${direction}`
   return (
-    <button type="button" className={`webcam-carousel-go ${direction}`} disabled={!to} onClick={() => to?.go()} aria-label={label} title={label}>
+    <button type="button" className={`webcam-carousel-go ${direction}`} disabled={!to} onClick={() => to?.go()} aria-label={label} aria-keyshortcuts={`${LETTERS[direction]} ${ARROW_KEYS[direction]}`} title={label}>
       <strong>
-        <span aria-hidden="true">{ARROWS[direction]}</span> {NAMES[direction]}
+        <span aria-hidden="true">{ARROWS[direction]}</span> {NAMES[direction]} <kbd aria-hidden="true">{LETTERS[direction]}</kbd>
       </strong>
       {to && (
         <span className="webcam-carousel-next">

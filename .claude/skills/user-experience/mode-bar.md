@@ -9,7 +9,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 | Mode | The bar |
 | --- | --- |
-| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Carousel, Full size and its page; a viewpoint's Panorama and Photos (the one shown pressed) and Full screen; a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
+| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen and its page; a viewpoint's Panorama and Photos (the one shown pressed) and Full screen; a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
 | **Navigation**, a hike open | the **mini dock**: favourite (the star), Share (or Copy link), Clone to My Hikes, Preview; a stage's then Calendar (Add to calendar, greyed out without a plan) and, on the right, SchweizMobil ↗; a trail's and a saved hike's Panorama; no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | "Preview", the player, the way out |
@@ -50,8 +50,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
   taken it).
 - **Always one line** (Preview's scrubber aside, on a row of its own on a phone); a text too long for its button is
   cut with an ellipsis.
-- **Preview's (on a phone every bar) above the dock wherever the dock is**; on a phone with a webcam's sheet open (the dock stepped
-  aside) it takes the bottom and the sheet goes above it. There the mini dock steps
+- **Preview's (on a phone every bar) above the dock wherever the dock is**; on a phone the sheet goes above it. There the mini dock steps
   aside while a dock popover is open.
 - A button's name is its tooltip and what a screen reader says; the text below the icon is its
   short form.

@@ -13,22 +13,22 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 | **Trail** | a ski trail or sledge run | like a stage: its facts, profile, weather, wind, the routes it's on and their status, the day there |
 | **One of My Hikes** | the My Hikes drawer's list, the map, a result | like a stage (stops, weather, the day there), Edit by its pencil, Share as a link |
 | **Centre** | a cross-country centre | what's there, its trails and routes, the webcam, the day's weather, snow and wind, the day there |
-| **Webcam** | a webcam | its latest image: a 360° panorama scrolled sideways, renewed while open; **Carousel** in its mini dock shows it over the whole window, a minimap of Switzerland at the bottom right (on a phone top left, below the title) saying where it is (a click on it goes to the closest camera there), with North, East, South and West (or the arrow keys, or W A S D) to the closest camera with a picture that way and **Go there** to the map up close on the one shown (`panels/WebcamCarousel.tsx`); closed, the panel and the map are on the last one |
-| **Place** | a viewpoint, hut, fountain… | laid out like a stage: its type with its layer's colour, its name, description, its Wikipedia link in that text, and height (what isn't known isn't there: without a name, just the type), then Photos (Wikimedia Commons, sideways); its website in the mini dock, OpenStreetMap's in the credit at the end; a viewpoint's switches between the [Panorama](panorama.md) from there and the photos, and has it **Full screen**, as a webcam's Carousel |
+| **Webcam** | a webcam | laid out like a place: Webcam with its layer's colour, its name, whose it is and its height if known, then its latest image: a 360° panorama scrolled sideways, renewed while open; **Full screen** (in its mini dock, and on the image) shows it over the whole window, a minimap of Switzerland at the bottom right (on a phone top left, below the title) saying where it is (a click on it goes to the closest camera there), with North, East, South and West (or the arrow keys, or W A S D, the letter on each button where there's a mouse) to the closest camera with a picture that way and **Go there** to the map up close on the one shown (`panels/WebcamCarousel.tsx`); closed, the panel and the map are on the last one |
+| **Place** | a viewpoint, hut, fountain… | laid out like a stage: its type with its layer's colour, its name, description, its Wikipedia link in that text, and height (what isn't known isn't there: without a name, just the type), then Photos (Wikimedia Commons, sideways); its website in the mini dock, OpenStreetMap's in the credit at the end; a viewpoint's switches between the [Panorama](panorama.md) from there and the photos, and has it **Full screen**, as a webcam |
 | **Closure** | a trail closure | where, why, how long, the cantons' links |
 | **Panorama** | Panorama | the view from a point ([panorama.md](panorama.md)) |
 
 ## Where it is
 
 - **On a wide screen, top right**, 360 px wide, as tall as its content, up to the whole height of the window with its mini dock or Edit's bar below it, the
-  compass beside it. In a window under 1180 px wide, and for the wider panels (a webcam, the Panorama), it
+  compass beside it. In a window under 1180 px wide, and for the wider Panorama, it
   stops above the dock; in landscape on a phone the full height, the dock stepping aside.
 - **On a phone, a bottom sheet** (`Sheet.tsx`). A detail panel (stage, trail, hike, centre, place) opens as a **peek**, its
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
-  picked; its head is dragged or tapped up to half and full height, and down again. A webcam's takes the
-  full width, the dock hidden behind it.
-- A stage's, a hike's and a place's panel folds to its summary card on a wide screen too, and opens at the height last
-  picked (the same for a stage and a hike, a place's its own; a hike being drawn opens whole).
+  picked; its head is dragged or tapped up to half and full height, and down again. A webcam's
+  opens at half, since its picture is what it's for.
+- A stage's, a hike's, a place's and a webcam's panel folds to its summary card on a wide screen too, and opens at the height last
+  picked (the same for a stage and a hike, a place's and a webcam's their own; a hike being drawn opens whole).
 
 ## Rules
 
@@ -39,7 +39,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **Its actions are in the mini dock**, not in the panel: a stage's favourite, Share, Clone to My Hikes, Preview,
   Calendar and SchweizMobil ↗, a webcam's or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
   [mode-bar.md](mode-bar.md)); the panel's toolbar has just the ×.
-- **The same look for every detail panel**, a place's too: the head that folds it, the type with its coloured dot, the
+- **The same look for every detail panel**, a place's and a webcam's too: the head that folds it, the type with its coloured dot, the
   name as the first section's title, sections that fold, 360 px wide.
 - **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the
   stops, the profile, the weather, the day there. A new kind of hike gets them too.

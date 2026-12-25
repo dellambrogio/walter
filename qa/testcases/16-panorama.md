@@ -66,7 +66,7 @@ Needs: Places → Viewpoints on.
 4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**. Switch to **Photos**, press **›** and **‹**, then Escape.
 5. Open Hörnli full screen again and wait for the purple eyes in the view. Hover one, turn the view, then click one.
 
-**Expected:** as the webcam carousel (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
+**Expected:** as a webcam full screen (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
 the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens facing the same way
 as the one before. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
 By the Rhone glacier it opens on the panorama; the photos show one at a time, whole, with its number, author and licence under the name; the switch goes

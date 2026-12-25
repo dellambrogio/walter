@@ -1,4 +1,4 @@
-/* Details: sidebar on desktop; on a phone a bottom sheet (.sheet, below: a stage, a trail, a hike, a centre, a place; or a webcam) */
+/* Details: sidebar on desktop; on a phone a bottom sheet (.sheet, below: a stage, a trail, a hike, a centre, a place, a webcam) */
 .panel {
   position: absolute;
   top: calc(var(--edge) + var(--safe-t));

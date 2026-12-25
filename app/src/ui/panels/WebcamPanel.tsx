@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
-import { BarLink, CameraIcon, CarouselIcon, FullSizeIcon } from '../modes/BarLink'
+import { BarLink, CameraIcon, FullSizeIcon } from '../modes/BarLink'
 import { ModeBar } from '../modes/ModeBar'
-import type { Webcam } from '../../layers/webcams'
+import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
+import { Section } from '../sections/Section'
+import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { useWebcamPicture, webcamCredit } from './useWebcamPicture'
 
-type Props = { webcam: Webcam; onCarousel: () => void; onClose: () => void }
+type Props = { webcam: Webcam; onFull: () => void; onClose: () => void }
 
 /**
  * A camera's latest image: a Roundshot's 360° panorama, scrollable sideways and renewed while the panel is open
  * (MeteoSwiss's cameras and the crawl's Roundshots), or a crawled camera's own image, as its site serves it.
+ * Laid out as a place's panel (PlacePanel); Full screen shows it over the whole window (WebcamCarousel).
  */
-export function WebcamPanel({ webcam, onCarousel, onClose }: Props) {
+export function WebcamPanel({ webcam, onFull, onClose }: Props) {
   const { source, id, name, height_m, cam, page, host } = webcam
   const src = useWebcamPicture(webcam)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const site = (host ?? '').replace(/^www\./, '')
+  const height = source === 'meteoswiss' && height_m != null ? `${height_m.toLocaleString('de-CH')} m` : null
+  // As a place's, but on a phone it opens half up: the picture is what it's for
+  const [snap, setSnap] = useSheet(`${source}:${id}`, 'half', 'webcam')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -29,43 +36,55 @@ export function WebcamPanel({ webcam, onCarousel, onClose }: Props) {
       : page
   return (
     <>
-      <aside className="panel webcam-panel" aria-live="polite">
-        <button className="close" onClick={onClose} aria-label="Close webcam">
-          ×
-        </button>
-        <h2>{name}</h2>
-        <p className="muted">
-          {source === 'meteoswiss'
-            ? `MeteoSwiss weather camera${height_m != null ? `, ${height_m} m` : ''} · new panorama every 10 minutes`
-            : cam
-              ? `Webcam of ${site} · its latest panorama`
-              : `Webcam of ${site} · its latest image`}
+      <aside className={`panel webcam-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" what="webcam"
+          summary={<SheetSummary swatch={WEBCAM_COLOR} title={name} line={['Webcam', height].filter(Boolean).join(' · ')} />} />
+        <p className="eyebrow">
+          <span className="swatch" style={{ background: WEBCAM_COLOR }} />
+          Webcam
         </p>
-        <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded}>
-          {failed ? (
-            <p className="err">The image could not be loaded.</p>
-          ) : (
-            <img
-              key={src}
-              src={src}
-              alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
-              referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
-              onLoad={() => setLoaded(true)}
-              onError={() => setFailed(true)}
-            />
+        <Section className="route-head" title={name}>
+          <p className="stage-line">
+            {source === 'meteoswiss'
+              ? 'MeteoSwiss weather camera · new panorama every 10 minutes'
+              : `Webcam of ${site} · its latest ${cam ? 'panorama' : 'image'}`}
+          </p>
+          {height && (
+            <dl className="stats">
+              <div>
+                <dt>Height</dt>
+                <dd>{height}</dd>
+              </div>
+            </dl>
           )}
-          {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
-        </div>
-        <p className="muted webcam-credit">
-          {webcamCredit(webcam)}
-        </p>
+        </Section>
+        <section className="fold webcam-look">
+          <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded && !failed}>
+            {failed ? (
+              <p className="err">The image could not be loaded.</p>
+            ) : (
+              <img
+                key={src}
+                src={src}
+                alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
+                referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
+                onLoad={() => setLoaded(true)}
+                onError={() => setFailed(true)}
+              />
+            )}
+            {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
+          </div>
+          <button type="button" className="panorama-glass panorama-larger" onClick={onFull} aria-label="Full screen" title="Full screen">
+            <FullSizeIcon />
+          </button>
+        </section>
+        <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
       </aside>
       <ModeBar mode="navigation" label="Webcam actions">
-        <button type="button" onClick={onCarousel} title="Carousel: the webcams over the whole window, one after the other">
-          <CarouselIcon />
-          <span className="bar-label">Carousel</span>
+        <button type="button" onClick={onFull} title="Full screen: the webcams over the whole window, one after the other">
+          <FullSizeIcon />
+          <span className="bar-label">Full screen</span>
         </button>
-        <BarLink href={src} text="Full size" title="The image at its full size" icon={<FullSizeIcon />} />
         {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}
       </ModeBar>
     </>

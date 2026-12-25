@@ -14,12 +14,12 @@
   body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 63px - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); } /* and leaving room for its mini dock or Edit's bar below it (up to 52 px, and the gap) */
 }
 /* Wide enough for a column on each side of the centred dock. The results, on the left: the whole height. The panel too, its mini dock or Edit's bar at the window's edge,
-   and the compass beside it. Not the wider panels (a webcam, the Panorama): they'd reach the dock */
+   and the compass beside it. Not the wider Panorama: it'd reach the dock */
 @media (min-width: 1180px) and (min-height: 501px) {
   .sidebar { bottom: calc(var(--edge) + var(--safe-b)); }
-  .panel:not(.webcam-panel, .panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
-  body:has(.mode-navigation, .mode-edit) .panel:not(.webcam-panel, .panorama-panel) { max-height: calc(100% - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); }
-  body:not(:has(.panorama-panel)) .panel:not(.webcam-panel) ~ .compass { right: calc(var(--edge) + 360px + 8px + var(--safe-r)); }
+  .panel:not(.panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation, .mode-edit) .panel:not(.panorama-panel) { max-height: calc(100% - 2 * var(--edge) - 60px - var(--safe-t) - var(--safe-b)); }
+  body:not(:has(.panorama-panel)) .panel ~ .compass { right: calc(var(--edge) + 360px + 8px + var(--safe-r)); }
 }
 /* Just wide enough: the activity's short name, so the dock fits between the columns; the compass above it, not beside it */
 @media (min-width: 1180px) and (max-width: 1299px) and (min-height: 501px) {
@@ -27,7 +27,7 @@
   .activity-pill-name.short { display: block; max-width: 70px; }
 }
 @media (min-width: 1180px) and (max-width: 1379px) and (min-height: 501px) {
-  body:not(:has(.panorama-panel)) .panel:not(.webcam-panel) ~ .compass { bottom: calc(var(--edge) + 63px + var(--safe-b)); }
+  body:not(:has(.panorama-panel)) .panel ~ .compass { bottom: calc(var(--edge) + 63px + var(--safe-b)); }
 }
 /* Landscape phone: too short to stop above the dock. The panel takes the full height, and the dock steps aside while
    it is open; the compass goes to the free corner on the left, the results stopping above it */

@@ -11,7 +11,7 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 2. In Hiking, open a stage (e.g. `#stage=1.05&activity=hiking`), then close it. Open it again and press **Escape**.
 3. On a phone, open the stage again.
 
-**Expected:** the webcam's bar, below its panel, has Full size ↗ and its page, icons with their text below. With the stage open, a bar just below its panel, as wide: Favourite, Share, Clone,
+**Expected:** the webcam's bar, below its panel, has Full screen and its page, icons with their text below. With the stage open, a bar just below its panel, as wide: Favourite, Share, Clone,
 Preview, Calendar, SchweizMobil ↗, each an icon with its text below (no name, no ×; in Winter hiking no Clone); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.

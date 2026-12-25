@@ -19,7 +19,7 @@ and the peaks in `app/src/ui/lookat/`.
   are often poor); without photos, Photos is greyed out, saying why. On the map only the **wedge**, on the viewpoint's icon. On a phone its
   map is made only once the sheet is up.
 - **Full screen** (in the mini dock, and on the view): the one shown over the whole window, with a switch of its own
-  (`panels/ViewpointCarousel.tsx`), in the webcam carousel's frame (`panels/Carousel.tsx`), so both work the same:
+  (`panels/ViewpointCarousel.tsx`), in the same frame as a webcam full screen (`panels/Carousel.tsx`), so both work the same:
   North, East, South, West (or the arrow keys, or W A S D: the same everywhere here, with Shift too) to the closest viewpoint that way, at least 1 km away (nearer the view is
   nearly the same); **Go there** to the map; the minimap; × or Escape, the panel and the map on the last one shown.
   The switch is above the four, starts as the panel's and is kept from one viewpoint to the next (one without photos
@@ -27,7 +27,7 @@ and the peaks in `app/src/ui/lookat/`.
   In the panorama the **other viewpoints in sight** (up to 15 km, not behind a ridge) are marked where they are with the
   layer's purple eye (`SpotMarkers.tsx`), name and distance on hover; a click goes there. Of two that would overlap, the nearer. Not in the panel's small view.
   In the panorama, drag, ‹ › (at the sides) or Shift and the arrow keys to look round (with the photos, Shift and ← → for the next; in the
-  webcams' carousel they slide the picture); from one viewpoint to the next it keeps facing the same way.
+  webcams' full screen they slide the picture); from one viewpoint to the next it keeps facing the same way.
 
 ## The panel
 
