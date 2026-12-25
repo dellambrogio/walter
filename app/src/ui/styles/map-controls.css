@@ -1,6 +1,7 @@
 /* The compass, a round button bottom right, only while the map is turned */
 .compass { position: absolute; right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + var(--safe-b)); z-index: 3; width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); }
 .compass:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); } /* the hover tint is see-through: keep the panel under it */
+body:has(.map-first:not(.shown)) .compass { display: none; } /* the splash: no map to turn yet (ui/map/MapView.tsx) */
 .compass svg { transition: transform 0.1s; }
 /* The Map view popover's rows */
 .map-view-menu { width: 200px; }
