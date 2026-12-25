@@ -1,7 +1,7 @@
 // One of My Hikes in the panel, drawn or looked at: built from the stage panel's parts (its head, facts, stops,
 // sections), so the two look alike (route/RoutePanel.tsx).
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
@@ -63,11 +63,15 @@ export function MyHikesPanel(p: Props) {
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
-  const [showLink, setShowLink] = useState(false) // when the link can't be copied for the visitor
+  const [showLink, setShowLink] = useState(0) // how many times in a row the link couldn't be copied for the visitor: shown then
   // Like a stage's: on a phone a bottom sheet, on a wider screen whole or folded to its card, at the height last
   // picked for either; while drawing, always its card on a phone (the map to draw on) and whole on a wider screen
-  const [snap, setSnap] = useSheet(`${draft.id}:${editing}`, editing && !sheetLayout() ? 'full' : 'peek', editing ? undefined : 'stage')
+  const [snap, setSnap, unfold] = useSheet(`${draft.id}:${editing}`, editing && !sheetLayout() ? 'full' : 'peek', editing ? undefined : 'stage')
   const inDock = p.dock && !editing
+  const onCopyFailed = (failed: boolean) => {
+    setShowLink((n) => (failed ? n + 1 : 0))
+    if (failed) unfold() // folded, the panel would hide the link
+  }
   // The line's forecast: the weather section's, and the small card's on a phone
   const coordinates = route?.geometry.coordinates
   const [lineWx, setLineWx] = useState<{ for: unknown; weather: LineWeather } | null>(null)
@@ -110,9 +114,7 @@ export function MyHikesPanel(p: Props) {
           title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
           aria-label="Name"
         />
-        {showLink && draft.waypoints.length >= 2 && (
-          <input className="my-hikes-link" readOnly value={link} autoFocus onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
-        )}
+        {showLink > 0 && draft.waypoints.length >= 2 && <LinkField key={showLink} link={link} />}
 
         {editing && draft.waypoints.length < 2 && (
           <p className="stage-text">
@@ -162,12 +164,23 @@ export function MyHikesPanel(p: Props) {
           {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
           {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
           <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={setShowLink} />
+          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={onCopyFailed} />
           {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
         </ModeBar>
       )}
     </>
   )
+}
+
+/** The hike's link, selected, to copy by hand. The panel goes to its top: the browser's own scroll to the focus would
+ *  leave the field under the panel's head. */
+function LinkField({ link }: { link: string }) {
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    ref.current?.closest('.panel')?.scrollTo(0, 0)
+    ref.current?.focus({ preventScroll: true })
+  }, [])
+  return <input ref={ref} className="my-hikes-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
 }
 
 /**
@@ -176,19 +189,20 @@ export function MyHikesPanel(p: Props) {
  * link is copied.
  */
 function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; title: string; disabled: boolean; onCopyFailed: (failed: boolean) => void }) {
-  const [copied, setCopied] = useState(false)
+  const [note, setNote] = useState<'copied' | 'failed' | null>(null)
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    if (!note) return
+    const timer = window.setTimeout(() => setNote(null), 2000)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [note])
+  const copied = note === 'copied'
   const share = async () => {
     const done = await shareLink(title || 'A hike', link)
     onCopyFailed(done === 'failed') // the panel then shows the link to copy by hand
-    if (done === 'copied') setCopied(true)
+    setNote(done === 'copied' || done === 'failed' ? done : null)
   }
   return (
-    <IconButton text={copied ? 'Copied' : 'Share'} label={copied ? 'Link copied' : hasShareSheet() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
+    <IconButton text={copied ? 'Copied' : note ? 'Copy failed' : 'Share'} label={copied ? 'Link copied' : note ? 'Copy failed: the link is in the details, to copy by hand' : hasShareSheet() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
   )
 }
 

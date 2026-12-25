@@ -93,7 +93,7 @@
   .sidebar-cards .results { flex: 1 1 auto; }
   .sidebar-cards .results-head { padding-top: 0; }
 }
-@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel.sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
 /* A row that scrolls sideways fades out at an edge with more beyond it (ui/shared/useScrollFade.ts): the filter
    chips, a phone's weather days; not while a chip's popover is open (it's inside the row: the mask would cut it) */
 .fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }

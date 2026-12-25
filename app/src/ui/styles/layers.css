@@ -4,6 +4,7 @@
 .map-legend.open { transform: none; }
 body:has(.panel) .map-legend:not(.over) { display: none; } /* only over the bare map: not while a stage, trail, centre, webcam… is open, unless opened from the dock (More layers) */
 @media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-legend { display: none; } } /* a phone: a dialog (Settings, About, Data…) takes the width, the tabs would stick out beside it */
+@media (max-width: 720px) { body:has(.sidebar-cards.sheet.shown) .map-legend:not(.open) { display: none; } } /* a phone: the tabs would stand over the results */
 /* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
    on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
 .drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }

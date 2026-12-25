@@ -37,5 +37,5 @@ All in the hash, only what differs from the defaults:
 
 - **Share** (a hike's mini dock, one of My Hikes): the phone's share sheet where there is one, else the link copied
   ("Link copied" beside the button). A stage's link is the page's as seen; one of My Hikes' holds the hike itself.
-- One of My Hikes' link can't be copied: it's shown in a field, selected, to copy by hand.
+- One of My Hikes' link can't be copied: it's shown in a field, selected, to copy by hand, its details opened if folded.
 - Other ways out: SchweizMobil ↗, SBB ↗, Add to calendar ([trip.md](trip.md)), Export GPX.

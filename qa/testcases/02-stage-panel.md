@@ -14,13 +14,16 @@ Ascent ↑, Descent ↓; the stage is highlighted on the map.
 
 **Expected:** the buttons' tooltips name the neighbour's ends; each opens that stage and flies to it; **Whole
 route** shows all its stages and fits the map to the route. A single-stage route (e.g. a winter trail) has no
-such buttons.
+such buttons. On a phone with the details at half, the stage or the route is in view above them, flat and in 3D
+(regression: it was hidden behind them).
 
 ### SP-03 Elevation profile follows the map
 1. Move the pointer along the elevation profile.
 2. Move it off.
 
 **Expected:** a marker moves along the stage on the map at the hovered distance and disappears on leaving.
+On a phone with the details at half, the map moves for the marker to stay in view above them (regression: it was
+hidden behind them).
 
 ### SP-04 Description
 **Needs:** a bundle with MySwitzerland data.
@@ -111,7 +114,8 @@ The **SchweizMobil ↗** link (red logo), the last of the mini dock, on the righ
 ### SP-15 Stage fails to load
 1. Open `#stage=999.99`.
 
-**Expected:** the panel says "Could not load the stage (…)".
+**Expected:** the panel says "Could not load the stage (…)"; on a phone its summary card says it, without opening it
+(regression: the card was blank).
 
 ### SP-16 A trail only a lift reaches
 **Needs:** a start station (e.g. Bern).
@@ -181,7 +185,8 @@ and nothing breaks.
 trail ("4 min walk"; with a lift, its name and the time with the ride); a loop has one, **Start and end**. The map
 shows a pin at each stop and a dotted line to its trail end; a click flies the map to the stop and its trail end.
 Without a start station the buttons are still there (only the connections need it). Only one button per end, however
-long the panel stays open (regression: they once piled up by the hundreds).
+long the panel stays open (regression: they once piled up by the hundreds). On a phone with the details at half, the
+stop and its trail end are in view above them (regression: they were hidden behind them).
 
 ### SP-22 Sunrise and sunset in the plan
 **Needs:** a start station.

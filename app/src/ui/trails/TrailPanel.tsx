@@ -48,11 +48,11 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
     <>
       <aside className={`panel trail-panel ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="trail"
-          summary={trail && (
+          summary={trail ? (
             <SheetSummary swatch={TRAIL_COLOR[trail.kind]} title={trail.name}
               line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')}
               extra={<TripSummary planKey={`trail:${trail.id}`} day={wxDay} conditions={(day) => [day === wxDay && wind && `💨 ${wind.gust} km/h`]} />} />
-          )} />
+          ) : error ? <SheetSummary title="Could not load the trail" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
         {/* The toolbar: stays at the top while the rest scrolls; the trail's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Trail">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">

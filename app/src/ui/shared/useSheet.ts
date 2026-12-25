@@ -27,8 +27,9 @@ function remembered(name: string | undefined): Snap | null {
 /** A sheet's height: back to `initial` whenever `key` changes (another stage, a hike starting to be drawn…). In
  *  half, a tap on the map lowers it to the peek, to look at the map. With `remember` (a name for the kind of panel),
  *  it opens instead at the height last picked for it, kept in this browser for the phone and the desktop apart (the
- *  desktop opens whole until a height is picked); the map's tap lowering it doesn't count as a pick. */
-export function useSheet(key: unknown, initial: Snap = 'peek', remember?: string): [Snap, (snap: Snap) => void] {
+ *  desktop opens whole until a height is picked); the map's tap lowering it doesn't count as a pick, nor does the
+ *  third value, which opens a folded sheet to show something in it. */
+export function useSheet(key: unknown, initial: Snap = 'peek', remember?: string): [Snap, (snap: Snap) => void, () => void] {
   const start = () => remembered(remember) ?? (remember && !sheetLayout() ? 'full' : initial)
   const [snap, setSnapState] = useState<Snap>(start)
   const [snapFor, setSnapFor] = useState(key)
@@ -58,7 +59,8 @@ export function useSheet(key: unknown, initial: Snap = 'peek', remember?: string
     map?.addEventListener('pointerdown', onDown)
     return () => map?.removeEventListener('pointerdown', onDown)
   }, [snap, initial])
-  return [snap, setSnap]
+  const unfold = useCallback(() => setSnapState((s) => (s !== 'peek' ? s : sheetLayout() ? 'half' : 'full')), [])
+  return [snap, setSnap, unfold]
 }
 
 /** The sheet's classes for its panel: `sheet sheet-<snap>` */

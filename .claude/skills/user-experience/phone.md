@@ -21,12 +21,14 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **A webcam's** takes the full width: the dock and the compass hide behind
   it; the mode bar takes the bottom and lifts the sheet above itself.
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
-  close ([search.md](search.md)). The compass steps aside, so nothing floats over them
+  close ([search.md](search.md)). The compass and the drawers' tabs step aside, so nothing floats over them
   (nor over a mini dock, as wide as its sheet).
 - **On its side**: the panel the full height, the dock stepping aside while it's open (the compass bottom left).
 
 ## Rules
 
+- **What the map is moved to show is above the sheet**, at the height it's open at: a stage, a whole route, a stop, the
+  profile's spot.
 - **A finger wide**: the dock's icons share its width (about 48 px each at 390 px), the compass and the chips sized
   for a touch; a drawn hike's handles bigger.
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid, in front of the compass; the mini dock steps aside while one is open.

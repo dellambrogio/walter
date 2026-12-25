@@ -66,7 +66,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="stage"
-          summary={stage && (
+          summary={stage ? (
             <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
               line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`}
               extra={<TripSummary planKey={`stage:${stage.id}`} day={wxDay} conditions={(day) => {
@@ -74,7 +74,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
                 const hikingDay = day === wxDay // fog and snow are the hiking day's
                 return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', hikingDay && !!snowCm && `❄ ${snowCm} cm`]
               }} />} />
-          )} />
+          ) : error ? <SheetSummary title="Could not load the stage" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
         {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Stage">
           <button className="close" onClick={onClose} aria-label="Close details" title="Close">

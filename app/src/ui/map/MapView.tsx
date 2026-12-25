@@ -883,7 +883,10 @@ export function MapView(props: Props) {
     el.className = 'profile-pin'
     el.setAttribute('aria-hidden', 'true')
     const marker = new maplibregl.Marker({ element: el }).setLngLat(profileAt).addTo(map)
+    // On a phone the sheet may cover the spot: the map moves just enough to show it
+    const stop = window.innerWidth <= 720 ? keepInView(map, [profileAt], false) : null
     return () => {
+      stop?.()
       marker.remove()
     }
   }, [profileAt])
@@ -920,8 +923,13 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !focus) return
-    // Room for the details panel (fitPadding): on a phone a bottom sheet opened as its summary card (.panel.sheet)
+    // Room for the details panel (fitPadding): on a phone a bottom sheet, at the height it's open at (.panel.sheet)
     map.fitBounds(focus, { padding: fitPadding(), maxZoom: 14, duration: 800 })
+    // Tilted, the fit is only roughly right, and a phone's sheet leaves little room: put right once there, unless the
+    // visitor has taken the map meanwhile
+    if (window.innerWidth > 720 || !map.getPitch()) return
+    const [w, s, e, n] = focus
+    return keepInView(map, [[w, s], [w, n], [e, s], [e, n]], true)
   }, [focus])
 
   return (
@@ -946,12 +954,53 @@ function endpointMarker(label: string, name: string): maplibregl.Marker {
   return new maplibregl.Marker({ element: el })
 }
 
+/** Move the map just enough for these points to be in fitPadding's room (centred there when they don't fit in it), now
+ *  or `afterMove`, once the map's own move is over. Checked again after each move: tilted, or over the 3D ground, one
+ *  isn't exact. Until the visitor takes the map, or the function returned is called. */
+function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): () => void {
+  let left = 3 // moves at most
+  const off = (values: number[], min: number, max: number) => {
+    const lo = Math.min(...values)
+    const hi = Math.max(...values)
+    const by = hi - lo > max - min ? (lo + hi - min - max) / 2 : lo < min ? lo - min : hi > max ? hi - max : 0
+    return Math.abs(by) < 2 ? 0 : by
+  }
+  const stop = () => {
+    map.off('moveend', step)
+    map.getContainer().removeEventListener('pointerdown', stop, true)
+  }
+  const wait = () => {
+    map.on('moveend', step)
+    map.getContainer().addEventListener('pointerdown', stop, true)
+  }
+  const step = () => {
+    stop()
+    if (!left--) return
+    const pad = fitPadding()
+    const at = points.map((p) => map.project(p))
+    const by: [number, number] = [off(at.map((p) => p.x), pad.left, window.innerWidth - pad.right), off(at.map((p) => p.y), pad.top, window.innerHeight - pad.bottom)]
+    if (!by[0] && !by[1]) return
+    map.panBy(by, { duration: 200 })
+    if (map.isMoving()) wait()
+    else step() // reduced motion: there already
+  }
+  if (afterMove && map.isMoving()) wait()
+  else step()
+  return stop
+}
+
 /** Room round what the map fits: on a desktop for the details panel on the right; on a phone below the search box and
- *  chips, above the details' summary card, the mini dock and the dock, clear of the compass on the right */
+ *  chips, above the details' sheet (its summary card, or half the screen), the mini dock and the dock, clear of the
+ *  compass on the right */
 function fitPadding(): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
   if (window.innerWidth > 720) return { top: 60, bottom: 60, left: 60, right: 380 }
   const root = getComputedStyle(document.documentElement)
   const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
-  return { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom: Math.min(h * 0.45, px('--mode-bar-top', 76) + 8 + px('--sheet-peek', 72) + 16), left: 30, right: 64 }
+  const sheetBottom = px('--mode-bar-top', 76) + 8
+  // Half open, as sheet.css has it (from its classes: its height is still moving as it opens). Whole, it covers the
+  // map: room as for half, to see it once lowered.
+  const opened = document.querySelector('.panel.sheet-half, .panel.sheet-full')
+  const bottom = opened ? sheetBottom + (h - sheetBottom - px('--edge', 8)) / 2 + 16 : Math.min(h * 0.45, sheetBottom + px('--sheet-peek', 72) + 16)
+  return { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom, left: 30, right: 64 }
 }

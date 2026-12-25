@@ -28,7 +28,7 @@ dropped under the finger and the tap landed on the map, the stage not opened. Ru
 1. Tap the search box and type; with the keyboard still up, tap a result once.
 
 **Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the chips and
-the list. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the chips and above
+the list; the Layers and Legend tabs aren't over it (regression), and are back once it closes. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the chips and above
 its summary card. The card (the route's name and stage, km · time · ascent · from → to, a ×) sits above the mini
 dock (star, share, clone, Preview), the mini dock above the layer dock.
 
@@ -81,7 +81,8 @@ the mini dock is above the dock, nothing overlapping.
 
 **Expected:** the phone's share sheet opens; closing it does nothing else.
 If the sheet can't open (e.g. the site on plain http, or `navigator.share` made to reject), the link is copied, or the button says
-"Copy failed" (a saved hike shows the link to copy): never nothing.
+"Copy failed" (a saved hike opens its details on the link, selected, to copy: regression, it was hidden in the folded
+card): never nothing.
 
 ### PH-09 Draw a hike by touch
 1. **My Hikes** (its tab on the right edge) → **+ New hike**.
