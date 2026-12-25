@@ -9,7 +9,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 - On the right, the whole height of the screen, sliding in over what's there; closed, only its tab ("Layers", above
   "Legend" and "My Hikes") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
   itself. **More layers**, in the dock's Layers folder, opens it too: beside an open panel on a desktop
-  ([legend.md](legend.md)); elsewhere over it (the drawers otherwise hide then), until it's closed or another thing opens.
+  ([legend.md](legend.md)); elsewhere over it until it's closed or another thing opens.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
 - Its header, the name and the **×**, stays put; what's under it scrolls. The same in the Legend and My Hikes.
 

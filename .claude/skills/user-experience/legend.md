@@ -13,7 +13,10 @@ What the colours, lines and symbols on the map stand for, only for what's on the
 - It **opens only when the visitor opens it**, never by itself (a day without a forecast says so inside it).
 - **On a desktop, never hidden**: with a panel open (a hike, a trail, a centre, a webcam…) their tabs stay on the edge beside it, and an
   open drawer pushes the panel, its mini dock or Edit's bar and the [map buttons](navigation.md) to its left, covering none of them.
-- **On a phone or a touch screen, only over the bare map**: hidden while a panel is open.
+- **On a phone, the tabs stay above an open panel's sheet**, its card or half open; a drawer opened there slides over it, and closed the
+  panel is still there. One open before the panel (My Hikes, a hike picked in it) steps aside and is back when the panel closes. Hidden
+  over a whole sheet, a half one on a short screen (under 660 px), a closure's or the Panorama's, the results, Preview and a dialog.
+- **On a tablet, or a phone on its side, only over the bare map**: hidden while a panel is open.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
 
 ## What it shows

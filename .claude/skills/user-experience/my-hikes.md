@@ -8,7 +8,7 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 
 - The third **drawer on the right**, its tab under Layers and Legend (`map/MapDrawers.tsx`), in an activity that has
   My Hikes; not in the dock. Like the others: one open at a time, closed by its tab, its × or Escape, beside an open
-  panel on a desktop (a hike opened from it leaves the list there), hidden while one is open elsewhere.
+  panel on a desktop (a hike opened from it leaves the list there), stepping aside for it elsewhere ([legend.md](legend.md)).
 - **+ New hike** (starts Edit), **Show my hikes on the map** (the same switch as the Layers drawer's), then every saved
   hike, the newest first; a click opens it.
 - Empty: "No hikes yet. Draw one with New hike: the line follows the hiking trails."

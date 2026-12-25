@@ -102,7 +102,7 @@ function App() {
   const [lightTime, setLightTime] = useState<number | null>(null)
   const [shadow, setShadow] = useState(false) // the map lit as at lightTime (the base map folder's Shadow); the hour alone only sets the weather layers'
   const [drawer, setDrawer] = useState<Drawer | null>(null) // the map drawer open on the right (Layers, Legend or My Hikes), one at a time; none at first
-  const [dockDrawer, setDockDrawer] = useState<{ drawer: Drawer; over: string } | null>(null) // the one opened from the dock (More layers) over an open panel, which hides the others, and what that panel shows
+  const [dockDrawer, setDockDrawer] = useState<{ drawer: Drawer; over: string } | null>(null) // the one opened over an open panel (not on a desktop), and what that panel shows
   const [routeShown, setRouteShown] = useState<string | null>(() => LINK.get('route')) // "Show whole route"
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stage, setStage] = useState<StageDetail | null>(null)
@@ -182,12 +182,13 @@ function App() {
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
-  // More layers: beside the panel on a desktop; elsewhere over it, if one is open, until it's closed or another thing opens
+  // A drawer and an open panel: beside it on a desktop; elsewhere over it, only once asked for there (its tab, More layers), until
+  // it's closed or another thing opens. The one open before the panel steps aside for it, and is back when it closes
   const inPanel = JSON.stringify([selected?.id, trailId, centreId, webcam?.id, place && [place.kind, place.lon, place.lat], closure && [closure.lon, closure.lat], !!draft, panorama.active])
-  const drawerOver = dockDrawer?.over === inPanel ? dockDrawer.drawer : null
-  const openOver = (d: Drawer | null) => setDockDrawer(d && { drawer: d, over: inPanel })
-  const openLayers = () => (document.querySelector('.panel') && !isDesktop() ? openOver('layers') : setDrawer('layers'))
-  const openDrawer = drawerOver ? openOver : setDrawer
+  const drawersOver = !!(selected || trailId || centreId || webcam || place || closure || draft || panorama.active) && !isDesktop()
+  const drawerOver = drawersOver && dockDrawer?.over === inPanel ? dockDrawer.drawer : null
+  const drawerOpen = drawersOver ? drawerOver : drawer
+  const openDrawer = (d: Drawer | null) => (drawersOver ? setDockDrawer(d && { drawer: d, over: inPanel }) : setDrawer(d))
   const closeTrail = trails.close
   // A trail opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
   const [trailFor, setTrailFor] = useState(trailId)
@@ -666,12 +667,12 @@ function App() {
         trails={trails.map}
       />
       <MapDrawers
-        open={drawerOver ?? drawer}
+        open={drawerOpen}
         over={!!drawerOver}
         onOpen={openDrawer}
         layers={
           <LayersDrawer
-            open={(drawerOver ?? drawer) === 'layers'}
+            open={drawerOpen === 'layers'}
             activity={activity}
             value={layers}
             onChange={changeLayers}
@@ -905,7 +906,7 @@ function App() {
         unavailable={unavailable}
         shadow={shadow}
         onShadow={changeShadow}
-        onMoreLayers={openLayers}
+        onMoreLayers={() => openDrawer('layers')}
         mapView={mapView}
       />
       <Compass map={mapInstance} onNorth={northUp} />

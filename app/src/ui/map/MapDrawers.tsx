@@ -2,7 +2,8 @@
 // right edge. Closed, only their tabs show on the edge (in that order, written down them); one open at a time, its
 // header (its name and ×) staying put while the rest scrolls, its
 // tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. On a
-// desktop always there, an open panel beside them; elsewhere hidden while a panel is open (but for one opened over it from the dock: More layers), the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
+// desktop always there, an open panel beside them; elsewhere the open one steps aside for a panel and is back when it
+// closes (a hike opened from My Hikes, back to the list); on a phone the tabs stay above its sheet, to open one over it (layers.css).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 

@@ -81,8 +81,8 @@ Preview's bar covered it.
 3. On a computer and on a phone (a phone with the panel folded down).
 
 **Expected:** on a computer the legend stays with the stage open, and while drawing: open, the panel and its bar are to its
-left; closed, its tab is on the right edge, halfway down. On a phone it's gone (tabs and drawer, with Layers' and My Hikes')
-while a panel is open, and back once closed. Nothing covers Edit's bar, and the bar covers nothing.
+left; closed, its tab is on the right edge, halfway down. On a phone the tabs are above the
+panel's sheet, gone with it whole. Nothing covers Edit's bar, and the bar covers nothing.
 
 ### FG-09 The map legend
 1. Turn **Fog** on, in 2D; tap the **Legend** handle on the right edge; switch to 3D; then back to 2D.

@@ -306,7 +306,9 @@ a click opens its panel. The legend lists Toilets. Toilets is in each of those m
 slides in with its sections; clicking Legend swaps it for the Legend (never both), the tab of the open one marked;
 clicking the open one's tab, its ×, or Escape closes it. With a stage (or any panel) open on a computer the drawer
 stays open, the stage's panel and its mini dock moving to its left, nothing covered; closed, its tabs stay on the edge beside the panel.
-On a phone the drawer is most of the screen's width, and it and the tabs step aside while a stage is open.
+On a phone the drawer is most of the screen's width; it steps aside for the stage and is back once that closes. The tabs stay above the stage's
+card, and above it half open (regression: they disappeared); one tapped there opens its drawer over the stage, still there once it's closed. With the
+stage whole, they're hidden.
 
 ### DL-29 The Weather and Layers folders in the dock
 1. In Hiking, click **Weather** in the dock; switch **Fog** on in its popover; click the map.

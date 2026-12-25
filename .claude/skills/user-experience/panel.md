@@ -32,7 +32,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 ## Rules
 
-- **One panel at a time**: a click on another thing opens it in its place. The drawers stay beside it on a desktop ([legend.md](legend.md)), and hide while one is open elsewhere (but for Layers opened from the dock's More layers, over it); the
+- **One panel at a time**: a click on another thing opens it in its place. The drawers stay beside it on a desktop ([legend.md](legend.md)), on a phone their tabs stay above its sheet, and on a tablet they hide while one is open (but for Layers opened from the dock's More layers, over it); the
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the × stays in the toolbar at the top while
   the rest scrolls.
