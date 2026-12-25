@@ -48,7 +48,7 @@ one show none.
 2. Wait for the timetable.
 
 **Expected:** Connections lists **From/To** there and back with departure buttons (`08:02 → 09:15`, `1
-change`), the first of each picked; the **Tickets ↗** buttons (SBB logo) open sbb.ch with the stops and date; **Plan** is for
+change`), the first of each picked; the **Tickets ↗** buttons (SBB logo) open sbb.ch with the stops and date (on a phone the SBB Mobile app, see SP-17); **Plan** is for
 the hiking day (else next Saturday), with the lunch break and a day plan: trip there, hike with lunch halfway,
 trip back.
 
@@ -131,8 +131,8 @@ valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail bla
 2. Click **Tickets ↗** there, then the one back.
 
 **Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the trail end, and the
-other way round), the hiking day, the time of the picked departure (there) or the time you're ready to go back
-(back), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
+other way round), the hiking day, the time of the picked connection's departure, there and back (without one
+picked, the searched time), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
 On a phone (touch screen) **Tickets ↗** opens the SBB Mobile app on the same search instead (with "Open supported
 links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).

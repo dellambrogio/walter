@@ -9,7 +9,7 @@ filters set, a **Filters · N** pill stands for them (SF-18).
 2. Click it again (now a ‹).
 3. Click into the search box.
 
-**Expected:** the results list opens under the search, shows a count like `887 of 976 hikes` and closes again; focusing
+**Expected:** the results list opens under the search, shows a count like `976 of 976 hikes` and closes again; focusing
 the search box opens it too.
 
 ### SF-02 Search by word start, without accents
@@ -80,7 +80,7 @@ shows only with a start station, **Travel (OV)** only with travel times.
 4. Turn it on and reload the page.
 
 **Expected:** the chip is off whenever the page opens, also after the reload (regression: it was on by default); pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
-filters") and follows the map; off, it reads `M of 976 hikes` (887 of 976 with the default levels): the
+filters") and follows the map; off, it reads `M of 976 hikes` (976 of 976 with the default levels, Accessible among them; 887 with it off): the
 total is the stages the activity can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
 out or move the map." The chip doesn't count in the filters pill, and **Clear** leaves it as it is; the same
