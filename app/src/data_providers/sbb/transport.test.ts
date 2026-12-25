@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Connections, Stop, Trip } from './types'
-import { dayConnections, drawnStop, findStations, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg } from './transport'
+import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -147,6 +147,32 @@ describe('day connections', () => {
     expect(stop?.lift).toEqual({ name: 'Monte Carasso-Mornera', website: 'https://mornera.ch/', kind: 'cable_car', ride_min: 11, line: [valley, top] }) // 2.5 km at 8 m/s, and 5 min wait
     expect(stop?.walk_min).toBe(5 + 11) // 290 m on foot, then the ride
     expect(await stopFor([8.5, 46.5], [lift])).toBeNull() // no lift there either
+  })
+})
+
+describe('later connections', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const day = '1969-07-20'
+  const trip = (depart: string, arrive: string, on = day) => ({ from: { departure: `${on}T${depart}:00+0100` }, to: { arrival: `${on}T${arrive}:00+0100` }, transfers: 0, sections: [] })
+  const known = [trip('08:04', '09:40'), trip('08:34', '10:10')].map((c) => toTrip(c)!)
+  const stop = { id: '8507492', name: 'Lauterbrunnen', walk_min: 3 } as Stop
+  const c = { date: day, origin: 'Bern', start_stop: stop, end_stop: stop, out: known, back: known } as Connections
+  const answer = (...connections: object[]) => {
+    const asked: URL[] = []
+    vi.stubGlobal('fetch', async (input: string) => (asked.push(new URL(input)), Response.json({ connections })))
+    return asked
+  }
+
+  it('are the next two after the last, without those already there', async () => {
+    const asked = answer(trip('08:34', '10:10'), trip('08:34', '10:30'), trip('09:04', '10:40'), trip('09:34', '11:10'))
+    expect((await laterTrips(c, 'out')).map((t) => `${t.depart.slice(11, 16)}-${t.arrive.slice(11, 16)}`)).toEqual(['08:34-10:30', '09:04-10:40'])
+    expect(['from', 'to', 'date', 'time'].map((p) => asked[0].searchParams.get(p))).toEqual(['Bern', '8507492', day, '08:34'])
+  })
+
+  it("are none after the day's last one", async () => {
+    const asked = answer(trip('08:34', '10:10'), trip('00:10', '01:00', '1969-07-21'))
+    expect(await laterTrips(c, 'back')).toEqual([])
+    expect(asked[0].searchParams.get('from')).toBe('8507492')
   })
 })
 

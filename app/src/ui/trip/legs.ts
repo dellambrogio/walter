@@ -1,4 +1,4 @@
-import type { Leg } from '../../data_providers/sbb/api'
+import type { Leg, Trip } from '../../data_providers/sbb/api'
 
 const MODE: Record<string, string> = {
   BUS: 'Bus',
@@ -18,3 +18,8 @@ export function legName(leg: Leg): string {
   if (!leg.line) return mode ?? leg.mode.toLowerCase()
   return mode && !leg.line.startsWith(mode) ? `${mode} ${leg.line}` : leg.line
 }
+
+export const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
+export const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
+export const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
+export const tripKey = (t: Trip) => `${t.depart}/${t.arrive}`

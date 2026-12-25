@@ -2,22 +2,20 @@ import { Section } from '../sections/Section'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
-import { ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
+import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { isPhone } from '../shared/platform'
+import { TripChoices } from './TripChoices'
 import { TripLegs } from './TripLegs'
+import { hoursBetween, time, tripKey } from './legs'
 import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
 import { publishPlan } from './openPlan'
 import { SbbLogo } from './SbbLogo'
 import { LoadFailed, TimetableDown } from './TimetableDown'
 
-const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
-const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
-const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
-const tripKey = (t: Trip) => `${t.depart}/${t.arrive}`
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** The coming Saturday (today if it is one) */
@@ -79,7 +77,23 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
 
   // While the way back is searched again, keep showing this plan and day's last answer
   const current = result?.key.startsWith(`${scope}/`) ? result : null
-  const data = current?.data ?? null
+  const first = current?.data ?? null
+  // The later connections asked for, by the search they go on from (its link has the stops, day and time), so those
+  // there outlast the new ways back a picked one asks for
+  const [later, setLater] = useState<Record<string, { trips: Trip[]; done: boolean }>>({})
+  const data = useMemo<Connections | null>(() => {
+    if (!first) return null
+    const more = (search: string | null) => (search ? later[search]?.trips : null) ?? []
+    return { ...first, out: [...first.out, ...more(first.sbb_out)], back: [...first.back, ...more(first.sbb_back)] }
+  }, [first, later])
+  const askLater = (way: 'out' | 'back') => {
+    const search = way === 'out' ? data?.sbb_out : data?.sbb_back
+    if (!data || !search || later[search]?.done) return null
+    return async () => {
+      const trips = await laterTrips(data, way)
+      setLater((l) => ({ ...l, [search]: { trips: [...(l[search]?.trips ?? []), ...trips], done: !trips.length } }))
+    }
+  }
   useEffect(() => onConnections?.(data), [onConnections, data])
   const out = data?.out.find((t) => tripKey(t) === picked.out) ?? data?.out[0] ?? null
   // Same sum as the server's default (connections.finish_time): walk to the start, hike, walk to the stop
@@ -143,6 +157,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.out}
               selected={out}
               onPick={pickOut}
+              search={data.sbb_out ?? ''}
+              onLater={askLater('out')}
               sbb={ticketLink(data, 'out', out, phone)}
               missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
               lift={data.start_stop?.lift}
@@ -154,6 +170,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               trips={data.back}
               selected={back}
               onPick={pickBack}
+              search={data.sbb_back ?? ''}
+              onLater={askLater('back')}
               sbb={ticketLink(data, 'back', back, phone)}
               missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
               lift={data.end_stop?.lift}
@@ -272,13 +290,15 @@ type DirectionProps = {
   trips: Trip[]
   selected: Trip | null
   onPick: (trip: Trip) => void
+  search: string // TripChoices
+  onLater: (() => Promise<void>) | null
   sbb: string | null
   missing: string
   lift?: Stop['lift'] // between the stop and the trail end
   liftNote?: string // where it goes: "to the start", "from the end"
 }
 
-function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, liftNote }: DirectionProps) {
+function Direction({ from, to, trips, selected, onPick, search, onLater, sbb, missing, lift, liftNote }: DirectionProps) {
   return (
     <div className="direction">
       <div className="trip-head">
@@ -310,23 +330,7 @@ function Direction({ from, to, trips, selected, onPick, sbb, missing, lift, lift
       )}
       {!trips.length && <p className="trip-empty muted">{missing}</p>}
       {trips.length > 0 && (
-        <div className="trip-choices" role="radiogroup" aria-label={`From ${from} to ${to}`}>
-          {trips.map((t) => (
-            <button
-              type="button"
-              key={tripKey(t)}
-              role="radio"
-              aria-checked={t === selected}
-              className={t === selected ? 'chosen' : undefined}
-              onClick={() => onPick(t)}
-              title={`${formatHours(hoursBetween(t.depart, t.arrive))} · ${changes(t.transfers)}`}
-            >
-              <strong>{time(t.depart)}</strong>
-              <span>→ {time(t.arrive)}</span>
-              <small>{changes(t.transfers)}</small>
-            </button>
-          ))}
-        </div>
+        <TripChoices label={`From ${from} to ${to}`} trips={trips} selected={selected} onPick={onPick} search={search} onLater={onLater} />
       )}
       {selected && (
         <details className="trip-legs">

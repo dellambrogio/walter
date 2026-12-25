@@ -18,6 +18,7 @@ const SBB = 'https://www.sbb.ch/en'
 const SBB_APP = 'https://app.sbbmobile.ch/timetable'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
+const LATER = 2 // and those added each time later ones are asked for
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
 const AT_STOP_M = 100 // a drawn hike ending this close to its stop is at it: its points move onto the nearest path
 const WALK_M_PER_MIN = 4000 / 60 // between the stop and the trailhead, on the flat
@@ -286,4 +287,16 @@ export async function dayConnections(
     sbb_app_out: startStop ? sbbAppLink(origin, startStop, date, departure) : null,
     sbb_app_back: endStop ? sbbAppLink(endStop, origin, date, ready) : null,
   }
+}
+
+/** The next connections one way, after the last of `c`'s, on the same day; none: that was the day's last */
+export async function laterTrips(c: Connections, way: 'out' | 'back', signal?: AbortSignal): Promise<Trip[]> {
+  const stop = way === 'out' ? c.start_stop : c.end_stop
+  const last = c[way].map((t) => t.depart).sort().at(-1)
+  if (!stop || !last) return []
+  const [from, to] = way === 'out' ? [c.origin, stop.id] : [stop.id, c.origin]
+  // From the last one's own minute, as another may leave in it; those already there are left out
+  const { trips } = await search(from, to, c.date, last.slice(11, 16), signal)
+  const same = (a: Trip) => (b: Trip) => a.depart === b.depart && a.arrive === b.arrive
+  return trips.filter((t) => t.depart >= last && !c[way].some(same(t))).slice(0, LATER)
 }

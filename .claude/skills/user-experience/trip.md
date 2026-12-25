@@ -1,7 +1,7 @@
 # The day there
 
 Getting to a hike and back by public transport, and the day it makes. The code is in `app/src/ui/trip/`
-(`TripPlanner.tsx`: the Connections and the Plan; `PlanCalendar.tsx`: the day view; `CalendarButton.tsx`,
+(`TripPlanner.tsx`: the Connections and the Plan; `TripChoices.tsx`: a row of connections; `PlanCalendar.tsx`: the day view; `CalendarButton.tsx`,
 `calendar.ts`: Add to calendar; `TripSummary.tsx`: the phone's card; `openPlan.ts`: the plan for Preview and Time).
 
 ## Where it is
@@ -15,6 +15,8 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 - **There**: from the start station to the stop nearest the start; **back**: from the stop nearest the end. Each a
   row of choices (departure → arrival, the hours and the changes on hover), the first picked at first; each with its
   SBB link (the search on sbb.ch, the SBB app on a phone).
+- **Later ones**: the row dragged or swiped to its end, or **Later ›** there, asks for the next two and adds them; they
+  stay when one is picked. "No later ones" after the day's last; **Try again** in Later's place when the timetable can't be reached.
 - A **lift** between a stop and the trail end is said ("to the start", "from the end").
 - **Picking another connection there moves the finish**, so the ways back are searched again from the new time (the
   last answer stays while they're asked).

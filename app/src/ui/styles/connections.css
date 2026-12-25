@@ -26,10 +26,13 @@
 .cal-sun span { position: absolute; right: 0; top: -8px; padding: 0 4px; font-size: var(--fs-xs); line-height: 1.3; color: var(--fg-2); background: var(--panel); border-radius: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; /* the line lets the blocks under it be hovered; its label shows its tip */ }
 .cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
-.trip-choices { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
+.trip-choices > [role='radiogroup'] { display: contents; }
+.trip-choices { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; user-select: none; padding: 2px 0 4px; scrollbar-width: thin; }
 .trip-choices button { flex: 1 0 auto; /* fill the row; scroll when they don't fit */ display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
 .trip-choices button strong { font-size: var(--fs-md); color: var(--fg); }
 .trip-choices button small { font-size: var(--fs-xs); color: var(--muted); }
+.trip-choices .trip-later { flex: none; justify-content: center; align-items: center; min-width: 66px; font-size: var(--fs-sm); }
+.trip-last { flex: none; align-self: center; padding: 0 6px; font-size: var(--fs-xs); }
 .trip-choices button:hover { border-color: var(--fg-2); }
 .trip-choices button.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 .trip-legs { margin-top: 4px; font-size: var(--fs-sm); }

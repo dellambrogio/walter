@@ -8,6 +8,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Hikes are back after Cross-country skiing:** when Walter opened in Cross-country skiing or Cycling, switching to Hiking or Winter hiking
   showed no hikes at all. Now they're there.
+- **Later connections:** in a hike's **Connections**, drag or swipe the times to the left, or tap **Later ›** at their end, and the next two are
+  added, there or back. Pick one and the plan follows.
 
 ## 0.8.11 (25 Dec 2026)
 
