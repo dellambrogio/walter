@@ -3,11 +3,11 @@
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
 import { fetchLifts, type LonLat } from '../swisstopo/api'
-import { dayConnections, findStations, nearestStop, stopFor, ticketLink } from './transport'
+import { dayConnections, findStations, nearestStop, stopFor, ticketLink, TimetableError } from './transport'
 import type { Connections, Lift, StageStops, Station } from './types'
 
 export type * from './types'
-export { findStations, nearestStop, ticketLink }
+export { findStations, nearestStop, ticketLink, TimetableError }
 
 function station(): Station {
   const origin = loadOrigin()

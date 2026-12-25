@@ -6,25 +6,29 @@ import type { CalendarApp, Origin } from '../../storage/store'
 import { LUNCH_OPTIONS, saveCalendar, saveLunch } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
 import { findStations, type Station } from '../../data_providers/sbb/transport'
+import { TimetableDown } from '../trip/TimetableDown'
 
 /** The start station: the current one with Remove, and a search for another */
 export function StationField({ origin, onOrigin }: { origin: Origin | null; onOrigin: (origin: Origin | null) => void }) {
   const [query, setQuery] = useState('')
-  const [found, setFound] = useState<Station[]>([])
+  // The last answer, and the search it's for: it stays while the next one is asked. stations null: no answer
+  const [found, setFound] = useState<{ query: string; stations: Station[] | null } | null>(null)
+  const [attempt, setAttempt] = useState(0) // Try again asks once more
+  const asked = query.trim()
 
   useEffect(() => {
-    if (query.trim().length < 2) return
+    if (asked.length < 2) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      findStations(query.trim(), controller.signal)
-        .then(setFound)
-        .catch(() => {})
+      findStations(asked, controller.signal)
+        .then((stations) => setFound({ query: asked, stations }))
+        .catch((e: Error) => e.name !== 'AbortError' && setFound({ query: asked, stations: null }))
     }, 250)
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [query])
+  }, [asked, attempt])
 
   return (
     <>
@@ -47,9 +51,24 @@ export function StationField({ origin, onOrigin }: { origin: Origin | null; onOr
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {query.trim().length >= 2 && found.length > 0 && (
+      {asked.length >= 2 && !found && <p className="settings-hint">Searching…</p>}
+      {asked.length >= 2 && found?.stations === null && (
+        <TimetableDown
+          className="settings-hint"
+          onRetry={() => {
+            setFound(null)
+            setAttempt((n) => n + 1)
+          }}
+        />
+      )}
+      {asked.length >= 2 && found?.stations?.length === 0 && (
+        <p className="settings-hint" role="status">
+          No station called “{found.query}”. Check the spelling, or try a place nearby.
+        </p>
+      )}
+      {asked.length >= 2 && !!found?.stations?.length && (
         <ul className="settings-stations">
-          {found.map((s) => (
+          {found.stations.map((s) => (
             <li key={`${s.name}/${s.lon}`}>
               <button
                 onClick={() => {

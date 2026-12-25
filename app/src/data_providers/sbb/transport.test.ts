@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Connections, Stop, Trip } from './types'
-import { dayConnections, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, toLeg } from './transport'
+import { dayConnections, findStations, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -17,6 +17,19 @@ describe('legs', () => {
     expect(toLeg(section({ category: 'PB', number: '' })).mode).toBe('CABLE_CAR')
     expect(toLeg(section({ category: 'EV', number: '3' })).line).toBe('Rail replacement bus')
     expect(toLeg(section(null)).mode).toBe('WALK')
+  })
+})
+
+describe('station search', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("tells a timetable that can't be reached from a search that finds nothing, and asks again after a failure", async () => {
+    vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')))
+    await expect(findStations('Nowhere')).rejects.toBeInstanceOf(TimetableError)
+    vi.stubGlobal('fetch', async () => new Response('', { status: 504 }))
+    await expect(findStations('Nowhere')).rejects.toBeInstanceOf(TimetableError)
+    vi.stubGlobal('fetch', async () => Response.json({ stations: [] }))
+    await expect(findStations('Nowhere')).resolves.toEqual([])
   })
 })
 

@@ -37,6 +37,14 @@ const MODES: Record<string, Mode> = {
 
 export type { Station }
 
+/** The service didn't answer, or not with an answer (down, a 504 without CORS header, offline); the cause is for the console */
+export class TimetableError extends Error {
+  constructor(cause: unknown) {
+    super("The timetable service can't be reached", { cause })
+    this.name = 'TimetableError'
+  }
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the service's JSON, read defensively
 type Json = Record<string, any>
 
@@ -62,6 +70,8 @@ async function get(path: string, params: Record<string, string | number>, signal
   const body = track('Public transport', fetch(url).then((r) => {
     if (!r.ok) throw new Error(`transport.opendata.ch: ${r.status}`)
     return r.json() as Promise<Json>
+  }).catch((e: unknown) => {
+    throw new TimetableError(e)
   }))
   cache.set(url, { at: Date.now(), body })
   body.catch(() => cache.delete(url))

@@ -40,4 +40,5 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 
 - **Choices are kept per plan and day**: another hike or another day starts from the defaults again.
 - **One planned day per open hike**: what the panel picked is what the map, Time and Preview show.
-- The timetable can't be reached: the section says so; the rest of the panel stays.
+- The timetable can't be reached: the Plan says so, with **Try again** and no technical error; the rest of the panel
+  stays. The station search (Settings, Welcome) says the same, and in other words when no station has that name.

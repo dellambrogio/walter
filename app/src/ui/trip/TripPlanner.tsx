@@ -2,7 +2,7 @@ import { Section } from '../sections/Section'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
-import { ticketLink, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
+import { ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
@@ -12,6 +12,7 @@ import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
 import { publishPlan } from './openPlan'
 import { SbbLogo } from './SbbLogo'
+import { LoadFailed, TimetableDown } from './TimetableDown'
 
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 3_600_000
@@ -54,7 +55,8 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
   const day = date || saturday
   // Choices are kept per plan and day, so moving on to another one starts from the defaults again
   const [choice, setChoice] = useState<{ for: string; out?: string; back?: string; backAfter?: string }>({ for: '' })
-  const [result, setResult] = useState<{ key: string; data: Connections | null; error: string | null } | null>(null)
+  const [result, setResult] = useState<{ key: string; data: Connections | null; error: Error | null } | null>(null)
+  const [attempt, setAttempt] = useState(0) // Try again asks once more
   // The lunch break from the settings, unless another one is picked here for this plan
   const defaultLunch = useSyncExternalStore(onLunchChange, loadLunch)
   const [pickedLunch, setLunch] = useState<{ for: number; minutes: number } | null>(null)
@@ -67,9 +69,13 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
     const controller = new AbortController()
     fetchConnections(day, lunch, picked.backAfter ?? null, controller.signal)
       .then((data) => setResult({ key, data, error: null }))
-      .catch((e: Error) => e.name !== 'AbortError' && setResult({ key, data: null, error: e.message }))
+      .catch((e: Error) => e.name !== 'AbortError' && setResult({ key, data: null, error: e }))
     return () => controller.abort()
-  }, [fetchConnections, day, lunch, picked.backAfter, key])
+  }, [fetchConnections, day, lunch, picked.backAfter, key, attempt])
+  const retry = () => {
+    setResult(null)
+    setAttempt((n) => n + 1)
+  }
 
   // While the way back is searched again, keep showing this plan and day's last answer
   const current = result?.key.startsWith(`${scope}/`) ? result : null
@@ -171,7 +177,12 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
           </label>
         </div>
         {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
-        {current?.error && <p className="err">Could not load connections ({current.error}).</p>}
+        {current?.error &&
+          (current.error instanceof TimetableError ? (
+            <TimetableDown onRetry={retry} />
+          ) : (
+            <LoadFailed text="Could not load connections." onRetry={retry} />
+          ))}
         {data && !out && <p className="muted">No connection there that morning.</p>}
         {data && out && hikeStart !== null && hikeEnd !== null && (
           <>

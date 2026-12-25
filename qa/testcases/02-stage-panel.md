@@ -271,3 +271,14 @@ highlighted one) is shaded; its tooltip reads "Make <day> the hiking day".
 empty strip below the mini dock); the dock, and the map buttons (3D, North up, zoom) bottom right on the window's edge, stay clear of it. The
 results, when there are enough to fill them, reach the same bottom edge on the left. In the narrower window the
 results, the panel and its mini dock stop above the dock, nothing overlapping.
+
+### SP-29 The timetable can't be reached (regression)
+**Needs:** a start station; a way to block `transport.opendata.ch` (the browser's developer tools, request blocking).
+1. Block it, open a stage and look at **Plan**.
+2. Open Settings and search a station, e.g. "Thun".
+3. Unblock it and click **Try again** in both.
+4. Search a station that doesn't exist, e.g. "Qqxxzz".
+
+**Expected:** Plan and the search both say "The timetable service can't be reached right now.", with **Try again** and no
+technical error; the rest of the panel stays. Once unblocked, Try again brings the plan and the stations. The made-up
+name gets "No station called “Qqxxzz”…" instead.

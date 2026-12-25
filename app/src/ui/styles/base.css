@@ -24,6 +24,7 @@
 .sun-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; transition: background 0.2s, opacity 0.2s; } /* the light of the picked time, over the map (layers/sunLight.ts) */
 .muted { color: var(--muted); }
 .err { color: var(--err); }
+.load-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 
 button {
   font: inherit;

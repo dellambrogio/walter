@@ -55,6 +55,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   on, the details change height without sliding.
 - **A calmer start:** Walter opens with a small splash, then the map comes in whole, with your layers and in 3D its mountains, where before it
   showed flat first, then switched and jumped.
+- **When the timetable doesn't answer:** the station search and a hike's **Plan** now say the timetable service can't be reached, with
+  **Try again**. A search that finds no station says so too, where before nothing showed.
 
 ## 0.8.8 (24 Dec 2026)
 
