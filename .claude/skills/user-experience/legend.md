@@ -27,7 +27,7 @@ Only a section for each thing on the map, top to bottom:
 4. **Symbols**: the point layers on (stops, car sharing, webcams, huts, centres, places), each drawn as the map draws it.
 5. **Weather**: the sky icons, and the number beside them (the day's highest °C).
 6. **The overlays on**: Hiking trails, Wildlife areas, Swiss Parks, the geo.admin.ch layers (closures, slopes, guardian
-   dogs, forest, tree types, vegetation, cycling, mountain bike and skating routes), Snow depth, Avalanche danger.
+   dogs, forest, tree types, vegetation, cycling, mountain bike and skating routes), Snow depth, Fresh snow, Avalanche danger.
 7. **Scale**: the map's scale bar, kept up to date as the map moves (here, not on the map).
 8. **The sources**: the weather models and their runs.
 

@@ -21,7 +21,7 @@ distance, time, ascent and difficulty, with the weather and the train connection
   trails), hiking trails (with closures and detours, slopes over 30° and wildlife areas), My Hikes, services,
   places along the way, settings and map credits.
 - **Weather on the map**: MeteoSwiss's ICON-CH1 and ICON-CH2 models for up to 5 days: the sea of fog (a white
-  surface the summits rise out of in 3D), the snow depth (stations and model), the wind, and clouds with rain,
+  surface the summits rise out of in 3D), the snow depth (stations and model), the fresh snow (stations), the wind, and clouds with rain,
   snow and thunderstorms.
 - **My Hikes**: draw your own hike on the hiking trails, with the same details as a stage; save it in the
   browser, edit it, share it as a link.

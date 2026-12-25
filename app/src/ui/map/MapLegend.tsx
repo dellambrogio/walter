@@ -300,6 +300,13 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             {snowRanges.map((c) => <dd key={c.name}><Swatch background={c.color} />{c.name}</dd>)}
           </dl>
         )}
+        {on('freshsnow') && (
+          <dl className="legend-section">
+            <dt>Fresh snow</dt>
+            {snowRanges.map((c) => <dd key={c.name}><Swatch background={c.color} />{c.name === 'No snow' ? 'No fresh snow' : c.name}</dd>)}
+            <dd className="legend-message">Measured at 07:00, over the 24 hours before: not a forecast for the hiking day</dd>
+          </dl>
+        )}
         {on('avalanches') && (
           <dl className="legend-section">
             <dt>Avalanche danger</dt>

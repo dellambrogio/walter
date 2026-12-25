@@ -47,6 +47,15 @@ in both files (the same 3-letter id, ~35 of them) is kept once, with its newer m
 30 minutes (only when both files came; the older stations if MeteoSwiss can't be reached). `snowWhen` says when and
 how a station measured, for the map's tip. The map layer is `../../layers/snow.ts`.
 
+## Fresh snow (`freshSnow.ts`)
+
+What fell in the 24 hours to 07:00, measured by the observers at the manual stations: one file in the snow depth's form,
+`ch.meteoschweiz.messwerte-neuschnee-1d` (~260 kB), merged by the same `snowStations`. A measurement over 36 hours old is left
+out: yesterday's stays until today's is in. Cached for 30 minutes. MeteoSwiss's 2 and 3 day totals (`-2d`, `-3d`) aren't
+used: fewer stations have them. The map layer is `../../layers/freshSnow.ts`.
+
+## The model's snow depth (`snow.ts`)
+
 The model's snow depth, the layer's raster map: ICON-CH1-EPS's control member, `H_SNOW` (m); for the days after its
 last, to the 5th, ICON-CH2-EPS's (see the sea of fog's two models, below). `data/weather/snow.py`
 (`just snow`, by hand for now, as the fog) converts the newest run into the static bundle, `snow/`: per day the run

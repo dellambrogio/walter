@@ -37,7 +37,7 @@ type Cached = { fetched_at: number; snow: SnowCollection }
  * The stations with a recent measurement, in WGS84. A station in both files (the same id) is kept once: its
  * newer measurement, the automatic one when both are as new.
  */
-export function snowStations(files: { manual: SourceFile | null; auto: SourceFile | null }, now = Date.now()): SnowCollection {
+export function snowStations(files: { manual: SourceFile | null; auto: SourceFile | null }, now = Date.now(), maxAge = SNOW_MAX_AGE_MS): SnowCollection {
   const byId = new Map<string, GeoJSON.Feature<GeoJSON.Point, SnowProperties>>()
   for (const kind of ['auto', 'manual'] as const) {
     for (const f of files[kind]?.features ?? []) {
@@ -45,7 +45,7 @@ export function snowStations(files: { manual: SourceFile | null; auto: SourceFil
       const time = Date.parse(reference_ts)
       const [east, north] = f.geometry.coordinates
       if (typeof value !== 'number' || value === NO_DATA || value < 0 || !Number.isFinite(time)) continue
-      if (now - time > SNOW_MAX_AGE_MS || !Number.isFinite(east) || !Number.isFinite(north)) continue
+      if (now - time > maxAge || !Number.isFinite(east) || !Number.isFinite(north)) continue
       const known = byId.get(f.id)
       if (known && Date.parse(known.properties.time) >= time) continue
       const height = parseFloat(altitude ?? '')
@@ -66,9 +66,10 @@ export function snowStations(files: { manual: SourceFile | null; auto: SourceFil
   return { type: 'FeatureCollection', features: [...byId.values()] }
 }
 
-async function getFile(layer: string, signal?: AbortSignal): Promise<SourceFile> {
+/** A measurement file of MeteoSwiss's, by its layer's name */
+export async function getFile(layer: string, signal?: AbortSignal): Promise<SourceFile> {
   const response = await fetch(url(layer), { signal })
-  if (!response.ok) throw new Error(`MeteoSwiss snow depth: ${response.status}`)
+  if (!response.ok) throw new Error(`MeteoSwiss ${layer}: ${response.status}`)
   return (await response.json()) as SourceFile
 }
 

@@ -107,6 +107,16 @@ export function SnowIcon() {
     </svg>
   )
 }
+/** Fresh snow: a snowflake falling on a drift, on a lighter blue than the snow depth's */
+export function FreshSnowIcon() {
+  return (
+    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#3a86c8" />
+      <path d="M16 4v14M9.9 7.5l12.2 7M9.9 14.5l12.2-7M14 5l2 2 2-2M14 17l2-2 2 2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <path d="M3 27v-3c4-2.5 8-3.2 13-2.8s9 1.4 13 2.8v3z" fill="#e8f3fc" />
+    </svg>
+  )
+}
 /** Layers: three sheets stacked, the top one filled, on teal */
 export function LayersIcon() {
   return (

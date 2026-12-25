@@ -93,6 +93,7 @@ export type SnowProperties = {
   id: string
   name: string
   height_m: number | null
+  /** The fresh snow's, in the fresh snow stations (freshSnow.ts) */
   depth_cm: number
   /** UTC, ISO */
   time: string

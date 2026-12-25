@@ -412,3 +412,17 @@ Zoomed out there are fewer, on summits further apart, and a flock doesn't look l
 Clouds; Snow depth and Avalanches; the Aerial base map. 2: the map follows, the search stays. 3: Birds, greyed out, with Animate
 map over it to switch on. 4: "No layers match in Hiking…"; cleared, every section is back. 5: the search is empty and every
 layer is there.
+
+### DL-38 Fresh snow
+**Needs:** winter, a day after snowfall somewhere in Switzerland; MeteoSwiss's files reachable.
+1. In Winter hiking, open **Layers** → Weather and turn on **Fresh snow** (right after Snow depth).
+2. Hover a badge with a number, then a small grey one.
+3. Open the **Legend**.
+4. Turn **Snow depth** on too, hover a badge and the dot under it; turn Snow depth off again.
+5. Pick a hiking day five days ahead; copy the link and open it in a private window.
+
+**Expected:** 1: a rounded badge per station with the fresh snow ("+27"), coloured as the snow depth's classes; stations without
+are small grey squares. 2: the station and its height, "27 cm of fresh snow in 24 hours" (or "No fresh snow in 24 hours") and
+"today 07:00, by an observer" (yesterday until today's is in). 3: a **Fresh snow** section with the classes, saying it's measured, not a
+forecast. 4: the badges move above the dots, both readable, each with its own tip; then back on their stations. 5: the badges
+stay as they are (measured, whatever the day), the layer isn't greyed out; the link opens with it on (`ov=…freshsnow…`).

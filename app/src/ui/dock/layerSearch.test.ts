@@ -11,8 +11,9 @@ describe('found', () => {
   it('finds a layer by its name, its description, its legend and its source', () => {
     expect(layers('snow depth')).toContain('snow')
     expect(layers('thunderstorm')).toEqual(['clouds'])
+    expect(layers('new snow')).toEqual(['freshsnow'])
     expect(layers('considerable')).toEqual(['avalanches'])
-    expect(layers('slf')).toEqual(['snow', 'avalanches'])
+    expect(layers('slf')).toEqual(['snow', 'freshsnow', 'avalanches'])
   })
 
   it('takes the words in any order, unfinished, whatever the case', () => {

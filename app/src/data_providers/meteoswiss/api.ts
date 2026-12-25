@@ -35,6 +35,8 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
 /** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama */
 export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
 
+/** Fresh snow in the 24 hours to 07:00, measured at the stations */
+export { loadFreshSnow as fetchFreshSnow } from './freshSnow'
 /** Snow depth measured at the stations, and the model's (from the static bundle), for the snow layer */
 export { fetchSnowGrid, fetchSnowIndex, hikeSnow, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
 

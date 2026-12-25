@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { copyToMyHikes, deleteMyHike, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike, saveMyHike } from '../storage/myHikes'
-import { fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, windDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
+import { fetchFreshSnow, fetchSnow, fetchSnowGrid, fetchSnowIndex, fetchWebcams, hikeSnow, snowDay, windDay, type SnowCollection, type SnowGrid, type SnowIndex } from '../data_providers/meteoswiss/api'
 import { fetchCrawledWebcams } from '../data_providers/webcams/api'
 import { fetchStops, type StopRow } from '../data_providers/bav/api'
 import { placeOf } from '../layers/webcamNeighbours'
@@ -155,6 +155,7 @@ function App() {
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
   const [carousel, setCarousel] = useState<Webcam | null>(null) // the one the carousel shows, over the whole window: the panel's
   const [snow, setSnow] = useState<SnowCollection | null>(null)
+  const [freshSnow, setFreshSnow] = useState<SnowCollection | null>(null)
   const [snowIndex, setSnowIndex] = useState<SnowIndex | null | undefined>(undefined) // the model's; null: none in the bundle
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
@@ -195,6 +196,7 @@ function App() {
   const showCarSharing = layers.overlays.includes('carsharing')
   const showWebcams = layers.overlays.includes('webcams')
   const showSnow = layers.overlays.includes('snow')
+  const showFreshSnow = layers.overlays.includes('freshsnow')
   const snowInActivity = isOn(activity, 'snow') // the calendar marks the snow model's days, the layer on or not
   const showHuts = layers.overlays.includes('huts')
   const showWeather = layers.overlays.includes('weather')
@@ -378,7 +380,16 @@ function App() {
       .catch(() => {}) // the layer just stays empty
     return () => controller.abort()
   }, [showSnow, snow])
-  // And the model's, for the hiking day
+  // Fresh snow at the stations
+  useEffect(() => {
+    if (!showFreshSnow || freshSnow) return
+    const controller = new AbortController()
+    fetchFreshSnow(controller.signal)
+      .then(setFreshSnow)
+      .catch(() => {}) // the layer just stays empty
+    return () => controller.abort()
+  }, [showFreshSnow, freshSnow])
+  // The snow depth model's, for the hiking day
   useEffect(() => {
     if ((showSnow || snowInActivity) && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
   }, [showSnow, snowInActivity, snowIndex])
@@ -1089,6 +1100,7 @@ function App() {
         webcams={webcams}
         webcam={webcam}
         snow={snow}
+        freshSnow={freshSnow}
         snowModel={{ index: snowIndex ?? null, day: snowShown }}
         huts={huts}
         places={places}
