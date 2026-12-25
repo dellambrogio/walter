@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
 import { fetchConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
@@ -285,29 +285,34 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
   return <StopRows ends={ends} what="stage" onStop={onStop} />
 }
 
-type StopEnd = { label: string; stop: Stop | null | undefined; trail: LonLat } // stop undefined: still looking; null: none near
+type StopEnd = { label: string; stop: Stop | null | undefined; trail: LonLat; action?: ReactNode } // stop undefined: still looking; null: none near
 
 /** The stops at a hike's ends, a button each (a stage's, one of My Hikes') */
 export function StopRows({ ends, what, onStop }: { ends: StopEnd[]; what: string; onStop: (stop: LonLat, trailEnd: LonLat) => void }) {
   return (
     <div className="stop-buttons" role="group" aria-label="Public transport stops">
-      {ends.map(({ label, stop, trail }) =>
+      {ends.map(({ label, stop, trail, action }) =>
         stop === undefined ? (
           <span key={label} className="stop-button muted">
             {label}: looking for the stop…
           </span>
         ) : stop?.lon != null && stop.lat != null ? (
-          <button key={label} type="button" className="stop-button" onClick={() => onStop([stop.lon!, stop.lat!], trail)}
-            title={`Show ${stop.name} and the ${label.toLowerCase()} of the ${what} on the map`}>
-            <span className="stop-button-icon" aria-hidden="true">🚏</span>
-            <span>
-              <span className="stop-button-end">{label}</span> {stop.name}
-              <span className="muted">
-                {' · '}
-                {stop.lift ? `${stop.lift.name}, ${stop.walk_min} min` : `${stop.walk_min} min walk`}
+          <Fragment key={label}>
+            <button type="button" className="stop-button" onClick={() => onStop([stop.lon!, stop.lat!], trail)}
+              title={`Show ${stop.name} and the ${label.toLowerCase()} of the ${what} on the map`}>
+              <span className="stop-button-icon" aria-hidden="true">🚏</span>
+              <span>
+                <span className="stop-button-end">{label}</span> {stop.name}
+                {stop.walk_min > 0 && (
+                  <span className="muted">
+                    {' · '}
+                    {stop.lift ? `${stop.lift.name}, ${stop.walk_min} min` : `${stop.walk_min} min walk`}
+                  </span>
+                )}
               </span>
-            </span>
-          </button>
+            </button>
+            {action}
+          </Fragment>
         ) : (
           <span key={label} className="stop-button muted">
             {label}: no stop within 1.5 km

@@ -19,6 +19,7 @@ const SBB_APP = 'https://app.sbbmobile.ch/timetable'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
+const AT_STOP_M = 100 // a drawn hike ending this close to its stop is at it: its points move onto the nearest path
 const WALK_M_PER_MIN = 4000 / 60 // between the stop and the trailhead, on the flat
 export const LIFT_STATION_M = 300 // a lift station this close to a trail end serves it
 // A ride's speed by kind (m/s), and the wait for it: lifts outside the timetable have no times of their own
@@ -136,6 +137,10 @@ export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal
   return null
 }
 
+/** A drawn hike's stop: at the hike's end, there's no walk left to add, as the hike's own time has it */
+export const drawnStop = (stop: Stop | null): Stop | null =>
+  stop && !stop.lift && stop.distance_m <= AT_STOP_M ? { ...stop, walk_min: 0 } : stop
+
 /** "2026-10-31T08:10:00+0100" -> "2026-10-31T08:10:00+01:00" (Swiss local time, as the service sends it). */
 export const isoTime = (stamp: string) => stamp.replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
 
@@ -243,7 +248,8 @@ export function ticketLink(c: Connections, way: 'out' | 'back', trip: Trip | nul
   return app ? sbbAppLink(from, to, date, at) : sbbLink(from, to, date, at)
 }
 
-/** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`. */
+/** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`; `drawn`: one of My
+ *  Hikes, which can start and end at its stops (drawnStop). */
 export async function dayConnections(
   station: Station,
   start: LonLat,
@@ -254,9 +260,11 @@ export async function dayConnections(
   pauseMin: number,
   signal?: AbortSignal,
   lifts: Lift[] = [],
+  drawn = false,
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
-  const [startStop, endStop] = await Promise.all([stopFor(start, lifts, signal), stopFor(end, lifts, signal)])
+  const found = await Promise.all([stopFor(start, lifts, signal), stopFor(end, lifts, signal)])
+  const [startStop, endStop] = drawn ? found.map(drawnStop) : found
   const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
   const out = there?.trips ?? []
   const ready = backAfter ?? finishTime(out, timeH, startStop, endStop, pauseMin)

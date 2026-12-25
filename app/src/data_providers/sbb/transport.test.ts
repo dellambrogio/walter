@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Connections, Stop, Trip } from './types'
-import { dayConnections, findStations, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg } from './transport'
+import { dayConnections, drawnStop, findStations, finishTime, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -41,6 +41,19 @@ describe('finish time', () => {
     expect(finishTime([trip], 8.0, start, end)).toBe('18:26')
     expect(finishTime([trip], 8.0, start, end, 45)).toBe('19:11')
     expect(finishTime([], 8.0, start, end)).toBe('15:00')
+  })
+})
+
+describe("a drawn hike's stop", () => {
+  const stop: Stop = { id: '1', name: 'a', distance_m: 60, walk_min: 1, lon: 7.9, lat: 46.6 }
+  it('has no walk to add once the hike is at it', () => {
+    expect(drawnStop(stop)?.walk_min).toBe(0)
+    expect(drawnStop({ ...stop, distance_m: 300, walk_min: 5 })?.walk_min).toBe(5)
+    expect(drawnStop(null)).toBeNull()
+  })
+  it('keeps the ride of a lift', () => {
+    const lift = { name: 'L', website: null, kind: 'gondola', ride_min: 11, line: [] }
+    expect(drawnStop({ ...stop, walk_min: 12, lift })?.walk_min).toBe(12)
   })
 })
 

@@ -111,6 +111,7 @@
 .stop-buttons { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
 .stop-button { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; font-size: var(--fs-md); text-align: left; line-height: 1.35; }
 span.stop-button { padding-left: 0; }
+.stop-add { align-self: flex-start; margin-left: 32px; padding: 4px 10px; font-size: var(--fs-sm); text-align: left; } /* while drawing: the hike from its stop, or to it */
 .stop-button-icon { flex: none; }
 .stop-button-end { font-weight: 600; }
 .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }

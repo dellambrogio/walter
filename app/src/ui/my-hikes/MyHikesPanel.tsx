@@ -2,7 +2,7 @@
 // sections), so the two look alike (route/RoutePanel.tsx).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
+import { fetchDrawnStops, fetchLineConnections, type Connections, type Stop } from '../../data_providers/sbb/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
@@ -45,6 +45,7 @@ type Props = {
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
+  onAddStop: (end: 'start' | 'end', stop: LonLat) => void // while drawing: the hike from its stop, or to it
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onName: (name: string | null) => void // null: back to the automatic name
   onSave: () => void // a new name typed while looking at a saved hike: saved straight away
@@ -148,7 +149,7 @@ export function MyHikesPanel(p: Props) {
             <p className="muted my-hikes-note">
               {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
             </p>
-            <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onSettings={p.onSettings}>
+            <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
               {route.profile.elevations.length > 1 && (
                 <Section title="Elevation">
                   <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
@@ -314,6 +315,7 @@ type DayPlanProps = {
   onConnections: (data: Connections | null) => void
   onTrack: (track: TripTrack | null) => void
   onStop: Props['onStop']
+  onAddStop?: Props['onAddStop'] // only while drawing, the line there
   children: ReactNode // the profile, between the stops and the weather
 }
 
@@ -329,8 +331,8 @@ const linePlanKey = (route: TrailRoute) => {
   return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
 }
 
-function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onSettings, children }: DayPlanProps) {
-  const [stops, setStops] = useState<Pick<Connections, 'start_stop' | 'end_stop'> | null>(null)
+function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onAddStop, onSettings, children }: DayPlanProps) {
+  const [stops, setStops] = useState<(Pick<Connections, 'start_stop' | 'end_stop'> & { for: string }) | null>(null)
   const line = route.geometry.coordinates
   useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
 
@@ -341,25 +343,47 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
   const planKey = linePlanKey(route)
   const connections = useCallback<FetchConnections>(
     (date, pauseMin, backAfter, signal) =>
-      fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal),
+      fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal, true),
     [startLon, startLat, endLon, endLat, timeH],
   )
   const changed = useCallback(
     (data: Connections | null) => {
       // Stops don't change with the day: keep the last ones while another day is asked
       if (!data) return
-      setStops(data)
+      setStops({ ...data, for: planKey })
       onConnections(data)
     },
-    [onConnections],
+    [onConnections, planKey],
   )
+  // Without a start station there are no connections to ask for, but the stops are there all the same
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (originName) return
+    const controller = new AbortController()
+    fetchDrawnStops([startLon, startLat], [endLon, endLat], controller.signal)
+      .then((found) => {
+        setFailed(false)
+        setStops({ ...found, for: planKey })
+      })
+      .catch((e: Error) => e.name !== 'AbortError' && setFailed(true))
+    return () => controller.abort()
+  }, [originName, startLon, startLat, endLon, endLat, planKey])
+  // A stop away from the hike's end can be made its start or end; not one a lift goes from, which isn't walked to, nor
+  // the last line's while this one's are looked for
+  const addStop = (end: 'start' | 'end', stop?: Stop | null) =>
+    onAddStop && stops?.for === planKey && stop && !stop.lift && stop.walk_min > 0 && stop.lon != null && stop.lat != null && (
+      <button type="button" className="stop-add" onClick={() => onAddStop(end, [stop.lon!, stop.lat!])}
+        title="Adds the walk along the trails and streets to the hike's length, time and profile">
+        {end === 'start' ? 'Start from' : 'End at'} {stop.name}
+      </button>
+    )
   return (
     <>
-      {originName && (
+      {(originName || !failed) && (
         <StopRows
           ends={[
-            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat] },
-            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat] },
+            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], action: addStop('start', stops?.start_stop) },
+            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat], action: addStop('end', stops?.end_stop) },
           ]}
           what="hike"
           onStop={onStop}

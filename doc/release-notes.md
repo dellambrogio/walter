@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Your hikes, from stop to stop:** while you draw a hike, **Start from** and **End at** its nearest stop add the walk there along the
+  paths and streets: it counts in the length, time, ascent and profile, and the **Plan** doesn't count it twice. The stops now show
+  without a start station too.
 - **Mountain restaurants:** a new layer in **Layers** → **Places**, some 1,700 places to eat away from the towns and villages, from 800 m
   up: a fork and a knife on the map from zoom 10. A click shows the name and height, and the opening hours and website where known.
 - **3D, north and zoom at hand:** on a computer, **3D**, **North up**, **Zoom in** and **Zoom out** are now always at the bottom right of the map, a click each. **Map view** is gone from the dock there; phones and tablets keep it.

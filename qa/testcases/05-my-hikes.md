@@ -68,8 +68,8 @@ in the results list. Save is disabled with fewer than two points or no name ("Gi
 ### MH-08 Stops, weather and plan of a hike
 1. Open a saved hike with and without a start station.
 
-**Expected:** without one, the "Choose start station" hint; with one, the start and end stops as a stage's buttons
-(`Start Wengen · 5 min walk`, or "no stop within 1.5 km"), a click showing the stop on the map, the walks to them drawn on the map, the
+**Expected:** the start and end stops as a stage's buttons (`Start Wengen · 5 min walk`, no walk when the hike is at the
+stop, or "no stop within 1.5 km"); without a start station, the "Choose start station" hint; a click shows the stop on the map; with a start station, the walks to them drawn on the map, the
 weather and the same Connections and Plan as a stage (02), for the hiking day.
 
 ### MH-09 Open a saved hike

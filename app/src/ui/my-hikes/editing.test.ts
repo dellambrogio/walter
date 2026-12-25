@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { LonLat } from '../../data_providers/swisstopo/api'
-import { closeLoop, insertAt, legMidpoints, NO_HISTORY, record, redo, undo } from './editing'
+import { addStop, closeLoop, insertAt, legMidpoints, NO_HISTORY, record, redo, undo } from './editing'
 
 const A: LonLat = [7.9, 46.6]
 const B: LonLat = [7.91, 46.6]
 const C: LonLat = [7.92, 46.6]
+
+describe('from or to a stop', () => {
+  it('puts the stop before the first point or after the last', () => {
+    expect(addStop([B, C], 'start', A)).toEqual([A, B, C])
+    expect(addStop([A, B], 'end', C)).toEqual([A, B, C])
+  })
+})
 
 describe('history', () => {
   it('undoes and redoes each change, whatever it was', () => {

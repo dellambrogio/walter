@@ -3,7 +3,7 @@
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
 import { fetchLifts, type LonLat } from '../swisstopo/api'
-import { dayConnections, findStations, nearestStop, stopFor, ticketLink, TimetableError } from './transport'
+import { dayConnections, drawnStop, findStations, nearestStop, stopFor, ticketLink, TimetableError } from './transport'
 import type { Connections, Lift, StageStops, Station } from './types'
 
 export type * from './types'
@@ -48,7 +48,14 @@ export async function fetchStageStops(id: string, signal?: AbortSignal): Promise
   return { start, end }
 }
 
-/** The same for any hike from `start` to `end` taking `timeH`, e.g. one of My Hikes while it's drawn */
+/** The stops at the ends of one of My Hikes (no start station needed) */
+export async function fetchDrawnStops(start: LonLat, end: LonLat, signal?: AbortSignal): Promise<Pick<Connections, 'start_stop' | 'end_stop'>> {
+  const list = await lifts()
+  const [a, b] = await Promise.all([stopFor(start, list, signal), stopFor(end, list, signal)])
+  return { start_stop: drawnStop(a), end_stop: drawnStop(b) }
+}
+
+/** Connections for any hike from `start` to `end` taking `timeH`; `drawn`: one of My Hikes, saved or not */
 export const fetchLineConnections = (
   start: LonLat,
   end: LonLat,
@@ -57,4 +64,5 @@ export const fetchLineConnections = (
   pauseMin: number,
   backAfter: string | null,
   signal?: AbortSignal,
-) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list))
+  drawn = false,
+) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list, drawn))

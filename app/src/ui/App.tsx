@@ -42,7 +42,7 @@ import { ActivitiesDialog } from './dialogs/ActivitiesDialog'
 import { MyHikesPanel } from './my-hikes/MyHikesPanel'
 import { MyHikesList } from './my-hikes/MyHikesList'
 import { AppMenu } from './dock/AppMenu'
-import { closeLoop, insertAt, redo, undo } from './my-hikes/editing'
+import { addStop, closeLoop, insertAt, redo, undo } from './my-hikes/editing'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { AboutDialog } from './dialogs/AboutDialog'
 import { DataDialog } from './dialogs/DataDialog'
@@ -777,6 +777,7 @@ function App() {
           onConnections={setPlanStops}
           onTrack={setTripTrack}
           onStop={focusStop}
+          onAddStop={(end, stop) => editWaypoints((points) => addStop(points, end, stop))}
           onName={(name) => setDraft((d) => d && { ...d, name })}
           onSave={saveDraft}
           onEdit={() => setEditing(true)}

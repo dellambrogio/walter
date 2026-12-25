@@ -34,6 +34,11 @@ export function closeLoop(points: LonLat[]): LonLat[] {
   return [...points, points[0]]
 }
 
+/** From the stop, or to it: a point there before the first one, or after the last */
+export function addStop(points: LonLat[], end: 'start' | 'end', stop: LonLat): LonLat[] {
+  return end === 'start' ? [stop, ...points] : [...points, stop]
+}
+
 /** A point put between points leg and leg + 1 */
 export function insertAt(points: LonLat[], leg: number, point: LonLat): LonLat[] {
   return [...points.slice(0, leg + 1), point, ...points.slice(leg + 1)]
