@@ -32,6 +32,14 @@ About; a new version that changes what this browser keeps also brings a store mi
   puts it back where it was.
 - **Snow at a cross-country centre, without picking a day:** its details show today's snow depth, where before the line was missing until you
   picked a hiking day.
+- **Lighter 3D map animations:** with **Animate map** on in 3D, hikers and skiers now move without redrawing the whole map on every step, and the
+  birds, wildlife, guardian dogs, hikers and skiers share fewer screen redraws and terrain checks—cutting main-thread CPU use roughly by two
+  thirds when the map is still.
+- **On a phone, the map shows what you asked for:** with a hike's details half open, **← Stage**, **Stage →**, **Whole route** and the stop
+  buttons now bring it into view above them, where before it was hidden behind. The spot you touch on the elevation profile stays in view too.
+- **Tidier on a phone:** the **Layers** and **Legend** tabs no longer stand over the search results, a hike that can't be loaded says so
+  straight away, and when the link to one of your hikes can't be shared or copied, it's shown for you to copy by hand. With reduced motion
+  on, the details change height without sliding.
 
 ## 0.8.8 (24 Dec 2026)
 
