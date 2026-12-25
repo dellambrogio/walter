@@ -5,8 +5,8 @@ const INSPIRATION: { name: string; url?: string }[] = [
   { name: 'Lorenz Hurni', url: 'https://de.wikipedia.org/wiki/Lorenz_Hurni' },
   { name: 'Rene Sieber', url: 'https://atlasderschweiz.ch/' },
   { name: 'Raluca Nicola', url: 'https://raluca-nicola.net/' },
-  { name: 'Julia Mia Stirnemann', url: 'https://www.worldmapgenerator.com/en/' },
-  { name: 'Sandra Greulich' },
+  { name: 'Julia Mia Stirnemann', url: 'https://www.worldmapgenerator.com/' },
+  { name: 'Sandra Greulich', url: 'https://www.climbing-map.com/' },
 ]
 
 type Props = {
