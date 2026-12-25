@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, levelsToGoWith, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Activity,
 } from './activities'
 
@@ -115,6 +115,17 @@ describe('activities', () => {
     expect(fitToActivity(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
     expect(fitToActivity(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local', 'handicap'])
     expect(fitToActivity(summer, [], []).levels).toEqual([]) // none chosen stays none
+  })
+
+  it('goes from an activity without hikes to the usual levels, not to none', () => {
+    const ski = BUILT_IN.find((m) => m.id === 'xcski')!
+    const into = (next: Activity, ...from: Parameters<typeof levelsToGoWith>) => fitToActivity(next, levelsToGoWith(...from), []).levels
+    expect(into(summer, ski, [])).toEqual(['national', 'regional', 'local', 'handicap'])
+    expect(into(winter, ski, [])).toEqual(['snowshoe', 'winter'])
+    expect(into(ski, summer, ['national'])).toEqual([])
+    expect(into(summer, ski, [], ['regional'])).toEqual(['regional']) // as it was left this visit
+    expect(into(summer, ski, [], [])).toEqual([]) // all switched off there by hand
+    expect(into(winter, summer, [])).toEqual([])
   })
 })
 

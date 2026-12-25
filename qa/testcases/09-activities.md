@@ -156,3 +156,11 @@ hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as l
 **Expected:** the first two open Winter hiking, and the address then says `activity=winter-hiking`; the third opens
 Hiking (`activity=hiking`). After the switch the address says `activity=cycling`, never `preset=`. The switch, the
 Activities dialog, Settings and the layers say activity, nowhere preset.
+
+### MO-20 Hikes after an activity without any (regression)
+1. In Cross-country skiing, reload the page, then switch to **Hiking**.
+2. Go back to Cross-country skiing, reload, then switch to **Winter hiking**. Do the same from **Cycling** to **Hiking**.
+3. In Hiking, switch **Regional** off in Layers, go to Cross-country skiing and back, without a reload.
+
+**Expected:** in steps 1 and 2 all the activity's hikes are in the results and on the map (`976 of 976 hikes` in Hiking), never
+`0 of …`; in step 3 Regional is still off.

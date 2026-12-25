@@ -161,6 +161,12 @@ export function fitToActivity(activity: Activity, levels: Level[], overlays: str
   return { levels: kept, overlays: overlays.filter(on) }
 }
 
+/** The levels to go into another activity with: those it had this visit (`before`), else those chosen in the one left.
+ *  One without hikes (cross-country skiing) has none, which isn't a choice to keep: the default ones then. */
+export function levelsToGoWith(from: Activity, levels: Level[], before?: Level[]): Level[] {
+  return before ?? (LEVELS.some((l) => isOn(from, l.id)) ? levels : DEFAULT_LEVELS)
+}
+
 // Remembered per browser, like the layers; a link's activity=winter-hiking (or preset= or mode=, from older links) wins
 const KEY = 'walter.activity'
 

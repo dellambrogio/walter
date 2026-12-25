@@ -4,6 +4,11 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Hikes are back after Cross-country skiing:** when Walter opened in Cross-country skiing or Cycling, switching to Hiking or Winter hiking
+  showed no hikes at all. Now they're there.
+
 ## 0.8.11 (25 Dec 2026)
 
 - **No more missing webcams:** part of the map could open without its webcams, car sharing stations or snow depths, and they didn't come

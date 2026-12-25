@@ -38,7 +38,7 @@ import { useFavourites } from './shared/useFavourites'
 import { setDone } from '../storage/done'
 import { setFavourite } from '../storage/favourites'
 import { LEVELS } from './shared/levels'
-import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
+import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, levelsToGoWith, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
 import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
 import { ActivitiesDialog } from './dialogs/ActivitiesDialog'
 import { MyHikesPanel } from './my-hikes/MyHikesPanel'
@@ -234,7 +234,7 @@ function App() {
     setActivity(next)
     saveActivity(next)
     const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withActivityOverlays(next, layers.overlays) }
-    const fit = fitToActivity(next, activityLevels.current[next.id] ?? filters.levels, choice.overlays)
+    const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
     setFilters({ ...filters, levels: fit.levels })
     changeLayers({ ...choice, overlays: fit.overlays }, next)
   }
@@ -250,7 +250,7 @@ function App() {
     if (gone.some((m) => m.id === activity.id)) changeActivity(DEFAULT_ACTIVITY, 'deleted')
     else if (edited && edited !== activity) {
       setActivity(edited)
-      const fit = fitToActivity(edited, filters.levels, layers.overlays)
+      const fit = fitToActivity(edited, levelsToGoWith(activity, filters.levels), layers.overlays)
       setFilters((f) => ({ ...f, levels: fit.levels }))
       changeLayers({ ...layers, overlays: fit.overlays }, edited)
     }
