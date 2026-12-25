@@ -58,7 +58,7 @@ opentransportdata.swiss stop ids and times, for a picked connection); a saved hi
 open (e.g. `#stage=1.02`).
 1. ☰ Walter → Data → User data → **Reset** (at its end), Cancel; then again, OK.
 
-**Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, settings, your own activities,
+**Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, stages done, settings, your own activities,
 layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads without the old link (no
 `stage=…`; the address then shows the current view, as always), the Welcome shows as on a first visit, and nothing is
 left: no start station, favourite, saved hike or own activity, the season's activity (Winter hiking from December to

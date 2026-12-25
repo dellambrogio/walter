@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { exportMyHikes, fetchMyHikes, fetchMyHike, importMyHikes, type MyHike } from './myHikes'
 import { getAll, MY_HIKES_STORE, put } from './store'
 
@@ -25,8 +25,21 @@ describe('My Hikes in this browser', () => {
     expect(list.features[0].geometry.coordinates[0]).toEqual([7.9, 46.6]) // 2D on the map
 
     const file = await exportMyHikes()
-    expect(await importMyHikes(file)).toBe(1) // added as a new hike
+    expect(await importMyHikes(file)).toEqual({ hikes: 1, done: 0 }) // added as a new hike
     expect(await getAll(MY_HIKES_STORE)).toHaveLength(2)
     await expect(importMyHikes(new Blob(['{"x":1}']))).rejects.toThrow('Not a Walter My Hikes file')
+  })
+
+  it('takes the stages done along, added to those there', async () => {
+    const kept = new Map([['walter.done', '["1.02"]']])
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) })
+    vi.stubGlobal('window', new EventTarget())
+    const file = await exportMyHikes()
+    expect(JSON.parse(await file.text()).done).toEqual(['1.02'])
+    kept.set('walter.done', '["38.16"]') // another browser's
+    expect((await importMyHikes(file)).done).toBe(1)
+    expect(JSON.parse(kept.get('walter.done')!)).toEqual(['38.16', '1.02'])
+    expect((await importMyHikes(new Blob(['{"walter":"my-hikes","version":1,"hikes":[]}']))).done).toBe(0) // an older file
+    vi.unstubAllGlobals()
   })
 })

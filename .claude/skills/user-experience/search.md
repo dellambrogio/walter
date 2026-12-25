@@ -51,6 +51,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places).
 | **Dry**, **Sunny**… | the weather on the hiking day; only with the Weather layer on |
 | **Above fog** | reaching above the sea of fog, or none, and not overcast; only with the Fog layer on |
 | **Favourites** | the hikes starred in their panel |
+| **Hide done** | all but the hikes marked as done in their panel; only once there is one (or while it's on) |
 
 ### The trails' chips
 
@@ -76,7 +77,7 @@ with one kind has no kind chip, nor the other kind's chips.
 - **Places**, then **Hikes**: a **Sort by** (Length, Time, Ascent, Distance from the station, Travel, Name), a **Group
   by** canton (the stages abroad last), and the count ("120 of 4,300 hikes", "12/120" with Map area only). The
   visitor's own hikes come first (found by name, length, time and ascent; none with Favourites, they have no star).
-- Each hike: its level's colour, a star if a favourite, the route and its stage number, from → to, km · time · ascent,
+- Each hike: its level's colour, a star if a favourite, a green tick if done, the route and its stage number, from → to, km · time · ascent,
   the distance away, the travel there and back, the weather on the hiking day.
 - **An empty list says why** and what to do: "No hikes match. Try widening a filter.", "None in this part of the map.
   Zoom out or move the map.", "No favourites yet: open a hike and tap its star."

@@ -9,7 +9,7 @@ How Walter speaks and how everyone can use it, gathered from the other files.
   legend and ☰ Walter → Data).
 - **Short, plain, British English**: "favourite", "colour", dates "Wed 23 December", numbers in Swiss style
   ("2’300 m", `toLocaleString('de-CH')`), times 24 h ("08:15").
-- **A button says what it does**: "Clone to My Hikes", "Close the loop: back to the start", "Give it a name first",
+- **A button says what it does**: "Mark as done", "Close the loop: back to the start", "Give it a name first",
   "Open this search on sbb.ch"; a disabled one says why on hover.
 - **The app's names are the same everywhere**: a layer's name in the drawer, the dock, the editor and the legend
   (`tiles.tsx`); a mode's in the bar ([mode.md](mode.md)).

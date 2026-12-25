@@ -1,4 +1,4 @@
-// The visitor's own data, kept in this browser only: settings in localStorage (the favourites too: favourites.ts),
+// The visitor's own data, kept in this browser only: settings in localStorage (the stages starred or done too: stageMarks.ts),
 // My Hikes and the photo and forecast caches in IndexedDB. Nothing here is sent anywhere.
 
 import type { Station } from '../data_providers/sbb/types'

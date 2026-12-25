@@ -6,7 +6,6 @@ import type { MyHikeCollection } from '../../storage/myHikes'
 import type { Origin } from '../../storage/store'
 import { isOn, type Activity } from '../activities/activities'
 import { matches, matchesMyHike, toExpression, usableFilters, type Filters } from '../search/filters'
-import type { useFavourites } from '../shared/useFavourites'
 import { overlaps, pointsBox } from './link'
 import type { Forecast } from './useForecast'
 
@@ -15,14 +14,15 @@ interface Options {
   filters: Filters
   origin: Origin | null
   forecast: Forecast
-  favourites: ReturnType<typeof useFavourites>
+  favourites: ReadonlySet<string>
+  done: ReadonlySet<string>
   myHikes: MyHikeCollection | null
   /** The map's area, and whether the list is only of what's in it */
   view: BBox | null
   inViewOnly: boolean
 }
 
-export function useStageList({ activity, filters, origin, forecast, favourites, myHikes, view, inViewOnly }: Options) {
+export function useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly }: Options) {
   const { weather, showWeather, showFog, fogShown, showSnow, snowShown, layerTests } = forecast
   const [stages, setStages] = useState<StageSummary[] | null>(null)
   const [stagesError, setStagesError] = useState(false)
@@ -46,8 +46,8 @@ export function useStageList({ activity, filters, origin, forecast, favourites, 
     [filters, usable.weather, usable.fog, usable.snow],
   )
   const results = useMemo(
-    () => stages && stages.filter((s) => matches(query, s, weather, favourites, layerTests)),
-    [stages, query, weather, favourites, layerTests],
+    () => stages && stages.filter((s) => matches(query, s, weather, favourites, layerTests, done)),
+    [stages, query, weather, favourites, layerTests, done],
   )
   // Of how many: the stages this activity can list (Hiking's count leaves out the snowshoe and winter trails)
   const activityTotal = useMemo(() => stages?.filter((s) => isOn(activity, s.level)).length ?? 0, [stages, activity])
@@ -65,7 +65,7 @@ export function useStageList({ activity, filters, origin, forecast, favourites, 
         .map((f) => f.properties),
     [myHikes, filters, inViewOnly, view],
   )
-  const mapFilter = useMemo(() => toExpression(query, stages, weather, favourites, layerTests), [query, stages, weather, favourites, layerTests])
+  const mapFilter = useMemo(() => toExpression(query, stages, weather, favourites, layerTests, done), [query, stages, weather, favourites, layerTests, done])
 
   return { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter }
 }

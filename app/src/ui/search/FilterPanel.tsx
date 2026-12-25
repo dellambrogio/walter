@@ -10,6 +10,7 @@ import { levelColor } from '../shared/levels'
 import { CONDITIONS, dayFor, summary, type Condition } from '../../data_providers/meteoswiss/weather'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { CheckIcon } from '../shared/CheckIcon'
 import { StarIcon } from '../shared/StarIcon'
 import { ChipIcon, FiltersPill, GradeField, GroupIcon, RangeField, SortIcon } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
@@ -51,12 +52,13 @@ type Props = {
   myHikes: MyHikeProperties[] // those matching the search and filters, listed first
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
+  done: ReadonlySet<string> // those marked as done
   lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   onPlace: (place: Place) => void // a place picked from the search: the map goes there
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, lists, onPlace, menu }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, lists, onPlace, menu }: Props) {
   const places = usePlaces(filters.text)
   const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
@@ -118,6 +120,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     chips.filter((c) => c.value(filters)).length +
     (weatherOn && filters.weather.length > 0 ? 1 : 0) +
     (fog !== 'off' && filters.fog ? 1 : 0) +
+    (filters.hideDone ? 1 : 0) +
     (filters.favourites ? 1 : 0) // a hidden chip (its layer is off) doesn't count
   // A layer's chips filter only while the layer is on; off, they're greyed out and say so
   const weatherTip = !wxDay ? 'Set a hiking day in the calendar first' : null
@@ -130,7 +133,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   }[snow]
   const active = activeCount > 0
   const clear = () => {
-    const next = { ...filters, weather: DEFAULT_FILTERS.weather, fog: false, favourites: false }
+    const next = { ...filters, weather: DEFAULT_FILTERS.weather, fog: false, favourites: false, hideDone: false }
     for (const c of CHIPS) Object.assign(next, { [c.id]: DEFAULT_FILTERS[c.id] })
     onChange(next)
     setChip(null)
@@ -153,6 +156,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             {favourites.has(s.id) && (
               <span className="result-star" title="Favourite">
                 <StarIcon filled size={13} />
+              </span>
+            )}
+            {done.has(s.id) && (
+              <span className="result-star" title="Done">
+                <CheckIcon filled size={13} />
               </span>
             )}
             {s.route_name}
@@ -258,6 +266,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <StarIcon filled={filters.favourites} size={14} />
           Favourites
         </button>
+        {(done.size > 0 || filters.hideDone) && <button className="filter-chip" aria-pressed={filters.hideDone} title="Without the hikes you marked as done (in their panel)"
+          onClick={() => set('hideDone', !filters.hideDone)}>
+          <CheckIcon filled={filters.hideDone} size={14} />
+          Hide done
+        </button>}
         {active && (
           <button className="filter-clear" onClick={clear}>
             Clear

@@ -32,6 +32,7 @@ deep links and data providers; these cover what only shows in the page.
 | [16-panorama.md](testcases/16-panorama.md) | Panorama (from a route's mini dock): a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
 | [17-clouds.md](testcases/17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
 | [18-sunlight.md](testcases/18-sunlight.md) | Sunlight: the sunshine on the map where the forecast has sun (between the clouds, above the fog), its hour, the sun's height and the legend |
+| [19-done.md](testcases/19-done.md) | Stages done: the Done button, the tick in the results, the Hide done chip, Export and Import |
 
 ## Setup
 

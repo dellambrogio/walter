@@ -16,6 +16,7 @@ import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
 import { BarLink } from '../modes/BarLink'
 import { hasShareSheet, shareLink } from '../shared/share'
+import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
@@ -50,12 +51,14 @@ type Props = {
   photos: boolean // the stage's photos (off in some activities)
   favourite: boolean // starred
   onFavourite: (on: boolean) => void // star it, or take the star away
-  dock: boolean // the stage's mini dock (favourite, share, clone, preview), below its panel: Navigation only
+  done: boolean // marked as done
+  onDone: (on: boolean) => void // mark it, or take the mark away
+  dock: boolean // the stage's mini dock (favourite, done, share, clone, preview), below its panel: Navigation only
   outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
@@ -88,6 +91,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
           <StarButton on={favourite} onChange={onFavourite} />
+          <DoneButton on={done} onChange={onDone} />
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <PreviewButton onPreview={onPreview} />}
@@ -330,6 +334,17 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
       <FavouriteIcon on={on} />
       <span className="bar-label">Favourite</span>
+    </button>
+  )
+}
+
+/** The tick: a stage done (green) or not (an outline); kept in this browser */
+function DoneButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const label = on ? 'Done: take the mark away' : 'Mark as done'
+  return (
+    <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
+      <CheckIcon filled={on} size={18} />
+      <span className="bar-label">Done</span>
     </button>
   )
 }

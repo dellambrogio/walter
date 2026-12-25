@@ -62,7 +62,7 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
 export const FAVOURITE_COLOR = '#f2b705'
 const FAVOURITES = 'favourite-casing'
 
-export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void; isFavourite: (id: string) => boolean }) {
+export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void; isFavourite: (id: string) => boolean; isDone: (id: string) => boolean }) {
   const { map, popup, busy } = ctx
   const tiles = new URL(STAGE_TILES, window.location.href).href
   if (!protocol.get(tiles)) protocol.add(new PMTiles(new StageTileSource(tiles)))
@@ -187,7 +187,7 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (!feature || myHikeAt(map, e.point) || iconAt(map, e.point)) return setHover(null) // one of My Hikes or an icon is on top: its tooltip shows
     map.getCanvas().style.cursor = 'pointer'
     setHover(String(feature.id))
-    popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties, events.isFavourite(String(feature.id)))).addTo(map)
+    popup.setLngLat(e.lngLat).setDOMContent(tooltip(feature.properties, events.isFavourite(String(feature.id)), events.isDone(String(feature.id)))).addTo(map)
   })
   map.on('mouseleave', HIT, () => {
     resetCursor(ctx)
@@ -361,8 +361,8 @@ function topFeature(features: MapGeoJSONFeature[] | undefined): MapGeoJSONFeatur
   return features?.slice().sort((a, b) => rank[a.properties.level] - rank[b.properties.level])[0]
 }
 
-function tooltip(p: Record<string, string | number>, favourite: boolean): HTMLElement {
-  const title = `${favourite ? '★ ' : ''}${Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)}`
+function tooltip(p: Record<string, string | number>, favourite: boolean, done: boolean): HTMLElement {
+  const title = `${favourite ? '★ ' : ''}${done ? '✓ ' : ''}${Number(p.nr) > 0 ? `${p.route_name} · stage ${p.nr}` : String(p.route_name)}`
   const stats = `${p.km} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`
   const winter = LEVELS.find((l) => l.id === p.level && WINTER.includes(l.id))
   return tip(title, ...(winter ? [`${winter.label} trail`] : []), `${p.from_name} → ${p.to_name}`, stats)

@@ -39,6 +39,22 @@ it('shows only the favourites when asked, on the list, the map and in the link',
   expect(readParams(new URLSearchParams()).favourites).toBe(false)
 })
 
+it('hides the stages done when asked, on the list, the map and in the link', () => {
+  const stage = { id: '38.16', route_nr: '38', route_name: 'ViaBerna', from_name: 'Grindelwald', to_name: 'Rosenlaui', level: 'regional', km: 13, time_h: 3.3, ascent: 160, fitness: 'easy', technique: 'easy', station_km: null, travel_h: null, day_h: null } as unknown as StageSummary
+  const done = new Set(['38.16'])
+  const on = { ...DEFAULT_FILTERS, hideDone: true }
+  expect(matches(DEFAULT_FILTERS, stage, null, undefined, undefined, done)).toBe(true)
+  expect(matches(on, stage, null, undefined, undefined, done)).toBe(false)
+  expect(matches(on, { ...stage, id: '1.02' }, null, undefined, undefined, done)).toBe(true)
+  expect(JSON.stringify(toExpression(on, null, null, undefined, undefined, done))).toContain('["!",["in",["get","id"],["literal",["38.16"]]]]')
+  expect(JSON.stringify(toExpression(DEFAULT_FILTERS, null, null, undefined, undefined, done))).not.toContain('38.16')
+  expect(matchesMyHike(on, { name: 'Mine', km: 5, time_h: 2, ascent: 100 })).toBe(true) // My Hikes have no mark
+  const params = new URLSearchParams()
+  writeParams(on, params)
+  expect(params.toString()).toBe('nodone=1')
+  expect(readParams(params).hideDone).toBe(true)
+})
+
 it('keeps the stages above the fog while there is a fog test, and puts the filter in the link', () => {
   const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null, travel_h: null, day_h: null, top_m: 2223 } as unknown as StageSummary
   const on = { ...DEFAULT_FILTERS, fog: true }

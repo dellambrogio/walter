@@ -74,6 +74,7 @@ const OPACITY: Record<string, PaintName> = { background: 'background-opacity', f
 type Props = {
   filter: ExpressionSpecification // which stages to show (see filters.ts)
   favourites: ReadonlySet<string> // the starred stages, outlined in gold
+  done: ReadonlySet<string> // those marked as done, for their tooltip
   highlightId: string | null
   stage: StageDetail | null
   routeNr: string | null
@@ -288,7 +289,7 @@ export function MapView(props: Props) {
       addSunSpots(ctx)
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
-      addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id) })
+      addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id), isDone: (id) => planRef.current.done.has(id) })
       addTrip(ctx)
       addWildlifeAnimator(map)
       addDogAnimator(map)

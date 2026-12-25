@@ -158,7 +158,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
-share, clone, Preview, Calendar and SchweizMobil ↗ are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Calendar goes straight to the calendar chosen in
+Done, share, Preview, Calendar and SchweizMobil ↗ are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Calendar goes straight to the calendar chosen in
 Settings, no menu (its tooltip names it): Google Calendar's add-event page in a new tab (the Calendar app on
 Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
 Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its

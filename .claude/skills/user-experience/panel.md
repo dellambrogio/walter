@@ -36,7 +36,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the × stays in the toolbar at the top while
   the rest scrolls.
-- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Share, Clone to My Hikes, Preview,
+- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Preview,
   Calendar and SchweizMobil ↗, a webcam's or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
   [mode-bar.md](mode-bar.md)); the panel's toolbar has just the ×.
 - **The same look for every detail panel**, a place's and a webcam's too: the head that folds it, the type with its coloured dot, the

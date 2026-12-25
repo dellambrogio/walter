@@ -27,7 +27,7 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 
 ## A hover
 
-- On a stage: it thickens, and a **tooltip** says the route, from → to, its length and time (a star if a favourite).
+- On a stage: it thickens, and a **tooltip** says the route, from → to, its length and time (a star if a favourite, a ✓ if done).
   The layers with a tooltip (places, webcams, My Hikes, avalanche regions…) show theirs; what can be clicked gets the
   hand.
 - **No tooltips on a touch screen** (a tap would leave one stuck; the panel says it all), nor while drawing or in the

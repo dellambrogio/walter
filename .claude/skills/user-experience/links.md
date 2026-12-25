@@ -23,7 +23,7 @@ All in the hash, only what differs from the defaults:
 ## Rules
 
 - **Shareable state is in the link, the visitor's own isn't**: no unsaved drawing, no Edit, no settings, no start
-  station, no stars (Favourites in a link shows the favourites of whoever opens it).
+  station, no stars or stages done (Favourites and Hide done in a link go by those of whoever opens it).
 - **A link wins over this browser** (its activity, its layers), for that visit; without one, the browser's own choices.
 - **Old links still open**: old ids find their new ones (`summer`, `winter`, `mtb`, `skating`, `sledging`; `preset=`,
   `mode=` for the activity); a key that's gone is ignored, never an error.

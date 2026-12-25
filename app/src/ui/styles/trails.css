@@ -1,5 +1,5 @@
 /* Favourites: the star on a stage's title row, in the results list, and the gold of the map's outline (FAVOURITE_COLOR) */
-:root { --favourite: #f2b705; }
+:root { --favourite: #f2b705; --done: #2e9b4f; } /* and the green of a stage done (shared/CheckIcon) */
 .panel .star, .mode-bar .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .panel .star:hover, .mode-bar .star:hover { color: var(--fg); background: var(--hover); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }

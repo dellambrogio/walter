@@ -11,7 +11,7 @@ folder holds is **off** in that activity: not in the Layers drawer, not on the m
 
 | Activity | Icon | Starts on | Holds |
 | --- | --- | --- | --- |
-| **Hiking** | a boot, amber | the aerial photos | the hikes, the trails and the terrain, My Hikes (Draw, Clone), the weather, getting there, places, accommodation |
+| **Hiking** | a boot, amber | the aerial photos | the hikes, the trails and the terrain, My Hikes (Draw), the weather, getting there, places, accommodation |
 | **Winter hiking** | snowshoes, blue | the winter map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
 | **Cycling** | a bike | the aerial photos, cycling and mountain bike routes on | the cycling, mountain bike and skating routes, and what goes with a ride (bike rental, swimming…) |
 | **Cross-country skiing** | a skier, turquoise | the winter map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
@@ -46,7 +46,7 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 
 - Made only by **copying** one ("<name> copy"), in the Activities dialog: then renamed (unique, at most 30
   characters), given an icon, and its folders edited: added, renamed, moved, deleted (what it held goes off), items
-  dragged between them. Clone to My Hikes and the stage's photos are switches of their own, not items.
+  dragged between them. The stage's photos are a switch of their own, not an item (so is Clone to My Hikes, off for now: `features.ts`).
 - Built-in activities can't be edited: a copy of one gets its glyph in violet, so it doesn't pass for the original.
 - Every change is **saved and applied at once**; deleting the current one goes back to Hiking.
 - The editor offers nothing this build can't show.

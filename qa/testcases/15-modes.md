@@ -3,7 +3,7 @@
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
 **Preview** (a route's day played along in 3D). Edit shows its tools in a mode bar below the panel; Preview its
 name, its buttons and × to leave in one above the dock. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
-stage's star, share, clone, Preview and Panorama; a trail's share, Preview and Panorama; a hike's pencil, Preview, Panorama, export, share and delete), no
+stage's star, Done, share, Preview and Panorama; a trail's share, Preview and Panorama; a hike's pencil, Preview, Panorama, export, share and delete), no
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
@@ -11,8 +11,8 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 2. In Hiking, open a stage (e.g. `#stage=1.05&activity=hiking`), then close it. Open it again and press **Escape**.
 3. On a phone, open the stage again.
 
-**Expected:** the webcam's bar, below its panel, has Full screen and its page, icons with their text below. With the stage open, a bar just below its panel, as wide: Favourite, Share, Clone,
-Preview, Calendar, SchweizMobil ↗, each an icon with its text below (no name, no ×; in Winter hiking no Clone); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+**Expected:** the webcam's bar, below its panel, has Full screen and its page, icons with their text below. With the stage open, a bar just below its panel, as wide: Favourite, Done, Share,
+Preview, Calendar, SchweizMobil ↗, each an icon with its text below (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 

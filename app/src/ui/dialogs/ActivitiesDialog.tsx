@@ -18,7 +18,7 @@ type Props = {
 }
 
 // What the build has: the editor offers nothing the app can't show
-const inBuild = (c: Capability) => (c === 'draw' ? FEATURES.drawHike : c === 'my-hikes' || c === 'copy' ? FEATURES.myHikes : c === 'photos' ? FEATURES.photos : true)
+const inBuild = (c: Capability) => (c === 'draw' ? FEATURES.drawHike : c === 'my-hikes' ? FEATURES.myHikes : c === 'copy' ? FEATURES.myHikes && FEATURES.clone : c === 'photos' ? FEATURES.photos : true)
 const ACTIONS: { id: SwitchAction; label: string }[] = [
   { id: 'copy', label: 'Clone to My Hikes, in the stage panel' },
   { id: 'photos', label: 'The stage’s photos' },

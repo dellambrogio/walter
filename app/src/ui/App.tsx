@@ -33,7 +33,9 @@ import { useWind } from './map/useWind'
 import { useClouds } from './map/useClouds'
 import { whenRendered } from './map/rendered'
 import { FEATURES } from './shared/features'
+import { useDone } from './shared/useDone'
 import { useFavourites } from './shared/useFavourites'
+import { setDone } from '../storage/done'
 import { setFavourite } from '../storage/favourites'
 import { LEVELS } from './shared/levels'
 import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
@@ -336,7 +338,8 @@ function App() {
   }, [selected])
 
   const favourites = useFavourites()
-  const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, myHikes, view, inViewOnly })
+  const done = useDone()
+  const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const current = stage && stage.id === selected?.id ? stage : null
@@ -605,6 +608,7 @@ function App() {
       <MapView
         filter={mapFilter}
         favourites={favourites}
+        done={done}
         highlightId={highlightId}
         stage={current}
         routeNr={current?.route.nr ?? null}
@@ -756,6 +760,7 @@ function App() {
           myHikes={listedMyHikes}
           onOpenMyHike={openMyHike}
           favourites={favourites}
+          done={done}
           lists={listsHikes}
           onPlace={goToPlace}
           menu={appMenu}
@@ -834,11 +839,13 @@ function App() {
           onTrack={setTripTrack}
           onStops={setStageStops}
           onStop={focusStop}
-          onCopy={canMyHikes && isOn(activity, 'copy') ? copyStage : null}
+          onCopy={FEATURES.clone && canMyHikes && isOn(activity, 'copy') ? copyStage : null}
           onPreview={canPreview && current ? () => startPreview(stageRoute(current)) : undefined}
           photos={FEATURES.photos && isOn(activity, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}
+          done={!!current && done.has(current.id)}
+          onDone={(on) => current && setDone(current.id, on)}
           dock={mode === 'navigation'}
           outOfFog={currentSummary && layerTests.fog ? layerTests.fog(currentSummary) : null}
           snowCm={currentSummary && layerTests.snow ? layerTests.snow(currentSummary) : null}

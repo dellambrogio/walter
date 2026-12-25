@@ -21,6 +21,7 @@ export type Filters = {
   weather: Condition[] // must all hold on `day`
   fog: boolean // only stages that reach above the sea of fog on `day` (or have none)
   favourites: boolean // only the stages starred in this browser
+  hideDone: boolean // not the stages marked as done in this browser
 }
 
 export const GRADES: Grade[] = ['easy', 'medium', 'difficult']
@@ -53,6 +54,7 @@ export const DEFAULT_FILTERS: Filters = {
   weather: [],
   fog: false,
   favourites: false,
+  hideDone: false,
 }
 
 /** What the map's layers know about a stage on the hiking day; each only while its layer is on and has the day */
@@ -127,9 +129,10 @@ const matchesSnow = (f: Filters, s: StageSummary, { snow }: LayerTests) => isOpe
 const matchesLayers = (f: Filters, s: StageSummary, tests: LayerTests) => matchesFog(f, s, tests) && matchesSnow(f, s, tests)
 const layerFilters = (f: Filters, { fog, snow }: LayerTests) => (f.fog && !!fog) || (!isOpen('snow', f.snow) && !!snow)
 
-export function matches(f: Filters, s: StageSummary, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}): boolean {
+export function matches(f: Filters, s: StageSummary, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}, done: ReadonlySet<string> = NONE): boolean {
   return (
     (!f.favourites || favourites.has(s.id)) &&
+    (!f.hideDone || !done.has(s.id)) &&
     matchesText(f.text, s) &&
     matchesWeather(f, s, weather) &&
     matchesLayers(f, s, tests) &&
@@ -143,15 +146,16 @@ export function matches(f: Filters, s: StageSummary, weather: Weather | null, fa
 /**
  * The same test as `matches`, as a MapLibre filter on the stage tiles. The tiles have no per-user values
  * (station distance, travel times, weather) and folding accents is beyond MapLibre expressions, so those
- * (and the text search) become a list of matching stage ids; so do the favourites.
+ * (and the text search) become a list of matching stage ids; so do the favourites and the stages done.
  */
-export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}): ExpressionSpecification {
+export function toExpression(f: Filters, stages: StageSummary[] | null, weather: Weather | null, favourites: ReadonlySet<string> = NONE, tests: LayerTests = {}, done: ReadonlySet<string> = NONE): ExpressionSpecification {
   const all: ExpressionSpecification[] = [
     ['in', ['get', 'level'], ['literal', f.levels]],
     ['in', ['get', 'fitness'], ['literal', f.fitness]],
     ['in', ['get', 'technique'], ['literal', f.technique]],
   ]
   if (f.favourites) all.push(['in', ['get', 'id'], ['literal', [...favourites]]])
+  if (f.hideDone && done.size) all.push(['!', ['in', ['get', 'id'], ['literal', [...done]]]])
   const userRanges = USER_RANGES.filter((k) => !isOpen(k, f[k]))
   if ((userRanges.length || f.text.trim() || f.weather.length || layerFilters(f, tests)) && stages) {
     const ids = stages
@@ -178,7 +182,7 @@ export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DE
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium. The link's other
 // keys (deeplink.ts: stage, route, map, base, ov, 3d, activity, hike, name) are taken: travel was `ov` too, and the
 // layers overwrote it, so it's `pt` (public transport)
-const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'pt', day: 'day', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
+const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', hideDone: 'nodone', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'pt', day: 'day', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
 
 export function writeParams(f: Filters, params: URLSearchParams): void {
   for (const key of Object.keys(PARAM) as (keyof Filters)[]) {
@@ -196,6 +200,7 @@ export function readParams(params: URLSearchParams): Filters {
   f.text = params.get(PARAM.text) ?? ''
   f.wxDay = params.get(PARAM.wxDay) ?? '' // a past date just matches no forecast day
   f.favourites = params.get(PARAM.favourites) === '1' // the favourites of whoever opens the link
+  f.hideDone = params.get(PARAM.hideDone) === '1' // and what they've done
   f.fog = params.get(PARAM.fog) === '1'
   for (const k of Object.keys(BOUNDS) as RangeKey[]) {
     const [lo, hi] = (params.get(PARAM[k]) ?? '').split('-').map(Number)

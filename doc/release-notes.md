@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Mark the hikes you've done:** open a stage and tap **Done**: it gets a green tick in the results and a ✓ on the map's tooltip. The new
+  **Hide done** filter leaves those stages out, to find what's still ahead. Kept in this browser only; **Export…** and **Import…** in
+  **Data** → **User data** take the marks along with My Hikes.
+- **Clone to My Hikes is off for now**, to leave room for **Done** under a hike's details.
 - **Drawing a hike, see which point can't be reached:** a point too far from any path, or that no path leads to, now says so right by it
   on the map. The old line and its length and time no longer stay as if they were still right; undo, move or remove the point and
   the route is back.
