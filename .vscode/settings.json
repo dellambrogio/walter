@@ -1,3 +1,12 @@
 {
-    "python.analysis.diagnosticsSource": "Pylance + Pyrefly"
+    "python.analysis.diagnosticsSource": "Pylance + Pyrefly",
+    "files.watcherExclude": {
+        "**/walter/assets/**": true,
+        "**/walter/data/**": true,
+        "**/walter/experimental/**": true,
+        "**/walter/perf/**": true,
+        "**/walter/qa/**": true,
+        "**/walter/typography/**": true,
+        "**/.venv/**": true
+    }
 }
