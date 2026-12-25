@@ -10,6 +10,7 @@ About; a new version that changes what this browser keeps also brings a store mi
   elevation profile, stops, connections and **Preview** follow, and so do **Share** and **Clone**.
 - **Calendar**, under a hike's details, is now called **Add to calendar**.
 - **S and E on the map:** the open hike's start and end are marked **S** and **E**, no longer A and B.
+- **Easier to close full screen:** the × over a webcam or a photo is on a see-through rounded square, so it stands out on any picture.
 - **Clone to My Hikes is back:** open a stage and tap **Clone** for a copy to change as you like.
 - **Roomier buttons under the details:** at most five on a row; when there are more, they go on two rows, so their texts can be read whole.
 - **Hikes are back after Cross-country skiing:** when Walter opened in Cross-country skiing or Cycling, switching to Hiking or Winter hiking

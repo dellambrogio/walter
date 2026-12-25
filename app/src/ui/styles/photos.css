@@ -98,4 +98,5 @@
 .lightbox-nav { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; font-size: 26px; padding: 0; }
 .lightbox-nav.prev { left: 16px; }
 .lightbox-nav.next { right: 16px; }
-.lightbox-close { position: absolute; top: 12px; right: 12px; font-size: 24px; width: 40px; height: 40px; border-radius: 50%; padding: 0; }
+.lightbox-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 10px; --behind: rgba(255, 255, 255, 0.12); }
+.lightbox-close:hover { --behind: rgba(255, 255, 255, 0.24); }

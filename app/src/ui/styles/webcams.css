@@ -35,7 +35,8 @@
 .webcam-carousel button { border: none; color: #fff; background: rgba(0, 0, 0, 0.6); }
 .webcam-carousel button:hover:not(:disabled) { background: rgba(0, 0, 0, 0.8); }
 .webcam-carousel button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.webcam-carousel-close { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; }
+.webcam-carousel-close { position: absolute; top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); width: 44px; height: 44px; border-radius: 10px; --behind: rgba(0, 0, 0, 0.6); }
+.webcam-carousel-close:hover { --behind: rgba(0, 0, 0, 0.8); }
 /* The four together, as on a compass; always the same size, so a button stays under the pointer from camera to camera */
 .webcam-carousel-pad { position: absolute; bottom: calc(24px + var(--safe-b)); left: 50%; transform: translateX(-50%); display: grid; grid-template-areas: '. north .' 'west there east' '. south .'; grid-template-rows: repeat(3, 46px); pointer-events: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: min(480px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); } /* above the panorama's scroll bar */
 .webcam-carousel-go { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 4px 8px; border-radius: 10px; font-size: var(--fs-md); }

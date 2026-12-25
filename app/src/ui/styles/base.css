@@ -38,25 +38,16 @@ button {
 button:hover { background: var(--hover); }
 /* Every × in the app, and a panel's fold and full screen: a small disc in macOS's window colours, red unless said. The
    disc (--r, its radius) is smaller than the button, which a finger has to hit; the button's size and place are its own
-   area's. The class twice: over the areas' own button colours */
+   area's, and so is what's behind the disc (--behind: over a picture, a see-through square). The class twice: over the areas' own button colours */
 .disc { --disc: #ff5f57; --r: 9px; }
 .disc.sheet-fold { --disc: #febc2e; }
 .disc.sheet-larger { --disc: #28c840; }
 @media (max-width: 720px) { .disc { --r: 11px; } }
-button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: 400; line-height: 1; color: #33120f; border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)); }
-button.disc.disc.disc:hover:not(:disabled) { color: #000; background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)); }
+button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: 400; line-height: 1; color: #33120f; border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)) var(--behind, transparent); }
+button.disc.disc.disc:hover:not(:disabled) { color: #000; background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)) var(--behind, transparent); }
 /* The browser's own × in a search box (Chrome, Safari; Firefox has none) */
 input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 0 2px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%23ff5f57'/%3E%3Cpath d='M5.7 5.7l6.6 6.6M12.3 5.7l-6.6 6.6' stroke='%2333120f' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 a { color: inherit; }
 /* A link to another site or app, drawn as a button like the others: its logo, a short label, ↗ */
 .link-button { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; color: var(--fg); text-decoration: none; white-space: nowrap; border: 1px solid var(--border); border-radius: 6px; }
 .link-button:hover { background: var(--hover); }
-/* Every × in the app, and a panel's fold and full screen: a small disc in macOS's window colours, red unless said. The
-   disc (--r, its radius) is smaller than the button, which a finger has to hit; the button's size and place are its own
-   area's. The class twice: over the areas' own button colours */
-.disc { --disc: #ff5f57; --r: 9px; }
-.disc.sheet-fold { --disc: #febc2e; }
-.disc.sheet-larger { --disc: #28c840; }
-@media (max-width: 720px) { .disc { --r: 11px; } }
-button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: 400; line-height: 1; color: #33120f; border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)); }
-button.disc.disc.disc:hover:not(:disabled) { color: #000; background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)); }
