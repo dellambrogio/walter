@@ -9,6 +9,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Drawing a hike, see which point can't be reached:** a point too far from any path, or that no path leads to, now says so right by it
   on the map. The old line and its length and time no longer stay as if they were still right; undo, move or remove the point and
   the route is back.
+- **Fewer hikes that can't be drawn:** a point beside a bit of street or path that joins nothing else now goes to the nearest one that
+  connects, up to 1 km away, instead of leaving the hike without a route.
 
 ## 0.8.9 (25 Dec 2026)
 

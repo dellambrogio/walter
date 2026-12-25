@@ -371,6 +371,46 @@ class Graph {
   }
 }
 
+/** The point t of the way from vertex v to v + 1 of an edge: its junction at an end, else a point on it, with this id. */
+function junctionAt(tile: Tile, e: number, v: number, t: number, id: number): Junction {
+  const c = tile.coords
+  const at = (k: number) => c[v * 3 + k] + t * (c[v * 3 + 3 + k] - c[v * 3 + k])
+  const [px, py] = [Math.round(at(0)), Math.round(at(1))]
+  const [a, z] = [tile.first[e], tile.first[e + 1] - 1]
+  if (Math.hypot(px - c[a * 3], py - c[a * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.source[e], x: c[a * 3], y: c[a * 3 + 1] }
+  if (Math.hypot(px - c[z * 3], py - c[z * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.target[e], x: c[z * 3], y: c[z * 3 + 1] }
+  return { id, x: px, y: py, on: { tile, e, v, t, z: Math.round(at(2)) } }
+}
+
+/** The points without those at the same place as the one before, as indices. */
+function distinct(points: Junction[]): number[] {
+  const kept: number[] = []
+  for (const [i, p] of points.entries()) {
+    const last = kept.length ? points[kept[kept.length - 1]] : null
+    if (!last || (last.id !== p.id && (last.x !== p.x || last.y !== p.y))) kept.push(i)
+  }
+  return kept
+}
+
+/** Which edges join: tells an edge's network, by one of its junctions (undefined: an edge of none of these tiles). */
+function networks(tiles: Set<Tile>): (tile: Tile, e: number) => number | undefined {
+  const parent = new Map<number, number>()
+  const root = (id: number): number => {
+    let top = id
+    for (let up = parent.get(top); up !== undefined && up !== top; up = parent.get(top)) top = up
+    while (id !== top) {
+      const up = parent.get(id) ?? top
+      parent.set(id, top)
+      id = up
+    }
+    return top
+  }
+  for (const tile of tiles) {
+    for (let e = 0; e < tile.edgeId.length; e++) parent.set(root(tile.source[e]), root(tile.target[e]))
+  }
+  return (tile, e) => (tiles.has(tile) ? root(tile.source[e]) : undefined)
+}
+
 /** One set of tiles (the trails or the streets), loaded as needed and kept. */
 class TileSet {
   private index: Promise<{ cell_m: number; known: Set<string> }> | null = null
@@ -434,35 +474,60 @@ export class Router {
   }
 
   /** The nearest point of a trail or street within MAX_SNAP_M of a point (dm), or null: at the end of an edge its
-   *  junction, else a point on the edge with the id `id`. */
-  private async nearest([x, y]: [number, number], id: number): Promise<Junction | null> {
+   *  junction, else a point on the edge, with this id */
+  private async nearest(point: [number, number], id: number): Promise<Junction | null> {
+    return (await this.nearestOfEach(point, id, () => 0)).get(0)?.junction ?? null
+  }
+
+  /** The same for each network, and how far it is (dm): networkOf tells an edge's (undefined: not on that edge) */
+  private async nearestOfEach(
+    [x, y]: [number, number],
+    id: number,
+    networkOf: (tile: Tile, e: number) => number | undefined,
+  ): Promise<Map<number, { junction: Junction; d: number }>> {
     const r = MAX_SNAP_M * 10
     const extra = LONG_EDGE_M * 10
     const tiles = [...(await this.cellsIn([x - r - extra, y - r - extra, x + r + extra, y + r + extra])), ...(await this.streetsAround([[x, y]]))]
-    let best: { tile: Tile; e: number; v: number; t: number } | null = null
-    let bestD = r
+    const best = new Map<number, { tile: Tile; e: number; v: number; t: number; d: number }>()
     for (const tile of tiles) {
       const c = tile.coords
       for (let e = 0; e < tile.edgeId.length; e++) {
         const b = e * 4
+        if (tile.box[b] > x + r || tile.box[b + 2] < x - r || tile.box[b + 1] > y + r || tile.box[b + 3] < y - r) continue
+        const network = networkOf(tile, e)
+        if (network === undefined) continue
+        let bestD = best.get(network)?.d ?? r
         if (tile.box[b] > x + bestD || tile.box[b + 2] < x - bestD || tile.box[b + 1] > y + bestD || tile.box[b + 3] < y - bestD) continue
         for (let v = tile.first[e]; v < tile.first[e + 1] - 1; v++) {
           const [x1, y1, dx, dy] = [c[v * 3], c[v * 3 + 1], c[v * 3 + 3] - c[v * 3], c[v * 3 + 4] - c[v * 3 + 1]]
           const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)))
           const d = Math.hypot(x - x1 - t * dx, y - y1 - t * dy)
-          if (d < bestD) [best, bestD] = [{ tile, e, v, t }, d]
+          if (d >= bestD) continue
+          best.set(network, { tile, e, v, t, d })
+          bestD = d
         }
       }
     }
-    if (!best) return null
-    const { tile, e, v, t } = best
-    const c = tile.coords
-    const at = (k: number) => c[v * 3 + k] + t * (c[v * 3 + 3 + k] - c[v * 3 + k])
-    const [px, py] = [Math.round(at(0)), Math.round(at(1))]
-    const [a, z] = [tile.first[e], tile.first[e + 1] - 1]
-    if (Math.hypot(px - c[a * 3], py - c[a * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.source[e], x: c[a * 3], y: c[a * 3 + 1] }
-    if (Math.hypot(px - c[z * 3], py - c[z * 3 + 1]) <= JUNCTION_SNAP_M * 10) return { id: tile.target[e], x: c[z * 3], y: c[z * 3 + 1] }
-    return { id, x: px, y: py, on: { tile, e, v, t, z: Math.round(at(2)) } }
+    return new Map([...best].map(([network, { tile, e, v, t, d }]) => [network, { junction: junctionAt(tile, e, v, t, id), d }]))
+  }
+
+  /** The points on the one network of trails and streets that comes within MAX_SNAP_M of them all, the nearest to
+   *  them; null without one. For points of which one is nearest to a piece that joins nothing. */
+  private async onOneNetwork(points: [number, number][], margin: number): Promise<Junction[] | null> {
+    const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])]
+    const m = margin * 10
+    const box: Box = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]
+    const networkOf = networks(new Set([...(await this.cellsIn(box)), ...(await this.streetsAround(points))]))
+    const near = await Promise.all(points.map((point, i) => this.nearestOfEach(point, -1 - i, networkOf)))
+    let best: Junction[] | null = null
+    let bestD = Infinity
+    for (const network of near[0].keys()) {
+      const found = near.map((n) => n.get(network))
+      if (!found.every((f) => f !== undefined)) continue
+      const d = found.reduce((sum, f) => sum + f.d, 0)
+      if (d < bestD) [best, bestD] = [found.map((f) => f.junction), d]
+    }
+    return best
   }
 
   /** The nearest junction of the trails within maxM of a point (dm), or null. */
@@ -484,22 +549,33 @@ export class Router {
   }
 
   async route(waypoints: LonLat[]): Promise<Route> {
-    const snapped: Junction[] = []
-    const from: number[] = [] // the waypoint of each
-    for (const [i, point] of waypoints.entries()) {
+    const points = waypoints.map((point): [number, number] => {
       const [x, y] = toLv95(point)
-      const node = await this.nearest([x * 10, y * 10], -1 - i)
+      return [x * 10, y * 10]
+    })
+    const nearest: Junction[] = []
+    for (const [i, point] of points.entries()) {
+      const node = await this.nearest(point, -1 - i)
       if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a path`, i)
-      const last = snapped[snapped.length - 1]
-      if (last && (last.id === node.id || (last.x === node.x && last.y === node.y))) continue // the same place: once
-      snapped.push(node)
-      from.push(i)
+      nearest.push(node)
     }
-    if (snapped.length < 2) throw new RouteError('The points snap to the same place on the trails', waypoints.length - 1)
+    const from = distinct(nearest)
+    if (from.length < 2) throw new RouteError('The points snap to the same place on the trails', waypoints.length - 1)
     try {
-      return await this.connect(snapped)
+      return await this.connect(from.map((i) => nearest[i]))
     } catch (e) {
       if (!(e instanceof RouteError) || e.point === undefined) throw e
+      // A point nearest to a piece of trail or street that joins nothing: on the paths near them all instead
+      for (const margin of MARGINS_M) {
+        const joined = await this.onOneNetwork(points, margin)
+        const kept = joined ? distinct(joined) : []
+        if (!joined || kept.length < 2) continue
+        try {
+          return await this.connect(kept.map((i) => joined[i]))
+        } catch (again) {
+          if (!(again instanceof RouteError)) throw again
+        }
+      }
       const i = from[e.point]
       throw new RouteError(`No path leads to point ${i + 1}`, i)
     }

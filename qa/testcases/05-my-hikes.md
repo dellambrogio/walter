@@ -262,3 +262,9 @@ while the switch is on, and leave it when it's off, the list open or not. A hike
 list, as does leaving a new hike. The last line says they're kept in this browser, Settings has the export and
 import. The first Escape closes Settings, the second the drawer. On a phone the drawer is most of the screen's width.
 
+### MH-31 A point beside a street that leads nowhere (regression)
+1. In Hiking, start a new hike near Thun: click at 46.735, 7.585, then at 46.725, 7.605 (lat, lon).
+2. Undo, then click at 46.74, 7.57.
+
+**Expected:** both times a line and stats (about 2.4 km, then about 5.1 km), no "No path leads to point 1"; the first point
+lands on a street that connects, a few dozen metres from the click.

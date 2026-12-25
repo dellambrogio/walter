@@ -83,14 +83,14 @@ describe('router', () => {
   })
 
   it('tells which point cannot be reached', async () => {
-    // Another trail, 300 m long, joined to nothing: 3 km east of junction 1
-    const island = [{ id: 8, x: X + 30000, y: Y }, { id: 9, x: X + 33000, y: Y }]
+    // Another trail, 300 m long, joined to nothing: 3.5 km east of junction 1
+    const island = [{ id: 8, x: X + 35000, y: Y }, { id: 9, x: X + 38000, y: Y }]
     const bytes = encodeTile([...nodes, ...island], [
       ...edges,
-      { id: 13, source: 8, target: 9, cost: flat(0.3), reverseCost: flat(0.3), coords: [[X + 30000, Y, 5000], [X + 33000, Y, 5000]] },
+      { id: 13, source: 8, target: 9, cost: flat(0.3), reverseCost: flat(0.3), coords: [[X + 35000, Y, 5000], [X + 38000, Y, 5000]] },
     ])
     const split = new Router({ index: async () => ({ version: 1, cell_m: 5000, cells: [[cellX, cellY]] }), tile: async () => bytes })
-    const [a, b, off] = [at(0, 0), at(1000, 0), at(3000, 0)]
+    const [a, b, off] = [at(0, 0), at(1000, 0), at(3500, 0)]
     const fails = (points: LonLat[], point: number) =>
       expect(split.route(points)).rejects.toMatchObject({ message: `No path leads to point ${point + 1}`, point })
     await fails([a, off], 1)
@@ -100,6 +100,21 @@ describe('router', () => {
     await fails([a, b, off], 2)
     await fails([a, at(0.5, 0.5), b, off], 3) // a point on another's place still counts
     await expect(router().route([a, at(0, 5000), b])).rejects.toMatchObject({ point: 1 })
+  })
+
+  it('leaves a piece that joins nothing for the paths that connect', async () => {
+    // A path 200 m long, 100 m north of the trail between junctions 1 and 2
+    const piece = [{ id: 8, x: X + 4000, y: Y + 1000 }, { id: 9, x: X + 6000, y: Y + 1000 }]
+    const bytes = encodeTile([...nodes, ...piece], [
+      ...edges,
+      { id: 13, source: 8, target: 9, cost: flat(0.2), reverseCost: flat(0.2), coords: [[X + 4000, Y + 1000, 5000], [X + 6000, Y + 1000, 5000]] },
+    ])
+    const split = new Router({ index: async () => ({ version: 1, cell_m: 5000, cells: [[cellX, cellY]] }), tile: async () => bytes })
+    const route = await split.route([at(500, 90), at(1500, 10)])
+    expect(route.km).toBeCloseTo(1, 2)
+    expect(route.waypoints[0][1]).toBeCloseTo(at(500, 0)[1], 5) // on the trail, not the piece
+    expect((await split.route(route.waypoints)).km).toBeCloseTo(1, 2) // routed again from there, the same
+    expect((await split.route([at(410, 90), at(590, 90)])).km).toBeCloseTo(0.18, 2) // a walk on the piece alone stays there
   })
 
   it('explains points off the paths and points on the same junction', async () => {
