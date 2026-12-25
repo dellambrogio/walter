@@ -4,7 +4,7 @@ import type { Direction } from '../../layers/neighbours'
 import { closestTo, neighbours, placeOf } from '../../layers/webcamNeighbours'
 import { hasPicture, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { Carousel } from './Carousel'
-import { useWebcamPicture, webcamCredit } from './useWebcamPicture'
+import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
 
 type Props = {
   webcam: Webcam
@@ -38,9 +38,20 @@ export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Pro
     document.querySelector('.webcam-carousel-picture')?.scrollBy({ left: by * 80 })
   }, [])
   return (
-    <Carousel what="webcam" label="Full-screen webcam" name={webcam.name} credit={<span>{webcamCredit(webcam)}</span>} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
+    <Carousel what="webcam" label="Full-screen webcam" name={webcam.name} credit={<Credit key={`${webcam.source}:${webcam.id}`} webcam={webcam} />} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
       <Picture key={`${webcam.source}:${webcam.id}`} webcam={webcam} />
     </Carousel>
+  )
+}
+
+/** When it was taken, if known, and whose it is */
+function Credit({ webcam }: { webcam: Webcam }) {
+  const taken = useWebcamTaken(webcam, useWebcamPicture(webcam))
+  return (
+    <>
+      {taken && <span>{taken}</span>}
+      <span>{webcamCredit(webcam)}</span>
+    </>
   )
 }
 

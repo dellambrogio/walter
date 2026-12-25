@@ -51,6 +51,28 @@ export function webcamImage(cam: string, size: 'thumbnail' | 'default' = 'thumbn
   return `${base}/${size}?t=${Math.floor(Date.now() / 600_000)}`
 }
 
+/** When a panorama was taken, from the link its camera redirects to (…/2026-12-25-14-10-00_default.jpg, Swiss time):
+ *  "Today, 14:10", or "24 Dec, 14:10" from an earlier day; null if the link doesn't say */
+export function takenAt(link: string, now = new Date()): string | null {
+  const [, day, hour, minute] = link.match(/\/(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-\d{2}_[^/]*$/) ?? []
+  if (!day) return null
+  const today = now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD
+  const date = new Date(`${day}T12:00:00Z`)
+  const year = day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
+  const when = day === today ? 'Today' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year, timeZone: 'UTC' })
+  return `${when}, ${hour}:${minute}`
+}
+
+/** When the panorama behind a webcamImage link was taken; null when that can't be known */
+export async function webcamTaken(src: string, signal?: AbortSignal): Promise<string | null> {
+  try {
+    const response = await fetch(src, { method: 'HEAD', signal })
+    return response.ok ? takenAt(response.url) : null
+  } catch {
+    return null
+  }
+}
+
 /** The cameras: from this browser's cache while it's fresh, else from data.geo.admin.ch (the old ones if that fails) */
 export async function loadWebcams(signal?: AbortSignal): Promise<WebcamCollection> {
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)

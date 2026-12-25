@@ -25,6 +25,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Webcams look like the rest:** a webcam's details now have the same layout and width as a hike's or a place's, fold to a small card, and on a
   phone leave the dock in view. **Carousel** is now called **Full screen**, as for a viewpoint, and its buttons show their keys, **W A S D**.
   The link to the image alone (**Full size ↗**) is gone.
+- **When a webcam's picture was taken:** a webcam with a panorama shows its time, "Today, 14:10", in its details and full screen. Other
+  webcams' sites don't tell.
 - **A calmer panorama:** dragging turns it along with the mouse, where before it spun wildly. The mouse wheel zooms it more slowly, and river names no longer show as blue smudges on the ground.
 - **Search the layers:** the **Layers** drawer has a search on top. It looks in what each layer shows, its legend and its source
   too, not only its name: "thunderstorm" finds Clouds, "satellite" the aerial photos.

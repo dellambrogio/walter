@@ -32,8 +32,8 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
   return stagePoints(file, rows, toWgs84)
 }
 
-/** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama */
-export { loadWebcams as fetchWebcams, webcamImage } from './webcams'
+/** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama, webcamTaken says when it was taken */
+export { loadWebcams as fetchWebcams, webcamImage, webcamTaken } from './webcams'
 
 /** Fresh snow in the 24 hours to 07:00, measured at the stations */
 export { loadFreshSnow as fetchFreshSnow } from './freshSnow'

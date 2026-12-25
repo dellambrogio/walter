@@ -5,7 +5,7 @@ import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
 import { Section } from '../sections/Section'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
-import { useWebcamPicture, webcamCredit } from './useWebcamPicture'
+import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
 
 type Props = { webcam: Webcam; onFull: () => void; onClose: () => void }
 
@@ -17,6 +17,7 @@ type Props = { webcam: Webcam; onFull: () => void; onClose: () => void }
 export function WebcamPanel({ webcam, onFull, onClose }: Props) {
   const { source, id, name, height_m, cam, page, host } = webcam
   const src = useWebcamPicture(webcam)
+  const taken = useWebcamTaken(webcam, src)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const site = (host ?? '').replace(/^www\./, '')
@@ -49,12 +50,20 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
               ? 'MeteoSwiss weather camera · new panorama every 10 minutes'
               : `Webcam of ${site} · its latest ${cam ? 'panorama' : 'image'}`}
           </p>
-          {height && (
+          {(height || taken) && (
             <dl className="stats">
-              <div>
-                <dt>Height</dt>
-                <dd>{height}</dd>
-              </div>
+              {height && (
+                <div>
+                  <dt>Height</dt>
+                  <dd>{height}</dd>
+                </div>
+              )}
+              {taken && (
+                <div>
+                  <dt>Taken</dt>
+                  <dd>{taken}</dd>
+                </div>
+              )}
             </dl>
           )}
         </Section>
@@ -81,11 +90,11 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
         <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
       </aside>
       <ModeBar mode="navigation" label="Webcam actions">
+        {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}
         <button type="button" onClick={onFull} title="Full screen: the webcams over the whole window, one after the other">
           <FullSizeIcon />
           <span className="bar-label">Full screen</span>
         </button>
-        {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}
       </ModeBar>
     </>
   )

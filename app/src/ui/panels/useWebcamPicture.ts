@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { webcamImage } from '../../data_providers/meteoswiss/api'
+import { webcamImage, webcamTaken } from '../../data_providers/meteoswiss/api'
 import type { Webcam } from '../../layers/webcams'
 
 const REFRESH_MS = 10 * 60_000 // a Roundshot takes a panorama every 10 minutes
@@ -19,6 +19,18 @@ export function useWebcamPicture(webcam: Webcam): string {
     return () => clearInterval(timer)
   }, [cam])
   return src
+}
+
+/** When the picture was taken: only a Roundshot says it; other sites don't let the browser read it */
+export function useWebcamTaken({ cam }: Webcam, src: string): string | null {
+  const [taken, setTaken] = useState<string | null>(null)
+  useEffect(() => {
+    if (!cam) return
+    const stop = new AbortController()
+    void webcamTaken(src, stop.signal).then((at) => !stop.signal.aborted && setTaken(at))
+    return () => stop.abort()
+  }, [cam, src])
+  return taken
 }
 
 /** Whose images they are, as the credit says it */

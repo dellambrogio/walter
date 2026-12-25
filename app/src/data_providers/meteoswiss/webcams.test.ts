@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { webcamImage, webcams } from './webcams'
+import { webcamImage, takenAt, webcams } from './webcams'
 
 describe('webcams', () => {
   it('keeps the cameras with a Roundshot panorama, in WGS84', () => {
@@ -27,5 +27,18 @@ describe('webcamImage', () => {
   it("links a Roundshot by its id, or under its customer's name", () => {
     expect(webcamImage('c270cf8b')).toMatch(/^https:\/\/backend\.roundshot\.com\/cams\/c270cf8b\/thumbnail\?t=\d+$/)
     expect(webcamImage('examplepeak.roundshot.com/cams/1969', 'default')).toMatch(/^https:\/\/examplepeak\.roundshot\.com\/cams\/1969\/default\?t=\d+$/)
+  })
+})
+
+describe('takenAt', () => {
+  const link = (stamp: string) => `https://storage2.roundshot.com/5e56.54/2026-12-25/14-10-00/${stamp}_default.jpg`
+  const now = new Date('2026-12-24T23:30:00Z') // already the 25th in Switzerland
+  it('says the time, and the day when it is not today in Switzerland', () => {
+    expect(takenAt(link('2026-12-25-00-20-00'), now)).toBe('Today, 00:20')
+    expect(takenAt(link('2026-12-24-14-10-00'), now)).toBe('24 Dec, 14:10')
+    expect(takenAt(link('2025-12-24-14-10-00'), now)).toBe('24 Dec 2025, 14:10')
+  })
+  it('is null when the link does not say', () => {
+    expect(takenAt('https://backend.roundshot.com/cams/c270cf8b/default?t=1', now)).toBeNull()
   })
 })

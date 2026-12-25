@@ -9,7 +9,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 | Mode | The bar |
 | --- | --- |
-| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen and its page; a viewpoint's Panorama and Photos (the one shown pressed) and Full screen; a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
+| **Navigation**, a webcam or a place open | its **mini dock**: a webcam's page, then Full screen at the right; a viewpoint's Panorama and Photos (the one shown pressed) and Full screen; a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
 | **Navigation**, a hike open | the **mini dock**: favourite (the star), Share (or Copy link), Clone to My Hikes, Preview; a stage's then Calendar (Add to calendar, greyed out without a plan) and, on the right, SchweizMobil ↗; a trail's and a saved hike's Panorama; no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | "Preview", the player, the way out |

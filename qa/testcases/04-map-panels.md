@@ -9,7 +9,7 @@
    symbol covers part of it (regression); then a weather symbol with no icon under it.
 
 **Expected:** the tooltip has the name, height and latest panorama; the panel is laid out like a place's (MP-02), as wide: Webcam with an orange dot, the name,
-"MeteoSwiss weather camera · new panorama every 10 minutes", its height, the 360° panorama (Loading… first); below it **Full screen** and **About this camera ↗**.
+"MeteoSwiss weather camera · new panorama every 10 minutes", its height, when it was taken ("Today, 14:10", at most some 20 minutes ago by day), the 360° panorama (Loading… first); below it **Full screen** and **About this camera ↗**.
 Its grip folds it to its summary card; on a phone it opens at half height, above the dock.
 If the image fails: "The image could not be loaded." 4: the webcam's tooltip with its picture, not the weather's (a click
 opens the webcam); the other symbol shows its weather.
