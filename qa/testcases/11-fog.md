@@ -101,4 +101,6 @@ while both layers show the same hour (else in each section, the top says "Foreca
 the legend is still there, with only the Scale. It starts closed and stays as left: it never opens by itself, not on a day without a forecast
 (opened, it says "No forecast for <day> (until …)") nor when Fog or Clouds is turned on as the app starts (regression: on a
 phone it opened by itself). On a phone the drawer is most of the width. While a stage, trail, centre or
-webcam is open the legend is gone, handle and drawer; it's back when that closes. A screen reader reads "Map legend", the handle as a button that shows or hides it.
+webcam is open, on a computer the legend stays, open or closed, with the panel to its left (FG-08); on a phone its tab is above the
+panel's sheet; on a tablet it's gone, handle and drawer, and back when that closes. A screen reader reads "Map layers, legend and My Hikes" (without My Hikes
+in Cross-country skiing) for the drawers, "Legend" for the legend in it, the handle as a button that shows or hides it.
