@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <rect width="640" height="240" fill="#e5322d"/>
+  <g stroke="rgba(255,255,255,0.55)" stroke-width="1.5">
+    <line x1="36" y1="30" x2="36" y2="46"/>
+    <line x1="28" y1="38" x2="44" y2="38"/>
+    <line x1="604" y1="30" x2="604" y2="46"/>
+    <line x1="596" y1="38" x2="612" y2="38"/>
+  </g>
+  <text x="308" y="150" text-anchor="middle" fill="#ffffff"
+    font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif"
+    font-size="112" font-weight="700" letter-spacing="-5.5">Walter</text>
+  <g stroke="#ffffff" stroke-width="5">
+    <line x1="484" y1="68" x2="484" y2="100"/>
+    <line x1="468" y1="84" x2="500" y2="84"/>
+  </g>
+  <text x="32" y="210" fill="rgba(255,255,255,0.72)"
+    font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, monospace"
+    font-size="12" letter-spacing="0.8">LV95</text>
+  <text x="608" y="210" text-anchor="end" fill="rgba(255,255,255,0.72)"
+    font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, monospace"
+    font-size="12" letter-spacing="0.8">HEYWALTER.CH</text>
+</svg>

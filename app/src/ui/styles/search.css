@@ -40,6 +40,8 @@
 .app-menu { position: relative; flex: none; display: flex; }
 .app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
 .app-menu-button svg { color: var(--fg-2); }
+.app-menu-brand { display: inline-flex; align-items: flex-start; font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.app-menu-button svg.app-menu-tick { margin-left: 1px; margin-top: -1px; color: var(--accent); stroke: currentColor; stroke-width: 2.4; }
 .app-menu-button:hover, .app-menu-button[aria-expanded='true'] { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
 /* The lens at the bar's right end: shows and hides the results */
 .results-toggle { flex: none; display: grid; place-items: center; width: calc(var(--bar-h) + 4px); padding: 0 4px 0 0; color: var(--fg-2); background: none; border: none; border-radius: 0 999px 999px 0; cursor: pointer; }

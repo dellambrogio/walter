@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#e5322d"/><polyline points="104,166 180,346 256,210 332,346 408,166" fill="none" stroke="#ffffff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#e5322d"/>
+  <g stroke="rgba(255,255,255,0.45)" stroke-width="4">
+    <line x1="76" y1="92" x2="108" y2="92"/>
+    <line x1="92" y1="76" x2="92" y2="108"/>
+    <line x1="76" y1="420" x2="108" y2="420"/>
+    <line x1="92" y1="404" x2="92" y2="436"/>
+    <line x1="404" y1="420" x2="436" y2="420"/>
+    <line x1="420" y1="404" x2="420" y2="436"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="11">
+    <line x1="392" y1="92" x2="448" y2="92"/>
+    <line x1="420" y1="64" x2="420" y2="120"/>
+  </g>
+  <text x="246" y="348" text-anchor="middle" fill="#ffffff" font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" font-size="252" font-weight="700" letter-spacing="-14">W</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 160" width="460" height="160">
+  <rect width="460" height="160" fill="#e5322d"/>
+  <text x="216" y="118" text-anchor="middle" fill="#ffffff"
+    font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif"
+    font-size="112" font-weight="700" letter-spacing="-5.5">Walter</text>
+  <g stroke="#ffffff" stroke-width="5.5">
+    <line x1="392" y1="36" x2="392" y2="68"/>
+    <line x1="376" y1="52" x2="408" y2="52"/>
+  </g>
+</svg>
