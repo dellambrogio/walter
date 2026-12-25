@@ -91,7 +91,7 @@ in Edit) and previews it.
 just above the bar). Preview: in 2D (no terrain, looking straight down, the map turning with the
 route) and only the hike, from its planned start with lunch on the way (no trains, buses, walks to the stops or
 waits: the clock starts when the hike does), the details step aside, the bar above the dock, the scrubber on its own
-row, the map buttons bottom right (zoom in and out) still in view; leaving brings the tab back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
+row, no zoom buttons (two fingers zoom); leaving brings the tab back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
 
 ### MD-10 Reduced motion
 1. Turn on reduced motion (the system setting, or the browser's emulation). Preview a stage.
