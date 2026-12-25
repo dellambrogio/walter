@@ -14,6 +14,9 @@
 }
 @media (pointer: coarse) { :root { --btn: 44px; --bar-h: 44px; } }
 .map { position: absolute; inset: 0; z-index: 0; } /* its own stacking context: markers and tooltips stay under the panels and docks */
+.map-first { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.2s; } /* the map, until its first view is drawn (ui/map/MapView.tsx) */
+.map-first.shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .map-first { transition: none; } }
 .sun-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; transition: background 0.2s, opacity 0.2s; } /* the light of the picked time, over the map (layers/sunLight.ts) */
 .muted { color: var(--muted); }
 .err { color: var(--err); }

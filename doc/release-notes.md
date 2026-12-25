@@ -45,6 +45,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Tidier on a phone:** the **Layers** and **Legend** tabs no longer stand over the search results, a hike that can't be loaded says so
   straight away, and when the link to one of your hikes can't be shared or copied, it's shown for you to copy by hand. With reduced motion
   on, the details change height without sliding.
+- **A calmer start:** Walter opens with a small splash, then the map comes in whole, with your layers and in 3D its mountains, where before it
+  showed flat first, then switched and jumped.
 
 ## 0.8.8 (24 Dec 2026)
 

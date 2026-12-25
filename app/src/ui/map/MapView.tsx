@@ -15,7 +15,7 @@ import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../..
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
-import { trackSources, trackUntilLoaded } from './mapLoading'
+import { trackSources, trackUntilLoaded, whenDrawn } from './mapLoading'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
 import { addWebcams, setOpenWebcam, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addFreshSnow, setFreshSnow, showFreshSnow } from '../../layers/freshSnow'
@@ -168,6 +168,7 @@ export function MapView(props: Props) {
   const styleLayers = useRef<BaseLayer[]>([])
   const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
   const [ready, setReady] = useState(false)
+  const [shown, setShown] = useState(false) // the first view is drawn: base map, layers and, in 3D, the heights
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -191,6 +192,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     if (!container.current) return
     const start = startCamera.current
+    const startsIn3d = planRef.current.layers.terrain // tilted from its first frame, not flat and then 3D
     let gone = false
     // The other vector base maps' styles (winter), fetched while the map loads; one that fails is left out
     const vectorStyles = track('Base maps', Promise.all(
@@ -207,7 +209,7 @@ export function MapView(props: Props) {
       center: start ? [start.lon, start.lat] : [8.23, 46.8],
       zoom: start?.zoom ?? 7.3,
       bearing: start?.bearing ?? 0,
-      pitch: start?.pitch ?? 0,
+      pitch: startsIn3d && (start?.pitch ?? 0) < 20 ? TERRAIN.pitch : (start?.pitch ?? 0),
       attributionControl: false, // the credits are in ☰ Walter → Data (DataDialog)
       maxPitch: 75,
       // Out to Switzerland with its neighbours round it, in to a house or a path's turns: further out is all of
@@ -224,7 +226,20 @@ export function MapView(props: Props) {
     trackUntilLoaded(map, 'Map')
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (qa/runner, qa/README.md)
 
-    map.on('load', async () => {
+    // As soon as the base map's style is in, not at 'load' (its tiles drawn): the chosen base map, our layers and the
+    // terrain are then in the first view, not put over a light one already drawn
+    map.once('style.load', async () => {
+      // 3D terrain, switched on with the layers widget; everything else drapes onto it
+      map.addSource('terrain', {
+        type: 'raster-dem',
+        tiles: [TERRAIN.tiles],
+        tileSize: 256,
+        encoding: 'terrarium',
+        maxzoom: TERRAIN.maxzoom,
+        attribution: TERRAIN.attribution,
+      })
+      if (planRef.current.layers.terrain) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+
       const style = map.getStyle()
       styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
       registerBaseLayers(map, () => styleLayers.current) // for the panorama (ui/panorama/mirror.ts)
@@ -262,15 +277,6 @@ export function MapView(props: Props) {
         })
         addLayer(map, { id: `base-${base.id}`, type: 'raster', source: `base-${base.id}`, layout: { visibility: 'none' } })
       }
-      // 3D terrain, switched on with the layers widget; everything else drapes onto it
-      map.addSource('terrain', {
-        type: 'raster-dem',
-        tiles: [TERRAIN.tiles],
-        tileSize: 256,
-        encoding: 'terrarium',
-        maxzoom: TERRAIN.maxzoom,
-        attribution: TERRAIN.attribution,
-      })
       trackSources(map, { stages: 'Hikes', ...TILE_SOURCES, ...STOP_TILES })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
@@ -327,8 +333,12 @@ export function MapView(props: Props) {
     map.on('load', reportView)
     map.on('moveend', reportView)
 
+    // Out of sight until that first view is whole (below), or for this long at most: then what there is of it
+    const longest = setTimeout(() => setShown(true), FIRST_VIEW_MS)
+
     return () => {
       gone = true
+      clearTimeout(longest)
       map.remove()
     }
   }, [])
@@ -373,7 +383,8 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (!map || !ready) return
     if (layers.terrain) {
-      map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+      // Already on when the map started in 3D (style.load, above)
+      if (!map.getTerrain()) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
       declutter(map, true)
       trackUntilLoaded(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
@@ -932,14 +943,30 @@ export function MapView(props: Props) {
     return keepInView(map, [[w, s], [w, n], [e, s], [e, n]], true)
   }, [focus])
 
+  // The first view, once every effect above has put its part in. Heights that come in move the camera, so it isn't
+  // shown while they do
+  useEffect(() => {
+    if (ready && mapRef.current) return whenDrawn(mapRef.current, () => setShown(true))
+  }, [ready])
+
+  // index.html's splash fades as the map comes in
+  useEffect(() => {
+    if (!shown) return
+    const splash = document.getElementById('splash')
+    splash?.classList.add('gone')
+    const timer = setTimeout(() => splash?.remove(), 300)
+    return () => clearTimeout(timer)
+  }, [shown])
+
   return (
     <>
-      <div ref={container} className="map" />
+      <div className={shown ? 'map-first shown' : 'map-first'}><div ref={container} className="map" /></div>
       {light && light.strength > 0 && <div className="sun-tint" style={{ background: light.tint, opacity: light.strength }} aria-hidden="true" />}
     </>
   )
 }
 
+const FIRST_VIEW_MS = 6000 // a slow connection: the map shows by then, whole or not
 const PHOTO_SMALL_BELOW_ZOOM = 13 // the photo icons' smaller size below this zoom
 const PHOTO_HIDDEN_BELOW_ZOOM = 11 // no photo icons below this zoom
 

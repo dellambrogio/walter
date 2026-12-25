@@ -16,6 +16,12 @@ What the screen says while it waits, when there's nothing, and when something ca
 - Every download goes through `track()` with such a name, until its answer is read to the end (`askJson`, `getJson` do
   both); a layer's map tiles through `trackSources` (`app/src/ui/map/mapLoading.ts`).
 
+## The start
+
+- **A small splash**, Walter's mark and name in the middle (`app/index.html`), until the map's first view is whole: base
+  map, layers and, in 3D, the heights, all at once and never in pieces. After 6 s the map shows as it is.
+- **The search and the dock work meanwhile**: clicks go through the splash.
+
 ## Loading
 
 - **In place, small**: "Loading…" where the list or the panel will be, a spinner beside a section's title (Photos),

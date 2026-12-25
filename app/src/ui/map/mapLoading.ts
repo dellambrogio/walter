@@ -25,14 +25,16 @@ function tilesIn(map: maplibregl.Map): boolean {
   })
 }
 
-/** Shows `name` in the indicator until `map` has its view's tiles (or is idle, or removed) */
-export function trackUntilLoaded(map: maplibregl.Map, name: string) {
-  const done = begin(name)
-  const finish = () => {
+/** Calls `then` once, when `map` has its view's tiles (or is idle, or removed); returns what stops waiting */
+export function whenDrawn(map: maplibregl.Map, then: () => void): () => void {
+  const stop = () => {
     map.off('idle', finish)
     map.off('remove', finish)
     map.off('render', check)
-    done()
+  }
+  const finish = () => {
+    stop()
+    then()
   }
   const check = () => {
     if (!map.isMoving() && tilesIn(map)) finish()
@@ -41,6 +43,12 @@ export function trackUntilLoaded(map: maplibregl.Map, name: string) {
   map.on('remove', finish)
   map.on('render', check)
   map.triggerRepaint() // a change that drew nothing new would leave the map idle without telling: one frame tells
+  return stop
+}
+
+/** Shows `name` in the indicator until `map` has its view's tiles (or is idle, or removed) */
+export function trackUntilLoaded(map: maplibregl.Map, name: string) {
+  whenDrawn(map, begin(name))
 }
 
 /** From now on, each of these sources (id → its name in the indicator) shows there while it waits for tiles */
