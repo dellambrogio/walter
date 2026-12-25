@@ -22,7 +22,7 @@ app/ ─────────────── push to main ─────�
 - **Small changes go straight on `main`**, a commit each. A bigger piece of work may go on a branch, merged into
   `main` (fast-forward when it can) when it's done; `just deploy` does that merge.
 - **After a deploy, delete the branches it brought into main**, local and on GitHub: only those fully merged
-  (`git branch --merged main`), never `main` itself or one with commits main hasn't (`.claude/CLAUDE.md`).
+  (`git branch --merged main`), never `main` itself or one with commits main hasn't.
 - **Commits**: one per change, the message saying what it brings in words (what changed, where, its tests and
   test cases, "release note"); the identity `Michele Dell'Ambrogio <4686615+dellambrogio@users.noreply.github.com>`;
   **no AI attribution** (no `Co-Authored-By`, no "Generated with"). Never `--no-verify`, never force-push `main`.
