@@ -38,6 +38,7 @@ type Props = {
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
+  calendar?: boolean // Add to calendar on the Plan's title row; false where the panel's mini dock has it
 }
 
 /**
@@ -45,7 +46,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onTrack }: Props) {
+export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onTrack, calendar = true }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -156,7 +157,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
         )}
       </Section>
 
-      <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>
+      <Section className="plan" title="Plan" extra={calendar && <CalendarButton plan={plan} />}>
         <div className="plan-grid">
           <label>
             Lunch{' '}

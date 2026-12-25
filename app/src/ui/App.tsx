@@ -819,13 +819,13 @@ function App() {
     setHistory(NO_HISTORY)
     setPlanError(null)
   }
-  // The Panorama, from a route's mini dock (pick a point) or a viewpoint's panel (there): it leaves drawing
+  // The Panorama, from a trail's or a saved hike's mini dock (pick a point) or a viewpoint's panel (there): it leaves drawing
   const openPanorama = (at?: [number, number]) => {
     if (!leaveDraft()) return
     if (at) setPlace(null)
     panorama.start(at)
   }
-  // The mini dock's Panorama (a route open, in Navigation): pick a point; again, it closes
+  // The mini dock's Panorama (a trail or a saved hike open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
   const pickWxDay = (wxDay: string) => setFilters({ ...filters, wxDay })
@@ -1317,8 +1317,6 @@ function App() {
           onStop={focusStop}
           onCopy={canMyHikes && isOn(activity, 'copy') ? copyStage : null}
           onPreview={canPreview && current ? () => startPreview(stageRoute(current)) : undefined}
-          panoramaOpen={panorama.active}
-          onPanorama={togglePanorama}
           photos={FEATURES.photos && isOn(activity, 'photos')}
           favourite={!!current && favourites.has(current.id)}
           onFavourite={(on) => current && setFavourite(current.id, on)}

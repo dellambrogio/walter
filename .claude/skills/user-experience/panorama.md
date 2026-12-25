@@ -7,7 +7,7 @@ and the peaks in `app/src/ui/lookat/`.
 
 ## Starting it
 
-- From a route's **mini dock** (a stage's, a trail's, one of My Hikes'): the Panorama button, pressed again to close.
+- From the **mini dock** of a trail or one of My Hikes (not a stage's): the Panorama button, pressed again to close.
   Then **picking**: a bar on top says "Click where the panorama looks from" ("Tap" on a touch screen), with Cancel; a
   crosshair over the map.
 - From a **viewpoint's panel**: straight to the view from there, no picking.

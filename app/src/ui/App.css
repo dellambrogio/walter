@@ -288,8 +288,7 @@ a { color: inherit; }
 .fold.open .fold-chevron { transform: rotate(90deg); }
 .connections .fold-toggle { flex: none; }
 .eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--fs-sm); color: var(--fg-2); }
-.eyebrow .schweizmobil-link { margin-left: auto; }
-.schweizmobil-link img { display: block; width: 16px; height: 16px; border-radius: 3px; }
+.schweizmobil-mark { flex: none; display: block; width: 18px; height: 18px; border-radius: 3px; } /* in the stage's mini dock */
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
 

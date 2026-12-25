@@ -100,7 +100,7 @@ hidden ones back, zoomed out (below ~13) the icons are smaller, and further out 
 2. Paste the clipboard into a new tab.
 
 **Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
-The **SchweizMobil ↗** button (red logo), right of the first line, on one row with it, opens the stage on schweizmobil.ch.
+The **SchweizMobil ↗** link (red logo), the last of the mini dock, on the right, opens the stage on schweizmobil.ch.
 
 ### SP-14 Close
 1. Click **×** (Close details).
@@ -140,7 +140,7 @@ links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
 **Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
 default).
-1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap **SchweizMobil ↗** right of the first line.
+1. Open a summer stage (e.g. `#stage=1.03`, Via Alpina, Weisstannen – Elm) and tap **SchweizMobil ↗**, on the right of its mini dock.
 
 **Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
 `schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
@@ -149,18 +149,18 @@ app without German hands back to the browser. On a computer it opens the stage's
 ### SP-19 The toolbar and Add to calendar
 **Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
 1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to the bottom.
-2. Right of the Plan's title, tap **Add to calendar** (Google Calendar, the first time).
-3. In Settings, set Your calendar to **Apple**; tap **Add to calendar** again and open the file. Then **Outlook**.
+2. In the mini dock, tap **Calendar** (Google Calendar, the first time).
+3. In Settings, set Your calendar to **Apple**; tap **Calendar** again and open the file. Then **Outlook**.
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
-share, clone and Preview are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Add to calendar goes straight to the calendar chosen in
+share, clone, Preview, Calendar and SchweizMobil ↗ are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Calendar goes straight to the calendar chosen in
 Settings, no menu (its tooltip names it): Google Calendar's add-event page in a new tab (the Calendar app on
 Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
 Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
 notes, and under each trip its two ticket links: "Ticket in the SBB app" (on a phone it opens the app on that connection's search) and
-"Ticket on sbb.ch", with the stops, the day and the picked connection's departure filled in. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
-without a start station there's no Plan, so no Add to calendar.
+"Ticket on sbb.ch", with the stops, the day and the picked connection's departure filled in. **Calendar** (a calendar page with the day) is only in the mini dock, not on the Plan's title row;
+it's greyed out while the connections load, and without a start station (its tooltip says to choose one).
 
 ### SP-20 A winter trail's status
 Needs: winter (December to April), network to schweizmobil.ch.

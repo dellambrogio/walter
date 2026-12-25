@@ -14,12 +14,14 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
+import { BarLink } from '../modes/BarLink'
 import { hasShareSheet, shareLink } from '../shared/share'
 import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
-import { PanoramaButton } from '../panorama/PanoramaButton'
+import { CalendarButton } from '../trip/CalendarButton'
+import { useOpenPlan } from '../trip/openPlan'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -42,8 +44,6 @@ type Props = {
   photoPick: { key: string } | null // a photo's icon clicked on the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onPreview?: () => void // Preview the day; no button without it
-  panoramaOpen?: boolean
-  onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
@@ -55,10 +55,13 @@ type Props = {
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, panoramaOpen = false, onPanorama, photos, favourite, onFavourite, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
+  // The day planned below (TripPlanner publishes it), for Add to calendar; not the stage's before, while this one's loads
+  const open = useOpenPlan()
+  const plan = stage && open?.key === `stage:${stage.id}` ? open.plan : null
   return (
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -88,7 +91,11 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <PreviewButton onPreview={onPreview} />}
-          {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}
+          <CalendarButton plan={plan} bar />
+          {stage.url && (
+            <BarLink href={stage.url} text="SchweizMobil" title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}
+              icon={<img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />} />
+          )}
         </ModeBar>
       )}
     </>
@@ -130,12 +137,6 @@ function Details({
         {WINTER.includes(route.level) ? `${levelLabel(route.level)} trail` : `${levelLabel(route.level)} route`}
         {route.number && ` ${route.number}`}
         {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
-        {stage.url && (
-          <a className="link-button schweizmobil-link" href={stage.url} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open in the SchweizMobil app' : 'Open on schweizmobil.ch'} title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
-            <img src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
-            SchweizMobil ↗
-          </a>
-        )}
       </p>
       {WINTER.includes(route.level) && route.number && <TrailStatus key={route.nr} land={route.level === 'snowshoe' ? 'snowshoe' : 'winterhiking'} number={route.number} />}
       {route.stage_count > 1 && (
@@ -215,6 +216,7 @@ function Details({
           date={wxDay}
           originName={originName}
           onTrack={onTrack}
+          calendar={false}
         />
       )}
 

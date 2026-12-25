@@ -1,14 +1,14 @@
 # 16 Panorama
 
-A panel onto the view from a point (an open stage's, trail's or saved hike's mini dock → **Panorama**): click the map and a panel opens with the view from
+A panel onto the view from a point (an open ski trail's or saved hike's mini dock → **Panorama**): click the map and a panel opens with the view from
 there, at eye level, drawn by a map of its own: the aerial photos alone on the 3D terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
 
 ### PA-01 Opening and picking
-1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`); look at its mini dock below its panel.
+1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`) and look at its mini dock; then open a saved hike in My Hikes and look at its.
 2. **Panorama** in the mini dock. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
 
-**Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the stage's mini dock, after Preview
-(a trail's and a saved hike's too). After picking it, the bar (top
+**Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the saved hike's mini dock
+(a ski trail's too), not in the stage's. After picking it, the bar (top
 right) says "Click where the panorama looks from", with Cancel; the mini dock's Panorama shows pressed ("Close panorama").
 The click doesn't open the stage's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
 "Panorama" and nothing more (no height, no facing, no hint, no credits). The view is at eye height: sky above, the
@@ -52,7 +52,7 @@ Needs: Places → Viewpoints on.
 the viewpoint. Other places (a fountain, a hut) have no such button.
 
 ### PA-06 Excluded by the other tools
-1. In Hiking, open a stage and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the stage, then
+1. In Hiking, open a saved hike and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the hike, then
    **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Preview**, then look at the dock and the mode bar.
 
