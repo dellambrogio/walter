@@ -13,6 +13,7 @@ import { provideImage } from '../layers/lazyImages'
 import { animates, loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
+import { mapCanvas } from './mapCanvas'
 import {
   DOT_ZOOM,
   buildVehicleFeatures,
@@ -25,6 +26,7 @@ import {
   stepLegs,
   syncLegScale,
   type PreparedLeg,
+  type VehicleIcon,
   type VehicleInstance,
 } from './tripVehicles'
 import { buildVehicleMeshScene, type ElevationSample } from './vehicleMeshes'
@@ -54,6 +56,9 @@ type Animator = {
   legs: PreparedLeg[]
   /** Reused instance array for 3D scene builds */
   instances: VehicleInstance[]
+  /** Hikers and skiers drawn on mapCanvas in 3D instead of triggering deck.gl full-map repaints */
+  canvasPeople: VehicleInstance[]
+  personTokens: WeakMap<PreparedLeg, Map<number, object>>
   lifts: LiftCollection | null
   liftHeights: WeakMap<PreparedLeg, LiftHeightCache>
   /** Per-leg, per-slot smoothed terrain slope (radians) so multiple vehicles on one leg never fight */
@@ -73,6 +78,35 @@ type Animator = {
 }
 
 const animators = new WeakMap<maplibregl.Map, Animator>()
+const personSprites = new Map<VehicleIcon, HTMLCanvasElement>()
+
+function personSpriteOf(icon: VehicleIcon): HTMLCanvasElement {
+  let made = personSprites.get(icon)
+  if (!made) {
+    const data = VEHICLE_SPRITES[icon]()
+    made = document.createElement('canvas')
+    made.width = data.width
+    made.height = data.height
+    made.getContext('2d')?.putImageData(data, 0, 0)
+    personSprites.set(icon, made)
+  }
+  return made
+}
+
+function personToken(anim: Animator, inst: VehicleInstance): object {
+  let bySlot = anim.personTokens.get(inst.leg)
+  if (!bySlot) {
+    bySlot = new Map()
+    anim.personTokens.set(inst.leg, bySlot)
+  }
+  const key = inst.slotKey ?? 0
+  let token = bySlot.get(key)
+  if (!token) {
+    token = {}
+    bySlot.set(key, token)
+  }
+  return token
+}
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 let paused = false // a route's Preview is playing its own day: the Animation setting's vehicles stand down meanwhile
@@ -155,6 +189,8 @@ export function addVehicleAnimator(map: maplibregl.Map) {
     draftLegs: [],
     legs: [],
     instances: [],
+    canvasPeople: [],
+    personTokens: new WeakMap(),
     lifts: null,
     liftHeights: new WeakMap(),
     smoothSlopes: new WeakMap(),
@@ -173,6 +209,25 @@ export function addVehicleAnimator(map: maplibregl.Map) {
     },
   }
   animators.set(map, anim)
+  mapCanvas(map).add(({ ctx, view, width, height, spot }) => {
+    if (!anim.canvasPeople.length || !canAnimate()) return false
+    let drew = false
+    for (const inst of anim.canvasPeople) {
+      const { ground, hidden } = spot(personToken(anim, inst), inst.lon, inst.lat, 25)
+      if (hidden) continue
+      const p = view.project(inst.lon, inst.lat, ground)
+      if (!p || p.x < -40 || p.x > width + 40 || p.y < -10 || p.y > height + 40) continue
+      const sprite = personSpriteOf(inst.icon)
+      const size = (inst.size / VEHICLE_PIXEL_RATIO) * (0.5 + 0.5 * Math.min(p.scale, 2))
+      const w = sprite.width * size
+      const h = sprite.height * size
+      ctx.globalAlpha = inst.opacity
+      ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
+      drew = true
+    }
+    ctx.globalAlpha = 1
+    return drew
+  })
   document.addEventListener('visibilitychange', anim.onVisibility)
   const offAnimation = onAnimationChange(() => {
     rebuildLegs(anim)
@@ -192,6 +247,7 @@ export function addVehicleAnimator(map: maplibregl.Map) {
   })
   map.on('remove', () => {
     stop(anim)
+    anim.canvasPeople = []
     removeOverlay(map, anim)
     document.removeEventListener('visibilitychange', anim.onVisibility)
     offAnimation()
@@ -380,14 +436,23 @@ function push(map: maplibregl.Map, anim: Animator) {
   if (is3dView(map) && zoom >= DOT_ZOOM) {
     clear2d(map, anim)
     const instances = buildVehicles(anim.legs, zoom, bounds, map.getBearing(), true, anim.instances)
-    if (!instances.length) {
+    const people: VehicleInstance[] = []
+    const vehicles: VehicleInstance[] = []
+    for (const inst of instances) {
+      if (inst.kind === 'hiker' || inst.kind === 'skier') people.push(inst)
+      else vehicles.push(inst)
+    }
+    const hadPeople = anim.canvasPeople.length > 0
+    anim.canvasPeople = people
+    if (people.length || hadPeople) mapCanvas(map).draw()
+    if (!vehicles.length) {
       removeOverlay(map, anim)
       return
     }
     const center = map.getCenter()
     const origin: [number, number] = [center.lng, center.lat]
     const terrainOn = !!map.getTerrain()
-    const scene = buildVehicleMeshScene(instances, origin, (inst) => sampleElevation3d(map, anim, terrainOn, inst))
+    const scene = buildVehicleMeshScene(vehicles, origin, (inst) => sampleElevation3d(map, anim, terrainOn, inst))
     anim.has3d = true
     setDeckLayers(map, 'vehicles', ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
       new VehicleMeshLayer({
@@ -402,6 +467,10 @@ function push(map: maplibregl.Map, anim: Animator) {
     return
   }
 
+  if (anim.canvasPeople.length) {
+    anim.canvasPeople = []
+    mapCanvas(map).draw()
+  }
   removeOverlay(map, anim)
   const features = buildVehicleFeatures(anim.legs, zoom, bounds, map.getBearing())
   if (!features.features.length) return clear2d(map, anim)
@@ -418,6 +487,10 @@ function sync(map: maplibregl.Map, anim: Animator) {
   if (map.getLayer('trip-lift')) show(map, 'trip-lift', !(anim.tripLegs.length > 0 && enabled && animates('transport')))
   if (!animate) {
     stop(anim)
+    if (anim.canvasPeople.length) {
+      anim.canvasPeople = []
+      mapCanvas(map).draw()
+    }
     removeOverlay(map, anim)
     clear2d(map, anim)
     return

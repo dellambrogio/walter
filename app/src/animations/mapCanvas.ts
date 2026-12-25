@@ -9,6 +9,8 @@ import { cameraOf, mapView, type MapView } from './mapView'
 
 /** How often the ground under a thing, and whether a mountain hides it, is looked up again */
 const LOOK_MS = 1000
+/** Minimum gap between animator-driven overlay redraws so overlapping loops coalesce into one shared frame (~22 fps) */
+const MIN_DRAW_MS = 45
 
 export type Spot = { ground: number; hidden: boolean }
 export type Painter = (paint: {
@@ -81,26 +83,56 @@ export function mapCanvas(map: maplibregl.Map): MapCanvas {
     }
   }
 
+  let lastPaint = 0
+  let drawTimer = 0
+  let drawRaf = 0
+
+  const paintNow = () => {
+    if (!alive(map)) return
+    lastPaint = performance.now()
+    paint(mapView(cameraOf(map, width, height)))
+  }
   const draw = () => {
-    if (alive(map)) paint(mapView(cameraOf(map, width, height)))
+    if (!alive(map) || drawRaf || drawTimer) return
+    const wait = MIN_DRAW_MS - (performance.now() - lastPaint)
+    if (wait > 0) {
+      drawTimer = window.setTimeout(() => {
+        drawTimer = 0
+        if (!alive(map) || drawRaf) return
+        drawRaf = requestAnimationFrame(() => {
+          drawRaf = 0
+          paintNow()
+        })
+      }, wait)
+      return
+    }
+    drawRaf = requestAnimationFrame(() => {
+      drawRaf = 0
+      paintNow()
+    })
   }
   const onRender = () => {
     if (!drawn || !alive(map)) return
     const view = mapView(cameraOf(map, width, height))
-    if (view.key !== key) paint(view)
+    if (view.key !== key) {
+      lastPaint = performance.now()
+      paint(view)
+    }
   }
 
   resize()
   map.on('resize', () => {
     resize()
-    draw()
+    paintNow()
   })
   map.on('render', onRender)
   map.on('terrain', () => {
     spots = new WeakMap()
-    draw()
+    paintNow()
   })
   map.on('remove', () => {
+    if (drawTimer) clearTimeout(drawTimer)
+    if (drawRaf) cancelAnimationFrame(drawRaf)
     canvas.remove()
     canvases.delete(map)
   })
