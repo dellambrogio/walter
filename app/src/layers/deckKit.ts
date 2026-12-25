@@ -2,7 +2,9 @@
 // own: ~500 kB that only loads the first time one of them is shown (deckShared.setDeckLayers), not with the app.
 // Import it only through setDeckLayers; elsewhere import deck.gl's types alone (import type).
 
-export { COORDINATE_SYSTEM } from '@deck.gl/core'
+export const COORDINATE_SYSTEM = {
+  LNGLAT_OFFSETS: 'lnglat-offsets',
+} as const
 export { PathLayer } from '@deck.gl/layers'
 export { MapboxOverlay } from '@deck.gl/mapbox'
 export { FogSurfaceLayer } from './fogSurfaceLayer'

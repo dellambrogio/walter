@@ -6,7 +6,7 @@
 
 import { Layer, picking, project32, type DefaultProps, type LayerProps, type UpdateParameters } from '@deck.gl/core'
 import { Model } from '@luma.gl/engine'
-import type { ShaderModule } from '@luma.gl/shadertools'
+import type { ShaderModule } from '@luma.gl/shaders'
 import type { SeaMesh } from './fogSea'
 
 type SurfaceUniforms = { color: [number, number, number, number] }
