@@ -27,7 +27,7 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 - **The day as a calendar's day view**: the hours, a block per trip, the hike with its lunch, the time to spare before
   the way back, sunrise and sunset where they fall.
 - **Add to calendar** on its title row: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
-  one click; one event from leaving to being back, the legs and the hike in its notes. Greyed out without a plan.
+  one click; one event from leaving to being back, the legs, each way's ticket links (the SBB app and sbb.ch) and the hike in its notes. Greyed out without a plan.
 
 ## What else uses it
 

@@ -11,6 +11,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   Winter hiking and Cross-country skiing.
 - **Stop the rain and snow falling:** **Layers** → **Animation** has a **Rain and snow** switch. Off, nothing falls in 3D and the clouds
   still drift.
+- **Tickets from your calendar:** **Add to calendar** now puts links to buy the tickets in the event, there and back, at the connections
+  you picked: one opens the SBB app, one sbb.ch.
 - **Search the layers:** the **Layers** drawer has a search on top. It looks in what each layer shows, its legend and its source
   too, not only its name: "thunderstorm" finds Clouds, "satellite" the aerial photos.
 - **Closing a drawer is always at hand:** the name and the × of **Layers**, **Legend** and **My Hikes** stay in place while you scroll, and so does the Layers' search.

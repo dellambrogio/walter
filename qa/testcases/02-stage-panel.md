@@ -158,7 +158,8 @@ share, clone and Preview are in the mini dock just below the panel (on a phone a
 Settings, no menu (its tooltip names it): Google Calendar's add-event page in a new tab (the Calendar app on
 Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
 Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
-notes. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
+notes, and under each trip its two ticket links: "Ticket in the SBB app" (on a phone it opens the app on that connection's search) and
+"Ticket on sbb.ch", with the stops, the day and the picked connection's departure filled in. **Add to calendar** (a calendar page with the day) is only on the Plan's title row, not in the toolbar;
 without a start station there's no Plan, so no Add to calendar.
 
 ### SP-20 A winter trail's status

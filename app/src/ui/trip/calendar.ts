@@ -1,12 +1,15 @@
 // The planned day as a calendar event: an .ics file (Apple Calendar, and any calendar app), a Google Calendar link and an
 // Outlook (Microsoft) one. One event from
-// leaving the station to being back, with the trips' legs and the hike in its notes.
+// leaving the station to being back, with the trips' legs, their ticket links (SBB) and the hike in its notes.
 
 import type { Stop, Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { formatHours } from '../shared/format'
 import { legName } from './legs'
 import { isPhone } from '../shared/platform'
+
+/** One way's ticket links (ticketLink). Both, as the event may be made on a computer and opened on a phone */
+export type Tickets = { app: string | null; web: string | null }
 
 export type DayPlan = {
   day: string // "YYYY-MM-DD"
@@ -19,6 +22,7 @@ export type DayPlan = {
   hike: { start: number; end: number; lunch: number; time_h: number } // minutes since midnight of the day
   readyAt: number // at the stop after the hike
   url: string // back to this plan in Walter
+  tickets?: { out: Tickets; back: Tickets } // to buy the tickets of the picked connections
   stops?: { start: Stop | null; end: Stop | null } // where the rides end and start, and the walks (and lifts) to the trail
 }
 
@@ -45,16 +49,22 @@ function tripLines(trip: Trip, from: string, to: string, day: string): string[] 
   ]
 }
 
+const ticketLines = (tickets?: Tickets): string[] => [
+  ...(tickets?.app ? [`  Ticket in the SBB app: ${tickets.app}`] : []),
+  ...(tickets?.web ? [`  Ticket on sbb.ch: ${tickets.web}`] : []),
+]
+
 /** The event's notes, plain text */
 export function planNotes(plan: DayPlan): string {
   const { hike } = plan
   const lunch = hike.lunch ? `, lunch ${hike.lunch} min` : ''
   return [
     ...tripLines(plan.out, plan.origin, plan.startStop, plan.day),
+    ...ticketLines(plan.tickets?.out),
     '',
     `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} hiking${lunch})`,
     '',
-    ...(plan.back ? tripLines(plan.back, plan.endStop, plan.origin, plan.day) : ['No connection back after the hike']),
+    ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : ['No connection back after the hike']),
     '',
     plan.url,
   ].join('\n')

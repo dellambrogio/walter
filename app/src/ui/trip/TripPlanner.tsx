@@ -109,6 +109,10 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
             hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hikeH },
             readyAt: hikeEnd + endWalk,
             url: href,
+            tickets: {
+              out: { app: ticketLink(data, 'out', out, true), web: ticketLink(data, 'out', out, false) },
+              back: { app: ticketLink(data, 'back', back, true), web: ticketLink(data, 'back', back, false) },
+            },
             stops: { start: data.start_stop ?? null, end: data.end_stop ?? null },
           }
         : null,

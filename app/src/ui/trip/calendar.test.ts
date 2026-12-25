@@ -48,6 +48,20 @@ describe('the day in the calendar', () => {
     expect(notes).toContain('17:20–19:10 Elm, Station → Zürich HB')
   })
 
+  it('has the ticket links under each trip, whole in every calendar', () => {
+    const link = (way: string) => ({ app: `https://app.sbbmobile.ch/timetable?from=${way}&to=B`, web: `https://www.sbb.ch/en?stops=${way}` })
+    const withTickets = { ...plan, tickets: { out: link('out'), back: link('back') } }
+    const notes = planNotes(withTickets)
+    const at = (s: string) => notes.indexOf(s)
+    expect(at('Ticket in the SBB app: https://app.sbbmobile.ch/timetable?from=out&to=B\n')).toBeGreaterThan(at('07:35–09:40'))
+    expect(at('Ticket on sbb.ch: https://www.sbb.ch/en?stops=out\n')).toBeLessThan(at('09:45–16:45'))
+    expect(at('app.sbbmobile.ch/timetable?from=back')).toBeGreaterThan(at('17:20–19:10'))
+    expect(new URL(googleCalendarLink(withTickets)).searchParams.get('details')).toBe(notes)
+    expect(planIcs(withTickets).replaceAll('\r\n ', '')).toContain('Ticket on sbb.ch: https://www.sbb.ch/en?stops=back')
+    expect(planNotes({ ...withTickets, back: null })).not.toContain('from=back') // no way back: no ticket for it
+    expect(planNotes(plan)).not.toContain('Ticket')
+  })
+
   it('gives the same event to Google Calendar', () => {
     const url = new URL(googleCalendarLink(plan))
     expect(url.searchParams.get('dates')).toBe('20261208T063500Z/20261208T181000Z')
