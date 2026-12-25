@@ -8,12 +8,13 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // gpu: the machine's own GPU (frame rates mean something), else SwiftShader (the same picture on any machine);
 // scheme: the system's look the page sees (prefers-color-scheme: 'dark' or 'light'), else Chrome's own
+// --disable-accelerated-2d-canvas avoids Chrome's Skia SharedContextState GPU crash alongside WebGL2 3D maps on Intel Mesa
 export async function launch({ width, height, gpu = false, scheme, port = 9300 + Math.floor(Math.random() * 600) }) {
   const profile = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'walter-rec-'))
   const chrome = spawn('google-chrome', [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio',
-    ...(gpu ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']),
+    ...(gpu ? ['--enable-gpu', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']),
     'about:blank',
   ], { stdio: 'ignore', detached: true })
   let targets

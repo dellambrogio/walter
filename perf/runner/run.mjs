@@ -186,17 +186,39 @@ async function measure(base, scenario, traceFile) {
     }
     await b.evaluate(`{
       const map = window.__map
+      window.__glLost = false
+      map.on('webglcontextlost', () => { window.__glLost = true })
+      const glLost = () => window.__glLost || !map.style
       const sample = async (run) => {
+        if (glLost()) throw new Error('WebGL context lost')
         const t = []
         let on = true
         const f = (ts) => { if (!on) return; t.push(ts); requestAnimationFrame(f) }
         requestAnimationFrame(f)
-        await run()
-        on = false
+        try {
+          await run()
+        } finally {
+          on = false
+        }
+        if (glLost()) throw new Error('WebGL context lost')
         const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)
         return { fps: Math.round((t.length - 1) / ((t.at(-1) - t[0]) / 1000)), p95Ms: Math.round(d[Math.floor(d.length * 0.95)]), worstMs: Math.round(d.at(-1)) }
       }
-      const move = (opts) => new Promise((r) => { map.once('moveend', r); map.easeTo({ ...opts, duration: 2500 }) })
+      const move = (opts) => new Promise((resolve, reject) => {
+        if (glLost()) return reject(new Error('WebGL context lost'))
+        const done = (err) => {
+          clearTimeout(timer)
+          map.off('moveend', onEnd)
+          map.off('webglcontextlost', onLost)
+          err ? reject(err) : resolve()
+        }
+        const onEnd = () => done()
+        const onLost = () => done(new Error('WebGL context lost'))
+        const timer = setTimeout(() => done(new Error('moveend timed out after 15 s')), 15_000)
+        map.on('moveend', onEnd)
+        map.on('webglcontextlost', onLost)
+        map.easeTo({ ...opts, duration: 2500 })
+      })
       const c = map.getCenter()
       window.__idle = () => sample(() => new Promise((r) => setTimeout(r, 4000)))
       window.__moving = () => sample(async () => {
