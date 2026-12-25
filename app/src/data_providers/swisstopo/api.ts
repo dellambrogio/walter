@@ -5,6 +5,7 @@ import { route as routeInWorker } from './router/client'
 import type { LiftCollection, LonLat, TrailRoute } from './types'
 
 export type * from './types'
+export { RouteFailure } from './router/client'
 
 /** The quickest walk on the hiking trails (and the streets near the waypoints) through the waypoints, snapped onto them */
 export const routeTrails = (waypoints: LonLat[], signal?: AbortSignal): Promise<TrailRoute> => routeInWorker(waypoints, signal)

@@ -6,7 +6,7 @@ import { Router, RouteError } from './route'
 
 /** waypoints to pass through, or a line to follow (along) */
 export type Request = { id: number; waypoints: LonLat[]; along?: boolean }
-export type Response = { id: number; route?: Awaited<ReturnType<Router['route']>>; error?: string }
+export type Response = { id: number; route?: Awaited<ReturnType<Router['route']>>; error?: string; point?: number }
 
 const get = async (path: string) => {
   const response = await fetch(DATA + path)
@@ -24,7 +24,8 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
   try {
     reply = { id: data.id, route: await (data.along ? router.routeAlong(data.waypoints) : router.route(data.waypoints)) }
   } catch (e) {
-    reply = { id: data.id, error: e instanceof RouteError ? e.message : `Routing failed: ${(e as Error).message}` }
+    if (!(e instanceof RouteError)) console.warn('Routing failed', e)
+    reply = e instanceof RouteError ? { id: data.id, error: e.message, point: e.point } : { id: data.id, error: 'The paths here could not be loaded. Are you online?' }
   }
   self.postMessage(reply)
 }

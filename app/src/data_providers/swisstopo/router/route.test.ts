@@ -82,6 +82,26 @@ describe('router', () => {
     expect(route.km).toBeCloseTo(3, 1)
   })
 
+  it('tells which point cannot be reached', async () => {
+    // Another trail, 300 m long, joined to nothing: 3 km east of junction 1
+    const island = [{ id: 8, x: X + 30000, y: Y }, { id: 9, x: X + 33000, y: Y }]
+    const bytes = encodeTile([...nodes, ...island], [
+      ...edges,
+      { id: 13, source: 8, target: 9, cost: flat(0.3), reverseCost: flat(0.3), coords: [[X + 30000, Y, 5000], [X + 33000, Y, 5000]] },
+    ])
+    const split = new Router({ index: async () => ({ version: 1, cell_m: 5000, cells: [[cellX, cellY]] }), tile: async () => bytes })
+    const [a, b, off] = [at(0, 0), at(1000, 0), at(3000, 0)]
+    const fails = (points: LonLat[], point: number) =>
+      expect(split.route(points)).rejects.toMatchObject({ message: `No path leads to point ${point + 1}`, point })
+    await fails([a, off], 1)
+    await fails([off, a], 0)
+    await fails([off, a, b], 0)
+    await fails([a, off, b], 1)
+    await fails([a, b, off], 2)
+    await fails([a, at(0.5, 0.5), b, off], 3) // a point on another's place still counts
+    await expect(router().route([a, at(0, 5000), b])).rejects.toMatchObject({ point: 1 })
+  })
+
   it('explains points off the paths and points on the same junction', async () => {
     await expect(router().route([at(0, 0), at(0, 5000)])).rejects.toThrow('Point 2 is more than 1000 m from a path')
     await expect(router().route([at(0, 0), at(0.5, 0.5)])).rejects.toThrow('The points snap to the same place on the trails')

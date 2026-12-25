@@ -30,6 +30,9 @@
 @media (hover: none) {
   .waypoint-handle { width: 18px; height: 18px; } /* a finger's target */
 }
+/* By the point no path leads to: why. Clicks go through it to the map */
+.waypoint-error, .waypoint-error .maplibregl-popup-content { pointer-events: none; }
+.waypoint-error .maplibregl-popup-content { padding: 6px 10px; border-radius: 8px; font-size: var(--fs-sm); font-weight: 600; color: #b3261e; }
 /* A waypoint's menu: what it is, and Remove */
 .waypoint-popup .maplibregl-popup-content { padding: 6px 8px; border-radius: 8px; }
 .waypoint-menu p { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--muted); }

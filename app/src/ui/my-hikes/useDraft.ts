@@ -2,7 +2,7 @@
 // redo, and keeping it in this browser
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type * as maplibregl from 'maplibre-gl'
-import { routeTrails, type LonLat, type TrailRoute } from '../../data_providers/swisstopo/api'
+import { RouteFailure, routeTrails, type LonLat, type TrailRoute } from '../../data_providers/swisstopo/api'
 import { deleteMyHike, fetchMyHike, saveMyHike, type MyHike } from '../../storage/myHikes'
 import { LINK_PREVIEW, SHARED_HIKE } from '../app/link'
 import { NO_HISTORY, record, type History, type undo } from './editing'
@@ -28,6 +28,8 @@ export function useDraft({ map, onSaved, onDeleted }: Options) {
   const [routing, setRouting] = useState(false)
   const [autoName, setAutoName] = useState<{ key: string; name: string | null } | null>(null) // the draft's name from its ends
   const [planError, setPlanError] = useState<string | null>(null)
+  const [failed, setFailed] = useState<{ waypoints: LonLat[]; point?: number; text: string } | null>(null) // these points have no route, and which one can't be reached
+  const [retry, setRetry] = useState(0)
   const [saving, setSaving] = useState(false)
   const [savedKey, setSavedKey] = useState('') // the draft as last opened or saved, to tell unsaved changes
   const snappedKey = useRef('') // waypoints that came back snapped from the router: no need to route again
@@ -35,7 +37,7 @@ export function useDraft({ map, onSaved, onDeleted }: Options) {
   const waypoints = draft?.waypoints
   useEffect(() => {
     if (!waypoints || waypoints.length < 2) return // the panel and the map show no line then
-    if (JSON.stringify(waypoints) === snappedKey.current) return
+    if (JSON.stringify(waypoints) === snappedKey.current) return setRouting(false) // back to the line there is, maybe while another was asked
     const controller = new AbortController()
     setRouting(true)
     routeTrails(waypoints, controller.signal)
@@ -43,13 +45,29 @@ export function useDraft({ map, onSaved, onDeleted }: Options) {
         snappedKey.current = JSON.stringify(route.waypoints)
         setDraftRoute(route)
         setPlanError(null)
+        setFailed(null)
         setRouting(false) // here: the new waypoints below re-run this effect, aborting it before .finally()
         setDraft((d) => d && { ...d, waypoints: route.waypoints }) // markers move onto the trails
       })
-      .catch((e: Error) => e.name !== 'AbortError' && setPlanError(e.message))
+      .catch((e: Error) => {
+        if (e.name === 'AbortError' || controller.signal.aborted) return
+        // No line, rather than the one of other points; and undone back to those, it's routed again
+        snappedKey.current = ''
+        setDraftRoute(null)
+        setPlanError(e.message)
+        setFailed({ waypoints, point: e instanceof RouteFailure ? e.point : undefined, text: e.message })
+      })
       .finally(() => !controller.signal.aborted && setRouting(false))
     return () => controller.abort()
-  }, [waypoints])
+  }, [waypoints, retry])
+  // Failed offline: again once online
+  const unrouted = failed && failed.waypoints === waypoints ? failed : null
+  useEffect(() => {
+    if (!unrouted) return
+    const again = () => setRetry((n) => n + 1)
+    window.addEventListener('online', again)
+    return () => window.removeEventListener('online', again)
+  }, [unrouted])
 
   // While a point is dragged: the line routed through where it is now, one route at a time and the latest asked
   // for next, dashed over the line as it was faded; then until the line is routed again after the drop
@@ -86,6 +104,12 @@ export function useDraft({ map, onSaved, onDeleted }: Options) {
     const { route, index } = dragRoute
     return { line: route.geometry, snap: dragging ? (route.waypoints[index] ?? null) : null }
   }, [drawing, dragging, routing, dragRoute])
+
+  // The point that can't be reached, for the map to say so by it; not while it's dragged or routed again
+  const unreachable = useMemo(
+    () => (drawing && !dragging && !routing && unrouted?.point !== undefined ? { at: unrouted.waypoints[unrouted.point], text: unrouted.text } : null),
+    [drawing, dragging, routing, unrouted],
+  )
 
   const draftKey = (d: Draft) => JSON.stringify([d.name?.trim() ?? null, d.waypoints])
   // A stored hike as a draft: an automatic name stays automatic (and stays what it was until the ends move)
@@ -174,7 +198,7 @@ export function useDraft({ map, onSaved, onDeleted }: Options) {
 
   return {
     draft, setDraft, editing, setEditing, drawing, draftRoute, setDraftRoute, draftName, draftPreview, dirty,
-    history, stepHistory, editWaypoints, dragWaypoints, routing, planError, setPlanError, saving,
+    history, stepHistory, editWaypoints, dragWaypoints, routing, unrouted: unrouted !== null, unreachable, planError, setPlanError, saving,
     hikeDraft, openDraft, leaveDraft, finishEditing, cancelEditing, saveDraft, deleteDraft,
   }
 }

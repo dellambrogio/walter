@@ -92,7 +92,7 @@ export function MyHikesPanel(p: Props) {
           summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
             line={route && draft.waypoints.length >= 2
               ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
-              : editing ? 'Tap the map to add points' : null}
+              : editing ? (p.error ?? (draft.waypoints.length < 2 ? 'Tap the map to add points' : null)) : null}
             extra={route && draft.waypoints.length >= 2 && <TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
               const wx = weather?.weather.days[weather.dates.indexOf(day)]
               return [wx && brief(wx)]

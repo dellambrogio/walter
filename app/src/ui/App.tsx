@@ -141,7 +141,7 @@ function App() {
   // The hike in the My Hikes panel
   const {
     draft, setDraft, editing, setEditing, drawing, draftRoute, setDraftRoute, draftName, draftPreview, dirty,
-    history, stepHistory, editWaypoints, dragWaypoints, routing, planError, setPlanError, saving,
+    history, stepHistory, editWaypoints, dragWaypoints, routing, unrouted, unreachable, planError, setPlanError, saving,
     hikeDraft, openDraft, leaveDraft, finishEditing, cancelEditing, saveDraft, deleteDraft,
   } = useDraft({ map, onSaved: () => myHikeSaved(), onDeleted: () => reloadMyHikes() })
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
@@ -661,6 +661,7 @@ function App() {
         onInsertWaypoint={(leg, point) => editWaypoints((points) => insertAt(points, leg, point))}
         onDragWaypoints={dragWaypoints}
         draftPreview={draftPreview}
+        unreachable={unreachable}
         onOpenMyHike={openMyHike}
         stopWalks={stopWalks}
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
@@ -795,6 +796,7 @@ function App() {
           points={draft.waypoints.length}
           saved={draft.id !== null}
           named={!!draftName}
+          unrouted={unrouted}
           dirty={dirty}
           saving={saving}
           canUndo={history.past.length > 0}

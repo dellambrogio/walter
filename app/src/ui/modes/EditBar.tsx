@@ -9,6 +9,7 @@ type Props = {
   points: number // the draft's waypoints
   saved: boolean // one of My Hikes, not a new hike
   named: boolean
+  unrouted: boolean // a point can't be reached: no line to save
   dirty: boolean
   saving: boolean
   canUndo: boolean // a change to undo (any: an added, moved or removed point, Reverse, Clear…)
@@ -26,7 +27,8 @@ type Props = {
 }
 
 export function EditBar(p: Props) {
-  const valid = p.points >= 2 && p.named
+  const valid = p.points >= 2 && p.named && !p.unrouted
+  const why = p.unrouted ? 'No route through these points yet' : !p.named ? 'Give it a name first' : p.saving ? 'Saving…' : null
   return (
     <ModeBar mode="edit" onExit={p.saved ? p.onCancel : p.onStop}>
       <IconButton label="Undo (Ctrl+Z)" text="Undo" onClick={p.onUndo} disabled={!p.canUndo} icon={<UndoIcon />} />
@@ -36,7 +38,7 @@ export function EditBar(p: Props) {
       <IconButton label="Clear all points" text="Clear" onClick={p.onClear} disabled={!p.points} icon={<ClearIcon />} />
       {p.saved ? (
         <IconButton
-          label={!p.named ? 'Give it a name first' : p.saving ? 'Saving…' : p.dirty ? 'Done: save the changes' : 'Done'}
+          label={why ?? (p.dirty ? 'Done: save the changes' : 'Done')}
           text="Done"
           className="primary"
           onClick={p.onDone}
@@ -45,7 +47,7 @@ export function EditBar(p: Props) {
         />
       ) : (
         <IconButton
-          label={!p.named ? 'Give it a name first' : p.saving ? 'Saving…' : 'Save to My Hikes'}
+          label={why ?? 'Save to My Hikes'}
           text="Save"
           className="primary"
           onClick={p.onSave}

@@ -40,7 +40,14 @@ export type Route = TrailRoute
 /** The tiles of the streets (and the pieces cut from them), so a route can tell how much of it is on streets */
 const STREETS = new WeakSet<Tile>()
 
-export class RouteError extends Error {}
+/** Why there's no route, and the point that can't be reached (its index), where one can be told */
+export class RouteError extends Error {
+  point?: number
+  constructor(message: string, point?: number) {
+    super(message)
+    this.point = point
+  }
+}
 
 type Index = { version: number; cell_m: number; cells: [number, number][] }
 export type TileSource = { index: () => Promise<Index>; tile: (cx: number, cy: number) => Promise<ArrayBuffer> }
@@ -310,6 +317,16 @@ class Graph {
     list.push(slot, to, cost)
   }
 
+  /** How many junctions a walk from `start` gets to. */
+  reach(start: number): number {
+    const seen = new Set([start])
+    for (const node of seen) { // grows as it goes
+      const list = this.out.get(node) ?? []
+      for (let i = 1; i < list.length; i += 3) seen.add(list[i])
+    }
+    return seen.size
+  }
+
   /** The quickest path from `start` to `goal` as edge slots with their direction, or null. */
   path(start: number, goal: number): Step[] | null {
     const goalXY = this.nodes.get(goal)
@@ -468,15 +485,24 @@ export class Router {
 
   async route(waypoints: LonLat[]): Promise<Route> {
     const snapped: Junction[] = []
+    const from: number[] = [] // the waypoint of each
     for (const [i, point] of waypoints.entries()) {
       const [x, y] = toLv95(point)
       const node = await this.nearest([x * 10, y * 10], -1 - i)
-      if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a path`)
+      if (!node) throw new RouteError(`Point ${i + 1} is more than ${MAX_SNAP_M} m from a path`, i)
       const last = snapped[snapped.length - 1]
       if (last && (last.id === node.id || (last.x === node.x && last.y === node.y))) continue // the same place: once
       snapped.push(node)
+      from.push(i)
     }
-    return this.connect(snapped)
+    if (snapped.length < 2) throw new RouteError('The points snap to the same place on the trails', waypoints.length - 1)
+    try {
+      return await this.connect(snapped)
+    } catch (e) {
+      if (!(e instanceof RouteError) || e.point === undefined) throw e
+      const i = from[e.point]
+      throw new RouteError(`No path leads to point ${i + 1}`, i)
+    }
   }
 
   /** The trails along a line (a SchweizMobil stage): through the junctions on it, in its order. Its ends may lie off
@@ -601,6 +627,7 @@ export class Router {
 
     const xs = snapped.map((s) => s.x)
     const ys = snapped.map((s) => s.y)
+    let unreached = snapped.length - 1
     for (const margin of MARGINS_M) {
       const m = margin * 10
       const box: Box = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]
@@ -615,8 +642,11 @@ export class Router {
         legs.push(leg)
       }
       if (legs.length === snapped.length - 1 && legs.some((leg) => leg.length)) return { graph, legs, tiles, box }
+      // Of the two ends of the leg that fails, the point cut off is the one from which a walk gets to fewer places
+      const k = Math.min(legs.length, snapped.length - 2)
+      unreached = graph.reach(snapped[k].id) < graph.reach(snapped[k + 1].id) ? k : k + 1
     }
-    throw new RouteError('No trail connection between these points')
+    throw new RouteError('No trail connection between these points', unreached)
   }
 
   private line(snapped: Junction[], graph: Graph, steps: Step[]): Route {

@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Drawing a hike, see which point can't be reached:** a point too far from any path, or that no path leads to, now says so right by it
+  on the map. The old line and its length and time no longer stay as if they were still right; undo, move or remove the point and
+  the route is back.
+
 ## 0.8.9 (25 Dec 2026)
 
 - **Your hikes, from stop to stop:** while you draw a hike, **Start from** and **End at** its nearest stop add the walk there along the

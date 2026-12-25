@@ -34,6 +34,8 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 - No Export GPX or Share while drawing: the mini dock has them once it's saved.
 - On the map ([map.md](map.md)): a click adds a point, the line routed along the hiking trails; drag a point to move
   it, Alt+click or its menu to remove it, a handle on each leg for a point in between.
+- **A point no path leads to says so by itself**, on the map and in the panel (a phone's card too): the points stay, but no
+  line, handles or stats of the points before, and no Save, until it's undone, moved or removed.
 - In the mode bar: Undo, Redo, Reverse, Close the loop, Clear, and Save (a new hike) or Done (a saved one).
 - **From and to the stop**: under a stop the hike doesn't reach, **Start from …** or **End at …** adds a point there, so
   the walk is in the length, time and profile, and the plan adds none (`drawnStop`). Always the visitor's choice, never

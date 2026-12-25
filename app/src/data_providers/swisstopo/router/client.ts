@@ -5,6 +5,15 @@ import type { Route } from './route'
 import type { Request, Response } from './worker'
 import { track } from '../../../ui/shared/loading'
 
+/** No route: why, and the index of the point that can't be reached, where one can be told */
+export class RouteFailure extends Error {
+  point?: number
+  constructor(message: string, point?: number) {
+    super(message)
+    this.point = point
+  }
+}
+
 let worker: Worker | null = null
 let nextId = 1
 const pending = new Map<number, { resolve: (r: Route) => void; reject: (e: Error) => void }>()
@@ -16,7 +25,7 @@ function start(): Worker {
     if (!request) return // aborted
     pending.delete(data.id)
     if (data.route) request.resolve(data.route)
-    else request.reject(new Error(data.error ?? 'Routing failed'))
+    else request.reject(new RouteFailure(data.error ?? 'Routing failed', data.point))
   }
   // the worker failed (its script didn't load, or it crashed): what waits on it fails, and the next route starts another
   w.onerror = (e) => {

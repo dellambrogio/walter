@@ -148,9 +148,14 @@ by hand.
 **Expected:** saved hikes leave the map (still in the results); while a hike is open or drawn they show again.
 
 ### MH-20 Hike not routable
-1. Click two points far from any trail (a lake, a glacier), or go offline and add a point.
+1. In Hiking, draw a hike of two points, then click a third in the middle of a big lake (more than 1 km from any path).
+2. Undo; Redo; then drag the third point back onto a trail.
+3. Clear, move the map to another region, go offline and add two points; go online again.
 
-**Expected:** an error under the buttons; the points stay; a new point or going online again clears it.
+**Expected:** 1: "Point 3 is more than 1000 m from a path" by that point on the map, in the panel and, on a phone, on the
+hike's card; the points stay, the old line, its handles and its stats are gone, and Save is greyed. 2: Undo brings the line
+and stats back and the message goes; Redo, the message again; the point dragged to a trail is routed and the message goes.
+3: "The paths here could not be loaded. Are you online?" in the panel, by no point; online again, the line comes by itself.
 
 ### MH-21 Older Walter tab open
 1. Open an old build of Walter in one tab, the current in another, then save a hike.

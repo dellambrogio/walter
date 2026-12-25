@@ -128,6 +128,7 @@ type Props = {
   // While a point (or a new one, from a dot on the line) is dragged: the points as they'd be, the dragged one's
   // index; null when it's let go
   onDragWaypoints: (points: LonLat[] | null, index: number) => void
+  unreachable: { at: LonLat; text: string } | null // drawing: the point no path leads to
   draftPreview: { line: TrailRoute['geometry'] | null; snap: LonLat | null } | null // the line as it'll be (setDraftPreview)
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
@@ -431,6 +432,18 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setDraftPreview(map, draftPreview)
   }, [draftPreview, ready])
+
+  // Why there's no line, by the point that can't be reached
+  const { unreachable } = props
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !unreachable) return
+    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 16, className: 'waypoint-error' })
+      .setLngLat(unreachable.at)
+      .setText(unreachable.text)
+      .addTo(map)
+    return () => void popup.remove()
+  }, [unreachable])
 
   useEffect(() => {
     const map = mapRef.current
