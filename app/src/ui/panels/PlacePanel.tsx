@@ -57,7 +57,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
   const face = useWedge(view?.main ?? null, shown ? at : null)
   const commons = !view || look === 'photos'
 
-  const facts = (place.description || place.wikipedia || height) && (
+  const facts = (place.description || place.wikipedia || height || place.hours) && (
     <>
       {(place.description || place.wikipedia) && (
         <p className="stage-line">
@@ -75,6 +75,14 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
           <div>
             <dt>Height</dt>
             <dd>{height}</dd>
+          </div>
+        </dl>
+      )}
+      {place.hours && (
+        <dl className="stats place-hours">
+          <div>
+            <dt title="As mapped on OpenStreetMap: may be out of date">Opening hours</dt>
+            {place.hours.split('; ').map((line, i) => <dd key={i}>{line}</dd>)}
           </div>
         </dl>
       )}
@@ -125,6 +133,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
           <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
             OpenStreetMap contributors
           </a>
+          {kind === 'restaurants' && ' · name and height © swisstopo'}
           {commons && ' · photos from Wikimedia Commons'}
         </p>
       </aside>

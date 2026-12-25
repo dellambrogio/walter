@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "data/processed/static"
-OSM = ("places", "huts", "peaks", "sports", "xc_centres", "aerialways")
+OSM = ("places", "huts", "peaks", "sports", "xc_centres", "aerialways", "restaurants")
 FILES = {
     "trails": [
         STATIC / name

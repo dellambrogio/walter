@@ -14,12 +14,12 @@ type Source = {
 
 const SOURCES: Source[] = [
   { name: 'SchweizMobil', url: 'https://schweizmobil.ch', what: 'hiking routes, snowshoe and winter hiking trails and their status, cycling, mountain bike and skating routes', credit: '© FEDRO / SchweizMobil' },
-  { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts, forest, canton borders, the heights of the ski trails and sledge runs (swissALTI3D)', credit: '© swisstopo' },
+  { name: 'swisstopo', url: 'https://www.swisstopo.admin.ch', what: 'maps, trails, lifts, mountain restaurants, forest, canton borders, the heights of the ski trails and sledge runs (swissALTI3D)', credit: '© swisstopo' },
   { name: 'SLF', url: 'https://www.slf.ch', what: 'avalanche bulletin', credit: '© SLF (CC BY 4.0)' },
   { name: 'MeteoSwiss', url: 'https://www.meteoswiss.admin.ch', what: 'weather, webcams, fog, wind, rain and snow on the map (ICON-CH1 and ICON-CH2 models), snow depth and fresh snow (with the SLF)', credit: '© MeteoSwiss' },
   { name: 'FOEN', url: 'https://www.bafu.admin.ch', what: 'wildlife areas, guardian dogs, Swiss Parks, tree types and vegetation height (with the WSL)', credit: '© FOEN, © FOEN / WSL' },
   { name: 'sharedmobility.ch', url: 'https://sharedmobility.ch', what: 'car sharing stations', credit: '© sharedmobility.ch (SFOE)' },
-  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, accommodation and services, ski trails, sledge runs, peaks, lift websites', credit: '© OpenStreetMap contributors (ODbL)' },
+  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', what: 'SAC huts, places, mountain restaurants’ opening hours and websites, accommodation and services, ski trails, sledge runs, peaks, lift websites', credit: '© OpenStreetMap contributors (ODbL)' },
   { name: 'FOT (BAV)', url: 'https://www.bav.admin.ch', what: 'public transport stops', credit: '© FOT (BAV)' },
   { name: 'transport.opendata.ch', url: 'https://transport.opendata.ch', what: 'connections' },
   { name: 'opentransportdata.swiss', url: 'https://opentransportdata.swiss', what: 'the line of a connection on the map' },

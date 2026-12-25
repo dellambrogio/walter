@@ -52,6 +52,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   viewpoints: { about: 'Places with a view', words: `${OSM} panorama lookout scenic` },
   picnic: { about: 'Picnic tables and places to grill', words: `${OSM} fireplace barbecue BBQ lunch` },
   shelters: { about: 'A roof when it rains', words: `${OSM} refuge` },
+  restaurants: { about: 'Places to eat away from the towns and villages', words: 'swisstopo OpenStreetMap OSM food eat lunch inn Bergrestaurant Berggasthaus Beizli buvette' },
   hotels: { about: 'Hotels to stay the night', words: `${OSM} accommodation overnight sleep room` },
   guesthouses: { about: 'Guest houses and bed and breakfasts', words: `${OSM} BnB accommodation overnight sleep room` },
   camping: { about: 'Campsites', words: `${OSM} tent caravan overnight sleep` },

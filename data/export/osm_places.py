@@ -212,8 +212,8 @@ KINDS: dict[str, Callable[[Tags], str | None]] = {
 }
 
 
-def fetch() -> dict[str, Any]:
-    body = urllib.parse.urlencode({"data": QUERY}).encode()
+def fetch(query: str = QUERY) -> dict[str, Any]:
+    body = urllib.parse.urlencode({"data": query}).encode()
     for attempt in range(6):
         server = SERVERS[attempt % len(SERVERS)]
         request = urllib.request.Request(server, data=body, headers={"User-Agent": USER_AGENT})

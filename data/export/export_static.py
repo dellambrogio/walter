@@ -20,7 +20,7 @@ go-pmtiles build the stage tiles). Writes:
     sac_huts.geojson       the Swiss Alpine Club's huts and bivouacs, from OpenStreetMap (sac_huts.py)
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
                            houses, campsites, bike rental, ski rental, swimming, sights, toilets
-                           (osm_places.py)
+                           (osm_places.py), mountain restaurants (mountain_restaurants.py)
     sports/                cross-country ski trails and sledge runs (osm_sports.py)
     winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
                            heights from swissALTI3D, swissalti.py)
@@ -59,6 +59,7 @@ import cantons  # noqa: E402
 import freshness  # noqa: E402
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
+import mountain_restaurants  # noqa: E402
 import myswitzerland  # noqa: E402
 import osm_peaks  # noqa: E402
 import osm_places  # noqa: E402
@@ -97,6 +98,8 @@ ATTRIBUTION = """# Data sources
 - Snowshoe and winter hiking trails: SchweizMobil and the cantons (`ch.astra.schneeschuhwanderwege`,
   `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
+- Mountain restaurants: swissNAMES3D, © swisstopo (open government data); their opening hours, websites and
+  descriptions: © OpenStreetMap contributors, ODbL.
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
   ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.
@@ -405,6 +408,7 @@ def export_static() -> None:
     myswitzerland.write(STATIC)
     sac_huts.write(STATIC)
     osm_places.write(STATIC)
+    mountain_restaurants.write(STATIC)
     osm_sports.write(STATIC)
     xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)

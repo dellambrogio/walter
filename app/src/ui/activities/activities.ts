@@ -16,7 +16,7 @@ export const OVERLAY_CAPABILITIES = [
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
-  'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', // places (OpenStreetMap)
+  'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', // places (OpenStreetMap)
   'hotels', 'guesthouses', 'camping', 'bikerental', 'skirental', 'centres', 'swimming', 'sights', 'toilets',
   'my-hikes', // the saved hikes on the map, and the My Hikes panel
 ] as const
@@ -54,7 +54,7 @@ export const CATEGORY: Record<TileCapability, CategoryId> = {
   weather: 'conditions', sunlight: 'conditions', clouds: 'conditions', fog: 'conditions', snow: 'conditions', freshsnow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
   centres: 'places', skirental: 'places',
-  viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', swimming: 'places', sights: 'places', toilets: 'places',
+  viewpoints: 'places', water: 'places', picnic: 'places', shelters: 'places', restaurants: 'places', swimming: 'places', sights: 'places', toilets: 'places',
   huts: 'stay', mountainhuts: 'stay', hotels: 'stay', guesthouses: 'stay', camping: 'stay',
 }
 const TILE_ORDER = Object.keys(CATEGORY) as TileCapability[]
@@ -97,13 +97,13 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 const SUMMER_DOCK = categoryDock([
   'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
-  'viewpoints', 'water', 'picnic', 'shelters', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
+  'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
 const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
   'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
-  'viewpoints', 'shelters', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
+  'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: 'Snow trails', trails: 'Terrain' })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
@@ -118,11 +118,11 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
   // routes on at first, on the aerial photos
   sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
+    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'hotels', 'guesthouses']), 'winter'), short: 'XC ski' },
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'winter'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */

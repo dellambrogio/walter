@@ -111,6 +111,7 @@ export const LAYER_ORDER = [
   'place-viewpoints',
   'place-picnic',
   'place-shelters',
+  'place-restaurants',
   'place-hotels',
   'place-guesthouses',
   'place-camping',

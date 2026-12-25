@@ -26,12 +26,14 @@ export type HutCollection = { type: 'FeatureCollection'; features: HutFeature[] 
 export type PlaceKind =
   | 'mountainhuts' | 'water' | 'viewpoints' | 'picnic' | 'shelters'
   | 'hotels' | 'guesthouses' | 'camping' | 'bikerental' | 'skirental' | 'swimming' | 'sights' | 'toilets'
+  | 'restaurants'
 
 /** A place; what isn't known is left out */
 export type PlaceProperties = {
   name?: string // e.g. "Mischabelhütte"
   height_m?: number
   detail?: string // e.g. "Mountain hut, 120 beds", "Picnic site with fireplace", "Hotel, 3 stars", "B&B", "Lido"; none for water and viewpoints
+  hours?: string // a mountain restaurant's opening hours, e.g. "Jun–Oct: Tue–Sun 09:00–17:00"
   url?: string // its website
   description?: string // OSM's description, at most 240 characters
   wikipedia?: string // its Wikipedia article (URL)

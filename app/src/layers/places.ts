@@ -1,4 +1,4 @@
-// Places along the way (OpenStreetMap): mountain huts, drinking water, viewpoints, picnic sites and shelters; and
+// Places along the way (OpenStreetMap): mountain huts, drinking water, viewpoints, picnic sites, shelters and mountain restaurants (which there are: swisstopo); and
 // accommodation and services: hotels, guest houses, campsites, bike rental, swimming, sights and public toilets. One layer each under
 // the stages, a white glyph on a coloured dot. On hover its name, kind and height; a click opens
 // its panel (description, links, photos).
@@ -13,7 +13,8 @@ import { provideImage } from './lazyImages'
 /** A white glyph in a 24×24 box: `fill` paths in white, `cut` paths in the place's colour, then `over` in white */
 export type Glyph = { fill: string[]; cut?: string[]; over?: string[] }
 
-export type Place = { id: PlaceKind; label: string; color: string; minzoom: number; glyph: Glyph }
+/** attribution: when it isn't only OpenStreetMap's */
+export type Place = { id: PlaceKind; label: string; color: string; minzoom: number; glyph: Glyph; attribution?: string }
 
 // In dock order. The common ones show from a closer zoom, so the map doesn't fill with dots.
 export const PLACES: Place[] = [
@@ -55,6 +56,15 @@ export const PLACES: Place[] = [
     color: '#4f8a3c',
     minzoom: 11,
     glyph: { fill: ['M1.5 19 12 4l10.5 15h-3.6L12 9 5.1 19z', 'M1.5 19.5h21v2.5h-21z'] },
+  },
+  {
+    id: 'restaurants',
+    label: 'Mountain restaurants',
+    color: '#7a3b1d', // dark brown: darker than the huts' and the picnic sites', told apart without the hue
+    minzoom: 10,
+    // a fork and a knife
+    glyph: { fill: ['M4.5 2h1.6v6h1.3V2H9v6h1.3V2h1.6v7.2c0 1.7-.9 2.8-2.2 3.3V22H6.7v-9.5c-1.3-.5-2.2-1.6-2.2-3.3z', 'M19 2v20h-3v-7.5h-2.3C13.7 8 15.5 3 19 2z'] },
+    attribution: '© swisstopo, © OpenStreetMap contributors', // which there are, and what's known of each
   },
   // Accommodation and services
   {
@@ -151,7 +161,7 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
   const { map } = ctx
   for (const place of PLACES) {
     const id = layerId(place.id)
-    map.addSource(id, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
+    map.addSource(id, { type: 'geojson', data: EMPTY, attribution: place.attribution ?? ATTRIBUTION })
     provideImage(map, id, () => placeImage(place), { pixelRatio: ICON_RATIO })
     addLayer(map, {
       id,

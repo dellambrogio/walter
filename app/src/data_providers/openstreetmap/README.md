@@ -18,6 +18,11 @@ pools), sights (attractions, museums, castles) and public toilets (free or not, 
 changing table; not those for customers only). Each loads when its layer is first switched on (the largest,
 water, ~130 kB compressed).
 
+**Mountain restaurants** (`data/export/mountain_restaurants.py`, `places/restaurants.geojson`): which there are, their
+names and heights come from swisstopo's swissNAMES3D (the buildings used as "Gasthof abgelegen", a remote inn, from
+800 m up), as OpenStreetMap has no tag for them. Their opening hours, website, description and photo are
+OpenStreetMap's, from the place within 150 m whose name shares a word.
+
 **Other sports** the same way (`data/export/osm_sports.py`), one file each in `sports/`: the cross-country ski
 trails (`piste:type=nordic`, with their grooming and difficulty) and the sledge runs (`piste:type=sled`), the
 ways themselves and the ways of their piste routes. geo.admin.ch has no open data of SchweizMobil's ski and

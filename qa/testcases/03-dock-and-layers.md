@@ -429,3 +429,14 @@ are small grey squares. 2: the station and its height, "27 cm of fresh snow in 2
 "today 07:00, by an observer" (yesterday until today's is in). 3: a **Fresh snow** section with the classes, saying it's measured, not a
 forecast. 4: the badges move above the dots, both readable, each with its own tip; then back on their stations. 5: the badges
 stay as they are (measured, whatever the day), the layer isn't greyed out; the link opens with it on (`ov=…freshsnow…`).
+
+### DL-39 Mountain restaurants
+**Needs:** the bundle's `places/restaurants.geojson` (`just export-static`, or `data/export/mountain_restaurants.py` alone).
+1. In Hiking, open **Layers** → Places and turn on **Mountain restaurants**; zoom to Grindelwald at zoom 9, 10, then 13.
+2. Hover one, then click it. Click others until one has opening hours and a website.
+3. Open the legend. Search the Layers for "lunch". Check Cycling, Winter hiking and Cross-country skiing's Layers.
+
+**Expected:** 1: nothing at zoom 9, from 10 dark brown dots with a fork and a knife, outside the villages. 2: the tip shows the
+name, "Mountain restaurant" and the height; the panel has the same, the opening hours in words ("Mon–Sun 08:00–18:00") and
+**Website** in its mini dock where known, and credits swisstopo and OpenStreetMap; without them, neither is there. 3: the legend
+lists Mountain restaurants; "lunch" finds it; it's in each of those modes' Places section.

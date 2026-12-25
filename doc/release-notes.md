@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Mountain restaurants:** a new layer in **Layers** → **Places**, some 1,700 places to eat away from the towns and villages, from 800 m
+  up: a fork and a knife on the map from zoom 10. A click shows the name and height, and the opening hours and website where known.
 - **3D, north and zoom at hand:** on a computer, **3D**, **North up**, **Zoom in** and **Zoom out** are now always at the bottom right of the map, a click each. **Map view** is gone from the dock there; phones and tablets keep it.
 - **Layers, Legend and My Hikes always there:** on a computer they no longer hide when you open a hike, a webcam or a place: its details move beside
   the open drawer. Go through My Hikes one after the other with the list still open. On a phone

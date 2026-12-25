@@ -73,6 +73,8 @@
 .panel .route-head { border-top: none; margin-top: 2px; }
 .panel .route-head .fold-head { padding-top: 2px; font-size: var(--fs-xl); }
 .route-head .stage-line { font-size: var(--fs-md); }
+.place-hours { grid-template-columns: 1fr; }
+.place-hours dd { font-size: var(--fs-sm); white-space: normal; overflow-wrap: anywhere; }
 .stats small { font-size: var(--fs-sm); }
 
 .profile { position: relative; touch-action: pan-y; }

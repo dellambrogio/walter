@@ -15,9 +15,9 @@ There are two ways for data to reach the browser:
 |---|---|---|---|
 | [swissmobility](../app/src/data_providers/swissmobility/README.md) | SchweizMobil's open data on geo.admin.ch | hiking routes and stages, snowshoe and winter hiking trails | bundle |
 | [schweizmobil](../app/src/data_providers/schweizmobil/README.md) | schweizmobil.ch's own API (WISPO, the Swiss snow report) | whether a snowshoe or winter hiking trail is open today, and a link to its snow report | live |
-| [swisstopo](../app/src/data_providers/swisstopo/README.md) | swisstopo (swissTLM3D) | the trails and streets for drawing a hike, lifts, coordinate conversion | bundle; routing runs in the browser |
+| [swisstopo](../app/src/data_providers/swisstopo/README.md) | swisstopo (swissTLM3D, swissNAMES3D) | the trails and streets for drawing a hike, lifts, mountain restaurants, coordinate conversion | bundle; routing runs in the browser |
 | [geoadmin](../app/src/data_providers/geoadmin/README.md) | geo.admin.ch, the federal geoportal's API | trail closures and detours at a clicked point, places by name for the search | live |
-| [openstreetmap](../app/src/data_providers/openstreetmap/README.md) | OpenStreetMap (Overpass API) | SAC huts, places along the way, peaks, ski trails and sledge runs, lift websites | bundle |
+| [openstreetmap](../app/src/data_providers/openstreetmap/README.md) | OpenStreetMap (Overpass API) | SAC huts, places along the way, mountain restaurants' opening hours and websites, peaks, ski trails and sledge runs, lift websites | bundle |
 | [myswitzerland](../app/src/data_providers/myswitzerland/README.md) | Switzerland Tourism's open data | stage descriptions and photos, cross-country centres and routes | bundle; [key](#keys) |
 
 ## Getting there
@@ -61,7 +61,7 @@ advice: the source's own terms decide.
 | Data | Licence or terms | Credit |
 |---|---|---|
 | SchweizMobil routes, stages, snowshoe and winter hiking trails (via geo.admin.ch) | open use with source | © FEDRO / SchweizMobil |
-| swisstopo base maps, swissTLM3D, swissALTI3D, swissBOUNDARIES3D | open government data | © swisstopo |
+| swisstopo base maps, swissTLM3D, swissNAMES3D, swissALTI3D, swissBOUNDARIES3D | open government data | © swisstopo |
 | Public transport stops (via data.geo.admin.ch) | open data | © FOT (BAV) on the map; öV-Haltestellen Bundesamt für Verkehr BAV in the bundle |
 | Wildlife areas, guardian dogs, parks, forest layers (map tiles from geo.admin.ch) | not recorded | © FOEN, some with WSL |
 | Mobility car sharing stations | open data | © sharedmobility.ch (SFOE) |
