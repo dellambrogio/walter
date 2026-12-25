@@ -15,7 +15,7 @@ export function ClosurePanel({ pick, onClose }: Props) {
 
   return (
     <aside className="panel closure-panel" aria-live="polite">
-      <button className="close" onClick={onClose} aria-label="Close closure">
+      <button className="close disc" onClick={onClose} aria-label="Close closure">
         ×
       </button>
       {closures.map((c, i) => (

@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<typeof PanoramaView>, 'children'> & { onClose: 
 export function PanoramaPanel({ onClose, ...view }: Props) {
   return (
     <aside className="panel panorama-panel" aria-label="Panorama: the view from a point">
-      <button className="close" onClick={onClose} aria-label="Close panorama">
+      <button className="close disc" onClick={onClose} aria-label="Close panorama">
         ×
       </button>
       <h2>Panorama</h2>

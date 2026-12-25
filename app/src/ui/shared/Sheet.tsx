@@ -2,10 +2,12 @@
 // dock (App.css .sheet). A detail panel opens as a peek, its summary card (name, km · time · ascent) so the map
 // shows what was picked; its head is dragged (or tapped) up to half the screen and to the full height, and down
 // again. The results open at half and go away dragged down. On a wider screen the head is hidden and the panel is
-// as before, but for a stage and a hike (.desk-sheet): there the head folds the panel to its summary card and back.
+// as before, but for a detail panel (.desk-sheet): there the head folds the panel to its summary card and back.
+// At its top right, always in this order: – (fold, + once folded), full screen (a webcam, a viewpoint), ×.
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
+import { FullSizeIcon } from '../modes/BarLink'
 import type { Snap } from './useSheet'
 
 type Props = {
@@ -16,14 +18,15 @@ type Props = {
   summary?: ReactNode // shown in the peek: the card's name and line
   onClose?: () => void // its × (the panel's own × is hidden on a phone)
   closeLabel?: string
+  onFull?: () => void // over the whole window; no button without it
   what: string // "stage", "results"…, for the grip's label
 }
 
 const MOVED = 6 // px: less is a tap
 
-/** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the ×. Hidden on a wider screen, but
- *  for a stage's and a hike's panel (.desk-sheet). */
-export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', what }: Props) {
+/** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the buttons. Hidden on a wider screen,
+ *  but for a detail panel (.desk-sheet). */
+export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', onFull, what }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
   const peeks = snaps.includes('peek')
@@ -53,7 +56,7 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
 
   const onPointerDown = (e: React.PointerEvent) => {
     const el = panel()
-    if (!el || (e.target as HTMLElement).closest('.sheet-close, a, input, select')) return
+    if (!el || (e.target as HTMLElement).closest('.sheet-buttons, a, input, select')) return
     drag.current = { y: e.clientY, h: el.getBoundingClientRect().height, moved: false }
   }
   const onPointerMove = (e: React.PointerEvent) => {
@@ -90,6 +93,8 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
   }
 
   const up = snap !== snaps[snaps.length - 1]
+  const folded = snap === 'peek'
+  const foldLabel = folded ? `Unfold the ${what}'s details` : `Fold the ${what}'s details`
   const gripLabel = up ? `Show more of the ${what}` : `Show less of the ${what}`
   return (
     <div className="sheet-head" ref={ref} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
@@ -104,9 +109,21 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
         <span className="sheet-fill" />
       )}
       {onClose && (
-        <button type="button" className="close sheet-close" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
-          ×
-        </button>
+        <div className="sheet-buttons">
+          {peeks && (
+            <button type="button" className="sheet-fold disc" onClick={() => onSnap(folded ? (snaps[1] ?? 'full') : 'peek')} aria-label={foldLabel} title={foldLabel} aria-expanded={!folded}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded ? 'M6 12h12M12 6v12' : 'M6 12h12'} /></svg>
+            </button>
+          )}
+          {onFull && (
+            <button type="button" className="sheet-larger disc" onClick={onFull} aria-label="Full screen" title="Full screen">
+              <FullSizeIcon />
+            </button>
+          )}
+          <button type="button" className="close sheet-close disc" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+            ×
+          </button>
+        </div>
       )}
     </div>
   )

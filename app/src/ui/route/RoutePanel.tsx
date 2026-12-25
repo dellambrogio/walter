@@ -80,7 +80,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           ) : error ? <SheetSummary title="Could not load the stage" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
         {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
         <div className="panel-bar compact" role="toolbar" aria-label="Stage">
-          <button className="close" onClick={onClose} aria-label="Close details" title="Close">
+          <button className="close disc" onClick={onClose} aria-label="Close details" title="Close">
             ×
           </button>
         </div>

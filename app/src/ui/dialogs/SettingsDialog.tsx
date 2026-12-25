@@ -36,7 +36,7 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
       <section className="dialog" role="dialog" aria-modal="true" aria-label="Settings">
         <header>
           <h2>Settings</h2>
-          <button className="close" aria-label="Close" onClick={onClose}>
+          <button className="close disc" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </header>

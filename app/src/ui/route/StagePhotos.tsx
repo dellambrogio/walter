@@ -301,7 +301,7 @@ function Lightbox({ slides, index, onIndex, onClose }: {
           </button>
         </>
       )}
-      <button className="lightbox-close" onClick={onClose} aria-label="Close photo">
+      <button className="lightbox-close disc" onClick={onClose} aria-label="Close photo">
         ×
       </button>
     </div>

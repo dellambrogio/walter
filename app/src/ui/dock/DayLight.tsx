@@ -103,7 +103,7 @@ export function DayLight({ day, value, onChange, play }: Props) {
           ›
         </button>
         {value !== null && (
-          <button type="button" className="day-light-clear" onClick={() => pick(null)} aria-label="No time" title="No time: the map's plain daylight">
+          <button type="button" className="day-light-clear disc" onClick={() => pick(null)} aria-label="No time" title="No time: the map's plain daylight">
             ×
           </button>
         )}

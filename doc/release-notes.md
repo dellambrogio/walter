@@ -10,6 +10,10 @@ About; a new version that changes what this browser keeps also brings a store mi
   showed no hikes at all. Now they're there.
 - **Later connections:** in a hike's **Connections**, drag or swipe the times to the left, or tap **Later ›** at their end, and the next two are
   added, there or back. Pick one and the plan follows.
+- **Shrink a panel, keep the map:** the details of a hike, a trail, a cross-country centre, a webcam or a place now have a **–** beside the ×: it
+  folds them to a small card, and on a computer **+** opens them again. Trails and centres fold on a computer too now. **Full screen**, for a
+  webcam or a viewpoint, is there as well, no longer on the picture. In yellow, green and red, like a
+  Mac's windows; every other × in Walter now has the same red button.
 
 ## 0.8.11 (25 Dec 2026)
 

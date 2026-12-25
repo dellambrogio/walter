@@ -5,7 +5,6 @@
 .webcam-pano img { display: block; height: 240px; width: auto; max-width: none; }
 .webcam-photo { min-height: 160px; overflow: hidden; }
 .webcam-photo img { display: block; width: 100%; height: auto; }
-.webcam-look .panorama-larger { top: 22px; right: 4px; }
 .webcam-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
 .webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: var(--fs-md); }
 .webcam-credit { margin: 6px 0 0; font-size: var(--fs-sm); }

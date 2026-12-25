@@ -5,7 +5,7 @@
 // the labels).
 
 import * as maplibregl from 'maplibre-gl'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lightAt } from '../../layers/sunLight'
 import { pitchFor, type LngLat } from '../lookat/geo'
 import { PeakLabels } from '../lookat/PeakLabels'
@@ -24,7 +24,6 @@ type Props = {
   onFace: (bearing: number, across: number) => void
   spots?: Spot[] // other viewpoints, marked where they're in sight (kept from render to render: useMemo)
   onSpot?: (spot: Spot) => void // a click on one
-  children?: ReactNode // over the view: a viewpoint's Larger
 }
 
 const NO_SPOTS: Spot[] = []
@@ -35,7 +34,7 @@ function skyFor(sunAltitude: number | null): maplibregl.SkySpecification {
   return { 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': 0 }
 }
 
-export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spots = NO_SPOTS, onSpot, children }: Props) {
+export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spots = NO_SPOTS, onSpot }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<maplibregl.Map | null>(null)
   // the worker's answers, with the point they're for (an older point's are dropped)
@@ -206,7 +205,6 @@ export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spot
       {map && seen && <PeakLabels map={map} seen={seen} />}
       {map && current?.spots && onSpot && <SpotMarkers map={map} spots={current.spots} onSpot={onSpot} />}
       {current?.failed && <p className="panorama-note err">The ground here could not be loaded.</p>}
-      {children}
       <div className="panorama-turn">
         <button type="button" className="panorama-glass" onClick={() => turn(-45)} aria-label="Turn left" title="Turn left">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>

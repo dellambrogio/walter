@@ -19,7 +19,7 @@ import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
 import { TripSummary } from '../trip/TripSummary'
-import { sheetClass, useSheet } from '../shared/useSheet'
+import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 type Props = {
   trail: TrailDetail | null
@@ -43,22 +43,16 @@ type Props = {
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
 export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, panoramaOpen = false, onPanorama, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(trail?.id)
+  const [snap, setSnap] = useSheet(trail?.id, 'peek', 'trail')
   return (
     <>
-      <aside className={`panel trail-panel ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="trail"
+      <aside className={`panel trail-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="trail"
           summary={trail ? (
             <SheetSummary swatch={TRAIL_COLOR[trail.kind]} title={trail.name}
               line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')}
               extra={<TripSummary planKey={`trail:${trail.id}`} day={wxDay} conditions={(day) => [day === wxDay && wind && `💨 ${wind.gust} km/h`]} />} />
           ) : error ? <SheetSummary title="Could not load the trail" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
-        {/* The toolbar: stays at the top while the rest scrolls; the trail's actions are in the mini dock */}
-        <div className="panel-bar compact" role="toolbar" aria-label="Trail">
-          <button className="close" onClick={onClose} aria-label="Close details" title="Close">
-            ×
-          </button>
-        </div>
         {error && <p className="err">Could not load the trail ({error}).</p>}
         {!trail && loading && <p className="muted">Loading…</p>}
         {trail && <Details trail={trail} originName={originName} wxDay={wxDay} onWxDay={onWxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}

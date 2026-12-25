@@ -4,6 +4,10 @@
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
    (--float-b), the compass too. */
 .sheet-head { display: none; }
+/* The head's buttons, on both: fold, full screen, × (their look: .disc, base.css) */
+.sheet-buttons { position: absolute; z-index: 1; display: flex; }
+.panel .sheet-buttons button { position: static; float: none; display: grid; place-items: center; flex: none; margin: 0; }
+.sheet-buttons svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Desktop: a stage's, a hike's or a place's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
    opens it whole again); the head has the × in place of the toolbar's */
 @media (min-width: 721px) {
@@ -21,7 +25,10 @@
   .desk-sheet .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
   .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
-  .panel.desk-sheet .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 32px; height: 32px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
+  .panel.desk-sheet .sheet-buttons { top: 2px; right: 6px; }
+  .panel.desk-sheet .sheet-buttons button { width: 26px; height: 32px; }
+  .panel.desk-sheet.sheet-peek .sheet-summary { box-sizing: border-box; padding-right: 32px; } /* clear of + and × */
+  .panel.desk-sheet.sheet-peek .sheet-head:has(.sheet-larger) .sheet-summary { padding-right: 64px; }
 }
 @media (max-width: 720px) {
   :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); }
@@ -67,8 +74,10 @@
   .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
   .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
-  .panel .sheet-head .close.sheet-close { position: absolute; top: 2px; right: 6px; width: 40px; height: 40px; margin: 0; font-size: 22px; box-shadow: none; background: none; }
-  .sheet-peek .sheet-head .close.sheet-close { top: 10px; }
+  .panel .sheet-buttons { top: 0; right: 6px; }
+  .panel .sheet-buttons button { width: 40px; height: 40px; }
+  .panel.sheet-peek .sheet-buttons { top: 10px; }
+  .panel.sheet-peek .sheet-buttons button:not(.close) { display: none; } /* a tap on the card opens it */
   /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room
      between the filter chips and the keyboard (--kb, ui/shared/phone.ts) */
   .sidebar > .sidebar-cards.sheet {

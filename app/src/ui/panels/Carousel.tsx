@@ -68,7 +68,7 @@ export function Carousel({ what, label, name, credit, at, around, dots, closest,
         </button>
       </div>
       {at && <SwissMinimap name={name} at={at} dots={dots} closest={closest} />}
-      <button type="button" className="webcam-carousel-close" onClick={onClose} aria-label={`Close: ${label}`} title="Close">
+      <button type="button" className="webcam-carousel-close disc" onClick={onClose} aria-label={`Close: ${label}`} title="Close">
         ×
       </button>
     </div>

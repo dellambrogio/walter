@@ -54,7 +54,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
         <div id="map-layers" className="legend-key drawer-panel" role="region" aria-label="Layers" inert={!open}>
           <div className="legend-head">
             <span className="legend-title">Layers</span>
-            <button type="button" className="close" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
+            <button type="button" className="close disc" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
           </div>
           {layers}
         </div>
@@ -62,7 +62,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
         <div id="map-my-hikes" className="legend-key drawer-panel" role="region" aria-label="My Hikes" inert={!open}>
           <div className="legend-head">
             <span className="legend-title">My Hikes</span>
-            <button type="button" className="close" aria-label="Close My Hikes" onClick={() => onOpen(null)}>×</button>
+            <button type="button" className="close disc" aria-label="Close My Hikes" onClick={() => onOpen(null)}>×</button>
           </div>
           <div className="drawer-scroll">{myHikes}</div>
         </div>

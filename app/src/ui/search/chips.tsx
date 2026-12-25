@@ -27,7 +27,7 @@ export function FiltersPill({ count, onOpen, onClear }: { count: number; onOpen:
         <button className="filters-pill-open" onClick={onOpen} title="Show the filters and the results">
           Filters · {count}
         </button>
-        <button className="filters-pill-clear" onClick={onClear} aria-label="Clear the filters" title="Clear the filters">
+        <button className="filters-pill-clear disc" onClick={onClear} aria-label="Clear the filters" title="Clear the filters">
           ×
         </button>
       </span>
@@ -41,7 +41,7 @@ export function FieldValue({ text, onClear }: { text: string | null; onClear?: (
   return (
     <span className="field-value">
       {text}
-      <button type="button" className="field-clear" onClick={onClear} aria-label="Clear" title="Clear">
+      <button type="button" className="field-clear disc" onClick={onClear} aria-label="Clear" title="Clear">
         ×
       </button>
     </span>

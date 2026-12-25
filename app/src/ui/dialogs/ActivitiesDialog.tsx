@@ -60,7 +60,7 @@ export function ActivitiesDialog({ activities, current, onChange, onClose }: Pro
             <button className="back" aria-label="Back to the activities" onClick={() => setEditing(null)}>‹</button>
           ) : null}
           <h2>{activity ? 'Edit activity' : 'Activities'}</h2>
-          <button className="close" aria-label="Close" onClick={onClose}>×</button>
+          <button className="close disc" aria-label="Close" onClick={onClose}>×</button>
         </header>
         {activity ? (
           <ActivityEditor key={activity.id} activity={activity} activities={activities} onChange={save} />
@@ -180,8 +180,8 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
                   <button aria-label={`Move ${stackLabel(folder)} up`} title="Higher up in the drawer" disabled={i === 0} onClick={() => onChange(moveFolder(activity, i, i - 1))}>↑</button>
                   <button aria-label={`Move ${stackLabel(folder)} down`} title="Lower down in the drawer" disabled={i === activity.dock.length - 1} onClick={() => onChange(moveFolder(activity, i, i + 1))}>↓</button>
                   {!fixed && (
-                    <button aria-label={`Delete the folder ${stackLabel(folder)}`} title="Delete the folder (what it holds is turned off)"
-                      onClick={() => onChange(deleteFolder(activity, folder.stack))}>✕</button>
+                    <button className="disc" aria-label={`Delete the folder ${stackLabel(folder)}`} title="Delete the folder (what it holds is turned off)"
+                      onClick={() => onChange(deleteFolder(activity, folder.stack))}>×</button>
                   )}
                 </span>
               </div>
@@ -210,7 +210,7 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
                             {folders.filter((f) => f.stack !== folder.stack).map((f) => <option key={f.stack} value={f.stack}>{stackLabel(f)}</option>)}
                           </select>
                         )}
-                        <button aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the layers" onClick={() => onChange(removeItem(activity, c))}>✕</button>
+                        <button className="disc" aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the layers" onClick={() => onChange(removeItem(activity, c))}>×</button>
                       </span>
                     </li>
                   ))}

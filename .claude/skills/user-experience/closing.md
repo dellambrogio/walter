@@ -25,6 +25,8 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
 
 - Every panel, drawer, dialog and mode has one, in the same place (top right; a mode's at the bar's end), named for
   a screen reader ("Close details", "Close the legend", "Leave the preview").
+- **One look for every ×**, whether it closes, clears or removes: the class `disc` (`styles/base.css`), a small red disc with a
+  dark ×, in a button big enough for a finger; white on the red Filters pill. A new × gets the class, not a style of its own.
 - A panel's × goes back to Navigation; a mode's leaves the mode; nothing closes more than itself.
 
 ## Other ways

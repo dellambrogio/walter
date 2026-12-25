@@ -68,7 +68,7 @@
 .filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--accent); box-shadow: var(--shadow); }
 .filters-pill button { font: inherit; font-size: var(--fs-md); font-weight: 600; color: #fff; background: none; border: none; cursor: pointer; }
 .filters-pill-open { padding: 0 6px 0 14px; white-space: nowrap; border-radius: 999px 0 0 999px; }
-.filters-pill-clear { padding: 0 12px 0 6px; font-size: 16px; border-radius: 0 999px 999px 0; }
+.filters-pill-clear { --disc: #fff; flex: none; width: 34px; border-radius: 0 999px 999px 0; } /* the pill is red already: a white disc */
 .filters-pill button:hover { background: color-mix(in srgb, #000 15%, transparent); }
 .filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
@@ -93,7 +93,7 @@
 .filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
 .field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .field-value.any { font-weight: 400; color: var(--muted); }
-.field-clear { width: 16px; height: 16px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
+.field-clear { --r: 8px; width: 16px; height: 16px; margin-left: 5px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .field-clear:hover { color: var(--fg); background: var(--hover); }
 .filter-popover fieldset.active legend { color: var(--fg); }
 .filter-popover .range.active .range-track::after { background: var(--accent); }

@@ -38,7 +38,7 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
   return (
     <>
       <aside className={`panel webcam-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" what="webcam"
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" onFull={onFull} what="webcam"
           summary={<SheetSummary swatch={WEBCAM_COLOR} title={name} line={['Webcam', height].filter(Boolean).join(' · ')} />} />
         <p className="eyebrow">
           <span className="swatch" style={{ background: WEBCAM_COLOR }} />
@@ -83,9 +83,6 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
             )}
             {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
           </div>
-          <button type="button" className="panorama-glass panorama-larger" onClick={onFull} aria-label="Full screen" title="Full screen">
-            <FullSizeIcon />
-          </button>
         </section>
         <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
       </aside>

@@ -172,7 +172,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
       <figure id="map-legend-key" className="legend-key drawer-panel" inert={!open}>
         <figcaption className="legend-head">
           <span className="legend-title">Legend</span>
-          <button type="button" className="close" aria-label="Close the legend" onClick={onClose}>×</button>
+          <button type="button" className="close disc" aria-label="Close the legend" onClick={onClose}>×</button>
         </figcaption>
         <div className="drawer-scroll">
         {(fog || wind || clouds || sunlight) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}

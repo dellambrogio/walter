@@ -20,7 +20,7 @@ import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
 import { StationHint } from '../route/RoutePanel'
 import { SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, useSheet } from '../shared/useSheet'
+import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WindSection } from '../trails/WindSection'
 import { CENTRE_COLOR } from '../../layers/centres'
@@ -47,7 +47,7 @@ type Props = {
 export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
   const [lon, lat] = centre.point
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(centre.id)
+  const [snap, setSnap] = useSheet(centre.id, 'peek', 'trail')
   const [weather, setWeather] = useState<LineWeather | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -90,14 +90,9 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originNam
 
   return (
     <>
-      <aside className={`panel trail-panel centre-panel ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} onClose={onClose} closeLabel="Close details" what="centre"
+      <aside className={`panel trail-panel centre-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="centre"
           summary={<SheetSummary swatch={CENTRE_COLOR} title={centre.name} line={centre.operator ? `Cross-country centre · ${centre.operator}` : 'Cross-country centre'} />} />
-        <div className="panel-bar compact" role="toolbar" aria-label="Centre">
-          <button className="close" onClick={onClose} aria-label="Close details" title="Close">
-            ×
-          </button>
-        </div>
         <p className="eyebrow">
           <span className="swatch" style={{ background: CENTRE_COLOR }} />
           Cross-country centre

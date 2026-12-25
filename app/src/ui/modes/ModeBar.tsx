@@ -114,7 +114,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
       {mode === 'preview' && <span className="mode-name">{MODE_NAMES[mode]}</span>}
       <div className="mode-controls">{children}</div>
       {mode === 'preview' && onExit && (
-        <button type="button" className="mode-exit" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
+        <button type="button" className="mode-exit disc" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
           ×
         </button>
       )}

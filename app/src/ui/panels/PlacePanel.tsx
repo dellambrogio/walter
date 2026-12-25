@@ -99,7 +99,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
   return (
     <>
       <aside className={`panel place-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close place" what="place"
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close place" onFull={view ? () => view.onFull(look) : undefined} what="place"
           summary={<SheetSummary swatch={type.color} title={place.name ?? what} line={[place.name ? what : null, height].filter(Boolean).join(' · ')} />} />
         <p className="eyebrow">
           <span className="swatch" style={{ background: type.color }} />
@@ -116,11 +116,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
           <section className="fold place-look">
             {look === 'photos' && <Photos photos={photos} />}
             {shown && (
-              <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} sunAltitude={view.sunAltitude} onFace={face}>
-                <button type="button" className="panorama-glass panorama-larger" onClick={() => view.onFull(look)} aria-label="Full screen" title="Full screen">
-                  <FullSizeIcon />
-                </button>
-              </PanoramaView>
+              <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} sunAltitude={view.sunAltitude} onFace={face} />
             )}
           </section>
         ) : (

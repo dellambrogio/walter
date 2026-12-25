@@ -71,7 +71,7 @@ export function DataDialog({ onMyHikesChanged, onClose }: Props) {
       <section className="dialog about" role="dialog" aria-modal="true" aria-label="Data">
         <header>
           <h2>Data</h2>
-          <button className="close" aria-label="Close" onClick={onClose}>
+          <button className="close disc" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </header>

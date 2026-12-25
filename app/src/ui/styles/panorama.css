@@ -20,8 +20,7 @@
 .panorama-glass:active { transform: scale(0.94); }
 .panorama-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .panorama-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
-.panorama-turn .panorama-glass, .panorama-larger { width: 34px; }
-.panorama-larger { position: absolute; right: 10px; top: 10px; z-index: 2; }
+.panorama-turn .panorama-glass { width: 34px; }
 .place-look { padding-top: 12px; } /* a viewpoint's panorama or photos, picked in the mini dock */
 .mode-bar.mode-navigation .mode-controls button[aria-pressed='true']:not(.star) { background: color-mix(in srgb, var(--fg) 12%, transparent); font-weight: 600; } /* the one shown */
 .look-switch button:disabled { opacity: 0.5; cursor: default; background: none; }

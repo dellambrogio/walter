@@ -37,7 +37,7 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
       <section className="dialog welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <header>
           <h2 id="welcome-title">Welcome to Walter</h2>
-          <button className="close" aria-label="Skip" title="Skip" onClick={onClose}>
+          <button className="close disc" aria-label="Skip" title="Skip" onClick={onClose}>
             ×
           </button>
         </header>
