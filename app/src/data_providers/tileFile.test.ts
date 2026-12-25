@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EtagMismatch } from 'pmtiles'
-import { StageTileSource } from './tiles'
+import { TileFileSource } from './tileFile'
 
 const URL = 'https://site/stages.pmtiles'
 const part = (size = 100, etag = 'a') => new Response(new Uint8Array(10), { status: 206, headers: { 'Content-Range': `bytes 0-9/${size}`, ETag: etag } })
@@ -16,9 +16,9 @@ function answers(...list: (Response | Error)[]) {
   })
   return modes
 }
-const source = () => new StageTileSource(URL, [0, 0])
+const source = () => new TileFileSource(URL, [0, 0])
 
-describe('StageTileSource', () => {
+describe('TileFileSource', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('takes a new deploy with the same file as the same version', async () => {

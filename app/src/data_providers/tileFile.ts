@@ -1,4 +1,4 @@
-// How the map reads parts of the stage lines' one file (stages.pmtiles), in place of the pmtiles library's own FetchSource.
+// How the map reads parts of a big file of vector tiles (stages.pmtiles, trail_lines.pmtiles), in place of the pmtiles library's own FetchSource.
 //
 // GitHub Pages gives every file a new ETag at each deploy (its time), and a deploy comes every few hours for the
 // forecast, the file itself the same. With the library's source the hikes went missing after one:
@@ -10,12 +10,12 @@
 // past the browser's cache, and a failed request is tried again.
 
 import { EtagMismatch, type RangeResponse, type Source } from 'pmtiles'
-import { retrying } from '../bundle'
+import { retrying } from './bundle'
 
 // longer than the bundle's: nothing asks for the file's first part again once it has failed
 const WAITS_MS = [500, 1500, 4000, 10_000, 20_000]
 
-export class StageTileSource implements Source {
+export class TileFileSource implements Source {
   private url: string
   private waits: readonly number[]
   private reload = false // a new file was found: the browser's cache still has parts of the old one
@@ -40,7 +40,7 @@ export class StageTileSource implements Source {
     const get = (cache: RequestCache) => fetch(this.url, { signal, cache, headers: { range: `bytes=${offset}-${offset + length - 1}` } })
     let r = await get(this.reload ? 'reload' : rangeCache())
     if (r.status === 200) {
-      void r.body?.cancel().catch(() => {}) // the whole file: 17 MB
+      void r.body?.cancel().catch(() => {}) // the whole file: 17 MB and more
       r = await get('reload')
     }
     const size = r.headers.get('Content-Range')?.split('/')[1]

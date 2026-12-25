@@ -697,7 +697,7 @@ function App() {
             clouds={showClouds && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
             sunlight={showSunlight && clouds.index !== undefined ? { index: clouds.index, day: clouds.day, hour: clouds.hour } : null}
             terrain={mapLayers.terrain}
-            layers={{ levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
+            layers={{ base: mapLayers.base, levels: filters.levels, overlays: mapLayers.overlays, favourites: favourites.size > 0 }}
             open={open}
             onClose={() => openDrawer(null)}
           />

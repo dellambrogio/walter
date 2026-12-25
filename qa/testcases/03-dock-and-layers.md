@@ -53,7 +53,7 @@ its trails off the map and the results.
 1. Toggle **Trails**, **Closures & detours**, **Slopes over 30°**, **Wildlife areas** one by one (zoom in to
    a mountain area).
 
-**Expected:** each draws its layer from geo.admin.ch; the section's heading counts those on (`Hiking trails · 3`).
+**Expected:** each draws its layer, **Trails** our own lines, the others from geo.admin.ch; the section's heading counts those on (`Hiking trails · 3`).
 
 ### DL-07 Weather and Getting there groups
 1. In **Layers**, under Weather, toggle **Weather**, **Fog**, **Snow depth**, **Webcams**; in Getting there, **Public

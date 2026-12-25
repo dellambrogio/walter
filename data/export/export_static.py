@@ -14,6 +14,7 @@ go-pmtiles build the stage tiles). Writes:
     routes.json            every route with its stages (what /api/routes/{nr} returned)
     lifts.geojson          cable cars and lifts with heights, and a link: website or timetable (lift_links.py)
     stages.pmtiles         the stage lines as vector tiles (what Martin served)
+    trail_lines.pmtiles    the hiking trails' lines as vector tiles, for the map
     trails/                the hiking trail graph for routing in the browser (graph_tiles.py)
     streets/               the other paths and roads, for the ends of a hike off the trails (graph_tiles.py)
     myswitzerland.json     stage descriptions and credited photos (myswitzerland.py; needs the API key)
@@ -333,8 +334,21 @@ def lifts(cur: psycopg.Cursor) -> dict[str, Any]:
     return {"type": "FeatureCollection", "features": features}
 
 
-def stage_tiles(out: Path) -> None:
-    """sm_stage as PMTiles: martin-cp (same tiles Martin served) to MBTiles, then go-pmtiles."""
+def trail_lines(cur: psycopg.Cursor) -> None:
+    """trail_line from the graph's hiking network, joined between junctions: tiles 2 to 5 times smaller."""
+    cur.execute("TRUNCATE trail_line")
+    cur.execute(
+        "INSERT INTO trail_line (kind, geom)"
+        " SELECT kind, (ST_Dump(ST_LineMerge(ST_Collect(ST_Force2D(geom))))).geom FROM trail_edge"
+        " WHERE kind IN ('Wanderweg', 'Bergwanderweg', 'Alpinwanderweg') GROUP BY kind"
+    )
+    if not cur.rowcount:
+        raise SystemExit("No hiking trails in the build database: run `just load-trails` first")
+    cur.execute("ANALYZE trail_line")
+
+
+def vector_tiles(table: str, file: Path, min_zoom: int, max_zoom: int) -> None:
+    """A table of martin.yaml as PMTiles: martin-cp to MBTiles, then go-pmtiles."""
     config = Path(__file__).parent / "martin.yaml"
     with tempfile.TemporaryDirectory() as tmp:
         user = f"{os.getuid()}:{os.getgid()}"
@@ -354,17 +368,17 @@ def stage_tiles(out: Path) -> None:
                 "--config",
                 "/config/martin.yaml",
                 "--source",
-                "sm_stage",
+                table,
                 "--output-file",
-                "/out/stages.mbtiles",
+                "/out/tiles.mbtiles",
                 "--mbtiles-type",
                 "flat",
                 "--bbox",
                 SWISS_BBOX,
                 "--min-zoom",
-                "0",
+                str(min_zoom),
                 "--max-zoom",
-                "14",
+                str(max_zoom),
                 "--concurrency",
                 "8",
             ],
@@ -372,11 +386,11 @@ def stage_tiles(out: Path) -> None:
             capture_output=True,
         )
         subprocess.run(
-            [*docker, PMTILES, "convert", "/out/stages.mbtiles", "/out/stages.pmtiles"],
+            [*docker, PMTILES, "convert", "/out/tiles.mbtiles", "/out/tiles.pmtiles"],
             check=True,
             capture_output=True,
         )
-        shutil.copy(Path(tmp) / "stages.pmtiles", out / "stages.pmtiles")
+        shutil.copy(Path(tmp) / "tiles.pmtiles", file)
 
 
 # Written into the bundle by their own scripts, not rebuilt here: the fog (data/weather/fog.py, `just fog`),
@@ -403,8 +417,11 @@ def export_static() -> None:
             write_json(STATIC / "stages" / f"{stage_id}.json", detail)
         write_json(STATIC / "routes.json", route_details(cur))
         write_json(STATIC / "lifts.geojson", lift_links.add(lifts(cur)))
+        trail_lines(cur)
     stats = graph_tiles.write(DB, STATIC)
-    stage_tiles(STATIC)
+    vector_tiles("sm_stage", STATIC / "stages.pmtiles", 0, 14)
+    # From the zoom the map shows them; past 13 it enlarges these, still right to about a metre
+    vector_tiles("trail_line", STATIC / "trail_lines.pmtiles", 11, 13)
     myswitzerland.write(STATIC)
     sac_huts.write(STATIC)
     osm_places.write(STATIC)

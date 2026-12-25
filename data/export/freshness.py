@@ -27,7 +27,14 @@ OSM = ("places", "huts", "peaks", "sports", "xc_centres", "aerialways", "restaur
 FILES = {
     "trails": [
         STATIC / name
-        for name in ("routes.json", "stages.json", "stages.pmtiles", "lifts.geojson", "trails/index.json")
+        for name in (
+            "routes.json",
+            "stages.json",
+            "stages.pmtiles",
+            "lifts.geojson",
+            "trail_lines.pmtiles",
+            "trails/index.json",
+        )
     ],
     "places": [ROOT / f"data/raw/osm/{name}.json" for name in OSM],
     "stops": [ROOT / "data/raw/bav/haltestellen-oev_2056_de.csv.zip"],

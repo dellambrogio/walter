@@ -6,19 +6,15 @@
 
 import * as maplibregl from 'maplibre-gl'
 import { type ExpressionSpecification, type MapGeoJSONFeature, type PointLike } from 'maplibre-gl'
-import { PMTiles, Protocol } from 'pmtiles'
 import { formatHours } from '../ui/shared/format'
-import { STAGE_TILES, StageTileSource, type StageDetail } from '../data_providers/swissmobility/api'
+import { STAGE_TILES, type StageDetail } from '../data_providers/swissmobility/api'
 import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, sheetTookTap, tip, alive, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
 import { setStageVehicles } from '../animations/vehicleAnimator'
 import { drawImage, provideImage } from './lazyImages'
-
-// The stage lines are one PMTiles file in the static bundle, read in parts with HTTP range requests
-const protocol = new Protocol()
-maplibregl.addProtocol('pmtiles', protocol.tile)
+import { tileFileUrl } from './tileFiles'
 
 const SOURCE = 'stages'
 const SOURCE_LAYER = 'sm_stage' // table name, kept as the layer name by martin-cp
@@ -64,11 +60,9 @@ const FAVOURITES = 'favourite-casing'
 
 export function addStages(ctx: LayerContext, events: { onSelect: (id: string | null) => void; isFavourite: (id: string) => boolean; isDone: (id: string) => boolean }) {
   const { map, popup, busy } = ctx
-  const tiles = new URL(STAGE_TILES, window.location.href).href
-  if (!protocol.get(tiles)) protocol.add(new PMTiles(new StageTileSource(tiles)))
   map.addSource(SOURCE, {
     type: 'vector',
-    url: `pmtiles://${tiles}`,
+    url: tileFileUrl(STAGE_TILES),
     promoteId: { [SOURCE_LAYER]: 'id' },
     attribution: '© FEDRO / SchweizMobil',
   })

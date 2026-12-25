@@ -37,7 +37,7 @@ The files the site serves under `<base>/data/`, built in `data/processed/static/
 
 | Files | Made by |
 |---|---|
-| `stages.json`, `stages/`, `stages.pmtiles`, `routes.json`, `lifts.geojson`, `trails/`, `streets/`, `stops.json`, `sac_huts.geojson`, `peaks.json`, `places/`, `sports/`, `winter_trails.json`, `winter_trails/`, `xc_centres.json`, `xc_routes.json`, `myswitzerland.json` | `just export-static` |
+| `stages.json`, `stages/`, `stages.pmtiles`, `routes.json`, `lifts.geojson`, `trail_lines.pmtiles`, `trails/`, `streets/`, `stops.json`, `sac_huts.geojson`, `peaks.json`, `places/`, `sports/`, `winter_trails.json`, `winter_trails/`, `xc_centres.json`, `xc_routes.json`, `myswitzerland.json` | `just export-static` |
 | `fog/`, `snow/`, `wind/`, `clouds/` | `just weather`, and afresh by every deploy |
 | `webcams.geojson` | `just webcams`, by hand |
 

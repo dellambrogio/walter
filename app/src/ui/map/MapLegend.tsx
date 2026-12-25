@@ -12,6 +12,7 @@ import { cameraImage, linkCameraImage, WEBCAM_ICON_RATIO } from '../../layers/we
 import { ICON_RATIO, PLACES, placeImage } from '../../layers/places'
 import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
+import { TRAIL_GRADES, trailStyle } from '../../layers/trailLines'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { SPORT_LINES } from '../../layers/sports'
 import { drawSky } from '../../layers/weatherSymbols'
@@ -113,13 +114,6 @@ const ParkSwatch = ({ row }: { row: number }) => (
 // The wildlife areas' colours (FOEN's legend, only in German there): drawn here, in English
 const WILDLIFE_GREEN = '#139800'
 
-// The swisstopo trails' colours (their tiles' own legend; layers/trails.ts draws them at 0.7)
-const TRAIL_KINDS = [
-  { name: 'Hiking trail', color: 'rgba(253, 194, 0, 0.7)' },
-  { name: 'Mountain trail', color: 'rgba(255, 0, 0, 0.7)' },
-  { name: 'Alpine trail', color: 'rgba(0, 0, 255, 0.7)' },
-]
-
 /** The snow depth classes as ranges: "1–9 cm", the last "200+ cm", the first (none) "No snow" */
 const snowRanges = SNOW_CLASSES.map(([from, color], i) => {
   const next = SNOW_CLASSES[i + 1]?.[0]
@@ -148,7 +142,7 @@ const CLOUD_SWATCH = '#cdd2da'
 const SUN_SWATCH = `rgba(${SUN_RGB.join(', ')}, ${SUN_ALPHA})`
 const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
-export type LegendLayers = { levels: Level[]; overlays: string[]; favourites: boolean }
+export type LegendLayers = { base: string; levels: Level[]; overlays: string[]; favourites: boolean }
 
 /**
  * The map's legend: one of the map's drawers (MapDrawers, beside Layers), opened from its tab. In it the map's scale, and a section
@@ -270,7 +264,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
         {on('trails') && (
           <dl className="legend-section">
             <dt>Hiking trails</dt>
-            {TRAIL_KINDS.map((t) => <dd key={t.name}><Line color={t.color} />{t.name}</dd>)}
+            {TRAIL_GRADES.map((g) => <dd key={g.kind}><Line color={trailStyle(layers.base)[g.color]} />{g.name}</dd>)}
           </dl>
         )}
         {on('wildlife') && (

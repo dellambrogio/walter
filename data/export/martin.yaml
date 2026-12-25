@@ -1,4 +1,4 @@
-# Stage tiles for the static bundle: export_static.py runs martin-cp with this (an explicit allow-list:
+# Stage and hiking trail tiles for the static bundle: export_static.py runs martin-cp with this (an explicit allow-list:
 # only public Swiss data; personal tables must never be added here).
 postgres:
   connection_string: ${DATABASE_URL}
@@ -25,3 +25,11 @@ postgres:
         time_back_h: float8
         fitness: varchar
         technique: varchar
+    trail_line:
+      schema: public
+      table: trail_line
+      srid: 2056
+      geometry_column: geom
+      geometry_type: LINESTRING
+      properties:
+        kind: varchar

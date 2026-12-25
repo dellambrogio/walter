@@ -32,6 +32,7 @@ import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
 import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
+import { addTrails, showTrails, TRAILS } from '../../layers/trailLines'
 import { addStops, setStops, showStops, STOP_TILES } from '../../layers/stops'
 import type { StopRow } from '../../data_providers/bav/api'
 import { addTileOverlays, showTileOverlays, TILE_SOURCES, type LayerChoice } from '../../layers/overlays'
@@ -280,9 +281,10 @@ export function MapView(props: Props) {
         })
         addLayer(map, { id: `base-${base.id}`, type: 'raster', source: `base-${base.id}`, layout: { visibility: 'none' } })
       }
-      trackSources(map, { stages: 'Hikes', ...TILE_SOURCES, ...STOP_TILES })
+      trackSources(map, { stages: 'Hikes', [TRAILS.id]: TRAILS.label, ...TILE_SOURCES, ...STOP_TILES })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
+      addTrails(ctx)
       addBuildings(ctx)
       addSunLight(ctx)
       addShadows(ctx)
@@ -358,6 +360,7 @@ export function MapView(props: Props) {
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     showTileOverlays(map, layers.overlays)
+    showTrails(map, layers.overlays.includes(TRAILS.id), layers.base)
     setCanopy(map, layers.overlays.includes('vegetation'))
     showBuildings(map, layers.overlays.includes(BUILDINGS_ID))
 

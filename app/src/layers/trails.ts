@@ -1,5 +1,5 @@
-// The hiking trails and what bears on walking them, as federal map tiles (the dock's Hiking trails group):
-// the trails themselves (swissTLM3D, yellow, red-white and blue-white as signposted), the closures and
+// What bears on walking the hiking trails, as federal map tiles (the dock's Hiking trails group, with the trails
+// themselves, our own lines: trailLines.ts): the closures and
 // detours the cantons report (WMS, the only one; a click asks what a closure is), slopes steeper than 30°,
 // the wildlife areas (rest zones and game reserves), the alps with livestock guardian dogs (summer) and the Swiss
 // Parks (parks of national importance and the Swiss National Park), the forest (swissTLM3D), its tree types and
@@ -11,18 +11,11 @@ import { CLOSURES_LAYER, fetchClosuresAt, type Closure } from '../data_providers
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { ownFeatureAt, sportTrailAt, stageAt } from './stages'
+import { TRAILS } from './trailLines'
 
 /** WMS map tiles from wms.geo.admin.ch, for layers that have no WMTS */
 const wms = (layer: string) =>
   `https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true&LAYERS=${layer}&STYLES=&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}`
-
-export const TRAILS: Overlay = {
-  id: 'trails',
-  label: 'Hiking trails',
-  tiles: wmts('ch.swisstopo.swisstlm3d-wanderwege', 'png'),
-  minzoom: 11,
-  opacity: 0.7,
-}
 
 export const CLOSURES: Overlay = {
   id: 'closures',

@@ -13,11 +13,11 @@ MARTIN = Path(__file__).parents[1] / "martin.yaml"
 
 
 def test_only_public_tables_become_tiles() -> None:
-    """The stage tiles come from an explicit allow-list: personal tables (my_hike) must never be in it."""
+    """The vector tiles come from an explicit allow-list: personal tables (my_hike) must never be in it."""
     config = MARTIN.read_text(encoding="utf-8")
     assert "auto_publish: false" in config
     tables = re.findall(r"^    (\w+):$", config, flags=re.MULTILINE)
-    assert tables == ["sm_stage"]
+    assert tables == ["sm_stage", "trail_line"]
 
 
 def test_zigzag_varints_like_protobuf() -> None:

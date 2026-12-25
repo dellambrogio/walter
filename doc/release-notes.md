@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Clearer hiking trails:** Walter now draws the yellow, red and blue trails itself. They're sharp at every zoom, load with less data, and
+  stand out better on the National, Grey and Aerial base maps; the legend shows their colours on the map you chose.
 - **Walk a stage the other way round:** in a hike's details, the new button beside its start and end, or **Swap** below, swaps them: the time, ascent,
   elevation profile, stops, connections and **Preview** follow, and so do **Share** and **Clone**.
 - **Calendar**, under a hike's details, is now called **Add to calendar**.

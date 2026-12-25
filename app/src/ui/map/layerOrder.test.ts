@@ -46,7 +46,7 @@ describe('layer order', () => {
   it('puts the 3D buildings over the areas and canton borders, under the trails and the labels', () => {
     const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
     expect(at('buildings-3d')).toBeGreaterThan(at('overlay-cantons'))
-    expect(at('buildings-3d')).toBeLessThan(at('overlay-trails'))
+    expect(at('buildings-3d')).toBeLessThan(at('trails-casing'))
     expect(at('buildings-3d')).toBeLessThan(at(LABELS))
   })
 
@@ -67,10 +67,10 @@ describe('layer order', () => {
 
   it('moves a layer back to its place', () => {
     const { map, ids } = baseMap()
-    for (const id of ['overlay-relief', 'overlay-trails', 'stages']) addLayer(map, line(id))
+    for (const id of ['overlay-relief', 'trails', 'stages']) addLayer(map, line(id))
     map.moveLayer('overlay-relief', 'background')
     moveToPlace(map, 'overlay-relief')
-    expect(ids()).toEqual(['background', 'roads', 'overlay-relief', 'overlay-trails', 'stages', 'peaks', 'towns'])
+    expect(ids()).toEqual(['background', 'roads', 'overlay-relief', 'trails', 'stages', 'peaks', 'towns'])
   })
 
   it('refuses a layer that is not in the list', () => {

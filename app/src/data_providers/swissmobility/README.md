@@ -21,7 +21,7 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
   - `StageRow`, `StageFile`: `stages.json` and `stages/<id>.json` as stored in the bundle
 - `api.ts`: `fetchStages`, `fetchStage`, `fetchRoute`, `STAGE_TILES`; `stageRows` for the forecast;
   `fetchWinterNumbers` for the route numbers on the map (a winter trail's number isn't its route nr)
-- `tiles.ts`: `StageTileSource`, how the map reads parts of `stages.pmtiles`: a failed part is asked again, and a
+- `../tileFile.ts`: `TileFileSource`, how the map reads parts of `stages.pmtiles`: a failed part is asked again, and a
   deploy's new ETag on the same file isn't taken for a new file
 
 ## Files in the bundle

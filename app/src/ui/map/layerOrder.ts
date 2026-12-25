@@ -51,7 +51,8 @@ export const LAYER_ORDER = [
   // which are drawn over them (an exception to 3D over 2D: they're the background, the routes the figure)
   'buildings-3d',
   // Lines, from the general network to what the user picked. The hiking trails, then their closures
-  'overlay-trails',
+  'trails-casing',
+  'trails',
   'overlay-closures',
   // The other sports' routes (geo.admin.ch tiles), then the ski trails and sledge runs (OpenStreetMap)
   'overlay-cycling',

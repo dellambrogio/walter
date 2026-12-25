@@ -114,3 +114,10 @@ CREATE TABLE IF NOT EXISTS trail_edge (
 CREATE INDEX IF NOT EXISTS idx_trail_edge_geom ON trail_edge USING gist (geom);
 CREATE INDEX IF NOT EXISTS ix_trail_edge_source ON trail_edge (source);
 CREATE INDEX IF NOT EXISTS ix_trail_edge_target ON trail_edge (target);
+
+-- The hiking network's lines for the map: trail_edge joined between junctions, per category (export_static.py fills it)
+CREATE TABLE IF NOT EXISTS trail_line (
+    kind varchar NOT NULL,  -- Wanderweg / Bergwanderweg / Alpinwanderweg
+    geom geometry(LineString, 2056) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_trail_line_geom ON trail_line USING gist (geom);
