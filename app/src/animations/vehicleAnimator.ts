@@ -36,10 +36,10 @@ const FLAT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot
 const UPRIGHT_VEHICLE: maplibregl.FilterSpecification = ['all', ['!=', ['get', 'dot'], true], ['get', 'upright']]
 const VEHICLE_SIZE: maplibregl.ExpressionSpecification = ['get', 'size']
 const VEHICLE_ANCHOR: maplibregl.ExpressionSpecification = ['get', 'anchor']
-// Each update redraws the whole map (terrain included): ~30 fps on desktop (2D & 3D) and ~15 fps on phones/tablets
-// to keep MapLibre worker updates and full WebGL repaints light.
+// Each update redraws the whole map (terrain included): ~15 fps on desktop 3D (the heaviest repaint), ~30 fps on
+// desktop 2D and ~15 fps on phones/tablets to keep MapLibre worker updates and full WebGL repaints light.
 const DESKTOP_2D_MS = 33
-const DESKTOP_3D_MS = 33
+const DESKTOP_3D_MS = 66
 const PHONE_FRAME_MS = 66
 const frameMs = (is3d: boolean) => (isPhone() ? PHONE_FRAME_MS : is3d ? DESKTOP_3D_MS : DESKTOP_2D_MS)
 

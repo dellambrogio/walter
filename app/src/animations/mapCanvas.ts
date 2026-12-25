@@ -8,7 +8,7 @@ import { alive } from '../layers/common'
 import { cameraOf, mapView, type MapView } from './mapView'
 
 /** How often the ground under a thing, and whether a mountain hides it, is looked up again */
-const LOOK_MS = 250
+const LOOK_MS = 1000
 
 export type Spot = { ground: number; hidden: boolean }
 export type Painter = (paint: {

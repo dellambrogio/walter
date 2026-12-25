@@ -13,7 +13,7 @@ import { birdWings } from './birds3d'
 import { mapCanvas } from './mapCanvas'
 import type { MapView } from './mapView'
 
-const DESKTOP_FRAME_MS = 33
+const DESKTOP_FRAME_MS = 50
 const PHONE_FRAME_MS = 66
 const METRES_PER_DEG_LAT = 111_320
 const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
@@ -60,22 +60,22 @@ function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angleRad:
 }
 
 function drawBird3d(ctx: CanvasRenderingContext2D, view: MapView, bird: AlpineBird, altitude: number) {
-  const wings = new Path2D()
+  ctx.beginPath()
   for (const triangle of birdWings(bird, 1 / view.pixelsPerMetre)) {
     const points = triangle.map(([east, north, up]) =>
       view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up))
     if (points.some((p) => !p)) continue
-    points.forEach((p, i) => p && (i ? wings.lineTo(p.x, p.y) : wings.moveTo(p.x, p.y)))
-    wings.closePath()
+    points.forEach((p, i) => p && (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+    ctx.closePath()
   }
   ctx.lineJoin = 'round'
   ctx.strokeStyle = HALO
   ctx.lineWidth = 3.4
-  ctx.stroke(wings)
+  ctx.stroke()
   ctx.fillStyle = ctx.strokeStyle = birdColor(bird)
   ctx.lineWidth = 1
-  ctx.stroke(wings)
-  ctx.fill(wings)
+  ctx.stroke()
+  ctx.fill()
 }
 
 export function addBirdsOverlay(map: maplibregl.Map): void {
