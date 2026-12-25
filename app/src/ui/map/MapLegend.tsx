@@ -174,6 +174,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
           <span className="legend-title">Legend</span>
           <button type="button" className="close" aria-label="Close the legend" onClick={onClose}>×</button>
         </figcaption>
+        <div className="drawer-scroll">
         {(fog || wind || clouds || sunlight) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}
         {fogRow && (
           <dl className="legend-section">
@@ -317,6 +318,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
           {clouds && <p>{clouds.index ? cloudsSource(clouds.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
           {sunlight && !clouds && <p>{sunlight.index ? cloudsSource(sunlight.index) : 'Clouds: MeteoSwiss (ICON-CH1, ICON-CH2)'}</p>}
         </div>}
+        </div>
       </figure>
   )
 }

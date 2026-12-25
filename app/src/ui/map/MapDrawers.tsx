@@ -1,5 +1,6 @@
 // The map's drawers on the right: Layers, Legend and My Hikes, the whole height of the screen, sliding in from the
 // right edge. Closed, only their tabs show on the edge (in that order, written down them); one open at a time, its
+// header (its name and ×) staying put while the rest scrolls, its
 // tabs riding on its edge, so the others are a click away. None opens by itself. Escape closes the open one. Hidden
 // while a panel is open (but for one opened over it from the dock: More layers), the open one is back when the panel closes (a hike opened from My Hikes, back to the list).
 
@@ -54,7 +55,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
             <span className="legend-title">Layers</span>
             <button type="button" className="close" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
           </div>
-          {layers}
+          <div className="drawer-scroll">{layers}</div>
         </div>
       ) : shown === 'my-hikes' ? (
         <div id="map-my-hikes" className="legend-key drawer-panel" role="region" aria-label="My Hikes" inert={!open}>
@@ -62,7 +63,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
             <span className="legend-title">My Hikes</span>
             <button type="button" className="close" aria-label="Close My Hikes" onClick={() => onOpen(null)}>×</button>
           </div>
-          {myHikes}
+          <div className="drawer-scroll">{myHikes}</div>
         </div>
       ) : legend(open === 'legend')}
     </aside>

@@ -11,6 +11,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   itself. **More layers**, in the dock's Layers folder, opens it too: over a panel if one is open (the drawers
   otherwise hide then), until it's closed or another thing opens.
 - Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
+- Its header, the name and the **×**, stays put; what's under it scrolls. The same in the Legend and My Hikes.
 
 ## What's in it
 

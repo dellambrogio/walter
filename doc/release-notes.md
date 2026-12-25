@@ -8,6 +8,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Search the layers:** the **Layers** drawer has a search on top. It looks in what each layer shows, its legend and its source
   too, not only its name: "thunderstorm" finds Clouds, "satellite" the aerial photos.
+- **Closing a drawer is always at hand:** the name and the × of **Layers**, **Legend** and **My Hikes** stay in place while you scroll.
 - **Birds easier to find:** with **Animate map** on, eagles and choughs now circle some 400 summits near the hikes instead of 30, a few of
   which were in the wrong place. They're bigger, with a pale edge, so they stand out from dark rock and in 3D.
 
