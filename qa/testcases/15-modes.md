@@ -52,13 +52,13 @@ map can be dragged only while paused. The light slider jumps the preview to that
 the day it stops; Play starts again from the hike's start.
 
 ### MD-05 Leaving Preview puts the map back
-1. Settings → **Animate map: On**; the stage's trains, buses and hikers move along its route. Note the map's view,
+1. The dock's **Layers** → **Animate map** on; the stage's trains, buses and hikers move along its route. Note the map's view,
    light time and 2D/3D. Open a stage's preview, let it play.
 2. Leave with ×. Again, leave with **Escape**. Again, leave with the browser's **Back**.
 
 **Expected:** each time the bar goes, the stage's panel is still open, and the map is where it was, in 2D or 3D as
 it was, with the light as it was (no warm tint if there was none), and Animate map's vehicles moving again; while
-previewing they're gone (only the preview's marker or vehicle moves), Settings still saying Animate map On. After leaving by × or Escape, one Back closes the
+previewing they're gone (only the preview's marker or vehicle moves), Animate map still on in the dock's Layers. After leaving by × or Escape, one Back closes the
 panel (not a leftover step).
 
 ### MD-06 Preview a winter trail and a hike

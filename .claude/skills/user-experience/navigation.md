@@ -38,7 +38,7 @@ Moving the map itself: which way is north, flat or 3D, closer or farther. The co
   hold whatever they do (zoom 6 to 18).
 - **What the map does, not what's on it**: a row here moves or shows the map; layers go in the Layers drawer or the
   [dock](dock.md), a mode's controls in the mode bar.
-- **Animate map isn't here** but in the dock's [Layers](dock.md); it's the visitor's choice, kept in this browser like the setting: off, the map stands still. What
+- **Animate map isn't here** but in the dock's [Layers](dock.md); it's the visitor's choice, kept in this browser: off, the map stands still. What
   it moves is chosen in the Layers drawer's Animation section ([layers.md](layers.md)).
 
 ## On a phone

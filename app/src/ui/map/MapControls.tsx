@@ -80,7 +80,7 @@ export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked
   )
 }
 
-/** The Animate map setting (Settings) at hand in the dock's Layers popover (LayerDock), as readers want to stop what moves on the
+/** The Animate map switch in the dock's Layers popover (LayerDock), as readers want to stop what moves on the
  *  map (Harrower 2003, cartography skill, animations.md): the vehicles, hikers and lifts, the clouds drifting, the rain and snow.
  *  Its ▶ is a small sign on the map, never a ▶ / ⏸ button of its own, as the one Play is the time's (DayLight), which moves
  *  the clock. Not there with reduced motion */

@@ -388,11 +388,11 @@ least one shows; at 16 and 14 they keep their usual spacing.
 2. Switch **Birds** off, then **Hikers and skiers**, looking at the map each time.
 3. With a start station and a connection picked, switch **Public transport** off (lifts too), then on.
 4. Switch **Animate map** off and on again; reload the page.
-5. Look at **Animate map** in the dock's Layers and in Settings.
+5. Look at **Animate map** in the dock's Layers, then open Settings.
 
 **Expected:** 1: off, the map stands still and the six kinds are greyed out; on, all move again. 2, 3: only the kind switched
 off goes, the others keep moving; without cabins, the lift's own dots come back. 4: the kinds are as they were left. 5: the
-same switch, always in step. Every activity has the section, last; one without the Wildlife areas or Guardian dogs layer has
+same switch in the dock's Layers, always in step; Settings has none. Every activity has the section, last; one without the Wildlife areas or Guardian dogs layer has
 no row for them, one without Clouds none for Rain and snow (tested in RS-03).
 
 ### DL-36 Birds are easy to find (regression)

@@ -1,5 +1,5 @@
-// The Layers drawer's last section, Animation: what moves on the map. Animate map (the same switch as in the dock's Layers and
-// Settings) over all of it, then each kind of its own. Kept in this browser, the same in every activity.
+// The Layers drawer's last section, Animation: what moves on the map. Animate map (the same switch as in the dock's
+// Layers) over all of it, then each kind of its own. Kept in this browser, the same in every activity.
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { ANIMATED, loadAnimated, loadAnimation, onAnimationChange, saveAnimated, saveAnimation, type Animated } from '../../storage/store'

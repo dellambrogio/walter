@@ -70,7 +70,7 @@ export function onCalendarChange(listener: () => void): () => void {
 const ANIMATION_KEY = 'walter.animation'
 const ANIMATION_EVENT = 'walter-animation'
 
-/** Animate map: whether anything moves on the map (Map view, Settings, Layers → Animation), off by default */
+/** Animate map: whether anything moves on the map (the dock's Layers, the Layers drawer's Animation), off by default */
 export function loadAnimation(): boolean {
   return localStorage.getItem(ANIMATION_KEY) === 'true'
 }

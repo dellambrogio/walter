@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
-import { loadAnimation, loadCalendar, loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
-import { AnimationField, CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { loadCalendar, loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
+import { CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
@@ -10,12 +10,11 @@ type Props = {
   onClose: () => void
 }
 
-/** Start station, hiking day, calendar and map: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
+/** Start station, hiking day and calendar: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
 export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
-  const [animation, setAnimation] = useState(loadAnimation)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,11 +66,6 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
           <CalendarField id="settings-calendar" value={calendar} onChange={setCalendar} />
         </section>
 
-        <section className="settings-section">
-          <h3>Map</h3>
-          <AnimationField id="settings-animation" value={animation} onChange={setAnimation} />
-          <p className="settings-hint">Show moving trains, buses, lifts, hikers and skiers on the selected route.</p>
-        </section>
         {/* each field is saved as it's picked: this closes, as Welcome's Done */}
         <div className="settings-save">
           <button className="primary" onClick={onClose}>

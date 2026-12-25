@@ -80,12 +80,12 @@ A camera without a picture is a white tile with an orange camera and a ↗, and 
 panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Webcam, external" (white tile, ↗).
 
 ### MP-10 Moving vehicles on the selected route
-**Needs:** Settings → Map → **Animate map** on (off by default); a start station (e.g. Bern) and a stage with a boat or cable
+**Needs:** the dock's **Layers** → **Animate map** on (off by default); a start station (e.g. Bern) and a stage with a boat or cable
 car leg and a picked connection to it (e.g. Rigi Scheidegg-Weg, `#stage=831.00`). Without a station only the hiker moves. In 3D
 the vehicles are models: look at a screenshot, as the `trip-vehicles` sprite layers are filled in 2D only (below zoom 12, `trip-vehicles-dots` is filled in both 2D and 3D).
 1. Select the stage and look at it zoomed out, then zoom in step by step to street level.
 2. Tilt the map (or turn 3D on) and pan along the route.
-3. Switch Animate map off in Settings.
+3. Switch Animate map off in the dock's **Layers**.
 
 **Expected:** below zoom 12 (in both 2D and 3D), vehicles show only as small colored circles with a white border (`trip-vehicles-dots`: red for trains, yellow for buses, black for lifts, blue for trams and boats, teal for hikers, sky blue for skiers — one dot per train or tram); at zoom 12 and closer they switch to detailed sprites (2D) or lit miniature models (3D). Trains, buses, boats and hikers come about a screen apart along their line, so a long train leg
 still has one in view, however far you zoom in or out: no convoys (a cable car two cabins passing, a gondola or

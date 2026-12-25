@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import type { CalendarApp, Origin } from '../../storage/store'
-import { LUNCH_OPTIONS, saveAnimation, saveCalendar, saveLunch } from '../../storage/store'
+import { LUNCH_OPTIONS, saveCalendar, saveLunch } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
 import { findStations, type Station } from '../../data_providers/sbb/transport'
 
@@ -129,29 +129,6 @@ export function CalendarField({ id, value, onChange }: { id: string; value: Cale
         onChange={(calendar) => {
           saveCalendar(calendar)
           onChange(calendar)
-        }}
-      />
-    </div>
-  )
-}
-
-const ANIMATION_OPTIONS: Option<boolean>[] = [
-  { value: false, label: 'Off', title: 'Animate map off: the map stands still' },
-  { value: true, label: 'On', title: 'Animate map on: trains, buses, lifts, hikers and skiers move along the selected route, clouds drift, rain and snow fall in 3D' },
-]
-
-/** Whether moving trains, buses, lifts, hikers and skiers animate along the selected route */
-export function AnimationField({ id, value, onChange }: { id: string; value: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <div className="settings-field">
-      <span id={id}>Animate map</span>
-      <Segmented
-        label={id}
-        value={value}
-        options={ANIMATION_OPTIONS}
-        onChange={(on) => {
-          saveAnimation(on)
-          onChange(on)
         }}
       />
     </div>

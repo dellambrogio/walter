@@ -12,7 +12,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Layers, Legend and My Hikes always there:** on a computer they no longer hide when you open a hike, a webcam or a place: its details move beside
   the open drawer. Go through My Hikes one after the other with the list still open. On a phone
   their tabs stay above a hike's details, unless these fill the screen.
-- **Animate map in Layers:** its switch in the dock moved from **Map view** to **Layers**, with Shadow and Webcams.
+- **Animate map in Layers:** its switch in the dock moved from **Map view** to **Layers**, with Shadow and Webcams. It's no longer in
+  **Settings**.
 - **Fresh snow:** a new layer under **Weather** shows how much snow fell in the last 24 hours at MeteoSwiss's stations, as "+27" (cm),
   measured every morning at 07:00. It goes with **Snow depth**: turn both on to see how much of the snow is new. In Hiking,
   Winter hiking and Cross-country skiing.
