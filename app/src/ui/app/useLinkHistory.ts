@@ -13,7 +13,7 @@ interface Options {
   previewing: boolean
   stopPreview: () => void
   // What the link holds; the address is written again when any of it changes
-  selected: { id: string } | null
+  selected: { id: string; back?: boolean } | null
   trailId: string | null
   routeShown: string | null
   filters: Filters
@@ -79,6 +79,7 @@ export function useLinkHistory({
   useEffect(() => {
     const params = new URLSearchParams()
     if (selected) params.set('stage', selected.id)
+    if (selected?.back) params.set('rev', '1')
     if (trailId) params.set('trail', trailId)
     if (routeShown) params.set('route', routeShown)
     // Previewing one of My Hikes: the hike itself in the link, as its share link has it (R19)

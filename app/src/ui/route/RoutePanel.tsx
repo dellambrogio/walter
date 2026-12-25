@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
-import { fetchConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
+import { fetchLineConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
-import type { StageDetail } from '../../data_providers/swissmobility/api'
+import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
@@ -17,7 +17,7 @@ import { isPhone } from '../shared/platform'
 import { BarLink } from '../modes/BarLink'
 import { hasShareSheet, shareLink } from '../shared/share'
 import { CheckIcon } from '../shared/CheckIcon'
-import { CloneIcon, FavouriteIcon, ShareIcon } from './toolbarIcons'
+import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
@@ -38,6 +38,7 @@ type Props = {
   onClose: () => void
   onSelect: (id: string) => void
   onShowRoute: () => void
+  onSwap: () => void // from its end to its start, or back
   onSettings: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPhotoPoint: (point: PhotoPoint | null) => void // where the hovered photo was taken (and which way it looks), for the map
@@ -58,13 +59,13 @@ type Props = {
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, loading, error, onClose, onSelect, onShowRoute, onSwap, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
   // The day planned below (TripPlanner publishes it), for Add to calendar; not the stage's before, while this one's loads
   const open = useOpenPlan()
-  const plan = stage && open?.key === `stage:${stage.id}` ? open.plan : null
+  const plan = stage && open?.key === stageKey(stage) ? open.plan : null
   return (
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -72,7 +73,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           summary={stage ? (
             <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
               line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`}
-              extra={<TripSummary planKey={`stage:${stage.id}`} day={wxDay} conditions={(day) => {
+              extra={<TripSummary planKey={stageKey(stage)} day={wxDay} conditions={(day) => {
                 const wx = dayFor(weather, stage.id, day)
                 const hikingDay = day === wxDay // fog and snow are the hiking day's
                 return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', hikingDay && !!snowCm && `❄ ${snowCm} cm`]
@@ -86,7 +87,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
         </div>
         {error && <p className="err">Could not load the stage ({error}).</p>}
         {!stage && loading && <p className="muted">Loading…</p>}
-        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSwap={onSwap} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
       </aside>
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">
@@ -94,6 +95,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
           <DoneButton on={done} onChange={onDone} />
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
+          <SwapButton swapped={!!stage.swapped} onSwap={onSwap} bar />
           {onPreview && <PreviewButton onPreview={onPreview} />}
           <CalendarButton plan={plan} bar />
           {stage.url && (
@@ -114,6 +116,7 @@ function Details({
   onWxDay,
   onSelect,
   onShowRoute,
+  onSwap,
   onSettings,
   onProfilePoint,
   onPhotoPoint,
@@ -123,15 +126,15 @@ function Details({
   onStops,
   onStop,
   photos,
-}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onWxDay' | 'onSelect' | 'onShowRoute' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
+}: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onWxDay' | 'onSelect' | 'onShowRoute' | 'onSwap' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
 }) {
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
   const connections = useCallback<FetchConnections>(
-    (date, pauseMin, backAfter, signal) => fetchConnections(stage.id, date, pauseMin, backAfter, signal),
-    [stage.id],
+    (date, pauseMin, backAfter, signal) => fetchLineConnections(stage.start, stage.end, stage.time_h, date, pauseMin, backAfter, signal),
+    [stage.start, stage.end, stage.time_h],
   )
   const info = useStageInfo(stage.id)
   return (
@@ -161,9 +164,12 @@ function Details({
         </nav>
       )}
       <Section className="route-head" title={route.name}>
-        <p className="stage-line">
-          {stage.from_name} → {stage.to_name}
-        </p>
+        <div className="stage-ends">
+          <p className="stage-line">
+            {stage.from_name} → {stage.to_name}
+          </p>
+          <SwapButton swapped={!!stage.swapped} onSwap={onSwap} />
+        </div>
         <dl className="stats">
           <div>
             <dt>Length</dt>
@@ -184,7 +190,7 @@ function Details({
         </dl>
       </Section>
 
-      <StopButtons key={`stops:${stage.id}`} stage={stage} onStops={onStops} onStop={onStop} />
+      <StopButtons key={`stops:${stageKey(stage)}`} stage={stage} onStops={onStops} onStop={onStop} />
 
       {info?.text && (
         <p className="stage-text">
@@ -214,7 +220,7 @@ function Details({
       {!originName && <StationHint onSettings={onSettings} />}
       {originName && (
         <TripPlanner
-          planKey={`stage:${stage.id}`}
+          planKey={stageKey(stage)}
           hike={stage}
           fetchConnections={connections}
           date={wxDay}
@@ -267,7 +273,8 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
   useEffect(() => {
     const controller = new AbortController()
     fetchStageStops(stage.id, controller.signal)
-      .then((found) => {
+      .then((ends) => {
+        const found = stage.swapped ? { start: ends.end, end: ends.start } : ends
         setStops(found)
         onStops({ for: stage.id, stops: found })
       })
@@ -276,7 +283,7 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
       controller.abort()
       onStops(null)
     }
-  }, [stage.id, onStops])
+  }, [stage.id, stage.swapped, onStops])
   if (stops === 'failed') return null
   const loop = stage.from_name === stage.to_name && stops?.start?.id === stops?.end?.id
   const found = (stop?: Stop | null) => (stops ? (stop ?? null) : undefined)
@@ -363,6 +370,17 @@ export function ShareButton({ title, what = 'hike' }: { title: string; what?: st
     <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={(note === 'Copied' ? 'Link copied' : note) ?? (sheet ? 'Share' : 'Copy link')}>
       <ShareIcon />
       <span className="bar-label">{note ?? 'Share'}</span>
+    </button>
+  )
+}
+
+/** Swaps the stage's start and end: beside them, or in the mini dock (`bar`: its text below its icon) */
+function SwapButton({ swapped, onSwap, bar = false }: { swapped: boolean; onSwap: () => void; bar?: boolean }) {
+  return (
+    <button type="button" className={bar ? undefined : 'swap-ends'} onClick={onSwap} aria-pressed={swapped} aria-label="Swap start and end"
+      title={swapped ? 'Swap start and end: back to the usual direction' : 'Swap start and end: the stage the other way round'}>
+      <SwapIcon />
+      {bar && <span className="bar-label">Swap</span>}
     </button>
   )
 }

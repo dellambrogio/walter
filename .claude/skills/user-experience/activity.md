@@ -46,7 +46,7 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 
 - Made only by **copying** one ("<name> copy"), in the Activities dialog: then renamed (unique, at most 30
   characters), given an icon, and its folders edited: added, renamed, moved, deleted (what it held goes off), items
-  dragged between them. The stage's photos are a switch of their own, not an item (so is Clone to My Hikes, off for now: `features.ts`).
+  dragged between them. The stage's photos are a switch of their own, not an item (so is Clone to My Hikes).
 - Built-in activities can't be edited: a copy of one gets its glyph in violet, so it doesn't pass for the original.
 - Every change is **saved and applied at once**; deleting the current one goes back to Hiking.
 - The editor offers nothing this build can't show.

@@ -19,16 +19,16 @@ export function CalendarButton({ plan, bar = false }: { plan: DayPlan | null; ba
   const content = (
     <>
       <CalendarPageIcon day={plan?.day ?? ''} />
-      {bar ? <span className="bar-label">Calendar</span> : 'Add to calendar'}
+      {bar ? <span className="bar-label">Add to calendar</span> : 'Add to calendar'}
     </>
   )
   const button = plan && link ? (
     // a real link: a new tab opened by a script could be blocked
-    <a href={link(plan)} target="_blank" rel="noreferrer" title={label} aria-label={bar ? 'Add to calendar' : undefined}>
+    <a href={link(plan)} target="_blank" rel="noreferrer" title={label}>
       {content}
     </a>
   ) : (
-    <button type="button" disabled={!plan} title={label} aria-label={bar ? 'Add to calendar' : undefined} onClick={() => plan && downloadIcs(plan)}>
+    <button type="button" disabled={!plan} title={label} onClick={() => plan && downloadIcs(plan)}>
       {content}
     </button>
   )

@@ -6,6 +6,12 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Walk a stage the other way round:** in a hike's details, the new button beside its start and end, or **Swap** below, swaps them: the time, ascent,
+  elevation profile, stops, connections and **Preview** follow, and so do **Share** and **Clone**.
+- **Calendar**, under a hike's details, is now called **Add to calendar**.
+- **S and E on the map:** the open hike's start and end are marked **S** and **E**, no longer A and B.
+- **Clone to My Hikes is back:** open a stage and tap **Clone** for a copy to change as you like.
+- **Roomier buttons under the details:** at most five on a row; when there are more, they go on two rows, so their texts can be read whole.
 - **Hikes are back after Cross-country skiing:** when Walter opened in Cross-country skiing or Cycling, switching to Hiking or Winter hiking
   showed no hikes at all. Now they're there.
 - **Later connections:** in a hike's **Connections**, drag or swipe the times to the left, or tap **Later ›** at their end, and the next two are

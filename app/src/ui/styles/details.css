@@ -65,6 +65,10 @@
 .schweizmobil-mark { flex: none; display: block; width: 18px; height: 18px; border-radius: 3px; } /* in the stage's mini dock */
 .swatch { width: 10px; height: 10px; border-radius: 50%; }
 .stage-line { margin: 0; color: var(--fg); }
+.stage-ends { display: flex; align-items: center; gap: 8px; }
+.swap-ends { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 50%; color: var(--fg-2); background: none; cursor: pointer; }
+.swap-ends:hover, .swap-ends[aria-pressed='true'] { color: var(--fg); background: var(--hover); }
+@media (pointer: coarse) { .swap-ends { width: 44px; height: 44px; } }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin: 6px 0 0; }
 .stats div { display: flex; flex-direction: column; }

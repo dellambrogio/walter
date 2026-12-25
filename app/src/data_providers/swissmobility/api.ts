@@ -8,6 +8,7 @@ import { toLv95, toWgs84 } from '../swisstopo/geo'
 import type { RouteDetail, StageDetail, StageFile, StageRow, StageSummary } from './types'
 
 export type * from './types'
+export { stageKey, swapStage } from './direction'
 export { StageTileSource } from './tiles'
 
 /** The stage lines as vector tiles, for the map */

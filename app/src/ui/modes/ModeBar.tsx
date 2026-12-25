@@ -1,7 +1,8 @@
 // The mode bar (spec R3): in Preview, the mode's name, its controls and its exit; in Edit, its controls alone.
 // Escape leaves the mode (R4), unless typing in a field. In Navigation it's the mini dock of the open panel (a
 // stage's favourite, share, clone and preview, a place's links): no name and no exit, its panel has the ×.
-// Its buttons, and Edit's, have their text below their icon, sharing the width (App.css), so they always fit.
+// Its buttons, and Edit's, have their text below their icon, sharing the width, at most 5 on a row, else on
+// two rows (styles/modes.css), so they always fit.
 //
 // On a wide screen the mini dock and Edit's bar hang just below their panel, as wide, and follow its height; on a
 // phone the panel is a sheet at the bottom, so they sit under it, above the dock, like Preview's bar.

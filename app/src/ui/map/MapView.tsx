@@ -835,8 +835,8 @@ export function MapView(props: Props) {
     showLegs(map, stage)
     if (!stage) return
     const markers = [
-      endpointMarker('A', stage.from_name).setLngLat(stage.start),
-      endpointMarker('B', stage.to_name).setLngLat(stage.end),
+      endpointMarker('S', `Start: ${stage.from_name}`).setLngLat(stage.start),
+      endpointMarker('E', `End: ${stage.to_name}`).setLngLat(stage.end),
     ]
     markers.forEach((m) => m.addTo(map))
     return () => markers.forEach((m) => m.remove())
@@ -988,11 +988,11 @@ const PHOTO_HIDDEN_BELOW_ZOOM = 11 // no photo icons below this zoom
 /** A photo's icon on the map: a small camera */
 const CAMERA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5h6.8l1.4 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2h2.2z" fill="#fff"/><circle cx="12" cy="13" r="3.9" fill="#0b0b0b"/><circle cx="12" cy="13" r="2.2" fill="#fff" opacity=".35"/><circle cx="17.6" cy="9.6" r=".9" fill="#0b0b0b"/></svg>'
 
-function endpointMarker(label: string, name: string): maplibregl.Marker {
+function endpointMarker(label: string, title: string): maplibregl.Marker {
   const el = document.createElement('div')
   el.className = 'endpoint'
   el.textContent = label
-  el.title = name
+  el.title = title
   return new maplibregl.Marker({ element: el })
 }
 

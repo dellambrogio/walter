@@ -35,12 +35,6 @@ function lifts(): Promise<Lift[]> {
   return liftList
 }
 
-/** Connections for one stage on a date */
-export async function fetchConnections(id: string, date: string, pauseMin: number, backAfter: string | null, signal?: AbortSignal): Promise<Connections> {
-  const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])
-  return dayConnections(station(), stage.start, stage.end, stage.time_h, date, backAfter, pauseMin, signal, list)
-}
-
 /** The stops at a stage's start and end (no start station needed): the nearest, or the one a lift brings there */
 export async function fetchStageStops(id: string, signal?: AbortSignal): Promise<StageStops> {
   const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])

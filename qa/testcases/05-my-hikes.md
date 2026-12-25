@@ -226,15 +226,15 @@ follows it within a second, with a white dot where the point will snap onto the 
 dashed line stays. 3: on letting go the point sits on the snap dot, the dashed line stays (the old one faded) until
 the line is routed again, then the line is solid and the dot gone. The same with the dot on the line (a new point).
 
-### MH-28 The mode bar is always one line
-Regression: a text in the mode bar or the mini dock ("Link copied") made it a second line.
+### MH-28 The mode bar has at most 5 buttons on a row
+Regression: a text in the mode bar or the mini dock ("Link copied") made its button's text wrap.
 **Needs:** a desktop window, then a phone or device mode at 360, 411 and 600 px.
 1. Draw a new hike (no points yet); look at Edit's bar at each width.
 2. Open a stage (e.g. `#stage=2.12`) and click its share icon; look at the mini dock while "Link copied" (or
    "Copy failed") shows.
 
-**Expected:** each bar is one line at every width, never under the compass or the dock. Edit's has
-its six buttons with their texts under the icons at every width, none cut.
+**Expected:** at every width up to 5 buttons are on one row and 6 or more on two, in lined-up columns (Edit's six 3 + 3, a stage's eight
+in Hiking, Clone too, 4 + 4), never under the compass or the dock, and the panel ends above them. Edit's has its buttons with their texts under the icons at every width, none cut.
 The mini dock's buttons have their texts below the icons too; Share's says "Copied" (or "Copy failed") for 2 s, the
 bar as tall as before. Preview's player isn't affected (on a phone
 its timeline on a row of its own, as before).

@@ -2,7 +2,7 @@
 // simplified LV95 line, the heights from its profile), a winter trail (a line or loop, its profile), one of My
 // Hikes (routed, heights in every point). A trail that's a network of paths has no single line: no preview.
 
-import type { StageDetail } from '../../../data_providers/swissmobility/api'
+import { stageKey, type StageDetail } from '../../../data_providers/swissmobility/api'
 import type { TrailDetail } from '../../../data_providers/openstreetmap/api'
 import { toWgs84 } from '../../../data_providers/swisstopo/geo'
 import type { LonLat, TrailRoute } from '../../../data_providers/swisstopo/api'
@@ -36,7 +36,7 @@ const route = (key: string, line: HikeLine, hikeHours: number, skis = false): Pr
   line.length >= 2 ? { key, line, hikeHours, centre: centreOf(line), skis } : null
 
 export function stageRoute(stage: StageDetail): PreviewRoute | null {
-  return route(`stage:${stage.id}`, withProfile(stage.line.map(toWgs84), stage.profile), stage.time_h)
+  return route(stageKey(stage), withProfile(stage.line.map(toWgs84), stage.profile), stage.time_h)
 }
 
 export function trailRoute(trail: TrailDetail): PreviewRoute | null {

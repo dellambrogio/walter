@@ -18,6 +18,13 @@ export const ShareIcon = () => (
   </Line>
 )
 
+/** Swap start and end: an arrow each way */
+export const SwapIcon = () => (
+  <Line>
+    <path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" />
+  </Line>
+)
+
 /** Clone to My Hikes: two sheets, one over the other */
 export const CloneIcon = () => (
   <Line>

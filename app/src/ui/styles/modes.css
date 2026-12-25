@@ -22,7 +22,7 @@
 .mode-controls { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
 .mode-exit { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: none; font-size: 22px; line-height: 1; color: var(--fg-2); }
 .mode-exit:hover { background: var(--hover); }
-/* always one line */
+/* no text wraps */
 .mode-bar { white-space: nowrap; }
 @media (max-width: 720px) {
   .mode-bar { max-width: none; transform: none; }
@@ -46,6 +46,12 @@
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):disabled { opacity: 0.4; cursor: default; }
 .mode-bar.mode-edit .mode-controls button { flex-basis: 0; }
 .mode-bar.mode-edit .mode-controls button.primary, .mode-bar.mode-edit .mode-controls button.primary:hover:not(:disabled) { margin-left: 2px; color: #fff; background: var(--my-hikes); }
+:root { --under-bar: 60px; } /* the room a panel leaves for its mini dock or Edit's bar: up to 52 px, and the gap (map-controls.css) */
+/* at most 5 on a row: 6 or more on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid: the columns equal, but for a longer text's (Add to calendar), whole at 360 px */
+:root:has(.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls > :nth-child(6 of :is(button, a))) { --under-bar: 106px; }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(6 of :is(button, a))) { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(7 of :is(button, a))) { grid-template-columns: repeat(4, minmax(max-content, 1fr)); }
+.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(9 of :is(button, a))) { grid-template-columns: repeat(5, minmax(max-content, 1fr)); }
 .mode-bar .bar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); line-height: 1.2; }
 .mode-bar.mode-navigation .mode-controls button.danger { color: var(--err); }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls svg { flex: none; }

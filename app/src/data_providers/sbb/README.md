@@ -39,7 +39,7 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 
 ## Files
 
-- `api.ts`: `fetchConnections` (a stage), `fetchLineConnections` (a drawn hike), `fetchStageStops` (a stage's stops,
+- `api.ts`: `fetchLineConnections` (a stage, either way round, or a drawn hike), `fetchStageStops` (a stage's stops,
   whatever the start station), `findStations`, `nearestStop` (to name a drawn hike's end when the map has no name for it)
 - `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `dayConnections`) and the translation of the
   service's JSON into the types above

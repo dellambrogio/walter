@@ -7,7 +7,7 @@ How the app gets its data. Which services there are, what comes from each, their
 
 One folder per service the app talks to, even when two serve the same kind of data. Each has:
 
-- `api.ts`: the functions the UI calls (`fetchStages`, `fetchWeather`, `fetchConnections`…), and the provider's types
+- `api.ts`: the functions the UI calls (`fetchStages`, `fetchWeather`, `fetchLineConnections`…), and the provider's types
   re-exported. The UI imports it directly
 - `types.ts`: exactly what data comes out
 - `README.md`: the source, its limits and its licence

@@ -153,8 +153,8 @@ app without German hands back to the browser. On a computer it opens the stage's
 ### SP-19 The toolbar and Add to calendar
 **Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
 1. Open `#stage=1.03` (Via Alpina, Weisstannen – Elm) and scroll the panel down to the bottom.
-2. In the mini dock, tap **Calendar** (Google Calendar, the first time).
-3. In Settings, set Your calendar to **Apple**; tap **Calendar** again and open the file. Then **Outlook**.
+2. In the mini dock, tap **Add to calendar** (Google Calendar, the first time).
+3. In Settings, set Your calendar to **Apple**; tap **Add to calendar** again and open the file. Then **Outlook**.
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
@@ -163,7 +163,7 @@ Settings, no menu (its tooltip names it): Google Calendar's add-event page in a 
 Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
 Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
 notes, and under each trip its two ticket links: "Ticket in the SBB app" (on a phone it opens the app on that connection's search) and
-"Ticket on sbb.ch", with the stops, the day and the picked connection's departure filled in. **Calendar** (a calendar page with the day) is only in the mini dock, not on the Plan's title row;
+"Ticket on sbb.ch", with the stops, the day and the picked connection's departure filled in. **Add to calendar** (a calendar page with the day) is only in the mini dock, not on the Plan's title row;
 it's greyed out while the connections load, and without a start station (its tooltip says to choose one).
 
 ### SP-20 A winter trail's status
@@ -282,3 +282,15 @@ results, the panel and its mini dock stop above the dock, nothing overlapping.
 **Expected:** Plan and the search both say "The timetable service can't be reached right now.", with **Try again** and no
 technical error; the rest of the panel stays. Once unblocked, Try again brings the plan and the stations. The made-up
 name gets "No station called “Qqxxzz”…" instead.
+
+### SP-30 Swap a stage's start and end
+**Needs:** a start station in Settings; a phone too, or device mode at 360 px.
+1. Open `#activity=hiking&stage=1.11` (Grindelwald → Lauterbrunnen), unfold its details, and note its time, ascent, descent and stops.
+2. Click the arrows beside the start and end (**Swap start and end**).
+3. Reload the page. Click **Preview**, then leave it.
+4. Click **Swap** in the mini dock; then once more (it shows pressed), and open the next stage (**Stage 12 →**).
+
+**Expected:** 2: "Lauterbrunnen → Grindelwald"; ascent and descent trade places, the time is the one for that way, the elevation profile
+is mirrored, S and E trade places on the map, the stops too, and the connections go to Lauterbrunnen and come back from Grindelwald; the map doesn't
+move; the link has `rev=1`. 3: still swapped; Preview starts in Lauterbrunnen. 4: as at first, `rev` gone; stage 12
+opens its usual way round.

@@ -11,7 +11,7 @@ import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { nextWeekday, todayIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
-import { fetchRoute, fetchStage, type StageDetail } from '../data_providers/swissmobility/api'
+import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
@@ -96,9 +96,9 @@ function App() {
     const wxDay = weekday !== null && !(f.wxDay >= todayIso()) ? nextWeekday(weekday) : f.wxDay
     return { ...f, wxDay, levels: fitToActivity(activity, f.levels, []).levels }
   })
-  const [selected, setSelected] = useState<{ id: string; fly: boolean } | null>(() => {
+  const [selected, setSelected] = useState<{ id: string; fly: boolean; back?: boolean } | null>(() => { // back: from its end to its start
     const id = LINK.get('stage')
-    return id ? { id, fly: !LINK_CAMERA && !LINK.get('route') } : null
+    return id ? { id, fly: !LINK_CAMERA && !LINK.get('route'), back: LINK.get('rev') === '1' } : null
   })
   // The time of the hiking day the map's light shows (the slider under the dock's calendar); null: plain daylight
   const [lightTime, setLightTime] = useState<number | null>(null)
@@ -342,12 +342,13 @@ function App() {
   const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
-  const current = stage && stage.id === selected?.id ? stage : null
+  const back = !!selected?.back
+  const current = useMemo(() => (stage && stage.id === selected?.id ? (back ? swapStage(stage) : stage) : null), [stage, selected?.id, back])
   // The open stage's summary, for its conditions on the hiking day (fog, snow) in the phone's small card
   const currentSummary = useMemo(() => (current && stages?.find((s) => s.id === current.id)) || null, [current, stages])
   const currentError = error && error.id === selected?.id ? error.message : null
   // The route previewed is gone (its panel closed, another opened): so is the preview
-  const openRouteKey = current ? `stage:${current.id}` : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : null
+  const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : null
   if (preview && openRouteKey !== preview.key) {
     setPreview(null)
     setLightTime(preview.lightBefore)
@@ -831,6 +832,7 @@ function App() {
           onClose={close}
           onSelect={selectAndFly}
           onShowRoute={showRoute}
+          onSwap={() => setSelected((s) => s && { ...s, fly: false, back: !s.back })}
           onSettings={() => setSettingsOpen(true)}
           onProfilePoint={setProfilePoint}
           onPhotoPoint={setPhotoPoint}

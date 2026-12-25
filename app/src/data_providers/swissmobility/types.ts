@@ -59,6 +59,8 @@ export type StageDetail = StageRef & {
   ascent: number
   descent: number
   time_h: number
+  /** Walked from its end to its start (direction.ts): the rest is as walked */
+  swapped?: boolean
   /** Hiking time the other way round */
   time_back_h: number
   fitness: Grade
