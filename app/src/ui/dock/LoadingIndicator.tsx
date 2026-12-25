@@ -49,7 +49,10 @@ export function LoadingIndicator() {
   return (
     <div className="loading" ref={ref}>
       <button className="loading-button" aria-label={label} aria-expanded={open} title={label} onClick={() => setOpen(!open)}>
-        <span className="spinner" aria-hidden="true" />
+        <svg className="loading-cross" viewBox="0 0 16 16" aria-hidden="true">
+          <line x1="8" y1="1.5" x2="8" y2="14.5" />
+          <line x1="1.5" y1="8" x2="14.5" y2="8" />
+        </svg>
       </button>
       {open && (
         <div className="loading-list" role="status">

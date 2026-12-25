@@ -40,7 +40,8 @@
 .loading { position: absolute; top: 0; left: calc(100% + 8px); }
 .loading-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
 .loading-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
-.loading-button .spinner { width: 14px; height: 14px; border-top-color: var(--accent); } /* a red ring: index.html's the same */
+.loading-button .loading-cross { width: 14px; height: 14px; stroke: var(--accent); stroke-width: 2.2; animation: spin 0.9s linear infinite; } /* a spinning red cross: index.html's the same */
+@media (prefers-reduced-motion: reduce) { .loading-button .loading-cross { animation-duration: 2.4s; } }
 .sidebar:has(> .loading) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
 .loading-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .loading-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
