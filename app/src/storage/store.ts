@@ -84,7 +84,7 @@ export function saveAnimation(on: boolean | null): void {
 
 const ANIMATION_OFF_KEY = 'walter.animation-off'
 /** What Animate map moves, each with a switch of its own in Layers → Animation, in its order there */
-export const ANIMATED = ['dogs', 'wildlife', 'birds', 'transport', 'hikers'] as const
+export const ANIMATED = ['dogs', 'wildlife', 'birds', 'transport', 'hikers', 'precipitation'] as const
 export type Animated = (typeof ANIMATED)[number]
 
 const animatedOff = () => (localStorage.getItem(ANIMATION_OFF_KEY) ?? '').split(',')

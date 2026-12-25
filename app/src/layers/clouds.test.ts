@@ -40,7 +40,7 @@ describe('clouds layer', () => {
     expect(cameraFrom([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])).toBeNull() // no perspective: w never 0 at a point
   })
 
-  it('lets the rain and snow fall only in 3D, with the Animation setting on and no reduced motion', () => {
+  it('lets the rain and snow fall only in 3D, with their animation on and no reduced motion', () => {
     expect(particlesOn(1, true, false)).toBe(true)
     expect(particlesOn(1, false, false)).toBe(false)
     expect(particlesOn(1, true, true)).toBe(false)

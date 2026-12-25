@@ -16,9 +16,10 @@ const ROWS: Record<Animated, { label: string; note: string; icon: ReactNode }> =
   birds: { label: 'Birds', note: 'Around the peaks, zoomed in', icon: <GalleryIconView icon="bird:blue" /> },
   transport: { label: 'Public transport', note: 'Trains, buses, boats and lifts on the selected route', icon: <BusIcon /> },
   hikers: { label: 'Hikers and skiers', note: 'On the selected route', icon: <GalleryIconView icon="boot:green" /> },
+  precipitation: { label: 'Rain and snow', note: 'Falling from the clouds: with the Clouds layer on, in 3D', icon: <GalleryIconView icon="cloud-rain:blue" /> },
 }
 
-const ALL = { label: 'Animate map', note: 'All of these, and clouds, rain and snow' }
+const ALL = { label: 'Animate map', note: 'All of these, and the clouds drifting' }
 
 const read = () => ({ all: loadAnimation(), on: ANIMATED.filter(loadAnimated) })
 
@@ -27,8 +28,11 @@ export function AnimationSection({ activity, query = '' }: { activity: Activity;
   const [animation, setAnimation] = useState(read)
   useEffect(() => onAnimationChange(() => setAnimation(read())), [])
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  // The dogs and the wildlife come with their layer: not in an activity without it
-  const kinds = ANIMATED.filter((k) => (k !== 'dogs' && k !== 'wildlife') || isOn(activity, k))
+  // The dogs, the wildlife, the rain and snow come with their layer: not in an activity without it
+  const kinds = ANIMATED.filter((k) => {
+    const layer = k === 'precipitation' ? 'clouds' : k === 'dogs' || k === 'wildlife' ? k : null
+    return !layer || isOn(activity, layer)
+  })
   const rows = kinds.filter((k) => found(query, 'Animation', ROWS[k].label, ROWS[k].note))
   const n = animation.all && !reduced ? rows.filter((k) => animation.on.includes(k)).length : 0
   if (!rows.length && !found(query, 'Animation', ALL.label, ALL.note)) return null

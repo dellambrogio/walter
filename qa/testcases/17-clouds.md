@@ -25,6 +25,7 @@ in they stay visible (fainter); the plain cloud wash elsewhere fades so the map 
 ### RS-03 Rain and snow in 3D
 1. As RS-02, then **3D** and tilt the map steeply (over 30°) over the rain, then over the Alps where it snows; Settings →
    **Animate map** off, then on.
+2. **Layers** → **Animation** → **Rain and snow** off, then on.
 
 **Expected:** the clouds float above the ground in up to three layers: low ones at their own height (lower in a
 valley under stratus, never more than ~2,000 m above the ground), lighter mid ones above the mountains, thin pale high
@@ -33,7 +34,7 @@ through the clouds (at most faint soft bands), no straight edge across the sky w
 far off towards the horizon the sheets fade instead of turning into a solid band. With Animate map off, nothing falls: the clouds alone. With it on, the rain falls as streaks, a little
 slanted (all the same way, the way the clouds drift), from the dark low rain clouds' base to the ground: only under them, nowhere else (no rain under a light cloud or a clear sky), more streaks and
 longer the harder it rains. The snow drifts down as flakes under the snow clouds. The mountains in front hide what's
-behind them, and towards the horizon the particles fade out. Tilted less than 30°: clouds only, as in 2D.
+behind them, and towards the horizon the particles fade out. Tilted less than 30°: clouds only, as in 2D. 2: off, nothing falls and the clouds still drift; on, it falls again.
 
 ### RS-04 Clouds and storms
 1. With Clouds on, a day with cloud cover (and, if the forecast has one, a thunderstorm: the legend says

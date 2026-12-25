@@ -9,6 +9,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Fresh snow:** a new layer under **Weather** shows how much snow fell in the last 24 hours at MeteoSwiss's stations, as "+27" (cm),
   measured every morning at 07:00. It goes with **Snow depth**: turn both on to see how much of the snow is new. In Hiking,
   Winter hiking and Cross-country skiing.
+- **Stop the rain and snow falling:** **Layers** → **Animation** has a **Rain and snow** switch. Off, nothing falls in 3D and the clouds
+  still drift.
 - **Search the layers:** the **Layers** drawer has a search on top. It looks in what each layer shows, its legend and its source
   too, not only its name: "thunderstorm" finds Clouds, "satellite" the aerial photos.
 - **Closing a drawer is always at hand:** the name and the × of **Layers**, **Legend** and **My Hikes** stay in place while you scroll, and so does the Layers' search.

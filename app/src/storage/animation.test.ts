@@ -39,7 +39,7 @@ describe('the animation setting', () => {
     saveAnimation(true)
     saveAnimated('birds', false)
     saveAnimated('dogs', false)
-    expect(ANIMATED.filter(animates)).toEqual(['wildlife', 'transport', 'hikers'])
+    expect(ANIMATED.filter(animates)).toEqual(['wildlife', 'transport', 'hikers', 'precipitation'])
     saveAnimation(false)
     saveAnimation(true) // the kinds' switches are kept
     expect(animates('birds')).toBe(false)

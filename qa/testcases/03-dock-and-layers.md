@@ -387,10 +387,10 @@ least one shows; at 16 and 14 they keep their usual spacing.
 4. Switch **Animate map** off and on again; reload the page.
 5. Look at **Animate map** in the dock's Map view and in Settings.
 
-**Expected:** 1: off, the map stands still and the five kinds are greyed out; on, all move again. 2, 3: only the kind switched
+**Expected:** 1: off, the map stands still and the six kinds are greyed out; on, all move again. 2, 3: only the kind switched
 off goes, the others keep moving; without cabins, the lift's own dots come back. 4: the kinds are as they were left. 5: the
 same switch, always in step. Every activity has the section, last; one without the Wildlife areas or Guardian dogs layer has
-no row for them.
+no row for them, one without Clouds none for Rain and snow (tested in RS-03).
 
 ### DL-36 Birds are easy to find (regression)
 **Needs:** **Animate map** and **Birds** on; no reduced motion.

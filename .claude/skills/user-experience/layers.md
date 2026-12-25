@@ -30,7 +30,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 - **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as
   in [Map view](navigation.md) and Settings), then Guardian dogs, Wildlife (these two only where the activity has their
-  layer), Birds, Public transport (lifts too), Hikers and skiers, all on at first (`dock/AnimationSection.tsx`). With
+  layer), Birds, Public transport (lifts too), Hikers and skiers, Rain and snow (only where it has Clouds; off, the clouds still drift), all on at first (`dock/AnimationSection.tsx`). With
   Animate map off they're greyed out, each switch kept as it was; with reduced motion asked, all of it is.
 
 ## Rules

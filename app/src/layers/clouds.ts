@@ -10,7 +10,7 @@
 // bigger) and high (thin pale streaks, cirrus). Their shapes are ours; how much of each cell they cover, the model's.
 // 2D (a flat or nearly flat map): the clouds alone, lying on the ground. 3D (terrain, tilted past PITCH_3D): the
 // low clouds float at the forecast's cloud base above the ground (LOW_BASE_M where it has none), the mid ones at MID_M,
-// the high ones at HIGH_M; with the Animation setting on (Settings), the rain falls as streaks from the low clouds'
+// the high ones at HIGH_M; with the Animation setting on (Settings) and Rain and snow's own switch (Layers → Animation), the rain falls as streaks from the low clouds'
 // base to the ground, a little oblique (the way the clouds drift), the snow as flakes drifting down onto it, only under
 // the rain and snow clouds, more of it and faster the harder it falls; the mountains in front hide them, and towards
 // the horizon they fade. With it off (or reduced motion asked), the clouds alone, as in 2D. In 3D each cloud layer is
@@ -21,7 +21,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import type { CloudsGrid } from '../data_providers/meteoswiss/types'
-import { loadAnimation, onAnimationChange } from '../storage/store'
+import { animates, loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
@@ -428,13 +428,14 @@ type State = {
   time: number // s: the clouds' clock, which runs only while they move
   last: number // performance.now() at the last frame
   timer: number // 2D: the pending repaint
-  animation: boolean // the Animation setting: the clouds drift and the rain and snow fall only with it on
+  animation: boolean // the Animation setting: the clouds drift only with it on
+  falling: boolean // and Rain and snow's own switch: they fall only with both on
 }
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 3D: the rain and snow fall (the particles drawn) only with the Animation setting on and no reduced motion asked */
-export const particlesOn = (mode: number, animation: boolean, reduced: boolean) => mode === 1 && animation && !reduced
+/** 3D: the rain and snow fall (the particles drawn) only with the Animation setting and their own switch on, and no reduced motion asked */
+export const particlesOn = (mode: number, falling: boolean, reduced: boolean) => mode === 1 && falling && !reduced
 
 const states = new WeakMap<maplibregl.Map, State>()
 
@@ -640,9 +641,9 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
   const [x0, y1] = mercator(b.getWest(), Math.max(b.getSouth(), -85))
   const [x1, y0] = mercator(b.getEast(), Math.min(b.getNorth(), 85))
   const tiles = tilesInView([Math.max(x0, box[0]), Math.max(y0, box[1]), Math.min(x1, box[2]), Math.min(y1, box[3])], [cx, cy], size)
-  // the rain and the snow, in 3D only (in 2D the clouds alone show where it falls) and with Animation on, tile by
+  // the rain and the snow, in 3D only (in 2D the clouds alone show where it falls) and with their animation on, tile by
   // tile around the centre
-  const particles = particlesOn(mode, state.animation, reducedMotion())
+  const particles = particlesOn(mode, state.falling, reducedMotion())
   if (particles) {
     for (const [p, primitive] of [[state.rain, gl.TRIANGLES], [state.snow, gl.POINTS]] as const) {
       const tile = set(p)
@@ -666,10 +667,11 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
 
 export function addClouds(ctx: LayerContext) {
   const { map } = ctx
-  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, uploaded: null, time: 0, last: performance.now(), timer: 0, animation: loadAnimation() }
+  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, uploaded: null, time: 0, last: performance.now(), timer: 0, animation: loadAnimation(), falling: animates('precipitation') }
   states.set(map, state)
   onAnimationChange(() => {
     state.animation = loadAnimation()
+    state.falling = animates('precipitation')
     map.triggerRepaint()
   })
   const layer: maplibregl.CustomLayerInterface = {
