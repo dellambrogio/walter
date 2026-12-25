@@ -14,6 +14,11 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 ## What's in it
 
+- **A search on top**, over all of a layer's text, not only its name: its section, what it shows, its legend's words and
+  its source (`dock/layerSearch.ts`). Every word typed has to start one of the text's words ("rain" finds Clouds, not
+  Relief's terrain). Only the sections and layers found stay, each with what it shows under its name, so it's clear why
+  it's there, and a section's count is of those; Animate map stays with any of its kinds. Nothing found says so, and names the activity. The drawer opened
+  again starts with an empty search.
 - **A section for each of the activity's folders** ([activity.md](activity.md)), in its order and under its name, with
   how many of its layers are on ("Weather · 2"). The hiking day isn't one (it's in the [dock](dock.md)), nor Draw new
   hike (an action, not a layer); a folder left with nothing has no section.
@@ -40,5 +45,5 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 - **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
   Animation's are the visitor's own: the same in every activity, never in a link.
 - **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather and Layers popovers, the Activities
-  editor. A new layer gets its tile there, its category in `activities.ts`, and its [Legend](legend.md) section if it
+  editor. A new layer gets its tile there, its text in `layerSearch.ts`, its category in `activities.ts`, and its [Legend](legend.md) section if it
   draws colours or symbols.

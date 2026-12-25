@@ -1,22 +1,25 @@
 // The Layers drawer's inside (in MapDrawers, beside the Legend): the activity's folders as sections, each layer a row
 // with its icon, its name and a switch. The base map's section: the base maps (a choice of one: each a row with a
 // switch too, switching one on switches the other off), Relief, Shadow, the canton borders and 3D buildings. Last, in
-// every activity, what moves on the map (AnimationSection).
+// every activity, what moves on the map (AnimationSection). On top, a search over all their text (layerSearch.ts): only the
+// layers it finds stay, each with what it shows under its name.
 
-import type { ReactNode } from 'react'
-import { BASE_MAPS, CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
+import { useState, type ReactNode } from 'react'
+import { CANTONS, CANTONS_PREVIEW, RELIEF, RELIEF_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
-import type { Activity } from '../activities/activities'
+import type { Activity, Capability } from '../activities/activities'
 import { FEATURES } from '../shared/features'
 import { AnimationSection } from './AnimationSection'
 import { BuildingsIcon, ShadowIcon } from './icons'
 import { BUILDINGS_ID } from '../../layers/buildings'
 import { isLevel, layerSections, onCount, type LayerSection } from './layerSections'
+import { BASE_TEXT, basesFound, BUILDINGS_TEXT, CANTONS_TEXT, found, LAYER_TEXT, searching, SHADOW_TEXT, type LayerText } from './layerSearch'
 import { itemTile } from './tiles'
 import type { Unavailable } from './forecastDays'
 
 type Props = {
+  open: boolean // the drawer is open: opened again, its search starts empty
   activity: Activity
   value: LayerChoice
   onChange: (value: LayerChoice) => void
@@ -29,41 +32,67 @@ type Props = {
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 
-export function LayersDrawer({ activity, value, onChange, levels, onLevels, shadow, onShadow, unavailable }: Props) {
+export function LayersDrawer({ open, activity, value, onChange, levels, onLevels, shadow, onShadow, unavailable }: Props) {
   const sections = layerSections(activity, { myHikes: FEATURES.myHikes })
   const relief = value.overlays.includes(RELIEF)
-  const base = (s: LayerSection) => (
+  const [query, setQuery] = useState('')
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setQuery('')
+  }
+  const search = searching(query)
+  const hit = (s: LayerSection, label: string, text: LayerText) => found(query, s.label, label, text.about, text.words)
+  // While searching, what the layer shows, under its name: why it was found
+  const about = (text: LayerText) => (search ? text.about : undefined)
+  const textOf = (c: Capability) => LAYER_TEXT[c as keyof typeof LAYER_TEXT]
+  const rowsOf = (s: LayerSection) => s.rows.filter((c) => hit(s, itemTile(c).label, textOf(c)))
+  const baseRows = (s: LayerSection) => ({
+    maps: basesFound(query, s.label),
+    relief: s.relief && hit(s, 'Relief', LAYER_TEXT.relief),
+    shadow: hit(s, 'Shadow', SHADOW_TEXT),
+    cantons: hit(s, 'Canton borders', CANTONS_TEXT),
+    buildings: hit(s, '3D buildings', BUILDINGS_TEXT),
+  })
+  const shown = sections.filter((s) => {
+    if (!s.base) return rowsOf(s).length > 0
+    const { maps, ...others } = baseRows(s)
+    return maps.length > 0 || Object.values(others).some(Boolean)
+  })
+  const base = (s: LayerSection, rows = baseRows(s)) => (
     <>
-      <div className="layer-bases" role="radiogroup" aria-label={s.label}>
-        {BASE_MAPS.map((b) => (
-          <LayerRow key={b.id} label={b.label} on={value.base === b.id} radio onClick={() => onChange({ ...value, base: b.id })}>
+      {rows.maps.length > 0 && <div className="layer-bases" role="radiogroup" aria-label={s.label}>
+        {rows.maps.map((b) => (
+          <LayerRow key={b.id} label={b.label} note={about(BASE_TEXT[b.id])} on={value.base === b.id} radio onClick={() => onChange({ ...value, base: b.id })}>
             <span className={`tile ${b.id}`} style={{ backgroundImage: `url(${b.preview})` }} />
           </LayerRow>
         ))}
-      </div>
-      {s.relief && (
-        <LayerRow label="Relief" on={relief} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
+      </div>}
+      {rows.relief && (
+        <LayerRow label="Relief" note={about(LAYER_TEXT.relief)} on={relief} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, RELIEF) })}>
           <span className="tile" style={{ backgroundImage: `url(${RELIEF_PREVIEW})` }} />
         </LayerRow>
       )}
       {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
-      <LayerRow label="Shadow" on={shadow} onClick={() => onShadow(!shadow)}>
+      {rows.shadow && <LayerRow label="Shadow" note={about(SHADOW_TEXT)} on={shadow} onClick={() => onShadow(!shadow)}>
         <ShadowIcon />
-      </LayerRow>
+      </LayerRow>}
       {/* The canton borders: in every activity, like Shadow */}
-      <LayerRow label="Canton borders" on={value.overlays.includes(CANTONS)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, CANTONS) })}>
+      {rows.cantons && <LayerRow label="Canton borders" note={about(CANTONS_TEXT)} on={value.overlays.includes(CANTONS)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, CANTONS) })}>
         <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />
-      </LayerRow>
+      </LayerRow>}
       {/* The base map's buildings in 3D, from zoom 14: in every activity too */}
-      <LayerRow label="3D buildings" on={value.overlays.includes(BUILDINGS_ID)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, BUILDINGS_ID) })}>
+      {rows.buildings && <LayerRow label="3D buildings" note={about(BUILDINGS_TEXT)} on={value.overlays.includes(BUILDINGS_ID)} onClick={() => onChange({ ...value, overlays: toggle(value.overlays, BUILDINGS_ID) })}>
         <BuildingsIcon />
-      </LayerRow>
+      </LayerRow>}
     </>
   )
   return (
     <div className="layers-body">
-      {sections.map((s) => {
-        const n = onCount(s, levels, value.overlays.filter((o) => !(o in unavailable)))
+      <input className="search" type="search" placeholder="Search layers, e.g. rain" aria-label="Search layers" enterKeyHint="search"
+        value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      {shown.map((s) => {
+        const n = onCount({ ...s, rows: rowsOf(s) }, levels, value.overlays.filter((o) => !(o in unavailable)))
         return (
           <section key={s.id} className="layer-section" aria-label={s.label}>
             <h3>
@@ -72,12 +101,12 @@ export function LayersDrawer({ activity, value, onChange, levels, onLevels, shad
             </h3>
             {s.base
               ? base(s)
-              : s.rows.map((c) => {
+              : rowsOf(s).map((c) => {
                   const tile = itemTile(c)
                   const on = isLevel(c) ? levels.includes(c) : value.overlays.includes(c)
                   const flip = () => (isLevel(c) ? onLevels(toggle(levels, c)) : onChange({ ...value, overlays: toggle(value.overlays, c) }))
                   return (
-                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)} unavailable={unavailable[c]}>
+                    <LayerRow key={c} label={tile.label} on={on} onClick={flip} line={isLevel(c)} note={about(textOf(c))} unavailable={unavailable[c]}>
                       {tile.icon}
                     </LayerRow>
                   )
@@ -85,7 +114,9 @@ export function LayersDrawer({ activity, value, onChange, levels, onLevels, shad
           </section>
         )
       })}
-      <AnimationSection activity={activity} />
+      <AnimationSection activity={activity} query={query} />
+      {/* Last, and shown by the CSS only when nothing is above it: Animation knows its own rows */}
+      <p className="layers-none" role="status">{search && `No layers match in ${activity.name}. Try another word, or another activity.`}</p>
     </div>
   )
 }

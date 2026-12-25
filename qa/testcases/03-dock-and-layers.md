@@ -399,3 +399,16 @@ no row for them.
 
 **Expected:** eagles (brown) and choughs (dark, in a flock) circle summits in each view, clear against the rock, in 2D and 3D.
 Zoomed out there are fewer, on summits further apart, and a flock doesn't look like one blot.
+
+### DL-37 Search the layers
+**Needs:** Hiking.
+1. Open **Layers** and type `snow depth` in the search on top, then `thunderstorm`, `slf`, `satellite`.
+2. Search `thunderstorm` again and switch the layer found on, then off.
+3. Search `birds` with **Animate map** off.
+4. Search `xyz`; clear the field.
+5. Search `fog`, close the drawer and open it again.
+
+**Expected:** 1: only the sections and layers found stay, each with a line on what it shows under its name: Snow depth;
+Clouds; Snow depth and Avalanches; the Aerial base map. 2: the map follows, the search stays. 3: Birds, greyed out, with Animate
+map over it to switch on. 4: "No layers match in Hiking…"; cleared, every section is back. 5: the search is empty and every
+layer is there.

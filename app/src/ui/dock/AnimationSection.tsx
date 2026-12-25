@@ -7,6 +7,7 @@ import { isOn, type Activity } from '../activities/activities'
 import { AnimateMapIcon } from '../map/MapControls'
 import { GalleryIconView } from './gallery'
 import { BusIcon, WildlifeIcon } from './icons'
+import { found } from './layerSearch'
 import { LayerRow } from './LayersDrawer'
 
 const ROWS: Record<Animated, { label: string; note: string; icon: ReactNode }> = {
@@ -17,27 +18,32 @@ const ROWS: Record<Animated, { label: string; note: string; icon: ReactNode }> =
   hikers: { label: 'Hikers and skiers', note: 'On the selected route', icon: <GalleryIconView icon="boot:green" /> },
 }
 
+const ALL = { label: 'Animate map', note: 'All of these, and clouds, rain and snow' }
+
 const read = () => ({ all: loadAnimation(), on: ANIMATED.filter(loadAnimated) })
 
-export function AnimationSection({ activity }: { activity: Activity }) {
+/** query: the drawer's search, only the rows it finds; Animate map with any of them, as they need it on */
+export function AnimationSection({ activity, query = '' }: { activity: Activity; query?: string }) {
   const [animation, setAnimation] = useState(read)
   useEffect(() => onAnimationChange(() => setAnimation(read())), [])
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
   // The dogs and the wildlife come with their layer: not in an activity without it
   const kinds = ANIMATED.filter((k) => (k !== 'dogs' && k !== 'wildlife') || isOn(activity, k))
-  const n = animation.all && !reduced ? kinds.filter((k) => animation.on.includes(k)).length : 0
+  const rows = kinds.filter((k) => found(query, 'Animation', ROWS[k].label, ROWS[k].note))
+  const n = animation.all && !reduced ? rows.filter((k) => animation.on.includes(k)).length : 0
+  if (!rows.length && !found(query, 'Animation', ALL.label, ALL.note)) return null
   return (
     <section className="layer-section" aria-label="Animation">
       <h3>
         Animation
         {n > 0 && <span className="layer-count"> · {n}</span>}
       </h3>
-      <LayerRow label="Animate map" note="All of these, and clouds, rain and snow" on={animation.all} unavailable={reduced ? 'Your device asks for reduced motion' : undefined} onClick={() => saveAnimation(!animation.all)}>
+      <LayerRow label={ALL.label} note={ALL.note} on={animation.all} unavailable={reduced ? 'Your device asks for reduced motion' : undefined} onClick={() => saveAnimation(!animation.all)}>
         <AnimateMapIcon />
       </LayerRow>
       {/* Animate map off, or not possible: the rows greyed out, their switches kept as they were */}
       <fieldset className="animation-kinds" aria-label="What moves" disabled={reduced || !animation.all}>
-        {kinds.map((kind) => {
+        {rows.map((kind) => {
           const on = animation.on.includes(kind)
           const { label, note, icon } = ROWS[kind]
           return (

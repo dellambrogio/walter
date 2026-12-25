@@ -1086,6 +1086,8 @@ body:has(.panel) .map-legend:not(.over) { display: none; } /* only over the bare
 @media (prefers-reduced-motion: reduce) { .map-legend, .legend-key { transition: none; } }
 /* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
 .layers-body { margin-top: 10px; }
+.layers-none { margin: 0; color: var(--fg-2); }
+.layer-section ~ .layers-none { display: none; } /* something was found */
 .layer-section { margin: 0 0 16px; }
 .animation-kinds { min-width: 0; margin: 0; padding: 0; border: none; } /* Animation's kinds, under Animate map */
 .layer-section h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }

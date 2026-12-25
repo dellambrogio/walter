@@ -1144,6 +1144,7 @@ function App() {
         onOpen={openDrawer}
         layers={
           <LayersDrawer
+            open={(drawerOver ?? drawer) === 'layers'}
             activity={activity}
             value={layers}
             onChange={changeLayers}
