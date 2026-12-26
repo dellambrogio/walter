@@ -1,20 +1,20 @@
 ---
 name: linear
-description: Walter's TODO list in Linear (team Walter, key WAL): its sections (one project each, A. Deploy and operations to O. Research), and how to post, plan, change and close a TODO issue or a Future idea. Use when the user says "add to the TODO", "add an issue", "for later", "future idea", names an issue (WAL-12, C.4), asks what's planned or next, or when a TODO item is done.
+description: Walter's TODO list in Linear (team Walter, key WAL): its areas (a label each, A. Deploy and operations to O. Research), and how to post, plan, change and close a TODO issue or a Future idea. Use when the user says "add to the TODO", "add an issue", "for later", "future idea", names an issue (WAL-12, C.4), asks what's planned or next, or when a TODO item is done.
 ---
 
 # Walter's TODO in Linear
 
-The list: https://linear.app/wolfi-research/team/WAL/projects/all (team **Walter**, key `WAL`), through the
+The list: https://linear.app/wolfi-research/team/WAL/all (team **Walter**, key `WAL`), through the
 `claude.ai Linear` connector's tools. If they aren't there, say so: don't write the item somewhere else instead.
 
 The repository is public and the list isn't: never copy issues' contents into a file that gets committed.
 
-## Sections
+## Areas
 
-A section is a Linear **project**. Every issue goes in one:
+An area is a part of Walter: a label of the group **Area** (`Area › Map layers`). Every issue has one, and only one:
 
-| Project | What goes in it |
+| Area (its letter, then the label's name) | What goes in it |
 | --- | --- |
 | A. Deploy and operations | the deploy, cron jobs, the site's running, analytics |
 | B. Data providers | the services Walter gets data from: terms, credit, access, new data from them |
@@ -29,14 +29,17 @@ A section is a Linear **project**. Every issue goes in one:
 | K. App | the app as a whole: search, settings, languages, shortcuts, accessibility |
 | L. Hikes from my history | hikes found in the Google Timeline, GPX files, photos |
 | M. Coverage | which trails and stages are done, and the stats |
-| N. Friends (would need accounts) | sharing with other people |
+| N. Friends | sharing with other people (would need accounts) |
 | O. Research | looking at other apps and sources for ideas |
 
 B's one "Terms" issue (B.20) asks, for each provider: may Walter use its data on the public site? Its licence or terms, the credit it
 asks for and where Walter shows it, rate limits or fair use, whether it needs a key or a contract, and what to change
 or ask if not. A new provider gets a line in its checklist, not an issue of its own.
 
-If none fits, ask before making a new project (the next letter, `P. …`).
+If none fits, ask before making a new label in the group (the next letter, P, in its description).
+
+A Linear **project** is something with a goal that gets finished, with issues from any area and milestones as its
+steps: only when the user asks for one. Most issues have none.
 
 ## TODO or Future
 
@@ -57,24 +60,24 @@ If none fits, ask before making a new project (the next letter, `P. …`).
 ## Posting an issue
 
 1. **Look for it first** (`SearchEntities`, type `Issue`): if it's there, update that one.
-2. **Find the project's id**: `ListProjects`, view `All`.
-3. **A TODO's number**: `ListIssues` with the view `Project`, `archiveMode: "all"`, every page. The next one is the
-   highest in the section plus one, counting done and canceled issues; numbers aren't reused, gaps aren't filled
+2. **Find the area's label id**: `ListIssueLabels`, view `Team` (key `WAL`).
+3. **A TODO's number**: `ListIssues` with the view `IssueLabel`, `archiveMode: "all"`, every page. The next one is the
+   highest in the area plus one, counting done and canceled issues; numbers aren't reused, gaps aren't filled
    (C.9 was the Panorama, done before the list was in Linear).
 4. **`CreateIssue`**, one call per issue:
-   - `team`: `{"key": "WAL"}`; `project`: `{"id": …}`
+   - `team`: `{"key": "WAL"}`; no `project`, unless the user names one
    - `title`: short, in English, what it brings or what's wrong
    - `description`: the details: what, why, files or layers it touches, links, where the idea comes from and when
      (`From the SchweizMobil app, checked 6 Dec 2026`). None when the title says it all
    - `state`: `{"name": "Todo"}` or `{"name": "Backlog"}`
    - `priority`: 1, 2 or 3 for a TODO; 0 for Future
-   - `labels`: none, unless the user asks (`Bug`, `Feature` and `Improvement` exist); no assignee either
-5. **Tell the user** its identifier, title, section and priority, with the link.
+   - `labels`: its area, and no other unless the user asks (`Bug`, `Feature` and `Improvement` exist); no assignee either
+5. **Tell the user** its identifier, title, area and priority, with the link.
 
 ## Changing one
 
 `UpdateIssue` takes the issue's UUID, which `RetrieveEntities` gives from `WAL-12`. For a number like `C.4`, find it
-in its project: `C.4` and `WAL-4` are different issues.
+in its area: `C.4` and `WAL-4` are different issues.
 
 - **A Future idea gets planned**: status `Todo`, the next number in front of its title, a priority.
 - **Work starts**: `In Progress`.

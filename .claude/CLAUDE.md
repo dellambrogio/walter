@@ -23,10 +23,10 @@
 
 ## TODO and planning notes
 
-- The TODO list is in Linear (team Walter, https://linear.app/wolfi-research/team/WAL/projects/all), the only one: the
-  `linear` skill has its sections and how to post, plan and close an issue. It's private, as the repository is public:
+- The TODO list is in Linear (team Walter, https://linear.app/wolfi-research/team/WAL/all), the only one: the
+  `linear` skill has its areas and how to post, plan and close an issue. It's private, as the repository is public:
   never copy its issues into a file that gets committed.
-- Planned items are `Todo`, numbered in their section and with a priority; ideas for later are `Backlog`, with neither.
+- Planned items are `Todo`, numbered in their area and with a priority; ideas for later are `Backlog`, with neither.
 - When an item is done, set it to `Done` and add what it brings, in words for the people using Walter, to the
   Unreleased section of `doc/release-notes.md`. An item with nothing for them to see (a refactor, a deploy fix,
   research) needs no note.
