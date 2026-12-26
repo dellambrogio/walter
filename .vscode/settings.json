@@ -6,7 +6,7 @@
         "**/walter/experimental/**": true,
         "**/walter/perf/**": true,
         "**/walter/qa/**": true,
-        "**/walter/typography/**": true,
+        "**/walter/doc/typography/**": true,
         "**/.venv/**": true
     }
 }

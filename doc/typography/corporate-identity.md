@@ -3,33 +3,33 @@
 Survey Mark system: topographic registration tick (`+`) paired with Helvetica Neue. Rendered directly from the repository SVG files.
 
 - **System:** LV95 Tick / Helvetica Neue
-- **Source:** `typography/`
+- **Source:** `doc/typography/`
 - **Palette:** Red `#e5322d` · Black `#0e0e0e` · Dark green `#163826` · Paper / White `#ffffff`
 
 ---
 
-## 01 · App Icons (`typography/icons/`)
+## 01 · App Icons (`doc/typography/icons/`)
 
 | A · Red / 4-tick | B · Red / Pure W+ | C · Black / Red + | D · Paper / Red + | E · Green / Red + |
 | :---: | :---: | :---: | :---: | :---: |
 | ![Icon A Grid](icons/walter-icon-a-grid.svg) | ![Icon B Pure W+](icons/walter-icon-b-pure.svg) | ![Icon C Black](icons/walter-icon-c-black.svg) | ![Icon D Paper](icons/walter-icon-d-paper.svg) | ![Icon E Dark Green](icons/walter-icon-e-green.svg) |
 | `walter-icon-a-grid.svg` | `walter-icon-b-pure.svg` | `walter-icon-c-black.svg` | `walter-icon-d-paper.svg` | `walter-icon-e-green.svg` |
 
-## 02 · Full Lockups (`typography/logos/walter-lockup-*.svg`)
+## 02 · Full Lockups (`doc/typography/logos/walter-lockup-*.svg`)
 
 | Red | Black | Dark green | Light |
 | :---: | :---: | :---: | :---: |
 | ![Walter lockup red](logos/walter-lockup-red.svg) | ![Walter lockup black](logos/walter-lockup-black.svg) | ![Walter lockup dark green](logos/walter-lockup-green.svg) | ![Walter lockup light](logos/walter-lockup-light.svg) |
 | `walter-lockup-red.svg` | `walter-lockup-black.svg` | `walter-lockup-green.svg` | `walter-lockup-light.svg` |
 
-## 03 · Minimal Wordmarks — Text + Cross Only (`typography/logos/walter-wordmark-*.svg`)
+## 03 · Minimal Wordmarks — Text + Cross Only (`doc/typography/logos/walter-wordmark-*.svg`)
 
 | Red | Black | Dark green | Light |
 | :---: | :---: | :---: | :---: |
 | ![Walter wordmark red](logos/walter-wordmark-red.svg) | ![Walter wordmark black](logos/walter-wordmark-black.svg) | ![Walter wordmark dark green](logos/walter-wordmark-green.svg) | ![Walter wordmark light](logos/walter-wordmark-light.svg) |
 | `walter-wordmark-red.svg` | `walter-wordmark-black.svg` | `walter-wordmark-green.svg` | `walter-wordmark-light.svg` |
 
-## 04 · Animated Wordmarks — 90° Cross (`typography/logos/walter-wordmark-*-animated.svg`)
+## 04 · Animated Wordmarks — 90° Cross (`doc/typography/logos/walter-wordmark-*-animated.svg`)
 
 Each variant rotates its registration cross (`+`) by 90° around `(392, 52)` with a pause between turns, respecting `prefers-reduced-motion`.
 
