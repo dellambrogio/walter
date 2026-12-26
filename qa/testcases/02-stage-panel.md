@@ -207,7 +207,7 @@ and nothing breaks.
 
 ### SP-21 The stage's stops
 1. Open `#stage=1.03`, then a loop (start and end the same, e.g. the Jaunpass Trail).
-2. Click each stop button.
+2. Click each stop's 🚏.
 3. Remove the start station in Settings and open the stage again.
 
 **Expected:** under the stats, a button per end: 🚏 **Start** (or **End**) with the stop's name and the walk to the
@@ -328,7 +328,7 @@ opens its usual way round.
 
 ### SP-31 The walk from the stop follows the paths (regression)
 **Needs:** a start station in Settings for step 3.
-1. Open `#activity=hiking&stage=30.08` (Poschiavo → San Romerio) and in the list under the **End** stop's ▾ read
+1. Open `#activity=hiking&stage=30.08` (Poschiavo → San Romerio) and in the list under the **End** stop's field read
    the walk to Brusio, Selvaplana; pick it.
 2. Click **Swap start and end** and read it again, now on the **Start** button.
 3. Look at the plan.
@@ -338,7 +338,7 @@ uphill. 3: the hike starts that long after the arrival.
 
 ### SP-32 Choose the stop at each end
 **Needs:** a start station in Settings; a phone too, or device mode at 360 px.
-1. Open `#activity=hiking&stage=30.08`. Click the ▾ beside the **End** stop, pick another; look at the map and the Plan.
+1. Open `#activity=hiking&stage=30.08`. Click the **End** stop's field (⌄), pick another; look at the map and the Plan.
 2. Reload the page. Click **Swap start and end**, then swap back.
 3. Open a loop (e.g. the Jaunpass Trail) and pick another stop.
 4. Open `#activity=hiking&stage=75.06` (it starts at Skihaus Hochwang, no stop near).
@@ -348,5 +348,5 @@ uphill. 3: the hike starts that long after the arrival.
 **Expected:** 1: up to five stops, each with its walk along the paths, the quickest first and picked at first; the new one shows on
 the button, its pin on the map, the way back leaves from it and the plan has its walk. 2: still picked, and at the start once
 swapped. 3: one button, **Start and end**, and both ways use the stop picked. 4: a stop all the same, "far: … km away". 5: the pick
-is kept. 6: it came along. The list unfolds in the panel under
-its stop, pushing the rest down (regression: a pop-up, hidden), and folds once one is picked; on a phone too nothing is cut off.
+is kept. 6: it came along. The list drops down under
+its field, over the rest of the panel, whole or scrolling (regression: it was hidden), and closes once one is picked, on Escape or a click outside; on a phone too nothing is cut off.

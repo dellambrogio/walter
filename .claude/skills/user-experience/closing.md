@@ -6,7 +6,7 @@ How the visitor gets out of whatever is open. Each element's own way is in its f
 
 One Escape closes **one thing, the one on top**, and stops there. Roughly innermost first:
 
-1. **A popover or menu**: a dock popover ([dock.md](dock.md)), a filter chip's, the activity switch's, ☰ Walter's, a trip's connections or lunch in the Plan ([trip.md](trip.md)),
+1. **A popover or menu**: a dock popover ([dock.md](dock.md)), a filter chip's, the activity switch's, ☰ Walter's, a hike's stops, a trip's connections or lunch in the Plan ([trip.md](trip.md)),
    the icon gallery in the Activities dialog.
 2. **A photo** in the viewer ([photos.md](photos.md)), or a webcam or a panorama full screen ([panel.md](panel.md)).
 3. **A dialog** ([dialog.md](dialog.md)).

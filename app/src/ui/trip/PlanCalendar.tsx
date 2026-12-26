@@ -6,7 +6,7 @@ import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { sunTimes } from '../shared/sun'
 import { LUNCH_OPTIONS } from '../../storage/store'
-import { CalMenu } from './CalMenu'
+import { CalMenu, Chevron } from './CalMenu'
 import { changes } from './legs'
 import { TicketLink } from './TicketLink'
 import { TripMenu, type TripWay } from './TripMenu'
@@ -224,9 +224,3 @@ function Field({ children }: { children: ReactNode }) {
     </span>
   )
 }
-
-const Chevron = () => (
-  <svg className="cal-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-    <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)

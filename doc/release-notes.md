@@ -13,6 +13,7 @@ About; a new version that changes what this browser keeps also brings a store mi
   says it at a glance, hour by hour: yellow for sun, blue for clouds, grey for rain or snow.
 - **One plan, no more Connections list:** tap the times of the way there or back in a hike's Plan to pull down the other connections, pick one and see its
   changes. **Ticket ↗** beside it takes you to the SBB. Tap Lunch to change how long it lasts. Everything about your day is now in one place.
+- **Choose your stop from a menu:** the Start and End stops are drop-down menus now, like the times in the Plan. Tap 🚏 to see the stop on the map.
 - **Less to download:** the forecast is now about 0.4 MB instead of 6 MB, so it's there sooner, on a phone above all.
 - **A dark icon:** Walter's icon, in the browser tab and on the home screen, is now a white W with a red + on black.
 
