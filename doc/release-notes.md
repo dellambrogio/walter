@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.13 (26 Dec 2026)
 
 - **Fog and clouds that stand out on every map:** they're now darker on the Light and Winter base maps and near white on Aerial, where they used to
   fade into the map. The legend shows the colours of the map you chose.
