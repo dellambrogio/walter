@@ -15,6 +15,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Shorter suggestions:** the search shows the three best places, with the others under **More places**, and a town no longer comes twice.
 - **A tidier list of results:** one line over the list says how many hikes there are and how they're sorted. Tap **Length ▾** to change the
   order or turn on **Group by canton**. The ski trails' list has it too.
+- **Closing or clearing, told apart:** the × that clears a field or removes a row is now red on a dark grey circle; the red button is only
+  for closing.
 - **Search with the keyboard:** in the search box, **↓** goes into the results, **↑** and **↓** move through them and Enter opens one. Keep typing to
   change the search.
 - **Choose your stop:** tap **▾** beside a hike's start or end stop for the others around it, each with its real walk. Connections, plan, map

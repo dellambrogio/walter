@@ -27,7 +27,7 @@ export function RecentSearches({ shows, onPick }: Props) {
                   {detail && <span className="muted">{detail}</span>}
                 </span>
               </button>
-              <button className="disc" aria-label={`Remove ${name} from the recent searches`} title="Remove" onClick={() => removeRecent(r)}>
+              <button className="disc inner" aria-label={`Remove ${name} from the recent searches`} title="Remove" onClick={() => removeRecent(r)}>
                 ×
               </button>
             </li>

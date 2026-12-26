@@ -28,7 +28,7 @@ export function SearchBar({ menu, label, text, place, onText, visible, onVisible
         }}
         value={value} onFocus={() => onVisible(true)} onChange={(e) => { onText(e.target.value); onVisible(true) }} />
       {value && (
-        <button className="disc search-clear" aria-label="Clear the search" title="Clear the search"
+        <button className="disc inner search-clear" aria-label="Clear the search" title="Clear the search"
           onClick={() => {
             onText('')
             if (visible) box.current?.focus() // to search again

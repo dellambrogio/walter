@@ -41,7 +41,7 @@ export function FieldValue({ text, onClear }: { text: string | null; onClear?: (
   return (
     <span className="field-value">
       {text}
-      <button type="button" className="field-clear disc" onClick={onClear} aria-label="Clear" title="Clear">
+      <button type="button" className="field-clear disc inner" onClick={onClear} aria-label="Clear" title="Clear">
         ×
       </button>
     </span>

@@ -180,7 +180,7 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
                   <button aria-label={`Move ${stackLabel(folder)} up`} title="Higher up in the drawer" disabled={i === 0} onClick={() => onChange(moveFolder(activity, i, i - 1))}>↑</button>
                   <button aria-label={`Move ${stackLabel(folder)} down`} title="Lower down in the drawer" disabled={i === activity.dock.length - 1} onClick={() => onChange(moveFolder(activity, i, i + 1))}>↓</button>
                   {!fixed && (
-                    <button className="disc" aria-label={`Delete the folder ${stackLabel(folder)}`} title="Delete the folder (what it holds is turned off)"
+                    <button className="disc inner" aria-label={`Delete the folder ${stackLabel(folder)}`} title="Delete the folder (what it holds is turned off)"
                       onClick={() => onChange(deleteFolder(activity, folder.stack))}>×</button>
                   )}
                 </span>
@@ -210,7 +210,7 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
                             {folders.filter((f) => f.stack !== folder.stack).map((f) => <option key={f.stack} value={f.stack}>{stackLabel(f)}</option>)}
                           </select>
                         )}
-                        <button className="disc" aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the layers" onClick={() => onChange(removeItem(activity, c))}>×</button>
+                        <button className="disc inner" aria-label={`Turn ${itemTile(c).label} off`} title="Turn off: out of the layers" onClick={() => onChange(removeItem(activity, c))}>×</button>
                       </span>
                     </li>
                   ))}
