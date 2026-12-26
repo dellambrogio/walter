@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { LonLat, TrailRoute } from '../swisstopo/types'
 import type { Connections, Stop, Trip } from './types'
-import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopFor, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
+import { walkBy, type Walk } from './walk'
+import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopAt, stopFor, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -147,6 +149,57 @@ describe('day connections', () => {
     expect(stop?.lift).toEqual({ name: 'Monte Carasso-Mornera', website: 'https://mornera.ch/', kind: 'cable_car', ride_min: 11, line: [valley, top] }) // 2.5 km at 8 m/s, and 5 min wait
     expect(stop?.walk_min).toBe(5 + 11) // 290 m on foot, then the ride
     expect(await stopFor([8.5, 46.5], [lift])).toBeNull() // no lift there either
+  })
+})
+
+describe('the walk between a stop and the trail', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const trail: LonLat = [7.9, 46.7] // points of its own: answers are cached by URL
+  const at: LonLat = [7.905, 46.7]
+  const near = (distance: number) =>
+    vi.stubGlobal('fetch', async () => Response.json({ stations: [{ id: '1', name: 'Dorf', distance, coordinate: { x: at[1], y: at[0] } }] }))
+  const up: Walk = async (from) => (from === trail ? 20 : 35) // the trail is above the stop
+
+  it('is the one along the paths, the way it is walked', async () => {
+    near(400)
+    expect(await stopAt('start', trail, [], up)).toMatchObject({ walk_min: 35 })
+    expect(await stopAt('end', trail, [], up)).toMatchObject({ walk_min: 20 })
+  })
+
+  it("is the straight line's without a path, marked as an estimate unless the hike is at the stop", async () => {
+    near(400)
+    expect(await stopAt('start', trail, [], async () => null)).toMatchObject({ walk_min: 6, walk_estimated: true })
+    near(40)
+    expect((await stopAt('start', [7.9, 46.71], [], async () => null))?.walk_estimated).toBeUndefined()
+  })
+
+  it("goes to the lift's station, the ride added", async () => {
+    const top: LonLat = [8.9793, 46.3081]
+    const valley: LonLat = [8.9975, 46.2893]
+    const lift = { name: 'L', website: null, kind: 'cable_car', length_m: 2515, line: [top, valley] }
+    vi.stubGlobal('fetch', async (input: string) =>
+      Response.json({ stations: [{ id: '1', name: 'V', distance: new URL(input).searchParams.get('x') === '46.2893' ? 290 : 2585, coordinate: { x: 46.29, y: 9.0 } }] }))
+    const asked: LonLat[][] = []
+    const stop = await stopAt('start', top, [lift], async (a, b) => (asked.push([a, b]), 7))
+    expect(asked).toEqual([[[9.0, 46.29], valley]])
+    expect(stop?.walk_min).toBe(7 + 11)
+  })
+
+  const routed = (waypoints: LonLat[]) => async () => ({ waypoints, time_h: 0.5 }) as TrailRoute
+  it("doesn't wait for paths that never come", async () => {
+    vi.useFakeTimers()
+    const walk = walkBy(() => new Promise(() => {}))(at, trail)
+    await vi.advanceTimersByTimeAsync(8000)
+    expect(await walk).toBeNull()
+    vi.useRealTimers()
+  })
+
+  it('adds the way to the nearest path, and is none when that is far off or no path leads there', async () => {
+    expect(await walkBy(routed([at, trail]))(at, trail)).toBe(30)
+    expect(await walkBy(routed([[7.906, 46.7], trail]))(at, trail)).toBe(32) // 77 m more
+    expect(await walkBy(routed([[7.91, 46.7], trail]))(at, trail)).toBeNull()
+    expect(await walkBy(async () => Promise.reject(new Error('No path')))(at, trail)).toBeNull()
+    await expect(walkBy(async () => Promise.reject(new DOMException('', 'AbortError')))(at, trail)).rejects.toThrow()
   })
 })
 

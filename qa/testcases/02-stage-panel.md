@@ -182,7 +182,7 @@ and nothing breaks.
 3. Remove the start station in Settings and open the stage again.
 
 **Expected:** under the stats, a button per end: 🚏 **Start** (or **End**) with the stop's name and the walk to the
-trail ("4 min walk"; with a lift, its name and the time with the ride); a loop has one, **Start and end**. The map
+trail ("4 min walk", along the paths, SP-31; with a lift, its name and the time with the ride); a loop has one, **Start and end**. The map
 shows a pin at each stop and a dotted line to its trail end; a click flies the map to the stop and its trail end.
 Without a start station the buttons are still there (only the connections need it). Only one button per end, however
 long the panel stays open (regression: they once piled up by the hundreds). On a phone with the details at half, the
@@ -294,3 +294,12 @@ name gets "No station called “Qqxxzz”…" instead.
 is mirrored, S and E trade places on the map, the stops too, and the connections go to Lauterbrunnen and come back from Grindelwald; the map doesn't
 move; the link has `rev=1`. 3: still swapped; Preview starts in Lauterbrunnen. 4: as at first, `rev` gone; stage 12
 opens its usual way round.
+
+### SP-31 The walk from the stop follows the paths (regression)
+**Needs:** a start station in Settings for step 3.
+1. Open `#activity=hiking&stage=30.08` (Poschiavo → San Romerio) and read the walk on the **End** stop's button.
+2. Click **Swap start and end** and read it again, now on the **Start** button.
+3. Look at the plan.
+
+**Expected:** 1: about 2 h down to Brusio, Selvaplana (regression: 14 min, the straight line's). 2: longer, about 3 h, as it's
+uphill. 3: the hike starts that long after the arrival.

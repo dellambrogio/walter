@@ -54,9 +54,11 @@ export type Stop = {
   id: string
   name: string
   /** Straight line to the trail end (to the lift's other station, with a lift), and the time from the stop to the
-   *  trail end: the walk on the flat, plus the ride and the wait with a lift */
+   *  trail end: the walk along the paths with its climb, plus the ride and the wait with a lift */
   distance_m: number
   walk_min: number
+  /** No path was found: the walk is the straight line's, on the flat */
+  walk_estimated?: boolean
   lon: number | null
   lat: number | null
   /** The lift between the stop and the trail end, when no stop is near the trail end but a lift station is

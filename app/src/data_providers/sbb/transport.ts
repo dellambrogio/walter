@@ -7,6 +7,7 @@ import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
 import { hhmm } from './clock'
 import { track } from '../../ui/shared/loading'
 import type { LonLat } from '../swisstopo/geo'
+import { metres, WALK_M_PER_MIN, type Walk } from './walk'
 
 const API = 'https://transport.opendata.ch/v1'
 // The sbb.ch timetable, in the form sbb.ch itself puts in its address bar (as the lift links do):
@@ -21,7 +22,6 @@ const OPTIONS = 4 // connections each way
 const LATER = 2 // and those added each time later ones are asked for
 export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
 const AT_STOP_M = 100 // a drawn hike ending this close to its stop is at it: its points move onto the nearest path
-const WALK_M_PER_MIN = 4000 / 60 // between the stop and the trailhead, on the flat
 export const LIFT_STATION_M = 300 // a lift station this close to a trail end serves it
 // A ride's speed by kind (m/s), and the wait for it: lifts outside the timetable have no times of their own
 const LIFT_SPEED: Record<string, number> = { cable_car: 8, gondola: 5, chairlift: 2.5, lift: 2 }
@@ -108,9 +108,6 @@ export async function nearestStop([lon, lat]: LonLat, signal?: AbortSignal): Pro
   return null
 }
 
-const metres = ([lon1, lat1]: LonLat, [lon2, lat2]: LonLat) =>
-  Math.hypot((lon2 - lon1) * 111_320 * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180), (lat2 - lat1) * 110_574)
-
 /** The stop at a trail end: the nearest one, or, with none near, the one at the other end of a lift whose station is
  *  at the trail end (the ride and the wait counted in its time) */
 export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal): Promise<Stop | null> {
@@ -138,9 +135,21 @@ export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal
   return null
 }
 
+/** The stop at a hike's start or end, its walk along the paths, the way it's walked: from the stop at the start, to it at
+ *  the end. Without a path it stays the straight line's, marked as an estimate (not at the stop: there's nothing to find) */
+export async function stopAt(end: 'start' | 'end', point: LonLat, lifts: Lift[], walk?: Walk, signal?: AbortSignal): Promise<Stop | null> {
+  const stop = await stopFor(point, lifts, signal)
+  if (!stop || !walk) return stop
+  const trail = stop.lift ? stop.lift.line[0] : point // with a lift, the walk is to its station
+  const at: LonLat | null = stop.lon != null && stop.lat != null ? [stop.lon, stop.lat] : null
+  const minutes = at && (await (end === 'start' ? walk(at, trail, signal) : walk(trail, at, signal)))
+  if (minutes == null) return stop.distance_m <= AT_STOP_M ? stop : { ...stop, walk_estimated: true }
+  return { ...stop, walk_min: minutes + (stop.lift?.ride_min ?? 0) }
+}
+
 /** A drawn hike's stop: at the hike's end, there's no walk left to add, as the hike's own time has it */
 export const drawnStop = (stop: Stop | null): Stop | null =>
-  stop && !stop.lift && stop.distance_m <= AT_STOP_M ? { ...stop, walk_min: 0 } : stop
+  stop && !stop.lift && stop.distance_m <= AT_STOP_M ? { ...stop, walk_min: 0, walk_estimated: false } : stop
 
 /** "2026-10-31T08:10:00+0100" -> "2026-10-31T08:10:00+01:00" (Swiss local time, as the service sends it). */
 export const isoTime = (stamp: string) => stamp.replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
@@ -262,9 +271,10 @@ export async function dayConnections(
   signal?: AbortSignal,
   lifts: Lift[] = [],
   drawn = false,
+  walk?: Walk,
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
-  const found = await Promise.all([stopFor(start, lifts, signal), stopFor(end, lifts, signal)])
+  const found = await Promise.all([stopAt('start', start, lifts, walk, signal), stopAt('end', end, lifts, walk, signal)])
   const [startStop, endStop] = drawn ? found.map(drawnStop) : found
   const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
   const out = there?.trips ?? []

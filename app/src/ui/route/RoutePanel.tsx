@@ -272,9 +272,8 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
   const [stops, setStops] = useState<StageStops | null | 'failed'>(null)
   useEffect(() => {
     const controller = new AbortController()
-    fetchStageStops(stage.id, controller.signal)
-      .then((ends) => {
-        const found = stage.swapped ? { start: ends.end, end: ends.start } : ends
+    fetchStageStops(stage.id, !!stage.swapped, controller.signal)
+      .then((found) => {
         setStops(found)
         onStops({ for: stage.id, stops: found })
       })
@@ -294,6 +293,12 @@ function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: 
         { label: 'End', stop: found(stops?.end), trail: stage.end },
       ]
   return <StopRows ends={ends} what="stage" onStop={onStop} />
+}
+
+/** "26 min walk", "Mornera cable car, 16 min", "about 5 min walk" when it's only the straight line's */
+function walkText({ lift, walk_min, walk_estimated }: Stop): string {
+  const time = `${walk_estimated ? 'about ' : ''}${walk_min < 60 ? `${walk_min} min` : formatHours(walk_min / 60)}`
+  return lift ? `${lift.name}, ${time}` : `${time} walk`
 }
 
 type StopEnd = { label: string; stop: Stop | null | undefined; trail: LonLat; action?: ReactNode } // stop undefined: still looking; null: none near
@@ -317,7 +322,7 @@ export function StopRows({ ends, what, onStop }: { ends: StopEnd[]; what: string
                 {stop.walk_min > 0 && (
                   <span className="muted">
                     {' · '}
-                    {stop.lift ? `${stop.lift.name}, ${stop.walk_min} min` : `${stop.walk_min} min walk`}
+                    {walkText(stop)}
                   </span>
                 )}
               </span>

@@ -4,6 +4,12 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Real walking time from the stop:** the walk between a stop and a hike now follows the trails and streets and counts the climb, in the
+  hike's details, its **Connections** and its **Plan**. It used to be measured in a straight line, so a stop far below the trail looked minutes away.
+  Where Walter finds no path, it says "about".
+
 ## 0.8.12 (26 Dec 2026)
 
 - **Clearer hiking trails:** Walter now draws the yellow, red and blue trails itself. They're sharp at every zoom, load with less data, and

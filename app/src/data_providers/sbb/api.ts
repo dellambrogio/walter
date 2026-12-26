@@ -2,12 +2,15 @@
 
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
-import { fetchLifts, type LonLat } from '../swisstopo/api'
-import { dayConnections, drawnStop, findStations, laterTrips, nearestStop, stopFor, ticketLink, TimetableError } from './transport'
+import { fetchLifts, routeTrails, type LonLat } from '../swisstopo/api'
+import { dayConnections, drawnStop, findStations, laterTrips, nearestStop, stopAt, ticketLink, TimetableError } from './transport'
+import { walkBy } from './walk'
 import type { Connections, Lift, StageStops, Station } from './types'
 
 export type * from './types'
 export { findStations, laterTrips, nearestStop, ticketLink, TimetableError }
+
+const walk = walkBy(routeTrails)
 
 function station(): Station {
   const origin = loadOrigin()
@@ -35,17 +38,19 @@ function lifts(): Promise<Lift[]> {
   return liftList
 }
 
-/** The stops at a stage's start and end (no start station needed): the nearest, or the one a lift brings there */
-export async function fetchStageStops(id: string, signal?: AbortSignal): Promise<StageStops> {
+/** The stops at a stage's start and end (no start station needed): the nearest, or the one a lift brings there;
+ *  `swapped`: the stage walked from its end to its start */
+export async function fetchStageStops(id: string, swapped: boolean, signal?: AbortSignal): Promise<StageStops> {
   const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])
-  const [start, end] = await Promise.all([stopFor(stage.start, list, signal), stopFor(stage.end, list, signal)])
+  const [from, to] = swapped ? [stage.end, stage.start] : [stage.start, stage.end]
+  const [start, end] = await Promise.all([stopAt('start', from, list, walk, signal), stopAt('end', to, list, walk, signal)])
   return { start, end }
 }
 
 /** The stops at the ends of one of My Hikes (no start station needed) */
 export async function fetchDrawnStops(start: LonLat, end: LonLat, signal?: AbortSignal): Promise<Pick<Connections, 'start_stop' | 'end_stop'>> {
   const list = await lifts()
-  const [a, b] = await Promise.all([stopFor(start, list, signal), stopFor(end, list, signal)])
+  const [a, b] = await Promise.all([stopAt('start', start, list, walk, signal), stopAt('end', end, list, walk, signal)])
   return { start_stop: drawnStop(a), end_stop: drawnStop(b) }
 }
 
@@ -59,4 +64,4 @@ export const fetchLineConnections = (
   backAfter: string | null,
   signal?: AbortSignal,
   drawn = false,
-) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list, drawn))
+) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list, drawn, walk))

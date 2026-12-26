@@ -19,6 +19,10 @@ Monte Carasso–Mornera) is reached through the lift: the stop is the one at the
 time counts the walk there, the ride (by the lift's length and kind) and 5 minutes' wait. The lifts are swisstopo's
 (`../swisstopo`, `lifts.geojson`).
 
+The walk between a stop and the trail follows the hiking trails and streets, its climb counted (`routeTrails` of
+`../swisstopo`), from the stop at the start and to it at the end, as up isn't down. Where no path is found (or the
+paths can't be loaded within 8 s) it's the straight line at 4 km/h, marked as an estimate ("about 5 min walk").
+
 Each live trip also keeps the timetable ids of its first and last stop (`from_id`, `to_id`), so
 [`../opentransportdata`](../opentransportdata/README.md) can ask for the same trip's line.
 
@@ -41,6 +45,7 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 
 - `api.ts`: `fetchLineConnections` (a stage, either way round, or a drawn hike), `fetchStageStops` (a stage's stops,
   whatever the start station), `findStations`, `nearestStop` (to name a drawn hike's end when the map has no name for it)
-- `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `dayConnections`) and the translation of the
+- `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `stopAt`, `dayConnections`) and the translation of the
   service's JSON into the types above
+- `walk.ts`: the walk between a stop and the trail, along the paths
 - `clock.ts`: times of day as minutes ("HH:MM" and back)
