@@ -22,10 +22,10 @@ export function layerSections(activity: Activity, { myHikes = true }: { myHikes?
   })
 }
 
-/** What the dock's Layers folder holds, in order: Shadow in every activity, Webcams in those that have them. The same for
+/** What the dock's Layers folder holds, in order: Shadow in every activity, Webcams and Viewpoints in those that have them. The same for
  *  every activity for now; an activity's own choice would go here. */
 export function dockLayers(activity: Activity): ('shadow' | OverlayCapability)[] {
-  return ['shadow', ...(isOn(activity, 'webcams') ? (['webcams'] as const) : [])]
+  return ['shadow', ...(['webcams', 'viewpoints'] as const).filter((c) => isOn(activity, c))]
 }
 
 /** How many of a section's rows are on: its levels drawn, its overlays shown (the base map's: none counted) */

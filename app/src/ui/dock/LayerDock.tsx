@@ -42,7 +42,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
- * (Shadow and Webcams: dockLayers, Animate map, and More layers, to the drawer with all of them).
+ * (Shadow, Webcams and Viewpoints: dockLayers, Animate map, and More layers, to the drawer with all of them).
  * The Panorama is in Preview's bar and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).

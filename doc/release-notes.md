@@ -6,6 +6,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Viewpoints in the dock:** the dock's **Layers** now has a switch for Viewpoints, under Webcams. It's off until you turn it on.
 - **Webcams from the start:** the Webcams layer is now on at first in every activity. If you've already used an activity, it keeps the layers you had.
 - **Quieter birds:** the eagles and choughs over the mountains are about half the size, with a dark grey outline instead of a white one.
 - **Export and import of My Hikes, one click away:** the link under the list of My Hikes now opens **Data** at **User data**, where they are, instead of Settings.

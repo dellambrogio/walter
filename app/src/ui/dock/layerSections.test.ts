@@ -5,11 +5,11 @@ import { dockLayers, layerSections, onCount } from './layerSections'
 const summer = BUILT_IN.find((p) => p.id === 'hiking')!
 
 describe('dockLayers', () => {
-  it('holds Shadow and Webcams in every built-in activity', () => {
-    for (const activity of BUILT_IN) expect(dockLayers(activity)).toEqual(['shadow', 'webcams'])
+  it('holds Shadow, Webcams and Viewpoints in every built-in activity', () => {
+    for (const activity of BUILT_IN) expect(dockLayers(activity)).toEqual(['shadow', 'webcams', 'viewpoints'])
   })
 
-  it('leaves Webcams out when the activity turns them off', () => {
+  it('leaves Webcams and Viewpoints out when the activity turns them off', () => {
     expect(dockLayers({ id: 'c', name: 'Mine', custom: true, capabilities: ['fog'], dock: [] })).toEqual(['shadow'])
   })
 })
