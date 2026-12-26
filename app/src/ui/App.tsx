@@ -68,6 +68,7 @@ import { previewFlat } from './modes/preview/camera'
 import { buildTimeline, playAt } from './modes/preview/timeline'
 import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/preview/routeLine'
 import { useOpenPlan } from './trip/openPlan'
+import { useCounting } from '../analytics/uses'
 const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ default: m.CentrePanel })))
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isDesktop, isPhone } from './shared/platform'
@@ -323,6 +324,11 @@ function App() {
   useLinkHistory({
     panelOpen: !!selected || !!trailId, closePanel, previewing, stopPreview,
     selected, trailId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, camera, layers, activity, previewHike,
+  })
+
+  useCounting({
+    activity, layers, defaults: activityDefaults(activity), stage: !!selected, trail: !!trailId, myHike: !!draft && draft.id !== null, drawing,
+    plan: !!openPlan?.plan, preview: previewing, panorama: panorama.active, myHikesList: drawerOpen === 'my-hikes',
   })
 
   useEffect(() => {

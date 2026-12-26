@@ -52,6 +52,8 @@ There are two ways for data to reach the browser:
 - **Base maps** (swisstopo): the map loads its tiles itself, see [`app/src/basemap/`](../app/src/basemap/).
 - **The visitor's own data** (start station, My Hikes, favourites): kept in their browser, see
   [`app/src/storage/`](../app/src/storage/).
+- **Umami** (umami.is): gets data instead of giving it, the count of visits and features used, see
+  [`app/src/analytics/`](../app/src/analytics/).
 
 ## Licences and credits
 

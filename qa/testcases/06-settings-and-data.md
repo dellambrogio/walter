@@ -51,7 +51,7 @@ a wrong file: "Not a Walter My Hikes file".
 
 **Expected:** transport.opendata.ch gets only stations, the coordinates of the hike's start and end, the date and time (and
 opentransportdata.swiss stop ids and times, for a picked connection); a saved hike's name, line and notes are never sent.
-☰ Walter → Data → User data says the same.
+☰ Walter → Data → User data says the same. On localhost nothing goes to gateway.umami.is.
 
 ### SD-09 Reset
 **Needs:** a start station, a favourite, a saved hike, your own activity in use with its layers changed, and a link
@@ -61,7 +61,7 @@ open (e.g. `#stage=1.02`).
 **Expected:** "Delete everything Walter keeps in this browser (My Hikes, favourites, stages done, settings, your own activities,
 layers, cached photos) and start again?"; Cancel changes nothing. OK: the page reloads without the old link (no
 `stage=…`; the address then shows the current view, as always), the Welcome shows as on a first visit, and nothing is
-left: no start station, favourite, saved hike or own activity, the season's activity (Winter hiking from December to
+left (but a **Count my visits** switched off stays off): no start station, favourite, saved hike or own activity, the season's activity (Winter hiking from December to
 February, else Hiking) with its default layers. Data → User data → Stored data shows only what a first visit writes:
 `walter.version`, `walter.onboarding` while the Welcome is due, and the weather downloaded again in `cache`; `my-hikes`
 and `photos` are empty. Settings has no Your data or Reset section.
@@ -102,3 +102,14 @@ Welcome again. 4: the stage opens without the Welcome; it comes on the next plai
 **Expected:** 1: Walter's localStorage keys (`walter.…`, no other app's) in order, each with its size, and
 the IndexedDB stores (`my-hikes`, `photos`, `cache`) with their entries and size. 2: the station as indented
 JSON. 3: Hide folds it away.
+
+### SD-13 Count my visits
+**Needs:** Umami's website id in the build (`WEBSITE_ID` in `app/src/analytics/analytics.ts`).
+1. ☰ Walter → Data → User data.
+2. Switch **Count my visits** off, reload, look again.
+3. **Reset**, OK, look again; then switch it on.
+4. In a browser with Do Not Track on, look again.
+
+**Expected:** 1: the text says what's counted, by whom, and that it's without cookies; the switch is on. 2: still off, and
+`walter.analytics-off` is in Stored data. 3: still off after the Reset; switched on, the key is gone. 4: off, greyed out, with
+"Off: your browser asks sites not to track you."

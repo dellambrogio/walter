@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { doNotTrack, loadCounting, onCountingChange, saveCounting, WEBSITE_ID } from '../../analytics/analytics'
 import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
 import { CACHE, clear, PHOTOS, MY_HIKES_STORE } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
@@ -33,6 +34,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
       setMessage((e as Error).message)
     }
   }
+  const counting = useSyncExternalStore(onCountingChange, loadCounting)
   const showStored = async () => {
     if (stored) return setStored(null)
     const local = webStorageEntries()
@@ -48,7 +50,9 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
   const reset = async () => {
     if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, stages done, settings, your own activities, layers, cached photos) and start again?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS), clear(CACHE)]).catch(() => {})
+    const counted = loadCounting()
     localStorage.clear()
+    if (!counted) saveCounting(false) // a "no" to being counted outlasts it
     window.location.replace(window.location.pathname)
   }
 
@@ -68,6 +72,15 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
         <p className="muted" role="status">
           {message}
         </p>
+      )}
+      {WEBSITE_ID && (
+        <>
+          <label className="settings-row">
+            Count my visits
+            <input type="checkbox" checked={counting && !doNotTrack()} disabled={doNotTrack()} onChange={(e) => saveCounting(e.target.checked)} />
+          </label>
+          {doNotTrack() && <p className="settings-hint">Off: your browser asks sites not to track you.</p>}
+        </>
       )}
       <div className="settings-row">
         Stored data

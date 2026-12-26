@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { WEBSITE_ID } from '../../analytics/analytics'
 import { fetchFreshness, type Freshness } from '../../data_providers/freshness'
 import { DATA_RELEASE, REPO, formatDate, formatDay, releaseDate } from '../../storage/version'
 import { FEATURES } from '../shared/features'
@@ -149,6 +150,13 @@ export function DataDialog({ onMyHikesChanged, onClose }: Props) {
             <li>
               <strong>Sent for search, map, weather and photos:</strong> the words you type, the area or hike you look at
             </li>
+            {WEBSITE_ID && (
+              <li>
+                <strong>Counted, without cookies:</strong> that you opened Walter and which features you used (activities, layers, Plan, Preview…), never
+                which hike, station or place. <a href="https://umami.is/privacy" target="_blank" rel="noreferrer">Umami</a> counts them: it sees your IP
+                address and browser, to tell visitors apart and their rough location, and doesn’t keep the address with the counts
+              </li>
+            )}
           </ul>
           <UserData myHikes={FEATURES.myHikes} onMyHikesChanged={onMyHikesChanged} />
         </details>

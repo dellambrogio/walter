@@ -16,6 +16,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Choose your stop from a menu:** the Start and End stops are drop-down menus now, like the times in the Plan. Tap 🚏 to see the stop on the map.
 - **Less to download:** the forecast is now about 0.4 MB instead of 6 MB, so it's there sooner, on a phone above all.
 - **Faster loading and smoother 3D:** Walter is much lighter to download and holds less memory, panels and dialogs load only when you open them, and the moving animals, birds and hikers now draw directly with the map instead of repainting over it.
+- **Counting visits, without cookies:** Walter now counts how many people open it and which features they use, to know what to work on. Never which hike,
+  station or place, and nothing you draw. Data → User data says what's counted, and **Count my visits** there switches it off.
 - **A dark icon:** Walter's icon, in the browser tab and on the home screen, is now a white W with a red + on black.
 
 ## 0.8.13 (26 Dec 2026)
