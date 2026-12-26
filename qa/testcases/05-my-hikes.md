@@ -70,7 +70,7 @@ in the results list. Save is disabled with fewer than two points or no name ("Gi
 
 **Expected:** the start and end stops as a stage's buttons (`Start Wengen · 5 min walk`, no walk when the hike is at the
 stop, or "no stop near"); without a start station, the "Choose start station" hint; a click shows the stop on the map; with a start station, the walks to them drawn on the map, the
-weather and the same Connections and Plan as a stage (02), for the hiking day.
+weather and the same Plan as a stage (02), for the hiking day.
 
 ### MH-09 Open a saved hike
 1. Close the panel. Click the hike on the map.
@@ -184,7 +184,7 @@ Settings, as in SP-19, named after the hike.
 1. Open `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen to Scheidegg` in a new tab (on a phone too).
 2. Wait for the stops.
 
-**Expected:** Stops (Wengen, Kleine Scheidegg), Connections there and back and the Plan show within seconds, and **Add to calendar**
+**Expected:** Stops (Wengen, Kleine Scheidegg), the Plan with its trips there and back show within seconds, and **Add to calendar**
 on the Plan's title row is no longer greyed out. It must not stay at "looking for the stop…" / "Asking the timetable…": that was
 the bug when a request the panel had cancelled was handed, cancelled, to its next lookup of the same URL.
 

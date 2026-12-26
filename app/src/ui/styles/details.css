@@ -60,7 +60,6 @@
 .fold-toggle:hover { color: var(--fg-2); }
 .fold-chevron { display: inline-block; width: 12px; font-size: var(--fs-sm); color: var(--fg-2); transition: transform 0.15s; }
 .fold.open .fold-chevron { transform: rotate(90deg); }
-.connections .fold-toggle { flex: none; }
 .eyebrow { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--fs-sm); color: var(--fg-2); }
 .schweizmobil-mark { flex: none; display: block; width: 18px; height: 18px; border-radius: 3px; } /* in the stage's mini dock */
 .swatch { width: 10px; height: 10px; border-radius: 50%; }

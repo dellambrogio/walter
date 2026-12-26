@@ -1,28 +1,45 @@
-/* Public transport in the stage panel */
-.travel details { border-top: 1px solid var(--border); padding: 6px 0; }
-.travel summary { cursor: pointer; font-size: var(--fs-md); }
-.travel .trip { margin: 6px 0 0 4px; }
-.travel .trip-head { margin: 0 0 2px; font-size: var(--fs-md); }
-.travel ol { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
-.travel li { display: flex; gap: 8px; padding: 1px 0; }
-.travel li.walk { color: var(--muted); }
-.travel .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
-.travel .trip-empty { margin: 6px 0 0 4px; font-size: var(--fs-sm); }
-.travel .trip-lift { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--fg-2); }
+/* The day there in a panel: the plan, its connections; then the weather by day */
 .cal { position: relative; margin: 12px 0 6px; }
 .cal-hour { position: absolute; left: 0; right: 0; }
 .cal-hour span { position: absolute; top: -7px; left: 0; width: 36px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
 .cal-block { position: absolute; left: 42px; right: 84px; /* the column of the forecast and the sun */ box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: var(--fs-xs); line-height: 1.25; }
-.cal-block > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-text { margin-inline: 6px 8px; overflow: hidden; line-height: 14px; overflow-wrap: anywhere; } /* whole lines only: PlanCalendar's LINE_PX */
+.cal-block > span:not(.cal-text, .cal-field) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-text { display: block; margin-inline: 6px 8px; overflow: hidden; line-height: 14px; overflow-wrap: anywhere; } /* whole lines only: PlanCalendar's LINE_PX */
 .cal-text strong { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .cal-text span { display: block; color: var(--fg-2); }
 .cal-block.trip { background: color-mix(in srgb, var(--accent) 20%, var(--panel)); border-left: 3px solid var(--accent); color: var(--fg); } /* public transport: the red of the connection picked */
+.cal-block.cal-pick { display: flex; flex-direction: column; align-items: stretch; padding: 0; font-family: inherit; text-align: left; border-width: 0 0 0 3px; cursor: pointer; }
+.cal-block.cal-pick:is(:hover, [aria-expanded='true']) { background: color-mix(in srgb, var(--accent) 32%, var(--panel)); }
+.cal-block.cal-pick.short { border-left-width: 0; padding-left: 3px; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); } /* taller than its ride: the bar alone is to scale */
+.cal-block.cal-pick.short:is(:hover, [aria-expanded='true']) { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.cal-ride { position: absolute; left: 0; width: 3px; background: var(--accent); }
+.cal-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1; box-sizing: border-box; height: 24px; padding: 0 7px; font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); background: linear-gradient(var(--surface), var(--surface)), Canvas; border: 1px solid var(--fg-2); border-radius: 6px; } /* a drop-down field */
+.cal-chevron { flex: none; }
+.cal-block.trip .cal-field { flex: none; margin: 4px 75px 0 4px; padding: 0 5px; gap: 3px; font-size: var(--fs-xs); } /* the SBB logo at its right */
+.cal-pick:hover .cal-field { border-color: var(--fg); }
+.cal-pick[aria-expanded='true'] .cal-field { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cal-ticket { position: absolute; right: 89px; } /* in the trip's block, beside its field */
+.sbb-link.small { display: flex; align-items: center; gap: 3px; height: 24px; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; }
+.sbb-link.small svg { width: 18px; height: auto; }
+.sbb-link.small:hover { text-decoration: underline; }
+.cal-pick[aria-expanded='true'] .cal-chevron { transform: rotate(180deg); }
+.cal-menu { position: absolute; z-index: 1; left: 42px; right: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px; box-sizing: border-box; font-size: var(--fs-sm); background: linear-gradient(var(--surface), var(--surface)), Canvas; /* opaque: the hike is under it */ border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
+.cal-menu.lunch { left: 49px; right: auto; width: 124px; } /* no wider than its lengths need */
+.cal-menu ul, .cal-menu ol { list-style: none; margin: 0; padding: 0; }
+.cal-menu button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 34px; padding: 4px 8px; font: inherit; font-variant-numeric: tabular-nums; text-align: left; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }
+.cal-menu button:hover { background: var(--hover); }
+.cal-menu button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-menu p.cal-later { margin: 0; padding: 6px 8px; }
+.cal-picked { margin-top: 4px; padding: 6px 8px 4px; border-top: 1px solid var(--border); }
+.cal-picked li { display: flex; gap: 8px; padding: 1px 0; }
+.cal-picked li.walk { color: var(--muted); }
+.cal-picked .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.plan-missing { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cal-block.hike { background: color-mix(in srgb, var(--my-hikes) 22%, var(--panel)); border-left: 3px solid var(--my-hikes); color: var(--fg); }
-.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; color: var(--fg); background: color-mix(in srgb, var(--muted) 25%, var(--panel)); border: 1px solid var(--muted); } /* lunch: grey, a pause, as the time to spare */
-.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-grid { display: grid; grid-template-columns: auto; justify-content: end; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
-.plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-weight: 600; cursor: pointer; color: var(--fg); background: color-mix(in srgb, var(--muted) 25%, var(--panel)); border: 1px solid var(--muted); } /* lunch: grey, a pause, as the time to spare */
+.cal-block.hike > .cal-lunch:hover { background: color-mix(in srgb, var(--muted) 40%, var(--panel)); }
+.cal-block.hike > .cal-lunch[aria-expanded='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cal-block.hike > .cal-lunch.none { background: none; border-style: dashed; }
 .cal-sun { position: absolute; right: 5px; font-size: var(--fs-xs); line-height: 14px; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cal-weather { position: absolute; right: 2px; width: 78px; box-sizing: border-box; padding: 3px 3px 0; font-size: var(--fs-xs); line-height: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cal-weather span { display: block; }
@@ -36,24 +53,8 @@
 .cal-weather .cal-rain.by-sun { text-align: left; } /* sunrise or sunset at the right of its line */
 .cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
-.trip-choices > [role='radiogroup'] { display: contents; }
-.trip-choices { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; user-select: none; padding: 2px 0 4px; scrollbar-width: thin; }
-.trip-choices button { flex: 1 0 auto; /* fill the row; scroll when they don't fit */ display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; font: inherit; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
-.trip-choices button strong { font-size: var(--fs-md); color: var(--fg); }
-.trip-choices button small { font-size: var(--fs-xs); color: var(--muted); }
-.trip-choices .trip-later { flex: none; justify-content: center; align-items: center; min-width: 66px; font-size: var(--fs-sm); }
-.trip-last { flex: none; align-self: center; padding: 0 6px; font-size: var(--fs-xs); }
-.trip-choices button:hover { border-color: var(--fg-2); }
-.trip-choices button.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
-.trip-legs { margin-top: 4px; font-size: var(--fs-sm); }
-.trip-legs > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--fg-2); }
-.connections h3 { display: flex; align-items: center; gap: 6px; }
-.connections .direction { margin-top: 8px; }
-.connections .direction .trip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.connections .direction .trip-head a { flex: none; }
-.sbb-link { align-self: flex-start; }
+.sbb-link { flex: none; width: fit-content; }
 .sbb-link svg { display: block; border-radius: 2px; }
-.connections .direction .trip-head p { margin: 0; }
 .weather-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; font-size: var(--fs-xs); text-align: center; }
 .weather-days li { display: flex; border-radius: 6px; }
 .weather-days .weather-pick { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font: inherit; color: inherit; background: none; border: none; border-radius: 6px; cursor: pointer; }

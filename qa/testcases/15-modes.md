@@ -27,7 +27,7 @@ first, as the panel's × would); the bar goes.
 
 ### MD-03 Preview a stage
 **Needs:** a start station (e.g. Zürich HB).
-1. Open Via Alpina stage 5 (`#stage=1.05`). Wait for its Connections.
+1. Open Via Alpina stage 5 (`#stage=1.05`). Wait for its Plan.
 2. Press the Preview button in the stage's mini dock (a path with a play arrow).
 
 **Expected:** the map goes 3D and the camera flies behind the marker, from the hike's start (not from the train there:

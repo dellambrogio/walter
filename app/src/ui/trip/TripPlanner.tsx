@@ -2,20 +2,18 @@ import { Section } from '../sections/Section'
 import { dayHours, type StageWeather } from '../../data_providers/meteoswiss/api'
 import { useHours } from '../sections/useHours'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
+import { loadLunch, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
 import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { isPhone } from '../shared/platform'
-import { TripChoices } from './TripChoices'
-import { TripLegs } from './TripLegs'
-import { hoursBetween, time, tripKey } from './legs'
+import { tripKey } from './legs'
 import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
 import { publishPlan } from './openPlan'
-import { SbbLogo } from './SbbLogo'
+import { TicketLink } from './TicketLink'
 import { LoadFailed, TimetableDown } from './TimetableDown'
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -46,7 +44,7 @@ type Props = {
 
 /**
  * Live connections for a date (the weather day if one is picked, else next Saturday), and the day they
- * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
+ * make, as a timeline: trip, hike and trip home; each trip pulls down the other connections, to pick one.
  * Picking a later connection there searches the way back again from the new finish time.
  */
 export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, weather = null, calendar = true }: Props) {
@@ -155,52 +153,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
   const hours = useMemo(() => (file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }) : []), [file, weather, day])
   return (
     <>
-      <Section className="travel connections" title="Connections">
-        {data && (
-          <>
-            <Direction
-              from={originName}
-              to={data.start_stop?.name ?? 'start'}
-              trips={data.out}
-              selected={out}
-              onPick={pickOut}
-              search={data.sbb_out ?? ''}
-              onLater={askLater('out')}
-              sbb={ticketLink(data, 'out', out, phone)}
-              missing={data.start_stop ? 'No connection that morning' : 'No stop near the start'}
-              lift={data.start_stop?.lift}
-              liftNote="to the start"
-            />
-            <Direction
-              from={data.end_stop?.name ?? 'end'}
-              to={originName}
-              trips={data.back}
-              selected={back}
-              onPick={pickBack}
-              search={data.sbb_back ?? ''}
-              onLater={askLater('back')}
-              sbb={ticketLink(data, 'back', back, phone)}
-              missing={data.end_stop ? 'No connection back after the hike' : 'No stop near the end'}
-              lift={data.end_stop?.lift}
-              liftNote="from the end"
-            />
-          </>
-        )}
-      </Section>
-
       <Section className="plan" title="Plan" extra={calendar && <CalendarButton plan={plan} />}>
-        <div className="plan-grid">
-          <label>
-            Lunch{' '}
-            <select value={lunch} onChange={(e) => changeLunch(Number(e.target.value))}>
-              {LUNCH_OPTIONS.map((m) => (
-                <option key={m} value={m}>
-                  {m} min
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
         {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
         {current?.error &&
           (current.error instanceof TimetableError ? (
@@ -208,28 +161,47 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
           ) : (
             <LoadFailed text="Could not load connections." onRetry={retry} />
           ))}
-        {data && !out && <p className="muted">No connection there that morning.</p>}
+        {data && !out && (
+          <>
+            <NoWay text={data.start_stop ? 'No connection there that morning.' : 'No stop near the start.'} search={ticketLink(data, 'out', null, phone)} />
+            {!back && !data.end_stop && <NoWay text="No stop near the end." search={null} />}
+          </>
+        )}
         {data && out && hikeStart !== null && hikeEnd !== null && (
           <>
             <PlanCalendar
               day={day}
-              out={out}
-              back={back}
+              out={{
+                label: `${originName} → ${data.start_stop?.name ?? hike.from_name}`,
+                trips: data.out,
+                selected: out,
+                onPick: pickOut,
+                onLater: askLater('out'),
+                tickets: ticketLink(data, 'out', out, phone),
+              }}
+              back={{
+                label: `${data.end_stop?.name ?? hike.to_name} → ${originName}`,
+                trips: data.back,
+                selected: back,
+                onPick: pickBack,
+                onLater: askLater('back'),
+                tickets: ticketLink(data, 'back', back, phone),
+              }}
               hike={{
                 start: hikeStart,
                 end: hikeEnd,
-                lunch: lunch ? { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch } : null, // halfway
+                lunch: { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch }, // halfway
                 title: `${hike.activity ?? 'Hiking'} ${hike.from_name} → ${hike.to_name}`,
                 detail: formatHours(hike.time_h),
               }}
+              onLunch={changeLunch}
               readyAt={hikeEnd + endWalk}
-              origin={originName}
-              startStop={data.start_stop?.name ?? hike.from_name}
-              endStop={data.end_stop?.name ?? hike.to_name}
               hours={hours}
               place={sunPlace(data.start_stop, data.end_stop)}
             />
-            {!back && <p className="err plan-note">No connection back after the hike.</p>}
+            <LiftNote stop={data.start_stop} way="out" />
+            <LiftNote stop={data.end_stop} way="back" />
+            {!back && <NoWay text={data.end_stop ? 'No connection back after the hike.' : 'No stop near the end.'} search={ticketLink(data, 'back', null, phone)} />}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
               <p className="err plan-note">
                 The way back leaves {formatHours((hikeEnd + endWalk - minutesOf(back.depart, day)) / 60)} before the
@@ -292,62 +264,32 @@ function useTripTrack(out: Trip | null, back: Trip | null, startStop: Stop | nul
   return data
 }
 
-type DirectionProps = {
-  from: string
-  to: string
-  trips: Trip[]
-  selected: Trip | null
-  onPick: (trip: Trip) => void
-  search: string // TripChoices
-  onLater: (() => Promise<void>) | null
-  sbb: string | null
-  missing: string
-  lift?: Stop['lift'] // between the stop and the trail end
-  liftNote?: string // where it goes: "to the start", "from the end"
+/** A way without a connection: why, and the search at the SBB, to look oneself */
+function NoWay({ text, search }: { text: string; search: string | null }) {
+  return (
+    <div className="plan-missing">
+      <p className="err plan-note">{text}</p>
+      <TicketLink href={search} />
+    </div>
+  )
 }
 
-function Direction({ from, to, trips, selected, onPick, search, onLater, sbb, missing, lift, liftNote }: DirectionProps) {
+/** A lift between a stop and the trail end that the timetable doesn't have */
+function LiftNote({ stop, way }: { stop: Stop | null; way: 'out' | 'back' }) {
+  const lift = stop?.lift
+  if (!lift) return null
   return (
-    <div className="direction">
-      <div className="trip-head">
-        <p>
-          <span className="muted">From:</span> <strong>{from}</strong>
-          <br />
-          <span className="muted">To:</span> <strong>{to}</strong>
-        </p>
-        {sbb && (
-          <a className="link-button sbb-link" href={sbb} target="_blank" rel="noreferrer" aria-label={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch'} title={isPhone() ? 'Open this search in the SBB app' : 'Open this search on sbb.ch, to buy a ticket'}>
-            <SbbLogo />
-            Tickets ↗
+    <p className="plan-note">
+      🚡 {way === 'out' ? 'To the start' : 'From the end'}, the lift <strong>{lift.name}</strong>, about {lift.ride_min} min with the wait (not in the
+      timetable{lift.website ? ': check it runs' : ''})
+      {lift.website && (
+        <>
+          {' '}
+          <a href={lift.website} target="_blank" rel="noreferrer">
+            website ↗
           </a>
-        )}
-      </div>
-      {lift && (
-        <p className="trip-lift">
-          🚡 {liftNote === 'from the end' ? 'First' : 'Then'} the lift <strong>{lift.name}</strong> {liftNote}, about {lift.ride_min} min with the
-          wait (not in the timetable{lift.website ? ': check it runs' : ''})
-          {lift.website && (
-            <>
-              {' '}
-              <a href={lift.website} target="_blank" rel="noreferrer">
-                website ↗
-              </a>
-            </>
-          )}
-        </p>
+        </>
       )}
-      {!trips.length && <p className="trip-empty muted">{missing}</p>}
-      {trips.length > 0 && (
-        <TripChoices label={`From ${from} to ${to}`} trips={trips} selected={selected} onPick={onPick} search={search} onLater={onLater} />
-      )}
-      {selected && (
-        <details className="trip-legs">
-          <summary className="muted">
-            {time(selected.depart)}–{time(selected.arrive)} · {formatHours(hoursBetween(selected.depart, selected.arrive))} · details
-          </summary>
-          <TripLegs trip={selected} />
-        </details>
-      )}
-    </div>
+    </p>
   )
 }

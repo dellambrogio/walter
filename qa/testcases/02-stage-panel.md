@@ -58,17 +58,20 @@ nothing cut off.
 1. Open a stage.
 2. Click **Choose start station**.
 
-**Expected:** "🚆 Public transport" with the hint instead of Connections and Plan; the button opens Settings.
+**Expected:** "🚆 Public transport" with the hint instead of the Plan; the button opens Settings.
 
-### SP-07 Connections and plan
+### SP-07 The plan and its connections
 **Needs:** a start station.
 1. Open a stage near a station.
 2. Wait for the timetable.
+3. Click the trip there (red, **▾**) in the Plan; then **Later ›**. Press Escape.
+4. Click the trip back, at the end of the plan.
+5. On a stage a short ride away (Interlaken Ost → Via Alpina stage 11), look at both trips.
 
-**Expected:** Connections lists **From/To** there and back with departure buttons (`08:02 → 09:15`, `1
-change`), the first of each picked; the **Tickets ↗** buttons (SBB logo) open sbb.ch with the stops and date (on a phone the SBB Mobile app, see SP-17); **Plan** is for
-the hiking day (else next Saturday), with the lunch break and a day plan: trip there, hike with lunch halfway,
-trip back.
+**Expected:** no Connections section, and each trip has its times in a drop-down field (`08:02 → 09:15 ⌄`) and **Ticket ↗** with the SBB logo beside it (sbb.ch with the stops and date, on a phone the SBB Mobile app, see SP-17): **Plan** is for the hiking day (else next Saturday), with the lunch break and a day plan: trip
+there, hike with lunch halfway, trip back. 3: the connections there drop down under the trip (`08:02 → 09:15`, `1 h 13 · 1 change`), the
+first picked, then its legs; Later adds the next ones; Escape closes the list, not the panel. 4: the list opens upwards, whole or scrolling; the plan and the panel get no taller. 5: still
+readable and easy to tap, the red bar as long as the ride.
 
 ### SP-34 The weather in the plan
 **Needs:** a start station; today's local forecast in the bundle (`just forecast`).
@@ -82,24 +85,24 @@ sunshine and gusts too; the forecast's hours move with the hike. 3: the plan wit
 in the column.
 
 ### SP-08 Pick another connection
-1. Pick a later connection there.
-2. Pick another connection back.
+1. In the Plan click the trip there, pick a later connection.
+2. Click the trip back, pick another one.
 
-**Expected:** the plan moves; the ways back are searched again from the new finish time. A way back that leaves
+**Expected:** the list closes and the plan moves; the ways back are searched again from the new finish time. A way back that leaves
 before the hiking time is up shows "The way back leaves … before the official hiking time is up."
 
 ### SP-09 The plan's day and lunch
 1. Pick another hiking day in the dock's calendar.
-2. Change **Lunch** in the plan.
+2. In the plan click the grey **Lunch** box (anywhere on it), pick another length; then **No lunch**, then a length again.
 
 **Expected:** the plan has no date field of its own: it follows the hiking day (connections and plan for the new
-day); a new lunch break moves the finish and the way back.
+day); a new lunch break moves the finish and the way back; without one a slim "No lunch" stays in the hike, to add it back.
 
 ### SP-10 No connection
 1. Open a stage far from any stop (or block transport.opendata.ch in devtools).
 
-**Expected:** "No stop near the start/end" (none within 10 km; a far one is offered, SP-32) or "No connection that morning"; when the request
-fails: "Could not load connections (…)".
+**Expected:** "No stop near the start/end" (none within 10 km; a far one is offered, SP-32) or "No connection there that morning"; when the request
+fails: the Plan says so, with **Try again**.
 
 ### SP-11 Trip line on the map
 **Needs:** a build with the OJP key.
@@ -148,8 +151,8 @@ The **SchweizMobil ↗** link (red logo), the last of the mini dock, on the righ
 1. Open `#stage=S69197.00` (Percorso Mornera, snowshoe: it starts at the top of the Monte Carasso–Mornera cable
    car, which isn't in the timetable).
 
-**Expected:** Connections go to the bus stop by the cable car's valley station (Monte Carasso) and back from it,
-each with "🚡 … the lift Monte Carasso-Mornera …, about 11 min with the wait (not in the timetable …)" and its
+**Expected:** the Plan's trips go to the bus stop by the cable car's valley station (Monte Carasso) and back from it,
+with "🚡 To the start, the lift … " and "🚡 From the end, the lift …" under the timeline (Monte Carasso-Mornera, about 11 min with the wait, not in the timetable) and its
 website; the plan starts the hike after the ride. On the map the trip line goes on from the bus stop, dotted in dark teal to the
 valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail black and white striped, as wide as the rest, with white cabin dots ringed in teal
 (the cable car; trains red/white striped, buses yellow/white striped; with Animate map on, moving cabins in place of the dots). Not "No stop near the start", nor a far stop.
@@ -158,13 +161,13 @@ valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail bla
 ### SP-17 SBB links fill in the search (regression)
 **Needs:** a start station (e.g. Bern), on a computer and on a phone.
 1. Open a stage and wait for the connections.
-2. Click **Tickets ↗** there, then the one back.
+2. In the Plan click **Ticket ↗** on the trip there, then on the trip back.
 
 **Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the trail end, and the
 other way round), the hiking day, the time of the picked connection's departure, there and back (without one
 picked, the searched time), and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
 the old `stops=[{"value":…}]` links.
-On a phone (touch screen) **Tickets ↗** opens the SBB Mobile app on the same search instead (with "Open supported
+On a phone (touch screen) **Ticket ↗** opens the SBB Mobile app on the same search instead (with "Open supported
 links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
 
 ### SP-18 schweizmobil.ch link opens the SchweizMobil app (regression)
@@ -335,7 +338,7 @@ uphill. 3: the hike starts that long after the arrival.
 
 ### SP-32 Choose the stop at each end
 **Needs:** a start station in Settings; a phone too, or device mode at 360 px.
-1. Open `#activity=hiking&stage=30.08`. Click the ▾ beside the **End** stop, pick another; look at the map, Connections and Plan.
+1. Open `#activity=hiking&stage=30.08`. Click the ▾ beside the **End** stop, pick another; look at the map and the Plan.
 2. Reload the page. Click **Swap start and end**, then swap back.
 3. Open a loop (e.g. the Jaunpass Trail) and pick another stop.
 4. Open `#activity=hiking&stage=75.06` (it starts at Skihaus Hochwang, no stop near).

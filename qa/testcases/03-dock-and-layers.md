@@ -357,9 +357,9 @@ Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings
 ### DL-33 The hike's day under Time
 Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).
 1. Pick tomorrow as the hiking day, open a stage (Via Alpina stage 11, Grindelwald → Lauterbrunnen) and wait for its
-   Connections.
+   Plan.
 2. Open **Time** in the dock.
-3. Tap **Start**, then **End**; then pick a later connection there in the stage's panel and open Time again.
+3. Tap **Start**, then **End**; then pick a later connection there in the stage's Plan and open Time again.
 4. Close the stage (×) and open Time again; then open the stage again, pick another day in the calendar and open Time.
 
 **Expected:** under the hours a lane on the same scale: the ride there (blue), the hike (green) and the ride back

@@ -1,7 +1,7 @@
 # The day there
 
 Getting to a hike and back by public transport, and the day it makes. The code is in `app/src/ui/trip/`
-(`TripPlanner.tsx`: the Connections and the Plan; `TripChoices.tsx`: a row of connections; `PlanCalendar.tsx`: the day view; `CalendarButton.tsx`,
+(`TripPlanner.tsx`: the Plan; `PlanCalendar.tsx`: the day view; `TripMenu.tsx`: a trip's connections, pulled down; `CalendarButton.tsx`,
 `calendar.ts`: Add to calendar; `TripSummary.tsx`: the phone's card; `openPlan.ts`: the plan for Preview and Time).
 
 ## Where it is
@@ -12,21 +12,28 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 
 ## Connections
 
+No section of their own: each trip in the Plan's timeline is a button that pulls down that way's connections: its
+times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens right under it. **Ticket ↗** beside it, with the SBB logo, opens the ticket's search.
+
 - **There**: from the start station to the stop at the start; **back**: from the stop at the end
   (the quickest to walk to, or the one picked: [panel.md](panel.md)); another stop picked starts the choices again. Each a
-  row of choices (departure → arrival, the hours and the changes on hover), the first picked at first; each with its
-  SBB link (the search on sbb.ch, the SBB app on a phone).
-- **Later ones**: the row dragged or swiped to its end, or **Later ›** there, asks for the next two and adds them; they
+  list (departure → arrival, the hours, the changes), the first picked at first; under it the picked one's legs. Each
+  way has its SBB link (the search on sbb.ch, the SBB app on a phone).
+- **The list lies over the timeline, which stays as tall**: under its field, over it where there's more room there, a long one scrolls. One at a time; a pick,
+  Escape, a click outside or on the trip again closes it.
+- **A short ride's button is taller than the ride**, to be read and tapped; its red bar stays to scale.
+- **Later ones**: **Later ›** at the list's end asks for the next two and adds them; they
   stay when one is picked. "No later ones" after the day's last; **Try again** in Later's place when the timetable can't be reached.
-- A **lift** between a stop and the trail end is said ("to the start", "from the end").
+- A **lift** between a stop and the trail end is said under the timeline ("To the start", "From the end"), always in view.
 - **Picking another connection there moves the finish**, so the ways back are searched again from the new time (the
   last answer stays while they're asked).
-- Nothing there says why: "No connection that morning", "No stop near the start", "No connection back
-  after the hike".
+- Nothing there says why: "No connection there that morning", "No stop near the start", "No connection back
+  after the hike", with the SBB link when there's a stop to search for.
 
 ## Plan
 
-- **Lunch**: a break (from Settings, or picked here for this plan), halfway through the hike.
+- **Lunch**: a break (from Settings, or picked here for this plan), halfway through the hike. Its whole grey box is a
+  drop-down of the lengths, in a list no wider than they need; without a break a slim "No lunch" stays there, to add one.
 - **The day as a calendar's day view**: the hours, a block per trip, the hike with its lunch, the time to spare before
   the way back, sunrise and sunset where they fall.
 - **Add to calendar**, in a stage's mini dock, else on the Plan's title row: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
