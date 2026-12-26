@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **Faster first visit:** the welcome screen now shows straight away instead of loading separately.
+- **Lighter close-up 3D:** zoomed in over the mountains, the 3D terrain uses less memory and downloads fewer elevation tiles.
 - **Avalanche danger, morning and afternoon:** on days when the danger changes, as on warm spring days, the Avalanches layer shows both levels (AM and PM),
   and pointing at a region says which is which. The colour is the higher one's.
 - **To White Risk in a tap:** with Avalanches on, the legend has links to the SLF's bulletin and to White Risk.
