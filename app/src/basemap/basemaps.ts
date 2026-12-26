@@ -69,7 +69,7 @@ export const RELIEF_TILES = wmts('ch.swisstopo.leichte-basiskarte_reliefschattie
 // 3D terrain: AWS Open Data terrain tiles (Mapzen terrarium encoding, ~30 m in Switzerland)
 export const TERRAIN = {
   tiles: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
-  maxzoom: 15,
+  maxzoom: 12,
   attribution: 'Terrain © Mapzen, AWS Open Data',
   exaggeration: 1.2, // a little more relief reads better at hiking scales
   pitch: 45, // tilt when switching 3D on: Häberling's 45° on average (cartography skill, symbols-3d.md)
