@@ -113,3 +113,15 @@ JSON. 3: Hide folds it away.
 **Expected:** 1: the text says what's counted, by whom, and that it's without cookies; the switch is on. 2: still off, and
 `walter.analytics-off` is in Stored data. 3: still off after the Reset; switched on, the key is gone. 4: off, greyed out, with
 "Off: your browser asks sites not to track you."
+
+### SD-14 Send feedback
+1. With devtools' network tab open, load Walter, then **☰ Walter** → **Send feedback**. Don't send anything.
+2. Close it with **×**; open it again and click outside it.
+3. Go offline (devtools), open it again; go back online.
+4. The same as 1 on a phone's width, and with the system's dark look.
+
+**Expected:** 1: nothing goes to tally.so before the dialog opens; then the form shows in it: What is it about? (four choices), Your
+message (the only one required), Your email, Send feedback; its address has Walter's version and the activity ("custom" for one of
+your own), nothing about the hike or the map. Under it, where the answers go and Open in a new tab. 2: both close it. 3: it says
+you're offline and that it needs a connection; back online, the form loads. 4: the form fits the width and is readable, dark text
+on white; the dialog scrolls with its title and × on top.

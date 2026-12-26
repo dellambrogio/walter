@@ -151,6 +151,10 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
             <li>
               <strong>Sent for search, map, weather and photos:</strong> the words you type, the area or hike you look at
             </li>
+            <li>
+              <strong>Sent if you send feedback:</strong> what you write in the form, Walter’s version and the activity, to{' '}
+              <a href="https://tally.so/help/privacy-policy" target="_blank" rel="noreferrer">Tally</a>, whose form it is
+            </li>
             {WEBSITE_ID && (
               <li>
                 <strong>Counted, without cookies:</strong> that you opened Walter and which features you used (activities, layers, Plan, Preview…), never
