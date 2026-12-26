@@ -7,7 +7,7 @@ Every kind of element in Walter's interface. To see them live, the app's own com
 
 The page is linked from nowhere in the app, but it isn't protected: whoever has the address can open it.
 
-Its code is in `app/src/ui/gallery/`: a new element goes in `Gallery.tsx` (`Standing.tsx` for one that stands against the window, such as a panel) and in the list below.
+Its code is in `app/src/dev/ui/`: a new element goes in `Gallery.tsx` (`Standing.tsx` for one that stands against the window, such as a panel) and in the list below.
 How each element behaves is in the user-experience rules (`.claude/skills/user-experience/`). The paths are under `app/src/ui/`.
 
 ## Around the map
@@ -134,3 +134,5 @@ The names in `index.css`, for the light and the dark look.
 ## Not on the page
 
 They need a map or live data; see them in the app: the map itself and its tooltips, a trail, a cross-country centre, one of My Hikes, the Panorama, and a webcam, viewpoint or photo full screen.
+
+What the map itself draws, its symbols, lines and areas, has a page of its own, `#cartography`: [cartography.md](cartography.md).

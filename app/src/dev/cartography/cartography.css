@@ -1,0 +1,19 @@
+/* The gallery of the map's symbols, lines and washes (#cartography, Cartography.tsx), in #ui's page (gallery.css) */
+.carto-sheet { position: fixed; left: -10000px; top: 0; pointer-events: none; }
+.carto-bases ~ .ui-group > h2 { scroll-margin-top: 64px; } /* clear of the base maps' bar */
+.carto-bases { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 0; background: var(--bg); }
+.carto-bases button[aria-pressed='true'] { color: #fff; background: var(--main); border-color: var(--main); }
+.carto-zooms { display: flex; flex-wrap: wrap; gap: 6px; }
+.carto-zooms figure { margin: 0; }
+.carto-zooms figcaption { margin-top: 2px; font-size: var(--fs-xs); color: var(--fg-2); }
+.carto-cell { display: grid; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; font-size: var(--fs-sm); color: var(--fg-2); }
+.carto-cell canvas { display: block; }
+/* What stands on the map outside it: on the light map's ground, whatever the page's look */
+.carto-ground { display: grid; place-items: center; min-width: 76px; height: 64px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: #fcfcfc; }
+.carto-ground.tall { height: 130px; }
+.carto-tile { position: relative; width: 256px; height: 256px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fcfcfc; }
+.carto-tile.wash { height: 128px; }
+.carto-tile > * { position: absolute; inset: 0; display: block; width: 256px; height: 256px; }
+.carto-tile.wash > canvas { height: 128px; }
+.carto-order { columns: 240px; margin: 18px 0 0; padding-left: 28px; font-size: var(--fs-md); }
+.carto-order li { break-inside: avoid; }

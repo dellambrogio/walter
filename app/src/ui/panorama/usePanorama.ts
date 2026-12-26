@@ -20,8 +20,11 @@ export type Panorama = {
   face: (bearing: number, across: number) => void
 }
 
+/** The person standing where the panorama is from */
+export const PERSON = '<span class="lookat-marker from"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.6" fill="#fff"/><path d="M12 10v6m0 0-3 5m3-5 3 5M8 12.5l4-2 4 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+
 // A wedge pointing up (north, before the marker turns) from the middle of a 120 px square, `across` degrees wide
-const wedge = (across: number) => {
+export const wedge = (across: number) => {
   const r = 56
   const a = ((Math.min(170, across) / 2) * Math.PI) / 180
   const x = r * Math.sin(a)
@@ -104,7 +107,7 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
     el.className = 'panorama-marker'
     el.innerHTML =
       '<svg class="panorama-wedge" viewBox="0 0 120 120" aria-hidden="true"><path/></svg>' +
-      '<span class="lookat-marker from"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.6" fill="#fff"/><path d="M12 10v6m0 0-3 5m3-5 3 5M8 12.5l4-2 4 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+      PERSON
     const m = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(map)
     marker.current = { m, path: el.querySelector('path')! }
     // The person can be dragged elsewhere (our own drag, from pointer events: the same for a

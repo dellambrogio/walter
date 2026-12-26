@@ -4,8 +4,8 @@ import type { Closure } from '../../data_providers/geoadmin/types'
 import type { PlacePick } from '../../data_providers/openstreetmap/types'
 import type { Webcam, WebcamMapCollection } from '../../layers/webcams'
 import type { MyHikeProperties } from '../../storage/myHikes'
-import type { Part, Timeline } from '../modes/preview/timeline'
-import type { Player, PlayerState } from '../modes/preview/usePreview'
+import type { Part, Timeline } from '../../ui/modes/preview/timeline'
+import type { Player, PlayerState } from '../../ui/modes/preview/usePreview'
 
 export const PLACE: PlacePick = {
   kind: 'mountainhuts',

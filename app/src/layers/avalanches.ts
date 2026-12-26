@@ -34,7 +34,8 @@ export function addAvalanches(ctx: LayerContext) {
   contexts.set(ctx.map, ctx)
 }
 
-function ensureAvalanches(map: maplibregl.Map) {
+/** Adds the regions' and the accidents' layers, without their data */
+export function ensureAvalanches(map: maplibregl.Map) {
   if (map.getSource(SOURCE)) return
   const ctx = contexts.get(map)
   if (!ctx) return

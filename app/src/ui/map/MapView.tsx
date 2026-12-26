@@ -578,7 +578,7 @@ export function MapView(props: Props) {
       const el = document.createElement('div')
       // The start (green, a ▶) and the end (a chequered flag) stand out from the points between
       el.className = `waypoint${i === 0 ? ' start' : i === last ? ' end' : ''}`
-      if (i === 0) el.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
+      if (i === 0) el.innerHTML = START_SVG
       el.title = `${i === 0 ? 'Start · ' : i === last ? 'End · ' : ''}${touch ? 'drag to move, tap for options' : 'drag to move, Alt+click to remove, right-click for options'}`
       const marker = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map)
       const move = (to: LonLat | null) => planRef.current.onDragWaypoints(to && waypoints.map((p, j) => (j === i ? to : p)), i)
@@ -996,8 +996,10 @@ const FIRST_VIEW_MS = 6000 // a slow connection: the map shows by then, whole or
 const PHOTO_SMALL_BELOW_ZOOM = 13 // the photo icons' smaller size below this zoom
 const PHOTO_HIDDEN_BELOW_ZOOM = 11 // no photo icons below this zoom
 
+/** The ▶ on a drawn hike's start */
+export const START_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.6v6.8L9.4 6z" fill="#fff"/></svg>'
 /** A photo's icon on the map: a small camera */
-const CAMERA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5h6.8l1.4 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2h2.2z" fill="#fff"/><circle cx="12" cy="13" r="3.9" fill="#0b0b0b"/><circle cx="12" cy="13" r="2.2" fill="#fff" opacity=".35"/><circle cx="17.6" cy="9.6" r=".9" fill="#0b0b0b"/></svg>'
+export const CAMERA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5h6.8l1.4 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2h2.2z" fill="#fff"/><circle cx="12" cy="13" r="3.9" fill="#0b0b0b"/><circle cx="12" cy="13" r="2.2" fill="#fff" opacity=".35"/><circle cx="17.6" cy="9.6" r=".9" fill="#0b0b0b"/></svg>'
 
 function endpointMarker(label: string, title: string): maplibregl.Marker {
   const el = document.createElement('div')
