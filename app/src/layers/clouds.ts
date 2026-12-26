@@ -705,15 +705,23 @@ export function addClouds(ctx: LayerContext) {
       gl.bindVertexArray(null)
     },
   }
-  addLayer(map, layer)
-  map.setLayoutProperty(CLOUDS_LAYER, 'visibility', 'none')
+  cloudLayers.set(map, layer)
 }
+
+const cloudLayers = new WeakMap<maplibregl.Map, maplibregl.CustomLayerInterface>()
 
 /** The hour's weather (null: none), shown or not, in the base map's tone */
 export function setClouds(map: maplibregl.Map, grid: CloudsGrid | null, visible: boolean, tone: FogTone) {
   const state = states.get(map)
-  if (!state || !map.getLayer(CLOUDS_LAYER)) return
+  if (!state) return
   state.grid = grid
   state.tone = tone
-  map.setLayoutProperty(CLOUDS_LAYER, 'visibility', visible && grid ? 'visible' : 'none')
+  const show = visible && !!grid
+  if (!map.getLayer(CLOUDS_LAYER)) {
+    if (!show) return
+    const layer = cloudLayers.get(map)
+    if (!layer) return
+    addLayer(map, layer)
+  }
+  map.setLayoutProperty(CLOUDS_LAYER, 'visibility', show ? 'visible' : 'none')
 }

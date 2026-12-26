@@ -20,9 +20,16 @@ const LABEL = 'avalanches-label'
 export const DANGER_COLORS = ['rgba(0,0,0,0)', '#ccff66', '#ffff00', '#ff9900', '#ff0000', '#a00000'] as const
 
 let loaded = false
+const contexts = new WeakMap<maplibregl.Map, LayerContext>()
 
 export function addAvalanches(ctx: LayerContext) {
-  const { map } = ctx
+  contexts.set(ctx.map, ctx)
+}
+
+function ensureAvalanches(map: maplibregl.Map) {
+  if (map.getSource(SOURCE)) return
+  const ctx = contexts.get(map)
+  if (!ctx) return
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
   const level = ['get', 'level'] as maplibregl.ExpressionSpecification
   addLayer(map, {
@@ -57,8 +64,10 @@ export function addAvalanches(ctx: LayerContext) {
   })
 }
 
-/** Shows or hides the regions; the bulletin is fetched the first time they're shown */
+/** Shows or hides the regions; the bulletin is fetched and layers added the first time they're shown */
 export function showAvalanches(map: maplibregl.Map, visible: boolean) {
+  if (!visible && !map.getSource(SOURCE)) return
+  if (visible) ensureAvalanches(map)
   show(map, FILL, visible)
   show(map, LINE, visible)
   show(map, LABEL, visible)

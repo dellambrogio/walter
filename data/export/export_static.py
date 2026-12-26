@@ -301,11 +301,21 @@ def route_details(cur: psycopg.Cursor) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _round_lift_coords(geometry: dict[str, Any]) -> dict[str, Any]:
+    coords = geometry.get("coordinates", [])
+    if geometry.get("type") == "LineString":
+        geometry["coordinates"] = [
+            [round(c[0], 5), round(c[1], 5), round(c[2])] if len(c) >= 3 else [round(c[0], 5), round(c[1], 5)]
+            for c in coords
+        ]
+    return geometry
+
+
 def lifts(cur: psycopg.Cursor) -> dict[str, Any]:
     features = [
         {
             "type": "Feature",
-            "geometry": json.loads(r["geometry"]),
+            "geometry": _round_lift_coords(json.loads(r["geometry"])),
             "properties": {
                 "id": r["id"],
                 "kind": r["kind"],
@@ -318,7 +328,7 @@ def lifts(cur: psycopg.Cursor) -> dict[str, Any]:
         for r in rows(
             cur,
             """
-            SELECT id, kind, name, ST_AsGeoJSON(ST_Transform(geom, 4326), 6) AS geometry,
+            SELECT id, kind, name, ST_AsGeoJSON(ST_Transform(geom, 4326), 5) AS geometry,
                    least(ST_Z(ST_StartPoint(geom)), ST_Z(ST_EndPoint(geom))) AS bottom,
                    greatest(ST_Z(ST_StartPoint(geom)), ST_Z(ST_EndPoint(geom))) AS top,
                    ST_Length(geom) AS length
