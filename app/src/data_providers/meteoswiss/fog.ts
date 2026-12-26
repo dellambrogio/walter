@@ -126,8 +126,8 @@ const REACH_GAIN = 3.5 // a straight edge of the forecast is still full fog, a c
 const kernel = Array.from({ length: 2 * REACH + 1 }, (_, i) => Math.exp(-((i - REACH) ** 2) / (2 * REACH_SIGMA ** 2)))
 const kernelSum = kernel.reduce((a, b) => a + b, 0)
 
-/** Per cell: the share of fog around it and that fog's top (m), both weighted by nearness */
-type Reach = { share: Float32Array; top: Float32Array }
+/** Per cell: the share of fog around it, that fog's top (m) and the share of overcast, all weighted by nearness */
+type Reach = { share: Float32Array; top: Float32Array; grey: Float32Array }
 const reaches = new WeakMap<FogGrid, Reach>()
 
 function reachOf(grid: FogGrid): Reach {
@@ -150,7 +150,8 @@ function reachOf(grid: FogGrid): Reach {
   const share = around(Float32Array.from(values, (v) => (foggy(v) ? 1 : 0)))
   const top = around(Float32Array.from(values, (v) => (foggy(v) ? v * step_m : 0)))
   for (let k = 0; k < top.length; k++) top[k] = share[k] > 1e-6 ? top[k] / share[k] : 0
-  const reach = { share, top }
+  const grey = around(Float32Array.from(values, (v) => (v === FOG_OVERCAST ? 1 : 0)))
+  const reach = { share, top, grey }
   reaches.set(grid, reach)
   return reach
 }
@@ -166,20 +167,21 @@ export function fogNear(grid: FogGrid, lon: number, lat: number): FogAt {
   const at = fogAt(grid, lon, lat)
   const edge = gridEdge(box, lon, lat)
   if (edge === 0) return at
-  const { share, top } = reachOf(grid)
+  const { share, top, grey } = reachOf(grid)
   const x = ((lon - box.west) / (box.east - box.west)) * box.width - 0.5
   const y = ((box.north - lat) / (box.north - box.south)) * box.height - 0.5
   const x0 = Math.floor(x), y0 = Math.floor(y)
   const fx = x - x0, fy = y - y0
-  let fog = 0, metres = 0
+  let fog = 0, metres = 0, clouds = 0
   for (const [cx, cy, w] of [[x0, y0, (1 - fx) * (1 - fy)], [x0 + 1, y0, fx * (1 - fy)], [x0, y0 + 1, (1 - fx) * fy], [x0 + 1, y0 + 1, fx * fy]]) {
     if (cx < 0 || cy < 0 || cx >= box.width || cy >= box.height) continue
     const k = cy * box.width + cx
     fog += w * share[k]
     metres += w * share[k] * top[k]
+    clouds += w * grey[k]
   }
   if (fog < 1e-6) return { ...at, fog: 0, top_m: 0 }
-  return { fog: Math.min(1, fog * REACH_GAIN) * (edge - at.overcast), overcast: at.overcast, top_m: metres / fog }
+  return { fog: Math.min(1, fog * REACH_GAIN) * (edge - at.overcast), overcast: at.overcast, top_m: metres / fog, mix: fog / (fog + clouds) }
 }
 
 /** The cloud deck's top at a point (m; its grid cell's), 0 where there's none */

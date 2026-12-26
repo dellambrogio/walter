@@ -111,7 +111,7 @@ def halve(field: Field, how: str = "mean") -> Field:
 
 
 def grid() -> fog.Grid:
-    return {**fog.grid(), "south": round(SOUTH, 6), "width": WIDTH, "height": HEIGHT}
+    return {**snow.grid(), "south": round(SOUTH, 6), "width": WIDTH, "height": HEIGHT}
 
 
 def encode(u: Field, v: Field, gust: Field) -> NDArray[np.uint8]:

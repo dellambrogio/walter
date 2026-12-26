@@ -4,7 +4,7 @@
 // itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).
 
 import * as maplibregl from 'maplibre-gl'
-import { edgeCells, fetchDeckGrid, fetchFogGrid, fogNear, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
+import { fetchDeckGrid, fetchFogGrid, fogNear, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
 import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
@@ -54,32 +54,70 @@ export function cloudNoise(lon: number, lat: number): number {
 /**
  * One pixel's colour (premultiplied-free RGBA, 0-255) for a ground height, what the place has and the clouds'
  * texture there (cloudNoise): fog where the ground is under the top (fading over EDGE_M, and at the fog area's
- * edges), else overcast as cloud cover, mottled, its edge ragged rather than a straight line.
+ * edges), else overcast as cloud cover, mottled, its edge ragged rather than a straight line. Where the two meet
+ * they blend into each other (`mix`), with no gap between them.
  */
 export function fogPixel(height: number, at: FogAt, tiles: FogTiles, noise: number, tone: FogTone): [number, number, number, number] {
-  const under = Math.min(1, Math.max(0, (at.top_m - height) / EDGE_M))
-  const fog = tiles === 'all' ? under * Math.min(1, Math.max(0, (at.fog - 0.25) * 2)) : 0
-  if (fog > 0.01) return [...tone.fog, Math.round(255 * tone.fogAlpha * fog)]
-  const cover = smoothstep(0.25, 0.75, at.overcast + 0.6 * (noise - 0.5)) // the noise frays its edges
-  if (cover < 0.01) return [0, 0, 0, 0]
+  const under = tiles === 'all' ? Math.min(1, Math.max(0, (at.top_m - height) / EDGE_M)) : 0
+  const share = at.fog * under
   const shade = smoothstep(0.3, 0.75, noise) // brighter tops, greyer hollows
-  const mix = (k: number) => Math.round(tone.overcastShade[k] + (tone.overcastLight[k] - tone.overcastShade[k]) * shade)
-  return [mix(0), mix(1), mix(2), Math.round(255 * tone.overcastAlpha * cover * (0.8 + 0.2 * shade))]
+  const cloud = [0, 1, 2].map((k) => tone.overcastShade[k] + (tone.overcastLight[k] - tone.overcastShade[k]) * shade)
+  const cloudAlpha = tone.overcastAlpha * (0.8 + 0.2 * shade)
+  // How much is covered: by the fog alone, and by the overcast with the fog beside it (the noise frays its edges)
+  const fog = under * Math.min(1, Math.max(0, (at.fog - 0.25) * 2))
+  const cover = at.overcast > 0 ? smoothstep(0.25, 0.75, at.overcast + share + 0.6 * (noise - 0.5) * (1 - share)) : 0
+  const shown = Math.max(fog, cover)
+  if (shown < 0.01) return [0, 0, 0, 0]
+  // How much of that is fog, by the blurred mix around, the line between them moved by the noise
+  const mix = at.mix ?? (share > 0 ? share / (share + at.overcast) : 0)
+  const foggy = at.overcast === 0 && mix > 0.99 ? 1 : under * smoothstep(0.2, 0.8, mix + 0.3 * (noise - 0.5))
+  const blend = (a: number, b: number) => a + (b - a) * foggy
+  return [Math.round(blend(cloud[0], tone.fog[0])), Math.round(blend(cloud[1], tone.fog[1])), Math.round(blend(cloud[2], tone.fog[2])), Math.round(255 * blend(cloudAlpha, tone.fogAlpha) * shown)]
+}
+
+// Switzerland's outline, roughly: its outermost corners (lon, lat), clockwise from Geneva, nothing hollow between them
+const OUTLINE = [
+  [5.94, 46.12], [6.05, 46.6], [6.85, 47.4], [7.0, 47.52], [8.56, 47.82], [9.2, 47.68], [9.65, 47.5], [10.4, 47.02], [10.5, 46.96],
+  [10.51, 46.6], [10.19, 46.22], [9.04, 45.81], [7.1, 45.84],
+]
+const KM: [number, number] = [76, 111] // ~km a degree of longitude and latitude in Switzerland
+const outline = OUTLINE.map(([lon, lat]) => [lon * KM[0], lat * KM[1]])
+
+/** How far a point is outside Switzerland's rough outline, ~km (0 inside) */
+export function kmOutside(lon: number, lat: number): number {
+  const x = lon * KM[0], y = lat * KM[1]
+  let inside = true, nearest = Infinity
+  for (let i = 0; i < outline.length; i++) {
+    const [ax, ay] = outline[i], [bx, by] = outline[(i + 1) % outline.length]
+    const dx = bx - ax, dy = by - ay
+    if (dx * (y - ay) - dy * (x - ax) > 0) inside = false // left of a clockwise side
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    nearest = Math.min(nearest, Math.hypot(x - ax - t * dx, y - ay - t * dy))
+  }
+  return inside ? 0 : nearest
 }
 
 /**
- * What a point has, for the tiles: fogNear, its overcast faded out at the grid's edges along a wavy line (CLOUD_EDGE)
- * instead of fogNear's straight one, so an overcast day has no rectangle around Switzerland
+ * How much of the fog and the overcast is drawn at a point, 0-1: all of it over Switzerland, fading out around the
+ * country's own shape along a wavy line, so a foggy or overcast day has no rectangle around it. None from RIM_KM
+ * out, which is still inside the forecast's area (fog.py's grid).
  */
+export function rim(lon: number, lat: number): number {
+  const out = kmOutside(lon, lat)
+  if (out === 0) return 1
+  if (out >= RIM_KM) return 0
+  const wave = cloudNoise(lon * 0.7 + 3, lat * 0.7 + 7) // bends of ~15-35 km
+  return smoothstep(0, 1, (RIM_KM - RIM_WAVE_KM * wave - out) / (RIM_KM - RIM_WAVE_KM))
+}
+const RIM_KM = 44
+const RIM_WAVE_KM = 16 // of them, how far the line where the fog ends moves in and out
+
+/** What a point has, for the tiles: fogNear without its own short, straight fade at the grid's edges (rim is the fade) */
 export function tileAt(grid: FogGrid, lon: number, lat: number): FogAt {
   const at = fogNear(grid, lon, lat)
   const straight = gridEdge(grid.box, lon, lat)
-  if (at.overcast === 0 || straight === 0) return at
-  const wave = cloudNoise(lon * 0.7 + 3, lat * 0.7 + 7) // bends of ~15-35 km
-  const wavy = smoothstep(0, 1, (edgeCells(grid.box, lon, lat) - 2 + 2 * CLOUD_EDGE * (wave - 0.5)) / CLOUD_EDGE)
-  return { ...at, overcast: (at.overcast / straight) * wavy }
+  return straight === 0 || straight === 1 ? at : { ...at, fog: at.fog / straight, overcast: at.overcast / straight }
 }
-const CLOUD_EDGE = 10 // cells (~1 km) over which the overcast fades out at the grid's edges, the line moved by up to as much
 
 /** A tile's pixels from its ground heights (row by row, SIZE × SIZE) and the fog grid */
 export function fogTile(heights: Float32Array, z: number, x: number, y: number, grid: FogGrid, tiles: FogTiles, tone: FogTone): Uint8ClampedArray<ArrayBuffer> {
@@ -90,7 +128,10 @@ export function fogTile(heights: Float32Array, z: number, x: number, y: number, 
     const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + (r + 0.5) / SIZE)) / n))) * 180) / Math.PI
     for (let c = 0; c < SIZE; c++) {
       const i = r * SIZE + c
-      out.set(fogPixel(heights[i], tileAt(grid, lons[c], lat), tiles, cloudNoise(lons[c], lat), tone), i * 4)
+      const shown = rim(lons[c], lat)
+      if (shown === 0) continue
+      const [red, green, blue, alpha] = fogPixel(heights[i], tileAt(grid, lons[c], lat), tiles, cloudNoise(lons[c], lat), tone)
+      out.set([red, green, blue, Math.round(alpha * shown)], i * 4)
     }
   }
   return out

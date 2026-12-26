@@ -199,6 +199,8 @@ How to work:
   click, and a screenshot only for what can't be read otherwise (colours, overlaps, what the map draws).
 - A screenshot where the whole map is blank white is this headless browser's fault, now and then, not the app's: wait a
   few seconds and take it again, up to five times. Blank each time, say the look couldn't be checked: no FAIL for that.
+- It also sometimes shows an old, half-loaded picture of the map: whole square tiles of a layer missing, the place names half faded.
+  Zoom a little (e.g. 11 to 11.3) and take it again: it's a bug of the app only if the squares are missing there too.
 - Your answer: a line for each point of Expected that differed or couldn't be checked, one line for all the rest.
 
 End your answer with one line, exactly one of:

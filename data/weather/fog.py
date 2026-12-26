@@ -83,8 +83,9 @@ SMOOTH = 3  # the top is the median of the fog cells within ±SMOOTH grid cells
 
 STEP_M = 20  # the PNG value × STEP_M = fog top (m): up to 254 × 20 m = 5,080 m
 OVERCAST = 255  # the PNG value for overcast
-# Switzerland and a margin, ~1 km cells: west and south edges, cell size, columns, rows (row 0: north)
-WEST, SOUTH, DLON, DLAT, WIDTH, HEIGHT = 5.8, 45.7, 0.0125, 0.009, 392, 245
+# ~1 km cells: west and south edges, cell size, columns, rows (row 0: north). Switzerland and ~50 km around it
+# (as SWISS_BOUNDS in the app), so the map can fade the fog out softly past the border (rim in layers/fog.ts)
+WEST, SOUTH, DLON, DLAT, WIDTH, HEIGHT = 5.1375, 45.394, 0.0125, 0.009, 508, 315
 NORTH, EAST = SOUTH + DLAT * HEIGHT, WEST + DLON * WIDTH
 # The Plateau, roughly (lon, lat box): the note's "fog top ~850 m" is the median there
 PLATEAU = (6.3, 46.6, 9.6, 47.7)
@@ -194,13 +195,15 @@ def deck(
     return np.where(grey, smooth(regrid_mean(cell_deck, where, inside)), np.nan)
 
 
-def neighbours(flat: Field) -> Field:
-    """The sum over each cell's 3×3 neighbourhood (on the grid, as a flat array)."""
-    a = np.pad(flat.reshape(HEIGHT, WIDTH), 1)
-    total = np.zeros((HEIGHT, WIDTH))
+def neighbours(flat: Field, shape: tuple[int, int] | None = None) -> Field:
+    """The sum over each cell's 3×3 neighbourhood (on a grid of shape rows × columns, the fog's unless given,
+    as a flat array)."""
+    height, width = shape or (HEIGHT, WIDTH)
+    a = np.pad(flat.reshape(height, width), 1)
+    total = np.zeros((height, width))
     for r in range(3):
         for c in range(3):
-            total += a[r : r + HEIGHT, c : c + WIDTH]
+            total += a[r : r + height, c : c + width]
     return total.reshape(-1)
 
 

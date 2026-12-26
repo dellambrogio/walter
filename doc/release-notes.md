@@ -11,7 +11,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Send feedback:** something doesn't work, an idea, wrong or missing data? Tell us from **☰ Walter → Send feedback**, without an account.
 - **Walter on WhatsApp:** follow the channel for news, linked in the **☰ Walter** menu and in About.
 - **Public transport stops in 3D:** close up, stations and bus stops no longer go missing from the 3D map; all of them show, as on the flat map.
-- **Fog that follows the slopes:** on the flat map, the fog's edge no longer has straight cuts across valleys and foothills; it ends where the ground rises out of it.
+- **Fog that follows the slopes:** on the flat map, the fog's edge no longer has straight cuts across valleys and foothills; it ends where the ground rises out of it. Around Switzerland the fog and clouds fade out softly past the border, instead of ending in a rectangle.
 
 ## 0.9.0 (26 Dec 2026)
 

@@ -18,17 +18,17 @@ under fog); on a day without one, FG-02 and FG-04 have little to show.
 under **Not in this activity**, and can add it to a folder.
 
 ### FG-02 The fog in 2D
-1. Turn **Fog** on, the day set to today; Light base map, the whole of Switzerland in view.
+1. Turn **Fog** on, the day set to today (in the evening, when today's hours are over, to the next day marked with fog); Light base map, the whole of Switzerland in view.
 2. Zoom in to the Napf or the Jura foot at zoom 11-12.
 
-**Expected:** the map legend (the **Legend** handle on the right edge, tapped): "<today> 10:00" and a **Fog** section, its swatches in the map's colours:
+**Expected:** the map legend (the **Legend** handle on the right edge, tapped): "<the day> 10:00" and a **Fog** section, its swatches in the map's colours:
 "under fog, top ~… m" (dark grey), with "overcast in places" (light grey) on such a day. The
 Plateau and the valleys up to about that height are dark grey, the hills and the Alps above it are not; overcast
 areas are a mottled light grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
 seams), mountains included, its edge frayed rather than a straight line (no rectangle around Switzerland on an
 overcast day). Zoomed in, the fog's edge follows the slopes' contours (not 1 km
-squares, no straight cuts: regression, look north of Biel and at Corgémont), up a side valley too; on flat ground it thins out softly; the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
-at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
+squares, no straight cuts: regression, look north of Biel and at Corgémont), up a side valley too; on flat ground it thins out softly; the trails and hikes stay on top of it, sharp. The fog and the overcast fade out softly
+over ~30-40 km past the border, around the country's shape (regression: no rectangle, no straight cut across France or Germany), and are whole up to the border (Geneva, Schaffhausen, Chiasso). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
 ### FG-03 The day and the legend
 1. With Fog on, pick tomorrow in the hiking day (calendar), then a day three days ahead, then one seven days ahead.

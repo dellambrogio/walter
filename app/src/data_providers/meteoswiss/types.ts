@@ -163,7 +163,8 @@ export type FogIndex = { run: string; runs?: ModelRuns; source: string; step_m: 
 export type FogGrid = { box: FogGridBox; step_m: number; values: Uint8Array }
 
 /** What a place has: fog up to a height (m), overcast, or neither */
-export type FogAt = { fog: number; top_m: number; overcast: number }
+/** What a point has (fogAt); `mix`, from fogNear: the fog's part (0-1) of the fog and overcast around it, blurred */
+export type FogAt = { fog: number; top_m: number; overcast: number; mix?: number }
 
 // The wind and the peak gusts, from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last hour): converted at build time (data/weather/wind.py) into
 // the static bundle, read by wind.ts. As the snow's, its rows are equally spaced in Web Mercator y.

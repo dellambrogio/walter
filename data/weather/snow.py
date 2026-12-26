@@ -34,8 +34,8 @@ import fog  # noqa: E402
 VARIABLE = "H_SNOW"
 HOUR = 10  # Swiss time: the hour that stands for a day, as the fog's
 STEP_CM = 2  # the PNG value × STEP_CM = snow depth (cm): up to 255 × 2 cm = 5.1 m
-# Switzerland and a margin, as the fog's grid: ~1 km cells, row 0 north
-WEST, EAST, SOUTH, NORTH, WIDTH, HEIGHT = fog.WEST, fog.EAST, fog.SOUTH, fog.NORTH, fog.WIDTH, fog.HEIGHT
+# Switzerland and a margin of ~10 km (smaller than the fog's grid): ~1 km cells, row 0 north
+WEST, EAST, SOUTH, NORTH, WIDTH, HEIGHT = 5.8, 10.7, 45.7, 47.905, 392, 245
 
 Field = NDArray[np.float64]
 
@@ -65,6 +65,10 @@ def mercator(lat: Field | float) -> Field:
 Y_NORTH, Y_SOUTH = float(mercator(NORTH)), float(mercator(SOUTH))
 
 
+def grid() -> fog.Grid:
+    return {"west": WEST, "south": SOUTH, "east": EAST, "north": NORTH, "width": WIDTH, "height": HEIGHT}
+
+
 def cells(lon: Field, lat: Field) -> tuple[NDArray[np.intp], NDArray[np.bool_]]:
     """Each model cell's grid cell (flat index, row 0 north, rows even in Mercator y), and whether it's in."""
     col = np.floor((lon - WEST) / (EAST - WEST) * WIDTH).astype(np.intp)
@@ -83,7 +87,7 @@ def regrid(depth: Field, where: NDArray[np.intp], inside: NDArray[np.bool_]) -> 
         empty = count == 0
         if not empty.any():
             break
-        count, total = (np.where(empty, fog.neighbours(a), a) for a in (count, total))
+        count, total = (np.where(empty, fog.neighbours(a, (HEIGHT, WIDTH)), a) for a in (count, total))
     with np.errstate(invalid="ignore", divide="ignore"):
         mean = np.where(count > 0, total / count, 0.0)
     return mean.reshape(HEIGHT, WIDTH)
@@ -142,7 +146,7 @@ def convert(out: Path) -> Index:
         "runs": fog.run_names(found),
         "source": f"{fog.SOURCE}, {VARIABLE}",
         "step_cm": STEP_CM,
-        "grid": fog.grid(),
+        "grid": grid(),
         "rows": "mercator",
         "days": [],
     }
