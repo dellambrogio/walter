@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.9.0 (26 Dec 2026)
 
 - **Faster first visit:** the welcome screen now shows straight away instead of loading separately.
 - **Lighter close-up 3D:** zoomed in over the mountains, the 3D terrain uses less memory and downloads fewer elevation tiles.
