@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
-import { fetchLineConnections, fetchStageStops, type StageStops, type Stop } from '../../data_providers/sbb/api'
+import { fetchLineConnections, fetchStageStops, type Picks, type StageStops, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
 import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -12,6 +12,9 @@ import { brief, dayFor } from '../../data_providers/meteoswiss/weather'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
+import { StopRows, type StopEnd } from './StopRows'
+import { pickStop, stageEnds } from '../../storage/stopPicks'
+import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
 import { BarLink } from '../modes/BarLink'
@@ -132,9 +135,12 @@ function Details({
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
+  const picks = useStopPicks(stageEnds(stage.id, !!stage.swapped))
+  const { start: startPick, end: endPick } = picks
   const connections = useCallback<FetchConnections>(
-    (date, pauseMin, backAfter, signal) => fetchLineConnections(stage.start, stage.end, stage.time_h, date, pauseMin, backAfter, signal),
-    [stage.start, stage.end, stage.time_h],
+    (date, pauseMin, backAfter, signal) =>
+      fetchLineConnections(stage.start, stage.end, stage.time_h, date, pauseMin, backAfter, signal, { picks: { start: startPick, end: endPick } }),
+    [stage.start, stage.end, stage.time_h, startPick, endPick],
   )
   const info = useStageInfo(stage.id)
   return (
@@ -190,7 +196,7 @@ function Details({
         </dl>
       </Section>
 
-      <StopButtons key={`stops:${stageKey(stage)}`} stage={stage} onStops={onStops} onStop={onStop} />
+      <StopButtons key={`stops:${stageKey(stage)}`} stage={stage} picks={picks} onStops={onStops} onStop={onStop} />
 
       {info?.text && (
         <p className="stage-text">
@@ -221,6 +227,7 @@ function Details({
       {originName && (
         <TripPlanner
           planKey={stageKey(stage)}
+          stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}
           hike={stage}
           fetchConnections={connections}
           date={wxDay}
@@ -268,75 +275,31 @@ export function TrailStatus({ land, number }: { land: WinterLand; number: string
 
 /** The stops at the stage's two ends, as buttons: one shows the stop and its trail end on the map. Also handed up
  *  for the map's stop pins. Shown with or without a start station (the trip planner needs one). */
-function StopButtons({ stage, onStops, onStop }: { stage: StageDetail; onStops: Props['onStops']; onStop: Props['onStop'] }) {
+function StopButtons({ stage, picks, onStops, onStop }: { stage: StageDetail; picks: Picks; onStops: Props['onStops']; onStop: Props['onStop'] }) {
   const [stops, setStops] = useState<StageStops | null | 'failed'>(null)
+  const { start: startPick, end: endPick } = picks
   useEffect(() => {
     const controller = new AbortController()
-    fetchStageStops(stage.id, !!stage.swapped, controller.signal)
+    fetchStageStops(stage.id, !!stage.swapped, { start: startPick, end: endPick }, controller.signal)
       .then((found) => {
         setStops(found)
         onStops({ for: stage.id, stops: found })
       })
       .catch((e: Error) => e.name !== 'AbortError' && setStops('failed'))
-    return () => {
-      controller.abort()
-      onStops(null)
-    }
-  }, [stage.id, stage.swapped, onStops])
+    return () => controller.abort()
+  }, [stage.id, stage.swapped, startPick, endPick, onStops])
+  useEffect(() => () => onStops(null), [onStops]) // the pins leave the map with the panel, not between two picks
   if (stops === 'failed') return null
+  const keys = stageEnds(stage.id, !!stage.swapped)
   const loop = stage.from_name === stage.to_name && stops?.start?.id === stops?.end?.id
   const found = (stop?: Stop | null) => (stops ? (stop ?? null) : undefined)
   const ends: StopEnd[] = loop
-    ? [{ label: 'Start and end', stop: found(stops?.start), trail: stage.start }]
+    ? [{ label: 'Start and end', stop: found(stops?.start), trail: stage.start, picked: startPick ?? endPick, onPick: (id) => pickStop([keys.start, keys.end], id) }]
     : [
-        { label: 'Start', stop: found(stops?.start), trail: stage.start },
-        { label: 'End', stop: found(stops?.end), trail: stage.end },
+        { label: 'Start', stop: found(stops?.start), trail: stage.start, picked: startPick, onPick: (id) => pickStop([keys.start], id) },
+        { label: 'End', stop: found(stops?.end), trail: stage.end, picked: endPick, onPick: (id) => pickStop([keys.end], id) },
       ]
   return <StopRows ends={ends} what="stage" onStop={onStop} />
-}
-
-/** "26 min walk", "Mornera cable car, 16 min", "about 5 min walk" when it's only the straight line's */
-function walkText({ lift, walk_min, walk_estimated }: Stop): string {
-  const time = `${walk_estimated ? 'about ' : ''}${walk_min < 60 ? `${walk_min} min` : formatHours(walk_min / 60)}`
-  return lift ? `${lift.name}, ${time}` : `${time} walk`
-}
-
-type StopEnd = { label: string; stop: Stop | null | undefined; trail: LonLat; action?: ReactNode } // stop undefined: still looking; null: none near
-
-/** The stops at a hike's ends, a button each (a stage's, one of My Hikes') */
-export function StopRows({ ends, what, onStop }: { ends: StopEnd[]; what: string; onStop: (stop: LonLat, trailEnd: LonLat) => void }) {
-  return (
-    <div className="stop-buttons" role="group" aria-label="Public transport stops">
-      {ends.map(({ label, stop, trail, action }) =>
-        stop === undefined ? (
-          <span key={label} className="stop-button muted">
-            {label}: looking for the stop…
-          </span>
-        ) : stop?.lon != null && stop.lat != null ? (
-          <Fragment key={label}>
-            <button type="button" className="stop-button" onClick={() => onStop([stop.lon!, stop.lat!], trail)}
-              title={`Show ${stop.name} and the ${label.toLowerCase()} of the ${what} on the map`}>
-              <span className="stop-button-icon" aria-hidden="true">🚏</span>
-              <span>
-                <span className="stop-button-end">{label}</span> {stop.name}
-                {stop.walk_min > 0 && (
-                  <span className="muted">
-                    {' · '}
-                    {walkText(stop)}
-                  </span>
-                )}
-              </span>
-            </button>
-            {action}
-          </Fragment>
-        ) : (
-          <span key={label} className="stop-button muted">
-            {label}: no stop within 1.5 km
-          </span>
-        ),
-      )}
-    </div>
-  )
 }
 
 /** The star: a favourite (gold) or not (an outline); kept in this browser */

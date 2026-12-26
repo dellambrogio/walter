@@ -4,6 +4,7 @@ import { routeAlongTrails, routeTrails } from '../data_providers/swisstopo/api'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/types'
 import { addDone, loadDone } from './done'
 import { stageIds } from './stageMarks'
+import { addStopPicks, loadStopPicks, stopPicks } from './stopPicks'
 import { getAll, getOne, MY_HIKES_STORE, put, remove } from './store'
 
 export type MyHike = TrailRoute & { id: number; name: string; auto_name?: boolean; updated_at: string } // auto_name: named after its ends, not by hand
@@ -45,13 +46,13 @@ export async function copyToMyHikes(name: string, line: LonLat[]): Promise<MyHik
 }
 export const deleteMyHike = (id: number) => remove(MY_HIKES_STORE, id)
 
-/** All My Hikes, and the stages done, as a JSON file to keep or move to another browser */
+/** All My Hikes, the stages done and the stops picked, as a JSON file to keep or move to another browser */
 export async function exportMyHikes(): Promise<Blob> {
   const hikes = await getAll<MyHike>(MY_HIKES_STORE)
-  return new Blob([JSON.stringify({ walter: 'my-hikes', version: 1, hikes, done: loadDone() }, null, 1)], { type: 'application/json' })
+  return new Blob([JSON.stringify({ walter: 'my-hikes', version: 1, hikes, done: loadDone(), stops: loadStopPicks() }, null, 1)], { type: 'application/json' })
 }
-/** Adds the hikes of an exported file (as new hikes: ids are this browser's own) and its stages done (none in an older
- *  file) to those here; returns how many of each were new */
+/** Adds the hikes of an exported file (as new hikes: ids are this browser's own) and its stages done and stops picked (none in
+ *  an older file) to those here; returns how many of each were new */
 export async function importMyHikes(file: Blob): Promise<{ hikes: number; done: number }> {
   const data = JSON.parse(await file.text())
   if (data?.walter !== 'my-hikes' || !Array.isArray(data.hikes)) throw new Error('Not a Walter My Hikes file')
@@ -61,5 +62,6 @@ export async function importMyHikes(file: Blob): Promise<{ hikes: number; done: 
     await put(MY_HIKES_STORE, hike)
     count++
   }
+  addStopPicks(stopPicks(data.stops))
   return { hikes: count, done: addDone(stageIds(data.done)) }
 }

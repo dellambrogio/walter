@@ -5,7 +5,7 @@ How Walter speaks and how everyone can use it, gathered from the other files.
 ## Words
 
 - **For people out on their day**, not the data's: "Slopes over 30°", "Rest zone, binding", "Whole day, door to door",
-  "Above fog", "No stop within 1.5 km of the start". No layer ids, no model names in a label (the sources go in the
+  "Above fog", "No stop near the start". No layer ids, no model names in a label (the sources go in the
   legend and ☰ Walter → Data).
 - **Short, plain, British English**: "favourite", "colour", dates "Wed 23 December", numbers in Swiss style
   ("2’300 m", `toLocaleString('de-CH')`), times 24 h ("08:15").

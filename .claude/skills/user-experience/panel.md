@@ -46,6 +46,9 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   name as the first section's title, sections that fold, 360 px wide.
 - **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the
   stops, the profile, the weather, the day there. A new kind of hike gets them too.
+- **A stop is the visitor's to choose**: at each end the quickest to walk to, and its **▾** unfolds the others in place, each with its walk (no pop-up); the
+  one picked is kept for that hike (`storage/stopPicks.ts`), and the map, the connections, the plan and Preview follow.
+  With none near, the closest are offered, marked as far (`route/StopRows.tsx`).
 - **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail
   end, the connections' line.
 - **What depends on the day says which**: the hiking day's weather highlighted, a click on a forecast day makes it the

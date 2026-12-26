@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Choose your stop:** tap **▾** beside a hike's start or end stop for the others around it, each with its real walk. Connections, plan, map
+  and **Preview** follow, and Walter remembers your choice for that hike; **Export…** and **Import…** take it along.
+- **The best stop first:** Walter now starts from the stop that's quickest to walk to, no longer the nearest in a straight line. With none
+  within 1.5 km it offers the closest ones, marked as far.
 - **Real walking time from the stop:** the walk between a stop and a hike now follows the trails and streets and counts the climb, in the
   hike's details, its **Connections** and its **Plan**. It used to be measured in a straight line, so a stop far below the trail looked minutes away.
   Where Walter finds no path, it says "about".

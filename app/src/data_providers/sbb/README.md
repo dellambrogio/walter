@@ -1,6 +1,6 @@
 # Swiss public transport
 
-How to get to a hike and back: the stops nearest both trail ends, and live connections on a chosen date
+How to get to a hike and back: the stops at both trail ends (the quickest to walk to, or the one picked), and live connections on a chosen date
 from the visitor's start station (winter timetable, closed lifts and rail replacement buses included).
 
 **Source:** [transport.opendata.ch](https://transport.opendata.ch), asked live by the browser. It serves the
@@ -13,6 +13,10 @@ works: sbb.ch opens with an empty search. On a touch screen the link goes to the
 `https://app.sbbmobile.ch/timetable?from=…&to=…&time=<Unix seconds>&timemode=departure` (undocumented, read from
 the Android app: stops by name, as the app doesn't look ids up). The app claims app.sbbmobile.ch, so it opens there
 when Android lets it ("Open supported links"); otherwise the page offers to open the app or the stores.
+
+The service gives the ten or so stops around a trail end: the five quickest to walk to are offered (`Stop.choices`), the
+first picked unless the visitor picked another (`storage/stopPicks.ts`). A loop has the same stop at both ends. With none
+within 1.5 km, three farther ones (up to 10 km) are, marked as far.
 
 A trail end with no stop within 1.5 km but a lift station within 300 m (a lift outside the timetable, e.g.
 Monte Carasso–Mornera) is reached through the lift: the stop is the one at the lift's other station, and its
@@ -45,7 +49,7 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 
 - `api.ts`: `fetchLineConnections` (a stage, either way round, or a drawn hike), `fetchStageStops` (a stage's stops,
   whatever the start station), `findStations`, `nearestStop` (to name a drawn hike's end when the map has no name for it)
-- `transport.ts`: the queries (`findStations`, `nearestStop`, `stopFor`, `stopAt`, `dayConnections`) and the translation of the
+- `transport.ts`: the queries (`findStations`, `nearestStop`, `stopAt`, `stopsAt`, `dayConnections`) and the translation of the
   service's JSON into the types above
 - `walk.ts`: the walk between a stop and the trail, along the paths
 - `clock.ts`: times of day as minutes ("HH:MM" and back)

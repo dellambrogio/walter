@@ -10,7 +10,10 @@ import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { Section } from '../sections/Section'
 import { ShareIcon } from '../route/toolbarIcons'
-import { StationHint, StopRows } from '../route/RoutePanel'
+import { StationHint } from '../route/RoutePanel'
+import { StopRows } from '../route/StopRows'
+import { drawnEnds, pickStop } from '../../storage/stopPicks'
+import { useStopPicks } from '../shared/useStopPicks'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
@@ -341,10 +344,12 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
   const [endLon, endLat] = line[line.length - 1]
   const timeH = route.time_h
   const planKey = linePlanKey(route)
+  const keys = drawnEnds([startLon, startLat], [endLon, endLat])
+  const { start: startPick, end: endPick } = useStopPicks(keys)
   const connections = useCallback<FetchConnections>(
     (date, pauseMin, backAfter, signal) =>
-      fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal, true),
-    [startLon, startLat, endLon, endLat, timeH],
+      fetchLineConnections([startLon, startLat], [endLon, endLat], timeH, date, pauseMin, backAfter, signal, { drawn: true, picks: { start: startPick, end: endPick } }),
+    [startLon, startLat, endLon, endLat, timeH, startPick, endPick],
   )
   const changed = useCallback(
     (data: Connections | null) => {
@@ -360,14 +365,14 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
   useEffect(() => {
     if (originName) return
     const controller = new AbortController()
-    fetchDrawnStops([startLon, startLat], [endLon, endLat], controller.signal)
+    fetchDrawnStops([startLon, startLat], [endLon, endLat], { start: startPick, end: endPick }, controller.signal)
       .then((found) => {
         setFailed(false)
         setStops({ ...found, for: planKey })
       })
       .catch((e: Error) => e.name !== 'AbortError' && setFailed(true))
     return () => controller.abort()
-  }, [originName, startLon, startLat, endLon, endLat, planKey])
+  }, [originName, startLon, startLat, endLon, endLat, startPick, endPick, planKey])
   // A stop away from the hike's end can be made its start or end; not one a lift goes from, which isn't walked to, nor
   // the last line's while this one's are looked for
   const addStop = (end: 'start' | 'end', stop?: Stop | null) =>
@@ -382,8 +387,8 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
       {(originName || !failed) && (
         <StopRows
           ends={[
-            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], action: addStop('start', stops?.start_stop) },
-            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat], action: addStop('end', stops?.end_stop) },
+            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], picked: startPick, onPick: (id) => pickStop([keys.start], id), action: addStop('start', stops?.start_stop) },
+            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat], picked: endPick, onPick: (id) => pickStop([keys.end], id), action: addStop('end', stops?.end_stop) },
           ]}
           what="hike"
           onStop={onStop}
@@ -395,6 +400,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
       {originName && (
         <TripPlanner
           planKey={planKey}
+          stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}
           hike={{ from_name: stops?.start_stop?.name ?? 'start', to_name: stops?.end_stop?.name ?? 'end', km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h, name }}
           fetchConnections={connections}
           date={wxDay}

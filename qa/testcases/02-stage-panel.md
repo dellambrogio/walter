@@ -72,7 +72,7 @@ day); a new lunch break moves the finish and the way back.
 ### SP-10 No connection
 1. Open a stage far from any stop (or block transport.opendata.ch in devtools).
 
-**Expected:** "No stop within 1.5 km of the start/end" or "No connection that morning"; when the request
+**Expected:** "No stop near the start/end" (none within 10 km; a far one is offered, SP-32) or "No connection that morning"; when the request
 fails: "Could not load connections (…)".
 
 ### SP-11 Trip line on the map
@@ -126,7 +126,7 @@ The **SchweizMobil ↗** link (red logo), the last of the mini dock, on the righ
 each with "🚡 … the lift Monte Carasso-Mornera …, about 11 min with the wait (not in the timetable …)" and its
 website; the plan starts the hike after the ride. On the map the trip line goes on from the bus stop, dotted in dark teal to the
 valley station (only ~190 m: zoom in on Monte Carasso), then up to the trail black and white striped, as wide as the rest, with white cabin dots ringed in teal
-(the cable car; trains red/white striped, buses yellow/white striped; with Animate map on, moving cabins in place of the dots). Not "No stop within 1.5 km of the start".
+(the cable car; trains red/white striped, buses yellow/white striped; with Animate map on, moving cabins in place of the dots). Not "No stop near the start", nor a far stop.
 
 
 ### SP-17 SBB links fill in the search (regression)
@@ -297,9 +297,25 @@ opens its usual way round.
 
 ### SP-31 The walk from the stop follows the paths (regression)
 **Needs:** a start station in Settings for step 3.
-1. Open `#activity=hiking&stage=30.08` (Poschiavo → San Romerio) and read the walk on the **End** stop's button.
+1. Open `#activity=hiking&stage=30.08` (Poschiavo → San Romerio) and in the list under the **End** stop's ▾ read
+   the walk to Brusio, Selvaplana; pick it.
 2. Click **Swap start and end** and read it again, now on the **Start** button.
 3. Look at the plan.
 
-**Expected:** 1: about 2 h down to Brusio, Selvaplana (regression: 14 min, the straight line's). 2: longer, about 3 h, as it's
+**Expected:** 1: about 2 h down (regression: 14 min, the straight line's). 2: longer, about 3 h, as it's
 uphill. 3: the hike starts that long after the arrival.
+
+### SP-32 Choose the stop at each end
+**Needs:** a start station in Settings; a phone too, or device mode at 360 px.
+1. Open `#activity=hiking&stage=30.08`. Click the ▾ beside the **End** stop, pick another; look at the map, Connections and Plan.
+2. Reload the page. Click **Swap start and end**, then swap back.
+3. Open a loop (e.g. the Jaunpass Trail) and pick another stop.
+4. Open `#activity=hiking&stage=75.06` (it starts at Skihaus Hochwang, no stop near).
+5. In My Hikes draw a hike, pick another stop at its start, save it, close it and open it again.
+6. ☰ Walter → **Data** → **User data** → **Export…**; **Import…** the file in another browser and open the stage of step 1.
+
+**Expected:** 1: up to five stops, each with its walk along the paths, the quickest first and picked at first; the new one shows on
+the button, its pin on the map, the way back leaves from it and the plan has its walk. 2: still picked, and at the start once
+swapped. 3: one button, **Start and end**, and both ways use the stop picked. 4: a stop all the same, "far: … km away". 5: the pick
+is kept. 6: it came along. The list unfolds in the panel under
+its stop, pushing the rest down (regression: a pop-up, hidden), and folds once one is picked; on a phone too nothing is cut off.

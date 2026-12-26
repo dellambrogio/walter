@@ -20,7 +20,11 @@ const SBB_APP = 'https://app.sbbmobile.ch/timetable'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 const LATER = 2 // and those added each time later ones are asked for
-export const MAX_STOP_M = 1500 // a stop further than this from the trailhead isn't "at" the hike
+export const MAX_STOP_M = 1500 // a stop further than this from the trailhead is far: only offered with none nearer
+const MAX_FAR_M = 10_000 // and further than this it's no way to the hike at all
+const CHOICES = 5 // stops to choose from at an end, the quickest to walk to
+const FAR_CHOICES = 3
+const LOOP_M = 300 // a hike ending this close to its start is a loop: there and back by the same stop
 const AT_STOP_M = 100 // a drawn hike ending this close to its stop is at it: its points move onto the nearest path
 export const LIFT_STATION_M = 300 // a lift station this close to a trail end serves it
 // A ride's speed by kind (m/s), and the wait for it: lifts outside the timetable have no times of their own
@@ -88,11 +92,12 @@ export async function findStations(query: string, signal?: AbortSignal): Promise
     .map((s: Json) => ({ name: s.name, lat: s.coordinate.x, lon: s.coordinate.y }))
 }
 
-/** The nearest public transport stop (any mode, a lift station too); addresses have no id. */
-export async function nearestStop([lon, lat]: LonLat, signal?: AbortSignal): Promise<Stop | null> {
+/** The public transport stops around a point (any mode, a lift station too), nearest first; addresses have no id. */
+async function stopsAround([lon, lat]: LonLat, signal?: AbortSignal): Promise<Stop[]> {
   const body = await get('locations', { x: lat, y: lon, type: 'station' }, signal)
-  for (const s of body.stations ?? []) {
-    if (s.id && s.distance != null && s.distance <= MAX_STOP_M) {
+  return (body.stations ?? [])
+    .filter((s: Json) => s.id && s.distance != null && s.distance <= MAX_FAR_M)
+    .map((s: Json): Stop => {
       const distance = Math.round(s.distance)
       const coordinate = s.coordinate ?? {} // x = latitude, y = longitude, like the query
       return {
@@ -103,17 +108,40 @@ export async function nearestStop([lon, lat]: LonLat, signal?: AbortSignal): Pro
         lon: coordinate.y ?? null,
         lat: coordinate.x ?? null,
       }
-    }
-  }
-  return null
+    })
+    .sort((a: Stop, b: Stop) => a.distance_m - b.distance_m)
+}
+const isNear = (stop: Stop) => stop.distance_m <= MAX_STOP_M
+
+/** The nearest stop, if there's one within MAX_STOP_M */
+export const nearestStop = async (point: LonLat, signal?: AbortSignal): Promise<Stop | null> =>
+  (await stopsAround(point, signal)).find(isNear) ?? null
+
+type End = 'start' | 'end'
+/** How the stops at a hike's ends are looked for. `drawn`: one of My Hikes, which can start and end at its stops
+ *  (drawnStop); `picks`: the stops picked, by id */
+export type StopOptions = { lifts?: Lift[]; walk?: Walk; drawn?: boolean; picks?: { start?: string; end?: string } }
+
+/** These stops with the walk between them and `trail` along the paths, the way it's walked: from the stop at the start,
+ *  to it at the end; the quickest first. Without a path the walk stays the straight line's, marked as an estimate (not
+ *  at the stop: there's nothing to find), after those known */
+async function byWalk(end: End, stops: Stop[], trail: LonLat, { walk, drawn }: StopOptions, signal?: AbortSignal): Promise<Stop[]> {
+  const timed = await Promise.all(
+    stops.map(async (stop): Promise<Stop> => {
+      if (drawn && stop.distance_m <= AT_STOP_M) return drawnStop(stop)!
+      if (!walk) return stop
+      const at: LonLat | null = stop.lon != null && stop.lat != null ? [stop.lon, stop.lat] : null
+      const minutes = at && (await (end === 'start' ? walk(at, trail, signal) : walk(trail, at, signal)))
+      if (minutes != null) return { ...stop, walk_min: minutes }
+      return stop.distance_m <= AT_STOP_M ? stop : { ...stop, walk_estimated: true }
+    }),
+  )
+  return timed.sort((a, b) => Number(!!a.walk_estimated) - Number(!!b.walk_estimated) || a.walk_min - b.walk_min)
 }
 
-/** The stop at a trail end: the nearest one, or, with none near, the one at the other end of a lift whose station is
- *  at the trail end (the ride and the wait counted in its time) */
-export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal): Promise<Stop | null> {
-  const stop = await nearestStop(point, signal)
-  if (stop) return stop
-  const near = lifts
+/** The stop at the other end of a lift whose station is at the trail end (the ride and the wait counted in its time) */
+async function stopByLift(end: End, point: LonLat, options: StopOptions, signal?: AbortSignal): Promise<Stop | null> {
+  const near = (options.lifts ?? [])
     .map((lift) => {
       const [a, b] = [lift.line[0], lift.line[lift.line.length - 1]]
       const [da, db] = [metres(point, a), metres(point, b)]
@@ -123,7 +151,8 @@ export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal
     .filter((l) => l.d <= LIFT_STATION_M)
     .sort((x, y) => x.d - y.d)
   for (const { lift, far, up } of near) {
-    const below = await nearestStop(far, signal)
+    const stops = (await stopsAround(far, signal)).filter(isNear)
+    const [below] = await byWalk(end, stops, far, { walk: options.walk }, signal) // the walk is to the lift's station
     if (!below) continue
     const ride = Math.ceil(lift.length_m / (LIFT_SPEED[lift.kind] ?? 4) / 60) + LIFT_WAIT_MIN
     return {
@@ -135,16 +164,33 @@ export async function stopFor(point: LonLat, lifts: Lift[], signal?: AbortSignal
   return null
 }
 
-/** The stop at a hike's start or end, its walk along the paths, the way it's walked: from the stop at the start, to it at
- *  the end. Without a path it stays the straight line's, marked as an estimate (not at the stop: there's nothing to find) */
-export async function stopAt(end: 'start' | 'end', point: LonLat, lifts: Lift[], walk?: Walk, signal?: AbortSignal): Promise<Stop | null> {
-  const stop = await stopFor(point, lifts, signal)
-  if (!stop || !walk) return stop
-  const trail = stop.lift ? stop.lift.line[0] : point // with a lift, the walk is to its station
-  const at: LonLat | null = stop.lon != null && stop.lat != null ? [stop.lon, stop.lat] : null
-  const minutes = at && (await (end === 'start' ? walk(at, trail, signal) : walk(trail, at, signal)))
-  if (minutes == null) return stop.distance_m <= AT_STOP_M ? stop : { ...stop, walk_estimated: true }
-  return { ...stop, walk_min: minutes + (stop.lift?.ride_min ?? 0) }
+/** The stop at a hike's start or end, with those to choose from (`choices`, itself too): the one picked, else the
+ *  quickest to walk to. With none near, the one a lift brings there, then the far ones */
+export async function stopAt(end: End, point: LonLat, options: StopOptions = {}, signal?: AbortSignal): Promise<Stop | null> {
+  const around = await stopsAround(point, signal)
+  const near = around.filter(isNear)
+  let all: Stop[]
+  let offered = CHOICES
+  if (near.length) all = await byWalk(end, near, point, options, signal)
+  else {
+    const lift = await stopByLift(end, point, options, signal)
+    const far = (await byWalk(end, around, point, options, signal)).filter((s) => s.id !== lift?.id).map((s) => ({ ...s, far: true }))
+    all = lift ? [lift, ...far] : far
+    offered = FAR_CHOICES
+  }
+  const picked = all.find((s) => s.id === options.picks?.[end])
+  const choices = all.slice(0, offered)
+  if (picked && !choices.includes(picked)) choices.push(picked)
+  const stop = picked ?? choices[0]
+  return stop ? { ...stop, choices } : null
+}
+
+/** The stops at a hike's two ends; a loop's are the same one, unless another is picked at one end */
+export async function stopsAt(start: LonLat, end: LonLat, options: StopOptions = {}, signal?: AbortSignal): Promise<[Stop | null, Stop | null]> {
+  const { picks = {} } = options
+  if (metres(start, end) > LOOP_M) return Promise.all([stopAt('start', start, options, signal), stopAt('end', end, options, signal)])
+  const first = await stopAt('start', start, { ...options, picks: { start: picks.start ?? picks.end } }, signal)
+  return [first, await stopAt('end', end, { ...options, picks: { end: picks.end ?? first?.id } }, signal)]
 }
 
 /** A drawn hike's stop: at the hike's end, there's no walk left to add, as the hike's own time has it */
@@ -258,8 +304,7 @@ export function ticketLink(c: Connections, way: 'out' | 'back', trip: Trip | nul
   return app ? sbbAppLink(from, to, date, at) : sbbLink(from, to, date, at)
 }
 
-/** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station`; `drawn`: one of My
- *  Hikes, which can start and end at its stops (drawnStop). */
+/** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station` */
 export async function dayConnections(
   station: Station,
   start: LonLat,
@@ -269,13 +314,10 @@ export async function dayConnections(
   backAfter: string | null,
   pauseMin: number,
   signal?: AbortSignal,
-  lifts: Lift[] = [],
-  drawn = false,
-  walk?: Walk,
+  options: StopOptions = {},
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
-  const found = await Promise.all([stopAt('start', start, lifts, walk, signal), stopAt('end', end, lifts, walk, signal)])
-  const [startStop, endStop] = drawn ? found.map(drawnStop) : found
+  const [startStop, endStop] = await stopsAt(start, end, options, signal)
   const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
   const out = there?.trips ?? []
   const ready = backAfter ?? finishTime(out, timeH, startStop, endStop, pauseMin)

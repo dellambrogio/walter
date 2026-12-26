@@ -3,14 +3,17 @@
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
 import { fetchLifts, routeTrails, type LonLat } from '../swisstopo/api'
-import { dayConnections, drawnStop, findStations, laterTrips, nearestStop, stopAt, ticketLink, TimetableError } from './transport'
+import { dayConnections, findStations, laterTrips, nearestStop, stopsAt, ticketLink, TimetableError } from './transport'
 import { walkBy } from './walk'
+import type { StopOptions } from './transport'
 import type { Connections, Lift, StageStops, Station } from './types'
 
 export type * from './types'
 export { findStations, laterTrips, nearestStop, ticketLink, TimetableError }
 
 const walk = walkBy(routeTrails)
+/** The stops picked at a hike's ends (storage/stopPicks.ts), by id */
+export type Picks = NonNullable<StopOptions['picks']>
 
 function station(): Station {
   const origin = loadOrigin()
@@ -38,20 +41,19 @@ function lifts(): Promise<Lift[]> {
   return liftList
 }
 
-/** The stops at a stage's start and end (no start station needed): the nearest, or the one a lift brings there;
- *  `swapped`: the stage walked from its end to its start */
-export async function fetchStageStops(id: string, swapped: boolean, signal?: AbortSignal): Promise<StageStops> {
+/** The stops at a stage's start and end (no start station needed): those picked, else the quickest to walk to, or the one a
+ *  lift brings there; `swapped`: the stage walked from its end to its start */
+export async function fetchStageStops(id: string, swapped: boolean, picks: Picks, signal?: AbortSignal): Promise<StageStops> {
   const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])
   const [from, to] = swapped ? [stage.end, stage.start] : [stage.start, stage.end]
-  const [start, end] = await Promise.all([stopAt('start', from, list, walk, signal), stopAt('end', to, list, walk, signal)])
+  const [start, end] = await stopsAt(from, to, { lifts: list, walk, picks }, signal)
   return { start, end }
 }
 
 /** The stops at the ends of one of My Hikes (no start station needed) */
-export async function fetchDrawnStops(start: LonLat, end: LonLat, signal?: AbortSignal): Promise<Pick<Connections, 'start_stop' | 'end_stop'>> {
-  const list = await lifts()
-  const [a, b] = await Promise.all([stopAt('start', start, list, walk, signal), stopAt('end', end, list, walk, signal)])
-  return { start_stop: drawnStop(a), end_stop: drawnStop(b) }
+export async function fetchDrawnStops(start: LonLat, end: LonLat, picks: Picks, signal?: AbortSignal): Promise<Pick<Connections, 'start_stop' | 'end_stop'>> {
+  const [start_stop, end_stop] = await stopsAt(start, end, { lifts: await lifts(), walk, picks, drawn: true }, signal)
+  return { start_stop, end_stop }
 }
 
 /** Connections for any hike from `start` to `end` taking `timeH`; `drawn`: one of My Hikes, saved or not */
@@ -63,5 +65,5 @@ export const fetchLineConnections = (
   pauseMin: number,
   backAfter: string | null,
   signal?: AbortSignal,
-  drawn = false,
-) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, list, drawn, walk))
+  { picks, drawn }: { picks?: Picks; drawn?: boolean } = {},
+) => lifts().then((list) => dayConnections(station(), start, end, timeH, date, backAfter, pauseMin, signal, { lifts: list, walk, picks, drawn }))

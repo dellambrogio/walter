@@ -69,7 +69,7 @@ in the results list. Save is disabled with fewer than two points or no name ("Gi
 1. Open a saved hike with and without a start station.
 
 **Expected:** the start and end stops as a stage's buttons (`Start Wengen · 5 min walk`, no walk when the hike is at the
-stop, or "no stop within 1.5 km"); without a start station, the "Choose start station" hint; a click shows the stop on the map; with a start station, the walks to them drawn on the map, the
+stop, or "no stop near"); without a start station, the "Choose start station" hint; a click shows the stop on the map; with a start station, the walks to them drawn on the map, the
 weather and the same Connections and Plan as a stage (02), for the hiking day.
 
 ### MH-09 Open a saved hike

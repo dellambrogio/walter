@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LonLat, TrailRoute } from '../swisstopo/types'
 import type { Connections, Stop, Trip } from './types'
 import { walkBy, type Walk } from './walk'
-import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopAt, stopFor, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
+import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopAt, stopsAt, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -144,11 +144,11 @@ describe('day connections', () => {
         stations: [{ id: '8575157', name: 'Monte Carasso, Urènn/Funivia', distance: atValley ? 290 : 2585, coordinate: { x: 46.18994, y: 9.0008 } }],
       })
     })
-    const stop = await stopFor([8.97937, 46.20783], [lift])
+    const stop = await stopAt('start', [8.97937, 46.20783], { lifts: [lift] })
     expect(stop?.name).toBe('Monte Carasso, Urènn/Funivia')
     expect(stop?.lift).toEqual({ name: 'Monte Carasso-Mornera', website: 'https://mornera.ch/', kind: 'cable_car', ride_min: 11, line: [valley, top] }) // 2.5 km at 8 m/s, and 5 min wait
     expect(stop?.walk_min).toBe(5 + 11) // 290 m on foot, then the ride
-    expect(await stopFor([8.5, 46.5], [lift])).toBeNull() // no lift there either
+    expect(await stopAt('start', [8.5, 46.5], { lifts: [lift] })).toMatchObject({ far: true, distance_m: 2585 }) // no lift there: the nearest, far
   })
 })
 
@@ -162,15 +162,15 @@ describe('the walk between a stop and the trail', () => {
 
   it('is the one along the paths, the way it is walked', async () => {
     near(400)
-    expect(await stopAt('start', trail, [], up)).toMatchObject({ walk_min: 35 })
-    expect(await stopAt('end', trail, [], up)).toMatchObject({ walk_min: 20 })
+    expect(await stopAt('start', trail, { walk: up })).toMatchObject({ walk_min: 35 })
+    expect(await stopAt('end', trail, { walk: up })).toMatchObject({ walk_min: 20 })
   })
 
   it("is the straight line's without a path, marked as an estimate unless the hike is at the stop", async () => {
     near(400)
-    expect(await stopAt('start', trail, [], async () => null)).toMatchObject({ walk_min: 6, walk_estimated: true })
+    expect(await stopAt('start', trail, { walk: async () => null })).toMatchObject({ walk_min: 6, walk_estimated: true })
     near(40)
-    expect((await stopAt('start', [7.9, 46.71], [], async () => null))?.walk_estimated).toBeUndefined()
+    expect((await stopAt('start', [7.9, 46.71], { walk: async () => null }))?.walk_estimated).toBeUndefined()
   })
 
   it("goes to the lift's station, the ride added", async () => {
@@ -180,8 +180,8 @@ describe('the walk between a stop and the trail', () => {
     vi.stubGlobal('fetch', async (input: string) =>
       Response.json({ stations: [{ id: '1', name: 'V', distance: new URL(input).searchParams.get('x') === '46.2893' ? 290 : 2585, coordinate: { x: 46.29, y: 9.0 } }] }))
     const asked: LonLat[][] = []
-    const stop = await stopAt('start', top, [lift], async (a, b) => (asked.push([a, b]), 7))
-    expect(asked).toEqual([[[9.0, 46.29], valley]])
+    const stop = await stopAt('start', top, { lifts: [lift], walk: async (a, b) => (asked.push([a, b]), 7) })
+    expect(asked).toContainEqual([[9.0, 46.29], valley])
     expect(stop?.walk_min).toBe(7 + 11)
   })
 
@@ -200,6 +200,49 @@ describe('the walk between a stop and the trail', () => {
     expect(await walkBy(routed([[7.91, 46.7], trail]))(at, trail)).toBeNull()
     expect(await walkBy(async () => Promise.reject(new Error('No path')))(at, trail)).toBeNull()
     await expect(walkBy(async () => Promise.reject(new DOMException('', 'AbortError')))(at, trail)).rejects.toThrow()
+  })
+})
+
+describe('the stops to choose from', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  // Seven stops 200 m apart; the walk to the nearer ones is longer (they're over the gorge)
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+  const around = (first = 200) =>
+    vi.stubGlobal('fetch', async () => Response.json({ stations: ids.map((id, i) => ({ id, name: id, distance: first + i * 200, coordinate: { x: 46.8, y: 7 + i / 1000 } })) }))
+  const walk: Walk = async (a, b) => 60 - Math.round((Math.min(a[0], b[0]) - 7) * 1000) * 5
+  const names = (s: Stop | null) => s?.choices?.map((c) => c.id).join('')
+
+  it('are the five quickest to walk to, the first of them picked at first', async () => {
+    around()
+    const stop = await stopAt('start', [7.5, 46.8], { walk })
+    expect([stop?.id, names(stop)]).toEqual(['g', 'gfedc'])
+  })
+
+  it('keep the one picked, also when it is not among the quickest; one no longer there is forgotten', async () => {
+    around()
+    const stop = await stopAt('start', [7.5, 46.8], { walk, picks: { start: 'a' } })
+    expect([stop?.id, stop?.walk_min, names(stop)]).toEqual(['a', 60, 'gfedca'])
+    expect((await stopAt('start', [7.5, 46.8], { walk, picks: { start: 'gone' } }))?.id).toBe('g')
+  })
+
+  it('leave those with no known walk last', async () => {
+    around()
+    const stop = await stopAt('start', [7.5, 46.8], { walk: async (a) => (a[0] < 7.0055 ? null : 90) })
+    expect([stop?.id, names(stop)]).toEqual(['g', 'gabcd'])
+  })
+
+  it('are three far ones when none is near', async () => {
+    around(1600)
+    const stop = await stopAt('start', [7.51, 46.8], { walk })
+    expect([stop?.id, stop?.far, stop?.choices?.length]).toEqual(['g', true, 3])
+  })
+
+  it("are the same stop at both ends of a loop, the end's own when picked", async () => {
+    around()
+    const both = async (picks: object) => (await stopsAt([7.5, 46.8], [7.501, 46.8], { walk, picks })).map((s) => s?.id)
+    expect(await both({})).toEqual(['g', 'g'])
+    expect(await both({ start: 'd' })).toEqual(['d', 'd'])
+    expect(await both({ start: 'd', end: 'e' })).toEqual(['d', 'e'])
   })
 })
 

@@ -59,6 +59,10 @@ export type Stop = {
   walk_min: number
   /** No path was found: the walk is the straight line's, on the flat */
   walk_estimated?: boolean
+  /** Further than 1.5 km from the trail end: offered as there's none nearer */
+  far?: boolean
+  /** The stops to choose from at this trail end, this one too; the quickest to walk to first */
+  choices?: Stop[]
   lon: number | null
   lat: number | null
   /** The lift between the stop and the trail end, when no stop is near the trail end but a lift station is
@@ -78,7 +82,7 @@ export type Station = {
   departure?: string
 }
 
-/** The stops at a stage's two ends, whatever the start station: null where none is within 1.5 km (nor a lift) */
+/** The stops at a stage's two ends, whatever the start station: null where there's none for miles (nor a lift) */
 export type StageStops = { start: Stop | null; end: Stop | null }
 
 /** Live connections for one hike on a date: there to the stop at the start, back from the one at the end */
@@ -88,7 +92,7 @@ export type Connections = {
   /** The start station's name, and its timetable id when the search gave it (for the ticket links) */
   origin: string
   origin_id: string | null
-  /** null: no stop within 1.5 km of that end */
+  /** null: no stop near that end, not even a far one */
   start_stop: Stop | null
   end_stop: Stop | null
   out: Trip[]

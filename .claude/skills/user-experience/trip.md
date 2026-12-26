@@ -12,7 +12,8 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 
 ## Connections
 
-- **There**: from the start station to the stop nearest the start; **back**: from the stop nearest the end. Each a
+- **There**: from the start station to the stop at the start; **back**: from the stop at the end
+  (the quickest to walk to, or the one picked: [panel.md](panel.md)); another stop picked starts the choices again. Each a
   row of choices (departure → arrival, the hours and the changes on hover), the first picked at first; each with its
   SBB link (the search on sbb.ch, the SBB app on a phone).
 - **Later ones**: the row dragged or swiped to its end, or **Later ›** there, asks for the next two and adds them; they
@@ -20,7 +21,7 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 - A **lift** between a stop and the trail end is said ("to the start", "from the end").
 - **Picking another connection there moves the finish**, so the ways back are searched again from the new time (the
   last answer stays while they're asked).
-- Nothing there says why: "No connection that morning", "No stop within 1.5 km of the start", "No connection back
+- Nothing there says why: "No connection that morning", "No stop near the start", "No connection back
   after the hike".
 
 ## Plan

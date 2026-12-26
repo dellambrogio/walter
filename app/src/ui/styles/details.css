@@ -116,6 +116,17 @@
 .stop-button { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; font-size: var(--fs-md); text-align: left; line-height: 1.35; }
 span.stop-button { padding-left: 0; }
 .stop-add { align-self: flex-start; margin-left: 32px; padding: 4px 10px; font-size: var(--fs-sm); text-align: left; } /* while drawing: the hike from its stop, or to it */
+.stop-row { display: flex; align-items: stretch; gap: 6px; }
+.stop-row .stop-button { flex: 1; min-width: 0; }
+.stop-toggle { flex: none; width: 34px; padding: 0; color: var(--muted); }
+.stop-toggle[aria-expanded='true'] span { display: inline-block; transform: rotate(180deg); }
+.stop-choices { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.stop-choices li + li { border-top: 1px solid var(--border); }
+.stop-choices button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; width: 100%; padding: 8px 10px; font-size: var(--fs-md); line-height: 1.35; text-align: left; border: 0; border-radius: 0; }
+.stop-choices button:focus-visible { outline-offset: -2px; }
+.stop-choices button[aria-pressed='true'] { font-weight: 600; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 3px 0 0 var(--accent); }
+.stop-choices .muted { font-weight: 400; }
+.stop-far { font-weight: 600; }
 .stop-button-icon { flex: none; }
 .stop-button-end { font-weight: 600; }
 .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }

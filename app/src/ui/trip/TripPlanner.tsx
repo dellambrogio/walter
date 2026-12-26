@@ -31,6 +31,7 @@ export type FetchConnections = (date: string, pauseMin: number, backAfter: strin
 
 type Props = {
   planKey: string // e.g. "stage:1.05", or one of My Hikes' start, end and time
+  stopsKey?: string // the stops picked at its ends: another one starts from the defaults again, as another day does
   hike: PlanHike
   fetchConnections: FetchConnections
   date: string
@@ -45,7 +46,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, hike, fetchConnections, date, originName, onConnections, onTrack, calendar = true }: Props) {
+export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, calendar = true }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -60,7 +61,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
   const [pickedLunch, setLunch] = useState<{ for: number; minutes: number } | null>(null)
   const lunch = pickedLunch?.for === defaultLunch ? pickedLunch.minutes : defaultLunch
 
-  const scope = `${planKey}/${day}`
+  const scope = `${planKey}/${day}/${stopsKey}`
   const picked = choice.for === scope ? choice : { for: scope }
   const key = `${scope}/${lunch}/${picked.backAfter ?? ''}`
   useEffect(() => {
@@ -160,7 +161,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               search={data.sbb_out ?? ''}
               onLater={askLater('out')}
               sbb={ticketLink(data, 'out', out, phone)}
-              missing={data.start_stop ? 'No connection that morning' : 'No stop within 1.5 km of the start'}
+              missing={data.start_stop ? 'No connection that morning' : 'No stop near the start'}
               lift={data.start_stop?.lift}
               liftNote="to the start"
             />
@@ -173,7 +174,7 @@ export function TripPlanner({ planKey, hike, fetchConnections, date, originName,
               search={data.sbb_back ?? ''}
               onLater={askLater('back')}
               sbb={ticketLink(data, 'back', back, phone)}
-              missing={data.end_stop ? 'No connection back after the hike' : 'No stop within 1.5 km of the end'}
+              missing={data.end_stop ? 'No connection back after the hike' : 'No stop near the end'}
               lift={data.end_stop?.lift}
               liftNote="from the end"
             />
