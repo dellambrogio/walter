@@ -110,7 +110,7 @@ to hit.
 ### PH-12 Home screen
 1. Add Walter to the home screen and open it from there.
 
-**Expected:** the icon on the home screen is Walter's white W on red (not a screenshot or a letter); it opens
+**Expected:** the icon on the home screen is Walter's white W with a red + on black (not a screenshot or a letter); it opens
 full screen without browser bars, with the light or dark background.
 
 ### PH-13 Markers stay under the sheet

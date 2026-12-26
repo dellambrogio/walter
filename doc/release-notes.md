@@ -4,6 +4,10 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **A dark icon:** Walter's icon, in the browser tab and on the home screen, is now a white W with a red + on black.
+
 ## 0.8.13 (26 Dec 2026)
 
 - **Fog and clouds that stand out on every map:** they're now darker on the Light and Winter base maps and near white on Aerial, where they used to
