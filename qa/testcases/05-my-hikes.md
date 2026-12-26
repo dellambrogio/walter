@@ -194,11 +194,11 @@ the bug when a request the panel had cancelled was handed, cancelled, to its nex
 2. Click on a street in a quarter a few hundred metres from any yellow trail, then move that point around.
 3. Click in the middle of a long trail between two junctions.
 
-**Expected:** 1: the start stays in front of the station and the line walks the streets from there to the nearest
-hiking trail, then keeps to the trails up the Gurten (about 4.7 km, not 8 km round from a junction elsewhere). 2: the
+**Expected:** 1: the start stays in front of the station and the line takes streets, and trails where they
+go the same way, up the Gurten (about 4.5 to 5 km, not 8 km round on the trails alone). 2: the
 point stays on the street it was put on, and the line goes along the streets to the trails. 3: the point stays where
 it was clicked, not moved to a junction. The Time is the walking time, also on the streets. The note under the facts says
-how much is on streets (a few hundred metres to 1 km in 1), nothing once every point is on a trail.
+how much is on streets (about 1.5 to 3 km in 1, depending on where you click), nothing once every point is on a trail.
 
 ### MH-25 Close the loop
 1. Draw new hike with three points along a valley.
@@ -253,14 +253,14 @@ Needs: the Hiking activity; two saved hikes or more.
 1. Click the **My Hikes** tab on the right edge.
 2. Click a hike in the list; close its panel with **×**.
 3. Click **+ New hike**, draw two points, leave with the panel's **×** (discard).
-4. Click **Settings** in the list's last line; press Escape twice.
+4. Click **Data** in the list's last line; press Escape twice.
 
 **Expected:** the list in a drawer on the right, titled My Hikes: **+ New hike**, a **Show my hikes on the map** switch
 (the same as the Layers drawer's Show my hikes: switching one switches the other), then every hike, the newest first, each
 with its name, km · time · ascent and the day it was last saved; with none, "No hikes yet". The hikes show on the map
 while the switch is on, and leave it when it's off, the list open or not. A hike clicked opens its own panel (as from the map or the results); closing it comes back to the
-list, as does leaving a new hike. The last line says they're kept in this browser, Settings has the export and
-import. The first Escape closes Settings, the second the drawer. On a phone the drawer is most of the screen's width.
+list, as does leaving a new hike. The last line says they're kept in this browser; its Data
+link opens the Data dialog at **User data**, with Export… and Import…. The first Escape closes Data, the second the drawer. On a phone the drawer is most of the screen's width.
 
 ### MH-31 A point beside a street that leads nowhere (regression)
 1. In Hiking, start a new hike near Thun: click at 46.735, 7.585, then at 46.725, 7.605 (lat, lon).

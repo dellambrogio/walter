@@ -41,13 +41,14 @@ const DATES: [keyof Freshness['dates'], string][] = [
 ]
 
 type Props = {
+  userData?: boolean // opened at User data, not at Last updated
   onMyHikesChanged: () => void // after an import
   onClose: () => void
 }
 
 /** Walter's data, in sections, one open at a time (their shared name): how fresh it is, where it comes from (each source with its credit), and the
  * visitor's own: what leaves the browser, what's kept in it, export, import and Reset. */
-export function DataDialog({ onMyHikesChanged, onClose }: Props) {
+export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Props) {
   const [fresh, setFresh] = useState<Freshness | null>(null)
   useEffect(() => {
     let open = true
@@ -76,7 +77,7 @@ export function DataDialog({ onMyHikesChanged, onClose }: Props) {
             ×
           </button>
         </header>
-        <details name="data-section" className="data-section" open>
+        <details name="data-section" className="data-section" open={!userData}>
           <summary>
             <h3>Last updated</h3>
           </summary>
@@ -136,7 +137,7 @@ export function DataDialog({ onMyHikesChanged, onClose }: Props) {
             </a>
           </p>
         </details>
-        <details name="data-section" className="data-section">
+        <details name="data-section" className="data-section" open={userData}>
           <summary>
             <h3>User data</h3>
           </summary>

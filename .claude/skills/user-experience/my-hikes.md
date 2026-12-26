@@ -12,7 +12,7 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 - **+ New hike** (starts Edit), **Show my hikes on the map** (the same switch as the Layers drawer's), then every saved
   hike, the newest first; a click opens it.
 - Empty: "No hikes yet. Draw one with New hike: the line follows the hiking trails."
-- "Kept in this browser. Export or import them in Settings."
+- "Kept in this browser. Export or import them in Data." (the link opens Data at User data)
 - A hike opened from the list, closed, comes back to the list (the drawer stays open behind the panel); so does a new
   hike left.
 
@@ -45,7 +45,7 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 
 ## Rules
 
-- **Kept in this browser only**, never on a server; Export and Import (Settings) move them between browsers.
+- **Kept in this browser only**, never on a server; Export and Import (☰ Walter → Data → User data) move them between browsers.
 - **A shared link holds the hike itself** (its points and its name, `#hike=…&name=…`): it opens in anyone's Walter,
   routed again, without being stored anywhere, and can be saved there.
 - **My Hikes lie above the stages** and win a click; they draw in their own colour, dashed, on a white casing.

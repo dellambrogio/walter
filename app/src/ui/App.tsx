@@ -126,8 +126,8 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [activitiesOpen, setActivitiesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
-  const [dataOpen, setDataOpen] = useState(false)
-  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen(true)} />
+  const [dataOpen, setDataOpen] = useState<false | 'top' | 'user-data'>(false)
+  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} />
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
@@ -726,7 +726,7 @@ function App() {
             hikes={myHikes ? myHikes.features.map((f) => f.properties) : null}
             onOpen={openMyHike}
             onNew={canDraw && allowed.draw ? newDraft : undefined}
-            onSettings={() => setSettingsOpen(true)}
+            onData={() => setDataOpen('user-data')}
             shown={myHikesShown}
             onShown={(on) => changeLayers({ ...layers, overlays: on ? [...layers.overlays, 'my-hikes'] : layers.overlays.filter((o) => o !== 'my-hikes') })}
           />
@@ -964,7 +964,7 @@ function App() {
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
-      {dataOpen && <DataDialog onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
+      {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
       )}

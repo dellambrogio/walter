@@ -12,14 +12,14 @@ type Props = {
   hikes: MyHikeProperties[] | null // null while loading
   onOpen: (id: number) => void
   onNew?: () => void // no New hike without it (an activity that doesn't draw)
-  onSettings: () => void // import and export are there
+  onData: () => void // opens Data at User data: import and export are there
   shown: boolean // the hikes on the map
   onShown: (on: boolean) => void
 }
 
 const updated = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown }: Props) {
+export function MyHikesList({ hikes, onOpen, onNew, onData, shown, onShown }: Props) {
   return (
     <div className="my-hikes-list">
       {onNew && (
@@ -55,8 +55,8 @@ export function MyHikesList({ hikes, onOpen, onNew, onSettings, shown, onShown }
       )}
       <p className="muted my-hikes-note">
         Kept in this browser. Export or import them in{' '}
-        <button className="link" onClick={onSettings}>
-          Settings
+        <button className="link" onClick={onData}>
+          Data
         </button>
         .
       </p>
