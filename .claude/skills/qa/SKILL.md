@@ -48,6 +48,8 @@ text changed since), OK and SKIPPED, with when it last ran and how many of its r
 
 ## Don't
 
+- Run multiple QA cases in parallel (keep `QA_JOBS=1`): each case launches its own agent and headless Chrome with
+  SwiftShader WebGL, which can exhaust memory.
 - Run them against the live site: QA is only for the local dev server (`just dev`, or `QA_URL` for a worktree's port).
 - Run the cases yourself in a browser instead of the runner: the history would miss them.
 - Pipe the runner's output through `head` or similar while it runs: a closed output stops the run.

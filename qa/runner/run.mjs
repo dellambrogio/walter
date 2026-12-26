@@ -24,7 +24,7 @@
 // QA_AGENT: claude or agy (default: agy when called from Antigravity, else claude).
 // QA_MODEL: the agents' model (default: sonnet for claude, agy's own for agy).
 // QA_EFFORT: reasoning effort (default: low; none|low|medium|high|xhigh|max).
-// QA_DRY=1: only list the cases. QA_JOBS: agents at a time (default 3). QA_BUDGET: dollars at most per case
+// QA_DRY=1: only list the cases. QA_JOBS: agents at a time (default 1). QA_BUDGET: dollars at most per case
 // (claude --max-budget-usd). QA_URL: the app (default the dev server, started when it isn't running).
 
 import { spawn } from 'node:child_process'
@@ -35,7 +35,7 @@ import { isRegression, key, openStore, QA_DIR, readCases, ROOT, RUNS_DIR } from 
 import { parseAgentOutput } from './verdict.mjs'
 
 const URL_ = process.env.QA_URL ?? 'http://localhost:5173/'
-const JOBS = Number(process.env.QA_JOBS ?? 3)
+const JOBS = Number(process.env.QA_JOBS ?? 1)
 const AGENT = (process.env.QA_AGENT || (process.env.ANTIGRAVITY_AGENT ? 'agy' : 'claude')).trim().toLowerCase()
 if (!['claude', 'agy'].includes(AGENT)) {
   console.error(`QA_AGENT: claude or agy (not "${AGENT}")`)

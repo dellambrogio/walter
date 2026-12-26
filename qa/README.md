@@ -109,7 +109,7 @@ that reads the case, does the steps in a browser, checks the Expected and ends w
   the verdicts, then each agent's account) and `report.html` (below); the exit code is 1 when a case fails.
 - **Settings**: `QA_AGENT` (`claude` or `agy`); `QA_MODEL` (`sonnet` for `claude`, CLI default for `agy`); `QA_EFFORT`
   (`low` by default: `none`, `low`, `medium`, `high`, `xhigh`, `max`); `QA_DRY=1` lists the cases without running them;
-  `QA_JOBS` agents at a time (3); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
+  `QA_JOBS` agents at a time (1); `QA_BUDGET` dollars at most per case (`claude` only); `QA_URL` another local address
   (the default is the dev server; QA never runs against the live site).
 
 ### Backends: `claude` and `agy`
