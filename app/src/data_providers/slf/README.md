@@ -13,11 +13,12 @@ on a region opens it).
 
 ## Types (`types.ts`)
 
-- `AvalancheRegion`: a warning region's id, name, danger level (1-5, 0 without a rating) and its label ("3+"),
+- `AvalancheRegion`: a warning region's id, name, danger level (1-5, 0 without a rating) and its label ("3+"), the morning's and
+  the afternoon's where they differ (`halves`; the bulletin's `earlier` and `later`, a rating for all day counts in both),
   its avalanche problems (type, elevation, aspects) and until when it's valid
 - `AvalancheCollection`: the regions as GeoJSON polygons, for the map
 - `BulletinFeature`: the part of SLF's feature that is read
 
 ## Files
 
-- `api.ts`: `fetchAvalanches`, `region` (one feature's facts), `BULLETIN_PAGE`, `LEVEL_NAMES`, `ATTRIBUTION`
+- `api.ts`: `fetchAvalanches`, `region` (one feature's facts), `ratingText`, `BULLETIN_PAGE`, `WHITE_RISK_PAGE`, `LEVEL_NAMES`, `ATTRIBUTION`

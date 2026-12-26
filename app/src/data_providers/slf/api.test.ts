@@ -26,9 +26,32 @@ describe('a bulletin region', () => {
       name: 'Vaud Prealps',
       level: 3,
       label: '3+',
+      halves: null,
       problems: ["Wind slab · above 2'200 m · N, NE, E", 'Wet snow · below treeline · all aspects'],
       until: '2026-12-10T16:00:00Z',
     })
+  })
+
+  const rated = (...dangerRatings: NonNullable<BulletinFeature['properties']['dangerRatings']>) =>
+    region({ geometry: square, properties: { regions: [{ regionID: 'CH-1111', name: 'Vaud Prealps' }], dangerRatings } })
+
+  it('tells the morning from the afternoon, with the higher as the day\'s', () => {
+    const r = rated({ mainValue: 'moderate', validTimePeriod: 'earlier' }, { mainValue: 'considerable', validTimePeriod: 'later', customData: { CH: { subdivision: 'minus' } } })
+    expect(r).toMatchObject({ level: 3, label: '3-', halves: { morning: { level: 2, label: '2' }, afternoon: { level: 3, label: '3-' } } })
+  })
+
+  it('counts a rating for the whole day in both halves', () => {
+    expect(rated({ mainValue: 'moderate', validTimePeriod: 'all_day' }, { mainValue: 'considerable', validTimePeriod: 'later' }).halves).toEqual({
+      morning: { level: 2, label: '2' },
+      afternoon: { level: 3, label: '3' },
+    })
+    // the afternoon's is lower than the day's: nothing to tell apart
+    expect(rated({ mainValue: 'considerable', validTimePeriod: 'all_day' }, { mainValue: 'low', validTimePeriod: 'later' }).halves).toBeNull()
+  })
+
+  it('says which half of the day a problem is for', () => {
+    const r = region({ geometry: square, properties: { regions: [], avalancheProblems: [{ problemType: 'wet_snow', validTimePeriod: 'later', elevation: { upperBound: '2400' } }] } })
+    expect(r.problems).toEqual(["Wet snow · below 2'400 m · afternoon"])
   })
 
   it('has level 0 without a rating', () => {

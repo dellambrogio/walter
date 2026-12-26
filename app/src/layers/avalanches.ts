@@ -1,9 +1,9 @@
 // The avalanche bulletin (SLF, data_providers/slf): its warning regions coloured by today's danger level (the
-// European scale's colours), under the trails; on hover the region, its level and its avalanche problems; a
-// click opens the bulletin on SLF's site. Loaded when the layer is first turned on.
+// European scale's colours; the higher where the morning and the afternoon differ, both then on the label), under
+// the trails; on hover the region, its level or levels and its avalanche problems; a click opens the bulletin on SLF's site. Loaded when the layer is first turned on.
 
 import type * as maplibregl from 'maplibre-gl'
-import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, LEVEL_NAMES, type DangerLevel } from '../data_providers/slf/api'
+import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, ratingText, type DangerLevel } from '../data_providers/slf/api'
 import { EMPTY, HIDDEN, INK, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
@@ -57,7 +57,7 @@ function ensureAvalanches(map: maplibregl.Map) {
     paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5, 'text-opacity': 0.8 },
   })
   const skip = (e: maplibregl.MapLayerMouseEvent) => !!stageAt(map, e.point)
-  hoverTooltip(ctx, [FILL], (f) => tooltip(f.properties as { name: string; level: DangerLevel; label: string; problems: string }), { skip, cursor: 'pointer' })
+  hoverTooltip(ctx, [FILL], (f) => tooltip(f.properties as { name: string; level: DangerLevel; label: string; halves: string; problems: string }), { skip, cursor: 'pointer' })
   map.on('click', FILL, (e) => {
     if (ctx.busy() || skip(e)) return
     window.open(BULLETIN_PAGE, '_blank', 'noopener')
@@ -82,7 +82,7 @@ export function showAvalanches(map: maplibregl.Map, visible: boolean) {
     })
 }
 
-function tooltip(p: { name: string; level: DangerLevel; label: string; problems: string }): HTMLElement {
-  const danger = p.level ? `Danger ${p.label} · ${LEVEL_NAMES[p.level]}` : 'No danger rating'
-  return tip(p.name, danger, ...(p.problems ? p.problems.split('\n') : []), 'Click for the bulletin (SLF)')
+function tooltip(p: { name: string; level: DangerLevel; label: string; halves: string; problems: string }): HTMLElement {
+  const danger = p.halves ? p.halves.split('\n') : [p.level ? `Danger ${ratingText(p)}` : ratingText(p)]
+  return tip(p.name, ...danger, ...(p.problems ? p.problems.split('\n') : []), 'Click for the bulletin (SLF)')
 }

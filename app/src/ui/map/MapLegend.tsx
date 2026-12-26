@@ -19,7 +19,7 @@ import { SKIES, type Sky } from '../../data_providers/meteoswiss/weather'
 import { SNOW_CLASSES } from '../../layers/snow'
 import { DANGER_COLORS } from '../../layers/avalanches'
 import { FAVOURITE_COLOR } from '../../layers/stages'
-import { LEVEL_NAMES } from '../../data_providers/slf/api'
+import { BULLETIN_PAGE, LEVEL_NAMES, WHITE_RISK_PAGE } from '../../data_providers/slf/api'
 import type { Level } from '../../data_providers/swissmobility/api'
 import { LEVELS } from '../shared/levels'
 
@@ -305,6 +305,11 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
           <dl className="legend-section">
             <dt>Avalanche danger</dt>
             {LEVEL_NAMES.slice(1).map((name, i) => <dd key={name}><Swatch background={DANGER_COLORS[i + 1]} />{i + 1} · {name}</dd>)}
+            <dd className="legend-message">AM and PM: the morning's and the afternoon's danger, where they differ; the colour is the higher one's</dd>
+            <dd className="legend-links">
+              <a href={BULLETIN_PAGE} target="_blank" rel="noreferrer">SLF bulletin ↗</a>
+              <a href={WHITE_RISK_PAGE} target="_blank" rel="noreferrer">White Risk ↗</a>
+            </dd>
           </dl>
         )}
         {map && (

@@ -64,6 +64,8 @@
 .legend-section dt { font-weight: 600; }
 .legend-section dd { display: flex; align-items: center; gap: 8px; margin: 0; }
 .legend-message, .legend-when { color: var(--muted); }
+.legend-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 720px), (pointer: coarse) { .legend-links a { display: flex; align-items: center; min-height: 44px; } }
 .legend-sources { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; font-size: var(--fs-sm); color: var(--muted); border-top: 1px solid var(--border); }
 .legend-sources p { margin: 0; }
 .legend-scale .maplibregl-ctrl-scale { margin: 0; font-size: var(--fs-sm); color: var(--fg); background: none; border-color: var(--fg-2); }

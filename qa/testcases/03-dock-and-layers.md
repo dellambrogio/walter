@@ -261,12 +261,15 @@ stays plain throughout (Shadow off).
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.
 4. In Hiking, open Weather; in a custom activity made before Avalanches existed, open the Activities editor.
+5. Open the **Legend** and follow both links under Avalanche danger; again at a phone's width.
 
 **Expected:** the warning regions are coloured by today's danger level, see-through over the map and under the
 trails: pale green low, yellow moderate, orange considerable, red high (the same as SLF's bulletin map today),
 with thin grey borders. Hovering a region shows its name, "Danger 3+ · Considerable" (its level and subdivision)
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
-(SLF)"; over a trail the trail's tip wins. A click opens SLF's bulletin page in a new tab. ☰ Walter → Data lists the SLF;
+(SLF)"; over a trail the trail's tip wins. Where the bulletin rates the morning and the afternoon apart (mostly wet snow in
+spring), the region's label has both ("AM 2", "PM 3-"), its colour is the higher one's and its tip has a Morning and an Afternoon line;
+the others have one level. The legend's **SLF bulletin ↗** and **White Risk ↗** each open that bulletin in a new tab. A click opens SLF's bulletin page in a new tab. ☰ Walter → Data lists the SLF;
 the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
 custom activity lists it under **Not in this activity**.
 

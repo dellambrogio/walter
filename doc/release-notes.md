@@ -4,6 +4,13 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Faster first visit:** the welcome screen now shows straight away instead of loading separately.
+- **Avalanche danger, morning and afternoon:** on days when the danger changes, as on warm spring days, the Avalanches layer shows both levels (AM and PM),
+  and pointing at a region says which is which. The colour is the higher one's.
+- **To White Risk in a tap:** with Avalanches on, the legend has links to the SLF's bulletin and to White Risk.
+
 ## 0.8.14 (26 Dec 2026)
 
 - **The weather hour by hour:** tap a day in a hike's Weather to see it from 6:00 to 20:00: rain and how likely it is, sunshine, gusts, the
