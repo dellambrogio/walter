@@ -645,6 +645,7 @@ function App() {
         freshSnow={freshSnow}
         snowModel={{ index: snowIndex ?? null, day: snowShown }}
         huts={huts}
+        place={place}
         places={places}
         sports={sports}
         winterNumbers={winterNumbers}

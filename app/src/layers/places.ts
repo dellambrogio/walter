@@ -2,6 +2,8 @@
 // accommodation and services: hotels, guest houses, campsites, bike rental, swimming, sights and public toilets. One layer each under
 // the stages, a white glyph on a coloured dot. On hover its name, kind and height; a click opens
 // its panel (description, links, photos).
+// The viewpoints show from afar: the best ones, spread over the map, and more on the way in, each from a zoom of its own
+// (data/viewpoint). The one open in the panel always shows.
 
 import type * as maplibregl from 'maplibre-gl'
 import type { PlaceCollection, PlaceKind, PlacePick, PlaceProperties } from '../data_providers/openstreetmap/api'
@@ -36,7 +38,7 @@ export const PLACES: Place[] = [
     id: 'viewpoints',
     label: 'Viewpoints',
     color: '#7b52c7',
-    minzoom: 10,
+    minzoom: 6, // the map's own limit: each has its own (shownFrom)
     glyph: {
       fill: ['M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z'],
       cut: ['M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'],
@@ -156,6 +158,8 @@ export const PLACE_OVERLAYS: Overlay[] = PLACES.map((p) => ({ id: p.id, label: p
 
 const ATTRIBUTION = '© OpenStreetMap contributors'
 const layerId = (kind: PlaceKind) => `place-${kind}`
+export const VIEWPOINTS_LAYER = layerId('viewpoints')
+const NO_LEVEL_ZOOM = 10 // a bundle from before the levels: all of them from here, as then
 
 export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePick) => void }) {
   const { map } = ctx
@@ -175,7 +179,9 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
         'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2, 16, 1.8],
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
+        ...(id === VIEWPOINTS_LAYER && { 'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]] }), // where two touch, the better one on top
       },
+      ...(id === VIEWPOINTS_LAYER && { filter: shownFrom(null) }),
     })
     hoverTooltip(ctx, [id], (f) => tooltip(place, f.properties as PlaceProperties), { cursor: 'pointer' })
     map.on('click', id, (e) => {
@@ -194,6 +200,18 @@ export function setPlaces(map: maplibregl.Map, kind: PlaceKind, places: PlaceCol
 
 export function showPlaces(map: maplibregl.Map, kind: PlaceKind, visible: boolean) {
   show(map, layerId(kind), visible)
+}
+
+/** The viewpoints of this zoom's level and those before it, and the open one at any zoom (as the webcams, webcams.ts) */
+export function shownFrom(open: PlacePick | null): maplibregl.FilterSpecification {
+  const level: maplibregl.ExpressionSpecification = ['<=', ['coalesce', ['get', 'level'], NO_LEVEL_ZOOM], ['zoom']]
+  const rank = open?.kind === 'viewpoints' ? open.place.rank : undefined
+  return rank === undefined ? level : ['any', level, ['==', ['get', 'rank'], rank]]
+}
+
+/** The viewpoint open in the panel stays on the map at every zoom */
+export function setOpenPlace(map: maplibregl.Map, open: PlacePick | null) {
+  if (map.getLayer(VIEWPOINTS_LAYER)) map.setFilter(VIEWPOINTS_LAYER, shownFrom(open))
 }
 
 /** What the place is: its detail, else its kind ("Viewpoint") */

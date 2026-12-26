@@ -16,7 +16,8 @@ shelters (not the ones at bus stops); and accommodation and services: hotels (wi
 B&Bs and hostels, campsites, bike rental (and bike sharing stations), swimming (lidos, bathing places, public
 pools), sights (attractions, museums, castles) and public toilets (free or not, wheelchair accessible, a
 changing table; not those for customers only). Each loads when its layer is first switched on (the largest,
-water, ~130 kB compressed).
+water, ~130 kB compressed). The viewpoints also have the zoom each shows from (`level`) and its `rank`, from a score of their
+view ([data/viewpoint](../../../../data/viewpoint/README.md)).
 
 **Mountain restaurants** (`data/export/mountain_restaurants.py`, `places/restaurants.geojson`): which there are, their
 names and heights come from swisstopo's swissNAMES3D (the buildings used as "Gasthof abgelegen", a remote inn, from

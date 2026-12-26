@@ -136,6 +136,16 @@ its panel open. No button covers another, also on a phone.
 **Expected:** no webcam at the hotel. The one by the lake is "Melchsee-Frutt - See", its panel showing the panorama
 of the lake.
 
+### MP-15 Viewpoints, the best first
+**Needs:** the dock's Layers → Viewpoints on.
+1. Open `#map=7/46.8/8.2&base=light&ov=viewpoints`, then zoom in step by step on Schwyz (`47.03/8.69`) to 13, and out again.
+2. Switch 3D on at 11 and zoom in and out.
+3. Click a viewpoint at 13, then zoom out to the whole country with its panel open; close the panel.
+
+**Expected:** zoomed out, a few dozen spread over the country, not piled up, known ones with a wide view (Grosser Mythen,
+Säntis, Stockhorn, Cimetta…); each zoom level adds some, all of them from zoom 13. One in view stays as you zoom in, in 3D too
+unless a mountain hides it. The one open stays at every zoom, until its panel is closed.
+
 ### MP-14 Webcams all there on a fresh load (regression)
 1. Open `#map=9/46.9/8.2&base=winter&ov=webcams` in a new tab and wait for the map; count the webcams, or note where they are.
 2. Switch **Webcams** off and on again in the dock's Layers.

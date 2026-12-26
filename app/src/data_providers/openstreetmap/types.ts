@@ -38,6 +38,8 @@ export type PlaceProperties = {
   description?: string // OSM's description, at most 240 characters
   wikipedia?: string // its Wikipedia article (URL)
   commons?: string // a photo of it on Wikimedia Commons, "File:…"
+  level?: number // a viewpoint's: the zoom it shows from (data/viewpoint)
+  rank?: number // a viewpoint's place in the order of their scores, 0 the best: no two have the same
 }
 
 /** A place picked on the map: its kind, what's known of it and where it is */

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewpoints</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f6f6f5, #111);
+  --surface: light-dark(#fff, #191919);
+  --text: light-dark(#191919, #efefef);
+  --muted: light-dark(#666, #9c9c9c);
+  --line: light-dark(#e4e4e2, #2e2e2e);
+  --hover: light-dark(#f3effb, #26222e);
+  --main: light-dark(#7b52c7, #9a78dc); /* the layer's purple in the app */
+  --land: light-dark(#eeeeec, #242424);
+  /* the score, low to high: each step darker (lighter on dark) */
+  --s0: light-dark(#d3c6ec, #3d2f5c); --s1: light-dark(#b39ddd, #5a4588); --s2: light-dark(#9071cb, #7d62b8);
+  --s3: light-dark(#6a3fb5, #ab8fe2); --s4: light-dark(#3f1f7a, #ddd0f7);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 6px; }
+main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; display: grid; gap: 14px; }
+a { color: light-dark(#6438b3, #b79af0); }
+input, select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+input[type=range] { padding: 0; accent-color: var(--main); width: 180px; vertical-align: middle; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 1px; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+input[type=search] { min-width: 240px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+.bar { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; padding: 2px 0; }
+.bar .track { white-space: nowrap; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bar i { height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--c, var(--main)); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+.mapbox { position: relative; }
+.mapbox .zoom { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
+svg.map { display: block; width: 100%; height: min(60vh, 560px); touch-action: none; cursor: grab; }
+svg.map path { fill: var(--land); stroke: var(--line); vector-effect: non-scaling-stroke; }
+svg.map circle { fill: var(--c); stroke: var(--surface); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+svg.map circle:hover, svg.map circle.on { stroke: var(--text); stroke-width: 2.5; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; white-space: nowrap; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--main); }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.n { text-align: right; }
+tr.pick { cursor: pointer; }
+tr.pick:hover, tr.pick:focus, tr.on { background: var(--hover); }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--text); color: var(--page); font-size: 12px; padding: 5px 8px; border-radius: 6px; max-width: 320px; }
+#side { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); overflow: auto; background: var(--surface); border-left: 1px solid var(--line); padding: 16px 18px; box-shadow: 0 0 30px #0003; }
+@media (min-width: 1000px) { body:has(#side:not([hidden])) { padding-right: 460px; } } /* beside the page, not over it */
+#side h3 { font-size: 13px; margin: 18px 0 6px; }
+#side td { overflow-wrap: anywhere; }
+#side img { max-width: 100%; max-height: 260px; border-radius: 6px; display: block; margin-top: 10px; }
+.rose { display: block; width: 260px; margin: 0 auto; }
+.rose .ring { fill: none; stroke: var(--line); }
+.rose .seen { fill: color-mix(in srgb, var(--main) 35%, transparent); stroke: var(--main); stroke-width: 1.5; }
+.rose text { fill: var(--muted); font-size: 10px; }
+[hidden] { display: none !important; }
+.error { border-color: #dc3c3d; }
+</style>
+</head>
+<body>
+<header><h1>Viewpoints</h1><span class="muted" id="about"></span></header>
+<main id="main"><p>Loading…</p></main>
+<aside id="side" aria-label="The viewpoint's details" hidden></aside>
+<div id="tip" hidden></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const main = $("main"), side = $("side"), tip = $("tip");
+const PER_PAGE = 100, STEPS = [0, 20, 35, 50, 65]; // the scores each colour starts at
+const COLUMNS = [["rank", "Rank", 1], ["name", "Name"], ["kind", "Kind"], ["score", "Score", 1], ["view", "View", 1], ["known", "Known", 1], ["touristic", "Touristic", 1],
+  ["far_km", "Sees, km", 1], ["peaks", "Peaks", 1], ["above_m", "Above, m", 1], ["ground_m", "Height, m", 1], ["level", "From zoom", 1]];
+
+// What OpenStreetMap says goes in as text, never as HTML
+function h(tag, attrs = {}, ...children) {
+  const [ns, name] = tag.startsWith("svg:") ? ["http://www.w3.org/2000/svg", tag.slice(4)] : ["http://www.w3.org/1999/xhtml", tag];
+  const el = document.createElementNS(ns, name);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "c") el.style.setProperty("--c", v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...children.flat(9).filter((c) => c != null && c !== false).map((c) => (c instanceof Node ? c : String(c))));
+  return el;
+}
+const num = (n) => (n == null ? "–" : Number(n).toLocaleString("en"));
+const pct = (x) => Math.round(x * 100);
+const step = (score) => STEPS.findLastIndex((s) => score >= s);
+const color = (score) => `var(--s${step(score)})`;
+const nameOf = (v) => v.name ?? `Unnamed ${v.kind}`;
+const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+const card = (title, ...body) => h("section", { class: "card" }, h("h2", {}, title), body);
+const wayName = (deg) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(deg / 45) % 8];
+
+async function api(path) {
+  const r = await fetch(`/api/${path}`);
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error ?? r.status);
+  return body;
+}
+function bars(items, most = Math.max(1, ...items.map((i) => i.n))) {
+  return items.map((i) => h("div", { class: "bar" }, h("span", {}, i.label), h("span", { class: "track" }, h("i", { style: `width:${(i.n / most) * 72}%`, c: i.c }), i.text ?? num(i.n))));
+}
+
+let data, outline, found = [], page = 0, sort = { by: "rank", desc: false };
+// The map: x and y in Web Mercator pixels of a 512 px world at zoom 6, so its scale is the app's
+const Z0 = 6, WORLD = 512 * 2 ** Z0;
+const mx = (lon) => ((lon + 180) / 360) * WORLD;
+const my = (lat) => (0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI)) * WORLD;
+const BOX = [mx(5.85), my(47.88), mx(10.6) - mx(5.85), my(45.75) - my(47.88)];
+let box = [...BOX];
+
+function build() {
+  const [first, all] = data.zooms, v = data.viewpoints;
+  const form = h("form", { class: "row", onsubmit: (e) => e.preventDefault(), oninput: () => { page = 0; show(); } },
+    h("input", { type: "search", name: "q", placeholder: "Name or OpenStreetMap id", "aria-label": "Name or OpenStreetMap id" }),
+    h("select", { name: "kind", "aria-label": "Kind" }, h("option", { value: "" }, "Any kind"), [...new Set(v.map((x) => x.kind))].sort().map((k) => h("option", {}, k))),
+    h("select", { name: "named", "aria-label": "Name" }, h("option", { value: "" }, "Named or not"), h("option", { value: "1" }, "With a name"), h("option", { value: "0" }, "Without a name"), h("option", { value: "w" }, "On Wikipedia")),
+    h("label", {}, "Score from ", h("input", { type: "range", name: "score", min: 0, max: 90, step: 5, value: 0 }), " ", h("output", { id: "score-out" })),
+    h("label", {}, "As the app at zoom ", h("input", { type: "range", name: "zoom", min: first, max: all, value: all }), " ", h("output", { id: "zoom-out" })));
+  const svg = h("svg:svg", { class: "map", viewBox: box.join(" "), role: "group", "aria-label": "Map of the viewpoints; the table below lists them" },
+    h("svg:path", { d: outline.map((r) => `M${r.map(([a, b]) => `${mx(a).toFixed(2)},${my(b).toFixed(2)}`).join("L")}Z`).join("") }), h("svg:g", { id: "dots" }));
+  const zoomBy = (f, x = box[0] + box[2] / 2, y = box[1] + box[3] / 2) => {
+    const w = Math.min(BOX[2], Math.max(BOX[2] / 200, box[2] * f)), k = w / box[2];
+    box = [x - (x - box[0]) * k, y - (y - box[1]) * k, w, box[3] * k];
+    look();
+  };
+  const look = () => {
+    svg.setAttribute("viewBox", box.join(" "));
+    const px = box[2] / Math.min(svg.clientWidth, (svg.clientHeight * box[2]) / box[3] || 1);
+    svg.querySelectorAll("circle").forEach((c) => c.setAttribute("r", 5 * px));
+  };
+  const point = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.25 : 0.8, ...point(e)); }, { passive: false });
+  let from = null, dragged = false;
+  svg.addEventListener("pointerdown", (e) => { from = point(e); dragged = false; });
+  svg.addEventListener("pointermove", (e) => {
+    if (!from || !e.buttons) return void (from = null);
+    const [x, y] = point(e), dx = from[0] - x, dy = from[1] - y;
+    if (!dragged && Math.hypot(dx, dy) * svg.getScreenCTM().a < 4) return;
+    dragged = true;
+    box = [box[0] + dx, box[1] + dy, box[2], box[3]];
+    look();
+  });
+  svg.addEventListener("click", (e) => dragged && e.stopPropagation(), true); // the end of a drag picks nothing
+  addEventListener("resize", look);
+
+  const results = h("div");
+  function show() {
+    const f = Object.fromEntries(new FormData(form)), text = f.q.trim().toLowerCase(), zoom = Number(f.zoom), least = Number(f.score);
+    $("score-out").textContent = least;
+    $("zoom-out").textContent = zoom === all ? `${zoom}: all` : zoom;
+    found = v.filter((x) => (!f.kind || x.kind === f.kind) && x.score >= least && (zoom === all || (x.level != null && x.level <= zoom)) &&
+      (!f.named || (f.named === "w" ? x.article : !!x.name === (f.named === "1"))) && (!text || nameOf(x).toLowerCase().includes(text) || x.id.includes(text)));
+    $("dots").replaceChildren(...found.toReversed().map((x) => h("svg:circle", { cx: mx(x.lon).toFixed(3), cy: my(x.lat).toFixed(3), c: color(x.score), "data-id": x.id, "data-tip": `${nameOf(x)} · ${x.score}` })));
+    look();
+    list();
+    mark();
+  }
+  function list() {
+    const { by, desc } = sort;
+    const rows = [...found].sort((a, b) => (a[by] == null) - (b[by] == null) || (typeof a[by] === "string" ? a[by].localeCompare(b[by]) : a[by] - b[by]) * (desc ? -1 : 1));
+    const last = Math.max(0, Math.ceil(rows.length / PER_PAGE) - 1);
+    const turn = (to) => () => { page = to; list(); };
+    results.replaceChildren(
+      h("div", { class: "row" }, h("b", {}, `${num(rows.length)} viewpoints`), last > 0 && [h("button", { disabled: page === 0, onclick: turn(page - 1) }, "Previous"), h("span", { class: "muted" }, `${page + 1} of ${last + 1}`), h("button", { disabled: page === last, onclick: turn(page + 1) }, "Next")]),
+      h("div", { class: "scroll" }, h("table", {},
+        h("thead", {}, h("tr", {}, COLUMNS.map(([key, label, n]) => h("th", { class: n && "n", "aria-sort": key === by ? (desc ? "descending" : "ascending") : null },
+          h("button", { onclick: () => { sort = { by: key, desc: key === by ? !desc : !!n && key !== "rank" && key !== "level" }; page = 0; list(); } }, label, key === by ? (desc ? " ↓" : " ↑") : ""))))),
+        h("tbody", {}, rows.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((x) => h("tr", { class: "pick", tabindex: 0, "data-id": x.id },
+          h("td", { class: "n" }, x.rank == null ? "–" : x.rank + 1), h("td", { class: x.name ? null : "muted" }, nameOf(x)), h("td", {}, x.kind),
+          h("td", { class: "n", style: "white-space:nowrap" }, h("span", { class: "dot", c: color(x.score) }), x.score.toFixed(1)), [x.view, x.known, x.touristic].map((p) => h("td", { class: "n" }, pct(p))),
+          h("td", { class: "n" }, x.far_km), h("td", { class: "n" }, num(x.peaks)), h("td", { class: "n" }, num(x.above_m)), h("td", { class: "n" }, num(x.ground_m)), h("td", { class: "n" }, x.level ?? "closed")))))));
+    mark();
+  }
+  const tens = Array.from({ length: 10 }, (_, i) => ({ label: `${i * 10}–${i * 10 + 10}`, c: color(i * 10 + 5), n: v.filter((x) => Math.min(9, Math.floor(x.score / 10)) === i).length }));
+  const perLevel = Array.from({ length: all - first + 1 }, (_, i) => first + i).map((z) => { const n = v.filter((x) => x.level != null && x.level <= z).length; return { label: `Zoom ${z}`, n }; });
+  main.replaceChildren(
+    h("div", { class: "card" }, form),
+    h("div", { class: "card" }, h("div", { class: "mapbox" }, svg, h("div", { class: "zoom" }, h("button", { "aria-label": "Zoom in", onclick: () => zoomBy(0.5) }, "+"), h("button", { "aria-label": "Zoom out", onclick: () => zoomBy(2) }, "−"), h("button", { "aria-label": "The whole country", onclick: () => { box = [...BOX]; look(); } }, "⤢"))),
+      h("div", { class: "row" }, h("span", { class: "muted" }, "Score"), STEPS.map((s, i) => h("span", {}, h("span", { class: "dot", c: `var(--s${i})` }), i < STEPS.length - 1 ? `${s}–${STEPS[i + 1]}` : `${s} and more`)))),
+    h("section", { class: "card" }, results),
+    h("div", { class: "charts" }, card("Scores", bars(tens)), card("On the app's map, from each zoom", bars(perLevel))));
+  show();
+}
+
+function rose(km) {
+  // the square root of the distance, so the near ridges show too
+  const R = 100, at = (i, d) => { const a = (i / km.length) * 2 * Math.PI, r = Math.sqrt(Math.min(d, 60) / 60) * R; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; };
+  return h("svg:svg", { class: "rose", viewBox: "-120 -120 240 240", role: "img", "aria-label": "How far the ground is seen, in each direction" },
+    h("svg:polygon", { class: "seen", points: km.map((d, i) => at(i, d)).join(" ") }),
+    [5, 20, 60].map((d) => { const r = Math.sqrt(d / 60) * R; return [h("svg:circle", { class: "ring", r }), h("svg:text", { x: 3, y: -r + 11 }, `${d} km`)]; }),
+    [["N", 0, -106], ["E", 110, 4], ["S", 0, 114], ["W", -110, 4]].map(([t, x, y]) => h("svg:text", { x, y, "text-anchor": "middle" }, t)));
+}
+
+let open = null, opener = null, asked = 0;
+async function details(id) {
+  const mine = ++asked;
+  let d;
+  try { d = await api(`viewpoint?id=${encodeURIComponent(id)}`); } catch (e) { return fail(e); }
+  if (mine !== asked) return; // another was picked meanwhile
+  open = id;
+  const w = data.weights.score;
+  const facts = (rows) => h("table", {}, h("tbody", {}, rows.filter(([, v]) => v != null && v !== "").map(([k, v]) => h("tr", {}, h("td", { class: "muted" }, k), h("td", {}, v)))));
+  const file = d.commons?.replace(/^File:/, "");
+  const where = `${d.lat}/${d.lon}`;
+  side.replaceChildren(h("div", {},
+    h("div", { class: "row" }, h("h2", { style: "flex:1;font-size:16px" }, nameOf(d)), h("button", { id: "close", onclick: close }, "Close")),
+    h("div", { class: "row" }, link(`http://localhost:5173/walter/#map=14/${where}&ov=viewpoints`, "Walter (just dev)"), link(`https://www.openstreetmap.org/${d.id}`, "OpenStreetMap"), link(`https://map.geo.admin.ch/#/map?center=${d.lon},${d.lat}&z=9`, "swisstopo"), d.wikipedia && link(d.wikipedia, "Wikipedia"), /^https?:/i.test(d.url ?? "") && link(d.url, "Website")),
+    d.description && h("p", {}, d.description),
+    file ? h("img", { src: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=640`, alt: file, referrerpolicy: "no-referrer", onerror: (e) => e.target.remove() }) : "",
+    h("h3", {}, `Score ${d.score.toFixed(1)}${d.rank == null ? "" : `, number ${d.rank + 1}`}`),
+    bars([["View", d.view, w.view], ["Known", d.known, w.known], ["Touristic", d.touristic, w.touristic]].map(([label, p, max]) => ({ label, n: p, text: `${(p * max).toFixed(1)} of ${max}` })), 1),
+    h("p", { class: "muted" }, d.level == null ? "Closed to the public: not in the app." : `On the app's map from zoom ${d.level}.`),
+    h("h3", {}, "How far one sees"), rose(d.rose),
+    facts([["On average", `${d.far_km} km`], ["Farthest", `${d.farthest_km} km, ${wayName(d.farthest_deg)}`], ["Open", `${pct(d.open)}% of the circle sees 10 km or more`], ["Peaks in sight", num(d.peaks)],
+      ["Height", `${num(d.ground_m)} m, ${num(Math.abs(d.above_m))} m ${d.above_m < 0 ? "below" : "above"} the ground 3 km around`], ["Tower", d.tower_m && `${d.tower_m} m`], ["What's around", d.tourism]]),
+    h("h3", {}, "OpenStreetMap"), facts(Object.entries(d.tags))));
+  side.hidden = false;
+  side.scrollTop = 0;
+  $("close").focus();
+  mark();
+}
+const mark = () => document.querySelectorAll("[data-id]").forEach((el) => el.classList.toggle("on", el.dataset.id === open));
+function close() { side.hidden = true; open = null; mark(); if (opener?.isConnected) opener.focus?.(); }
+
+document.addEventListener("click", (e) => { const el = e.target.closest?.("[data-id]"); if (el) { opener = el; details(el.dataset.id); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !side.hidden) close();
+  if (e.key === "Enter" && e.target.matches?.("tr[data-id]")) e.target.click();
+});
+document.addEventListener("pointermove", (e) => {
+  const text = e.target.dataset?.tip;
+  tip.hidden = !text;
+  if (!text) return;
+  tip.textContent = text;
+  tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8)}px`;
+});
+const fail = (e) => main.prepend(h("div", { class: "card error", role: "alert" }, `Couldn't read the viewpoints: ${e.message}`));
+
+Promise.all([api("viewpoints"), api("border")]).then(([d, b]) => {
+  data = d;
+  outline = b;
+  $("about").textContent = `${num(d.viewpoints.length)} from OpenStreetMap${d.about.osm ? `, as of ${d.about.osm.slice(0, 10)}` : ""}`;
+  build();
+}).catch((e) => { main.replaceChildren(); fail(e); });
+</script>
+</body>
+</html>

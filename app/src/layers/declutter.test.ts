@@ -14,8 +14,9 @@ test('flat, every point symbol shows; in 3D the colliding ones give way', () => 
   expect(overlaps(true)).toMatchObject({ huts: false, 'place-toilets': false })
 })
 
-test('the webcams never give way: their zoom levels keep them apart', () => {
+test('the webcams and the viewpoints never give way: their zoom levels keep them apart', () => {
   expect(overlaps(true)).not.toHaveProperty('webcams')
+  expect(overlaps(true)).not.toHaveProperty('place-viewpoints')
 })
 
 test('in 3D the stops give way only from afar: close up the base map\'s own stop labels hid them', () => {

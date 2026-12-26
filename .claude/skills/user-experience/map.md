@@ -56,6 +56,12 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 - **One that shows stays** while zooming in, and zooming back gives the same ones: a webcam never gives way to a place
   name or another symbol. The one open in its panel shows at every zoom.
 
+## The viewpoints, zooming
+
+- As the webcams: zoomed out the best ones show, spread evenly over the map, zooming in adds more, all of them from
+  zoom 13, one that shows stays, and the one open in its panel shows at every zoom. Best by a score: how far one sees, the
+  peaks in sight and how high it stands, then how known it is and how touristic the place (`data/viewpoint/`).
+
 ## Drawing (Edit)
 
 - The cursor a **(+)** over the whole map; a click adds a point, routed along the trails.

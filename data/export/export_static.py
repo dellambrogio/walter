@@ -50,6 +50,7 @@ from zoneinfo import ZoneInfo
 import psycopg
 import shapely
 
+sys.path.insert(0, str(Path(__file__).parents[1] / "viewpoint"))
 sys.path.insert(0, str(Path(__file__).parent))
 import bav_stops  # noqa: E402
 import cantons  # noqa: E402
@@ -63,6 +64,7 @@ import osm_places  # noqa: E402
 import osm_sports  # noqa: E402
 import sac_huts  # noqa: E402
 import stage_legs  # noqa: E402
+import viewpoints  # noqa: E402  (data/viewpoint)
 import xc_centres  # noqa: E402
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
@@ -97,6 +99,7 @@ ATTRIBUTION = """# Data sources
 - Mountain restaurants: swissNAMES3D, © swisstopo (open government data); their opening hours, websites and
   descriptions: © OpenStreetMap contributors, ODbL.
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
+- Which viewpoints show first: worked out with swissALTIRegio, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
   ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.
 - Avalanche accidents of the season: WSL Institute for Snow and Avalanche Research SLF (https://www.slf.ch),
@@ -436,6 +439,7 @@ def export_static() -> None:
     osm_sports.write(STATIC)
     xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)
+    viewpoints.write(STATIC)  # after the peaks, lifts, hotels and sights: scored by them
     bav_stops.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     freshness.main()

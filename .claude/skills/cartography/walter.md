@@ -42,8 +42,9 @@ What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.
 
 ## 3D symbols
 
-- **Adds to.** In 3D, the point symbols (stops, huts, webcams, centres, places) don't overlap: the far ones that
-  collide give way, so they don't pile up towards the horizon (`app/src/layers/declutter.ts`).
+- **Adds to.** In 3D, the point symbols (stops, huts, centres, places) don't overlap: the far ones that
+  collide give way, so they don't pile up towards the horizon (`app/src/layers/declutter.ts`). Not the webcams and the
+  viewpoints: each has a zoom it shows from, which keeps them apart (`data/webcam/levels.py`).
 - **Differs.** Preview's camera is steeper than 45°: 65° on foot, 72° on a ride, a chase camera that follows the
   hiker or the vehicle, as in a driving game (`app/src/ui/modes/preview/camera.ts`).
 - **Differs.** With a time picked, the 3D sky takes the colours of that hour (sunrise, dusk, night): showing the

@@ -201,6 +201,14 @@ webcams *args: venv
 webcams-ui *args: venv
     .venv/bin/python data/webcam/ui/server.py --open {{args}}
 
+# Each viewpoint's view, score and the zoom it shows from, out of what `just export-static` left → data/viewpoint/raw/viewpoints.db and the bundle's places/viewpoints.geojson
+viewpoints: venv
+    .venv/bin/python data/viewpoint/viewpoints.py
+
+# The viewpoints' database in the browser, read only, on http://127.0.0.1:8096/: just viewpoints-ui [--port 8097]
+viewpoints-ui *args: venv
+    .venv/bin/python data/viewpoint/ui/viewpoints_server.py --open {{args}}
+
 # Load SchweizMobil routes + stages into PostGIS (needs data/ref/wanderland_2056.gpkg)
 load-schweizmobil: venv db-up
     .venv/bin/python data/preprocessing/load_schweizmobil.py

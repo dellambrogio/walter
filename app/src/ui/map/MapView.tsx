@@ -29,7 +29,7 @@ import { addCentres, setCentres, showCentres } from '../../layers/centres'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
-import { addPlaces, PLACES, setPlaces, showPlaces } from '../../layers/places'
+import { addPlaces, PLACES, setOpenPlace, setPlaces, showPlaces } from '../../layers/places'
 import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addTrails, showTrails, TRAILS } from '../../layers/trailLines'
@@ -96,6 +96,7 @@ type Props = {
   freshSnow: SnowCollection | null // for the 'freshsnow' overlay: the stations' last 24 hours
   snowModel: { index: SnowIndex | null; day: SnowDay | null } // and the model's snow depth for the hiking day
   huts: HutCollection | null // for the 'huts' overlay
+  place: PlacePick | null // the one open in its panel: a viewpoint is on the map at every zoom
   places: Partial<Record<PlaceKind, PlaceCollection>> // for the place overlays, the kinds loaded so far
   sports: Partial<Record<SportKind, SportCollection>> // for the ski trails and sledge runs, those loaded so far
   winterNumbers: Record<string, string> | null // the winter trails' numbers, for the route numbers on the map
@@ -151,7 +152,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -725,6 +726,11 @@ export function MapView(props: Props) {
       if (loaded) setPlaces(map, p.id, loaded)
     }
   }, [places, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setOpenPlace(map, place)
+  }, [place, ready])
 
   const placesOn = PLACES.filter((p) => layers.overlays.includes(p.id)).map((p) => p.id).join(',')
   useEffect(() => {
