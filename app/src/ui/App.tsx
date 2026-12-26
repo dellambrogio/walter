@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { copyToMyHikes, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
@@ -24,7 +24,7 @@ import { MapDrawers, type Drawer } from './map/MapDrawers'
 import { Compass, MapButtons } from './map/MapControls'
 import { readParams, type Filters } from './search/filters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
-import { TrailPanel } from './trails/TrailPanel'
+const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
 import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
 import { MapView, type StopWalk } from './map/MapView'
@@ -40,25 +40,25 @@ import { setFavourite } from '../storage/favourites'
 import { LEVELS } from './shared/levels'
 import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, levelsToGoWith, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
 import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
-import { ActivitiesDialog } from './dialogs/ActivitiesDialog'
+const ActivitiesDialog = lazy(() => import('./dialogs/ActivitiesDialog').then((m) => ({ default: m.ActivitiesDialog })))
 import { MyHikesPanel } from './my-hikes/MyHikesPanel'
 import { MyHikesList } from './my-hikes/MyHikesList'
 import { AppMenu } from './dock/AppMenu'
 import { addStop, closeLoop, insertAt, redo, undo } from './my-hikes/editing'
-import { SettingsDialog } from './dialogs/SettingsDialog'
-import { AboutDialog } from './dialogs/AboutDialog'
-import { DataDialog } from './dialogs/DataDialog'
-import { WelcomeDialog } from './dialogs/WelcomeDialog'
+const SettingsDialog = lazy(() => import('./dialogs/SettingsDialog').then((m) => ({ default: m.SettingsDialog })))
+const AboutDialog = lazy(() => import('./dialogs/AboutDialog').then((m) => ({ default: m.AboutDialog })))
+const DataDialog = lazy(() => import('./dialogs/DataDialog').then((m) => ({ default: m.DataDialog })))
+const WelcomeDialog = lazy(() => import('./dialogs/WelcomeDialog').then((m) => ({ default: m.WelcomeDialog })))
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
 import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
 import type { Look } from './panels/look'
-import { PlacePanel } from './panels/PlacePanel'
-import { ClosurePanel } from './panels/ClosurePanel'
-import { ViewpointCarousel } from './panels/ViewpointCarousel'
-import { WebcamCarousel } from './panels/WebcamCarousel'
-import { WebcamPanel } from './panels/WebcamPanel'
-import { PanoramaPanel } from './panorama/PanoramaPanel'
+const PlacePanel = lazy(() => import('./panels/PlacePanel').then((m) => ({ default: m.PlacePanel })))
+const ClosurePanel = lazy(() => import('./panels/ClosurePanel').then((m) => ({ default: m.ClosurePanel })))
+const ViewpointCarousel = lazy(() => import('./panels/ViewpointCarousel').then((m) => ({ default: m.ViewpointCarousel })))
+const WebcamCarousel = lazy(() => import('./panels/WebcamCarousel').then((m) => ({ default: m.WebcamCarousel })))
+const WebcamPanel = lazy(() => import('./panels/WebcamPanel').then((m) => ({ default: m.WebcamPanel })))
+const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => ({ default: m.PanoramaPanel })))
 import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
 import { EditBar } from './modes/EditBar'
@@ -68,7 +68,7 @@ import { previewFlat } from './modes/preview/camera'
 import { buildTimeline, playAt } from './modes/preview/timeline'
 import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/preview/routeLine'
 import { useOpenPlan } from './trip/openPlan'
-import { CentrePanel } from './centres/CentrePanel'
+const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ default: m.CentrePanel })))
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isDesktop, isPhone } from './shared/platform'
 import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox, withActivityOverlays } from './app/link'
@@ -874,6 +874,7 @@ function App() {
         />
       )}
       {trailId && !draft && (
+        <Suspense fallback={null}>
         <TrailPanel
           key={trailId}
           trail={trails.trail}
@@ -894,7 +895,9 @@ function App() {
           onPanorama={togglePanorama}
           dock={mode === 'navigation'}
         />
+        </Suspense>
       )}
+      <Suspense fallback={null}>
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
@@ -967,6 +970,7 @@ function App() {
           }} />
       )}
       {activitiesOpen && <ActivitiesDialog activities={activities} current={activity} onChange={changeActivities} onClose={() => setActivitiesOpen(false)} />}
+      </Suspense>
     </>
   )
 }
