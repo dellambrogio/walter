@@ -5,10 +5,11 @@
    (--float-b), the compass too. */
 .sheet-head, .sheet-foot { display: none; }
 .sheet-body { display: contents; }
-/* The head's buttons, on both: fold, full screen, × (their look: .disc, base.css) */
+/* The head's buttons, on both: fold, full screen, ×, joined into one pill (their look: .pill, base.css) */
 .sheet-buttons { position: absolute; z-index: 1; display: flex; }
-:is(.panel, .sidebar-cards) .sheet-buttons button { position: static; float: none; display: grid; place-items: center; flex: none; margin: 0; }
-.sheet-buttons svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.panel, .sidebar-cards) .sheet-buttons button { position: relative; float: none; flex: none; margin: 0; }
+.sheet-buttons .pill:not(:first-child)::before { border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.sheet-buttons .pill:not(:last-child)::before { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 /* Desktop: a stage's, a hike's or a place's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
    opens it whole again); the head has the × in place of the toolbar's */
 @media (min-width: 721px) {
@@ -43,7 +44,7 @@
   .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
   .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
   :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons { top: 2px; right: 6px; }
-  :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons button { width: 26px; height: 32px; }
+  :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons button { width: var(--pill-w); height: 32px; }
   .panel.desk-sheet.sheet-peek .sheet-summary { box-sizing: border-box; padding-right: 32px; } /* clear of + and × */
   .panel.desk-sheet.sheet-peek .sheet-head:has(.sheet-larger) .sheet-summary { padding-right: 64px; }
 }
@@ -94,7 +95,9 @@
   .panel .sheet-buttons { top: 0; right: 6px; }
   .panel .sheet-buttons button { width: 40px; height: 40px; }
   .panel.sheet-peek .sheet-buttons { top: 10px; }
-  .panel.sheet-peek .sheet-buttons button:not(.close) { display: none; } /* a tap on the card opens it */
+  .panel.sheet-peek .sheet-buttons button.pill.pill.pill:not(.close) { display: none; } /* a tap on the card opens it */
+  .panel.sheet-peek .sheet-buttons .close::before { border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); } /* alone: a whole pill */
+  .sheet-fold svg { transform: rotate(180deg); } /* the sheet stands at the bottom: folding goes down */
   /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room
      between the filter chips and the keyboard (--kb, ui/shared/phone.ts) */
   .sidebar > .sidebar-cards.sheet {

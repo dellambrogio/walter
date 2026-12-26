@@ -27,16 +27,18 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
   picked; its head is dragged or tapped up to half and full height, and down again. A webcam's
   opens at half, since its picture is what it's for.
-- Every detail panel folds to its summary card on a wide screen too (**–**, the grip at its top, or the one
+- Every detail panel folds to its summary card on a wide screen too (the pill's arrow, the grip at its top, or the one
   at its bottom, both fixed: only the content between them
   scrolls, and only it has a scrollbar), and opens at the height last
   picked (the same for a stage and a hike, and for a trail and a centre; a place's and a webcam's their own; a hike being drawn opens whole).
 
 ## Rules
 
-- **The buttons at the top right, always in this order**: **–** folds the panel to its summary card (**+** there, on a wide screen,
-  opens it whole; on a phone a tap on the card does), **full screen** (a webcam and a viewpoint only), **×**. Small discs in
-  macOS's window colours (yellow, green, red), each with its icon always shown, so the colour never says it alone; the button around is bigger, for a finger. A closure and the Panorama have just the ×, as the drawers and dialogs do.
+- **The buttons at the top right, always in this order**, joined in one outlined pill: **fold** (an arrow, the way the panel goes: up on a wide
+  screen, down on a phone) to the summary card, where the arrow turned round opens it whole (on a phone a tap on the card does),
+  **full screen** (a webcam and a viewpoint only), **×**. All in the text's colour, and pointed at with a mouse in
+  macOS's window colours (yellow, green, red); the button around bigger, for a finger. A closure and the
+  Panorama have just the ×, a pill of its own, as the drawers and dialogs do.
 - **One panel at a time**: a click on another thing opens it in its place. The drawers stay beside it on a desktop ([legend.md](legend.md)), on a phone their tabs stay above its sheet, and on a tablet they hide while one is open (but for Layers opened from the dock's More layers, over it); the
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the buttons stay at the top while

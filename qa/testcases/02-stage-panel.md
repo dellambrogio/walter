@@ -270,17 +270,17 @@ not reachable, shows the other photos' icons as before.
 ### SP-26 Fold a stage to its summary card, and open the next one the same way
 **Needs:** a computer (a window wider than 720 px), then a phone (or device mode).
 1. In a fresh browser, open a stage (e.g. `#stage=1.11`).
-2. Click **–** at the top right of the panel, then **+**, then the grip at its top; open it again, scroll the
+2. Click the **up arrow** (fold) at the top right of the panel, then the **down arrow**, then the grip at its top; open it again, scroll the
    details, and click the grip at the bottom.
 3. Open another stage (**Stage N →**, or one on the map); reload the page.
 4. Click the summary card; open another stage.
 5. On a phone: open a stage, drag the sheet to the full height; open another stage.
 
-**Expected:** on a computer the stage opens whole, with a grip at its top, **–** and × at its top right (the × closes it). The
-–, the grip and the one at the bottom (always in view while the details scroll; none on the card or a phone) fold it to its
+**Expected:** on a computer the stage opens whole, with a grip at its top, the fold arrow and × in one pill at its top right (the × closes it). The
+arrow, the grip and the one at the bottom (always in view while the details scroll; none on the card or a phone) fold it to its
 summary card, as on a phone: the route's name and stage, km · time · ascent · from → to and the
 picked connections, the stage still highlighted. The next stage, and the stage after a reload, open folded too;
-a click on the card, **+** or the grip opens it whole, and from then on stages open whole. On a phone the next stage
+a click on the card, the **down arrow** or the grip opens it whole, and from then on stages open whole. On a phone the next stage
 opens at the full height too; the computer and the phone keep their heights apart.
 
 ### SP-27 A forecast day clicked becomes the hiking day (regression)

@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { sheetLayout } from '../shared/useSheet'
 import { MODE_NAMES, type Mode } from './mode'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   mode: Mode
@@ -115,8 +116,8 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
       {mode === 'preview' && <span className="mode-name">{MODE_NAMES[mode]}</span>}
       <div className="mode-controls">{children}</div>
       {mode === 'preview' && onExit && (
-        <button type="button" className="mode-exit disc" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
-          ×
+        <button type="button" className="mode-exit pill" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
+          <CloseIcon />
         </button>
       )}
     </div>

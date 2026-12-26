@@ -29,6 +29,7 @@ import { useOpenPlan } from '../trip/openPlan'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   stage: StageDetail | null
@@ -86,8 +87,8 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
         <SheetBody>
           {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
           <div className="panel-bar compact" role="toolbar" aria-label="Stage">
-            <button className="close disc" onClick={onClose} aria-label="Close details" title="Close">
-              ×
+            <button className="close pill" onClick={onClose} aria-label="Close details" title="Close">
+              <CloseIcon />
             </button>
           </div>
           {error && <p className="err">Could not load the stage ({error}).</p>}

@@ -4,6 +4,7 @@ import { fetchStreetPhotos, LICENCE, type StreetPhoto } from '../../data_provide
 import type { StageInfo } from '../../data_providers/myswitzerland/api'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import { Section } from '../sections/Section'
+import { CloseIcon } from '../shared/CloseIcon'
 
 /** One photo of the carousel, from either source, with what is needed to credit it */
 type Slide = {
@@ -301,8 +302,8 @@ function Lightbox({ slides, index, onIndex, onClose }: {
           </button>
         </>
       )}
-      <button className="lightbox-close disc" onClick={onClose} aria-label="Close photo">
-        ×
+      <button className="lightbox-close pill" onClick={onClose} aria-label="Close photo">
+        <CloseIcon />
       </button>
     </div>
   )

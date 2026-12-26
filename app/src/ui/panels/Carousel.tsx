@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import { DIRECTIONS, type Direction } from '../../layers/neighbours'
 import { SwissMinimap } from './SwissMinimap'
+import { CloseIcon } from '../shared/CloseIcon'
 
 /** Somewhere the carousel can go */
 export type Stop = { name: string; at: LonLat; go: () => void }
@@ -68,8 +69,8 @@ export function Carousel({ what, label, name, credit, at, around, dots, closest,
         </button>
       </div>
       {at && <SwissMinimap name={name} at={at} dots={dots} closest={closest} />}
-      <button type="button" className="webcam-carousel-close disc" onClick={onClose} aria-label={`Close: ${label}`} title="Close">
-        ×
+      <button type="button" className="webcam-carousel-close pill" onClick={onClose} aria-label={`Close: ${label}`} title="Close">
+        <CloseIcon />
       </button>
     </div>
   )

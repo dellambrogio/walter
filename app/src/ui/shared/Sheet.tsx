@@ -3,12 +3,18 @@
 // shows what was picked; its head is dragged (or tapped) up to half the screen and to the full height, and down
 // again. The results open at half and go away dragged down. On a wider screen the head is hidden and the panel is
 // as before, but for a detail panel (.desk-sheet): there the head folds the panel to its summary card and back.
-// At its top right, always in this order: – (fold, + once folded), full screen (a webcam, a viewpoint), ×.
+// At its top right, always in this order, in one pill (.pill, base.css): fold (an arrow, the way the
+// panel goes), full screen (a webcam, a viewpoint), ×.
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { FullSizeIcon } from '../modes/BarLink'
 import { sheetLayout, type Snap } from './useSheet'
+import { CloseIcon } from './CloseIcon'
+
+// The fold's arrow on a wide screen, where a panel hangs from the top; sheet.css turns it over on a phone
+const UP = 'M6 15l6-6 6 6'
+const DOWN = 'M6 9l6 6 6-6'
 
 type Props = {
   snap: Snap
@@ -118,27 +124,27 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
       {onClose && (
         <div className="sheet-buttons">
           {peeks && !steps && (
-            <button type="button" className="sheet-fold disc" onClick={() => onSnap(folded ? (snaps[1] ?? 'full') : 'peek')} aria-label={foldLabel} title={foldLabel} aria-expanded={!folded}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded ? 'M6 12h12M12 6v12' : 'M6 12h12'} /></svg>
+            <button type="button" className="sheet-fold pill" onClick={() => onSnap(folded ? (snaps[1] ?? 'full') : 'peek')} aria-label={foldLabel} title={foldLabel} aria-expanded={!folded}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded ? DOWN : UP} /></svg>
             </button>
           )}
           {larger && (
-            <button type="button" className="sheet-fold disc" onClick={() => onSnap(larger)} aria-label={`Show more of the ${what}`} title={`Show more of the ${what}`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+            <button type="button" className="sheet-fold pill" onClick={() => onSnap(larger)} aria-label={`Show more of the ${what}`} title={`Show more of the ${what}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={DOWN} /></svg>
             </button>
           )}
           {smaller && (
-            <button type="button" className="sheet-fold disc" onClick={() => onSnap(smaller)} aria-label={`Show less of the ${what}`} title={`Show less of the ${what}`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+            <button type="button" className="sheet-fold pill" onClick={() => onSnap(smaller)} aria-label={`Show less of the ${what}`} title={`Show less of the ${what}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UP} /></svg>
             </button>
           )}
           {onFull && (
-            <button type="button" className="sheet-larger disc" onClick={onFull} aria-label="Full screen" title="Full screen">
+            <button type="button" className="sheet-larger pill" onClick={onFull} aria-label="Full screen" title="Full screen">
               <FullSizeIcon />
             </button>
           )}
-          <button type="button" className="close sheet-close disc" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
-            ×
+          <button type="button" className="close sheet-close pill" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+            <CloseIcon />
           </button>
         </div>
       )}

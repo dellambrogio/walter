@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Activity } from '../activities/activities'
 import { APP_VERSION } from '../../storage/version'
 import { feedbackUrl } from './feedback'
+import { CloseIcon } from '../shared/CloseIcon'
 
 const onConnection = (listener: () => void) => {
   window.addEventListener('online', listener)
@@ -38,8 +39,8 @@ export function FeedbackDialog({ activity, onClose }: Props) {
       <section className="dialog feedback" role="dialog" aria-modal="true" aria-label="Send feedback">
         <header>
           <h2>Send feedback</h2>
-          <button className="close disc" aria-label="Close" onClick={onClose}>
-            ×
+          <button className="close pill" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
           </button>
         </header>
         {!online && <p role="status">You’re offline. Sending feedback needs a connection.</p>}

@@ -23,6 +23,7 @@ import { BULLETIN_PAGE, LEVEL_NAMES, REPORTED_AVALANCHES_PAGE, WHITE_RISK_PAGE }
 import { ACCIDENTS_PAGE, accidentsSource, fetchAccidents } from '../../data_providers/slf/accidents'
 import type { Level } from '../../data_providers/swissmobility/api'
 import { LEVELS } from '../shared/levels'
+import { CloseIcon } from '../shared/CloseIcon'
 
 const rgb = (c: readonly number[], alpha = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`
 // The swatches in the colours the layers draw on this base map (layers/fogTones.ts): 2D's tiles, 3D's surfaces, the clouds
@@ -196,7 +197,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
       <figure id="map-legend-key" className="legend-key drawer-panel" inert={!open}>
         <figcaption className="legend-head">
           <span className="legend-title">Legend</span>
-          <button type="button" className="close disc" aria-label="Close the legend" onClick={onClose}>×</button>
+          <button type="button" className="close pill" aria-label="Close the legend" onClick={onClose}><CloseIcon /></button>
         </figcaption>
         <div className="drawer-scroll">
         {(fog || wind || clouds || sunlight) && <p className="legend-day">{shared ? whens[0] ?? 'No forecast' : 'Forecast'}</p>}

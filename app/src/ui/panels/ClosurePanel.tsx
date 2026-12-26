@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { ClosurePick } from '../../layers/trails'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = { pick: ClosurePick; onClose: () => void }
 
@@ -15,8 +16,8 @@ export function ClosurePanel({ pick, onClose }: Props) {
 
   return (
     <aside className="panel closure-panel" aria-live="polite">
-      <button className="close disc" onClick={onClose} aria-label="Close closure">
-        ×
+      <button className="close pill" onClick={onClose} aria-label="Close closure">
+        <CloseIcon />
       </button>
       {closures.map((c, i) => (
         <section key={i} className="closure">

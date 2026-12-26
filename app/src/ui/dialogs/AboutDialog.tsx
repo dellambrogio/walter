@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { APP_VERSION, BUILD_COMMIT, BUILD_DATE, REPO, WHATSAPP, formatDate } from '../../storage/version'
+import { CloseIcon } from '../shared/CloseIcon'
 
 const INSPIRATION: { name: string; url?: string }[] = [
   { name: 'Lorenz Hurni', url: 'https://de.wikipedia.org/wiki/Lorenz_Hurni' },
@@ -30,8 +31,8 @@ export function AboutDialog({ onClose }: Props) {
       <section className="dialog about" role="dialog" aria-modal="true" aria-label="About Walter">
         <header>
           <h2>About</h2>
-          <button className="close disc" aria-label="Close" onClick={onClose}>
-            ×
+          <button className="close pill" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
           </button>
         </header>
         <svg className="about-logo" viewBox="0 0 640 240" role="img" aria-label="Walter">

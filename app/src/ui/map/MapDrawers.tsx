@@ -6,6 +6,7 @@
 // closes (a hike opened from My Hikes, back to the list); on a phone the tabs stay above its sheet, to open one over it (layers.css).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CloseIcon } from '../shared/CloseIcon'
 
 export type Drawer = 'layers' | 'legend' | 'my-hikes'
 
@@ -54,7 +55,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
         <div id="map-layers" className="legend-key drawer-panel" role="region" aria-label="Layers" inert={!open}>
           <div className="legend-head">
             <span className="legend-title">Layers</span>
-            <button type="button" className="close disc" aria-label="Close the layers" onClick={() => onOpen(null)}>×</button>
+            <button type="button" className="close pill" aria-label="Close the layers" onClick={() => onOpen(null)}><CloseIcon /></button>
           </div>
           {layers}
         </div>
@@ -62,7 +63,7 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
         <div id="map-my-hikes" className="legend-key drawer-panel" role="region" aria-label="My Hikes" inert={!open}>
           <div className="legend-head">
             <span className="legend-title">My Hikes</span>
-            <button type="button" className="close disc" aria-label="Close My Hikes" onClick={() => onOpen(null)}>×</button>
+            <button type="button" className="close pill" aria-label="Close My Hikes" onClick={() => onOpen(null)}><CloseIcon /></button>
           </div>
           <div className="drawer-scroll">{myHikes}</div>
         </div>

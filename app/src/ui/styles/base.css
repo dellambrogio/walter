@@ -36,17 +36,32 @@ button {
   cursor: pointer;
 }
 button:hover { background: var(--hover); }
-/* Every × in the app, and a panel's fold and full screen: a small disc in macOS's window colours, red unless said. The
-   disc (--r, its radius) is smaller than the button, which a finger has to hit; the button's size and place are its own
-   area's, and so is what's behind the disc (--behind: over a picture, a see-through square). The class twice: over the areas' own button colours */
-.disc { --disc: #ff5f57; --r: 9px; }
-/* inside the content (clears a field, removes a row), not in a title bar: a red × on a dark grey disc */
-.disc.inner { --disc: #3a3a3c; --x: #ff5f57; --x-hover: #ff8a84; --x-weight: 700; }
-.disc.sheet-fold { --disc: #febc2e; }
-.disc.sheet-larger { --disc: #28c840; }
+/* A title bar's buttons (a panel's fold, full screen and ×; the lone × of a dialog, a drawer, Preview, a picture full
+   screen): an outlined pill, its icons in the text's colour. The outline (::before, --pill-w by --pill-h) is smaller than
+   the button, which a finger has to hit; the button's size and place are its own area's. Side by side in .sheet-buttons
+   they join into one pill. The class three times: over the areas' own button colours */
+:root { --pill-w: 34px; --pill-h: 28px; }
+@media (max-width: 720px) { :root { --pill-w: 40px; --pill-h: 32px; } }
+.pill { position: relative; --pill-bg: var(--surface); --pill-line: color-mix(in srgb, var(--fg) 16%, transparent); --pill-hover: #ff5f57; }
+.pill.sheet-fold { --pill-hover: #febc2e; }
+.pill.sheet-larger { --pill-hover: #28c840; }
+button.pill.pill.pill { display: grid; place-items: center; isolation: isolate; padding: 0; color: var(--pill-fg, var(--fg)); border: none; box-shadow: none; background: none; }
+.pill::before { content: ''; position: absolute; z-index: -1; box-sizing: border-box; inset: calc(50% - var(--pill-h) / 2) calc(50% - var(--pill-w) / 2); border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); background: var(--pill-bg); }
+/* pointed at, in macOS's window colours: red (×), yellow (fold), green (full screen); not on a touch screen, where a tap would leave it on */
+@media (hover: hover) {
+  .pill:hover::before { background: var(--pill-hover); }
+  button.pill.pill.pill:hover { color: #33120f; }
+}
+.pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* over a picture: white on see-through black, whatever the theme */
+.pill:is(.webcam-carousel-close, .lightbox-close) { --pill-fg: #fff; --pill-w: 44px; --pill-h: 36px; --pill-bg: rgba(0, 0, 0, 0.6); --pill-line: rgba(255, 255, 255, 0.35); }
+/* Every other ×, inside the content (clears a field, removes a row): a small disc, smaller than its button too (--r, its
+   radius), a red × on dark grey. The Filters pill's is white (search.css). */
+.disc { --disc: #3a3a3c; --r: 9px; }
+.disc.inner { --x: #ff5f57; --x-hover: #ff8a84; --x-weight: 700; }
 @media (max-width: 720px) { .disc { --r: 11px; } }
-button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: var(--x-weight, 400); line-height: 1; color: var(--x, #33120f); border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)) var(--behind, transparent); }
-button.disc.disc.disc:hover:not(:disabled) { color: var(--x-hover, #000); background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)) var(--behind, transparent); }
+button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: var(--x-weight, 400); line-height: 1; color: var(--x, #33120f); border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)); }
+button.disc.disc.disc:hover:not(:disabled) { color: var(--x-hover, #000); background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)); }
 /* The browser's own × in a search box (Chrome, Safari; Firefox has none) */
 input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 0 2px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%233a3a3c'/%3E%3Cpath d='M5.7 5.7l6.6 6.6M12.3 5.7l-6.6 6.6' stroke='%23ff5f57' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
 a { color: inherit; }

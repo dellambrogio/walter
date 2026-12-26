@@ -43,7 +43,7 @@
 .calendar-button > a { color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 6px; }
 .calendar-button > a:hover { background: var(--hover); }
 .panel-bar button:disabled { opacity: 0.4; cursor: default; }
-.panel .panel-bar .close { position: static; float: none; flex: none; margin: 0 0 0 auto; box-shadow: none; background: none; }
+.panel .panel-bar .close { position: relative; float: none; flex: none; margin: 0 0 0 auto; box-shadow: none; background: none; }
 .panel .panel-bar .close:hover { background: var(--hover); }
 .panel-bar > .copy-err { order: 1; flex-basis: 100%; margin: 0; font-size: var(--fs-sm); } /* below the buttons */
 @media (max-width: 720px) {

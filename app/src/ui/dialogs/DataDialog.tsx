@@ -4,6 +4,7 @@ import { fetchFreshness, type Freshness } from '../../data_providers/freshness'
 import { DATA_RELEASE, REPO, formatDate, formatDay, releaseDate } from '../../storage/version'
 import { FEATURES } from '../shared/features'
 import { UserData } from './UserData'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Source = {
   name: string
@@ -73,8 +74,8 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
       <section className="dialog about" role="dialog" aria-modal="true" aria-label="Data">
         <header>
           <h2>Data</h2>
-          <button className="close disc" aria-label="Close" onClick={onClose}>
-            ×
+          <button className="close pill" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
           </button>
         </header>
         <details name="data-section" className="data-section" open={!userData}>

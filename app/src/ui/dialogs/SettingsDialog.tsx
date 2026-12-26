@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
 import { loadCalendar, loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
 import { CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   origin: Origin | null
@@ -36,8 +37,8 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
       <section className="dialog" role="dialog" aria-modal="true" aria-label="Settings">
         <header>
           <h2>Settings</h2>
-          <button className="close disc" aria-label="Close" onClick={onClose}>
-            ×
+          <button className="close pill" aria-label="Close" onClick={onClose}>
+            <CloseIcon />
           </button>
         </header>
 

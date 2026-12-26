@@ -9,6 +9,7 @@ import {
   type Activity, type SwitchAction,
 } from '../activities/activities'
 import { FEATURES } from '../shared/features'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   activities: Activity[] // the built-in ones, then the visitor's own
@@ -60,7 +61,7 @@ export function ActivitiesDialog({ activities, current, onChange, onClose }: Pro
             <button className="back" aria-label="Back to the activities" onClick={() => setEditing(null)}>‹</button>
           ) : null}
           <h2>{activity ? 'Edit activity' : 'Activities'}</h2>
-          <button className="close disc" aria-label="Close" onClick={onClose}>×</button>
+          <button className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>
         </header>
         {activity ? (
           <ActivityEditor key={activity.id} activity={activity} activities={activities} onChange={save} />

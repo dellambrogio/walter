@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
 import { loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
 import { DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   origin: Origin | null
@@ -37,8 +38,8 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
       <section className="dialog welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <header>
           <h2 id="welcome-title">Welcome to Walter</h2>
-          <button className="close disc" aria-label="Skip" title="Skip" onClick={onClose}>
-            ×
+          <button className="close pill" aria-label="Skip" title="Skip" onClick={onClose}>
+            <CloseIcon />
           </button>
         </header>
         {/* the middle scrolls on a short screen (a phone, landscape): the title and Skip / Done stay in view */}
