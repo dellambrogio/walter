@@ -1,6 +1,6 @@
 # download caches (ICON grids, OSM, elevation), the webcam crawl's database
 # and pages (webcam/raw/): never commit
-raw/
+raw
 
 # downloaded open data (swissTLM3D, SchweizMobil, boundaries, the trip planner's files)
 ref/

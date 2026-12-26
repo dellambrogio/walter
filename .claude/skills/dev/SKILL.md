@@ -30,6 +30,25 @@ app/ ─────────────── push to main ─────�
 - "**push**" means: commit, bring the branch into `main`, `git pull --rebase origin main`, `git push origin main`
   (the user's `github` skill).
 
+## Worktrees: more than one agent at a time
+
+One agent, one folder. A piece of work beside another agent's goes in its own git worktree,
+`.claude/worktrees/<issue>/` (e.g. `wal-106`), on its own branch; the main folder stays on `main`.
+
+- **Start**: make it (Claude Code's `EnterWorktree`), `git merge --ff-only main` (it starts from GitHub's `main`, which
+  may be behind the local one), then `just worktree-setup`.
+- **Shared with the main folder** (links): `.venv`, `.secrets`, `.tmp`, `data/raw`, `qa/.runs`, `qa/BUGS.md`. If the branch
+  changes `data/requirements.txt`, replace the `.venv` link with a venv of its own (`rm .venv && just venv`). Its own:
+  `app/node_modules` and `data/processed` (a copy).
+- **The app**: 5173 is the main folder's. Use another port, and give it to the QA runner, or it tests the other
+  folder's app: `cd app && npx vite --port 5174 --strictPort`, then `QA_URL=http://localhost:5174/ just qa …`.
+- **Finish**: commit, `git rebase main` in the worktree, then in the main folder `git merge --ff-only <branch>` (git
+  refuses if that would overwrite uncommitted changes there: wait for the other agent to commit). `just deploy` works
+  only from the main folder: `main` can't be checked out twice.
+- **Clean up** once it's in `main`: remove the worktree, then its branch. Never remove one with uncommitted changes.
+- The build database (`just db-up`) and `git stash` are shared: no export while another agent's runs, and a WIP
+  commit rather than a stash.
+
 ## Pushing: with or without a deploy
 
 | The user says | Do |

@@ -26,6 +26,19 @@ weather-check:
         fi
     done
 
+# Make a new git worktree ready to work in (run it there): the main folder's venv, keys, private notes, QA results and download caches linked, its data bundle copied, the app's packages installed
+worktree-setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+    [ "$main" != "$PWD" ] || { echo "this is the main folder, not a worktree" >&2; exit 1; }
+    for f in .venv .secrets .tmp data/raw qa/.runs qa/BUGS.md; do
+        if [ -e "$main/$f" ] && [ ! -e "$f" ]; then ln -s "$main/$f" "$f"; fi
+    done
+    # a copy: the forecast scripts and exports of one worktree don't change another's
+    if [ ! -e data/processed ]; then cp -r --preserve=timestamps "$main/data/processed" data/processed; fi
+    cd app && npm ci --no-fund --no-audit --silent
+
 # The Python venv (.venv) with data/requirements.txt, made if missing with python3.14 (the deploy's; `brew install python@3.14`) or else python3 (macOS has no `python`)
 venv:
     #!/usr/bin/env bash

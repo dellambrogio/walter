@@ -1,11 +1,11 @@
 # general
-.venv/
+.venv
 __pycache__/
 config.local.json
 .DS_Store
 
 # private planning notes
-.tmp/
+.tmp
 .secrets
 .cheatsheet
 
