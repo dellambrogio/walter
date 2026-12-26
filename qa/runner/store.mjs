@@ -24,7 +24,8 @@ export function readCases(dir = CASES_DIR) {
     for (const part of parts) {
       const [titleLine, ...body] = part.split('\n')
       const [id, ...title] = titleLine.trim().split(' ')
-      const c = { file, area, id, title: title.join(' '), intro, body: body.join('\n').trim(), phoneOnly: file.startsWith('08-') }
+      const text = body.join('\n').trim()
+      const c = { file, area, id, title: title.join(' '), intro, body: text, phoneOnly: file.startsWith('08-'), desktopOnly: /^\*\*Needs:\*\* a desktop window\.$/im.test(text) }
       // the hash tells an edited case from its last run's: changing what goes in it makes every case "changed"
       c.hash = createHash('sha1').update(`${c.title}\n${c.intro}\n${c.body}`).digest('hex').slice(0, 12)
       cases.push(c)
@@ -34,7 +35,7 @@ export function readCases(dir = CASES_DIR) {
 }
 
 /** The targets a case runs on */
-export const targetsOf = (c) => (c.phoneOnly ? ['mobile'] : ['desktop', 'mobile'])
+export const targetsOf = (c) => (c.phoneOnly ? ['mobile'] : c.desktopOnly ? ['desktop'] : ['desktop', 'mobile'])
 
 export const key = (c, t) => `${c.id} ${t}`
 

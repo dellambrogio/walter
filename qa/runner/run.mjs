@@ -33,7 +33,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
-import { isRegression, key, openStore, QA_DIR, readCases, ROOT, RUNS_DIR } from './store.mjs'
+import { isRegression, key, openStore, QA_DIR, readCases, ROOT, RUNS_DIR, targetsOf } from './store.mjs'
 import { parseAgentOutput } from './verdict.mjs'
 
 const URL_ = process.env.QA_URL ?? 'http://localhost:5173/'
@@ -153,7 +153,7 @@ function ago(ms) {
 function printStatus() {
   const history = openStore().history()
   const rows = []
-  for (const t of targets) for (const c of readCases().filter(matches)) if (t === 'mobile' || !c.phoneOnly) rows.push({ c, t, p: priority(c, t, history) })
+  for (const t of targets) for (const c of readCases().filter(matches)) if (targetsOf(c).includes(t)) rows.push({ c, t, p: priority(c, t, history) })
   rows.sort((a, b) => a.p.rank - b.p.rank || a.p.when - b.p.when)
   const runs = (r) => history[key(r.c, r.t)] ?? []
   const label = ['REGRESSION', 'NEW', 'OK', 'SKIPPED']
@@ -303,7 +303,7 @@ async function main() {
   const store = openStore()
   const history = store.history()
   const jobs = []
-  for (const t of targets) for (const c of readCases().filter(matches)) if (t === 'mobile' || !c.phoneOnly) jobs.push({ c, t, p: priority(c, t, history) })
+  for (const t of targets) for (const c of readCases().filter(matches)) if (targetsOf(c).includes(t)) jobs.push({ c, t, p: priority(c, t, history) })
   if (!jobs.length) {
     console.error(`No test case matches "${name}"`)
     process.exit(2)
