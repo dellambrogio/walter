@@ -97,8 +97,9 @@ right edge.
 3. Open **Layers**, the My Hikes section; switch **Show my hikes** off, then open My Hikes.
 4. With My Hikes open, switch to Winter hiking, then to Cycling.
 
-**Expected:** My Hikes slides in like the other drawers, one open at a time. While drawing the drawers step aside;
-the first Escape leaves drawing and the list is back, the second closes the drawer. The My Hikes section of Layers has
+**Expected:** My Hikes slides in like the other drawers, one open at a time. On a desktop the drawer
+stays open beside the drawing panel: the first Escape closes the drawer (still drawing), the second leaves drawing. On a phone
+or tablet it steps aside while drawing: the first Escape leaves drawing and the list is back, the second closes it. The My Hikes section of Layers has
 only **Show my hikes**, the same switch as the list's. Winter hiking has My Hikes without **+ New hike** (it doesn't
 draw); Cycling has no My Hikes tab, and no drawer open. No My Hikes in the dock. Details in 05 (MH-30).
 
