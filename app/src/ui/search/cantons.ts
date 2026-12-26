@@ -1,4 +1,4 @@
-// The results list's Group by canton (FilterPanel): each stage's canton comes with the bundle (data/export/cantons.py)
+// The results list's Group by canton (its switch is in ResultsHead's menu): each stage's canton comes with the bundle (data/export/cantons.py)
 
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 

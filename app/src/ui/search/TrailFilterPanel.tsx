@@ -5,7 +5,7 @@ import { useScrollFade } from '../shared/useScrollFade'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { formatHours } from '../shared/format'
 import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
-import { ChipIcon, FiltersPill, GradeField, RangeField, SortIcon, type IconId } from './chips'
+import { ChipIcon, FiltersPill, GradeField, RangeField, type IconId } from './chips'
 import { rangeText } from './filters'
 import {
   DEFAULT_TRAIL_FILTERS,
@@ -20,6 +20,7 @@ import {
   type TrailSort,
 } from './trailFilters'
 import { PlaceResults } from './PlaceResults'
+import { ResultsHead } from './ResultsHead'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
@@ -120,11 +121,11 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
   const pickKind = (k: TrailKind) => set('kinds', filters.kinds.length === 1 && filters.kinds[0] === k ? TRAIL_KINDS : [k])
   const searchLabel = both ? 'Search ski trails and sledge runs' : kinds[0] === 'sledge' ? 'Search sledge runs' : 'Search ski trails'
   const count = loadError
-    ? 'Could not load the trails'
+    ? 'Could not load'
     : results
       ? inViewOnly && listed
         ? `${listed.length.toLocaleString('de-CH')}/${results.length.toLocaleString('de-CH')}`
-        : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} trails`
+        : `${results.length.toLocaleString('de-CH')}${place ? '' : ` of ${total.toLocaleString('de-CH')}`}`
       : '…'
   const pickPlace = (p: Place) => {
     if (!onPlace(p)) return
@@ -227,21 +228,13 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
               }} />
           )}
           <PlaceResults text={text} places={places ?? []} onPick={pickPlace} />
-          <h3 className="place-results-head results-kind muted">{both ? 'Trails' : kinds[0] === 'sledge' ? 'Sledge runs' : 'Ski trails'}{place && ` near ${place.name}`}</h3>
-          <div className="results-head">
-            <label className="sort">
-              <SortIcon />
-              <select value={sort} onChange={(e) => setSort(e.target.value as TrailSort | 'place')} aria-label="Sort by">
-                {place && <option value="place">Nearest</option>}
-                {TRAIL_SORTS.filter((s) => s.id !== 'station_km' || !!originName).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.id === 'station_km' && originName ? `Distance from ${originName}` : s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="muted">{count}</p>
-          </div>
+          <ResultsHead title={`${both ? 'Trails' : kinds[0] === 'sledge' ? 'Sledge runs' : 'Ski trails'}${place ? ` near ${place.name}` : ''}`} count={count}
+            sorts={[
+              ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
+              ...TRAIL_SORTS.filter((s) => s.id !== 'station_km' || !!originName).map((s) =>
+                s.id === 'station_km' ? { ...s, label: `Distance from ${originName}`, short: `From ${originName}` } : s),
+            ]}
+            sort={sort} onSort={setSort} />
           {results?.length === 0 && <p className="muted empty">No trails match. Try widening a filter.</p>}
           {!!results?.length && listed?.length === 0 && <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>}
           <ol key={place?.id} onMouseLeave={() => onHover(null)}>

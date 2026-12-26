@@ -10,7 +10,7 @@ export function resultKeys(e: KeyboardEvent<HTMLElement>, visible: boolean, onVi
   const box = column.querySelector<HTMLInputElement>('input.search')
   const rows = () => [...column.querySelectorAll<HTMLElement>(ROWS)]
   const at = rows().indexOf(e.target as HTMLElement) // -1: the box
-  if (!box || (at < 0 && e.target !== box)) return // a sort's arrows are its own
+  if (!box || (at < 0 && e.target !== box)) return // the sort menu's arrows are its own
   const go = (row: HTMLElement | undefined) => {
     row?.focus({ preventScroll: true })
     row?.scrollIntoView({ block: 'nearest' })

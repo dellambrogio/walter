@@ -121,15 +121,6 @@ export function SortIcon() {
   )
 }
 
-/** The results' Group by: rows under two headings */
-export function GroupIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3h6M4 6h10M4 8.5h10M2 11.5h6M4 14h10" />
-    </svg>
-  )
-}
-
 /** Line icons before the filter chips' text, 14 px, in the text colour */
 const CHIP_ICONS: Record<IconId, ReactNode> = {
   // a viewfinder's corners: the map's area

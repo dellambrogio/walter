@@ -30,10 +30,7 @@
 .sidebar-cards .card { border-radius: 0; background: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
-.sidebar-cards .results-head { padding: 12px 16px 8px; }
-.sidebar-cards .results-head .sort select { font-size: var(--fs-sm); }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
-.sidebar-cards .results-head p { margin: 0 0 0 auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
@@ -154,13 +151,29 @@
 .range-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .results { display: flex; flex-direction: column; min-height: 0; }
-.results-head { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; font-size: var(--fs-sm); color: var(--fg-2); }
-/* one line: the sort and the grouping shrink (their text cut short), the count keeps its room */
-.results-head .sort { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 9em; } /* the sort and the grouping as wide as each other */
-.results-head .sort svg { flex: none; }
-.results-head .sort select { flex: 1 1 0; min-width: 0; width: 100%; text-overflow: ellipsis; }
-.results-head > p { flex: none; white-space: nowrap; }
-.results-head select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+/* The list's header, one line (ResultsHead): what's listed, how many, and the sort, a quiet button with its menu. A long
+   place's name is cut short, the count never; a long station's on the button too */
+.results-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 6px 16px; }
+.results-head h3 { flex: 0 1 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: var(--fs-md); font-weight: 700; white-space: nowrap; }
+.results-title { overflow: hidden; text-overflow: ellipsis; }
+.results-count { flex: none; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.results-sort { position: relative; flex: none; }
+.results-sort-button { display: flex; align-items: center; gap: 5px; height: 32px; max-width: 170px; padding: 0 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); border: none; border-radius: 8px; }
+.results-sort-button svg { flex: none; }
+.results-sort-button span:not(.filter-chip-caret) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results-sort-button:hover, .results-sort-button[aria-expanded='true'] { color: var(--fg); background: var(--hover); }
+.results-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; box-sizing: border-box; width: max-content; min-width: 210px; max-width: min(300px, calc(100vw - 40px)); padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.results-menu.up { top: auto; bottom: calc(100% + 4px); }
+.results-menu p { margin: 0; padding: 4px 10px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.results-menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 10px; font-size: var(--fs-md); text-align: left; border: none; border-radius: 8px; }
+.results-menu button:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; }
+.results-menu button svg { flex: none; }
+.results-menu button[role='menuitemradio'][aria-checked='true'] { font-weight: 600; }
+.results-menu .results-group { position: relative; justify-content: space-between; margin-top: 13px; }
+.results-menu .results-group::before { content: ''; position: absolute; top: -7px; left: 0; right: 0; border-top: 1px solid var(--border); } /* a line over it */
+.results-group[aria-checked='true'] .layer-switch { background: var(--accent); }
+.results-group[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
+@media (max-width: 720px), (pointer: coarse) { .results-sort-button, .results-menu button { min-height: 44px; } }
 .results .empty { padding: 0 14px; }
 .results ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; }
 .results li button {
@@ -193,9 +206,6 @@
 .place-results-head { flex: none; }
 .results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-/* the hikes' (or trails') own heading under the places, like theirs; the sort row right under it */
-.results-kind { flex: none; padding-top: 10px; }
-.sidebar-cards .results-kind + .results-head { padding-top: 4px; }
 .more-places { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
 /* The last searches, while the box is empty: each with its × */
 .recent-searches li { display: flex; align-items: center; }

@@ -88,8 +88,10 @@ with one kind has no kind chip, nor the other kind's chips.
 - In a drawer on the left, as tall as its list, up to the bottom of the window (above the dock in one under 1180 px
   wide); **on a phone a sheet**, opened at half the screen, in the open panel's
   place (it's back when they close), dragged down to close.
-- **Places**, then **Hikes**: a **Sort by** (Length, Time, Ascent, Distance from the station, Travel, Name), a **Group
-  by** canton (the stages abroad last), and the count ("120 of 4,300 hikes", "12/120" with Map area only). The
+- **Places**, then **Hikes**, under one line (`ResultsHead.tsx`, the trails' too): the title with the count beside it, small
+  and grey ("120 of 4,300", "12/120" with Map area only, just "120" round a place), and at the right end the **sort**, a
+  button without a border that names the order in use. Its menu has **Sort by** (Length, Time, Ascent, Distance from the
+  station, Travel, Name), a pick closes it, and for the hikes a switch, **Group by canton** (the stages abroad last). The
   visitor's own hikes come first, but round a place (found by name, length, time and ascent; none with Favourites, they have no star).
 - Each hike: its level's colour, a star if a favourite, a green tick if done, the route and its stage number, from → to, km · time · ascent,
   the distance away, the travel there and back, the weather on the hiking day.

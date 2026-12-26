@@ -12,9 +12,10 @@ import type { ListedMyHike } from '../app/useStageList'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { CheckIcon } from '../shared/CheckIcon'
 import { StarIcon } from '../shared/StarIcon'
-import { ChipIcon, FiltersPill, GradeField, GroupIcon, RangeField, SortIcon } from './chips'
+import { ChipIcon, FiltersPill, GradeField, RangeField } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
+import { ResultsHead } from './ResultsHead'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
@@ -110,11 +111,11 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const hasTravel = !!results?.some((s) => s.travel_h !== null)
   const wxDay = weather?.dates.includes(filters.wxDay) ? filters.wxDay : null
   const count = loadError
-    ? 'Could not load hikes'
+    ? 'Could not load'
     : results
       ? inViewOnly && listed
         ? `${listed.length.toLocaleString('de-CH')}/${results.length.toLocaleString('de-CH')}`
-        : `${results.length.toLocaleString('de-CH')} of ${total.toLocaleString('de-CH')} hikes`
+        : `${results.length.toLocaleString('de-CH')}${place ? '' : ` of ${total.toLocaleString('de-CH')}`}`
       : '…'
 
   const chips = CHIPS.filter(
@@ -316,32 +317,17 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             )}
             <PlaceResults text={filters.text} places={places ?? []} onPick={pickPlace} />
             {!lists && <p className="muted empty">This activity lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
-            {lists && <h3 className="place-results-head results-kind muted">{place ? `Hikes near ${place.name}` : 'Hikes'}</h3>}
-            {lists && <div className="results-head">
-              <label className="sort">
-                <SortIcon />
-                <select value={sort} onChange={(e) => setSort(e.target.value as Sort | 'place')} aria-label="Sort by">
-                  {place && <option value="place">Nearest</option>}
-                  {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.id === 'station_km' && originName ? `Distance from ${originName}` : s.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {hasCanton && (
-                <label className="sort">
-                  <GroupIcon />
-                  <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} aria-label="Group by" title="Group by">
-                    <option value="none">None</option>
-                    <option value="canton">Canton</option>
-                  </select>
-                </label>
-              )}
-              <p className="muted" title={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}>
-                {count}
-              </p>
-            </div>}
+            {lists && (
+              <ResultsHead title={place ? `Hikes near ${place.name}` : 'Hikes'} count={count}
+                countTitle={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}
+                sorts={[
+                  ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
+                  ...SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) =>
+                    s.id === 'station_km' && originName ? { ...s, label: `Distance from ${originName}`, short: `From ${originName}` } : s),
+                ]}
+                sort={sort} onSort={setSort}
+                grouped={hasCanton ? groupBy === 'canton' : undefined} onGrouped={(on) => setGroupBy(on ? 'canton' : 'none')} />
+            )}
             {lists && results?.length === 0 && !myHikes.length && (
               <p className="muted empty">
                 {filters.favourites && !favourites.size ? 'No favourites yet: open a hike and tap its star.' : 'No hikes match. Try widening a filter.'}

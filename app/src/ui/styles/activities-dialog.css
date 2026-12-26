@@ -57,10 +57,6 @@ input[aria-invalid='true'] { border-color: var(--err); }
 .station-hint p { margin: 0 0 10px; font-size: var(--fs-md); }
 .station-hint button { font: inherit; font-size: var(--fs-md); font-weight: 600; padding: 6px 12px; border: none; border-radius: 6px; background: var(--blue); color: #fff; cursor: pointer; }
 .station-hint button:hover { filter: brightness(1.15); }
-/* Phone: results-list controls big enough to tap */
-@media (max-width: 720px) {
-  .sidebar-cards .results-head .sort select { height: 32px; padding: 0 6px; font-size: var(--fs-md); }
-}
 /* Touch: iOS Safari zooms the page into any text field or select under 16px when it gets focus */
 @media (hover: none) and (pointer: coarse) {
   :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range']) { font-size: 16px !important; } /* any field, whatever its own size */

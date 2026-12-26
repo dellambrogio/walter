@@ -67,10 +67,10 @@ a forecast line. Turning the layer off hides them and stops filtering (the resul
 them); on again, the chip is still pressed and filters again.
 
 ### SF-08 Sort
-1. Change **Sort by** through Length, Time, Ascent, Name.
+1. Tap the sort, at the right end of the line over the list (**Length ▾**), and go through Length, Time, Ascent, Name.
 2. Set a start station and look at the options again.
 
-**Expected:** the list reorders each time (Name: by route name, then stage number). **Distance from station**
+**Expected:** the button names the order in use, a pick closes the menu, and the list reorders each time (Name: by route name, then stage number). **Distance from station**
 shows only with a start station, **Travel (OV)** only with travel times.
 
 ### SF-09 Map area only
@@ -183,15 +183,15 @@ trails' chips do the same.
 **Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
 there).
 1. Open the results (**Map area only** off, as the page opens).
-2. Next to **Sort by**, in **Group by** (the select after it), pick **Canton**; scroll down the list.
+2. Open the sort's menu (**Length ▾**) and turn **Group by canton** on; scroll down the list.
 3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on.
-4. In Group by, pick **None**.
+4. Turn **Group by canton** off.
 
 **Expected:** the hikes come under a heading per canton (`AARGAU 13`, `APPENZELL AUSSERRHODEN 17`…), the cantons
 in alphabetical order, **Outside Switzerland** last (e.g. the Liechtenstein and Italian stages); a stage is under
 the canton it starts in (Vaduz → Sargans: St. Gallen, its start being abroad). While scrolling, the canton's
 heading stays at the top of the list. Each group keeps the sort, and only the cantons with hikes in the map area
-show. None: the plain list again. My Hikes stay first, outside the groups. A bundle without cantons has no Group by.
+show. Off: the plain list again. My Hikes stay first, outside the groups. A bundle without cantons has no such switch.
 
 ### SF-20 The search stays until it's cleared
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch); a fresh browser (no recent searches).
