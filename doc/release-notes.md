@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.10.0 (27 Dec 2026)
 
 - **A clearer map on phones and tablets:** the round compass no longer appears when you turn the map. To put north up again, tap **Map view** in the dock, then **North up**.
 - **Calmer window buttons:** fold, full screen and close now sit together in one outlined pill, instead of yellow, green and red dots; each turns dark red when you point at it. Fold is an arrow that points the way the panel goes.
