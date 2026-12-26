@@ -67,13 +67,13 @@ Needs: Places → Viewpoints on.
 5. Open Hörnli full screen again and wait for the purple eyes in the view. Hover one, turn the view, then click one.
 
 **Expected:** as a webcam full screen (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
-the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens facing the same way
-as the one before. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
+the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens on its own
+best view, level and at the usual zoom, however the one before was turned. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
 By the Rhone glacier it opens on the panorama; the photos show one at a time, whole, with its number, author and licence under the name; the switch goes
 between **Panorama** and **Photos**, and the panel then shows the one picked last. Hörnli has "No photos" greyed out.
 No button covers another, also on a phone.
 The purple eyes (they may pass under the buttons) are the other viewpoints in sight, up to 15 km: they stay on their place as the view turns, show name and distance on
-hover, and a click opens that viewpoint's panorama, facing the same way.
+hover, and a click opens that viewpoint's panorama, on its own best view.
 
 ### PA-06 Excluded by the other tools
 1. In Hiking, open a saved hike and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the hike, then

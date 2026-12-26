@@ -29,7 +29,7 @@ and the peaks in `app/src/ui/lookat/`.
   In the panorama the **other viewpoints in sight** (up to 15 km, not behind a ridge) are marked where they are with the
   layer's purple eye (`SpotMarkers.tsx`), name and distance on hover; a click goes there. Of two that would overlap, the nearer. Not in the panel's small view.
   In the panorama, drag, ‹ › (at the sides) or Shift and the arrow keys to look round (with the photos, Shift and ← → for the next; in the
-  webcams' full screen they slide the picture); from one viewpoint to the next it keeps facing the same way.
+  webcams' full screen they slide the picture); each viewpoint gone to opens on its own best view, not the way the last one faced.
 
 ## The panel
 
