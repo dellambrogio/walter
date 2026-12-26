@@ -23,8 +23,8 @@ const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const canFly = () => animates('birds') && !reducedMotion()
 
-/** Pale edge, so they stand out from dark rock and forest */
-const HALO: Color = [1, 1, 1, 0.85]
+/** Dark grey edge: it firms up their shape without a bright outline */
+const HALO: Color = [0x3a / 255, 0x3a / 255, 0x3a / 255, 0.85]
 const EAGLE: Color = [0x4a / 255, 0x2c / 255, 0x1a / 255, 1]
 const CHOUGH: Color = [0x1e / 255, 0x29 / 255, 0x3b / 255, 1]
 const birdColor = (b: AlpineBird): Color => (b.kind === 'eagle' ? EAGLE : CHOUGH)
@@ -32,12 +32,12 @@ const birdColor = (b: AlpineBird): Color => (b.kind === 'eagle' ? EAGLE : CHOUGH
 function drawBird(seg: SegFn, x: number, y: number, angleRad: number, b: AlpineBird, zoom: number) {
   const isEagle = b.kind === 'eagle'
   const scale = Math.max(0.75, Math.min(1.45, 0.75 + (zoom - MIN_BIRD_ZOOM) * 0.14))
-  const span = (isEagle ? 13 : 7.5) * scale
+  const span = (isEagle ? 6 : 3.5) * scale
   const flapAmt = Math.sin(b.flap) * (isEagle ? 0.9 : 1.0)
   const wingDip = flapAmt * span * (isEagle ? 0.62 : 0.72)
   const midBend = flapAmt * span * 0.18
   const bodyLen = span * 0.38
-  const width = isEagle ? 3.2 : 2
+  const width = isEagle ? 1.6 : 1.1
   const cos = Math.cos(angleRad)
   const sin = Math.sin(angleRad)
   const toScreen = (lx: number, ly: number): [number, number] => [x + lx * cos - ly * sin, y + lx * sin + ly * cos]
@@ -50,7 +50,7 @@ function drawBird(seg: SegFn, x: number, y: number, angleRad: number, b: AlpineB
   const tailStart = toScreen(bodyLen * 0.2, 0)
   const tailEnd = toScreen(-bodyLen * 0.9, 0)
 
-  for (const [color, extra] of [[HALO, 2.4], [birdColor(b), 0]] as const) {
+  for (const [color, extra] of [[HALO, 1], [birdColor(b), 0]] as const) {
     const w = width + extra
     seg(tipL[0], tipL[1], midL[0], midL[1], w, color)
     seg(midL[0], midL[1], nose[0], nose[1], w, color)
@@ -71,9 +71,9 @@ function drawBird3d(tri: TriFn, seg: SegFn, view: MapView, bird: AlpineBird, alt
     triangles.push(pts as [number, number][])
   }
   for (const [a, b, c] of triangles) {
-    seg(a[0], a[1], b[0], b[1], 3.4, HALO)
-    seg(b[0], b[1], c[0], c[1], 3.4, HALO)
-    seg(c[0], c[1], a[0], a[1], 3.4, HALO)
+    seg(a[0], a[1], b[0], b[1], 1.4, HALO)
+    seg(b[0], b[1], c[0], c[1], 1.4, HALO)
+    seg(c[0], c[1], a[0], a[1], 1.4, HALO)
   }
   const color = birdColor(bird)
   for (const [a, b, c] of triangles) {

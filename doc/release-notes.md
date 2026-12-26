@@ -4,6 +4,10 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Quieter birds:** the eagles and choughs over the mountains are about half the size, with a dark grey outline instead of a white one.
+
 ## 0.9.0 (26 Dec 2026)
 
 - **Faster first visit:** the welcome screen now shows straight away instead of loading separately.
