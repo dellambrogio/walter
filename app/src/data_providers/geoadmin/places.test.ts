@@ -35,6 +35,17 @@ describe('toPlaces', () => {
     expect(places[0].bbox).toEqual([9.671, 46.339, 9.836, 46.462])
   })
 
+  it('merges a village with the municipality named after it, and keeps one of the same name elsewhere', () => {
+    const places = toPlaces('grindelwald', [
+      r(1, 'gg25', '<b>Grindelwald (BE)</b>', 'BOX(7.936 46.546,8.144 46.694)'),
+      r(2, 'gazetteer', '<i>Populated Place</i> <b>Grindelwald</b> (LU) - Werthenstein', 'BOX(8.097 47.033,8.097 47.033)', 'TLM_SIEDLUNGSNAME'),
+      r(3, 'gazetteer', '<i>Populated Place</i> <b>Grindelwald</b> (BE) - Grindelwald', 'BOX(8.029 46.625,8.029 46.625)', 'TLM_SIEDLUNGSNAME'),
+    ])
+    expect(places.map((p) => [p.kind, p.where])).toEqual([['Municipality', 'BE'], ['Village', 'LU · Werthenstein']])
+    expect(places[0].center).toEqual([8.029, 46.625])
+    expect(places[0].bbox).toEqual([7.936, 46.546, 8.144, 46.694])
+  })
+
   it('lists a name found twice (with a stray line break) once', () => {
     const places = toPlaces('zermatt', [
       r(1, 'gazetteer', '<b>Zermatt</b> (VS) - Zermatt', 'BOX(7.749 46.02,7.749 46.02)', 'TLM_SIEDLUNGSNAME'),

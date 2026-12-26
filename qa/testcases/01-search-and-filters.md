@@ -149,12 +149,12 @@ chip shows, pressed, and filters (with a hiking day the forecast covers).
 5. Switch to Cross-country skiing and search `davos`.
 6. On a phone (or a narrow window), search `zermatt` and pick the municipality.
 
-**Expected:** a **Places** group, up to 6, lists above the hikes (each with a red pin, its kind and its canton and
-municipality; no buildings, roads or rail tracks); the hikes matching the text still list under it. Picking the
-peak flies the map there, close up and clear of the list, with a red pin on the summit; picking the landscape
-fits all of it to the right of the list, without a pin. Picking a place empties the search; typing again takes the
-pin away. The trails' search
-lists places too. On a phone the list closes after the pick so the place shows.
+**Expected:** a **Places** group lists above the hikes: three, then **More places** for the others, up to 6 (each with a
+red pin, its kind and its canton and municipality; no buildings, roads or rail tracks); the hikes matching the text
+still list under it. Picking the peak flies the map there, close up and clear of the list, with a red pin on the summit;
+picking the landscape fits all of it to the right of the list, without a pin. The place's name stays in the box; ×, or
+typing again, takes the place and its pin away. The trails' search lists places too. On a phone the list closes after the pick so
+the place shows.
 
 ### SF-17 Picking a place shows all the routes there (regression)
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch).
@@ -162,7 +162,7 @@ lists places too. On a phone the list closes after the pick so the place shows.
 2. Click **Bellinzona** (Municipality · TI) under **Places**.
 3. Switch to Cross-country skiing, type `davos` in **Search ski trails** and click **Davos** (Municipality · GR).
 
-**Expected:** the search box is empty after each pick, and the map around Bellinzona shows every stage there (the
+**Expected:** the box says Bellinzona, then Davos, and the map around Bellinzona shows every stage there (the
 ViaGottardo, the regional and local routes), not only the ones whose name has a word starting with "bell"
 (regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every
 ski trail shows.
@@ -192,3 +192,32 @@ in alphabetical order, **Outside Switzerland** last (e.g. the Liechtenstein and 
 the canton it starts in (Vaduz → Sargans: St. Gallen, its start being abroad). While scrolling, the canton's
 heading stays at the top of the list. Each group keeps the sort, and only the cantons with hikes in the map area
 show. None: the plain list again. My Hikes stay first, outside the groups. A bundle without cantons has no Group by.
+
+### SF-20 The search stays until it's cleared
+**Needs:** the network (swisstopo's search, api3.geo.admin.ch); a fresh browser (no recent searches).
+1. Type `grindelwald` in **Search hikes and places** and click **Eiger Trail**.
+2. On a phone, close the hike.
+3. Under **Places**, click **Grindelwald** (Municipality · BE).
+4. Click the first hike, then the box's **×** (on a phone, close the hike first).
+5. Type `burg`, press Enter, then click ×.
+6. In **Recent**, click the × of `burg`, then **Grindelwald**.
+7. Draw a new hike with a point or two (My Hikes → New hike), search `zermatt` and pick the municipality.
+
+**Expected:** after the Eiger Trail the box still says grindelwald and the list its hikes (on a phone the list closes,
+and is back once the hike is closed). Grindelwald is listed once for BE. Picking it closes the hike; the box says
+Grindelwald, the list **Hikes near Grindelwald**, sorted by **Nearest**: the Via Alpina's stages first, each with its
+distance from Grindelwald. × empties the box and the list is all the hikes again, by length, under **Recent**: the
+hike, Grindelwald and the Eiger Trail, the newest first. `burg` comes on top, and goes with its ×; Grindelwald there does as
+picking it did. In a reloaded page they're still there. The hike being drawn stays open, with its points, when the map
+goes to Zermatt.
+
+### SF-21 The results with the arrow keys
+**Needs:** a computer's keyboard; the network (swisstopo's search).
+1. Type `grindelwald` in **Search hikes and places**; press ↓ three times, then ↑ three times.
+2. Press ↓ until **More places**, then Enter; go on with ↓ to the first hike and press Enter.
+3. Press ↑ up to **Grindelwald** (Municipality) and Enter; then ↓.
+4. On a result, type a letter.
+
+**Expected:** ↓ marks the places one by one and ↑ goes back up, from the first into the box. Enter on More places
+shows the others and marks the first of them. A hike marked shows on the map, the list scrolls to keep it in view, and
+Enter opens it. Enter on Grindelwald goes there, and ↓ marks the first hike near it. A letter typed goes in the box.

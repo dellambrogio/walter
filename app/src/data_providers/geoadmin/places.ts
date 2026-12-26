@@ -72,9 +72,17 @@ export function toPlaces(text: string, results: SearchResult[], limit = 6): Plac
     seen.add(key).add(named)
     places.push({ id: `${a.origin}:${id}`, name, kind: kindLabel(a, kind), where, center: [a.lon, a.lat], bbox, rank, order })
   })
+  // A municipality and the village it's named after are one place to whoever searches it: the municipality's extent, with
+  // the village as its middle (its own is often up a mountain)
+  const listed = places.filter((village) => {
+    if (village.kind !== 'Village') return true
+    const town = places.find((p) => p.kind === 'Municipality' && fold(p.name) === fold(village.name) && p.where === village.where)
+    if (town) town.center = village.center
+    return !town
+  })
   // A name that is what was typed first ("Säntis", not "Säntisblick"), then one that starts with it, then by kind
   const match = (p: Place) => (fold(p.name) === query ? 0 : fold(p.name).startsWith(query) ? 1 : 2)
-  return places
+  return listed
     .sort((x, y) => match(x) - match(y) || x.rank - y.rank || x.order - y.order)
     .slice(0, limit)
     .map(({ rank: _rank, order: _order, ...p }) => p)

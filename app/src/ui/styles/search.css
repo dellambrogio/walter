@@ -88,6 +88,9 @@
 }
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
+/* Its own ×, seen in every browser and without a hover; the browser's (base.css) left out */
+.search-bar .search::-webkit-search-cancel-button { display: none; }
+.search-clear { flex: none; align-self: center; width: 32px; height: 32px; cursor: pointer; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
 .filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
@@ -174,19 +177,29 @@
 .results .result-group ol { overflow: visible; padding: 0 0 4px; }
 .results .result-group h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 8px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-2); background: var(--surface); }
 .results .result-group h3 .muted { font-weight: 400; font-variant-numeric: tabular-nums; }
+.results li button { scroll-margin: 32px 0 8px; } /* reached with the arrow keys: clear of a canton's heading */
+.results li button:not(.disc):focus-visible { background: var(--hover); outline: 2px solid var(--fg-2); outline-offset: -2px; }
 .results li button.selected { background: var(--hover); box-shadow: inset 2px 0 0 var(--fg); }
 .results .swatch { flex: none; transform: translateY(1px); }
 .result-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-md); }
 .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-text .muted { font-size: var(--fs-sm); }
 /* Places named like the search (PlaceResults), above the hikes or trails */
-/* it shrinks and scrolls like the hikes below it: many places (Brienz) and no hikes in the map area overflowed the
-   phone's results sheet onto the dock. Its heading stays put, like the hikes': only the list under it scrolls */
-.place-results { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
+/* as tall as its few rows, however long the list of hikes below it (sharing the room with it, it was squeezed to
+   nothing), up to a part of the window: many places (Brienz) overflowed the phone's results sheet onto the dock. Its
+   heading stays put, like the hikes': only the list under it scrolls */
+.place-results { flex: none; max-height: 45vh; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
+@media (max-width: 720px), (max-height: 500px) { .place-results { max-height: 26vh; } }
 .place-results-head { flex: none; }
 .results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 /* the hikes' (or trails') own heading under the places, like theirs; the sort row right under it */
 .results-kind { flex: none; padding-top: 10px; }
 .sidebar-cards .results-kind + .results-head { padding-top: 4px; }
+.more-places { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
+/* The last searches, while the box is empty: each with its × */
+.recent-searches li { display: flex; align-items: center; }
+.recent-searches li button:first-child { flex: 1; min-width: 0; width: auto; }
+.results .recent-searches li button.disc { flex: none; display: grid; place-items: center; text-align: center; width: 32px; height: 32px; }
+.place-pin.recent-clock { color: var(--fg-2); }
 .place-pin { flex: none; color: var(--accent); transform: translateY(2px); }

@@ -452,22 +452,35 @@ function App() {
     const pad = 0.002 // ~200 m, so the two aren't on the map's edge
     setFocus([Math.min(slon, tlon) - pad, Math.min(slat, tlat) - pad, Math.max(slon, tlon) + pad, Math.max(slat, tlat) + pad])
   }
-  // A place picked in the search: the map shows it (MapView), a peak or village with a pin until the search changes.
-  // The pick empties the search (FilterPanel, TrailFilterPanel): kept, its words would hide every stage there whose
-  // name doesn't match them.
+  // A place picked in the search: the map shows it (MapView), a peak or village with a pin, and its name stands in the
+  // search box until that's typed in or cleared. It's no filter: as words, it would hide every stage there whose name
+  // doesn't have it.
   const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
   const found = useMemo(() => {
     if (!foundPlace) return null
     const { center, bbox, name } = foundPlace.place
-    return { center, bbox, name, seq: foundPlace.seq, pin: !bbox && !filters.text.trim() }
-  }, [foundPlace, filters.text])
-  // Typing again takes the place's pin away
-  const [pinText, setPinText] = useState(filters.text)
-  if (filters.text !== pinText) {
-    setPinText(filters.text)
-    if (filters.text.trim() && foundPlace && !foundPlace.place.bbox) setFoundPlace(null)
+    return { center, bbox, name, seq: foundPlace.seq, pin: !bbox }
+  }, [foundPlace])
+  const search = (text: string) => {
+    setFilters({ ...filters, text })
+    setFoundPlace(null)
   }
-  const goToPlace = (place: Place) => setFoundPlace((f) => ({ place, seq: (f?.seq ?? 0) + 1 }))
+  // What was open elsewhere closes; a hike being drawn stays: the place is where to draw it
+  const goToPlace = (picked: Place): boolean => {
+    if (!editing && !leaveDraft()) return false
+    panorama.stop()
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(null)
+    setPlace(null)
+    setClosure(null)
+    setCentreId(null)
+    setTripTrack(null)
+    closeTrail()
+    setFilters({ ...filters, text: '' })
+    setFoundPlace((f) => ({ place: picked, seq: (f?.seq ?? 0) + 1 }))
+    return true
+  }
   const selectAndFly = (id: string) => {
     if (!leaveDraft()) return
     setSelected({ id, fly: true })
@@ -716,8 +729,10 @@ function App() {
       {listsTrails ? (
         <TrailFilterPanel
           text={filters.text}
-          onText={(text) => setFilters({ ...filters, text })}
+          onText={search}
+          place={foundPlace?.place ?? null}
           onPlace={goToPlace}
+          panelOpen={otherPanel || !!trailId}
           menu={appMenu}
           filters={trails.filters}
           onChange={(f) => {
@@ -763,7 +778,10 @@ function App() {
           favourites={favourites}
           done={done}
           lists={listsHikes}
+          onText={search}
+          place={foundPlace?.place ?? null}
           onPlace={goToPlace}
+          panelOpen={otherPanel || !!trailId}
           menu={appMenu}
         />
       )}

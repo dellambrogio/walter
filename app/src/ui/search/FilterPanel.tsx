@@ -8,13 +8,19 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import { BOUNDS, DEFAULT_FILTERS, GRADES, rangeText, type Filters } from './filters'
 import { levelColor } from '../shared/levels'
 import { CONDITIONS, dayFor, summary, type Condition } from '../../data_providers/meteoswiss/weather'
-import type { MyHikeProperties } from '../../storage/myHikes'
+import type { ListedMyHike } from '../app/useStageList'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { CheckIcon } from '../shared/CheckIcon'
 import { StarIcon } from '../shared/StarIcon'
 import { ChipIcon, FiltersPill, GradeField, GroupIcon, RangeField, SortIcon } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
+import { RecentSearches } from './RecentSearches'
+import { SearchBar } from './SearchBar'
+import { resultKeys } from './resultKeys'
+import { useResultsOpen } from './useResultsOpen'
+import { awayText, kmFrom, useSort } from './near'
+import { addRecent } from '../../storage/recentSearches'
 import { LoadingIndicator } from '../dock/LoadingIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
@@ -49,18 +55,21 @@ type Props = {
   weatherOn: boolean
   fog: LayerState // the Fog layer, and whether it has a forecast for the hiking day
   snow: LayerState // the Snow layer, and whether its model has the hiking day
-  myHikes: MyHikeProperties[] // those matching the search and filters, listed first
+  myHikes: ListedMyHike[] // those matching the search and filters, listed first (round a place, by distance as the rest)
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
   done: ReadonlySet<string> // those marked as done
   lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
-  onPlace: (place: Place) => void // a place picked from the search: the map goes there
+  place: Place | null // the place picked: the list is the hikes near it
+  onText: (text: string) => void // the search typed or cleared
+  onPlace: (place: Place) => boolean // a place picked from the search: the map goes there; false: called off (an unsaved hike kept)
+  panelOpen: boolean // a hike or another thing is open in a panel
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, lists, onPlace, menu }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, lists, place, onText, onPlace, panelOpen, menu }: Props) {
   const places = usePlaces(filters.text)
-  const [visible, setVisible] = useState(false) // the results (a bottom sheet on a phone)
+  const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
   useScrollFade(rowRef, lists && visible)
@@ -81,14 +90,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       window.removeEventListener('keydown', onKey, true)
     }
   }, [chip])
-  const [sort, setSort] = useState<Sort>('km')
+  const [sort, setSort] = useSort<Sort>('km', place)
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
-  // On a phone (either way up) a panel or the place leaves little map: close the list (and the keyboard)
-  const closeOnPhone = () => {
-    if (!matchMedia('(max-width: 720px), (max-height: 500px)').matches) return
-    setVisible(false)
-    ;(document.activeElement as HTMLElement | null)?.blur()
-  }
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 
@@ -96,9 +99,10 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     if (!listed) return []
     const byName = (a: StageSummary, b: StageSummary) =>
       a.route_name.localeCompare(b.route_name, 'de') || a.nr - b.nr
-    const value = (s: StageSummary) => (sort === 'name' ? 0 : (s[sort] ?? Infinity))
+    const value = (s: StageSummary) => (sort === 'name' || sort === 'place' ? 0 : (s[sort] ?? Infinity))
+    if (place && sort === 'place') return [...listed].map((s) => ({ s, km: kmFrom(place, s.ends) })).sort((a, b) => a.km - b.km || byName(a.s, b.s)).map(({ s }) => s)
     return [...listed].sort((a, b) => value(a) - value(b) || byName(a, b))
-  }, [listed, sort])
+  }, [listed, sort, place])
 
   const hasStation = !!results?.some((s) => s.station_km !== null)
   const hasCanton = !!results?.some((s) => s.canton !== null) // none in a bundle from before the cantons
@@ -145,7 +149,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         className={s.id === selectedId ? 'selected' : undefined}
         onClick={() => {
           onSelect(s.id)
-          closeOnPhone() // so the hike shows
+          addRecent({ kind: 'hike', id: s.id, name: s.nr > 0 ? `${s.route_name} · ${s.nr}` : s.route_name, detail: `${s.from_name} → ${s.to_name}`, level: s.level })
+          closeOnPhone('hike') // so the hike shows
         }}
         onMouseEnter={() => onHover(s.id)}
         onFocus={() => onHover(s.id)}
@@ -171,7 +176,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           </span>
           <span className="muted">
             {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
-            {s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
+            {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
           </span>
           <span className="muted">
             {s.travel_h !== null
@@ -184,20 +189,37 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
     </li>
   )
 
+  const myItem = (h: ListedMyHike) => (
+    <li key={`my-${h.id}`}>
+      <button
+        onClick={() => {
+          onOpenMyHike(h.id)
+          closeOnPhone('hike')
+        }}
+      >
+        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+        <span className="result-text">
+          <strong>{h.name}</strong>
+          <span className="muted">
+            My Hikes · {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent.toLocaleString('de-CH')} m{place && ` · ${awayText(kmFrom(place, h.ends), place)}`}
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+  // Round a place the visitor's own hikes are among the others, by distance; else they come first
+  const mixed = place && sort === 'place' && myHikes.length && !groups
+    ? [...myHikes.map((h) => ({ km: kmFrom(place, h.ends), item: myItem(h) })), ...sorted.map((s) => ({ km: kmFrom(place, s.ends), item: item(s) }))].sort((a, b) => a.km - b.km)
+    : null
+  const pickPlace = (p: Place) => {
+    if (!onPlace(p)) return
+    addRecent({ kind: 'place', place: p })
+    closeOnPhone('place')
+  }
+
   return (
-    <div className="sidebar">
-      <div className="search-bar">
-        {menu}
-        <input className="search" type="search" placeholder="Search hikes and places" aria-label="Search hikes and places" enterKeyHint="search"
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /* phone: Search on the keyboard puts it away to show the results */
-          value={filters.text} onFocus={() => setVisible(true)} onChange={(e) => { set('text', e.target.value); setVisible(true) }} />
-        <button className="results-toggle" onClick={() => setVisible(!visible)} aria-expanded={visible}
-          aria-label={visible ? 'Hide results' : 'Show results'} title={visible ? 'Hide results' : 'Show results'}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {visible ? <path d="M15 5l-7 7 7 7" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></>}
-          </svg>
-        </button>
-      </div>
+    <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
+      <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={onText} visible={visible} onVisible={setVisible} />
       <LoadingIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
@@ -281,17 +303,25 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
         <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
       <section className="card results" aria-label="Results" onMouseDown={keepSearchFocus}>
-            <PlaceResults places={places ?? []} onPick={(p) => {
-              onPlace(p)
-              set('text', '') // the words found the place: kept, they'd hide every stage there whose name doesn't match
-              closeOnPhone()
-            }} />
+            {!filters.text.trim() && !place && (
+              <RecentSearches shows={(r) => r.kind === 'place' || (lists && (r.kind === 'words' || (r.kind === 'hike' && filters.levels.includes(r.level))))}
+                onPick={(r) => {
+                  if (r.kind === 'place') return pickPlace(r.place)
+                  addRecent(r)
+                  if (r.kind === 'words') onText(r.text)
+                  if (r.kind !== 'hike') return
+                  onSelect(r.id)
+                  closeOnPhone('hike')
+                }} />
+            )}
+            <PlaceResults text={filters.text} places={places ?? []} onPick={pickPlace} />
             {!lists && <p className="muted empty">This activity lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
-            {lists && <h3 className="place-results-head results-kind muted">Hikes</h3>}
+            {lists && <h3 className="place-results-head results-kind muted">{place ? `Hikes near ${place.name}` : 'Hikes'}</h3>}
             {lists && <div className="results-head">
               <label className="sort">
                 <SortIcon />
-                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
+                <select value={sort} onChange={(e) => setSort(e.target.value as Sort | 'place')} aria-label="Sort by">
+                  {place && <option value="place">Nearest</option>}
                   {SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.id === 'station_km' && originName ? `Distance from ${originName}` : s.label}
@@ -320,25 +350,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             {lists && !!results?.length && listed?.length === 0 && (
               <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>
             )}
-            <ol onMouseLeave={() => onHover(null)}>
-              {myHikes.map((h) => (
-                <li key={`my-${h.id}`}>
-                  <button
-                    onClick={() => {
-                      onOpenMyHike(h.id)
-                      closeOnPhone()
-                    }}
-                  >
-                    <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-                    <span className="result-text">
-                      <strong>{h.name}</strong>
-                      <span className="muted">
-                        My Hikes · {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent.toLocaleString('de-CH')} m
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+            <ol key={place?.id} onMouseLeave={() => onHover(null)}>{/* another place: from the top again */}
+              {(groups || !mixed) && myHikes.map(myItem)}
               {groups
                 ? groups.map((g) => (
                     <li key={`group-${g.key}`} className="result-group">
@@ -348,7 +361,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                       <ol>{g.stages.map(item)}</ol>
                     </li>
                   ))
-                : sorted.map(item)}
+                : mixed ? mixed.map((r) => r.item) : sorted.map(item)}
             </ol>
       </section>
       </div>

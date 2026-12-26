@@ -6,6 +6,15 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A search that stays put:** what you searched stays in the box after you open a hike, until you tap its **×**. On a phone, the list
+  is back when you close the hike.
+- **Hikes near a place:** pick a town, a peak or a region in the search and the list shows the hikes around it, the nearest first, each with
+  its distance. A hike left open closes, and the map shows every hike there.
+- **Recent searches:** tap the empty search box for your last five places, hikes or words. They're kept in this browser only; the × beside
+  one removes it.
+- **Shorter suggestions:** the search shows the three best places, with the others under **More places**, and a town no longer comes twice.
+- **Search with the keyboard:** in the search box, **↓** goes into the results, **↑** and **↓** move through them and Enter opens one. Keep typing to
+  change the search.
 - **Choose your stop:** tap **▾** beside a hike's start or end stop for the others around it, each with its real walk. Connections, plan, map
   and **Preview** follow, and Walter remembers your choice for that hike; **Export…** and **Import…** take it along.
 - **The best stop first:** Walter now starts from the stop that's quickest to walk to, no longer the nearest in a straight line. With none

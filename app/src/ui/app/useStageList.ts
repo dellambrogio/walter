@@ -1,13 +1,16 @@
 // The stages and My Hikes the results list and the map show: by the filters, the layers' forecasts and the map area
 import { useEffect, useMemo, useState } from 'react'
 import { fetchStages, type StageSummary } from '../../data_providers/swissmobility/api'
-import type { BBox } from '../../data_providers/swisstopo/api'
-import type { MyHikeCollection } from '../../storage/myHikes'
+import type { BBox, LonLat } from '../../data_providers/swisstopo/api'
+import type { MyHikeCollection, MyHikeProperties } from '../../storage/myHikes'
 import type { Origin } from '../../storage/store'
 import { isOn, type Activity } from '../activities/activities'
 import { matches, matchesMyHike, toExpression, usableFilters, type Filters } from '../search/filters'
 import { overlaps, pointsBox } from './link'
 import type { Forecast } from './useForecast'
+
+/** One of My Hikes in the list, with its two ends: how far it is from a place */
+export type ListedMyHike = MyHikeProperties & { ends: LonLat[] }
 
 interface Options {
   activity: Activity
@@ -62,7 +65,7 @@ export function useStageList({ activity, filters, origin, forecast, favourites, 
       (myHikes?.features ?? [])
         .filter((f) => matchesMyHike(filters, f.properties))
         .filter((f) => !inViewOnly || !view || overlaps(pointsBox(f.geometry.coordinates), view))
-        .map((f) => f.properties),
+        .map((f): ListedMyHike => ({ ...f.properties, ends: [f.geometry.coordinates[0], f.geometry.coordinates[f.geometry.coordinates.length - 1]] })),
     [myHikes, filters, inViewOnly, view],
   )
   const mapFilter = useMemo(() => toExpression(query, stages, weather, favourites, layerTests, done), [query, stages, weather, favourites, layerTests, done])

@@ -3,7 +3,8 @@
 Finding a hike, a trail or a place: the search bar, the filter chips and the results. Using them is the Search mode
 ([mode.md](mode.md)). The code is in `app/src/ui/search/` (`FilterPanel.tsx`: the hikes'; `TrailFilterPanel.tsx`: the
 ski trails' and sledge runs'; `chips.tsx`: the parts both share; `filters.ts`, `trailFilters.ts`: the tests, the sort
-and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places).
+and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: the bar;
+`near.ts`: the list round a place).
 
 ## What the activity lists
 
@@ -22,9 +23,22 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places).
   that hides them. On a phone, the keyboard's Search puts the keyboard away to show the results.
 - **Words find** a hike when each one starts a word of its route's name or of a stage's start or end, or is the route
   number ("grindel" finds Grindelwald); accents and case ignored ("zurich" finds Zürich).
+- **Words filter, a place doesn't.** The words typed narrow the list and the map. A place picked puts its name in the
+  box, and every hike there stays on the map.
+- **Nothing clears by itself**: the box keeps its words, or its place, after a pick, with the results closed too. Its **×**
+  (there while the box has something) clears the words, the place and its pin; typing over a place takes it away.
 - **Places** (towns, regions, peaks, valleys, lakes: swisstopo's names, asked live from 2 letters) are listed above the
-  hikes. Picking one moves the map there and **empties the search** (its words would hide every hike there whose
-  name doesn't match).
+  hikes: the best three, the rest behind **More places**. A municipality and the village it's named after are one.
+- **Picking a place** moves the map there (a pin on a peak or a village), closes what's open in a panel, and makes the list
+  **Hikes near <place>**: every hike, the nearest first (by its nearer end; the sort is **Nearest**, until another
+  is chosen), each saying how far it is, the visitor's own among them. A hike being drawn stays open: the place is
+  where to draw it.
+- **Picking a hike** keeps the words or the place, and the list: on a phone the list is back when the hike closes.
+- **The arrow keys** (`resultKeys.ts`): ↓ from the box goes into the list, ↑ and ↓ move through it (recent searches, places,
+  hikes; a hike shows on the map as when hovered), Enter opens one, ↑ on the first or typing is back in the box.
+- **Recent** (`RecentSearches.tsx`, `storage/recentSearches.ts`): while the box is empty, the last five searches above the
+  hikes: places and hikes picked, words searched with Enter; a click does it again, each has a × of its own. Only
+  those the activity can open; not My Hikes, which have their drawer. Kept in this browser, never in a link, nor is the place.
 
 ## The filter chips
 
@@ -76,7 +90,7 @@ with one kind has no kind chip, nor the other kind's chips.
   place (it's back when they close), dragged down to close.
 - **Places**, then **Hikes**: a **Sort by** (Length, Time, Ascent, Distance from the station, Travel, Name), a **Group
   by** canton (the stages abroad last), and the count ("120 of 4,300 hikes", "12/120" with Map area only). The
-  visitor's own hikes come first (found by name, length, time and ascent; none with Favourites, they have no star).
+  visitor's own hikes come first, but round a place (found by name, length, time and ascent; none with Favourites, they have no star).
 - Each hike: its level's colour, a star if a favourite, a green tick if done, the route and its stage number, from → to, km · time · ascent,
   the distance away, the travel there and back, the weather on the hiking day.
 - **An empty list says why** and what to do: "No hikes match. Try widening a filter.", "None in this part of the map.

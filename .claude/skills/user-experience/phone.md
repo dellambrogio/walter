@@ -35,7 +35,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **No hover**: no tooltips on the map (a tap would leave one stuck), no zoom buttons (two fingers zoom), no compass
   until the map is turned (two fingers turn it).
 - **Picking closes**: a result, a place or a hike picked from a list closes the list and the keyboard, so the map shows
-  it; the keyboard's Search puts the keyboard away to show the results.
+  it (the results are back when a hike picked from them closes); the keyboard's Search puts the keyboard away to show the results.
 - **The phone's own ways**: Share is the share sheet (a copied link elsewhere), SBB and SchweizMobil links open their
   apps, a GPX goes to the share sheet.
 - **The safe areas**: the map runs under the notch and the home bar; the controls stay clear of them.
