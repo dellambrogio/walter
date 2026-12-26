@@ -1,6 +1,6 @@
 ---
 name: dev
-description: Walter's development workflow: git (main and branches, commits), pushing with or without a deploy, deploying the data (a GitHub Release) and the app (GitHub Pages), the Deploy GitHub Action and the cron jobs that refresh the forecast, versions and release notes. Use before committing, pushing, deploying, publishing data or changing .github/workflows/, and when asked how Walter gets to heywalter.ch or why the site did or didn't change.
+description: 'Walter''s development workflow: git (main and branches, commits), pushing with or without a deploy, deploying the data (a GitHub Release) and the app (GitHub Pages), the Deploy GitHub Action and the cron jobs that refresh the forecast, versions and release notes. Use before committing, pushing, deploying, publishing data or changing .github/workflows/, and when asked how Walter gets to heywalter.ch or why the site did or didn''t change.'
 ---
 
 # Development workflow
@@ -21,6 +21,9 @@ app/ ─────────────── push to main ─────�
   is linear (no merge commits).
 - **Small changes go straight on `main`**, a commit each. A bigger piece of work may go on a branch, merged into
   `main` (fast-forward when it can) when it's done; `just deploy` does that merge.
+- **In Walter this skill wins over the user's `github` skill** where they differ: merged branches are deleted, and a
+  branch that can't fast-forward is rebased on `main` before it's merged (also before `just deploy`, which would
+  otherwise make a merge commit).
 - **After a deploy, delete the branches it brought into main**, local and on GitHub: only those fully merged
   (`git branch --merged main`), never `main` itself or one with commits main hasn't.
 - **Commits**: one per change, the message saying what it brings in words (what changed, where, its tests and
@@ -33,10 +36,10 @@ app/ ─────────────── push to main ─────�
 ## Worktrees: more than one agent at a time
 
 One agent, one folder. A piece of work beside another agent's goes in its own git worktree,
-`.claude/worktrees/<issue>/` (e.g. `wal-106`), on its own branch; the main folder stays on `main`.
+`.worktrees/<issue>/` (gitignored; e.g. `wal-106`), on its own branch; the main folder stays on `main`.
 
-- **Start**: make it (Claude Code's `EnterWorktree`), `git merge --ff-only main` (it starts from GitHub's `main`, which
-  may be behind the local one), then `just worktree-setup`.
+- **Start**: from the main folder, `git worktree add .worktrees/<issue> -b <issue> main`, then `just worktree-setup` in
+  it. Not Claude Code's `EnterWorktree` with a name: it makes them in `.claude/worktrees/`.
 - **Shared with the main folder** (links): `.venv`, `.secrets`, `.tmp`, `data/raw`, `qa/.runs`, `qa/BUGS.md`. If the branch
   changes `data/requirements.txt`, replace the `.venv` link with a venv of its own (`rm .venv && just venv`). Its own:
   `app/node_modules` and `data/processed` (a copy).
@@ -92,7 +95,8 @@ The **Deploy** workflow builds and publishes the whole site each time:
 3. The **forecast made afresh**: `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` on MeteoSwiss's newest
    ICON-CH1 run (ICON-CH2 for days 3-5), the models' grids cached between runs. A script that fails leaves the
    Release's copy (fog, snow) or none (wind, clouds) and only warns. The local forecast (`forecast.py`) is made too; when it
-   fails the app reads MeteoSwiss's daily files itself, without the hours.
+   fails the app reads MeteoSwiss's daily files itself, without the hours. The season's avalanche
+   accidents are made afresh as well, from the SLF's list (`accidents.py`).
 4. **No personal data**: the build fails if `app/dist/data/personal` exists.
 5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time, none cancelled).
 

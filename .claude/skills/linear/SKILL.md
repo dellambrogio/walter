@@ -1,6 +1,6 @@
 ---
 name: linear
-description: Walter's TODO list in Linear (team Walter, key WAL): its areas (a label each, A. Deploy and operations to O. Research), and how to post, plan, change and close a TODO issue or a Future idea. Use when the user says "add to the TODO", "add an issue", "for later", "future idea", names an issue (WAL-12, C.4), asks what's planned or next, or when a TODO item is done.
+description: 'Walter''s TODO list in Linear (team Walter, key WAL): its areas (a label each, A. Deploy and operations to O. Research), and how to post, plan, change and close a TODO issue or a Future idea. Use when the user says "add to the TODO", "add an issue", "for later", "future idea", names an issue (WAL-12, C.4), asks what''s planned or next, or when a TODO item is done.'
 ---
 
 # Walter's TODO in Linear
@@ -38,8 +38,15 @@ or ask if not. A new provider gets a line in its checklist, not an issue of its 
 
 If none fits, ask before making a new label in the group (the next letter, P, in its description).
 
-A Linear **project** is something with a goal that gets finished, with issues from any area and milestones as its
-steps: only when the user asks for one. Most issues have none.
+## Versions
+
+Each version of Walter is a Linear **project** (v1.0, v2.0, v3.0), with issues from any area; **Future** is the project
+for ideas without a version. Every issue goes in one of them. What each version is for is in Linear only.
+
+- A TODO goes in the version the user names; if they name none, ask which. An idea goes in Future, unless they name a
+  version: an idea can be in one and still be `Backlog`.
+- The team's views "v1.0 issues", "v2.0 issues" and "v3.0 issues" each show their project's issues.
+- Make a new project only when the user asks for one.
 
 ## TODO or Future
 
@@ -65,7 +72,8 @@ steps: only when the user asks for one. Most issues have none.
    highest in the area plus one, counting done and canceled issues; numbers aren't reused, gaps aren't filled
    (C.9 was the Panorama, done before the list was in Linear).
 4. **`CreateIssue`**, one call per issue:
-   - `team`: `{"key": "WAL"}`; no `project`, unless the user names one
+   - `team`: `{"key": "WAL"}`
+   - `project`: its version, or Future (Versions, above); `ListProjects` gives the ids
    - `title`: short, in English, what it brings or what's wrong
    - `description`: the details: what, why, files or layers it touches, links, where the idea comes from and when
      (`From the SchweizMobil app, checked 6 Dec 2026`). None when the title says it all

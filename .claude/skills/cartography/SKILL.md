@@ -1,6 +1,6 @@
 ---
 name: cartography
-description: Cartography rules from publications (ETH Zurich: Imhof, Hurni, Jenny, Häberling, Panchaud; Brewer; Harrower; Battersby and Goldsberry; Esri, Mapbox) on the z-index (what is drawn over what), colours, 2D symbols, 3D symbols and animations. Use before adding or restyling a map layer, choosing a colour or colour scale, drawing an icon or marker, adding a 3D model or extrusion, animating something on the map, or deciding where a feature sits in the stack, and when asked how something on the map should look or move.
+description: 'Cartography rules from publications (ETH Zurich: Imhof, Hurni, Jenny, Häberling, Panchaud; Brewer; Harrower; Battersby and Goldsberry; Esri, Mapbox) on the z-index (what is drawn over what), colours, 2D symbols, 3D symbols and animations. Use before adding or restyling a map layer, choosing a colour or colour scale, drawing an icon or marker, adding a 3D model or extrusion, animating something on the map, or deciding where a feature sits in the stack, and when asked how something on the map should look or move.'
 ---
 
 # Cartography

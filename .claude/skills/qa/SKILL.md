@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Run Walter's test cases (qa/testcases/*.md) with AI agents, regressions first, all of them, a set count (e.g. "run 12 testcases"), or for a set time, reporting after every test and writing bugs immediately to qa/BUGS.md. Use when the user says "run the tests", "run 12 testcases", "run test(s) for 30 min", "run the tests for an hour", "run QA", "run the test cases", or asks which test cases are failing or haven't run lately.
+description: 'Run Walter''s test cases (qa/testcases/*.md) with AI agents, regressions first, all of them, a set count (e.g. "run 12 testcases"), or for a set time, reporting after every test and writing bugs immediately to qa/BUGS.md. Use when the user says "run the tests", "run 12 testcases", "run test(s) for 30 min", "run the tests for an hour", "run QA", "run the test cases", or asks which test cases are failing or haven''t run lately.'
 ---
 
 # QA: Walter's test cases
@@ -17,8 +17,8 @@ that case's earlier line).
    - **Time**: if they give a duration (`30m`, `1h`, `1h30m`), stop starting new cases once that budget is reached.
    - **Target**: `desktop` unless they name `mobile` or `all` (phone and desktop double the cases).
    - **Name**: an area (`SF`), a case (`SF-01`) or title words if they narrow it; else none.
-2. **Fog, snow and wind** (project rule): if `data/processed/static/fog/`, `snow/` or `wind/` is older than today's
-   runs, run `just fog`, `just snow` and `just wind` first.
+2. **The forecast** (project rule): if `data/processed/static/fog/`, `snow/`, `wind/`, `clouds/` or `forecast/` is older
+   than today's runs, run `just weather` first: it refreshes them all.
 3. **Get the priority order**: run `QA_DRY=1 node qa/runner/run.mjs <target> [name]` (recent regressions first, then
    new or changed cases, then the least recently run). Tell the user the cases queued.
 4. **Run and report after every test**:
@@ -48,6 +48,7 @@ text changed since), OK and SKIPPED, with when it last ran and how many of its r
 
 ## Don't
 
+- Run them against the live site: QA is only for the local dev server (`just dev`, or `QA_URL` for a worktree's port).
 - Run the cases yourself in a browser instead of the runner: the history would miss them.
 - Pipe the runner's output through `head` or similar while it runs: a closed output stops the run.
 - Edit `qa/.runs/qa.db` by hand.

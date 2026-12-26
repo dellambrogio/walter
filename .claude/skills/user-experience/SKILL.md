@@ -1,6 +1,6 @@
 ---
 name: user-experience
-description: Walter's user-experience rules: its modes (Navigation, Search, Detail, Edit, Preview, Panorama), what each is for and what it allows, and its UI elements (the activity switch, the dock, the legend, search and filters, the navigation buttons, the panels, the panorama, the dialogs, the Layers drawer, the mode bar, the map's clicks and hovers, the day there, photos, My Hikes), and the rules across them (closing, the phone, links, loading and empty states, wording and accessibility), what each holds and how it behaves. Use before adding or changing a panel, a bar, a button or a flow, deciding what a click on the map does, or where a control belongs, and when asked how something in the app should behave.
+description: 'Walter''s user-experience rules: its modes (Navigation, Search, Detail, Edit, Preview, Panorama), what each is for and what it allows, and its UI elements (the activity switch, the dock, the legend, search and filters, the navigation buttons, the panels, the panorama, the dialogs, the Layers drawer, the mode bar, the map''s clicks and hovers, the day there, photos, My Hikes), and the rules across them (closing, the phone, links, loading and empty states, wording and accessibility), what each holds and how it behaves. Use before adding or changing a panel, a bar, a button or a flow, deciding what a click on the map does, or where a control belongs, and when asked how something in the app should behave.'
 ---
 
 # User experience
