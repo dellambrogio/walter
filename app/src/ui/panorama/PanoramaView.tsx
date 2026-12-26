@@ -12,6 +12,7 @@ import { PeakLabels } from '../lookat/PeakLabels'
 import { look } from '../lookat/seeing'
 import { EYE_ABOVE, type Eye, type Seen } from '../lookat/visibility'
 import { SpotMarkers, type Spot } from './SpotMarkers'
+import { TurnButtons } from './TurnButtons'
 import { trackUntilLoaded } from '../map/mapLoading'
 import { mirror, panoramaStyle } from './mirror'
 import { ACROSS, dragged, KEY_TURN, PITCH, turned, verticalFov, wheelSteps, zoomed, type View } from './view'
@@ -205,14 +206,7 @@ export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spot
       {map && seen && <PeakLabels map={map} seen={seen} />}
       {map && current?.spots && onSpot && <SpotMarkers map={map} spots={current.spots} onSpot={onSpot} />}
       {current?.failed && <p className="panorama-note err">The ground here could not be loaded.</p>}
-      <div className="panorama-turn">
-        <button type="button" className="panorama-glass" onClick={() => turn(-45)} aria-label="Turn left" title="Turn left">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
-        </button>
-        <button type="button" className="panorama-glass" onClick={() => turn(45)} aria-label="Turn right" title="Turn right">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
-        </button>
-      </div>
+      <TurnButtons labels={['Turn left', 'Turn right']} onTurn={(by) => turn(45 * by)} />
     </div>
   )
 }

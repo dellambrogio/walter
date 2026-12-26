@@ -5,6 +5,7 @@ import type { LonLat } from '../../data_providers/swisstopo/geo'
 import { aroundPlace, closestOf, type Direction } from '../../layers/neighbours'
 import { PanoramaView } from '../panorama/PanoramaView'
 import type { Spot } from '../panorama/SpotMarkers'
+import { TurnButtons } from '../panorama/TurnButtons'
 import { distance } from '../lookat/geo'
 import { SPOTS_WITHIN } from '../lookat/visibility'
 import { KEY_TURN } from '../panorama/view'
@@ -126,16 +127,7 @@ function Picture({ photo, onStep }: { photo: Photo; onStep?: (by: number) => voi
           <img src={src} alt={photo.description || photo.title} draggable={false} onError={() => (src === photo.thumb ? setFailed(true) : setSrc(photo.thumb))} />
         )}
       </div>
-      {onStep && (
-        <div className="panorama-turn">
-          <button type="button" className="panorama-glass" onClick={() => onStep(-1)} aria-label="Previous photo" title="Previous photo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
-          </button>
-          <button type="button" className="panorama-glass" onClick={() => onStep(1)} aria-label="Next photo" title="Next photo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
-          </button>
-        </div>
-      )}
+      {onStep && <TurnButtons labels={['Previous photo', 'Next photo']} onTurn={onStep} />}
     </>
   )
 }

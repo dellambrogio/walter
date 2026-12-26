@@ -17,7 +17,8 @@ What's always there, over the map.
 | Element | What it is | Code |
 | --- | --- | --- |
 | **Dock** | The activity, the hiking day, Time, Weather and Layers. A dot marks what's on; each icon opens its popover. | `dock/LayerDock.tsx` |
-| **Map buttons** | 3D terrain, north up, zoom: on the right edge on a desktop, in the dock's Map view elsewhere. | `map/MapControls.tsx` |
+| **Navigation buttons** | 3D terrain, north up, zoom: on the right edge, only on a desktop. | `map/MapControls.tsx` |
+| **Map view** | The same from the dock, on a phone or tablet (no zoom on a touch screen). | `map/MapControls.tsx` |
 | **Loading indicator** | While something is on its way; a click says what. | `dock/LoadingIndicator.tsx` |
 
 ## Search and filters
@@ -48,6 +49,8 @@ About one thing picked on the map: at the top right on a computer, a sheet on a 
 | **Stage** | A hike, with its mini dock below. | `route/RoutePanel.tsx` |
 | **Place** | A hut, fountain, viewpoint… | `panels/PlacePanel.tsx` |
 | **Webcam** | Its latest picture (here a plain colour). | `panels/WebcamPanel.tsx` |
+| **Webcam, full screen** | Over the whole window: the closest webcams each way, a minimap, and Go there, back to the map. | `panels/WebcamCarousel.tsx`, `panels/Carousel.tsx` |
+| **Viewpoint, full screen** | In the same frame, with a switch between the panorama and the photos, and ‹ › to turn or for the next photo. | `panels/ViewpointCarousel.tsx`, `panels/Carousel.tsx` |
 | **Closure** | The closures and detours at a point. | `panels/ClosurePanel.tsx` |
 
 ## In a panel

@@ -29,7 +29,7 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
   bar's end (closes the panel, drawer, dialog or mode): `pill`, an outlined pill with an icon in the text's colour (`CloseIcon`), white on dark red (`--main`) when pointed at with a mouse, joined with
   fold and full screen where there are any ([panel.md](panel.md)); over a picture full screen (a webcam, a viewpoint, a photo), white on see-through
   black, so it's seen over any picture. Inside the content (clears a field or the search, removes a row): `disc inner`, a dark
-  red disc (`--main`) with a white ×; on the red Filters pill, a white disc. A new × gets the class, not a style of its own.
+  grey disc with a red × (the lighter red, `#e2696c`, to be seen on it); on the red Filters pill, a white disc. A new × gets the class, not a style of its own.
 - A panel's × goes back to Navigation; a mode's leaves the mode; nothing closes more than itself.
 
 ## Other ways

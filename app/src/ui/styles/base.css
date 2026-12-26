@@ -53,9 +53,9 @@ button.pill.pill.pill { display: grid; place-items: center; isolation: isolate; 
 /* over a picture: white on see-through black, whatever the theme */
 .pill:is(.webcam-carousel-close, .lightbox-close) { --pill-fg: #fff; --pill-w: 44px; --pill-h: 36px; --pill-bg: rgba(0, 0, 0, 0.6); --pill-line: rgba(255, 255, 255, 0.35); }
 /* Every other ×, inside the content (clears a field, removes a row): a small disc, smaller than its button too (--r, its
-   radius), a white × on dark red. The Filters pill's is white (search.css). */
+   radius), a red × on dark grey: --main-text's lighter red in both looks, as the dark one can't be seen on it. The Filters pill's is white (search.css). */
 .disc { --disc: #3a3a3c; --r: 9px; }
-.disc.inner { --disc: var(--main); --x: #fff; --x-hover: #fff; --x-weight: 700; }
+.disc.inner { --x: #e2696c; --x-hover: #ee8f91; --x-weight: 700; }
 @media (max-width: 720px) { .disc { --r: 11px; } }
 button.disc.disc.disc { padding: 0; font-size: 18px; font-weight: var(--x-weight, 400); line-height: 1; color: var(--x, #33120f); border: none; box-shadow: none; background: radial-gradient(circle, var(--disc) calc(var(--r) - 0.5px), transparent var(--r)); }
 button.disc.disc.disc:hover:not(:disabled) { color: var(--x-hover, #000); background: radial-gradient(circle, color-mix(in srgb, var(--disc) 85%, #000) calc(var(--r) - 0.5px), transparent var(--r)); }

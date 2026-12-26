@@ -21,6 +21,7 @@ import { CalendarField } from '../dialogs/settingsFields'
 import { WelcomeDialog } from '../dialogs/WelcomeDialog'
 import { LayerRow } from '../dock/LayersDrawer'
 import { OVERLAY_TILES } from '../dock/tiles'
+import { MapButtons, MapViewMenu } from '../map/MapControls'
 import { Chip, FiltersPill, GradeField, RangeField } from '../search/chips'
 import { DEFAULT_FILTERS, type Filters } from '../search/filters'
 import { ElevationProfile } from '../sections/ElevationProfile'
@@ -88,6 +89,7 @@ function Page() {
   const [day, setDay] = useState('')
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [dialog, setDialog] = useState<(typeof DIALOGS)[number] | null>(null)
+  const [terrain, setTerrain] = useState(true)
   const [webcams, setWebcams] = useState(true)
   const [chip, setChip] = useState(true)
   const [range, setRange] = useState<[number, number]>([5, 20])
@@ -114,7 +116,9 @@ function Page() {
           </p>
 
           <Group name="Around the map" about="What’s always there, over the map.">
-            <Framed id="dock" name="Dock and map buttons" about="The dock: the activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover. The map buttons (3D terrain, north up, zoom) are on the right edge on a desktop, in the dock’s Map view elsewhere." code="dock/LayerDock.tsx, map/MapControls.tsx" h={520} />
+            <Framed id="dock" name="Dock" about="The activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover." code="dock/LayerDock.tsx" h={520} />
+            <Item name="Navigation buttons" about="3D terrain, north up, zoom: on the right edge, only on a desktop." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} /></Item>
+            <Item name="Map view" about="The same from the dock, on a phone or tablet (no zoom on a touch screen)." code="map/MapControls.tsx" w={260}><MapViewMenu terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} onPicked={none} /></Item>
             <Framed id="loading" name="Loading indicator" about="While something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={150} on="phone" />
           </Group>
 
@@ -135,6 +139,8 @@ function Page() {
             <Framed id="stage" name="Stage" about="A hike, with its mini dock below." code="route/RoutePanel.tsx" h={760} />
             <Framed id="place" name="Place" about="A hut, fountain, viewpoint…" code="panels/PlacePanel.tsx" h={520} />
             <Framed id="webcam" name="Webcam" about="Its latest picture (here a plain colour)." code="panels/WebcamPanel.tsx" h={520} />
+            <Framed id="webcam-full" name="Webcam, full screen" about="Over the whole window: the closest webcams each way, a minimap, and Go there, back to the map." code="panels/WebcamCarousel.tsx, panels/Carousel.tsx" h={600} />
+            <Framed id="viewpoint-full" name="Viewpoint, full screen" about="In the same frame, with a switch between the panorama and the photos, and ‹ › to turn or for the next photo (here a plain colour)." code="panels/ViewpointCarousel.tsx, panels/Carousel.tsx" h={600} />
             <Framed id="closure" name="Closure" about="The closures and detours at a point." code="panels/ClosurePanel.tsx" h={520} />
           </Group>
 

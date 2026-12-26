@@ -7,6 +7,7 @@ import type { Weather } from '../../data_providers/meteoswiss/types'
 import { fetchStage, fetchStages, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
 import type { Level } from '../../data_providers/swissmobility/types'
 import type { LayerChoice } from '../../layers/overlays'
+import type { Webcam } from '../../layers/webcams'
 import { BUILT_IN, type Activity } from '../activities/activities'
 import { AppMenu } from '../dock/AppMenu'
 import { LayerDock } from '../dock/LayerDock'
@@ -18,14 +19,19 @@ import { MapLegend } from '../map/MapLegend'
 import { EditBar } from '../modes/EditBar'
 import { PreviewBar } from '../modes/preview/PreviewBar'
 import { MyHikesList } from '../my-hikes/MyHikesList'
+import { Carousel } from '../panels/Carousel'
 import { ClosurePanel } from '../panels/ClosurePanel'
+import type { Look } from '../panels/look'
+import { LookSwitch } from '../panels/LookSwitch'
 import { PlacePanel } from '../panels/PlacePanel'
+import { WebcamCarousel } from '../panels/WebcamCarousel'
 import { WebcamPanel } from '../panels/WebcamPanel'
+import { TurnButtons } from '../panorama/TurnButtons'
 import { RoutePanel } from '../route/RoutePanel'
 import { FilterPanel } from '../search/FilterPanel'
 import { DEFAULT_FILTERS, type Filters } from '../search/filters'
 import { track } from '../shared/loading'
-import { CLOSURES, HIKES, PLACE, stillPlayer, TIMELINE, WEBCAM } from './samples'
+import { CLOSURES, HIKES, PLACE, SKY, stillPlayer, TIMELINE, WEBCAM, WEBCAMS } from './samples'
 
 const none = () => {}
 const NONE: ReadonlySet<string> = new Set()
@@ -108,6 +114,26 @@ function MapButton() {
   return <MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} />
 }
 
+function WebcamFull() {
+  const [webcam, setWebcam] = useState<Webcam>(WEBCAM)
+  return <WebcamCarousel webcam={webcam} webcams={WEBCAMS} onWebcam={setWebcam} onGo={none} onClose={none} />
+}
+
+/** ViewpointCarousel's parts over a plain picture: its panorama is drawn from the app's map, and there's none here */
+function ViewpointFull() {
+  const [look, setLook] = useState<Look>('panorama')
+  const to = (name: string, distance_m: number) => ({ name, distance_m, go: none })
+  const around = { north: to('Example ridge', 4200), east: to('Example summit', 7800), south: to('Example pass', 12400), west: null }
+  return (
+    <Carousel what="viewpoint" label="Full-screen panorama" className="viewpoint-carousel" name="Example viewpoint" credit={<span>2’230 m</span>} at={[7.94, 46.61]} around={around} dots={[[7.94, 46.61], [8.6, 46.65], [7.9, 46.2]]} closest={() => null}
+      onShiftArrow={none} onGo={none} onClose={none}>
+      <div className="webcam-carousel-picture"><img src={SKY} alt="" /></div>
+      <TurnButtons labels={look === 'panorama' ? ['Turn left', 'Turn right'] : ['Previous photo', 'Next photo']} onTurn={none} />
+      <LookSwitch look={look} photos={null} onLook={setLook} />
+    </Carousel>
+  )
+}
+
 const STANDING: Record<string, () => ReactNode> = {
   dock: () => <><Dock /><MapButton /></>,
   loading: () => <Loading />,
@@ -116,6 +142,8 @@ const STANDING: Record<string, () => ReactNode> = {
   stage: () => <Stage />,
   place: () => <PlacePanel pick={PLACE} onClose={none} />,
   webcam: () => <WebcamPanel webcam={WEBCAM} onFull={none} onClose={none} />,
+  'webcam-full': () => <WebcamFull />,
+  'viewpoint-full': () => <ViewpointFull />,
   closure: () => <ClosurePanel pick={{ closures: CLOSURES, lon: 7.9, lat: 46.6 }} onClose={none} />,
   edit: () => (
     <EditBar points={4} saved={false} named unrouted={false} dirty saving={false} canUndo canRedo={false} loop={false} onUndo={none} onRedo={none} onLoop={none} onReverse={none} onClear={none} onSave={none} onDone={none} onCancel={none} onStop={none} />
