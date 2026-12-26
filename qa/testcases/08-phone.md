@@ -7,8 +7,8 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
 bottom: the dock, the whole width, its icons evenly spread (the activity, calendar, Time, Weather, Layers and
-Map view: four arrows, with 3D terrain, North up, no Zoom); no compass while north is up (turn the map with two fingers and it shows above the dock, on the right; a tap
-turns it back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
+Map view: four arrows, with 3D terrain, North up, no Zoom); no compass on the map, even turned with two fingers (Map view's **North up** turns it
+back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chips scroll in their own row without a scrollbar.
 
@@ -167,7 +167,7 @@ more); the hiking day is scrolled into view and highlighted.
 3. Open a stage (e.g. `#stage=2.12`).
 
 **Expected:** at every step the bar (Edit's tools, then the hike's or the stage's mini dock) is as wide as the
-dock and just above it, nothing overlapping; there's no compass while the hike or the stage is open. On a 360 px screen
+dock and just above it, nothing overlapping. On a 360 px screen
 Edit's tools get a little narrower (regression: the edit bar ran under the map view button, then beside it).
 
 ### PH-22 A dialog can always be closed (regression)

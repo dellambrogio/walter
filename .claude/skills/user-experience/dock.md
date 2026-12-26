@@ -53,7 +53,7 @@ on the right ([my-hikes.md](my-hikes.md)).
 
 - One open at a time, **above its icon**; a click outside, another icon, or Escape (only the popover, not a panel
   behind it) closes it.
-- On a phone, centred on the screen above the dock's row so they stay on screen, solid, in front of the compass; the mini dock steps aside while one is open.
+- On a phone, centred on the screen above the dock's row so they stay on screen, solid; the mini dock steps aside while one is open.
 
 ## On a phone
 

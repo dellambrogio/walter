@@ -2,7 +2,6 @@
 // (Gallery.tsx) at ?ui=<id>: together on one page they'd make room for one another, as in the app.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import type * as maplibregl from 'maplibre-gl'
 import { fetchWeather } from '../../data_providers/meteoswiss/api'
 import type { Weather } from '../../data_providers/meteoswiss/types'
 import { fetchStage, fetchStages, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
@@ -13,7 +12,7 @@ import { AppMenu } from '../dock/AppMenu'
 import { LayerDock } from '../dock/LayerDock'
 import { LayersDrawer } from '../dock/LayersDrawer'
 import { LoadingIndicator } from '../dock/LoadingIndicator'
-import { Compass, MapButtons } from '../map/MapControls'
+import { MapButtons } from '../map/MapControls'
 import { MapDrawers } from '../map/MapDrawers'
 import { MapLegend } from '../map/MapLegend'
 import { EditBar } from '../modes/EditBar'
@@ -30,8 +29,6 @@ import { CLOSURES, HIKES, PLACE, stillPlayer, TIMELINE, WEBCAM } from './samples
 
 const none = () => {}
 const NONE: ReadonlySet<string> = new Set()
-/** As much of a map as the compass asks for: one turned by 40° */
-const TURNED = { getBearing: () => 40, getPitch: () => 0, on: none, off: none } as unknown as maplibregl.Map
 
 function Dock() {
   const [activity, setActivity] = useState<Activity>(BUILT_IN[0])
@@ -113,7 +110,6 @@ function MapButton() {
 
 const STANDING: Record<string, () => ReactNode> = {
   dock: () => <><Dock /><MapButton /></>,
-  compass: () => <Compass map={TURNED} onNorth={none} />,
   loading: () => <Loading />,
   search: () => <Search />,
   drawers: () => <Drawers />,

@@ -115,7 +115,6 @@ function Page() {
 
           <Group name="Around the map" about="What’s always there, over the map.">
             <Framed id="dock" name="Dock and map buttons" about="The dock: the activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover. The map buttons (3D terrain, north up, zoom) are on the right edge on a desktop, in the dock’s Map view elsewhere." code="dock/LayerDock.tsx, map/MapControls.tsx" h={520} />
-            <Framed id="compass" name="Compass" about="Off a desktop, while the map is turned: north up again." code="map/MapControls.tsx" h={150} on="phone" />
             <Framed id="loading" name="Loading indicator" about="While something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={150} on="phone" />
           </Group>
 

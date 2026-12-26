@@ -28,7 +28,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
     (a hike goes to Detail, a place moves the map there) and, on a phone, closes the results and the keyboard, until the hike closes. Closed with
     filters set, a pill under the search box says how many and opens them again. On a phone the results are a
     sheet in the open panel's place (it's back when they close); the dock stays
-    below it, and the compass steps aside, so nothing floats over the results.
+    below it, and nothing floats over the results.
   - Detail: as Navigation; a click on another hike opens that one in its place.
   - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
     done.

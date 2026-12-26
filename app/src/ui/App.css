@@ -7,7 +7,7 @@
 @import './styles/activity.css'; /* the activity switch and the My Hikes list */
 @import './styles/dock.css'; /* the layer dock, the loading indicator, the popovers */
 @import './styles/time.css'; /* the calendar's forecasts and the Time popover */
-@import './styles/map-controls.css'; /* the compass, the Map view popover, where the columns go */
+@import './styles/map-controls.css'; /* the map buttons, the Map view popover, where the columns go */
 @import './styles/drawing.css'; /* drawing one of My Hikes, and its panel */
 @import './styles/dialogs.css'; /* Settings, About, Data and Welcome */
 @import './styles/activities-dialog.css'; /* the Activities dialog, and controls big enough to tap */

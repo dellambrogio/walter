@@ -16,18 +16,6 @@ function useBearing(map: maplibregl.Map | null) {
   return bearing
 }
 
-/** The compass, bottom right, only while the map is turned: where north is; a click puts it up again.
- *  Where the map buttons aren't (a phone, a tablet: map-controls.css) */
-export function Compass({ map, onNorth }: { map: maplibregl.Map | null; onNorth: () => void }) {
-  const bearing = useBearing(map)
-  if (Math.abs(bearing) < 0.5) return null
-  return (
-    <button className="compass" aria-label="North up" title="North up, no tilt" onClick={onNorth}>
-      <Needle bearing={bearing} />
-    </button>
-  )
-}
-
 /** The map buttons on a desktop, bottom right on the window's edge, as wide as the drawers' tabs: 3D, North up, zoom.
  *  Always drawn, shown by map-controls.css */
 export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Omit<Props, 'onPicked'>) {
@@ -111,7 +99,7 @@ const ZoomIcon = ({ delta, size = 22 }: { delta: 1 | -1; size?: number }) => (
   </svg>
 )
 
-/** The compass's needle, red to the north */
+/** The North up needle, red to the north */
 function Needle({ bearing, size = 22 }: { bearing: number; size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} style={{ transform: `rotate(${-bearing}deg)` }} aria-hidden="true">

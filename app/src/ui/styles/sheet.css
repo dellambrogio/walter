@@ -2,7 +2,7 @@
    (ui/shared/Sheet.tsx) above the dock, or above the mode bar (Edit, Preview, the mini dock). A detail panel opens as
    its peek, the summary card in its head; dragged or tapped, half the screen, then the full height (--sheet-max: from
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
-   (--float-b), the compass too. */
+   (--float-b). */
 .sheet-head, .sheet-foot { display: none; }
 .sheet-body { display: contents; }
 /* The head's buttons, on both: fold, full screen, ×, joined into one pill (their look: .pill, base.css) */
@@ -53,7 +53,6 @@
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
   :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
-  body:has(.sidebar-cards.sheet.shown) .compass { display: none; } /* it'd stand over the results */
   .panel.sheet {
     top: auto;
     left: calc(var(--edge) + var(--safe-l));
@@ -73,9 +72,6 @@
   .panel.sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
-  :root:has(.panel.sheet-full) .compass { visibility: hidden; } /* no room above it */
-  /* a stage or one of My Hikes open, or any mini dock: no compass over its sheet or the mini dock's row */
-  :root:has(:is(.stage-panel, .my-hikes-panel).sheet, .mode-navigation) .compass { display: none; }
   body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .panel.sheet .panel-bar.compact, .panel.sheet .panel-bar .close { display: none; }

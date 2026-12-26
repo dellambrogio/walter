@@ -21,7 +21,7 @@ import { readLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
 import { MapDrawers, type Drawer } from './map/MapDrawers'
-import { Compass, MapButtons } from './map/MapControls'
+import { MapButtons } from './map/MapControls'
 import { readParams, type Filters } from './search/filters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
@@ -954,7 +954,6 @@ function App() {
         onMoreLayers={() => openDrawer('layers')}
         mapView={mapView}
       />
-      <Compass map={mapInstance} onNorth={northUp} />
       <MapButtons {...mapView} />
       {panorama.picking && (
         <div className="lookat-bar" role="status" aria-live="polite">

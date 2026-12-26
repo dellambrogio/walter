@@ -15,7 +15,7 @@
 .dock-item:disabled:hover { background: none; }
 .dock-dot { width: 4px; height: 4px; border-radius: 50%; }
 .dock-dot.on { background: var(--fg); }
-.layer-dock:has(.dock-popover) { z-index: 6; } /* a popover open: in front of the panels, the mode bar and the compass */
+.layer-dock:has(.dock-popover) { z-index: 6; } /* a popover open: in front of the panels and the mode bar */
 @media (hover: hover) { /* touch has no hover: a tap would leave the name stuck (and widen the page at the screen edge) */
 .dock-item[data-tip]:hover::after {
   content: attr(data-tip);
