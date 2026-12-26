@@ -27,7 +27,7 @@ Plateau and the valleys up to about that height are dark grey, the hills and the
 areas are a mottled light grey cloud cover (lighter and greyer patches, the same across tiles and zooms, no tile
 seams), mountains included, its edge frayed rather than a straight line (no rectangle around Switzerland on an
 overcast day). Zoomed in, the fog's edge follows the slopes' contours (not 1 km
-squares); the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
+squares, no straight cuts: regression, look north of Biel and at Corgémont), up a side valley too; on flat ground it thins out softly; the trails and hikes stay on top of it, sharp. The fog fades out at the edge of its area (no straight cut
 at the border of France or Germany). It compares with sunmap.ch's map of the same morning: same regions in fog.
 
 ### FG-03 The day and the legend

@@ -156,7 +156,8 @@ out. Checked against sunmap.ch on 5 Dec 2026: mostly the same regions under fog 
 see (sunmap corrects the model with them, we don't).
 
 `fogHour` picks the hour shown for a day (10:00, else the nearest), `fetchFogGrid` decodes its PNG, `fogAt` gives a
-point's fog share, overcast share and fog top (blended between cells), `fogLegend` the fog's row in the map's legend. The map layer
+point's fog share, overcast share and fog top (blended between cells), `fogNear` the same for drawing (the fog reaching a little past
+its ~1 km cells, so the ground decides where it ends), `fogLegend` the fog's row in the map's legend. The map layer
 (`../../layers/fog.ts`) makes 2D tiles in the browser: each pixel's ground height (the 3D terrain tiles) against the
 fog top; in 3D a surface at the top (`../../layers/fogSea.ts`).
 

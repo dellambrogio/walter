@@ -54,5 +54,5 @@ export { fetchCloudsGrid, fetchCloudsIndex, cloudsAt, cloudsCell, cloudsDay, clo
 export type { CloudsLegend } from './clouds'
 
 /** The sea of fog (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, what a point has, the map's note */
-export { aboveFog, edgeCells, deckAt, fetchDeckGrid, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogLegend, fogSource, gridEdge, FOG_HOUR, FOG_OVERCAST } from './fog'
+export { aboveFog, edgeCells, deckAt, fetchDeckGrid, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogLegend, fogNear, fogSource, gridEdge, FOG_HOUR, FOG_OVERCAST } from './fog'
 export type { FogLegend } from './fog'

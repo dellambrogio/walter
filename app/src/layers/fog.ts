@@ -4,7 +4,7 @@
 // itself is a surface at its top, and the overcast's clouds one at theirs (fogSea.ts).
 
 import * as maplibregl from 'maplibre-gl'
-import { edgeCells, fetchDeckGrid, fetchFogGrid, fogAt, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
+import { edgeCells, fetchDeckGrid, fetchFogGrid, fogNear, gridEdge, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
 import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
@@ -68,11 +68,11 @@ export function fogPixel(height: number, at: FogAt, tiles: FogTiles, noise: numb
 }
 
 /**
- * What a point has, for the tiles: fogAt, its overcast faded out at the grid's edges along a wavy line (CLOUD_EDGE)
- * instead of fogAt's straight one, so an overcast day has no rectangle around Switzerland
+ * What a point has, for the tiles: fogNear, its overcast faded out at the grid's edges along a wavy line (CLOUD_EDGE)
+ * instead of fogNear's straight one, so an overcast day has no rectangle around Switzerland
  */
 export function tileAt(grid: FogGrid, lon: number, lat: number): FogAt {
-  const at = fogAt(grid, lon, lat)
+  const at = fogNear(grid, lon, lat)
   const straight = gridEdge(grid.box, lon, lat)
   if (at.overcast === 0 || straight === 0) return at
   const wave = cloudNoise(lon * 0.7 + 3, lat * 0.7 + 7) // bends of ~15-35 km

@@ -269,8 +269,8 @@ with thin grey borders. Hovering a region shows its name, "Danger 3+ · Consider
 and a line per avalanche problem (e.g. "Wind slab · above 2'200 m · N, NE, E"), then "Click for the bulletin
 (SLF)"; over a trail the trail's tip wins. Where the bulletin rates the morning and the afternoon apart (mostly wet snow in
 spring), the region's label has both ("AM 2", "PM 3-"), its colour is the higher one's and its tip has a Morning and an Afternoon line;
-the others have one level. The legend's **SLF bulletin ↗** and **White Risk ↗** each open that bulletin in a new tab, **Reported avalanches ↗** White Risk's map of them. A click opens SLF's bulletin page in a new tab. ☰ Walter → Data lists the SLF;
-the map's attribution says "Avalanche bulletin: SLF". Avalanches is in Hiking's Weather too; the older
+the others have one level. The legend's **SLF bulletin ↗** and **White Risk ↗** each open that bulletin in a new tab, **Reported avalanches ↗** White Risk's map of them. A click opens SLF's bulletin page in a new tab. ☰ Walter → Data lists the SLF
+with its credit, and the legend names it as the accidents' source (the map itself has no line of credits). Avalanches is in Hiking's Weather too; the older
 custom activity lists it under **Not in this activity**.
 
 ### DL-26 Public transport stops

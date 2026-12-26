@@ -8,7 +8,7 @@
 // ground's colour and under everything drawn on it (walter.md).
 
 import * as maplibregl from 'maplibre-gl'
-import { fetchCloudsGrid, fetchFogGrid, fogAt, type CloudsGrid, type CloudsHour, type CloudsIndex, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
+import { fetchCloudsGrid, fetchFogGrid, fogNear, type CloudsGrid, type CloudsHour, type CloudsIndex, type FogAt, type FogGrid, type FogHour, type FogIndex } from '../data_providers/meteoswiss/api'
 import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import { addLayer } from '../ui/map/layerOrder'
 import { track } from '../ui/shared/loading'
@@ -94,7 +94,7 @@ export function sunTile(heights: Float32Array, z: number, x: number, y: number, 
     const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + (r + 0.5) / SIZE)) / n))) * 180) / Math.PI
     for (let c = 0; c < SIZE; c++) {
       const i = r * SIZE + c
-      const sun = sunshine(coverAt(clouds, lons[c], lat), fog && fogAt(fog, lons[c], lat), heights[i])
+      const sun = sunshine(coverAt(clouds, lons[c], lat), fog && fogNear(fog, lons[c], lat), heights[i])
       out.set(sunPixel(sun), i * 4)
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogLegend, fogSource } from './fog'
+import { FOG_OVERCAST, aboveFog, fogAt, fogDays, fogHour, fogHours, fogLegend, fogNear, fogSource } from './fog'
 import type { FogGrid, FogHour, FogIndex } from './types'
 
 // 20-21 July 1969: Swiss time was UTC+1 (no summer time until 1981)
@@ -23,6 +23,29 @@ describe('fog hours', () => {
     expect(fogHour(index, '1969-07-20', 8)?.time).toBe('1969-07-20T06:00:00Z') // 07:00, the nearest the day has
     expect(fogHours(index, '1969-07-20')).toEqual([7, 10, 12])
     expect(fogDays(index)).toEqual(['1969-07-20', '1969-07-21'])
+  })
+})
+
+describe('fog drawn against the ground', () => {
+  // Fog at 800 m west of 7° E (the first 20 columns)
+  const west = (rest: number): FogGrid => ({ box, step_m: 20, values: Uint8Array.from({ length: box.width * box.height }, (_, k) => (k % box.width < 20 ? 40 : rest)) })
+
+  it('reaches past the last foggy cell, its top level, and thins out', () => {
+    const at = [6.95, 7.05, 7.15, 7.25, 7.45].map((lon) => fogNear(west(0), lon, 46))
+    expect(at[0].fog).toBe(1)
+    expect(at[1].fog).toBeGreaterThan(0.75) // still drawn in full where the forecast's square ended
+    expect(at[1].top_m).toBeCloseTo(800, 0)
+    expect(at[2].fog).toBeLessThan(at[1].fog)
+    expect(at[3].fog).toBeLessThan(at[2].fog)
+    expect(at[4]).toEqual({ fog: 0, overcast: 0, top_m: 0 })
+  })
+
+  it('stays out of the overcast', () => {
+    expect(fogNear(west(FOG_OVERCAST), 7.05, 46)).toMatchObject({ fog: 0, overcast: 1 })
+  })
+
+  it('has nothing outside the grid', () => {
+    expect(fogNear(west(0), 4, 44)).toEqual({ fog: 0, overcast: 0, top_m: 0 })
   })
 })
 
