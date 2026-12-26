@@ -6,6 +6,6 @@ export const COORDINATE_SYSTEM = {
   LNGLAT_OFFSETS: 'lnglat-offsets',
 } as const
 export { PathLayer } from '@deck.gl/layers'
-export { MapboxOverlay } from '@deck.gl/mapbox'
+export { MapLibreOverlay } from '@deck.gl/maplibre'
 export { FogSurfaceLayer } from './fogSurfaceLayer'
 export { VehicleMeshLayer } from '../animations/vehicleMeshLayer'

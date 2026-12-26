@@ -1,8 +1,7 @@
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { fogLegend, fogSource, cloudsLegend, cloudsSource, windLegend, windSource, type FogHour, type FogIndex, type CloudsHour, type CloudsIndex, type WindHour, type WindIndex } from '../../data_providers/meteoswiss/api'
-import { FOG_RGBA, OVERCAST_ALPHA, OVERCAST_LIGHT, OVERCAST_SHADE } from '../../layers/fog'
-import { DECK_COLOR, SEA_COLOR } from '../../layers/fogSea'
+import { CLOUD_GREY, fogTone, type FogTone } from '../../layers/fogTones'
 import { SUN_ALPHA, SUN_RGB } from '../../layers/sunSpots'
 import { arrowImage, GUST_BANDS } from '../../layers/wind'
 import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
@@ -25,11 +24,12 @@ import type { Level } from '../../data_providers/swissmobility/api'
 import { LEVELS } from '../shared/levels'
 
 const rgb = (c: readonly number[], alpha = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`
-// The swatches in the colours the layers draw: 2D's tiles (layers/fog.ts), 3D's surfaces (layers/fogSea.ts)
-const FOG_2D = rgb(FOG_RGBA, FOG_RGBA[3])
-const OVERCAST_2D = `linear-gradient(135deg, ${rgb(OVERCAST_LIGHT, OVERCAST_ALPHA)} 30%, ${rgb(OVERCAST_SHADE, OVERCAST_ALPHA)})`
-const FOG_3D = rgb(SEA_COLOR)
-const OVERCAST_3D = rgb(DECK_COLOR)
+// The swatches in the colours the layers draw on this base map (layers/fogTones.ts): 2D's tiles, 3D's surfaces, the clouds
+const fogSwatches = (tone: FogTone, terrain: boolean) => ({
+  fog: terrain ? rgb(tone.sea) : rgb(tone.fog, tone.fogAlpha),
+  overcast: terrain ? rgb(tone.deck) : `linear-gradient(135deg, ${rgb(tone.overcastLight, tone.overcastAlpha)} 30%, ${rgb(tone.overcastShade, tone.overcastAlpha)})`,
+  clouds: rgb(CLOUD_GREY.map((v, k) => Math.round(255 * Math.min(1, v * tone.cloudTint[k])))),
+})
 
 const Swatch = ({ background }: { background: string }) => <span className="legend-swatch" style={{ background }} aria-hidden="true" />
 /** A short stretch of line, as the map draws a route or a trail: solid or dashed, on a white casing if the map gives it one */
@@ -138,7 +138,6 @@ export type LegendClouds = { index: CloudsIndex | null; day: string; hour: Cloud
 // Clouds' swatches, as the layer draws them (layers/clouds.ts)
 const RAIN_SWATCH = 'repeating-linear-gradient(100deg, transparent 0 3px, #29579e 3px 4.5px)'
 const SNOW_SWATCH = 'radial-gradient(circle at 30% 40%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), radial-gradient(circle at 72% 65%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), #dfe6f0'
-const CLOUD_SWATCH = '#cdd2da'
 const SUN_SWATCH = `rgba(${SUN_RGB.join(', ')}, ${SUN_ALPHA})`
 const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
@@ -155,6 +154,7 @@ export type LegendLayers = { base: string; levels: Level[]; overlays: string[]; 
 export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, open, onClose }: { map: maplibregl.Map | null; fog: LegendFog | null; wind: LegendWind | null; clouds: LegendClouds | null; sunlight: LegendClouds | null; terrain: boolean; layers: LegendLayers; open: boolean; onClose: () => void }) {
   const levels = LEVELS.filter((l) => layers.levels.includes(l.id))
   const on = (id: string) => layers.overlays.includes(id)
+  const swatches = fogSwatches(fogTone(layers.base), terrain)
   const fogRow = fog && fogLegend(fog.index, fog.day, fog.hour)
   const windRow = wind && windLegend(wind.index, wind.day, wind.hour)
   const cloudsRow = clouds && cloudsLegend(clouds.index, clouds.day, clouds.hour)
@@ -175,10 +175,10 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             <dt>Fog</dt>
             {own(fogRow.when)}
             {fogRow.top && (
-              <dd><Swatch background={terrain ? FOG_3D : FOG_2D} />{terrain ? 'Sea of fog' : 'Under fog'}, top {fogRow.top}</dd>
+              <dd><Swatch background={swatches.fog} />{terrain ? 'Sea of fog' : 'Under fog'}, top {fogRow.top}</dd>
             )}
             {fogRow.overcast && (
-              <dd><Swatch background={terrain ? OVERCAST_3D : OVERCAST_2D} />{fogRow.overcast === 'mostly' ? 'Overcast' : 'Overcast in places'}</dd>
+              <dd><Swatch background={swatches.overcast} />{fogRow.overcast === 'mostly' ? 'Overcast' : 'Overcast in places'}</dd>
             )}
             {fogRow.message && <dd className="legend-message">{fogRow.message[0].toUpperCase() + fogRow.message.slice(1)}</dd>}
           </dl>
@@ -202,7 +202,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
               <>
                 <dd><Swatch background={RAIN_SWATCH} />Rain{clouds?.hour?.max_rain_mm ? `, up to ${clouds.hour.max_rain_mm} mm/h` : ': none'}</dd>
                 <dd><Swatch background={SNOW_SWATCH} />Snow{clouds?.hour?.max_snow_mm ? `, up to ${clouds.hour.max_snow_mm} mm/h (water)` : ': none'}</dd>
-                <dd><Swatch background={CLOUD_SWATCH} />Clouds, thicker where the cover is</dd>
+                <dd><Swatch background={swatches.clouds} />Clouds, thicker where the cover is</dd>
                 <dd><Swatch background={STORM_SWATCH} />Thunderstorm{clouds?.hour?.storm ? ', flashes' : ': none'}</dd>
                 <dd className="legend-message">A model forecast, not radar: the darker the cloud, the harder it rains or snows. In 3D, tilted, it falls from the clouds</dd>
               </>

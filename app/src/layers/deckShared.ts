@@ -1,10 +1,10 @@
-// What every deck.gl layer drawn inside the map (MapboxOverlay, interleaved) needs:
-// one shared MapboxOverlay per map (deck.gl keeps a single map.__deck instance per WebGL context, so separate
-// overlays would overwrite or finalize each other), with NO_POLYGON_OFFSET and the map.transform shim.
+// What every deck.gl layer drawn inside the map (MapLibreOverlay, interleaved) needs:
+// one shared MapLibreOverlay per map (deck.gl keeps a single map.__deck instance per WebGL context, so separate
+// overlays would overwrite or finalize each other), with NO_POLYGON_OFFSET.
 // deck.gl itself (deckKit) loads the first time a layer is shown, so the app starts without it.
 
 import type { Layer } from '@deck.gl/core'
-import type { MapboxOverlay } from '@deck.gl/mapbox'
+import type { MapLibreOverlay } from '@deck.gl/maplibre'
 import type * as maplibregl from 'maplibre-gl'
 import { alive } from './common'
 import { track } from '../ui/shared/loading'
@@ -26,28 +26,8 @@ const loadKit = () => (loading ??= track('Map layers', import('./deckKit')).then
  */
 export const NO_POLYGON_OFFSET = (): [number, number] => [0, 0]
 
-/**
- * What deck.gl reads of `map.transform`, which MapLibre 6 no longer has (it was internal): the map's height in CSS
- * pixels (to scale the near and far planes MapLibre hands its layers, which are in pixels) and, with 3D terrain, the
- * ground's height at the centre. deck.gl (9.4 at least) still reads them on every frame, and would throw without
- * them. Called before adding an overlay; does nothing once the map has them (or if MapLibre brings them back).
- */
-export function giveDeckTheTransform(map: maplibregl.Map) {
-  if ('transform' in map) return
-  Object.defineProperty(map, 'transform', {
-    value: {
-      get height() {
-        return map.getCanvas().clientHeight
-      },
-      get elevation() {
-        return map.getCenterElevation()
-      },
-    },
-  })
-}
-
 type DeckHost = {
-  overlay: MapboxOverlay | null
+  overlay: MapLibreOverlay | null
   slots: Map<string, Layer[]>
   waiting: Map<string, MakeLayers> // made once deck.gl has loaded
 }
@@ -58,7 +38,7 @@ const hosts = new WeakMap<maplibregl.Map, DeckHost>()
 const SLOT_ORDER = ['fog', 'lifts', 'vehicles']
 
 /**
- * Sets the deck.gl layers for one named slot on `map` (null clears it), sharing a single MapboxOverlay. `make` runs
+ * Sets the deck.gl layers for one named slot on `map` (null clears it), sharing a single MapLibreOverlay. `make` runs
  * at once when deck.gl is loaded, else when it has (the latest call for the slot wins), so the layers show then.
  */
 export function setDeckLayers(map: maplibregl.Map, slot: string, make: MakeLayers | null) {
@@ -111,8 +91,7 @@ function apply(map: maplibregl.Map, host: DeckHost) {
   }
 
   if (!host.overlay) {
-    giveDeckTheTransform(map)
-    host.overlay = new kit!.MapboxOverlay({
+    host.overlay = new kit!.MapLibreOverlay({
       interleaved: true,
       // Interleaved, deck.gl shares the map's canvas and would set its cursor to a hand on every move: keep the
       // map's own (the layers' pointer, the (+) while drawing a hike)

@@ -19,6 +19,7 @@
 // The particles are laid out in square tiles of the map (TILE_PX on the screen, at whole zooms) so they stay in place
 // as the map moves. The animation runs only while the layer is shown (MapLibre draws it each frame).
 
+import { CLOUD_GREY, fogTone, type FogTone } from './fogTones'
 import type * as maplibregl from 'maplibre-gl'
 import type { CloudsGrid } from '../data_providers/meteoswiss/types'
 import { animates, loadAnimation, onAnimationChange } from '../storage/store'
@@ -332,6 +333,8 @@ uniform float u_time;
 uniform float u_meter;
 uniform float u_shapeMeter;
 uniform float u_zoomFade; // 1 zoomed out, down to a faint wash zoomed in
+uniform vec3 u_tint;      // the base map's tone (fogTones.ts): the clouds' greys times this,
+uniform float u_density;  // and their opacity times this; the rain's and storms' clouds stay as they are
 uniform float u_flash;    // 1 while the clouds move, 0 standing still (no flash held on)
 uniform float u_mode;     // 0: 2D, 1: 3D
 uniform vec2 u_cells;     // the grid's size in cells
@@ -357,6 +360,8 @@ vec4 finish(vec4 c) {
   float facing = smoothstep(0.04, 0.3, v_facing);
   return c * (a / c.a) * edge * facing;
 }
+const vec3 GREY = vec3(${CLOUD_GREY.map((v) => v.toFixed(2)).join(', ')});
+vec3 toned(vec3 c) { return min(c * u_tint, 1.0); }
 // The mid clouds: bigger, lighter shapes of their own; the high ones: thin streaks, stretched east-west, faster
 vec4 upper(vec4 layers) {
   vec2 km = v_m / u_shapeMeter / 8000.0;
@@ -365,14 +370,14 @@ vec4 upper(vec4 layers) {
     float cover = layers.g;
     float shape = fbm(km / 1.7 + vec2(41.0, 13.0) + vec2(u_time * 0.016, u_time * 0.004)) + sliceFray(km / 1.7);
     float cloud = smoothstep(1.0 - cover + sliceThin(face), 1.0 - cover + 0.4 + sliceThin(face), shape + 0.15 * cover) * cover;
-    float a = cloud * 0.42 * u_zoomFade;
-    return vec4(mix(vec3(0.80, 0.82, 0.85), vec3(0.74, 0.77, 0.82), cloud * 0.7) * a, a);
+    float a = cloud * 0.42 * u_density * u_zoomFade;
+    return vec4(toned(mix(GREY, vec3(0.74, 0.77, 0.82), cloud * 0.7)) * a, a);
   }
   float cover = layers.b;
   float shape = fbm(vec2(km.x * 0.35, km.y * 1.8) + vec2(97.0, 5.0) + vec2(u_time * 0.03, 0.0)) + sliceFray(km);
   float cloud = smoothstep(1.0 - cover * 0.9 + sliceThin(face), 1.0 - cover * 0.9 + 0.3 + sliceThin(face), shape + 0.1 * cover) * cover;
-  float a = cloud * 0.26 * u_zoomFade;
-  return vec4(vec3(0.82, 0.84, 0.87) * a, a); // grey, as the fog: white vanishes on the winter map
+  float a = cloud * 0.26 * u_density * u_zoomFade;
+  return vec4(toned(vec3(0.82, 0.84, 0.87)) * a, a);
 }
 void main() {
   vec4 d = texture(u_data, v_uv);
@@ -391,8 +396,8 @@ void main() {
   vec2 inBlock = fract(v_uv * u_cells / 4.0) - 0.5 - 0.25 * (vec2(hash(block + 7.0), hash(block + 9.0)) - 0.5);
   float glow = 1.0 - smoothstep(0.1, 0.5, length(inBlock));
   float flash = u_flash * storm * glow * (step(beat, 0.004) + 0.6 * step(0.007, beat) * step(beat, 0.009));
-  vec3 grey = mix(vec3(0.80, 0.82, 0.85), vec3(0.58, 0.62, 0.68), cloud * 0.8);
-  float a = cloud * 0.55 * u_zoomFade;
+  vec3 grey = toned(mix(GREY, vec3(0.58, 0.62, 0.68), cloud * 0.8));
+  float a = cloud * 0.55 * u_density * u_zoomFade;
   // the rain (and snow) clouds over the wash: the rain falls only under these; darker and denser the harder it
   // falls, and kept at any zoom (fainter zoomed in) so the rain is always under a cloud you can see
   float wet = max(rainOf(d), snowOf(d));
@@ -424,6 +429,7 @@ type State = {
   ground: WebGLTexture | null
   layers: WebGLTexture | null
   grid: CloudsGrid | null
+  tone: FogTone // the clouds' colours, by base map
   uploaded: CloudsGrid | null
   time: number // s: the clouds' clock, which runs only while they move
   last: number // performance.now() at the last frame
@@ -605,6 +611,8 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
     gl.uniform1i(u('u_layers'), 2)
     gl.uniform1f(u('u_time'), time)
     gl.uniform1f(u('u_flash'), moving ? 1 : 0)
+    gl.uniform3f(u('u_tint'), ...state.tone.cloudTint)
+    gl.uniform1f(u('u_density'), state.tone.cloudDensity)
     gl.uniform1f(u('u_meter'), meter)
     gl.uniform1f(u('u_shapeMeter'), shapeMeter)
     gl.uniform1f(u('u_px'), px)
@@ -667,7 +675,7 @@ function render(map: maplibregl.Map, state: State, matrix: ArrayLike<number>) {
 
 export function addClouds(ctx: LayerContext) {
   const { map } = ctx
-  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, uploaded: null, time: 0, last: performance.now(), timer: 0, animation: loadAnimation(), falling: animates('precipitation') }
+  const state: State = { gl: null, rain: null, snow: null, cloud: null, data: null, ground: null, layers: null, grid: null, tone: fogTone(''), uploaded: null, time: 0, last: performance.now(), timer: 0, animation: loadAnimation(), falling: animates('precipitation') }
   states.set(map, state)
   onAnimationChange(() => {
     state.animation = loadAnimation()
@@ -701,10 +709,11 @@ export function addClouds(ctx: LayerContext) {
   map.setLayoutProperty(CLOUDS_LAYER, 'visibility', 'none')
 }
 
-/** The hour's weather (null: none), shown or not */
-export function setClouds(map: maplibregl.Map, grid: CloudsGrid | null, visible: boolean) {
+/** The hour's weather (null: none), shown or not, in the base map's tone */
+export function setClouds(map: maplibregl.Map, grid: CloudsGrid | null, visible: boolean, tone: FogTone) {
   const state = states.get(map)
   if (!state || !map.getLayer(CLOUDS_LAYER)) return
   state.grid = grid
+  state.tone = tone
   map.setLayoutProperty(CLOUDS_LAYER, 'visibility', visible && grid ? 'visible' : 'none')
 }

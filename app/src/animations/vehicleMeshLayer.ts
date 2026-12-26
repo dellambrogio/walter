@@ -1,5 +1,5 @@
 // Custom deck.gl layer for the animated 3D miniature vehicles, lifts, hikers and cross-country skiers.
-// Drawn interleaved inside MapLibre's WebGL context (via deckShared's shared MapboxOverlay) with real 3D depth
+// Drawn interleaved inside MapLibre's WebGL context (via deckShared's shared MapLibreOverlay) with real 3D depth
 // testing so mountains occlude vehicles, directional + hemisphere lighting, LNGLAT_OFFSETS + project_size(meters)
 // for jitter-free placement up to zoom 20, and reusable GPU buffers that grow geometrically as vertex counts change.
 
@@ -160,9 +160,10 @@ export class VehicleMeshLayer extends Layer<VehicleMeshLayerProps & LayerProps> 
     super.finalizeState(context)
   }
 
-  draw() {
+  draw(opts: Parameters<Layer['draw']>[0]) {
     const { model } = this.state
     if (!model || !this.props.scene.vertexCount) return
-    model.draw(this.context.renderPass)
+    // deck.gl 10 hands the blending, depth and culling over here: without them the model draws with none of them
+    model.draw(this.context.renderPass, this.getModelDrawOptions(model, opts))
   }
 }

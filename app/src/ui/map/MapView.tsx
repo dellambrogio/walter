@@ -41,6 +41,7 @@ import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers,
 import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
+import { fogTone } from '../../layers/fogTones'
 import { setVehicleLifts } from '../../animations/vehicleAnimator'
 import { addBirdsOverlay } from '../../animations/birdsOverlay'
 import { addDogAnimator, addWildlifeAnimator, setDogsEnabled, setWildlifeEnabled } from '../../animations/wildlifeAnimator'
@@ -769,11 +770,12 @@ export function MapView(props: Props) {
     if (map && ready) setWeather(map, weather, weatherDate, layers.overlays.includes('weather'), weatherModel)
   }, [weather, weatherDate, weatherModel, layers.overlays, ready])
 
+  const tone = fogTone(layers.base) // the fog's and the clouds' colours
   const fogOn = layers.overlays.includes('fog')
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) return setFog(map, fogOn ? fog.index : null, fog.hour, layers.terrain)
-  }, [fog.index, fog.hour, fogOn, layers.terrain, ready])
+    if (map && ready) return setFog(map, fogOn ? fog.index : null, fog.hour, layers.terrain, tone)
+  }, [fog.index, fog.hour, fogOn, layers.terrain, tone, ready])
 
   const centresOn = layers.overlays.includes('centres')
   useEffect(() => {
@@ -794,8 +796,8 @@ export function MapView(props: Props) {
   const cloudsOn = layers.overlays.includes('clouds')
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) setClouds(map, clouds, cloudsOn)
-  }, [clouds, cloudsOn, ready])
+    if (map && ready) setClouds(map, clouds, cloudsOn, tone)
+  }, [clouds, cloudsOn, tone, ready])
 
   const sunlightOn = layers.overlays.includes('sunlight')
   useEffect(() => {

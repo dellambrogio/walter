@@ -131,11 +131,12 @@ export class FogSurfaceLayer extends Layer<FogSurfaceLayerProps & LayerProps> {
     }
   }
 
-  draw() {
+  draw(opts: Parameters<Layer['draw']>[0]) {
     const { model } = this.state
     if (!model || !this.props.mesh.indices.length) return
     const [r, g, b, a] = this.props.color
     model.shaderInputs.setProps({ surface: { color: [r / 255, g / 255, b / 255, (a ?? 255) / 255] } })
-    model.draw(this.context.renderPass)
+    // deck.gl 10 hands the blending, depth and culling over here: without them the model draws with none of them
+    model.draw(this.context.renderPass, this.getModelDrawOptions(model, opts))
   }
 }

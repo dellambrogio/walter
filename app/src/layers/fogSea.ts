@@ -4,6 +4,7 @@
 // the same kind of surface, greyer, at the top of their clouds (cloudDeck): the summits above them come out of it.
 
 import type * as maplibregl from 'maplibre-gl'
+import type { FogTone } from './fogTones'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
 import { setDeckLayers, type DeckKit } from './deckShared'
 import { alive } from './common'
@@ -14,9 +15,7 @@ import { alive } from './common'
  */
 export type SeaMesh = { origin: [number, number]; positions: Float32Array; alphas: Float32Array; indices: Uint32Array }
 
-export const SEA_COLOR = [185, 191, 200] as const
 const ALPHA = 0.88
-export const DECK_COLOR = [175, 180, 190] as const // a little greyer than the fog: cloud seen from above, no sun on it
 const DECK_ALPHA = 0.72 // more see-through than the fog: the deck covers much more of the map
 /** A cloud deck higher than this is left out: no hike's summit comes out of it, and it would only hide the map */
 export const DECK_MAX_M = 4000
@@ -180,10 +179,10 @@ const layer = ({ FogSurfaceLayer, COORDINATE_SYSTEM }: DeckKit, id: string, mesh
   })
 
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
-export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number): () => void {
+export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number, tone: FogTone): () => void {
   setDeckLayers(map, 'fog', (kit) => [
-    layer(kit, 'fog-sea', fogSea(grid, exaggeration), SEA_COLOR, ALPHA),
-    ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), DECK_COLOR, DECK_ALPHA)] : []),
+    layer(kit, 'fog-sea', fogSea(grid, exaggeration), tone.sea, ALPHA),
+    ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), tone.deck, DECK_ALPHA)] : []),
   ])
   return () => {
     if (alive(map)) setDeckLayers(map, 'fog', null)

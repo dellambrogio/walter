@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Fog and clouds that stand out on every map:** they're now darker on the Light and Winter base maps and near white on Aerial, where they used to
+  fade into the map. The legend shows the colours of the map you chose.
+- **The sea of fog is back in 3D**, and so are the lifts' cables and the 3D trains, buses and boats: they had stopped showing.
 - **A search that stays put:** what you searched stays in the box after you open a hike, until you tap its **×**. On a phone, the list
   is back when you close the hike.
 - **Hikes near a place:** pick a town, a peak or a region in the search and the list shows the hikes around it, the nearest first, each with
