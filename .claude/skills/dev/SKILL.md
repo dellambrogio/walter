@@ -48,7 +48,9 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
 - **Finish**: commit, `git rebase main` in the worktree, then in the main folder `git merge --ff-only <branch>` (git
   refuses if that would overwrite uncommitted changes there: wait for the other agent to commit). `just deploy` works
   only from the main folder: `main` can't be checked out twice.
-- **Clean up** once it's in `main`: remove the worktree, then its branch. Never remove one with uncommitted changes.
+- **Clean up** as soon as it's merged into `main` (the local one: no need to wait for a push), in the same go and without
+  asking: stop its dev server, then from the main folder `git worktree remove .worktrees/<issue>` and `git branch -d
+  <branch>`. Never remove one with uncommitted changes, nor force it (`--force`, `-D`): if git refuses, say why.
 - The build database (`just db-up`) and `git stash` are shared: no export while another agent's runs, and a WIP
   commit rather than a stash.
 
