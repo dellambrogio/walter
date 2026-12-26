@@ -26,6 +26,8 @@
 // QA_EFFORT: reasoning effort (default: low; none|low|medium|high|xhigh|max).
 // QA_DRY=1: only list the cases. QA_JOBS: agents at a time (default 1). QA_BUDGET: dollars at most per case
 // (claude --max-budget-usd). QA_URL: the app (default the dev server, started when it isn't running).
+// QA_BROWSER_URL: connect to a running Chrome over CDP (e.g. a phone forwarded with adb: http://127.0.0.1:9333)
+// instead of launching headless Chrome; forces QA_JOBS=1.
 
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -35,7 +37,8 @@ import { isRegression, key, openStore, QA_DIR, readCases, ROOT, RUNS_DIR } from 
 import { parseAgentOutput } from './verdict.mjs'
 
 const URL_ = process.env.QA_URL ?? 'http://localhost:5173/'
-const JOBS = Number(process.env.QA_JOBS ?? 1)
+const BROWSER_URL = (process.env.QA_BROWSER_URL ?? '').trim()
+const JOBS = BROWSER_URL ? 1 : Number(process.env.QA_JOBS ?? 1)
 const AGENT = (process.env.QA_AGENT || (process.env.ANTIGRAVITY_AGENT ? 'agy' : 'claude')).trim().toLowerCase()
 if (!['claude', 'agy'].includes(AGENT)) {
   console.error(`QA_AGENT: claude or agy (not "${AGENT}")`)
@@ -53,6 +56,7 @@ const AGENT_LABEL = `${AGENT}/${MODEL_LABEL}/${EFFORT_LABEL}`
 const usd = (n) => (n == null ? '' : `$${n.toFixed(n < 0.01 ? 4 : 2)}`)
 const costSummary = (model, effort, budgetUsd) => {
   const parts = [`backend: ${AGENT}`, `model: ${model}`, `effort: ${effort}`]
+  if (BROWSER_URL) parts.push(`browser: ${BROWSER_URL}`)
   if (budgetUsd) parts.push(`cost cap: $${budgetUsd}/case`)
   else if (AGENT === 'agy') parts.push('cost: not reported (uses Antigravity quota)')
   else parts.push('cost: reported per case by claude CLI (API-equivalent USD)')
@@ -174,7 +178,7 @@ function prompt(c, t) {
 your chrome-devtools tools control, and judge it.
 
 The app: ${URL_}
-The browser: ${TARGETS[t].about}. It is a fresh profile: no settings, no saved hikes.
+The browser: ${TARGETS[t].about}. ${BROWSER_URL ? `Connected to a real Chrome instance (${BROWSER_URL}), NOT an isolated profile. Do not close or touch tabs other than the ${URL_} tab. Before starting the case, select the ${URL_} tab (or open a new one if none exists) and reset ONLY this origin's localStorage and sessionStorage (via evaluate_script: localStorage.clear(); sessionStorage.clear();) before reloading ${URL_} so the case starts fresh.` : 'It is a fresh profile: no settings, no saved hikes.'}
 
 How the test cases are run (qa/README.md):
 ${setup}
@@ -241,7 +245,9 @@ process.stdout.on('error', () => process.kill(process.pid, 'SIGTERM'))
 /** Runs one agent; resolves to { verdict, note, text, seconds }; STOPPED at the time limit, QUOTA if out of quota */
 function runCase(c, t) {
   const dir = mkdtempSync(join(tmpdir(), 'walter-qa-'))
-  const mcpArgs = ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', ...LEAN_BROWSER, '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`, ...(TARGETS[t].chromeArgs ?? []).map((a) => `--chrome-arg=${a}`)]
+  const mcpArgs = BROWSER_URL
+    ? ['-y', 'chrome-devtools-mcp@latest', '--browserUrl', BROWSER_URL, ...LEAN_BROWSER]
+    : ['-y', 'chrome-devtools-mcp@latest', '--headless', '--isolated', ...LEAN_BROWSER, '--chrome-arg=--enable-unsafe-swiftshader', `--viewport=${TARGETS[t].viewport}`, ...(TARGETS[t].chromeArgs ?? []).map((a) => `--chrome-arg=${a}`)]
   const mcpConfig = JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'npx', args: mcpArgs } } })
   let cmd, cmdArgs
   if (AGENT === 'agy') {
