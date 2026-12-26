@@ -13,6 +13,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StopRows, type StopEnd } from './StopRows'
+import { LoadFailed } from '../trip/TimetableDown'
 import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
@@ -283,6 +284,7 @@ export function TrailStatus({ land, number }: { land: WinterLand; number: string
  *  for the map's stop pins. Shown with or without a start station (the trip planner needs one). */
 function StopButtons({ stage, picks, onStops, onStop }: { stage: StageDetail; picks: Picks; onStops: Props['onStops']; onStop: Props['onStop'] }) {
   const [stops, setStops] = useState<StageStops | null | 'failed'>(null)
+  const [attempt, setAttempt] = useState(0) // Try again asks once more
   const { start: startPick, end: endPick } = picks
   useEffect(() => {
     const controller = new AbortController()
@@ -293,9 +295,18 @@ function StopButtons({ stage, picks, onStops, onStop }: { stage: StageDetail; pi
       })
       .catch((e: Error) => e.name !== 'AbortError' && setStops('failed'))
     return () => controller.abort()
-  }, [stage.id, stage.swapped, startPick, endPick, onStops])
+  }, [stage.id, stage.swapped, startPick, endPick, onStops, attempt])
   useEffect(() => () => onStops(null), [onStops]) // the pins leave the map with the panel, not between two picks
-  if (stops === 'failed') return null
+  if (stops === 'failed')
+    return (
+      <LoadFailed
+        text="Could not load the stops."
+        onRetry={() => {
+          setStops(null)
+          setAttempt((n) => n + 1)
+        }}
+      />
+    )
   const keys = stageEnds(stage.id, !!stage.swapped)
   const loop = stage.from_name === stage.to_name && stops?.start?.id === stops?.end?.id
   const found = (stop?: Stop | null) => (stops ? (stop ?? null) : undefined)

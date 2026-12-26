@@ -309,10 +309,13 @@ results, the panel and its mini dock stop above the dock, nothing overlapping.
 2. Open Settings and search a station, e.g. "Thun".
 3. Unblock it and click **Try again** in both.
 4. Search a station that doesn't exist, e.g. "Qqxxzz".
+5. Remove the start station, block the service again and open `#activity=hiking&stage=1.03` in a new tab; look under the stats, then unblock it and
+   click **Try again**. The same, in another new tab, with `#hike=7.9218,46.6058/7.9614,46.585&name=Wengen`.
 
 **Expected:** Plan and the search both say "The timetable service can't be reached right now.", with **Try again** and no
 technical error; the rest of the panel stays. Once unblocked, Try again brings the plan and the stations. The made-up
-name gets "No station called “Qqxxzz”…" instead.
+name gets "No station called “Qqxxzz”…" instead. 5: "Could not load the stops." with **Try again** in the stops' place (regression:
+nothing was there), and Try again brings the stops.
 
 ### SP-30 Swap a stage's start and end
 **Needs:** a start station in Settings; a phone too, or device mode at 360 px.

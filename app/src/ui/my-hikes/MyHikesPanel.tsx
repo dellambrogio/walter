@@ -12,6 +12,7 @@ import { Section } from '../sections/Section'
 import { ShareIcon } from '../route/toolbarIcons'
 import { StationHint } from '../route/RoutePanel'
 import { StopRows } from '../route/StopRows'
+import { LoadFailed } from '../trip/TimetableDown'
 import { drawnEnds, pickStop } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
@@ -367,6 +368,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
   )
   // Without a start station there are no connections to ask for, but the stops are there all the same
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0) // Try again asks once more
   useEffect(() => {
     if (originName) return
     const controller = new AbortController()
@@ -377,7 +379,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
       })
       .catch((e: Error) => e.name !== 'AbortError' && setFailed(true))
     return () => controller.abort()
-  }, [originName, startLon, startLat, endLon, endLat, startPick, endPick, planKey])
+  }, [originName, startLon, startLat, endLon, endLat, startPick, endPick, planKey, attempt])
   // A stop away from the hike's end can be made its start or end; not one a lift goes from, which isn't walked to, nor
   // the last line's while this one's are looked for
   const addStop = (end: 'start' | 'end', stop?: Stop | null) =>
@@ -389,7 +391,15 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
     )
   return (
     <>
-      {(originName || !failed) && (
+      {!originName && failed ? (
+        <LoadFailed
+          text="Could not load the stops."
+          onRetry={() => {
+            setFailed(false)
+            setAttempt((n) => n + 1)
+          }}
+        />
+      ) : (
         <StopRows
           ends={[
             { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], picked: startPick, onPick: (id) => pickStop([keys.start], id), action: addStop('start', stops?.start_stop) },

@@ -8,6 +8,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **A clearer map on phones and tablets:** the round compass no longer appears when you turn the map. To put north up again, tap **Map view** in the dock, then **North up**.
 - **Calmer window buttons:** fold, full screen and close now sit together in one outlined pill, instead of yellow, green and red dots; the colours show when you point at them. Fold is an arrow that points the way the panel goes.
+- **Stops that couldn't be loaded:** when the timetable service can't be reached, a hike now says so where its stops would be, with **Try again**, instead of leaving them out.
 - **Viewpoints in the dock:** the dock's **Layers** now has a switch for Viewpoints, under Webcams. It's off until you turn it on.
 - **Webcams from the start:** the Webcams layer is now on at first in every activity. If you've already used an activity, it keeps the layers you had.
 - **Quieter birds:** the eagles and choughs over the mountains are about half the size, with a dark grey outline instead of a white one.
