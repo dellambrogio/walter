@@ -88,6 +88,12 @@ with one kind has no kind chip, nor the other kind's chips.
 - In a drawer on the left, as tall as its list, up to the bottom of the window (above the dock in one under 1180 px
   wide); **on a phone a sheet**, opened at half the screen, in the open panel's
   place (it's back when they close), dragged down to close.
+- **On a wider screen, a detail panel's head and foot** (`ResultsSheet.tsx`): a grip at the top and one at the bottom, **–** and **×**.
+  Three heights: **whole** (as it first opens), **half** the column (a shorter list stays as it is), **a single result**, the open
+  one if it's listed, else the one at the top of the list; scrolling goes one by one. **–** is a step smaller, **+** a step
+  larger; a grip goes a step smaller, and from the single one to whole. The height stays as
+  it was left: on a click in the search box, and closed and opened again; only words typed make a single one whole. After a grip, + or –, the arrow keys
+  go on from where the list is. × closes it, as the lens does.
 - **Places**, then **Hikes**, under one line (`ResultsHead.tsx`, the trails' too): the title with the count beside it, small
   and grey ("120 of 4,300", "12/120" with Map area only, just "120" round a place), and at the right end the **sort**, a
   button without a border that names the order in use. Its menu has **Sort by** (Length, Time, Ascent, Distance from the

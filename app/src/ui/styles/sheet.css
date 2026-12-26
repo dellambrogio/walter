@@ -7,15 +7,15 @@
 .sheet-body { display: contents; }
 /* The head's buttons, on both: fold, full screen, × (their look: .disc, base.css) */
 .sheet-buttons { position: absolute; z-index: 1; display: flex; }
-.panel .sheet-buttons button { position: static; float: none; display: grid; place-items: center; flex: none; margin: 0; }
+:is(.panel, .sidebar-cards) .sheet-buttons button { position: static; float: none; display: grid; place-items: center; flex: none; margin: 0; }
 .sheet-buttons svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Desktop: a stage's, a hike's or a place's panel (.desk-sheet) folds to its summary card, as on a phone (the grip or a click on the card
    opens it whole again); the head has the × in place of the toolbar's */
 @media (min-width: 721px) {
   .panel.desk-sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.desk-sheet .panel-bar.compact { display: none; }
-  .panel.desk-sheet .sheet-head { position: relative; z-index: 3; flex: none; display: block; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
-  .panel.desk-sheet .sheet-head { padding-bottom: 10px; } /* the content below the × */
+  :is(.panel, .sidebar-cards).desk-sheet .sheet-head { position: relative; z-index: 3; flex: none; display: block; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
+  :is(.panel, .sidebar-cards).desk-sheet .sheet-head { padding-bottom: 10px; } /* the content below the × */
   .panel.desk-sheet.sheet-peek .sheet-head { padding-bottom: 12px; }
   .desk-sheet .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 20px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 12px 12px 0 0; background: none; cursor: pointer; }
   .desk-sheet .sheet-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
@@ -24,6 +24,15 @@
   .panel.desk-sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
   .desk-sheet .sheet-body { display: block; flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 6px 18px 8px; }
   .desk-sheet.sheet-peek .sheet-body { visibility: hidden; }
+  /* the results (ResultsSheet): their list scrolls already. Half: up to half the column's height. A
+     single result: the list as tall as one (ResultsSheet), scrolled one by one, without what's over and between */
+  .sidebar > .sidebar-cards.desk-sheet.sheet-half { max-height: 50%; }
+  .sidebar-cards.sheet-peek :is(.place-results, .result-group h3) { display: none; }
+  .sidebar-cards.sheet-peek .results > ol { flex: none; height: 66px; padding-bottom: 0; scroll-snap-type: y mandatory; }
+  .sidebar-cards.sheet-peek .results .result-group ol { padding: 0; }
+  .sidebar-cards.sheet-peek .results li:not(.result-group) { scroll-snap-align: start; }
+  .sidebar-cards.sheet-peek .results li button { scroll-margin: 0; }
+  .sidebar-cards.desk-sheet .results > :first-child { padding-top: 0; }
   /* the foot (SheetFoot): the grip again, as tall as the head, its handle as far from the edge */
   .desk-sheet .sheet-foot { flex: none; display: block; border-radius: 0 0 12px 12px; background: var(--surface); }
   .desk-sheet .sheet-foot .sheet-grip { box-sizing: border-box; width: 100%; height: 30px; margin: 0; padding-top: 10px; border-radius: 0 0 12px 12px; }
@@ -33,8 +42,8 @@
   .desk-sheet .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
   .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
-  .panel.desk-sheet .sheet-buttons { top: 2px; right: 6px; }
-  .panel.desk-sheet .sheet-buttons button { width: 26px; height: 32px; }
+  :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons { top: 2px; right: 6px; }
+  :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons button { width: 26px; height: 32px; }
   .panel.desk-sheet.sheet-peek .sheet-summary { box-sizing: border-box; padding-right: 32px; } /* clear of + and × */
   .panel.desk-sheet.sheet-peek .sheet-head:has(.sheet-larger) .sheet-summary { padding-right: 64px; }
 }

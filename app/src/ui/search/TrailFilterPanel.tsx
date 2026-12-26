@@ -1,6 +1,4 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { SheetHead } from '../shared/Sheet'
-import { sheetClass, useSheet } from '../shared/useSheet'
 import { useScrollFade } from '../shared/useScrollFade'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { formatHours } from '../shared/format'
@@ -21,6 +19,8 @@ import {
 } from './trailFilters'
 import { PlaceResults } from './PlaceResults'
 import { ResultsHead } from './ResultsHead'
+import { ResultsSheet } from './ResultsSheet'
+import { useResultsSheet } from './useResultsSheet'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
@@ -79,9 +79,8 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
   const [chip, setChip] = useState<ChipId | 'wind' | null>(null) // the filter whose popover is open
   const [sort, setSort] = useSort<TrailSort>('name', place)
   const rowRef = useRef<HTMLDivElement>(null)
+  const { snap, setSnap, unfold } = useResultsSheet(visible)
   useScrollFade(rowRef, visible)
-  // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
     if (!chip) return
     const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
@@ -120,6 +119,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
   // Ski trails or sledge runs: a click shows only that kind, a second click both again
   const pickKind = (k: TrailKind) => set('kinds', filters.kinds.length === 1 && filters.kinds[0] === k ? TRAIL_KINDS : [k])
   const searchLabel = both ? 'Search ski trails and sledge runs' : kinds[0] === 'sledge' ? 'Search sledge runs' : 'Search ski trails'
+  const title = `${both ? 'Trails' : kinds[0] === 'sledge' ? 'Sledge runs' : 'Ski trails'}${place ? ` near ${place.name}` : ''}`
   const count = loadError
     ? 'Could not load'
     : results
@@ -135,7 +135,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
 
   return (
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
-      <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={onText} visible={visible} onVisible={setVisible} />
+      <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
       <LoadingIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
@@ -213,8 +213,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
         )}
       </div>}
 
-      <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
-        <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
+      <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
         <section className="card results" aria-label="Results">
           {!text.trim() && !place && (
             <RecentSearches shows={(r) => r.kind !== 'hike'}
@@ -228,7 +227,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
               }} />
           )}
           <PlaceResults text={text} places={places ?? []} onPick={pickPlace} />
-          <ResultsHead title={`${both ? 'Trails' : kinds[0] === 'sledge' ? 'Sledge runs' : 'Ski trails'}${place ? ` near ${place.name}` : ''}`} count={count}
+          <ResultsHead title={title} count={count}
             sorts={[
               ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
               ...TRAIL_SORTS.filter((s) => s.id !== 'station_km' || !!originName).map((s) =>
@@ -258,7 +257,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
             ))}
           </ol>
         </section>
-      </div>
+      </ResultsSheet>
     </div>
   )
 }

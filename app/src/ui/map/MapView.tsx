@@ -927,7 +927,7 @@ export function MapView(props: Props) {
     if (!map || !found) return
     const [lon, lat] = found.center
     const pad = 0.012 // ~1 km round a point: the map stops at maxZoom anyway
-    const list = document.querySelector('.sidebar-cards.shown')?.getBoundingClientRect()
+    const list = document.querySelector('.sidebar-cards.shown:not(.sheet-peek)')?.getBoundingClientRect()
     const padding = fitPadding()
     if (window.innerWidth > 720) Object.assign(padding, { left: (list?.right ?? 0) + 40, right: 80 })
     map.fitBounds(found.bbox ?? [lon - pad, lat - pad, lon + pad, lat + pad], { padding, maxZoom: 14, duration: 800 })

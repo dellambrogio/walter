@@ -8,7 +8,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { FullSizeIcon } from '../modes/BarLink'
-import type { Snap } from './useSheet'
+import { sheetLayout, type Snap } from './useSheet'
 
 type Props = {
   snap: Snap
@@ -19,14 +19,18 @@ type Props = {
   onClose?: () => void // its × (the panel's own × is hidden on a phone)
   closeLabel?: string
   onFull?: () => void // over the whole window; no button without it
+  steps?: boolean // three heights on a wide screen (the results): – a step smaller, + a step larger, a grip smaller, then whole
   what: string // "stage", "results"…, for the grip's label
 }
+
+/** A step smaller, and from the smallest whole again */
+const stepDown = (snaps: Snap[], snap: Snap): Snap => snaps[snaps.indexOf(snap) - 1] ?? snaps[snaps.length - 1]
 
 const MOVED = 6 // px: less is a tap
 
 /** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the buttons. Hidden on a wider screen,
  *  but for a detail panel (.desk-sheet). */
-export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', onFull, what }: Props) {
+export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', onFull, steps = false, what }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
   const peeks = snaps.includes('peek')
@@ -34,7 +38,7 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
   // The peek's height, for the panel and for what floats above it (the compass, the fog note): the head's own
   useLayoutEffect(() => {
     const head = ref.current
-    if (!head || !peeks) return
+    if (!head || !peeks || !head.closest('.panel')) return // the results, beside an open panel, leave it its own
     const root = document.documentElement
     const set = () => head.offsetHeight > 0 && root.style.setProperty('--sheet-peek', `${head.offsetHeight}px`)
     set()
@@ -52,10 +56,13 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
     const full = parseFloat(getComputedStyle(el).maxHeight) || window.innerHeight * 0.8
     return { peek: ref.current?.offsetHeight ?? 80, half: full * 0.5, full }
   }
-  const next = () => snaps[(snaps.indexOf(snap) + 1) % snaps.length]
+  const next = () => (steps ? stepDown(snaps, snap) : snaps[(snaps.indexOf(snap) + 1) % snaps.length])
+  const smaller = steps ? snaps[snaps.indexOf(snap) - 1] : undefined
+  const larger = steps ? snaps[snaps.indexOf(snap) + 1] : undefined
 
   const onPointerDown = (e: React.PointerEvent) => {
     const el = panel()
+    if (!sheetLayout() && !el?.matches('.panel')) return // the results are dragged on a phone only
     if (!el || (e.target as HTMLElement).closest('.sheet-buttons, a, input, select')) return
     drag.current = { y: e.clientY, h: el.getBoundingClientRect().height, moved: false }
   }
@@ -94,8 +101,8 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
 
   const up = snap !== snaps[snaps.length - 1]
   const folded = snap === 'peek'
-  const foldLabel = folded ? `Unfold the ${what}'s details` : `Fold the ${what}'s details`
-  const gripLabel = up ? `Show more of the ${what}` : `Show less of the ${what}`
+  const foldLabel = `${folded ? 'Unfold' : 'Fold'} the ${what}'s details`
+  const gripLabel = (steps ? snap === snaps[0] : up) ? `Show more of the ${what}` : `Show less of the ${what}`
   return (
     <div className="sheet-head" ref={ref} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
       <button type="button" className="sheet-grip" aria-label={gripLabel} title={gripLabel} aria-expanded={snap !== snaps[0]} onClick={() => onSnap(next())}>
@@ -110,9 +117,19 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
       )}
       {onClose && (
         <div className="sheet-buttons">
-          {peeks && (
+          {peeks && !steps && (
             <button type="button" className="sheet-fold disc" onClick={() => onSnap(folded ? (snaps[1] ?? 'full') : 'peek')} aria-label={foldLabel} title={foldLabel} aria-expanded={!folded}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded ? 'M6 12h12M12 6v12' : 'M6 12h12'} /></svg>
+            </button>
+          )}
+          {larger && (
+            <button type="button" className="sheet-fold disc" onClick={() => onSnap(larger)} aria-label={`Show more of the ${what}`} title={`Show more of the ${what}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+            </button>
+          )}
+          {smaller && (
+            <button type="button" className="sheet-fold disc" onClick={() => onSnap(smaller)} aria-label={`Show less of the ${what}`} title={`Show less of the ${what}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
             </button>
           )}
           {onFull && (
@@ -136,16 +153,17 @@ export function SheetBody({ children }: { children: ReactNode }) {
 }
 
 /** A detail panel's foot on a wider screen: the head's grip again, always in view while the content scrolls; a click folds
- *  the panel to its summary card, where the head opens it again. Last in the panel; hidden on a phone and once folded. */
-export function SheetFoot({ snap, onSnap, what }: Pick<Props, 'snap' | 'onSnap' | 'what'>) {
-  if (snap === 'peek') return null
-  const label = `Fold the ${what}'s details`
+ *  the panel to its summary card, where the head opens it again (the foot isn't there). With `steps` it does what the
+ *  head's grip does, at every height. Last in the panel; hidden on a phone. */
+export function SheetFoot({ snap, onSnap, snaps = ['peek', 'full'], steps = false, what }: Pick<Props, 'snap' | 'onSnap' | 'snaps' | 'steps' | 'what'>) {
+  if (snap === 'peek' && !steps) return null
+  const label = !steps ? `Fold the ${what}'s details` : `Show ${snap === snaps[0] ? 'more' : 'less'} of the ${what}`
   return (
     <div className="sheet-foot">
-      <button type="button" className="sheet-grip" aria-label={label} title={label} aria-expanded
+      <button type="button" className="sheet-grip" aria-label={label} title={label} aria-expanded={snap !== snaps[0]}
         onClick={(e) => {
-          e.currentTarget.closest('.panel')?.querySelector<HTMLElement>('.sheet-head .sheet-grip')?.focus() // this one goes
-          onSnap('peek')
+          if (!steps) e.currentTarget.closest('.panel')?.querySelector<HTMLElement>('.sheet-head .sheet-grip')?.focus() // this one goes
+          onSnap(steps ? stepDown(snaps, snap) : 'peek')
         }}>
         <span aria-hidden="true" />
       </button>

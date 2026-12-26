@@ -26,7 +26,7 @@ export function SearchBar({ menu, label, text, place, onText, visible, onVisible
           if (text.trim().length > 1) addRecent({ kind: 'words', text: text.trim() })
           e.currentTarget.blur() // phone: Search on the keyboard puts it away to show the results
         }}
-        value={value} onFocus={() => onVisible(true)} onChange={(e) => { onText(e.target.value); onVisible(true) }} />
+        value={value} onFocus={() => onVisible(true)} onClick={() => onVisible(true)} onChange={(e) => { onText(e.target.value); onVisible(true) }} />
       {value && (
         <button className="disc inner search-clear" aria-label="Clear the search" title="Clear the search"
           onClick={() => {

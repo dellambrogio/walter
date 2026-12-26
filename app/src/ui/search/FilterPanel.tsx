@@ -1,6 +1,4 @@
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { SheetHead } from '../shared/Sheet'
-import { sheetClass, useSheet } from '../shared/useSheet'
 import { useScrollFade } from '../shared/useScrollFade'
 import { formatHours } from '../shared/format'
 import type { Grade, StageSummary } from '../../data_providers/swissmobility/api'
@@ -16,6 +14,8 @@ import { ChipIcon, FiltersPill, GradeField, RangeField } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
 import { ResultsHead } from './ResultsHead'
+import { ResultsSheet } from './ResultsSheet'
+import { useResultsSheet } from './useResultsSheet'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
@@ -73,9 +73,8 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
   const rowRef = useRef<HTMLDivElement>(null)
+  const { snap, setSnap, unfold } = useResultsSheet(visible)
   useScrollFade(rowRef, lists && visible)
-  // Phone: the results are a bottom sheet, opened at half the screen (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(visible, 'half')
   useEffect(() => {
     if (!chip) return
     const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
@@ -110,6 +109,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const groups = useMemo(() => (groupBy === 'canton' && hasCanton ? groupByCanton(sorted) : null), [groupBy, hasCanton, sorted])
   const hasTravel = !!results?.some((s) => s.travel_h !== null)
   const wxDay = weather?.dates.includes(filters.wxDay) ? filters.wxDay : null
+  const title = place ? `Hikes near ${place.name}` : 'Hikes'
   const count = loadError
     ? 'Could not load'
     : results
@@ -220,7 +220,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
 
   return (
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
-      <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={onText} visible={visible} onVisible={setVisible} />
+      <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
       <LoadingIndicator />
 
       {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
@@ -301,8 +301,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         )}
       </div>}
 
-      <div className={`sidebar-cards ${sheetClass(snap)}${visible ? ' shown' : ''}`} inert={!visible}>
-        <SheetHead snap={snap} onSnap={setSnap} snaps={['half', 'full']} onDismiss={() => setVisible(false)} what="results" />
+      <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
       <section className="card results" aria-label="Results" onMouseDown={keepSearchFocus}>
             {!filters.text.trim() && !place && (
               <RecentSearches shows={(r) => r.kind === 'place' || (lists && (r.kind === 'words' || (r.kind === 'hike' && filters.levels.includes(r.level))))}
@@ -318,7 +317,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
             <PlaceResults text={filters.text} places={places ?? []} onPick={pickPlace} />
             {!lists && <p className="muted empty">This activity lists no hikes: its routes are on the map. Hiking and Winter hiking list theirs.</p>}
             {lists && (
-              <ResultsHead title={place ? `Hikes near ${place.name}` : 'Hikes'} count={count}
+              <ResultsHead title={title} count={count}
                 countTitle={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}
                 sorts={[
                   ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
@@ -350,7 +349,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 : mixed ? mixed.map((r) => r.item) : sorted.map(item)}
             </ol>
       </section>
-      </div>
+      </ResultsSheet>
     </div>
   )
 }

@@ -221,3 +221,24 @@ goes to Zermatt.
 **Expected:** ↓ marks the places one by one and ↑ goes back up, from the first into the box. Enter on More places
 shows the others and marks the first of them. A hike marked shows on the map, the list scrolls to keep it in view, and
 Enter opens it. Enter on Grindelwald goes there, and ↓ marks the first hike near it. A letter typed goes in the box.
+
+### SF-22 The results' three heights
+**Needs:** a computer (a window wider than 720 px).
+1. Open the results and scroll the list; click the grip at the bottom, three times.
+2. Click **–** twice, then **+** twice.
+3. Open a hike from the list, then **–** twice; scroll over the single result; open another hike on the map.
+4. Click in the search box; then type `eiger`.
+5. Make it half, click the results' **×**, then the lens; the same with a single result, then click in the search box.
+
+**Expected:** the panel goes from whole to half as tall, to a single result, and whole again; the grips, + and × stay in place as the
+list scrolls. At half both + and – show. The single result is the first one that was in view, or the open hike if it's listed, whole
+and alone, under **Hikes** and the count; scrolling goes to the next one. A click in the search box leaves it so; typing makes it whole. ×
+closes the results; the lens and the search box bring them back at the height they had.
+
+### SF-23 The arrow keys after changing the results' height (regression)
+**Needs:** a computer's keyboard.
+1. Open the results and scroll the list; click the grip at the bottom, then press ↓ twice and ↑ once.
+2. Click **–** down to a single result, then press ↓ twice; click **+** twice, then press ↓.
+
+**Expected:** the arrows go on from the list as it is, no longer nothing: the first ↓ marks the first hike in view (the next one, if the open
+hike is in view), then they move one by one. On a single result each ↓ shows the next one.

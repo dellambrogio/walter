@@ -19,6 +19,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   for closing.
 - **Fold the details from below too:** on a computer, the details of a hike, a trail, a webcam or a place have a second handle at the
   bottom, in view while you scroll: click it to fold them to the small card.
+- **The results in three sizes:** on a computer, the list of results has the same handles and buttons as a hike's details. Make it whole,
+  half as tall or a single result with **–** and **+**, or click a handle, and see more of the map.
 - **Search with the keyboard:** in the search box, **↓** goes into the results, **↑** and **↓** move through them and Enter opens one. Keep typing to
   change the search.
 - **Choose your stop:** tap **▾** beside a hike's start or end stop for the others around it, each with its real walk. Connections, plan, map
