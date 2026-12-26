@@ -176,7 +176,11 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
         ...HIDDEN,
         'icon-image': id,
         // Growing on from 14, so the glyph can be read when zoomed in, not only the dot's colour
-        'icon-size': ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2, 16, 1.8],
+        // (the viewpoints a little bigger: they show from afar)
+        'icon-size':
+          id === VIEWPOINTS_LAYER
+            ? ['interpolate', ['linear'], ['zoom'], place.minzoom, 1, 14, 1.4, 16, 2]
+            : ['interpolate', ['linear'], ['zoom'], place.minzoom, 0.8, 14, 1.2, 16, 1.8],
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
         ...(id === VIEWPOINTS_LAYER && { 'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]] }), // where two touch, the better one on top
@@ -223,7 +227,7 @@ function tooltip(place: Place, props: PlaceProperties): HTMLElement {
   return tip(props.name ?? kind, [...facts, 'click for more'].join(' · '))
 }
 
-/** The icons' pixel ratio: drawn at 4 px a CSS px, sharp when they grow to 1.8 times on a 2x screen */
+/** The icons' pixel ratio: drawn at 4 px a CSS px, sharp when they grow to twice their size on a 2x screen */
 export const ICON_RATIO = 4
 
 /** The glyph in white on a dot of the place's colour with a white ring, 56 px for a 14 px icon */

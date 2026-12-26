@@ -102,7 +102,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       ...HIDDEN,
       // as hasPicture; by value, not 'has': the tiles keep a null cam or image, so 'has' is true for every camera
       'icon-image': ['case', ['any', ['to-boolean', ['get', 'cam']], ['to-boolean', ['get', 'image']]], IMAGE, LINK_IMAGE],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1, 10, 1.25, 13, 1.5],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 10, 1.05, 13, 1.3],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]], // where two touch, the better one on top
