@@ -209,7 +209,7 @@ export function addVehicleAnimator(map: maplibregl.Map) {
     },
   }
   animators.set(map, anim)
-  mapCanvas(map).add(({ ctx, view, width, height, spot }) => {
+  mapCanvas(map).add(({ sprite, view, width, height, spot }) => {
     if (!anim.canvasPeople.length || !canAnimate()) return false
     let drew = false
     for (const inst of anim.canvasPeople) {
@@ -217,15 +217,13 @@ export function addVehicleAnimator(map: maplibregl.Map) {
       if (hidden) continue
       const p = view.project(inst.lon, inst.lat, ground)
       if (!p || p.x < -40 || p.x > width + 40 || p.y < -10 || p.y > height + 40) continue
-      const sprite = personSpriteOf(inst.icon)
+      const img = personSpriteOf(inst.icon)
       const size = (inst.size / VEHICLE_PIXEL_RATIO) * (0.5 + 0.5 * Math.min(p.scale, 2))
-      const w = sprite.width * size
-      const h = sprite.height * size
-      ctx.globalAlpha = inst.opacity
-      ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
+      const w = img.width * size
+      const h = img.height * size
+      sprite(img, p.x - w / 2, p.y - h, w, h, inst.opacity)
       drew = true
     }
-    ctx.globalAlpha = 1
     return drew
   })
   document.addEventListener('visibilitychange', anim.onVisibility)

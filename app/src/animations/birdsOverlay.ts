@@ -10,8 +10,11 @@ import { isPhone } from '../ui/shared/platform'
 import type { BBox } from '../data_providers/swisstopo/types'
 import { MIN_BIRD_ZOOM, birdInBounds, createAlpineBirds, stepBirds, type AlpineBird } from './alpineBirds'
 import { birdWings } from './birds3d'
-import { mapCanvas } from './mapCanvas'
+import { mapCanvas, type Color } from './mapCanvas'
 import type { MapView } from './mapView'
+
+type SegFn = (x1: number, y1: number, x2: number, y2: number, width: number, color: Color) => void
+type TriFn = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, color: Color) => void
 
 const DESKTOP_FRAME_MS = 50
 const PHONE_FRAME_MS = 66
@@ -20,19 +23,13 @@ const frameMs = () => (isPhone() ? PHONE_FRAME_MS : DESKTOP_FRAME_MS)
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const canFly = () => animates('birds') && !reducedMotion()
 
-function strokeBirdShape(ctx: CanvasRenderingContext2D, span: number, bodyLen: number, wingDip: number, midBend: number) {
-  ctx.beginPath()
-  ctx.moveTo(-bodyLen * 0.4 + wingDip * 0.35, -span + wingDip)
-  ctx.quadraticCurveTo(bodyLen * 0.45, -span * 0.42 + midBend, bodyLen * 0.55, 0)
-  ctx.quadraticCurveTo(bodyLen * 0.45, span * 0.42 - midBend, -bodyLen * 0.4 + wingDip * 0.35, span - wingDip)
-  ctx.stroke()
-}
-
 /** Pale edge, so they stand out from dark rock and forest */
-const HALO = 'rgba(255, 255, 255, 0.85)'
-const birdColor = (b: AlpineBird) => (b.kind === 'eagle' ? '#4a2c1a' : '#1e293b')
+const HALO: Color = [1, 1, 1, 0.85]
+const EAGLE: Color = [0x4a / 255, 0x2c / 255, 0x1a / 255, 1]
+const CHOUGH: Color = [0x1e / 255, 0x29 / 255, 0x3b / 255, 1]
+const birdColor = (b: AlpineBird): Color => (b.kind === 'eagle' ? EAGLE : CHOUGH)
 
-function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angleRad: number, b: AlpineBird, zoom: number) {
+function drawBird(seg: SegFn, x: number, y: number, angleRad: number, b: AlpineBird, zoom: number) {
   const isEagle = b.kind === 'eagle'
   const scale = Math.max(0.75, Math.min(1.45, 0.75 + (zoom - MIN_BIRD_ZOOM) * 0.14))
   const span = (isEagle ? 13 : 7.5) * scale
@@ -41,41 +38,47 @@ function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angleRad:
   const midBend = flapAmt * span * 0.18
   const bodyLen = span * 0.38
   const width = isEagle ? 3.2 : 2
+  const cos = Math.cos(angleRad)
+  const sin = Math.sin(angleRad)
+  const toScreen = (lx: number, ly: number): [number, number] => [x + lx * cos - ly * sin, y + lx * sin + ly * cos]
 
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(angleRad)
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
+  const tipL = toScreen(-bodyLen * 0.4 + wingDip * 0.35, -span + wingDip)
+  const midL = toScreen(bodyLen * 0.32, -span * 0.45 + midBend * 0.6)
+  const nose = toScreen(bodyLen * 0.55, 0)
+  const midR = toScreen(bodyLen * 0.32, span * 0.45 - midBend * 0.6)
+  const tipR = toScreen(-bodyLen * 0.4 + wingDip * 0.35, span - wingDip)
+  const tailStart = toScreen(bodyLen * 0.2, 0)
+  const tailEnd = toScreen(-bodyLen * 0.9, 0)
+
   for (const [color, extra] of [[HALO, 2.4], [birdColor(b), 0]] as const) {
-    ctx.strokeStyle = color
-    ctx.lineWidth = width + extra
-    strokeBirdShape(ctx, span, bodyLen, wingDip, midBend)
-    ctx.beginPath()
-    ctx.moveTo(bodyLen * 0.2, 0)
-    ctx.lineTo(-bodyLen * 0.9, 0)
-    ctx.stroke()
+    const w = width + extra
+    seg(tipL[0], tipL[1], midL[0], midL[1], w, color)
+    seg(midL[0], midL[1], nose[0], nose[1], w, color)
+    seg(nose[0], nose[1], midR[0], midR[1], w, color)
+    seg(midR[0], midR[1], tipR[0], tipR[1], w, color)
+    seg(tailStart[0], tailStart[1], tailEnd[0], tailEnd[1], w, color)
   }
-  ctx.restore()
 }
 
-function drawBird3d(ctx: CanvasRenderingContext2D, view: MapView, bird: AlpineBird, altitude: number) {
-  ctx.beginPath()
+function drawBird3d(tri: TriFn, seg: SegFn, view: MapView, bird: AlpineBird, altitude: number) {
+  const triangles: [number, number][][] = []
   for (const triangle of birdWings(bird, 1 / view.pixelsPerMetre)) {
-    const points = triangle.map(([east, north, up]) =>
-      view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up))
-    if (points.some((p) => !p)) continue
-    points.forEach((p, i) => p && (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
-    ctx.closePath()
+    const pts = triangle.map(([east, north, up]) => {
+      const p = view.project(bird.lon + east / (METRES_PER_DEG_LAT * bird.cosLat), bird.lat + north / METRES_PER_DEG_LAT, altitude + up)
+      return p ? ([p.x, p.y] as [number, number]) : null
+    })
+    if (pts.some((p) => !p)) continue
+    triangles.push(pts as [number, number][])
   }
-  ctx.lineJoin = 'round'
-  ctx.strokeStyle = HALO
-  ctx.lineWidth = 3.4
-  ctx.stroke()
-  ctx.fillStyle = ctx.strokeStyle = birdColor(bird)
-  ctx.lineWidth = 1
-  ctx.stroke()
-  ctx.fill()
+  for (const [a, b, c] of triangles) {
+    seg(a[0], a[1], b[0], b[1], 3.4, HALO)
+    seg(b[0], b[1], c[0], c[1], 3.4, HALO)
+    seg(c[0], c[1], a[0], a[1], 3.4, HALO)
+  }
+  const color = birdColor(bird)
+  for (const [a, b, c] of triangles) {
+    tri(a[0], a[1], b[0], b[1], c[0], c[1], color)
+  }
 }
 
 export function addBirdsOverlay(map: maplibregl.Map): void {
@@ -103,7 +106,7 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
 
   const flying = () => canFly() && !moving && map.getZoom() >= MIN_BIRD_ZOOM
 
-  canvas.add(({ ctx, view, width, height, spot }) => {
+  canvas.add(({ tri, seg, view, width, height, spot }) => {
     if (!flying()) return false
     const tilted = !!map.getTerrain() || map.getPitch() > 5
     const bearing = (map.getBearing() * Math.PI) / 180
@@ -119,8 +122,8 @@ export function addBirdsOverlay(map: maplibregl.Map): void {
       if (hidden) continue
       const p = view.project(bird.lon, bird.lat, now + hover)
       if (!p || p.x < -30 || p.x > width + 30 || p.y < -30 || p.y > height + 30) continue
-      if (tilted) drawBird3d(ctx, view, bird, now + hover)
-      else drawBird(ctx, p.x, p.y, -bird.heading - bearing, bird, map.getZoom())
+      if (tilted) drawBird3d(tri, seg, view, bird, now + hover)
+      else drawBird(seg, p.x, p.y, -bird.heading - bearing, bird, map.getZoom())
       drew = true
     }
     return drew

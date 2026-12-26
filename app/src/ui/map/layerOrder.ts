@@ -152,7 +152,8 @@ export const LAYER_ORDER = [
   'trip-vehicles-upright',
   'vehicles-3d',
   'preview-vehicle-3d',
-  // (over everything, on a canvas of their own: the wildlife, the guardian dogs and the birds, animations/mapCanvas.ts)
+  // Over everything, drawn as WebGL2 sprites and triangles inside MapLibre: wildlife, guardian dogs, hikers, birds
+  'map-sprites',
 ] as const
 
 const ours = new Set<string>(LAYER_ORDER)

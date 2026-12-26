@@ -203,7 +203,7 @@ function createAreaAnimator(config: AreaConfig) {
       },
     }
     animators.set(map, anim)
-    mapCanvas(map).add(({ ctx, view, width, height, spot }) => {
+    mapCanvas(map).add(({ sprite, view, width, height, spot }) => {
       if (!canRun(anim) || !anim.animals.length) return false
       const shown = shownAnimals(anim.animals, map.getZoom(), paddedBounds(map), map.getBearing()).flatMap(({ animal, icon }) => {
         const { ground, hidden } = spot(animal, animal.lon, animal.lat, STANDS_M)
@@ -212,12 +212,12 @@ function createAreaAnimator(config: AreaConfig) {
       })
       shown.sort((a, b) => a.p.y - b.p.y) // the nearer ones over those behind
       for (const { p, icon } of shown) {
-        const sprite = spriteOf(icon)
+        const img = spriteOf(icon)
         // Further away a little smaller, half as much as the ground (as MapLibre does its icons)
         const size = (SPRITE_SIZE / WILDLIFE_PIXEL_RATIO) * (0.5 + 0.5 * Math.min(p.scale, 2))
-        const w = sprite.width * size
-        const h = sprite.height * size
-        ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
+        const w = img.width * size
+        const h = img.height * size
+        sprite(img, p.x - w / 2, p.y - h, w, h)
       }
       return shown.length > 0
     })
