@@ -3,7 +3,8 @@
    its peek, the summary card in its head; dragged or tapped, half the screen, then the full height (--sheet-max: from
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
    (--float-b), the compass too. */
-.sheet-head { display: none; }
+.sheet-head, .sheet-foot { display: none; }
+.sheet-body { display: contents; }
 /* The head's buttons, on both: fold, full screen, × (their look: .disc, base.css) */
 .sheet-buttons { position: absolute; z-index: 1; display: flex; }
 .panel .sheet-buttons button { position: static; float: none; display: grid; place-items: center; flex: none; margin: 0; }
@@ -13,12 +14,19 @@
 @media (min-width: 721px) {
   .panel.desk-sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.desk-sheet .panel-bar.compact { display: none; }
-  .panel.desk-sheet .sheet-head { position: sticky; top: -16px; z-index: 3; display: block; margin: -16px -18px 6px; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
+  .panel.desk-sheet .sheet-head { position: relative; z-index: 3; flex: none; display: block; padding: 0 48px 0 16px; border-radius: 12px 12px 0 0; background: var(--surface); user-select: none; -webkit-user-select: none; }
   .panel.desk-sheet .sheet-head { padding-bottom: 10px; } /* the content below the × */
-  .panel.desk-sheet.sheet-peek .sheet-head { margin-bottom: 0; padding-bottom: 12px; }
+  .panel.desk-sheet.sheet-peek .sheet-head { padding-bottom: 12px; }
   .desk-sheet .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 20px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 12px 12px 0 0; background: none; cursor: pointer; }
   .desk-sheet .sheet-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
   .desk-sheet .sheet-grip:hover span { background: color-mix(in srgb, var(--fg) 45%, transparent); }
+  /* only the content (SheetBody) scrolls, its scrollbar between the head and the foot */
+  .panel.desk-sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .desk-sheet .sheet-body { display: block; flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 6px 18px 8px; }
+  .desk-sheet.sheet-peek .sheet-body { visibility: hidden; }
+  /* the foot (SheetFoot): the grip again, as tall as the head, its handle as far from the edge */
+  .desk-sheet .sheet-foot { flex: none; display: block; border-radius: 0 0 12px 12px; background: var(--surface); }
+  .desk-sheet .sheet-foot .sheet-grip { box-sizing: border-box; width: 100%; height: 30px; margin: 0; padding-top: 10px; border-radius: 0 0 12px 12px; }
   .desk-sheet .sheet-summary { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; text-align: left; color: var(--fg); border: none; background: none; cursor: pointer; }
   .desk-sheet .sheet-title, .desk-sheet .sheet-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .desk-sheet .sheet-title { font-size: var(--fs-lg); font-weight: 700; }

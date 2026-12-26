@@ -17,7 +17,7 @@ import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
 import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { TripSummary } from '../trip/TripSummary'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
@@ -53,9 +53,12 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
               line={[KIND_LABEL[trail.kind], `${trail.km} km`, formatHours(trail.time_h), trail.ascent !== undefined && `↑${trail.ascent.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')}
               extra={<TripSummary planKey={`trail:${trail.id}`} day={wxDay} conditions={(day) => [day === wxDay && wind && `💨 ${wind.gust} km/h`]} />} />
           ) : error ? <SheetSummary title="Could not load the trail" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
-        {error && <p className="err">Could not load the trail ({error}).</p>}
-        {!trail && loading && <p className="muted">Loading…</p>}
-        {trail && <Details trail={trail} originName={originName} wxDay={wxDay} onWxDay={onWxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
+        <SheetBody>
+          {error && <p className="err">Could not load the trail ({error}).</p>}
+          {!trail && loading && <p className="muted">Loading…</p>}
+          {trail && <Details trail={trail} originName={originName} wxDay={wxDay} onWxDay={onWxDay} wind={wind} onSettings={onSettings} onProfilePoint={onProfilePoint} onConnections={onConnections} onTrack={onTrack} />}
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="trail" />
       </aside>
       {trail && dock && (
         <ModeBar mode="navigation" label="Trail actions">

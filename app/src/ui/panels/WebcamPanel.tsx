@@ -3,7 +3,7 @@ import { BarLink, CameraIcon, FullSizeIcon } from '../modes/BarLink'
 import { ModeBar } from '../modes/ModeBar'
 import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
 import { Section } from '../sections/Section'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
 
@@ -40,51 +40,54 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
       <aside className={`panel webcam-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" onFull={onFull} what="webcam"
           summary={<SheetSummary swatch={WEBCAM_COLOR} title={name} line={['Webcam', height].filter(Boolean).join(' · ')} />} />
-        <p className="eyebrow">
-          <span className="swatch" style={{ background: WEBCAM_COLOR }} />
-          Webcam
-        </p>
-        <Section className="route-head" title={name}>
-          <p className="stage-line">
-            {source === 'meteoswiss'
-              ? 'MeteoSwiss weather camera · new panorama every 10 minutes'
-              : `Webcam of ${site} · its latest ${cam ? 'panorama' : 'image'}`}
+        <SheetBody>
+          <p className="eyebrow">
+            <span className="swatch" style={{ background: WEBCAM_COLOR }} />
+            Webcam
           </p>
-          {(height || taken) && (
-            <dl className="stats">
-              {height && (
-                <div>
-                  <dt>Height</dt>
-                  <dd>{height}</dd>
-                </div>
-              )}
-              {taken && (
-                <div>
-                  <dt>Taken</dt>
-                  <dd>{taken}</dd>
-                </div>
-              )}
-            </dl>
-          )}
-        </Section>
-        <section className="fold webcam-look">
-          <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded && !failed}>
-            {failed ? (
-              <p className="err">The image could not be loaded.</p>
-            ) : (
-              <img
-                key={src}
-                src={src}
-                alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
-                referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
-                onLoad={() => setLoaded(true)}
-                onError={() => setFailed(true)}
-              />
+          <Section className="route-head" title={name}>
+            <p className="stage-line">
+              {source === 'meteoswiss'
+                ? 'MeteoSwiss weather camera · new panorama every 10 minutes'
+                : `Webcam of ${site} · its latest ${cam ? 'panorama' : 'image'}`}
+            </p>
+            {(height || taken) && (
+              <dl className="stats">
+                {height && (
+                  <div>
+                    <dt>Height</dt>
+                    <dd>{height}</dd>
+                  </div>
+                )}
+                {taken && (
+                  <div>
+                    <dt>Taken</dt>
+                    <dd>{taken}</dd>
+                  </div>
+                )}
+              </dl>
             )}
-            {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
-          </div>
-        </section>
-        <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
+          </Section>
+          <section className="fold webcam-look">
+            <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded && !failed}>
+              {failed ? (
+                <p className="err">The image could not be loaded.</p>
+              ) : (
+                <img
+                  key={src}
+                  src={src}
+                  alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
+                  referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
+                  onLoad={() => setLoaded(true)}
+                  onError={() => setFailed(true)}
+                />
+              )}
+              {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
+            </div>
+          </section>
+          <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="webcam" />
       </aside>
       <ModeBar mode="navigation" label="Webcam actions">
         {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}

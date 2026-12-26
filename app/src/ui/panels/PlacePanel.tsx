@@ -8,7 +8,7 @@ import { PanoramaView } from '../panorama/PanoramaView'
 import { useWedge } from '../panorama/usePanorama'
 import { PLACES, placeKind } from '../../layers/places'
 import { Section } from '../sections/Section'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { lookOf, none, type Look } from './look'
 import { usePlacePhotos, type PlacePhotos } from './usePlacePhotos'
@@ -101,37 +101,40 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
       <aside className={`panel place-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close place" onFull={view ? () => view.onFull(look) : undefined} what="place"
           summary={<SheetSummary swatch={type.color} title={place.name ?? what} line={[place.name ? what : null, height].filter(Boolean).join(' · ')} />} />
-        <p className="eyebrow">
-          <span className="swatch" style={{ background: type.color }} />
-          {what}
-        </p>
-        {/* without a name, its type above is all there is to say: no title */}
-        {place.name && (facts ? <Section className="route-head" title={place.name}>{facts}</Section> : (
-          <section className="fold route-head">
-            <h3 className="fold-head">{place.name}</h3>
-          </section>
-        ))}
-        {!place.name && facts}
-        {view ? (
-          <section className="fold place-look">
-            {look === 'photos' && <Photos photos={photos} />}
-            {shown && (
-              <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} sunAltitude={view.sunAltitude} onFace={face} />
-            )}
-          </section>
-        ) : (
-          <Section title="Photos">
-            <Photos photos={photos} />
-          </Section>
-        )}
-        <p className="muted webcam-credit">
-          ©{' '}
-          <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
-            OpenStreetMap contributors
-          </a>
-          {kind === 'restaurants' && ' · name and height © swisstopo'}
-          {commons && ' · photos from Wikimedia Commons'}
-        </p>
+        <SheetBody>
+          <p className="eyebrow">
+            <span className="swatch" style={{ background: type.color }} />
+            {what}
+          </p>
+          {/* without a name, its type above is all there is to say: no title */}
+          {place.name && (facts ? <Section className="route-head" title={place.name}>{facts}</Section> : (
+            <section className="fold route-head">
+              <h3 className="fold-head">{place.name}</h3>
+            </section>
+          ))}
+          {!place.name && facts}
+          {view ? (
+            <section className="fold place-look">
+              {look === 'photos' && <Photos photos={photos} />}
+              {shown && (
+                <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} sunAltitude={view.sunAltitude} onFace={face} />
+              )}
+            </section>
+          ) : (
+            <Section title="Photos">
+              <Photos photos={photos} />
+            </Section>
+          )}
+          <p className="muted webcam-credit">
+            ©{' '}
+            <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
+              OpenStreetMap contributors
+            </a>
+            {kind === 'restaurants' && ' · name and height © swisstopo'}
+            {commons && ' · photos from Wikimedia Commons'}
+          </p>
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="place" />
       </aside>
       {(view || place.url) && (
         <ModeBar mode="navigation" label="Place actions">

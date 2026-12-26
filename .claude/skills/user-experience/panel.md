@@ -27,7 +27,9 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   summary card (the name; km · time · ascent; the connections picked, the day's weather), so the map shows what was
   picked; its head is dragged or tapped up to half and full height, and down again. A webcam's
   opens at half, since its picture is what it's for.
-- Every detail panel folds to its summary card on a wide screen too (**–**, or its grip), and opens at the height last
+- Every detail panel folds to its summary card on a wide screen too (**–**, the grip at its top, or the one
+  at its bottom, both fixed: only the content between them
+  scrolls, and only it has a scrollbar), and opens at the height last
   picked (the same for a stage and a hike, and for a trail and a centre; a place's and a webcam's their own; a hike being drawn opens whole).
 
 ## Rules

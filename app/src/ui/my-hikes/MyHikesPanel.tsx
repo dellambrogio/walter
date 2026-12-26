@@ -25,7 +25,7 @@ import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 export const TOUCH = matchMedia('(hover: none)').matches // no Alt key: a tap on a point opens its menu, with Remove
@@ -100,67 +100,70 @@ export function MyHikesPanel(p: Props) {
               const wx = weather?.weather.days[weather.dates.indexOf(day)]
               return [wx && brief(wx)]
             }} />} />} />
-        <p className="eyebrow">
-          <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-          {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
-          {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
-        </p>
-        <input
-          className="my-hikes-name"
-          value={draft.name ?? p.name}
-          onChange={(e) => p.onName(e.target.value)}
-          onBlur={(e) => {
-            if (!e.target.value.trim()) p.onName(null)
-            else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
-          }}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          placeholder="Name"
-          title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
-          aria-label="Name"
-        />
-        {showLink > 0 && draft.waypoints.length >= 2 && <LinkField key={showLink} link={link} />}
-
-        {editing && draft.waypoints.length < 2 && (
-          <p className="stage-text">
-            {TOUCH
-              ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
-              : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
+        <SheetBody>
+          <p className="eyebrow">
+            <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+            {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
+            {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
           </p>
-        )}
-        {p.error && <p className="err">{p.error}</p>}
+          <input
+            className="my-hikes-name"
+            value={draft.name ?? p.name}
+            onChange={(e) => p.onName(e.target.value)}
+            onBlur={(e) => {
+              if (!e.target.value.trim()) p.onName(null)
+              else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            placeholder="Name"
+            title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
+            aria-label="Name"
+          />
+          {showLink > 0 && draft.waypoints.length >= 2 && <LinkField key={showLink} link={link} />}
 
-        {route && draft.waypoints.length >= 2 && (
-          <>
-            <dl className={`stats${p.routing ? ' stale' : ''}`}>
-              <div>
-                <dt>Length</dt>
-                <dd>{route.km.toFixed(1)} km</dd>
-              </div>
-              <div>
-                <dt>Time</dt>
-                <dd>{formatHours(route.time_h)}</dd>
-              </div>
-              <div>
-                <dt>Ascent</dt>
-                <dd>↑{route.ascent.toLocaleString('de-CH')} m</dd>
-              </div>
-              <div>
-                <dt>Descent</dt>
-                <dd>↓{route.descent.toLocaleString('de-CH')} m</dd>
-              </div>
-            </dl>
-            <p className="muted my-hikes-note">
-              {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
+          {editing && draft.waypoints.length < 2 && (
+            <p className="stage-text">
+              {TOUCH
+                ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
+                : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
             </p>
-            <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
-              {route.profile.elevations.length > 1 && (
-                <Section title="Elevation">
-                  <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
-                </Section>
-              )}
-            </DayPlan>
-          </>
-        )}
+          )}
+          {p.error && <p className="err">{p.error}</p>}
+
+          {route && draft.waypoints.length >= 2 && (
+            <>
+              <dl className={`stats${p.routing ? ' stale' : ''}`}>
+                <div>
+                  <dt>Length</dt>
+                  <dd>{route.km.toFixed(1)} km</dd>
+                </div>
+                <div>
+                  <dt>Time</dt>
+                  <dd>{formatHours(route.time_h)}</dd>
+                </div>
+                <div>
+                  <dt>Ascent</dt>
+                  <dd>↑{route.ascent.toLocaleString('de-CH')} m</dd>
+                </div>
+                <div>
+                  <dt>Descent</dt>
+                  <dd>↓{route.descent.toLocaleString('de-CH')} m</dd>
+                </div>
+              </dl>
+              <p className="muted my-hikes-note">
+                {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
+              </p>
+              <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
+                {route.profile.elevations.length > 1 && (
+                  <Section title="Elevation">
+                    <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
+                  </Section>
+                )}
+              </DayPlan>
+            </>
+          )}
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="hike" />
       </aside>
       {inDock && (
         <ModeBar mode="navigation" label="Hike actions">
@@ -181,7 +184,7 @@ export function MyHikesPanel(p: Props) {
 function LinkField({ link }: { link: string }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    ref.current?.closest('.panel')?.scrollTo(0, 0)
+    for (const box of ['.sheet-body', '.panel']) ref.current?.closest(box)?.scrollTo(0, 0) // a phone scrolls the whole panel
     ref.current?.focus({ preventScroll: true })
   }, [])
   return <input ref={ref} className="my-hikes-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link to this hike" />

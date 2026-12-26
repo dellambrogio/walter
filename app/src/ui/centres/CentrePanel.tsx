@@ -19,7 +19,7 @@ import { todayIso } from '../shared/dates'
 import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
 import { StationHint } from '../route/RoutePanel'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { WindSection } from '../trails/WindSection'
@@ -93,94 +93,97 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originNam
       <aside className={`panel trail-panel centre-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="centre"
           summary={<SheetSummary swatch={CENTRE_COLOR} title={centre.name} line={centre.operator ? `Cross-country centre · ${centre.operator}` : 'Cross-country centre'} />} />
-        <p className="eyebrow">
-          <span className="swatch" style={{ background: CENTRE_COLOR }} />
-          Cross-country centre
-        </p>
-        <Section className="route-head" title={centre.name}>
-          <p className="stage-line">{there.length ? `Within 1 km: ${there.join(', ')}` : 'Nothing known within 1 km in OpenStreetMap'}</p>
-          {(centre.operator || centre.website) && (
+        <SheetBody>
+          <p className="eyebrow">
+            <span className="swatch" style={{ background: CENTRE_COLOR }} />
+            Cross-country centre
+          </p>
+          <Section className="route-head" title={centre.name}>
+            <p className="stage-line">{there.length ? `Within 1 km: ${there.join(', ')}` : 'Nothing known within 1 km in OpenStreetMap'}</p>
+            {(centre.operator || centre.website) && (
+              <p className="stage-line">
+                {centre.operator}
+                {centre.operator && centre.website && ' · '}
+                {centre.website && (
+                  <a href={centre.website} target="_blank" rel="noreferrer">
+                    Website ↗
+                  </a>
+                )}
+              </p>
+            )}
+            {centre.stop && (
+              <p className="stage-line">
+                🚆 {centre.stop.name}, ~{centre.stop.walk_min} min walk
+              </p>
+            )}
+            {snowCm !== null && <p className="stage-line">Snow (MeteoSwiss model, ~1 km): {snowCm} cm</p>}
             <p className="stage-line">
-              {centre.operator}
-              {centre.operator && centre.website && ' · '}
-              {centre.website && (
-                <a href={centre.website} target="_blank" rel="noreferrer">
-                  Website ↗
-                </a>
+              <a href={SNOW_REPORT} target="_blank" rel="noreferrer">
+                Snow report: trails open and groomed ↗
+              </a>
+              {centre.webcam?.page && (
+                <>
+                  {' · '}
+                  <a href={centre.webcam.page} target="_blank" rel="noreferrer">
+                    Webcam{centre.webcam.name ? `: ${centre.webcam.name}` : ''} ↗
+                  </a>
+                </>
               )}
             </p>
+          </Section>
+
+          {!!centre.trails?.length && (
+            <Section title={`Ski trails (${centre.trails.length})`}>
+              <ul className="centre-list">
+                {centre.trails.map((id) => (
+                  <li key={id}>
+                    <button className="link-button" onClick={() => onTrail(id)}>
+                      {trailName(id) ?? 'Ski trail'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
-          {centre.stop && (
-            <p className="stage-line">
-              🚆 {centre.stop.name}, ~{centre.stop.walk_min} min walk
-            </p>
+          {!!centre.routes?.length && (
+            <Section title="SchweizMobil routes">
+              <ul className="centre-list">
+                {centre.routes.map((r) => (
+                  <li key={r.number ?? r.name}>
+                    {r.number && <span className="muted">{r.number} </span>}
+                    {r.schweizmobil ? (
+                      <a href={r.schweizmobil} target="_blank" rel="noreferrer">
+                        {r.name} ↗
+                      </a>
+                    ) : (
+                      r.name
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
-          {snowCm !== null && <p className="stage-line">Snow (MeteoSwiss model, ~1 km): {snowCm} cm</p>}
-          <p className="stage-line">
-            <a href={SNOW_REPORT} target="_blank" rel="noreferrer">
-              Snow report: trails open and groomed ↗
-            </a>
-            {centre.webcam?.page && (
-              <>
-                {' · '}
-                <a href={centre.webcam.page} target="_blank" rel="noreferrer">
-                  Webcam{centre.webcam.name ? `: ${centre.webcam.name}` : ''} ↗
-                </a>
-              </>
-            )}
+
+          {atCentre && <WindSection wind={atCentre} where="at the centre" />}
+          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
+          {!originName && <StationHint onSettings={onSettings} />}
+          {originName && (
+            <TripPlanner
+              planKey={`centre:${centre.id}`}
+              hike={{ from_name: centre.stop?.name ?? centre.name, to_name: centre.stop?.name ?? centre.name, km: 0, ascent: 0, descent: 0, time_h: DAY_H, name: centre.name, activity: 'Skiing' }}
+              fetchConnections={connections}
+              date={wxDay}
+              originName={originName}
+              onConnections={changed}
+              onTrack={onTrack}
+            />
+          )}
+          <p className="muted trail-note">
+            Centre: where SchweizMobil's cross-country routes start (Switzerland Tourism, CC BY-SA), or a centre in OpenStreetMap; what's there: © OpenStreetMap
+            contributors. Whether its trails are open and groomed today: the snow report, or ask the centre.
           </p>
-        </Section>
-
-        {!!centre.trails?.length && (
-          <Section title={`Ski trails (${centre.trails.length})`}>
-            <ul className="centre-list">
-              {centre.trails.map((id) => (
-                <li key={id}>
-                  <button className="link-button" onClick={() => onTrail(id)}>
-                    {trailName(id) ?? 'Ski trail'}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        {!!centre.routes?.length && (
-          <Section title="SchweizMobil routes">
-            <ul className="centre-list">
-              {centre.routes.map((r) => (
-                <li key={r.number ?? r.name}>
-                  {r.number && <span className="muted">{r.number} </span>}
-                  {r.schweizmobil ? (
-                    <a href={r.schweizmobil} target="_blank" rel="noreferrer">
-                      {r.name} ↗
-                    </a>
-                  ) : (
-                    r.name
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-
-        {atCentre && <WindSection wind={atCentre} where="at the centre" />}
-        {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
-        {!originName && <StationHint onSettings={onSettings} />}
-        {originName && (
-          <TripPlanner
-            planKey={`centre:${centre.id}`}
-            hike={{ from_name: centre.stop?.name ?? centre.name, to_name: centre.stop?.name ?? centre.name, km: 0, ascent: 0, descent: 0, time_h: DAY_H, name: centre.name, activity: 'Skiing' }}
-            fetchConnections={connections}
-            date={wxDay}
-            originName={originName}
-            onConnections={changed}
-            onTrack={onTrack}
-          />
-        )}
-        <p className="muted trail-note">
-          Centre: where SchweizMobil's cross-country routes start (Switzerland Tourism, CC BY-SA), or a centre in OpenStreetMap; what's there: © OpenStreetMap
-          contributors. Whether its trails are open and groomed today: the snow report, or ask the centre.
-        </p>
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="centre" />
       </aside>
     </>
   )

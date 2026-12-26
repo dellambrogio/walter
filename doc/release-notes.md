@@ -17,6 +17,8 @@ About; a new version that changes what this browser keeps also brings a store mi
   order or turn on **Group by canton**. The ski trails' list has it too.
 - **Closing or clearing, told apart:** the × that clears a field or removes a row is now red on a dark grey circle; the red button is only
   for closing.
+- **Fold the details from below too:** on a computer, the details of a hike, a trail, a webcam or a place have a second handle at the
+  bottom, in view while you scroll: click it to fold them to the small card.
 - **Search with the keyboard:** in the search box, **↓** goes into the results, **↑** and **↓** move through them and Enter opens one. Keep typing to
   change the search.
 - **Choose your stop:** tap **▾** beside a hike's start or end stop for the others around it, each with its real walk. Connections, plan, map

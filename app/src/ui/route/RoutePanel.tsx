@@ -27,7 +27,7 @@ import { PreviewButton } from '../modes/preview/PreviewBar'
 import { CalendarButton } from '../trip/CalendarButton'
 import { useOpenPlan } from '../trip/openPlan'
 import { ModeBar } from '../modes/ModeBar'
-import { SheetHead, SheetSummary } from '../shared/Sheet'
+import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 type Props = {
@@ -82,15 +82,18 @@ export function RoutePanel({ stage, originName, weather, wxDay, loading, error, 
                 return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', hikingDay && !!snowCm && `❄ ${snowCm} cm`]
               }} />} />
           ) : error ? <SheetSummary title="Could not load the stage" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
-        {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
-        <div className="panel-bar compact" role="toolbar" aria-label="Stage">
-          <button className="close disc" onClick={onClose} aria-label="Close details" title="Close">
-            ×
-          </button>
-        </div>
-        {error && <p className="err">Could not load the stage ({error}).</p>}
-        {!stage && loading && <p className="muted">Loading…</p>}
-        {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSwap={onSwap} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+        <SheetBody>
+          {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
+          <div className="panel-bar compact" role="toolbar" aria-label="Stage">
+            <button className="close disc" onClick={onClose} aria-label="Close details" title="Close">
+              ×
+            </button>
+          </div>
+          {error && <p className="err">Could not load the stage ({error}).</p>}
+          {!stage && loading && <p className="muted">Loading…</p>}
+          {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} onSelect={onSelect} onShowRoute={onShowRoute} onSwap={onSwap} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+        </SheetBody>
+        <SheetFoot snap={snap} onSnap={setSnap} what="stage" />
       </aside>
       {stage && dock && (
         <ModeBar mode="navigation" label="Stage actions">

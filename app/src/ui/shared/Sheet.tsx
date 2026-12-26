@@ -129,6 +129,30 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
   )
 }
 
+/** A detail panel's content, between its head and its foot: on a wider screen the only part that scrolls, its scrollbar
+ *  too; on a phone as if it weren't there, the whole sheet scrolls. */
+export function SheetBody({ children }: { children: ReactNode }) {
+  return <div className="sheet-body">{children}</div>
+}
+
+/** A detail panel's foot on a wider screen: the head's grip again, always in view while the content scrolls; a click folds
+ *  the panel to its summary card, where the head opens it again. Last in the panel; hidden on a phone and once folded. */
+export function SheetFoot({ snap, onSnap, what }: Pick<Props, 'snap' | 'onSnap' | 'what'>) {
+  if (snap === 'peek') return null
+  const label = `Fold the ${what}'s details`
+  return (
+    <div className="sheet-foot">
+      <button type="button" className="sheet-grip" aria-label={label} title={label} aria-expanded
+        onClick={(e) => {
+          e.currentTarget.closest('.panel')?.querySelector<HTMLElement>('.sheet-head .sheet-grip')?.focus() // this one goes
+          onSnap('peek')
+        }}>
+        <span aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
 /** A summary card's lines: the name, then km · time · ascent, then e.g. the picked connections (ui/trip/TripSummary) */
 export function SheetSummary({ swatch, title, line, extra }: { swatch?: string; title: ReactNode; line: ReactNode; extra?: ReactNode }) {
   return (
