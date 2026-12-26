@@ -13,11 +13,11 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 | A **ski trail** or **sledge run** (listed) | its panel |
 | A **webcam**, a **place**, a **cross-country centre** | its panel |
 | A **trail closure** | the closure's panel |
-| An **SAC hut**, a **lift**, a **car sharing** station, an **avalanche** region | its website (the hut's, the lift's or its timetable, mobility.ch, the bulletin), in a new tab |
+| An **SAC hut**, a **lift**, a **car sharing** station, an **avalanche** region or accident | its website (the hut's, the lift's or its timetable, mobility.ch, the bulletin, the SLF's accident list), in a new tab |
 | A **photo's** icon | that photo, enlarged |
 | **Nothing** | closes the stage open (back to Navigation) |
 
-- **What's drawn on top wins**, hover and click: an icon (a webcam, place, hut, car sharing station or centre) over any
+- **What's drawn on top wins**, hover and click: an icon (a webcam, place, hut, car sharing station, centre or avalanche accident) over any
   line under it, a stage or one of My Hikes (`iconAt` in `layers/stages.ts`); one of My Hikes over a stage; a stage over
   the lifts, the ski trails, the areas and the tooltips of the stops and the snow.
   One exception: a weather symbol, drawn over the icons but doing nothing on a click, gives its hover to the icon under it.

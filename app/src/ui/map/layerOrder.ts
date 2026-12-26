@@ -125,6 +125,8 @@ export const LAYER_ORDER = [
   'place-swimming',
   'place-sights',
   'place-toilets',
+  // This season's avalanche accidents (SLF), with the avalanche regions: few, so over the other places
+  'avalanches-accidents',
   // The picked trip's changes, over the other points
   'trip-change',
   // The avalanche regions' danger levels as numbers: text, over the lines and points, under the route numbers

@@ -99,6 +99,8 @@ ATTRIBUTION = """# Data sources
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
   ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.
+- Avalanche accidents of the season: WSL Institute for Snow and Avalanche Research SLF (https://www.slf.ch),
+  CC BY 4.0, retrieved on the date in `accidents/index.json`.
 - Stage descriptions: SchweizMobil via Switzerland Tourism's open data (opendata.myswitzerland.io),
   CC BY-SA 4.0; stage photos there: © their copyright holder, as credited with each photo.
 - Cross-country routes (the centres' starts, the routes a ski trail is on): SchweizMobil via Switzerland

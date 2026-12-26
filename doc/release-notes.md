@@ -10,7 +10,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Lighter close-up 3D:** zoomed in over the mountains, the 3D terrain uses less memory and downloads fewer elevation tiles.
 - **Avalanche danger, morning and afternoon:** on days when the danger changes, as on warm spring days, the Avalanches layer shows both levels (AM and PM),
   and pointing at a region says which is which. The colour is the higher one's.
-- **To White Risk in a tap:** with Avalanches on, the legend has links to the SLF's bulletin and to White Risk.
+- **To White Risk in a tap:** with Avalanches on, the legend has links to the SLF's bulletin, to White Risk and to
+  its map of the avalanches people have reported lately.
+- **This season's avalanche accidents:** the Avalanches layer now marks where avalanches caught people this winter, each with its date and place, and black
+  where someone died. Point at one for more, or open the SLF's list. From the SLF, whose places may be inaccurate.
 - **Dry and Sunny, for the hours you're out:** the two filters now go by 8:00 to 18:00, so rain in the night no longer rules out a good day. Dry also
   wants the chance of rain under 50%, and Sunny counts the hours of sunshine. The rain shown for a day is for the same hours.
 

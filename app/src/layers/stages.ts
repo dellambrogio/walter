@@ -244,9 +244,9 @@ function numberBox(color: string): ImageData {
   return c.getImageData(0, 0, size, size)
 }
 
-const ICONS = ['webcams', 'huts', 'carsharing', 'centres'] // and the places' (place-…)
+const ICONS = ['webcams', 'huts', 'carsharing', 'centres', 'avalanches-accidents'] // and the places' (place-…)
 
-/** Whether an icon that opens something on a click (a webcam, hut, car sharing station, centre or place) is under a
+/** Whether an icon that opens something on a click (a webcam, hut, car sharing station, centre, avalanche accident or place) is under a
  *  point: drawn over the lines (ui/map/layerOrder.ts), it wins the hover and the click over a stage or one of My Hikes */
 export function iconAt(map: maplibregl.Map, point: PointLike): boolean {
   const icons = ICONS.concat(map.getLayersOrder().filter((id) => id.startsWith('place-')))
@@ -257,9 +257,9 @@ export function iconAt(map: maplibregl.Map, point: PointLike): boolean {
 /** Whether one of our own features is under a point, which opens on a click (the icons also over a stage, iconAt): one of My Hikes
  *  opens it (myHikes.ts), a webcam its panel (webcams.ts), an SAC hut its website (sacHuts.ts), a car sharing
  *  station mobility.ch (carSharing.ts), a lift its website or timetable (lifts.ts), a place its panel (places.ts), a
- *  cross-country centre its panel (centres.ts) */
+ *  cross-country centre its panel (centres.ts), an avalanche accident the SLF's list (avalanches.ts) */
 export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
-  const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations', 'centres']
+  const own = [MY_HIKES_HIT, 'webcams', 'huts', 'carsharing', 'lifts-hit', 'lift-stations', 'centres', 'avalanches-accidents']
     .concat(map.getLayersOrder().filter((id) => id.startsWith('place-')))
     .filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
   return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0

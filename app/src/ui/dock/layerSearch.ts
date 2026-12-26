@@ -41,7 +41,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   snow: { about: 'How deep the snow is', words: `${ICON} SLF stations measured cm winter` },
   wind: { about: 'Wind direction and gusts, in km/h', words: `${ICON} windy storm foehn arrows` },
   freshsnow: { about: 'The snow that fell in the last 24 hours', words: 'MeteoSwiss SLF stations measured new snow powder snowfall cm winter' },
-  avalanches: { about: 'Today’s avalanche danger, region by region', words: 'SLF bulletin risk level low moderate considerable high very high snow' },
+  avalanches: { about: 'Today’s avalanche danger, region by region, and the season’s accidents', words: 'SLF bulletin risk level low moderate considerable high very high snow' },
   stops: { about: 'Stops of trains, buses, trams, boats and lifts', words: 'station railway metro ship timetable SBB PostBus FOT BAV' },
   lifts: { about: 'Cable cars, gondolas, chairlifts and funiculars', words: 'ropeway aerial tramway station swisstopo' },
   carsharing: { about: 'Mobility’s stations', words: 'rent hire vehicle sharedmobility.ch' },

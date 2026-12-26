@@ -37,7 +37,7 @@ There are two ways for data to reach the browser:
 | | MeteoSwiss's weather cameras | webcams | live, cached a day |
 | | MeteoSwiss's snow measurements | snow depth and fresh snow at the stations | live, cached 30 minutes |
 | | MeteoSwiss's ICON-CH1 and ICON-CH2 models | fog, snow depth, wind, clouds with rain, snow and storms | bundle, refreshed by the deploy |
-| [slf](../app/src/data_providers/slf/README.md) | the SLF's avalanche bulletin | today's danger level and avalanche problems per region | live |
+| [slf](../app/src/data_providers/slf/README.md) | the SLF's avalanche bulletin and accident list | today's danger level and avalanche problems per region; this season's avalanche accidents | live; the accidents in the bundle, afresh by every deploy |
 
 ## Photos and webcams
 
@@ -69,6 +69,7 @@ advice: the source's own terms decide.
 | Mobility car sharing stations | open data | © sharedmobility.ch (SFOE) |
 | MeteoSwiss forecast, weather cameras, snow measurements, ICON models | open data (the ICON models: CC BY) | MeteoSwiss; the snow depth also SLF |
 | SLF avalanche bulletin | CC BY 4.0 | SLF, wherever it's shown |
+| SLF avalanche accidents of the season | CC BY 4.0 (the SLF's data service) | WSL Institute for Snow and Avalanche Research SLF, with the date they were retrieved |
 | OpenStreetMap | [ODbL](https://opendatacommons.org/licenses/odbl/) | © OpenStreetMap contributors |
 | Wikidata | CC0 | none needed |
 | Stage descriptions and cross-country routes (Switzerland Tourism) | CC BY-SA 4.0, under the API's [terms](https://developer.myswitzerland.io/terms-and-conditions/) | SchweizMobil, with a link to the stage |

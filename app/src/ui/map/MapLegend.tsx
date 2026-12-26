@@ -17,9 +17,10 @@ import { SPORT_LINES } from '../../layers/sports'
 import { drawSky } from '../../layers/weatherSymbols'
 import { SKIES, type Sky } from '../../data_providers/meteoswiss/weather'
 import { SNOW_CLASSES } from '../../layers/snow'
-import { DANGER_COLORS } from '../../layers/avalanches'
+import { DANGER_COLORS, accidentImage } from '../../layers/avalanches'
 import { FAVOURITE_COLOR } from '../../layers/stages'
-import { BULLETIN_PAGE, LEVEL_NAMES, WHITE_RISK_PAGE } from '../../data_providers/slf/api'
+import { BULLETIN_PAGE, LEVEL_NAMES, REPORTED_AVALANCHES_PAGE, WHITE_RISK_PAGE } from '../../data_providers/slf/api'
+import { ACCIDENTS_PAGE, accidentsSource, fetchAccidents } from '../../data_providers/slf/accidents'
 import type { Level } from '../../data_providers/swissmobility/api'
 import { LEVELS } from '../shared/levels'
 
@@ -60,6 +61,35 @@ function MapIcon({ draw, dot, ratio = 2 }: { draw: () => ImageData; dot?: string
     <span className={`legend-icon${dot ? ' dot' : ''}`} style={dot ? { background: dot } : undefined} aria-hidden="true">
       <canvas ref={canvas} style={size ? { width: size.w, height: size.h } : { visibility: 'hidden' }} />
     </span>
+  )
+}
+
+const ACCIDENT_DRAW = { caught: () => accidentImage(false), dead: () => accidentImage(true) }
+
+/** This season's avalanche accidents, with Avalanches on: nothing when there's no list, or no accident yet */
+function Accidents() {
+  const [retrieved, setRetrieved] = useState<string | null>(null)
+  useEffect(() => {
+    let gone = false
+    void fetchAccidents().then((d) => {
+      if (!gone && d?.features.length) setRetrieved(d.retrieved)
+    })
+    return () => {
+      gone = true
+    }
+  }, [])
+  if (!retrieved) return null
+  return (
+    <dl className="legend-section">
+      <dt>Avalanche accidents this season</dt>
+      <dd><MapIcon draw={ACCIDENT_DRAW.caught} />People caught</dd>
+      <dd><MapIcon draw={ACCIDENT_DRAW.dead} />Someone died</dd>
+      <dd className="legend-message">Where they're reported to have started: places may be inaccurate, and some accidents may be missing</dd>
+      <dd className="legend-message">{accidentsSource(retrieved)}</dd>
+      <dd className="legend-links">
+        <a href={ACCIDENTS_PAGE} target="_blank" rel="noreferrer">SLF accident list ↗</a>
+      </dd>
+    </dl>
   )
 }
 
@@ -309,9 +339,11 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             <dd className="legend-links">
               <a href={BULLETIN_PAGE} target="_blank" rel="noreferrer">SLF bulletin ↗</a>
               <a href={WHITE_RISK_PAGE} target="_blank" rel="noreferrer">White Risk ↗</a>
+              <a href={REPORTED_AVALANCHES_PAGE} target="_blank" rel="noreferrer" title="Avalanches people have reported, not verified by the SLF">Reported avalanches ↗</a>
             </dd>
           </dl>
         )}
+        {on('avalanches') && <Accidents />}
         {map && (
           <dl className="legend-section">
             <dt>Scale</dt>
