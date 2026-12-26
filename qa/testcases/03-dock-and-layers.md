@@ -277,15 +277,19 @@ custom activity lists it under **Not in this activity**.
 **Needs:** the bundle's `stops.json` (`just export-static`, or `data/export/bav_stops.py` alone).
 1. In Hiking, open **Layers** → Getting there and turn on **Public transport**; zoom to Interlaken at zoom 10, then
    14 (Interlaken West, Interlaken Ost, the Heimwehfluh funicular, the boat piers on the Aare).
-2. Hover Interlaken Ost, then a bus stop.
+2. Hover Interlaken Ost at zoom 14, then the bus stop beside it (Interlaken Ost, Bahnhof), in 3D and with **3D** off.
 3. Open the legend.
 4. Go to Grindelwald at zoom 13 with Lifts on too.
+5. Hover Zytglogge in Bern at zoom 15.
 
 **Expected:** the stops are rounded squares of their own, not FOT's map tiles: at zoom 10 only the stations, lifts
 and piers, from 12 the bus and tram stops too. A red square with a train for a station, a yellow one with a dark
 bus for a bus stop, blue with a tram for a tram stop, dark with a cabin, a chair or a funicular car for a lift, a
-dark blue one with a boat for a pier; they grow as you zoom in. Hovering one shows its name and what serves it
-("Interlaken Ost", "Train · Bus"). The legend's Symbols list Train station, Funicular, Cable car, gondola,
+dark blue one with a boat for a pier; they grow as you zoom in. From zoom 12 every stop shows in 3D too:
+Interlaken Ost and West don't go missing under the base map's own labels (regression). Hovering one shows its name
+and what serves it: "Interlaken Ost", "Train"; "Interlaken Ost, Bahnhof", "Bus" (FOT's data has a station and the
+bus stop in front of it as two stops); "Bern, Zytglogge", "Tram · Bus". Where a hike runs over a stop, the hike's
+tooltip shows instead. The legend's Symbols list Train station, Funicular, Cable car, gondola,
 Chairlift, Boat, Tram stop and Bus stop. At Grindelwald the lifts' stations have the cabin or chair on the lift's
 line, the stations a train.
 

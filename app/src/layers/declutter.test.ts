@@ -11,9 +11,15 @@ function overlaps(tilted: boolean) {
 
 test('flat, every point symbol shows; in 3D the colliding ones give way', () => {
   expect(overlaps(false)).toMatchObject({ huts: true, stops: true })
-  expect(overlaps(true)).toMatchObject({ huts: false, stops: false })
+  expect(overlaps(true)).toMatchObject({ huts: false, 'place-toilets': false })
 })
 
 test('the webcams never give way: their zoom levels keep them apart', () => {
   expect(overlaps(true)).not.toHaveProperty('webcams')
+})
+
+test('in 3D the stops give way only from afar: close up the base map\'s own stop labels hid them', () => {
+  const fromZoom12 = ['step', ['zoom'], false, 12, true]
+  expect(overlaps(true)).toMatchObject({ stops: fromZoom12, 'stops-major': fromZoom12 })
+  expect(overlaps(false)).toMatchObject({ stops: true, 'stops-major': true })
 })
