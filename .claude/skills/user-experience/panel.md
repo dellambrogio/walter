@@ -53,7 +53,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   With none near, the closest are offered, marked as far (`route/StopRows.tsx`).
 - **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail
   end, the connections' line.
-- **What depends on the day says which**: the hiking day's weather highlighted, a click on a forecast day makes it the
+- **What depends on the day says which**: the hiking day's weather highlighted, a click on a forecast day unfolds its hours and makes it the
   hiking day.
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.

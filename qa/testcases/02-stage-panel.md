@@ -38,6 +38,19 @@ one show none.
 
 **Expected:** a forecast for 7 days side by side; the hiking day is highlighted.
 
+### SP-33 The weather hour by hour
+**Needs:** today's local forecast in the bundle (`just forecast`); a phone too, or device mode at 360 px.
+1. Open `#activity=hiking&stage=1.05`; in its Weather, click **Hour by hour**.
+2. Click another day, then **Hour by hour** again, and once more.
+3. Go to the next stage. Open a saved hike and a cross-country trail.
+4. Rename `data/processed/static/forecast` for a moment, clear the site's data and reload the stage; then name it back.
+
+**Expected:** 1: today's hours from the present one to 19:00: a symbol, the temperature at the stage's lowest and highest
+point (colder up there), rain, its chance, sunshine and gusts, the freezing level over them. 2: the day clicked is the
+hiking day and its hours show, 06:00 to 19:00; the button folds them, then unfolds them. 3: still unfolded, with that hike's own
+heights (one temperature where it's about flat). 4: the 7 days are there, without Hour by hour. On a phone the table fits,
+nothing cut off.
+
 ### SP-06 No start station
 **Needs:** no start station.
 1. Open a stage.

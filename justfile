@@ -13,13 +13,14 @@ default:
 dev: weather-check
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
-# Say when the fog, snow, wind or clouds forecast is missing or from before today (downloads nothing)
+# Say when the fog, snow, wind, clouds or local forecast is missing or from before today (downloads nothing)
 [private]
 weather-check:
     #!/usr/bin/env bash
     today=$(date +%F)
-    for d in fog snow wind clouds; do
+    for d in fog snow wind clouds forecast; do
         f="data/processed/static/$d/index.json"
+        [ "$d" = forecast ] && f="data/processed/static/$d/daily.json"
         if [ ! -f "$f" ] || [ "$(date -r "$f" +%F)" != "$today" ]; then
             echo "The $d forecast is missing or from before today: \`just weather\` gets today's." >&2
             exit 0
@@ -90,14 +91,18 @@ wind: venv
 clouds: venv
     .venv/bin/python data/weather/clouds.py data/processed/static/clouds
 
-# The fog, snow depth, wind and clouds at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
+# MeteoSwiss's local forecast, per day and hour by hour, into the bundle (data/processed/static/forecast/; ~260 MB download)
+forecast: venv
+    .venv/bin/python data/weather/forecast.py data/processed/static/forecast
+
+# The fog, snow depth, wind, clouds and local forecast at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
 weather: venv
     #!/usr/bin/env bash
     set -uo pipefail
     export WALTER_ICON_FILES="$(mktemp -d)"
     trap 'rm -rf "$WALTER_ICON_FILES"' EXIT
     failed=0
-    for script in fog snow wind clouds; do
+    for script in fog snow wind clouds forecast; do
         .venv/bin/python "data/weather/$script.py" "data/processed/static/$script" || { echo "$script.py failed" >&2; failed=1; }
     done
     exit $failed

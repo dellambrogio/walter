@@ -1,5 +1,6 @@
-// The MeteoSwiss local forecast, read by the browser straight from MeteoSwiss's open data (no server of our
-// own): the newest run's daily files, condensed to the values we use, cached in this browser for 3 hours.
+// The MeteoSwiss local forecast per day. First the bundle's (forecast/daily.json, made by the deploy with
+// data/weather/forecast.py: ~0.4 MB gzipped), while its run is recent. Else read by the browser straight from
+// MeteoSwiss's open data: the newest run's daily files, condensed to the same form, cached here for 3 hours.
 //
 // MeteoSwiss publishes a run every 3 hours on data.geo.admin.ch: one CSV per parameter, each covering all
 // ~5,800 forecast points (stations, postcode centres, mountain points), 9 days. We read 4 daily parameters
@@ -7,6 +8,7 @@
 
 import { getOne, put, CACHE } from '../../storage/store'
 import { track } from '../../ui/shared/loading'
+import { getOptionalJson } from '../bundle'
 import type { ForecastDay, ForecastFile, ForecastPoint } from './types'
 
 const COLLECTION = 'ch.meteoschweiz.ogd-local-forecasting'
@@ -17,13 +19,25 @@ export const PARAMS = ['jp2000d0', 'rka150p0', 'tre200pn', 'tre200px'] as const
 const CACHE_KEY = 'meteoswiss'
 const FRESH_MS = 3 * 3600_000 // MeteoSwiss runs every 3 hours
 
+/** The bundle's forecast is used until its run is this old: the deploy makes a new one about every 3 hours; much older, it
+ *  didn't work and the site has the data Release's copy */
+const BUNDLE_MS = 12 * 3600_000
+export const recent = (run: string, now = Date.now()) => now - Date.parse(run) < BUNDLE_MS
+
+/** The forecast without the days before `today`: it may have been made or kept yesterday */
+export function fromToday(file: ForecastFile, today: string): ForecastFile {
+  const past = file.dates.filter((d) => d < today).length
+  return past ? { ...file, dates: file.dates.slice(past), points: file.points.map((p) => ({ ...p, days: p.days.slice(past) })) } : file
+}
+
 type Cached = { fetched_at: number; file: ForecastFile }
 
 let pending: Promise<ForecastFile> | null = null
 
-/** The forecast: from this browser's cache while it's fresh, else from MeteoSwiss (the old one if that fails) */
+/** The forecast: the bundle's while it's recent, else this browser's cache while it's fresh, else from MeteoSwiss (the
+ *  old one if that fails) */
 export function forecast(): Promise<ForecastFile> {
-  pending ??= load().catch((e) => {
+  pending ??= load().then((file) => fromToday(file, swissDate(new Date()))).catch((e) => {
     pending = null // try again next time
     throw e
   })
@@ -31,6 +45,8 @@ export function forecast(): Promise<ForecastFile> {
 }
 
 async function load(): Promise<ForecastFile> {
+  const bundle = await getOptionalJson<ForecastFile>('forecast/daily.json')
+  if (bundle && recent(bundle.run)) return bundle
   const cached = await getOne<Cached>(CACHE, CACHE_KEY).catch(() => undefined)
   if (cached && Date.now() - cached.fetched_at < FRESH_MS) return cached.file
   try {

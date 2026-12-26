@@ -17,6 +17,8 @@ export type DayWeather = {
 
 /** The forecast for one stage or hike, from its nearest forecast point */
 export type StageWeather = {
+  /** Its forecast point: "kind/id" (MeteoSwiss's point type and id), what its hours are found by */
+  point_key: string
   /** Forecast point name and height */
   point: string
   point_m: number
@@ -249,3 +251,36 @@ export type CloudsGrid = {
 }
 /** What a place has: rain and snow in mm/h, the cloud cover in %, a thunderstorm */
 export type CloudsAt = { rain: number; snow: number; cloud: number; storm: boolean }
+
+/** The bundle's hours of some points (data/weather/forecast.py): per point a list per field, a value per hour of each date */
+export type HoursFile = {
+  run: string
+  dates: string[]
+  /** The hours of a day, by their start, Swiss time: 6 is 06:00-07:00 */
+  hours: number[]
+  fields: string[]
+  /** By "kind/id" */
+  points: Record<string, (number | null)[][]>
+}
+
+/** One hour's forecast; any value null where MeteoSwiss has none */
+export type HourWeather = {
+  /** Its start, Swiss time */
+  hour: number
+  /** The pictogram number of the 3 hours around it */
+  symbol: number | null
+  /** °C at the hike's lowest and highest point */
+  low: number | null
+  top: number | null
+  /** Rain and snow, mm: expected, and the most in 9 cases out of 10 */
+  rain: number | null
+  rain_max: number | null
+  /** % chance of rain or snow in the 3 hours around it */
+  chance: number | null
+  /** Minutes of sunshine */
+  sun: number | null
+  /** km/h, at the forecast point */
+  gust: number | null
+  /** The freezing level, m */
+  zero: number | null
+}

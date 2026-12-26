@@ -10,6 +10,7 @@ export function bundleName(path: string): string {
   if (path.startsWith('places/')) return 'Places'
   if (path.startsWith('sports/')) return path.includes('sledging') ? 'Sledge runs' : 'Ski trails'
   if (path.startsWith('winter_trails/')) return 'Trail'
+  if (path.startsWith('forecast/hours/')) return 'Hourly weather'
   const names: Record<string, string> = {
     'stages.json': 'Stages',
     'routes.json': 'Routes',
@@ -24,6 +25,7 @@ export function bundleName(path: string): string {
     'snow/index.json': 'Snow depth forecast',
     'wind/index.json': 'Wind forecast',
     'clouds/index.json': 'Clouds forecast',
+    'forecast/daily.json': 'Weather forecast',
     'xc_centres.json': 'Cross-country centres',
     'xc_routes.json': 'Cross-country routes',
     'webcams.geojson': 'Webcams',

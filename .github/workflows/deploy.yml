@@ -6,7 +6,8 @@
 #   the model's snow depth in it are replaced by ones made here from MeteoSwiss's newest ICON-CH1 run (and ICON-CH2's
 #   for the days after, to the 5th)
 #   (data/weather/fog.py, snow.py), or kept as they are if that fails; so is the wind (wind.py; not in the
-#   Release: without it the site has no wind until a run works), and the clouds, rain and snow (clouds.py; the same)
+#   Release: without it the site has no wind until a run works), and the clouds, rain and snow (clouds.py; the same);
+#   and the local forecast (forecast.py), whose hourly runs alone don't start a deploy: it goes with the models'
 # - personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up
 #   in the site anyway
 # - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
@@ -125,14 +126,15 @@ jobs:
           path: data/raw/icon
           key: icon-ch1-ch2-eps-grids-v1
 
-      - name: The fog, the snow depth, the wind and the rain and snow from MeteoSwiss's newest run
+      - name: The fog, the snow depth, the wind, the rain and snow and the local forecast from MeteoSwiss's newest run
         timeout-minutes: 30
         env:
           # the run's files, shared by the scripts (fog.py and clouds.py both need CLCL and CLCM): each downloaded once
           WALTER_ICON_FILES: ${{ runner.temp }}/icon-files
         run: |
-          # each script replaces its folder only when all of it worked: on failure the Release's copy stays
-          for script in fog snow wind clouds; do
+          # each script replaces its folder only when all of it worked: on failure the Release's copy stays (an old
+          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself)
+          for script in fog snow wind clouds forecast; do
             if ! python "data/weather/$script.py" "app/dist/data/$script"; then
               echo "::warning::$script.py failed: the site keeps the $script from the Release"
             fi

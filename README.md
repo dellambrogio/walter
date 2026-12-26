@@ -53,7 +53,7 @@ Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just]
 
 ```bash
 just export-static     # build database -> data/processed/static
-just weather           # MeteoSwiss's newest runs -> fog, snow depth, wind and clouds in the bundle
+just weather           # MeteoSwiss's newest runs -> fog, snow depth, wind, clouds and local forecast in the bundle
 just dev               # the app on http://localhost:5173/ with hot reload
 just test              # vitest + pytest
 just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)
@@ -98,8 +98,6 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `experimental/travel/travel_times.py` (`just travel-times`) | stages, start station from `experimental/travel/config.local.json`, OTP (`just otp`) | PostGIS `sm_stage_travel` |
 | `experimental/export/export_personal.py` (`just export-personal`) | `my_hike`, `sm_stage_travel` | `experimental/processed/`: `hikes.geojson`, `travel.json`, not used by the app |
 | `experimental/prototype/build_hikes_map.py` | walks, tours, routes above | `experimental/processed/hikes_map.html`, a standalone Leaflet map |
-
-`experimental/weather/digest.py` (a MeteoSwiss forecast digest) isn't used now: the browser reads MeteoSwiss itself.
 
 To get the Timeline export: on Android, *Settings → Location → Location services → Timeline → Export
 Timeline data*; on iOS, *Google Maps → Settings → Personal content → Export Timeline data*.

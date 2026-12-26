@@ -39,7 +39,7 @@
   anything local (only the deploy makes fresh ones for the site), and a forecast covers only ~33 hours. Before
   running or checking the app locally (`just dev`, a browser check, the fog, snow, wind or rain test cases), run `just
   fog`, `just snow`, `just wind` and `just clouds` if their files are older than today's runs (`just weather` runs
-  all four and downloads the files they share once), so the local app has a forecast for
+  all four and `just forecast`, the local forecast per day and hour (`forecast/`), and downloads the files they share once), so the local app has a forecast for
   tomorrow.
 
 ## QA results

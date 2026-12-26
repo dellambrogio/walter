@@ -33,7 +33,7 @@ There are two ways for data to reach the browser:
 
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
-| [meteoswiss](../app/src/data_providers/meteoswiss/README.md) | MeteoSwiss's local forecast | the forecast for a hike, up to 9 days | live, cached 3 hours |
+| [meteoswiss](../app/src/data_providers/meteoswiss/README.md) | MeteoSwiss's local forecast | the forecast for a hike, up to 9 days, and hour by hour | bundle, refreshed by the deploy; the days live when that is old |
 | | MeteoSwiss's weather cameras | webcams | live, cached a day |
 | | MeteoSwiss's snow measurements | snow depth and fresh snow at the stations | live, cached 30 minutes |
 | | MeteoSwiss's ICON-CH1 and ICON-CH2 models | fog, snow depth, wind, clouds with rain, snow and storms | bundle, refreshed by the deploy |

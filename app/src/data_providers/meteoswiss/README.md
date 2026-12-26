@@ -6,14 +6,16 @@ stations. The sea of fog.
 
 The rain, snowfall, clouds and storms animated on the map (ICON-CH1/CH2, see below).
 
-**Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch, read by the
-browser itself: no server or GitHub Action of ours. About 5,800 forecast points (stations, postcode
-centres, mountain points). MeteoSwiss publishes a new run every 3 hours, one CSV file per parameter.
+**Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch. About 5,800 forecast
+points (stations, postcode centres, mountain points), 9 days, a new run every hour, one CSV file per parameter.
 
-`source.ts` finds the newest run (the STAC index), downloads the point list and 4 daily files, about 6 MB
-(the server doesn't compress them), and condenses them into a small `ForecastFile`. That is cached in the
-browser (IndexedDB, `../../storage/`) for 3 hours; if MeteoSwiss can't be reached, the older cached
-forecast is used.
+`data/weather/forecast.py` (`just forecast`; every deploy, so about every 3 hours) condenses the newest run into the static
+bundle, `forecast/`: `daily.json` (the days of every point, ~0.4 MB gzipped) and `hours/N.json` (the hours, below).
+`source.ts` reads `daily.json` while its run is under 12 hours old. When it's missing or older (the script failed: the site
+then has the data Release's copy), the browser makes the same `ForecastFile` itself: it finds the newest run (the STAC index)
+and downloads the point list and 4 daily files, about 6 MB (the server doesn't compress them). That is cached in the
+browser (IndexedDB, `../../storage/`) for 3 hours; if MeteoSwiss can't be reached, the older cached forecast is used. Days
+before today are dropped.
 
 | Parameter | Meaning |
 |---|---|
@@ -25,8 +27,26 @@ Each stage takes its nearest forecast point (chosen at export time, kept in `sta
 shifted to the stage's heights (0.65 °C per 100 m): the minimum to the highest point, the maximum to the
 lowest one.
 
-**Not available** in the browser: sunshine hours and the freezing level only exist as hourly files (30+ MB
-each). `experimental/weather/digest.py` can condense those for a scheduled GitHub Action, if we want them back later.
+### Hour by hour (`hours.ts`)
+
+MeteoSwiss's hourly files are ~32 MB each and sorted by time, too big for a browser: only the bundle has the hours, and
+without a recent one the panels show the days alone. `hours/N.json` has the points whose id % 127 is N (~40 kB gzipped),
+so a panel reads one file. Per point a list per field, a value for each hour from 06:00 to 20:00 (Swiss time, by its start) of
+each date:
+
+| Field | Parameter | Meaning |
+|---|---|---|
+| `symbol` | `jww003i0` | pictogram number, the 3 hours around the hour |
+| `temp` | `tre200h0` | mean temperature, °C at the point's height |
+| `rain`, `rain_max` | `rre150h0`, `rreq90h0` | rain and snow, mm: expected, and the 90 % quantile |
+| `chance` | `rp0003i0` | chance of rain or snow, %, the 3 hours around the hour |
+| `sun` | `sre000h0` | minutes of sunshine |
+| `gust` | `fu3010h1` | the peak gust, km/h |
+| `zero` | `zprfr0hs` | the freezing level, m, at the hour's start |
+
+MeteoSwiss's times are the *end* of what a value covers, in UTC: `forecast.py` turns them into the hour's start.
+`fetchHours` reads a point's file, `dayHours` a day of it at a hike's heights (without the hours over), `freezing` the
+day's freezing level in words.
 
 ## Weather cameras (`webcams.ts`)
 
@@ -150,7 +170,8 @@ What comes out:
 - `FogIndex` / `FogHour` / `FogGridBox`: the fog files' index; `FogGrid`: one hour's grid; `FogAt`: what a point has
 
 In between:
-- `ForecastFile` / `ForecastPoint` / `ForecastDay`: the condensed forecast `source.ts` makes and caches
+- `ForecastFile` / `ForecastPoint` / `ForecastDay`: the condensed forecast (`daily.json`, or what `source.ts` makes and caches)
+- `HoursFile`: a file of hours; `HourWeather`: one hour at a hike
 - `StagePoint`: a stage's forecast point and heights, from `stages.json`
 
 ## Files
@@ -161,7 +182,8 @@ In between:
 - `fog.ts`: reading the fog files from the bundle
 - `clouds.ts`: the rain, snow, clouds and storms (from the bundle): an hour's grid, a point's weather, its row in the map's legend
 - `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
-- `source.ts`: downloading MeteoSwiss's files, condensing, caching
+- `source.ts`: the days: from the bundle, else downloading MeteoSwiss's files, condensing, caching
+- `hours.ts`: the hours (from the bundle)
 - `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, its row in the map's legend
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms

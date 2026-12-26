@@ -55,4 +55,16 @@
 .weather-days .weather-temp { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
 .weather-days .weather-temp small { margin-left: 3px; font-weight: 400; color: var(--muted); }
 .weather-days .weather-rain { color: var(--blue); white-space: nowrap; }
+.weather-unfold { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin-top: 4px; padding: 0; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: inherit; text-align: left; background: none; border: none; cursor: pointer; }
+.weather-unfold:hover { color: var(--fg-2); }
+.weather-unfold[aria-expanded='true'] .fold-chevron { transform: rotate(90deg); }
+.weather-hours { width: 100%; border-collapse: collapse; margin: 4px 0 6px; font-size: var(--fs-sm); text-align: right; font-variant-numeric: tabular-nums; }
+.weather-hours th { font-weight: 500; color: var(--muted); }
+.weather-hours thead th { padding: 0 0 3px 6px; font-size: var(--fs-xs); vertical-align: bottom; white-space: nowrap; }
+.weather-hours thead small { display: block; font-size: inherit; font-weight: 400; }
+.weather-hours tbody th { text-align: left; }
+.weather-hours td { padding: 2px 0 2px 6px; white-space: nowrap; }
+.weather-hours tbody tr + tr > * { border-top: 1px solid var(--border); }
+.weather-hours .weather-icon { font-size: 16px; line-height: 1.2; text-align: center; }
+.weather-hours .weather-rain { color: var(--blue); }
 .weather-conditions { margin-top: 6px; }

@@ -43,10 +43,11 @@ export function sky(d: DayWeather): Sky | null {
   return d.symbol === null ? null : symbolSky(d.symbol)
 }
 const EMOJI: Record<Sky, string> = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧', snow: '🌨' }
-export function icon(d: DayWeather): string {
-  const s = sky(d)
+export function symbolIcon(symbol: number | null): string {
+  const s = symbol === null ? null : symbolSky(symbol)
   return s ? EMOJI[s] : '·'
 }
+export const icon = (d: DayWeather) => symbolIcon(d.symbol)
 
 export const temp = (t: number) => `${Math.round(t)}`.replace('-', '−')
 
@@ -71,7 +72,7 @@ export const shortDay = (iso: string) =>
 
 const LAPSE_C_PER_M = 0.0065 // standard atmosphere: 0.65 °C colder per 100 m up
 const round1 = (v: number) => Math.round(v * 10) / 10
-const atHeight = (t: number | null, pointM: number, heightM: number) => (t === null ? null : round1(t - LAPSE_C_PER_M * (heightM - pointM)))
+export const atHeight = (t: number | null, pointM: number, heightM: number) => (t === null ? null : round1(t - LAPSE_C_PER_M * (heightM - pointM)))
 
 function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lowM: number): DayWeather | null {
   if (!values) return null
@@ -81,6 +82,7 @@ function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lo
 
 function forPoint(p: ForecastPoint, topM: number, lowM: number): StageWeather {
   return {
+    point_key: key(p.kind, p.id),
     point: p.name,
     point_m: p.height_m,
     top_m: Math.round(topM),

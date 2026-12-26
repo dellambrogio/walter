@@ -91,7 +91,8 @@ The **Deploy** workflow builds and publishes the whole site each time:
 2. The Release named in `data/release.txt` unpacked into `app/dist/data/` (fails if the file is missing).
 3. The **forecast made afresh**: `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` on MeteoSwiss's newest
    ICON-CH1 run (ICON-CH2 for days 3-5), the models' grids cached between runs. A script that fails leaves the
-   Release's copy (fog, snow) or none (wind, clouds) and only warns.
+   Release's copy (fog, snow) or none (wind, clouds) and only warns. The local forecast (`forecast.py`) is made too; when it
+   fails the app reads MeteoSwiss's daily files itself, without the hours.
 4. **No personal data**: the build fails if `app/dist/data/personal` exists.
 5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time, none cancelled).
 
