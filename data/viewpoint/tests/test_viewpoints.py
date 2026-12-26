@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / "ui")]
+import direction  # noqa: E402
 import names  # noqa: E402
 import score as scoring  # noqa: E402
 import view as views  # noqa: E402
@@ -111,6 +112,7 @@ def test_the_better_of_two_neighbours_shows_first(made: list[viewpoints.Viewpoin
     assert by_id["node/2"]["feature"]["properties"] == {
         "name": "Turm",
         "wikipedia": "https://de.wikipedia.org/wiki/Turm",
+        "facing": by_id["node/2"]["row"]["facing_deg"],
         "level": 6,
         "rank": 0,
     }
@@ -195,3 +197,36 @@ def test_given_names_leave_openstreetmaps_and_the_score_alone(made: list[viewpoi
     assert (properties["name"], properties["name_from"]) == ("Bühl", "swisstopo")
     assert "name_from" not in by_id["node/2"]["feature"]["properties"]
     assert {i: v["row"]["score"] for i, v in by_id.items()} == before
+
+
+def test_the_best_view_is_to_the_high_peaks_unless_the_map_says_another_way() -> None:
+    t = terrain()
+    t.heights[SIDE // 2, SIDE // 2] = 1500
+    giant = [X + 12_000, Y, 4500]  # east
+    crowd = [[X + 200 * i, Y + 15_000, 1000] for i in range(-20, 21)]  # small ones, north
+    peaks = np.array([giant, *crowd])
+    assert abs(t.view(X, Y, peaks).facing_deg - 90) <= 30
+    west = t.view(X, Y, peaks, allowed=direction.allowed("W")).facing_deg
+    assert 255 <= west <= 285
+
+
+@pytest.mark.parametrize(
+    ("tag", "inside", "outside"),
+    [
+        ("180", [170, 190], [0, 150, 210]),
+        ("sw", [225], [45, 180]),
+        ("270-90", [310, 0, 50], [180, 280, 80]),  # over north, 30 degrees in from its ends
+        ("W-NE", [310, 0], [90, 180]),
+        ("0;180", [0, 180], [90, 270]),
+        ("40-60", [50], [40, 60]),
+    ],
+)
+def test_the_directions_openstreetmap_gives(tag: str, inside: list[int], outside: list[int]) -> None:
+    rays = direction.allowed(tag)
+    assert rays is not None
+    assert all(rays[d * 2] for d in inside) and not any(rays[d * 2] for d in outside)
+
+
+@pytest.mark.parametrize("tag", [None, "", "0-360", "nach Osten", "-100", "400"])
+def test_any_way_when_the_direction_says_nothing(tag: str | None) -> None:
+    assert direction.allowed(tag) is None

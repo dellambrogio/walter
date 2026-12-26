@@ -77,7 +77,7 @@ export function ViewpointCarousel({ pick, viewpoints, main, sunAltitude, look: p
     <Carousel what="viewpoint" label="Full-screen panorama" className="viewpoint-carousel" name={place.name ?? 'Viewpoint'} at={at} around={around} dots={dots} closest={closest} onShiftArrow={move} onGo={onGo} onClose={onClose}
       credit={look === 'panorama' ? <span>{place.height_m != null && `${place.height_m.toLocaleString('de-CH')} m · `}© swisstopo, OpenStreetMap</span> : photo && <PhotoCredit photo={photo} of={`${i + 1}/${list.length}`} />}>
       {look === 'panorama' ? (
-        <PanoramaView main={main} at={at} startBearing={main.getBearing()} sunAltitude={sunAltitude} onFace={nothing} spots={spots} onSpot={toSpot} />
+        <PanoramaView main={main} at={at} startBearing={main.getBearing()} facing={place.facing} sunAltitude={sunAltitude} onFace={nothing} spots={spots} onSpot={toSpot} />
       ) : photo ? (
         <Picture key={photo.page} photo={photo} onStep={list.length > 1 ? step : undefined} />
       ) : (

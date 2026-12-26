@@ -65,6 +65,7 @@ tr.pick:hover, tr.pick:focus, tr.on { background: var(--hover); }
 .rose { display: block; width: 260px; margin: 0 auto; }
 .rose .ring { fill: none; stroke: var(--line); }
 .rose .seen { fill: color-mix(in srgb, var(--main) 35%, transparent); stroke: var(--main); stroke-width: 1.5; }
+.rose .facing { fill: #e85d0440; stroke: #e85d04; }
 .rose text { fill: var(--muted); font-size: 10px; }
 [hidden] { display: none !important; }
 .error { border-color: #dc3c3d; }
@@ -197,10 +198,11 @@ function build() {
   show();
 }
 
-function rose(km) {
+function rose(km, facing) {
   // the square root of the distance, so the near ridges show too
   const R = 100, at = (i, d) => { const a = (i / km.length) * 2 * Math.PI, r = Math.sqrt(Math.min(d, 60) / 60) * R; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; };
   return h("svg:svg", { class: "rose", viewBox: "-120 -120 240 240", role: "img", "aria-label": "How far the ground is seen, in each direction" },
+    h("svg:path", { class: "facing", d: `M0,0L${at(((facing - 30) / 360) * km.length, 60)}A${R},${R} 0 0 1 ${at(((facing + 30) / 360) * km.length, 60)}Z` }),
     h("svg:polygon", { class: "seen", points: km.map((d, i) => at(i, d)).join(" ") }),
     [5, 20, 60].map((d) => { const r = Math.sqrt(d / 60) * R; return [h("svg:circle", { class: "ring", r }), h("svg:text", { x: 3, y: -r + 11 }, `${d} km`)]; }),
     [["N", 0, -106], ["E", 110, 4], ["S", 0, 114], ["W", -110, 4]].map(([t, x, y]) => h("svg:text", { x, y, "text-anchor": "middle" }, t)));
@@ -225,8 +227,8 @@ async function details(id) {
     h("h3", {}, `Score ${d.score.toFixed(1)}${d.rank == null ? "" : `, number ${d.rank + 1}`}`),
     bars([["View", d.view, w.view], ["Known", d.known, w.known], ["Touristic", d.touristic, w.touristic]].map(([label, p, max]) => ({ label, n: p, text: `${(p * max).toFixed(1)} of ${max}` })), 1),
     h("p", { class: "muted" }, d.level == null ? "Closed to the public: not in the app." : `On the app's map from zoom ${d.level}.`),
-    h("h3", {}, "How far one sees"), rose(d.rose),
-    facts([["Name", d.given && `Given by us: ${d.given_kind} in swissNAMES3D, ${d.given_m} m away`], ["On average", `${d.far_km} km`], ["Farthest", `${d.farthest_km} km, ${wayName(d.farthest_deg)}`], ["Open", `${pct(d.open)}% of the circle sees 10 km or more`], ["Peaks in sight", num(d.peaks)],
+    h("h3", {}, "How far one sees"), rose(d.rose, d.facing_deg),
+    facts([["Name", d.given && `Given by us: ${d.given_kind} in swissNAMES3D, ${d.given_m} m away`], ["On average", `${d.far_km} km`], ["Farthest", `${d.farthest_km} km, ${wayName(d.farthest_deg)}`], ["Best view", `${wayName(d.facing_deg)}, ${d.facing_deg}°: where the app's panorama opens (orange)`], ["Open", `${pct(d.open)}% of the circle sees 10 km or more`], ["Peaks in sight", num(d.peaks)],
       ["Height", `${num(d.ground_m)} m, ${num(Math.abs(d.above_m))} m ${d.above_m < 0 ? "below" : "above"} the ground 3 km around`], ["Tower", d.tower_m && `${d.tower_m} m`], ["What's around", d.tourism]]),
     h("h3", {}, "OpenStreetMap"), facts(Object.entries(d.tags))));
   side.hidden = false;

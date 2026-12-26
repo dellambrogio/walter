@@ -29,6 +29,9 @@ FAR_VIEW_M = 10_000.0  # a direction is open when ground this far is seen
 AROUND_M = 3_000.0  # how high it stands: over the ground in this circle
 PEAK_SLACK_M = 15.0  # a summit is a little higher or lower than its cell
 MAPPED_OFF_M = 100.0  # a mapped height further than this from the ground's is a mistake
+ACROSS = 60  # degrees the app's panorama shows when it opens (app/src/ui/panorama/view.ts)
+STAND_OUT = 0.6  # of a direction's worth: the peaks standing out there; the rest, how far one sees
+NEAR_PEAK_M = 3_000.0  # a hump this near counts half: the far mountains over it
 EARTH_M = 6_371_000.0
 REFRACTION = 0.13
 
@@ -43,6 +46,7 @@ class View(NamedTuple):
     farthest_deg: int  # which way that is, 0 north, 90 east
     open: float  # the part of the circle with a far view (FAR_VIEW_M), 0 to 1
     peaks: int  # the named peaks in sight
+    facing_deg: int  # the middle of the best view, ACROSS wide (facing())
     rose: list[float]  # km seen in each of the SECTORS, from north, clockwise
 
 
@@ -85,9 +89,16 @@ class Terrain:
         return found
 
     def view(
-        self, x: float, y: float, peaks: Array, mapped_m: float | None = None, tower_m: float = 0
+        self,
+        x: float,
+        y: float,
+        peaks: Array,
+        mapped_m: float | None = None,
+        tower_m: float = 0,
+        allowed: Array | None = None,
     ) -> View:
-        """The view from a place in Swiss coordinates; `peaks`: rows of x, y, height."""
+        """The view from a place in Swiss coordinates; `peaks`: rows of x, y, height;
+        `allowed`: the rays the best view may face, all without it."""
         ground = float(self.at(np.array([x]), np.array([y]))[0])
         if not math.isfinite(ground):
             raise ValueError(f"outside the terrain model: {x:.0f}, {y:.0f}")
@@ -101,6 +112,7 @@ class Terrain:
         far = np.where(seen, self.d, 0).max(axis=1)
         around = self.at(x + self.around_x, y + self.around_y)
         way = int(far.argmax())
+        rays, worth = self.peaks_seen(x, y, eye, peaks, before)
         return View(
             ground_m=round(height),
             above_m=round(height - float(around[np.isfinite(around)].mean())),
@@ -108,13 +120,13 @@ class Terrain:
             farthest_km=round(float(far.max()) / 1000, 1),
             farthest_deg=round(way * 360 / RAYS),
             open=round(float((far >= FAR_VIEW_M).mean()), 2),
-            peaks=self.peaks_seen(x, y, eye, peaks, before),
+            peaks=len(rays),
+            facing_deg=facing(far, rays, worth, allowed),
             rose=[round(float(km), 1) for km in far.reshape(SECTORS, -1).max(axis=1) / 1000],
         )
 
-    def peaks_seen(self, x: float, y: float, eye: float, peaks: Array, before: Array) -> int:
-        if not len(peaks):
-            return 0
+    def peaks_seen(self, x: float, y: float, eye: float, peaks: Array, before: Array) -> tuple[Array, Array]:
+        """The peaks in sight: the ray each is on, and how much it stands out in the view."""
         east, north = peaks[:, 0] - x, peaks[:, 1] - y
         d = np.hypot(east, north)
         near = (d > FIRST_M) & (d < FAR_M)
@@ -122,7 +134,27 @@ class Terrain:
         ray = np.round(np.degrees(np.arctan2(east, north)) * RAYS / 360).astype(int) % RAYS
         # up to two cells before it: those next to it are the mountain itself
         step = np.maximum(np.searchsorted(self.d, d - 2 * CELL_M) - 1, 0)
-        return int((((top + PEAK_SLACK_M - drop(d) - eye) / d) >= before[ray, step]).sum())
+        slope = (top - drop(d) - eye) / d
+        seen = slope + PEAK_SLACK_M / d >= before[ray, step]
+        # its angle over the horizon, from a little below it (from a summit all are); high ones count more
+        tall = np.clip(np.degrees(slope[seen]) + 2, 0.2, 12)
+        return ray[seen], tall * top[seen] / 1000 * d[seen] / (d[seen] + NEAR_PEAK_M)
+
+
+def facing(far: Array, rays: Array, worth: Array, allowed: Array | None = None) -> int:
+    """The way to look: the middle of the ACROSS degrees with the most to see, high peaks and the far ground,
+    what's in the middle counting more than at the sides."""
+    half = RAYS * ACROSS // 720
+    window = np.cos(np.linspace(-1, 1, 2 * half + 1) * math.pi / 2 * 0.8)
+    at = (np.arange(RAYS)[:, None] + np.arange(-half, half + 1)) % RAYS
+    best = np.zeros(SECTORS)  # each sector's best peak only: a crowd of small far ones isn't a view
+    np.maximum.at(best, rays * SECTORS // RAYS, worth)
+    best = np.repeat(best, RAYS // SECTORS)
+    peaks, ground = best[at] @ window, np.sqrt(far / FAR_M)[at] @ window
+    total = STAND_OUT * peaks / (peaks.max() or 1) + (1 - STAND_OUT) * ground / (ground.max() or 1)
+    if allowed is not None and allowed.any():
+        total = np.where(allowed, total, -1)
+    return round(int(total.argmax()) * 360 / RAYS) % 360
 
 
 def swiss() -> Transformer:

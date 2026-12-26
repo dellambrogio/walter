@@ -21,6 +21,7 @@ degree out to 60 km, with the Earth's curvature. For each viewpoint:
 | `open` | the part of the circle where 10 km or more are seen |
 | `peaks` | the named peaks in sight, up to 60 km |
 | `above_m` | how high it stands over the ground 3 km around |
+| `facing_deg` | the middle of the best view, 60° wide: the peaks that stand out (60%) and how far one sees (40%); where the app's panorama opens (`facing` in the bundle). Within OpenStreetMap's `direction` when it has one (`direction.py`) |
 | `rose` | km seen every 5°, from north |
 
 **What it doesn't know:** woods and houses (a clearing's view may be better than the real one), and anything smaller than 80 m (at

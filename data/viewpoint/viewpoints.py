@@ -18,6 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "webcam"), str(HERE.parent / "export")]
+import direction  # noqa: E402
 import levels  # noqa: E402  (webcam)
 import names  # noqa: E402
 import osm_places  # noqa: E402  (export)
@@ -48,6 +49,7 @@ CREATE TABLE viewpoints (
     -- the view (view.py)
     ground_m INTEGER, above_m INTEGER, far_km REAL, farthest_km REAL, farthest_deg INTEGER,
     open REAL, peaks INTEGER,
+    facing_deg INTEGER,    -- the middle of the best view, where the app's panorama opens
     rose TEXT,             -- JSON: km seen every 5 degrees, from north
     tourism REAL,          -- what's around (data/webcam/tourism.py)
     -- the score (score.py): 0 to 100, its parts 0 to 1
@@ -105,7 +107,8 @@ def found(
         mapped = metres(tags.get("ele"))
         tower = min(max(metres(tags.get("height")) or 0.0, 0.0), TOWER_MAX_M) if what == "tower" else 0.0
         x, y = lonlat_to_swiss.transform(lon, lat)
-        v = terrain.view(x, y, peaks, mapped, tower)
+        v = terrain.view(x, y, peaks, mapped, tower, direction.allowed(tags.get("direction")))
+        feature["properties"]["facing"] = v.facing_deg
         around = places.at(lon, lat)
         s = scoring.score(
             scoring.view_part(v),

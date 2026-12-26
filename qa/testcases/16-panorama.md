@@ -54,7 +54,7 @@ Needs: Places → Viewpoints on.
 3. On a phone, click a viewpoint without photos, then raise its card.
 
 **Expected:** the mini dock has **Panorama** and **Photos**, the one shown pressed, and the panel shows it: the panorama first, with photos or
-without; without any, "No photos" is greyed out. With the panorama, its peaks are named and a wedge on the viewpoint turns with the view; with the photos
+without; without any, "No photos" is greyed out. The panorama opens on the best view (from Hörnli south, to the Alps), whichever way the map is turned. Its peaks are named and a wedge on the viewpoint turns with the view; with the photos
 there's no wedge. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
 Panorama.
 

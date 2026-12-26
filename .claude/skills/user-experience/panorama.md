@@ -18,6 +18,8 @@ and the peaks in `app/src/ui/lookat/`.
 - **In its panel**, the panorama or the photos, by the mini dock's **Panorama** and **Photos**, one shown at a time: the panorama first (Commons' photos
   are often poor); without photos, Photos is greyed out, saying why. On the map only the **wedge**, on the viewpoint's icon. On a phone its
   map is made only once the sheet is up.
+- It **opens on the best view** from there, 60° wide: the high peaks that stand out and how far one sees, within the direction
+  OpenStreetMap gives, if any (`data/viewpoint/view.py`), whichever way the map faces.
 - **Full screen** (in the mini dock, and on the view): the one shown over the whole window, with a switch of its own
   (`panels/ViewpointCarousel.tsx`), in the same frame as a webcam full screen (`panels/Carousel.tsx`), so both work the same:
   North, East, South, West (or the arrow keys, or W A S D: the same everywhere here, with Shift too) to the closest viewpoint that way, at least 1 km away (nearer the view is

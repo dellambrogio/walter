@@ -15,12 +15,13 @@ import { SpotMarkers, type Spot } from './SpotMarkers'
 import { TurnButtons } from './TurnButtons'
 import { trackUntilLoaded } from '../map/mapLoading'
 import { mirror, panoramaStyle } from './mirror'
-import { ACROSS, dragged, KEY_TURN, PITCH, turned, verticalFov, wheelSteps, zoomed, type View } from './view'
+import { ACROSS, dragged, KEY_TURN, PITCH, standsOut, turned, verticalFov, wheelSteps, zoomed, type View } from './view'
 
 type Props = {
   main: maplibregl.Map // the main map, whose layers the panorama shows
   at: LngLat
   startBearing: number
+  facing?: number // the best view, when known (a viewpoint's): it opens that way, instead of to the peak that stands out most
   sunAltitude: number | null // the main map's light (null: plain daylight)
   onFace: (bearing: number, across: number) => void
   spots?: Spot[] // other viewpoints, marked where they're in sight (kept from render to render: useMemo)
@@ -35,17 +36,17 @@ function skyFor(sunAltitude: number | null): maplibregl.SkySpecification {
   return { 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': 0 }
 }
 
-export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spots = NO_SPOTS, onSpot }: Props) {
+export function PanoramaView({ main, at, startBearing, facing, sunAltitude, onFace, spots = NO_SPOTS, onSpot }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<maplibregl.Map | null>(null)
   // the worker's answers, with the point they're for (an older point's are dropped)
   const [answer, setAnswer] = useState<{ at: LngLat; eye?: Eye; seen?: Seen[]; spots?: { spot: Spot; seen: Seen }[]; failed?: boolean } | null>(null)
-  const view = useRef<View>({ bearing: startBearing, pitch: PITCH.start, across: ACROSS.start })
+  const view = useRef<View>({ bearing: facing ?? startBearing, pitch: PITCH.start, across: ACROSS.start })
   const touched = useRef(false) // turned, by hand or to the first point's peak: the view keeps its way from then on
   const placeRef = useRef<(() => void) | null>(null)
-  const latest = useRef({ onFace, sunAltitude, at, main })
+  const latest = useRef({ onFace, sunAltitude, at, main, facing })
   useEffect(() => {
-    latest.current = { onFace, sunAltitude, at, main }
+    latest.current = { onFace, sunAltitude, at, main, facing }
   })
 
   // The map, made once; the panorama's camera is ours alone (no gestures of the map's own)
@@ -93,14 +94,15 @@ export function PanoramaView({ main, at, startBearing, sunAltitude, onFace, spot
 
   // When it opens, facing the peak that stands out most, once the peaks are known (highest in the view, a degree more
   // for every 20 km away: the far view over the near hump), unless turned by hand meanwhile (the way the main map
-  // faced is as likely to look into the slope just ahead). Moved (a click, a drag), it keeps facing the same way.
+  // faced is as likely to look into the slope just ahead). With a best view known, it opens that way and only tilts, to the
+  // peak that stands out most in it. Moved (a click, a drag), it keeps facing the same way.
   useEffect(() => {
     if (!seen || touched.current) return
     touched.current = true // the first point's peaks only, even when none is seen
-    let best: Seen | null = null
-    for (const s of seen) if (!best || s.angle + s.distance / 2e4 > best.angle + best.distance / 2e4) best = s
+    const { facing } = latest.current
+    const best = standsOut(seen, facing)
     if (!best) return
-    view.current = { ...view.current, bearing: best.bearing, pitch: Math.min(PITCH.max, Math.max(PITCH.min, pitchFor(best.angle) - 2)) }
+    view.current = { ...view.current, bearing: facing ?? best.bearing, pitch: Math.min(PITCH.max, Math.max(PITCH.min, pitchFor(best.angle) - 2)) }
     placeRef.current?.()
   }, [seen])
 

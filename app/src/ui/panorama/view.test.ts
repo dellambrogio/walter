@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACROSS, dragged, PITCH, turned, verticalFov, zoomed, wheelSteps, spread } from './view'
+import { ACROSS, dragged, PITCH, turned, verticalFov, zoomed, wheelSteps, spread, standsOut } from './view'
 
 const v = { bearing: 10, pitch: 80, across: 60 }
 
@@ -33,6 +33,20 @@ it('zooms gently with the wheel: a notch a little, a flick no more than a step',
   expect(wheelSteps(-100, false)).toBeCloseTo(0.4)
   expect(wheelSteps(3, true)).toBeCloseTo(-0.4)
   expect(wheelSteps(-5000, false)).toBe(1)
+})
+
+describe('the peak that stands out most', () => {
+  const near = { bearing: 10, angle: 8, distance: 5000 }
+  const far = { bearing: 170, angle: 2, distance: 40000 }
+  it('is the highest in the view, all round', () => {
+    expect(standsOut([far, near])).toBe(near)
+    expect(standsOut([])).toBeNull()
+  })
+  it('is one in the opening view with a best view known, over north too', () => {
+    expect(standsOut([far, near], 180)).toBe(far)
+    expect(standsOut([far, near], 350)).toBe(near)
+    expect(standsOut([far, near], 90)).toBeNull()
+  })
 })
 
 describe('the viewpoints marked', () => {

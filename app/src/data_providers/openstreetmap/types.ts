@@ -40,6 +40,7 @@ export type PlaceProperties = {
   wikipedia?: string // its Wikipedia article (URL)
   commons?: string // a photo of it on Wikimedia Commons, "File:…"
   level?: number // a viewpoint's: the zoom it shows from (data/viewpoint)
+  facing?: number // a viewpoint's best view, degrees from north: where its panorama opens
   rank?: number // a viewpoint's place in the order of their scores, 0 the best: no two have the same
 }
 

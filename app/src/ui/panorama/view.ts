@@ -37,6 +37,14 @@ export const turned = (v: View, db: number, dp = 0): View => ({
 /** Zoomed by the wheel: `steps` > 0 nearer (narrower), < 0 wider; each step ~10% */
 export const zoomed = (v: View, steps: number): View => ({ ...v, across: clamp(v.across * 0.9 ** steps, ACROSS.min, ACROSS.max) })
 
+/** The peak that stands out most: the highest in the view, a degree more for every 20 km away; with a bearing, of those in
+ *  the opening view that way */
+export function standsOut<P extends { bearing: number; angle: number; distance: number }>(peaks: P[], facing?: number): P | null {
+  const worth = (p: P) => p.angle + p.distance / 2e4
+  const off = (p: P) => Math.abs(((p.bearing - facing! + 540) % 360) - 180)
+  return peaks.reduce<P | null>((best, p) => ((facing === undefined || off(p) <= ACROSS.start / 2) && (!best || worth(p) > worth(best)) ? p : best), null)
+}
+
 /** The wheel's steps for zoomed(): a notch (~100 px, or 3 lines) is under half a step, ~4%, and a fast spin or a
  *  trackpad's flick no more than one at a time */
 export const wheelSteps = (deltaY: number, lines: boolean): number => clamp((-deltaY / (lines ? 3 : 100)) * 0.4, -1, 1)

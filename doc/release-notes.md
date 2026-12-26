@@ -12,6 +12,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Preview in red:** its name and the hike on the day's bar are now dark red instead of pink, and the walks a paler red.
 - **A darker red:** the filled buttons (**Done**, **Save**, **+ New hike**), once pink, are now dark red, and so are the switches, the filters that are set, the open drawer's tab and the loading sign.
 - **The best viewpoints first:** viewpoints now show on the whole country's map: zoomed out only the best, by how far you see, the peaks in sight and how well known they are. Zoom in for more, all of them close up; the one you've opened always stays.
+- **Panoramas that open on the best view:** a viewpoint's panorama now starts facing its best view, such as the Monte Rosa from the Gornergrat, whichever way the map is turned.
 - **Names for the viewpoints:** most viewpoints had none. They now have the name of the summit or pass they're on, or say what they're near, as in "Viewpoint near Wissiflue", from swisstopo's place names.
 - **Viewpoints in the dock:** the dock's **Layers** now has a switch for Viewpoints, under Webcams. It's off until you turn it on.
 - **Webcams from the start:** the Webcams layer is now on at first in every activity. If you've already used an activity, it keeps the layers you had.

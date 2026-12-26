@@ -117,7 +117,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
             <section className="fold place-look">
               {look === 'photos' && <Photos photos={photos} />}
               {shown && (
-                <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} sunAltitude={view.sunAltitude} onFace={face} />
+                <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} facing={place.facing} sunAltitude={view.sunAltitude} onFace={face} />
               )}
             </section>
           ) : (
