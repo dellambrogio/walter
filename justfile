@@ -4,6 +4,7 @@
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
 compose := "docker compose -f data/infra/docker-compose.yml"
+otp_compose := "docker compose -f experimental/travel/docker-compose.yml"
 
 default:
     @just --list
@@ -56,7 +57,7 @@ nuke:
 ps:
     {{compose}} ps
 
-# Write the data bundle to data/processed/static (`--personal`: also my hikes and travel times, git-ignored)
+# Write the data bundle to data/processed/static 
 export-static *flags: venv db-up
     .venv/bin/python data/export/export_static.py {{flags}}
 
@@ -161,8 +162,8 @@ perf-ui *args:
 
 # Lint the app and the data scripts
 lint: venv
-    .venv/bin/ruff check data config.py
-    .venv/bin/ruff format --check data config.py
+    .venv/bin/ruff check data experimental/travel experimental/export
+    .venv/bin/ruff format --check data experimental/travel experimental/export
     cd app && npx tsc -b && npm run lint
 
 # Type-check the data scripts with pyrefly
@@ -198,28 +199,36 @@ load-trails: venv db-up
 load-lifts: venv db-up
     .venv/bin/python data/preprocessing/load_lifts.py
 
-# Load my detected hikes (experimental/processed/walks.geojson from detect_hikes.py), for the personal bundle
-load-hikes: venv db-up
+# Load my detected hikes (experimental/processed/walks.geojson from detect_hikes.py); personal, not used by the app
+load-hikes: venv _personal-tables
     .venv/bin/python experimental/ingest/load_hikes.py
 
-# Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see data/infra/otp/README.md)
+# Trim the Swiss GTFS feed and build the OpenTripPlanner graph (inputs: see experimental/travel/README.md)
 otp-build:
-    python3 -I data/preprocessing/trim_gtfs.py
-    cp data/infra/otp/build-config.json data/infra/otp/router-config.json data/ref/otp/graph/
-    {{compose}} --profile otp run --rm otp --build --save
+    python3 -I experimental/travel/trim_gtfs.py
+    cp experimental/travel/build-config.json experimental/travel/router-config.json data/ref/otp/graph/
+    {{otp_compose}} run --rm otp --build --save
 
 # Serve the OTP graph on http://localhost:8090
 otp:
-    {{compose}} --profile otp up -d otp
+    {{otp_compose}} up -d otp
     @just _wait-for http://localhost:8090/otp/ 300
 
 # Stop OTP (it holds ~6 GB of RAM)
 otp-stop:
-    {{compose}} --profile otp stop otp
+    {{otp_compose}} stop otp
 
-# Public transport times home <-> every stage, for the personal bundle (needs `just otp`); optional stage ids
-travel-times *stages: venv db-up
-    .venv/bin/python data/preprocessing/travel_times.py {{stages}}
+# Public transport times home <-> every stage; personal, not used by the app (needs `just otp`); optional stage ids
+travel-times *stages: venv _personal-tables
+    .venv/bin/python experimental/travel/travel_times.py {{stages}}
+
+# My hikes and travel times from the build database to experimental/processed/ (git-ignored); not used by the app
+export-personal: venv _personal-tables
+    .venv/bin/python experimental/export/export_personal.py
+
+# The personal tables (experimental/schema.sql), beside the app's in the build database
+_personal-tables: db-up
+    {{compose}} exec -T db psql -U walter -q -v ON_ERROR_STOP=1 -c "SET client_min_messages = warning" -f - < experimental/schema.sql
 
 _wait-for url timeout:
     #!/usr/bin/env bash

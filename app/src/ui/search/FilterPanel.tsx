@@ -26,13 +26,12 @@ import { LoadingIndicator } from '../dock/LoadingIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
-type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'travel_h' | 'name'
+type Sort = 'km' | 'time_h' | 'ascent' | 'station_km' | 'name'
 const SORTS: { id: Sort; label: string }[] = [
   { id: 'km', label: 'Length' },
   { id: 'time_h', label: 'Time' },
   { id: 'ascent', label: 'Ascent' },
   { id: 'station_km', label: 'Distance from station' },
-  { id: 'travel_h', label: 'Travel (OV)' },
   { id: 'name', label: 'Name' },
 ]
 
@@ -107,7 +106,6 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
   const hasStation = !!results?.some((s) => s.station_km !== null)
   const hasCanton = !!results?.some((s) => s.canton !== null) // none in a bundle from before the cantons
   const groups = useMemo(() => (groupBy === 'canton' && hasCanton ? groupByCanton(sorted) : null), [groupBy, hasCanton, sorted])
-  const hasTravel = !!results?.some((s) => s.travel_h !== null)
   const wxDay = weather?.dates.includes(filters.wxDay) ? filters.wxDay : null
   const title = place ? `Hikes near ${place.name}` : 'Hikes'
   const count = loadError
@@ -119,7 +117,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       : '…'
 
   const chips = CHIPS.filter(
-    (c) => (c.id !== 'station' || !!originName) && ((c.id !== 'travel' && c.id !== 'day') || hasTravel) && (c.id !== 'snow' || snow !== 'off'),
+    (c) => (c.id !== 'station' || !!originName) && (c.id !== 'snow' || snow !== 'off'),
   )
   const activeCount =
     chips.filter((c) => c.value(filters)).length +
@@ -178,11 +176,6 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <span className="muted">
             {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
             {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
-          </span>
-          <span className="muted">
-            {s.travel_h !== null
-              ? `OV ${formatHours(s.travel_h)} each way · day ${formatHours(s.day_h!)}`
-              : hasTravel && 'No OV there and back'}
           </span>
           {wxDay && <WeatherLine day={dayFor(weather, s.id, wxDay)} />}
         </span>
@@ -256,8 +249,6 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                   {c.id === 'station' && (
                     <RangeField label={`Distance from ${originName ?? 'the start station'}`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
                   )}
-                  {c.id === 'travel' && <RangeField label="Public transport each way" bounds={BOUNDS.travel} value={filters.travel} onChange={(v) => set('travel', v)} format={formatHours} />}
-                  {c.id === 'day' && <RangeField label="Whole day, door to door" bounds={BOUNDS.day} value={filters.day} onChange={(v) => set('day', v)} format={formatHours} />}
                   {c.id === 'snow' && (
                     <RangeField label={`Snow depth ${filters.wxDay ? 'on the hiking day' : 'today'} (MeteoSwiss model, the most at the ends and the middle)`} bounds={BOUNDS.snow}
                       value={filters.snow} onChange={(v) => set('snow', v)} format={cm} />
@@ -321,7 +312,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
                 countTitle={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}
                 sorts={[
                   ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
-                  ...SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'travel_h' || hasTravel)).map((s) =>
+                  ...SORTS.filter((s) => s.id !== 'station_km' || hasStation).map((s) =>
                     s.id === 'station_km' && originName ? { ...s, label: `Distance from ${originName}`, short: `From ${originName}` } : s),
                 ]}
                 sort={sort} onSort={setSort}
@@ -362,7 +353,7 @@ function keepSearchFocus(e: MouseEvent<HTMLElement>) {
   if (typing && (e.target as Element).closest('button')) e.preventDefault()
 }
 
-type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'travel' | 'day' | 'snow'
+type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'snow'
 
 const grades = (list: Grade[]) => (list.length === GRADES.length ? null : list.length ? list.join(', ') : 'none')
 const km = (v: number) => `${v} km`
@@ -375,8 +366,6 @@ const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) =>
   { id: 'fitness', label: 'Fitness', value: (f) => grades(f.fitness) && `Fitness: ${grades(f.fitness)}` },
   { id: 'technique', label: 'Technique', value: (f) => grades(f.technique) && `Technique: ${grades(f.technique)}` },
   { id: 'station', label: 'From station', rare: true, value: (f) => rangeText(BOUNDS.station, f.station, km) }, // the chip adds "from <station>"
-  { id: 'travel', label: 'Transport', rare: true, value: (f) => rangeText(BOUNDS.travel, f.travel, formatHours)?.replace(/^/, 'Transport ') ?? null },
-  { id: 'day', label: 'Whole day', rare: true, value: (f) => rangeText(BOUNDS.day, f.day, formatHours)?.replace(/^/, 'Day ') ?? null },
   { id: 'snow', label: 'Snow', value: (f) => rangeText(BOUNDS.snow, f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
 ]
 

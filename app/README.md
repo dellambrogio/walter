@@ -16,7 +16,6 @@ https://heywalter.ch/ by `.github/workflows/deploy.yml`. Tasks are in the repo-r
 | Photos along a stage | Switzerland Tourism (in the bundle, `myswitzerland.json`), then Wikimedia Commons, asked by the browser, cached 30 days | `StagePhotos.tsx`, `data_providers/myswitzerland/`, `data_providers/wikimedia/` |
 | Start station, My Hikes | the visitor's browser (localStorage, IndexedDB), export/import as a file | `store.ts`, `myHikes.ts`, `SettingsDialog.tsx` |
 | Deep links | the URL hash: stage, whole route, filters, map view, layers (`#stage=5.05&route=5&km=5-15&map=11/47.26/7.62&base=light&ov=trails,lifts&3d=1`); the Share button in the route panel sends it | `app/useLinkHistory.ts`, `deeplink.ts`, `filters.ts` |
-| Travel times from my station | the local personal bundle only (see below) | `swissmobility/api.ts` (`personal/`) |
 
 The data bundle is built on this machine from the build database (`just export-static`, see
 `data/export/export_static.py`) and published as a GitHub Release (`just publish-data`, which writes the tag
@@ -27,21 +26,14 @@ runs on every push to `main` and by hand.
 
 ```bash
 just export-static              # bundle -> data/processed/static (starts the build database)
-just export-static --personal   # also data/processed/personal: my hikes and travel times (personal)
 just dev                        # http://localhost:5173/, hot reload
 ```
 
-`just dev` serves `data/processed/static` as `/data/`, and
-the personal bundle as `/data/personal/`. With the personal bundle the app shows
-the travel-time filters; without it (as on the site) they are hidden. (`hikes.geojson` is still exported but
-the app no longer shows it.)
+`just dev` serves `data/processed/static` as `/data/`.
 
 **Build database:** PostGIS in docker compose (`just db-up`), only for the data scripts and the export.
 Tables in `data/db/schema.sql`, created by `just db-up`; no migrations: to change a table, edit the file,
 `just nuke`, and reload the data.
-
-**Public transport travel times** (personal, one-off, see `data/infra/otp/README.md`): `just otp-build` (once per
-timetable), `just otp`, `just travel-times`, then `just otp-stop` (OTP holds ~6 GB of RAM).
 
 ## Checks
 
@@ -58,6 +50,6 @@ All Python is fully annotated (ruff `ANN` enforces it) and checked by pyrefly wi
 `pyrefly.toml`.
 
 **Personal data:** the stage tiles come from an explicit allow-list (`data/export/martin.yaml`, currently
-`sm_stage`; a test fails if anything else is added). The personal bundle lives in the git-ignored
-`data/processed/personal/`, is never part of the Release, and the workflow fails if a `personal/` folder ends
-up in the built site.
+`sm_stage`; a test fails if anything else is added). Personal data (my hikes, my travel times)
+is only in `experimental/`, git-ignored, and the app doesn't read it; as a safety net the workflow fails if a
+`personal/` folder ends up in the built site.

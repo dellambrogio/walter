@@ -1,0 +1,18 @@
+name: walter-travel
+
+# OpenTripPlanner, for the personal travel times (README.md)
+services:
+  # Public transport router, only for computing travel times (`just otp-build`, `just otp`)
+  otp:
+    image: opentripplanner/opentripplanner:2.10.0
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-5g}
+    # Hard cap: if OTP runs out of memory Docker kills it, instead of the laptop swapping to death.
+    # Keep it below the RAM that's actually free (e.g. OTP_HEAP=4500m OTP_MEM=5500m just otp)
+    mem_limit: ${OTP_MEM:-7g}
+    memswap_limit: ${OTP_MEM:-7g}
+    volumes:
+      - ../../data/ref/otp/graph:/var/opentripplanner
+    command: ["--load", "--serve"]
+    ports:
+      - "127.0.0.1:8090:8080"

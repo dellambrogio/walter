@@ -49,12 +49,12 @@ stage still open; each switch closes it. Zoom steps; 3D tilts the terrain; on a 
 and it and North up (which closes the popover too) turn the map back north and flat. No scale bar on the map: the
 legend (handle on the right edge) shows it under **Scale**, following the zoom.
 
-### LN-08 The Transport filter in a link (regression)
-**Needs:** a local build with the personal bundle (travel times) and a start station.
-1. Set **Transport** to ≤ 1 h 30; copy the URL and open it in a new tab.
+### LN-08 A filter in a link beside the layers (regression)
+**Needs:** a start station.
+1. Set **Distance from <station>** to ≤ 30 km; copy the URL and open it in a new tab.
 
-**Expected:** the hash has `pt=0-1.5` beside `ov=…` (the layers), and the new tab opens with the same Transport
-filter. It must not be lost: it was `ov=` too, and the layers overwrote it.
+**Expected:** the hash has `st=0-30` beside `ov=…` (the layers), and the new tab opens with the same filter. It must not
+be lost: a filter was `ov=` too, and the layers overwrote it.
 
 ### LN-09 Close a route opened from a link (regression)
 **Needs:** a link to a stage, e.g. `…/#stage=2.09&route=2`, opened in a new tab (also on a phone, and from

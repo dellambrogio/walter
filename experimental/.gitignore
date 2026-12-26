@@ -1,2 +1,5 @@
-# what these scripts generate (walks, tours, the Leaflet map: personal locations): never commit
+# personal exports (Google Timeline, swisstopo app GPX): never commit
+raw/
+
+# what these scripts generate (walks, tours, travel times, the Leaflet map: personal locations): never commit
 processed/

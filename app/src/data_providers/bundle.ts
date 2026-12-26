@@ -27,7 +27,6 @@ export function bundleName(path: string): string {
     'xc_centres.json': 'Cross-country centres',
     'xc_routes.json': 'Cross-country routes',
     'webcams.geojson': 'Webcams',
-    'personal/travel.json': 'Travel times',
   }
   return names[path] ?? path
 }
@@ -95,7 +94,7 @@ export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   })
 }
 
-/** The same, or null when the file doesn't exist (e.g. the personal bundle on the public site). */
+/** The same, or null when the file doesn't exist (e.g. a forecast not made yet). */
 export async function getOptionalJson<T>(path: string): Promise<T | null> {
   try {
     return await getJson<T>(path)

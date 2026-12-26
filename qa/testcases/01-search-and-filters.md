@@ -46,15 +46,14 @@ chips, and **Clear** disappears.
 (`Fitness: <grade>, <grade>`) and the list narrows to those grades. Unpressing the last one goes back to any: the
 chip reads `Fitness` again and every stage is listed (nothing picked means any, never none).
 
-### SF-06 Station, Transport and Whole day chips
-**Needs:** a start station set; for Transport and Whole day, a bundle with travel times (local personal bundle).
+### SF-06 Station chip
+**Needs:** a start station to set.
 1. Look at the chip row before and after setting the start station.
 2. Set **Distance from <station>** to ≤ 30 km.
 
 **Expected:** the chip appears as soon as a start station is set, named after it (**Distance from Zürich HB**; its
 popover `Distance from Zürich HB`), and reads `≤ 30 km from Zürich HB` once set; the sort offers
-**Distance from Zürich HB**; **Transport** and **Whole day** appear only when travel times exist. The list
-shows `NN km away` and, with travel times, `OV 1 h 20 each way · day 9 h`.
+**Distance from Zürich HB**. The list shows `NN km away`.
 
 ### SF-07 Weather chips need the Weather layer and a hiking day
 1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, hover **Dry**.
@@ -71,7 +70,7 @@ them); on again, the chip is still pressed and filters again.
 2. Set a start station and look at the options again.
 
 **Expected:** the button names the order in use, a pick closes the menu, and the list reorders each time (Name: by route name, then stage number). **Distance from station**
-shows only with a start station, **Travel (OV)** only with travel times.
+shows only with a start station.
 
 ### SF-09 Map area only
 1. Zoom the map into one valley with the results open.

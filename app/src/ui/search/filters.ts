@@ -12,8 +12,6 @@ export type Filters = {
   time: Range
   ascent: Range
   station: Range
-  travel: Range
-  day: Range
   snow: Range // the snow depth on `wxDay` (the Snow layer's model)
   fitness: Grade[]
   technique: Grade[]
@@ -32,8 +30,6 @@ export const BOUNDS = {
   time: { min: 0, max: 11, step: 0.5 },
   ascent: { min: 0, max: 2300, step: 50 },
   station: { min: 0, max: 150, step: 5 },
-  travel: { min: 0, max: 4, step: 0.25 },
-  day: { min: 0, max: 16, step: 0.5 },
   snow: { min: 0, max: 150, step: 10 }, // cm, the model's on the hiking day
 } as const
 export type RangeKey = keyof typeof BOUNDS
@@ -45,8 +41,6 @@ export const DEFAULT_FILTERS: Filters = {
   time: [BOUNDS.time.min, BOUNDS.time.max],
   ascent: [BOUNDS.ascent.min, BOUNDS.ascent.max],
   station: [BOUNDS.station.min, BOUNDS.station.max],
-  travel: [BOUNDS.travel.min, BOUNDS.travel.max],
-  day: [BOUNDS.day.min, BOUNDS.day.max],
   snow: [BOUNDS.snow.min, BOUNDS.snow.max],
   fitness: GRADES,
   technique: GRADES,
@@ -63,11 +57,11 @@ export type LayerTests = {
   snow?: (s: StageSummary) => number | null // the snow depth, cm
 }
 
-const FIELD = { km: 'km', time: 'time_h', ascent: 'ascent', station: 'station_km', travel: 'travel_h', day: 'day_h' } as const
+const FIELD = { km: 'km', time: 'time_h', ascent: 'ascent', station: 'station_km' } as const
 const STAGE_RANGES = Object.keys(FIELD) as (keyof typeof FIELD)[] // the stage's own values (snow is the layer's)
 // In the vector tiles; the others depend on the start station, so the map filters those by stage id
 const TILE_RANGES = ['km', 'time', 'ascent'] as const
-const USER_RANGES = ['station', 'travel', 'day'] as const
+const USER_RANGES = ['station'] as const
 
 export const isOpen = (key: RangeKey, [lo, hi]: Range) => lo <= BOUNDS[key].min && hi >= BOUNDS[key].max
 
@@ -180,9 +174,9 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
 export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DEFAULT_FILTERS)
 
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium. The link's other
-// keys (deeplink.ts: stage, route, map, base, ov, 3d, activity, hike, name) are taken: travel was `ov` too, and the
-// layers overwrote it, so it's `pt` (public transport)
-const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', hideDone: 'nodone', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', travel: 'pt', day: 'day', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
+// keys (deeplink.ts: stage, route, map, base, ov, 3d, activity, hike, name) are taken: a filter named as one of them
+// would be overwritten
+const PARAM = { text: 'q', wxDay: 'wxd', weather: 'wx', fog: 'fog', favourites: 'fav', hideDone: 'nodone', levels: 'lvl', km: 'km', time: 'h', ascent: 'up', station: 'st', snow: 'snow', fitness: 'fit', technique: 'tech' } as const
 
 export function writeParams(f: Filters, params: URLSearchParams): void {
   for (const key of Object.keys(PARAM) as (keyof Filters)[]) {

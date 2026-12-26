@@ -1,6 +1,6 @@
 """Detect hikes in a Google Timeline on-device export.
 
-Usage: .venv/bin/python experimental/ingest/detect_hikes.py [data/raw/Timeline_full.json]
+Usage: .venv/bin/python experimental/ingest/detect_hikes.py [experimental/raw/Timeline_full.json]
 
 Writes experimental/processed/walks.geojson (all merged walks with stats and a `kind`:
 hike / long_walk / walk) and prints a per-year summary.
@@ -19,7 +19,7 @@ from typing import Any, NotRequired, TypedDict
 import rasterio
 from pyproj import Transformer
 
-TIMELINE = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/Timeline_full.json")
+TIMELINE = Path(sys.argv[1] if len(sys.argv) > 1 else "experimental/raw/Timeline_full.json")
 DEM = Path("data/ref/swissaltiregio_80m.tif")
 OUT = Path("experimental/processed/walks.geojson")
 

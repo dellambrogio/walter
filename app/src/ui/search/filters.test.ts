@@ -21,7 +21,7 @@ it('lists My Hikes within the distance, time and ascent filters', () => {
 })
 
 it('shows only the favourites when asked, on the list, the map and in the link', () => {
-  const stage = { id: '38.16', route_nr: '38', route_name: 'ViaBerna', from_name: 'Grindelwald', to_name: 'Rosenlaui', level: 'regional', km: 13, time_h: 3.3, ascent: 160, fitness: 'easy', technique: 'easy', station_km: null, travel_h: null, day_h: null } as unknown as StageSummary
+  const stage = { id: '38.16', route_nr: '38', route_name: 'ViaBerna', from_name: 'Grindelwald', to_name: 'Rosenlaui', level: 'regional', km: 13, time_h: 3.3, ascent: 160, fitness: 'easy', technique: 'easy', station_km: null } as unknown as StageSummary
   const favourites = new Set(['38.16'])
   const on = { ...DEFAULT_FILTERS, favourites: true }
   expect(matches(DEFAULT_FILTERS, stage, null)).toBe(true)
@@ -40,7 +40,7 @@ it('shows only the favourites when asked, on the list, the map and in the link',
 })
 
 it('hides the stages done when asked, on the list, the map and in the link', () => {
-  const stage = { id: '38.16', route_nr: '38', route_name: 'ViaBerna', from_name: 'Grindelwald', to_name: 'Rosenlaui', level: 'regional', km: 13, time_h: 3.3, ascent: 160, fitness: 'easy', technique: 'easy', station_km: null, travel_h: null, day_h: null } as unknown as StageSummary
+  const stage = { id: '38.16', route_nr: '38', route_name: 'ViaBerna', from_name: 'Grindelwald', to_name: 'Rosenlaui', level: 'regional', km: 13, time_h: 3.3, ascent: 160, fitness: 'easy', technique: 'easy', station_km: null } as unknown as StageSummary
   const done = new Set(['38.16'])
   const on = { ...DEFAULT_FILTERS, hideDone: true }
   expect(matches(DEFAULT_FILTERS, stage, null, undefined, undefined, done)).toBe(true)
@@ -56,7 +56,7 @@ it('hides the stages done when asked, on the list, the map and in the link', () 
 })
 
 it('keeps the stages above the fog while there is a fog test, and puts the filter in the link', () => {
-  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null, travel_h: null, day_h: null, top_m: 2223 } as unknown as StageSummary
+  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null, top_m: 2223 } as unknown as StageSummary
   const on = { ...DEFAULT_FILTERS, fog: true }
   const above = (s: StageSummary) => (s.top_m ?? 0) > 1500
   expect(matches(on, stage, null, undefined, { fog: above })).toBe(true)
@@ -70,7 +70,7 @@ it('keeps the stages above the fog while there is a fog test, and puts the filte
 })
 
 it('keeps the stages within the snow depth while there is a snow model, and puts it in the link', () => {
-  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null, travel_h: null, day_h: null } as unknown as StageSummary
+  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null } as unknown as StageSummary
   const deep = { snow: (s: StageSummary) => (s.id === '1.03' ? 60 : 5) }
   const snowy = { ...DEFAULT_FILTERS, snow: [30, 150] as [number, number] } // 30 cm and more
   expect(matches(snowy, stage, null, undefined, deep)).toBe(true)
@@ -91,18 +91,18 @@ it('leaves the layer chips that cannot filter now out of the query, and keeps th
   expect(none).toEqual({ ...f, weather: [], fog: false, snow: DEFAULT_FILTERS.snow })
   expect(usableFilters(f, { weather: false, fog: true, snow: false })).toEqual({ ...f, weather: [], snow: DEFAULT_FILTERS.snow })
   // so a weather chip without its layer doesn't narrow anything, even with a forecast for the day
-  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null, travel_h: null, day_h: null } as unknown as StageSummary
+  const stage = { id: '1.03', route_nr: '1', route_name: 'Via Alpina', from_name: 'Weisstannen', to_name: 'Elm', level: 'national', km: 22, time_h: 7.8, ascent: 1400, fitness: 'difficult', technique: 'medium', station_km: null } as unknown as StageSummary
   const wet = { run: '', dates: ['2026-12-06'], stages: { '1.03': { days: [{ precip_mm: 12 }] } } } as never
   const dry = { ...DEFAULT_FILTERS, wxDay: '2026-12-06', weather: ['dry' as const] }
   expect(matches(dry, stage, wet)).toBe(false)
   expect(matches(usableFilters(dry, { weather: false, fog: false, snow: false }), stage, wet)).toBe(true)
 })
 
-it('keeps the travel filter in a link next to the layers (it was ov=, which the layers overwrote)', () => {
-  const f = { ...DEFAULT_FILTERS, travel: [0, 1.5] as [number, number] }
+it('keeps a filter in a link next to the layers (one was ov=, which the layers overwrote)', () => {
+  const f = { ...DEFAULT_FILTERS, station: [0, 30] as [number, number] }
   const params = new URLSearchParams()
   writeParams(f, params)
   writeLayers({ base: 'light', overlays: ['trails', 'lifts'], terrain: false }, params)
-  expect(readParams(params).travel).toEqual([0, 1.5])
-  expect(params.get('pt')).toBe('0-1.5')
+  expect(readParams(params).station).toEqual([0, 30])
+  expect(params.get('st')).toBe('0-30')
 })

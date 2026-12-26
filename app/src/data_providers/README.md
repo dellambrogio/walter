@@ -40,6 +40,3 @@ The files the site serves under `<base>/data/`, built in `data/processed/static/
 | `stages.json`, `stages/`, `stages.pmtiles`, `routes.json`, `lifts.geojson`, `trail_lines.pmtiles`, `trails/`, `streets/`, `stops.json`, `sac_huts.geojson`, `peaks.json`, `places/`, `sports/`, `winter_trails.json`, `winter_trails/`, `xc_centres.json`, `xc_routes.json`, `myswitzerland.json` | `just export-static` |
 | `fog/`, `snow/`, `wind/`, `clouds/` | `just weather`, and afresh by every deploy |
 | `webcams.geojson` | `just webcams`, by hand |
-
-`just export-static --personal` also makes a personal bundle (`hikes.geojson`, `travel.json`) in
-`data/processed/personal/`. It is served only locally and never deployed.

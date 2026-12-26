@@ -1,11 +1,11 @@
-# personal exports (Google Timeline, swisstopo GPX) and download caches (ICON grids, OSM, elevation), the webcam crawl's database
+# download caches (ICON grids, OSM, elevation), the webcam crawl's database
 # and pages (webcam/raw/): never commit
 raw/
 
 # downloaded open data (swissTLM3D, SchweizMobil, boundaries, the trip planner's files)
 ref/
 
-# what the scripts generate: the site's bundle (static/), the personal one (personal/)
+# what the scripts generate: the site's bundle (static/)
 processed/
 
 # what the webcam crawl found

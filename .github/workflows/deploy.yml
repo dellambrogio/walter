@@ -7,8 +7,8 @@
 #   for the days after, to the 5th)
 #   (data/weather/fog.py, snow.py), or kept as they are if that fails; so is the wind (wind.py; not in the
 #   Release: without it the site has no wind until a run works), and the clouds, rain and snow (clouds.py; the same)
-# - the personal bundle (data/processed/personal, git-ignored) never exists here; the build fails if a
-#   personal/ folder ends up in the site anyway
+# - personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up
+#   in the site anyway
 # - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
 #   and so does a run by hand with only_if_newer, which an hourly cron-job.org job starts through the API (GitHub
 #   drops most scheduled runs; see doc/cron-jobs.md); a push or a plain run by hand always deploys

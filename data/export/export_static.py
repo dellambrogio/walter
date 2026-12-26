@@ -1,6 +1,6 @@
-"""Export the static data bundle the client-only app reads (GitHub Pages), and optionally the personal one.
+"""Export the static data bundle the client-only app reads (GitHub Pages).
 
-Usage: .venv/bin/python data/export/export_static.py [--personal]   (or `just export-static [--personal]`)
+Usage: .venv/bin/python data/export/export_static.py   (or `just export-static`)
 
 Needs the build database (`just db-up`, loaded with the data/preprocessing scripts) and Docker (martin-cp and
 go-pmtiles build the stage tiles). Writes:
@@ -32,13 +32,9 @@ go-pmtiles build the stage tiles). Writes:
     stops.json             the public transport stops and what serves them, from FOT (bav_stops.py)
     freshness.json         how fresh each kind of data is, for the Data dialog (freshness.py)
     ATTRIBUTION.md
-- data/processed/personal/  with --personal only: personal data, never published (git-ignored)
-    hikes.geojson          my hikes from the Google Timeline (my_hike, from detect_hikes.py + load_hikes.py)
-    travel.json            public transport from my start station per stage (sm_stage_travel, OTP)
 """
 
 import csv
-import datetime as dt
 import io
 import json
 import os
@@ -74,7 +70,6 @@ DOCKER_DB = os.environ.get("WALTER_DOCKER_DB", "postgresql://walter:walter@db:54
 DOCKER_NETWORK = os.environ.get("WALTER_DOCKER_NETWORK", "walter_default")
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "data/processed/static"
-PERSONAL = ROOT / "data/processed/personal"
 MARTIN = "ghcr.io/maplibre/martin:1.16.1"
 PMTILES = "protomaps/go-pmtiles:v1.31.2"
 SWISS_BBOX = "5.9,45.8,10.6,47.9"
@@ -441,74 +436,5 @@ def export_static() -> None:
     )
 
 
-def hours(start: dt.datetime, end: dt.datetime) -> float:
-    return round((end - start).total_seconds() / 3600, 2)
-
-
-def trip(
-    depart: dt.datetime | None, arrive: dt.datetime | None, transfers: int | None, legs: object
-) -> dict[str, Any] | None:
-    if depart is None or arrive is None or transfers is None or legs is None:
-        return None
-    return {
-        "depart": depart.astimezone(SWISS).isoformat(),
-        "arrive": arrive.astimezone(SWISS).isoformat(),
-        "transfers": transfers,
-        "legs": legs,
-    }
-
-
-def export_personal() -> None:
-    """My hikes and my travel times: personal, for `just dev` only, never part of the published bundle."""
-    PERSONAL.mkdir(parents=True, exist_ok=True)
-    with psycopg.connect(DB) as conn, conn.cursor() as cur:
-        hikes = [
-            {
-                "type": "Feature",
-                "geometry": json.loads(r["geometry"]),
-                "properties": {
-                    "id": r["id"],
-                    "date": r["date"].isoformat(),
-                    "certain": r["kind"] == "hike",
-                    "km": r["km"],
-                    "hours": r["hours"],
-                    "gain_m": r["gain_m"],
-                    "top_m": r["top_m"],
-                },
-            }
-            for r in rows(
-                cur,
-                "SELECT id, date, kind, km, hours, gain_m, top_m,"
-                " ST_AsGeoJSON(ST_Transform(geom, 4326), 6) AS geometry FROM my_hike ORDER BY date",
-            )
-        ]
-        write_json(PERSONAL / "hikes.geojson", {"type": "FeatureCollection", "features": hikes})
-
-        travel: dict[str, list[dict[str, Any]]] = {}
-        for t in rows(cur, "SELECT * FROM sm_stage_travel ORDER BY stage_id, date"):
-            out = trip(t["out_depart"], t["out_arrive"], t["out_transfers"], t["out_legs"])
-            back = trip(t["back_depart"], t["back_arrive"], t["back_transfers"], t["back_legs"])
-            travel_h = day_h = None
-            if out and back:
-                travel_h = max(
-                    hours(t["out_depart"], t["out_arrive"]), hours(t["back_depart"], t["back_arrive"])
-                )
-                day_h = hours(t["out_depart"], t["back_arrive"])
-            travel.setdefault(t["stage_id"], []).append(
-                {
-                    "day": t["day"],
-                    "date": t["date"].isoformat(),
-                    "out": out,
-                    "back": back,
-                    "travel_h": travel_h,
-                    "day_h": day_h,
-                }
-            )
-        write_json(PERSONAL / "travel.json", travel)
-    print(f"{len(hikes)} hikes, travel for {len(travel)} stages -> {PERSONAL.relative_to(ROOT)} (personal)")
-
-
 if __name__ == "__main__":
     export_static()
-    if "--personal" in sys.argv[1:]:
-        export_personal()

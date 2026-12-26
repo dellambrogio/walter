@@ -29,9 +29,8 @@ names, distances, times, ratings, elevation profiles. Also the snowshoe and wint
 | File | Type | Content |
 |---|---|---|
 | `stages.json` | `StageRow[]` | every stage, plus its trail ends, nearest forecast point and canton (`data/export/cantons.py`, swissBOUNDARIES3D) |
-| `stages/<id>.json` | `StageFile` | one stage in full |
+| `stages/<id>.json` | `StageDetail` | one stage in full |
 | `routes.json` | `Record<nr, RouteDetail>` | every route |
 | `stages.pmtiles` | vector tiles | the stage lines for the map |
 
-`StageSummary.station_km` and the `travel_*` fields aren't in the files: `api.ts` adds them from the chosen
-start station and the personal travel times.
+`StageSummary.station_km` isn't in the files: `api.ts` adds it from the chosen start station.

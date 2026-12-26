@@ -1,6 +1,6 @@
 """Public transport travel times between a start station and every SchweizMobil stage (local OpenTripPlanner).
 
-Usage: .venv/bin/python data/preprocessing/travel_times.py [stage_id ...]   (or `just travel-times`)
+Usage: .venv/bin/python experimental/travel/travel_times.py [stage_id ...]   (or `just travel-times`)
 Needs: the stack running with stages loaded, and `just otp` serving the graph for the reference weekend.
 Writes sm_stage_travel; with stage ids, only those are recomputed.
 
@@ -29,9 +29,9 @@ import psycopg
 
 DB = os.environ.get("WALTER_DB", "postgresql://walter:walter@localhost:5432/walter")
 OTP = os.environ.get("OTP_URL", "http://localhost:8090/otp/gtfs/v1")
-CONFIG = json.loads(Path("config.local.json").read_text(encoding="utf-8"))
+CONFIG = json.loads(Path(__file__).with_name("config.local.json").read_text(encoding="utf-8"))
 TZ = ZoneInfo("Europe/Zurich")
-# Must be inside the trimmed timetable (data/preprocessing/trim_gtfs.py DATES)
+# Must be inside the trimmed timetable (experimental/travel/trim_gtfs.py DATES)
 DAYS = {"saturday": ("sat", dt.date(2026, 7, 11)), "sunday": ("sun", dt.date(2026, 7, 12))}
 # Each OTP search holds a lot of memory; 4 in parallel crashed a 14 GB laptop. OTP_WORKERS=1 is the leanest.
 WORKERS = int(os.environ.get("OTP_WORKERS", "2"))

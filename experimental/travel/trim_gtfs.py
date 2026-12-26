@@ -1,6 +1,6 @@
 """Trim the Swiss GTFS feed to a few reference days so OpenTripPlanner can load it on a laptop.
 
-Usage: python3 data/preprocessing/trim_gtfs.py [data/ref/otp/gtfs.zip] [data/ref/otp/graph/gtfs.zip]
+Usage: python3 experimental/travel/trim_gtfs.py [data/ref/otp/gtfs.zip] [data/ref/otp/graph/gtfs.zip]
 Source: opentransportdata.swiss "Timetable 2026 (GTFS2020)", ~290 MB zip / 3.7 GB stop_times.
 
 Keeps only trips running on DATES (a summer weekend: mountain buses and cable cars run then; the

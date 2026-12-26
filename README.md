@@ -52,7 +52,7 @@ the "My hikes" layer) stays local and never goes on the site.
 Needs Docker (with Compose v2.24+), Node 24, the project venv (below) and [just](https://just.systems).
 
 ```bash
-just export-static     # build database -> data/processed/static (--personal: also my hikes and travel times)
+just export-static     # build database -> data/processed/static
 just weather           # MeteoSwiss's newest runs -> fog, snow depth, wind and clouds in the bundle
 just dev               # the app on http://localhost:5173/ with hot reload
 just test              # vitest + pytest
@@ -87,15 +87,16 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/download_tlm_strassen.py` (`just download-tlm`) | swissTLM3D (geo.admin STAC) | `data/ref/swisstlm3d/`: roads and paths, lifts |
 | `data/preprocessing/load_trails.py` (`just load-trails`) | swissTLM3D roads and paths | PostGIS `trail_vertex`, `trail_edge`: the routing graph for drawing hikes |
 | `experimental/prototype/schweizmobil_routes.py` | `data/ref/wanderland_2056.gpkg` | `experimental/processed/schweizmobil_routes.geojson` |
-| `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle; `--personal` also `data/processed/personal/` |
+| `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle |
 | `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (needs a key, see Configuration) | `myswitzerland.json`: stage descriptions and credited photos |
 | `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` (`just weather`) | MeteoSwiss ICON-CH1-EPS, then ICON-CH2-EPS for days 3-5 (data.geo.admin.ch STAC, GRIB2; grids cached in `data/raw/icon/`) | `data/processed/static/{fog,snow,wind,clouds}/`: PNGs per hour or day and `index.json`; kept by `just export-static`, made afresh by every deploy |
 | `data/webcam/crawl.py` (`just webcams`) | webcam links from OpenStreetMap, SchweizMobil and the websites of the bundle's places | `data/webcam/results/`, and `webcams.geojson` in the bundle (see [data/webcam/README.md](data/webcam/README.md)); `just webcams-ui` shows its database |
-| `experimental/ingest/detect_hikes.py` | Timeline export, `data/raw/Timeline_full.json` | `experimental/processed/walks.geojson`: walks with stats and a `kind` (hike / long_walk / walk) |
-| `experimental/ingest/load_hikes.py` (`just load-hikes`) | `experimental/processed/walks.geojson` | PostGIS `my_hike` (personal bundle) |
-| `experimental/ingest/swisstopo_tours.py` | swisstopo app GPX exports, `data/raw/swisstopo/` | `experimental/processed/swisstopo_tours.geojson` |
-| `data/preprocessing/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | the trimmed feed and the OpenTripPlanner graph |
-| `data/preprocessing/travel_times.py` (`just travel-times`) | stages, start station from `config.local.json`, OTP (`just otp`) | PostGIS `sm_stage_travel` (personal bundle) |
+| `experimental/ingest/detect_hikes.py` | Timeline export, `experimental/raw/Timeline_full.json` | `experimental/processed/walks.geojson`: walks with stats and a `kind` (hike / long_walk / walk) |
+| `experimental/ingest/load_hikes.py` (`just load-hikes`) | `experimental/processed/walks.geojson` | PostGIS `my_hike` |
+| `experimental/ingest/swisstopo_tours.py` | swisstopo app GPX exports, `experimental/raw/swisstopo/` | `experimental/processed/swisstopo_tours.geojson` |
+| `experimental/travel/trim_gtfs.py` (`just otp-build`) | Swiss GTFS feed, `data/ref/otp/gtfs.zip` | the trimmed feed and the OpenTripPlanner graph |
+| `experimental/travel/travel_times.py` (`just travel-times`) | stages, start station from `experimental/travel/config.local.json`, OTP (`just otp`) | PostGIS `sm_stage_travel` |
+| `experimental/export/export_personal.py` (`just export-personal`) | `my_hike`, `sm_stage_travel` | `experimental/processed/`: `hikes.geojson`, `travel.json`, not used by the app |
 | `experimental/prototype/build_hikes_map.py` | walks, tours, routes above | `experimental/processed/hikes_map.html`, a standalone Leaflet map |
 
 `experimental/weather/digest.py` (a MeteoSwiss forecast digest) isn't used now: the browser reads MeteoSwiss itself.
@@ -105,7 +106,7 @@ Timeline data*; on iOS, *Google Maps → Settings → Personal content → Expor
 
 ## Configuration
 
-For the personal bundle's travel times only: copy `config.example.json` to `config.local.json` (git-ignored) and
+For my own travel times only (`experimental/travel/`): copy `config.example.json` there to `config.local.json` (git-ignored) and
 set the station trips start and end at (`travel.from_station`) and when you usually travel. The app itself asks
 for the start station in its settings and keeps it in the browser.
 
@@ -139,32 +140,33 @@ gh workflow run deploy.yml   # rebuild the site with it
 
 ```
 app/            web app: the static site (React)
-data/infra/     docker compose for the local build database (PostGIS) and OpenTripPlanner
+data/infra/     docker compose for the local build database (PostGIS)
 data/db/        build database schema (schema.sql)
 data/preprocessing/  prepare public Swiss data
 data/export/    the site's data bundle
 data/weather/   fog, snow depth, wind and clouds from MeteoSwiss's ICON models
 data/webcam/    webcam crawler
-data/raw/       personal exports       ┐
+data/raw/       download caches        ┐
 data/ref/       downloaded open data   ├ git-ignored
 data/processed/ the app's data bundles ┘
 doc/            release notes, data providers, cron setup
 qa/             test cases, their AI runner (just qa) and the results in the browser (just qa-ui)
 perf/           performance runner (just perf) and its results (git-ignored) in the browser (just perf-ui)
 assets/runner/  demo recording
-experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), weather/ (forecast digest),
-                prototype/ (standalone Leaflet map); what they generate in processed/ (git-ignored)
+experimental/   scripts the app does not use: ingest/ (personal data: Timeline, GPX), travel/ (my
+                travel times, with OpenTripPlanner), export/ (my hikes and travel times), weather/ (forecast digest),
+                prototype/ (standalone Leaflet map); their inputs in raw/, what they generate in processed/ (both git-ignored)
 ```
 
 ## Privacy
 
-Timeline data contains home, work and every place visited. It stays on this machine: `data/raw/`,
-`data/ref/`, `data/processed/`, `data/samples/`, `experimental/processed/` and `config.local.json` are git-ignored, and the generated
-maps (for example `hikes_map.html`) contain personal locations, so don't publish them.
+Timeline data contains home, work and every place visited. It stays on this machine: `experimental/raw/`,
+`experimental/processed/` and `config.local.json` are git-ignored (as `data/raw/`, `data/ref/` and `data/processed/`
+are), and what the scripts there make (for example `hikes_map.html`) contains personal locations, so don't publish it.
 
-The site and its data Release hold public Swiss data only. The personal bundle (`data/processed/personal/`:
-my hikes, travel times from my station) is served only on this machine by `just dev`; the deploy workflow never
-sees it and fails if a `personal/` folder ends up in the site. A visitor's My Hikes, favourites and start station
+The site and its data Release hold public Swiss data only. My hikes and travel times are only in `experimental/`:
+the app doesn't read them and `just dev` doesn't serve them; the deploy workflow fails if a `personal/` folder ends up
+in the site. A visitor's My Hikes, favourites and start station
 stay in their browser; to look up connections, the start station, the hike's start and end and the time go to
 transport.opendata.ch, and a picked connection's stop ids and times to opentransportdata.swiss.
 

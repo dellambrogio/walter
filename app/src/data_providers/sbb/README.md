@@ -30,9 +30,6 @@ paths can't be loaded within 8 s) it's the straight line at 4 km/h, marked as an
 Each live trip also keeps the timetable ids of its first and last stop (`from_id`, `to_id`), so
 [`../opentransportdata`](../opentransportdata/README.md) can ask for the same trip's line.
 
-The personal bundle can also hold precomputed travel times per stage (`personal/travel.json`, computed with
-OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` format.
-
 ## Types (`types.ts`)
 
 - `Connections`: everything for one hike on one date: the stops, the trips out and back, when the way back
@@ -43,7 +40,6 @@ OpenTripPlanner by `data/preprocessing/travel_times.py`), in the same `Trip` for
 - `StageStops`: the stops at a stage's start and end, without a start station (the stage panel's stop buttons)
 - `Lift`: a lift's name, website, kind, length and its two stations, for that
 - `Station`: the visitor's start station
-- `DayTravel`, `Day`: the precomputed travel on a reference Saturday or Sunday
 
 ## Files
 

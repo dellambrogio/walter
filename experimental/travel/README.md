@@ -1,10 +1,10 @@
 # OpenTripPlanner (public transport travel times)
 
-Used offline by `data/preprocessing/travel_times.py` (`just travel-times`); not part of the normal stack
-(compose profile `otp`).
+Used offline by `experimental/travel/travel_times.py` (`just travel-times`); its own compose file (`docker-compose.yml` here).
+The start station and the usual days are in `config.local.json` (git-ignored; copy `config.example.json`).
 
 Inputs in `data/ref/otp/graph/` (git-ignored):
-- `gtfs.zip`: the Swiss feed trimmed to the reference weekend by `data/preprocessing/trim_gtfs.py`
+- `gtfs.zip`: the Swiss feed trimmed to the reference weekend by `experimental/travel/trim_gtfs.py`
   (source: opentransportdata.swiss "Timetable 2026 (GTFS2020)", permalink in that script's docstring)
 - `switzerland.osm.pbf`: Geofabrik extract, for walking to/from stops
 

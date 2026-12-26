@@ -31,7 +31,7 @@ export const LIFT_STATION_M = 300 // a lift station this close to a trail end se
 const LIFT_SPEED: Record<string, number> = { cable_car: 8, gondola: 5, chairlift: 2.5, lift: 2 }
 const LIFT_WAIT_MIN = 5
 
-// transport.opendata.ch categories -> the modes the client knows (OTP's names, from the travel times)
+// transport.opendata.ch categories -> the modes the client knows (OpenTripPlanner's names)
 const MODES: Record<string, Mode> = {
   ...Object.fromEntries(['B', 'BUS', 'NFB', 'KB', 'BN', 'BP'].map((c) => [c, 'BUS'])),
   ...Object.fromEntries(['T', 'TRAM', 'NFT'].map((c) => [c, 'TRAM'])),

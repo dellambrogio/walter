@@ -19,19 +19,14 @@ const TYPES: Record<string, string> = {
 
 /**
  * In dev and preview (a production build served locally, as `just perf` does), <base>/data/ is the local bundle
- * (`just export-static`), and <base>/data/personal/ the personal one (`just export-static --personal`), which never
- * goes to the site. Range requests are answered, as GitHub Pages does, for the PMTiles file.
+ * (`just export-static`). Range requests are answered, as GitHub Pages does, for the PMTiles file.
  */
 function localData(): Plugin {
-  const folders: [string, string][] = [
-    [`${BASE}data/personal/`, join(PROCESSED, 'personal')],
-    [`${BASE}data/`, join(PROCESSED, 'static')],
-  ]
+  const prefix = `${BASE}data/`
+  const root = join(PROCESSED, 'static')
   const serve: Connect.NextHandleFunction = (req, res, next) => {
     const url = decodeURIComponent((req.url ?? '').split('?')[0])
-    const match = folders.find(([prefix]) => url.startsWith(prefix))
-    if (!match) return next()
-    const [prefix, root] = match
+    if (!url.startsWith(prefix)) return next()
     const file = url === prefix ? root : normalize(join(root, url.slice(prefix.length)))
     if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
       res.statusCode = 404

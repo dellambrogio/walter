@@ -1,5 +1,5 @@
 // What comes out of the Swiss public transport timetable (transport.opendata.ch, on SBB/opentransportdata.swiss
-// data; OTP for the precomputed travel times of the personal bundle)
+// data)
 
 import type { LonLat } from '../swisstopo/geo'
 
@@ -31,21 +31,6 @@ export type Trip = {
   /** The timetable ids of the first and last stop, live connections only (for the track, ../opentransportdata) */
   from_id?: string | null
   to_id?: string | null
-}
-
-/** The reference days of the precomputed travel times */
-export type Day = 'sat' | 'sun'
-/** Travel to a stage and back on a reference day (personal bundle, OTP from my station) */
-export type DayTravel = {
-  day: Day
-  /** "YYYY-MM-DD" */
-  date: string
-  out: Trip | null
-  back: Trip | null
-  /** Each way, the longer of out and back, in hours; null without a connection */
-  travel_h: number | null
-  /** Leaving the station to back there, hike included, in hours */
-  day_h: number | null
 }
 
 /** A public transport stop near a trail end (any mode, lift stations too) */

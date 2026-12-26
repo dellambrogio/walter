@@ -55,7 +55,7 @@ app/ ─────────────── push to main ─────�
 The static data bundle (`data/processed/static/`: stages, trails, lifts, webcams, places… made locally from PostGIS)
 isn't in git. It goes to a **GitHub Release**:
 
-1. `just export-static` (the bundle from the build database; `--personal` never goes on the site).
+1. `just export-static` (the bundle from the build database).
 2. `just publish-data`: refuses without `stages.json` or with a `personal/` folder; tars the bundle as
    `walter-data.tar.gz` into a new Release `data-YYYYMMDD-HHMM`; writes that tag in **`data/release.txt`**.
 3. **Commit `data/release.txt` and push** (a deploy): the site uses the new data only then. Until it's pushed, the
@@ -119,5 +119,5 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 ## Never
 
 - Deploy, publish data or push to `main` unless the user's current message asks for it.
-- Push anything personal: `data/processed/personal/`, `.secrets/`, `.tmp/`, `qa/.runs/` stay local (gitignored).
+- Push anything personal: `experimental/raw/`, `experimental/processed/`, `.secrets/`, `.tmp/`, `qa/.runs/` stay local (gitignored).
 - Force-push `main`, skip hooks, or add AI attribution to a commit.

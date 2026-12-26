@@ -1,7 +1,6 @@
 // What comes out of SchweizMobil (Wanderland Schweiz): the signposted hiking routes and their stages, as
 // prepared into the static bundle by data/export/export_static.py
 
-import type { DayTravel } from '../sbb/types'
 import type { BBox, LonLat, Profile, XY } from '../swisstopo/types'
 import type { StagePoint } from '../meteoswiss/types'
 
@@ -42,10 +41,6 @@ export type StageSummary = StageRef & {
   ends: LonLat[]
   /** Straight line from the chosen start station to the nearer end, km; null without a station */
   station_km: number | null
-  /** Precomputed public transport (personal bundle only, else null): each way, and the whole day, in hours */
-  travel_h: number | null
-  day_h: number | null
-  travel_day: DayTravel['day'] | null
   /** The canton its start is in (its end's when the start is abroad), e.g. "BE"; null when both ends are abroad */
   canton: string | null
 }
@@ -78,8 +73,6 @@ export type StageDetail = StageRef & {
   profile: Profile
   /** Its legs not walked (metres along it, as the profile), in order; missing in older bundles */
   legs?: StageLeg[]
-  /** Precomputed travel per reference day (personal bundle); empty without it */
-  travel: DayTravel[]
   /** The line in LV95 metres, simplified: for the photo search */
   line: XY[]
   /** WGS84 boxes covering the line (north, west, south, east), for Wikimedia's geosearch */
@@ -100,8 +93,6 @@ export type RouteDetail = {
 // --- The files as the bundle stores them ---
 
 /** stages.json: one row per stage, the summary plus what the browser works out from (both ends, forecast point) */
-export type StageRow = Omit<StageSummary, 'station_km' | 'travel_h' | 'day_h' | 'travel_day' | 'canton'> & StagePoint & {
+export type StageRow = Omit<StageSummary, 'station_km' | 'canton'> & StagePoint & {
   canton?: string | null // missing in a bundle from before the cantons (data/export/cantons.py)
 }
-/** stages/<id>.json */
-export type StageFile = Omit<StageDetail, 'travel'> & { travel?: DayTravel[] }

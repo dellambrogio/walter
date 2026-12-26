@@ -49,39 +49,6 @@ CREATE TABLE IF NOT EXISTS sm_stage_profile (
     elevations jsonb NOT NULL  -- heights every step_m along the stage
 );
 
--- Personal: public transport from my station (data/preprocessing/travel_times.py, OTP), personal bundle only
-CREATE TABLE IF NOT EXISTS sm_stage_travel (
-    stage_id varchar NOT NULL REFERENCES sm_stage (id) ON DELETE CASCADE,
-    day varchar NOT NULL,  -- sat / sun
-    date date NOT NULL,
-    out_depart timestamptz,
-    out_arrive timestamptz,
-    out_transfers integer,
-    out_legs jsonb,
-    back_depart timestamptz,
-    back_arrive timestamptz,
-    back_transfers integer,
-    back_legs jsonb,
-    PRIMARY KEY (stage_id, day)
-);
-
--- Personal: hikes detected in my Google Timeline (experimental/ingest/), personal bundle only
-CREATE TABLE IF NOT EXISTS my_hike (
-    id serial PRIMARY KEY,
-    date date NOT NULL,
-    start timestamptz NOT NULL,
-    "end" timestamptz NOT NULL,
-    kind varchar NOT NULL,  -- hike / hike? (a leg too fast for walking) / hike_abroad?
-    km double precision NOT NULL,
-    hours double precision NOT NULL,
-    walking_hours double precision NOT NULL,
-    gain_m integer,
-    top_m integer,
-    geom geometry(LineString, 2056) NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_my_hike_geom ON my_hike USING gist (geom);
-CREATE INDEX IF NOT EXISTS ix_my_hike_date ON my_hike (date);
-
 -- Cable cars, gondolas, chairlifts and lifts (swissTLM3D), data/preprocessing/load_lifts.py; Z = cable height
 CREATE TABLE IF NOT EXISTS lift (
     id serial PRIMARY KEY,
