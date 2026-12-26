@@ -9,7 +9,7 @@ from pathlib import Path
 import geopandas as gpd
 
 SRC = Path("data/ref/wanderland_2056.gpkg")
-OUT = Path("data/processed/schweizmobil_routes.geojson")
+OUT = Path("experimental/processed/schweizmobil_routes.geojson")
 TOLERANCE_M = 15
 
 routes = gpd.read_file(SRC, layer="Route")

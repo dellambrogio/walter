@@ -2,7 +2,7 @@
 
 Usage: .venv/bin/python experimental/ingest/detect_hikes.py [data/raw/Timeline_full.json]
 
-Writes data/processed/walks.geojson (all merged walks with stats and a `kind`:
+Writes experimental/processed/walks.geojson (all merged walks with stats and a `kind`:
 hike / long_walk / walk) and prints a per-year summary.
 """
 
@@ -21,7 +21,7 @@ from pyproj import Transformer
 
 TIMELINE = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/Timeline_full.json")
 DEM = Path("data/ref/swissaltiregio_80m.tif")
-OUT = Path("data/processed/walks.geojson")
+OUT = Path("experimental/processed/walks.geojson")
 
 WALK_TYPES = {"WALKING", "HIKING"}
 MAX_BREAK = timedelta(minutes=90)  # summit stop, lunch at a hut

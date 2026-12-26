@@ -1,7 +1,7 @@
 """Import swisstopo app tour exports (GPX) into one GeoJSON file.
 
 Usage: python3 experimental/ingest/swisstopo_tours.py [data/raw/swisstopo] \
-       [data/processed/swisstopo_tours.geojson]
+       [experimental/processed/swisstopo_tours.geojson]
 
 Each tour becomes a LineString feature (lon, lat, ele) with name, creation
 date, distance and ascent/descent. These are planned tours: the date is when
@@ -67,7 +67,7 @@ def parse_tour(path: Path) -> dict[str, Any]:
 
 def main() -> None:
     src = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/swisstopo")
-    out = Path(sys.argv[2] if len(sys.argv) > 2 else "data/processed/swisstopo_tours.geojson")
+    out = Path(sys.argv[2] if len(sys.argv) > 2 else "experimental/processed/swisstopo_tours.geojson")
     features = [parse_tour(p) for p in sorted(src.glob("*.gpx"))]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False))

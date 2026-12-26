@@ -1,4 +1,4 @@
-"""Build a standalone local map of detected hikes (data/processed/hikes_map.html).
+"""Build a standalone local map of detected hikes (experimental/processed/hikes_map.html).
 
 Usage: python3 experimental/prototype/build_hikes_map.py
 Contains personal location data: open locally, don't publish.
@@ -6,10 +6,10 @@ Contains personal location data: open locally, don't publish.
 import json
 from pathlib import Path
 
-SRC = Path("data/processed/walks.geojson")
-TOURS = Path("data/processed/swisstopo_tours.geojson")
-ROUTES = Path("data/processed/schweizmobil_routes.geojson")
-OUT = Path("data/processed/hikes_map.html")
+SRC = Path("experimental/processed/walks.geojson")
+TOURS = Path("experimental/processed/swisstopo_tours.geojson")
+ROUTES = Path("experimental/processed/schweizmobil_routes.geojson")
+OUT = Path("experimental/processed/hikes_map.html")
 KINDS = ["hike", "hike?", "long_walk", "hike_abroad?"]
 
 walks = json.loads(SRC.read_text())

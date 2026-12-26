@@ -198,7 +198,7 @@ load-trails: venv db-up
 load-lifts: venv db-up
     .venv/bin/python data/preprocessing/load_lifts.py
 
-# Load my detected hikes (data/processed/walks.geojson from detect_hikes.py), for the personal bundle
+# Load my detected hikes (experimental/processed/walks.geojson from detect_hikes.py), for the personal bundle
 load-hikes: venv db-up
     .venv/bin/python experimental/ingest/load_hikes.py
 
