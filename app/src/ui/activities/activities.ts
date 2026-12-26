@@ -65,7 +65,7 @@ export type DockLayout = DockStack[]
 
 // icon: a custom activity's, from the gallery, and the sports activities' (Hiking and Winter hiking have their glyph from activityIcon, their colour from the CSS).
 // baseMap: the base map (basemap/basemaps.ts) the activity starts with, until a choice is kept for it (layers/overlays.ts);
-// else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (a sport's routes, Winter hiking's clouds), with those that were on
+// else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (the webcams, a sport's routes, Winter hiking's clouds), with those that were on
 export type Activity = { id: string; name: string; short?: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
 
 // Each built-in stack's own name
@@ -112,7 +112,7 @@ const sportDock = (label: string, items: TileCapability[]): DockLayout =>
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({
-  id, name, icon, dock, capabilities: withDock(dock, []), overlays: routes, ...(baseMap ? { baseMap } : {}),
+  id, name, icon, dock, capabilities: withDock(dock, []), overlays: [...routes, 'webcams'], ...(baseMap ? { baseMap } : {}),
 })
 const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
@@ -133,10 +133,10 @@ function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
 // Hiking and Winter hiking were summer and winter until 0.8.0: links with those still find them (OLD_IDS), and the
 // 0.8.0 migration moved what this browser kept
 export const BUILT_IN: Activity[] = [
-  // Hiking starts on the aerial photos, Winter hiking on the winter map
-  { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial' },
+  // The webcams are on at first in every activity. Hiking starts on the aerial photos, Winter hiking on the winter map
+  { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial', overlays: ['webcams'] },
   // Drawing and copying route on the summer hiking trails, so they are off in winter; the clouds on at first
-  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter', overlays: ['clouds'] },
+  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter', overlays: ['clouds', 'webcams'] },
   ...SPORT_ACTIVITIES,
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]

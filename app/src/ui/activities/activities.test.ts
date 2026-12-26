@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS } from '../../layers/buildings'
-import { CANTON_BORDERS, OVERLAYS } from '../../layers/overlays'
+import { CANTON_BORDERS, DEFAULT_LAYERS, OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, levelsToGoWith, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Activity,
@@ -10,6 +10,14 @@ const summer = BUILT_IN.find((m) => m.id === 'hiking')!
 const winter = BUILT_IN.find((m) => m.id === 'winter-hiking')!
 
 describe('activities', () => {
+  it('every built-in activity starts with the webcams on, the viewpoints off', () => {
+    for (const activity of BUILT_IN) {
+      expect(activity.overlays).toContain('webcams')
+      expect(isOn(activity, 'webcams')).toBe(true)
+      expect([...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])]).not.toContain('viewpoints')
+    }
+  })
+
   it('picks the season\'s activity: Winter hiking from December to February, else Hiking', () => {
     const at = (month: number) => seasonActivity(new Date(2026, month, 15)).id
     expect([11, 0, 1].map(at)).toEqual(['winter-hiking', 'winter-hiking', 'winter-hiking'])
@@ -43,14 +51,14 @@ describe('activities', () => {
     expect(isOn(summer, 'national') && !isOn(summer, 'snowshoe')).toBe(true)
     expect(isOn(winter, 'snowshoe') && !isOn(winter, 'national')).toBe(true)
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
-    expect(winter.overlays).toEqual(['clouds']) // the clouds on at first, over the winter map
+    expect(winter.overlays).toEqual(['clouds', 'webcams']) // on at first, over the winter map
   })
 
   it('has an activity for each other sport, with its routes on at first and no hikes', () => {
     const sports = { cycling: ['cycling', 'mtb'], xcski: ['xcski'] } as const
     for (const [id, routes] of Object.entries(sports)) {
       const activity = BUILT_IN.find((m) => m.id === id)!
-      expect(activity.overlays).toEqual(routes)
+      expect(activity.overlays).toEqual([...routes, 'webcams'])
       for (const route of routes) expect(isOn(activity, route)).toBe(true)
       expect(fitToActivity(activity, ['national', 'snowshoe'], []).levels).toEqual([]) // no hikes listed there
       expect(activityIcon(activity)).toBe(activity.icon)
