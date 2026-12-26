@@ -18,7 +18,7 @@
   box-shadow: var(--shadow);
   font-size: var(--fs-md);
 }
-.mode-name { flex: none; font-weight: 700; color: var(--my-hikes); }
+.mode-name { flex: none; font-weight: 700; color: var(--main-text); }
 .mode-controls { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
 .mode-exit { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: none; font-size: 22px; line-height: 1; color: var(--fg-2); }
 .mode-exit:hover { background: var(--hover); }
@@ -45,7 +45,7 @@
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):hover:not(:disabled) { background: var(--hover); }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):disabled { opacity: 0.4; cursor: default; }
 .mode-bar.mode-edit .mode-controls button { flex-basis: 0; }
-.mode-bar.mode-edit .mode-controls button.primary, .mode-bar.mode-edit .mode-controls button.primary:hover:not(:disabled) { margin-left: 2px; color: #fff; background: var(--my-hikes); }
+.mode-bar.mode-edit .mode-controls button.primary, .mode-bar.mode-edit .mode-controls button.primary:hover:not(:disabled) { margin-left: 2px; color: #fff; background: var(--main); }
 :root { --under-bar: 60px; } /* the room a panel leaves for its mini dock or Edit's bar: up to 52 px, and the gap (map-controls.css) */
 /* at most 5 on a row: 6 or more on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid: the columns equal, but for a longer text's (Add to calendar), whole at 360 px */
 :root:has(.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls > :nth-child(6 of :is(button, a))) { --under-bar: 106px; }
@@ -58,10 +58,10 @@
 @media (min-width: 721px) { body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: hidden; } } /* the view covers the hike's panel, whose mini dock is now under the view */
 @media (max-width: 720px) { .mode-bar:is(.mode-navigation, .mode-edit) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: auto; } body:has(.mode-navigation) .panel:not(.sheet) { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); } } /* as wide as the sheet, a webcam's too */
 /* Preview's bar (ui/modes/preview/PreviewBar.tsx): play, speed, the clock, and the day's scrubber, its parts in
-   colour (rides grey, walks pale, the hike in My Hikes' colour, lunch yellow); on a phone the scrubber on its own row */
+   colour (rides grey, walks pale red, the hike dark red, lunch yellow); on a phone the scrubber on its own row */
 .mode-preview { width: min(760px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); }
 .mode-preview .mode-controls { gap: 6px; }
-.preview-play { flex: none; border-radius: 50%; color: #fff; background: var(--my-hikes); border: none; }
+.preview-play { flex: none; border-radius: 50%; color: #fff; background: var(--main); border: none; }
 .preview-speed { flex: none; min-width: 38px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: none; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .preview-clock { flex: none; width: 15em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .preview-what { color: var(--muted); }

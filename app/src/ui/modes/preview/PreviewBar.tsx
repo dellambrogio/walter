@@ -18,8 +18,8 @@ type Props = {
 const COLORS: Record<PartKind, string> = {
   ride: '#5b6b7d',
   cut: '#9aa5b1',
-  walk: '#c89bc2',
-  hike: '#a8329b',
+  walk: 'color-mix(in srgb, var(--main) 40%, var(--panel))',
+  hike: 'var(--main)',
   lunch: '#e0a526',
   wait: '#c9ced4',
 }

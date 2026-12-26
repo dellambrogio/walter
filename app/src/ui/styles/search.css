@@ -53,16 +53,16 @@
 .filter-chip-wrap { position: relative; }
 .filter-chip { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h); padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
 .filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
-.filter-chip[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.filter-chip[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--main) 85%, #000); }
 .filter-clear:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
 .filter-chip:disabled { opacity: 0.55; cursor: default; }
-.filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: var(--accent); border-color: var(--accent); }
+.filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: var(--main); border-color: var(--main); }
 .filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
 .filter-clear { height: var(--bar-h); padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
 /* The filters set, while the results (and the chips) are closed: "Filters · 3", a click opens them, × clears */
-.filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--accent); box-shadow: var(--shadow); }
+.filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--main); box-shadow: var(--shadow); }
 .filters-pill button { font: inherit; font-size: var(--fs-md); font-weight: 600; color: #fff; background: none; border: none; cursor: pointer; }
 .filters-pill-open { padding: 0 6px 0 14px; white-space: nowrap; border-radius: 999px 0 0 999px; }
 .filters-pill-clear { --disc: #fff; flex: none; width: 34px; border-radius: 0 999px 999px 0; } /* the pill is red already: a white disc */
@@ -91,13 +91,13 @@
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
 .filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
-.field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--main); font-variant-numeric: tabular-nums; }
 .field-value.any { font-weight: 400; color: var(--muted); }
 .field-clear { --r: 8px; width: 16px; height: 16px; margin-left: 5px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .field-clear:hover { color: var(--fg); background: var(--hover); }
 .filter-popover fieldset.active legend { color: var(--fg); }
-.filter-popover .range.active .range-track::after { background: var(--accent); }
-.filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--accent); background: var(--accent); }
+.filter-popover .range.active .range-track::after { background: var(--main); }
+.filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
 @media (max-width: 720px) {
   .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
   .sidebar:has(> .loading) { right: calc(var(--edge) + 8px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
@@ -171,7 +171,7 @@
 .results-menu button[role='menuitemradio'][aria-checked='true'] { font-weight: 600; }
 .results-menu .results-group { position: relative; justify-content: space-between; margin-top: 13px; }
 .results-menu .results-group::before { content: ''; position: absolute; top: -7px; left: 0; right: 0; border-top: 1px solid var(--border); } /* a line over it */
-.results-group[aria-checked='true'] .layer-switch { background: var(--accent); }
+.results-group[aria-checked='true'] .layer-switch { background: var(--main); }
 .results-group[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
 @media (max-width: 720px), (pointer: coarse) { .results-sort-button, .results-menu button { min-height: 44px; } }
 .results .empty { padding: 0 14px; }

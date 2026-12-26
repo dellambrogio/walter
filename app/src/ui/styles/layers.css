@@ -19,7 +19,7 @@
 /* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
    on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
 .drawer-tabs { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
-.legend-tab.current { color: var(--accent); }
+.legend-tab.current { color: var(--main-text); }
 .legend-tab { box-sizing: border-box; width: var(--tab-w); padding: 12px 0; writing-mode: vertical-rl; font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); cursor: pointer; }
 .legend-tab:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 .legend-key { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; margin: 0; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
@@ -33,7 +33,7 @@
 .layer-section { margin: 0 0 16px; }
 .animation-kinds { min-width: 0; margin: 0; padding: 0; border: none; } /* Animation's kinds, under Animate map */
 .layer-section h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
-.layer-count { font-weight: 600; color: var(--accent); }
+.layer-count { font-weight: 600; color: var(--main-text); }
 .layer-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 4px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .layer-row:hover { background: var(--hover); }
 .layer-row-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
@@ -49,7 +49,7 @@
 .layer-row:disabled .layer-switch { filter: grayscale(1); opacity: 0.4; }
 .layer-switch { flex: none; position: relative; width: 32px; height: 18px; border-radius: 9px; background: var(--border); transition: background 0.15s; }
 .layer-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
-.layer-row[aria-checked='true'] .layer-switch { background: var(--accent); }
+.layer-row[aria-checked='true'] .layer-switch { background: var(--main); }
 .layer-row[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
 .layer-bases { display: contents; } /* the base maps' radio group: rows like the others */
 @media (prefers-reduced-motion: reduce) { .layer-switch, .layer-switch::after { transition: none; } }

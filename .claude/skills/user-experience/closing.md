@@ -26,10 +26,10 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
 - Every panel, drawer, dialog and mode has one, in the same place (top right; a mode's at the bar's end), named for
   a screen reader ("Close details", "Close the legend", "Leave the preview").
 - **Two looks for ×**, both classes in `styles/base.css`, in a button big enough for a finger. In a title bar or at a
-  bar's end (closes the panel, drawer, dialog or mode): `pill`, an outlined pill with an icon in the text's colour (`CloseIcon`), red when pointed at with a mouse, joined with
+  bar's end (closes the panel, drawer, dialog or mode): `pill`, an outlined pill with an icon in the text's colour (`CloseIcon`), white on dark red (`--main`) when pointed at with a mouse, joined with
   fold and full screen where there are any ([panel.md](panel.md)); over a picture full screen (a webcam, a viewpoint, a photo), white on see-through
   black, so it's seen over any picture. Inside the content (clears a field or the search, removes a row): `disc inner`, a dark
-  grey disc with a red ×; on the red Filters pill, a white disc. A new × gets the class, not a style of its own.
+  red disc (`--main`) with a white ×; on the red Filters pill, a white disc. A new × gets the class, not a style of its own.
 - A panel's × goes back to Navigation; a mode's leaves the mode; nothing closes more than itself.
 
 ## Other ways

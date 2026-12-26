@@ -28,13 +28,13 @@
       @media (prefers-color-scheme: dark) { html { background: #0d0d0d; } }
       @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash .cross { animation: none; } }
       #boot-loading { position: fixed; z-index: 1; top: calc(9px + env(safe-area-inset-top, 0px)); left: calc(397px + env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 252, 251, 0.96); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08); }
-      #boot-loading svg { width: 14px; height: 14px; stroke: #e5322d; stroke-width: 2.2; animation: boot-spin 0.9s linear infinite; }
+      #boot-loading svg { width: 14px; height: 14px; stroke: #8a0f14; stroke-width: 2.2; animation: boot-spin 0.9s linear infinite; }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
       @media (pointer: coarse) { #boot-loading { width: 44px; height: 44px; } }
       @media (max-width: 720px) { #boot-loading { left: auto; right: calc(9px + env(safe-area-inset-right, 0px)); } }
       @media (prefers-color-scheme: dark) {
         #boot-loading { background: rgba(26, 26, 25, 0.96); }
-        #boot-loading svg { stroke: #f0534e; }
+        #boot-loading svg { stroke: #e2696c; }
       }
       @media (prefers-reduced-motion: reduce) { #boot-loading svg { animation-duration: 2.4s; } }
     </style>

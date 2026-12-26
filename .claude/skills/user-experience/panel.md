@@ -35,8 +35,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 - **The buttons at the top right, always in this order**, joined in one outlined pill: **fold** (an arrow, the way the panel goes: up on a wide
   screen, down on a phone) to the summary card, where the arrow turned round opens it whole (on a phone a tap on the card does),
-  **full screen** (a webcam and a viewpoint only), **×**. All in the text's colour, and pointed at with a mouse in
-  macOS's window colours (yellow, green, red); the button around bigger, for a finger. A closure and the
+  **full screen** (a webcam and a viewpoint only), **×**. All in the text's colour, and pointed at with a mouse
+  white on dark red (`--main`), all three alike; the button around bigger, for a finger. A closure and the
   Panorama have just the ×, a pill of its own, as the drawers and dialogs do.
 - **One panel at a time**: a click on another thing opens it in its place. The drawers stay beside it on a desktop ([legend.md](legend.md)), on a phone their tabs stay above its sheet, and on a tablet they hide while one is open (but for Layers opened from the dock's More layers, over it); the
   results' sheet takes its place on a phone, and it's back when they close.

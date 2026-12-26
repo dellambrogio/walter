@@ -41,7 +41,7 @@ On the right edge, opened and changed by their tabs.
 
 ## Panels
 
-About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, yellow, green and red when pointed at.
+About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, dark red when pointed at.
 
 | Element | What it is | Code |
 | --- | --- | --- |
@@ -114,6 +114,8 @@ The names in `index.css`, for the light and the dark look.
 | `--ok` | `#006300` | `#0ca30c` |
 | `--err` | `#d03b3b` | `#e66767` |
 | `--accent` | `#e5322d` | `#f0534e` |
+| `--main` | `#8a0f14` | `#b92d32` |
+| `--main-text` | `#8a0f14` | `#e2696c` |
 | `--blue` | `#1f6fc9` | `#5aa2e6` |
 | `--amber` | `#d9a21b` | `#f2c14e` |
 | `--warn` | `#b86e00` | `#f0a81e` |

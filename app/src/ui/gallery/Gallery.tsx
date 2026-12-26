@@ -31,7 +31,7 @@ import { Standing } from './Standing'
 const STAGE = '1.11' // Via Alpina, Grindelwald – Lauterbrunnen
 const none = () => {}
 const DIALOGS = ['Welcome', 'Settings', 'About', 'Data', 'Send feedback', 'Activities'] as const
-const COLOURS = ['bg', 'surface', 'panel', 'fg', 'fg-2', 'muted', 'border', 'hover', 'accent', 'blue', 'amber', 'warn', 'ok', 'err']
+const COLOURS = ['bg', 'surface', 'panel', 'fg', 'fg-2', 'muted', 'border', 'hover', 'accent', 'main', 'main-text', 'blue', 'amber', 'warn', 'ok', 'err']
 const SIZES = ['fs-xs', 'fs-sm', 'fs-md', 'fs-lg', 'fs-xl']
 const GROUPS = ['Around the map', 'Search and filters', 'Drawers', 'Panels', 'In a panel', 'Mode bars', 'Dialogs', 'Controls', 'Colours and text']
 const slug = (name: string) => `ui-${name.toLowerCase().replaceAll(' ', '-')}`
@@ -131,7 +131,7 @@ function Page() {
             <Framed id="drawers" name="Layers, Legend and My Hikes" about="Every layer, in sections, with a search; what the layers that are on mean; the visitor’s own hikes." code="map/MapDrawers.tsx" h={600} />
           </Group>
 
-          <Group name="Panels" about="About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, yellow, green and red when pointed at.">
+          <Group name="Panels" about="About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, dark red when pointed at.">
             <Framed id="stage" name="Stage" about="A hike, with its mini dock below." code="route/RoutePanel.tsx" h={760} />
             <Framed id="place" name="Place" about="A hut, fountain, viewpoint…" code="panels/PlacePanel.tsx" h={520} />
             <Framed id="webcam" name="Webcam" about="Its latest picture (here a plain colour)." code="panels/WebcamPanel.tsx" h={520} />

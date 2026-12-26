@@ -20,6 +20,8 @@
   --fs-xl: 19px;
   /* The panels' palette: what's chosen (a connection, the day), public transport and rain, lunch */
   --accent: #e5322d;
+  --main: #8a0f14; /* blood red, filled: the main buttons, what's switched on, Preview (My Hikes keeps its magenta) */
+  --main-text: #8a0f14; /* and as text or a thin line: lighter in the dark, to be read */
   --blue: #1f6fc9;
   --amber: #d9a21b;
   --warn: #b86e00; /* text in amber: a detour */
@@ -42,6 +44,8 @@
     --ok: #0ca30c;
     --err: #e66767;
     --accent: #f0534e;
+    --main: #b92d32;
+    --main-text: #e2696c;
     --blue: #5aa2e6;
     --amber: #f2c14e;
     --warn: #f0a81e;
