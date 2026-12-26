@@ -43,12 +43,14 @@ one show none.
 1. Open `#activity=hiking&stage=1.05`; in its Weather, click **Hour by hour**.
 2. Click another day, then **Hour by hour** again, and once more.
 3. Go to the next stage. Open a saved hike and a cross-country trail.
-4. Rename `data/processed/static/forecast` for a moment, clear the site's data and reload the stage; then name it back.
+4. With no time picked in the dock look at the table's first row; then pick 14:00 on another day.
+5. Rename `data/processed/static/forecast` for a moment, clear the site's data and reload the stage; then name it back.
 
 **Expected:** 1: today's hours from the present one to 19:00: a symbol, the temperature at the stage's lowest and highest
 point (colder up there), rain, its chance, sunshine and gusts, the freezing level over them. 2: the day clicked is the
 hiking day and its hours show, 06:00 to 19:00; the button folds them, then unfolds them. 3: still unfolded, with that hike's own
-heights (one temperature where it's about flat). 4: the 7 days are there, without Hour by hour. On a phone the table fits,
+heights (one temperature where it's about flat). 4: the first row, **Day**, is highlighted: the day's mean temperature, its rain and sunshine in all, the highest chance and gust;
+with the time, 14:00's row is instead. 5: the 7 days are there, without Hour by hour. On a phone the table fits,
 nothing cut off.
 
 ### SP-06 No start station

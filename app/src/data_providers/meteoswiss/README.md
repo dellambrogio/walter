@@ -45,7 +45,7 @@ each date:
 | `zero` | `zprfr0hs` | the freezing level, m, at the hour's start |
 
 MeteoSwiss's times are the *end* of what a value covers, in UTC: `forecast.py` turns them into the hour's start.
-`fetchHours` reads a point's file, `dayHours` a day of it at a hike's heights (without the hours over), `freezing` the
+`fetchHours` reads a point's file, `dayHours` a day of it at a hike's heights (without the hours over), `daySummary` the day in one line, `freezing` the
 day's freezing level in words.
 
 ## Weather cameras (`webcams.ts`)

@@ -65,6 +65,8 @@
 .weather-hours tbody th { text-align: left; }
 .weather-hours td { padding: 2px 0 2px 6px; white-space: nowrap; }
 .weather-hours tbody tr + tr > * { border-top: 1px solid var(--border); }
+.weather-hours tr.selected > * { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--fg); }
+.weather-hours .weather-day-row > * { font-weight: 600; }
 .weather-hours .weather-icon { font-size: 16px; line-height: 1.2; text-align: center; }
-.weather-hours .weather-rain { color: var(--blue); }
+.weather-hours tbody .weather-rain { color: var(--blue); }
 .weather-conditions { margin-top: 6px; }

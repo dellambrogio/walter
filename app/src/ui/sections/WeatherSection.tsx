@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { dayHours, fetchHours, type HoursFile, type StageWeather } from '../../data_providers/meteoswiss/api'
+import { dayHours, daySummary, fetchHours, type HoursFile, type StageWeather } from '../../data_providers/meteoswiss/api'
 import { Section } from './Section'
 import { WeatherHours } from './WeatherHours'
 import { todayIso } from '../shared/dates'
@@ -13,8 +13,8 @@ let hoursOpen = false // kept from one hike to the next, until the page is reloa
 
 /** MeteoSwiss forecast for the next 7 days at the stage's nearest forecast point. On a phone the days scroll
  *  sideways, 5 in view, the hiking day scrolled into it. A click on a day makes it the hiking day (`onDay`)
- *  and unfolds its hours, when the bundle has them. */
-export function WeatherSection({ weather, dates, highlight, onDay }: { weather: StageWeather; dates: string[]; highlight: string; onDay?: (day: string) => void }) {
+ *  and unfolds its hours, when the bundle has them; `time` (the dock's, in minutes) marks its hour there, null the day. */
+export function WeatherSection({ weather, dates, highlight, onDay, time }: { weather: StageWeather; dates: string[]; highlight: string; onDay?: (day: string) => void; time: number | null }) {
   const ref = useRef<HTMLOListElement>(null)
   useScrollFade(ref) // on a phone the row fades at an edge with more days beyond it, like the filter chips
   useLayoutEffect(() => {
@@ -40,6 +40,7 @@ export function WeatherSection({ weather, dates, highlight, onDay }: { weather: 
     () => (file?.hours && file.point === weather.point_key ? dayHours(file.hours, weather, shown, { date: todayIso(), hour: swissHour() }) : []),
     [file, weather, shown],
   )
+  const day = useMemo(() => (file?.hours && hours.length ? daySummary(dayHours(file.hours, weather, shown, { date: '', hour: 0 })) : null), [file, hours, weather, shown])
   return (
     <Section className="weather" title="Weather">
       <ol className="weather-days" ref={ref}>
@@ -77,7 +78,9 @@ export function WeatherSection({ weather, dates, highlight, onDay }: { weather: 
             <span className="fold-chevron" aria-hidden>▸</span>
             Hour by hour, {new Date(`${shown}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric' })}
           </button>
-          {open && <WeatherHours hours={hours} at={weather} />}
+          {open && day && (
+            <WeatherHours hours={hours} day={day} symbol={weather.days[dates.indexOf(shown)]?.symbol ?? null} hour={time === null ? null : Math.floor(time / 60)} at={weather} />
+          )}
         </>
       )}
     </Section>

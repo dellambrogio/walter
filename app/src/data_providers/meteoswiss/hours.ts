@@ -3,7 +3,7 @@
 
 import { getOptionalJson } from '../bundle'
 import { recent } from './source'
-import type { HoursFile, HourWeather, StageWeather } from './types'
+import type { DaySummary, HoursFile, HourWeather, StageWeather } from './types'
 import { atHeight } from './weather'
 
 const SHARDS = 127 // forecast.py's
@@ -38,6 +38,18 @@ export function dayHours(file: HoursFile, at: Pick<StageWeather, 'point_key' | '
       zero: get('zero'),
     }]
   })
+}
+
+/** The day in one line, from its hours (all of them, also those over): null for what none of them has */
+export function daySummary(hours: HourWeather[]): DaySummary {
+  const of = (field: keyof HourWeather, combine: (values: number[]) => number) => {
+    const values = hours.flatMap((h) => h[field] ?? [])
+    return values.length ? combine(values) : null
+  }
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
+  const mean = (values: number[]) => sum(values) / values.length
+  const max = (values: number[]) => Math.max(...values)
+  return { low: of('low', mean), top: of('top', mean), rain: of('rain', sum), chance: of('chance', max), sun: of('sun', sum), gust: of('gust', max) }
 }
 
 /** The freezing level over the hours, to 100 m: "1,800 m", "1,800–2,400 m"; null without values */

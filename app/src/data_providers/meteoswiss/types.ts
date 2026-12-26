@@ -263,6 +263,9 @@ export type HoursFile = {
   points: Record<string, (number | null)[][]>
 }
 
+/** A day's hours in one: the mean temperature, the rain and the sunshine in all, the highest chance and gust */
+export type DaySummary = Pick<HourWeather, 'low' | 'top' | 'rain' | 'chance' | 'sun' | 'gust'>
+
 /** One hour's forecast; any value null where MeteoSwiss has none */
 export type HourWeather = {
   /** Its start, Swiss time */

@@ -799,6 +799,7 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
+          lightTime={lightTime}
           onConnections={setPlanStops}
           onTrack={setTripTrack}
           onStop={focusStop}
@@ -845,6 +846,7 @@ function App() {
           weather={weather}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
+          lightTime={lightTime}
           loading={!current && !currentError}
           error={currentError}
           onClose={close}
@@ -880,6 +882,7 @@ function App() {
           originName={origin?.name ?? null}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
+          lightTime={lightTime}
           wind={(isOn(activity, 'wind') && trailId && trails.winds?.get(trailId)) || null}
           onClose={closeTrail}
           onSettings={() => setSettingsOpen(true)}
@@ -909,6 +912,7 @@ function App() {
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
+          lightTime={lightTime}
           wind={isOn(activity, 'wind') ? wind.dayGrids : null}
           originName={origin?.name ?? null}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}
