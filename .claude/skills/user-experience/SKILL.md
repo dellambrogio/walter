@@ -37,6 +37,9 @@ Across all of them:
 
 A feature can be switched off in `app/src/ui/shared/features.ts`: check its flag before relying on one.
 
+All the elements, live, are on one page of the app: `#ui` (`app/src/ui/gallery/`, listed in
+`doc/user-interface.md`). A new kind of element goes there too.
+
 Always read [mode.md](mode.md) too: every element's rules hold in the modes it allows. For a new element, also
 read the files across all of them.
 
