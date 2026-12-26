@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { dayHours, daySummary, fetchHours, type HoursFile, type StageWeather } from '../../data_providers/meteoswiss/api'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { dayHours, daySummary, type StageWeather } from '../../data_providers/meteoswiss/api'
 import { Section } from './Section'
+import { useHours } from './useHours'
 import { WeatherHours } from './WeatherHours'
 import { todayIso } from '../shared/dates'
 import { useScrollFade } from '../shared/useScrollFade'
@@ -27,20 +28,13 @@ export function WeatherSection({ weather, dates, highlight, onDay, time }: { wea
   }, [highlight])
   const [open, setOpen] = useState(hoursOpen)
   const unfold = (to: boolean) => setOpen((hoursOpen = to))
-  const [file, setFile] = useState<{ point: string; hours: HoursFile | null } | null>(null)
-  useEffect(() => {
-    let live = true
-    fetchHours(weather.point_key).then((hours) => live && setFile({ point: weather.point_key, hours }))
-    return () => {
-      live = false
-    }
-  }, [weather.point_key])
+  const file = useHours(weather.point_key)
   const shown = highlight || dates[0] // no day picked: today
   const hours = useMemo(
-    () => (file?.hours && file.point === weather.point_key ? dayHours(file.hours, weather, shown, { date: todayIso(), hour: swissHour() }) : []),
+    () => (file ? dayHours(file, weather, shown, { date: todayIso(), hour: swissHour() }) : []),
     [file, weather, shown],
   )
-  const day = useMemo(() => (file?.hours && hours.length ? daySummary(dayHours(file.hours, weather, shown, { date: '', hour: 0 })) : null), [file, hours, weather, shown])
+  const day = useMemo(() => (file && hours.length ? daySummary(dayHours(file, weather, shown, { date: '', hour: 0 })) : null), [file, hours, weather, shown])
   return (
     <Section className="weather" title="Weather">
       <ol className="weather-days" ref={ref}>

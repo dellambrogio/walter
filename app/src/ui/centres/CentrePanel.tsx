@@ -177,6 +177,7 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind
               originName={originName}
               onConnections={changed}
               onTrack={onTrack}
+              weather={weather?.weather}
             />
           )}
           <p className="muted trail-note">

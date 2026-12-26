@@ -199,6 +199,7 @@ function DayOut({ trail, originName, wxDay, onWxDay, lightTime, onSettings, onCo
           originName={originName}
           onConnections={changed}
           onTrack={onTrack}
+          weather={weather?.weather}
         />
       )}
     </>

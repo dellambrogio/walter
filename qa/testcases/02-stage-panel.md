@@ -70,6 +70,16 @@ change`), the first of each picked; the **Tickets ↗** buttons (SBB logo) open 
 the hiking day (else next Saturday), with the lunch break and a day plan: trip there, hike with lunch halfway,
 trip back.
 
+### SP-34 The weather in the plan
+**Needs:** a start station; today's local forecast in the bundle (`just forecast`).
+1. Open a stage near a station, pick tomorrow as the hiking day and look at **Plan**.
+2. Hover an hour's forecast. Pick a later connection there.
+3. Pick a day more than 9 days ahead.
+
+**Expected:** 1: beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
+point, and the rain when there's some; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
+sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, its blocks as wide as the panel.
+
 ### SP-08 Pick another connection
 1. Pick a later connection there.
 2. Pick another connection back.

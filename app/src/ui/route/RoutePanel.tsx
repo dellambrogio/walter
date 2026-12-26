@@ -237,6 +237,7 @@ function Details({
           date={wxDay}
           originName={originName}
           onTrack={onTrack}
+          weather={weather?.stages[stage.id]}
           calendar={false}
         />
       )}

@@ -1,4 +1,6 @@
 import { Section } from '../sections/Section'
+import { dayHours, type StageWeather } from '../../data_providers/meteoswiss/api'
+import { useHours } from '../sections/useHours'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, LUNCH_OPTIONS, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
@@ -38,6 +40,7 @@ type Props = {
   originName: string
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
+  weather?: StageWeather | null // the hike's forecast: its hours show in the plan
   calendar?: boolean // Add to calendar on the Plan's title row; false where the panel's mini dock has it
 }
 
@@ -46,7 +49,7 @@ type Props = {
  * make: pick a connection there and one back, the plan overview shows trip, hike and trip home.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, calendar = true }: Props) {
+export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, weather = null, calendar = true }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -147,6 +150,9 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
     publishPlan({ key: planKey, plan, track })
   }, [onTrack, planKey, plan, track])
   useEffect(() => () => void (onTrack && publishPlan(null)), [onTrack])
+  // The hike's hours that day, also those over: the plan is of the whole day
+  const file = useHours(weather?.point_key ?? null)
+  const hours = useMemo(() => (file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }) : []), [file, weather, day])
   return (
     <>
       <Section className="travel connections" title="Connections">
@@ -220,6 +226,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
               origin={originName}
               startStop={data.start_stop?.name ?? hike.from_name}
               endStop={data.end_stop?.name ?? hike.to_name}
+              hours={hours}
               place={sunPlace(data.start_stop, data.end_stop)}
             />
             {!back && <p className="err plan-note">No connection back after the hike.</p>}

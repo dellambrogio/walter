@@ -412,6 +412,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
           originName={originName}
           onConnections={changed}
           onTrack={onTrack}
+          weather={weather?.weather}
         />
       )}
     </>
