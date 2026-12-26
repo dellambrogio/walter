@@ -8,6 +8,8 @@ hourly ones are ~32 MB each and sorted by time, so a browser can't read one plac
 
 - daily.json: per point and local day [symbol, precip_mm, tmin, tmax], the form the browser makes itself from
   MeteoSwiss's daily files when this one is missing or old (app/src/data_providers/meteoswiss/source.ts);
+  then, only in this one, for the hiking hours (HIKING) [rain in mm, highest chance of rain in %, sunshine in
+  minutes];
 - hours/N.json, N = point id % SHARDS (the browser reads only its point's): per point a list per FIELDS, with
   a value per hour in HOURS (the hour's start, Swiss time) of each date, one date after the other; null where
   there's none.
@@ -42,6 +44,7 @@ STAC = f"https://data.geo.admin.ch/api/stac/v1/collections/{COLLECTION}/items"
 FILES = f"https://data.geo.admin.ch/{COLLECTION}"
 SWISS = ZoneInfo("Europe/Zurich")
 HOURS = range(6, 20)  # the hours kept, by their start: 6-7 to 19-20
+HIKING = range(8, 18)  # the hiking hours, 8:00 to 18:00: what the filters go by (hours.ts has the same)
 SHARDS = 127  # a prime: many postcodes' ids are multiples of 100
 
 DAILY = ("jp2000d0", "rka150p0", "tre200pn", "tre200px")  # the values of a day in daily.json, in order
@@ -179,6 +182,24 @@ def daily(run: dt.datetime, meta: str, files: dict[str, str], today: dt.date) ->
     return {"run": utc(run), "dates": dates, "points": points}
 
 
+def add_hiking(days: Daily, values: dict[str, Values]) -> None:
+    """Adds each day's rain, chance of rain and sunshine in the hiking hours; not where an hour is missing."""
+    params = {h.field: p for p, h in HOURLY.items()}
+    first, last = HOURS.index(HIKING[0]), HOURS.index(HIKING[-1])
+    for point in days["points"]:
+        by_field = [values[params[f]].get((point["kind"], point["id"])) for f in ("rain", "chance", "sun")]
+        for i, day in enumerate(point["days"]):
+            start = i * len(HOURS)
+            kept = [
+                [v for v in (x or [])[start + first : start + last + 1] if v is not None] for x in by_field
+            ]
+            if day is None or any(len(k) < len(HIKING) for k in kept):
+                continue
+            rain, chance, sun = kept
+            # a new list: MeteoSwiss's point list has some points twice, and they share their days
+            point["days"][i] = [*day, round(sum(rain), 1), max(chance), sum(sun)]
+
+
 def shards(run: dt.datetime, dates: list[str], values: dict[str, Values]) -> list[Shard]:
     """hours/N.json, N from 0, from each HOURLY parameter's values; a point without a field has nulls."""
     out: list[Shard] = [
@@ -220,6 +241,7 @@ def convert(out: Path) -> None:
     empty = [p for p, by_point in values.items() if not by_point]
     if empty:
         raise ValueError(f"no values parsed: {', '.join(empty)}")
+    add_hiking(days, values)
     write(out / "daily.json", days)
     (out / "hours").mkdir()
     for n, shard in enumerate(shards(run, days["dates"], values)):

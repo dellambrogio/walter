@@ -7,8 +7,12 @@ import type { XY } from '../swisstopo/types'
 export type DayWeather = {
   /** MeteoSwiss's daily weather pictogram number (daytime), e.g. 1 sunny, 4 overcast; we draw our own icons */
   symbol: number | null
-  /** Rain and snow, mm */
+  /** Rain and snow in the hiking hours (hours.ts's HIKING), mm; over the whole day where the forecast has no hours */
   precip_mm: number | null
+  /** The highest chance of rain or snow in the hiking hours, %; null where the forecast has no hours */
+  chance: number | null
+  /** Sunshine in the hiking hours, minutes; null where the forecast has no hours */
+  sun_min: number | null
   /** °C, at the hike's highest point (coldest night up there) */
   tmin: number | null
   /** °C, at its lowest point (warmest it gets on the way) */
@@ -48,8 +52,9 @@ export type WeatherPoints = { run: string; dates: string[]; points: PointWeather
 
 // --- The forecast as source.ts condenses MeteoSwiss's files (and caches it in the browser) ---
 
-/** The values of a day at the point's own height */
-export type ForecastDay = [symbol: number | null, precip_mm: number | null, tmin: number | null, tmax: number | null]
+/** The values of a day at the point's own height; the bundle's (daily.json) then has the hiking hours' rain (mm), highest
+ *  chance of rain (%) and sunshine (minutes), all three or none */
+export type ForecastDay = [symbol: number | null, precip_mm: number | null, tmin: number | null, tmax: number | null, rain?: number, chance?: number, sun_min?: number]
 
 /** One MeteoSwiss forecast point (station, postcode centre or mountain point) */
 export type ForecastPoint = {

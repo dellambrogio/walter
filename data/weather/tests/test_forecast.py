@@ -72,6 +72,29 @@ def test_hourly_rounds_and_leaves_gaps_null() -> None:
     assert tens[1, 1][0] == 1830
 
 
+def test_a_day_gets_its_hiking_hours() -> None:
+    n = len(forecast.HOURS)
+    eight = forecast.HOURS.index(8)
+    rain: list[float | None] = [0.0] * (2 * n)
+    rain[0] = 9.0  # 06-07: before the hike
+    rain[eight], rain[eight + 9], rain[eight + 10] = 0.4, 0.3, 5.0  # 08-09, 17-18, and 18-19: after it
+    chance: list[float | None] = [10] * (2 * n)
+    chance[eight + 3] = 40
+    sun: list[float | None] = [30] * (2 * n)
+    sun[n + eight] = None  # the second day lacks an hour
+    values: dict[str, forecast.Values] = {p: {} for p in forecast.HOURLY}
+    values |= {"rre150h0": {(1, 1): rain}, "rp0003i0": {(1, 1): chance}, "sre000h0": {(1, 1): sun}}
+    point: forecast.Point = {"kind": 1, "id": 1, "name": "", "height_m": 0, "x": 0, "y": 0, "days": []}
+    point["days"] = [[1, 14.7, 1, 9], [1, 0, 1, 9]]
+    other: forecast.Point = {**point, "id": 2, "days": [[1, 0, 1, 9], None]}  # no hours at all
+    twice: forecast.Point = {**point, "days": [*point["days"]]}  # as in MeteoSwiss's list: the same days
+    points = [point, twice, other]
+    forecast.add_hiking({"run": "", "dates": ["1969-07-20", "1969-07-21"], "points": points}, values)
+    assert point["days"] == [[1, 14.7, 1, 9, 0.7, 40, 300], [1, 0, 1, 9]]
+    assert twice["days"] == point["days"]
+    assert other["days"] == [[1, 0, 1, 9], None]
+
+
 def test_shards_hold_each_point_once_with_every_field() -> None:
     n = len(DATES) * len(forecast.HOURS)
     values: dict[str, forecast.Values] = {p: {(1, 1): [0.0] * n} for p in forecast.HOURLY}

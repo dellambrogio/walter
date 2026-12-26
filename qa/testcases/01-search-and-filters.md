@@ -59,11 +59,14 @@ popover `Distance from Zürich HB`), and reads `≤ 30 km from Zürich HB` once 
 1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, hover **Dry**.
 2. Pick a hiking day in the dock's calendar, then press a weather chip (e.g. dry).
 3. Turn the Weather layer off, then on again.
+4. With **Dry** on, on a day with some rain about, open a few of the results, then **Hour by hour**; the same with **Sunny**.
 
 **Expected:** with the layer off there are no weather chips; with it on but no day they're greyed out ("Set a
 hiking day in the calendar first"); with a day they filter the stages by that day's forecast and each result shows
 a forecast line. Turning the layer off hides them and stops filtering (the results come back, no **Clear** for
-them); on again, the chip is still pressed and filters again.
+them); on again, the chip is still pressed and filters again. 4: a dry hike has under 1 mm of rain and a chance under 50% in the table's **Day** row
+(8:00 to 18:00; rain before or after may show in the hours) and no rain or snow symbol on its day; a sunny one has sunshine for half the daylight
+or more (~4 h in December, 5 h in June).
 
 ### SF-08 Sort
 1. Tap the sort, at the right end of the line over the list (**Length ▾**), and go through Length, Time, Ascent, Name.

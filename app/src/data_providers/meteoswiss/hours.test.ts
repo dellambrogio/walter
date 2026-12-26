@@ -33,6 +33,12 @@ describe('hours', () => {
     expect(daySummary([]).low).toBeNull()
   })
 
+  it('sums up the hiking hours only', () => {
+    const [hour] = dayHours(file, at, '1969-07-20', before)
+    const rain = (h: number, mm: number) => ({ ...hour, hour: h, rain: mm })
+    expect(daySummary([rain(7, 5), rain(8, 1), rain(17, 2), rain(18, 5)]).rain).toBe(3)
+  })
+
   it('says the freezing level to 100 m', () => {
     const day = dayHours(file, at, '1969-07-20', before)
     expect(freezing(day)).toBe('2,800–3,000 m')

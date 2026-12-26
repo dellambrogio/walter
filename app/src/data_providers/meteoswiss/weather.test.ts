@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toWgs84 } from '../swisstopo/geo'
-import { lineWeather, sky, stagePoints, stageWeather } from './weather'
-import type { ForecastFile, StagePoint } from './types'
+import { lineWeather, meets, sky, stagePoints, stageWeather } from './weather'
+import type { ForecastDay, ForecastFile, StagePoint } from './types'
 
 // Two made-up forecast points, one made-up day (20 July 1969): [symbol, precip_mm, tmin, tmax]
 const file: ForecastFile = {
@@ -18,7 +18,7 @@ describe('weather', () => {
   it('shifts temperatures to the stage top and low point', () => {
     const w = stageWeather(file, [stage]).stages['1.11']
     expect(w.point).toBe('3818 Grindelwald')
-    expect(w.days[0]).toEqual({ symbol: 1, precip_mm: 0, tmin: 3.5, tmax: 21.3 })
+    expect(w.days[0]).toEqual({ symbol: 1, precip_mm: 0, chance: null, sun_min: null, tmin: 3.5, tmax: 21.3 })
   })
 
   it('falls back to the point nearest the stage start when its point is gone', () => {
@@ -39,8 +39,39 @@ describe('weather', () => {
   })
 })
 
+describe('the weather filters', () => {
+  const passes = (condition: 'dry' | 'sunny', day: ForecastDay, date = '1969-12-20') =>
+    meets([condition], stageWeather({ ...file, dates: [date], points: [{ ...file.points[0], days: [day] }] }, [stage]), '1.11', date)
+
+  it('Dry goes by the hiking hours: rain only at night passes', () => {
+    expect(passes('dry', [3, 6, 1, 9, 0, 20, 100])).toBe(true)
+    expect(passes('dry', [3, 6, 1, 9, 1, 20, 100])).toBe(false)
+  })
+  it('Dry wants a chance of rain under 50%, and no rain on the day\'s symbol', () => {
+    expect(passes('dry', [3, 0, 1, 9, 0.2, 49, 100])).toBe(true)
+    expect(passes('dry', [3, 0, 1, 9, 0.2, 50, 100])).toBe(false)
+    expect(passes('dry', [14, 0.5, 1, 9, 0.2, 30, 100])).toBe(false)
+  })
+  it('Sunny wants sunshine for half the daylight: more of it in summer', () => {
+    expect(passes('sunny', [3, 0, 1, 9, 0, 0, 260])).toBe(true)
+    expect(passes('sunny', [1, 0, 1, 9, 0, 0, 200])).toBe(false)
+    expect(passes('sunny', [3, 0, 1, 9, 0, 0, 260], '1969-06-20')).toBe(false)
+    expect(passes('sunny', [3, 0, 1, 9, 0, 0, 300], '1969-06-20')).toBe(true)
+  })
+  it('without the hours, go by the day\'s rain and symbol', () => {
+    expect(passes('dry', [14, 0.9, 1, 9])).toBe(true)
+    expect(passes('dry', [1, 6, 1, 9])).toBe(false)
+    expect(passes('sunny', [2, 0, 1, 9])).toBe(true)
+    expect(passes('sunny', [3, 0, 1, 9])).toBe(false)
+  })
+  it('a day\'s rain is the hiking hours\'', () => {
+    const w = stageWeather({ ...file, points: [{ ...file.points[0], days: [[3, 6, 1, 9, 0.3, 20, 100]] }] }, [stage]).stages['1.11']
+    expect(w.days[0]).toMatchObject({ precip_mm: 0.3, chance: 20, sun_min: 100 })
+  })
+})
+
 describe('sky', () => {
-  const day = (symbol: number | null, precip_mm = 0) => ({ symbol, precip_mm, tmin: 1, tmax: 5 })
+  const day = (symbol: number | null, precip_mm = 0) => ({ symbol, precip_mm, chance: null, sun_min: null, tmin: 1, tmax: 5 })
   it('follows the daily pictogram, not the day total (the night counts there)', () => {
     expect(sky(day(1, 6))).toBe('sun')
     expect(sky(day(2))).toBe('sun')

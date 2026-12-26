@@ -11,6 +11,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Avalanche danger, morning and afternoon:** on days when the danger changes, as on warm spring days, the Avalanches layer shows both levels (AM and PM),
   and pointing at a region says which is which. The colour is the higher one's.
 - **To White Risk in a tap:** with Avalanches on, the legend has links to the SLF's bulletin and to White Risk.
+- **Dry and Sunny, for the hours you're out:** the two filters now go by 8:00 to 18:00, so rain in the night no longer rules out a good day. Dry also
+  wants the chance of rain under 50%, and Sunny counts the hours of sunshine. The rain shown for a day is for the same hours.
 
 ## 0.8.14 (26 Dec 2026)
 

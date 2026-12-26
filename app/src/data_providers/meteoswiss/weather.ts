@@ -1,14 +1,30 @@
 import type { DayWeather, ForecastDay, ForecastFile, ForecastPoint, LineWeather, StagePoint, StageWeather, Weather, WeatherPoints } from './types'
 
+import { atHeight } from './height'
+import { HIKING } from './hours'
+import { SWISS_MIDDLE, sunTimes } from '../../ui/shared/sun'
+
 export type Condition = 'dry' | 'sunny'
 export const CONDITIONS: { id: Condition; label: string; title: string }[] = [
-  { id: 'dry', label: 'Dry', title: 'Less than 1 mm of rain or snow' },
-  { id: 'sunny', label: 'Sunny', title: 'Sunny or mostly sunny (MeteoSwiss symbol)' },
+  { id: 'dry', label: 'Dry', title: `From ${HIKING.from}:00 to ${HIKING.to}:00, less than 1 mm of rain or snow and a chance of it under 50%` },
+  { id: 'sunny', label: 'Sunny', title: `Sunshine at least half the time from ${HIKING.from}:00 to ${HIKING.to}:00, while the sun is up` },
 ]
 
-const test: Record<Condition, (d: DayWeather) => boolean> = {
-  dry: (d) => d.precip_mm !== null && d.precip_mm < 1,
-  sunny: (d) => sky(d) === 'sun',
+const MAX_CHANCE = 50 // %
+const wet = (d: DayWeather) => sky(d) === 'rain' || sky(d) === 'snow'
+
+/** Half the daylight in the hiking hours, minutes (in the middle of Switzerland): ~4 h in December, 5 h in June */
+function halfDay(date: string): number {
+  const sun = sunTimes(date, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
+  const [from, to] = [HIKING.from * 60, HIKING.to * 60]
+  return (sun ? Math.min(to, sun.set) - Math.max(from, sun.rise) : to - from) / 2
+}
+
+// By the hiking hours; without them (the browser's own download of MeteoSwiss's daily files) by the whole day's rain and
+// the symbol. A day drawn with rain or snow passes neither: the panel would show the opposite of the filter.
+const test: Record<Condition, (d: DayWeather, date: string) => boolean> = {
+  dry: (d) => d.precip_mm !== null && d.precip_mm < 1 && (d.chance === null || (d.chance < MAX_CHANCE && !wet(d))),
+  sunny: (d, date) => (d.sun_min === null ? sky(d) === 'sun' : d.sun_min >= halfDay(date) && !wet(d)),
 }
 
 /** The stage's forecast on `date`, or null if there is none */
@@ -20,7 +36,7 @@ export function dayFor(weather: Weather | null, stageId: string, date: string): 
 export function meets(conditions: Condition[], weather: Weather, stageId: string, date: string): boolean {
   const s = weather.stages[stageId]
   const d = dayFor(weather, stageId, date)
-  return !!s && !!d && conditions.every((c) => test[c](d))
+  return !!s && !!d && conditions.every((c) => test[c](d, date))
 }
 
 /**
@@ -70,14 +86,10 @@ export const shortDay = (iso: string) =>
 
 // --- The forecast (source.ts), worked out per stage or line ---
 
-const LAPSE_C_PER_M = 0.0065 // standard atmosphere: 0.65 °C colder per 100 m up
-const round1 = (v: number) => Math.round(v * 10) / 10
-export const atHeight = (t: number | null, pointM: number, heightM: number) => (t === null ? null : round1(t - LAPSE_C_PER_M * (heightM - pointM)))
-
 function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lowM: number): DayWeather | null {
   if (!values) return null
-  const [symbol, precip_mm, tmin, tmax] = values
-  return { symbol, precip_mm, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM) }
+  const [symbol, precip_mm, tmin, tmax, rain, chance, sun_min] = values
+  return { symbol, precip_mm: rain ?? precip_mm, chance: chance ?? null, sun_min: sun_min ?? null, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM) }
 }
 
 function forPoint(p: ForecastPoint, topM: number, lowM: number): StageWeather {

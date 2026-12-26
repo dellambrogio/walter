@@ -10,7 +10,7 @@ The rain, snowfall, clouds and storms animated on the map (ICON-CH1/CH2, see bel
 points (stations, postcode centres, mountain points), 9 days, a new run every hour, one CSV file per parameter.
 
 `data/weather/forecast.py` (`just forecast`; every deploy, so about every 3 hours) condenses the newest run into the static
-bundle, `forecast/`: `daily.json` (the days of every point, ~0.4 MB gzipped) and `hours/N.json` (the hours, below).
+bundle, `forecast/`: `daily.json` (the days of every point, ~0.4 MB gzipped, with the hiking hours' rain, chance of rain and sunshine) and `hours/N.json` (the hours, below).
 `source.ts` reads `daily.json` while its run is under 12 hours old. When it's missing or older (the script failed: the site
 then has the data Release's copy), the browser makes the same `ForecastFile` itself: it finds the newest run (the STAC index)
 and downloads the point list and 4 daily files, about 6 MB (the server doesn't compress them). That is cached in the
@@ -26,6 +26,11 @@ before today are dropped.
 Each stage takes its nearest forecast point (chosen at export time, kept in `stages.json`). Temperatures are
 shifted to the stage's heights (0.65 °C per 100 m): the minimum to the highest point, the maximum to the
 lowest one.
+
+**The hiking hours** are 8:00 to 18:00 (`HIKING` in `hours.ts` and in `forecast.py`). A day's rain in the panels, the lists and the map's
+tips is theirs, and the filters go by them: **Dry** is under 1 mm, a chance of rain under 50% and no rain or snow on the day's symbol;
+**Sunny** is sunshine for half the daylight in them or more (~4 h in December, 5 h in June), and no rain or snow on the symbol. With
+the browser's own download there are no hours: the rain is the whole day's, Dry is under 1 mm of it, Sunny is a sunny symbol.
 
 ### Hour by hour (`hours.ts`)
 
@@ -183,7 +188,8 @@ In between:
 - `clouds.ts`: the rain, snow, clouds and storms (from the bundle): an hour's grid, a point's weather, its row in the map's legend
 - `snow.ts`: the snow depth at the stations (downloading, merging, caching) and the model's (from the bundle)
 - `source.ts`: the days: from the bundle, else downloading MeteoSwiss's files, condensing, caching
-- `hours.ts`: the hours (from the bundle)
+- `hours.ts`: the hours (from the bundle), the hiking hours
+- `height.ts`: a temperature at another height
 - `wind.ts`: the wind and gusts (from the bundle): an hour's grid, a point's and a trail's wind, its row in the map's legend
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms

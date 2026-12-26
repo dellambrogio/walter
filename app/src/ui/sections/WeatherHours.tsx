@@ -1,5 +1,5 @@
 import type { DaySummary, HourWeather, StageWeather } from '../../data_providers/meteoswiss/api'
-import { freezing } from '../../data_providers/meteoswiss/api'
+import { freezing, HIKING } from '../../data_providers/meteoswiss/api'
 import { symbolIcon, temp } from '../../data_providers/meteoswiss/weather'
 
 const ONE_HEIGHT_M = 150 // a hike flatter than this (about 1 °C) has one temperature
@@ -63,7 +63,7 @@ export function WeatherHours({ hours, day, symbol, hour, at }: { hours: HourWeat
         </tbody>
       </table>
       <p className="muted">
-        Day: 6:00 to 20:00, the mean temperature, the rain and sunshine in all, the highest chance and gust. MeteoSwiss forecast for {at.point} ({metres(at.point_m)}), the temperatures at the hike’s heights. Rain and snow: the amount expected; after the
+        Day: {HIKING.from}:00 to {HIKING.to}:00, the mean temperature, the rain and sunshine in all, the highest chance and gust. MeteoSwiss forecast for {at.point} ({metres(at.point_m)}), the temperatures at the hike’s heights. Rain and snow: the amount expected; after the
         dash, one it stays under 9 times in 10.
       </p>
     </>

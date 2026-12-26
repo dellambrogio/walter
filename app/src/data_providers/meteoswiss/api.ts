@@ -33,7 +33,7 @@ export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherP
 }
 
 /** A stage's or line's forecast hour by hour (from the static bundle) */
-export { dayHours, daySummary, fetchHours, freezing } from './hours'
+export { dayHours, daySummary, fetchHours, freezing, HIKING } from './hours'
 
 /** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama, webcamTaken says when it was taken */
 export { loadWebcams as fetchWebcams, webcamImage, webcamTaken } from './webcams'

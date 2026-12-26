@@ -4,9 +4,11 @@
 import { getOptionalJson } from '../bundle'
 import { recent } from './source'
 import type { DaySummary, HoursFile, HourWeather, StageWeather } from './types'
-import { atHeight } from './weather'
+import { atHeight } from './height'
 
 const SHARDS = 127 // forecast.py's
+/** The hiking hours, 8:00 to 18:00 (forecast.py's HIKING): what the weather filters and a day's sums go by */
+export const HIKING = { from: 8, to: 18 }
 
 /** The hours of a point ("kind/id"); null when the bundle has none, or old ones */
 export async function fetchHours(point: string): Promise<HoursFile | null> {
@@ -40,8 +42,9 @@ export function dayHours(file: HoursFile, at: Pick<StageWeather, 'point_key' | '
   })
 }
 
-/** The day in one line, from its hours (all of them, also those over): null for what none of them has */
-export function daySummary(hours: HourWeather[]): DaySummary {
+/** The day in one line, from its hiking hours (`all` its hours, also those over): null for what none of them has */
+export function daySummary(all: HourWeather[]): DaySummary {
+  const hours = all.filter((h) => h.hour >= HIKING.from && h.hour < HIKING.to)
   const of = (field: keyof HourWeather, combine: (values: number[]) => number) => {
     const values = hours.flatMap((h) => h[field] ?? [])
     return values.length ? combine(values) : null
