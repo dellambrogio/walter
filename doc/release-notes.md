@@ -8,7 +8,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **The weather hour by hour:** tap a day in a hike's Weather to see it from 6:00 to 20:00: rain and how likely it is, sunshine, gusts, the
   freezing level, and the temperature at the hike's lowest and highest point. A first line sums up the day; pick a time in the dock and its hour is highlighted instead. Ski trails, cross-country centres and My Hikes have it too.
-- **The weather in your plan:** beside the hike, the day's Plan shows the forecast for each hour you're there. Pick a later train and it moves along.
+- **The weather in your plan:** beside the hike, the day's Plan shows the forecast for each hour you're there. Pick a later train and it moves along. Sunrise and sunset are
+  in the same column now, clear of the trips and the hike. The hike's right edge
+  says it at a glance, hour by hour: yellow for sun, blue for clouds, grey for rain or snow.
 - **Less to download:** the forecast is now about 0.4 MB instead of 6 MB, so it's there sooner, on a phone above all.
 - **A dark icon:** Walter's icon, in the browser tab and on the home screen, is now a white W with a red + on black.
 

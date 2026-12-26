@@ -77,8 +77,9 @@ trip back.
 3. Pick a day more than 9 days ahead.
 
 **Expected:** 1: beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
-point, and the rain when there's some; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
-sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, its blocks as wide as the panel.
+point, and the rain when there's some; the hike's right edge is coloured by the hour: yellow when sunny (paler when partly), blue when cloudy, grey with rain or snow; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
+sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, only sunrise and sunset
+in the column.
 
 ### SP-08 Pick another connection
 1. Pick a later connection there.
@@ -217,14 +218,14 @@ stop and its trail end are in view above them (regression: they were hidden behi
 **Needs:** a start station.
 1. Pick a winter hiking day in the dock's calendar (e.g. a Saturday in December), open a stage of 4 h or more near a
    station and wait for the plan.
-2. Hover the sun marks' labels on the timeline, then a connection block under a sun line.
+2. Hover the sun marks in the column on the right of the timeline.
 3. In Settings set Leaving at to an hour before sunrise (e.g. 06:30 in winter), open a short stage (1–2 h) and
    wait for the plan. (The timetable only answers for the next months: pick days within them.)
 
-**Expected:** the day plan's timeline has a **☀↑ Sunrise** and/or **☀↓ Sunset** line with its time, only where it
-falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a plan that starts
-before sunrise shows the sunrise; one that ends before sunset shows no sunset); hovering a label shows its time as
-a tip, and a block under a sun line still shows its own tip. The times are the trail's (sunset a few minutes later
+**Expected:** the day plan's timeline has **☀↑** (sunrise) and/or **☀↓** (sunset) with its time in the
+column on the right, with the weather, no line across the blocks, only where it falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a plan that starts
+before sunrise shows the sunrise; one that ends before sunset shows no sunset); hovering one says which
+it is. In an hour with rain both show, side by side. The times are the trail's (sunset a few minutes later
 in Geneva than in the Engadin), not a fixed hour.
 
 ### SP-23 Legs not walked

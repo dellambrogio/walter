@@ -12,24 +12,28 @@
 .cal { position: relative; margin: 12px 0 6px; }
 .cal-hour { position: absolute; left: 0; right: 0; }
 .cal-hour span { position: absolute; top: -7px; left: 0; width: 36px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
-.cal-block { position: absolute; left: 42px; right: 2px; box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: var(--fs-xs); line-height: 1.25; }
-.cal-block strong, .cal-block > span, .cal-label > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-block.trip { background: color-mix(in srgb, var(--blue) 22%, var(--panel)); border-left: 3px solid var(--blue); color: var(--fg); }
-.cal-label { position: relative; display: block; padding: 3px 6px; }
-.cal-block.hike { padding: 3px 6px; background: color-mix(in srgb, var(--my-hikes) 22%, var(--panel)); border-left: 3px solid var(--my-hikes); color: var(--fg); }
-.cal-block.hike > span { white-space: normal; color: var(--fg-2); }
-.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 4px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; color: var(--fg); background: color-mix(in srgb, var(--amber) 30%, var(--panel)); border: 1px solid var(--amber); } /* lunch: its own colour, amber, tinted like the trips and the hike */
+.cal-block { position: absolute; left: 42px; right: 84px; /* the column of the forecast and the sun */ box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: var(--fs-xs); line-height: 1.25; }
+.cal-block > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-text { margin-inline: 6px 8px; overflow: hidden; line-height: 14px; overflow-wrap: anywhere; } /* whole lines only: PlanCalendar's LINE_PX */
+.cal-text strong { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.cal-text span { display: block; color: var(--fg-2); }
+.cal-block.trip { background: color-mix(in srgb, var(--accent) 20%, var(--panel)); border-left: 3px solid var(--accent); color: var(--fg); } /* public transport: the red of the connection picked */
+.cal-block.hike { background: color-mix(in srgb, var(--my-hikes) 22%, var(--panel)); border-left: 3px solid var(--my-hikes); color: var(--fg); }
+.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); display: flex; align-items: center; color: var(--fg); background: color-mix(in srgb, var(--muted) 25%, var(--panel)); border: 1px solid var(--muted); } /* lunch: grey, a pause, as the time to spare */
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .plan-grid { display: grid; grid-template-columns: auto; justify-content: end; align-items: center; gap: 4px 12px; margin: 2px 2px 6px 42px; font-size: var(--fs-sm); color: var(--fg-2); }
 .plan-grid select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
-.cal-sun { position: absolute; left: 42px; right: 2px; z-index: 1; border-top: 1px dashed var(--amber); pointer-events: none; }
-.cal-sun span { position: absolute; right: 0; top: -8px; padding: 0 4px; font-size: var(--fs-xs); line-height: 1.3; color: var(--fg-2); background: var(--panel); border-radius: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; /* the line lets the blocks under it be hovered; its label shows its tip */ }
-.cal.with-weather .cal-block { right: 78px; } /* the hours' forecast has the column beside them */
-.cal.with-weather .cal-sun { right: 78px; }
-.cal-weather { position: absolute; right: 2px; width: 72px; box-sizing: border-box; padding-top: 3px; font-size: var(--fs-xs); line-height: 1.25; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-sun { position: absolute; right: 5px; font-size: var(--fs-xs); line-height: 14px; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-weather { position: absolute; right: 2px; width: 78px; box-sizing: border-box; padding: 3px 3px 0; font-size: var(--fs-xs); line-height: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cal-weather span { display: block; }
+.cal-sky { position: absolute; right: 0; width: 6px; } /* the hike's right edge, an hour each, as its symbol: yellow for sun, paler when partly; blue for cloud; grey for rain and snow */
+.cal-sky.sun { background: #ffcc00; }
+.cal-sky.partly { background: #ffe88a; }
+.cal-sky.cloud { background: #8fc1ee; }
+.cal-sky:is(.rain, .snow) { background: #85858a; }
 .cal-weather i { font-style: normal; font-size: 13px; line-height: 1; }
 .cal-weather .cal-rain { color: var(--blue); }
+.cal-weather .cal-rain.by-sun { text-align: left; } /* sunrise or sunset at the right of its line */
 .cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
 .plan .plan-note { font-size: var(--fs-sm); margin: 6px 0 0; }
 .trip-choices > [role='radiogroup'] { display: contents; }
