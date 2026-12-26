@@ -2,8 +2,8 @@
 
     just viewpoints       # some seconds, no network once the terrain model is there
 
-Reads what `just export-static` left: OpenStreetMap's answer (data/raw/osm/places.json), the peaks and the
-bundle's hotels, sights and lifts. Writes raw/viewpoints.db, anew each time, and the app's
+Reads what `just export-static` left: OpenStreetMap's answer (data/raw/osm/places.json), swissNAMES3D, the
+peaks and the bundle's hotels, sights and lifts. Writes raw/viewpoints.db, anew each time, and the app's
 places/viewpoints.geojson. export_static.py runs it too, at its end.
 """
 
@@ -19,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "webcam"), str(HERE.parent / "export")]
 import levels  # noqa: E402  (webcam)
+import names  # noqa: E402
 import osm_places  # noqa: E402  (export)
 import score as scoring  # noqa: E402
 import view as views  # noqa: E402
@@ -38,7 +39,9 @@ CREATE TABLE viewpoints (
     id TEXT PRIMARY KEY,   -- the OpenStreetMap element: node/123
     lon REAL NOT NULL, lat REAL NOT NULL,
     kind TEXT NOT NULL,    -- viewpoint, tower or peak
-    name TEXT, description TEXT, url TEXT, wikipedia TEXT, commons TEXT,
+    name TEXT,             -- OpenStreetMap's; without one, the one given (names.py):
+    given TEXT, given_kind TEXT, given_m INTEGER,  -- what swissNAMES3D calls it, how far that is
+    description TEXT, url TEXT, wikipedia TEXT, commons TEXT,
     access TEXT,
     mapped_m REAL,         -- its height in OpenStreetMap
     tower_m REAL,          -- a tower's own height, added to the eye's
@@ -120,6 +123,9 @@ def found(
             "lat": lat,
             "kind": what,
             **{k: p.get(k) for k in ("name", "description", "url", "wikipedia", "commons")},
+            "given": None,
+            "given_kind": None,
+            "given_m": None,
             "access": tags.get("access"),
             "mapped_m": mapped,
             "tower_m": tower or None,
@@ -135,6 +141,18 @@ def found(
 
     with ThreadPoolExecutor(THREADS) as pool:  # numpy works outside Python's lock
         return [v for v in pool.map(one, elements) if v]
+
+
+def give_names(viewpoints: list[Viewpoint], places: list[names.Place]) -> None:
+    """A name from swissNAMES3D for those without. After the score, which counts only OpenStreetMap's."""
+    unnamed = [v for v in viewpoints if not v["row"]["name"]]
+    if not unnamed:
+        return
+    x, y = views.swiss().transform([v["row"]["lon"] for v in unnamed], [v["row"]["lat"] for v in unnamed])
+    for v, given in zip(unnamed, names.give(list(zip(x, y, strict=True)), places), strict=True):
+        if given:
+            v["row"].update(given=given.name, given_kind=given.kind, given_m=given.distance_m)
+            v["feature"]["properties"].update(name=given.name, name_from="swisstopo")
 
 
 def give_levels(viewpoints: list[Viewpoint]) -> None:
@@ -178,6 +196,7 @@ def write(static: Path = STATIC, db: Path = DB) -> None:
     x, y = views.swiss().transform([p[0] for p in named], [p[1] for p in named])
     peaks = np.column_stack([x, y, [p[2] for p in named]])
     viewpoints = found(answer["elements"], articles, views.load(), peaks, Tourism(static))
+    give_names(viewpoints, names.load())
     give_levels(viewpoints)
     save(viewpoints, {"osm": answer.get("osm3s", {}).get("timestamp_osm_base")}, db)
     features = [v["feature"] for v in viewpoints if v["row"]["level"] is not None]

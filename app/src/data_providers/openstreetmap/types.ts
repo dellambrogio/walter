@@ -31,6 +31,7 @@ export type PlaceKind =
 /** A place; what isn't known is left out */
 export type PlaceProperties = {
   name?: string // e.g. "Mischabelhütte"
+  name_from?: 'swisstopo' // a viewpoint OpenStreetMap has no name for: what swisstopo calls the place, or "Viewpoint near …"
   height_m?: number
   detail?: string // e.g. "Mountain hut, 120 beds", "Picnic site with fireplace", "Hotel, 3 stars", "B&B", "Lido"; none for water and viewpoints
   hours?: string // a mountain restaurant's opening hours, e.g. "Jun–Oct: Tue–Sun 09:00–17:00"

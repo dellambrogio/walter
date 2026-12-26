@@ -36,6 +36,18 @@ A weighted sum (`score.py`), its parts from 0 to 1:
 | `known` | 30 | on Wikipedia (40%), a name (30%), a photo in OpenStreetMap (15%), a website or a description (15%) |
 | `touristic` | 20 | the hotels, lifts and sights within 3 km ([`tourism.py`](../webcam/tourism.py), the webcams') |
 
+## Names
+
+Three in four have no name in OpenStreetMap. Those get one from swissNAMES3D, swisstopo's names (`names.py`):
+
+1. a summit, pass, rock or viewpoint of swisstopo's within 100 m (a tower within 30 m) gives its own, "Chapfenstein", to the
+   closest viewpoint only;
+2. else the closest of those or of the names of fields and places within 300 m: "Viewpoint near Wissiflue";
+3. else the same within 500 m, hamlets and villages too. Farther, none.
+
+They're apart from OpenStreetMap's: `given`, `given_kind` and `given_m` (how far) in the database, `name_from` in the bundle. They
+don't count in the score. The page's name filter shows them alone.
+
 ## Which show first on the map
 
 As the webcams ([`levels.py`](../webcam/levels.py)): from the whole country in, the best first, a viewpoint joins when it's 44 px

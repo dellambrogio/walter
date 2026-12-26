@@ -100,7 +100,7 @@ const num = (n) => (n == null ? "–" : Number(n).toLocaleString("en"));
 const pct = (x) => Math.round(x * 100);
 const step = (score) => STEPS.findLastIndex((s) => score >= s);
 const color = (score) => `var(--s${step(score)})`;
-const nameOf = (v) => v.name ?? `Unnamed ${v.kind}`;
+const nameOf = (v) => v.name ?? v.given ?? `Unnamed ${v.kind}`;
 const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 const card = (title, ...body) => h("section", { class: "card" }, h("h2", {}, title), body);
 const wayName = (deg) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(deg / 45) % 8];
@@ -128,7 +128,7 @@ function build() {
   const form = h("form", { class: "row", onsubmit: (e) => e.preventDefault(), oninput: () => { page = 0; show(); } },
     h("input", { type: "search", name: "q", placeholder: "Name or OpenStreetMap id", "aria-label": "Name or OpenStreetMap id" }),
     h("select", { name: "kind", "aria-label": "Kind" }, h("option", { value: "" }, "Any kind"), [...new Set(v.map((x) => x.kind))].sort().map((k) => h("option", {}, k))),
-    h("select", { name: "named", "aria-label": "Name" }, h("option", { value: "" }, "Named or not"), h("option", { value: "1" }, "With a name"), h("option", { value: "0" }, "Without a name"), h("option", { value: "w" }, "On Wikipedia")),
+    h("select", { name: "named", "aria-label": "Name" }, h("option", { value: "" }, "Named or not"), h("option", { value: "1" }, "Name from OpenStreetMap"), h("option", { value: "g" }, "Name given by us"), h("option", { value: "0" }, "Without a name"), h("option", { value: "w" }, "On Wikipedia")),
     h("label", {}, "Score from ", h("input", { type: "range", name: "score", min: 0, max: 90, step: 5, value: 0 }), " ", h("output", { id: "score-out" })),
     h("label", {}, "As the app at zoom ", h("input", { type: "range", name: "zoom", min: first, max: all, value: all }), " ", h("output", { id: "zoom-out" })));
   const svg = h("svg:svg", { class: "map", viewBox: box.join(" "), role: "group", "aria-label": "Map of the viewpoints; the table below lists them" },
@@ -164,15 +164,15 @@ function build() {
     $("score-out").textContent = least;
     $("zoom-out").textContent = zoom === all ? `${zoom}: all` : zoom;
     found = v.filter((x) => (!f.kind || x.kind === f.kind) && x.score >= least && (zoom === all || (x.level != null && x.level <= zoom)) &&
-      (!f.named || (f.named === "w" ? x.article : !!x.name === (f.named === "1"))) && (!text || nameOf(x).toLowerCase().includes(text) || x.id.includes(text)));
+      (!f.named || ({ w: x.article, 1: x.name, g: x.given, 0: !x.name && !x.given }[f.named])) && (!text || nameOf(x).toLowerCase().includes(text) || x.id.includes(text)));
     $("dots").replaceChildren(...found.toReversed().map((x) => h("svg:circle", { cx: mx(x.lon).toFixed(3), cy: my(x.lat).toFixed(3), c: color(x.score), "data-id": x.id, "data-tip": `${nameOf(x)} · ${x.score}` })));
     look();
     list();
     mark();
   }
   function list() {
-    const { by, desc } = sort;
-    const rows = [...found].sort((a, b) => (a[by] == null) - (b[by] == null) || (typeof a[by] === "string" ? a[by].localeCompare(b[by]) : a[by] - b[by]) * (desc ? -1 : 1));
+    const { by, desc } = sort, value = (x) => (by === "name" ? (x.name ?? x.given) : x[by]);
+    const rows = [...found].sort((a, b) => (value(a) == null) - (value(b) == null) || (typeof value(a) === "string" ? value(a).localeCompare(value(b)) : value(a) - value(b)) * (desc ? -1 : 1));
     const last = Math.max(0, Math.ceil(rows.length / PER_PAGE) - 1);
     const turn = (to) => () => { page = to; list(); };
     results.replaceChildren(
@@ -181,7 +181,7 @@ function build() {
         h("thead", {}, h("tr", {}, COLUMNS.map(([key, label, n]) => h("th", { class: n && "n", "aria-sort": key === by ? (desc ? "descending" : "ascending") : null },
           h("button", { onclick: () => { sort = { by: key, desc: key === by ? !desc : !!n && key !== "rank" && key !== "level" }; page = 0; list(); } }, label, key === by ? (desc ? " ↓" : " ↑") : ""))))),
         h("tbody", {}, rows.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((x) => h("tr", { class: "pick", tabindex: 0, "data-id": x.id },
-          h("td", { class: "n" }, x.rank == null ? "–" : x.rank + 1), h("td", { class: x.name ? null : "muted" }, nameOf(x)), h("td", {}, x.kind),
+          h("td", { class: "n" }, x.rank == null ? "–" : x.rank + 1), h("td", { class: x.name ? null : "muted", title: x.given && "Given by us, from swissNAMES3D" }, nameOf(x)), h("td", {}, x.kind),
           h("td", { class: "n", style: "white-space:nowrap" }, h("span", { class: "dot", c: color(x.score) }), x.score.toFixed(1)), [x.view, x.known, x.touristic].map((p) => h("td", { class: "n" }, pct(p))),
           h("td", { class: "n" }, x.far_km), h("td", { class: "n" }, num(x.peaks)), h("td", { class: "n" }, num(x.above_m)), h("td", { class: "n" }, num(x.ground_m)), h("td", { class: "n" }, x.level ?? "closed")))))));
     mark();
@@ -226,7 +226,7 @@ async function details(id) {
     bars([["View", d.view, w.view], ["Known", d.known, w.known], ["Touristic", d.touristic, w.touristic]].map(([label, p, max]) => ({ label, n: p, text: `${(p * max).toFixed(1)} of ${max}` })), 1),
     h("p", { class: "muted" }, d.level == null ? "Closed to the public: not in the app." : `On the app's map from zoom ${d.level}.`),
     h("h3", {}, "How far one sees"), rose(d.rose),
-    facts([["On average", `${d.far_km} km`], ["Farthest", `${d.farthest_km} km, ${wayName(d.farthest_deg)}`], ["Open", `${pct(d.open)}% of the circle sees 10 km or more`], ["Peaks in sight", num(d.peaks)],
+    facts([["Name", d.given && `Given by us: ${d.given_kind} in swissNAMES3D, ${d.given_m} m away`], ["On average", `${d.far_km} km`], ["Farthest", `${d.farthest_km} km, ${wayName(d.farthest_deg)}`], ["Open", `${pct(d.open)}% of the circle sees 10 km or more`], ["Peaks in sight", num(d.peaks)],
       ["Height", `${num(d.ground_m)} m, ${num(Math.abs(d.above_m))} m ${d.above_m < 0 ? "below" : "above"} the ground 3 km around`], ["Tower", d.tower_m && `${d.tower_m} m`], ["What's around", d.tourism]]),
     h("h3", {}, "OpenStreetMap"), facts(Object.entries(d.tags))));
   side.hidden = false;

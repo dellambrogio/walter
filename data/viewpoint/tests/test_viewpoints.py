@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / "ui")]
+import names  # noqa: E402
 import score as scoring  # noqa: E402
 import view as views  # noqa: E402
 import viewpoints  # noqa: E402
@@ -153,3 +154,44 @@ def test_the_database_is_opened_read_only(site: str, tmp_path: Path) -> None:
     with pytest.raises(sqlite3.OperationalError):
         db.execute("DELETE FROM viewpoints")
     db.close()
+
+
+def test_a_name_on_the_spot_or_near_it() -> None:
+    places = [
+        names.Place("Stock", "Gipfel", 0, 0),
+        names.Place("Weid", "Flurname swisstopo", 200, 0),
+        names.Place("Dorf", "Ort", 3000, 0),
+        names.Place("Altturm", "Turm", 6000, 0),
+    ]
+    points = [
+        (60.0, 0.0),
+        (10.0, 0.0),
+        (240.0, 0.0),
+        (3250.0, 0.0),
+        (3400.0, 0.0),
+        (6080.0, 0.0),
+        (9000.0, 0.0),
+    ]
+    given = names.give(points, places)
+    assert [g and g.name for g in given] == [
+        "Viewpoint near Stock",  # the summit's name goes to the closer one
+        "Stock",
+        "Viewpoint near Weid",
+        "Viewpoint near Dorf",
+        "Viewpoint near Dorf",
+        None,  # 80 m from a tower isn't on it, and towers are no landmark for "near"
+        None,
+    ]
+    assert given[1] == ("Stock", "Gipfel", 10)
+
+
+def test_given_names_leave_openstreetmaps_and_the_score_alone(made: list[viewpoints.Viewpoint]) -> None:
+    before = {v["row"]["id"]: v["row"]["score"] for v in made}
+    x, y = views.swiss().transform(7.44, 46.95)
+    viewpoints.give_names(made, [names.Place("Bühl", "Huegel", x, y)])
+    by_id = {v["row"]["id"]: v for v in made}
+    assert by_id["node/1"]["row"]["name"] is None and by_id["node/1"]["row"]["given"] == "Bühl"
+    properties = by_id["node/1"]["feature"]["properties"]
+    assert (properties["name"], properties["name_from"]) == ("Bühl", "swisstopo")
+    assert "name_from" not in by_id["node/2"]["feature"]["properties"]
+    assert {i: v["row"]["score"] for i, v in by_id.items()} == before

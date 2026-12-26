@@ -28,7 +28,7 @@ from ui import server as webcams  # noqa: E402  (webcam)
 DB = HERE.parent / "raw" / "viewpoints.db"
 PORT = 8096
 # all a list needs; the rest comes with one viewpoint's details
-LIST = """id, lon, lat, kind, name, access, ground_m, above_m, far_km, open, peaks, score, view, known,
+LIST = """id, lon, lat, kind, name, given, access, ground_m, above_m, far_km, open, peaks, score, view, known,
     touristic, rank, level, wikipedia IS NOT NULL AS article"""
 
 

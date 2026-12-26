@@ -99,6 +99,7 @@ ATTRIBUTION = """# Data sources
 - Mountain restaurants: swissNAMES3D, © swisstopo (open government data); their opening hours, websites and
   descriptions: © OpenStreetMap contributors, ODbL.
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
+- Names of the viewpoints OpenStreetMap has none for: swissNAMES3D, © swisstopo (open government data).
 - Which viewpoints show first: worked out with swissALTIRegio, © swisstopo (open government data).
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
   ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.

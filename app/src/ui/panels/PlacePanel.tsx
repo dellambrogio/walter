@@ -131,6 +131,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
               OpenStreetMap contributors
             </a>
             {kind === 'restaurants' && ' · name and height © swisstopo'}
+            {place.name_from === 'swisstopo' && ' · name © swisstopo'}
             {commons && ' · photos from Wikimedia Commons'}
           </p>
         </SheetBody>
