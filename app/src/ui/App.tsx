@@ -48,7 +48,7 @@ import { addStop, closeLoop, insertAt, redo, undo } from './my-hikes/editing'
 const SettingsDialog = lazy(() => import('./dialogs/SettingsDialog').then((m) => ({ default: m.SettingsDialog })))
 const AboutDialog = lazy(() => import('./dialogs/AboutDialog').then((m) => ({ default: m.AboutDialog })))
 const DataDialog = lazy(() => import('./dialogs/DataDialog').then((m) => ({ default: m.DataDialog })))
-const WelcomeDialog = lazy(() => import('./dialogs/WelcomeDialog').then((m) => ({ default: m.WelcomeDialog })))
+import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
 import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
