@@ -8,7 +8,7 @@ import type { TrailDetail } from '../data_providers/openstreetmap/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import type { BBox, LiftCollection, LiftFeature, TrailRoute } from '../data_providers/swisstopo/api'
 import { EMPTY, alive, setData, show } from '../layers/common'
-import { NO_POLYGON_OFFSET, setDeckLayers } from '../layers/deckShared'
+import { clearVehicleScene, setVehicleScene } from './vehicleMeshLayer'
 import { provideImage } from '../layers/lazyImages'
 import { animates, loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
@@ -314,7 +314,7 @@ function stop(anim: Animator) {
 function removeOverlay(map: maplibregl.Map, anim: Animator) {
   if (!anim.has3d) return
   anim.has3d = false
-  if (alive(map)) setDeckLayers(map, 'vehicles', null)
+  if (alive(map)) clearVehicleScene(map, 'vehicles-3d')
 }
 
 function clear2d(map: maplibregl.Map, anim: Animator) {
@@ -454,16 +454,7 @@ function push(map: maplibregl.Map, anim: Animator) {
     const terrainOn = !!map.getTerrain()
     const scene = buildVehicleMeshScene(vehicles, origin, (inst) => sampleElevation3d(map, anim, terrainOn, inst))
     anim.has3d = true
-    setDeckLayers(map, 'vehicles', ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
-      new VehicleMeshLayer({
-        id: 'vehicles-3d',
-        scene,
-        coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS,
-        coordinateOrigin: [origin[0], origin[1], 0],
-        getPolygonOffset: NO_POLYGON_OFFSET,
-        parameters: { depthWriteEnabled: true, cullMode: 'none' },
-      }),
-    ])
+    setVehicleScene(map, 'vehicles-3d', scene, origin)
     return
   }
 

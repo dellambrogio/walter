@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // The browser router against what pgRouting answered for the same waypoints (pgrouting-samples.json, saved
 // from the former API on the same trail data), on the real trail tiles of the local bundle (the trails alone, no
 // streets: pgRouting had only the hiking network).

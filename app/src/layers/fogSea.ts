@@ -6,7 +6,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import type { FogTone } from './fogTones'
 import { FOG_OVERCAST, type FogGrid } from '../data_providers/meteoswiss/api'
-import { setDeckLayers, type DeckKit } from './deckShared'
+import { clearFogSurface, setFogSurface } from './fogSurfaceLayer'
 import { alive } from './common'
 
 /**
@@ -168,23 +168,15 @@ function surface(grid: FogGrid, exaggeration: number, metres: (v: number) => num
   return { origin, positions: positions.slice(0, vertices * 3), alphas: alphas.slice(0, vertices), indices: indices.slice(0, written) }
 }
 
-const layer = ({ FogSurfaceLayer, COORDINATE_SYSTEM }: DeckKit, id: string, mesh: SeaMesh, color: readonly [number, number, number], alpha: number) =>
-  new FogSurfaceLayer({
-    id,
-    mesh,
-    coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS,
-    coordinateOrigin: [mesh.origin[0], mesh.origin[1], 0],
-    color: [color[0], color[1], color[2], Math.round(255 * alpha)],
-    parameters: { depthWriteEnabled: false, cullMode: 'none' }, // see-through: what's behind still draws
-  })
-
 /** Adds the sea of fog, and the cloud deck when there's one, to the map; returns its undo */
 export function showFogSea(map: maplibregl.Map, grid: FogGrid, deck: FogGrid | null, exaggeration: number, tone: FogTone): () => void {
-  setDeckLayers(map, 'fog', (kit) => [
-    layer(kit, 'fog-sea', fogSea(grid, exaggeration), tone.sea, ALPHA),
-    ...(deck ? [layer(kit, 'fog-deck', cloudDeck(deck, exaggeration), tone.deck, DECK_ALPHA)] : []),
-  ])
+  setFogSurface(map, 'fog-sea-3d', fogSea(grid, exaggeration), tone.sea, ALPHA)
+  if (deck) setFogSurface(map, 'fog-deck-3d', cloudDeck(deck, exaggeration), tone.deck, DECK_ALPHA)
+  else clearFogSurface(map, 'fog-deck-3d')
   return () => {
-    if (alive(map)) setDeckLayers(map, 'fog', null)
+    if (alive(map)) {
+      clearFogSurface(map, 'fog-sea-3d')
+      clearFogSurface(map, 'fog-deck-3d')
+    }
   }
 }

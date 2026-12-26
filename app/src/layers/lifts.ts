@@ -4,13 +4,13 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
-import type { LiftCollection, LiftFeature, LiftKind, LiftProperties } from '../data_providers/swisstopo/api'
+import type { LiftCollection, LiftKind, LiftProperties } from '../data_providers/swisstopo/api'
 import { TERRAIN } from '../basemap/basemaps'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { NO_POLYGON_OFFSET, setDeckLayers, type DeckKit } from './deckShared'
+import { clearLifts3d, setLifts3d } from './lifts3d'
 
 export const LIFTS: Overlay = { id: 'lifts', label: 'Lifts', minzoom: 0, opacity: 1 }
 
@@ -91,9 +91,9 @@ export function showLifts(map: maplibregl.Map, visible: boolean, terrain: boolea
   show(map, 'lifts-hit', visible)
   show(map, STATIONS, visible)
   if (!visible || !terrain || !lifts) return
-  setDeckLayers(map, 'lifts', (deck) => liftLayers3d(deck, lifts, TERRAIN.exaggeration))
+  setLifts3d(map, lifts, TERRAIN.exaggeration)
   return () => {
-    if (alive(map)) setDeckLayers(map, 'lifts', null)
+    if (alive(map)) clearLifts3d(map)
   }
 }
 const KIND: Record<LiftKind, string> = { cable_car: 'Cable car', gondola: 'Gondola', chairlift: 'Chairlift', lift: 'Lift' }
@@ -135,30 +135,3 @@ function liftTooltip(p: LiftProperties): HTMLElement {
   return root
 }
 
-/**
- * 3D: the cables at their real height (scaled like the terrain, so they stay above it), drawn by deck.gl
- * inside the map's own rendering, so mountains in front hide them. MapLibre can only drape lines.
- * Not pickable: hover uses MapLibre's hit line draped under the cable (above), so 2D and 3D share one
- * tooltip. The cable is 10-50 m above the ground at stations and pylons, a few pixels at hiking zooms.
- */
-function liftLayers3d({ PathLayer }: DeckKit, lifts: LiftCollection, exaggeration: number) {
-  const path = (f: LiftFeature) =>
-    f.geometry.coordinates.map(([lon, lat, z]): [number, number, number] => [lon, lat, z * exaggeration])
-  const common = { data: lifts.features, getPath: path, widthUnits: 'pixels' as const, billboard: true, capRounded: true, getPolygonOffset: NO_POLYGON_OFFSET }
-  return [
-    // The casing writes no depth, so the black line on top isn't hidden by it
-    new PathLayer<LiftFeature>({
-      ...common,
-      id: 'lifts-3d-casing',
-      getColor: [255, 255, 255, 220],
-      getWidth: 5,
-      parameters: { depthWriteEnabled: false },
-    }),
-    new PathLayer<LiftFeature>({
-      ...common,
-      id: 'lifts-3d',
-      getColor: [11, 11, 11],
-      getWidth: 2.5,
-    }),
-  ]
-}

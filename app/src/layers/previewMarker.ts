@@ -5,7 +5,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { TERRAIN } from '../basemap/basemaps'
 import type { LonLat } from '../data_providers/swisstopo/types'
-import { NO_POLYGON_OFFSET, setDeckLayers } from './deckShared'
+import { clearVehicleScene, setVehicleScene } from '../animations/vehicleMeshLayer'
 import { offsetRight, vehicleKind, vehicleWorldScale, type PreparedLeg, type VehicleIcon, type VehicleInstance, type VehicleKind, type VehicleMeshPart } from '../animations/tripVehicles'
 import { buildVehicleMeshScene } from '../animations/vehicleMeshes'
 import { alive } from './common'
@@ -68,7 +68,7 @@ export function setPreviewMarker(map: maplibregl.Map, marker: { at: LonLat; icon
 
 export function removePreviewMarker(map: maplibregl.Map): void {
   if (!alive(map)) return
-  setDeckLayers(map, SLOT, null)
+  clearVehicleScene(map, SLOT)
   for (const id of [ICON, DISC]) if (map.getLayer(id)) map.removeLayer(id)
   if (map.getSource(SOURCE)) map.removeSource(SOURCE)
 }
@@ -76,7 +76,7 @@ export function removePreviewMarker(map: maplibregl.Map): void {
 // The 3D vehicle (desktop, the map tilted over the terrain): the Animation layer's model of the train, bus or lift
 // riding the line, bigger than the trip's miniatures as the sprite is, tilted with the slope, a lift's cabin on its
 // cable. Drawn in its own deck.gl slot, so it shows whatever the Animation setting says.
-const SLOT = 'preview'
+const SLOT = 'preview-vehicle-3d'
 const PARTS: Partial<Record<VehicleKind, VehicleMeshPart>> = {
   train: 'train-head',
   tram: 'tram-head',
@@ -101,7 +101,7 @@ export const has3dVehicle = (mode: string | null): boolean => {
 export function setPreviewVehicle(map: maplibregl.Map, vehicle: { at: LonLat; bearing: number; mode: string } | null): void {
   const kind = vehicle ? vehicleKind(vehicle.mode) : null
   const part = kind ? PARTS[kind] : undefined
-  if (!vehicle || !kind || !part || !alive(map)) return void (alive(map) && setDeckLayers(map, SLOT, null))
+  if (!vehicle || !kind || !part || !alive(map)) return void (alive(map) && clearVehicleScene(map, SLOT))
   const [lon, lat] = vehicle.at
   const scale = vehicleWorldScale(kind, map.getZoom(), lat) * BIGGER
   const cosLat = Math.cos((lat * Math.PI) / 180)
@@ -123,16 +123,7 @@ export function setPreviewVehicle(map: maplibregl.Map, vehicle: { at: LonLat; be
     const slope = terrain ? Math.max(-0.65, Math.min(0.65, Math.atan2(fwd - back, 2 * half))) : 0
     return { z: ground(at) + 0.45 * Math.min(scale, 4), slope }
   })
-  setDeckLayers(map, SLOT, ({ VehicleMeshLayer, COORDINATE_SYSTEM }) => [
-    new VehicleMeshLayer({
-      id: 'preview-vehicle-3d',
-      scene,
-      coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS,
-      coordinateOrigin: [lon, lat, 0],
-      getPolygonOffset: NO_POLYGON_OFFSET,
-      parameters: { depthWriteEnabled: true, cullMode: 'none' },
-    }),
-  ])
+  setVehicleScene(map, SLOT, scene, [lon, lat])
 }
 
 /** The point `metres` ahead along a bearing (behind when negative) */

@@ -36,6 +36,8 @@ export const LAYER_ORDER = [
   'wind-raster',
   // The sea of fog and the overcast cloud cover (MeteoSwiss): over the map, under the trails and the hikes
   'overlay-fog',
+  'fog-sea-3d',
+  'fog-deck-3d',
   // and its mean wind's arrows, over the fog, under the trails
   'wind-arrows',
   // The animated rain, snow, clouds and storms (MeteoSwiss; a WebGL layer of ours), under the trails
@@ -70,6 +72,7 @@ export const LAYER_ORDER = [
   'lifts-casing',
   'lifts',
   'lifts-hit',
+  'lifts-3d',
   // SchweizMobil stages: the whole route's halo, the favourites' gold outline, the lines, the selected one, the hit target
   'route-halo',
   'favourite-casing',
@@ -147,6 +150,8 @@ export const LAYER_ORDER = [
   'trip-vehicles-dots',
   'trip-vehicles',
   'trip-vehicles-upright',
+  'vehicles-3d',
+  'preview-vehicle-3d',
   // (over everything, on a canvas of their own: the wildlife, the guardian dogs and the birds, animations/mapCanvas.ts)
 ] as const
 
