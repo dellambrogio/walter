@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { APP_VERSION, BUILD_COMMIT, BUILD_DATE, REPO, formatDate } from '../../storage/version'
+import { APP_VERSION, BUILD_COMMIT, BUILD_DATE, REPO, WHATSAPP, formatDate } from '../../storage/version'
 
 const INSPIRATION: { name: string; url?: string }[] = [
   { name: 'Lorenz Hurni', url: 'https://de.wikipedia.org/wiki/Lorenz_Hurni' },
@@ -57,6 +57,12 @@ export function AboutDialog({ onClose }: Props) {
           Source code on{' '}
           <a href={REPO} target="_blank" rel="noreferrer">
             GitHub ↗
+          </a>
+        </p>
+        <p>
+          News about Walter on{' '}
+          <a href={WHATSAPP} target="_blank" rel="noreferrer">
+            WhatsApp ↗
           </a>
         </p>
 

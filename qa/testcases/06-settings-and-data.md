@@ -70,7 +70,7 @@ and `photos` are empty. Settings has no Your data or Reset section.
 1. **☰ Walter** (left of the search box) → **About**, then close it.
 2. ☰ Walter → **Data**; open and close each section.
 
-**Expected:** 1: the developers, the source code, the thanks and, at the end, Version: the app's, with the day and
+**Expected:** 1: the developers, the source code, the WhatsApp channel, the thanks and, at the end, Version: the app's, with the day and
 time it was built and the commit; nothing about the data. 2: three sections,
 only the first open; a click or Enter on another opens it and closes the one open, on the open one closes it. **Last updated**: weather, connections and
 closures live, the forecast's run (day and time), webcams, stops, trails and places each with a day, then the data's version

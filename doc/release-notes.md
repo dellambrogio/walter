@@ -9,6 +9,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Quieter birds:** the eagles and choughs over the mountains are about half the size, with a dark grey outline instead of a white one.
 - **Export and import of My Hikes, one click away:** the link under the list of My Hikes now opens **Data** at **User data**, where they are, instead of Settings.
 - **Send feedback:** something doesn't work, an idea, wrong or missing data? Tell us from **☰ Walter → Send feedback**, without an account.
+- **Walter on WhatsApp:** follow the channel for news, linked in the **☰ Walter** menu and in About.
 - **Public transport stops in 3D:** close up, stations and bus stops no longer go missing from the 3D map; all of them show, as on the flat map.
 
 ## 0.9.0 (26 Dec 2026)

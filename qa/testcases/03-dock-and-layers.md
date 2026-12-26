@@ -84,7 +84,7 @@ layer shows the hiking day's forecast, or today's without one; Fog is tested in 
 2. Click the lens 🔍 at the right end of the search box, then again.
 3. Switch to a winter activity with trails (13) and open ☰ Walter again.
 
-**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, Send feedback (SD-14), then Settings, each with a small icon,
+**Expected:** the whole ☰ Walter button (icon and name) opens a small menu under it with About, Data, Send feedback (SD-14), News on WhatsApp ↗ (Walter's channel, in a new tab), then Settings, each with a small icon,
 each closing it (Escape and a click outside too); Settings opens (06), About shows the developers and the version, Data the
 data providers with their credits. The lens only shows the results, turning into a ‹ that hides them, never the menu. The
 trails' search box has the same ☰ Walter and lens. Nothing is left top right; on a phone the search box runs to the

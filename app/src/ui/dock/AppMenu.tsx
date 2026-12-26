@@ -1,8 +1,9 @@
-// The app menu: ☰ Walter at the left end of the search bar, opening About, Data, Send feedback and Settings. The lens at the bar's other
+// The app menu: ☰ Walter at the left end of the search bar, opening About, Data, Send feedback and Settings, with a link to the WhatsApp channel. The lens at the bar's other
 // end shows and hides the results (FilterPanel, TrailFilterPanel).
 
-import { Database, Info, MessageSquare, Settings } from 'lucide-react'
+import { Database, Info, Megaphone, MessageSquare, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { WHATSAPP } from '../../storage/version'
 
 type Props = { onSettings: () => void; onAbout: () => void; onData: () => void; onFeedback: () => void }
 
@@ -48,6 +49,7 @@ export function AppMenu({ onSettings, onAbout, onData, onFeedback }: Props) {
           <button role="menuitem" onClick={pick(onAbout)}><Info size={18} aria-hidden="true" />About</button>
           <button role="menuitem" onClick={pick(onData)}><Database size={18} aria-hidden="true" />Data</button>
           <button role="menuitem" onClick={pick(onFeedback)}><MessageSquare size={18} aria-hidden="true" />Send feedback</button>
+          <a role="menuitem" href={WHATSAPP} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}><Megaphone size={18} aria-hidden="true" />News on WhatsApp ↗</a>
           <button role="menuitem" onClick={pick(onSettings)}><Settings size={18} aria-hidden="true" />Settings</button>
         </div>
       )}

@@ -5,6 +5,7 @@
 import { MIGRATIONS } from './migrations'
 
 export const REPO = 'https://github.com/dellambrogio/walter'
+export const WHATSAPP = 'https://whatsapp.com/channel/0029VbEoSqq0LKZ6ZiOw6g2x' // Walter's channel, for news
 export const APP_VERSION: string = __APP_VERSION__
 /** The commit the app was built from (short hash), '' when unknown */
 export const BUILD_COMMIT: string = __BUILD_COMMIT__
