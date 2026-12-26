@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.8.14 (26 Dec 2026)
 
 - **The weather hour by hour:** tap a day in a hike's Weather to see it from 6:00 to 20:00: rain and how likely it is, sunshine, gusts, the
   freezing level, and the temperature at the hike's lowest and highest point. A first line sums up the day; pick a time in the dock and its hour is highlighted instead. Ski trails, cross-country centres and My Hikes have it too.
