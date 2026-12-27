@@ -51,11 +51,16 @@ export function webcamImage(cam: string, size: 'thumbnail' | 'default' = 'thumbn
   return `${base}/${size}?t=${Math.floor(Date.now() / 600_000)}`
 }
 
-/** When a panorama was taken, from the link its camera redirects to (…/2026-12-25-14-10-00_default.jpg, Swiss time):
+/** When a panorama was taken, from the link its camera redirects to (…/2026-12-25-14-10-00_default.jpg),
+ *  in Swiss time. The link's own time is UTC for MeteoSwiss's cameras (`utc`), Swiss time for the others:
  *  "Today, 14:10", or "24 Dec, 14:10" from an earlier day; null if the link doesn't say */
-export function takenAt(link: string, now = new Date()): string | null {
-  const [, day, hour, minute] = link.match(/\/(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-\d{2}_[^/]*$/) ?? []
+export function takenAt(link: string, utc: boolean, now = new Date()): string | null {
+  let [, day, hour, minute] = link.match(/\/(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-\d{2}_[^/]*$/) ?? []
   if (!day) return null
+  if (utc) {
+    const swiss = new Date(`${day}T${hour}:${minute}:00Z`).toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD HH:MM:SS
+    ;[day, hour, minute] = swiss.split(/[ :]/)
+  }
   const today = now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD
   const date = new Date(`${day}T12:00:00Z`)
   const year = day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
@@ -64,10 +69,10 @@ export function takenAt(link: string, now = new Date()): string | null {
 }
 
 /** When the panorama behind a webcamImage link was taken; null when that can't be known */
-export async function webcamTaken(src: string, signal?: AbortSignal): Promise<string | null> {
+export async function webcamTaken(src: string, utc: boolean, signal?: AbortSignal): Promise<string | null> {
   try {
     const response = await fetch(src, { method: 'HEAD', signal })
-    return response.ok ? takenAt(response.url) : null
+    return response.ok ? takenAt(response.url, utc) : null
   } catch {
     return null
   }

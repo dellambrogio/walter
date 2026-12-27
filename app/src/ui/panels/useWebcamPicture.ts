@@ -22,14 +22,14 @@ export function useWebcamPicture(webcam: Webcam): string {
 }
 
 /** When the picture was taken: only a Roundshot says it; other sites don't let the browser read it */
-export function useWebcamTaken({ cam }: Webcam, src: string): string | null {
+export function useWebcamTaken({ cam, source }: Webcam, src: string): string | null {
   const [taken, setTaken] = useState<string | null>(null)
   useEffect(() => {
     if (!cam) return
     const stop = new AbortController()
-    void webcamTaken(src, stop.signal).then((at) => !stop.signal.aborted && setTaken(at))
+    void webcamTaken(src, source === 'meteoswiss', stop.signal).then((at) => !stop.signal.aborted && setTaken(at))
     return () => stop.abort()
-  }, [cam, src])
+  }, [cam, source, src])
   return taken
 }
 

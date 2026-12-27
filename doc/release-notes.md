@@ -16,6 +16,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Your hike as a video:** press **Video** in the Flyover to download the whole flight as a film of up to a minute, with the light and the weather you've picked, ready to send to friends.
 - **Viewpoints show the view:** a viewpoint now has only its panorama, in its panel and full screen. The photos, often not of the view, are gone from there; huts and other places keep theirs.
 - **Simpler webcam and viewpoint panels:** the picture or panorama now comes right after the name, with the copyright, the details and the links below it.
+- **The right time on MeteoSwiss's webcams:** when a picture was taken is now in Swiss time; it was an hour behind, two in summer.
 
 ## 0.11.0 (27 Dec 2026)
 
