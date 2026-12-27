@@ -4,6 +4,10 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. It shows the route alone, without the train rides, the clock and the light Preview had. On a phone, **Preview** stays as it was.
+
 ## 0.10.1 (27 Dec 2026)
 
 - **A clearer full-screen panorama:** the Panorama / Photos switch is gone from the full-screen view. Pick **Panorama** or **Photos** in the viewpoint's panel, then **Full screen**.

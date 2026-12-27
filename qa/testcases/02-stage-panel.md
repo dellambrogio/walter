@@ -187,7 +187,7 @@ app without German hands back to the browser. On a computer it opens the stage's
 4. Remove the start station in Settings and open the stage again.
 
 **Expected:** the panel's toolbar (just its ×) stays at the top as the panel scrolls, nothing shows through it; star,
-Done, share, Preview, Calendar and SchweizMobil ↗ are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Calendar goes straight to the calendar chosen in
+Done, share, Flyover (on a phone Preview), Calendar and SchweizMobil ↗ are in the mini dock just below the panel (on a phone above the layer dock, the details a bottom sheet above it, PH-05). Calendar goes straight to the calendar chosen in
 Settings, no menu (its tooltip names it): Google Calendar's add-event page in a new tab (the Calendar app on
 Android), for Apple a calendar file (.ics) that opens in the calendar app (on Android: Chrome's Open, then Calendar),
 Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
@@ -321,12 +321,12 @@ nothing was there), and Try again brings the stops.
 **Needs:** a start station in Settings; a phone too, or device mode at 360 px.
 1. Open `#activity=hiking&stage=1.11` (Grindelwald → Lauterbrunnen), unfold its details, and note its time, ascent, descent and stops.
 2. Click the arrows beside the start and end (**Swap start and end**).
-3. Reload the page. Click **Preview**, then leave it.
+3. Reload the page. Click **Flyover** (on a phone **Preview**), then leave it.
 4. Click **Swap** in the mini dock; then once more (it shows pressed), and open the next stage (**Stage 12 →**).
 
 **Expected:** 2: "Lauterbrunnen → Grindelwald"; ascent and descent trade places, the time is the one for that way, the elevation profile
 is mirrored, S and E trade places on the map, the stops too, and the connections go to Lauterbrunnen and come back from Grindelwald; the map doesn't
-move; the link has `rev=1`. 3: still swapped; Preview starts in Lauterbrunnen. 4: as at first, `rev` gone; stage 12
+move; the link has `rev=1`. 3: still swapped; it starts in Lauterbrunnen. 4: as at first, `rev` gone; stage 12
 opens its usual way round.
 
 ### SP-31 The walk from the stop follows the paths (regression)

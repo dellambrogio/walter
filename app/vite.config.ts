@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process'
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
-import { extname, join, normalize, resolve } from 'node:path'
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { extname, join, normalize, relative, resolve } from 'node:path'
 import { createGzip } from 'node:zlib'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
@@ -55,6 +55,37 @@ function localData(): Plugin {
     name: 'walter-local-data',
     configureServer: (server) => void server.middlewares.use(serve),
     configurePreviewServer: (server) => void server.middlewares.use(serve),
+  }
+}
+
+/** <base>/cesium/ is CesiumJS's own files (its workers, textures and decoders), for the Flyover: served in dev, copied
+ *  into the build. A browser downloads only those it uses, at the first flyover */
+function cesiumFiles(): Plugin {
+  const prefix = `${BASE}cesium/`
+  const root = resolve(import.meta.dirname, 'node_modules/@cesium/engine/Build')
+  const types: Record<string, string> = { '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png' }
+  return {
+    name: 'walter-cesium-files',
+    configureServer: (server) => void server.middlewares.use((req, res, next) => {
+      const url = decodeURIComponent((req.url ?? '').split('?')[0])
+      if (!url.startsWith(prefix)) return next()
+      const file = normalize(join(root, url.slice(prefix.length)))
+      if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+        res.statusCode = 404
+        return res.end()
+      }
+      res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+      createReadStream(file).pipe(res)
+    }),
+    generateBundle() {
+      for (const folder of ['Assets', 'ThirdParty', 'Workers']) {
+        for (const file of readdirSync(join(root, folder), { recursive: true, withFileTypes: true })) {
+          if (!file.isFile()) continue
+          const path = join(file.parentPath, file.name)
+          this.emitFile({ type: 'asset', fileName: `cesium/${relative(root, path)}`, source: readFileSync(path) })
+        }
+      }
+    },
   }
 }
 
@@ -115,7 +146,7 @@ export default defineConfig({
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
     __DATA_RELEASE__: JSON.stringify(dataRelease()),
   },
-  plugins: [react(), localData(), maplibrePitchFix()],
+  plugins: [react(), localData(), cesiumFiles(), maplibrePitchFix()],
   optimizeDeps: { exclude: ['maplibre-gl'] }, // served as is (it's ESM), so maplibrePitchFix reaches it in dev too
   server: { host: true },
 })

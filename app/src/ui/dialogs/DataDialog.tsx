@@ -32,6 +32,7 @@ const SOURCES: Source[] = [
   { name: 'Mapillary', url: 'https://www.mapillary.com', what: 'street-level photos', credit: 'Author with each photo (CC BY-SA 4.0)', photos: true },
   { name: 'Mapzen', url: 'https://registry.opendata.aws/terrain-tiles/', what: '3D terrain', credit: 'Terrain © Mapzen, AWS Open Data' },
   { name: 'MapLibre', url: 'https://maplibre.org', what: 'map' },
+  { name: 'CesiumJS', url: 'https://cesium.com/platform/cesiumjs/', what: 'the Flyover, over swisstopo’s terrain, aerial photos and buildings', credit: '© Cesium GS, Inc. and contributors (Apache 2.0)' },
 ]
 
 // The bundle's data in the order it ages, fastest first

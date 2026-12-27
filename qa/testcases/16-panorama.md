@@ -79,7 +79,7 @@ hover, and a click opens that viewpoint's panorama, on its own best view.
 ### PA-06 Excluded by the other tools
 1. In Hiking, open a saved hike and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the hike, then
    **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
-2. Open a stage's **Preview**, then look at the dock and the mode bar.
+2. Open a stage's **Flyover** (on a phone **Preview**, then look at the dock and the mode bar).
 
 **Expected:** with the panorama open the right edge's tabs (Layers, Legend, My Hikes) stay beside it on a computer, as with any panel (on a phone they're hidden, and back once
 all is closed); while drawing and in Preview there's no Panorama anywhere (the mini dock

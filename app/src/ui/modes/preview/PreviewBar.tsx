@@ -6,6 +6,7 @@ import { useMemo, useSyncExternalStore, type CSSProperties } from 'react'
 import { hhmm } from '../../../data_providers/sbb/clock'
 import { ModeBar } from '../ModeBar'
 import type { PartKind, Timeline } from './timeline'
+import { previewFlat } from './camera'
 import { reducedMotion, SPEEDS, type Player } from './usePreview'
 
 type Props = {
@@ -69,12 +70,12 @@ export function PreviewBar({ player, timeline, activity = 'Hike', onExit }: Prop
   )
 }
 
-const PlayIcon = () => (
+export const PlayIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
     <path d="M7 5v14l12-7z" fill="currentColor" />
   </svg>
 )
-const PauseIcon = () => (
+export const PauseIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
     <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
   </svg>
@@ -86,12 +87,13 @@ export const PreviewIcon = () => (
   </svg>
 )
 
-/** The Preview button in a route panel's toolbar (R8) */
+/** The button in a route's mini dock (R8): Flyover, or on a phone Preview */
 export function PreviewButton({ onPreview }: { onPreview: () => void }) {
+  const flat = previewFlat()
   return (
-    <button type="button" className="icon-button" onClick={onPreview} aria-label="Preview the day: fly along the trip and the hike" title="Preview the day">
+    <button type="button" className="icon-button" onClick={onPreview} title={flat ? 'Preview the hike' : 'Fly along the route in 3D'}>
       <PreviewIcon />
-      <span className="bar-label">Preview</span>
+      <span className="bar-label">{flat ? 'Preview' : 'Flyover'}</span>
     </button>
   )
 }

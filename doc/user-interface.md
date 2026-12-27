@@ -70,7 +70,8 @@ What can be done with what's open. A panel's own, the mini dock, is under the pa
 | Element | What it is | Code |
 | --- | --- | --- |
 | **Edit** | While a hike is drawn. | `modes/EditBar.tsx` |
-| **Preview** | Plays the day along the route (nothing plays here). | `modes/preview/PreviewBar.tsx` |
+| **Preview** | On a phone: plays the hike along the route, in 2D. | `modes/preview/PreviewBar.tsx` |
+| **Flyover** | Elsewhere, over the whole window: flies along the route in 3D. | `modes/flyover/Flyover.tsx` |
 
 ## Dialogs
 

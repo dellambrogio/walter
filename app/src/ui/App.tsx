@@ -70,6 +70,7 @@ import { buildTimeline, playAt } from './modes/preview/timeline'
 import { hikeRoute, stageRoute, trailRoute, type PreviewRoute } from './modes/preview/routeLine'
 import { useOpenPlan } from './trip/openPlan'
 import { useCounting } from '../analytics/uses'
+const Flyover = lazy(() => import('./modes/flyover/Flyover').then((m) => ({ default: m.Flyover })))
 const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ default: m.CentrePanel })))
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isDesktop, isPhone } from './shared/platform'
@@ -151,9 +152,11 @@ function App() {
   } = useDraft({ map, onSaved: () => myHikeSaved(), onDeleted: () => reloadMyHikes() })
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
   const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own
-  // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner
-  const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null }) | null>(null) // the light time picked before, put back after
+  // Preview (spec R8–R18): the route being previewed, its day from the open panel's trip planner. On a phone it's
+  // played on the map; elsewhere it's the Flyover (`fly`), over the whole app
+  const [preview, setPreview] = useState<(PreviewRoute & { lightBefore: number | null; fly: boolean }) | null>(null) // the light time picked before, put back after
   const previewing = preview !== null
+  const onMap = !!preview && !preview.fly // played on the map
   const openPlan = useOpenPlan()
   const mode = modeOf({ previewing, drawing })
   const allowed = allows(mode)
@@ -279,33 +282,33 @@ function App() {
     snowIndex, snowShown, snowInActivity, showSnow,
     sunSpots, unavailable, layerTests,
   } = forecast
-  // What the map draws: not those (the Weather layer would show another day's symbols); and in Preview's flight the
-  // terrain as its camera wants it. The layers themselves don't change (nothing of it is kept)
+  // What the map draws: not those (the Weather layer would show another day's symbols); and in Preview no
+  // terrain, as it's in 2D. The layers themselves don't change (nothing of it is kept)
   const mapLayers = useMemo(
-    () => ({ ...layers, overlays: layers.overlays.filter((o) => !(o in unavailable)), terrain: previewing ? !previewFlat() : layers.terrain }),
-    [layers, unavailable, previewing],
+    () => ({ ...layers, overlays: layers.overlays.filter((o) => !(o in unavailable)), terrain: onMap ? false : layers.terrain }),
+    [layers, unavailable, onMap],
   )
   // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: previewFlat() }) : null), // a phone: the hike alone, no trains and buses
+    () => (preview && !preview.fly ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: true }) : null), // the hike alone, no trains and buses
     [preview, openPlan, filters.wxDay, origin?.name],
   )
   // The light follows Preview's clock; the time picked before comes back after
-  const player = usePreview(mapInstance, timeline, previewing, setLightTime, !!preview?.skis, lightRendered)
+  const player = usePreview(mapInstance, timeline, onMap, setLightTime, !!preview?.skis, lightRendered)
   const canPreview = FEATURES.preview && allowed.preview
   const startPreview = (route: PreviewRoute | null) => {
     if (!route) return
     panorama.stop()
-    setPreview({ ...route, lightBefore: lightTime })
+    setPreview({ ...route, lightBefore: lightTime, fly: !previewFlat() })
   }
   const stopPreview = useCallback(() => {
     setPreview(null)
     if (preview) setLightTime(preview.lightBefore)
   }, [preview])
-  const lightDay = (previewing && timeline?.day) || filters.wxDay || todayIso()
+  const lightDay = (onMap && timeline?.day) || filters.wxDay || todayIso()
   // The sun where the route is while previewing (R12), else over the middle of Switzerland
   const sunAt = preview ? { lon: preview.centre[0], lat: preview.centre[1] } : SWISS_MIDDLE
-  const lit = (shadow || previewing) && lightTime !== null // Preview always shows its clock's light
+  const lit = (shadow || onMap) && lightTime !== null // Preview always shows its clock's light
   const sun = useMemo(() => (!lit ? null : sunPosition(lightDay, lightTime, sunAt.lat, sunAt.lon)), [lit, lightDay, lightTime, sunAt.lat, sunAt.lon])
 
   // My Hikes, for the layer, the results list and the drawing panel's list
@@ -372,9 +375,9 @@ function App() {
   }, [])
   if (linkPreview) {
     const route = current ? stageRoute(current) : trailId && trails.trail ? trailRoute(trails.trail) : draft && !editing && draftRoute ? hikeRoute(draft.id, draftRoute) : null
-    if (route && ((originKnown && !origin) || openPlan?.plan || linkWaited)) {
+    if (route && (!previewFlat() || (originKnown && !origin) || openPlan?.plan || linkWaited)) {
       setLinkPreview(false)
-      setPreview({ ...route, lightBefore: lightTime })
+      setPreview({ ...route, lightBefore: lightTime, fly: !previewFlat() })
     }
   }
 
@@ -847,7 +850,7 @@ function App() {
           onStop={leaveDraft}
         />
       )}
-      {mode === 'preview' && <PreviewBar player={player} timeline={timeline} activity={preview?.skis ? 'Ski' : 'Hike'} onExit={stopPreview} />}
+      {onMap && <PreviewBar player={player} timeline={timeline} activity={preview?.skis ? 'Ski' : 'Hike'} onExit={stopPreview} />}
       {selected && !draft && (
         <RoutePanel
           stage={current}
@@ -945,7 +948,7 @@ function App() {
         wxDay={filters.wxDay}
         onWxDay={(wxDay) => setFilters({ ...filters, wxDay })}
         lightTime={lightTime}
-        onLightTime={previewing ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
+        onLightTime={onMap ? (minutes) => timeline && minutes !== null && player.seek(playAt(timeline, minutes)) : setLightTime}
         lightRendered={lightRendered}
         overlays={layers.overlays}
         onOverlay={(id) => changeLayers({ ...layers, overlays: layers.overlays.includes(id) ? layers.overlays.filter((o) => o !== id) : [...layers.overlays, id] })}
@@ -965,6 +968,7 @@ function App() {
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
+      {preview?.fly && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || 'Flyover'} line={preview.line} map={mapInstance} onExit={stopPreview} />}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
       {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
       {feedbackOpen && <FeedbackDialog activity={activity} onClose={() => setFeedbackOpen(false)} />}

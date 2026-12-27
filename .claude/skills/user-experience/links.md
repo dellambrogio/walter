@@ -17,7 +17,7 @@ All in the hash, only what differs from the defaults:
 | `map=zoom/lat/lon[/bearing/pitch]` | where the map looks (bearing and tilt only when turned or tilted) |
 | `base=`, `ov=`, `3d=1` | the base map, the overlays on, 3D |
 | `activity=` | the activity ([activity.md](activity.md)) |
-| `mode=preview` | Preview, once its route is in |
+| `mode=preview` | Preview (off a phone the Flyover), once its route is in |
 | `wxd=` | the hiking day |
 | `q=`, `km=`, `fit=`, `fav=1`…, `tk=`, `tkm=`… | the filters ([search.md](search.md)); the trails' start with `t` |
 

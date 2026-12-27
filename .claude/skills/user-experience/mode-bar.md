@@ -36,11 +36,23 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 - **No name, no × and no hint**: the panel says it's editing and how to add points, and its × leaves (asking first
   when that loses work). **Escape** leaves a new hike the same way; a saved one it puts back as saved.
 
+## The Flyover
+
+Off a phone (wider than 720 px), Preview is the **Flyover** (`modes/flyover/`): the mini dock's button says Flyover, and the
+route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos).
+
+- **Over the whole window**, as a viewpoint full screen: the route's name top left, the **×** top right. ×, Escape and Back
+  return to the hike's panel, the map as it was.
+- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the km done, **Buildings** and **Trees**
+  (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
+- The route alone: no rides, no clock, no layers of the map.
+
 ## Preview's bar
 
-- **It starts at the hike's start**, and Play at the end goes back there: the ride there is before it on the scrubber.
-- **Play / Pause**, **Speed** (1×, 2×, 4×, a click for the next), the **clock** and what's happening (on the train,
-  "Hiking, 3.2 km of 12"), and a **scrubber** for the whole day, its parts marked (the rides, the walks, the hike,
+On a phone only, played on the map in 2D.
+
+- **It starts at the hike's start**, and Play at the end goes back there.
+- **Play / Pause**, **Speed** (1×, 2×, 4×, a click for the next), the **clock** and what's happening ("Hike, 3.2 km of 12"), and a **scrubber** for the hike, its parts marked (the hike,
   lunch). With reduced motion, no Play or Speed: the scrubber alone.
 - The **×**: Leave the preview, the map put back as it was.
 
