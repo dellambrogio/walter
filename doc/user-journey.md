@@ -43,7 +43,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 - **Actions:** Opens a **Stage** panel and works through the evidence in descending order of deal-breakers:
   1. **Effort & shape:** Stats and **elevation profile** (hovering syncs the point to the map).
-  2. **Conditions:** **Weather** by day and hour, plus live **Webcams** (including full-screen carousel to check surrounding valleys) and **Viewpoints** (panorama / photos).
+  2. **Conditions:** **Weather** by day and hour, plus live **Webcams** (including full-screen carousel to check surrounding valleys) and **Viewpoints** (panorama).
   3. **Safety & passability:** Trail **closures and detours**, slopes over 30°, wildlife areas, guardian dogs, and **avalanche danger / accidents** in winter.
   4. **Logistics:** Public transport **connections there and back** on the chosen hiking day, the full-day plan, and the trip line on the map.
   5. **Spatial sanity check:** **3D terrain**, **Look at** (eye-level peak identification), and **Flyover** to fly along the route in 3D (on a phone **Preview**, which plays the hike on the map).

@@ -50,13 +50,10 @@ unchanged), and a click on the map opens what's under it again. No errors in the
 
 ### PA-05 From a viewpoint
 Needs: Places → Viewpoints on.
-1. Click a viewpoint without photos (e.g. Hörnli, `#map=15/47.37092/8.94174`). Drag its view.
-2. Click a viewpoint with photos (e.g. by the Rhone glacier, `#map=16/46.57865/8.3864`); in the mini dock, press **Photos**, then **Panorama**.
-3. On a phone, click a viewpoint without photos, then raise its card.
+1. Click a viewpoint (e.g. Hörnli, `#map=15/47.37092/8.94174`). Drag its view.
+2. On a phone, click a viewpoint, then raise its card.
 
-**Expected:** the mini dock has **Panorama** and **Photos**, the one shown pressed, and the panel shows it: the panorama first, with photos or
-without; without any, "No photos" is greyed out. The panorama opens on the best view (from Hörnli south, to the Alps), whichever way the map is turned. Its peaks are named and a wedge on the viewpoint turns with the view; with the photos
-there's no wedge. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
+**Expected:** the panel shows the panorama, and no photos; the mini dock has **Full screen** (and **Website**, if it has one). The panorama opens on the best view (from Hörnli south, to the Alps), whichever way the map is turned. Its peaks are named and a wedge on the viewpoint turns with the view. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
 Panorama.
 
 ### PA-09 A viewpoint full screen
@@ -64,14 +61,13 @@ Needs: Places → Viewpoints on.
 1. Click Hörnli (`#map=15/47.37092/8.94174`), then **Full screen** in the mini dock. Drag the view, and press **‹** and **›**.
 2. Press Shift and each arrow key: the panorama turns or tilts by 5°. Click **East**, then press the up arrow key, then **D**, then Shift and **D** (as Shift and the right arrow). Click the minimap in another part of the country.
 3. Press Escape once, then once more. Open it again and click **Go there**.
-4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**, then Escape. Press **Photos** in the mini dock, then **Full screen**, **›** and **‹**, then Escape.
+4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**, then Escape.
 5. Open Hörnli full screen again and wait for the purple eyes in the view. Hover one, turn the view, then click one.
 
 **Expected:** as a webcam full screen (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
 the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens on its own
 best view, level and at the usual zoom, however the one before was turned. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
-By the Rhone glacier it opens on what the panel shows: the panorama, then the photos, one at a time, whole, with its number, author and licence under the name.
-There's no switch between them full screen.
+By the Rhone glacier too it's the panorama, with no photos.
 No button covers another, also on a phone.
 The purple eyes (they may pass under the buttons) are the other viewpoints in sight, up to 15 km: they stay on their place as the view turns, show name and distance on
 hover, and a click opens that viewpoint's panorama, on its own best view.

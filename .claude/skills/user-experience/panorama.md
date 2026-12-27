@@ -15,20 +15,17 @@ and the peaks in `app/src/ui/lookat/`.
 
 ## A viewpoint's
 
-- **In its panel**, the panorama or the photos, by the mini dock's **Panorama** and **Photos**, one shown at a time: the panorama first (Commons' photos
-  are often poor); without photos, Photos is greyed out, saying why. On the map only the **wedge**, on the viewpoint's icon. On a phone its
+- **In its panel**, the panorama, and no photos (Commons' are often poor). On the map only the **wedge**, on the viewpoint's icon. On a phone its
   map is made only once the sheet is up.
 - It **opens on the best view** from there, 60° wide: the high peaks that stand out and how far one sees, within the direction
   OpenStreetMap gives, if any (`data/viewpoint/view.py`), whichever way the map faces.
-- **Full screen** (in the mini dock, and on the view): the one the panel shows over the whole window, without a switch
+- **Full screen** (in the mini dock, and on the view): the panorama over the whole window
   (`panels/ViewpointCarousel.tsx`), in the same frame as a webcam full screen (`panels/Carousel.tsx`), so both work the same:
   North, East, South, West (or the arrow keys, or W A S D: the same everywhere here, with Shift too) to the closest viewpoint that way, at least 1 km away (nearer the view is
   nearly the same); **Go there** to the map; the minimap; × or Escape, the panel and the map on the last one shown.
-  To change between them, the panel's mini dock; the one picked is kept from one viewpoint to the next (one without photos
-  shows its panorama). The photos one at a time, ‹ › or a swipe for the next, each credited under the name.
-  In the panorama the **other viewpoints in sight** (up to 15 km, not behind a ridge) are marked where they are with the
+  The **other viewpoints in sight** (up to 15 km, not behind a ridge) are marked where they are with the
   layer's purple eye (`SpotMarkers.tsx`), name and distance on hover; a click goes there. Of two that would overlap, the nearer. Not in the panel's small view.
-  In the panorama, drag, ‹ › (at the sides) or Shift and the arrow keys to look round (with the photos, Shift and ← → for the next; in the
+  Drag, ‹ › (at the sides) or Shift and the arrow keys to look round (in the
   webcams' full screen they slide the picture); each viewpoint gone to opens on its own best view, not the way the last one faced.
 
 ## The panel

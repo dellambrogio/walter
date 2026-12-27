@@ -1,4 +1,4 @@
-/** ‹ › on a picture: the panorama turned, or a viewpoint's photos one after the other */
+/** ‹ › on the panorama: turned */
 export function TurnButtons({ labels: [left, right], onTurn }: { labels: [string, string]; onTurn: (by: 1 | -1) => void }) {
   return (
     <div className="panorama-turn">

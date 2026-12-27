@@ -14,6 +14,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Easier to follow lines:** yellow hiking trails have a thin outline on the pale maps, sledge runs are dash and dot, and trams and funiculars on your trip have their stop's colour.
 - **Thunderstorms in the Flyover:** where the forecast has a likely thunderstorm, the clouds are darker and heavier, with a soft glow now and then, so you see it ahead of you. On the way through it a label says **Thunderstorm likely**, even with **Clouds** off.
 - **Your hike as a video:** press **Video** in the Flyover to download the whole flight as a film of up to a minute, with the light and the weather you've picked, ready to send to friends.
+- **Viewpoints show the view:** a viewpoint now has only its panorama, in its panel and full screen. The photos, often not of the view, are gone from there; huts and other places keep theirs.
 
 ## 0.11.0 (27 Dec 2026)
 

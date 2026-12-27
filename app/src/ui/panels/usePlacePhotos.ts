@@ -5,16 +5,16 @@ import { fetchPlacePhotos, type Photo } from '../../data_providers/wikimedia/api
 export type PlacePhotos = Photo[] | null | 'failed' // null: still looking
 
 const keyOf = ({ lon, lat }: PlacePick) => `${lon},${lat}`
-const found = new Map<string, Photo[]>() // so the panel and the full screen don't each ask for them
+const found = new Map<string, Photo[]>() // so a place opened again doesn't ask for them again
 
-/** A place's photos from Wikimedia Commons; `off`: not asked for now */
-export function usePlacePhotos(pick: PlacePick, off = false): PlacePhotos {
+/** A place's photos from Wikimedia Commons */
+export function usePlacePhotos(pick: PlacePick): PlacePhotos {
   const { lon, lat } = pick
   const file = pick.place.commons
   const key = keyOf(pick)
   const [answer, setAnswer] = useState<{ key: string; photos: Photo[] | 'failed' } | null>(null)
   useEffect(() => {
-    if (off || found.has(key)) return
+    if (found.has(key)) return
     const controller = new AbortController()
     fetchPlacePhotos([lon, lat], file, controller.signal)
       .then((photos) => {
@@ -23,6 +23,6 @@ export function usePlacePhotos(pick: PlacePick, off = false): PlacePhotos {
       })
       .catch((e: Error) => e.name !== 'AbortError' && setAnswer({ key, photos: 'failed' }))
     return () => controller.abort()
-  }, [key, lon, lat, file, off])
+  }, [key, lon, lat, file])
   return found.get(key) ?? (answer?.key === key ? answer.photos : null)
 }

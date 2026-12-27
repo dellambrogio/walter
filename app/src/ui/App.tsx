@@ -53,7 +53,6 @@ import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { finishOnboarding, onboardingDue } from '../storage/onboarding'
 import { RoutePanel } from './route/RoutePanel'
 import type { MapPhoto, PhotoPoint } from './route/StagePhotos'
-import type { Look } from './panels/look'
 const PlacePanel = lazy(() => import('./panels/PlacePanel').then((m) => ({ default: m.PlacePanel })))
 const ClosurePanel = lazy(() => import('./panels/ClosurePanel').then((m) => ({ default: m.ClosurePanel })))
 const ViewpointCarousel = lazy(() => import('./panels/ViewpointCarousel').then((m) => ({ default: m.ViewpointCarousel })))
@@ -135,7 +134,6 @@ function App() {
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
   const [viewFull, setViewFull] = useState<PlacePick | null>(null) // the viewpoint that is full screen: the panel's
-  const [viewLook, setViewLook] = useState<Look | null>(null) // its panorama or its photos, as picked; another one from the map starts afresh
   const [carousel, setCarousel] = useState<Webcam | null>(null) // the one the carousel shows, over the whole window: the panel's
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
@@ -524,7 +522,6 @@ function App() {
     setWebcam(null)
     setClosure(null)
     setCentreId(null)
-    setViewLook(null)
     setPlace(p)
   }, [])
   const closePlace = useCallback(() => setPlace(null), [])
@@ -915,10 +912,10 @@ function App() {
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (
         <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
-          panorama={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, sunAltitude: sun?.altitude ?? null, look: viewLook, onLook: setViewLook, full: viewFull === place, onFull: (look) => { setViewLook(look); setViewFull(place) } } : undefined} />
+          panorama={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, sunAltitude: sun?.altitude ?? null, full: viewFull === place, onFull: () => setViewFull(place) } : undefined} />
       )}
       {place && viewFull === place && mapInstance && (
-        <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={sun?.altitude ?? null} look={viewLook} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />
+        <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={sun?.altitude ?? null} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />
       )}
       {centre && !draft && !selected && (
         <CentrePanel

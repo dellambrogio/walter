@@ -50,7 +50,7 @@ About one thing picked on the map: at the top right on a computer, a sheet on a 
 | **Place** | A hut, fountain, viewpoint… | `panels/PlacePanel.tsx` |
 | **Webcam** | Its latest picture (here a plain colour). | `panels/WebcamPanel.tsx` |
 | **Webcam, full screen** | Over the whole window: the closest webcams each way, a minimap, and Go there, back to the map. | `panels/WebcamCarousel.tsx`, `panels/Carousel.tsx` |
-| **Viewpoint, full screen** | In the same frame, the panorama or the photos, as picked in its panel, with ‹ › to turn or for the next photo. | `panels/ViewpointCarousel.tsx`, `panels/Carousel.tsx` |
+| **Viewpoint, full screen** | In the same frame, the panorama, with ‹ › to turn. | `panels/ViewpointCarousel.tsx`, `panels/Carousel.tsx` |
 | **Closure** | The closures and detours at a point. | `panels/ClosurePanel.tsx` |
 
 ## In a panel
