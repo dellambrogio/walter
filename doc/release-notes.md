@@ -19,6 +19,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The right time on MeteoSwiss's webcams:** when a picture was taken is now in Swiss time; it was an hour behind, two in summer.
 - **A softer red in the logo:** the + in Walter's logo and app icon now has the same red as the rest of the app in the dark.
 - **How Walter is made:** **☰ Walter → Developer** has the source code and two pages showing every part of the interface and every sign on the map.
+- **A logo in many colours:** **About** now opens with Walter's logo in black, white, red, green or camouflage, a different one every 7 seconds, its + turning.
 
 ## 0.11.0 (27 Dec 2026)
 

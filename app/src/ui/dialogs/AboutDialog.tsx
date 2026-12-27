@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { APP_VERSION, BUILD_COMMIT, BUILD_DATE, REPO, WHATSAPP, formatDate } from '../../storage/version'
 import { CloseIcon } from '../shared/CloseIcon'
+import { AboutLogo } from './AboutLogo'
 
 const INSPIRATION: { name: string; url?: string }[] = [
   { name: 'Lorenz Hurni', url: 'https://de.wikipedia.org/wiki/Lorenz_Hurni' },
@@ -35,22 +36,7 @@ export function AboutDialog({ onClose }: Props) {
             <CloseIcon />
           </button>
         </header>
-        <svg className="about-logo" viewBox="0 0 640 240" role="img" aria-label="Walter">
-          <rect width="640" height="240" fill="#0e0e0e" />
-          <g stroke="rgba(255,255,255,0.32)" strokeWidth="1.5">
-            <line x1="36" y1="30" x2="36" y2="46" />
-            <line x1="28" y1="38" x2="44" y2="38" />
-            <line x1="604" y1="30" x2="604" y2="46" />
-            <line x1="596" y1="38" x2="612" y2="38" />
-          </g>
-          <text x="308" y="150" textAnchor="middle" fill="#ffffff" fontFamily="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" fontSize="112" fontWeight="700" letterSpacing="-5.5">Walter</text>
-          <g stroke="#e2696c" strokeWidth="5.5">
-            <line x1="484" y1="68" x2="484" y2="100" />
-            <line x1="468" y1="84" x2="500" y2="84" />
-          </g>
-          <text x="32" y="210" fill="rgba(255,255,255,0.48)" fontFamily="IBM Plex Mono, ui-monospace, SFMono-Regular, monospace" fontSize="12" letterSpacing="0.8">LV95</text>
-          <text x="608" y="210" textAnchor="end" fill="rgba(255,255,255,0.48)" fontFamily="IBM Plex Mono, ui-monospace, SFMono-Regular, monospace" fontSize="12" letterSpacing="0.8">HEYWALTER.CH</text>
-        </svg>
+        <AboutLogo />
         <p>
           Developed by Michele Dell'Ambrogio and Isabella Flüeler.
         </p>

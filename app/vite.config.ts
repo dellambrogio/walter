@@ -148,5 +148,5 @@ export default defineConfig({
   },
   plugins: [react(), localData(), cesiumFiles(), maplibrePitchFix()],
   optimizeDeps: { exclude: ['maplibre-gl'] }, // served as is (it's ESM), so maplibrePitchFix reaches it in dev too
-  server: { host: true },
+  server: { host: true, fs: { allow: ['.', '../doc/typography/logos'] } }, // the logos: About shows the identity's own files
 })

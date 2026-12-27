@@ -11,7 +11,12 @@
 /* About and Data share a look. Data's sections open and close; the providers scroll in their own box, so the section after stays near (not on a phone on its side) */
 .dialog.about { display: flex; flex-direction: column; }
 .dialog.about > * { flex: none; }
-.about-logo { display: block; width: 100%; height: auto; margin: 2px 0 12px; border-radius: 10px; }
+/* The logo's colours, one over the other, the one shown fading in */
+.about-logo { position: relative; width: 100%; aspect-ratio: 460 / 160; margin: 2px 0 12px; border-radius: 10px; overflow: hidden; }
+.about-logo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.about-logo img.on { opacity: 1; }
+.about-logo::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; } /* the white one has an edge too */
+@media (prefers-reduced-motion: reduce) { .about-logo img { transition: none; } }
 /* Calm: under the title one text size, two colours (the text, and what's secondary), only the headings bold, the links' underlines faint */
 .dialog.about :is(h3, p, a, li, span, dt, dd) { font-size: var(--fs-md); }
 .dialog.about :is(h3, a) { color: inherit; }
