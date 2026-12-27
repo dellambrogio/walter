@@ -4,7 +4,7 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.10.1 (27 Dec 2026)
 
 - **A clearer full-screen panorama:** the Panorama / Photos switch is gone from the full-screen view. Pick **Panorama** or **Photos** in the viewpoint's panel, then **Full screen**.
 - **Clearer credits:** the Plan now says where its timetable comes from, street-level photos show Mapillary's logo, which opens the photo there, and **Data** credits the height model behind the best viewpoints.
