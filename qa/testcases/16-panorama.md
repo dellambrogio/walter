@@ -1,19 +1,19 @@
 # 16 Panorama
 
-A panel onto the view from a point (an open ski trail's or saved hike's mini dock → **Panorama**): click the map and a panel opens with the view from
+A panel onto the view from a point (an open ski trail's mini dock → **Panorama**): click the map and a panel opens with the view from
 there, at eye level, drawn by a map of its own: the aerial photos alone on the 3D terrain, the peaks seen named. The main map stays as it is, with a marker showing which way the panorama faces.
 
 ### PA-01 Opening and picking
 1. Look at the dock, in Hiking. Open a stage (e.g. `#stage=1.05`) and look at its mini dock; then open a saved hike in My Hikes and look at its.
-2. **Panorama** in the mini dock. Click a stage line on the map (say on the slope below Männlichen, above Wengen).
+2. In Cross-country skiing, open a ski trail; **Panorama** in its mini dock. Click a point on the map, on another ski trail's line.
 
-**Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the saved hike's mini dock
-(a ski trail's too), not in the stage's. After picking it, the bar (top
+**Expected:** no Panorama in the dock; **Panorama** (a window onto mountains) is in the ski trail's mini dock
+only, not in the stage's nor the saved hike's. After picking it, the bar (top
 right) says "Click where the panorama looks from", with Cancel; the mini dock's Panorama shows pressed ("Close panorama").
-The click doesn't open the stage's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
+The click doesn't open the other trail's panel: the Panorama panel opens instead (top right; on a phone at the bottom), headed
 "Panorama" and nothing more (no height, no facing, no hint, no credits). The view is at eye height: sky above, the
 ground below, not inside the hill. Within a few seconds the peaks' names appear and the view turns to face the one
-that stands out (from Männlichen: Eiger, Mönch and Jungfrau), the names matching the summits. On the main map, a
+that stands out (from around Grindelwald: Eiger, Mönch and Jungfrau), the names matching the summits. On the main map, a
 person marker at the point with a pale wedge pointing the way the panorama faces.
 
 ### PA-02 Turning and zooming
@@ -73,11 +73,11 @@ The purple eyes (they may pass under the buttons) are the other viewpoints in si
 hover, and a click opens that viewpoint's panorama, on its own best view.
 
 ### PA-06 Excluded by the other tools
-1. In Hiking, open a saved hike and its panorama; look for the **My Hikes** tab on the right edge. Close the panorama and the hike, then
+1. In Cross-country skiing, open a ski trail and its panorama; look at the tabs on the right edge. Close the panorama and the trail, then in Hiking
    **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
 2. Open a stage's **Flyover** (on a phone **Preview**, then look at the dock and the mode bar).
 
-**Expected:** with the panorama open the right edge's tabs (Layers, Legend, My Hikes) stay beside it on a computer, as with any panel (on a phone they're hidden, and back once
+**Expected:** with the panorama open the right edge's tabs (Layers, Legend, and My Hikes where the activity has it) stay beside it on a computer, as with any panel (on a phone they're hidden, and back once
 all is closed); while drawing and in Preview there's no Panorama anywhere (the mini dock
 gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 

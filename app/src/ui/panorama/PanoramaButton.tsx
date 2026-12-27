@@ -1,4 +1,4 @@
-// The Panorama button in a route's mini dock (a stage's, a trail's, one of My Hikes'): pick a point on the map and
+// The Panorama button in a trail's mini dock: pick a point on the map and
 // the view from there opens; pressed again, it closes.
 
 /** A window onto mountains, in the line and colour of the mini dock's other icons */

@@ -1,7 +1,7 @@
 # 03 Dock and layers
 
 The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end and on a phone or tablet the **Map view** (four arrows) at its right end (a computer has the buttons bottom right instead); between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
-popover with the activity's Weather layers) and the **Layers** folder (**Shadow**, **Webcams**, **Viewpoints** and **Animate map**) (the **Panorama** is in an open trail's or saved hike's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
+popover with the activity's Weather layers) and the **Layers** folder (**Shadow**, **Trails** (in Hiking), **Webcams**, **Viewpoints** and **Animate map**) (the **Panorama** is in an open ski trail's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
 
@@ -320,7 +320,7 @@ stage whole, they're hidden.
 
 ### DL-29 The Weather and Layers folders in the dock
 1. In Hiking, click **Weather** in the dock; switch **Fog** on in its popover; click the map.
-2. Click **Layers** in the dock (three stacked sheets, after Weather); switch **Shadow**, **Webcams**, then **Viewpoints** on (Webcams is already on in a new browser, Viewpoints off); click the map.
+2. Click **Layers** in the dock (three stacked sheets, after Weather); switch **Trails** off and on, then **Shadow**, **Webcams** and **Viewpoints** on (Trails and Webcams are already on in a new browser, Viewpoints off); click the map.
 3. Open the **Layers** drawer on the right.
 4. Switch to Winter hiking and open Weather and Layers again; then to Cycling and Cross-country skiing.
 5. Close the drawer; Layers in the dock → **More layers**; close it. Open a stage and do the same, then Escape twice.
@@ -328,9 +328,9 @@ stage whole, they're hidden.
 **Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
 gets its dot and full colour; a click outside closes the popover. Layers opens a popover
-with a switch for Shadow, one for Webcams, one for Viewpoints and one for Animate map, staying open while they're switched, and has its dot while Shadow, Webcams or Viewpoints is on
+with a switch for Shadow, one for Trails (the yellow hiking trails on the map, zoomed in), one for Webcams, one for Viewpoints and one for Animate map, each under its group's name as in the drawer (Base map, Hiking trails, Weather, Places, Animation), staying open while they're switched, and has its dot while Shadow, Trails, Webcams or Viewpoints is on
 (Shadow with no hour picked lights the map at 12:00). The Layers drawer shows the same switches on. Each activity shows
-its own Weather folder, and the same Layers folder; in an activity of your own without webcams and viewpoints it holds only Shadow and Animate map.
+its own Weather folder, and the same Layers folder, Trails only where the activity has the hiking trails; in an activity of your own without webcams and viewpoints it holds only Shadow and Animate map.
 5: the popover closes and the Layers drawer opens; with a stage open it comes over its panel, the first Escape closes
 the drawer (the panel is back), the second the panel.
 

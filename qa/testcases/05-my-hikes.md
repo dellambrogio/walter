@@ -172,7 +172,7 @@ again", instead of waiting.
 **Expected:** looking at a saved hike, the panel has a stage's look (02): the grip and × at its top, the name as
 the title (its box only under the mouse, while typing or empty), four facts in a row, the stops as buttons, Elevation
 and the rest as folding sections; a click on the grip folds it to its card on a wide screen too. The hike's actions
-(the pencil, Preview, export GPX, share, delete) are in the mini dock below its panel (on a phone too, the
+(the pencil, Done, export GPX, Preview, share, delete, in this order, no Panorama) are in the mini dock below its panel (on a phone too, the
 details a bottom sheet above it, PH-05). While drawing there's no export GPX or
 share. The grip and × stay at the top as the panel scrolls. While
 drawing, undo, reverse, clear and save / done are in the mode bar below the panel (on a phone above the dock), not in

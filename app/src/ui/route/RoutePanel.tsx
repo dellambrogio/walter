@@ -323,8 +323,8 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
   )
 }
 
-/** The tick: a stage done (green) or not (an outline); kept in this browser */
-function DoneButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+/** The tick: a stage or one of My Hikes done (green) or not (an outline); kept in this browser */
+export function DoneButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const label = on ? 'Done: take the mark away' : 'Mark as done'
   return (
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>

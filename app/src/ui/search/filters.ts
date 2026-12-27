@@ -19,7 +19,7 @@ export type Filters = {
   weather: Condition[] // must all hold on `day`
   fog: boolean // only stages that reach above the sea of fog on `day` (or have none)
   favourites: boolean // only the stages starred in this browser
-  hideDone: boolean // not the stages marked as done in this browser
+  hideDone: boolean // not the stages and My Hikes marked as done in this browser
 }
 
 export const GRADES: Grade[] = ['easy', 'medium', 'difficult']
@@ -93,8 +93,8 @@ export function matchesName(text: string, name: string): boolean {
 
 /** One of My Hikes in the results: found by its name, and within distance, time and ascent (the rest is the stages');
  *  none while only favourites are shown (only stages have a star) */
-export function matchesMyHike(f: Filters, h: { name: string; km: number; time_h: number; ascent: number }): boolean {
-  return !f.favourites && matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
+export function matchesMyHike(f: Filters, h: { name: string; km: number; time_h: number; ascent: number; done?: boolean }): boolean {
+  return !f.favourites && !(f.hideDone && h.done) && matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
 }
 
 /** Weather conditions only filter once a forecast day is picked (and the forecast has loaded). */

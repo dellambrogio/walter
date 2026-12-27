@@ -59,6 +59,7 @@ type Props = {
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
   done: ReadonlySet<string> // those marked as done
+  myHikesDone: boolean // one of My Hikes is
   lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   place: Place | null // the place picked: the list is the hikes near it
   onText: (text: string) => void // the search typed or cleared
@@ -67,7 +68,7 @@ type Props = {
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, lists, place, onText, onPlace, panelOpen, menu }: Props) {
+export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, myHikesDone, lists, place, onText, onPlace, panelOpen, menu }: Props) {
   const places = usePlaces(filters.text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
   const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
@@ -193,7 +194,14 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       >
         <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
         <span className="result-text">
-          <strong>{h.name}</strong>
+          <strong>
+            {h.done && (
+              <span className="result-star" title="Done">
+                <CheckIcon filled size={13} />
+              </span>
+            )}
+            {h.name}
+          </strong>
           <span className="muted">
             My Hikes · {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent.toLocaleString('de-CH')} m{place && ` · ${awayText(kmFrom(place, h.ends), place)}`}
           </span>
@@ -280,7 +288,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
           <StarIcon filled={filters.favourites} size={14} />
           Favourites
         </button>
-        {(done.size > 0 || filters.hideDone) && <button className="filter-chip" aria-pressed={filters.hideDone} title="Without the hikes you marked as done (in their panel)"
+        {(done.size > 0 || myHikesDone || filters.hideDone) && <button className="filter-chip" aria-pressed={filters.hideDone} title="Without the hikes you marked as done (in their panel)"
           onClick={() => set('hideDone', !filters.hideDone)}>
           <CheckIcon filled={filters.hideDone} size={14} />
           Hide done

@@ -7,8 +7,8 @@ import { stageIds } from './stageMarks'
 import { addStopPicks, loadStopPicks, stopPicks } from './stopPicks'
 import { getAll, getOne, MY_HIKES_STORE, put, remove } from './store'
 
-export type MyHike = TrailRoute & { id: number; name: string; auto_name?: boolean; updated_at: string } // auto_name: named after its ends, not by hand
-export type MyHikeProperties = Pick<MyHike, 'id' | 'name' | 'km' | 'ascent' | 'descent' | 'time_h' | 'updated_at'>
+export type MyHike = TrailRoute & { id: number; name: string; auto_name?: boolean; done?: boolean; updated_at: string } // auto_name: named after its ends, not by hand; done: marked as done in its panel
+export type MyHikeProperties = Pick<MyHike, 'id' | 'name' | 'km' | 'ascent' | 'descent' | 'time_h' | 'done' | 'updated_at'>
 export type MyHikeCollection = {
   type: 'FeatureCollection'
   features: { type: 'Feature'; geometry: { type: 'LineString'; coordinates: LonLat[] }; properties: MyHikeProperties }[]
@@ -18,10 +18,10 @@ export async function fetchMyHikes(): Promise<MyHikeCollection> {
   const hikes = (await getAll<MyHike>(MY_HIKES_STORE)).sort((a, b) => b.updated_at.localeCompare(a.updated_at))
   return {
     type: 'FeatureCollection',
-    features: hikes.map(({ id, name, km, ascent, descent, time_h, updated_at, geometry }) => ({
+    features: hikes.map(({ id, name, km, ascent, descent, time_h, done, updated_at, geometry }) => ({
       type: 'Feature',
       geometry: { type: 'LineString', coordinates: geometry.coordinates.map(([lon, lat]) => [lon, lat] as LonLat) },
-      properties: { id, name, km, ascent, descent, time_h, updated_at },
+      properties: { id, name, km, ascent, descent, time_h, done: done === true, updated_at },
     })),
   }
 }
@@ -33,7 +33,8 @@ export async function fetchMyHike(id: number): Promise<MyHike> {
 /** Routes the waypoints again (the line always follows the trails) and stores the hike. */
 export async function saveMyHike(id: number | null, name: string, waypoints: LonLat[], autoName = false): Promise<MyHike> {
   const route = await routeTrails(waypoints)
-  const hike = { ...route, name: name.trim(), auto_name: autoName, updated_at: new Date().toISOString(), ...(id === null ? {} : { id }) }
+  const done = id !== null && (await getOne<MyHike>(MY_HIKES_STORE, id))?.done === true // still done once it's changed
+  const hike = { ...route, name: name.trim(), auto_name: autoName, done, updated_at: new Date().toISOString(), ...(id === null ? {} : { id }) }
   const key = await put(MY_HIKES_STORE, hike)
   return { ...hike, id: Number(key) }
 }
@@ -43,6 +44,10 @@ export async function copyToMyHikes(name: string, line: LonLat[]): Promise<MyHik
   const hike = { ...route, name: name.trim(), auto_name: false, updated_at: new Date().toISOString() }
   const key = await put(MY_HIKES_STORE, hike)
   return { ...hike, id: Number(key) }
+}
+/** Marks a hike as done, or takes the mark away; not a change to the hike: it keeps its date, and its place in the list */
+export async function setMyHikeDone(id: number, done: boolean): Promise<void> {
+  await put(MY_HIKES_STORE, { ...(await fetchMyHike(id)), done })
 }
 export const deleteMyHike = (id: number) => remove(MY_HIKES_STORE, id)
 

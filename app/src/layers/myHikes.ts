@@ -115,6 +115,6 @@ export function setStopWalks(map: maplibregl.Map, walks: StopWalk[]) {
   return () => markers.forEach((m) => m.remove())
 }
 
-function tooltip(p: Record<string, string | number>): HTMLElement {
-  return tip(String(p.name), `My Hikes · ${Number(p.km).toFixed(1)} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`)
+function tooltip(p: Record<string, string | number | boolean>): HTMLElement {
+  return tip(`${p.done ? '✓ ' : ''}${p.name}`, `My Hikes · ${Number(p.km).toFixed(1)} km · ${formatHours(Number(p.time_h))} · ↑${p.ascent} m ↓${p.descent} m`)
 }

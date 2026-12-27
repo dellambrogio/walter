@@ -95,8 +95,8 @@ working on the map puts the keyboard away.
 ### PH-10 Open a hike
 1. Save the hike, or open one from the list.
 
-**Expected:** the hike's summary card (name, km · time · ascent), its mini dock (pencil, Preview, export, share,
-delete) above the dock; the pencil starts Edit, the details back to the card.
+**Expected:** the hike's summary card (name, km · time · ascent), its mini dock (pencil, Done, GPX, then Preview, share,
+delete, on two rows) above the dock; the pencil starts Edit, the details back to the card.
 
 ### PH-11 Settings on a phone
 1. Open Settings, search a station.

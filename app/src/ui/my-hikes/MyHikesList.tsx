@@ -7,6 +7,7 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { formatHours } from '../shared/format'
 import { LayerRow } from '../dock/LayersDrawer'
 import { MyHikesIcon } from '../dock/icons'
+import { CheckIcon } from '../shared/CheckIcon'
 
 type Props = {
   hikes: MyHikeProperties[] | null // null while loading
@@ -43,7 +44,14 @@ export function MyHikesList({ hikes, onOpen, onNew, onData, shown, onShown }: Pr
               <button onClick={() => onOpen(h.id)}>
                 <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
                 <span className="result-text">
-                  <strong>{h.name}</strong>
+                  <strong>
+                    {h.done && (
+                      <span className="result-star" title="Done">
+                        <CheckIcon filled size={13} />
+                      </span>
+                    )}
+                    {h.name}
+                  </strong>
                   <span className="muted">
                     {h.km.toFixed(1)} km · {formatHours(h.time_h)} · ↑{h.ascent.toLocaleString('de-CH')} m · {updated(h.updated_at)}
                   </span>

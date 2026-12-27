@@ -64,7 +64,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 | **Dry**, **Sunny**… | the weather on the hiking day, from 8:00 to 18:00 (the night doesn't count), as the hike's Weather says it; only with the Weather layer on |
 | **Above fog** | reaching above the sea of fog, or none, and not overcast; only with the Fog layer on |
 | **Favourites** | the hikes starred in their panel |
-| **Hide done** | all but the hikes marked as done in their panel; only once there is one (or while it's on) |
+| **Hide done** | all but the hikes, My Hikes too, marked as done in their panel; only once there is one (or while it's on) |
 
 ### The trails' chips
 

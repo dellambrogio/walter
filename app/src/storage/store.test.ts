@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
-import { exportMyHikes, fetchMyHikes, fetchMyHike, importMyHikes, type MyHike } from './myHikes'
+import { exportMyHikes, fetchMyHikes, fetchMyHike, importMyHikes, setMyHikeDone, type MyHike } from './myHikes'
 import { getAll, MY_HIKES_STORE, put } from './store'
 
 const hike = (name: string): Omit<MyHike, 'id'> => ({
@@ -28,6 +28,18 @@ describe('My Hikes in this browser', () => {
     expect(await importMyHikes(file)).toEqual({ hikes: 1, done: 0 }) // added as a new hike
     expect(await getAll(MY_HIKES_STORE)).toHaveLength(2)
     await expect(importMyHikes(new Blob(['{"x":1}']))).rejects.toThrow('Not a Walter My Hikes file')
+  })
+
+  it('marks one as done, and takes the mark along', async () => {
+    const id = Number(await put(MY_HIKES_STORE, hike('Done walk')))
+    const listed = async () => (await fetchMyHikes()).features.map((f) => f.properties).filter((p) => p.name === 'Done walk')
+    expect((await listed()).map((p) => p.done)).toEqual([false])
+    await setMyHikeDone(id, true)
+    expect(await fetchMyHike(id)).toEqual({ ...hike('Done walk'), id, done: true }) // its date too
+    await importMyHikes(await exportMyHikes())
+    expect((await listed()).map((p) => p.done)).toEqual([true, true])
+    await setMyHikeDone(id, false)
+    expect((await listed()).find((p) => p.id === id)!.done).toBe(false)
   })
 
   it('takes the stages done along, added to those there', async () => {

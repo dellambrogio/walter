@@ -3,7 +3,7 @@
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
 **Preview** (a route played along: the **Flyover** in 3D over the whole window, or on a phone in 2D on the map). Edit shows its tools in a mode bar below the panel; a phone's Preview its
 name, its buttons and × to leave in one above the dock. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
-stage's star, Done, Clone, Flyover (on a phone Preview), share and SchweizMobil ↗; a trail's share, Flyover and Panorama; a hike's pencil, Flyover, Panorama, export, share and delete), no
+stage's star, Done, Clone, Flyover (on a phone Preview), share and SchweizMobil ↗; a trail's share, Flyover and Panorama; a hike's pencil, Done, GPX, Flyover, share and delete), no
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
@@ -94,7 +94,7 @@ vehicles moving. After leaving by × or Escape, one Back closes the panel (not a
 
 ### MD-06 A winter trail and a hike
 1. In Cross-country skiing, open a ski trail (e.g. Aeschi) and press **Flyover** in its mini dock.
-2. Open a saved hike in My Hikes (not editing) and press its **Flyover**, next to the pencil.
+2. Open a saved hike in My Hikes (not editing) and press its **Flyover**, first in the second row.
 3. Open a ski trail that's a network of paths.
 
 **Expected:** each flies along its own line, its name top left. While editing a hike there's no Flyover button, nor for a

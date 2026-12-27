@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
-import { copyToMyHikes, fetchMyHikes, fetchMyHike, type MyHikeCollection, type MyHike } from '../storage/myHikes'
+import { copyToMyHikes, fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
 import { placeOf } from '../layers/webcamNeighbours'
 import { type Webcam } from '../layers/webcams'
@@ -350,6 +350,12 @@ function App() {
 
   const favourites = useFavourites()
   const done = useDone()
+  // My Hikes on the map: without those done while Hide done is on, as the stages; and whether the one open is
+  const myHikesOnMap = useMemo(
+    () => (myHikes && filters.hideDone ? { ...myHikes, features: myHikes.features.filter((f) => !f.properties.done) } : myHikes),
+    [myHikes, filters.hideDone],
+  )
+  const draftDone = !!draft && !!myHikes?.features.find((f) => f.properties.id === draft.id)?.properties.done
   const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
@@ -396,7 +402,7 @@ function App() {
     },
     [closeTrail, setTripTrack],
   )
-  // The mini dock's Panorama (a trail or a saved hike open, in Navigation): pick a point; again, it closes
+  // The mini dock's Panorama (a trail open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
   const pickWxDay = (wxDay: string) => setFilters({ ...filters, wxDay })
@@ -678,7 +684,7 @@ function App() {
         onPlace={openPlace}
         onClosure={openClosure}
         onMap={setMap}
-        myHikes={showMyHikes ? myHikes : null}
+        myHikes={showMyHikes ? myHikesOnMap : null}
         drawing={drawing}
         busy={panorama.active || !allowed.mapClicks}
         editingId={draft?.id ?? null}
@@ -785,6 +791,7 @@ function App() {
           fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
           snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
           myHikes={listedMyHikes}
+          myHikesDone={!!myHikes?.features.some((f) => f.properties.done)}
           onOpenMyHike={openMyHike}
           favourites={favourites}
           done={done}
@@ -818,12 +825,12 @@ function App() {
           onName={(name) => setDraft((d) => d && { ...d, name })}
           onSave={saveDraft}
           onEdit={() => setEditing(true)}
+          done={draftDone}
+          onDone={(on) => draft.id !== null && void setMyHikeDone(draft.id, on).then(reloadMyHikes)}
           onDelete={deleteDraft}
           onClose={leaveDraft}
           onProfilePoint={setProfilePoint}
           onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
-          panoramaOpen={panorama.active}
-          onPanorama={editing ? undefined : togglePanorama}
           dock={mode === 'navigation'}
         />
       )}

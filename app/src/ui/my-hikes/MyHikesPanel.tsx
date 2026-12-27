@@ -10,7 +10,7 @@ import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { Section } from '../sections/Section'
 import { ShareIcon } from '../route/toolbarIcons'
-import { StationHint } from '../route/RoutePanel'
+import { DoneButton, StationHint } from '../route/RoutePanel'
 import { StopRows } from '../route/StopRows'
 import { LoadFailed } from '../trip/TimetableDown'
 import { drawnEnds, pickStop } from '../../storage/stopPicks'
@@ -22,7 +22,6 @@ import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { hasShareSheet, openShareSheet, shareLink } from '../shared/share'
 import { PreviewButton } from '../modes/preview/PreviewBar'
-import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
@@ -55,12 +54,12 @@ type Props = {
   onName: (name: string | null) => void // null: back to the automatic name
   onSave: () => void // a new name typed while looking at a saved hike: saved straight away
   onEdit: () => void // a saved hike: drawn on the map
+  done: boolean // marked as done
+  onDone: (on: boolean) => void // mark it, or take the mark away
   onDelete: () => void
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // Preview the day (a saved hike, looked at); no button without it
-  panoramaOpen?: boolean
-  onPanorama?: () => void // the Panorama, from a point picked on the map (a hike looked at); no button without it
   dock: boolean // looking at it (not drawing), its actions in the mini dock above the layer dock: Navigation only
 }
 
@@ -169,10 +168,11 @@ export function MyHikesPanel(p: Props) {
       </aside>
       {inDock && (
         <ModeBar mode="navigation" label="Hike actions">
+          {/* in a stage's order (RoutePanel): Done second, then Flyover, Share and the last one under them */}
           <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
-          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
-          {p.onPanorama && <PanoramaButton open={!!p.panoramaOpen} onPanorama={p.onPanorama} />}
+          {saved && <DoneButton on={p.done} onChange={p.onDone} />}
           <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
+          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={onCopyFailed} />
           {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
         </ModeBar>
