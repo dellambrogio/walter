@@ -44,7 +44,7 @@ export function AboutDialog({ onClose }: Props) {
             <line x1="596" y1="38" x2="612" y2="38" />
           </g>
           <text x="308" y="150" textAnchor="middle" fill="#ffffff" fontFamily="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" fontSize="112" fontWeight="700" letterSpacing="-5.5">Walter</text>
-          <g stroke="#e5322d" strokeWidth="5.5">
+          <g stroke="#e2696c" strokeWidth="5.5">
             <line x1="484" y1="68" x2="484" y2="100" />
             <line x1="468" y1="84" x2="500" y2="84" />
           </g>
