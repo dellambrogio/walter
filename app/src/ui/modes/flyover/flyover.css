@@ -24,3 +24,14 @@
 .flyover-video progress { flex: 1 1 120px; min-width: 0; accent-color: var(--main); }
 .flyover-video a { flex: 1; color: #fff; }
 .flyover-video small { flex: 1 0 100%; opacity: 0.8; }
+.flyover-layers { margin-left: auto; }
+.flyover-bar .flyover-layers[aria-expanded='true'] { border-color: #fff; }
+/* A phone: a row of buttons with the km and the clock, the scrubber on a row of its own, the switches unfolding below */
+@media (max-width: 720px) {
+  .flyover-bar { bottom: calc(28px + var(--safe-b, 0px)); padding: 8px 10px; }
+  .flyover-bar:not(.flyover-video) input[type='range'] { flex-basis: 100%; order: -1; height: 32px; margin: 0; }
+  .flyover-bar button { min-width: 44px; height: 44px; }
+  .flyover-bar .flyover-switch { height: 40px; }
+  .flyover-done { flex: 1; min-width: 0; text-align: left; font-size: var(--fs-sm); }
+  .flyover-layers { margin-left: 0; }
+}

@@ -4,6 +4,6 @@ export const FEATURES = {
   panorama: true, // Panorama, in the dock's App menu: a panel onto the view from a point, a second map at eye level
   myHikes: true, // My Hikes, the saved ones: their drawer on the right, map layer, opening them, export/import in Settings
   clone: true, // Clone to My Hikes, in a stage's mini dock, and its switch in the activity editor
-  preview: true, // Preview: a route's day played along in 3D, from its panel
+  preview: true, // the Flyover: a route flown along in 3D, from its panel
   photos: true, // the photo carousel of the selected stage (Switzerland Tourism, Wikimedia Commons)
 }

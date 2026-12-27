@@ -43,7 +43,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the buttons stay at the top while
   the rest scrolls.
-- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Preview
+- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Flyover
   and SchweizMobil ↗, a webcam's or a viewpoint's Full screen or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
   [mode-bar.md](mode-bar.md)); the panel's top has just the buttons above.
 - **The same look for every detail panel**, a place's too: the head that folds it, the type with its coloured dot, the
@@ -51,7 +51,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the
   stops, the profile, the weather, the day there. A new kind of hike gets them too.
 - **A stop is the visitor's to choose**: at each end the quickest to walk to, in a drop-down field (as the Plan's: [trip.md](trip.md)) that lists the others, each with its walk; 🚏 beside it shows it on the map; the
-  one picked is kept for that hike (`storage/stopPicks.ts`), and the map, the connections, the plan and Preview follow.
+  one picked is kept for that hike (`storage/stopPicks.ts`), and the map, the connections, the plan and the Flyover follow.
   With none near, the closest are offered, marked as far (`route/StopRows.tsx`). If they can't be loaded, their place says so, with **Try again**.
 - **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail
   end, the connections' line.
@@ -60,6 +60,6 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.
 - **A stage's start and end swap** with the button beside them (not in the mini dock): everything direction-bound follows (time, ascent, profile, S and E
-  on the map, stops, day there, Preview, Share, Clone), an open Preview closes; its number, star, Done and SchweizMobil's
+  on the map, stops, day there, Flyover, Share, Clone), an open Flyover closes; its number, star, Done and SchweizMobil's
   text don't change. Not remembered: the next stage opened is its usual way round.
 - A shared link reopens it (`#stage=…`, with `rev=1` when swapped).

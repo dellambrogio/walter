@@ -1,8 +1,7 @@
 # The mode bar
 
-Where the visitor is and what they can do there: Preview's bar just
-above the [dock](dock.md), and the open panel's **mini dock** and Edit's bar just below their [panel](panel.md). The code is in
-`app/src/ui/modes/` (`ModeBar.tsx`: the bar; `EditBar.tsx`: Edit's; `preview/PreviewBar.tsx`: Preview's) and the
+What the visitor can do where they are: the open panel's **mini dock** and Edit's bar just below their [panel](panel.md). The code is in
+`app/src/ui/modes/` (`ModeBar.tsx`: the bar; `EditBar.tsx`: Edit's) and the
 stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 ## In each mode
@@ -10,9 +9,9 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 | Mode | The bar |
 | --- | --- |
 | **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen (its page is linked in the panel); a viewpoint's Full screen (its links are in the panel too); a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
-| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Done (the tick), Clone (to My Hikes), then Preview, Share (or Copy link), SchweizMobil ↗, in this order; one of My Hikes' in the same order: Edit, Done, GPX, then Preview, Share, Delete; a trail's Share, Preview and Panorama (only a trail has it); no name, no × (the panel has it) |
+| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Done (the tick), Clone (to My Hikes), then Flyover, Share (or Copy link), SchweizMobil ↗, in this order; one of My Hikes' in the same order: Edit, Done, GPX, then Flyover, Share, Delete; a trail's Share, Flyover and Panorama (only a trail has it); no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
-| **Preview** | "Preview", the player, the way out |
+| **Preview** | the Flyover's own, over the whole window (below) |
 | Navigation, Search, nothing open | no bar |
 
 ## The mini dock
@@ -21,7 +20,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
   above the dock. Under the Panorama while that covers the hike's panel.
 - **Every button and link is an icon with its text below** (Favourite, Share, Website ↗…), always shown, sharing
   the width; Edit's bar the same. A new one gets both, the text a word or two.
-- **Flyover (on a phone Preview) stands out by its icon's animation**, its colours as the others': a paper plane over a mountain ridge: every 5 seconds the ridge draws itself and the plane flies over it, then it rests (still with reduced motion); in every hike's mini dock; the only one that does.
+- **Flyover stands out by its icon's animation**, its colours as the others': a paper plane over a mountain ridge: every 5 seconds the ridge draws itself and the plane flies over it, then it rests (still with reduced motion); in every hike's mini dock; the only one that does.
 - **At most 5 on a row**: 6 or more go on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid, the columns lined up; Edit's bar the same.
 - Every panel with actions or links of its own has one; a closure (each has its own links) and a centre (no actions)
   don't.
@@ -39,7 +38,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 
 ## The Flyover
 
-Off a phone (wider than 720 px), Preview is the **Flyover** (`modes/flyover/`): the mini dock's button says Flyover, and the
+The mode Preview is the **Flyover** (`modes/flyover/`): the
 route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos).
 
 - **Over the whole window**, as a viewpoint full screen: the route's name top left, the **×** top right. ×, Escape and Back
@@ -58,23 +57,23 @@ route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos
   leaves the video, the next the Flyover); then **Download again** and **Back to the flyover**, at the moment it was. Greyed out, with why, in a browser that can't make one.
 - The route alone: no rides, no other layers of the map.
 
-## Preview's bar
+### On a phone
 
-On a phone only, played on the map in 2D.
+A phone (up to 720 px wide, or a touch screen on its side) has the Flyover too, lighter so that it runs smoothly:
 
-- **It starts at the hike's start**, and Play at the end goes back there.
-- **Play / Pause**, **Speed** (1×, 2×, 4×, a click for the next), the **clock** and what's happening ("Hike, 3.2 km of 12"), and a **scrubber** for the hike, its parts marked (the hike,
-  lunch). With reduced motion, no Play or Speed: the scrubber alone.
-- The **×**: Leave the preview, the map put back as it was.
+- **The scene** is drawn coarser (terrain, photos, shadows, snow), from the same path.
+- **Its bar**: the scrubber on a row of its own, then Play / Pause, Speed, the km, the clock and **Layers**, which unfolds what's
+  shown: **Light**, **Shadows** and **Snow** on at first; **Fog**, **Clouds** and **Rain & snowfall** off. No **Buildings**, **Trees** or **Video**.
+- There's no 2D preview any more: where the 3D can't be shown, it says so and × goes back.
 
 ## Rules
 
 - **The mode's own controls go here, never in the [dock](dock.md)**, nor in the panel's toolbar (which has just its ×).
-- **Escape leaves the mode**, like Preview's × (unless typing in a field, and only once whatever is on top, a popover or a menu, has
+- **Escape leaves the mode**, like the Flyover's × (unless typing in a field, and only once whatever is on top, a popover or a menu, has
   taken it).
-- **One row up to 5 buttons, two above** (Preview's: one, its scrubber on a row of its own on a phone); a text never wraps: one too long for its button is
+- **One row up to 5 buttons, two above**; a text never wraps: one too long for its button is
   cut with an ellipsis.
-- **Preview's (on a phone every bar) above the dock wherever the dock is**; on a phone the sheet goes above it. There the mini dock steps
+- **On a phone above the dock wherever the dock is**; the sheet goes above it. There the mini dock steps
   aside while a dock popover is open.
 - A button's name is its tooltip and what a screen reader says; the text below the icon is its
   short form.

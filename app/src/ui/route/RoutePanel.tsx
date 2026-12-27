@@ -24,7 +24,7 @@ import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
-import { PreviewButton } from '../modes/preview/PreviewBar'
+import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -49,7 +49,7 @@ type Props = {
   onPhotos: (photos: MapPhoto[]) => void // the stage's photos with a place, for their icons on the map
   photoPick: { key: string } | null // a photo's icon clicked on the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
-  onPreview?: () => void // Preview the day; no button without it
+  onPreview?: () => void // Fly along it; no button without it
   onStops: (stops: { for: string; stops: StageStops } | null) => void // the stops at the stage's ends, for the map
   onStop: (stop: LonLat, trailEnd: LonLat) => void // a stop's button: the map shows it and its trail end
   onCopy: ((stage: StageDetail) => Promise<void>) | null // copy the stage to My Hikes; null without My Hikes
@@ -58,7 +58,7 @@ type Props = {
   onFavourite: (on: boolean) => void // star it, or take the star away
   done: boolean // marked as done
   onDone: (on: boolean) => void // mark it, or take the mark away
-  dock: boolean // the stage's mini dock (favourite, done, share, clone, preview), below its panel: Navigation only
+  dock: boolean // the stage's mini dock (favourite, done, share, clone, flyover), below its panel: Navigation only
   outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
   snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
 }
@@ -98,7 +98,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           <StarButton on={favourite} onChange={onFavourite} />
           <DoneButton on={done} onChange={onDone} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
-          {onPreview && <PreviewButton onPreview={onPreview} />}
+          {onPreview && <FlyoverButton onFlyover={onPreview} />}
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {stage.url && (
             <BarLink href={stage.url} text="SchweizMobil" title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}

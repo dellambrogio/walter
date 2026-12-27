@@ -142,7 +142,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
     // the hike's values, not the object: My Hikes makes a new one each render
     [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
   )
-  // The open route's day, for Preview (only the route panel's planner draws on the map, so only it publishes)
+  // The open route's day, for the Flyover (only the route panel's planner draws on the map, so only it publishes)
   useEffect(() => {
     if (!onTrack) return
     publishPlan({ key: planKey, plan })

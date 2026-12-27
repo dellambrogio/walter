@@ -1,9 +1,8 @@
 # 15 Modes
 
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
-**Preview** (a route played along: the **Flyover** in 3D over the whole window, or on a phone in 2D on the map). Edit shows its tools in a mode bar below the panel; a phone's Preview its
-name, its buttons and × to leave in one above the dock. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
-stage's star, Done, Clone, Flyover (on a phone Preview), share and SchweizMobil ↗; a trail's share, Flyover and Panorama; a hike's pencil, Done, GPX, Flyover, share and delete), no
+**Preview** (a route played along: the **Flyover**, in 3D over the whole window). Edit shows its tools in a mode bar below the panel; the Flyover has a bar of its own. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
+stage's star, Done, Clone, Flyover, share and SchweizMobil ↗; a trail's share, Flyover and Panorama; a hike's pencil, Done, GPX, Flyover, share and delete), no
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
@@ -12,7 +11,7 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 3. On a phone, open the stage again.
 
 **Expected:** the webcam's bar, below its panel, has only Full screen, an icon with its text below. With the stage open, a bar just below its panel, as wide, on two rows: Favourite, Done, Clone, then
-Flyover (on a phone Preview), Share, SchweizMobil ↗, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's (Preview's) icon moves: every 5 s its ridge draws itself and the paper plane flies over it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+Flyover, Share, SchweizMobil ↗, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's icon moves: every 5 s its ridge draws itself and the paper plane flies over it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
@@ -26,7 +25,7 @@ drawing buttons of its own, and no Panorama anywhere while drawing. Escape leave
 first, as the panel's × would); the bar goes.
 
 ### MD-03 Fly along a stage
-**Needs:** a window wider than 720 px.
+**Needs:** a window wider than 720 px (on a phone: MD-09).
 1. Open `#stage=1.11&activity=hiking`. Press **Flyover** in the stage's mini dock (a paper plane over a mountain ridge).
 
 **Expected:** the flyover covers the whole window, as a viewpoint full screen does (the browser itself doesn't go full screen): "Via Alpina: Grindelwald →
@@ -111,20 +110,22 @@ network trail.
 3. Open the first address on a phone.
 
 **Expected:** the address has `mode=preview` during the flyover (and not after leaving). The new tab opens the stage's
-panel, then the flyover by itself; the hike's link opens the hike (not in Edit) and its flyover. On a phone, the 2D Preview.
+panel, then the flyover by itself; the hike's link opens the hike (not in Edit) and its flyover. The same on a phone.
 
 ### MD-09 Phone
-**Needs:** a phone, or the browser's device mode at 360 × 740.
-1. In Hiking (Winter hiking has no New hike), draw a new hike; then open a stage and Preview it.
+**Needs:** a phone (its smoothness only on a real one), or the browser's device mode at 360 × 740.
+1. In Hiking (Winter hiking has no New hike), draw a new hike.
+2. Open a stage, press **Flyover** and let it fly. Press **Layers**, turn **Clouds** and **Fog** on, then **Layers** again.
+3. Turn the phone on its side, then leave with Back.
 
 **Expected:** drawing: the bar above the dock, the hike's details its summary card (dragged up, they stop
-just above the bar). Preview: in 2D (no terrain, looking straight down, the map turning with the
-route) and only the hike, from its planned start with lunch on the way (no trains, buses, walks to the stops or
-waits: the clock starts when the hike does), the details step aside, the bar above the dock, the scrubber on its own
-row, no zoom buttons (two fingers zoom); leaving brings the tab back. The preview plays smoothly enough to follow (note any stutter, and whether the shadows lag).
+just above the bar). The flyover covers the whole screen in 3D: its bar has the scrubber on a row of its own, then Pause, 1×, the km, the
+clock and Layers, nothing cut or overlapping; Layers unfolds Light, Shadows, Fog, Clouds, Rain & snowfall and Snow (Light, Shadows and Snow on at first, or
+greyed out without a forecast), with no Buildings, Trees or Video. On its side the walker's dot stays above the folded bar. It flies smoothly, and the page
+doesn't reload by itself (out of memory). Back returns to the stage.
 
 ### MD-10 Reduced motion
-1. Turn on reduced motion (the system setting, or the browser's emulation). Open a stage's flyover, and on a phone its Preview.
+1. Turn on reduced motion (the system setting, or the browser's emulation). Open a stage's flyover, on a phone too.
 
 **Expected:** it opens paused, with no Play or speed; the scrubber moves the camera straight to each point (no
 flight).

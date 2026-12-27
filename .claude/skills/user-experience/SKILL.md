@@ -19,7 +19,7 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 | [panorama.md](panorama.md) | the Panorama: picking the point, the view, the marker on the map |
 | [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Data, Send feedback, Developer, Activities |
 | [layers.md](layers.md) | the Layers drawer, on the right: its sections and switches |
-| [mode-bar.md](mode-bar.md) | the mode bar, under the panel or above the dock: the mini dock, Edit's tools, Preview's player |
+| [mode-bar.md](mode-bar.md) | the mode bar, under the panel or above the dock: the mini dock, Edit's tools, the Flyover |
 | [map.md](map.md) | the map: what a click and a hover do, how what's picked shows, drawing |
 | [trip.md](trip.md) | the day there: connections there and back, lunch, the plan, Add to calendar |
 | [photos.md](photos.md) | photos: their icons on the map, the viewer, the credits |
@@ -49,7 +49,7 @@ read the files across all of them.
 | --- | --- |
 | Top left | The [search bar](search.md): ☰ Walter (About, Data, Send feedback, News on WhatsApp, Developer, Settings: `dock/AppMenu.tsx`), the search box, the lens; the filter chips under it |
 | Left | The [results](search.md), sliding in from the left |
-| Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to Layers, or off a desktop the [Map view](navigation.md); Preview's [mode bar](mode-bar.md) just above it (every bar on a phone) |
+| Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to Layers, or off a desktop the [Map view](navigation.md); on a phone the [mode bar](mode-bar.md) just above it |
 | Bottom right | On a desktop the [map buttons](navigation.md) (3D, North up, zoom), always; elsewhere nothing |
 | Right | The drawers, [Layers](layers.md), [Legend](legend.md) and [My Hikes](my-hikes.md) (`map/MapDrawers.tsx`): closed, only their tabs on the edge |
 | Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…), its mini dock or Edit's bar just below it: a sheet on a phone |

@@ -1,9 +1,9 @@
 // The Flyover's clock: where the walker is and what time it is at each moment of the flight. The flight's pace over
-// the ground is even, so the camera glides; the clock runs by the hike's own times (slower uphill), from Preview's
-// timeline: the planned start, or 09:00, and the lunch, where the flight rests a moment. Pure.
+// the ground is even, so the camera glides; the clock runs by the hike's own times (slower uphill), from the
+// hike's timeline (timeline.ts): the planned start, or 09:00, and the lunch, where the flight rests a moment. Pure.
 
 import { sunPosition } from '../../shared/sun'
-import type { Timeline } from '../preview/timeline'
+import type { Timeline } from './timeline'
 
 const LUNCH_MS = 3000
 

@@ -74,8 +74,8 @@ mountains; a clearing in the clouds is a soft, round gap. No square holes, squar
 squares anywhere, also when the map turns.
 
 ### FG-08 The legend clear of the mode bar
-Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, Edit's bar or
-Preview's bar covered it.
+Regression: the fog note (and the wind note, now both the map legend) sat where the mode bar goes, so a stage's mini dock, or Edit's bar
+covered it.
 1. In Cross-country skiing, turn **Fog** and **Wind** on and open the legend (it has both sections; Wind is only in this
    activity). Then switch to Hiking, turn **Fog** on and open a stage (e.g. `#stage=1.05`).
 2. Close it; still in Hiking (Winter hiking, Walter's start in winter, has no New hike), **My Hikes** (its tab on the right edge) → **+ New hike**.

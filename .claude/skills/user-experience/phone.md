@@ -10,7 +10,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 | --- | --- |
 | Top | the search bar, the chips under it while the results are open |
 | Bottom row | the [dock](dock.md), the whole width, from the [activity switch](activity.md) to the [Map view](navigation.md) |
-| Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools, Preview's player) |
+| Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools) |
 | Over the bottom | a sheet: a panel or the results |
 
 ## Sheets
@@ -22,6 +22,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
   close ([search.md](search.md)). The drawers' tabs step aside, so nothing floats over them
   (nor over a mini dock, as wide as its sheet).
+- **The Flyover** covers the whole screen, lighter than elsewhere, its switches folded behind Layers ([mode-bar.md](mode-bar.md)).
 - **On its side**: the panel the full height, the dock stepping aside while it's open.
 
 ## Rules

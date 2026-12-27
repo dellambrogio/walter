@@ -1,7 +1,8 @@
 // The app's modes (spec R1): one at a time, derived from App's state, and what each one allows.
 //
 // Navigation is the default: browsing, filtering, opening stages, trails and hikes (an open route's mini dock and a viewpoint's panel open the Panorama).
-// Edit is drawing a hike: a new one (Draw) or a saved one (its pencil). Preview plays an opened route's day.
+// Edit is drawing a hike: a new one (Draw) or a saved one (its pencil). Preview is the Flyover along an opened route
+// (its name from before: links have mode=preview).
 
 export type Mode = 'navigation' | 'edit' | 'preview'
 
@@ -19,7 +20,7 @@ export type Allowed = {
   draw: boolean
   /** The Panorama can be started (from a route's mini dock, a viewpoint's panel) */
   panorama: boolean
-  /** A route's panel offers Preview */
+  /** A route's panel offers the Flyover */
   preview: boolean
 }
 
@@ -27,11 +28,11 @@ const ALLOWED: Record<Mode, Allowed> = {
   navigation: { mapClicks: true, draw: true, panorama: true, preview: true },
   // Draw's tile leaves the drawing, so it stays on; the Panorama and Preview wait until the hike is done (R7)
   edit: { mapClicks: true, draw: true, panorama: false, preview: false },
-  // The preview owns the map: nothing opens from it, nothing else starts (R18)
+  // The Flyover covers the app: nothing opens from the map, nothing else starts (R18)
   preview: { mapClicks: false, draw: false, panorama: false, preview: false },
 }
 
 export const allows = (mode: Mode): Allowed => ALLOWED[mode]
 
-/** The name the mode bar shows */
-export const MODE_NAMES: Record<Mode, string> = { navigation: 'Navigation', edit: 'Edit', preview: 'Preview' }
+/** Their names, for screen readers */
+export const MODE_NAMES: Record<Mode, string> = { navigation: 'Navigation', edit: 'Edit', preview: 'Flyover' }

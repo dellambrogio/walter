@@ -43,7 +43,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
  * (Shadow, Trails, Webcams and Viewpoints: dockLayers, and Animate map, under their groups' names, and More layers, to the drawer with all of them).
- * The Panorama is in Preview's bar and a viewpoint's panel.
+ * The Panorama is in a route's mini dock and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
  */

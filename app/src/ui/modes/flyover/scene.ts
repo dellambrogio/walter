@@ -1,7 +1,7 @@
 // The flyover's 3D scene: CesiumJS with swisstopo's own terrain mesh, aerial photos, buildings and trees (all
 // open, no key, no Cesium ion account). The only file that imports Cesium, so it's downloaded only with the first flyover.
 
-import { Cartesian3, Cartographic, Color, Ellipsoid, Math as CesiumMath, Rectangle } from '@cesium/core'
+import { Cartesian3, Cartographic, Color, Ellipsoid, Math as CesiumMath, PerspectiveFrustum, Rectangle } from '@cesium/core'
 import {
   CallbackPositionProperty, CustomShader, Cesium3DTileset, CesiumTerrainProvider, CesiumWidget, Credit, DirectionalLight, ImageryLayer, PolylineOutlineMaterialProperty,
   sampleTerrain, DynamicAtmosphereLightingType, UrlTemplateImageryProvider,
@@ -16,7 +16,7 @@ import { airAt, CLEAR_AIR, glowAt, stormy, withAir, type CloudDay } from './sky'
 import { fetchCloudsIndex, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, snowDay } from '../../../data_providers/meteoswiss/api'
 import { fogLayer, loadFogDay, type FogLayer } from './fog'
 import { groundMaterial, type GroundMaterial } from './groundMaterial'
-import { loadGround, REACH } from './mountainShadows'
+import { loadGround, REACH, REACH_LITE } from './mountainShadows'
 import { snowCover } from './snow'
 import { along, fly, plan, type Flight, type XYZ } from './flight'
 
@@ -32,6 +32,9 @@ const HEIGHTS_LEVEL = 14 // the terrain's level the heights are read at: about 2
 
 // How coarse the terrain and photos may look, in pixels (Cesium's own is 2): 3 downloads far less, hardly seen moving
 const DETAIL = 3
+// Lighter on a phone: `scale` is the most pixels drawn for a CSS one, `tiles` how many of the terrain's are kept when out of view
+const FULL = { detail: DETAIL, scale: 1.5, msaa: 4, tiles: 100, reach: REACH }
+const LITE: typeof FULL = { detail: 5, scale: 1.5, msaa: 2, tiles: 40, reach: REACH_LITE }
 const DAYLIGHT: Sun = { azimuth: 150, altitude: 50 } // without the clock's light: high enough to be neutral, aside enough to shape the relief
 const LINE_UP_M = 8 // the line over the ground, as it's straight between its points
 
@@ -66,7 +69,8 @@ export type Scene = {
 const cartographic = (p: XY) => Cartographic.fromDegrees(...toWgs84(p))
 const cartesian = ([x, y, z]: XYZ) => Cartesian3.fromDegrees(...toWgs84([x, y]), z)
 
-export async function openScene(box: HTMLElement, line: XY[], signal: AbortSignal, glows = true): Promise<Scene> {
+export async function openScene(box: HTMLElement, line: XY[], signal: AbortSignal, { glows = true, lite = false } = {}): Promise<Scene> {
+  const quality = lite ? LITE : FULL
   // Where Cesium finds its workers and textures (vite.config.ts, cesiumFiles); read at their first use
   Object.assign(window, { CESIUM_BASE_URL: `${import.meta.env.BASE_URL}cesium/` })
   const terrain = await CesiumTerrainProvider.fromUrl(`${SERVICE}/ch.swisstopo.terrain.3d/v1`, { requestVertexNormals: true, credit: new Credit('© swisstopo', true) })
@@ -95,15 +99,16 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     }), { gamma: 1.35 }), // brighter: the light and the shadows darken them
     requestRenderMode: true, // draws only when something changes: nothing while paused
     useBrowserRecommendedResolution: false,
-    msaaSamples: 4,
+    msaaSamples: quality.msaa,
   })
   const { scene } = widget
-  widget.resolutionScale = Math.min(window.devicePixelRatio, 1.5) / window.devicePixelRatio
+  widget.resolutionScale = Math.min(window.devicePixelRatio, quality.scale) / window.devicePixelRatio
   scene.screenSpaceCameraController.enableInputs = false // the flight has the camera
   scene.globe.baseColor = Color.fromCssColorString('#8b9482') // past the border, where there's no photo
   scene.globe.depthTestAgainstTerrain = true
   if (scene.skyBox) scene.skyBox.show = false // no stars: the flight is by day
-  scene.globe.maximumScreenSpaceError = DETAIL
+  scene.globe.maximumScreenSpaceError = quality.detail
+  scene.globe.tileCacheSize = quality.tiles
 
   let walker = cartesian(flight.walker[0])
   widget.entities.add({
@@ -139,7 +144,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
   let lightOn = true
   let time: { minute: number; sunAt: SunAt } | null = null
   const redraw = () => time && setTime(time.minute, time.sunAt)
-  void loadGround(lonLats, REACH.near, signal).then((ground) => {
+  void loadGround(lonLats, quality.reach.near, signal).then((ground) => {
     if (gone()) return
     onGround.setGround(ground)
     redraw()
@@ -159,7 +164,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     const lying = snowIndex && snowDay(snowIndex, day)
     const [hours, cover, cloudHours] = await Promise.all([
       fogIndex ? loadFogDay(fogIndex, day, bounds, from, to).catch(() => null) : null,
-      snowIndex && lying ? Promise.all([fetchSnowGrid(snowIndex, lying), loadGround(lonLats, REACH.far, signal)]).then(([grid, ground]) => ({ box: ground, cols: ground.cols, rows: ground.rows, cover: snowCover(ground, grid) })).catch(() => null) : null,
+      snowIndex && lying ? Promise.all([fetchSnowGrid(snowIndex, lying), loadGround(lonLats, quality.reach.far, signal)]).then(([grid, ground]) => ({ box: ground, cols: ground.cols, rows: ground.rows, cover: snowCover(ground, grid) })).catch(() => null) : null,
       cloudsIndex ? loadCloudDay(cloudsIndex, day, from, to).catch(() => null) : null,
     ])
     if (gone() || wantedDay !== day) return { fog: false, clouds: false, snow: false, falling: false }
@@ -240,7 +245,8 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     const vertical = Ellipsoid.WGS84.geodeticSurfaceNormal(from)
     const right = Cartesian3.normalize(Cartesian3.cross(direction, vertical, new Cartesian3()), new Cartesian3())
     // Raised a little: the walker in the lower part of the view, the mountains ahead above them
-    const tilt = CesiumMath.toRadians(13)
+    const { frustum } = scene.camera
+    const tilt = Math.min(CesiumMath.toRadians(13), lite && frustum instanceof PerspectiveFrustum ? frustum.fovy! * 0.2 : Infinity) // less in a phone's low view on its side, else they're under the bar
     const above = Cartesian3.cross(right, direction, new Cartesian3())
     const look = Cartesian3.add(Cartesian3.multiplyByScalar(direction, Math.cos(tilt), new Cartesian3()), Cartesian3.multiplyByScalar(above, Math.sin(tilt), new Cartesian3()), new Cartesian3())
     scene.camera.setView({ destination: from, orientation: { direction: look, up: Cartesian3.cross(right, look, new Cartesian3()) } })

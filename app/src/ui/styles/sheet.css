@@ -1,5 +1,5 @@
 /* Phone: a detail panel (a stage, a trail, a hike, a centre) and the search results are a bottom sheet
-   (ui/shared/Sheet.tsx) above the dock, or above the mode bar (Edit, Preview, the mini dock). A detail panel opens as
+   (ui/shared/Sheet.tsx) above the dock, or above the mode bar (Edit, the mini dock). A detail panel opens as
    its peek, the summary card in its head; dragged or tapped, half the screen, then the full height (--sheet-max: from
    just below the top to the sheet's bottom). The scale bar and the notes ride above the peek and the half
    (--float-b). */
@@ -51,8 +51,8 @@
 @media (max-width: 720px) {
   :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
-  :root:has(.panel.sheet-peek):not(:has(.mode-preview)) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
-  :root:has(.panel.sheet-half):not(:has(.mode-preview)), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
+  :root:has(.panel.sheet-peek) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
+  :root:has(.panel.sheet-half), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
   .panel.sheet {
     top: auto;
     left: calc(var(--edge) + var(--safe-l));

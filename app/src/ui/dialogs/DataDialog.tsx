@@ -160,7 +160,7 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
             </li>
             {WEBSITE_ID && (
               <li>
-                <strong>Counted, without cookies:</strong> that you opened Walter and which features you used (activities, layers, Plan, Preview…), never
+                <strong>Counted, without cookies:</strong> that you opened Walter and which features you used (activities, layers, Plan, Flyover…), never
                 which hike, station or place. <a href="https://umami.is/privacy" target="_blank" rel="noreferrer">Umami</a> counts them: it sees your IP
                 address and browser, to tell visitors apart and their rough location, and doesn’t keep the address with the counts
               </li>

@@ -24,7 +24,7 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
 ## The ×
 
 - Every panel, drawer, dialog and mode has one, in the same place (top right; a mode's at the bar's end), named for
-  a screen reader ("Close details", "Close the legend", "Leave the preview").
+  a screen reader ("Close details", "Close the legend", "Close the flyover").
 - **Two looks for ×**, both classes in `styles/base.css`, in a button big enough for a finger. In a title bar or at a
   bar's end (closes the panel, drawer, dialog or mode): `pill`, an outlined pill with an icon in the text's colour (`CloseIcon`), white on dark red (`--main`) when pointed at with a mouse, joined with
   fold and full screen where there are any ([panel.md](panel.md)); over a picture full screen (a webcam, a viewpoint, a photo), white on see-through
@@ -38,7 +38,7 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
   drawer (the map stays usable under them).
 - **A click on nothing** on the map closes the stage open ([map.md](map.md)).
 - **Dragged down** on a phone: the results' sheet ([search.md](search.md)).
-- **The browser's Back** closes the panel opened in the page, and leaves Preview (each has its history entry); a link
+- **The browser's Back** closes the panel opened in the page, and leaves the Flyover (each has its history entry); a link
   pasted in the tab loads afresh.
 
 ## Rules

@@ -1,7 +1,7 @@
 // The elements that stand against the window (the dock, the drawers, the panels…), each alone in a frame of the gallery
 // (Gallery.tsx) at ?ui=<id>: together on one page they'd make room for one another, as in the app.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { fetchWeather } from '../../data_providers/meteoswiss/api'
 import type { Weather } from '../../data_providers/meteoswiss/types'
 import { fetchStage, fetchStages, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
@@ -17,7 +17,6 @@ import { MapButtons } from '../../ui/map/MapControls'
 import { MapDrawers } from '../../ui/map/MapDrawers'
 import { MapLegend } from '../../ui/map/MapLegend'
 import { EditBar } from '../../ui/modes/EditBar'
-import { PreviewBar } from '../../ui/modes/preview/PreviewBar'
 import { MyHikesList } from '../../ui/my-hikes/MyHikesList'
 import { Carousel } from '../../ui/panels/Carousel'
 import { ClosurePanel } from '../../ui/panels/ClosurePanel'
@@ -29,7 +28,7 @@ import { RoutePanel } from '../../ui/route/RoutePanel'
 import { FilterPanel } from '../../ui/search/FilterPanel'
 import { DEFAULT_FILTERS, type Filters } from '../../ui/search/filters'
 import { track } from '../../ui/shared/loading'
-import { CLOSURES, HIKES, PLACE, SKY, stillPlayer, TIMELINE, WEBCAM, WEBCAMS } from './samples'
+import { CLOSURES, HIKES, PLACE, SKY, WEBCAM, WEBCAMS } from './samples'
 
 const none = () => {}
 const NONE: ReadonlySet<string> = new Set()
@@ -97,11 +96,6 @@ function Stage() {
   )
 }
 
-function Preview() {
-  const player = useMemo(() => stillPlayer(), [])
-  return <PreviewBar player={player} timeline={TIMELINE} onExit={none} />
-}
-
 function Loading() {
   useEffect(() => void track('An example', new Promise(none)), []) // never done: the indicator stays
   return <div className="ui-loading"><LoadingIndicator /></div>
@@ -144,7 +138,6 @@ const STANDING: Record<string, () => ReactNode> = {
   edit: () => (
     <EditBar points={4} saved={false} named unrouted={false} dirty saving={false} canUndo canRedo={false} loop={false} onUndo={none} onRedo={none} onLoop={none} onReverse={none} onClear={none} onSave={none} onDone={none} onCancel={none} onStop={none} />
   ),
-  preview: () => <Preview />,
 }
 
 export function Standing({ id }: { id: string }) {

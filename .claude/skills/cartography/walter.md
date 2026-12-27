@@ -30,8 +30,7 @@ What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.
 ## Colours
 
 - **Adds to.** Magenta (`#a8329b`) is the user's own content: My hikes, a hike being drawn. Nothing else uses it.
-- **Adds to.** The picked trip has a colour no other line or point uses: dark teal (`#0f5257`). The preview
-  marker's ring has the trip's colour.
+- **Adds to.** The picked trip has a colour no other line or point uses: dark teal (`#0f5257`).
 - **Adds to.** Cross-country ski trails are turquoise (`#0a9d95`), so they stand out on the snow depth's blues.
 - **Adds to.** The places' signs have five colours, one per family, not one per kind: brown (`#7a3b1d`) to sleep and
   eat, blue (`#1f8fd6`) for water, violet (`#6a45c9`) for what there is to see (webcams too), green (`#6a9a2a`) for a

@@ -21,7 +21,7 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { hasShareSheet, openShareSheet, shareLink } from '../shared/share'
-import { PreviewButton } from '../modes/preview/PreviewBar'
+import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
@@ -59,7 +59,7 @@ type Props = {
   onDelete: () => void
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
-  onPreview?: () => void // Preview the day (a saved hike, looked at); no button without it
+  onPreview?: () => void // Fly along it (a saved hike, looked at); no button without it
   dock: boolean // looking at it (not drawing), its actions in the mini dock above the layer dock: Navigation only
 }
 
@@ -172,7 +172,7 @@ export function MyHikesPanel(p: Props) {
           <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
           {saved && <DoneButton on={p.done} onChange={p.onDone} />}
           <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-          {p.onPreview && <PreviewButton onPreview={p.onPreview} />}
+          {p.onPreview && <FlyoverButton onFlyover={p.onPreview} />}
           <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={onCopyFailed} />
           {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
         </ModeBar>

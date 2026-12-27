@@ -36,8 +36,7 @@ on the right ([my-hikes.md](my-hikes.md)).
   back) and **Leave, Start, End, Home**, each picking its hour.
 - The hour is for the weather layers' forecast (fog, wind, clouds at that hour) and, with Shadow on, the map's light.
 - **Play** steps the light from sunrise to sunset, hour by hour, and closes the popover; the hour shows over the clock
-  and a tap on Time pauses. It's not a mode: the map stays usable ([mode.md](mode.md)). In Preview, Time follows the
-  player.
+  and a tap on Time pauses. It's not a mode: the map stays usable ([mode.md](mode.md)).
 
 ## The calendar
 

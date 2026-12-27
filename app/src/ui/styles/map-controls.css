@@ -15,12 +15,7 @@
   .panel, .mode-bar:is(.mode-navigation, .mode-edit) { transition: right 0.25s ease; } /* with the drawer (layers.css) */
   .lookat-bar { right: var(--panel-right); }
 }
-/* Preview's bar, as wide as a narrow window: clear of them */
-@media (min-width: 721px) and (max-width: 850px) and (min-height: 501px) and (not (pointer: coarse)) { .mode-preview { width: calc(100vw - 2 * (var(--edge) + var(--tab-w))); } }
 /* Beside an open drawer: in what's left of the window */
-@media (min-width: 721px) and (max-width: 1430px) and (min-height: 501px) and (not (pointer: coarse)) {
-  :root:has(.map-legend.open) .mode-preview { left: calc((100vw - var(--legend-w) - var(--tab-w)) / 2); width: min(760px, calc(100vw - var(--legend-w) - var(--tab-w) - 2 * var(--edge))); }
-}
 @media (min-width: 721px) and (max-width: 1130px) and (min-height: 501px) and (not (pointer: coarse)) {
   :root:has(.map-legend.open) .layer-dock { left: calc((100vw - var(--legend-w) - var(--tab-w)) / 2); }
 }
@@ -28,7 +23,6 @@
   :root:has(.map-legend.open) .activity-pill-name { display: none; }
   :root:has(.map-legend.open) .activity-pill-name.short { display: block; max-width: 50px; }
 }
-@media (min-width: 721px) and (max-width: 1000px) { :root:has(.map-legend.open) .mode-preview .mode-controls { flex-wrap: wrap; row-gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { .map-buttons, .panel, .mode-bar { transition: none !important; } }
 /* The Map view popover's rows */
 .map-view-menu { width: 200px; }

@@ -1,11 +1,11 @@
-// The mode bar (spec R3): in Preview, the mode's name, its controls and its exit; in Edit, its controls alone.
+// The mode bar (spec R3): in Edit, the mode's controls (the Flyover has a bar of its own).
 // Escape leaves the mode (R4), unless typing in a field. In Navigation it's the mini dock of the open panel (a
-// stage's favourite, share, clone and preview, a place's links): no name and no exit, its panel has the ×.
+// stage's favourite, share, clone and flyover, a place's links): no name and no exit, its panel has the ×.
 // Its buttons, and Edit's, have their text below their icon, sharing the width, at most 5 on a row, else on
 // two rows (styles/modes.css), so they always fit.
 //
 // On a wide screen the mini dock and Edit's bar hang just below their panel, as wide, and follow its height; on a
-// phone the panel is a sheet at the bottom, so they sit under it, above the dock, like Preview's bar.
+// phone the panel is a sheet at the bottom, so they sit under it, above the dock.
 //
 // Otherwise the bar sits above the layer dock wherever that is (measured, since the dock's height follows its icon size); on a
 // phone with a bottom sheet open (a webcam, a place) the dock steps aside, so the bar takes the bottom and lifts the sheet
@@ -14,13 +14,11 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { sheetLayout } from '../shared/useSheet'
 import { MODE_NAMES, type Mode } from './mode'
-import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
   mode: Mode
   label?: string // the toolbar's name for screen readers; the mode's name by default
-  exitLabel?: string // the ×'s
-  onExit?: () => void // Escape's, and Preview's ×; Escape left alone without it
+  onExit?: () => void // Escape's; left alone without it
   children: ReactNode
 }
 
@@ -36,7 +34,7 @@ function panelOf(bar: HTMLElement): HTMLElement | null {
   return document.querySelector<HTMLElement>('.panorama-panel') ?? (own instanceof HTMLElement && own.matches('.panel') ? own : null)
 }
 
-export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
+export function ModeBar({ mode, label, onExit, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -49,7 +47,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
     }
     let under: HTMLElement | null = null // the panel watched
     const place = () => {
-      const panel = mode !== 'preview' && !sheetLayout() ? panelOf(bar) : null
+      const panel = !sheetLayout() ? panelOf(bar) : null
       if (panel !== under) {
         if (under) watch.unobserve(under)
         if (panel) watch.observe(panel)
@@ -97,7 +95,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
       if (placers.size) placers.forEach((other) => other())
       else clear()
     }
-  }, [mode])
+  }, [])
 
   useEffect(() => {
     if (!onExit) return
@@ -113,13 +111,7 @@ export function ModeBar({ mode, label, exitLabel, onExit, children }: Props) {
 
   return (
     <div className={`mode-bar mode-${mode}`} ref={ref} role="toolbar" aria-label={label ?? MODE_NAMES[mode]}>
-      {mode === 'preview' && <span className="mode-name">{MODE_NAMES[mode]}</span>}
       <div className="mode-controls">{children}</div>
-      {mode === 'preview' && onExit && (
-        <button type="button" className="mode-exit pill" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
-          <CloseIcon />
-        </button>
-      )}
     </div>
   )
 }

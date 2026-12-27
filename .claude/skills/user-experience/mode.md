@@ -7,9 +7,9 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
 | --- | --- | --- |
 | **Navigation** | Exploring the map: nothing opened, or a webcam, a place or a hut | Looking around: moving the map, searching, filtering, switching layers and the activity, opening what's under a click |
 | **Search** | Using the search bar, the filter chips or the results: typing in the search box, the lens, a chip or the filters pill opens the results (`visible` in `search/FilterPanel.tsx`, `TrailFilterPanel.tsx`) | Finding a hike or a place: the search text, the chips (Map area only, Length, Time, Ascent…) and their popovers, the results list sorted and grouped (places, hikes); a result opens it on the map |
-| **Detail** | After a click on a hike (a stage, a trail, a saved hike): its panel is open | Reading about that one hike: its profile, the weather, the connections, the photos; acting on it (favourite, share, Preview) |
+| **Detail** | After a click on a hike (a stage, a trail, a saved hike): its panel is open | Reading about that one hike: its profile, the weather, the connections, the photos; acting on it (favourite, share, Flyover) |
 | **Edit** | Drawing a hike: a new one, or a saved one after its pencil | Making the hike: adding, moving and removing points; Undo, Reverse, Clear, Save |
-| **Preview** | Playing the whole hike as an animation along its route | Seeing the way: off a phone the Flyover, in 3D over the whole window; on a phone in 2D on the map, the clock and the light following ([mode-bar.md](mode-bar.md)) |
+| **Preview** | Playing the whole hike as an animation along its route | Seeing the way: the Flyover, in 3D over the whole window, on a phone a lighter one ([mode-bar.md](mode-bar.md)) |
 | **Panorama** | The view from a point: first picking it ("Click where the panorama looks from", Cancel), then a panel with a second map at eye level | Seeing what's visible from there: the peaks named; a click on the main map, or dragging the marker, moves the point, and the marker's wedge shows which way it faces |
 
 ## Rules
@@ -17,10 +17,9 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
 - **One mode at a time.** Preview wins over Edit (`modeOf`); a new mode starts only after the one before has ended
   (finished, saved or left), never on top of it.
 - **Navigation is home.** Every other mode has a way back to it: Search the search bar's ‹ (Hide results), or on a
-  phone dragging the results' sheet down; Detail and Edit their panel's ×, Preview the mode bar's
+  phone dragging the results' sheet down; Detail and Edit their panel's ×, the Flyover its own
   ×, and for Edit and Preview **Escape** (unless typing in a field). Leaving Edit with unsaved changes asks first.
-- **The mode bar says where you are.** Preview shows its name, its controls and its exit in a bar just
-  above the dock; Edit its tools in one just below the hike's panel, which says it's editing; an open panel's mini dock (a hike's favourite, share, Preview) is just below the panel
+- **The mode bar says where you are.** The Flyover has a bar of its own; Edit its tools in one just below the hike's panel, which says it's editing; an open panel's mini dock (a hike's favourite, share, Flyover) is just below the panel
   too, with no name and no exit (the panel has the ×); Navigation and Search show nothing above the dock.
 - **Each mode allows only what fits** (`allows`):
   - Navigation: map clicks open what's under them; Draw, the Panorama and Preview can start.
@@ -32,8 +31,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
   - Detail: as Navigation; a click on another hike opens that one in its place.
   - Edit: map clicks add points (they don't open stages or places); the Panorama and Preview wait until the hike is
     done.
-  - Preview: nothing else starts. The Flyover covers the app; on a phone the animation owns the map: nothing opens
-    from a click, and the dock's Time follows the player.
+  - Preview: nothing else starts. The Flyover covers the app.
   - Panorama: a map click moves the point instead of opening what's under it; the webcam, place, closure and My Hikes
     panels wait; Draw and Preview close it (it starts only from Navigation or Detail: a route's mini dock, a
     viewpoint's panel). It leaves by its ×, Cancel or Escape.

@@ -2,6 +2,9 @@
 
 import { useEffect } from 'react'
 
+/** A phone, upright or on its side */
+export const isPhone = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 720px), (pointer: coarse) and (max-height: 500px)').matches
+
 /** The on-screen keyboard's height as --kb on the root (0 without), and .keyboard while it's up: it covers the
  *  bottom of the page without resizing it (iOS, Chrome on Android), so what sits there (the results sheet) rises
  *  above it. Only while a field has the focus: a pinch zoom shrinks the visual viewport too. */

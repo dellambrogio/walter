@@ -26,7 +26,7 @@ What the screen says while it waits, when there's nothing, and when something ca
 ## Loading
 
 - **In place, small**: "Loading…" where the list or the panel will be, a spinner beside a section's title (Photos),
-  the clock "--:--" in Preview, "…" for a count.
+  "…" for a count.
 - **The last answer stays** while a new one is asked (the ways back, the stops for another day), rather than blinking
   empty.
 - **A chip or layer still loading says so** and waits, greyed ("Loading the fog forecast…").

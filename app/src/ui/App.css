@@ -15,6 +15,6 @@
 @import './styles/places.css'; /* the place and closure panels, the Panorama's pick */
 @import './styles/layers.css'; /* the legend and the Layers drawer */
 @import './styles/trails.css'; /* favourites, the wind, the cross-country centres */
-@import './styles/modes.css'; /* the mode bar, the mini dock, Preview's bar */
+@import './styles/modes.css'; /* the mode bar, the mini dock, Edit's tools */
 @import './styles/sheet.css'; /* the bottom sheets and folding panels, scroll fades */
 @import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */

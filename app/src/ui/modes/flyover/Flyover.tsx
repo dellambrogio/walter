@@ -1,5 +1,5 @@
 // The Flyover: a route flown along in 3D, in CesiumJS (scene.ts), over the whole window, as a viewpoint full screen
-// (panels/Carousel.tsx, whose title and × it has). It takes Preview's place everywhere but on a phone. Its × and Escape go back to the route, the map as it was.
+// (panels/Carousel.tsx, whose title and × it has). On a phone a lighter scene, its switches folded behind Layers. Its × and Escape go back to the route, the map as it was.
 
 import type * as maplibregl from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -7,16 +7,17 @@ import { createPortal } from 'react-dom'
 import { pauseAnimation } from '../../../animations/vehicleAnimator'
 import { toLv95 } from '../../../data_providers/swisstopo/geo'
 import { CloseIcon } from '../../shared/CloseIcon'
-import { PauseIcon, PlayIcon } from '../preview/PreviewBar'
-import type { HikeLine, Timeline } from '../preview/timeline'
-import { reducedMotion, SPEEDS } from '../preview/usePreview'
+import { isPhone } from '../../shared/phone'
 import { hhmm } from '../../../data_providers/sbb/clock'
 import { clockOf, sunThrough } from './clock'
 import { flightMs } from './flight'
 import './flyover.css'
+import type { HikeLine, Timeline } from './timeline'
 import { openScene, type Extra, type Forecast, type Scene, type Weather } from './scene'
 import { canMakeVideo, labelsAt, leftWords, videoName } from './videoPlan'
 
+const SPEEDS = [1, 2, 4] as const
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const FIRST_VIEW_MS = 8000 // the longest the first view is waited for before the flight starts
 
 const WEATHER: [keyof Weather, string, string][] = [
@@ -52,7 +53,9 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const [at, setAt] = useState(0) // played, for the bar
   const [light, setLight] = useState(true)
   const [shadows, setShadows] = useState(true)
-  const [weather, setWeather] = useState<Weather>({ fog: true, clouds: true, snow: true, falling: true })
+  const [lite] = useState(isPhone) // a phone's: a lighter scene, fewer switches, no video
+  const [unfolded, setUnfolded] = useState(false) // a phone's switches
+  const [weather, setWeather] = useState<Weather>({ fog: !lite, clouds: !lite, snow: true, falling: !lite })
   const [forecast, setForecast] = useState<Forecast | null>(null) // what there is for the day; null: not known yet
   const [extras, setExtras] = useState<Record<Extra, boolean>>({ buildings: false, trees: false })
   const [storm, setStorm] = useState(false) // a thunderstorm likely where the walker is
@@ -98,7 +101,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     const stop = new AbortController()
     void (async () => {
       try {
-        const opened = await openScene(box.current!, first.current.map(([lon, lat]) => toLv95([lon, lat])), stop.signal, !reducedMotion())
+        const opened = await openScene(box.current!, first.current.map(([lon, lat]) => toLv95([lon, lat])), stop.signal, { glows: !reducedMotion(), lite })
         if (stop.signal.aborted) return opened.destroy()
         scene.current = opened
         setKm(opened.flight.length / 1000)
@@ -122,7 +125,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
       scene.current?.destroy()
       scene.current = null
     }
-  }, [])
+  }, [lite])
 
   // Buildings or trees that can't be loaded are only left out
   useEffect(() => {
@@ -266,29 +269,43 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
           {!still && (
             <button type="button" onClick={() => setSpeed(nextSpeed)} aria-label={`Speed ${speed}×, change to ${nextSpeed}×`} title="Speed">{speed}×</button>
           )}
-          <button type="button" onClick={() => void film()} disabled={!ready || !forecast || !canFilm} title={canFilm === false ? "This browser can't make videos: try Chrome, Edge or Safari" : 'Download the flight as a video (MP4), with what is shown now'}>
+          {!lite && <button type="button" onClick={() => void film()} disabled={!ready || !forecast || !canFilm} title={canFilm === false ? "This browser can't make videos: try Chrome, Edge or Safari" : 'Download the flight as a video (MP4), with what is shown now'}>
             Video
-          </button>
+          </button>}
           <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${[done, ...labels].join(', ')}`}
             onChange={(e) => { setPlaying(false); place(Number(e.target.value)) }} />
           <span className="flyover-done">{km > 0 && done}</span>
           <b className="flyover-clock">{km > 0 && time}</b>
-          <div className="flyover-shown" role="group" aria-label="Shown">
+          {lite && (
+            <button type="button" className="flyover-layers" aria-expanded={unfolded} disabled={!ready} onClick={() => setUnfolded(!unfolded)}>Layers</button>
+          )}
+          {(!lite || unfolded) && <div className="flyover-shown" role="group" aria-label="Shown">
             <Switch text="Light" title="The sun's light at the time; without it, plain daylight" on={light} disabled={!ready} onChange={setLight} />
             <Switch text="Shadows" title="The mountains' shadows at the time" on={shadows} disabled={!ready} onChange={setShadows} />
             {WEATHER.map(([name, text, title]) => {
               const there = forecast?.[name]
               return <Switch key={name} text={text} title={there === false ? 'No forecast for this day' : title} on={weather[name] && there !== false} disabled={!ready || !there} onChange={(on) => setWeather({ ...weather, [name]: on })} />
             })}
-            <Switch text="Buildings" on={extras.buildings} disabled={!ready} onChange={(on) => setExtras({ ...extras, buildings: on })} />
-            <Switch text="Trees" on={extras.trees} disabled={!ready} onChange={(on) => setExtras({ ...extras, trees: on })} />
-          </div>
+            {!lite && <Switch text="Buildings" on={extras.buildings} disabled={!ready} onChange={(on) => setExtras({ ...extras, buildings: on })} />}
+            {!lite && <Switch text="Trees" on={extras.trees} disabled={!ready} onChange={(on) => setExtras({ ...extras, trees: on })} />}
+          </div>}
         </div>
       )}
     </div>,
     document.body,
   )
 }
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path d="M7 5v14l12-7z" fill="currentColor" />
+  </svg>
+)
+const PauseIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+  </svg>
+)
 
 function Switch({ text, title, on, disabled, onChange }: { text: string; title?: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
   return (

@@ -14,7 +14,7 @@ import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR, dayEnds } from './trailText'
 import { WindSection } from './WindSection'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
-import { PreviewButton } from '../modes/preview/PreviewBar'
+import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
@@ -35,10 +35,10 @@ type Props = {
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
-  onPreview?: () => void // Preview the day; no button without it
+  onPreview?: () => void // Fly along it; no button without it
   panoramaOpen?: boolean
   onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
-  dock: boolean // the trail's mini dock (share, preview) above the layer dock: Navigation only
+  dock: boolean // the trail's mini dock (share, flyover) above the layer dock: Navigation only
 }
 
 /** A ski trail or sledge run, like a stage: its facts, profile, weather and the day there by public transport */
@@ -64,7 +64,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
       {trail && dock && (
         <ModeBar mode="navigation" label="Trail actions">
           <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />
-          {onPreview && <PreviewButton onPreview={onPreview} />}
+          {onPreview && <FlyoverButton onFlyover={onPreview} />}
           {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}
         </ModeBar>
       )}

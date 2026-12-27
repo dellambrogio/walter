@@ -1,4 +1,4 @@
-// The browser's history and the link: Back closes the panel or leaves Preview, and the address always has what's open
+// The browser's history and the link: Back closes the panel or leaves the Flyover, and the address always has what's open
 import { useEffect, useRef } from 'react'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Activity } from '../activities/activities'
@@ -46,7 +46,7 @@ export function useLinkHistory({
     }
     const onBack = (e: PopStateEvent) => {
       if (!isOwnState(e.state)) return // a link opened in this tab: the page loads it afresh (below)
-      if (e.state.panel) return // back onto the panel's own entry, from one above it (Preview's): the panel stays
+      if (e.state.panel) return // back onto the panel's own entry, from one above it (the Flyover's): the panel stays
       closePanel()
     }
     window.addEventListener('popstate', onBack)
@@ -56,7 +56,7 @@ export function useLinkHistory({
     }
   }, [panelOpen, closePanel])
 
-  // Back leaves Preview (R4): it has a history entry of its own above the panel's, dropped again when it's left in
+  // Back leaves the Flyover (R4): it has a history entry of its own above the panel's, dropped again when it's left in
   // the page (×, Escape, its route closed). Declared before the URL effect, so mode=preview goes into that entry.
   const stopPreviewRef = useRef(stopPreview)
   useEffect(() => {

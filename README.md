@@ -170,7 +170,7 @@ stay in their browser; to look up connections, the start station, the hike's sta
 transport.opendata.ch, and a picked connection's stop ids and times to opentransportdata.swiss.
 
 Visits are counted with [Umami Cloud](https://umami.is), without cookies: that Walter was opened, and the names of the
-features used (activity, layers, Plan, Preview…), never which hike, station or place. Only on heywalter.ch, and not for
+features used (activity, layers, Plan, Flyover…), never which hike, station or place. Only on heywalter.ch, and not for
 who switched it off (Data → User data) or whose browser sends Do Not Track. What's sent is all in
 [`app/src/analytics/`](app/src/analytics/), with Umami's website id (`WEBSITE_ID`; empty, nothing is counted).
 

@@ -8,6 +8,8 @@ import { loadTiles, mercator, mercatorHeightsFrom, type Heights, type TileKey } 
 /** The ground taken in around the route, and its cells: a low sun throws shadows as far as `near` and more; the snow is seen
  *  much further */
 export const REACH = { near: { around: 15000, cell: 60 }, far: { around: 55000, cell: 130 } }
+/** The same on a phone: fewer and bigger cells */
+export const REACH_LITE = { near: { around: 12000, cell: 120 }, far: { around: 40000, cell: 200 } }
 const MAX_CELLS = 1100 // a side, for a long route: coarser then
 const M_PER_DEG = 111_195
 

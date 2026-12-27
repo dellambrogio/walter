@@ -2,7 +2,7 @@
 
 Getting to a hike and back by public transport, and the day it makes. The code is in `app/src/ui/trip/`
 (`TripPlanner.tsx`: the Plan; `PlanCalendar.tsx`: the day view; `TripMenu.tsx`: a trip's connections, pulled down; `CalendarButton.tsx`,
-`calendar.ts`: Add to calendar; `TripSummary.tsx`: the phone's card; `openPlan.ts`: the plan for Preview and Time).
+`calendar.ts`: Add to calendar; `TripSummary.tsx`: the phone's card; `openPlan.ts`: the plan for the Flyover and Time).
 
 ## Where it is
 
@@ -45,12 +45,12 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 
 - **The map**: the picked connections' line, the stops at both ends.
 - **The dock's Time**: a lane for the day under the hours, and Leave, Start, End, Home to pick ([dock.md](dock.md)).
-- **Preview**: the Flyover or, on a phone, Preview plays the hike at this day's times, its lunch too, without the rides ([mode-bar.md](mode-bar.md)).
+- **Flyover**: it flies along the hike at this day's times, its lunch too, without the rides ([mode-bar.md](mode-bar.md)).
 - **The phone's card**: the picked connections in one line, then the day's conditions in a few characters.
 
 ## Rules
 
 - **Choices are kept per plan and day**: another hike or another day starts from the defaults again.
-- **One planned day per open hike**: what the panel picked is what the map, Time and Preview show.
+- **One planned day per open hike**: what the panel picked is what the map, Time and the Flyover show.
 - The timetable can't be reached: the Plan says so, with **Try again** and no technical error; the rest of the panel
   stays. The station search (Settings, Welcome) says the same, and in other words when no station has that name.

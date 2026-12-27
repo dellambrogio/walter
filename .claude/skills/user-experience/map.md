@@ -22,8 +22,7 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
   the lifts, the ski trails, the areas and the tooltips of the stops and the snow.
   One exception: a weather symbol, drawn over the icons but doing nothing on a click, gives its hover to the icon under it.
 - On a phone, a tap that lowers a sheet to its card is only that: the stage stays open.
-- **The mode decides first** ([mode.md](mode.md)): in Edit a click adds a point, in the Panorama it moves the point, in
-  Preview nothing happens.
+- **The mode decides first** ([mode.md](mode.md)): in Edit a click adds a point, in the Panorama it moves the point.
 
 ## A hover
 
@@ -73,5 +72,4 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 
 - **The map's limits**: zoom 6 (Switzerland and its neighbours) to 18 (a house, a path's turns).
 - **A click opens one thing**, the one on top; a click that opens nothing closes the stage open.
-- **What moves** (vehicles, hikers, clouds, rain) follows Animate map ([dock.md](dock.md)); Preview owns the
-  camera while it plays.
+- **What moves** (vehicles, hikers, clouds, rain) follows Animate map ([dock.md](dock.md)); it stands still under the Flyover.

@@ -1,4 +1,4 @@
-// The open route's planned day (the trip planner's picked connections and hike times), for Preview and the Flyover
+// The open route's planned day (the trip planner's picked connections and hike times), for the Flyover
 // (ui/modes/): published by the route panel's TripPlanner, read by App, without threading it through
 // every panel.
 

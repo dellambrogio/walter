@@ -161,7 +161,6 @@ function Page() {
 
           <Group name="Mode bars" about="What can be done with what’s open. A panel’s own, the mini dock, is under the panels above.">
             <Framed id="edit" name="Edit" about="While a hike is drawn." code="modes/EditBar.tsx" h={240} />
-            <Framed id="preview" name="Preview" about="Plays the day along the route (nothing plays here)." code="modes/preview/PreviewBar.tsx" h={180} />
           </Group>
 
           <Group name="Dialogs" about="In the middle, over everything. Closed with ×, Escape or a click beside it (Welcome only with × or its buttons).">

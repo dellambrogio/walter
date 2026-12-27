@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { sunPosition } from '../../shared/sun'
-import { buildTimeline, type HikeLine } from '../preview/timeline'
+import { buildTimeline, type HikeLine } from './timeline'
 import { clockOf, sunThrough } from './clock'
 
 const line: HikeLine = [[8, 46.6, 1000], [8.02, 46.6, 1000], [8.04, 46.6, 2000]] // flat, then a climb

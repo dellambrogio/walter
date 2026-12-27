@@ -75,10 +75,10 @@ hover, and a click opens that viewpoint's panorama, on its own best view.
 ### PA-06 Excluded by the other tools
 1. In Cross-country skiing, open a ski trail and its panorama; look at the tabs on the right edge. Close the panorama and the trail, then in Hiking
    **My Hikes** → **+ New hike**. While drawing, look at the dock and the mode bar.
-2. Open a stage's **Flyover** (on a phone **Preview**, then look at the dock and the mode bar).
+2. Open a stage's **Flyover**.
 
 **Expected:** with the panorama open the right edge's tabs (Layers, Legend, and My Hikes where the activity has it) stay beside it on a computer, as with any panel (on a phone they're hidden, and back once
-all is closed); while drawing and in Preview there's no Panorama anywhere (the mini dock
+all is closed); while drawing and in the Flyover there's no Panorama anywhere (the mini dock
 gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 
 ### PA-07 The aerial photos alone

@@ -31,7 +31,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Hiking trails at hand:** switch **Trails** on or off right in the dock's **Layers**, where the switches are now under the names of their groups.
 - **Your own hikes done too:** mark one of **My Hikes** as **Done**, as you can a route: it gets a green tick in the lists and a ✓ on the map, and **Hide done** leaves it out. The mark goes along with **Export…** and **Import…**.
 - **The same buttons in the same place:** below one of **My Hikes**, the buttons are now in the same order as below a route, with **Flyover** and **Share** after the hike's own. **Panorama** is no longer there: open it from a viewpoint or a ski trail.
-- **Flyover stands out:** the **Flyover** button (**Preview** on a phone) below a hike's details has a new icon, a paper plane flying over the mountains every few seconds, so it's easy to find.
+- **Flyover on your phone:** fly along a hike in 3D on a phone too. It takes the place of the flat **Preview**. Tap **Layers** to choose what's shown: the light, the shadows and the snow, or the day's fog, clouds and rain.
+- **Flyover stands out:** the **Flyover** button below a hike's details has a new icon, a paper plane flying over the mountains every few seconds, so it's easy to find.
 - **Dark or white, as you like:** **☰ Walter → Settings** has **Interface theme**: follow your device (**System preference**), or keep Walter always **Dark** or always **White**.
 - **A new welcome each time:** Walter now opens with its logo in one of seven looks, picked at random, from black and white to camouflage and rainbow.
 

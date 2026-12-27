@@ -4,8 +4,6 @@ import type { Closure } from '../../data_providers/geoadmin/types'
 import type { PlacePick } from '../../data_providers/openstreetmap/types'
 import type { Webcam, WebcamMapCollection } from '../../layers/webcams'
 import type { MyHikeProperties } from '../../storage/myHikes'
-import type { Part, Timeline } from '../../ui/modes/preview/timeline'
-import type { Player, PlayerState } from '../../ui/modes/preview/usePreview'
 
 export const PLACE: PlacePick = {
   kind: 'mountainhuts',
@@ -31,28 +29,3 @@ export const HIKES: MyHikeProperties[] = [
   { id: 1, name: 'Round the lake', km: 8.4, ascent: 320, descent: 320, time_h: 2.6, updated_at: '2026-12-01T10:00:00Z' },
   { id: 2, name: 'Up to the hut', km: 6.1, ascent: 890, descent: 40, time_h: 3.1, updated_at: '2026-12-02T10:00:00Z' },
 ]
-
-const HIKE: Part = { kind: 'hike', label: 'Hike', coords: [[7.9, 46.6], [8, 46.6]], times: [540, 780], hikeM: [0, 12000], from: 540, to: 780, playFrom: 0, playTo: 60000 }
-export const TIMELINE: Timeline = { day: '2026-12-26', parts: [HIKE], start: 540, end: 780, duration: 60000, hikeM: 12000 }
-
-/** Preview's player without a map: its buttons and its bar move, nothing plays */
-export function stillPlayer(): Player {
-  const listeners = new Set<() => void>()
-  const at = (playMs: number): PlayerState['moment'] => {
-    const f = playMs / TIMELINE.duration
-    return { minute: 540 + 240 * f, at: [7.9 + 0.1 * f, 46.6], part: HIKE, hikeDone: 12000 * f }
-  }
-  let state: PlayerState = { playMs: 20000, playing: false, speed: 1, moment: at(20000), duration: TIMELINE.duration }
-  const set = (next: Partial<PlayerState>) => {
-    state = { ...state, ...next }
-    listeners.forEach((l) => l())
-  }
-  return {
-    subscribe: (l) => { listeners.add(l); return () => listeners.delete(l) },
-    state: () => state,
-    play: () => set({ playing: true }),
-    pause: () => set({ playing: false }),
-    seek: (playMs) => set({ playMs, moment: at(playMs) }),
-    setSpeed: (speed) => set({ speed }),
-  }
-}

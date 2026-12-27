@@ -46,7 +46,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
   2. **Conditions:** **Weather** by day and hour, plus live **Webcams** (including full-screen carousel to check surrounding valleys) and **Viewpoints** (panorama).
   3. **Safety & passability:** Trail **closures and detours**, slopes over 30°, wildlife areas, guardian dogs, and **avalanche danger / accidents** in winter.
   4. **Logistics:** Public transport **connections there and back** on the chosen hiking day, the full-day plan, and the trip line on the map.
-  5. **Spatial sanity check:** **3D terrain**, **Look at** (eye-level peak identification), and **Flyover** to fly along the route in 3D (on a phone **Preview**, which plays the hike on the map).
+  5. **Spatial sanity check:** **3D terrain**, **Look at** (eye-level peak identification), and **Flyover** to fly along the route in 3D.
 - **Walter's role:** Turn fragmented official data (swisstopo, SchweizMobil, MeteoSwiss, SLF, transport.opendata.ch, OJP) into a single coherent verdict — without hiding the source or pretending uncertainty doesn't exist.
 - **Key friction:** Switching between panels (stage → webcam → closure → back) losing the selected hike, or stale/unreachable live APIs breaking confidence. Every secondary inspection needs a crisp one-click return path and clear loading/error states.
 - **Success:** The user reaches a confident **go**, **pick another day**, or **adjust the route**.
@@ -82,4 +82,4 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 - **Confidence at a glance:** Users still have to mentally synthesize weather, closures, and avalanche data into a single "go / caution / skip" read.
 - **Cross-device continuity:** Because state is local-first, moving a shortlist from laptop to phone relies on sharing links rather than automatic sync.
 - **In-the-field fallback:** Walter shines during planning and morning checks; poor mountain reception makes lightweight offline/handoff options (e.g., GPX or saved essentials) high-leverage.
-- **First-run discovery:** Power features like Look at, Preview, and full-screen webcam/viewpoint carousels are genuinely differentiating, but easy for a first-time visitor to miss.
+- **First-run discovery:** Power features like Look at, Flyover, and full-screen webcam/viewpoint carousels are genuinely differentiating, but easy for a first-time visitor to miss.
