@@ -4,7 +4,7 @@ Survey Mark system: topographic registration tick (`+`) paired with Helvetica Ne
 
 - **System:** LV95 Tick / Helvetica Neue
 - **Source:** `doc/typography/`
-- **Palette:** Black `#0e0e0e` · Paper / White `#ffffff` · Blood red `#8a0f14` (the app's `--main`; the cross on black or green: `#e2696c`, its `--main-text` in the dark) · Dark green `#163826` · Camouflage `#163826` `#2f4a2c` `#40382a` `#0b1a12`
+- **Palette:** Black `#0e0e0e` · Paper / White `#ffffff` · Blood red `#8a0f14` (the app's `--main`; the cross on black or green: `#e2696c`, its `--main-text` in the dark) · Dark green `#163826` · Camouflage `#163826` `#2f4a2c` `#40382a` `#0b1a12` · Pink camouflage `#b8477a` `#d0709b` `#8f3560` `#5e1f40` · Rainbow `#b3202a` `#d4601c` `#c99212` `#1f7a3d` `#1f5fae` `#6a2c91` (the last two only as animated wordmarks, for About, their cross white)
 
 ---
 
@@ -37,6 +37,11 @@ Each variant rotates its registration cross (`+`) by 90° around `(392, 52)` wit
 | :---: | :---: | :---: | :---: | :---: |
 | ![Walter wordmark black animated](logos/walter-wordmark-black-animated.svg) | ![Walter wordmark light animated](logos/walter-wordmark-light-animated.svg) | ![Walter wordmark red animated](logos/walter-wordmark-red-animated.svg) | ![Walter wordmark dark green animated](logos/walter-wordmark-green-animated.svg) | ![Walter wordmark camouflage animated](logos/walter-wordmark-camo-animated.svg) |
 | `walter-wordmark-black-animated.svg` | `walter-wordmark-light-animated.svg` | `walter-wordmark-red-animated.svg` | `walter-wordmark-green-animated.svg` | `walter-wordmark-camo-animated.svg` |
+
+| Pink camouflage | Rainbow |
+| :---: | :---: |
+| ![Walter wordmark pink camouflage animated](logos/walter-wordmark-camo-pink-animated.svg) | ![Walter wordmark rainbow animated](logos/walter-wordmark-rainbow-animated.svg) |
+| `walter-wordmark-camo-pink-animated.svg` | `walter-wordmark-rainbow-animated.svg` |
 
 ## 05 · Scale Check & Dock Context (In Use: Icon A Grid)
 
