@@ -18,7 +18,8 @@ What the screen says while it waits, when there's nothing, and when something ca
 
 ## The start
 
-- **A small splash**, Walter's mark and name in the middle (`app/index.html`), until the map's first view is whole: base
+- **A splash**, Walter's mark and name in the middle (`app/index.html`), in one of the logo's seven colours at random,
+  on a black screen, until the map's first view is whole: base
   map, layers and, in 3D, the heights, all at once and never in pieces. After 6 s the map shows as it is.
 - **The search and the dock work meanwhile**: clicks go through the splash. The map buttons wait for the map.
 

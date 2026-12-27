@@ -30,6 +30,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The same buttons in the same place:** below one of **My Hikes**, the buttons are now in the same order as below a route, with **Flyover** and **Share** after the hike's own. **Panorama** is no longer there: open it from a viewpoint or a ski trail.
 - **Flyover stands out:** the **Flyover** button (**Preview** on a phone) below a hike's details has a new icon, a paper plane flying over the mountains every few seconds, so it's easy to find.
 - **Dark or white, as you like:** **☰ Walter → Settings** has **Interface theme**: follow your device (**System preference**), or keep Walter always **Dark** or always **White**.
+- **A new welcome each time:** Walter now opens with its logo in one of seven looks, picked at random, from black and white to camouflage and rainbow.
 
 ## 0.11.0 (27 Dec 2026)
 
