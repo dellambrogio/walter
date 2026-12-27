@@ -37,7 +37,7 @@ and the peaks in `app/src/ui/lookat/`.
   photos alone in the main map's light (the hour picked), with its sky. The main map's layers (trails, stops,
   webcams…) aren't in it.
 - **The peaks seen are named** in the view.
-- **Looking round**: drag, the arrow keys, or the ‹ › buttons (45° each); **nearer**: the wheel, or + and −.
+- **Looking round**: drag (calmly: sideways the scene moves two thirds as far as the pointer, up and down an eighth), the arrow keys, or the ‹ › buttons (45° each); **nearer**: the wheel, or + and −.
 - It opens **facing the peak that stands out most** (the highest in the view, the far ones favoured a little), unless
   turned by hand meanwhile.
 - The ground that can't be loaded says so in the view.

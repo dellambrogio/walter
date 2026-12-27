@@ -11,10 +11,15 @@ describe('panorama view', () => {
   })
 
   it('turns against the drag, round the compass', () => {
-    expect(dragged(v, 100, 0, 400, 400).bearing).toBeCloseTo(360 + 10 - 15)
-    expect(dragged(v, -100, 0, 400, 400).bearing).toBeCloseTo(25)
+    expect(dragged(v, 200, 0, 400, 400).bearing).toBeCloseTo(360 + 10 - 19.5)
+    expect(dragged(v, -100, 0, 400, 400).bearing).toBeCloseTo(19.75)
     expect(dragged(v, 0, 10_000, 400, 400).pitch).toBe(PITCH.max)
     expect(dragged(v, 0, -10_000, 400, 400).pitch).toBe(PITCH.min)
+  })
+
+  it('tilts much more slowly than it turns', () => {
+    expect(dragged(v, 0, -100, 400, 400).pitch).toBeCloseTo(80 - 1.875)
+    expect(dragged(v, 0, 40, 400, 400).pitch).toBeCloseTo(80.75)
   })
 
   it('turns by degrees, keeping the bearing 0–360', () => {

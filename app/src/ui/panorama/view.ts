@@ -20,11 +20,16 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 export const verticalFov = (across: number, w: number, h: number): number =>
   w > 0 && h > 0 ? deg(2 * Math.atan((Math.tan(rad(across / 2)) * h) / w)) : across
 
-/** Turned by a drag of (dx, dy) pixels in a view `h` pixels high: the scene moves under the finger, so the view
- *  turns the other way */
+/** How far a drag turns and tilts the view: 1 would keep the far peaks right under the pointer, which felt too fast.
+ *  Less up and down: the ground close by moves more than the peaks, and there's little to see above or below the skyline */
+const TURN = 0.65
+const TILT = 0.125
+
+/** Turned by a drag of (dx, dy) pixels in a view `h` pixels high: the scene moves with the finger, more slowly (TURN,
+ *  TILT), so the view turns the other way */
 export function dragged(v: View, dx: number, dy: number, w: number, h: number): View {
   const k = verticalFov(v.across, w, h) / Math.max(1, h) // degrees a pixel
-  return { ...v, bearing: (((v.bearing - dx * k) % 360) + 360) % 360, pitch: clamp(v.pitch + dy * k, PITCH.min, PITCH.max) }
+  return { ...v, bearing: (((v.bearing - dx * k * TURN) % 360) + 360) % 360, pitch: clamp(v.pitch + dy * k * TILT, PITCH.min, PITCH.max) }
 }
 
 /** Turned by `db` degrees round and `dp` up */

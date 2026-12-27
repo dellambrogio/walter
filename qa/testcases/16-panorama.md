@@ -21,8 +21,9 @@ person marker at the point with a pale wedge pointing the way the panorama faces
 2. Click into the view, press the arrow keys, then + and −. Scroll the wheel over the view.
 3. Press **‹** and **›** at the view's bottom right.
 
-**Expected:** dragging turns the view (the scene follows the pointer: what was under it stays about there, a drag across the whole view turns about
-60°; regression: a small drag once spun it round), up and down tilt it, never above level nor
+**Expected:** dragging turns the view (the scene follows the pointer at about two thirds of its pace: a drag across the whole view turns about
+40°; regression: a small drag once spun it round), up and down tilt it much more slowly (the far peaks move about an eighth as far as
+the pointer), never above level nor
 further down than about 60° below it; the arrow keys turn by 5°, + and the wheel forward look nearer (narrower),
 − and the wheel back wider; ‹ and › turn 45°. The wedge on the main map turns with the view
 and narrows or widens with it. The main map doesn't move meanwhile, nor scroll with the wheel over the panel.
