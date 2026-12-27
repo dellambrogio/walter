@@ -19,7 +19,7 @@ process.on('uncaughtException', async (e) => { console.error(e); await b.close()
 process.on('unhandledRejection', async (e) => { console.error(e); await b.close(); process.exit(1) })
 const js = (s) => b.evaluate(s)
 
-await b.send('Page.navigate', { url: `${SITE}#map=7.25/46.78/8.23&base=light&ov=trails` })
+await b.send('Page.navigate', { url: `${SITE}#map=7.25/46.78/8.23&base=light&ov=trails&activity=hiking` }) // Hiking, in winter too
 await sleep(4000)
 // A first visit opens the Welcome panel: closed as a visitor would close it, then the page loaded again
 await js(`localStorage.removeItem('walter.onboarding')`)
@@ -77,6 +77,8 @@ async function at(expr) {
 const clickOn = async (expr, ms) => { const p = await at(expr); await click(p.x, p.y, ms) }
 const byLabel = (start) => `[...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(${JSON.stringify(start)}))`
 const byText = (...parts) => `[...document.querySelectorAll('button')].find((b) => ${JSON.stringify(parts)}.every((p) => b.textContent.includes(p)))`
+// A drawer's tab, at the right edge
+const tab = (name) => `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(name)})`
 const project = (lon, lat) => js(`(({ x, y }) => ({ x, y }))(window.__map.project([${lon}, ${lat}]))`)
 async function type(text) {
   for (const ch of text) { await b.send('Input.insertText', { text: ch }); await sleep(90) }
@@ -84,7 +86,7 @@ async function type(text) {
 
 // 1. Search, pick Via Alpina stage 11
 await sleep(800)
-await clickOn(`document.querySelector('input[placeholder^="Search"]')`, 700)
+await clickOn(`document.querySelector('.search-bar input')`, 700)
 await type('Via Alpina')
 await sleep(900)
 await clickOn(byText('Via Alpina', 'Grindelwald', 'Lauterbrunnen'), 600)
@@ -93,20 +95,19 @@ await clickOn(byLabel('Hide results'), 600)
 await sleep(800)
 
 // 2. 3D, turned a little
-await clickOn(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === '3D')`, 900)
+await clickOn(byLabel('3D terrain'), 900)
 await sleep(300)
 await js(`void window.__map.easeTo({ center: [7.93, 46.615], zoom: 12.2, bearing: -20, pitch: 55, duration: 3200 })`)
 await sleep(5500)
-await clickOn(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === '2D')`, 700)
+await clickOn(byLabel('3D terrain'), 700)
 await sleep(1500)
 
-// 3. Hiking trails: closures & detours; a click on one
-await clickOn(byLabel('Hiking trails'), 900)
+// 3. Layers: closures & detours; a click on one
+await clickOn(tab('Layers'), 900)
 await sleep(700)
 await clickOn(byText('Closures & detours'), 500)
 await sleep(900)
-await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+await clickOn(byLabel('Close the layers'), 600)
 await js(`void window.__map.easeTo({ center: [7.9315, 46.6125], zoom: 13.3, bearing: 0, pitch: 0, padding: { left: 0, right: 380, top: 0, bottom: 0 }, duration: 1800 })`)
 await sleep(2800)
 const closure = await project(7.931483, 46.614824)
@@ -115,12 +116,12 @@ await sleep(3000)
 
 // 4. My Hikes: draw a hike from Grütschalp to Mürren, save it
 await clickOn(byLabel('Close closure'), 700)
-await clickOn(byLabel('My Hikes'), 800)
+await clickOn(tab('My Hikes'), 800)
 await sleep(600)
-await clickOn(byText('Draw new hike'), 500)
+await clickOn(byText('New hike'), 500)
 await js(`void window.__map.fitBounds([[7.866, 46.553], [7.912, 46.606]], { padding: { top: 90, bottom: 110, left: 30, right: 60 }, duration: 1500 })`)
 await sleep(2200)
-for (const [lon, lat] of [[7.8807, 46.6012], [7.8866, 46.5865], [7.8921, 46.5612]]) {
+for (const [lon, lat] of [[7.8910, 46.5966], [7.8968, 46.5813], [7.8921, 46.5612]]) {
   const p = await project(lon, lat)
   await click(p.x, p.y, 700)
   await sleep(1200)
