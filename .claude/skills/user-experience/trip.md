@@ -34,7 +34,7 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 
 - **Lunch**: a break (from Settings, or picked here for this plan), halfway through the hike. Its whole grey box is a
   drop-down of the lengths, in a list no wider than they need; without a break a slim "No lunch" stays there, to add one.
-- **The day as a calendar's day view**: the hours, a block per trip, the hike with its lunch, the time to spare before
+- **The day as a calendar's day view**: the hours, a block per trip (grey, with a red bar at its left), the hike (a paler grey, its bar the colour of its line on the map) with its lunch, the time to spare before
   the way back, sunrise and sunset where they fall.
 - **Add to calendar**, on the Plan's title row, right of its title, in every panel with a Plan: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
   one click; one event from leaving to being back, the legs, each way's ticket links (the SBB app and sbb.ch) and the hike in its notes. Greyed out without a plan.

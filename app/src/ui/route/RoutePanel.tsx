@@ -228,6 +228,7 @@ function Details({
           planKey={stageKey(stage)}
           stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}
           hike={stage}
+          color={color}
           fetchConnections={connections}
           date={wxDay}
           originName={originName}

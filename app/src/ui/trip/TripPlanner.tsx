@@ -33,6 +33,7 @@ type Props = {
   planKey: string // e.g. "stage:1.05", or one of My Hikes' start, end and time
   stopsKey?: string // the stops picked at its ends: another one starts from the defaults again, as another day does
   hike: PlanHike
+  color: string // the hike's line on the map: its side in the plan
   fetchConnections: FetchConnections
   date: string
   originName: string
@@ -46,7 +47,7 @@ type Props = {
  * make, as a timeline: trip, hike and trip home; each trip pulls down the other connections, to pick one.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, weather = null }: Props) {
+export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnections, date, originName, onConnections, onTrack, weather = null }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -192,6 +193,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
                 lunch: { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch }, // halfway
                 title: `${hike.activity ?? 'Hiking'} ${hike.from_name} → ${hike.to_name}`,
                 detail: formatHours(hike.time_h),
+                color,
               }}
               onLunch={changeLunch}
               readyAt={hikeEnd + endWalk}

@@ -120,16 +120,8 @@
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel.sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
 /* A row that scrolls sideways fades out at an edge with more beyond it (ui/shared/useScrollFade.ts): the filter
-   chips, a phone's weather days; not while a chip's popover is open (it's inside the row: the mask would cut it) */
+   chips; not while a chip's popover is open (it's inside the row: the mask would cut it) */
 .fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
 .fade-l { mask-image: linear-gradient(to right, transparent, #000 36px); }
 .fade-l.fade-r { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
 .filter-row:has(.filter-popover) { mask-image: none; }
-/* Phone: the weather's days scroll sideways, 5 in view, a bit bigger */
-@media (max-width: 720px) {
-  .weather-days { grid-auto-columns: calc((100% - 8px) / 5); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; font-size: var(--fs-sm); }
-  .weather-days::-webkit-scrollbar { display: none; }
-  .weather-days li { scroll-snap-align: start; }
-  .weather-days .weather-icon { font-size: 24px; }
-  .weather-days .weather-temp { font-size: var(--fs-md); }
-}

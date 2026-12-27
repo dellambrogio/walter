@@ -35,22 +35,25 @@ one show none.
 ### SP-05 Weather
 1. Open a stage.
 2. Pick a hiking day in the dock.
+3. In its Weather, click the field; press Escape. Open it again and click outside it.
 
-**Expected:** a forecast for 7 days side by side; the hiking day is highlighted.
+**Expected:** 1: Weather is a drop-down field with today's forecast: the day, its symbol, highest and lowest temperature, rain. 2: the
+hiking day's instead. 3: the next 7 days pulled down under it, a line each, in columns, the hiking day highlighted; Escape and a
+click outside close the list only, not the panel. A hiking day past the forecast says "no forecast".
 
 ### SP-33 The weather hour by hour
 **Needs:** today's local forecast in the bundle (`just forecast`); a phone too, or device mode at 360 px.
 1. Open `#activity=hiking&stage=1.05`; in its Weather, click **Hour by hour**.
-2. Click another day, then **Hour by hour** again, and once more.
+2. Click the field above it and pick another day, then **Hour by hour** again, and once more.
 3. Go to the next stage. Open a saved hike and a cross-country trail.
 4. With no time picked in the dock look at the table's first row; then pick 14:00 on another day.
 5. Rename `data/processed/static/forecast` for a moment, clear the site's data and reload the stage; then name it back.
 
 **Expected:** 1: today's hours from the present one to 19:00: a symbol, the temperature at the stage's lowest and highest
-point (colder up there), rain, its chance, sunshine and gusts, the freezing level over them. 2: the day clicked is the
+point (colder up there), rain, its chance, sunshine and gusts, the freezing level over them. 2: the day picked is the
 hiking day and its hours show, 06:00 to 19:00; the button folds them, then unfolds them. 3: still unfolded, with that hike's own
-heights (one temperature where it's about flat). 4: the first row, **Day**, is highlighted: from 8:00 to 18:00, the mean temperature, the rain (the same as on the day's card) and sunshine in all, the highest chance and gust;
-with the time, 14:00's row is instead. 5: the 7 days are there, without Hour by hour. On a phone the table fits,
+heights (one temperature where it's about flat). 4: the first row, **Day**, is highlighted: from 8:00 to 18:00, the mean temperature, the rain (the same as in the day's field) and sunshine in all, the highest chance and gust;
+with the time, 14:00's row is instead. 5: the field and its 7 days are there, without Hour by hour. On a phone the table fits,
 nothing cut off.
 
 ### SP-06 No start station
@@ -64,7 +67,7 @@ nothing cut off.
 **Needs:** a start station.
 1. Open a stage near a station.
 2. Wait for the timetable.
-3. Click the trip there (red, **▾**) in the Plan; then **Later ›**. Press Escape.
+3. Click the trip there (grey with a red bar, **▾**) in the Plan; then **Later ›**. Press Escape.
 4. Click the trip back, at the end of the plan.
 5. On a stage a short ride away (Interlaken Ost → Via Alpina stage 11), look at both trips.
 
@@ -79,7 +82,7 @@ readable and easy to tap, the red bar as long as the ride.
 2. Hover an hour's forecast. Pick a later connection there.
 3. Pick a day more than 9 days ahead.
 
-**Expected:** 1: beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
+**Expected:** 1: the hike's block is a pale grey, its left side the colour of its line on the map (a stage's green, winter's pink; a saved hike's magenta, a ski trail's turquoise, a sledge run's brown); beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
 point, and the rain when there's some; the hike's right edge is coloured by the hour: yellow when sunny (paler when partly), blue when cloudy, grey with rain or snow; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
 sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, only sunrise and sunset
 in the column.
@@ -284,11 +287,11 @@ a click on the card, the **down arrow** or the grip opens it whole, and from the
 opens at the full height too; the computer and the phone keep their heights apart.
 
 ### SP-27 A forecast day clicked becomes the hiking day (regression)
-1. Open a stage (e.g. `#stage=1.05`); in its Weather, click a day other than the highlighted one (or any day, with
+1. Open a stage (e.g. `#stage=1.05`); in its Weather, open the drop-down field and click a day other than the highlighted one (or any day, with
    none picked in the dock).
 2. Do the same in a trail's, a saved hike's and a centre's Weather.
 
-**Expected:** the day clicked is highlighted and becomes the hiking day: the dock's calendar shows it, the Plan
+**Expected:** the list closes, the field shows the day clicked, which becomes the hiking day (highlighted in the list): the dock's calendar shows it, the Plan
 Overview's connections and the weather layers follow it, as when it's picked in the calendar. A day hovered (not the
 highlighted one) is shaded; its tooltip reads "Make <day> the hiking day".
 

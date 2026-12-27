@@ -13,14 +13,14 @@ import { TripMenu, type TripWay } from './TripMenu'
 
 // The day as a calendar's day view: the hours, a block per trip, the hike with its lunch break, the time to spare
 // before the way back; in a column beside them the forecast for each hour there, sunrise and sunset. Times are minutes since midnight of the day (clock.ts).
-const PX_PER_HOUR = 46 // two lines of text in a 40-minute trip
-const LINE_PX = 14 // a line of text, in the blocks and in the column beside them
-const MIN_TRIP_PX = 46 // its field and a line under it
+const PX_PER_HOUR = 52 // two lines of text in a 40-minute trip
+const LINE_PX = 17 // a line of text, in the blocks and in the column beside them
+const MIN_TRIP_PX = 49 // its field and a line under it
 const MIN_TRIP = (MIN_TRIP_PX / PX_PER_HOUR) * 60 // in minutes
 
 const FIELD_PX = 30 // the field at the top of a trip, and the room above it
 
-const MIN_LUNCH_PX = 22
+const MIN_LUNCH_PX = 24
 
 type Menu = 'out' | 'lunch' | 'back'
 
@@ -28,7 +28,7 @@ type Props = {
   day: string
   out: TripWay
   back: TripWay
-  hike: { start: number; end: number; lunch: { start: number; minutes: number }; title: string; detail: string }
+  hike: { start: number; end: number; lunch: { start: number; minutes: number }; title: string; detail: string; color: string } // color: its line's on the map
   onLunch: (minutes: number) => void
   readyAt: number // at the stop after the hike, walk included
   hours: HourWeather[] // the forecast at the hike that day; empty: none
@@ -87,7 +87,7 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
         </div>
       ))}
       {out && <TripBlock way={outWay} trip={out} day={day} y={y} open={open === 'out'} onToggle={() => toggle('out')} />}
-      <div className="cal-block hike" style={{ top: y(hike.start), height: height(hike.start, hike.end) }} title={`${hike.title}\n${hike.detail}`}>
+      <div className="cal-block hike" style={{ borderLeftColor: hike.color, top: y(hike.start), height: height(hike.start, hike.end) }} title={`${hike.title}\n${hike.detail}`}>
         {there.map((h) => {
           const sky = h.symbol === null ? null : symbolSky(h.symbol)
           return sky && <div key={h.hour} className={`cal-sky ${sky}`} style={{ top: y(h.hour * 60) - y(hike.start), height: PX_PER_HOUR }} />

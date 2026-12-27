@@ -194,6 +194,7 @@ function DayOut({ trail, originName, wxDay, onWxDay, lightTime, onSettings, onCo
         <TripPlanner
           planKey={`trail:${trail.id}`}
           hike={{ from_name: stops?.start_stop?.name ?? 'the trail', to_name: stops?.end_stop?.name ?? 'the trail', km: trail.km, ascent: trail.ascent ?? 0, descent: trail.descent ?? 0, time_h: trail.time_h, name: trail.name, activity: trail.kind === 'ski' ? 'Skiing' : 'Sledging' }}
+          color={TRAIL_COLOR[trail.kind]}
           fetchConnections={connections}
           date={wxDay}
           originName={originName}

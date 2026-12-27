@@ -21,6 +21,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **How Walter is made:** **☰ Walter → Developer** has the source code and two pages showing every part of the interface and every sign on the map.
 - **A logo in many colours:** **About** now opens with Walter's logo in black, white, red, green or camouflage, a different one every 7 seconds, its + turning.
 - **Add to calendar by the plan:** in a stage's details, **Add to calendar** is now next to the **Plan** title, no longer with the buttons below the panel. **Swap** is only beside the hike's start and end.
+- **A plan easier to read:** the text in the **Plan** is bigger.
+- **A calmer plan:** the trips there and back in the **Plan** and the hike are now grey, the trips with a red bar at their side, the hike with one in the colour of its line on the map.
+- **Weather in one line:** a hike's **Weather** now shows your hiking day's forecast; open it to see the next 7 days and pick another.
 - **Flyover stands out:** the icon of the **Flyover** button (**Preview** on a phone) below a hike's details now moves every few seconds, so it's easy to find.
 
 ## 0.11.0 (27 Dec 2026)

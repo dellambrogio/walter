@@ -417,6 +417,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
           planKey={planKey}
           stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}
           hike={{ from_name: stops?.start_stop?.name ?? 'start', to_name: stops?.end_stop?.name ?? 'end', km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h, name }}
+          color={MY_HIKES_COLOR}
           fetchConnections={connections}
           date={wxDay}
           originName={originName}

@@ -55,8 +55,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   With none near, the closest are offered, marked as far (`route/StopRows.tsx`). If they can't be loaded, their place says so, with **Try again**.
 - **The map shows what the panel points at**: the profile's spot, a photo's place and direction, a stop and its trail
   end, the connections' line.
-- **What depends on the day says which**: the hiking day's weather highlighted, a click on a forecast day unfolds its hours and makes it the
-  hiking day.
+- **What depends on the day says which**: the Weather is a drop-down field (as the stops' and the Plan's) with the hiking day's forecast,
+  today's without one; it pulls down the next 7 days, and a day picked there becomes the hiking day and unfolds its hours.
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.
 - **A stage's start and end swap** with the button beside them (not in the mini dock): everything direction-bound follows (time, ascent, profile, S and E

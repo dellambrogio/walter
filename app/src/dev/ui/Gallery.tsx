@@ -153,7 +153,7 @@ function Page() {
               </Item>
             )}
             {weather && stageWeather && (
-              <Item name="Weather" about="A day clicked opens its hours." code="sections/WeatherSection.tsx" w={380}>
+              <Item name="Weather" about="The hiking day's, pulling down the next days; a day picked opens its hours." code="sections/WeatherSection.tsx" w={380}>
                 <div className="panel"><WeatherSection weather={stageWeather} dates={weather.dates} highlight={day} onDay={setDay} time={null} /></div>
               </Item>
             )}

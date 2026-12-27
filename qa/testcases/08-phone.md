@@ -156,9 +156,10 @@ off as usual. Drawing a hike doesn't keep it on.
 
 ### PH-19 The weather's days
 1. Open a stage with a hiking day set late in the week (the calendar).
+2. In the details, tap the Weather's field; pick another day.
 
-**Expected:** in the details, the weather shows 5 days, scrolling sideways to the other 2 (fading at the edge with
-more); the hiking day is scrolled into view and highlighted.
+**Expected:** the field shows the hiking day's forecast on one line, nothing cut off at 360 px wide. Its list has the 7 days, a line each,
+the hiking day highlighted, nothing scrolling sideways; the day picked closes it and shows in the field.
 
 ### PH-21 The mini dock and the edit bar stay clear of the dock (regression)
 **Needs:** a phone, or a narrow touch window (360 and 412 px wide).

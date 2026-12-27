@@ -172,6 +172,7 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind
             <TripPlanner
               planKey={`centre:${centre.id}`}
               hike={{ from_name: centre.stop?.name ?? centre.name, to_name: centre.stop?.name ?? centre.name, km: 0, ascent: 0, descent: 0, time_h: DAY_H, name: centre.name, activity: 'Skiing' }}
+              color={CENTRE_COLOR}
               fetchConnections={connections}
               date={wxDay}
               originName={originName}
