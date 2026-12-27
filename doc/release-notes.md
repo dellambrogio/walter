@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.12.0 (27 Dec 2026)
+
 - **Base maps named after swisstopo's, in one order everywhere:** Imagery Base Map (was Aerial), Light Base Map (was Light), Winter Base Map (was Winter), National Map (was National), National Map Winter. Grey is gone: where you had it, the National Map shows.
 - **New base map, National Map Winter:** swisstopo's detailed national map in its winter colours.
 - **Relief is gone from Layers:** the base maps already shade the hills, and it made them paler. For the shape of the land there are 3D and Shadow.
