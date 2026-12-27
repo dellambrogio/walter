@@ -1,7 +1,6 @@
-// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), under the stages: an
-// orange tile with a white video camera for one the panel shows, a white tile with an orange one and a ↗ for one only linked.
-// Orange as no base map has it over an area (green was lost on the forests); a square and a video camera, as a hike's
-// photos are round with a still camera (App.css, .photo-spot). On hover its name and latest image; a click opens it in the webcam panel,
+// Webcams: MeteoSwiss's weather cameras and those found by the webcam crawl (data/webcam), under the stages: a
+// dot with a white video camera, in the colour of what there is to see (signs.ts), for one the panel shows; outlined, with a ↗,
+// for one only linked. A video camera, as a hike's photos have a still one (App.css, .photo-spot). On hover its name and latest image; a click opens it in the webcam panel,
 // or, for a camera we can only link (a Feratel or YouTube viewer…), its page in a new tab.
 // Zoomed out the best ones show, spread over the map, and more on the way in: each from a zoom of its own (data/webcam/levels.py),
 // whatever else is on the map, so none comes and goes. The one open in the panel always shows.
@@ -13,17 +12,15 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
+import { FAMILIES, ICON_RATIO, SIGN_SIZE, signImage } from './signs'
 
 export const WEBCAMS: Overlay = { id: 'webcams', label: 'Webcams', minzoom: 0, opacity: 1 }
 
-export const WEBCAM_COLOR = '#e85d04' // the orange of the dock icon
+export const WEBCAM_COLOR = FAMILIES.see
 const SOURCE = 'webcams'
 const LAYER = 'webcams'
 const IMAGE = 'webcam'
 const LINK_IMAGE = 'webcam-link'
-const EDGE_COLOR = '#3d1a00' // the thin dark edge that sets the tiles off a pale map
-/** The images are drawn at this many times their size on the map (at icon-size 1, 21 px), so they stay sharp enlarged */
-export const WEBCAM_ICON_RATIO = 3
 const ATTRIBUTION = '© MeteoSwiss, webcams: their owners'
 const TIP_WIDTH = 360 // px: the panorama strip is ~990×150
 const IMAGE_TIP_WIDTH = 280 // px: a camera's own image, ~4:3 or 16:9
@@ -91,8 +88,8 @@ export function hasPicture(w: Webcam): boolean {
 export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webcam) => void }) {
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  provideImage(map, IMAGE, cameraImage, { pixelRatio: WEBCAM_ICON_RATIO })
-  provideImage(map, LINK_IMAGE, linkCameraImage, { pixelRatio: WEBCAM_ICON_RATIO })
+  provideImage(map, IMAGE, cameraImage, { pixelRatio: ICON_RATIO })
+  provideImage(map, LINK_IMAGE, linkCameraImage, { pixelRatio: ICON_RATIO })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',
@@ -102,7 +99,7 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       ...HIDDEN,
       // as hasPicture; by value, not 'has': the tiles keep a null cam or image, so 'has' is true for every camera
       'icon-image': ['case', ['any', ['to-boolean', ['get', 'cam']], ['to-boolean', ['get', 'image']]], IMAGE, LINK_IMAGE],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.85, 10, 1.05, 13, 1.3],
+      'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]], // where two touch, the better one on top
@@ -176,61 +173,12 @@ function tooltip(w: Webcam): HTMLElement {
   return root
 }
 
-/** A white video camera on an orange tile: a camera the panel shows */
-export function cameraImage(): ImageData {
-  return drawCamera(WEBCAM_COLOR, '#ffffff', false)
-}
+/** A video camera: a camera the panel shows */
+export const cameraImage = (): ImageData =>
+  signImage(WEBCAM_COLOR, { fill: ['M3.5 6.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M17 10.8 22.5 7v10L17 13.2z'] })
 
-/** An orange video camera on a white tile ringed in orange, a ↗ above it: a camera only linked, its page opening in a new tab */
-export function linkCameraImage(): ImageData {
-  return drawCamera('#ffffff', WEBCAM_COLOR, true)
-}
-
-function drawCamera(fill: string, ink: string, link: boolean): ImageData {
-  const size = 64
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const c = canvas.getContext('2d')!
-  c.scale(2, 2)
-  c.translate(2, 2) // the tile is drawn in 28 units, with 2 around it for its shadow
-  const tile = (inset: number, color: string) => {
-    c.fillStyle = color
-    c.beginPath()
-    c.roundRect(inset, inset, 28 - 2 * inset, 28 - 2 * inset, 7 - inset)
-    c.fill()
-  }
-  c.shadowColor = 'rgba(0, 0, 0, 0.45)'
-  c.shadowBlur = 3
-  c.shadowOffsetY = 1
-  tile(0, EDGE_COLOR)
-  c.shadowColor = 'transparent'
-  tile(0.9, link ? WEBCAM_COLOR : '#ffffff') // the ring: white round the orange tile, orange round the white one
-  tile(link ? 3 : 2.5, fill)
-  // the body, then the lens hood widening to the right
-  const dy = link ? 3 : 0 // lower, under the arrow
-  c.fillStyle = ink
-  c.beginPath()
-  c.roundRect(5.5, 9 + dy, 11.5, 10, 2.5)
-  c.fill()
-  c.beginPath()
-  c.moveTo(18, 13 + dy)
-  c.lineTo(22.8, 9.8 + dy)
-  c.lineTo(22.8, 18.2 + dy)
-  c.lineTo(18, 15 + dy)
-  c.fill()
-  if (link) {
-    // ↗ in the top right, clear of the body
-    c.strokeStyle = ink
-    c.lineWidth = 1.8
-    c.lineCap = 'round'
-    c.lineJoin = 'round'
-    c.beginPath()
-    c.moveTo(17.5, 10)
-    c.lineTo(22, 5.5)
-    c.moveTo(18, 5.5)
-    c.lineTo(22, 5.5)
-    c.lineTo(22, 9.5)
-    c.stroke()
-  }
-  return c.getImageData(0, 0, size, size)
-}
+/** A video camera, a ↗ above it, outlined: a camera only linked, its page opening in a new tab */
+export const linkCameraImage = (): ImageData =>
+  signImage(WEBCAM_COLOR, {
+    fill: ['M3.5 9h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z', 'M16 13l5-3v8.5l-5-3z', 'M15.5 2H22v6.5h-2V5.4l-3.8 3.8-1.4-1.4L18.6 4h-3.1z'],
+  }, true)

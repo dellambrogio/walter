@@ -21,13 +21,14 @@ const RASTER_ALPHA = 0.5
 /** Arrows this far apart on the screen, px */
 export const ARROW_SPACING = 60
 
-/** The gust bands, from (km/h), colour and name: under 20 left clear, then yellow to violet */
+/** The gust bands, from (km/h), colour and name: under 20 left clear, then one green-blue, the stronger the darker:
+ *  yellow to red is the avalanche danger's, which is on the map on the same days (signs.test.ts) */
 export const GUST_BANDS = [
   [0, null, 'under 20'],
-  [20, '#f2dc4b', '20-40'],
-  [40, '#f59a32', '40-60'],
-  [60, '#dc3d30', '60-80'],
-  [80, '#86278c', '80+'],
+  [20, '#b9e3d6', '20-40'],
+  [40, '#63b8a5', '40-60'],
+  [60, '#1f8074', '60-80'],
+  [80, '#0b4a46', '80+'],
 ] as const
 
 /** The band (index in GUST_BANDS) of a gust, km/h */

@@ -109,7 +109,7 @@ fails: the Plan says so, with **Try again**.
 1. Open a stage with connections; look at the map around the stops.
 2. Pick another connection.
 
-**Expected:** the picked connections are drawn along rails and roads: trains and metro red (`#eb0000`) and white striped, buses yellow (`#ffcc00`) and white striped, boats blue (`#2471b8`) and white striped, lifts black and white striped, other rail legs dark teal (`#0f5257`) solid, a white
+**Expected:** the picked connections are drawn along rails and roads: trains and metro red (`#eb0000`) and white striped, buses yellow (`#ffcc00`) and white striped, boats blue (`#2471b8`) and white striped, lifts black and white striped, trams blue (`#0072ce`) and funiculars near black (`#1d2a3a`), white striped, a white
 circle ringed in teal at each change, and none where you stay on board (ViaJacobi stage 11 from Bern on a Saturday, the 15:47 return:
 bus 53 runs on as the 50 at Blumenstein, Dorf, so the only circle is at Thun); the line changes with the pick and
 leaves the map with the panel. Without the key, no line and no error.

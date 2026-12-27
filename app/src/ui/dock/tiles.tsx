@@ -1,6 +1,7 @@
 // What each tile in the dock is called and looks like; the Activities editor lists them the same way.
 
 import type { ReactNode } from 'react'
+import { CENTRE_COLOR, SKIER } from '../../layers/centres'
 import { PLACES } from '../../layers/places'
 import type { Capability, OverlayCapability } from '../activities/activities'
 import { LEVELS } from '../shared/levels'
@@ -32,7 +33,7 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   snow: { label: 'Snow depth', icon: <SnowIcon /> },
   freshsnow: { label: 'Fresh snow', icon: <FreshSnowIcon /> },
   wind: { label: 'Wind', icon: <GalleryIconView icon="wind:blue" /> },
-  centres: { label: 'Cross-country centres', icon: <GalleryIconView icon="tree-pine:indigo" /> },
+  centres: { label: 'Cross-country centres', icon: <GlyphIcon color={CENTRE_COLOR} glyph={SKIER} /> },
   avalanches: { label: 'Avalanches', icon: <AvalancheIcon /> },
   stops: { label: 'Public transport', icon: <BusIcon /> },
   lifts: { label: 'Lifts', icon: <LiftIcon /> },

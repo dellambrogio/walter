@@ -7,11 +7,11 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
-import { ICON_RATIO } from './places'
+import { FAMILIES, ICON_RATIO, SIGN_SIZE } from './signs'
 
 export const SAC_HUTS: Overlay = { id: 'huts', label: 'SAC huts', minzoom: 0, opacity: 1 }
 
-export const HUT_COLOR = '#9a4e22' // the brown of the dock icon
+export const HUT_COLOR = FAMILIES.stay
 const SOURCE = 'huts'
 const LAYER = 'huts'
 const IMAGE = 'hut'
@@ -28,7 +28,7 @@ export function addSacHuts(ctx: LayerContext) {
     layout: {
       ...HIDDEN,
       'icon-image': IMAGE,
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.9, 12, 1.3, 16, 1.8],
+      'icon-size': SIGN_SIZE.hut,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
     },

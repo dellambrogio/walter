@@ -4,6 +4,15 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **Clearer signs on the map:** places now have five colours by what they're for: brown to sleep and eat, blue for water, violet for things to see, green for a rest outdoors, grey-blue for services. The colours are chosen to be told apart with colour blindness too.
+- **New pictograms:** a tap for drinking water, a roof for shelters, a castle for sights, skis for ski rental and a skier for the cross-country centres.
+- **What matters stands out:** train stations and mountain huts are larger, webcams smaller. Zoomed out, the smaller places are plain dots until you're close enough to read their sign.
+- **Favourites with a star:** close up, a favourite hike has a gold star on its route number. Zoomed out it keeps its gold outline.
+- **Gusts in their own colours:** the wind's gusts are now green-blue, darker when stronger, so they no longer look like the avalanche danger.
+- **Easier to follow lines:** yellow hiking trails have a thin outline on the pale maps, sledge runs are dash and dot, and trams and funiculars on your trip have their stop's colour.
+
 ## 0.11.0 (27 Dec 2026)
 
 - **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. The clock runs with the hike, and the light and the mountains' shadows follow it, so you see which parts are in the sun and when (turn off **Light** for plain daylight at any hour). On a planned day it stops for your lunch break and shows its times. **Fog**, **Clouds**, **Rain & snowfall** and **Snow** show the day as forecast, each with its own switch: the sea of fog and the summits above it, the clouds and grey skies, the rain and snow falling, and the snow lying. It shows the route alone, without the train rides Preview had. On a phone, **Preview** stays as it was.

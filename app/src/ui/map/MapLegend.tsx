@@ -4,11 +4,12 @@ import { fogLegend, fogSource, cloudsLegend, cloudsSource, windLegend, windSourc
 import { CLOUD_GREY, fogTone, type FogTone } from '../../layers/fogTones'
 import { SUN_ALPHA, SUN_RGB } from '../../layers/sunSpots'
 import { arrowImage, GUST_BANDS } from '../../layers/wind'
-import { CAR_SHARING_COLOR, carImage } from '../../layers/carSharing'
+import { carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
 import { hutImage } from '../../layers/sacHuts'
-import { cameraImage, linkCameraImage, WEBCAM_ICON_RATIO } from '../../layers/webcams'
-import { ICON_RATIO, PLACES, placeImage } from '../../layers/places'
+import { cameraImage, linkCameraImage } from '../../layers/webcams'
+import { PLACES, placeImage } from '../../layers/places'
+import { ICON_RATIO } from '../../layers/signs'
 import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { TRAIL_GRADES, trailStyle } from '../../layers/trailLines'
@@ -34,18 +35,18 @@ const fogSwatches = (tone: FogTone, terrain: boolean) => ({
 })
 
 const Swatch = ({ background }: { background: string }) => <span className="legend-swatch" style={{ background }} aria-hidden="true" />
-/** A short stretch of line, as the map draws a route or a trail: solid or dashed, on a white casing if the map gives it one */
-const Line = ({ color, dashed, casing }: { color: string; dashed?: boolean; casing?: boolean }) => (
+/** A short stretch of line, as the map draws a route or a trail: solid, dashed or dash and dot, on a white casing if the map gives it one */
+const Line = ({ color, dashed, dotted, casing }: { color: string; dashed?: boolean; dotted?: boolean; casing?: boolean }) => (
   <span
     className={`legend-line${casing ? ' cased' : ''}`}
-    style={{ background: dashed ? `repeating-linear-gradient(90deg, ${color} 0 6px, ${casing ? '#fff' : 'transparent'} 6px 10px)` : color }}
+    style={{ background: dotted ? `linear-gradient(90deg, ${color} 0 8px, transparent 8px 10px, ${color} 10px 12px, transparent 12px 14px, ${color} 14px)` : dashed ? `repeating-linear-gradient(90deg, ${color} 0 6px, ${casing ? '#fff' : 'transparent'} 6px 10px)` : color }}
     aria-hidden="true"
   />
 )
 
 /** A symbol as the map draws it: the layer's own image (drawn at `ratio`× for the map, 2 unless given), at its size on the
- * map, at most 22 px tall; on a dot of the colour given when the map draws it over one (the car sharing's car) */
-function MapIcon({ draw, dot, ratio = 2 }: { draw: () => ImageData; dot?: string; ratio?: number }) {
+ * map, at most 22 px tall */
+function MapIcon({ draw, ratio = 2 }: { draw: () => ImageData; ratio?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   useEffect(() => {
@@ -59,7 +60,7 @@ function MapIcon({ draw, dot, ratio = 2 }: { draw: () => ImageData; dot?: string
     setSize({ w: image.width * scale, h: image.height * scale })
   }, [draw, ratio])
   return (
-    <span className={`legend-icon${dot ? ' dot' : ''}`} style={dot ? { background: dot } : undefined} aria-hidden="true">
+    <span className="legend-icon" aria-hidden="true">
       <canvas ref={canvas} style={size ? { width: size.w, height: size.h } : { visibility: 'hidden' }} />
     </span>
   )
@@ -101,14 +102,14 @@ const PLACE_DRAW = Object.fromEntries(PLACES.map((p) => [p.id, () => placeImage(
 const STOP_DRAW = Object.fromEntries(STOP_SYMBOLS.map((s) => [s.id, () => stopImage(s)]))
 
 /** The symbols of the point layers, each when its overlay is on: what it is */
-const SYMBOLS: { overlay: string; name: string; draw: () => ImageData; dot?: string; ratio?: number }[] = [
+const SYMBOLS: { overlay: string; name: string; draw: () => ImageData }[] = [
   ...STOP_SYMBOLS.map((s) => ({ overlay: 'stops', name: s.label, draw: STOP_DRAW[s.id] })),
-  { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage, dot: CAR_SHARING_COLOR },
-  { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage, ratio: WEBCAM_ICON_RATIO },
-  { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage, ratio: WEBCAM_ICON_RATIO },
-  { overlay: 'huts', name: 'SAC hut', draw: hutImage, ratio: ICON_RATIO },
+  { overlay: 'carsharing', name: 'Car sharing (Mobility)', draw: carImage },
+  { overlay: 'webcams', name: 'Webcam, embedded', draw: cameraImage },
+  { overlay: 'webcams', name: 'Webcam, external', draw: linkCameraImage },
+  { overlay: 'huts', name: 'SAC hut', draw: hutImage },
   { overlay: 'centres', name: 'Cross-country centre', draw: centreImage },
-  ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id], ratio: ICON_RATIO })),
+  ...PLACES.map((p) => ({ overlay: p.id, name: p.label, draw: PLACE_DRAW[p.id] })),
 ]
 
 /** The tile overlays (geo.admin.ch's layers): their legend is the layer's own image from geo.admin.ch, keyed by overlay */
@@ -256,7 +257,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
           <dl className="legend-section">
             <dt>Routes</dt>
             {levels.map((l) => <dd key={l.id}><Line color={l.color} dashed={l.dashed} />{l.label}</dd>)}
-            {layers.favourites && <dd><Line color={FAVOURITE_COLOR} />Favourite (outline)</dd>}
+            {layers.favourites && <dd><Line color={FAVOURITE_COLOR} />Favourite: outlined, close up a ★ on its number</dd>}
           </dl>
         )}
         {on('my-hikes') && (
@@ -268,7 +269,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
         {SPORT_LINES.some((l) => on(l.id)) && (
           <dl className="legend-section">
             <dt>Snow trails</dt>
-            {SPORT_LINES.filter((l) => on(l.id)).map((l) => <dd key={l.id}><Line color={l.color} dashed={l.dashed} />{l.label}</dd>)}
+            {SPORT_LINES.filter((l) => on(l.id)).map((l) => <dd key={l.id}><Line color={l.color} dotted={!!l.dash} />{l.label}</dd>)}
           </dl>
         )}
         {on('lifts') && (
@@ -282,7 +283,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
         {SYMBOLS.some((s) => on(s.overlay)) && (
           <dl className="legend-section">
             <dt>Symbols</dt>
-            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.name}><MapIcon draw={s.draw} dot={s.dot} ratio={s.ratio} />{s.name}</dd>)}
+            {SYMBOLS.filter((s) => on(s.overlay)).map((s) => <dd key={s.name}><MapIcon draw={s.draw} ratio={ICON_RATIO} />{s.name}</dd>)}
           </dl>
         )}
         {on('weather') && (

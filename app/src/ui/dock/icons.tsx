@@ -2,7 +2,7 @@
 // on a coloured rounded square.
 
 import type { ReactNode } from 'react'
-import type { Glyph } from '../../layers/places'
+import { FAMILIES, type Glyph } from '../../layers/signs'
 
 const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
 const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
@@ -267,11 +267,11 @@ export function CarIcon() {
     </svg>
   )
 }
-/** Webcams: a white video camera on orange, as the cameras on the map (layers/webcams.ts) */
+/** Webcams: a white video camera on violet, as the cameras on the map (layers/webcams.ts) */
 export function WebcamIcon() {
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#e85d04" />
+      <rect width="32" height="32" rx="8" fill={FAMILIES.see} />
       <rect x="5" y="9.5" width="14.5" height="13" rx="3" fill="#fff" />
       <path d="M21 14.7l6-4.2v11l-6-4.2z" fill="#fff" />
     </svg>
@@ -308,7 +308,7 @@ export function PinIcon() {
 }
 
 export function HutIcon() {
-  const brown = '#9a4e22'
+  const brown = FAMILIES.stay
   return (
     <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={brown} />
@@ -334,6 +334,7 @@ function Glyphs({ color, glyph, transform }: { color: string; glyph: Glyph; tran
   return (
     <g transform={transform}>
       {glyph.fill.map((d) => <path key={d} d={d} fill="#fff" />)}
+      {glyph.line?.map(({ d, width }) => <path key={d} d={d} fill="none" stroke="#fff" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />)}
       {glyph.cut?.map((d) => <path key={d} d={d} fill={color} />)}
       {glyph.over?.map((d) => <path key={d} d={d} fill="#fff" />)}
     </g>

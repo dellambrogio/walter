@@ -30,6 +30,6 @@
 .viewpoint-carousel .panorama-view { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0; border-radius: 0; }
 .viewpoint-carousel .panorama-turn { z-index: auto; top: 50%; bottom: auto; left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
 .viewpoint-carousel .panorama-turn .panorama-glass { width: 44px; height: 44px; pointer-events: auto; }
-.viewpoint-carousel .webcam-carousel-minimap .here { fill: #7b52c7; } /* the viewpoints' (layers/places.ts) */
-.viewpoint-carousel .webcam-carousel-minimap .over { stroke: #7b52c7; }
+.viewpoint-carousel .webcam-carousel-minimap .here { fill: #6a45c9; } /* the viewpoints' (layers/places.ts) */
+.viewpoint-carousel .webcam-carousel-minimap .over { stroke: #6a45c9; }
 /* the chosen base map (the Layers switch has its own look, below) */

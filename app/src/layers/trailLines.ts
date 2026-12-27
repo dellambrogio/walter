@@ -21,9 +21,11 @@ type TrailStyle = {
   alpine: string
   opacity: number
   wider: number // px more than on the light map
-  casing?: string // an outline, where the map under it is busy
+  casing?: string | [hiking: string, mountain: string, alpine: string] // an outline, where the map under it is busy, or the line too pale for it
 }
-const PLAIN: TrailStyle = { hiking: '#fdc200', mountain: '#ff0000', alpine: '#0000ff', opacity: 0.8, wider: 0 }
+const CLEAR = 'rgba(0, 0, 0, 0)'
+// The yellow is lost on the pale maps: a thin dark outline, for it only
+const PLAIN: TrailStyle = { hiking: '#fdc200', mountain: '#ff0000', alpine: '#0000ff', opacity: 0.8, wider: 0, casing: ['#8a6a00', CLEAR, CLEAR] }
 // The printed maps' own lines and rocks are dark and dense: a thin white outline sets the trails off
 const PRINTED: TrailStyle = { ...PLAIN, opacity: 0.9, casing: 'rgba(255, 255, 255, 0.7)' }
 const STYLES: Record<string, TrailStyle> = {
@@ -64,10 +66,10 @@ export function addTrails({ map }: LayerContext) {
 export function showTrails(map: maplibregl.Map, visible: boolean, base: string) {
   const style = trailStyle(base)
   map.setPaintProperty(LINE, 'line-color', byGrade(TRAIL_GRADES.map((g) => style[g.color])))
-  map.setPaintProperty(LINE, 'line-opacity', style.opacity)
+  map.setPaintProperty(LINE, 'line-opacity', typeof style.casing === 'string' ? style.opacity : byGrade([1, style.opacity, style.opacity])) // the yellow solid over its outline
   map.setPaintProperty(LINE, 'line-width', width(style.wider))
   if (style.casing) {
-    map.setPaintProperty(CASING, 'line-color', style.casing)
+    map.setPaintProperty(CASING, 'line-color', typeof style.casing === 'string' ? style.casing : byGrade(style.casing))
     map.setPaintProperty(CASING, 'line-width', width(style.wider + 1.6))
   }
   show(map, CASING, visible && !!style.casing)

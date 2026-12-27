@@ -21,13 +21,14 @@ export const CYCLING: Overlay = { id: 'cycling', label: 'Cycling routes', tiles:
 export const MTB: Overlay = { id: 'mtb', label: 'Mountain bike routes', tiles: wmts('ch.astra.mountainbikeland', 'png'), minzoom: 7, opacity: 0.9, attribution: ASTRA }
 export const SKATING: Overlay = { id: 'skating', label: 'Skating routes', tiles: wmts('ch.astra.skatingland', 'png'), minzoom: 7, opacity: 0.9, attribution: ASTRA }
 
-export type SportLine = { id: SportKind; label: string; color: string; dashed?: boolean; minzoom: number }
+export type SportLine = { id: SportKind; label: string; color: string; dash?: number[]; minzoom: number }
 
 // Their own colours, apart from the stages' levels: ski trails turquoise (apart from the hiking greens and the picked trip's
-// dark teal, #0f5257; blue vanished on the snow depth's blues), sledge runs brown (as on piste maps)
+// dark teal, #0f5257; blue vanished on the snow depth's blues), sledge runs brown (as on piste maps),
+// dash and dot: the brown is the national routes' green with red-green colour blindness, and a plain dash is the accessible routes'
 export const SPORT_LINES: SportLine[] = [
   { id: 'xcski', label: 'Cross-country ski trails', color: '#0a9d95', minzoom: 8 },
-  { id: 'sledging', label: 'Sledge runs', color: '#8d4a1c', dashed: true, minzoom: 8 },
+  { id: 'sledging', label: 'Sledge runs', color: '#8d4a1c', dash: [3.5, 1.25, 0.5, 1.25], minzoom: 8 },
 ]
 const LINE_OVERLAYS: Overlay[] = SPORT_LINES.map((s) => ({ id: s.id, label: s.label, minzoom: s.minzoom, opacity: 1 }))
 
@@ -68,11 +69,11 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
       type: 'line',
       source: id,
       minzoom: sport.minzoom,
-      layout: { ...HIDDEN, ...(sport.dashed ? {} : ROUND) },
+      layout: { ...HIDDEN, ...(sport.dash ? {} : ROUND) },
       paint: {
         'line-color': sport.color,
         'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 3.5],
-        ...(sport.dashed ? { 'line-dasharray': [2, 1] } : {}),
+        ...(sport.dash ? { 'line-dasharray': sport.dash } : {}),
       },
     })
     // What the pointer hits: an invisible line much wider than the drawn one (1-3.5 px), wider still for a finger

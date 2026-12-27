@@ -2,13 +2,13 @@
 
 ### MP-01 Webcam
 **Needs:** Weather → Webcams on.
-1. Hover an orange webcam tile (a white video camera).
+1. Hover a violet webcam dot (a white video camera).
 2. Click it.
 3. Scroll the panorama sideways, then click **×** (Close webcam).
 4. With Weather on too, open `#map=9/47.572/7.687&base=winter&ov=weather,webcams` and hover the St. Chrischona webcam, where the weather
    symbol covers part of it (regression); then a weather symbol with no icon under it.
 
-**Expected:** the tooltip has the name, height and latest panorama; the panel is laid out like a place's (MP-02), as wide: Webcam with an orange dot, the name,
+**Expected:** the tooltip has the name, height and latest panorama; the panel is laid out like a place's (MP-02), as wide: Webcam with a violet dot, the name,
 "MeteoSwiss weather camera · new panorama every 10 minutes", its height, when it was taken ("Today, 14:10", at most some 20 minutes ago by day), the 360° panorama (Loading… first); below it **Full screen** and **About this camera ↗**.
 Its grip folds it to its summary card; on a phone it opens at half height, above the dock.
 If the image fails: "The image could not be loaded." 4: the webcam's tooltip with its picture, not the weather's (a click
@@ -46,7 +46,7 @@ page.
 
 ### MP-06 Car sharing
 **Needs:** Getting there → Car sharing on, a hiking day picked.
-1. Hover a red car dot, then click it.
+1. From zoom 12, hover a red car square, then click it (further out it's a plain red dot, which does the same).
 
 **Expected:** the tooltip says to click to book; mobility.ch opens at that station for the hiking day 8:00–18:00
 (no times when there's no day or it has begun).
@@ -76,8 +76,8 @@ stage or the hike; the line beside it opens the stage. One panel opens, not two;
 shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
 <its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
 **Full screen** and **Webcam page ↗**, each an icon with its text below.
-A camera without a picture is a white tile with an orange camera and a ↗, and opens its own page in a new tab, no
-panel. The legend's Symbols list both: "Webcam, embedded" (orange tile) and "Webcam, external" (white tile, ↗).
+A camera without a picture is a white dot with a violet ring and camera and a ↗, and opens its own page in a new tab, no
+panel. The legend's Symbols list both: "Webcam, embedded" (violet dot) and "Webcam, external" (white dot, violet ring, ↗).
 
 ### MP-10 Moving vehicles on the selected route
 **Needs:** the dock's **Layers** → **Animate map** on (off by default); a start station (e.g. Bern) and a stage with a boat or cable

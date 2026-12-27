@@ -19,7 +19,7 @@ sledge runs aren't turned on, and the list has no Ski / Sledge chips.
 1. Turn **Wind** on (Weather); zoom to the Goms (Oberwald – Münster), hiking day today, then tomorrow.
 2. Hover the map; zoom in and out; pan.
 
-**Expected:** the map is tinted by the gusts (clear under 20 km/h, then yellow, orange, red, purple from 80 km/h)
+**Expected:** the map is tinted by the gusts (clear under 20 km/h, then green-blue, the stronger the darker, darkest from 80 km/h)
 with dark arrows edged in white, pointing where the wind blows, bigger when it's stronger, about one every 60 px, redrawn after a
 pan. The map legend at the right edge: "<day> <hour>" and a **Gusts** row with the colours and their km/h (20, 40, 60, 80). Hovering an arrow (not between
 them) tells the wind, its direction and the gusts there. A day past tomorrow (or no forecast): the Gusts row says "no forecast for <day> (until <last day>)".
@@ -41,10 +41,10 @@ shows all. The link has `twind=30` and the filter comes back. Without a forecast
 the filter leaves the list alone.
 
 ### XC-05 Centres
-1. Turn on **Cross-country centres** (Places); zoom to the Goms; hover the pine dot at Oberwald; click it.
+1. Turn on **Cross-country centres** (Places); zoom to the Goms; hover the skier dot at Oberwald; click it.
 2. In its panel click a ski trail; then close it and open the centre again; turn the layer off.
 
-**Expected:** about 130 centres nationwide, dots bigger than a stop's. Hover: its name, how many ski trails. The
+**Expected:** about 130 centres nationwide, grey-blue dots with a skier. Hover: its name, how many ski trails. The
 panel: "Cross-country skiing at Oberwald", what's within 1 km (eating, toilets, parking, …), the operator and
 website, the stop and its walk, the modelled snow (today's
 with no hiking day picked; regression: it was missing then), links to the snow report and the webcam, its ski trails (6) as
@@ -62,7 +62,7 @@ SchweizMobil has none (in Dec 2026 its report answers 401 for every route). A tr
 ### XC-07 Ski rental
 1. Turn on **Ski rental** (Places); zoom to Davos, then to the Engadin (Pontresina); hover a dot, click it.
 
-**Expected:** indigo dots with crossed skis from zoom 11; hover and panel as other places: its name, "Ski rental",
+**Expected:** plain grey-blue dots from zoom 11, with two upright skis and a pole from zoom 12; hover and panel as other places: its name, "Ski rental",
 "Cross-country ski rental" or "Ski shop", and its website (in the mini dock) when OpenStreetMap has it. About 60 in
 Switzerland.
 

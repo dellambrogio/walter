@@ -71,7 +71,6 @@
 .legend-scale .maplibregl-ctrl-scale { margin: 0; font-size: var(--fs-sm); color: var(--fg); background: none; border-color: var(--fg-2); }
 .legend-line { flex: none; width: 16px; height: 4px; margin: 6px 0; border-radius: 2px; }
 .legend-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
-.legend-icon.dot { box-sizing: border-box; width: 20px; height: 20px; margin: 1px; border: 1.5px solid #fff; border-radius: 50%; }
 .legend-line.cased { box-shadow: 0 0 0 1.5px #fff; }
 .legend-image { display: block; max-width: 100%; height: auto; padding: 6px; background: #fff; border-radius: 6px; } /* geo.admin.ch's legends: dark text on transparent */
 .legend-cutout { width: 18px; height: 12px; margin: 2px 0; border-radius: 0; background-color: #fff; background-repeat: no-repeat; box-shadow: none; }

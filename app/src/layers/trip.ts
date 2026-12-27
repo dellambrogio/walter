@@ -7,6 +7,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { VEHICLE_DOT_COLOR } from '../animations/tripVehicles'
+import { LIFT_DARK, TRAM_BLUE } from './stops'
 import { addVehicleAnimator, setTripVehicles } from '../animations/vehicleAnimator'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import { addLayer } from '../ui/map/layerOrder'
@@ -24,12 +25,14 @@ const ROAD = ['bus', 'coach', 'trolleyBus'] // OJP's modes on the road
 const CABLE = ['telecabin', 'gondola', 'chairlift', 'lift'] // on a cable; the rest runs on rails or water
 const TRAIN_MODES = ['rail', 'metro'] // red/white striped
 const BOAT_MODES = ['water'] // blue/white striped
+const LOCAL_MODES = ['tram', 'funicular'] // striped in their stops' colours
 const PT: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'pt']
 const TRAIN: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', TRAIN_MODES]]]
 const BOAT: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', BOAT_MODES]]]
-const OTHER_PT: maplibregl.FilterSpecification = ['all', PT, ['!', ['in', ['get', 'mode'], ['literal', [...ROAD, ...CABLE, ...TRAIN_MODES, ...BOAT_MODES]]]]]
+const OTHER_PT: maplibregl.FilterSpecification = ['all', PT, ['!', ['in', ['get', 'mode'], ['literal', [...ROAD, ...CABLE, ...TRAIN_MODES, ...BOAT_MODES, ...LOCAL_MODES]]]]]
 const BUS: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', ROAD]]]
-const STRIPED: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', [...TRAIN_MODES, ...ROAD, ...CABLE, ...BOAT_MODES]]]]
+const STRIPED: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', [...TRAIN_MODES, ...ROAD, ...CABLE, ...BOAT_MODES, ...LOCAL_MODES]]]]
+const LOCAL: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', LOCAL_MODES]]]
 const LIFT: maplibregl.FilterSpecification = ['all', PT, ['in', ['get', 'mode'], ['literal', CABLE]]]
 const WALK: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'walk']
 const CHANGE: maplibregl.FilterSpecification = ['==', ['get', 'kind'], 'change']
@@ -54,7 +57,7 @@ export function addTrip(ctx: LayerContext) {
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY })
   provideImage(map, CABIN_IMAGE, cabinImage, { pixelRatio: 2 })
   // Every leg as wide as the others (a width would read as more or less): trains red/white striped, buses
-  // yellow/white striped, other rail/water solid teal, a cable long dash and dot (its cabins hidden while the
+  // yellow/white striped, trams and funiculars in their stop's colour, any other solid teal, a cable long dash and dot (its cabins hidden while the
   // vehicles move), on foot dotted
   const layers: maplibregl.AddLayerObject[] = [
     { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#1f2937', 'line-width': 5.5, 'line-opacity': 0.45 } },
@@ -62,6 +65,7 @@ export function addTrip(ctx: LayerContext) {
     { id: 'trip', type: 'line', source: SOURCE, filter: TRAIN, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.train, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-boat', type: 'line', source: SOURCE, filter: BOAT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.boat, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-other', type: 'line', source: SOURCE, filter: OTHER_PT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
+    { id: 'trip-local', type: 'line', source: SOURCE, filter: LOCAL, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': ['match', ['get', 'mode'], 'tram', TRAM_BLUE, LIFT_DARK], 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.bus, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#111827', 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     {
@@ -84,7 +88,7 @@ export function addTrip(ctx: LayerContext) {
   addVehicleAnimator(map)
 
   const way = (p: Props) => (p.way === 'back' ? 'The way back' : 'The way there')
-  hoverTooltip(ctx, ['trip', 'trip-boat', 'trip-other', 'trip-bus', 'trip-lift-cable', 'trip-lift'], (f) => {
+  hoverTooltip(ctx, ['trip', 'trip-boat', 'trip-other', 'trip-local', 'trip-bus', 'trip-lift-cable', 'trip-lift'], (f) => {
     const p = f.properties as Props
     const kind = (p.mode && MODES[p.mode]) ?? 'Public transport'
     return tip(p.line ? `${kind} ${p.line}` : kind, way(p))

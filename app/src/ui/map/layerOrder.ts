@@ -95,6 +95,7 @@ export const LAYER_ORDER = [
   'trip',
   'trip-boat',
   'trip-other',
+  'trip-local',
   'trip-bus',
   'trip-lift-cable',
   'trip-lift',
@@ -103,7 +104,6 @@ export const LAYER_ORDER = [
   // layers/stops.ts: the bus and tram stops under the stations, lifts and piers)
   'lift-stations',
   'carsharing',
-  'carsharing-car',
   'overlay-stops',
   'stops',
   'stops-major',
@@ -133,6 +133,7 @@ export const LAYER_ORDER = [
   'avalanches-label',
   // The route numbers on the stages, in a box of their level's colour: text, over the lines and points
   'route-numbers',
+  'favourite-numbers',
   // The base map's labels: over the background, the routes and the points; only the active subject goes over them
   LABELS,
   // The hike being drawn and the walks from the stops to its ends

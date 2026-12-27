@@ -75,7 +75,7 @@ const OPACITY: Record<string, PaintName> = { background: 'background-opacity', f
 
 type Props = {
   filter: ExpressionSpecification // which stages to show (see filters.ts)
-  favourites: ReadonlySet<string> // the starred stages, outlined in gold
+  favourites: ReadonlySet<string> // the starred stages, marked in gold
   done: ReadonlySet<string> // those marked as done, for their tooltip
   highlightId: string | null
   stage: StageDetail | null

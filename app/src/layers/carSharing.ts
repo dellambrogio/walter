@@ -1,7 +1,7 @@
-// Car sharing (sharedmobility.ch): a red dot per Mobility station, under the stages, with its name on hover;
+// Car sharing (sharedmobility.ch): a red square per Mobility station, under the stages, with its name on hover;
 // a click opens the station on mobility.ch, with its cars and which are free, to book (on the hiking day, if one
 // is chosen).
-// From zoom 8 a dot, from zoom 11 a dot with a white car in it.
+// From zoom 8 a dot, from zoom 12 a square with a white car in it, square as the other transport's (stops.ts).
 
 import type * as maplibregl from 'maplibre-gl'
 import type { CarSharingCollection, CarSharingProperties } from '../data_providers/sharedmobility/api'
@@ -9,14 +9,16 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
+import { dotThenSign, ICON_RATIO, plainDotImage, SIGN_SIZE } from './signs'
+import { stopImage } from './stops'
 
 export const CAR_SHARING: Overlay = { id: 'carsharing', label: 'Car sharing', minzoom: 0, opacity: 1 }
 
 export const CAR_SHARING_COLOR = '#eb0000' // Mobility red, like the dock icon
 const SOURCE = 'carsharing'
-const DOTS = 'carsharing'
-const CARS = 'carsharing-car'
+const LAYER = 'carsharing'
 const CAR_IMAGE = 'carsharing-car'
+const DOT_IMAGE = 'carsharing-dot'
 const ATTRIBUTION = '© sharedmobility.ch (SFOE)'
 const BOOK = 'https://mobility.ch/en/location' // Mobility's own station finder
 const RENT_FROM = 8 // on the hiking day, the car from 8:00 to 18:00 (Swiss time)
@@ -25,37 +27,25 @@ const RENT_TO = 18
 export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () => string }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  provideImage(map, CAR_IMAGE, carImage, { pixelRatio: 2 })
+  provideImage(map, CAR_IMAGE, carImage, { pixelRatio: ICON_RATIO })
+  provideImage(map, DOT_IMAGE, () => plainDotImage(CAR_SHARING_COLOR), { pixelRatio: ICON_RATIO })
   addLayer(map, {
-    id: DOTS,
-    type: 'circle',
-    source: SOURCE,
-    minzoom: 8,
-    layout: HIDDEN,
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 11, 8, 14, 10],
-      'circle-color': CAR_SHARING_COLOR,
-      'circle-stroke-color': '#ffffff',
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 11, 1.5],
-    },
-  })
-  addLayer(map, {
-    id: CARS,
+    id: LAYER,
     type: 'symbol',
     source: SOURCE,
-    minzoom: 11,
+    minzoom: 8,
     layout: {
       ...HIDDEN,
-      'icon-image': CAR_IMAGE,
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.95, 14, 1.25],
+      'icon-image': dotThenSign(DOT_IMAGE, CAR_IMAGE),
+      'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
     },
   })
-  hoverTooltip(ctx, [DOTS], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing · click to book'), {
+  hoverTooltip(ctx, [LAYER], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing · click to book'), {
     cursor: 'pointer',
   })
-  map.on('click', DOTS, (e) => {
+  map.on('click', LAYER, (e) => {
     const station = e.features?.[0]?.properties as CarSharingProperties | undefined
     if (station && !ctx.busy()) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
   })
@@ -87,41 +77,15 @@ export function setCarSharing(map: maplibregl.Map, stations: CarSharingCollectio
 }
 
 export function showCarSharing(map: maplibregl.Map, visible: boolean) {
-  show(map, DOTS, visible)
-  show(map, CARS, visible)
+  show(map, LAYER, visible)
 }
 
-/** A small white car seen from the side, 24 px for a 12 px icon */
-export function carImage(): ImageData {
-  const size = 24
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const c = canvas.getContext('2d')!
-  c.fillStyle = '#ffffff'
-  c.beginPath()
-  c.moveTo(3, 15)
-  c.lineTo(3, 12)
-  c.quadraticCurveTo(3, 10.5, 4.5, 10.2)
-  c.lineTo(7, 9.6)
-  c.lineTo(9.2, 6.6)
-  c.quadraticCurveTo(9.8, 6, 10.8, 6)
-  c.lineTo(15.2, 6)
-  c.quadraticCurveTo(16.2, 6, 16.8, 6.8)
-  c.lineTo(19, 9.6)
-  c.lineTo(20, 9.8)
-  c.quadraticCurveTo(21, 10.2, 21, 11.4)
-  c.lineTo(21, 15)
-  c.closePath()
-  c.fill()
-  // the windows cut out, then the wheels
-  c.globalCompositeOperation = 'destination-out'
-  c.fillRect(10.2, 7.4, 2.4, 2.2)
-  c.fillRect(13.6, 7.4, 2.6, 2.2)
-  c.globalCompositeOperation = 'source-over'
-  for (const x of [7.5, 16.5]) {
-    c.beginPath()
-    c.arc(x, 15.5, 2.4, 0, Math.PI * 2)
-    c.fill()
-  }
-  return c.getImageData(0, 0, size, size)
-}
+/** A white car from the front, on Mobility's red */
+export const carImage = (): ImageData =>
+  stopImage({
+    color: CAR_SHARING_COLOR,
+    glyph: {
+      fill: ['M6.5 5h11l2.5 6 1.5 1.5V19H18v-2H6v2H2.5v-6.5L4 11z'],
+      cut: ['M7.7 7h8.6l1.5 4H6.2z', 'M6.5 12.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z', 'M17.5 12.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z'],
+    },
+  })

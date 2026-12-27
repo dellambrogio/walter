@@ -1,5 +1,5 @@
 // Cross-country centres (data_providers/myswitzerland: SchweizMobil's cross-country routes' starts and OpenStreetMap's
-// Langlaufzentren): an indigo dot with a white pine per centre. On hover its name and what's there; a click opens
+// Langlaufzentren): a dot with a white skier per centre. On hover its name and what's there; a click opens
 // its panel (ui/centres/CentrePanel.tsx).
 
 import type * as maplibregl from 'maplibre-gl'
@@ -8,10 +8,11 @@ import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } fr
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
+import { FAMILIES, ICON_RATIO, SIGN_SIZE, signImage, type Glyph } from './signs'
 
 export const CENTRES: Overlay = { id: 'centres', label: 'Cross-country centres', minzoom: 0, opacity: 1 }
 
-export const CENTRE_COLOR = '#4f5bd5' // indigo, as the ski rental's (places.ts)
+export const CENTRE_COLOR = FAMILIES.service
 const SOURCE = 'centres'
 const LAYER = 'centres'
 const IMAGE = 'centre'
@@ -22,7 +23,7 @@ type Props = { id: string; name: string; trails: number; routes: number }
 export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: string) => void }) {
   const { map } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  provideImage(map, IMAGE, centreImage, { pixelRatio: 2 })
+  provideImage(map, IMAGE, centreImage, { pixelRatio: ICON_RATIO })
   addLayer(map, {
     id: LAYER,
     type: 'symbol',
@@ -30,7 +31,7 @@ export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: str
     layout: {
       ...HIDDEN,
       'icon-image': IMAGE,
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 1, 12, 1.6], // bigger than a stop's
+      'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
     },
@@ -69,34 +70,13 @@ function tooltip({ name, trails, routes }: Partial<Props>): HTMLElement {
   return tip(name ?? 'Cross-country centre', ...[count, 'click for what’s there'].filter(Boolean))
 }
 
-/** A white pine on an indigo dot, 28 px for a 14 px icon */
-export function centreImage(): ImageData {
-  const size = 28
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const c = canvas.getContext('2d')!
-  c.fillStyle = '#ffffff'
-  c.beginPath()
-  c.arc(14, 14, 13.5, 0, Math.PI * 2)
-  c.fill()
-  c.fillStyle = CENTRE_COLOR
-  c.beginPath()
-  c.arc(14, 14, 12, 0, Math.PI * 2)
-  c.fill()
-  c.fillStyle = '#ffffff'
-  c.beginPath()
-  c.moveTo(14, 5.5)
-  c.lineTo(19, 12)
-  c.lineTo(16.8, 12)
-  c.lineTo(20.5, 17.5)
-  c.lineTo(15.2, 17.5)
-  c.lineTo(15.2, 21.5)
-  c.lineTo(12.8, 21.5)
-  c.lineTo(12.8, 17.5)
-  c.lineTo(7.5, 17.5)
-  c.lineTo(11.2, 12)
-  c.lineTo(9, 12)
-  c.closePath()
-  c.fill()
-  return c.getImageData(0, 0, size, size)
+/** A skier striding, with a pole, on the snow */
+export const SKIER: Glyph = {
+  fill: ['M15 2.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z'],
+  line: [
+    { d: 'M13.5 8.5 10.5 14l4 2.5-1 4M10.5 14 8.5 17.5 5 20M13.5 9l3.5 3.5', width: 2.2 },
+    { d: 'M17 11.5l3 9M2.5 22h18', width: 1.3 },
+  ],
 }
+
+export const centreImage = (): ImageData => signImage(CENTRE_COLOR, SKIER)

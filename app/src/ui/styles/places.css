@@ -47,10 +47,10 @@
 
 /* The other viewpoints in sight, in a viewpoint's full-screen panorama (SpotMarkers.tsx): placed by script, their name on hover */
 .panorama-spots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.panorama-spots .panorama-spot { position: absolute; left: -15px; top: -15px; display: grid; place-items: center; box-sizing: border-box; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #7b52c7; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); pointer-events: auto; cursor: pointer; }
+.panorama-spots .panorama-spot { position: absolute; left: -15px; top: -15px; display: grid; place-items: center; box-sizing: border-box; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #6a45c9; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); pointer-events: auto; cursor: pointer; }
 .panorama-spots .panorama-spot[hidden] { display: none; }
 .panorama-spots .panorama-spot:hover:not(:disabled), .panorama-spots .panorama-spot:focus-visible { z-index: 1; background: #5f3aa8; }
 .panorama-spots .panorama-spot svg { width: 18px; height: 18px; fill: currentColor; } /* the map's eye (layers/places.ts) */
-.panorama-spots .panorama-spot .cut { fill: #7b52c7; }
+.panorama-spots .panorama-spot .cut { fill: #6a45c9; }
 .panorama-spots .panorama-spot span { position: absolute; left: 50%; top: calc(100% + 6px); display: none; padding: 0 6px; border-radius: 4px; font: 600 12px/20px system-ui, sans-serif; white-space: nowrap; background: rgba(20, 20, 20, 0.8); transform: translateX(-50%); pointer-events: none; }
 .panorama-spots .panorama-spot:hover span, .panorama-spot:focus-visible span { display: block; }

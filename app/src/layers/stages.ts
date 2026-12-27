@@ -54,7 +54,7 @@ const width = (low: number, high: number, hoverBoost = 0): ExpressionSpecificati
   return ['interpolate', ['linear'], ['zoom'], 7, stop(low), 13, stop(high)]
 }
 
-/** The gold of the favourites' outline and stars */
+/** The gold of the favourites' outline */
 export const FAVOURITE_COLOR = '#f2b705'
 const FAVOURITES = 'favourite-casing'
 
@@ -81,7 +81,8 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
       layout: round,
       paint: { 'line-color': levelColor, 'line-opacity': 0.3, 'line-width': width(8, 12) },
     },
-    // The favourites: a gold outline around the white casing
+    // The favourites: from afar a gold outline around the white casing, then a star on their number (numberLayer): close up
+    // the gold is the hiking trails' yellow. One without a number keeps its outline (outlined)
     {
       ...line,
       id: FAVOURITES,
@@ -126,41 +127,17 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     },
     // Invisible, wider than the lines: the hit target for hover and click
     { ...line, id: HIT, layout: round, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } },
-    // The route numbers: white on a box of the level's colour (dark on local's light green and winter hiking's light pink), upright, every so often along the line
-    {
-      type: 'symbol',
-      source: SOURCE,
-      'source-layer': SOURCE_LAYER,
-      id: NUMBERS,
-      minzoom: 10,
-      layout: {
-        'symbol-placement': 'line',
-        // further apart with every zoom from 16: in 3D the mountains' ground is nearer the camera than sea level, so
-        // its tiles are laid out a zoom or two deeper than the view and the numbers came that much closer on screen
-        'symbol-spacing': ['interpolate', ['exponential', 1.5], ['zoom'], 16, 360, 20, 1823],
-        'symbol-sort-key': ['-', 0, sortKey],
-        ...numberLayout({}),
-        'text-font': ['Frutiger Neue Condensed Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 10, 13, 14, 16],
-        'text-rotation-alignment': 'viewport',
-        'text-pitch-alignment': 'viewport',
-        'text-padding': 6,
-        // no limit: MapLibre adds up every bend within the box's length, so at zoom 10-11 a winding trail passes 180°
-        // and lost its number; the box is upright, not bent along the line, so the bends don't matter
-        'text-max-angle': 100000,
-        'icon-text-fit': 'both',
-        'icon-text-fit-padding': [2, 4, 2, 4],
-        'icon-rotation-alignment': 'viewport',
-        'icon-pitch-alignment': 'viewport',
-      },
-      paint: { 'text-color': ['match', ['get', 'level'], 'local', LOCAL_NUMBER, 'winter', WINTER_NUMBER, '#ffffff'] },
-    },
+    numberLayer(NUMBERS),
+    // The favourites' own: one on each, wherever the others leave room or not, so none goes unmarked
+    numberLayer(FAVOURITE_NUMBERS),
   ]
   // one box per level's colour, stretched in its middle only, so the corners stay round
   // drawn now, not when first missing: a tile laid out before its box is there keeps box-less numbers
   for (const level of LEVELS) {
     provideImage(map, `${NUMBER_BOX}-${level.id}`, () => numberBox(level.color), { pixelRatio: 2, stretchX: [[8, 16]], stretchY: [[8, 16]], content: [6, 6, 18, 18] })
     drawImage(map, `${NUMBER_BOX}-${level.id}`)
+    provideImage(map, `${STAR_BOX}-${level.id}`, () => starBox(level.color), { pixelRatio: 2, stretchX: [[36, 42]], stretchY: [[6, 8], [32, 34]], content: [32, 6, 44, 34] })
+    drawImage(map, `${STAR_BOX}-${level.id}`)
   }
   layers.forEach((layer) => addLayer(map, layer))
   map.addSource(LEGS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
@@ -203,7 +180,46 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
 }
 
 const NUMBERS = 'route-numbers'
+const FAVOURITE_NUMBERS = 'favourite-numbers'
+const NUMBERS_FROM = 10 // zoom
 const NUMBER_BOX = 'route-number-box'
+const STAR_BOX = 'route-star-box'
+
+/** The route numbers: white on a box of the level's colour (dark on local's light green and winter hiking's light pink),
+ *  upright, every so often along the line; the favourites' with a star */
+function numberLayer(id: typeof NUMBERS | typeof FAVOURITE_NUMBERS): maplibregl.AddLayerObject {
+  const favourite = id === FAVOURITE_NUMBERS
+  return {
+    type: 'symbol',
+    source: SOURCE,
+    'source-layer': SOURCE_LAYER,
+    id,
+    minzoom: NUMBERS_FROM,
+    layout: {
+      'symbol-placement': favourite ? 'line-center' : 'line',
+      'icon-allow-overlap': favourite,
+      'text-allow-overlap': favourite,
+      // further apart with every zoom from 16: in 3D the mountains' ground is nearer the camera than sea level, so
+      // its tiles are laid out a zoom or two deeper than the view and the numbers came that much closer on screen
+      'symbol-spacing': ['interpolate', ['exponential', 1.5], ['zoom'], 16, 360, 20, 1823],
+      'symbol-sort-key': ['-', 0, sortKey],
+      ...numberLayout({}, favourite),
+      'text-font': ['Frutiger Neue Condensed Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 10, 13, 14, 16],
+      'text-rotation-alignment': 'viewport',
+      'text-pitch-alignment': 'viewport',
+      'text-padding': 6,
+      // no limit: MapLibre adds up every bend within the box's length, so at zoom 10-11 a winding trail passes 180°
+      // and lost its number; the box is upright, not bent along the line, so the bends don't matter
+      'text-max-angle': 100000,
+      'icon-text-fit': 'both',
+      'icon-text-fit-padding': [2, 4, 2, 4],
+      'icon-rotation-alignment': 'viewport',
+      'icon-pitch-alignment': 'viewport',
+    },
+    paint: { 'text-color': ['match', ['get', 'level'], 'local', LOCAL_NUMBER, 'winter', WINTER_NUMBER, '#ffffff'] },
+  }
+}
 
 /** The number to show: the route nr in summer, a winter trail's own number (none for a cantonal one, or while the
  *  winter numbers aren't loaded) */
@@ -215,17 +231,30 @@ function routeNumber(winter: Record<string, string>): ExpressionSpecification {
 }
 
 /** The number and its box; no box where there is no number */
-function numberLayout(winter: Record<string, string>) {
+function numberLayout(winter: Record<string, string>, favourite: boolean) {
   const text = routeNumber(winter)
-  return { 'text-field': text, 'icon-image': ['case', ['==', text, ''], '', ['concat', `${NUMBER_BOX}-`, ['get', 'level']]] as ExpressionSpecification }
+  return { 'text-field': text, 'icon-image': ['case', ['==', text, ''], '', ['concat', `${favourite ? STAR_BOX : NUMBER_BOX}-`, ['get', 'level']]] as ExpressionSpecification }
 }
 
-/** The winter trails' numbers, once loaded */
+/** The winter trails' numbers, once loaded: with them, the favourites that have one lose their outline close up */
 export function setWinterNumbers(map: maplibregl.Map, winter: Record<string, string>) {
-  const { 'text-field': text, 'icon-image': icon } = numberLayout(winter)
-  map.setLayoutProperty(NUMBERS, 'text-field', text)
-  map.setLayoutProperty(NUMBERS, 'icon-image', icon)
+  for (const id of [NUMBERS, FAVOURITE_NUMBERS]) {
+    const { 'text-field': text, 'icon-image': icon } = numberLayout(winter, id === FAVOURITE_NUMBERS)
+    map.setLayoutProperty(id, 'text-field', text)
+    map.setLayoutProperty(id, 'icon-image', icon)
+  }
+  const now = shown.get(map)
+  shown.set(map, { ...now, winter })
+  if (now?.filter) filterStages(map, now.filter, now.favourites ?? new Set())
 }
+
+/** What the map's stages go by now: the winter numbers and the filter come in either order */
+type Shown = { winter?: Record<string, string>; filter?: ExpressionSpecification; favourites?: ReadonlySet<string> }
+const shown = new WeakMap<maplibregl.Map, Shown>()
+
+/** Which stages have the gold outline: the favourites, until their numbers show, then those without one */
+export const outlined = (favourite: ExpressionSpecification, winter: Record<string, string>): ExpressionSpecification =>
+  ['all', favourite, ['any', ['<', ['zoom'], NUMBERS_FROM], ['==', routeNumber(winter), '']]]
 
 /** A rounded box of a level's colour with a white edge, for icon-text-fit */
 function numberBox(color: string): ImageData {
@@ -242,6 +271,32 @@ function numberBox(color: string): ImageData {
   c.roundRect(2, 2, size - 4, size - 4, 5)
   c.fill()
   return c.getImageData(0, 0, size, size)
+}
+
+/** The same box with a gold star on its left, for a favourite; the star keeps its shape, only the rest stretches */
+function starBox(color: string): ImageData {
+  const [w, h] = [50, 40]
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const c = canvas.getContext('2d')!
+  c.fillStyle = '#ffffff'
+  c.beginPath()
+  c.roundRect(0, 0, w, h, 7)
+  c.fill()
+  c.fillStyle = color
+  c.beginPath()
+  c.roundRect(2, 2, w - 4, h - 4, 5)
+  c.fill()
+  c.translate(6, 8)
+  const star = new Path2D('M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z')
+  c.strokeStyle = INK // so it shows on the light greens and pinks too
+  c.lineWidth = 3
+  c.lineJoin = 'round'
+  c.stroke(star)
+  c.fillStyle = '#ffd54a'
+  c.fill(star)
+  return c.getImageData(0, 0, w, h)
 }
 
 const ICONS = ['webcams', 'huts', 'carsharing', 'centres', 'avalanches-accidents'] // and the places' (place-…)
@@ -282,12 +337,16 @@ export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map
 
 /** Which stages show (the route halo and the selected stage stay visible regardless), and which of them are favourites */
 export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification, favourites: ReadonlySet<string>) {
-  map.setFilter(FAVOURITES, ['all', ['in', ['get', 'id'], ['literal', [...favourites]]], filter])
+  const { winter = {} } = shown.get(map) ?? {}
+  shown.set(map, { winter, filter, favourites })
+  const favourite: ExpressionSpecification = ['in', ['get', 'id'], ['literal', [...favourites]]]
+  map.setFilter(FAVOURITES, ['all', outlined(favourite, winter), filter])
   map.setFilter('stages-casing', ['all', solid, filter])
   map.setFilter('stages', ['all', solid, filter])
   map.setFilter('stages-dashed', ['all', isDashed, filter])
   map.setFilter(HIT, filter)
-  map.setFilter(NUMBERS, filter)
+  map.setFilter(NUMBERS, ['all', ['!', favourite], filter])
+  map.setFilter(FAVOURITE_NUMBERS, ['all', favourite, filter])
 }
 
 export function selectStage(map: maplibregl.Map, stageId: string | null, routeNr: string | null) {

@@ -9,7 +9,7 @@ import type { StopMode, StopRow } from '../data_providers/bav/api'
 import { SWISS_BOUNDS, wmts } from '../basemap/basemaps'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import type { Glyph } from './places'
+import { drawGlyph, ICON_RATIO, SIGN_PX, type Glyph } from './signs'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
@@ -20,8 +20,8 @@ export type StopSymbol = { id: string; label: string; modes: StopMode[]; color: 
 
 const TRAIN_RED = '#eb0000'
 const POST_YELLOW = '#ffcc00'
-const TRAM_BLUE = '#0072ce'
-const LIFT_DARK = '#1d2a3a'
+export const TRAM_BLUE = '#0072ce'
+export const LIFT_DARK = '#1d2a3a'
 
 // The symbols, in the legend's order; a stop shows its main mode's (the first of its modes)
 export const STOP_SYMBOLS: StopSymbol[] = [
@@ -140,12 +140,20 @@ export function stopFeatures(rows: StopRow[]): GeoJSON.FeatureCollection<GeoJSON
 /** FOT's tiles (without the bundle's stops): their source and its name for the loading indicator */
 export const STOP_TILES = { [TILES]: 'Stops' }
 
+// The train stations stand out among the stops: a day's trip starts and ends there
+const px = (size: number) => size / SIGN_PX
+const STATION_SIZE: maplibregl.ExpressionSpecification = ['interpolate', ['linear'], ['zoom'],
+  10, ['match', ['get', 'symbol'], 'train', px(15), px(12.5)],
+  14, ['match', ['get', 'symbol'], 'train', px(22), px(18)],
+  16, ['match', ['get', 'symbol'], 'train', px(25), px(21)]]
+const STOP_SIZE: maplibregl.ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 12, px(14), 14, px(18), 16, px(21)]
+
 export function addStops(ctx: LayerContext) {
   const { map } = ctx
   map.addSource(TILES, { type: 'raster', tiles: [wmts('ch.bav.haltestellen-oev', 'png')], tileSize: 256, bounds: SWISS_BOUNDS, attribution: ATTRIBUTION })
   addLayer(map, { id: TILES, type: 'raster', source: TILES, minzoom: 11, layout: HIDDEN })
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })
-  for (const s of STOP_SYMBOLS) provideImage(map, imageId(s), () => stopImage(s), { pixelRatio: 2 })
+  for (const s of STOP_SYMBOLS) provideImage(map, imageId(s), () => stopImage(s), { pixelRatio: ICON_RATIO })
   for (const [id, major, minzoom] of [[LAYERS.major, true, 10], [LAYERS.minor, false, 12]] as const) {
     addLayer(map, {
       id,
@@ -156,7 +164,7 @@ export function addStops(ctx: LayerContext) {
       layout: {
         ...HIDDEN,
         'icon-image': ['concat', 'stop-', ['get', 'symbol']],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], minzoom, 0.8, 16, 1.3],
+        'icon-size': major ? STATION_SIZE : STOP_SIZE,
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
       },
@@ -177,12 +185,13 @@ export function showStops(map: maplibregl.Map, visible: boolean, stops: StopRow[
   show(map, LAYERS.minor, visible && stops !== null)
 }
 
-/** The glyph on a rounded square of the symbol's colour with a white ring, 28 px for a 14 px icon */
-export function stopImage({ color, ink = '#ffffff', glyph }: StopSymbol): ImageData {
-  const size = 28
+/** The glyph on a rounded square of the symbol's colour with a white ring, 56 px for a 14 px icon */
+export function stopImage({ color, ink = '#ffffff', glyph }: Pick<StopSymbol, 'color' | 'ink' | 'glyph'>): ImageData {
+  const size = SIGN_PX * ICON_RATIO
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const c = canvas.getContext('2d')!
+  c.scale(ICON_RATIO / 2, ICON_RATIO / 2) // drawn in a 28 px square
   c.fillStyle = '#ffffff'
   c.beginPath()
   c.roundRect(0.5, 0.5, 27, 27, 7)
@@ -193,11 +202,6 @@ export function stopImage({ color, ink = '#ffffff', glyph }: StopSymbol): ImageD
   c.fill()
   c.translate(14 - 7.8, 14 - 7.8)
   c.scale(0.65, 0.65)
-  c.fillStyle = ink
-  for (const d of glyph.fill) c.fill(new Path2D(d))
-  c.fillStyle = color
-  for (const d of glyph.cut ?? []) c.fill(new Path2D(d))
-  c.fillStyle = ink
-  for (const d of glyph.over ?? []) c.fill(new Path2D(d))
+  drawGlyph(c, glyph, ink, color)
   return c.getImageData(0, 0, size, size)
 }

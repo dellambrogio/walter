@@ -28,7 +28,7 @@ Only a section for each thing on the map, top to bottom:
 2. **The weather layers on**: Fog (under fog or a sea of fog, its top; overcast), Gusts (the bands in km/h, the wind's
    arrow), Clouds (rain, snow, cloud, thunderstorm, with the hour's highest), Sunlight; or why there's nothing (no
    forecast for that day).
-3. **Routes**: the hike levels shown, the favourites' outline; My Hikes; the sports' trails; Lifts.
+3. **Routes**: the hike levels shown, the favourites' outline and star; My Hikes; the sports' trails; Lifts.
 4. **Symbols**: the point layers on (stops, car sharing, webcams, huts, centres, places), each drawn as the map draws it.
 5. **Weather**: the sky icons, and the number beside them (the day's highest °C).
 6. **The overlays on**: Hiking trails, Wildlife areas, Swiss Parks, the geo.admin.ch layers (closures, slopes, guardian
