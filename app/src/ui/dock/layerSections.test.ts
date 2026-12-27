@@ -18,7 +18,7 @@ describe('dockLayers', () => {
 describe('dockGroups', () => {
   it("puts them under the drawer's section names, in its order", () => {
     expect(dockGroups(summer).map((g) => [g.label, g.rows])).toEqual([
-      ['Base map', ['shadow']],
+      ['Base Maps', ['shadow']],
       ['Hiking trails', ['trails']],
       ['Weather', ['webcams']],
       ['Places', ['viewpoints']],
@@ -30,7 +30,7 @@ describe('dockGroups', () => {
   })
 
   it('has Shadow in an activity with no folders', () => {
-    expect(dockGroups({ id: 'c', name: 'Mine', custom: true, capabilities: [], dock: [] })).toEqual([{ id: 'base', label: 'Base map', rows: ['shadow'] }])
+    expect(dockGroups({ id: 'c', name: 'Mine', custom: true, capabilities: [], dock: [] })).toEqual([{ id: 'base', label: 'Base Maps', rows: ['shadow'] }])
   })
 })
 

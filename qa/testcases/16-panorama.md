@@ -82,10 +82,10 @@ all is closed); while drawing and in Preview there's no Panorama anywhere (the m
 gives way to the mode's bar). No **Look at** anywhere: not in the dock, not in the Activities editor's actions.
 
 ### PA-07 The aerial photos alone
-1. On the main map have Winter as base map, Webcams and Public transport stops on, and open the panorama near
+1. On the main map have Winter Base Map as base map, Webcams and Public transport stops on, and open the panorama near
    Grindelwald, facing the village.
 2. With the panorama open, switch Webcams off and on; open a stage (its line drawn); change the hour of the light in
-   the calendar; switch the main map's base map to National.
+   the calendar; switch the main map's base map to National Map.
 3. Switch the main map to 2D.
 
 **Expected:** the panorama shows the aerial photos on the terrain, nothing else of the main map's: no webcams, stops,

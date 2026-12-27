@@ -32,7 +32,7 @@ walks` (spaces and all) is saved, in the list and the switcher.
 
 **Expected:** the new folder is empty ("Empty, so not in the layers"), named, with no icon to pick (folders have
 none); ↑/↓ move it a place at a time (disabled at the ends); Getting there's items go to **Not in this activity**.
-Hiking day and Base map have ↑/↓ but no ✕. The list's heading reads "Layers drawer, top to bottom".
+Hiking day and Base Maps have ↑/↓ but no ✕. The list's heading reads "Layers drawer, top to bottom".
 
 ### MO-05 Items
 1. Move **Webcams** to Favourites with its **Move to…** select; move it up/down inside Favourites.
@@ -49,7 +49,7 @@ from the start.
 
 **Expected:** a dashed or tinted highlight where it would land; items land before or after the row dropped on, at
 the end of a folder, or off; folders take the place of the one dropped on. Nothing can be dropped into Hiking day
-or Base map. The same moves as the buttons, saved at once.
+or Base Maps. The same moves as the buttons, saved at once.
 
 ### MO-07 Using a custom activity
 1. Switch to the edited activity in the activity switcher.
@@ -109,12 +109,12 @@ editor shows no icon for it and nothing breaks.
 ### MO-15 Winter hiking's and Hiking's base maps
 **Needs:** a private window (no layers kept for any activity yet).
 1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (the dock's first icon).
-2. Pick **Grey** in the base map stack, switch to Hiking, then back to Winter hiking.
+2. Pick **National Map** in the base map stack, switch to Hiking, then back to Winter hiking.
 3. In Activities, **Copy** Winter hiking and switch to the copy.
 
 **Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
-snowshoe and winter trails; the base map stack says "Winter"), Hiking started on Aerial;
-step 2 keeps Grey for Winter hiking and Aerial for Hiking; step 3 starts the copy on the winter map. A link with
+snowshoe and winter trails; the base map is Winter Base Map), Hiking started on Imagery Base Map;
+step 2 keeps National Map for Winter hiking and Imagery Base Map for Hiking; step 3 starts the copy on the winter map. A link with
 `activity=winter-hiking&base=…` opens on the link's base map.
 
 ### MO-16 The other sports
@@ -122,7 +122,7 @@ step 2 keeps Grey for Winter hiking and Aerial for Hiking; step 3 starts the cop
 2. Hover a ski trail; switch back to Hiking.
 
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
-SchweizMobil's cycling and mountain bike routes, on Aerial, its folder Routes also holding the skating routes
+SchweizMobil's cycling and mountain bike routes, on Imagery Base Map, its folder Routes also holding the skating routes
 (geo.admin.ch tiles, © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
 trails (turquoise) in its folder Ski trails, on the winter map, and no sledge runs (no
 built-in activity has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a

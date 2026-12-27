@@ -13,7 +13,6 @@ describe('fogTone', () => {
       expect(white, part).toBeGreaterThan(mid)
     }
     expect(fogTone('winter')).toBe(fogTone('light'))
-    expect(fogTone('grey')).toBe(fogTone('color'))
   })
 
   it("is found again by its id, as in the tiles' addresses, for every base map", () => {

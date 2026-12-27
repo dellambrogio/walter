@@ -29,15 +29,15 @@ not the stage panel; the Layers drawer closes on Escape too.
 **Expected:** the calendar closes; the icon shows the day; the weather chips are enabled; the weather layer,
 forecasts and plans use that day; the URL carries it.
 
-### DL-04 Base map
-1. Open **Layers**; under Base map pick each of the three maps, then **More maps** and each of the others; pick Grey, then **Fewer maps**.
+### DL-04 Base Maps
+1. Open **Layers**; under Base Maps pick each of the five maps.
 
-**Expected:** Hiking and Cycling list Aerial, Light, National first, then under More maps Winter, National winter, Grey; Winter hiking and
-Cross-country skiing Winter, Aerial, National winter, then Light, National, Grey. Folded, a map picked from the others stays in the list;
-the search finds them all ("snow": Winter, National winter). Each base map is a row like the other layers (its tile, its name, a switch on the right); the map
+**Expected:** every activity lists Imagery Base Map, Light Base Map, Winter Base Map, National Map, National Map Winter, in this order. A link with `base=grey`
+(removed) opens the National Map.
+The search finds them all ("snow": Winter Base Map, National Map Winter). Each base map is a row like the other layers (its tile, its name, a switch on the right); the map
 changes with each; only one base map's switch is on (switching one on switches the last off; the one on stays on); the
-choice survives a reload. Winter is a vector map like Light: labels and icons stay sharp when zooming, the trails go
-under its labels, and nothing of Light shows through it (nor of Winter under Aerial, which keeps Light's labels).
+choice survives a reload. Winter Base Map is a vector map like Light Base Map: labels and icons stay sharp when zooming, the trails go
+under its labels, and nothing of Light Base Map shows through it (nor of Winter Base Map under Imagery Base Map, which keeps Light Base Map's labels).
 
 ### DL-05 Hiking Switzerland Mobility levels
 1. In the **Hiking** activity, open **Layers** and switch **Regional** off under Hiking Switzerland Mobility.
@@ -176,7 +176,7 @@ number, winding ones included (not all: they give way to each other and to other
 1. In Hiking, open **Layers** and read its sections top to bottom.
 2. Do the same in Winter hiking and Cycling.
 
-**Expected:** Hiking: Base map (the base maps, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
+**Expected:** Hiking: Base Maps (the base maps, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
 (Weather, Fog, Snow depth, Webcams), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other activities the same sections in the same order, less those they
@@ -190,7 +190,7 @@ Hikes). No section named Services, nor two with the same kind of thing; no Hikin
    to an hour after sunset), the hours' numbers under their starts (every hour, every second one on a long summer
    day); above the bar the sunrise and sunset, each a sun-on-the-horizon icon (arrow up, arrow down) and its time,
    no words, over a dashed line on the bar at their minute (08:08 and 16:40 in mid-December). No Daylight button.
-2. Tap 12 (the map stays plain), then open **Layers** and, under Base map, turn **Shadow** on; tap the hour after the sunset's,
+2. Tap 12 (the map stays plain), then open **Layers** and, under Base Maps, turn **Shadow** on; tap the hour after the sunset's,
    then **›** until 21:00.
 3. Turn 3D on and tap a few hours; then turn **Shadow** off; on again; then tap the hour picked again.
 4. Zoom to the Bernese Oberland (Lauterbrunnen, zoom 11), the day in December, and tap 10, then 15.
@@ -326,33 +326,33 @@ stage whole, they're hidden.
 **Expected:** Weather opens a popover above it with a switch for each layer of the activity's Weather folder (in Hiking:
 Weather, Clouds, Fog, Snow depth, Avalanches), the same rows as in the Layers drawer; Fog on draws the fog and Weather
 gets its dot and full colour; a click outside closes the popover. Layers opens a popover
-with a switch for Shadow, one for Trails (the yellow hiking trails on the map, zoomed in), one for Webcams, one for Viewpoints and one for Animate map, each under its group's name as in the drawer (Base map, Hiking trails, Weather, Places, Animation), staying open while they're switched, and has its dot while Shadow, Trails, Webcams or Viewpoints is on
+with a switch for Shadow, one for Trails (the yellow hiking trails on the map, zoomed in), one for Webcams, one for Viewpoints and one for Animate map, each under its group's name as in the drawer (Base Maps, Hiking trails, Weather, Places, Animation), staying open while they're switched, and has its dot while Shadow, Trails, Webcams or Viewpoints is on
 (Shadow with no hour picked lights the map at 12:00). The Layers drawer shows the same switches on. Each activity shows
 its own Weather folder, and the same Layers folder, Trails only where the activity has the hiking trails; in an activity of your own without webcams and viewpoints it holds only Shadow and Animate map.
 5: the popover closes and the Layers drawer opens; with a stage open it comes over its panel, the first Escape closes
 the drawer (the panel is back), the second the panel.
 
 ### DL-30 Canton borders
-1. Open **Layers**; in Base map, turn on **Canton borders**.
-2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Aerial.
+1. Open **Layers**; in Base Maps, turn on **Canton borders**.
+2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Imagery Base Map.
 3. Switch the activity to Winter hiking, then Cycling; reload; copy the link and open it in a new tab.
 4. Turn it off.
 
 **Expected:** lilac lines along the cantons' borders (swisstopo's swissBOUNDARIES3D), the national border too, at
 every zoom and on every base map, over the snow or wind washes, under the trails and the hikes.
-Every activity has the switch, in Base map after Shadow; it's kept per activity like the other layers, and the link
+Every activity has the switch, in Base Maps after Shadow; it's kept per activity like the other layers, and the link
 (`ov=…,cantons`) brings it along. Off, no borders.
 
 ### DL-31 3D buildings
-1. Open **Layers**; in Base map, turn on **3D buildings**.
+1. Open **Layers**; in Base Maps, turn on **3D buildings**.
 2. Zoom into a town (e.g. Zürich HB) past zoom 14, then into a mountain village (e.g. Zermatt) with **3D** on and the
-   map tilted; switch to Winter, then Aerial.
+   map tilted; switch to Winter Base Map, then Imagery Base Map.
 3. Switch the activity to Winter hiking; reload; copy the link and open it in a new tab.
 4. Turn it off.
 
 **Expected:** from zoom 14 the base map's buildings rise from the ground to their height (swisstopo's), light grey with
 flat roofs; in 3D they stand on the slopes (none floating or sunk), on every base map. The trails, routes, stops
-and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base map after
+and the base map's labels stay over them. Zoomed out below 14, none. Every activity has the switch, in Base Maps after
 Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings it along. Off, the flat map again.
 
 ### DL-32 At most 6 icons in the dock
@@ -420,7 +420,7 @@ Zoomed out there are fewer, on summits further apart, and a flock doesn't look l
 5. Search `fog`, close the drawer and open it again.
 
 **Expected:** 1: only the sections and layers found stay, each with a line on what it shows under its name: Snow depth;
-Clouds; Snow depth and Avalanches; the Aerial base map. 2: the map follows, the search stays. 3: Birds, greyed out, with Animate
+Clouds; Snow depth and Avalanches; the Imagery Base Map. 2: the map follows, the search stays. 3: Birds, greyed out, with Animate
 map over it to switch on. 4: "No layers match in Hiking…"; cleared, every section is back. 5: the search is empty and every
 layer is there.
 

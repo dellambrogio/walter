@@ -14,7 +14,6 @@ export const LAYER_ORDER = [
   // Raster base maps (one shown at a time; they hide the vector base map)
   'base-color',
   'base-color-winter',
-  'base-grey',
   'base-aerial',
   // geo.admin.ch overlays
   // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows

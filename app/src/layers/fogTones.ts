@@ -22,7 +22,7 @@ export type FogTone = {
   cloudDensity: number
 }
 
-/** National and Grey: a cool mid grey, see-through enough for the map's own labels, which are under it */
+/** National Map: a cool mid grey, see-through enough for the map's own labels, which are under it */
 const MID: FogTone = {
   id: 'mid',
   fog: [167, 175, 186], fogAlpha: 0.75,
@@ -31,7 +31,7 @@ const MID: FogTone = {
   cloudTint: [1, 1, 1], cloudDensity: 1,
 }
 
-/** Light, Winter and National winter, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
+/** Light Base Map, Winter Base Map and National Map Winter, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
 const DARK: FogTone = {
   id: 'dark',
   fog: [124, 132, 144], fogAlpha: 0.78,
@@ -40,7 +40,7 @@ const DARK: FogTone = {
   cloudTint: [0.85, 0.855, 0.87], cloudDensity: 1.15,
 }
 
-/** Aerial, dark photos: near white, as fog looks from the air */
+/** Imagery Base Map, dark photos: near white, as fog looks from the air */
 const WHITE: FogTone = {
   id: 'white',
   fog: [232, 238, 245], fogAlpha: 0.8,

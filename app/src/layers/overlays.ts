@@ -4,7 +4,7 @@
 // huts, places, weather, sunlight, rain & snow, fog, snow depth, fresh snow, wind, avalanches; ski trails and sledge runs). The stages are always on (stages.ts).
 
 import type * as maplibregl from 'maplibre-gl'
-import { BASE_MAPS, CANTONS, CANTONS_TILES, SWISS_BOUNDS } from '../basemap/basemaps'
+import { CANTONS, CANTONS_TILES, knownBaseMap, SWISS_BOUNDS } from '../basemap/basemaps'
 import type { LayerContext } from './common'
 import { AVALANCHES } from './avalanches'
 import { CAR_SHARING } from './carSharing'
@@ -80,9 +80,10 @@ const key = (activity: string) => `walter.layers.${activity}`
 
 /** A layer choice from storage or a link, with unknown base maps and overlays dropped; null if unusable */
 export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | null {
-  if (!raw || !BASE_MAPS.some((b) => b.id === raw.base) || !Array.isArray(raw.overlays)) return null
+  const base = knownBaseMap(raw?.base)
+  if (!raw || !base || !Array.isArray(raw.overlays)) return null
   return {
-    base: raw.base!,
+    base,
     overlays: raw.overlays.filter((o) => OVERLAYS.some((x) => x.id === o)),
     terrain: raw.terrain === true,
   }

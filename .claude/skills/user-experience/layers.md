@@ -24,10 +24,9 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   how many of its layers are on ("Weather · 2"). The hiking day isn't one (it's in the [dock](dock.md)), nor Draw new
   hike (an action, not a layer); a folder left with nothing has no section.
 - **Each layer a row**: its icon, its name and a switch, the whole row clickable. A hike level's icon is its line.
-- **The base map's section**, always there: the base maps (a choice of one, each with its preview: picking one
-  unpicks the other): the three that suit the activity, the one it starts with first, then the others under **More maps**
-  (`orderedBaseMaps`, `basemap/basemaps.ts`); one picked there stays in the list when it's folded, and a search looks
-  through them all. Then Shadow, Canton borders and 3D buildings (in every
+- **The base maps' section** (Base Maps), always there: the base maps (a choice of one, each with its preview: picking one
+  unpicks the other): named after swisstopo's, in one order for every activity
+  (`BASE_MAPS`, `basemap/basemaps.ts`). Then Shadow, Canton borders and 3D buildings (in every
   activity).
 
 - **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as

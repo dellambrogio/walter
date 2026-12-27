@@ -8,7 +8,7 @@
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
 import { parseGallery, galleryIcon, type GalleryIcon } from './gallery'
-import { BASE_MAPS } from '../../basemap/basemaps'
+import { knownBaseMap } from '../../basemap/basemaps'
 
 // What an activity can turn on or off
 export const OVERLAY_CAPABILITIES = [
@@ -69,7 +69,7 @@ export type Activity = { id: string; name: string; short?: string; capabilities:
 // Each built-in stack's own name
 const STACK_DEFAULTS: Record<StackId, string> = {
   day: 'Hiking day',
-  base: 'Base map',
+  base: 'Base Maps',
   hikes: 'Hiking Switzerland Mobility',
   trails: 'Hiking trails',
   mine: 'My Hikes',
@@ -323,6 +323,6 @@ export function cleanActivity(raw: unknown): Activity | null {
   if (!seenStacks.has('base')) dock.splice(1, 0, { stack: 'base', items: [] })
   const actions = SWITCH_ACTIONS.filter((a) => Array.isArray(r.capabilities) && r.capabilities.includes(a))
   const icon = parseGallery(r.icon) ? (r.icon as GalleryIcon) : undefined
-  const baseMap = BASE_MAPS.some((b) => b.id === r.baseMap) ? r.baseMap : undefined
+  const baseMap = knownBaseMap(r.baseMap)
   return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, ...(icon ? { icon } : {}), ...(baseMap ? { baseMap } : {}), dock, capabilities: withDock(dock, actions) }
 }

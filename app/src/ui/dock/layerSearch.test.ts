@@ -45,6 +45,7 @@ describe('the base maps', () => {
   })
 
   it('are found by it', () => {
-    expect(basesFound('satellite', 'Base map').map((b) => b.id)).toEqual(['aerial'])
+    expect(basesFound('satellite', 'Base Maps').map((b) => b.id)).toEqual(['aerial'])
+    expect(basesFound('aerial', 'Base Maps').map((b) => b.id)).toEqual(['aerial']) // its name before
   })
 })

@@ -1,7 +1,7 @@
 // The Layers drawer's search: every layer's text beside its name (what it shows, the legend's words, where it comes
 // from), and what a query finds in it. A new layer needs its text here, or the build fails.
 
-import { BASE_MAPS, type BaseMap } from '../../basemap/basemaps'
+import { BASE_MAPS } from '../../basemap/basemaps'
 import type { ACTION_CAPABILITIES, Capability } from '../activities/activities'
 
 /** about: a line shown under the layer's name while searching; words: the rest that finds it (its legend, its source) */
@@ -68,10 +68,9 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
 export const BASE_TEXT: Record<string, LayerText> = {
   light: { about: 'A plain, pale map', words: 'swisstopo base map' },
   color: { about: 'The national map, in colour', words: 'swisstopo base map topographic contour lines' },
-  winter: { about: 'The map in winter colours', words: 'swisstopo base map snow' },
+  winter: { about: 'A plain map in winter colours', words: 'swisstopo base map snow' },
   'color-winter': { about: 'The national map, in winter colours', words: 'swisstopo base map topographic contour lines snow' },
-  grey: { about: 'The national map, in grey', words: 'swisstopo base map topographic gray' },
-  aerial: { about: 'Photos from the air', words: 'swisstopo base map swissimage satellite orthophoto' },
+  aerial: { about: 'Photos from the air', words: 'swisstopo base map swissimage aerial satellite orthophoto' },
 }
 export const SHADOW_TEXT: LayerText = { about: 'What the mountains shade, at the hour picked', words: 'sun shade light' }
 export const CANTONS_TEXT: LayerText = { about: 'Where one canton ends and the next begins', words: 'boundaries cantonal swisstopo' }
@@ -92,5 +91,5 @@ export function found(query: string, ...texts: string[]): boolean {
 export const searching = (query: string) => words(query).length > 0
 
 /** The base maps a query finds */
-export const basesFound = (query: string, section: string, maps: BaseMap[] = BASE_MAPS) =>
-  maps.filter((b) => found(query, section, b.label, BASE_TEXT[b.id].about, BASE_TEXT[b.id].words))
+export const basesFound = (query: string, section: string) =>
+  BASE_MAPS.filter((b) => found(query, section, b.label, BASE_TEXT[b.id].about, BASE_TEXT[b.id].words))

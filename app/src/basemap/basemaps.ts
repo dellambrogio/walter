@@ -1,4 +1,4 @@
-// Base maps: the map always underneath everything (swisstopo light, national, winter, national winter, grey, aerial),
+// Base maps: the map always underneath everything (swisstopo light, national, winter, national winter, aerial),
 // and the 3D terrain they are draped on. Light and winter are vector maps (the map's own
 // style, and a second style drawn in the same map: vectorStyle.ts), the others raster tiles.
 
@@ -23,59 +23,48 @@ export type BaseMap = {
 const preview = (layer: string, format: 'jpeg' | 'png' = 'jpeg') =>
   wmts(layer, format).replace('{z}/{x}/{y}', '13/4271/2893')
 
+// In the Layers drawer's order, the same in every activity, named after swisstopo's
 export const BASE_MAPS: BaseMap[] = [
-  // The light vector map has no raster tile: its icon is the grey map, lightened in CSS
-  { id: 'light', label: 'Light', preview: preview('ch.swisstopo.pixelkarte-grau') },
-  {
-    id: 'color',
-    label: 'National',
-    tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
-    maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe'),
-  },
-  {
-    id: 'winter',
-    label: 'Winter',
-    style: 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.basemap-winter.vt/style.json',
-    // It has no raster tile: its icon is the national winter map, lightened in CSS
-    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
-  },
-  {
-    id: 'color-winter',
-    label: 'National winter',
-    tiles: wmts('ch.swisstopo.pixelkarte-farbe-winter', 'jpeg'),
-    maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
-  },
-  {
-    id: 'grey',
-    label: 'Grey',
-    tiles: wmts('ch.swisstopo.pixelkarte-grau', 'jpeg'),
-    maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-grau'),
-  },
   {
     id: 'aerial',
-    label: 'Aerial',
+    label: 'Imagery Base Map',
     tiles: wmts('ch.swisstopo.swissimage', 'jpeg'),
     maxzoom: 20,
     keepLabels: true,
     preview: preview('ch.swisstopo.swissimage'),
   },
+  // The light vector map has no raster tile: its icon is the grey national map's, lightened in CSS
+  { id: 'light', label: 'Light Base Map', preview: preview('ch.swisstopo.pixelkarte-grau') },
+  {
+    id: 'winter',
+    label: 'Winter Base Map',
+    style: 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.basemap-winter.vt/style.json',
+    // It has no raster tile: its icon is the national winter map, lightened in CSS
+    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
+  },
+  {
+    id: 'color',
+    label: 'National Map',
+    tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
+    maxzoom: 19,
+    preview: preview('ch.swisstopo.pixelkarte-farbe'),
+  },
+  {
+    id: 'color-winter',
+    label: 'National Map Winter',
+    tiles: wmts('ch.swisstopo.pixelkarte-farbe-winter', 'jpeg'),
+    maxzoom: 19,
+    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
+  },
 ]
 
-// The base maps in the Layers drawer, by season: three that suit it, the one it starts with first, then the others
-// under "More maps"
-const SUMMER_MAPS = ['aerial', 'light', 'color', 'winter', 'color-winter', 'grey']
-const WINTER_MAPS = ['winter', 'aerial', 'color-winter', 'light', 'color', 'grey']
-const MAIN_MAPS = 3
+// Base maps removed since: a link or a saved choice naming one opens the nearest
+const REMOVED: Record<string, string> = { grey: 'color' }
 
-/** The base maps in the drawer's order for an activity starting with `start` (its baseMap): the main ones, and those under
- *  "More maps" */
-export function orderedBaseMaps(start: string | undefined): { main: BaseMap[]; more: BaseMap[] } {
-  const ids = start === 'winter' || start === 'color-winter' ? WINTER_MAPS : SUMMER_MAPS
-  const maps = ids.map((id) => BASE_MAPS.find((b) => b.id === id)!)
-  return { main: maps.slice(0, MAIN_MAPS), more: maps.slice(MAIN_MAPS) }
+/** The base map an id from a link or from storage stands for; undefined when unknown */
+export function knownBaseMap(id: unknown): string | undefined {
+  const now = typeof id === 'string' ? (REMOVED[id] ?? id) : undefined
+  return BASE_MAPS.find((b) => b.id === now)?.id
 }
 
 // The cantons' borders (swissBOUNDARIES3D, lilac lines): beside the base maps too, in every activity

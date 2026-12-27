@@ -11,10 +11,10 @@ folder holds is **off** in that activity: not in the Layers drawer, not on the m
 
 | Activity | Icon | Starts on | Holds |
 | --- | --- | --- | --- |
-| **Hiking** | a boot, amber | the aerial photos | the hikes, the trails and the terrain, My Hikes (Draw), the weather, getting there, places, accommodation |
-| **Winter hiking** | snowshoes, blue | the winter map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
-| **Cycling** | a bike | the aerial photos, cycling and mountain bike routes on | the cycling, mountain bike and skating routes, and what goes with a ride (bike rental, swimming…) |
-| **Cross-country skiing** | a skier, turquoise | the winter map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
+| **Hiking** | a boot, amber | the Imagery Base Map | the hikes, the trails and the terrain, My Hikes (Draw), the weather, getting there, places, accommodation |
+| **Winter hiking** | snowshoes, blue | the Winter Base Map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
+| **Cycling** | a bike | the Imagery Base Map, cycling and mountain bike routes on | the cycling, mountain bike and skating routes, and what goes with a ride (bike rental, swimming…) |
+| **Cross-country skiing** | a skier, turquoise | the Winter Base Map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
 | *The visitor's own* | chosen from the gallery | the one copied's | what they put in its folders |
 
 Every activity has two fixed folders, always there: the **hiking day** (the dock's calendar, holding nothing) and the

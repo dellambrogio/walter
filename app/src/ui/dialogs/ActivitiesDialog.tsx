@@ -189,7 +189,7 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
               {folder.stack === 'day' ? (
                 <p className="settings-hint">The hiking day’s calendar, in the dock.</p>
               ) : folder.stack === 'base' ? (
-                <p className="settings-hint">The base maps, always first in the Layers drawer.</p>
+                <p className="settings-hint">The base maps, always in the Layers drawer.</p>
               ) : items.length ? (
                 <ul className={`activities-items${over === `b${folder.stack}` ? ' over' : ''}`}>
                   {items.map((c, j) => (

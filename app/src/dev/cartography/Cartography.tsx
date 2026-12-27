@@ -221,7 +221,7 @@ export default function Cartography() {
               })}
             </div>
           </Group>
-          <Group name="Base maps" about="Under everything. Light and Winter are vector maps: here swisstopo’s printed ones, as on their buttons.">
+          <Group name="Base maps" about="Under everything. Light Base Map and Winter Base Map are vector maps: here swisstopo’s printed ones, as on their buttons.">
             <div className="ui-items">
               {BASE_MAPS.map((b) => <Item key={b.id} name={b.label}><div className="carto-tile"><img src={b.preview} alt={b.label} loading="lazy" /></div></Item>)}
             </div>

@@ -32,7 +32,7 @@ export function isBaseLayer(id: string, vector: BaseLayer[]): boolean {
  * load shows the light map.
  */
 export function baseVisibility(baseId: string, vector: BaseLayer[]): Map<string, boolean> {
-  const base = BASE_MAPS.find((b) => b.id === baseId) ?? BASE_MAPS[0]
+  const base = BASE_MAPS.find((b) => b.id === baseId) ?? BASE_MAPS.find((b) => b.id === LIGHT)!
   const shown = base.tiles ? null : vector.some((l) => l.base === base.id) ? base.id : LIGHT
   const out = new Map<string, boolean>()
   for (const l of vector) out.set(l.id, l.base === shown || (l.base === LIGHT && l.label && !!base.keepLabels))

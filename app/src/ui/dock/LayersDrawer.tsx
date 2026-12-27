@@ -1,11 +1,11 @@
 // The Layers drawer's inside (in MapDrawers, beside the Legend): the activity's folders as sections, each layer a row
 // with its icon, its name and a switch. The base map's section: the base maps (a choice of one: each a row with a
-// switch too, switching one on switches the other off; the activity's three, the others under More maps), Shadow, the canton borders and 3D buildings. Last, in
+// switch too, switching one on switches the other off), Shadow, the canton borders and 3D buildings. Last, in
 // every activity, what moves on the map (AnimationSection). On top, a search over all their text (layerSearch.ts): only the
 // layers it finds stay, each with what it shows under its name.
 
 import { useRef, useState, type ReactNode } from 'react'
-import { CANTONS, CANTONS_PREVIEW, orderedBaseMaps } from '../../basemap/basemaps'
+import { CANTONS, CANTONS_PREVIEW } from '../../basemap/basemaps'
 import type { Level } from '../../data_providers/swissmobility/api'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Activity, Capability } from '../activities/activities'
@@ -35,15 +35,11 @@ const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 export function LayersDrawer({ open, activity, value, onChange, levels, onLevels, shadow, onShadow, unavailable }: Props) {
   const sections = layerSections(activity, { myHikes: FEATURES.myHikes })
   const [query, setQuery] = useState('')
-  const [moreMaps, setMoreMaps] = useState(false) // the base maps after the activity's three shown too
   const list = useRef<HTMLDivElement>(null)
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) {
-      setQuery('')
-      setMoreMaps(false)
-    }
+    if (open) setQuery('')
   }
   const search = searching(query)
   const hit = (s: LayerSection, label: string, text: LayerText) => found(query, s.label, label, text.about, text.words)
@@ -51,10 +47,8 @@ export function LayersDrawer({ open, activity, value, onChange, levels, onLevels
   const about = (text: LayerText) => (search ? text.about : undefined)
   const textOf = (c: Capability) => LAYER_TEXT[c as keyof typeof LAYER_TEXT]
   const rowsOf = (s: LayerSection) => s.rows.filter((c) => hit(s, itemTile(c).label, textOf(c)))
-  const bases = orderedBaseMaps(activity.baseMap)
   const baseRows = (s: LayerSection) => ({
-    // Folded, the one that's on stays; a search looks through them all
-    maps: basesFound(query, s.label, [...bases.main, ...bases.more.filter((b) => search || moreMaps || b.id === value.base)]),
+    maps: basesFound(query, s.label),
     shadow: hit(s, 'Shadow', SHADOW_TEXT),
     cantons: hit(s, 'Canton borders', CANTONS_TEXT),
     buildings: hit(s, '3D buildings', BUILDINGS_TEXT),
@@ -73,11 +67,6 @@ export function LayersDrawer({ open, activity, value, onChange, levels, onLevels
           </LayerRow>
         ))}
       </div>}
-      {!search && (
-        <button type="button" className="layer-more" aria-expanded={moreMaps} onClick={() => setMoreMaps(!moreMaps)}>
-          {moreMaps ? 'Fewer maps' : 'More maps'}
-        </button>
-      )}
       {/* Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map */}
       {rows.shadow && <LayerRow label="Shadow" note={about(SHADOW_TEXT)} on={shadow} onClick={() => onShadow(!shadow)}>
         <ShadowIcon />
