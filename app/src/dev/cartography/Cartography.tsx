@@ -1,5 +1,5 @@
 // The map's symbols, lines and washes on one page, flat (2D): cut from a map with the app's own layers on it
-// (specimenMap.ts), so it can't show anything but what the app draws. Not linked from anywhere: opened with #cartography
+// (specimenMap.ts), so it can't show anything but what the app draws. Linked from ☰ → Developer, opened with #cartography
 // (main.tsx). Listed in doc/cartography.md too. The interface's elements have a page of their own, #ui (dev/ui).
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'

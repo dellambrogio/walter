@@ -1,5 +1,5 @@
 // Every kind of element of the interface on one page, live: the app's own components with sample data, so it can't
-// show anything but what the app has. Not linked from anywhere: opened with #ui (main.tsx). Listed in
+// show anything but what the app has. Opened with #ui (main.tsx), linked from ☰ → Developer. Listed in
 // doc/user-interface.md too: a new element goes in both.
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
@@ -14,6 +14,7 @@ import type { GalleryIcon } from '../../ui/activities/gallery'
 import { AboutDialog } from '../../ui/dialogs/AboutDialog'
 import { ActivitiesDialog } from '../../ui/dialogs/ActivitiesDialog'
 import { DataDialog } from '../../ui/dialogs/DataDialog'
+import { DeveloperDialog } from '../../ui/dialogs/DeveloperDialog'
 import { FeedbackDialog } from '../../ui/dialogs/FeedbackDialog'
 import { IconGallery } from '../../ui/dialogs/IconGallery'
 import { SettingsDialog } from '../../ui/dialogs/SettingsDialog'
@@ -31,7 +32,7 @@ import { Standing } from './Standing'
 
 const STAGE = '1.11' // Via Alpina, Grindelwald – Lauterbrunnen
 const none = () => {}
-const DIALOGS = ['Welcome', 'Settings', 'About', 'Data', 'Send feedback', 'Activities'] as const
+const DIALOGS = ['Welcome', 'Settings', 'About', 'Data', 'Send feedback', 'Developer', 'Activities'] as const
 const COLOURS = ['bg', 'surface', 'panel', 'fg', 'fg-2', 'muted', 'border', 'hover', 'accent', 'main', 'main-text', 'blue', 'amber', 'warn', 'ok', 'err']
 const SIZES = ['fs-xs', 'fs-sm', 'fs-md', 'fs-lg', 'fs-xl']
 const GROUPS = ['Around the map', 'Search and filters', 'Drawers', 'Panels', 'In a panel', 'Mode bars', 'Dialogs', 'Controls', 'Colours and text']
@@ -193,6 +194,7 @@ function Page() {
       {dialog === 'About' && <AboutDialog onClose={close} />}
       {dialog === 'Data' && <DataDialog onMyHikesChanged={none} onClose={close} />}
       {dialog === 'Send feedback' && <FeedbackDialog activity={BUILT_IN[0]} onClose={close} />}
+      {dialog === 'Developer' && <DeveloperDialog onClose={close} />}
       {dialog === 'Activities' && <ActivitiesDialog activities={BUILT_IN} current={BUILT_IN[0]} onChange={none} onClose={close} />}
     </div>
   )

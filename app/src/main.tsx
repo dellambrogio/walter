@@ -11,7 +11,7 @@ markOnboarding(upgradeStore().previous)
 
 const render = (page: ReactNode) => createRoot(document.getElementById('root')!).render(<StrictMode>{page}</StrictMode>)
 
-// #ui: the interface's elements on one page (dev/ui), for who works on it; linked from nowhere. ?ui=dock: one of
+// #ui: the interface's elements on one page (dev/ui), for who works on it; linked from ☰ → Developer. ?ui=dock: one of
 // them alone, in the page's frames
 if (window.location.hash === '#ui' || new URLSearchParams(window.location.search).has('ui')) void import('./dev/ui/Gallery.tsx').then(({ default: Gallery }) => render(<Gallery />))
 // #cartography: the same for the map, its symbols, lines and washes (dev/cartography)

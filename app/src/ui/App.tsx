@@ -46,6 +46,7 @@ import { MyHikesList } from './my-hikes/MyHikesList'
 import { AppMenu } from './dock/AppMenu'
 import { addStop, closeLoop, insertAt, redo, undo } from './my-hikes/editing'
 const SettingsDialog = lazy(() => import('./dialogs/SettingsDialog').then((m) => ({ default: m.SettingsDialog })))
+const DeveloperDialog = lazy(() => import('./dialogs/DeveloperDialog').then((m) => ({ default: m.DeveloperDialog })))
 const AboutDialog = lazy(() => import('./dialogs/AboutDialog').then((m) => ({ default: m.AboutDialog })))
 const DataDialog = lazy(() => import('./dialogs/DataDialog').then((m) => ({ default: m.DataDialog })))
 const FeedbackDialog = lazy(() => import('./dialogs/FeedbackDialog').then((m) => ({ default: m.FeedbackDialog })))
@@ -127,9 +128,10 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [activitiesOpen, setActivitiesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [developerOpen, setDeveloperOpen] = useState(false)
   const [dataOpen, setDataOpen] = useState<false | 'top' | 'user-data'>(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} />
+  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
@@ -967,6 +969,7 @@ function App() {
       )}
       {preview?.fly && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {developerOpen && <DeveloperDialog onClose={() => setDeveloperOpen(false)} />}
       {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
       {feedbackOpen && <FeedbackDialog activity={activity} onClose={() => setFeedbackOpen(false)} />}
       {settingsOpen && (

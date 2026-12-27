@@ -1,13 +1,13 @@
-// The app menu: ☰ Walter at the left end of the search bar, opening About, Data, Send feedback and Settings, with a link to the WhatsApp channel. The lens at the bar's other
+// The app menu: ☰ Walter at the left end of the search bar, opening About, Data, Send feedback, Developer and Settings, with a link to the WhatsApp channel. The lens at the bar's other
 // end shows and hides the results (FilterPanel, TrailFilterPanel).
 
-import { Database, Info, Megaphone, MessageSquare, Settings } from 'lucide-react'
+import { CodeXml, Database, Info, Megaphone, MessageSquare, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { WHATSAPP } from '../../storage/version'
 
-type Props = { onSettings: () => void; onAbout: () => void; onData: () => void; onFeedback: () => void }
+type Props = { onSettings: () => void; onAbout: () => void; onData: () => void; onFeedback: () => void; onDeveloper: () => void }
 
-export function AppMenu({ onSettings, onAbout, onData, onFeedback }: Props) {
+export function AppMenu({ onSettings, onAbout, onData, onFeedback, onDeveloper }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -32,7 +32,7 @@ export function AppMenu({ onSettings, onAbout, onData, onFeedback }: Props) {
   }
   return (
     <div className="app-menu" ref={ref}>
-      <button className="app-menu-button" aria-label="Walter: About, Data, Send feedback and Settings" title="About, Data, Send feedback and Settings" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="app-menu-button" aria-label="Walter: About, Data, Send feedback, Developer and Settings" title="About, Data, Send feedback, Developer and Settings" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
@@ -50,6 +50,7 @@ export function AppMenu({ onSettings, onAbout, onData, onFeedback }: Props) {
           <button role="menuitem" onClick={pick(onData)}><Database size={18} aria-hidden="true" />Data</button>
           <button role="menuitem" onClick={pick(onFeedback)}><MessageSquare size={18} aria-hidden="true" />Send feedback</button>
           <a role="menuitem" href={WHATSAPP} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}><Megaphone size={18} aria-hidden="true" />News on WhatsApp ↗</a>
+          <button role="menuitem" onClick={pick(onDeveloper)}><CodeXml size={18} aria-hidden="true" />Developer</button>
           <button role="menuitem" onClick={pick(onSettings)}><Settings size={18} aria-hidden="true" />Settings</button>
         </div>
       )}

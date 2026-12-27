@@ -84,6 +84,7 @@ In the middle, over everything. Closed with ×, Escape or a click beside it (Wel
 | **About** | `dialogs/AboutDialog.tsx` |
 | **Data** | `dialogs/DataDialog.tsx` |
 | **Send feedback** | `dialogs/FeedbackDialog.tsx` |
+| **Developer** | `dialogs/DeveloperDialog.tsx` |
 | **Activities** | `dialogs/ActivitiesDialog.tsx` |
 
 ## Controls

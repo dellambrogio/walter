@@ -2,7 +2,7 @@
 
 What isn't about the map: Walter itself, the visitor's settings and data, their activities. The code is in
 `app/src/ui/dialogs/` (`SettingsDialog.tsx`, `settingsFields.tsx`: the fields Settings and Welcome share;
-`AboutDialog.tsx`, `DataDialog.tsx`, `UserData.tsx`: Data's last section, `FeedbackDialog.tsx`, `WelcomeDialog.tsx`, `ActivitiesDialog.tsx`, `IconGallery.tsx`).
+`AboutDialog.tsx`, `DeveloperDialog.tsx`, `DataDialog.tsx`, `UserData.tsx`: Data's last section, `FeedbackDialog.tsx`, `WelcomeDialog.tsx`, `ActivitiesDialog.tsx`, `IconGallery.tsx`).
 
 ## The dialogs
 
@@ -13,6 +13,7 @@ What isn't about the map: Walter itself, the visitor's settings and data, their 
 | **About** | ☰ Walter → About | who made Walter, the source code, Walter's WhatsApp channel, thanks for the inspiration (a list of names, each with a link to their work where there is one); at the end the app's version (when it was built, its commit) |
 | **Data** | ☰ Walter → Data | three sections, one open at a time (opening one closes the other), the first at first: **Last updated** (how fresh each kind of data is: live, the forecast's run, or the day it was last taken from its source; the data's version, its Release, "local bundle" on a developer's machine), **Providers and credits** (each provider with its credit, in a box that scrolls, but not on a phone on its side; the link to their details and licences), **User data** (what stays in the browser, what is sent to whom; Export…, Import… My Hikes; Stored data: Show; Reset) |
 | **Send feedback** | ☰ Walter → Send feedback | the feedback form, Tally's, in a frame loaded only once the dialog is open; under it, where the answers go and Open in a new tab. Offline: that it needs a connection. It gets Walter's version and the activity (a custom one just as "custom"), never the page's address |
+| **Developer** | ☰ Walter → Developer | for who works on Walter: the source code on GitHub and the pages of its elements (`#ui`, `#cartography`), each a card with an icon and a line on what's there, opening in a new tab |
 | **Activities** | the [activity switch](activity.md) → Edit activities… | the built-in activities and the visitor's own: copy, rename, icon (the gallery, under it), folders and what they hold ([activity.md](activity.md)) |
 
 ## Rules
