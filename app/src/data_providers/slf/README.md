@@ -3,8 +3,11 @@
 Today's avalanche danger and this season's avalanche accidents, for the Avalanches layer in Weather.
 
 **Source:** the avalanche bulletin of the [SLF](https://www.slf.ch) (WSL Institute for Snow and Avalanche
-Research), read by the browser itself from `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150
-warning regions with their outlines, ~2.4 MB, ~170 kB compressed; CORS open), once per page load. Open data under
+Research), `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150 warning regions with their outlines,
+~2.4 MB; CORS open), once per page load. The SLF asks that its interfaces don't serve an app's visitors directly, so the
+browser reads the bundle's copy, `avalanches/index.json` (`data/weather/avalanches.py`: `just avalanches`, every deploy,
+and a deploy within the hour when the bulletin changes). An old danger level must never show: once the next bulletin is
+due, or the copy is 4 hours old or missing, the browser asks the SLF itself (`isCurrent`). Open data under
 CC BY 4.0: the source must show wherever it's used (the layer's attribution and ☰ Walter → Data). Nothing of the visitor's is
 sent. SLF asks users of the API to join its bulletin mailing list to hear of changes.
 
@@ -22,9 +25,9 @@ places may be inaccurate and the list isn't updated daily: the legend says so. A
   the afternoon's where they differ (`halves`; the bulletin's `earlier` and `later`, a rating for all day counts in both),
   its avalanche problems (type, elevation, aspects) and until when it's valid
 - `AvalancheCollection`: the regions as GeoJSON polygons, for the map
-- `BulletinFeature`: the part of SLF's feature that is read
+- `BulletinFeature`: the part of SLF's feature that is read; `BulletinFile`: the bundle's copy
 
 ## Files
 
 - `accidents.ts`: `fetchAccidents`, `accidentLines` (the tooltip's), `accidentsSource` (the credit), `ACCIDENTS_PAGE`
-- `api.ts`: `fetchAvalanches`, `region` (one feature's facts), `ratingText`, `BULLETIN_PAGE`, `WHITE_RISK_PAGE`, `REPORTED_AVALANCHES_PAGE` (the avalanches people report: only linked, as their data has no public API), `LEVEL_NAMES`, `ATTRIBUTION`
+- `api.ts`: `fetchAvalanches`, `isCurrent` (whether the bundle's copy still holds), `region` (one feature's facts), `ratingText`, `BULLETIN_PAGE`, `WHITE_RISK_PAGE`, `REPORTED_AVALANCHES_PAGE` (the avalanches people report: only linked, as their data has no public API), `LEVEL_NAMES`, `ATTRIBUTION`

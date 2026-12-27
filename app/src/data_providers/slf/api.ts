@@ -1,9 +1,11 @@
 // The avalanche bulletin of the SLF (WSL Institute for Snow and Avalanche Research): its warning regions with
-// today's danger level and avalanche problems, asked live from aws.slf.ch (CAAML as GeoJSON, ~170 kB compressed),
-// once per page load. Open data, CC BY 4.0: "Source: SLF" must show wherever it's used.
+// today's danger level and avalanche problems (CAAML as GeoJSON), once per page load: the bundle's copy, made by every
+// deploy (data/weather/avalanches.py), as the SLF asks not to serve an app's visitors itself; or from aws.slf.ch when the
+// copy may be out of date (isCurrent). Open data, CC BY 4.0: "Source: SLF" must show wherever it's used.
 
+import { getOptionalJson } from '../bundle'
 import { askJson } from '../json'
-import type { AvalancheCollection, AvalancheRegion, BulletinFeature, DangerLevel, Rating } from './types'
+import type { AvalancheCollection, AvalancheRegion, BulletinFeature, BulletinFile, DangerLevel, Rating } from './types'
 
 export type * from './types'
 
@@ -62,9 +64,19 @@ export function region(f: BulletinFeature): AvalancheRegion {
 /** A rating in words: "3+ · Considerable" */
 export const ratingText = (r: Rating) => (r.level ? `${r.label} · ${LEVEL_NAMES[r.level]}` : 'No danger rating')
 
+const COPY_HOURS = 4 // the site is deployed about every 3 h, and within the hour when the bulletin changes
+
+/** Whether the bundle's copy still holds: the next bulletin isn't due, and it's recent, as the SLF can change one before
+ *  that. An old danger level must never show */
+export function isCurrent(file: BulletinFile, now: number): boolean {
+  const age = now - Date.parse(file.retrieved)
+  return age < COPY_HOURS * 3600_000 && (file.nextUpdate === null || now < Date.parse(file.nextUpdate))
+}
+
 /** Today's bulletin, its regions on the map */
 export async function fetchAvalanches(signal?: AbortSignal): Promise<AvalancheCollection> {
-  const data = await askJson<{ features: BulletinFeature[] }>('Avalanche bulletin', 'SLF bulletin', URL, signal)
+  const copy = await getOptionalJson<BulletinFile>('avalanches/index.json')
+  const data = copy && isCurrent(copy, Date.now()) ? copy : await askJson<{ features: BulletinFeature[] }>('Avalanche bulletin', 'SLF bulletin', URL, signal)
   return {
     type: 'FeatureCollection',
     features: data.features.map((f) => {

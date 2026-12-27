@@ -257,7 +257,7 @@ fog changing with it (where the forecast changes); an hour the forecast doesn't 
 stays plain throughout (Shadow off).
 
 ### DL-25 Avalanches
-**Needs:** internet (the bulletin is asked live from the SLF), in the season (November to May).
+**Needs:** internet (the bulletin is the bundle's copy, `just avalanches`, or asked from the SLF when that's old), in the season (November to May).
 1. In Winter hiking, open **Layers** → Weather and turn on **Avalanches**; the whole of Switzerland in view.
 2. Hover a region away from the trails (e.g. Ticino), then one on a snow trail.
 3. Click a region away from the trails.

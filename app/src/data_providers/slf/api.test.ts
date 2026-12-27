@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { region } from './api'
+import { isCurrent, region } from './api'
 import type { BulletinFeature } from './types'
 
 const square = { type: 'Polygon' as const, coordinates: [[[7, 46], [7.1, 46], [7.1, 46.1], [7, 46]]] }
@@ -59,5 +59,27 @@ describe('a bulletin region', () => {
     expect(r.level).toBe(0)
     expect(r.label).toBe('')
     expect(r.problems).toEqual([])
+  })
+})
+
+describe("the bundle's copy of the bulletin", () => {
+  const copy = { retrieved: '2026-12-27T14:00:00Z', nextUpdate: '2026-12-27T16:00:00Z', features: [] }
+  const at = (time: string) => Date.parse(`2026-12-27T${time}:00Z`)
+
+  it('holds until the next bulletin is due', () => {
+    expect(isCurrent(copy, at('15:59'))).toBe(true)
+    expect(isCurrent(copy, at('16:00'))).toBe(false)
+  })
+
+  it('holds for a few hours only, also when no next one is given', () => {
+    const early = { ...copy, retrieved: '2026-12-27T08:00:00Z' }
+    expect(isCurrent(early, at('11:59'))).toBe(true)
+    expect(isCurrent(early, at('12:00'))).toBe(false)
+    expect(isCurrent({ ...early, nextUpdate: null }, at('12:00'))).toBe(false)
+  })
+
+  it("doesn't hold with a time that can't be read", () => {
+    expect(isCurrent({ ...copy, retrieved: '' }, at('15:00'))).toBe(false)
+    expect(isCurrent({ ...copy, nextUpdate: 'soon' }, at('15:00'))).toBe(false)
   })
 })

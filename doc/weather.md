@@ -46,7 +46,7 @@ The scripts are in `data/weather/`, and each writes one folder of the bundle:
 | `wind.py` | `just wind` | `wind/` | mean wind, direction and gusts, every 2 hours from 8:00 to 16:00 |
 | `clouds.py` | `just clouds` | `clouds/` | rain, snowfall, cloud cover, cloud base and storms, at the wind's hours |
 
-- `just weather` runs all five, and `accidents.py` (the SLF's avalanche accidents, for the Avalanches layer: `app/src/data_providers/slf/README.md`). The files two of them need are downloaded once.
+- `just weather` runs all five, and `avalanches.py` and `accidents.py` (the SLF's avalanche bulletin and accidents, for the Avalanches layer: `app/src/data_providers/slf/README.md`). The files two of them need are downloaded once.
 - A script replaces its folder only when everything worked, so a failed run never leaves half a forecast.
 - The model's values are stored as the colours of small PNGs, a pixel per cell. The browser decodes them back into numbers.
 - The hours are split into 127 files by point id, so a panel downloads only one (~40 kB).

@@ -22,8 +22,8 @@ forecast)**:
 `<owner>` is the GitHub account that holds the repository (`gh repo view --json nameWithOwner`).
 
 GitHub answers **204** (no content) when the run is started. With `only_if_newer`, Deploy's `fresh` job checks in a
-few seconds whether MeteoSwiss has a newer fog, snow or wind run than the site's, and deploys only then (about one
-run in three).
+few seconds whether MeteoSwiss has a newer fog, snow or wind run than the site's, or the SLF a changed avalanche bulletin, and
+deploys only then (about one run in three).
 
 ## The token
 

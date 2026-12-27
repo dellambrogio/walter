@@ -12,7 +12,7 @@
 #   in the site anyway
 # - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
 #   and so does a run by hand with only_if_newer, which an hourly cron-job.org job starts through the API (GitHub
-#   drops most scheduled runs; see doc/cron-jobs.md); a push or a plain run by hand always deploys
+#   drops most scheduled runs; see doc/cron-jobs.md), or when the SLF's avalanche bulletin has changed; a push or a plain run by hand always deploys
 name: Deploy
 
 on:
@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       only_if_newer:
-        description: Deploy only if MeteoSwiss has a newer fog, snow or wind run than the site's
+        description: Deploy only if MeteoSwiss has a newer fog, snow or wind run, or the SLF a newer avalanche bulletin, than the site's
         type: boolean
         default: false
   schedule:
@@ -71,8 +71,14 @@ jobs:
             echo "$kind: the site has $live, MeteoSwiss $online"
             if [ "$online" = unknown ] || [ "$live" != "$online" ]; then newer=true; fi
           done
+          # the SLF's avalanche bulletin. No answer (the SLF is down, no bulletin in summer) isn't a reason to deploy: the
+          # app asks the SLF itself when the site's copy is old
+          live="$(curl -fsS "$SITE/avalanches/index.json" | python -c 'import json, sys; print(json.load(sys.stdin)["run"])' || echo none)"
+          online="$(python data/weather/avalanches.py --newest || echo unknown)"
+          echo "avalanches: the site has $live, the SLF $online"
+          if [ "$online" != unknown ] && [ "$live" != "$online" ]; then newer=true; fi
           echo "newer=$newer" >> "$GITHUB_OUTPUT"
-          [ "$newer" = true ] || echo "::notice::No newer fog, snow, wind or rain run than the site's: not deployed"
+          [ "$newer" = true ] || echo "::notice::No newer fog, snow, wind or rain run or avalanche bulletin than the site's: not deployed"
 
   build:
     needs: fresh
@@ -126,15 +132,15 @@ jobs:
           path: data/raw/icon
           key: icon-ch1-ch2-eps-grids-v1
 
-      - name: The fog, the snow depth, the wind, the rain and snow and the local forecast from MeteoSwiss's newest run, the SLF's avalanche accidents
+      - name: The fog, the snow depth, the wind, the rain and snow and the local forecast from MeteoSwiss's newest run, the SLF's avalanche bulletin and accidents
         timeout-minutes: 30
         env:
           # the run's files, shared by the scripts (fog.py and clouds.py both need CLCL and CLCM): each downloaded once
           WALTER_ICON_FILES: ${{ runner.temp }}/icon-files
         run: |
           # each script replaces its folder only when all of it worked: on failure the Release's copy stays (an old
-          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents)
-          for script in fog snow wind clouds forecast accidents; do
+          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and for an old bulletin the app asks the SLF)
+          for script in fog snow wind clouds forecast avalanches accidents; do
             if ! python "data/weather/$script.py" "app/dist/data/$script"; then
               echo "::warning::$script.py failed: the site keeps the $script from the Release"
             fi

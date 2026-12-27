@@ -39,3 +39,10 @@ export type BulletinFeature = {
     avalancheProblems?: { problemType: string; validTimePeriod?: ValidPeriod; elevation?: { lowerBound?: string; upperBound?: string }; aspects?: string[] }[]
   }
 }
+
+/** The bundle's copy of the bulletin (data/weather/avalanches.py) */
+export type BulletinFile = {
+  retrieved: string // when the SLF was asked, ISO
+  nextUpdate: string | null // when the next bulletin is due, ISO
+  features: BulletinFeature[]
+}

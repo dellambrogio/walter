@@ -37,7 +37,7 @@ There are two ways for data to reach the browser:
 | | MeteoSwiss's weather cameras | webcams | live, cached a day |
 | | MeteoSwiss's snow measurements | snow depth and fresh snow at the stations | live, cached 30 minutes |
 | | MeteoSwiss's ICON-CH1 and ICON-CH2 models | fog, snow depth, wind, clouds with rain, snow and storms | bundle, refreshed by the deploy |
-| [slf](../app/src/data_providers/slf/README.md) | the SLF's avalanche bulletin and accident list | today's danger level and avalanche problems per region; this season's avalanche accidents | live; the accidents in the bundle, afresh by every deploy |
+| [slf](../app/src/data_providers/slf/README.md) | the SLF's avalanche bulletin and accident list | today's danger level and avalanche problems per region; this season's avalanche accidents | in the bundle, afresh by every deploy; the bulletin live when that copy is old |
 
 ## Photos and webcams
 
