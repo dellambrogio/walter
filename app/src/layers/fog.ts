@@ -100,10 +100,9 @@ export function kmOutside(lon: number, lat: number): number {
 /**
  * How much of the fog and the overcast is drawn at a point, 0-1: all of it over Switzerland, fading out around the
  * country's own shape along a wavy line, so a foggy or overcast day has no rectangle around it. None from RIM_KM
- * out, which is still inside the forecast's area (fog.py's grid).
+ * out, which is still inside the forecast's area (fog.py's grid). `out`: its kmOutside, when it's known already.
  */
-export function rim(lon: number, lat: number): number {
-  const out = kmOutside(lon, lat)
+export function rim(lon: number, lat: number, out = kmOutside(lon, lat)): number {
   if (out === 0) return 1
   if (out >= RIM_KM) return 0
   const wave = cloudNoise(lon * 0.7 + 3, lat * 0.7 + 7) // bends of ~15-35 km
@@ -111,6 +110,32 @@ export function rim(lon: number, lat: number): number {
 }
 const RIM_KM = 44
 const RIM_WAVE_KM = 16 // of them, how far the line where the fog ends moves in and out
+
+const lonAt = (x: number, z: number) => (x / 2 ** z) * 360 - 180
+const latAt = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
+
+/**
+ * kmOutside for a tile's pixels (column, row): worked out only every few pixels (at most OUTSIDE_KM apart) and blended
+ * between, as it's slow and changes evenly. The points are on the tile's edges too, so neighbouring tiles agree.
+ */
+export function tileOutside(z: number, x: number, y: number): (c: number, r: number) => number {
+  const pixelKm = ((360 / 2 ** z) * KM[0]) / SIZE
+  let step = 32
+  while (step > 1 && step * pixelKm > OUTSIDE_KM) step /= 2
+  const side = SIZE / step + 1
+  const km = new Float32Array(side * side)
+  for (let j = 0; j < side; j++) {
+    const lat = latAt(y + (j * step) / SIZE, z)
+    for (let i = 0; i < side; i++) km[j * side + i] = kmOutside(lonAt(x + (i * step) / SIZE, z), lat)
+  }
+  return (c, r) => {
+    const u = (c + 0.5) / step, v = (r + 0.5) / step
+    const i = Math.floor(u), j = Math.floor(v)
+    const fu = u - i, fv = v - j, k = j * side + i
+    return (km[k] * (1 - fu) + km[k + 1] * fu) * (1 - fv) + (km[k + side] * (1 - fu) + km[k + side + 1] * fu) * fv
+  }
+}
+const OUTSIDE_KM = 4
 
 /** What a point has, for the tiles: fogNear without its own short, straight fade at the grid's edges (rim is the fade) */
 export function tileAt(grid: FogGrid, lon: number, lat: number): FogAt {
@@ -122,15 +147,17 @@ export function tileAt(grid: FogGrid, lon: number, lat: number): FogAt {
 /** A tile's pixels from its ground heights (row by row, SIZE × SIZE) and the fog grid */
 export function fogTile(heights: Float32Array, z: number, x: number, y: number, grid: FogGrid, tiles: FogTiles, tone: FogTone): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(SIZE * SIZE * 4)
-  const n = 2 ** z
-  const lons = Array.from({ length: SIZE }, (_, c) => ((x + (c + 0.5) / SIZE) / n) * 360 - 180)
+  const lons = Array.from({ length: SIZE }, (_, c) => lonAt(x + (c + 0.5) / SIZE, z))
+  const outside = tileOutside(z, x, y)
   for (let r = 0; r < SIZE; r++) {
-    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + (r + 0.5) / SIZE)) / n))) * 180) / Math.PI
+    const lat = latAt(y + (r + 0.5) / SIZE, z)
     for (let c = 0; c < SIZE; c++) {
       const i = r * SIZE + c
-      const shown = rim(lons[c], lat)
+      const shown = rim(lons[c], lat, outside(c, r))
       if (shown === 0) continue
-      const [red, green, blue, alpha] = fogPixel(heights[i], tileAt(grid, lons[c], lat), tiles, cloudNoise(lons[c], lat), tone)
+      const at = tileAt(grid, lons[c], lat)
+      if (at.fog === 0 && at.overcast === 0) continue
+      const [red, green, blue, alpha] = fogPixel(heights[i], at, tiles, cloudNoise(lons[c], lat), tone)
       out.set([red, green, blue, Math.round(alpha * shown)], i * 4)
     }
   }

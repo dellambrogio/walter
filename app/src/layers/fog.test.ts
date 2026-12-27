@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FogAt } from '../data_providers/meteoswiss/types'
-import { fogPixel, kmOutside, rim } from './fog'
+import { fogPixel, kmOutside, rim, tileOutside } from './fog'
 import { toneById } from './fogTones'
 
 // fog.py's grid
@@ -36,6 +36,38 @@ describe('rim', () => {
         last = now
       }
     }
+  })
+})
+
+describe('tileOutside', () => {
+  const lonAt = (x: number, z: number) => (x / 2 ** z) * 360 - 180
+  const latAt = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
+
+  it('fades the tiles as working out every pixel would, at each zoom', () => {
+    let most = 0
+    for (let z = 5; z <= 10; z++) {
+      const n = 2 ** z
+      const row = (lat: number) => Math.floor((n * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2)
+      const col = (lon: number) => Math.floor((n * (lon + 180)) / 360)
+      for (let x = col(box.west); x <= col(box.east); x++) {
+        for (let y = row(box.north); y <= row(box.south); y++) {
+          const outside = tileOutside(z, x, y)
+          for (let r = 3; r < 256; r += 23) {
+            for (let c = 5; c < 256; c += 23) {
+              const lon = lonAt(x + (c + 0.5) / 256, z), lat = latAt(y + (r + 0.5) / 256, z)
+              most = Math.max(most, Math.abs(rim(lon, lat, outside(c, r)) - rim(lon, lat)))
+            }
+          }
+        }
+      }
+    }
+    expect(most).toBeLessThan(0.05)
+  })
+
+  it('leaves no seam between neighbouring tiles', () => {
+    // z 9 around Geneva: the last column of one tile and the first of the next are a pixel (~0.2 km) apart
+    const left = tileOutside(9, 263, 181), right = tileOutside(9, 264, 181)
+    for (let r = 0; r < 256; r += 5) expect(Math.abs(left(255, r) - right(0, r))).toBeLessThan(0.3)
   })
 })
 
