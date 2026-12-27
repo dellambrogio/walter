@@ -62,13 +62,16 @@ advice: the source's own terms decide.
 
 | Data | Licence or terms | Credit |
 |---|---|---|
-| SchweizMobil routes, stages, snowshoe and winter hiking trails (via geo.admin.ch) | open use with source | © FEDRO / SchweizMobil |
-| swisstopo base maps, swissTLM3D, swissNAMES3D, swissALTI3D, swissBOUNDARIES3D | open government data | © swisstopo |
-| Public transport stops (via data.geo.admin.ch) | open data | © FOT (BAV) on the map; öV-Haltestellen Bundesamt für Verkehr BAV in the bundle |
-| Wildlife areas, guardian dogs, parks, forest layers (map tiles from geo.admin.ch) | not recorded | © FOEN, some with WSL |
-| Mobility car sharing stations | open data | © sharedmobility.ch (SFOE) |
-| MeteoSwiss forecast, weather cameras, snow measurements, ICON models | open data (the ICON models: CC BY) | MeteoSwiss; the snow depth also SLF |
-| SLF avalanche bulletin | CC BY 4.0 | SLF, wherever it's shown |
+| SchweizMobil routes, stages, snowshoe and winter hiking trails, cycling, mountain bike and skating routes, closures (via geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © FEDRO / SchweizMobil |
+| swisstopo base maps, swissTLM3D, swissNAMES3D, swissALTI3D, swissBOUNDARIES3D | free use, also commercial, source required: its [terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | © swisstopo |
+| swissALTIRegio (the viewpoints' ranking and best views) | free use, also commercial, with [its own source reference](https://www.swisstopo.admin.ch/en/height-model-swissaltiregio) | that reference, whole: swisstopo and the neighbouring countries' sources |
+| Public transport stops (via data.geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © FOT (BAV) on the map; öV-Haltestellen Bundesamt für Verkehr BAV in the bundle |
+| Parks, forest layers (map tiles from geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © FOEN, some with WSL |
+| Guardian dogs (map tiles from geo.admin.ch) | [open use](https://opendata.swiss/en/terms-of-use/#terms_open) | © FOEN |
+| Wildlife areas (map tiles and areas from geo.admin.ch) | not stated in their [record](https://www.geocat.ch/geonetwork/srv/eng/catalog.search#/metadata/4a0c8bc7-89d1-484e-a34a-454a31267c41): the data is the cantons' | © FOEN |
+| Mobility car sharing stations | [open use, source required](https://github.com/SFOE/sharedmobility/blob/main/Access%20the%20data.md) | © sharedmobility.ch (SFOE) |
+| MeteoSwiss forecast, weather cameras, snow measurements, ICON models | [CC BY 4.0](https://opendatadocs.meteoswiss.ch/general/terms-of-use); whether that covers the weather cameras' images isn't settled | MeteoSwiss; the snow depth also SLF |
+| SLF avalanche bulletin | [CC BY 4.0](https://www.slf.ch/en/services-and-products/slf-data-service/) | SLF, wherever it's shown |
 | SLF avalanche accidents of the season | CC BY 4.0 (the SLF's data service) | WSL Institute for Snow and Avalanche Research SLF, with the date they were retrieved |
 | OpenStreetMap | [ODbL](https://opendatacommons.org/licenses/odbl/) | © OpenStreetMap contributors |
 | Wikidata | CC0 | none needed |
@@ -80,7 +83,9 @@ advice: the source's own terms decide.
 | Crawled webcams | each site's own; the images aren't copied into the bundle | the site, in the webcam's panel |
 | 3D terrain (Terrain Tiles on AWS) | [each source's own](https://registry.opendata.aws/terrain-tiles/) | Terrain © Mapzen, AWS Open Data |
 
-No licence is recorded yet for schweizmobil.ch's snow report and api3.geo.admin.ch. Whether Open Journey Planner's key may
+The search and the closures' details come from api3.geo.admin.ch: free without registration, within
+[fair use](https://www.geo.admin.ch/en/general-terms-of-use-fsdi), each dataset under its own terms. No licence is recorded
+yet for schweizmobil.ch's snow report. Whether Open Journey Planner's key may
 be public in the site isn't settled either.
 
 Rules that follow from these:

@@ -100,7 +100,13 @@ ATTRIBUTION = """# Data sources
   descriptions: © OpenStreetMap contributors, ODbL.
 - Heights of the ski trails and sledge runs: swissALTI3D, © swisstopo (open government data).
 - Names of the viewpoints OpenStreetMap has none for: swissNAMES3D, © swisstopo (open government data).
-- Which viewpoints show first: worked out with swissALTIRegio, © swisstopo (open government data).
+- Which viewpoints show first: worked out with swissALTIRegio. Bundesamt für Landestopografie swisstopo;
+  Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of
+  Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV).
+  https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung
+  – www.geodaten.bayern.de; DGM1, Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut
+  National de l’information géographique et forestière, données originales téléchargées sur
+  https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023.
 - Weather: MeteoSwiss local forecasts (open data), source: MeteoSwiss. Wind and gusts: MeteoSwiss
   ICON-CH1-EPS and ICON-CH2-EPS forecasts (open data), source: MeteoSwiss.
 - Avalanche accidents of the season: WSL Institute for Snow and Avalanche Research SLF (https://www.slf.ch),
