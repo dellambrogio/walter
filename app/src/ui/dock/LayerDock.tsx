@@ -3,7 +3,7 @@ import { stackLabel, type DockStack, type Activity } from '../activities/activit
 import { ActivityChoices, ActivityPill } from '../activities/ActivitySwitch'
 import { AnimateMapRow, MapViewMenu } from '../map/MapControls'
 import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, ShadowIcon, SunIcon } from './icons'
-import { dockLayers } from './layerSections'
+import { dockGroups, dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
 import { MonthCalendar } from './MonthCalendar'
@@ -42,7 +42,7 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * north, zoom), between them the hiking day (its calendar) and its time (the hour, for the light and the weather
  * layers' forecast); the layers that matter most, at
  * hand, in two folders, each a popover: Weather (the activity's Weather layers: weather, clouds, fog…) and Layers
- * (Shadow, Webcams and Viewpoints: dockLayers, Animate map, and More layers, to the drawer with all of them).
+ * (Shadow, Trails, Webcams and Viewpoints: dockLayers, and Animate map, under their groups' names, and More layers, to the drawer with all of them).
  * The Panorama is in Preview's bar and a viewpoint's panel.
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
@@ -162,16 +162,24 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
         {pop === 'layers' && (
           <Popover title="Layers">
             <div className="dock-layers">
-              {layerItems.map((c) => {
-                // Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map
-                const tile = c === 'shadow' ? { label: 'Shadow', icon: <ShadowIcon /> } : itemTile(c)
-                return (
-                  <LayerRow key={c} label={tile.label} on={layerOn(c)} onClick={() => (c === 'shadow' ? onShadow(!shadow) : onOverlay(c))}>
-                    {tile.icon}
-                  </LayerRow>
-                )
-              })}
-              <AnimateMapRow />
+              {dockGroups(activity).map((g) => (
+                <section key={g.id} className="dock-group" aria-label={g.label}>
+                  <h5>{g.label}</h5>
+                  {g.rows.map((c) => {
+                    // Shadow: the light of the hour picked under Time (12:00 when none is); off, the plain map
+                    const tile = c === 'shadow' ? { label: 'Shadow', icon: <ShadowIcon /> } : itemTile(c)
+                    return (
+                      <LayerRow key={c} label={tile.label} on={layerOn(c)} onClick={() => (c === 'shadow' ? onShadow(!shadow) : onOverlay(c))}>
+                        {tile.icon}
+                      </LayerRow>
+                    )
+                  })}
+                </section>
+              ))}
+              <section className="dock-group" aria-label="Animation">
+                <h5>Animation</h5>
+                <AnimateMapRow />
+              </section>
               <button type="button" className="dock-more" onClick={() => { setPop(null); onMoreLayers() }}>More layers</button>
             </div>
           </Popover>

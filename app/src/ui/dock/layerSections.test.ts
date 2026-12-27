@@ -1,16 +1,36 @@
 import { describe, expect, it } from 'vitest'
 import { BUILT_IN, type Activity } from '../activities/activities'
-import { dockLayers, layerSections, onCount } from './layerSections'
+import { dockGroups, dockLayers, layerSections, onCount } from './layerSections'
 
 const summer = BUILT_IN.find((p) => p.id === 'hiking')!
 
 describe('dockLayers', () => {
-  it('holds Shadow, Webcams and Viewpoints in every built-in activity', () => {
-    for (const activity of BUILT_IN) expect(dockLayers(activity)).toEqual(['shadow', 'webcams', 'viewpoints'])
+  it('holds Shadow, Webcams and Viewpoints in every built-in activity, and Trails in those with the hiking trails', () => {
+    for (const activity of BUILT_IN) expect(dockLayers(activity)).toEqual(['shadow', ...(activity.capabilities.includes('trails') ? ['trails'] : []), 'webcams', 'viewpoints'])
+    expect(dockLayers(summer)).toContain('trails')
   })
 
-  it('leaves Webcams and Viewpoints out when the activity turns them off', () => {
+  it('leaves Trails, Webcams and Viewpoints out when the activity turns them off', () => {
     expect(dockLayers({ id: 'c', name: 'Mine', custom: true, capabilities: ['fog'], dock: [] })).toEqual(['shadow'])
+  })
+})
+
+describe('dockGroups', () => {
+  it("puts them under the drawer's section names, in its order", () => {
+    expect(dockGroups(summer).map((g) => [g.label, g.rows])).toEqual([
+      ['Base map', ['shadow']],
+      ['Hiking trails', ['trails']],
+      ['Weather', ['webcams']],
+      ['Places', ['viewpoints']],
+    ])
+  })
+
+  it('leaves none of them out, in every built-in activity', () => {
+    for (const activity of BUILT_IN) expect(dockGroups(activity).flatMap((g) => g.rows).sort()).toEqual([...dockLayers(activity)].sort())
+  })
+
+  it('has Shadow in an activity with no folders', () => {
+    expect(dockGroups({ id: 'c', name: 'Mine', custom: true, capabilities: [], dock: [] })).toEqual([{ id: 'base', label: 'Base map', rows: ['shadow'] }])
   })
 })
 

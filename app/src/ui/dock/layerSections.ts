@@ -22,10 +22,22 @@ export function layerSections(activity: Activity, { myHikes = true }: { myHikes?
   })
 }
 
-/** What the dock's Layers folder holds, in order: Shadow in every activity, Webcams and Viewpoints in those that have them. The same for
+/** What the dock's Layers folder holds, in order: Shadow in every activity, Trails (the hiking trails), Webcams and Viewpoints in those that have them. The same for
  *  every activity for now; an activity's own choice would go here. */
 export function dockLayers(activity: Activity): ('shadow' | OverlayCapability)[] {
-  return ['shadow', ...(['webcams', 'viewpoints'] as const).filter((c) => isOn(activity, c))]
+  return ['shadow', ...(['trails', 'webcams', 'viewpoints'] as const).filter((c) => isOn(activity, c))]
+}
+
+export type DockGroup = { id: string; label: string; rows: ReturnType<typeof dockLayers> }
+
+/** Those under the names of their groups, the drawer's sections, in the activity's order: Shadow in the base map's */
+export function dockGroups(activity: Activity): DockGroup[] {
+  const layers = dockLayers(activity)
+  const folders = activity.dock.some((s) => s.stack === 'base') ? activity.dock : [{ stack: 'base', items: [] }, ...activity.dock]
+  return folders.flatMap((s) => {
+    const rows = layers.filter((c) => (c === 'shadow' ? s.stack === 'base' : s.items.includes(c)))
+    return rows.length ? [{ id: s.stack, label: stackLabel(s), rows }] : []
+  })
 }
 
 /** How many of a section's rows are on: its levels drawn, its overlays shown (the base map's: none counted) */

@@ -36,7 +36,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 ## Rules
 
 - **The drawer has every layer the activity has; the dock only the few that matter most** (its Weather
-  folder, and its Layers folder: Shadow, Webcams and Viewpoints). The same switch in both stays in step: one state, two places.
+  folder, and its Layers folder: Shadow, Trails, Webcams and Viewpoints). The same switch in both stays in step: one state, two places.
 - **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
   Activities dialog), not the drawer's.
 - **A layer with no forecast for the hiking day is greyed out**, here and in the dock's Weather folder, with why under its

@@ -63,6 +63,9 @@
 .day-light-trip-none { align-self: center; font-size: var(--fs-xs); color: var(--err); }
 @media (pointer: coarse) { .day-light-hours { height: 36px; } .day-light-step { width: 36px; height: 36px; } }
 .dock-layers { display: flex; flex-direction: column; min-width: 210px; } /* the Weather folder's layers, a switch each */
+.dock-group h5 { margin: 6px 0 0; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); } /* the Layers folder's groups, as the drawer's sections */
+.dock-group:first-child h5 { margin-top: 0; }
+.dock-group:not(:has(.layer-row)) { display: none; } /* Animation's, with reduced motion */
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
 .tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
