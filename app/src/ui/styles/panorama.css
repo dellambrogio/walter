@@ -23,12 +23,8 @@
 .panorama-turn .panorama-glass { width: 34px; }
 .place-look { padding-top: 12px; } /* a viewpoint's panorama or photos, picked in the mini dock */
 .mode-bar.mode-navigation .mode-controls button[aria-pressed='true']:not(.star) { background: color-mix(in srgb, var(--fg) 12%, transparent); font-weight: 600; } /* the one shown */
-.look-switch button:disabled { opacity: 0.5; cursor: default; background: none; }
 .place-look .panorama-view { height: 240px; margin: 0 -6px; }
-/* A viewpoint full screen (ViewpointCarousel.tsx), in the webcams' carousel: the turn buttons at the sides, the switch above its pad */
-.viewpoint-carousel .look-switch { position: absolute; bottom: calc(24px + 146px + 10px + var(--safe-b)); left: 50%; box-sizing: border-box; width: 220px; border: none; background: rgba(0, 0, 0, 0.6); transform: translateX(-50%); }
-.viewpoint-carousel .look-switch button { background: none; }
-.viewpoint-carousel .look-switch button[aria-checked='true'], .viewpoint-carousel .look-switch button[aria-checked='true']:hover { color: #111; background: rgba(255, 255, 255, 0.85); }
+/* A viewpoint full screen (ViewpointCarousel.tsx), in the webcams' carousel: the turn buttons at the sides */
 .viewpoint-carousel .webcam-carousel-title a { color: inherit; }
 .viewpoint-photo { overflow: hidden; touch-action: none; }
 .viewpoint-carousel .panorama-view { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0; border-radius: 0; }

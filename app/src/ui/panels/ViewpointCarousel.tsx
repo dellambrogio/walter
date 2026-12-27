@@ -12,7 +12,6 @@ import { KEY_TURN } from '../panorama/view'
 import type { Photo } from '../../data_providers/wikimedia/api'
 import { Carousel } from './Carousel'
 import { lookOf, type Look } from './look'
-import { LookSwitch } from './LookSwitch'
 import { usePlacePhotos } from './usePlacePhotos'
 
 type Props = {
@@ -21,7 +20,6 @@ type Props = {
   main: maplibregl.Map
   sunAltitude: number | null
   look: Look | null
-  onLook: (look: Look) => void
   onViewpoint: (pick: PlacePick) => void
   onGo: () => void // closes it, the map on the viewpoint shown
   onClose: () => void
@@ -35,8 +33,8 @@ const nameOf = (f: PlaceFeature) => f.properties.name ?? 'Viewpoint'
 const nothing = () => {}
 
 /** The viewpoints over the whole window, one at a time (Carousel.tsx): the panorama, dragged to look round, or the
- *  photos, one at a time, by a switch kept from one viewpoint to the next */
-export function ViewpointCarousel({ pick, viewpoints, main, sunAltitude, look: picked, onLook, onViewpoint, onGo, onClose }: Props) {
+ *  photos, one at a time: as picked in the panel, kept from one viewpoint to the next */
+export function ViewpointCarousel({ pick, viewpoints, main, sunAltitude, look: picked, onViewpoint, onGo, onClose }: Props) {
   const { place, lon, lat } = pick
   const photos = usePlacePhotos(pick)
   const look = lookOf(picked, photos)
@@ -85,7 +83,6 @@ export function ViewpointCarousel({ pick, viewpoints, main, sunAltitude, look: p
           <p>Looking for photos…</p>
         </div>
       )}
-      <LookSwitch look={look} photos={photos} onLook={onLook} />
     </Carousel>
   )
 }

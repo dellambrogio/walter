@@ -4,6 +4,10 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
+## Unreleased
+
+- **A clearer full-screen panorama:** the Panorama / Photos switch is gone from the full-screen view. Pick **Panorama** or **Photos** in the viewpoint's panel, then **Full screen**.
+
 ## 0.10.0 (27 Dec 2026)
 
 - **A clearer map on phones and tablets:** the round compass no longer appears when you turn the map. To put north up again, tap **Map view** in the dock, then **North up**.

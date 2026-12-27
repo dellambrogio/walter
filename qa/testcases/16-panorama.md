@@ -63,14 +63,14 @@ Needs: Places → Viewpoints on.
 1. Click Hörnli (`#map=15/47.37092/8.94174`), then **Full screen** in the mini dock. Drag the view, and press **‹** and **›**.
 2. Press Shift and each arrow key: the panorama turns or tilts by 5°. Click **East**, then press the up arrow key, then **D**, then Shift and **D** (as Shift and the right arrow). Click the minimap in another part of the country.
 3. Press Escape once, then once more. Open it again and click **Go there**.
-4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**. Switch to **Photos**, press **›** and **‹**, then Escape.
+4. Click the viewpoint by the Rhone glacier (`#map=16/46.57865/8.3864`), then **Full screen**, then Escape. Press **Photos** in the mini dock, then **Full screen**, **›** and **‹**, then Escape.
 5. Open Hörnli full screen again and wait for the purple eyes in the view. Hover one, turn the view, then click one.
 
 **Expected:** as a webcam full screen (MP-12): the panorama fills the window, the name, height and credit at the top left, the minimap,
 the four directions with the closest viewpoint at least 1 km that way, **Go there** and **×**. Each viewpoint opens on its own
 best view, level and at the usual zoom, however the one before was turned. The first Escape closes the full screen only, the panel and the map on the last viewpoint; the second the panel.
-By the Rhone glacier it opens on the panorama; the photos show one at a time, whole, with its number, author and licence under the name; the switch goes
-between **Panorama** and **Photos**, and the panel then shows the one picked last. Hörnli has "No photos" greyed out.
+By the Rhone glacier it opens on what the panel shows: the panorama, then the photos, one at a time, whole, with its number, author and licence under the name.
+There's no switch between them full screen.
 No button covers another, also on a phone.
 The purple eyes (they may pass under the buttons) are the other viewpoints in sight, up to 15 km: they stay on their place as the view turns, show name and distance on
 hover, and a click opens that viewpoint's panorama, on its own best view.

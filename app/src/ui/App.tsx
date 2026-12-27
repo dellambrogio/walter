@@ -915,7 +915,7 @@ function App() {
           panorama={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, sunAltitude: sun?.altitude ?? null, look: viewLook, onLook: setViewLook, full: viewFull === place, onFull: (look) => { setViewLook(look); setViewFull(place) } } : undefined} />
       )}
       {place && viewFull === place && mapInstance && (
-        <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={sun?.altitude ?? null} look={viewLook} onLook={setViewLook} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />
+        <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={sun?.altitude ?? null} look={viewLook} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />
       )}
       {centre && !draft && !selected && (
         <CentrePanel

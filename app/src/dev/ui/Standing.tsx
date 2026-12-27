@@ -21,8 +21,6 @@ import { PreviewBar } from '../../ui/modes/preview/PreviewBar'
 import { MyHikesList } from '../../ui/my-hikes/MyHikesList'
 import { Carousel } from '../../ui/panels/Carousel'
 import { ClosurePanel } from '../../ui/panels/ClosurePanel'
-import type { Look } from '../../ui/panels/look'
-import { LookSwitch } from '../../ui/panels/LookSwitch'
 import { PlacePanel } from '../../ui/panels/PlacePanel'
 import { WebcamCarousel } from '../../ui/panels/WebcamCarousel'
 import { WebcamPanel } from '../../ui/panels/WebcamPanel'
@@ -121,15 +119,13 @@ function WebcamFull() {
 
 /** ViewpointCarousel's parts over a plain picture: its panorama is drawn from the app's map, and there's none here */
 function ViewpointFull() {
-  const [look, setLook] = useState<Look>('panorama')
   const to = (name: string, distance_m: number) => ({ name, distance_m, go: none })
   const around = { north: to('Example ridge', 4200), east: to('Example summit', 7800), south: to('Example pass', 12400), west: null }
   return (
     <Carousel what="viewpoint" label="Full-screen panorama" className="viewpoint-carousel" name="Example viewpoint" credit={<span>2’230 m</span>} at={[7.94, 46.61]} around={around} dots={[[7.94, 46.61], [8.6, 46.65], [7.9, 46.2]]} closest={() => null}
       onShiftArrow={none} onGo={none} onClose={none}>
       <div className="webcam-carousel-picture"><img src={SKY} alt="" /></div>
-      <TurnButtons labels={look === 'panorama' ? ['Turn left', 'Turn right'] : ['Previous photo', 'Next photo']} onTurn={none} />
-      <LookSwitch look={look} photos={null} onLook={setLook} />
+      <TurnButtons labels={['Turn left', 'Turn right']} onTurn={none} />
     </Carousel>
   )
 }

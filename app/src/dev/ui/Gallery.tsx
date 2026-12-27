@@ -140,7 +140,7 @@ function Page() {
             <Framed id="place" name="Place" about="A hut, fountain, viewpoint…" code="panels/PlacePanel.tsx" h={520} />
             <Framed id="webcam" name="Webcam" about="Its latest picture (here a plain colour)." code="panels/WebcamPanel.tsx" h={520} />
             <Framed id="webcam-full" name="Webcam, full screen" about="Over the whole window: the closest webcams each way, a minimap, and Go there, back to the map." code="panels/WebcamCarousel.tsx, panels/Carousel.tsx" h={600} />
-            <Framed id="viewpoint-full" name="Viewpoint, full screen" about="In the same frame, with a switch between the panorama and the photos, and ‹ › to turn or for the next photo (here a plain colour)." code="panels/ViewpointCarousel.tsx, panels/Carousel.tsx" h={600} />
+            <Framed id="viewpoint-full" name="Viewpoint, full screen" about="In the same frame, the panorama or the photos, as picked in its panel, with ‹ › to turn or for the next photo (here a plain colour)." code="panels/ViewpointCarousel.tsx, panels/Carousel.tsx" h={600} />
             <Framed id="closure" name="Closure" about="The closures and detours at a point." code="panels/ClosurePanel.tsx" h={520} />
           </Group>
 
