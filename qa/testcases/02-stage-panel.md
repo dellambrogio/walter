@@ -259,9 +259,9 @@ patched in `app/vite.config.ts`).
 **Needs:** a build with the Mapillary token (`.secrets/mapillary.access.token` locally, the `MAPILLARY_TOKEN`
 secret on the site).
 1. Open `#stage=84.07` (Rapperswil SG → Stäfa).
-2. Click the camera icons along the stage on the map until a photo credited `<user> · CC BY-SA 4.0 · Mapillary ↗`
-   opens.
-3. Click **Mapillary ↗**.
+2. Click the camera icons along the stage on the map until a photo credited `<user> · CC BY-SA 4.0 ·` and
+   Mapillary's logo opens.
+3. Click the logo.
 
 **Expected:** besides the Commons photos' icons, a few on the trail itself (at most 12, one per stretch) open
 street-level photos. The link opens the photo in Mapillary's viewer. A stage with no Mapillary photos, or Mapillary

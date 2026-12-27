@@ -26,7 +26,8 @@ together from start to end. In an activity that has the stage's photos (an actio
 
 ## Rules
 
-- **Always credited**, as the licence asks, wherever a photo shows.
+- **Always credited**, as the licence asks, wherever a photo shows. Mapillary's with its logo, linked to the photo there
+  (`MapillaryLogo.tsx`: only its own colours, never altered).
 - **The trail first**: icons give way rather than hide it.
 - Photos that can't be found or reached leave nothing behind: no empty frame, no error.
 - A place's photos (Wikimedia Commons) scroll sideways in its panel.

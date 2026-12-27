@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { fetchPhotos, type Photo } from '../../data_providers/wikimedia/api'
+import { MapillaryLogo } from './MapillaryLogo'
 import { fetchStreetPhotos, LICENCE, type StreetPhoto } from '../../data_providers/mapillary/api'
 import type { StageInfo } from '../../data_providers/myswitzerland/api'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
@@ -248,7 +249,7 @@ function streetSlide(p: StreetPhoto): Slide {
         </a>{' '}
         ·{' '}
         <a href={p.page} target="_blank" rel="noreferrer">
-          Mapillary ↗
+          <MapillaryLogo /> ↗
         </a>
       </>
     ),

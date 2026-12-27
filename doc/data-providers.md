@@ -75,12 +75,13 @@ advice: the source's own terms decide.
 | Stage descriptions and cross-country routes (Switzerland Tourism) | CC BY-SA 4.0, under the API's [terms](https://developer.myswitzerland.io/terms-and-conditions/) | SchweizMobil, with a link to the stage |
 | Stage photos (Switzerland Tourism) | each under its own copyright | the copyright holder, with the photo |
 | Wikimedia Commons photos | each under its own licence | author and licence, with the photo |
-| Mapillary photos | CC BY-SA 4.0 | author and licence, with the photo |
+| Mapillary photos | CC BY-SA 4.0, under its [terms](https://www.mapillary.com/terms) | author, licence and Mapillary's logo linked to the photo, with the photo |
+| Timetable (transport.opendata.ch, Open Journey Planner) | open data, under opentransportdata.swiss's [terms](https://opentransportdata.swiss/en/terms-of-use/) | Timetable data: opentransportdata.swiss, under the Plan |
 | Crawled webcams | each site's own; the images aren't copied into the bundle | the site, in the webcam's panel |
 | 3D terrain (Terrain Tiles on AWS) | [each source's own](https://registry.opendata.aws/terrain-tiles/) | Terrain © Mapzen, AWS Open Data |
 
-No licence is recorded yet for schweizmobil.ch's snow report, api3.geo.admin.ch, transport.opendata.ch and Open
-Journey Planner.
+No licence is recorded yet for schweizmobil.ch's snow report and api3.geo.admin.ch. Whether Open Journey Planner's key may
+be public in the site isn't settled either.
 
 Rules that follow from these:
 

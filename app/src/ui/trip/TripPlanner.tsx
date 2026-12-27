@@ -208,6 +208,12 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
                 official hiking time is up.
               </p>
             )}
+            <p className="muted plan-note">
+              Timetable data:{' '}
+              <a href="https://opentransportdata.swiss" target="_blank" rel="noreferrer">
+                opentransportdata.swiss
+              </a>
+            </p>
           </>
         )}
       </Section>

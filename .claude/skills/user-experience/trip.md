@@ -39,6 +39,8 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 - **Add to calendar**, in a stage's mini dock, else on the Plan's title row: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
   one click; one event from leaving to being back, the legs, each way's ticket links (the SBB app and sbb.ch) and the hike in its notes. Greyed out without a plan.
 
+- **Its source at the end**, as the timetable asks: "Timetable data: opentransportdata.swiss".
+
 ## What else uses it
 
 - **The map**: the picked connections' line, the stops at both ends.

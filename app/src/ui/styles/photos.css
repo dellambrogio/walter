@@ -21,6 +21,10 @@
 .carousel-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; font-size: var(--fs-xs); color: #fff; background: rgba(0, 0, 0, 0.55); pointer-events: none; }
 .carousel-credit { margin: 4px 2px 0; font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carousel-credit a { color: inherit; }
+.mapillary-logo { height: 14px; width: auto; vertical-align: -3px; }
+.mapillary-name { fill: #212b36; } /* Mapillary's own dark, and white on a dark background: no other colour */
+.lightbox .mapillary-logo { height: 18px; vertical-align: -4px; }
+.lightbox .mapillary-name { fill: #fff; }
 .stage-text { margin: 10px 0 0; font-size: var(--fs-md); line-height: 1.45; color: var(--fg-2); }
 .stage-text .muted { font-size: var(--fs-xs); white-space: nowrap; }
 .stage-text a { color: inherit; }

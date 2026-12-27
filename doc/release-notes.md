@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **A clearer full-screen panorama:** the Panorama / Photos switch is gone from the full-screen view. Pick **Panorama** or **Photos** in the viewpoint's panel, then **Full screen**.
+- **Clearer credits:** the Plan now says where its timetable comes from, and street-level photos show Mapillary's logo, which opens the photo there.
 
 ## 0.10.0 (27 Dec 2026)
 
