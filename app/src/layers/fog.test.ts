@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FogAt } from '../data_providers/meteoswiss/types'
-import { fogPixel, kmOutside, rim, tileOutside } from './fog'
+import { fogPixel, kmOutside, rim, tileOutside } from './fogTile'
 import { toneById } from './fogTones'
 
 // fog.py's grid

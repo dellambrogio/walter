@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_MAPS } from '../basemap/basemaps'
-import { fogPixel } from './fog'
+import { fogPixel } from './fogTile'
 import { fogTone, toneById } from './fogTones'
 
 const light = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]

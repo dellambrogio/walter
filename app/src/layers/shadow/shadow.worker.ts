@@ -2,15 +2,15 @@
 // tiles stay decoded between requests (the next tile, or the next sun, mostly needs the same), up to a limit.
 
 import { loadTiles, mercatorHeightsFrom, type Heights, type TileKey } from '../../ui/lookat/terrain'
+import type { Response } from '../workerPool'
 import { SHADOW_SIZE, shadowTile, tilesFor } from './shadowTile'
 
-export type Request = { id: number; z: number; x: number; y: number; azimuth: number; altitude: number }
-export type Response = { id: number; png: ArrayBuffer } | { id: number; error: string }
+export type Request = { z: number; x: number; y: number; azimuth: number; altitude: number }
 
 const KEEP = 90 // decoded terrain tiles kept (256 KB each)
 const tiles = new Map<TileKey, Heights>()
 
-self.onmessage = async ({ data: { id, z, x, y, azimuth, altitude } }: MessageEvent<Request>) => {
+self.onmessage = async ({ data: { id, z, x, y, azimuth, altitude } }: MessageEvent<Request & { id: number }>) => {
   try {
     const keys = tilesFor(z, x, y, azimuth, altitude)
     await loadTiles(keys, tiles)

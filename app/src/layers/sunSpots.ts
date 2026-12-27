@@ -13,7 +13,8 @@ import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import { addLayer } from '../ui/map/layerOrder'
 import { track } from '../ui/shared/loading'
 import type { LayerContext } from './common'
-import { empty, pixels, terrarium } from './fog'
+import { empty, pixels } from './fog'
+import { terrarium } from './fogTile'
 import type { Overlay } from './overlays'
 
 export const SUNLIGHT: Overlay = { id: 'sunlight', label: 'Sunlight', minzoom: 0, opacity: 1, attribution: 'Sunlight: MeteoSwiss' }
