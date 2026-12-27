@@ -81,11 +81,13 @@ readable and easy to tap, the red bar as long as the ride.
 1. Open a stage near a station, pick tomorrow as the hiking day and look at **Plan**.
 2. Hover an hour's forecast. Pick a later connection there.
 3. Pick a day more than 9 days ahead.
+4. Pick tomorrow again and click the coloured stripe at the hike's right edge (on a phone, tap it); open another stage; click the stripe again.
 
 **Expected:** 1: the trips, the hike, lunch and the time to spare are all the same grey; the hike's left side is the colour of its line on the map (a stage's green, winter's pink; a saved hike's magenta, a ski trail's turquoise, a sledge run's brown); beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
 point, and the rain when there's some; the hike's right edge is coloured by the hour: yellow when sunny (paler when partly), blue when cloudy, grey with rain or snow; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
 sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, only sunrise and sunset
-in the column.
+in the column. 4: the whole hike box fills with a gradient of its hours' weather, in the stripe's colours but softer, each hour beside its own, the texts readable (light and dark) and lunch still grey and
+clickable; the next stage's is filled too; the second click makes it grey again.
 
 ### SP-08 Pick another connection
 1. In the Plan click the trip there, pick a later connection.
@@ -228,7 +230,7 @@ stop and its trail end are in view above them (regression: they were hidden behi
 3. In Settings set Leaving at to an hour before sunrise (e.g. 06:30 in winter), open a short stage (1–2 h) and
    wait for the plan. (The timetable only answers for the next months: pick days within them.)
 
-**Expected:** the day plan's timeline has **☀↑** (sunrise) and/or **☀↓** (sunset) with its time in the
+**Expected:** the day plan's timeline has **☀↑** (sunrise) and/or **☀↓** (sunset) with its time, the text as big and in the same colour as the weather's, the symbol a little bigger, in the
 column on the right, with the weather, no line across the blocks, only where it falls within the hours shown (a December day plan that ends after ~16:45 shows the sunset; a plan that starts
 before sunrise shows the sunrise; one that ends before sunset shows no sunset); hovering one says which
 it is. In an hour with rain both show, side by side. The times are the trail's (sunset a few minutes later

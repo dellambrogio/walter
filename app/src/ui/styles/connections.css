@@ -39,17 +39,26 @@
 .cal-block.hike > .cal-lunch:hover { background: color-mix(in srgb, var(--muted) 40%, var(--panel)); }
 .cal-block.hike > .cal-lunch[aria-expanded='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cal-block.hike > .cal-lunch.none { background: none; border-style: dashed; }
-.cal-sun { position: absolute; right: 5px; font-size: var(--fs-sm); line-height: 17px; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-sun { position: absolute; right: 5px; font-size: var(--fs-sm); line-height: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cal-weather { position: absolute; right: 2px; width: 78px; box-sizing: border-box; padding: 3px 3px 0; font-size: var(--fs-sm); line-height: 17px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cal-weather span { display: block; }
-.cal-sky { position: absolute; right: 0; width: 6px; } /* the hike's right edge, an hour each, as its symbol: yellow for sun, paler when partly; blue for cloud; grey for rain and snow */
-.cal-sky.sun { background: #ffcc00; }
-.cal-sky.partly { background: #ffe88a; }
-.cal-sky.cloud { background: #8fc1ee; }
-.cal-sky:is(.rain, .snow) { background: #85858a; }
+.cal { --sky-sun: #ffcc00; --sky-partly: #ffe88a; --sky-cloud: #8fc1ee; --sky-rain: #85858a; --sky-snow: var(--sky-rain); } /* an hour's sky, as its symbol: yellow for sun, paler when partly; blue for cloud; grey for rain and snow */
+.cal-block.hike > .cal-skies { position: absolute; inset: 0 0 0 auto; width: 14px; padding: 0; background: none; border: none; cursor: pointer; } /* the hike's right edge, an hour each: a button, wider than its stripe, that fills the box with them */
+@media (pointer: coarse) { .cal-block.hike > .cal-skies { width: 32px; } } /* for a finger; lunch's box stays over it */
+.cal-block.in-sky .cal-text span { color: var(--fg); } /* grey wouldn't read on the colours */
+.cal-skies:focus-visible { outline-offset: -2px; }
+.cal-sky { position: absolute; right: 0; width: 6px; transition: width 0.15s; }
+.cal-skies:hover .cal-sky { width: 9px; }
+@media (prefers-reduced-motion: reduce) { .cal-sky { transition: none; } }
+.cal-sky.sun { background: var(--sky-sun); }
+.cal-sky.partly { background: var(--sky-partly); }
+.cal-sky.cloud { background: var(--sky-cloud); }
+.cal-sky:is(.rain, .snow) { background: var(--sky-rain); }
 .cal-weather i { font-style: normal; font-size: 15px; line-height: 1; }
+.cal-sun { display: flex; align-items: center; gap: 2px; height: 17px; }
+.cal-sun i { font-style: normal; font-size: 19px; line-height: 1; letter-spacing: -3px; padding-right: 3px; } /* the sun and its arrow close together: rain may be beside them */
 .cal-weather .cal-rain { color: var(--blue); }
-.cal-weather .cal-rain.by-sun { text-align: left; } /* sunrise or sunset at the right of its line */
+.cal-weather .cal-rain.by-sun { margin-left: -3px; text-align: left; } /* sunrise or sunset at the right of its line */
 .cal-block.spare { background: var(--box); color: var(--fg-2); padding: 1px 6px; }
 @media (max-width: 400px) { /* a narrow phone: a few px more for a trip's field, so its times and arrow fit beside the ticket */
   .cal-block { left: 38px; right: 80px; }

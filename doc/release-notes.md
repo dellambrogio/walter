@@ -22,6 +22,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **A logo in many colours:** **About** now opens with Walter's logo in black, white, red, green or camouflage, a different one every 7 seconds, its + turning.
 - **Add to calendar by the plan:** in a stage's details, **Add to calendar** is now next to the **Plan** title, no longer with the buttons below the panel. **Swap** is only beside the hike's start and end.
 - **A plan easier to read:** the text in the **Plan** is bigger.
+- **The hike in its weather's colours:** in the **Plan**, click the coloured stripe at the hike's right edge to fill the whole hike with it: yellow for sun, blue for clouds, grey for rain or snow. Click it again to go back.
 - **A calmer plan:** the trips there and back in the **Plan** and the hike are now grey, the trips with a red bar at their side, the hike with one in the colour of its line on the map.
 - **Weather in one line:** a hike's **Weather** now shows your hiking day's forecast; open it to see the next 7 days and pick another.
 - **Flyover stands out:** the icon of the **Flyover** button (**Preview** on a phone) below a hike's details now moves every few seconds, so it's easy to find.

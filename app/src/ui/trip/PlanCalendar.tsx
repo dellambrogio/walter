@@ -22,6 +22,8 @@ const FIELD_PX = 30 // the field at the top of a trip, and the room above it
 
 const MIN_LUNCH_PX = 24
 
+let skyShown = false // the hike's box in its weather's colours: kept from one hike to the next, until the page is reloaded
+
 type Menu = 'out' | 'lunch' | 'back'
 
 type Props = {
@@ -37,6 +39,7 @@ type Props = {
 
 export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, readyAt, hours, place }: Props) {
   const [open, setOpen] = useState<Menu | null>(null) // what's pulled down
+  const [inSky, setInSky] = useState(skyShown)
   const cal = useRef<HTMLDivElement>(null)
   const close = useCallback((refocus: boolean) => {
     if (refocus) cal.current?.querySelector<HTMLElement>('.cal-pick[aria-expanded="true"]')?.focus()
@@ -69,6 +72,13 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
         { key: 'set', label: 'Sunset', at: sun.set },
       ].filter((m) => m.at >= from && m.at <= to)
     : []
+  // The hike's hours by their sky: the stripe at its right edge and, once that's clicked, its whole box, each hour's colour at its middle
+  const skies = there.flatMap((h) => {
+    const sky = h.symbol === null ? null : symbolSky(h.symbol)
+    return sky && h.hour * 60 < hike.end ? [{ hour: h.hour, sky, top: y(h.hour * 60) - y(hike.start) }] : []
+  })
+  const stops = skies.map(({ sky, top }) => `color-mix(in srgb, var(--sky-${sky}) 38%, var(--panel)) ${top + PX_PER_HOUR / 2}px`)
+  const skyFill = inSky && stops.length ? `linear-gradient(to bottom, ${[stops[0], ...stops].join(', ')})` : undefined // the first twice: a gradient needs two
   const forecast = (hour: number) => there.some((h) => h.hour === hour)
   /** The top of sunrise's or sunset's time in the column: at its minute, but under its hour's temperature and clear of the
    *  forecasts before and after */
@@ -87,11 +97,15 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
         </div>
       ))}
       {out && <TripBlock way={outWay} trip={out} day={day} y={y} open={open === 'out'} onToggle={() => toggle('out')} />}
-      <div className="cal-block hike" style={{ borderLeftColor: hike.color, top: y(hike.start), height: height(hike.start, hike.end) }} title={`${hike.title}\n${hike.detail}`}>
-        {there.map((h) => {
-          const sky = h.symbol === null ? null : symbolSky(h.symbol)
-          return sky && <div key={h.hour} className={`cal-sky ${sky}`} style={{ top: y(h.hour * 60) - y(hike.start), height: PX_PER_HOUR }} />
-        })}
+      <div className={skyFill ? 'cal-block hike in-sky' : 'cal-block hike'} style={{ borderLeftColor: hike.color, background: skyFill, top: y(hike.start), height: height(hike.start, hike.end) }} title={`${hike.title}\n${hike.detail}`}>
+        {skies.length > 0 && (
+          <button type="button" className="cal-skies" aria-pressed={inSky} aria-label="Colour the hike by its weather"
+            title={inSky ? "Back to grey" : "Colour the hike by its weather, hour by hour"} onClick={() => setInSky((skyShown = !inSky))}>
+            {skies.map(({ hour, sky, top }) => (
+              <span key={hour} className={`cal-sky ${sky}`} style={{ top, height: PX_PER_HOUR }} />
+            ))}
+          </button>
+        )}
         <BlockText
           title={`${hhmm(hike.start)}–${hhmm(hike.end)} ${hike.title}`}
           detail={hike.detail}
@@ -120,12 +134,12 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
           <span>
             <i>{symbolIcon(h.symbol)}</i> {temps(h)}
           </span>
-          {h.rain !== null && h.rain >= 0.1 && <span className={sunHours.includes(h.hour) ? 'cal-rain by-sun' : 'cal-rain'}>{h.rain.toFixed(1)}{sunHours.includes(h.hour) ? '' : ' mm'}</span>}
+          {h.rain !== null && h.rain >= 0.1 && <span className={sunHours.includes(h.hour) ? 'cal-rain by-sun' : 'cal-rain'}>{sunHours.includes(h.hour) ? h.rain.toFixed(h.rain < 10 ? 1 : 0) /* no wider: the sun's time is beside it */ : `${h.rain.toFixed(1)} mm`}</span>}
         </div>
       ))}
       {sunMarks.map((m) => (
         <span key={m.key} className="cal-sun" style={{ top: sunTop(m.at) }} title={`${m.label} ${hhmm(m.at)}`}>
-          {m.key === 'rise' ? '☀↑' : '☀↓'} {hhmm(m.at)}
+          <i>{m.key === 'rise' ? '☀↑' : '☀↓'}</i>{hhmm(m.at)}
         </span>
       ))}
       {open === 'out' && out && <TripMenu key="out" way={outWay} at={menuAt(Math.min(y(at(out.depart)), y(at(out.arrive)) - MIN_TRIP_PX), FIELD_PX)} onClose={close} />}
