@@ -5,15 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- Home screen and browser chrome on phones: the bars take the app's background (light and dark) -->
+    <!-- Home screen and browser chrome on phones: the bars take the app's background (light or dark: the script below,
+         then ui/shared/theme.ts) -->
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f9f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Walter" />
     <title>Walter</title>
+    <!-- The interface theme chosen in Settings, else the system's, before anything is drawn (as ui/shared/theme.ts) -->
+    <script>
+      ;(function () {
+        var theme = null
+        try { theme = localStorage.getItem('walter.theme') } catch (e) { /* no storage: the system's */ }
+        if (theme !== 'dark' && theme !== 'light') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0d0d0d'
+      })()
+    </script>
     <!-- Before the app starts (its code still loading): the loading circle where the app's own will be, beside the
          search box (ui/App.css .loading); the app takes over from it (LoadingIndicator) -->
     <!-- And the splash, Walter's mark and name in the middle, above everything until the map's first view is drawn
@@ -25,17 +35,15 @@
       #splash svg { width: min(260px, 68vw); height: auto; border-radius: 10px; }
       #splash .cross { transform-box: view-box; transform-origin: 392px 52px; animation: splash-cross-turn 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
       @keyframes splash-cross-turn { 0%, 55% { transform: rotate(0deg); } 75%, 100% { transform: rotate(90deg); } }
-      @media (prefers-color-scheme: dark) { html { background: #0d0d0d; } }
+      html[data-theme='dark'] { background: #0d0d0d; }
       @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash .cross { animation: none; } }
       #boot-loading { position: fixed; z-index: 1; top: calc(9px + env(safe-area-inset-top, 0px)); left: calc(397px + env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 252, 251, 0.96); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08); }
       #boot-loading svg { width: 14px; height: 14px; stroke: #8a0f14; stroke-width: 2.2; animation: boot-spin 0.9s linear infinite; }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
       @media (pointer: coarse) { #boot-loading { width: 44px; height: 44px; } }
       @media (max-width: 720px) { #boot-loading { left: auto; right: calc(9px + env(safe-area-inset-right, 0px)); } }
-      @media (prefers-color-scheme: dark) {
-        #boot-loading { background: rgba(26, 26, 25, 0.96); }
-        #boot-loading svg { stroke: #e2696c; }
-      }
+      html[data-theme='dark'] #boot-loading { background: rgba(26, 26, 25, 0.96); }
+      html[data-theme='dark'] #boot-loading svg { stroke: #e2696c; }
       @media (prefers-reduced-motion: reduce) { #boot-loading svg { animation-duration: 2.4s; } }
     </style>
   </head>

@@ -2,8 +2,8 @@
 // at once (the start station through onOrigin, which the caller saves)
 
 import { useEffect, useState } from 'react'
-import type { CalendarApp, Origin } from '../../storage/store'
-import { LUNCH_OPTIONS, saveCalendar, saveLunch } from '../../storage/store'
+import type { CalendarApp, Origin, Theme } from '../../storage/store'
+import { LUNCH_OPTIONS, saveCalendar, saveLunch, saveTheme } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
 import { findStations, type Station } from '../../data_providers/sbb/transport'
 import { TimetableDown } from '../trip/TimetableDown'
@@ -151,6 +151,28 @@ export function CalendarField({ id, value, onChange }: { id: string; value: Cale
         }}
       />
     </div>
+  )
+}
+
+const THEME_OPTIONS: Option<Theme>[] = [
+  { value: 'system', label: 'System preference', title: 'Dark or white, as your device' },
+  { value: 'dark', label: 'Dark', title: 'Always dark' },
+  { value: 'light', label: 'White', title: 'Always white' },
+]
+
+/** The interface's look: the system's, dark or white */
+export function ThemeField({ id, value, onChange }: { id: string; value: Theme; onChange: (theme: Theme) => void }) {
+  return (
+    <Segmented
+      label={id}
+      className="themes"
+      value={value}
+      options={THEME_OPTIONS}
+      onChange={(theme) => {
+        saveTheme(theme)
+        onChange(theme)
+      }}
+    />
   )
 }
 

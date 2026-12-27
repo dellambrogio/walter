@@ -59,6 +59,7 @@
 .segmented button:hover { background: var(--hover); color: var(--fg); }
 .segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark activity too */
 .segmented.weekdays button:first-child { flex-grow: 1.6; } /* None: a little wider */
+.segmented.themes button:first-child { flex-grow: 1.8; } /* System preference: a longer name */
 @media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
 .dialog .settings-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 .settings-current { display: flex; align-items: center; gap: 8px; min-width: 0; }

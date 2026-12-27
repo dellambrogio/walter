@@ -29,6 +29,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Your own hikes done too:** mark one of **My Hikes** as **Done**, as you can a route: it gets a green tick in the lists and a ✓ on the map, and **Hide done** leaves it out. The mark goes along with **Export…** and **Import…**.
 - **The same buttons in the same place:** below one of **My Hikes**, the buttons are now in the same order as below a route, with **Flyover** and **Share** after the hike's own. **Panorama** is no longer there: open it from a viewpoint or a ski trail.
 - **Flyover stands out:** the **Flyover** button (**Preview** on a phone) below a hike's details has a new icon, a paper plane flying over the mountains every few seconds, so it's easy to find.
+- **Dark or white, as you like:** **☰ Walter → Settings** has **Interface theme**: follow your device (**System preference**), or keep Walter always **Dark** or always **White**.
 
 ## 0.11.0 (27 Dec 2026)
 

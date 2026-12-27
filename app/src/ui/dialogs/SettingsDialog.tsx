@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
-import { loadCalendar, loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
-import { CalendarField, DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { loadCalendar, loadLunch, loadTheme, loadWeekday, saveOrigin } from '../../storage/store'
+import { CalendarField, DepartureField, LunchField, StationField, ThemeField, WeekdayField } from './settingsFields'
 import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
@@ -11,11 +11,12 @@ type Props = {
   onClose: () => void
 }
 
-/** Start station, hiking day and calendar: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
+/** Start station, hiking day, calendar and interface theme: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
 export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
+  const [theme, setTheme] = useState(loadTheme)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,6 +66,11 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
         <section className="settings-section">
           <h3>Calendar</h3>
           <CalendarField id="settings-calendar" value={calendar} onChange={setCalendar} />
+        </section>
+
+        <section className="settings-section">
+          <h3 id="settings-theme">Interface theme</h3>
+          <ThemeField id="settings-theme" value={theme} onChange={setTheme} />
         </section>
 
         {/* each field is saved as it's picked: this closes, as Welcome's Done */}

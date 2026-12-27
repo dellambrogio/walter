@@ -67,6 +67,29 @@ export function onCalendarChange(listener: () => void): () => void {
   return () => window.removeEventListener(CALENDAR_EVENT, listener)
 }
 
+const THEME_KEY = 'walter.theme' // read by index.html too, before the app starts
+const THEME_EVENT = 'walter-theme'
+export const THEMES = ['system', 'dark', 'light'] as const
+export type Theme = (typeof THEMES)[number]
+
+/** The interface's look (chosen in the settings), the system's until another is chosen */
+export function loadTheme(): Theme {
+  const value = localStorage.getItem(THEME_KEY)
+  return THEMES.find((t) => t === value) ?? 'system'
+}
+
+export function saveTheme(theme: Theme): void {
+  if (theme === 'system') localStorage.removeItem(THEME_KEY)
+  else localStorage.setItem(THEME_KEY, theme)
+  window.dispatchEvent(new Event(THEME_EVENT))
+}
+
+/** Calls `listener` whenever the interface theme changes */
+export function onThemeChange(listener: () => void): () => void {
+  window.addEventListener(THEME_EVENT, listener)
+  return () => window.removeEventListener(THEME_EVENT, listener)
+}
+
 const ANIMATION_KEY = 'walter.animation'
 const ANIMATION_EVENT = 'walter-animation'
 
