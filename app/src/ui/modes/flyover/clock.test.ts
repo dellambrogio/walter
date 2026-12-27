@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { DayPlan } from '../../trip/calendar'
 import { sunPosition } from '../../shared/sun'
 import { buildTimeline, type HikeLine } from '../preview/timeline'
 import { clockOf, sunThrough } from './clock'
 
 const line: HikeLine = [[8, 46.6, 1000], [8.02, 46.6, 1000], [8.04, 46.6, 2000]] // flat, then a climb
-const alone = buildTimeline({ line, hikeHours: 4, plan: null, track: null, day: '2026-06-21', hikeOnly: true })!
-const planned = buildTimeline({ line, hikeHours: 4, plan: { day: '2026-06-21', hike: { start: 600, end: 885, lunch: 45 } } as DayPlan, track: null, day: '2026-06-21', hikeOnly: true })!
+const alone = buildTimeline({ line, hikeHours: 4, plan: null, day: '2026-06-21' })!
+const planned = buildTimeline({ line, hikeHours: 4, plan: { day: '2026-06-21', hike: { start: 600, end: 885, lunch: 45, time_h: 4 } }, day: '2026-06-21' })!
 
 describe("the flyover's clock", () => {
   it('runs from 09:00 for the hike alone, slower over the ground uphill', () => {

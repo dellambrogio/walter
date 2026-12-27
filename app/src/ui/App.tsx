@@ -288,10 +288,10 @@ function App() {
     () => ({ ...layers, overlays: layers.overlays.filter((o) => !(o in unavailable)), terrain: onMap ? false : layers.terrain }),
     [layers, unavailable, onMap],
   )
-  // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
+  // Preview's and the Flyover's day: the hike's line at the plan's times
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: true }) : null), // the hike alone, no trains and buses
-    [preview, openPlan, filters.wxDay, origin?.name],
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, day: filters.wxDay || todayIso() }) : null),
+    [preview, openPlan, filters.wxDay],
   )
   // The light follows Preview's clock; the time picked before comes back after
   const player = usePreview(mapInstance, timeline, onMap, setLightTime, !!preview?.skis, lightRendered)

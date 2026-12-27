@@ -354,7 +354,7 @@ export function samplePose(leg: PreparedLeg, distM: number, smoothM: number): { 
 }
 
 /** Offsets a point laterally by `rightM` metres to the right of `bearing` (degrees clockwise from north) */
-export function offsetRight(lon: number, lat: number, cosLat: number, bearing: number, rightM: number): LonLat {
+function offsetRight(lon: number, lat: number, cosLat: number, bearing: number, rightM: number): LonLat {
   if (rightM === 0) return [lon, lat]
   const rad = (bearing * Math.PI) / 180
   const dlon = (rightM * Math.cos(rad)) / (METRES_PER_DEG_LAT * cosLat)

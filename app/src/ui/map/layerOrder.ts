@@ -153,7 +153,6 @@ export const LAYER_ORDER = [
   'trip-vehicles',
   'trip-vehicles-upright',
   'vehicles-3d',
-  'preview-vehicle-3d',
   // Over everything, drawn as WebGL2 sprites and triangles inside MapLibre: wildlife, guardian dogs, hikers, birds
   'map-sprites',
 ] as const

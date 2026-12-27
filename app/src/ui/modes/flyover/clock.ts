@@ -21,7 +21,7 @@ export function clockOf(tl: Timeline, flightMs: number): Clock {
   const shares: number[] = []
   const minutes: number[] = []
   for (const p of tl.parts) {
-    if (!p.hikeM || p.kind !== 'hike') continue
+    if (p.kind !== 'hike') continue
     p.hikeM.forEach((m, i) => {
       shares.push(m / total)
       minutes.push(p.times[i])
@@ -40,7 +40,7 @@ export function clockOf(tl: Timeline, flightMs: number): Clock {
     return minutes[lo - 1] + (minutes[lo] - minutes[lo - 1]) * f
   }
   const lunch = tl.parts.find((p) => p.kind === 'lunch')
-  const lunchAt = lunch ? lunch.hikeM![0] / total : 1
+  const lunchAt = lunch ? lunch.hikeM[0] / total : 1
   const rest = lunch ? LUNCH_MS : 0
   return {
     duration: flightMs + rest,

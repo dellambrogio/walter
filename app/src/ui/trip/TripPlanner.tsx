@@ -115,7 +115,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
     if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
-  const track = useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
+  useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
   const href = typeof location === 'undefined' ? '' : location.href
   const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH } = hike
   const plan = useMemo<DayPlan | null>(
@@ -145,8 +145,8 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
   // The open route's day, for Preview (only the route panel's planner draws on the map, so only it publishes)
   useEffect(() => {
     if (!onTrack) return
-    publishPlan({ key: planKey, plan, track })
-  }, [onTrack, planKey, plan, track])
+    publishPlan({ key: planKey, plan })
+  }, [onTrack, planKey, plan])
   useEffect(() => () => void (onTrack && publishPlan(null)), [onTrack])
   // The hike's hours that day, also those over: the plan is of the whole day
   const file = useHours(weather?.point_key ?? null)

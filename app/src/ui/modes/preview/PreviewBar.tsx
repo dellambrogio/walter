@@ -1,5 +1,5 @@
-// Preview's controls in the mode bar (spec R13, R16): Play / Pause, Speed, the day's scrubber with its parts
-// marked (rides, walks, the hike, lunch), the clock and what's happening, and the exit. It reads the player's
+// Preview's controls in the mode bar (spec R13, R16): Play / Pause, Speed, the hike's scrubber with its parts
+// marked (the hike, lunch), the clock and what's happening, and the exit. It reads the player's
 // own store, so the play time moving every frame re-renders only this bar.
 
 import { useMemo, useSyncExternalStore, type CSSProperties } from 'react'
@@ -17,12 +17,8 @@ type Props = {
 }
 
 const COLORS: Record<PartKind, string> = {
-  ride: '#5b6b7d',
-  cut: '#9aa5b1',
-  walk: 'color-mix(in srgb, var(--main) 40%, var(--panel))',
   hike: 'var(--main)',
   lunch: '#e0a526',
-  wait: '#c9ced4',
 }
 
 const km = (m: number) => (m / 1000).toFixed(1)
@@ -62,7 +58,7 @@ export function PreviewBar({ player, timeline, activity = 'Hike', onExit }: Prop
         value={s.playMs}
         disabled={!timeline}
         style={track}
-        aria-label="The day"
+        aria-label="Along the route"
         aria-valuetext={m ? `${hhmm(Math.round(m.minute))}, ${what}` : undefined}
         onChange={(e) => player.seek(Number(e.target.value))}
       />

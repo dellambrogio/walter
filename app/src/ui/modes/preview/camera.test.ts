@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bearingDeg, poseFor, smoothBearing, targetBearing } from './camera'
-import { buildTimeline, momentAt, type HikeLine } from './timeline'
+import { bearingDeg, smoothBearing, targetBearing } from './camera'
+import { buildTimeline, type HikeLine } from './timeline'
 
 const DAY = '1969-07-20'
 
@@ -30,7 +30,7 @@ describe('smoothBearing', () => {
 describe('targetBearing on a zigzag', () => {
   // Switchbacks every ~80 m, heading north overall
   const zigzag: HikeLine = Array.from({ length: 40 }, (_, i) => [8 + (i % 2) * 0.001, 46 + i * 0.0005])
-  const tl = buildTimeline({ line: zigzag, hikeHours: 1, plan: null, track: null, day: DAY })!
+  const tl = buildTimeline({ line: zigzag, hikeHours: 1, plan: null, day: DAY })!
 
   it('faces the way the path goes, not each switchback', () => {
     for (const t of [5000, 20_000, 40_000]) {
@@ -38,13 +38,5 @@ describe('targetBearing on a zigzag', () => {
       const fromNorth = Math.min(b, 360 - b)
       expect(fromNorth).toBeLessThan(35)
     }
-  })
-})
-
-describe('poseFor', () => {
-  it('is closer on foot than on a ride', () => {
-    const line: HikeLine = [[8, 46], [8.01, 46]]
-    const tl = buildTimeline({ line, hikeHours: 1, plan: null, track: null, day: DAY })!
-    expect(poseFor(momentAt(tl, 0)).zoom).toBeGreaterThan(12)
   })
 })

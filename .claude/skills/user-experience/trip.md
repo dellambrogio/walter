@@ -45,7 +45,7 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 
 - **The map**: the picked connections' line, the stops at both ends.
 - **The dock's Time**: a lane for the day under the hours, and Leave, Start, End, Home to pick ([dock.md](dock.md)).
-- **Preview**: plays this day, the rides and the walk ([mode-bar.md](mode-bar.md)).
+- **Preview**: the Flyover or, on a phone, Preview plays the hike at this day's times, its lunch too, without the rides ([mode-bar.md](mode-bar.md)).
 - **The phone's card**: the picked connections in one line, then the day's conditions in a few characters.
 
 ## Rules
