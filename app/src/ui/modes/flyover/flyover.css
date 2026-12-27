@@ -4,10 +4,11 @@
 .flyover-scene, .flyover-scene .cesium-widget, .flyover-scene canvas { width: 100%; height: 100%; }
 .flyover-scene .cesium-widget-credits { right: 8px; bottom: 4px; left: auto; color: #fff; text-shadow: 0 0 3px #000; }
 .flyover-bar, .flyover-state { position: absolute; left: 50%; transform: translateX(-50%); box-sizing: border-box; padding: 8px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.6); color: #fff; }
-.flyover-bar { bottom: calc(36px + var(--safe-b, 0px)); display: flex; align-items: center; gap: 12px; width: min(820px, calc(100vw - 24px)); }
+.flyover-bar { bottom: calc(36px + var(--safe-b, 0px)); display: flex; align-items: center; gap: 12px; width: min(900px, calc(100vw - 24px)); }
 .flyover-bar input[type='range'] { flex: 1 1 120px; min-width: 0; accent-color: var(--main); }
 .flyover-bar label { display: flex; align-items: center; gap: 4px; }
 .flyover-bar span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flyover-clock { min-width: 140px; }
 .flyover-bar button { display: grid; place-items: center; min-width: 40px; height: 36px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .flyover-bar .flyover-play { border-color: transparent; background: var(--main); color: #fff; }
 .flyover-bar button:disabled { opacity: 0.5; cursor: default; }

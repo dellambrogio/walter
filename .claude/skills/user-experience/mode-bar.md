@@ -43,9 +43,11 @@ route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos
 
 - **Over the whole window**, as a viewpoint full screen: the route's name top left, the **×** top right. ×, Escape and Back
   return to the hike's panel, the map as it was.
-- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the km done, **Buildings** and **Trees**
-  (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
-- The route alone: no rides, no clock, no layers of the map.
+- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the clock and the km done, **Shadows**
+  (on at first), **Buildings** and **Trees** (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
+- **The clock** runs from the hike's planned start (09:00 without a plan), slower uphill, with a rest for lunch; the light, the
+  sky and the mountains' shadows follow it, on the hiking day.
+- The route alone: no rides, no layers of the map.
 
 ## Preview's bar
 

@@ -6,7 +6,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. It shows the route alone, without the train rides, the clock and the light Preview had. On a phone, **Preview** stays as it was.
+- **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. The clock runs with the hike, and the light and the mountains' shadows follow it, so you see which parts are in the sun and when. It shows the route alone, without the train rides Preview had. On a phone, **Preview** stays as it was.
 
 ## 0.10.1 (27 Dec 2026)
 

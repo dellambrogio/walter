@@ -290,7 +290,7 @@ function App() {
   )
   // Preview's day: the hike's line, the plan's connections and lines (the plan only once it's for the day shown)
   const timeline = useMemo(
-    () => (preview && !preview.fly ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: true }) : null), // the hike alone, no trains and buses
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, track: openPlan?.track ?? null, day: filters.wxDay || todayIso(), origin: origin?.name, hikeOnly: true }) : null), // the hike alone, no trains and buses
     [preview, openPlan, filters.wxDay, origin?.name],
   )
   // The light follows Preview's clock; the time picked before comes back after
@@ -968,7 +968,7 @@ function App() {
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
-      {preview?.fly && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || 'Flyover'} line={preview.line} map={mapInstance} onExit={stopPreview} />}
+      {preview?.fly && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
       {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
       {feedbackOpen && <FeedbackDialog activity={activity} onClose={() => setFeedbackOpen(false)} />}

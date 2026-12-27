@@ -32,7 +32,7 @@ first, as the panel's × would); the bar goes.
 **Expected:** the flyover covers the whole window, as a viewpoint full screen does (the browser itself doesn't go full screen): "Via Alpina: Grindelwald →
 Lauterbrunnen" top left, × top right, a bar at the bottom. "Loading the terrain…", then it starts by itself: the
 camera follows a white dot along the red line from behind and above, over swisstopo's terrain and aerial photos, turning
-smoothly, never through a slope. **Buildings** and **Trees** are off.
+smoothly, never through a slope. **Shadows** is on, **Buildings** and **Trees** are off.
 
 ### MD-04 Play, pause, speed, scrub, buildings
 1. In a stage's flyover, press Pause, then drag the scrubber to the middle and back.
@@ -41,6 +41,17 @@ smoothly, never through a slope. **Buildings** and **Trees** are off.
 
 **Expected:** dragging moves the dot, the camera and the km at once, and pauses. 2× and 4× fly faster. At the end it stops;
 Play starts again from the start. Buildings and trees appear and go.
+
+### MD-11 The flyover's clock, light and shadows
+**Needs:** a start station for the planned times; a hiking day in winter shows it best.
+1. Open `#stage=1.11&activity=hiking`, wait for its Plan, press **Flyover**. Pause, and drag the scrubber from the start to the end.
+2. Turn **Shadows** off and on. Turn **Buildings** on over a village.
+3. Clear the start station in Settings and open it again.
+
+**Expected:** the bar has the time beside the km, from the plan's start of the hike to its end; playing, it says "Lunch" while the
+camera rests a moment. The light and the mountains' shadows move with the time, without jumps, warm when the sun is low; on a
+winter morning Grindelwald is in the shade of the Eiger, though that's behind the camera. Without Shadows the slopes are still
+shaded by the sun. Buildings are never black, and cast no shadows. 3: the clock starts at 09:00, with no lunch.
 
 ### MD-05 Leaving puts the map back
 1. The dock's **Layers** → **Animate map** on. Note the map's view, light time and 2D/3D. Open a stage's flyover.
