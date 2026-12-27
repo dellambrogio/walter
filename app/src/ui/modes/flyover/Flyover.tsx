@@ -147,6 +147,20 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   useEffect(() => {
     if (km > 0 && !isFilming) place(Math.min(played.current, clock.duration))
   }, [km, clock, place, forecast, isFilming])
+  // The phone turned while paused: the camera's tilt is another, once the scene has its new size
+  useEffect(() => {
+    if (!lite || !ready) return
+    let timer = 0
+    const again = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => place(played.current), 200)
+    }
+    window.addEventListener('resize', again)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('resize', again)
+    }
+  }, [lite, ready, place])
   useEffect(() => {
     void canMakeVideo().then(setCanFilm)
   }, [])

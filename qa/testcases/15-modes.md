@@ -116,7 +116,7 @@ panel, then the flyover by itself; the hike's link opens the hike (not in Edit) 
 **Needs:** a phone (its smoothness only on a real one), or the browser's device mode at 360 × 740.
 1. In Hiking (Winter hiking has no New hike), draw a new hike.
 2. Open a stage, press **Flyover** and let it fly. Press **Layers**, turn **Clouds** and **Fog** on, then **Layers** again.
-3. Turn the phone on its side, then leave with Back.
+3. Turn the phone on its side, flying and paused, then leave with Back.
 
 **Expected:** drawing: the bar above the dock, the hike's details its summary card (dragged up, they stop
 just above the bar). The flyover covers the whole screen in 3D: its bar has the scrubber on a row of its own, then Pause, 1×, the km, the
