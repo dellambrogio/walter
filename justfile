@@ -115,6 +115,22 @@ weather: venv
     done
     exit $failed
 
+# Build the Android app from the working tree and install it on the phone connected by USB, keeping its data (it reads the live site's data)
+android:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    adb get-state >/dev/null || { echo "connect one phone by USB, with USB debugging on" >&2; exit 1; }
+    cd app
+    npx tsc -b
+    VITE_DATA_BASE_URL=https://heywalter.ch/data/ npx vite build --logLevel warn --outDir ../android/build/web --emptyOutDir
+    npx cap sync android
+    cd ../android
+    jdk=/usr/lib/jvm/java-21-openjdk-amd64 # a full JDK: the default java may be a JRE, with no compiler
+    if [ -z "${JAVA_HOME:-}" ] && [ -x "$jdk/bin/javac" ]; then export JAVA_HOME="$jdk"; fi
+    ./gradlew assembleDebug --console=plain --quiet
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+    adb shell dumpsys package ch.heywalter.app | grep -m1 versionName
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

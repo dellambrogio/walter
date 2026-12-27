@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Walter's version (app/package.json): 0.12.0 is version code 1200
+def walterVersion = new groovy.json.JsonSlurper().parse(file('../../app/package.json')).version
+def (major, minor, patch) = walterVersion.tokenize('.')*.toInteger()
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -13,8 +17,8 @@ android {
     defaultConfig {
         applicationId "ch.heywalter.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode major * 10000 + minor * 100 + patch
+        versionName walterVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
