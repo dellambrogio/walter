@@ -76,10 +76,11 @@ export const PauseIcon = () => (
     <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
   </svg>
 )
+/** Flyover: a paper plane over a mountain ridge; it moves in the mini dock (modes.css) */
 export const PreviewIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path className="preview-way" pathLength={100} d="M3 18c3-1 4-6 7-6s3 4 6 4 3-5 5-7" />
-    <path className="preview-arrow" d="M10 4.5v5l4-2.5z" fill="currentColor" />
+    <path className="preview-way" pathLength={100} d="M2 21.5l5.6-7.6 3.6 4.3 2.2-2.3 5.1 5.6" />
+    <path className="preview-arrow" d="M22 2L9.6 6.6l5 2.800 2.800 5z" fill="currentColor" strokeWidth="1" />
   </svg>
 )
 

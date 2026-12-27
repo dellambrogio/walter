@@ -12,7 +12,7 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 3. On a phone, open the stage again.
 
 **Expected:** the webcam's bar, below its panel, has only Full screen, an icon with its text below. With the stage open, a bar just below its panel, as wide, on two rows: Favourite, Done, Clone, then
-Flyover (on a phone Preview), Share, SchweizMobil ↗, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's (Preview's) icon moves: every 5 s its way draws itself and the arrow flies along it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+Flyover (on a phone Preview), Share, SchweizMobil ↗, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's (Preview's) icon moves: every 5 s its ridge draws itself and the paper plane flies over it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
@@ -27,7 +27,7 @@ first, as the panel's × would); the bar goes.
 
 ### MD-03 Fly along a stage
 **Needs:** a window wider than 720 px.
-1. Open `#stage=1.11&activity=hiking`. Press **Flyover** in the stage's mini dock (a path with a play arrow).
+1. Open `#stage=1.11&activity=hiking`. Press **Flyover** in the stage's mini dock (a paper plane over a mountain ridge).
 
 **Expected:** the flyover covers the whole window, as a viewpoint full screen does (the browser itself doesn't go full screen): "Via Alpina: Grindelwald →
 Lauterbrunnen" top left, × top right, a bar at the bottom. "Loading the terrain…", then it starts by itself: the

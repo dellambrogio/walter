@@ -21,7 +21,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
   above the dock. Under the Panorama while that covers the hike's panel.
 - **Every button and link is an icon with its text below** (Favourite, Share, Website ↗…), always shown, sharing
   the width; Edit's bar the same. A new one gets both, the text a word or two.
-- **Flyover (on a phone Preview) stands out by its icon's animation**, its colours as the others': every 5 seconds the way draws itself and the arrow flies along it, then it rests (still with reduced motion); in every hike's mini dock; the only one that does.
+- **Flyover (on a phone Preview) stands out by its icon's animation**, its colours as the others': a paper plane over a mountain ridge: every 5 seconds the ridge draws itself and the plane flies over it, then it rests (still with reduced motion); in every hike's mini dock; the only one that does.
 - **At most 5 on a row**: 6 or more go on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid, the columns lined up; Edit's bar the same.
 - Every panel with actions or links of its own has one; a closure (each has its own links) and a centre (no actions)
   don't.
