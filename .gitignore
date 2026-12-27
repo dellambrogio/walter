@@ -14,6 +14,7 @@ config.local.json
 .pytest_cache
 .ruff_cache
 .vite/
+.playwright-mcp
 
 # android
 android/.gradle/
