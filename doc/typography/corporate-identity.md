@@ -4,39 +4,39 @@ Survey Mark system: topographic registration tick (`+`) paired with Helvetica Ne
 
 - **System:** LV95 Tick / Helvetica Neue
 - **Source:** `doc/typography/`
-- **Palette:** Blood red `#8a0f14` (the app's `--main`; the cross on black or green: `#e2696c`, its `--main-text` in the dark) · Black `#0e0e0e` · Dark green `#163826` · Paper / White `#ffffff`
+- **Palette:** Black `#0e0e0e` · Paper / White `#ffffff` · Blood red `#8a0f14` (the app's `--main`; the cross on black or green: `#e2696c`, its `--main-text` in the dark) · Dark green `#163826` · Camouflage `#163826` `#2f4a2c` `#40382a` `#0b1a12`
 
 ---
 
 ## 01 · App Icons (`doc/typography/icons/`)
 
-| A · Red / 4-tick | B · Red / Pure W+ | C · Black / Red + | D · Paper / Red + | E · Green / Red + |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Icon A Grid](icons/walter-icon-a-grid.svg) | ![Icon B Pure W+](icons/walter-icon-b-pure.svg) | ![Icon C Black](icons/walter-icon-c-black.svg) | ![Icon D Paper](icons/walter-icon-d-paper.svg) | ![Icon E Dark Green](icons/walter-icon-e-green.svg) |
-| `walter-icon-a-grid.svg` | `walter-icon-b-pure.svg` | `walter-icon-c-black.svg` | `walter-icon-d-paper.svg` | `walter-icon-e-green.svg` |
+| C · Black / Red + | D · Paper / Red + | A · Red / 4-tick | B · Red / Pure W+ | E · Green / Red + | F · Camo / Red + |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| ![Icon C Black](icons/walter-icon-c-black.svg) | ![Icon D Paper](icons/walter-icon-d-paper.svg) | ![Icon A Grid](icons/walter-icon-a-grid.svg) | ![Icon B Pure W+](icons/walter-icon-b-pure.svg) | ![Icon E Dark Green](icons/walter-icon-e-green.svg) | ![Icon F Camouflage](icons/walter-icon-f-camo.svg) |
+| `walter-icon-c-black.svg` | `walter-icon-d-paper.svg` | `walter-icon-a-grid.svg` | `walter-icon-b-pure.svg` | `walter-icon-e-green.svg` | `walter-icon-f-camo.svg` |
 
 ## 02 · Full Lockups (`doc/typography/logos/walter-lockup-*.svg`)
 
-| Red | Black | Dark green | Light |
-| :---: | :---: | :---: | :---: |
-| ![Walter lockup red](logos/walter-lockup-red.svg) | ![Walter lockup black](logos/walter-lockup-black.svg) | ![Walter lockup dark green](logos/walter-lockup-green.svg) | ![Walter lockup light](logos/walter-lockup-light.svg) |
-| `walter-lockup-red.svg` | `walter-lockup-black.svg` | `walter-lockup-green.svg` | `walter-lockup-light.svg` |
+| Black | Light | Red | Dark green | Camouflage |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Walter lockup black](logos/walter-lockup-black.svg) | ![Walter lockup light](logos/walter-lockup-light.svg) | ![Walter lockup red](logos/walter-lockup-red.svg) | ![Walter lockup dark green](logos/walter-lockup-green.svg) | ![Walter lockup camouflage](logos/walter-lockup-camo.svg) |
+| `walter-lockup-black.svg` | `walter-lockup-light.svg` | `walter-lockup-red.svg` | `walter-lockup-green.svg` | `walter-lockup-camo.svg` |
 
 ## 03 · Minimal Wordmarks — Text + Cross Only (`doc/typography/logos/walter-wordmark-*.svg`)
 
-| Red | Black | Dark green | Light |
-| :---: | :---: | :---: | :---: |
-| ![Walter wordmark red](logos/walter-wordmark-red.svg) | ![Walter wordmark black](logos/walter-wordmark-black.svg) | ![Walter wordmark dark green](logos/walter-wordmark-green.svg) | ![Walter wordmark light](logos/walter-wordmark-light.svg) |
-| `walter-wordmark-red.svg` | `walter-wordmark-black.svg` | `walter-wordmark-green.svg` | `walter-wordmark-light.svg` |
+| Black | Light | Red | Dark green | Camouflage |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Walter wordmark black](logos/walter-wordmark-black.svg) | ![Walter wordmark light](logos/walter-wordmark-light.svg) | ![Walter wordmark red](logos/walter-wordmark-red.svg) | ![Walter wordmark dark green](logos/walter-wordmark-green.svg) | ![Walter wordmark camouflage](logos/walter-wordmark-camo.svg) |
+| `walter-wordmark-black.svg` | `walter-wordmark-light.svg` | `walter-wordmark-red.svg` | `walter-wordmark-green.svg` | `walter-wordmark-camo.svg` |
 
 ## 04 · Animated Wordmarks — 90° Cross (`doc/typography/logos/walter-wordmark-*-animated.svg`)
 
 Each variant rotates its registration cross (`+`) by 90° around `(392, 52)` with a pause between turns, respecting `prefers-reduced-motion`.
 
-| Red | Black | Dark green | Light |
-| :---: | :---: | :---: | :---: |
-| ![Walter wordmark red animated](logos/walter-wordmark-red-animated.svg) | ![Walter wordmark black animated](logos/walter-wordmark-black-animated.svg) | ![Walter wordmark dark green animated](logos/walter-wordmark-green-animated.svg) | ![Walter wordmark light animated](logos/walter-wordmark-light-animated.svg) |
-| `walter-wordmark-red-animated.svg` | `walter-wordmark-black-animated.svg` | `walter-wordmark-green-animated.svg` | `walter-wordmark-light-animated.svg` |
+| Black | Light | Red | Dark green | Camouflage |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Walter wordmark black animated](logos/walter-wordmark-black-animated.svg) | ![Walter wordmark light animated](logos/walter-wordmark-light-animated.svg) | ![Walter wordmark red animated](logos/walter-wordmark-red-animated.svg) | ![Walter wordmark dark green animated](logos/walter-wordmark-green-animated.svg) | ![Walter wordmark camouflage animated](logos/walter-wordmark-camo-animated.svg) |
+| `walter-wordmark-black-animated.svg` | `walter-wordmark-light-animated.svg` | `walter-wordmark-red-animated.svg` | `walter-wordmark-green-animated.svg` | `walter-wordmark-camo-animated.svg` |
 
 ## 05 · Scale Check & Dock Context (In Use: Icon A Grid)
 
