@@ -1,4 +1,4 @@
-# Walter
+# <img src="assets/logo.gif" width="460" alt="Walter">
 
 Find and plan day hikes in Switzerland on swisstopo maps: every SchweizMobil hiking stage, filtered by
 distance, time, ascent and difficulty, with the weather and the train connections for the day you pick.
