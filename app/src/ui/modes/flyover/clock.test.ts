@@ -12,6 +12,7 @@ describe("the flyover's clock", () => {
   it('runs from 09:00 for the hike alone, slower over the ground uphill', () => {
     const c = clockOf(alone, 60000)
     expect(c.duration).toBe(60000)
+    expect(c.lunch).toBeNull()
     expect(c.at(0)).toMatchObject({ share: 0, minute: 540 })
     expect(c.at(60000)).toMatchObject({ share: 1, minute: 780 })
     expect(c.at(30000).share).toBe(0.5)
@@ -21,6 +22,7 @@ describe("the flyover's clock", () => {
   it('rests for lunch, the clock going on, and never goes back', () => {
     const c = clockOf(planned, 60000)
     expect(c.duration).toBe(63000)
+    expect(c.lunch!.to - c.lunch!.from).toBe(45)
     const all = Array.from({ length: 631 }, (_, i) => c.at(i * 100))
     expect(all[0].minute).toBe(600)
     expect(all.at(-1)).toMatchObject({ share: 1, minute: 885 })

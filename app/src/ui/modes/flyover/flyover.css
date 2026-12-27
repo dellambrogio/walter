@@ -18,3 +18,5 @@
 .flyover-bar .flyover-switch { height: 30px; min-width: 0; padding: 0 12px; border-radius: 999px; color: rgba(255, 255, 255, 0.8); }
 .flyover-bar .flyover-switch:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
 .flyover-bar .flyover-switch[aria-pressed='true'], .flyover-bar .flyover-switch[aria-pressed='true']:hover:not(:disabled) { border-color: var(--main); background: var(--main); color: #fff; }
+/* Above the walker, who rests there */
+.flyover .flyover-lunch { top: 54%; padding: 10px 20px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -1,8 +1,10 @@
 // What the fog and the clouds make of the Flyover's sky at a time and a place: how deep the camera is in the fog, how much of
 // the sun gets through, whether the camera is above the clouds. From MeteoSwiss's fog forecast. Pure.
 
+import { mercator } from '../../lookat/terrain'
+import { RAIN_FULL_MM, SNOW_FULL_MM } from '../../../layers/clouds'
 import { deckAt, fogAt } from '../../../data_providers/meteoswiss/api'
-import type { FogGrid, FogGridBox } from '../../../data_providers/meteoswiss/types'
+import type { CloudsGrid, FogGrid, FogGridBox } from '../../../data_providers/meteoswiss/types'
 
 /** The hours at hand, in order; one at least */
 export type FogDay = { hour: number; fog: FogGrid; deck: FogGrid | null }[]
@@ -63,4 +65,50 @@ export function cropGrid(grid: FogGrid, to: Pick<FogGridBox, 'west' | 'south' | 
   const cut = new Uint8Array(width * height)
   for (let r = 0; r < height; r++) cut.set(values.subarray((r0 + r) * box.width + c0, (r0 + r) * box.width + c0 + width), r * width)
   return { ...grid, values: cut, box: { ...box, west: box.west + c0 * w, east: box.west + (c0 + width) * w, north: box.north - r0 * h, south: box.north - (r0 + height) * h, width, height } }
+}
+
+/** The clouds' hours at hand, in order; one at least */
+export type CloudDay = { hour: number; grid: CloudsGrid }[]
+/** The sky's cover by the low and middle clouds, and the rain and the snow falling, each 0–1 (1: as heavy as is drawn) */
+export type Air = { cover: number; rain: number; snow: number }
+
+const LEAST_MM = 0.1
+
+function airOf({ grid }: CloudDay[number], { lon, lat }: Place): Air {
+  const { box, step_mm } = grid
+  const [, top] = mercator(box.west, box.north)
+  const [, bottom] = mercator(box.west, box.south)
+  const x = ((lon - box.west) / (box.east - box.west)) * box.width - 0.5
+  const y = ((mercator(lon, lat)[1] - top) / (bottom - top)) * box.height - 0.5
+  if (x < -0.5 || y < -0.5 || x > box.width - 0.5 || y > box.height - 0.5) return { cover: 0, rain: 0, snow: 0 }
+  const [x0, y0] = [Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y))]
+  const [x1, y1] = [Math.min(box.width - 1, x0 + 1), Math.min(box.height - 1, y0 + 1)]
+  const [ax, ay] = [Math.max(0, x - x0), Math.max(0, y - y0)]
+  const at = (v: (i: number) => number) =>
+    (v(y0 * box.width + x0) * (1 - ax) + v(y0 * box.width + x1) * ax) * (1 - ay) + (v(y1 * box.width + x0) * (1 - ax) + v(y1 * box.width + x1) * ax) * ay
+  const fall = (mm: number, full: number) => (mm < LEAST_MM ? 0 : Math.min(1, Math.sqrt(mm / full)))
+  return {
+    cover: at((i) => Math.min(100, Math.max(grid.low[i], grid.mid[i])) / 100),
+    rain: fall(at((i) => grid.rain[i] * step_mm), RAIN_FULL_MM),
+    snow: fall(at((i) => grid.snow[i] * step_mm), SNOW_FULL_MM),
+  }
+}
+
+export function airAt(day: CloudDay, minute: number, place: Place): Air {
+  const { i, j, f } = between(day, minute)
+  const a = airOf(day[i], place)
+  if (i === j) return a
+  const b = airOf(day[j], place)
+  const mix = (k: keyof Air) => a[k] + (b[k] - a[k]) * f
+  return { cover: mix('cover'), rain: mix('rain'), snow: mix('snow') }
+}
+
+/** The sky with the clouds' and the rain's part added: most of the sky covered, no sun; heavy rain or snow, no far view */
+export function withAir(sky: Sky, air: Air, shown: { clouds: boolean; falling: boolean }): Sky {
+  const below = 1 - sky.aboveClouds
+  return {
+    ...sky,
+    grey: Math.max(sky.grey, shown.clouds ? smoothstep(0.5, 0.95, air.cover) * below : 0),
+    haze: Math.max(sky.haze, shown.falling ? 0.45 * Math.max(air.rain, air.snow) * below : 0),
+  }
 }

@@ -48,22 +48,22 @@ Play starts again from the start. Buildings and trees appear and go.
 2. Early or late in the day, turn **Light** off and on, then **Shadows**. Turn **Buildings** on over a village.
 3. Clear the start station in Settings and open it again.
 
-**Expected:** the bar has the time at its far right, bigger than the km beside it, from the plan's start of the hike to its end; playing, it says "Lunch" while the
-camera rests a moment. The light and the mountains' shadows move with the time, without jumps, warm when the sun is low; on a
+**Expected:** the bar has the time at its far right, bigger than the km beside it, from the plan's start of the hike to its end; playing, the camera rests a
+moment for lunch, a label above the walker saying "Lunch break" with its times, gone as it goes on. The light and the mountains' shadows move with the time, without jumps, warm when the sun is low; on a
 winter morning Grindelwald is in the shade of the Eiger, though that's behind the camera. Without Light: plain daylight whatever the time, the shadows still there. Without Shadows the slopes are still
 shaded by the sun. Buildings are never black, and cast no shadows. 3: the clock starts at 09:00, with no lunch.
 
 ### MD-12 The flyover's weather
 **Needs:** today's forecast (`just weather`); a day with fog, and one without snow, if there are any.
 1. Pick a hiking day with fog and open a hike that climbs out of it (the Fog layer shows where; e.g. `#stage=951.00&activity=hiking`, up the Säntis). Press **Flyover**, let it play.
-2. Turn **Fog**, **Clouds** and **Snow** off and on, one at a time, in the fog, on an overcast day and over snow.
+2. Turn **Fog**, **Clouds**, **Rain & snowfall** and **Snow** off and on, one at a time, in the fog, on an overcast day, in rain or snowfall (the Clouds layer shows where) and over snow.
 3. Pick a day past the forecast and open the flyover again.
 
 **Expected:** under the fog's top the view is hazy and the sky grey, with no shadows, the route still readable; higher up the camera
-comes out of it without a cut, into the sun, the fog a sea with the summits out of it. On an overcast day the sky is grey and the
+comes out of it without a cut, into the sun, the fog a sea with the summits out of it. On an overcast day the sky is grey, with clouds in it, and the
 shadows nearly gone. Snow lies where the Snow depth layer has it, more on ridges, less on cliffs. "© MeteoSwiss" is at the bottom
 right. 2: each takes away only its own: Fog the
-sea and the haze, Clouds the grey sky, Snow the white ground. 3: the three are greyed out, "No forecast for this day".
+sea and the haze, Clouds the clouds and the grey sky, Rain & snowfall the drops and the flakes (falling while it plays, still while paused), Snow the white ground. 3: the four are greyed out, "No forecast for this day".
 
 ### MD-05 Leaving puts the map back
 1. The dock's **Layers** → **Animate map** on. Note the map's view, light time and 2D/3D. Open a stage's flyover.

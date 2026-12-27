@@ -11,7 +11,9 @@ import { SWISS_BOUNDS, wmts } from '../../../basemap/basemaps'
 import { toWgs84 } from '../../../data_providers/swisstopo/geo'
 import type { XY } from '../../../data_providers/swisstopo/types'
 import { lightAt, type Sun } from '../../../layers/sunLight'
-import { fetchFogIndex, fetchSnowGrid, fetchSnowIndex, snowDay } from '../../../data_providers/meteoswiss/api'
+import { cloudLayer, loadCloudDay, precipitation, type CloudLayer } from './clouds'
+import { airAt, withAir, type CloudDay } from './sky'
+import { fetchCloudsIndex, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, snowDay } from '../../../data_providers/meteoswiss/api'
 import { fogLayer, loadFogDay, type FogLayer } from './fog'
 import { groundMaterial, type GroundMaterial } from './groundMaterial'
 import { loadGround, REACH } from './mountainShadows'
@@ -21,9 +23,9 @@ import { along, fly, plan, type Flight, type XYZ } from './flight'
 const SERVICE = 'https://3d.geo.admin.ch'
 const TILESETS = { buildings: 'ch.swisstopo.swissbuildings3d.3d', trees: 'ch.swisstopo.vegetation.3d' }
 /** What of the weather is shown */
-export type Weather = { fog: boolean; clouds: boolean; snow: boolean }
-/** What the forecast has: the fog and the clouds, the snow lying */
-export type Forecast = { sky: boolean; snow: boolean }
+export type Weather = { fog: boolean; clouds: boolean; snow: boolean; falling: boolean }
+/** What the forecast has of each */
+export type Forecast = Weather
 export type SunAt = (minute: number) => Sun
 export type Extra = keyof typeof TILESETS
 const HEIGHTS_LEVEL = 14 // the terrain's level the heights are read at: about 20 m between its points
@@ -136,23 +138,31 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
   // The hiking day's weather: the fog, and the snow lying
   let fog: FogLayer | null = null
   let snow: Parameters<GroundMaterial['setSnow']>[0] = null
-  let shown: Weather = { fog: true, clouds: true, snow: true }
+  let shown: Weather = { fog: true, clouds: true, snow: true, falling: true }
+  let clouds: CloudLayer | null = null
+  let cloudDay: CloudDay | null = null
+  let fall: ReturnType<typeof precipitation> | null = null
   let wantedDay = ''
   const loadWeather = async (day: string, from: number, to: number): Promise<Forecast> => {
     wantedDay = day
-    const [fogIndex, snowIndex] = await Promise.all([fetchFogIndex(), fetchSnowIndex()])
+    const [fogIndex, snowIndex, cloudsIndex] = await Promise.all([fetchFogIndex(), fetchSnowIndex(), fetchCloudsIndex()])
     const lying = snowIndex && snowDay(snowIndex, day)
-    const [hours, cover] = await Promise.all([
+    const [hours, cover, cloudHours] = await Promise.all([
       fogIndex ? loadFogDay(fogIndex, day, bounds, from, to).catch(() => null) : null,
       snowIndex && lying ? Promise.all([fetchSnowGrid(snowIndex, lying), loadGround(lonLats, REACH.far, signal)]).then(([grid, ground]) => ({ box: ground, cols: ground.cols, rows: ground.rows, cover: snowCover(ground, grid) })).catch(() => null) : null,
+      cloudsIndex ? loadCloudDay(cloudsIndex, day, from, to).catch(() => null) : null,
     ])
-    if (gone() || wantedDay !== day) return { sky: false, snow: false }
+    if (gone() || wantedDay !== day) return { fog: false, clouds: false, snow: false, falling: false }
     fog?.show({ fog: false, clouds: false })
     fog = hours && fogLayer(scene, hours)
     snow = cover
-    if (hours || cover) widget.creditDisplay.addStaticCredit(new Credit('© MeteoSwiss', true)) // once, however often it's added
+    clouds?.set(0, 0)
+    cloudDay = cloudHours
+    clouds = cloudHours && cloudLayer(scene, cloudHours, bounds)
+    if (cloudHours) fall ??= precipitation(scene, walker)
+    if (hours || cover || cloudHours) widget.creditDisplay.addStaticCredit(new Credit('© MeteoSwiss', true)) // once, however often it's added
     showWeather()
-    return { sky: !!hours, snow: !!cover }
+    return { fog: !!hours, clouds: !!(hours || cloudHours), snow: !!cover, falling: !!cloudHours }
   }
   const showWeather = () => {
     fog?.show(shown)
@@ -163,13 +173,23 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
   /** A new picture is drawn a frame later: one more, as a still view draws only when asked */
   const drawAgain = () => void requestAnimationFrame(() => !widget.isDestroyed() && scene.requestRender())
 
+  const axesAt = (p: Cartesian3) => {
+    const up = Ellipsoid.WGS84.geodeticSurfaceNormal(p)
+    const east = Cartesian3.normalize(Cartesian3.cross(Cartesian3.UNIT_Z, up, new Cartesian3()), new Cartesian3())
+    return { up, east, north: Cartesian3.cross(up, east, new Cartesian3()) }
+  }
   const placeOf = (p: Cartesian3) => {
     const c = Cartographic.fromCartesian(p)
     return { lon: CesiumMath.toDegrees(c.longitude), lat: CesiumMath.toDegrees(c.latitude), height: c.height }
   }
   const setTime = (minute: number, sunAt: SunAt) => {
     time = { minute, sunAt }
-    const sky = fog ? fog.set(minute, placeOf(scene.camera.positionWC), placeOf(walker)) : { haze: 0, grey: 0, aboveClouds: 0 }
+    const here = placeOf(walker)
+    const air = cloudDay ? airAt(cloudDay, minute, here) : { cover: 0, rain: 0, snow: 0 }
+    const sky = withAir(fog ? fog.set(minute, placeOf(scene.camera.positionWC), here) : { haze: 0, grey: 0, aboveClouds: 0 }, air, shown)
+    clouds?.set(minute, shown.clouds ? 1 - sky.aboveClouds : 0)
+    const falls = shown.falling ? 1 - sky.aboveClouds : 0
+    fall?.({ rain: air.rain * falls, snow: air.snow * falls }, axesAt(scene.camera.positionWC))
     if (lightOn) setSun(sunAt(minute), sky.grey)
     else setSun(DAYLIGHT, 0)
     onGround.setHaze(sky.haze)
@@ -184,9 +204,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
 
   const modelLight = new Cartesian3() // the buildings' and trees', reckoned stronger than the ground's
   const setSun = ({ azimuth, altitude }: Sun, grey: number) => {
-    const up = Ellipsoid.WGS84.geodeticSurfaceNormal(walker)
-    const east = Cartesian3.normalize(Cartesian3.cross(Cartesian3.UNIT_Z, up, new Cartesian3()), new Cartesian3())
-    const north = Cartesian3.cross(up, east, new Cartesian3())
+    const { up, east, north } = axesAt(walker)
     const [a, h] = [CesiumMath.toRadians(azimuth), CesiumMath.toRadians(altitude)]
     const to = [[east, Math.sin(a) * Math.cos(h)], [north, Math.cos(a) * Math.cos(h)], [up, Math.sin(h)]] as const
     light.direction = to.reduce((sum, [axis, by]) => Cartesian3.add(sum, Cartesian3.multiplyByScalar(axis, -by, new Cartesian3()), sum), new Cartesian3())

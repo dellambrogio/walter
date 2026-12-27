@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { FOG_OVERCAST } from '../../../data_providers/meteoswiss/api'
-import type { FogGrid, SnowGrid } from '../../../data_providers/meteoswiss/types'
+import type { CloudsGrid, FogGrid, SnowGrid } from '../../../data_providers/meteoswiss/types'
 import type { Ground } from './mountainShadows'
-import { between, cropGrid, skyAt, type FogDay } from './sky'
+import { cloudMesh } from './cloudMesh'
+import { airAt, between, cropGrid, skyAt, withAir, type CloudDay, type FogDay } from './sky'
 import { snowCover } from './snow'
 
 const box = { west: 7, east: 9, south: 46, north: 48, width: 40, height: 40 }
@@ -57,5 +58,36 @@ describe('the snow lying', () => {
     const cover = snowCover(ground, snow(4))
     expect(cover[30 * 60 + 34]).toBeGreaterThan(cover[30 * 60 + 30])
     expect(Math.max(...snowCover(ground, snow(0)))).toBe(0)
+  })
+})
+
+describe('the clouds, the rain and the snowfall', () => {
+  const n = 1600
+  const clouds = (rain: number, snow: number, low: number): CloudsGrid => ({
+    box, step_mm: 0.1, storm: 128, rain: new Uint8Array(n).fill(rain), snow: new Uint8Array(n).fill(snow), cloud: new Uint8Array(n).fill(low), low: new Uint8Array(n).fill(low),
+    mid: new Uint8Array(n), high: new Uint8Array(n), base: new Float32Array(n).fill(NaN), ground: new Float32Array(n).fill(1000),
+  })
+  const day: CloudDay = [{ hour: 10, grid: clouds(0, 0, 0) }, { hour: 12, grid: clouds(40, 0, 100) }]
+
+  it('come on between the hours of the forecast', () => {
+    expect(airAt(day, 600, at(1000))).toEqual({ cover: 0, rain: 0, snow: 0 })
+    expect(airAt(day, 660, at(1000)).rain).toBeCloseTo(0.5)
+    expect(airAt(day, 720, at(1000))).toEqual({ cover: 1, rain: 1, snow: 0 })
+  })
+
+  it('take the sun and the far view, but not above the clouds, nor switched off', () => {
+    const clear = { haze: 0, grey: 0, aboveClouds: 0 }
+    const wet = airAt(day, 720, at(1000))
+    expect(withAir(clear, wet, { clouds: true, falling: true })).toMatchObject({ grey: 1, haze: 0.45 })
+    expect(withAir({ ...clear, aboveClouds: 1 }, wet, { clouds: true, falling: true })).toMatchObject({ grey: 0, haze: 0 })
+    expect(withAir(clear, wet, { clouds: false, falling: false })).toEqual(clear)
+  })
+
+  it('has the low clouds over the ground, and nothing to draw in a clear sky', () => {
+    const mesh = cloudMesh(clouds(0, 0, 80), [8, 47, 8.1, 47.1])
+    expect(mesh.indices.length).toBeGreaterThan(0)
+    expect(Math.max(...mesh.indices)).toBeLessThan(mesh.points.length / 3)
+    expect(mesh.points.at(-1)).toBeCloseTo(2500) // 1500 m over it, as without a base in the forecast
+    expect(cloudMesh(clouds(0, 0, 0), [8, 47, 8.1, 47.1]).indices).toHaveLength(0)
   })
 })

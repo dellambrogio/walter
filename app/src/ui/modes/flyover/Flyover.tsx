@@ -20,7 +20,8 @@ const FIRST_VIEW_MS = 8000 // the longest the first view is waited for before th
 
 const WEATHER: [keyof Weather, string, string][] = [
   ['fog', 'Fog', 'The sea of fog, as forecast'],
-  ['clouds', 'Clouds', 'The overcast sky, as forecast'],
+  ['clouds', 'Clouds', 'The clouds and the grey sky under them, as forecast'],
+  ['falling', 'Rain & snowfall', 'The rain and the snow falling, as forecast'],
   ['snow', 'Snow', 'The snow lying, as forecast'],
 ]
 
@@ -47,7 +48,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const [at, setAt] = useState(0) // played, for the bar
   const [light, setLight] = useState(true)
   const [shadows, setShadows] = useState(true)
-  const [weather, setWeather] = useState<Weather>({ fog: true, clouds: true, snow: true })
+  const [weather, setWeather] = useState<Weather>({ fog: true, clouds: true, snow: true, falling: true })
   const [forecast, setForecast] = useState<Forecast | null>(null) // what there is for the day; null: not known yet
   const [extras, setExtras] = useState<Record<Extra, boolean>>({ buildings: false, trees: false })
   // A new timeline (the plan came in) goes on from the same play time
@@ -141,7 +142,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   useEffect(() => {
     if (km === 0) return
     let live = true
-    scene.current?.loadWeather(day, start, end).then((there) => live && setForecast(there)).catch(() => live && setForecast({ sky: false, snow: false }))
+    scene.current?.loadWeather(day, start, end).then((there) => live && setForecast(there)).catch(() => live && setForecast({ fog: false, clouds: false, snow: false, falling: false }))
     return () => {
       live = false
     }
@@ -172,7 +173,8 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
   const moment = clock.at(at)
   const time = hhmm(Math.round(moment.minute))
-  const done = moment.lunch ? 'Lunch' : `${(moment.share * km).toFixed(1)} km of ${km.toFixed(1)}`
+  const done = `${(moment.share * km).toFixed(1)} km of ${km.toFixed(1)}`
+  const lunch = moment.lunch && clock.lunch ? `Lunch break ${hhmm(Math.round(clock.lunch.from))}–${hhmm(Math.round(clock.lunch.to))}` : null
 
   return createPortal(
     <div className="webcam-carousel flyover" role="dialog" aria-modal="true" aria-label={`Flyover: ${name}`}>
@@ -182,6 +184,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
         <CloseIcon />
       </button>
       {(error || !ready) && <p className="flyover-state" role="status">{error ? "The flyover can't be shown: the 3D terrain couldn't be loaded." : 'Loading the terrain…'}</p>}
+      {ready && !error && lunch && <p className="flyover-state flyover-lunch">{lunch}</p>}
       {!error && (
         <div className="flyover-bar" role="toolbar" aria-label="Flyover">
           {!still && (
@@ -192,7 +195,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
           {!still && (
             <button type="button" onClick={() => setSpeed(nextSpeed)} aria-label={`Speed ${speed}×, change to ${nextSpeed}×`} title="Speed">{speed}×</button>
           )}
-          <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${done}`}
+          <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${lunch ?? done}`}
             onChange={(e) => { setPlaying(false); place(Number(e.target.value)) }} />
           <span className="flyover-done">{km > 0 && done}</span>
           <b className="flyover-clock">{km > 0 && time}</b>
@@ -200,7 +203,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
             <Switch text="Light" title="The sun's light at the time; without it, plain daylight" on={light} disabled={!ready} onChange={setLight} />
             <Switch text="Shadows" title="The mountains' shadows at the time" on={shadows} disabled={!ready} onChange={setShadows} />
             {WEATHER.map(([name, text, title]) => {
-              const there = forecast?.[name === 'snow' ? 'snow' : 'sky']
+              const there = forecast?.[name]
               return <Switch key={name} text={text} title={there === false ? 'No forecast for this day' : title} on={weather[name] && there !== false} disabled={!ready || !there} onChange={(on) => setWeather({ ...weather, [name]: on })} />
             })}
             <Switch text="Buildings" on={extras.buildings} disabled={!ready} onChange={(on) => setExtras({ ...extras, buildings: on })} />

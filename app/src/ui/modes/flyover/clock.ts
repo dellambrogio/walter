@@ -9,6 +9,8 @@ const LUNCH_MS = 3000
 
 export type Clock = {
   duration: number // ms, at 1×
+  /** The lunch's minutes of the day; null without one */
+  lunch: { from: number; to: number } | null
   /** The share (0–1) of the way, the minute of the day and whether it's lunch, at a play time */
   at: (ms: number) => { share: number; minute: number; lunch: boolean }
 }
@@ -42,6 +44,7 @@ export function clockOf(tl: Timeline, flightMs: number): Clock {
   const rest = lunch ? LUNCH_MS : 0
   return {
     duration: flightMs + rest,
+    lunch: lunch ? { from: lunch.from, to: lunch.to } : null,
     at: (ms) => {
       const before = lunchAt * flightMs
       if (lunch && ms > before && ms < before + rest) return { share: lunchAt, minute: lunch.from + ((lunch.to - lunch.from) * (ms - before)) / rest, lunch: true }
