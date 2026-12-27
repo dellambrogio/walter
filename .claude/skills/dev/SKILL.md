@@ -27,7 +27,10 @@ app/ ─────────────── push to main ─────�
 - **After a deploy, delete the branches it brought into main**, local and on GitHub: only those fully merged
   (`git branch --merged main`), never `main` itself or one with commits main hasn't.
 - **Commits**: one per change, the message saying what it brings in words (what changed, where, its tests and
-  test cases, "release note"); the identity `Michele Dell'Ambrogio <4686615+dellambrogio@users.noreply.github.com>`;
+  test cases, "release note"); the identity is that of the person at this machine, from their git config (`git var
+  GIT_AUTHOR_IDENT`), never someone else's, always with GitHub's noreply address, as the repository is public:
+  `Isabella Flueler <47384284+flueler@users.noreply.github.com>` or
+  `Michele Dell'Ambrogio <4686615+dellambrogio@users.noreply.github.com>`. If it's neither, ask before committing;
   **no AI attribution** (no `Co-Authored-By`, no "Generated with"). Never `--no-verify`, never force-push `main`.
 - **Commit, push and deploy only when the user's message asks** for it (a fix request isn't one).
 - "**push**" means: commit, bring the branch into `main`, `git pull --rebase origin main`, `git push origin main`
