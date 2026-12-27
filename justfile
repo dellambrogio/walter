@@ -155,10 +155,10 @@ publish-data: venv
     echo "$tag" > data/release.txt
     echo "Published $tag. Commit data/release.txt and push to main to deploy it."
 
-# Tests: the app (vitest; the router comparison runs when the bundle exists), the QA and performance runners (node --test) and the data scripts (pytest)
+# Tests: the app (vitest; the router comparison runs when the bundle exists), the QA, performance and recording runners (node --test) and the data scripts (pytest)
 test: venv
     cd app && npm test
-    node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs'
+    node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'assets/runner/*.test.mjs'
     .venv/bin/python -m pytest -q data experimental
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
