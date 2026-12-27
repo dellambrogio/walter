@@ -4,9 +4,9 @@ What's new in Walter for the people using it, newest first. The version is `app/
 About; a new version that changes what this browser keeps also brings a store migration
 (`app/src/storage/migrations/`).
 
-## Unreleased
+## 0.11.0 (27 Dec 2026)
 
-- **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. The clock runs with the hike, and the light and the mountains' shadows follow it, so you see which parts are in the sun and when (turn off **Light** for plain daylight at any hour). **Fog**, **Clouds**, **Rain & snowfall** and **Snow** show the day as forecast, each with its own switch: the sea of fog and the summits above it, the clouds and grey skies, the rain and snow falling, and the snow lying. It shows the route alone, without the train rides Preview had. On a phone, **Preview** stays as it was.
+- **Flyover:** on a computer or tablet, **Flyover** takes the place of **Preview**: fly along a hike in 3D over the whole window, above swisstopo's detailed terrain and aerial photos. Turn on **Buildings** or **Trees** if you like. The clock runs with the hike, and the light and the mountains' shadows follow it, so you see which parts are in the sun and when (turn off **Light** for plain daylight at any hour). On a planned day it stops for your lunch break and shows its times. **Fog**, **Clouds**, **Rain & snowfall** and **Snow** show the day as forecast, each with its own switch: the sea of fog and the summits above it, the clouds and grey skies, the rain and snow falling, and the snow lying. It shows the route alone, without the train rides Preview had. On a phone, **Preview** stays as it was.
 
 ## 0.10.1 (27 Dec 2026)
 
