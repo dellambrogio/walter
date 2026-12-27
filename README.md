@@ -58,7 +58,7 @@ just dev               # the app on http://localhost:5173/ with hot reload
 just test              # vitest + pytest
 just publish-data      # upload the bundle as a GitHub Release (writes data/release.txt; commit it)
 just deploy            # merge the branch into main, push, and follow the Pages deploy
-just android           # build the Android app and install it on the phone connected by USB
+just android           # install the Android app (it opens the live site) on the phone connected by USB
 just                   # list all tasks
 ```
 

@@ -115,14 +115,12 @@ weather: venv
     done
     exit $failed
 
-# Build the Android app from the working tree and install it on the phone connected by USB, keeping its data (it reads the live site's data)
+# Build the Android app and install it on the phone connected by USB, keeping its data: it opens the live site, so only a change to the app itself (android/, app/capacitor.config.ts) needs this
 android:
     #!/usr/bin/env bash
     set -euo pipefail
     adb get-state >/dev/null || { echo "connect one phone by USB, with USB debugging on" >&2; exit 1; }
     cd app
-    npx tsc -b
-    VITE_DATA_BASE_URL=https://heywalter.ch/data/ npx vite build --logLevel warn --outDir ../android/build/web --emptyOutDir
     npx cap sync android
     cd ../android
     jdk=/usr/lib/jvm/java-21-openjdk-amd64 # a full JDK: the default java may be a JRE, with no compiler
