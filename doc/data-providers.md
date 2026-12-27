@@ -88,6 +88,18 @@ The search and the closures' details come from api3.geo.admin.ch: free without r
 yet for schweizmobil.ch's snow report. Whether Open Journey Planner's key may
 be public in the site isn't settled either.
 
+What the terms of three of them add:
+
+- **OpenStreetMap:** our files made from it are under the ODbL too, free to download with a link to the licence
+  (`ATTRIBUTION.md`). A map showing its data must [credit it where people see it without opening
+  anything](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) (it may fold away after five seconds or when the
+  map moves): Walter's map doesn't yet. Overpass's public servers aren't
+  [for an app's visitors](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): only the export asks them.
+- **Switzerland Tourism:** the texts and routes may be stored and republished under the same licence, with the source
+  and a link back to the page; the key may not be passed on; we have to keep our copy up to date.
+- **Mapillary:** its terms don't forbid a client token in a public page, and ask for its logo with a link. Its photos may not
+  be used for turn-by-turn navigation.
+
 Rules that follow from these:
 
 - A photo without a known licence or copyright holder isn't shown.

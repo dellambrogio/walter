@@ -117,7 +117,9 @@ ATTRIBUTION = """# Data sources
   Tourism's open data (opendata.myswitzerland.io), CC BY-SA 4.0.
 - SAC huts, places (huts, water, viewpoints, picnic sites, shelters, accommodation, bike and ski rental,
   swimming, sights, toilets), cross-country ski trails and centres, sledge runs, peaks, lift websites:
-  OpenStreetMap (Overpass API), © OpenStreetMap contributors, ODbL; Wikidata (CC0).
+  OpenStreetMap (Overpass API), © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), under
+  the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/), and so are these files;
+  Wikidata (CC0).
 - Lift timetables, and the stations the ski trails are named after: the Swiss public transport timetable
   (opentransportdata.swiss GTFS).
 - Cantons (the results list's Group by): swissBOUNDARIES3D, © swisstopo (open government data).
