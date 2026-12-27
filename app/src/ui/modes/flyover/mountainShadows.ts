@@ -5,23 +5,25 @@
 import type { LonLat } from '../../../data_providers/swisstopo/types'
 import { loadTiles, mercator, mercatorHeightsFrom, type Heights, type TileKey } from '../../lookat/terrain'
 
-const AROUND_M = 15000 // the ground taken in around the route: a low sun throws shadows this far and more
-const CELL_M = 60
+/** The ground taken in around the route, and its cells: a low sun throws shadows as far as `near` and more; the snow is seen
+ *  much further */
+export const REACH = { near: { around: 15000, cell: 60 }, far: { around: 55000, cell: 130 } }
 const MAX_CELLS = 1100 // a side, for a long route: coarser then
 const M_PER_DEG = 111_195
 
 /** Heights row by row from the north-west; the box in degrees */
-export type Ground = { cols: number; rows: number; dx: number; dy: number; heights: Float32Array; west: number; south: number; east: number; north: number }
+export type Box = { west: number; south: number; east: number; north: number }
+export type Ground = Box & { cols: number; rows: number; dx: number; dy: number; heights: Float32Array }
 
 /** The heights around a line, from the map's 3D terrain tiles; those that can't be had are left at sea level */
-export async function loadGround(line: readonly LonLat[], signal: AbortSignal): Promise<Ground> {
+export async function loadGround(line: readonly LonLat[], { around, cell: finest }: { around: number; cell: number }, signal: AbortSignal): Promise<Ground> {
   const lons = line.map((p) => p[0])
   const lats = line.map((p) => p[1])
   const perLon = M_PER_DEG * Math.cos(((Math.min(...lats) + Math.max(...lats)) / 2) * (Math.PI / 180))
-  const [west, east] = [Math.min(...lons) - AROUND_M / perLon, Math.max(...lons) + AROUND_M / perLon]
-  const [south, north] = [Math.min(...lats) - AROUND_M / M_PER_DEG, Math.max(...lats) + AROUND_M / M_PER_DEG]
+  const [west, east] = [Math.min(...lons) - around / perLon, Math.max(...lons) + around / perLon]
+  const [south, north] = [Math.min(...lats) - around / M_PER_DEG, Math.max(...lats) + around / M_PER_DEG]
   const [width, height] = [(east - west) * perLon, (north - south) * M_PER_DEG]
-  const cell = Math.max(CELL_M, width / MAX_CELLS, height / MAX_CELLS)
+  const cell = Math.max(finest, width / MAX_CELLS, height / MAX_CELLS)
   const [cols, rows] = [Math.ceil(width / cell), Math.ceil(height / cell)]
   const z = cell > 90 ? 10 : 11
   const [x0, y0] = mercator(west, north).map((v) => Math.floor(v * 2 ** z))
@@ -69,6 +71,3 @@ export function castShadows({ cols, rows, dx, dy, heights }: Ground, azimuth: nu
   }
   return out
 }
-
-/** The middle of the box, where the shader's own coordinates start */
-export const middleOf = (g: Ground): LonLat => [(g.west + g.east) / 2, (g.south + g.north) / 2]

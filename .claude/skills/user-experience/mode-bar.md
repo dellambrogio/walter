@@ -43,11 +43,13 @@ route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos
 
 - **Over the whole window**, as a viewpoint full screen: the route's name top left, the **×** top right. ×, Escape and Back
   return to the hike's panel, the map as it was.
-- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the clock and the km done, **Shadows**
-  (on at first), **Buildings** and **Trees** (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
+- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the km done and, at the far right and bigger, the clock, and on a
+  row below what's shown, each a button, dark red (`--main`) while pressed in: **Light**, **Shadows**, **Fog**, **Clouds**, **Snow** (all on at first; the last three greyed out on a day without a forecast), **Buildings** and **Trees** (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
 - **The clock** runs from the hike's planned start (09:00 without a plan), slower uphill, with a rest for lunch; the light, the
-  sky and the mountains' shadows follow it, on the hiking day.
-- The route alone: no rides, no layers of the map.
+  sky and the mountains' shadows follow it, on the hiking day. Without **Light**: plain daylight whatever the time.
+- **The weather** is the hiking day's forecast, each with its switch: **Fog**, hour by hour, the sea of fog, a haze and no sun when in
+  it; **Clouds**, hour by hour, a grey sky without sun under the overcast; **Snow**, the snow lying. In the fog the way stays readable: it's thinner than a real one.
+- The route alone: no rides, no other layers of the map.
 
 ## Preview's bar
 

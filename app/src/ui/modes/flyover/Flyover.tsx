@@ -14,9 +14,15 @@ import { hhmm } from '../../../data_providers/sbb/clock'
 import { clockOf, sunThrough } from './clock'
 import { flightMs } from './flight'
 import './flyover.css'
-import { openScene, type Extra, type Scene } from './scene'
+import { openScene, type Extra, type Forecast, type Scene, type Weather } from './scene'
 
 const FIRST_VIEW_MS = 8000 // the longest the first view is waited for before the flight starts
+
+const WEATHER: [keyof Weather, string, string][] = [
+  ['fog', 'Fog', 'The sea of fog, as forecast'],
+  ['clouds', 'Clouds', 'The overcast sky, as forecast'],
+  ['snow', 'Snow', 'The snow lying, as forecast'],
+]
 
 type Props = {
   name: string
@@ -39,7 +45,10 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
   const [at, setAt] = useState(0) // played, for the bar
+  const [light, setLight] = useState(true)
   const [shadows, setShadows] = useState(true)
+  const [weather, setWeather] = useState<Weather>({ fog: true, clouds: true, snow: true })
+  const [forecast, setForecast] = useState<Forecast | null>(null) // what there is for the day; null: not known yet
   const [extras, setExtras] = useState<Record<Extra, boolean>>({ buildings: false, trees: false })
   // A new timeline (the plan came in) goes on from the same play time
   const clock = useMemo(() => clockOf(timeline, flightMs(km * 1000)), [timeline, km])
@@ -123,8 +132,23 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     if (km > 0) place(Math.min(played.current, clock.duration))
   }, [km, clock, place])
   useEffect(() => {
+    if (ready) scene.current?.light(light)
+  }, [ready, light])
+  useEffect(() => {
     if (ready) scene.current?.shadows(shadows)
   }, [ready, shadows])
+  const { day, start, end } = timeline
+  useEffect(() => {
+    if (km === 0) return
+    let live = true
+    scene.current?.loadWeather(day, start, end).then((there) => live && setForecast(there)).catch(() => live && setForecast({ sky: false, snow: false }))
+    return () => {
+      live = false
+    }
+  }, [km, day, start, end])
+  useEffect(() => {
+    if (ready) scene.current?.weather(weather)
+  }, [ready, weather])
 
   useEffect(() => {
     if (!playing || !scene.current) return
@@ -170,14 +194,29 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
           )}
           <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${done}`}
             onChange={(e) => { setPlaying(false); place(Number(e.target.value)) }} />
-          <span className="flyover-clock">{km > 0 && <><b>{time}</b> {done}</>}</span>
-          <label><input type="checkbox" checked={shadows} disabled={!ready} onChange={(e) => setShadows(e.target.checked)} /> Shadows</label>
-          {(['buildings', 'trees'] as const).map((name) => (
-            <label key={name}><input type="checkbox" checked={extras[name]} disabled={!ready} onChange={(e) => setExtras({ ...extras, [name]: e.target.checked })} /> {name === 'buildings' ? 'Buildings' : 'Trees'}</label>
-          ))}
+          <span className="flyover-done">{km > 0 && done}</span>
+          <b className="flyover-clock">{km > 0 && time}</b>
+          <div className="flyover-shown" role="group" aria-label="Shown">
+            <Switch text="Light" title="The sun's light at the time; without it, plain daylight" on={light} disabled={!ready} onChange={setLight} />
+            <Switch text="Shadows" title="The mountains' shadows at the time" on={shadows} disabled={!ready} onChange={setShadows} />
+            {WEATHER.map(([name, text, title]) => {
+              const there = forecast?.[name === 'snow' ? 'snow' : 'sky']
+              return <Switch key={name} text={text} title={there === false ? 'No forecast for this day' : title} on={weather[name] && there !== false} disabled={!ready || !there} onChange={(on) => setWeather({ ...weather, [name]: on })} />
+            })}
+            <Switch text="Buildings" on={extras.buildings} disabled={!ready} onChange={(on) => setExtras({ ...extras, buildings: on })} />
+            <Switch text="Trees" on={extras.trees} disabled={!ready} onChange={(on) => setExtras({ ...extras, trees: on })} />
+          </div>
         </div>
       )}
     </div>,
     document.body,
+  )
+}
+
+function Switch({ text, title, on, disabled, onChange }: { text: string; title?: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" className="flyover-switch" aria-pressed={on} title={title} disabled={disabled} onClick={() => onChange(!on)}>
+      {text}
+    </button>
   )
 }

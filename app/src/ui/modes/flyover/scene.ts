@@ -11,18 +11,26 @@ import { SWISS_BOUNDS, wmts } from '../../../basemap/basemaps'
 import { toWgs84 } from '../../../data_providers/swisstopo/geo'
 import type { XY } from '../../../data_providers/swisstopo/types'
 import { lightAt, type Sun } from '../../../layers/sunLight'
-import { loadGround } from './mountainShadows'
-import { shadowMaterial, type ShadowMaterial } from './shadowMaterial'
+import { fetchFogIndex, fetchSnowGrid, fetchSnowIndex, snowDay } from '../../../data_providers/meteoswiss/api'
+import { fogLayer, loadFogDay, type FogLayer } from './fog'
+import { groundMaterial, type GroundMaterial } from './groundMaterial'
+import { loadGround, REACH } from './mountainShadows'
+import { snowCover } from './snow'
 import { along, fly, plan, type Flight, type XYZ } from './flight'
 
 const SERVICE = 'https://3d.geo.admin.ch'
 const TILESETS = { buildings: 'ch.swisstopo.swissbuildings3d.3d', trees: 'ch.swisstopo.vegetation.3d' }
+/** What of the weather is shown */
+export type Weather = { fog: boolean; clouds: boolean; snow: boolean }
+/** What the forecast has: the fog and the clouds, the snow lying */
+export type Forecast = { sky: boolean; snow: boolean }
 export type SunAt = (minute: number) => Sun
 export type Extra = keyof typeof TILESETS
 const HEIGHTS_LEVEL = 14 // the terrain's level the heights are read at: about 20 m between its points
 
 // How coarse the terrain and photos may look, in pixels (Cesium's own is 2): 3 downloads far less, hardly seen moving
 const DETAIL = 3
+const DAYLIGHT: Sun = { azimuth: 150, altitude: 50 } // without the clock's light: high enough to be neutral, aside enough to shape the relief
 const LINE_UP_M = 8 // the line over the ground, as it's straight between its points
 
 export type Scene = {
@@ -31,7 +39,12 @@ export type Scene = {
   show: (share: number) => void
   /** The clock: the light, the shadows and the sky follow the sun there. The same `sunAt` for the same day */
   setTime: (minute: number, sunAt: SunAt) => void
+  /** The clock's light, or a plain daylight whatever the time */
+  light: (on: boolean) => void
   shadows: (on: boolean) => void
+  /** Loads the forecast of a day, for the minutes flown; what there is of it */
+  loadWeather: (day: string, from: number, to: number) => Promise<Forecast>
+  weather: (shown: Weather) => void
   extra: (name: Extra, on: boolean) => Promise<void>
   /** Whether everything in view is there */
   loaded: () => boolean
@@ -77,6 +90,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
   scene.screenSpaceCameraController.enableInputs = false // the flight has the camera
   scene.globe.baseColor = Color.fromCssColorString('#8b9482') // past the border, where there's no photo
   scene.globe.depthTestAgainstTerrain = true
+  if (scene.skyBox) scene.skyBox.show = false // no stars: the flight is by day
   scene.globe.maximumScreenSpaceError = DETAIL
 
   let walker = cartesian(flight.walker[0])
@@ -103,28 +117,73 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
   scene.globe.lambertDiffuseMultiplier = 0.6 // softer than Cesium's own: the photos have shadows of their own
   scene.globe.vertexShadowDarkness = 0.7
 
-  // The mountains' shadows, once their ground is there; without it, none
+  // On the ground: the mountains' shadows once their heights are there, the snow, the haze; without any, the photos alone
+  const lonLats = line.map(toWgs84)
+  const bounds: [number, number, number, number] = [Math.min(...lonLats.map((p) => p[0])), Math.min(...lonLats.map((p) => p[1])), Math.max(...lonLats.map((p) => p[0])), Math.max(...lonLats.map((p) => p[1]))]
+  const onGround = groundMaterial([(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2])
+  scene.globe.material = onGround.material
+  const gone = () => signal.aborted || widget.isDestroyed()
   let shadowsOn = true
-  let shade: ShadowMaterial | null = null
+  let lightOn = true
   let time: { minute: number; sunAt: SunAt } | null = null
-  void loadGround(line.map(toWgs84), signal).then((around) => {
-    if (signal.aborted || widget.isDestroyed()) return
-    shade = shadowMaterial(around)
-    shade.show(shadowsOn)
-    shade.setEye(scene.camera.positionWC)
-    scene.globe.material = shade.material
-    if (time) setTime(time.minute, time.sunAt)
+  const redraw = () => time && setTime(time.minute, time.sunAt)
+  void loadGround(lonLats, REACH.near, signal).then((ground) => {
+    if (gone()) return
+    onGround.setGround(ground)
+    redraw()
   }).catch(() => {})
 
+  // The hiking day's weather: the fog, and the snow lying
+  let fog: FogLayer | null = null
+  let snow: Parameters<GroundMaterial['setSnow']>[0] = null
+  let shown: Weather = { fog: true, clouds: true, snow: true }
+  let wantedDay = ''
+  const loadWeather = async (day: string, from: number, to: number): Promise<Forecast> => {
+    wantedDay = day
+    const [fogIndex, snowIndex] = await Promise.all([fetchFogIndex(), fetchSnowIndex()])
+    const lying = snowIndex && snowDay(snowIndex, day)
+    const [hours, cover] = await Promise.all([
+      fogIndex ? loadFogDay(fogIndex, day, bounds, from, to).catch(() => null) : null,
+      snowIndex && lying ? Promise.all([fetchSnowGrid(snowIndex, lying), loadGround(lonLats, REACH.far, signal)]).then(([grid, ground]) => ({ box: ground, cols: ground.cols, rows: ground.rows, cover: snowCover(ground, grid) })).catch(() => null) : null,
+    ])
+    if (gone() || wantedDay !== day) return { sky: false, snow: false }
+    fog?.show({ fog: false, clouds: false })
+    fog = hours && fogLayer(scene, hours)
+    snow = cover
+    if (hours || cover) widget.creditDisplay.addStaticCredit(new Credit('© MeteoSwiss', true)) // once, however often it's added
+    showWeather()
+    return { sky: !!hours, snow: !!cover }
+  }
+  const showWeather = () => {
+    fog?.show(shown)
+    onGround.setSnow(shown.snow ? snow : null)
+    redraw()
+    drawAgain()
+  }
+  /** A new picture is drawn a frame later: one more, as a still view draws only when asked */
+  const drawAgain = () => void requestAnimationFrame(() => !widget.isDestroyed() && scene.requestRender())
+
+  const placeOf = (p: Cartesian3) => {
+    const c = Cartographic.fromCartesian(p)
+    return { lon: CesiumMath.toDegrees(c.longitude), lat: CesiumMath.toDegrees(c.latitude), height: c.height }
+  }
   const setTime = (minute: number, sunAt: SunAt) => {
     time = { minute, sunAt }
-    setSun(sunAt(minute))
-    // A new picture is drawn a frame later: one more, as a still view draws only when asked
-    if (shade?.setTime(minute, sunAt)) requestAnimationFrame(() => !widget.isDestroyed() && scene.requestRender())
+    const sky = fog ? fog.set(minute, placeOf(scene.camera.positionWC), placeOf(walker)) : { haze: 0, grey: 0, aboveClouds: 0 }
+    if (lightOn) setSun(sunAt(minute), sky.grey)
+    else setSun(DAYLIGHT, 0)
+    onGround.setHaze(sky.haze)
+    if (scene.skyAtmosphere) {
+      // No blue sky under the clouds or in the fog
+      const dull = Math.max(sky.grey * (1 - sky.aboveClouds), sky.haze)
+      scene.skyAtmosphere.saturationShift = -0.85 * dull
+      scene.skyAtmosphere.brightnessShift = -0.14 * dull // else white: brighter than the snow
+    }
+    if (onGround.setTime(minute, sunAt, shadowsOn ? 1 - 0.95 * sky.grey : 0)) drawAgain()
   }
 
   const modelLight = new Cartesian3() // the buildings' and trees', reckoned stronger than the ground's
-  const setSun = ({ azimuth, altitude }: Sun) => {
+  const setSun = ({ azimuth, altitude }: Sun, grey: number) => {
     const up = Ellipsoid.WGS84.geodeticSurfaceNormal(walker)
     const east = Cartesian3.normalize(Cartesian3.cross(Cartesian3.UNIT_Z, up, new Cartesian3()), new Cartesian3())
     const north = Cartesian3.cross(up, east, new Cartesian3())
@@ -132,8 +191,8 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     const to = [[east, Math.sin(a) * Math.cos(h)], [north, Math.cos(a) * Math.cos(h)], [up, Math.sin(h)]] as const
     light.direction = to.reduce((sum, [axis, by]) => Cartesian3.add(sum, Cartesian3.multiplyByScalar(axis, -by, new Cartesian3()), sum), new Cartesian3())
     const { tint, strength } = lightAt(altitude)
-    light.color = Color.lerp(Color.WHITE, Color.fromCssColorString(tint), strength, new Color())
-    light.intensity = 0.35 + 0.65 * Math.min(1, Math.max(0, (altitude + 6) / 10)) // dim, not black, at night
+    light.color = Color.lerp(Color.WHITE, Color.fromCssColorString(tint), strength * (1 - grey), new Color())
+    light.intensity = 0.35 + 0.65 * Math.min(1, Math.max(0, (altitude + 6) / 10)) * (1 - 0.18 * grey) // dim, not black, at night
     const { red, green, blue } = light.color
     Cartesian3.multiplyByScalar(new Cartesian3(red, green, blue), 2.4 * light.intensity, modelLight) // in place: they hold it
     scene.requestRender()
@@ -150,7 +209,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     const above = Cartesian3.cross(right, direction, new Cartesian3())
     const look = Cartesian3.add(Cartesian3.multiplyByScalar(direction, Math.cos(tilt), new Cartesian3()), Cartesian3.multiplyByScalar(above, Math.sin(tilt), new Cartesian3()), new Cartesian3())
     scene.camera.setView({ destination: from, orientation: { direction: look, up: Cartesian3.cross(right, look, new Cartesian3()) } })
-    shade?.setEye(from)
+    onGround.setEye(from)
     scene.requestRender()
   }
   show(0)
@@ -178,10 +237,18 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     flight,
     show,
     setTime,
+    loadWeather,
+    weather: (now) => {
+      shown = now
+      showWeather()
+    },
+    light: (on) => {
+      lightOn = on
+      redraw()
+    },
     shadows: (on) => {
       shadowsOn = on
-      shade?.show(on)
-      if (time) setTime(time.minute, time.sunAt)
+      redraw()
       scene.requestRender()
     },
     extra,
