@@ -14,3 +14,11 @@ config.local.json
 .pytest_cache
 .ruff_cache
 .vite/
+
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml

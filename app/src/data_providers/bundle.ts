@@ -2,7 +2,7 @@
 
 import { track } from '../ui/shared/loading'
 
-export const DATA = `${import.meta.env.BASE_URL}data/`
+export const DATA = import.meta.env.VITE_DATA_BASE_URL || `${import.meta.env.BASE_URL}data/`
 
 /** A bundle file's name in the loading indicator */
 export function bundleName(path: string): string {
