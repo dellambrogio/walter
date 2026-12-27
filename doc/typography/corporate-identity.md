@@ -4,7 +4,7 @@ Survey Mark system: topographic registration tick (`+`) paired with Helvetica Ne
 
 - **System:** LV95 Tick / Helvetica Neue
 - **Source:** `doc/typography/`
-- **Palette:** Red `#e5322d` · Black `#0e0e0e` · Dark green `#163826` · Paper / White `#ffffff`
+- **Palette:** Blood red `#8a0f14` (the app's `--main`; the cross on black or green: `#e2696c`, its `--main-text` in the dark) · Black `#0e0e0e` · Dark green `#163826` · Paper / White `#ffffff`
 
 ---
 
@@ -44,3 +44,30 @@ Each variant rotates its registration cross (`+`) by 90° around `(392, 52)` wit
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="icons/walter-icon-a-grid.svg" width="60" height="60" alt="60px" /> | <img src="icons/walter-icon-a-grid.svg" width="32" height="32" alt="32px" /> | <img src="icons/walter-icon-a-grid.svg" width="16" height="16" alt="16px" /> | <img src="icons/walter-icon-a-grid.svg" width="52" height="52" alt="Light dock" /> | <img src="icons/walter-icon-c-black.svg" width="52" height="52" alt="Dark dock" /> |
 | `60px` | `32px` | `16px` | `walter-icon-a-grid.svg` | `walter-icon-c-black.svg` |
+
+## 06 · Colour Palette (`app/src/ui/index.css`)
+
+The app's colours, for the light and the dark look.
+
+![Walter colour palette, light and dark](palette.svg)
+
+| Name | Light | Dark | For |
+| --- | --- | --- | --- |
+| `--bg` | `#f9f9f7` | `#0d0d0d` | Page background |
+| `--surface` | `#fcfcfb` | `#1a1a19` | Raised surface |
+| `--panel` | `rgba(252, 252, 251, 0.96)` | `rgba(26, 26, 25, 0.96)` | Panels, over the map |
+| `--fg` | `#0b0b0b` | `#f0efec` | Text |
+| `--fg-2` | `#52514e` | `#c3c2b7` | Secondary text |
+| `--muted` | `#898781` | `#898781` | Muted text |
+| `--grid` | `#e1e0d9` | `#2c2c2a` | Grid lines |
+| `--axis` | `#c3c2b7` | `#383835` | Axis lines |
+| `--border` | `rgba(11, 11, 11, 0.1)` | `rgba(255, 255, 255, 0.1)` | Borders |
+| `--hover` | `rgba(11, 11, 11, 0.05)` | `rgba(255, 255, 255, 0.06)` | Pointed at |
+| `--ok` | `#006300` | `#0ca30c` | Success |
+| `--err` | `#d03b3b` | `#e66767` | Error |
+| `--accent` | `#e5322d` | `#f0534e` | What's chosen (a connection, the day) |
+| `--main` | `#8a0f14` | `#b92d32` | Blood red, filled: main buttons, what's switched on |
+| `--main-text` | `#8a0f14` | `#e2696c` | Blood red as text or a thin line |
+| `--blue` | `#1f6fc9` | `#5aa2e6` | Public transport, rain |
+| `--amber` | `#d9a21b` | `#f2c14e` | Lunch |
+| `--warn` | `#b86e00` | `#f0a81e` | Text in amber: a detour |

@@ -9,7 +9,7 @@
   <text x="308" y="150" text-anchor="middle" fill="#ffffff"
     font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif"
     font-size="112" font-weight="700" letter-spacing="-5.5">Walter</text>
-  <g stroke="#e5322d" stroke-width="5.5">
+  <g stroke="#e2696c" stroke-width="5.5">
     <line x1="484" y1="68" x2="484" y2="100"/>
     <line x1="468" y1="84" x2="500" y2="84"/>
   </g>
