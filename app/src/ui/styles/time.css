@@ -68,4 +68,4 @@
 .dock-group:not(:has(.layer-row)) { display: none; } /* Animation's, with reduced motion */
 .dock-popover p { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
-.tile.light { filter: brightness(1.15) contrast(0.6); } /* the grey map's tile, washed out like the light map */
+.tile.light, .tile.winter { filter: brightness(1.15) contrast(0.6); } /* the grey and the national winter map's tiles, washed out like the vector maps */

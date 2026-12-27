@@ -37,7 +37,7 @@ Hiking day and Base map have ↑/↓ but no ✕. The list's heading reads "Layer
 ### MO-05 Items
 1. Move **Webcams** to Favourites with its **Move to…** select; move it up/down inside Favourites.
 2. ✕ **Car sharing**; in **Not in this activity** check its folder and **Add** it back.
-3. Untick **Relief** in Base map; untick **The stage’s photos** in Actions.
+3. Untick **The stage’s photos** in Actions.
 
 **Expected:** each item is in one folder only; ✕ moves it to Not in this activity, where its **Add to** folder is the one
 it has in Hiking (or the first folder when this activity has no such one). Snowshoe and Winter hiking are listed there
@@ -56,7 +56,7 @@ or Base map. The same moves as the buttons, saved at once.
 
 **Expected:** the dock's first icon has the activity's glyph and colour (MO-13); **Layers** shows its folders as sections in
 its order, with their names (Favourites, `Favourites · 1` with Webcams on); what it turned off isn't in Layers, on the
-map or in the panels (no relief tile without Relief; no photos in the stage panel without them). The URL says
+map or in the panels (no photos in the stage panel without them). The URL says
 `activity=c-…`.
 
 ### MO-08 Editing the activity in use

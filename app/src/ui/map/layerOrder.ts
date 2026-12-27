@@ -13,10 +13,10 @@ export const LAYER_ORDER = [
   // (under everything: the vector base maps' fills and lines, light then winter, each in its own order)
   // Raster base maps (one shown at a time; they hide the vector base map)
   'base-color',
+  'base-color-winter',
   'base-grey',
   'base-aerial',
-  // geo.admin.ch overlays (the relief moves under the base map while it's on: MapView.tsx)
-  'overlay-relief',
+  // geo.admin.ch overlays
   // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows
   'overlay-forest',
   'overlay-trees',
@@ -179,6 +179,3 @@ export function beforeId(map: maplibregl.Map, id: string): string | undefined {
 export function addLayer(map: maplibregl.Map, layer: maplibregl.AddLayerObject) {
   map.addLayer(layer, beforeId(map, layer.id))
 }
-
-/** Puts a layer back at its place in LAYER_ORDER (after it was moved) */
-export const moveToPlace = (map: maplibregl.Map, id: string) => map.moveLayer(id, beforeId(map, id))

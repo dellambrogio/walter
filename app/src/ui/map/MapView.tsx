@@ -9,7 +9,7 @@ import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { FogHour, FogIndex, CloudsGrid, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WindGrid } from '../../data_providers/meteoswiss/api'
 import type { XcCentre } from '../../data_providers/myswitzerland/api'
-import { BASE_MAPS, RELIEF, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
+import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
@@ -52,8 +52,7 @@ import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
 import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/buildings'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
-import { addLayer, moveToPlace } from './layerOrder'
-import { halfOpacity } from './opacity'
+import { addLayer } from './layerOrder'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
 import { spacedPhotos } from './photoSpacing'
@@ -67,11 +66,6 @@ const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.li
 // MapLibre (6) looks for its worker next to its own file, where Vite doesn't put it (pre-bundled in dev, a chunk in
 // the build): this is where Vite serves it
 maplibregl.setWorkerUrl(workerUrl)
-
-type PaintName = Parameters<maplibregl.Map['getPaintProperty']>[1]
-type PaintValue = Parameters<maplibregl.Map['setPaintProperty']>[2]
-// The paint property that makes each kind of vector layer transparent
-const OPACITY: Record<string, PaintName> = { background: 'background-opacity', fill: 'fill-opacity', line: 'line-opacity', 'fill-extrusion': 'fill-extrusion-opacity', raster: 'raster-opacity' }
 
 type Props = {
   filter: ExpressionSpecification // which stages to show (see filters.ts)
@@ -172,7 +166,6 @@ export function MapView(props: Props) {
   const pointMenuRef = useRef({ open: false, closedAt: 0 }) // a waypoint's menu: a map click then closes it, adds nothing
   // The vector base maps' own layers: the light one's (the map's style) and the other vector styles' (base: its id)
   const styleLayers = useRef<BaseLayer[]>([])
-  const vectorOpacity = useRef<Record<string, unknown>>({}) // their own opacity, to restore without relief
   const [ready, setReady] = useState(false)
   const [shown, setShown] = useState(false) // the first view is drawn: base map, layers and, in 3D, the heights
 
@@ -227,7 +220,7 @@ export function MapView(props: Props) {
       zoomLevelsToOverscale: undefined,
     })
     mapRef.current = map
-    // The first view in the indicator too, base map and relief, until the map has drawn it all once (later tiles,
+    // The first view in the indicator too, base map and all, until the map has drawn it all once (later tiles,
     // panning and zooming, aren't counted; another base map and 3D are, below)
     trackUntilLoaded(map, 'Map')
     if (import.meta.env.DEV) Object.assign(window, { __walterMap: map }) // for the AI test runner (qa/runner, qa/README.md)
@@ -365,24 +358,6 @@ export function MapView(props: Props) {
     showTrails(map, layers.overlays.includes(TRAILS.id), layers.base)
     setCanopy(map, layers.overlays.includes('vegetation'))
     showBuildings(map, layers.overlays.includes(BUILDINGS_ID))
-
-    // With relief: the relief goes under the base map, and the base map is half transparent over it
-    const relief = layers.overlays.includes(RELIEF)
-    const bottom = map.getLayersOrder()[0]
-    if (relief && bottom && bottom !== `overlay-${RELIEF}`) map.moveLayer(`overlay-${RELIEF}`, bottom)
-    if (!relief) {
-      moveToPlace(map, `overlay-${RELIEF}`) // back to its place among the overlays, above the base maps
-    }
-    for (const b of BASE_MAPS) if (b.tiles) map.setPaintProperty(`base-${b.id}`, 'raster-opacity', relief ? 0.5 : 1)
-    // The vector base map: its fills and lines (labels stay opaque)
-    for (const l of styleLayers.current) {
-      if (l.label) continue
-      const prop = OPACITY[l.type]
-      if (!prop) continue
-      if (!(l.id in vectorOpacity.current)) vectorOpacity.current[l.id] = map.getPaintProperty(l.id, prop)
-      const original = vectorOpacity.current[l.id]
-      map.setPaintProperty(l.id, prop, (relief ? halfOpacity(original) : original) as PaintValue)
-    }
   }, [layers, ready])
 
 

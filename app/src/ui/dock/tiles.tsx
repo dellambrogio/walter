@@ -11,7 +11,7 @@ import { BusIcon, CarIcon, ClosureIcon, DrawIcon, FogIcon, AvalancheIcon, SnowIc
 export type Tile = { label: string; icon: ReactNode }
 
 // The overlays' tiles, in whichever stack the activity's layout puts them
-export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> = {
+export const OVERLAY_TILES: Record<OverlayCapability, Tile> = {
   trails: { label: 'Trails', icon: <TrailIcon /> },
   closures: { label: 'Closures & detours', icon: <ClosureIcon /> },
   steep: { label: 'Slopes over 30°', icon: <SlopeIcon /> },
@@ -42,8 +42,8 @@ export const OVERLAY_TILES: Record<Exclude<OverlayCapability, 'relief'>, Tile> =
   huts: { label: 'SAC huts', icon: <HutIcon /> },
   'my-hikes': { label: 'Show my hikes', icon: <PinIcon /> },
   ...Object.fromEntries(PLACES.map((p) => [p.id, { label: p.label, icon: <GlyphIcon color={p.color} glyph={p.glyph} /> }])),
-} as Record<Exclude<OverlayCapability, 'relief'>, Tile>
-export const isOverlay = (c: Capability): c is Exclude<OverlayCapability, 'relief'> => c in OVERLAY_TILES
+} as Record<OverlayCapability, Tile>
+export const isOverlay = (c: Capability): c is OverlayCapability => c in OVERLAY_TILES
 
 /** What a folder item is called and looks like, as in its dock tile */
 export function itemTile(c: Capability): Tile {

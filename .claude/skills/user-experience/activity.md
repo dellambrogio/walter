@@ -18,7 +18,7 @@ folder holds is **off** in that activity: not in the Layers drawer, not on the m
 | *The visitor's own* | chosen from the gallery | the one copied's | what they put in its folders |
 
 Every activity has two fixed folders, always there: the **hiking day** (the dock's calendar, holding nothing) and the
-**base map** (the base maps; Relief its only item). A sport has no hikes: its list stays empty.
+**base map** (the base maps, holding nothing else). A sport has no hikes: its list stays empty.
 
 ## The switch
 

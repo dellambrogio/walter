@@ -108,11 +108,11 @@ in Cross-country skiing) for the drawers, "Legend" for the legend in it, the han
 
 ### FG-10 The fog's and the clouds' colours on each base map
 **Needs:** a day with fog or overcast, and clouds, in the forecast.
-1. Turn **Fog** on, the legend open; in **Layers**, go through the base maps: Light, Winter, National, Grey, Aerial.
+1. Turn **Fog** on, the legend open; in **Layers**, go through the base maps: Light, Winter, National winter, National, Grey, Aerial (some under More maps).
 2. The same with **Clouds** on and Fog off.
 3. Both again in **3D**.
 
-**Expected:** fog and clouds stand out on every base map: dark grey on Light and Winter, mid grey on National and Grey, near
+**Expected:** fog and clouds stand out on every base map: dark grey on Light, Winter and National winter, mid grey on National and Grey, near
 white on Aerial; the clouds that rain or snow stay the darkest. The colours change with the base map, without a
 reload, and the legend's swatches with them. In 3D the sea of fog is there on each (it was missing with deck.gl 10), its edge fading
 out without a white rim, the hills in front of it hiding it; the lifts' cables (Lifts on) and an opened route's

@@ -31,7 +31,7 @@ const MID: FogTone = {
   cloudTint: [1, 1, 1], cloudDensity: 1,
 }
 
-/** Light and Winter, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
+/** Light, Winter and National winter, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
 const DARK: FogTone = {
   id: 'dark',
   fog: [124, 132, 144], fogAlpha: 0.78,
@@ -49,7 +49,7 @@ const WHITE: FogTone = {
   cloudTint: [1.17, 1.17, 1.16], cloudDensity: 1.25,
 }
 
-const BY_BASE: Record<string, FogTone> = { light: DARK, winter: DARK, aerial: WHITE }
+const BY_BASE: Record<string, FogTone> = { light: DARK, winter: DARK, 'color-winter': DARK, aerial: WHITE }
 
 /** The tone for a base map (basemaps.ts' ids) */
 export const fogTone = (base: string): FogTone => BY_BASE[base] ?? MID

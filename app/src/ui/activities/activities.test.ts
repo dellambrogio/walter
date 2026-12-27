@@ -3,7 +3,7 @@ import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, DEFAULT_LAYERS, OVERLAYS } from '../../layers/overlays'
 import {
   addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, levelsToGoWith, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
-  OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, setRelief, stackLabel, suggestFolder, validName, type Activity,
+  OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, stackLabel, suggestFolder, validName, type Activity,
 } from './activities'
 
 const summer = BUILT_IN.find((m) => m.id === 'hiking')!
@@ -198,15 +198,11 @@ describe('custom activities', () => {
     m = moveItem(m, 'snowshoe', 'hikes')
     expect(isOn(m, 'snowshoe')).toBe(true)
     expect(moveItem(m, 'webcams', 'day')).toBe(m) // nothing into the hiking day or the base map
-    expect(moveItem(m, 'relief', 'places')).toBe(m)
     expect(moveItem(m, 'copy', 'places')).toBe(m) // a switch, not a tile
   })
 
-  it('switches relief and the actions', () => {
-    let m = setRelief(mine, false)
-    expect(isOn(m, 'relief')).toBe(false)
-    m = setAction(setRelief(m, true), 'copy', false)
-    expect(isOn(m, 'relief')).toBe(true)
+  it('switches the actions', () => {
+    const m = setAction(mine, 'copy', false)
     expect(isOn(m, 'copy')).toBe(false)
     expect(isOn(m, 'photos')).toBe(true)
     expect(isOn(moveItem(m, 'webcams', 'places'), 'copy')).toBe(false) // an edit keeps the switches
@@ -234,9 +230,10 @@ describe('custom activities', () => {
     expect(cleanActivity({ id: 'c-1', name: ' ', dock: [] })).toBeNull()
     const m = cleanActivity({
       id: 'c-1', name: 'Odd', capabilities: ['copy', 'teleport'],
-      dock: [{ stack: 'f-1', icon: 'unicorn', items: ['webcams', 'teleport', 'relief', 'webcams'] }, { stack: 'f-2', items: ['webcams'] }, 'junk'],
+      dock: [{ stack: 'base', items: ['relief'] }, { stack: 'f-1', icon: 'unicorn', items: ['webcams', 'teleport', 'relief', 'webcams'] }, { stack: 'f-2', items: ['webcams'] }, 'junk'],
     })!
     expect(stacks(m)).toEqual(['day', 'base', 'f-1', 'f-2'])
+    expect(holding(m, 'base')).toEqual([]) // it held Relief until that was removed
     expect(holding(m, 'f-1')).toEqual(['webcams'])
     expect(holding(m, 'f-2')).toEqual([])
     const icons = cleanActivity({

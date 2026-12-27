@@ -17,7 +17,7 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
 
 - **A search on top**, staying put under the header as the layers scroll, over all of a layer's text, not only its name: its section, what it shows, its legend's words and
   its source (`dock/layerSearch.ts`). Every word typed has to start one of the text's words ("rain" finds Clouds, not
-  Relief's terrain). Only the sections and layers found stay, each with what it shows under its name, so it's clear why
+  what only says "terrain"). Only the sections and layers found stay, each with what it shows under its name, so it's clear why
   it's there, and a section's count is of those; Animate map stays with any of its kinds. Nothing found says so, and names the activity. The drawer opened
   again starts with an empty search.
 - **A section for each of the activity's folders** ([activity.md](activity.md)), in its order and under its name, with
@@ -25,7 +25,9 @@ drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
   hike (an action, not a layer); a folder left with nothing has no section.
 - **Each layer a row**: its icon, its name and a switch, the whole row clickable. A hike level's icon is its line.
 - **The base map's section**, always there: the base maps (a choice of one, each with its preview: picking one
-  unpicks the other), then Relief (when the activity has it), Shadow, Canton borders and 3D buildings (in every
+  unpicks the other): the three that suit the activity, the one it starts with first, then the others under **More maps**
+  (`orderedBaseMaps`, `basemap/basemaps.ts`); one picked there stays in the list when it's folded, and a search looks
+  through them all. Then Shadow, Canton borders and 3D buildings (in every
   activity).
 
 - **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as

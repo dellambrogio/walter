@@ -38,7 +38,7 @@ describe('layerSections', () => {
   it("lists the activity's folders but the hiking day, the base map first", () => {
     const sections = layerSections(summer)
     expect(sections.map((s) => s.id)).not.toContain('day')
-    expect(sections[0]).toMatchObject({ id: 'base', base: true, relief: true, rows: [] })
+    expect(sections[0]).toMatchObject({ id: 'base', base: true, rows: [] })
   })
 
   it('leaves Draw out (it is in the My Hikes drawer) and keeps the My Hikes layer', () => {
@@ -53,7 +53,7 @@ describe('layerSections', () => {
 
   it("names a custom activity's folders as it does", () => {
     const custom: Activity = { id: 'c', name: 'Mine', custom: true, capabilities: ['fog'], dock: [{ stack: 'day', items: [] }, { stack: 'f-1', label: 'Sky', items: ['fog', 'draw'] }] }
-    expect(layerSections(custom)).toEqual([{ id: 'f-1', label: 'Sky', base: false, relief: false, rows: ['fog'] }])
+    expect(layerSections(custom)).toEqual([{ id: 'f-1', label: 'Sky', base: false, rows: ['fog'] }])
   })
 
   it('counts the levels and overlays on', () => {

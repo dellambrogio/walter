@@ -29,16 +29,15 @@ not the stage panel; the Layers drawer closes on Escape too.
 **Expected:** the calendar closes; the icon shows the day; the weather chips are enabled; the weather layer,
 forecasts and plans use that day; the URL carries it.
 
-### DL-04 Base map and relief
-1. Open **Layers**; under Base map pick each of Light, National, Winter, Grey, Aerial.
-2. Toggle **Relief**.
+### DL-04 Base map
+1. Open **Layers**; under Base map pick each of the three maps, then **More maps** and each of the others; pick Grey, then **Fewer maps**.
 
-**Expected:** each base map is a row like the other layers (its tile, its name, a switch on the right); the map
-changes with each; only one base map's switch is on (switching one on switches the last off; the one on stays on); relief shades the terrain on top; the
+**Expected:** Hiking and Cycling list Aerial, Light, National first, then under More maps Winter, National winter, Grey; Winter hiking and
+Cross-country skiing Winter, Aerial, National winter, then Light, National, Grey. Folded, a map picked from the others stays in the list;
+the search finds them all ("snow": Winter, National winter). Each base map is a row like the other layers (its tile, its name, a switch on the right); the map
+changes with each; only one base map's switch is on (switching one on switches the last off; the one on stays on); the
 choice survives a reload. Winter is a vector map like Light: labels and icons stay sharp when zooming, the trails go
 under its labels, and nothing of Light shows through it (nor of Winter under Aerial, which keeps Light's labels).
-With Relief on Light or Winter, the base map's fills only fade over the shading: the faint sunny-slope wash and the
-forests stay faint (no neon yellow, no solid green), at every zoom.
 
 ### DL-05 Hiking Switzerland Mobility levels
 1. In the **Hiking** activity, open **Layers** and switch **Regional** off under Hiking Switzerland Mobility.
@@ -177,7 +176,7 @@ number, winding ones included (not all: they give way to each other and to other
 1. In Hiking, open **Layers** and read its sections top to bottom.
 2. Do the same in Winter hiking and Cycling.
 
-**Expected:** Hiking: Base map (the base maps, Relief, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
+**Expected:** Hiking: Base map (the base maps, Shadow, Canton borders), Hiking Switzerland Mobility, Hiking trails, My Hikes, Weather
 (Weather, Fog, Snow depth, Webcams), Getting there (Public transport, Lifts, Car sharing, Bike rental),
 Places (Viewpoints, Drinking water, Picnic & fire, Shelters, Swimming, Sights), Accommodation (SAC huts, Mountain
 huts, Hotels, Guest houses & B&Bs, Camping). The other activities the same sections in the same order, less those they
@@ -230,8 +229,7 @@ most of the Alps), bright green where it's broadleaves (Ticino's chestnuts, the 
 between for the mix, credited © FOEN / WSL. Vegetation height colours what grows by its height: pale yellow
 for bushes of a metre or two, greens for trees, dark teal for the tallest (the Sihlwald's old beeches, 30 m and
 more), nothing on open ground above the tree line; credited © FOEN / WSL. All three lie under the trails, the labels, and the sun's
-shading and the mountains' shadows of the time picked (`sun-shade`, `sun-cast`). The Relief switch (Base map) is another
-thing: it stays at the bottom, under the half see-through base map (`overlay-relief`). Winter hiking's Terrain has all three.
+shading and the mountains' shadows of the time picked (`sun-shade`, `sun-cast`). Winter hiking's Terrain has all three.
 
 ### DL-23 Routes under the trees
 1. In Hiking, turn on **Vegetation height** and zoom to St. Moritz, zoom 13 (the stages round Lej da Staz and
@@ -336,12 +334,12 @@ the drawer (the panel is back), the second the panel.
 
 ### DL-30 Canton borders
 1. Open **Layers**; in Base map, turn on **Canton borders**.
-2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Aerial; turn on Relief.
+2. Zoom from the whole of Switzerland into one valley (e.g. Engelberg); switch to Aerial.
 3. Switch the activity to Winter hiking, then Cycling; reload; copy the link and open it in a new tab.
 4. Turn it off.
 
 **Expected:** lilac lines along the cantons' borders (swisstopo's swissBOUNDARIES3D), the national border too, at
-every zoom and on every base map, over the relief and the snow or wind washes, under the trails and the hikes.
+every zoom and on every base map, over the snow or wind washes, under the trails and the hikes.
 Every activity has the switch, in Base map after Shadow; it's kept per activity like the other layers, and the link
 (`ov=…,cantons`) brings it along. Off, no borders.
 

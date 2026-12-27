@@ -12,7 +12,6 @@ import { BASE_MAPS } from '../../basemap/basemaps'
 
 // What an activity can turn on or off
 export const OVERLAY_CAPABILITIES = [
-  'relief', // in the base map stack
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
@@ -30,7 +29,7 @@ export type Capability = Level | OverlayCapability | (typeof ACTION_CAPABILITIES
 export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), ...OVERLAY_CAPABILITIES, ...ACTION_CAPABILITIES]
 
 // The dock: stacks of tiles (folders). The hiking day and the base map are always there, wherever the layout puts
-// them; the base map holds relief only, the hiking day nothing.
+// them; the base map and the hiking day hold nothing.
 // A category: a built-in stack. Each tile has one (CATEGORY), and the built-in activities' docks are made from them.
 export const CATEGORIES = ['day', 'base', 'hikes', 'sport', 'trails', 'mine', 'conditions', 'transport', 'places', 'stay'] as const
 export type CategoryId = (typeof CATEGORIES)[number]
@@ -46,7 +45,6 @@ export type TileCapability = Exclude<Capability, SwitchAction>
 // Each tile's category: the folder it's in in the built-in activities. In the order the tiles are in their folder.
 // A new layer needs one here, or the build fails.
 export const CATEGORY: Record<TileCapability, CategoryId> = {
-  relief: 'base',
   national: 'hikes', regional: 'hikes', local: 'hikes', handicap: 'hikes', snowshoe: 'hikes', winter: 'hikes',
   cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
   trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
@@ -95,20 +93,20 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 }
 
 const SUMMER_DOCK = categoryDock([
-  'relief', 'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
+  'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
   'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
 const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'relief', 'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
+  'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: 'Snow trails', trails: 'Terrain' })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
 const sportDock = (label: string, items: TileCapability[]): DockLayout =>
-  categoryDock(['relief', ...TERRAIN, ...items], { sport: label, trails: 'Terrain' })
+  categoryDock([...TERRAIN, ...items], { sport: label, trails: 'Terrain' })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({
@@ -196,8 +194,8 @@ export function saveActivity(activity: Activity): void {
 // Editing a custom activity. Each edit returns a new activity, its capabilities worked out again from its folders (and the
 // action switches), so the dock and the capabilities never disagree.
 
-/** What a folder can hold: the levels, the overlays but relief (the base map's), Draw new hike */
-export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => c !== 'relief' && !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
+/** What a folder can hold: the levels, the overlays, Draw new hike */
+export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
 
 const recompute = (activity: Activity, dock: DockLayout, actions = SWITCH_ACTIONS.filter((a) => isOn(activity, a))): Activity => ({
   ...activity,
@@ -277,10 +275,6 @@ export function moveItem(activity: Activity, item: Capability, stack: string, in
 export const removeItem = (activity: Activity, item: Capability): Activity =>
   recompute(activity, activity.dock.map((s) => (s.items.includes(item) ? { ...s, items: s.items.filter((c) => c !== item) } : s)))
 
-/** Relief on or off, in the base map */
-export const setRelief = (activity: Activity, on: boolean): Activity =>
-  recompute(activity, mapStack(activity, 'base', (s) => ({ ...s, items: on ? ['relief'] : [] })))
-
 /** Clone to My Hikes or the photos, on or off */
 export function setAction(activity: Activity, action: SwitchAction, on: boolean): Activity {
   const actions = SWITCH_ACTIONS.filter((a) => (a === action ? on : isOn(activity, a)))
@@ -312,7 +306,7 @@ export function cleanActivity(raw: unknown): Activity | null {
     const { stack, label, items } = s as Partial<DockStack>
     if (typeof stack !== 'string' || seenStacks.has(stack) || !Array.isArray(items)) continue
     seenStacks.add(stack)
-    const allowed = stack === 'base' ? ['relief'] : stack === 'day' ? [] : FOLDER_ITEMS
+    const allowed = isFixed(stack) ? [] : FOLDER_ITEMS
     const kept: Capability[] = []
     for (const c of items as Capability[]) {
       if (!allowed.includes(c) || seenItems.has(c)) continue

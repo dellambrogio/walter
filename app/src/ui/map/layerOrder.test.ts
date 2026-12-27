@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { OVERLAYS } from '../../layers/overlays'
 import { PLACES } from '../../layers/places'
-import { addLayer, LABELS, LAYER_ORDER, moveToPlace } from './layerOrder'
+import { addLayer, LABELS, LAYER_ORDER } from './layerOrder'
 
 /** Just enough of a MapLibre map: a style of layers, added and moved before others */
 function fakeMap(style: { id: string; type: string }[]) {
@@ -63,14 +63,6 @@ describe('layer order', () => {
     const { map, ids } = baseMap()
     for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'lifts']) addLayer(map, line(id))
     expect(ids()).toEqual(['background', 'roads', 'lifts', 'stages', 'my-hikes', 'trip', 'peaks', 'towns', 'draft', 'weather'])
-  })
-
-  it('moves a layer back to its place', () => {
-    const { map, ids } = baseMap()
-    for (const id of ['overlay-relief', 'trails', 'stages']) addLayer(map, line(id))
-    map.moveLayer('overlay-relief', 'background')
-    moveToPlace(map, 'overlay-relief')
-    expect(ids()).toEqual(['background', 'roads', 'overlay-relief', 'trails', 'stages', 'peaks', 'towns'])
   })
 
   it('refuses a layer that is not in the list', () => {

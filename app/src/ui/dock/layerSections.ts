@@ -1,12 +1,12 @@
 // The Layers drawer's sections (ui/dock/LayersDrawer.tsx): the activity's dock folders, but the hiking day (it stays in
-// the dock) and Draw new hike (in the My Hikes drawer). The base map's section is the base maps, Relief, Shadow,
+// the dock) and Draw new hike (in the My Hikes drawer). The base map's section is the base maps, Shadow,
 // the canton borders and 3D buildings.
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { isOn, stackLabel, type Capability, type Activity, type OverlayCapability } from '../activities/activities'
 import { LEVELS } from '../shared/levels'
 
-export type LayerSection = { id: string; label: string; base: boolean; relief: boolean; rows: Capability[] }
+export type LayerSection = { id: string; label: string; base: boolean; rows: Capability[] }
 
 const isLevel = (c: Capability): c is Level => LEVELS.some((l) => l.id === c)
 
@@ -16,9 +16,9 @@ export function layerSections(activity: Activity, { myHikes = true }: { myHikes?
   return activity.dock.flatMap((s) => {
     if (s.stack === 'day') return []
     const base = s.stack === 'base'
-    const rows = s.items.filter((c) => c !== 'draw' && c !== 'relief' && (c !== 'my-hikes' || myHikes))
+    const rows = s.items.filter((c) => c !== 'draw' && (c !== 'my-hikes' || myHikes))
     if (!base && !rows.length) return []
-    return [{ id: s.stack, label: stackLabel(s), base, relief: s.items.includes('relief'), rows: base ? [] : rows }]
+    return [{ id: s.stack, label: stackLabel(s), base, rows: base ? [] : rows }]
   })
 }
 

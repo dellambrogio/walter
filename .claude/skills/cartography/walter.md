@@ -25,7 +25,6 @@ What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.
   exists to show right now (weather, live values).
 - **Differs.** The 3D buildings are the reference map, so they go under the routes and points, against "3D over
   2D".
-- **Differs.** The relief moves under the base map while it's shown on its own.
 - An exception is written next to its layer in the stack, so the next change doesn't undo it.
 
 ## Colours

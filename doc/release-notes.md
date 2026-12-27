@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Base maps that suit the activity first:** Layers lists three for what you're doing (Hiking and Cycling: Aerial, Light, National; Winter hiking and Cross-country skiing: Winter, Aerial, National winter), the others under More maps.
+- **New base map, National winter:** swisstopo's detailed national map in its winter colours.
+- **Relief is gone from Layers:** the base maps already shade the hills, and it made them paler. For the shape of the land there are 3D and Shadow.
 - **Clearer signs on the map:** places now have five colours by what they're for: brown to sleep and eat, blue for water, violet for things to see, green for a rest outdoors, grey-blue for services. The colours are chosen to be told apart with colour blindness too.
 - **New pictograms:** a tap for drinking water, a roof for shelters, a castle for sights, skis for ski rental and a skier for the cross-country centres.
 - **What matters stands out:** train stations and mountain huts are larger, webcams smaller. Zoomed out, the smaller places are plain dots until you're close enough to read their sign.

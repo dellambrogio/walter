@@ -36,6 +36,11 @@
 .layer-count { font-weight: 600; color: var(--main-text); }
 .layer-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 4px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .layer-row:hover { background: var(--hover); }
+/* More maps: in line with the rows' names (icon and gap) */
+.layer-more { display: block; width: 100%; min-height: 36px; padding: 3px 4px 3px 40px; font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; color: var(--fg-2); background: none; border: none; border-radius: 8px; cursor: pointer; }
+.layer-more:hover { color: var(--fg); background: var(--hover); }
+.layer-more::after { content: ' ▾'; }
+.layer-more[aria-expanded='true']::after { content: ' ▴'; }
 .layer-row-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
 .layer-row-icon .dock-icon, .layer-row-icon .tile { width: 26px; height: 26px; border-radius: 6px; }
 .layer-row-icon.line { border-radius: 6px; background: #f4f3ef; }

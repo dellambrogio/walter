@@ -5,7 +5,7 @@ import { IconGallery } from './IconGallery'
 import { itemTile } from '../dock/tiles'
 import {
   addFolder, copyActivity, deleteFolder, isFixed, isOn, moveFolder, moveItem, nameProblem, offItems, removeItem, renameFolder, renameActivity,
-  activityIcon, setAction, setActivityIcon, setRelief, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack,
+  activityIcon, setAction, setActivityIcon, stackLabel, suggestFolder, validFolderName, type Capability, type DockStack,
   type Activity, type SwitchAction,
 } from '../activities/activities'
 import { FEATURES } from '../shared/features'
@@ -189,10 +189,7 @@ function ActivityEditor({ activity, activities, onChange }: { activity: Activity
               {folder.stack === 'day' ? (
                 <p className="settings-hint">The hiking day’s calendar, in the dock.</p>
               ) : folder.stack === 'base' ? (
-                <label className="activities-switch">
-                  <input type="checkbox" checked={isOn(activity, 'relief')} onChange={(e) => onChange(setRelief(activity, e.target.checked))} />
-                  Relief, besides the base maps
-                </label>
+                <p className="settings-hint">The base maps, always first in the Layers drawer.</p>
               ) : items.length ? (
                 <ul className={`activities-items${over === `b${folder.stack}` ? ' over' : ''}`}>
                   {items.map((c, j) => (
