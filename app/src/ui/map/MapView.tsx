@@ -52,7 +52,7 @@ import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
 import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/buildings'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
-import { addLayer } from './layerOrder'
+import { addLayer, skipChecks } from './layerOrder'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
 import { spacedPhotos } from './photoSpacing'
@@ -244,8 +244,10 @@ export function MapView(props: Props) {
       registerBaseLayers(map, () => styleLayers.current) // for the panorama (ui/panorama/mirror.ts)
       // The other vector maps, hidden, under the light map's labels (so our layers go under theirs too: layerOrder.ts)
       const firstLabel = style.layers.find((l) => l.type === 'symbol')?.id
-      for (const loaded of await vectorStyles) {
-        if (gone) return
+      const others = await vectorStyles
+      if (gone) return
+      const checkAgain = skipChecks(map)
+      for (const loaded of others) {
         if (!loaded) continue
         const { sources, layers, sprite } = vectorLayers(loaded.style, loaded.id, map.getStyle().sources)
         try {
@@ -315,6 +317,7 @@ export function MapView(props: Props) {
       })
       addCanopy(ctx)
       addWeather(ctx)
+      checkAgain()
       setReady(true)
     })
 

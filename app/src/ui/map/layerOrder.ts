@@ -174,6 +174,18 @@ export function beforeId(map: maplibregl.Map, id: string): string | undefined {
   return undefined
 }
 
+/**
+ * Turns off MapLibre's checks of each source and layer added, until the function it gives is called. For each one it
+ * copies the whole style, every base map's layers: together a quarter of a second of the start (1 s on a phone). In
+ * development they stay, to catch mistakes in ours. (`_validate` is MapLibre's own: were it gone, the checks stay.)
+ */
+export function skipChecks(map: maplibregl.Map): () => void {
+  if (import.meta.env.DEV) return () => {}
+  const style = map.style as unknown as { _validate?: () => boolean }
+  style._validate = () => false // "nothing wrong"
+  return () => void delete style._validate // the class's own again
+}
+
 /** Adds one of our layers at its place in LAYER_ORDER */
 export function addLayer(map: maplibregl.Map, layer: maplibregl.AddLayerObject) {
   map.addLayer(layer, beforeId(map, layer.id))
