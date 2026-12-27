@@ -65,6 +65,26 @@ shadows nearly gone. Snow lies where the Snow depth layer has it, more on ridges
 right. 2: each takes away only its own: Fog the
 sea and the haze, Clouds the clouds and the grey sky, Rain & snowfall the drops and the flakes (falling while it plays, still while paused), Snow the white ground. 3: the four are greyed out, "No forecast for this day".
 
+### MD-13 A thunderstorm in the flyover
+**Needs:** a forecast with a thunderstorm (the Clouds layer's legend says "Thunderstorm, flashes"), mostly in summer; without one, block this case.
+1. Pick that day, open a hike that goes into the marked area, press **Flyover** and let it play.
+2. In the area, turn **Clouds** off, then on.
+3. Set the system to reduced motion and open it again.
+
+**Expected:** the clouds over the area are darker and heavier, seen before the walker is there; now and then a soft glow in them, seconds apart, no
+bolts. In the area a label above the walker says "Thunderstorm likely", gone on leaving it; at lunch there, both labels, one under the other. 2: the dark clouds go, the label stays.
+3: no glow, the label still there.
+
+### MD-14 The flyover as a video
+**Needs:** Chrome, on a computer.
+1. Open `#stage=1.11&activity=hiking`, press **Flyover**, turn **Trees** on, drag the scrubber to the middle, press **Video**. Wait until it's done.
+2. Play the downloaded file, and send it in WhatsApp.
+3. Press **Back to the flyover**. Press **Video** again, then **Escape** after a few seconds. Then **Video** and **Cancel**.
+
+**Expected:** the bar shows the share done and the time left; then the file is downloaded, an MP4 named after the hike, under 16 MB or so, and **Download again** is there. The video goes
+from the start to the end of the hike in a minute at most, smoothly, no terrain missing, with the trees, the name top left, the clock, the lunch break's label and "© swisstopo" ("© MeteoSwiss" too with a
+forecast) at the bottom right. It plays in WhatsApp. 3: the flyover is back at the middle, filling the window, and plays; Escape and Cancel each stop the video, nothing downloaded, the flyover still open.
+
 ### MD-05 Leaving puts the map back
 1. The dock's **Layers** → **Animate map** on. Note the map's view, light time and 2D/3D. Open a stage's flyover.
 2. Leave with ×. Again, leave with **Escape**. Again, leave with the browser's **Back**.

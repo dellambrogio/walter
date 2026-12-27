@@ -15,6 +15,7 @@ import { clockOf, sunThrough } from './clock'
 import { flightMs } from './flight'
 import './flyover.css'
 import { openScene, type Extra, type Forecast, type Scene, type Weather } from './scene'
+import { canMakeVideo, labelsAt, leftWords, videoName } from './videoPlan'
 
 const FIRST_VIEW_MS = 8000 // the longest the first view is waited for before the flight starts
 
@@ -24,6 +25,9 @@ const WEATHER: [keyof Weather, string, string][] = [
   ['falling', 'Rain & snowfall', 'The rain and the snow falling, as forecast'],
   ['snow', 'Snow', 'The snow lying, as forecast'],
 ]
+
+/** The video: being made (the share done, how long is left), made, or not made */
+type Video = { share: number; left: string } | { url: string; mb: string } | 'failed'
 
 type Props = {
   name: string
@@ -51,6 +55,10 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const [weather, setWeather] = useState<Weather>({ fog: true, clouds: true, snow: true, falling: true })
   const [forecast, setForecast] = useState<Forecast | null>(null) // what there is for the day; null: not known yet
   const [extras, setExtras] = useState<Record<Extra, boolean>>({ buildings: false, trees: false })
+  const [storm, setStorm] = useState(false) // a thunderstorm likely where the walker is
+  const [canFilm, setCanFilm] = useState<boolean | null>(null) // null: not known yet
+  const [video, setVideo] = useState<Video | null>(null)
+  const filming = useRef<AbortController | null>(null)
   // A new timeline (the plan came in) goes on from the same play time
   const clock = useMemo(() => clockOf(timeline, flightMs(km * 1000)), [timeline, km])
   const sun = useMemo(() => sunThrough(timeline, [line[0][0], line[0][1]]), [timeline, line])
@@ -69,7 +77,8 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
-      exit.current()
+      if (filming.current) filming.current.abort() // the video first, then the flyover
+      else exit.current()
     }
     window.addEventListener('keydown', onKey, true)
     return () => {
@@ -89,7 +98,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     const stop = new AbortController()
     void (async () => {
       try {
-        const opened = await openScene(box.current!, first.current.map(([lon, lat]) => toLv95([lon, lat])), stop.signal)
+        const opened = await openScene(box.current!, first.current.map(([lon, lat]) => toLv95([lon, lat])), stop.signal, !reducedMotion())
         if (stop.signal.aborted) return opened.destroy()
         scene.current = opened
         setKm(opened.flight.length / 1000)
@@ -109,6 +118,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     })()
     return () => {
       stop.abort()
+      filming.current?.abort()
       scene.current?.destroy()
       scene.current = null
     }
@@ -127,11 +137,20 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     setAt(ms)
     const { share, minute } = clock.at(ms)
     scene.current?.show(share)
-    scene.current?.setTime(minute, sun)
+    setStorm(scene.current?.setTime(minute, sun) ?? false)
   }, [clock, sun])
+  const isFilming = video !== null && typeof video === 'object' && 'share' in video
+  // Again with the forecast, once it's in, and after a video
   useEffect(() => {
-    if (km > 0) place(Math.min(played.current, clock.duration))
-  }, [km, clock, place])
+    if (km > 0 && !isFilming) place(Math.min(played.current, clock.duration))
+  }, [km, clock, place, forecast, isFilming])
+  useEffect(() => {
+    void canMakeVideo().then(setCanFilm)
+  }, [])
+  const videoUrl = video !== null && typeof video === 'object' && 'url' in video ? video.url : null
+  useEffect(() => {
+    if (videoUrl) return () => URL.revokeObjectURL(videoUrl)
+  }, [videoUrl])
   useEffect(() => {
     if (ready) scene.current?.light(light)
   }, [ready, light])
@@ -170,11 +189,44 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
     if (!playing && played.current >= clock.duration) place(0)
     setPlaying(!playing)
   }
+  const film = async () => {
+    const stop = new AbortController()
+    filming.current = stop
+    setPlaying(false)
+    setVideo({ share: 0, left: '' })
+    const began = performance.now()
+    let told = began
+    try {
+      const { makeVideo } = await import('./video')
+      stop.signal.throwIfAborted()
+      const file = await makeVideo(
+        { scene: scene.current!, name, clock, sun, credits: forecast && Object.values(forecast).some(Boolean) ? '© swisstopo, © MeteoSwiss' : '© swisstopo' },
+        (share) => {
+          const now = performance.now()
+          if (now - told < 500) return
+          told = now
+          setVideo({ share, left: leftWords(share, now - began) })
+        },
+        stop.signal,
+      )
+      const url = URL.createObjectURL(file)
+      setVideo({ url, mb: (file.size / 1e6).toFixed(1) })
+      const link = document.createElement('a')
+      link.href = url
+      link.download = videoName(name)
+      link.click()
+    } catch (e) {
+      if (!stop.signal.aborted) console.error(e)
+      setVideo(stop.signal.aborted ? null : 'failed')
+    } finally {
+      filming.current = null
+    }
+  }
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
   const moment = clock.at(at)
   const time = hhmm(Math.round(moment.minute))
   const done = `${(moment.share * km).toFixed(1)} km of ${km.toFixed(1)}`
-  const lunch = moment.lunch && clock.lunch ? `Lunch break ${hhmm(Math.round(clock.lunch.from))}–${hhmm(Math.round(clock.lunch.to))}` : null
+  const labels = labelsAt(clock, moment.lunch, storm)
 
   return createPortal(
     <div className="webcam-carousel flyover" role="dialog" aria-modal="true" aria-label={`Flyover: ${name}`}>
@@ -184,8 +236,27 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
         <CloseIcon />
       </button>
       {(error || !ready) && <p className="flyover-state" role="status">{error ? "The flyover can't be shown: the 3D terrain couldn't be loaded." : 'Loading the terrain…'}</p>}
-      {ready && !error && lunch && <p className="flyover-state flyover-lunch">{lunch}</p>}
-      {!error && (
+      {ready && !error && !isFilming && labels.length > 0 && <div className="flyover-labels">{labels.map((text) => <p key={text}>{text}</p>)}</div>}
+      {!error && video && (
+        <div className="flyover-bar flyover-video" role="group" aria-label="Video">
+          {video === 'failed' ? <span role="status">The video couldn't be made.</span>
+            : 'share' in video ? (
+              <>
+                <span>Making the video… {Math.floor(video.share * 100)} %</span>
+                <progress value={video.share} aria-label="Making the video" />
+                <span>{video.left}</span>
+              </>
+            ) : (
+              <>
+                <span role="status">The video is ready, in your downloads.</span>
+                <a href={video.url} download={videoName(name)}>Download again ({video.mb} MB)</a>
+              </>
+            )}
+          <button type="button" onClick={() => (isFilming ? filming.current?.abort() : setVideo(null))}>{isFilming ? 'Cancel' : 'Back to the flyover'}</button>
+          {isFilming && <small>Keep this tab open and in view: hidden, it goes much slower.</small>}
+        </div>
+      )}
+      {!error && !video && (
         <div className="flyover-bar" role="toolbar" aria-label="Flyover">
           {!still && (
             <button type="button" className="flyover-play" onClick={play} disabled={!ready} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
@@ -195,7 +266,10 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
           {!still && (
             <button type="button" onClick={() => setSpeed(nextSpeed)} aria-label={`Speed ${speed}×, change to ${nextSpeed}×`} title="Speed">{speed}×</button>
           )}
-          <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${lunch ?? done}`}
+          <button type="button" onClick={() => void film()} disabled={!ready || !forecast || !canFilm} title={canFilm === false ? "This browser can't make videos: try Chrome, Edge or Safari" : 'Download the flight as a video (MP4), with what is shown now'}>
+            Video
+          </button>
+          <input type="range" min={0} max={clock.duration} step={50} value={at} disabled={!ready} aria-label="Along the route" aria-valuetext={`${time}, ${[done, ...labels].join(', ')}`}
             onChange={(e) => { setPlaying(false); place(Number(e.target.value)) }} />
           <span className="flyover-done">{km > 0 && done}</span>
           <b className="flyover-clock">{km > 0 && time}</b>

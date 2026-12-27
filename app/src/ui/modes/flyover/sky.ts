@@ -69,8 +69,10 @@ export function cropGrid(grid: FogGrid, to: Pick<FogGridBox, 'west' | 'south' | 
 
 /** The clouds' hours at hand, in order; one at least */
 export type CloudDay = { hour: number; grid: CloudsGrid }[]
-/** The sky's cover by the low and middle clouds, and the rain and the snow falling, each 0–1 (1: as heavy as is drawn) */
-export type Air = { cover: number; rain: number; snow: number }
+/** The sky's cover by the low and middle clouds, the rain and the snow falling, each 0–1 (1: as heavy as is drawn), and how far the
+ *  place is in an area where a thunderstorm is likely (0–1: the forecast has it or not, blended between its cells and hours) */
+export type Air = { cover: number; rain: number; snow: number; storm: number }
+export const CLEAR_AIR: Air = { cover: 0, rain: 0, snow: 0, storm: 0 }
 
 const LEAST_MM = 0.1
 
@@ -80,7 +82,7 @@ function airOf({ grid }: CloudDay[number], { lon, lat }: Place): Air {
   const [, bottom] = mercator(box.west, box.south)
   const x = ((lon - box.west) / (box.east - box.west)) * box.width - 0.5
   const y = ((mercator(lon, lat)[1] - top) / (bottom - top)) * box.height - 0.5
-  if (x < -0.5 || y < -0.5 || x > box.width - 0.5 || y > box.height - 0.5) return { cover: 0, rain: 0, snow: 0 }
+  if (x < -0.5 || y < -0.5 || x > box.width - 0.5 || y > box.height - 0.5) return CLEAR_AIR
   const [x0, y0] = [Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y))]
   const [x1, y1] = [Math.min(box.width - 1, x0 + 1), Math.min(box.height - 1, y0 + 1)]
   const [ax, ay] = [Math.max(0, x - x0), Math.max(0, y - y0)]
@@ -91,6 +93,7 @@ function airOf({ grid }: CloudDay[number], { lon, lat }: Place): Air {
     cover: at((i) => Math.min(100, Math.max(grid.low[i], grid.mid[i])) / 100),
     rain: fall(at((i) => grid.rain[i] * step_mm), RAIN_FULL_MM),
     snow: fall(at((i) => grid.snow[i] * step_mm), SNOW_FULL_MM),
+    storm: at((i) => (grid.cloud[i] >= grid.storm ? 1 : 0)),
   }
 }
 
@@ -100,8 +103,11 @@ export function airAt(day: CloudDay, minute: number, place: Place): Air {
   if (i === j) return a
   const b = airOf(day[j], place)
   const mix = (k: keyof Air) => a[k] + (b[k] - a[k]) * f
-  return { cover: mix('cover'), rain: mix('rain'), snow: mix('snow') }
+  return { cover: mix('cover'), rain: mix('rain'), snow: mix('snow'), storm: mix('storm') }
 }
+
+/** Whether the place counts as in the area where a thunderstorm is likely */
+export const stormy = (air: Air) => air.storm >= 0.5
 
 /** The sky with the clouds' and the rain's part added: most of the sky covered, no sun; heavy rain or snow, no far view */
 export function withAir(sky: Sky, air: Air, shown: { clouds: boolean; falling: boolean }): Sky {
@@ -111,4 +117,14 @@ export function withAir(sky: Sky, air: Air, shown: { clouds: boolean; falling: b
     grey: Math.max(sky.grey, shown.clouds ? smoothstep(0.5, 0.95, air.cover) * below : 0),
     haze: Math.max(sky.haze, shown.falling ? 0.45 * Math.max(air.rain, air.snow) * below : 0),
   }
+}
+
+const GLOW_EVERY_S = 7 // seconds between two glows: far from the three a second that can trigger seizures
+const GLOW_S = 1.6
+
+/** The glow in the storms' clouds at a time: which one it is, and how bright (0–1), rising and fading softly */
+export function glowAt(seconds: number): { beat: number; strength: number } {
+  const beat = Math.floor(seconds / GLOW_EVERY_S)
+  const t = (seconds - beat * GLOW_EVERY_S) / GLOW_S
+  return { beat, strength: t < 1 ? Math.sin(Math.PI * t) ** 2 : 0 }
 }

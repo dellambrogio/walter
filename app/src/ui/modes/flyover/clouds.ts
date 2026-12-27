@@ -6,8 +6,8 @@ import { BoundingSphere, Cartesian3, ComponentDatatype, Geometry, GeometryAttrib
 import { Appearance, Primitive, type Scene } from '@cesium/engine'
 import { cloudsDay, fetchCloudsGrid } from '../../../data_providers/meteoswiss/api'
 import type { CloudsIndex } from '../../../data_providers/meteoswiss/types'
-import { cloudMesh } from './cloudMesh'
-import { plainMaterial, SEE_THROUGH, sheet, type Sheet } from './sheet'
+import { cloudMesh, stormMesh } from './cloudMesh'
+import { type Glow, plainMaterial, SEE_THROUGH, sheet, type Sheet } from './sheet'
 import { between, type CloudDay } from './sky'
 
 /** The day's hours around the hike's; null when the forecast doesn't cover the day */
@@ -30,30 +30,52 @@ const COLOUR = `
   float far = 1.0 - smoothstep(38000.0, 60000.0, length(v_eye));
   return vec4(tone * (0.72 + 0.4 * n) * (1.0 - 0.35 * v_look.w), body * near * far);`
 
+// The storms' clouds: darker and thicker, over all of the area; now and then some of them lit softly from inside
+const STORM_COLOUR = `
+  vec2 at = v_look.xy - vec2(moved, moved * 0.4);
+  float n = 0.55 * noise(at * 0.35) + 0.28 * noise(at * 1.0 + 5.3) + 0.17 * noise(at * 2.8 + 9.1);
+  float body = smoothstep(0.1, 0.75, v_look.z) * (0.6 + 0.4 * smoothstep(0.25, 0.6, n));
+  float near = smoothstep(900.0, 4500.0, length(v_eye));
+  float far = 1.0 - smoothstep(38000.0, 60000.0, length(v_eye));
+  vec2 cell = at / 9.0;
+  float lit = step(0.5, hash(floor(cell) + get_beat())) * (1.0 - smoothstep(0.05, 0.5, length(fract(cell) - 0.5)));
+  vec3 dark = tone * (0.7 + 0.5 * n) * (1.0 - 0.2 * v_look.w);
+  return vec4(mix(dark, vec3(1.25, 1.2, 1.05), 0.8 * get_glow() * lit * (0.5 + 0.6 * n)), body * near * far);`
+
 export type CloudLayer = {
-  /** The clouds at a time, `share` 0–1 of their full strength */
-  set: (minute: number, share: number) => void
+  /** The clouds at a time, `share` 0–1 of their full strength, and the storms' */
+  set: (minute: number, share: number, storms: number, glow: Glow) => void
 }
 
 export function cloudLayer(scene: Scene, day: CloudDay, bounds: [number, number, number, number]): CloudLayer {
-  const made = new Map<number, Sheet | null>()
-  const sheetOf = (i: number) => {
+  const made = new Map<number, { clouds: Sheet | null; storms: Sheet | null }>()
+  const sheetsOf = (i: number) => {
     let s = made.get(i)
-    if (s === undefined) {
-      made.set(i, (s = sheet(cloudMesh(day[i].grid, bounds), [226, 230, 236], COLOUR)))
-      if (s) scene.primitives.add(s.primitive)
+    if (!s) {
+      const { grid } = day[i]
+      made.set(i, (s = { clouds: sheet(cloudMesh(grid, bounds), [226, 230, 236], COLOUR), storms: sheet(stormMesh(grid, bounds), [92, 97, 112], STORM_COLOUR) }))
+      for (const one of [s.clouds, s.storms]) if (one) scene.primitives.add(one.primitive)
     }
     return s
   }
   return {
-    set: (minute, share) => {
-      made.forEach((s) => s?.set(0))
-      if (share <= 0) return
+    set: (minute, share, storms, glow) => {
+      made.forEach((s) => {
+        s.clouds?.set(0)
+        s.storms?.set(0)
+      })
+      if (share <= 0 && storms <= 0) return
       const { i, j, f } = between(day, minute)
-      for (const [k, w] of i === j ? [[i, 1]] : [[i, 1 - f], [j, f]]) sheetOf(k)?.set(0.62 * share * Math.sqrt(w), minute * DRIFT_KM)
+      for (const [k, w] of i === j ? [[i, 1]] : [[i, 1 - f], [j, f]]) {
+        const s = sheetsOf(k)
+        s.clouds?.set(0.62 * share * Math.sqrt(w), minute * DRIFT_KM)
+        s.storms?.set(0.8 * storms * Math.sqrt(w), minute * DRIFT_KM, glow)
+      }
     },
   }
 }
+
+type Axes = { east: Cartesian3; north: Cartesian3; up: Cartesian3 }
 
 const BOX_M = 70 // the drops and flakes fall in a box this big around the camera, moving with it
 const DROPS = 16000
@@ -122,19 +144,19 @@ function falling(scene: Scene, middle: Cartesian3, snow: boolean) {
   })
   primitive.show = false
   scene.primitives.add(primitive)
-  return (amount: number, axes: { east: Cartesian3; north: Cartesian3; up: Cartesian3 }) => {
+  return (amount: number, axes: Axes, seconds: number) => {
     primitive.show = amount > 0.01
     if (!primitive.show) return
-    Object.assign(material.uniforms, { amount, drift: (performance.now() / 1000) % 700, eastAxis: axes.east, northAxis: axes.north, upAxis: axes.up })
+    Object.assign(material.uniforms, { amount, drift: seconds % 700, eastAxis: axes.east, northAxis: axes.north, upAxis: axes.up })
   }
 }
 
-/** The rain and the snow falling, each 0–1 of its heaviest */
+/** The rain and the snow falling, each 0–1 of its heaviest, fallen on by the seconds */
 export function precipitation(scene: Scene, middle: Cartesian3) {
   const rain = falling(scene, middle, false)
   const snow = falling(scene, middle, true)
-  return (amounts: { rain: number; snow: number }, axes: { east: Cartesian3; north: Cartesian3; up: Cartesian3 }) => {
-    rain(amounts.rain, axes)
-    snow(amounts.snow, axes)
+  return (amounts: { rain: number; snow: number }, axes: Axes, seconds: number) => {
+    rain(amounts.rain, axes, seconds)
+    snow(amounts.snow, axes, seconds)
   }
 }

@@ -12,7 +12,7 @@ import { toWgs84 } from '../../../data_providers/swisstopo/geo'
 import type { XY } from '../../../data_providers/swisstopo/types'
 import { lightAt, type Sun } from '../../../layers/sunLight'
 import { cloudLayer, loadCloudDay, precipitation, type CloudLayer } from './clouds'
-import { airAt, withAir, type CloudDay } from './sky'
+import { airAt, CLEAR_AIR, glowAt, stormy, withAir, type CloudDay } from './sky'
 import { fetchCloudsIndex, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, snowDay } from '../../../data_providers/meteoswiss/api'
 import { fogLayer, loadFogDay, type FogLayer } from './fog'
 import { groundMaterial, type GroundMaterial } from './groundMaterial'
@@ -35,12 +35,20 @@ const DETAIL = 3
 const DAYLIGHT: Sun = { azimuth: 150, altitude: 50 } // without the clock's light: high enough to be neutral, aside enough to shape the relief
 const LINE_UP_M = 8 // the line over the ground, as it's straight between its points
 
+export type Film = {
+  /** Draws a moment of the flight, waits for what's in view (a while at most), and gives the picture to `take`, there only during
+   *  that call; `seconds` is the film's own time, for what moves by itself. Whether a thunderstorm is likely there */
+  frame: (at: { share: number; minute: number; sunAt: SunAt; seconds: number; wait: number }, take: (picture: HTMLCanvasElement, storm: boolean) => void) => Promise<void>
+  end: () => void
+}
+
 export type Scene = {
   flight: Flight
   /** The view at a share (0–1) of the way */
   show: (share: number) => void
-  /** The clock: the light, the shadows and the sky follow the sun there. The same `sunAt` for the same day */
-  setTime: (minute: number, sunAt: SunAt) => void
+  /** The clock: the light, the shadows and the sky follow the sun there. The same `sunAt` for the same day.
+   *  Whether the walker is where a thunderstorm is likely then, whatever is shown */
+  setTime: (minute: number, sunAt: SunAt) => boolean
   /** The clock's light, or a plain daylight whatever the time */
   light: (on: boolean) => void
   shadows: (on: boolean) => void
@@ -48,6 +56,8 @@ export type Scene = {
   loadWeather: (day: string, from: number, to: number) => Promise<Forecast>
   weather: (shown: Weather) => void
   extra: (name: Extra, on: boolean) => Promise<void>
+  /** Starts filming: from here to its end(), the scene is drawn only by its frames, this many pixels big */
+  film: (width: number, height: number) => Film
   /** Whether everything in view is there */
   loaded: () => boolean
   destroy: () => void
@@ -56,7 +66,7 @@ export type Scene = {
 const cartographic = (p: XY) => Cartographic.fromDegrees(...toWgs84(p))
 const cartesian = ([x, y, z]: XYZ) => Cartesian3.fromDegrees(...toWgs84([x, y]), z)
 
-export async function openScene(box: HTMLElement, line: XY[], signal: AbortSignal): Promise<Scene> {
+export async function openScene(box: HTMLElement, line: XY[], signal: AbortSignal, glows = true): Promise<Scene> {
   // Where Cesium finds its workers and textures (vite.config.ts, cesiumFiles); read at their first use
   Object.assign(window, { CESIUM_BASE_URL: `${import.meta.env.BASE_URL}cesium/` })
   const terrain = await CesiumTerrainProvider.fromUrl(`${SERVICE}/ch.swisstopo.terrain.3d/v1`, { requestVertexNormals: true, credit: new Credit('© swisstopo', true) })
@@ -156,7 +166,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     fog?.show({ fog: false, clouds: false })
     fog = hours && fogLayer(scene, hours)
     snow = cover
-    clouds?.set(0, 0)
+    clouds?.set(0, 0, 0, glowAt(0))
     cloudDay = cloudHours
     clouds = cloudHours && cloudLayer(scene, cloudHours, bounds)
     if (cloudHours) fall ??= precipitation(scene, walker)
@@ -182,14 +192,17 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     const c = Cartographic.fromCartesian(p)
     return { lon: CesiumMath.toDegrees(c.longitude), lat: CesiumMath.toDegrees(c.latitude), height: c.height }
   }
+  let filmed: number | null = null // the film's seconds while filming, else the real ones
+  let onceMore = false // a new picture is drawn only a frame later
   const setTime = (minute: number, sunAt: SunAt) => {
+    const seconds = filmed ?? performance.now() / 1000
     time = { minute, sunAt }
     const here = placeOf(walker)
-    const air = cloudDay ? airAt(cloudDay, minute, here) : { cover: 0, rain: 0, snow: 0 }
+    const air = cloudDay ? airAt(cloudDay, minute, here) : CLEAR_AIR
     const sky = withAir(fog ? fog.set(minute, placeOf(scene.camera.positionWC), here) : { haze: 0, grey: 0, aboveClouds: 0 }, air, shown)
-    clouds?.set(minute, shown.clouds ? 1 - sky.aboveClouds : 0)
+    clouds?.set(minute, shown.clouds ? 1 - sky.aboveClouds : 0, shown.clouds ? 1 : 0, glows ? glowAt(seconds) : { beat: 0, strength: 0 })
     const falls = shown.falling ? 1 - sky.aboveClouds : 0
-    fall?.({ rain: air.rain * falls, snow: air.snow * falls }, axesAt(scene.camera.positionWC))
+    fall?.({ rain: air.rain * falls, snow: air.snow * falls }, axesAt(scene.camera.positionWC), seconds)
     if (lightOn) setSun(sunAt(minute), sky.grey)
     else setSun(DAYLIGHT, 0)
     onGround.setHaze(sky.haze)
@@ -199,7 +212,11 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
       scene.skyAtmosphere.saturationShift = -0.85 * dull
       scene.skyAtmosphere.brightnessShift = -0.14 * dull // else white: brighter than the snow
     }
-    if (onGround.setTime(minute, sunAt, shadowsOn ? 1 - 0.95 * sky.grey : 0)) drawAgain()
+    if (onGround.setTime(minute, sunAt, shadowsOn ? 1 - 0.95 * sky.grey : 0)) {
+      onceMore = true
+      drawAgain()
+    }
+    return stormy(air)
   }
 
   const modelLight = new Cartesian3() // the buildings' and trees', reckoned stronger than the ground's
@@ -251,9 +268,52 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
     scene.requestRender()
   }
 
+  const loaded = () => scene.globe.tilesLoaded && [...tilesets.values()].every((t) => !t.show || t.tilesLoaded)
+  const film = (width: number, height: number): Film => {
+    const before = { style: box.getAttribute('style'), scale: widget.resolutionScale }
+    // As big as the film whatever the window, shown shrunk (or grown) to fit in it
+    const fit = Math.min(window.innerWidth / width, window.innerHeight / height)
+    Object.assign(box.style, { inset: 'auto', left: '50%', top: '50%', width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${fit})` })
+    widget.useDefaultRenderLoop = false
+    const draw = () => {
+      widget.resolutionScale = 1 / window.devicePixelRatio
+      widget.resize()
+      scene.requestRender()
+      widget.render()
+    }
+    return {
+      frame: async ({ share, minute, sunAt, seconds, wait }, take) => {
+        filmed = seconds
+        onceMore = false
+        show(share)
+        const storm = setTime(minute, sunAt)
+        draw()
+        const until = performance.now() + wait
+        while (onceMore || (!loaded() && performance.now() < until)) {
+          onceMore = false
+          await new Promise((r) => setTimeout(r, 10))
+          if (gone()) return
+          draw()
+        }
+        take(scene.canvas, storm)
+      },
+      end: () => {
+        filmed = null
+        if (widget.isDestroyed()) return
+        if (before.style === null) box.removeAttribute('style')
+        else box.setAttribute('style', before.style)
+        widget.resolutionScale = before.scale
+        widget.useDefaultRenderLoop = true
+        redraw()
+        drawAgain()
+      },
+    }
+  }
+
   return {
     flight,
     show,
+    film,
     setTime,
     loadWeather,
     weather: (now) => {
@@ -270,7 +330,7 @@ export async function openScene(box: HTMLElement, line: XY[], signal: AbortSigna
       scene.requestRender()
     },
     extra,
-    loaded: () => scene.globe.tilesLoaded && [...tilesets.values()].every((t) => !t.show || t.tilesLoaded),
+    loaded,
     destroy: () => widget.destroy(),
   }
 }

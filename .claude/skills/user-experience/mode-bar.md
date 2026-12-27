@@ -43,12 +43,18 @@ route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos
 
 - **Over the whole window**, as a viewpoint full screen: the route's name top left, the **×** top right. ×, Escape and Back
   return to the hike's panel, the map as it was.
-- **Its bar** at the bottom: Play / Pause, Speed, a scrubber along the route, the km done and, at the far right and bigger, the clock, and on a
+- **Its bar** at the bottom: Play / Pause, Speed, **Video**, a scrubber along the route, the km done and, at the far right and bigger, the clock, and on a
   row below what's shown, each a button, dark red (`--main`) while pressed in: **Light**, **Shadows**, **Fog**, **Clouds**, **Rain & snowfall**, **Snow** (all on at first; the last four, each greyed out on a day without a forecast), **Buildings** and **Trees** (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
 - **The clock** runs from the hike's planned start (09:00 without a plan), slower uphill, with a rest for lunch, when a label above the walker says so with its times ("Lunch break 12:05–12:50"); the light, the
   sky and the mountains' shadows follow it, on the hiking day. Without **Light**: plain daylight whatever the time.
 - **The weather** is the hiking day's forecast, each with its switch: **Fog**, hour by hour, the sea of fog, a haze and no sun when in
   it; **Clouds**, hour by hour, the clouds at their forecast heights, thinner near the camera so they never hide the way, and a grey sky without sun under the overcast; **Rain & snowfall**, drops and flakes around the camera, as many as is forecast at the walker, still while paused; **Snow**, the snow lying. In the fog the way stays readable: it's thinner than a real one.
+- **A likely thunderstorm** stands out: a label above the walker, "Thunderstorm likely", while they're in an area the forecast marks,
+  even with **Clouds** off, as it's a warning (under the lunch break's label when it's both). Under **Clouds**: darker, heavier clouds over those areas, seen from afar, and now and then a soft glow
+  in them, seconds apart and never with reduced motion. The forecast has no lightning strikes, so no bolts, and the wording stays "likely".
+- **Video** makes an MP4 of the whole flight, a minute at most, with what's shown at that moment, and downloads it by itself; the
+  name, the clock, the labels and the data's credits are in the picture. Meanwhile the bar is its progress and the time left, with **Cancel** (Escape too: the first
+  leaves the video, the next the Flyover); then **Download again** and **Back to the flyover**, at the moment it was. Greyed out, with why, in a browser that can't make one.
 - The route alone: no rides, no other layers of the map.
 
 ## Preview's bar

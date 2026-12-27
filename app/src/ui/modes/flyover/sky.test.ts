@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { FOG_OVERCAST } from '../../../data_providers/meteoswiss/api'
 import type { CloudsGrid, FogGrid, SnowGrid } from '../../../data_providers/meteoswiss/types'
 import type { Ground } from './mountainShadows'
-import { cloudMesh } from './cloudMesh'
-import { airAt, between, cropGrid, skyAt, withAir, type CloudDay, type FogDay } from './sky'
+import { cloudMesh, stormMesh } from './cloudMesh'
+import { airAt, between, cropGrid, glowAt, skyAt, stormy, withAir, type CloudDay, type FogDay } from './sky'
 import { snowCover } from './snow'
 
 const box = { west: 7, east: 9, south: 46, north: 48, width: 40, height: 40 }
@@ -70,9 +70,9 @@ describe('the clouds, the rain and the snowfall', () => {
   const day: CloudDay = [{ hour: 10, grid: clouds(0, 0, 0) }, { hour: 12, grid: clouds(40, 0, 100) }]
 
   it('come on between the hours of the forecast', () => {
-    expect(airAt(day, 600, at(1000))).toEqual({ cover: 0, rain: 0, snow: 0 })
+    expect(airAt(day, 600, at(1000))).toEqual({ cover: 0, rain: 0, snow: 0, storm: 0 })
     expect(airAt(day, 660, at(1000)).rain).toBeCloseTo(0.5)
-    expect(airAt(day, 720, at(1000))).toEqual({ cover: 1, rain: 1, snow: 0 })
+    expect(airAt(day, 720, at(1000))).toEqual({ cover: 1, rain: 1, snow: 0, storm: 0 })
   })
 
   it('take the sun and the far view, but not above the clouds, nor switched off', () => {
@@ -89,5 +89,25 @@ describe('the clouds, the rain and the snowfall', () => {
     expect(Math.max(...mesh.indices)).toBeLessThan(mesh.points.length / 3)
     expect(mesh.points.at(-1)).toBeCloseTo(2500) // 1500 m over it, as without a base in the forecast
     expect(cloudMesh(clouds(0, 0, 0), [8, 47, 8.1, 47.1]).indices).toHaveLength(0)
+  })
+
+  it('marks a likely thunderstorm where and when the forecast has it, and draws its clouds only there', () => {
+    const storm = clouds(40, 0, 100)
+    for (let i = 0; i < n; i++) if (i % 40 >= 20) storm.cloud[i] = 128 + 100 // the eastern half
+    const stormDay: CloudDay = [{ hour: 10, grid: clouds(0, 0, 0) }, { hour: 12, grid: storm }]
+    const [west, east] = [{ ...at(1000), lon: 7.5 }, { ...at(1000), lon: 8.5 }]
+    expect(stormy(airAt(stormDay, 720, east))).toBe(true)
+    expect(stormy(airAt(stormDay, 720, west))).toBe(false)
+    expect(stormy(airAt(stormDay, 640, east))).toBe(false)
+    expect(stormy(airAt(stormDay, 680, east))).toBe(true)
+    expect(stormMesh(storm, [8, 47, 8.1, 47.1]).indices.length).toBeGreaterThan(0)
+    expect(stormMesh(clouds(40, 0, 100), [8, 47, 8.1, 47.1]).indices).toHaveLength(0)
+  })
+
+  it('glows softly and seldom: never near three times a second', () => {
+    const lit = Array.from({ length: 6000 }, (_, i) => glowAt(i / 100).strength)
+    const starts = lit.filter((v, i) => v > 0.5 && !(lit[i - 1] > 0.5)).length
+    expect(starts).toBeLessThanOrEqual(10) // in a minute
+    expect(Math.max(...lit.map((v, i) => Math.abs(v - (lit[i - 1] ?? v))))).toBeLessThan(0.05) // no jump
   })
 })

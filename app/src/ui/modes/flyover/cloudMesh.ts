@@ -26,6 +26,28 @@ function windowOf({ box }: CloudsGrid, [west, south, east, north]: [number, numb
 /** Low clouds as three sheets from their base up, the middle and the high ones as one each; from the top down, as they're drawn
  *  mostly from below */
 export function cloudMesh(grid: CloudsGrid, bounds: [number, number, number, number]): SheetMesh {
+  const percent = (cover: Uint8Array) => (i: number) => Math.min(100, cover[i]) / 100
+  return layersMesh(grid, bounds, [
+    { cover: percent(grid.high), high: 9000, up: 0, thin: 0.55, billows: 0 },
+    { cover: percent(grid.mid), high: 4600, up: 0, thin: 0.9, billows: 1 },
+    ...[450, 200, 0].map((up) => ({ cover: percent(grid.low), up, thin: 1, billows: 2, wet: true })),
+  ])
+}
+
+/** The clouds of the areas where a thunderstorm is likely: from the low clouds' base up high, over the clouds that are there */
+export const stormMesh = (grid: CloudsGrid, bounds: [number, number, number, number]): SheetMesh =>
+  layersMesh(grid, bounds, [3400, 1900, 800, 60].map((up, k) => ({ cover: (i) => (grid.cloud[i] >= grid.storm ? 1 : 0), up, thin: 1, billows: 3 + k, wet: true })))
+
+type Layer = {
+  cover: (cell: number) => number // the share of the sky, 0–1
+  up: number // m over the low clouds' base, or over `high`
+  high?: number
+  thin: number
+  billows: number // each layer has some of its own
+  wet?: boolean // darker with the rain or the snow falling from it
+}
+
+function layersMesh(grid: CloudsGrid, bounds: [number, number, number, number], layers: Layer[]): SheetMesh {
   const { c0, c1, r0, r1, lonOf, latOf } = windowOf(grid, bounds)
   const { width, height } = grid.box
   const [cols, rows] = [c1 - c0 + 1, r1 - r0 + 1]
@@ -39,33 +61,25 @@ export function cloudMesh(grid: CloudsGrid, bounds: [number, number, number, num
     return sum / n
   }
   const base = (i: number) => grid.ground[i] + (Number.isNaN(grid.base[i]) ? LOW_BASE_M : Math.min(LOW_TOP_M, grid.base[i]))
-  const layers: { cover: Uint8Array; up: number; high?: number; thin: number }[] = [
-    { cover: grid.high, high: 9000, up: 0, thin: 0.55 },
-    { cover: grid.mid, high: 4600, up: 0, thin: 0.9 },
-    { cover: grid.low, up: 450, thin: 1 },
-    { cover: grid.low, up: 200, thin: 1 },
-    { cover: grid.low, up: 0, thin: 1 },
-  ]
   const points: number[] = []
   const look: number[] = []
   const indices: number[] = []
   const lon0 = lonOf(c0)
   const lat0 = latOf(r0)
-  layers.forEach(({ cover, up, high, thin }, k) => {
+  layers.forEach(({ cover, up, high, thin, billows, wet }) => {
     const first = points.length / 3
     let any = false
+    for (let r = r0; r <= r1 && !any; r++) for (let c = c0; c <= c1 && !any; c++) any = cover(r * width + c) > 0
+    if (!any) return
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         const i = r * width + c
         const [lon, lat] = [lonOf(c), latOf(r)]
-        const share = (Math.min(100, cover[i]) / 100) * thin
-        any ||= share > 0
+        const share = cover(i) * thin
         points.push(lon, lat, (high ?? level(base, r, c)) + up)
-        // Each layer has billows of its own
-        look.push((lon - lon0) * 76 + 300 + 41 * Math.min(k, 2), (lat - lat0) * 111 + 300 + 23 * Math.min(k, 2), share, k < 2 ? 0 : wetness(grid, i))
+        look.push((lon - lon0) * 76 + 300 + 41 * billows, (lat - lat0) * 111 + 300 + 23 * billows, share, wet ? wetness(grid, i) : 0)
       }
     }
-    if (!any) return
     for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
       const a = first + r * cols + c
       indices.push(a, a + 1, a + cols, a + 1, a + cols + 1, a + cols)

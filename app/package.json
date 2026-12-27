@@ -17,6 +17,7 @@
     "@cesium/engine": "^26.7.0",
     "lucide-react": "^1.87.0",
     "maplibre-gl": "^6.22.0",
+    "mediabunny": "^1.66.8",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

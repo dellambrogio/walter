@@ -5,7 +5,8 @@ import { Appearance, Material, Primitive } from '@cesium/engine'
 
 /** Vertices as lon, lat (degrees) and height (m); what the shader needs of each (`look`: km east, km north, two more) */
 export type SheetMesh = { points: Float64Array; look: Float32Array; indices: Uint32Array }
-export type Sheet = { primitive: Primitive; set: (opacity: number, drift?: number) => void }
+export type Glow = { beat: number; strength: number }
+export type Sheet = { primitive: Primitive; set: (opacity: number, drift?: number, glow?: Glow) => void }
 
 const vertexShaderSource = `
 in vec3 position3DHigh;
@@ -38,7 +39,8 @@ export const plainMaterial = (uniforms: Record<string, number | Cartesian3>) =>
   new Material({ translucent: true, fabric: { uniforms, source: `${Object.entries(uniforms).map(([name, v]) => `${typeof v === 'number' ? 'float' : 'vec3'} get_${name}() { return ${name}; }`).join('\n')}
 czm_material czm_getMaterial(czm_materialInput materialInput) { return czm_getDefaultMaterial(materialInput); }` } })
 
-/** `colour`: GLSL that returns the colour and opacity (vec4) from v_look, v_eye, noise(), tone and `moved` (km the clouds have drifted) */
+/** `colour`: GLSL that returns the colour and opacity (vec4) from v_look, v_eye, noise(), tone and `moved` (km the clouds have drifted);
+ *  get_glow() and get_beat() are what `set` was given */
 export function sheet({ points, look, indices }: SheetMesh, rgb: readonly number[], colour: string): Sheet | null {
   if (!indices.length) return null
   const positions = new Float64Array(points.length)
@@ -47,7 +49,7 @@ export function sheet({ points, look, indices }: SheetMesh, rgb: readonly number
     Cartesian3.fromDegrees(points[i], points[i + 1], points[i + 2], undefined, at)
     positions.set([at.x, at.y, at.z], i)
   }
-  const material = plainMaterial({ tone: new Cartesian3(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255), opacity: 0, drift: 0 })
+  const material = plainMaterial({ tone: new Cartesian3(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255), opacity: 0, drift: 0, glow: 0, beat: 0 })
   const geometry = new Geometry({
     attributes: {
       position: new GeometryAttribute({ componentDatatype: ComponentDatatype.DOUBLE, componentsPerAttribute: 3, values: positions }),
@@ -71,9 +73,11 @@ void main() {
     asynchronous: false, allowPicking: false, compressVertices: false,
   })
   primitive.show = false
-  return { primitive, set: (opacity, drift = 0) => {
+  return { primitive, set: (opacity, drift = 0, glow) => {
     material.uniforms.opacity = opacity
     material.uniforms.drift = drift
+    material.uniforms.glow = glow?.strength ?? 0
+    material.uniforms.beat = (glow?.beat ?? 0) % 1000 // small enough for the shader's hash
     primitive.show = opacity > 0.004
   } }
 }
