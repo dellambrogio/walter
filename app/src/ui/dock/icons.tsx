@@ -126,6 +126,14 @@ export function LayersIcon() {
     </Icon>
   )
 }
+/** More layers: an arrow up and out, on grey: a way on, not a layer */
+export function MoreLayersIcon() {
+  return (
+    <Icon bg="#8a8a86">
+      <path d="M10 22 22 10M12.5 10H22v9.5" />
+    </Icon>
+  )
+}
 /** Map view: four arrows, moving the map, on slate */
 export function MapViewIcon() {
   return (

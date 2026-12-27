@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
 import { ActivityChoices, ActivityPill } from '../activities/ActivitySwitch'
 import { AnimateMapRow, MapViewMenu } from '../map/MapControls'
-import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, ShadowIcon, SunIcon } from './icons'
+import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, MoreLayersIcon, ShadowIcon, SunIcon } from './icons'
 import { dockGroups, dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
@@ -180,7 +180,10 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
                 <h5>Animation</h5>
                 <AnimateMapRow />
               </section>
-              <button type="button" className="dock-more" onClick={() => { setPop(null); onMoreLayers() }}>More layers</button>
+              <button type="button" className="dock-more" onClick={() => { setPop(null); onMoreLayers() }}>
+                <span className="layer-row-icon" aria-hidden="true"><MoreLayersIcon /></span>
+                More layers
+              </button>
             </div>
           </Popover>
         )}
