@@ -27,7 +27,8 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
   const shown = open ?? (last === 'my-hikes' && !myHikes ? 'layers' : last)
   useEffect(() => {
     if (!open) return
-    // Capture phase, so Escape closes the drawer and not what's behind it
+    // Capture phase, so Escape closes the drawer and not what's behind it; on the document, so after what's on top of it (menus,
+    // popovers, photos: the window's capture phase), whichever opened first
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || (e.target as Element | null)?.closest?.('input, textarea, select')) return
       // Hidden behind a panel, or under a dialog (Settings, from My Hikes): the key is theirs
@@ -35,8 +36,8 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, myHikes
       onOpen(null)
       e.stopImmediatePropagation()
     }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
   }, [open, onOpen])
   const tab = (id: Drawer, label: string, controls: string, name = `the ${label.toLowerCase()}`) => (
     <button type="button" className={`legend-tab${open === id ? ' current' : ''}`} aria-expanded={open === id} aria-controls={controls}

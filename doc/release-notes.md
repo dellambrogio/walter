@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Escape closes the list first:** with a drawer (Layers, Legend or My Hikes) open beside a hike, Escape now closes the open Weather, stops or Plan list before the drawer.
+
 ## 0.12.0 (27 Dec 2026)
 
 - **Base maps named after swisstopo's, in one order everywhere:** Imagery Base Map (was Aerial), Light Base Map (was Light), Winter Base Map (was Winter), National Map (was National), National Map Winter. Grey is gone: where you had it, the National Map shows.

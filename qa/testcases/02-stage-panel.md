@@ -41,6 +41,13 @@ one show none.
 hiking day's instead. 3: the next 7 days pulled down under it, a line each, in columns, the hiking day highlighted; Escape and a
 click outside close the list only, not the panel. A hiking day past the forecast says "no forecast".
 
+### SP-35 Escape with a list open beside a drawer
+1. Open a stage, then the **Layers** drawer. In the stage's Weather, click the field; press Escape three times.
+2. The same with the **Legend** and the **My Hikes** drawer.
+
+**Expected:** each Escape closes one thing: the list first (regression: the drawer closed and the list stayed), then the drawer, then
+the stage.
+
 ### SP-33 The weather hour by hour
 **Needs:** today's local forecast in the bundle (`just forecast`); a phone too, or device mode at 360 px.
 1. Open `#activity=hiking&stage=1.05`; in its Weather, click **Hour by hour**.
