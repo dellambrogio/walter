@@ -36,10 +36,10 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
   drop-down of the lengths, in a list no wider than they need; without a break a slim "No lunch" stays there, to add one.
 - **The day as a calendar's day view**: the hours, a block per trip, the hike with its lunch, the time to spare before
   the way back, sunrise and sunset where they fall.
-- **Add to calendar**, in a stage's mini dock, else on the Plan's title row: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
+- **Add to calendar**, on the Plan's title row, right of its title, in every panel with a Plan: the day in the calendar chosen in Settings (Google, Apple's .ics, Outlook), in
   one click; one event from leaving to being back, the legs, each way's ticket links (the SBB app and sbb.ch) and the hike in its notes. Greyed out without a plan.
 
-- **Its source at the end**, as the timetable asks: "Timetable data: opentransportdata.swiss".
+- **Its source isn't in the panel**: "Timetable data: opentransportdata.swiss" is in the [Data dialog](dialog.md).
 
 ## What else uses it
 

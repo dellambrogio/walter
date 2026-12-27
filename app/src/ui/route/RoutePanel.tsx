@@ -25,8 +25,6 @@ import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
 import { PreviewButton } from '../modes/preview/PreviewBar'
-import { CalendarButton } from '../trip/CalendarButton'
-import { useOpenPlan } from '../trip/openPlan'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -69,9 +67,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
-  // The day planned below (TripPlanner publishes it), for Add to calendar; not the stage's before, while this one's loads
-  const open = useOpenPlan()
-  const plan = stage && open?.key === stageKey(stage) ? open.plan : null
   return (
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -102,11 +97,9 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
         <ModeBar mode="navigation" label="Stage actions">
           <StarButton on={favourite} onChange={onFavourite} />
           <DoneButton on={done} onChange={onDone} />
-          <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
-          <SwapButton swapped={!!stage.swapped} onSwap={onSwap} bar />
           {onPreview && <PreviewButton onPreview={onPreview} />}
-          <CalendarButton plan={plan} bar />
+          <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
           {stage.url && (
             <BarLink href={stage.url} text="SchweizMobil" title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}
               icon={<img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />} />
@@ -240,7 +233,6 @@ function Details({
           originName={originName}
           onTrack={onTrack}
           weather={weather?.stages[stage.id]}
-          calendar={false}
         />
       )}
 
@@ -359,13 +351,12 @@ export function ShareButton({ title, what = 'hike' }: { title: string; what?: st
   )
 }
 
-/** Swaps the stage's start and end: beside them, or in the mini dock (`bar`: its text below its icon) */
-function SwapButton({ swapped, onSwap, bar = false }: { swapped: boolean; onSwap: () => void; bar?: boolean }) {
+/** Swaps the stage's start and end, beside them */
+function SwapButton({ swapped, onSwap }: { swapped: boolean; onSwap: () => void }) {
   return (
-    <button type="button" className={bar ? undefined : 'swap-ends'} onClick={onSwap} aria-pressed={swapped} aria-label="Swap start and end"
+    <button type="button" className="swap-ends" onClick={onSwap} aria-pressed={swapped} aria-label="Swap start and end"
       title={swapped ? 'Swap start and end: back to the usual direction' : 'Swap start and end: the stage the other way round'}>
       <SwapIcon />
-      {bar && <span className="bar-label">Swap</span>}
     </button>
   )
 }

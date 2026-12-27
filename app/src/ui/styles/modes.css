@@ -46,8 +46,15 @@
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls :is(button, a):disabled { opacity: 0.4; cursor: default; }
 .mode-bar.mode-edit .mode-controls button { flex-basis: 0; }
 .mode-bar.mode-edit .mode-controls button.primary, .mode-bar.mode-edit .mode-controls button.primary:hover:not(:disabled) { margin-left: 2px; color: #fff; background: var(--main); }
+/* Flyover (Preview on a phone) draws the eye by its icon alone, in the others' colour: every 5 s the way draws itself while the arrow flies along it, then rests */
+@media (prefers-reduced-motion: no-preference) {
+  .preview-button .preview-way { stroke-dasharray: 100 200; animation: preview-way 5s ease-in-out infinite; }
+  .preview-button .preview-arrow { animation: preview-arrow 5s ease-in-out infinite; }
+}
+@keyframes preview-way { 0% { stroke-dashoffset: 101; } 30%, 100% { stroke-dashoffset: 0; } }
+@keyframes preview-arrow { 0% { transform: translateX(-7px); } 30% { transform: translateX(6px); } 42%, 100% { transform: none; } }
 :root { --under-bar: 60px; } /* the room a panel leaves for its mini dock or Edit's bar: up to 52 px, and the gap (map-controls.css) */
-/* at most 5 on a row: 6 or more on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid: the columns equal, but for a longer text's (Add to calendar), whole at 360 px */
+/* at most 5 on a row: 6 or more on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid: the columns equal, but for a longer text's, whole at 360 px */
 :root:has(.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls > :nth-child(6 of :is(button, a))) { --under-bar: 106px; }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(6 of :is(button, a))) { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(7 of :is(button, a))) { grid-template-columns: repeat(4, minmax(max-content, 1fr)); }

@@ -3,7 +3,7 @@
 Walter is in one mode at a time: **Navigation** (the default: browsing, as always), **Edit** (drawing a hike) and
 **Preview** (a route played along: the **Flyover** in 3D over the whole window, or on a phone in 2D on the map). Edit shows its tools in a mode bar below the panel; a phone's Preview its
 name, its buttons and × to leave in one above the dock. In Navigation the same bar is an open stage's, trail's or saved hike's mini dock: its actions (a
-stage's star, Done, share, Flyover (on a phone Preview) and Panorama; a trail's share, Flyover and Panorama; a hike's pencil, Flyover, Panorama, export, share and delete), no
+stage's star, Done, Clone, Flyover (on a phone Preview), share and SchweizMobil ↗; a trail's share, Flyover and Panorama; a hike's pencil, Flyover, Panorama, export, share and delete), no
 name and no ×. Drawing itself is in 05; these cases cover the modes.
 
 ### MD-01 Navigation's bar is a stage's mini dock
@@ -11,8 +11,8 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 2. In Hiking, open a stage (e.g. `#stage=1.05&activity=hiking`), then close it. Open it again and press **Escape**.
 3. On a phone, open the stage again.
 
-**Expected:** the webcam's bar, below its panel, has only Full screen, an icon with its text below. With the stage open, a bar just below its panel, as wide: Favourite, Done, Share,
-Flyover (on a phone Preview), Calendar, SchweizMobil ↗, each an icon with its text below (no name, no ×); the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+**Expected:** the webcam's bar, below its panel, has only Full screen, an icon with its text below. With the stage open, a bar just below its panel, as wide, on two rows: Favourite, Done, Clone, then
+Flyover (on a phone Preview), Share, SchweizMobil ↗, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's (Preview's) icon moves: every 5 s its way draws itself and the arrow flies along it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 

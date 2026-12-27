@@ -10,7 +10,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 | Mode | The bar |
 | --- | --- |
 | **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen (its page is linked in the panel); a viewpoint's Full screen (its links are in the panel too); a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
-| **Navigation**, a hike open | the **mini dock**: favourite (the star), a stage's Done (the tick), Share (or Copy link), a stage's Clone (to My Hikes) and Swap (its start and end, pressed while swapped), Preview; a stage's then Add to calendar (greyed out without a plan) and, on the right, SchweizMobil ↗; a trail's and a saved hike's Panorama; no name, no × (the panel has it) |
+| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Done (the tick), Clone (to My Hikes), then Preview, Share (or Copy link), SchweizMobil ↗, in this order; a trail's and a saved hike's Panorama; no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | "Preview", the player, the way out |
 | Navigation, Search, nothing open | no bar |
@@ -21,6 +21,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
   above the dock. Under the Panorama while that covers the hike's panel.
 - **Every button and link is an icon with its text below** (Favourite, Share, Website ↗…), always shown, sharing
   the width; Edit's bar the same. A new one gets both, the text a word or two.
+- **Flyover (on a phone Preview) stands out by its icon's animation**, its colours as the others': every 5 seconds the way draws itself and the arrow flies along it, then it rests (still with reduced motion); in every hike's mini dock; the only one that does.
 - **At most 5 on a row**: 6 or more go on two rows, as even as they go (3 + 3, 4 + 3, 4 + 4), in a grid, the columns lined up; Edit's bar the same.
 - Every panel with actions or links of its own has one; a closure (each has its own links) and a centre (no actions)
   don't.

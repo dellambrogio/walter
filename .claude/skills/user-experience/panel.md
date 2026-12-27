@@ -43,8 +43,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the buttons stay at the top while
   the rest scrolls.
-- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Preview,
-  Add to calendar and SchweizMobil ↗, a webcam's or a viewpoint's Full screen or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
+- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Preview
+  and SchweizMobil ↗, a webcam's or a viewpoint's Full screen or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
   [mode-bar.md](mode-bar.md)); the panel's top has just the buttons above.
 - **The same look for every detail panel**, a place's too: the head that folds it, the type with its coloured dot, the
   name as the first section's title, sections that fold, 360 px wide. A webcam's and a viewpoint's are simpler: its type and name on one line, the picture or panorama, a list of notes; nothing folds but the panel.
@@ -59,7 +59,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   hiking day.
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.
-- **A stage's start and end swap** with the button beside them, or **Swap** in the mini dock: everything direction-bound follows (time, ascent, profile, S and E
+- **A stage's start and end swap** with the button beside them (not in the mini dock): everything direction-bound follows (time, ascent, profile, S and E
   on the map, stops, day there, Preview, Share, Clone), an open Preview closes; its number, star, Done and SchweizMobil's
   text don't change. Not remembered: the next stage opened is its usual way round.
 - A shared link reopens it (`#stage=…`, with `rev=1` when swapped).

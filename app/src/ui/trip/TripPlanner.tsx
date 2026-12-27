@@ -39,7 +39,6 @@ type Props = {
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
   weather?: StageWeather | null // the hike's forecast: its hours show in the plan
-  calendar?: boolean // Add to calendar on the Plan's title row; false where the panel's mini dock has it
 }
 
 /**
@@ -47,7 +46,7 @@ type Props = {
  * make, as a timeline: trip, hike and trip home; each trip pulls down the other connections, to pick one.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, weather = null, calendar = true }: Props) {
+export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, date, originName, onConnections, onTrack, weather = null }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -153,7 +152,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
   const hours = useMemo(() => (file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }) : []), [file, weather, day])
   return (
     <>
-      <Section className="plan" title="Plan" extra={calendar && <CalendarButton plan={plan} />}>
+      <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>
         {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
         {current?.error &&
           (current.error instanceof TimetableError ? (
@@ -208,12 +207,6 @@ export function TripPlanner({ planKey, stopsKey = '', hike, fetchConnections, da
                 official hiking time is up.
               </p>
             )}
-            <p className="muted plan-note">
-              Timetable data:{' '}
-              <a href="https://opentransportdata.swiss" target="_blank" rel="noreferrer">
-                opentransportdata.swiss
-              </a>
-            </p>
           </>
         )}
       </Section>

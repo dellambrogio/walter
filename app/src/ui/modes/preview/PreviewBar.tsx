@@ -78,8 +78,8 @@ export const PauseIcon = () => (
 )
 export const PreviewIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 18c3-1 4-6 7-6s3 4 6 4 3-5 5-7" />
-    <path d="M10 4.5v5l4-2.5z" fill="currentColor" />
+    <path className="preview-way" pathLength={100} d="M3 18c3-1 4-6 7-6s3 4 6 4 3-5 5-7" />
+    <path className="preview-arrow" d="M10 4.5v5l4-2.5z" fill="currentColor" />
   </svg>
 )
 
@@ -87,7 +87,7 @@ export const PreviewIcon = () => (
 export function PreviewButton({ onPreview }: { onPreview: () => void }) {
   const flat = previewFlat()
   return (
-    <button type="button" className="icon-button" onClick={onPreview} title={flat ? 'Preview the hike' : 'Fly along the route in 3D'}>
+    <button type="button" className="icon-button preview-button" onClick={onPreview} title={flat ? 'Preview the hike' : 'Fly along the route in 3D'}>
       <PreviewIcon />
       <span className="bar-label">{flat ? 'Preview' : 'Flyover'}</span>
     </button>

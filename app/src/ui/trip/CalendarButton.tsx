@@ -10,16 +10,16 @@ const CALENDAR: Record<CalendarApp, { name: string; link?: (plan: DayPlan) => st
   microsoft: { name: 'Outlook', link: outlookCalendarLink, tip: outlookTip },
 }
 
-/** Add to calendar, on the Plan's title row, or in a stage's mini dock (`bar`: its text below its icon, as the others there): puts the day in the calendar chosen in the settings (Google's at first),
+/** Add to calendar, on the Plan's title row: puts the day in the calendar chosen in the settings (Google's at first),
  *  in one click: Google Calendar's page (the Calendar app on Android), the .ics file (Apple Calendar opens it, as
  *  most calendar apps) or Outlook on the web. Greyed out without a plan. */
-export function CalendarButton({ plan, bar = false }: { plan: DayPlan | null; bar?: boolean }) {
+export function CalendarButton({ plan }: { plan: DayPlan | null }) {
   const { name, link, tip } = CALENDAR[useSyncExternalStore(onCalendarChange, loadCalendar)]
   const label = plan ? `Add the day to ${name}: ${tip()}. The calendar is chosen in Settings` : 'Add to calendar: choose a start station and a connection first'
   const content = (
     <>
       <CalendarPageIcon day={plan?.day ?? ''} />
-      {bar ? <span className="bar-label">Add to calendar</span> : 'Add to calendar'}
+      Add to calendar
     </>
   )
   const button = plan && link ? (
@@ -32,5 +32,5 @@ export function CalendarButton({ plan, bar = false }: { plan: DayPlan | null; ba
       {content}
     </button>
   )
-  return bar ? button : <div className="calendar-button">{button}</div>
+  return <div className="calendar-button">{button}</div>
 }

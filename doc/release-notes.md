@@ -20,6 +20,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **A softer red in the logo:** the + in Walter's logo and app icon now has the same red as the rest of the app in the dark.
 - **How Walter is made:** **☰ Walter → Developer** has the source code and two pages showing every part of the interface and every sign on the map.
 - **A logo in many colours:** **About** now opens with Walter's logo in black, white, red, green or camouflage, a different one every 7 seconds, its + turning.
+- **Add to calendar by the plan:** in a stage's details, **Add to calendar** is now next to the **Plan** title, no longer with the buttons below the panel. **Swap** is only beside the hike's start and end.
+- **Flyover stands out:** the icon of the **Flyover** button (**Preview** on a phone) below a hike's details now moves every few seconds, so it's easy to find.
 
 ## 0.11.0 (27 Dec 2026)
 
