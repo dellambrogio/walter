@@ -1,5 +1,5 @@
 /* The day there in a panel: the plan, its connections; then the weather by day */
-.cal { position: relative; margin: 12px 0 6px; }
+.cal { --box: color-mix(in srgb, var(--muted) 15%, var(--panel)); /* every box of the plan: the same grey, told apart by its side */ position: relative; margin: 12px 0 6px; }
 .cal-hour { position: absolute; left: 0; right: 0; }
 .cal-hour span { position: absolute; top: -8px; left: 0; width: 36px; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; background: var(--panel); }
 .cal-block { position: absolute; left: 42px; right: 84px; /* the column of the forecast and the sun */ box-sizing: border-box; overflow: hidden; border-radius: 4px; font-size: var(--fs-md); line-height: 1.25; }
@@ -7,11 +7,10 @@
 .cal-text { display: block; margin-inline: 6px 8px; overflow: hidden; line-height: 17px; overflow-wrap: anywhere; } /* whole lines only: PlanCalendar's LINE_PX */
 .cal-text strong { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .cal-text span { display: block; color: var(--fg-2); }
-.cal-block.trip { background: color-mix(in srgb, var(--muted) 20%, var(--panel)); border-left: 3px solid var(--accent); color: var(--fg); } /* public transport: grey, its bar the red of the connection picked */
+.cal-block.trip { background: var(--box); border-left: 3px solid var(--accent); color: var(--fg); } /* public transport: grey, its bar the red of the connection picked */
 .cal-block.cal-pick { display: flex; flex-direction: column; align-items: stretch; padding: 0; font-family: inherit; text-align: left; border-width: 0 0 0 3px; cursor: pointer; }
 .cal-block.cal-pick:is(:hover, [aria-expanded='true']) { background: color-mix(in srgb, var(--muted) 32%, var(--panel)); }
-.cal-block.cal-pick.short { border-left-width: 0; padding-left: 3px; background: color-mix(in srgb, var(--muted) 10%, var(--panel)); } /* taller than its ride: the bar alone is to scale */
-.cal-block.cal-pick.short:is(:hover, [aria-expanded='true']) { background: color-mix(in srgb, var(--muted) 22%, var(--panel)); }
+.cal-block.cal-pick.short { border-left-width: 0; padding-left: 3px; } /* taller than its ride: the bar alone is to scale */
 .cal-ride { position: absolute; left: 0; width: 3px; background: var(--accent); }
 .cal-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1; box-sizing: border-box; height: 24px; padding: 0 7px; font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); background: linear-gradient(var(--surface), var(--surface)), Canvas; border: 1px solid var(--fg-2); border-radius: 6px; } /* a drop-down field */
 .cal-chevron { flex: none; }
@@ -35,8 +34,8 @@
 .cal-picked li.walk { color: var(--muted); }
 .cal-picked .leg-time { flex: none; width: 36px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .plan-missing { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cal-block.hike { background: color-mix(in srgb, var(--muted) 9%, var(--panel)); border-left: 3px solid; /* its line's colour on the map: PlanCalendar */ color: var(--fg); } /* a paler grey than the trips' */
-.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-md); display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-weight: 600; cursor: pointer; color: var(--fg); background: color-mix(in srgb, var(--muted) 25%, var(--panel)); border: 1px solid var(--muted); } /* lunch: grey, a pause, as the time to spare */
+.cal-block.hike { background: var(--box); border-left: 3px solid; /* its line's colour on the map: PlanCalendar */ color: var(--fg); }
+.cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-md); display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-weight: 600; cursor: pointer; color: var(--fg); background: var(--box); border: 1px solid var(--muted); } /* lunch: a pause, its border telling it apart */
 .cal-block.hike > .cal-lunch:hover { background: color-mix(in srgb, var(--muted) 40%, var(--panel)); }
 .cal-block.hike > .cal-lunch[aria-expanded='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cal-block.hike > .cal-lunch.none { background: none; border-style: dashed; }
@@ -51,7 +50,7 @@
 .cal-weather i { font-style: normal; font-size: 15px; line-height: 1; }
 .cal-weather .cal-rain { color: var(--blue); }
 .cal-weather .cal-rain.by-sun { text-align: left; } /* sunrise or sunset at the right of its line */
-.cal-block.spare { background: color-mix(in srgb, var(--muted) 15%, var(--panel)); color: var(--fg-2); padding: 1px 6px; }
+.cal-block.spare { background: var(--box); color: var(--fg-2); padding: 1px 6px; }
 @media (max-width: 400px) { /* a narrow phone: a few px more for a trip's field, so its times and arrow fit beside the ticket */
   .cal-block { left: 38px; right: 80px; }
   .cal-ticket { right: 84px; }

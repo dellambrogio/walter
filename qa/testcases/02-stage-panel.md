@@ -82,7 +82,7 @@ readable and easy to tap, the red bar as long as the ride.
 2. Hover an hour's forecast. Pick a later connection there.
 3. Pick a day more than 9 days ahead.
 
-**Expected:** 1: the hike's block is a pale grey, its left side the colour of its line on the map (a stage's green, winter's pink; a saved hike's magenta, a ski trail's turquoise, a sledge run's brown); beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
+**Expected:** 1: the trips, the hike, lunch and the time to spare are all the same grey; the hike's left side is the colour of its line on the map (a stage's green, winter's pink; a saved hike's magenta, a ski trail's turquoise, a sledge run's brown); beside the hike and the time to spare, each hour's symbol, the temperature at the hike's highest and lowest
 point, and the rain when there's some; the hike's right edge is coloured by the hour: yellow when sunny (paler when partly), blue when cloudy, grey with rain or snow; none beside the trips; the same values as in Weather's **Hour by hour**. 2: its chance of rain,
 sunshine and gusts too; the forecast's hours move with the hike. 3: the plan without weather, only sunrise and sunset
 in the column.
