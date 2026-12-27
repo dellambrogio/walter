@@ -18,7 +18,8 @@ just perf-ui
 A run compares with the last finished one of the same target, platform and GPU that measured the same scenarios (or
 the most of them). A
 change under 5 % is taken as noise. Every measurement is kept, not only the median: a run's page shows the least and
-the most, so a change smaller than that spread says little. The machine should be otherwise idle.
+the most, so a change smaller than that spread says little. The machine should be otherwise idle: a run waits for QA
+(`just qa`) to end, up to 10 minutes, and its report names the measurements still taken beside it.
 
 ## Traces
 

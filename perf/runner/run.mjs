@@ -10,6 +10,8 @@
 // Each scenario opens in a fresh headless Chrome (an empty cache, as a first visit) on this machine's GPU, so frame rates
 // are this machine's: compare runs on the same machine. It waits until the network is quiet, then measures the frame
 // rate idle and while the camera turns, pans and zooms. --runs: each scenario that many times, the median told.
+// A QA run (`just qa`) on this machine slows everything down: a measurement waits for it to end (QA_WAIT_MS in all), is
+// taken again when one started meanwhile, and the report says so if some were still taken beside one.
 // --trace: each scenario once more, not counted, recorded as a trace that Perfetto (ui.perfetto.dev) or Chrome's
 // Performance panel opens: what the main thread, the workers and the GPU were doing, frame by frame.
 //
@@ -81,7 +83,7 @@ function build() {
 /** vite preview over the build, with the local data (vite.config.ts's localData); resolves once it answers */
 async function preview(dir) {
   const server = spawn('npx', ['vite', 'preview', '--outDir', dir, '--port', String(PORT), '--strictPort'], { cwd: join(ROOT, 'app'), stdio: 'ignore', detached: true })
-  const url = `http://localhost:${PORT}/walter/`
+  const url = `http://localhost:${PORT}/`
   for (let i = 0; i < 100; i++) {
     try {
       if ((await fetch(url)).ok) return { url, stop: () => { try { process.kill(-server.pid) } catch {} } }
@@ -115,6 +117,49 @@ async function endTrace(b) {
 
 let browser // the one open now, closed on Ctrl-C
 
+// --- QA beside it ---
+
+const QA_WAIT_MS = 10 * 60_000 // the longest a run waits for QA, over all its measurements
+const QA_RETRIES = 2 // how often a measurement is taken again when QA started during it
+let waited = 0
+
+/** Whether the QA runner is running on this machine (false where pgrep is missing) */
+function qaRunning() {
+  try {
+    execFileSync('pgrep', ['-f', '^([^ ]*/)?node ([^ ]*/)?qa/runner/run\\.mjs'], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Waits for QA to end, as long as there's time left for it */
+async function qaOver() {
+  if (!qaRunning() || waited >= QA_WAIT_MS) return
+  process.stdout.write('waiting for QA to end… ')
+  while (qaRunning() && waited < QA_WAIT_MS) {
+    await sleep(2000)
+    waited += 2000
+  }
+}
+
+/** The scenario measured with no QA beside it, if that can be had: its numbers, and whether QA was running */
+async function measureAlone(url, name) {
+  for (let i = 0; ; i++) {
+    await qaOver()
+    let beside = qaRunning()
+    const watch = setInterval(() => { beside ||= qaRunning() }, 1000)
+    let r
+    try {
+      r = await measure(url, name)
+    } finally {
+      clearInterval(watch)
+    }
+    if (!beside || i >= QA_RETRIES || waited >= QA_WAIT_MS) return { r, beside }
+    process.stdout.write('QA started, again… ')
+  }
+}
+
 /** The scenario's numbers; with traceFile, also its trace (which slows it down: those numbers don't count) */
 async function measure(base, scenario, traceFile) {
   const p = PLATFORMS[platform]
@@ -132,7 +177,7 @@ async function measure(base, scenario, traceFile) {
         const kind = !url.startsWith(origin) ? 'map' : url.includes('/data/') ? 'data' : 'app'
         requests.set(params.requestId, { url, kind })
         // a worker's script never says it has finished
-        if (!/worker[^/]*\.m?js$/.test(url)) inflight.add(params.requestId)
+        if (!/worker[^/]*\.m?js$|\/Workers\//.test(url)) inflight.add(params.requestId)
         lastNet = Date.now()
       } else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
         const r = requests.get(params.requestId)
@@ -161,7 +206,10 @@ async function measure(base, scenario, traceFile) {
     // quiet: nothing in flight (a long poll aside) for 2.5 s, at most 60 s
     while (Date.now() - t0 < 60_000) {
       await sleep(250)
-      if (Date.now() - t0 > 3000 && inflight.size === 0 && Date.now() - lastNet > 2500) break
+      if (SCENARIOS[scenario].flyover) {
+        // it goes on loading as it flies: ready when it can be played
+        if (await b.evaluate(`!!document.querySelector('.flyover-play:not(:disabled)')`)) break
+      } else if (Date.now() - t0 > 3000 && inflight.size === 0 && Date.now() - lastNet > 2500) break
     }
     const load = await b.evaluate(`(async () => {
       const nav = performance.getEntriesByType('navigation')[0]
@@ -174,6 +222,7 @@ async function measure(base, scenario, traceFile) {
         heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6),
       }
     })()`)
+    if (SCENARIOS[scenario].flyover && !(await b.evaluate(`!!document.querySelector('.flyover-play:not(:disabled)')`))) throw new Error('the Flyover was not ready after 60 s')
     if (!(await b.evaluate(FINDMAP))) throw new Error('the map was not found on the page')
     // the main thread's time at work, of the time gone by, while f runs
     await b.send('Performance.enable')
@@ -221,14 +270,25 @@ async function measure(base, scenario, traceFile) {
       })
       const c = map.getCenter()
       window.__idle = () => sample(() => new Promise((r) => setTimeout(r, 4000)))
+      window.__flying = () => sample(() => new Promise((r) => setTimeout(r, 7500)))
       window.__moving = () => sample(async () => {
         await move({ bearing: map.getBearing() + 60 })
         await move({ center: [c.lng + 0.3, c.lat - 0.15] })
         await move({ zoom: map.getZoom() + 1.5 })
       })
     }`)
-    const idle = await busy(() => b.evaluate('window.__idle()'))
-    const moving = await busy(() => b.evaluate('window.__moving()'))
+    let idle, moving
+    if (SCENARIOS[scenario].flyover) {
+      const press = (label) => b.evaluate(`document.querySelector('.flyover-play[aria-label="${label}"]')?.click()`)
+      await press('Play') // if it isn't flying already
+      moving = await busy(() => b.evaluate('window.__flying()'))
+      await press('Pause')
+      await sleep(1000)
+      idle = await busy(() => b.evaluate('window.__idle()'))
+    } else {
+      idle = await busy(() => b.evaluate('window.__idle()'))
+      moving = await busy(() => b.evaluate('window.__moving()'))
+    }
     if (traceFile) writeFileSync(traceFile, await endTrace(b))
     for (const [k, v] of Object.entries(bytes)) load[`${k}KB`] = Math.round(v / 1024)
     load.heapMB = Math.max(load.heapMB, await b.evaluate(`Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6)`))
@@ -249,7 +309,7 @@ function cell(m, v, before) {
   return c ? `${show(m, v)} (${c.by > 0 ? '+' : ''}${show(m, c.by)} ${c.better ? '✓' : '✗'})` : show(m, v)
 }
 
-function report(run, previous) {
+function report(run, previous, disturbed) {
   const lines = [
     `# Performance: ${run.target}, ${run.platform}`,
     '',
@@ -257,6 +317,7 @@ function report(run, previous) {
     previous ? `Compared with ${previous.at} (commit ${previous.commit}${previous.dirty ? ', with uncommitted changes' : ''}): ✓ better, ✗ worse, changes under 5 % not shown.` : 'No earlier run like it to compare with.',
     '',
   ]
+  if (disturbed.length) lines.push(`**Taken beside a QA run, so slower than they are:** ${disturbed.join(', ')}.`, '')
   if (run.bundle) {
     lines.push('## Bundle', '', '| File | kB | gzip kB |', '|---|---:|---:|')
     for (const f of run.bundle) lines.push(`| ${f.file} | ${f.kB} | ${f.gzipKB} |`)
@@ -314,12 +375,14 @@ try {
     commit: git('rev-parse', '--short', 'HEAD'), subject: git('log', '-1', '--format=%s'), dirty: target === 'local' && git('status', '--porcelain', '--', 'app').length > 0,
   }, built?.files)
   mkdirSync(folder, { recursive: true })
+  const disturbed = [] // the measurements taken beside a QA run
   for (const name of scenarios) {
     for (let i = 1; i <= RUNS; i++) {
       process.stdout.write(`${name} ${i}/${RUNS}… `)
-      const r = await measure(url, name)
+      const { r, beside } = await measureAlone(url, name)
+      if (beside) disturbed.push(`${name} ${i}/${RUNS}`)
       store.addSample(id, name, i, r)
-      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, kept ${r.keptMB} MB, busy ${r.busyIdle} % still, ${r.busyMoving} % moving`)
+      console.log(`quiet ${(r.quietMs / 1000).toFixed(1)} s, ${r.fps} fps moving, kept ${r.keptMB} MB, busy ${r.busyIdle} % still, ${r.busyMoving} % moving${beside ? ', beside a QA run' : ''}`)
     }
     if (TRACE) {
       process.stdout.write(`${name} trace… `)
@@ -331,7 +394,7 @@ try {
 
   const runs = store.runs()
   const run = runs.find((r) => r.id === id)
-  const md = report(run, previousOf(run, runs))
+  const md = report(run, previousOf(run, runs), disturbed)
   writeFileSync(join(folder, 'report.md'), md)
   console.log(`\n${md}\n${join(folder, 'report.md')}\nIn the browser: just perf-ui`)
 } catch (e) {
