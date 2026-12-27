@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.12.1 (28 Dec 2026)
+
 - **Escape closes the list first:** with a drawer (Layers, Legend or My Hikes) open beside a hike, Escape now closes the open Weather, stops or Plan list before the drawer.
 - **Smoother 3D with fog and weather:** the map moves more smoothly with the fog shown.
 - **Quicker start:** the map holds the page up for less time while it opens.
