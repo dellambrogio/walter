@@ -1,4 +1,4 @@
-// A link in a panel's mini dock (a webcam's, a place's): its icon with its text below, like the mini dock's buttons;
+// A link in a panel's mini dock (a place's, a stage's): its icon with its text below, like the mini dock's buttons;
 // it opens in a new tab.
 
 import type { ReactNode } from 'react'
@@ -20,7 +20,5 @@ const Glyph = ({ children }: { children: ReactNode }) => (
 )
 /** Four corners outwards: full screen */
 export const FullSizeIcon = () => <Glyph><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></Glyph>
-/** A camera: its own page */
-export const CameraIcon = () => <Glyph><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3" /></Glyph>
 /** A globe: a website */
 export const GlobeIcon = () => <Glyph><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18" /></Glyph>

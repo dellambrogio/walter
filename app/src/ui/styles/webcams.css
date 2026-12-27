@@ -1,11 +1,14 @@
-/* The webcam panel, laid out as a place's: a 360° panorama scrolled sideways, another image whole */
-.webcam-look { position: relative; padding-top: 12px; }
+/* The webcam panel, and a viewpoint's (look-name, look-notes): its name, its picture (a 360° panorama scrolled sideways, another image whole), then its notes */
+.panel .route-head .look-name { align-items: baseline; font-size: var(--fs-md); }
+.look-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.panel .webcam-look { position: relative; border-top: none; }
 .webcam-pano, .webcam-photo { position: relative; margin: 0 -6px; border-radius: 10px; background: var(--grid); }
 .webcam-pano { min-height: 240px; overflow-x: auto; overscroll-behavior-x: contain; }
 .webcam-pano img { display: block; height: 240px; width: auto; max-width: none; }
 .webcam-photo { min-height: 160px; overflow: hidden; }
 .webcam-photo img { display: block; width: 100%; height: auto; }
 .webcam-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+.look-notes { margin: 10px 0 0; padding-left: 18px; font-size: var(--fs-md); line-height: 1.6; color: var(--fg-2); }
 .webcam-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: var(--fs-md); }
 .webcam-credit { margin: 6px 0 0; font-size: var(--fs-sm); }
 .webcam-credit a { color: inherit; }

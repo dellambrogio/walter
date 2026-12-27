@@ -25,8 +25,8 @@ type Props = {
 
 /** A place picked on the map (a viewpoint, hut, fountain…): what OpenStreetMap knows of it, its links, and
  *  openly licensed photos of it from Wikimedia Commons, scrollable sideways. Laid out as a stage's panel (its head,
- *  its type, its name, its sections). A viewpoint's has the panorama from there instead of the photos, also full
- *  screen (ViewpointCarousel). A new place remounts it (key). */
+ *  its type, its name, its sections). A viewpoint's is laid out as a webcam's (WebcamPanel): its name, the panorama from there (no photos), also full
+ *  screen (ViewpointCarousel), then its notes. A new place remounts it (key). */
 export function PlacePanel({ pick, onClose, panorama }: Props) {
   const { kind, place, lon, lat } = pick
   const type = PLACES.find((p) => p.id === kind)!
@@ -83,48 +83,74 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
   )
 
   const osm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
+  // "Viewpoint: Belvedere", not "Viewpoint: Viewpoint Belvedere"; a name that is only the word leaves the type alone
+  const own = place.name?.replace(/^viewpoint\b[\s:–-]*/i, '')
+  const credit = (
+    <>
+      ©{' '}
+      <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
+        OpenStreetMap contributors
+      </a>
+      {kind === 'restaurants' && ' · name and height © swisstopo'}
+      {place.name_from === 'swisstopo' && ' · name © swisstopo'}
+    </>
+  )
   return (
     <>
       <aside className={`panel place-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close place" onFull={view?.onFull} what="place"
           summary={<SheetSummary swatch={type.color} title={place.name ?? what} line={[place.name ? what : null, height].filter(Boolean).join(' · ')} />} />
         <SheetBody>
-          <p className="eyebrow">
-            <span className="swatch" style={{ background: type.color }} />
-            {what}
-          </p>
-          {/* without a name, its type above is all there is to say: no title */}
-          {place.name && (facts ? <Section className="route-head" title={place.name}>{facts}</Section> : (
-            <section className="fold route-head">
-              <h3 className="fold-head">{place.name}</h3>
-            </section>
-          ))}
-          {!place.name && facts}
-          {view && (
-            <section className="fold place-look">
-              {shown && (
-                <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} facing={place.facing} sunAltitude={view.sunAltitude} onFace={face} />
+          {viewpoint ? (
+            <>
+              <section className="fold route-head">
+                <h3 className="fold-head look-name">
+                  <span className="swatch" style={{ background: type.color }} />
+                  <span>{own ? `${what}: ${own}` : what}</span>
+                </h3>
+              </section>
+              {view && (
+                <section className="fold place-look">
+                  {shown && (
+                    <PanoramaView main={view.main} at={at} startBearing={view.main.getBearing()} facing={place.facing} sunAltitude={view.sunAltitude} onFace={face} />
+                  )}
+                </section>
               )}
-            </section>
+              <ul className="look-notes">
+                <li>{credit}</li>
+                {place.description && <li>{place.description}</li>}
+                {height && <li>Height: {height}</li>}
+                {place.hours && <li title="As mapped on OpenStreetMap: may be out of date">Opening hours: {place.hours}</li>}
+                {place.url && <li><a href={place.url} target="_blank" rel="noopener noreferrer">Website ↗</a></li>}
+                {place.wikipedia && <li><a href={place.wikipedia} target="_blank" rel="noopener noreferrer">Wikipedia ↗</a></li>}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">
+                <span className="swatch" style={{ background: type.color }} />
+                {what}
+              </p>
+              {/* without a name, its type above is all there is to say: no title */}
+              {place.name && (facts ? <Section className="route-head" title={place.name}>{facts}</Section> : (
+                <section className="fold route-head">
+                  <h3 className="fold-head">{place.name}</h3>
+                </section>
+              ))}
+              {!place.name && facts}
+              <Section title="Photos">
+                <Photos pick={pick} />
+              </Section>
+              <p className="muted webcam-credit">
+                {credit}
+                {' · photos from Wikimedia Commons'}
+              </p>
+            </>
           )}
-          {!viewpoint && (
-            <Section title="Photos">
-              <Photos pick={pick} />
-            </Section>
-          )}
-          <p className="muted webcam-credit">
-            ©{' '}
-            <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
-              OpenStreetMap contributors
-            </a>
-            {kind === 'restaurants' && ' · name and height © swisstopo'}
-            {place.name_from === 'swisstopo' && ' · name © swisstopo'}
-            {!viewpoint && ' · photos from Wikimedia Commons'}
-          </p>
         </SheetBody>
         <SheetFoot snap={snap} onSnap={setSnap} what="place" />
       </aside>
-      {(view || place.url) && (
+      {(view || (!viewpoint && place.url)) && (
         <ModeBar mode="navigation" label="Place actions">
           {view && (
             <button type="button" onClick={view.onFull} title="Full screen: the panorama over the whole window">
@@ -132,7 +158,7 @@ export function PlacePanel({ pick, onClose, panorama }: Props) {
               <span className="bar-label">Full screen</span>
             </button>
           )}
-          {place.url && <BarLink href={place.url} text="Website" title="Its website" icon={<GlobeIcon />} />}
+          {!viewpoint && place.url && <BarLink href={place.url} text="Website" title="Its website" icon={<GlobeIcon />} />}
         </ModeBar>
       )}
     </>

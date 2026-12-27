@@ -21,7 +21,7 @@
 .panorama-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .panorama-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
 .panorama-turn .panorama-glass { width: 34px; }
-.place-look { padding-top: 12px; } /* a viewpoint's panorama, in its panel */
+.panel .place-look { border-top: none; } /* a viewpoint's panorama, in its panel */
 .mode-bar.mode-navigation .mode-controls button[aria-pressed='true']:not(.star) { background: color-mix(in srgb, var(--fg) 12%, transparent); font-weight: 600; } /* the one shown */
 .place-look .panorama-view { height: 240px; margin: 0 -6px; }
 /* A viewpoint full screen (ViewpointCarousel.tsx), in the webcams' carousel: the turn buttons at the sides */

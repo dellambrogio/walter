@@ -8,19 +8,19 @@
 4. With Weather on too, open `#map=9/47.572/7.687&base=winter&ov=weather,webcams` and hover the St. Chrischona webcam, where the weather
    symbol covers part of it (regression); then a weather symbol with no icon under it.
 
-**Expected:** the tooltip has the name, height and latest panorama; the panel is laid out like a place's (MP-02), as wide: Webcam with a violet dot, the name,
-"MeteoSwiss weather camera · new panorama every 10 minutes", its height, when it was taken ("Today, 14:10", at most some 20 minutes ago by day), the 360° panorama (Loading… first); below it **Full screen** and **About this camera ↗**.
+**Expected:** the tooltip has the name, height and latest panorama; the panel, as wide as a place's (MP-02), has a violet dot and "Webcam: " with the name,
+the 360° panorama (Loading… first), then a list: "© MeteoSwiss, images by Roundshot", when it was taken ("Taken: Today, 14:10 · a new panorama every 10 minutes", at most some 20 minutes ago by day), and **Webcam page at MeteoSwiss ↗**; the mini dock below has only **Full screen**.
 Its grip folds it to its summary card; on a phone it opens at half height, above the dock.
 If the image fails: "The image could not be loaded." 4: the webcam's tooltip with its picture, not the weather's (a click
 opens the webcam); the other symbol shows its weather.
 
 ### MP-02 Place
-**Needs:** Places → Viewpoints (or another kind) on.
+**Needs:** Places → a kind other than Viewpoints on (a viewpoint's panel: PA-05).
 1. Hover a place, then click it.
 
 **Expected:** the panel looks like a hike's: its type with a coloured dot, its name, description and height, folding
 sections, and a grip that folds it to its summary card (on a phone it opens as that card, the dock staying). Its Wikipedia link, if it has one, is in the text
-under the name; the mini dock below has its website (none, and not a viewpoint: no mini dock); the credit at the end links to the place on OpenStreetMap; and, except for a viewpoint (its panorama instead), **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
+under the name; the mini dock below has its website (none: no mini dock); the credit at the end links to the place on OpenStreetMap; and **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
 on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachable)".
 
 ### MP-03 Trail closure
@@ -73,9 +73,9 @@ stage or the hike; the line beside it opens the stage. One panel opens, not two;
 3. Close it, then click a white tile with an orange camera and a ↗ (its tooltip says "click to open its page ↗").
 
 **Expected:** besides MeteoSwiss's ("MeteoSwiss webcam, NNNN m"), cameras say "Webcam · <its site>"; their tooltip
-shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam of
-<its site> · its latest image" (or panorama), the image and "© <its site>", and the mini dock below it
-**Full screen** and **Webcam page ↗**, each an icon with its text below.
+shows the camera's latest image, a Roundshot's its panorama strip, or none (a link). The panel shows "Webcam: " and
+the name, the image, then a list: "© <its site>", "The latest image from its site" (a Roundshot's as in MP-01) and **Webcam page ↗**;
+the mini dock below it has only **Full screen**, an icon with its text below.
 A camera without a picture is a white dot with a violet ring and camera and a ↗, and opens its own page in a new tab, no
 panel. The legend's Symbols list both: "Webcam, embedded" (violet dot) and "Webcam, external" (white dot, violet ring, ↗).
 

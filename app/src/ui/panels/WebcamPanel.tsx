@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { BarLink, CameraIcon, FullSizeIcon } from '../modes/BarLink'
+import { FullSizeIcon } from '../modes/BarLink'
 import { ModeBar } from '../modes/ModeBar'
 import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
-import { Section } from '../sections/Section'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
@@ -12,15 +11,14 @@ type Props = { webcam: Webcam; onFull: () => void; onClose: () => void }
 /**
  * A camera's latest image: a Roundshot's 360° panorama, scrollable sideways and renewed while the panel is open
  * (MeteoSwiss's cameras and the crawl's Roundshots), or a crawled camera's own image, as its site serves it.
- * Laid out as a place's panel (PlacePanel); Full screen shows it over the whole window (WebcamCarousel).
+ * Its name, the picture, then whose it is, how fresh it is and its page; Full screen shows it over the whole window (WebcamCarousel).
  */
 export function WebcamPanel({ webcam, onFull, onClose }: Props) {
-  const { source, id, name, height_m, cam, page, host } = webcam
+  const { source, id, name, height_m, cam, page } = webcam
   const src = useWebcamPicture(webcam)
   const taken = useWebcamTaken(webcam, src)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const site = (host ?? '').replace(/^www\./, '')
   const height = source === 'meteoswiss' && height_m != null ? `${height_m.toLocaleString('de-CH')} m` : null
   // As a place's, but on a phone it opens half up: the picture is what it's for
   const [snap, setSnap] = useSheet(`${source}:${id}`, 'half', 'webcam')
@@ -41,33 +39,12 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" onFull={onFull} what="webcam"
           summary={<SheetSummary swatch={WEBCAM_COLOR} title={name} line={['Webcam', height].filter(Boolean).join(' · ')} />} />
         <SheetBody>
-          <p className="eyebrow">
-            <span className="swatch" style={{ background: WEBCAM_COLOR }} />
-            Webcam
-          </p>
-          <Section className="route-head" title={name}>
-            <p className="stage-line">
-              {source === 'meteoswiss'
-                ? 'MeteoSwiss weather camera · new panorama every 10 minutes'
-                : `Webcam of ${site} · its latest ${cam ? 'panorama' : 'image'}`}
-            </p>
-            {(height || taken) && (
-              <dl className="stats">
-                {height && (
-                  <div>
-                    <dt>Height</dt>
-                    <dd>{height}</dd>
-                  </div>
-                )}
-                {taken && (
-                  <div>
-                    <dt>Taken</dt>
-                    <dd>{taken}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </Section>
+          <section className="fold route-head">
+            <h3 className="fold-head look-name">
+              <span className="swatch" style={{ background: WEBCAM_COLOR }} />
+              <span>Webcam: {name.replace(/^webcam\s+/i, '')}</span>
+            </h3>
+          </section>
           <section className="fold webcam-look">
             <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded && !failed}>
               {failed ? (
@@ -85,12 +62,21 @@ export function WebcamPanel({ webcam, onFull, onClose }: Props) {
               {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
             </div>
           </section>
-          <p className="muted webcam-credit">{webcamCredit(webcam)}</p>
+          <ul className="look-notes">
+            <li>{webcamCredit(webcam)}</li>
+            <li>{cam ? `${taken ? `Taken: ${taken} · a` : 'A'} new panorama every 10 minutes` : 'The latest image from its site'}</li>
+            {about && (
+              <li>
+                <a href={about} target="_blank" rel="noopener noreferrer">
+                  {source === 'meteoswiss' ? 'Webcam page at MeteoSwiss' : 'Webcam page'} ↗
+                </a>
+              </li>
+            )}
+          </ul>
         </SheetBody>
         <SheetFoot snap={snap} onSnap={setSnap} what="webcam" />
       </aside>
       <ModeBar mode="navigation" label="Webcam actions">
-        {about && <BarLink href={about} text={source === 'meteoswiss' ? 'About this camera' : 'Webcam page'} title={source === 'meteoswiss' ? 'About this camera, at MeteoSwiss' : "The webcam's own page"} icon={<CameraIcon />} />}
         <button type="button" onClick={onFull} title="Full screen: the webcams over the whole window, one after the other">
           <FullSizeIcon />
           <span className="bar-label">Full screen</span>

@@ -15,6 +15,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Thunderstorms in the Flyover:** where the forecast has a likely thunderstorm, the clouds are darker and heavier, with a soft glow now and then, so you see it ahead of you. On the way through it a label says **Thunderstorm likely**, even with **Clouds** off.
 - **Your hike as a video:** press **Video** in the Flyover to download the whole flight as a film of up to a minute, with the light and the weather you've picked, ready to send to friends.
 - **Viewpoints show the view:** a viewpoint now has only its panorama, in its panel and full screen. The photos, often not of the view, are gone from there; huts and other places keep theirs.
+- **Simpler webcam and viewpoint panels:** the picture or panorama now comes right after the name, with the copyright, the details and the links below it.
 
 ## 0.11.0 (27 Dec 2026)
 

@@ -53,7 +53,7 @@ Needs: Places → Viewpoints on.
 1. Click a viewpoint (e.g. Hörnli, `#map=15/47.37092/8.94174`). Drag its view.
 2. On a phone, click a viewpoint, then raise its card.
 
-**Expected:** the panel shows the panorama, and no photos; the mini dock has **Full screen** (and **Website**, if it has one). The panorama opens on the best view (from Hörnli south, to the Alps), whichever way the map is turned. Its peaks are named and a wedge on the viewpoint turns with the view. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
+**Expected:** the panel is laid out like a webcam's (MP-01): a violet dot and "Viewpoint: Hörnli", the panorama, then a list: © OpenStreetMap contributors, its height and the like if known, and its links (**Website ↗**, **Wikipedia ↗**) if it has any; no photos. The mini dock has only **Full screen**. The panorama opens on the best view (from Hörnli south, to the Alps), whichever way the map is turned. Its peaks are named and a wedge on the viewpoint turns with the view. On a phone the card opens alone, the view there once it's raised. Other places (a fountain, a hut) have no
 Panorama.
 
 ### PA-09 A viewpoint full screen
