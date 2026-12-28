@@ -20,12 +20,13 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
-import { hasShareSheet, openShareSheet, shareLink } from '../shared/share'
+import { formatShareText, hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../shared/share'
 import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
 import { DayWarning, DayWarningLine } from '../route/DayWarning'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { TripSummary } from '../trip/TripSummary'
+import { useOpenPlan } from '../trip/openPlan'
 import { brief } from '../../data_providers/meteoswiss/weather'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -70,7 +71,9 @@ export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
-  const { check } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, snow: p.daySnow })
+  const { check } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, elevations: route?.profile.elevations ?? null, snow: p.daySnow })
+  const openPlan = useOpenPlan()
+  const plan = route && openPlan?.key === linePlanKey(route) ? openPlan.plan : null
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(0) // how many times in a row the link couldn't be copied for the visitor: shown then
   // Like a stage's: on a phone a bottom sheet, on a wider screen whole or folded to its card, at the height last
@@ -178,7 +181,13 @@ export function MyHikesPanel(p: Props) {
           {saved && <DoneButton on={p.done} onChange={p.onDone} />}
           <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
           {p.onPreview && <FlyoverButton onFlyover={p.onPreview} />}
-          <ShareButton link={link} title={p.name} disabled={draft.waypoints.length < 2} onCopyFailed={onCopyFailed} />
+          <ShareButton
+            link={link}
+            title={p.name}
+            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, plan } : undefined}
+            disabled={draft.waypoints.length < 2}
+            onCopyFailed={onCopyFailed}
+          />
           {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
         </ModeBar>
       )}
@@ -202,7 +211,7 @@ function LinkField({ link }: { link: string }) {
  * opens in anyone's Walter without being stored anywhere. The phone's share sheet where there is one, else the
  * link is copied.
  */
-function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; title: string; disabled: boolean; onCopyFailed: (failed: boolean) => void }) {
+function ShareButton({ link, title, info, disabled, onCopyFailed }: { link: string; title: string; info?: ShareInfo; disabled: boolean; onCopyFailed: (failed: boolean) => void }) {
   const [note, setNote] = useState<'copied' | 'failed' | null>(null)
   useEffect(() => {
     if (!note) return
@@ -211,7 +220,7 @@ function ShareButton({ link, title, disabled, onCopyFailed }: { link: string; ti
   }, [note])
   const copied = note === 'copied'
   const share = async () => {
-    const done = await shareLink(title || 'A hike', link)
+    const done = await shareLink(title || 'A hike', link, info ? formatShareText(info) : undefined)
     onCopyFailed(done === 'failed') // the panel then shows the link to copy by hand
     setNote(done === 'copied' || done === 'failed' ? done : null)
   }

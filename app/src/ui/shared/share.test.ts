@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { hasShareSheet, openShareSheet, shareLink } from './share'
+import { formatShareText, hasShareSheet, openShareSheet, shareLink } from './share'
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1'
@@ -55,5 +55,35 @@ describe('share', () => {
     const { share } = device(ANDROID, { canShare: () => false })
     expect(await openShareSheet({ files: [new File(['x'], 'a.gpx')] })).toBe(false)
     expect(share).not.toHaveBeenCalled()
+  })
+
+  it('includes summary text before the link when sharing or copying', async () => {
+    const phone = device(ANDROID)
+    expect(await shareLink('A hike', 'https://x/#a', 'A hike\n10 km')).toBe('shared')
+    expect(phone.share).toHaveBeenCalledWith({ title: 'A hike', text: 'A hike\n10 km', url: 'https://x/#a' })
+    const mac = device(MAC)
+    expect(await shareLink('A hike', 'https://x/#a', 'A hike\n10 km')).toBe('copied')
+    expect(mac.writeText).toHaveBeenCalledWith('A hike\n10 km\nhttps://x/#a')
+  })
+
+  it('formats route title, length, time, ascent/descent and SBB plan at a glance', () => {
+    const plan = {
+      day: '2026-12-28',
+      title: 'Lenk → Adelboden',
+      origin: 'Zürich HB',
+      startStop: 'Lenk im Simmental',
+      endStop: 'Adelboden',
+      out: { depart: '2026-12-28T07:02:00+01:00', arrive: '2026-12-28T09:15:00+01:00', transfers: 1, legs: [] },
+      back: { depart: '2026-12-28T15:42:00+01:00', arrive: '2026-12-28T17:58:00+01:00', transfers: 2, legs: [] },
+      hike: { start: 560, end: 900, lunch: 30, time_h: 5.2 },
+      readyAt: 920,
+      url: 'https://x/#stage=1.12',
+    }
+    expect(formatShareText({ title: 'Via Alpina, stage 12: Lenk → Adelboden', km: 14.23, time_h: 5.25, ascent: 1210, descent: 1040, plan })).toBe(
+      `Via Alpina, stage 12: Lenk → Adelboden\n14.2 km · 5 h 15 · ↑${(1210).toLocaleString('de-CH')} m · ↓${(1040).toLocaleString('de-CH')} m\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (1 change)\nBack: 15:42 Adelboden → 17:58 Zürich HB (2 changes)`,
+    )
+    expect(formatShareText({ title: 'Ski trail', km: 8, time_h: 2, ascent: undefined, descent: undefined, plan: { ...plan, out: { ...plan.out, transfers: 0 }, back: null } })).toBe(
+      'Ski trail\n8 km · 2 h\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (direct)\nBack: no way back after the hike',
+    )
   })
 })

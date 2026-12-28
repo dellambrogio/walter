@@ -19,6 +19,7 @@ import { PanoramaButton } from '../panorama/PanoramaButton'
 import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { TripSummary } from '../trip/TripSummary'
+import { useOpenPlan } from '../trip/openPlan'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 type Props = {
@@ -45,6 +46,8 @@ type Props = {
 export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, lightTime, wind, onClose, onSettings, onProfilePoint, onConnections, onTrack, onPreview, panoramaOpen = false, onPanorama, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(trail?.id, 'peek', 'trail')
+  const openPlan = useOpenPlan()
+  const plan = trail && openPlan?.key === `trail:${trail.id}` ? openPlan.plan : null
   return (
     <>
       <aside className={`panel trail-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -63,7 +66,11 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
       </aside>
       {trail && dock && (
         <ModeBar mode="navigation" label="Trail actions">
-          <ShareButton title={trail.name} what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'} />
+          <ShareButton
+            title={trail.name}
+            what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'}
+            info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent, plan }}
+          />
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
           {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}
         </ModeBar>

@@ -8,6 +8,7 @@ import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { TripSummary } from '../trip/TripSummary'
+import { useOpenPlan } from '../trip/openPlan'
 import { brief, dayFor } from '../../data_providers/meteoswiss/weather'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
@@ -20,7 +21,7 @@ import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
-import { hasShareSheet, shareLink } from '../shared/share'
+import { formatShareText, hasShareSheet, shareLink, type ShareInfo } from '../shared/share'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
@@ -71,7 +72,10 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
   const stageLine = stage?.line
   const line = useMemo(() => stageLine?.map(toWgs84) ?? null, [stageLine])
   const onSnow = !!stage && WINTER.includes(stage.route.level)
-  const { check, snowCm } = useDayCheck({ planKey: stage ? stageKey(stage) : '', wxDay, line, snow: daySnow, onSnow })
+  const { check, snowCm } = useDayCheck({ planKey: stage ? stageKey(stage) : '', wxDay, line, elevations: stage?.profile.elevations ?? null, snow: daySnow, onSnow })
+  const openPlan = useOpenPlan()
+  const plan = stage && openPlan?.key === stageKey(stage) ? openPlan.plan : null
+  const shareTitle = stage ? `${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}` : ''
   return (
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -104,7 +108,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           <DoneButton on={done} onChange={onDone} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
+          <ShareButton title={shareTitle} info={{ title: shareTitle, km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan }} />
         </ModeBar>
       )}
     </>
@@ -346,11 +350,11 @@ export function DoneButton({ on, onChange }: { on: boolean; onChange: (on: boole
 }
 
 /** Shares the page's link (what's open, as it's seen): the phone's share sheet, else the clipboard */
-export function ShareButton({ title, what = 'hike' }: { title: string; what?: string }) {
+export function ShareButton({ title, what = 'hike', info }: { title: string; what?: string; info?: ShareInfo }) {
   const [note, setNote] = useState<string | null>(null)
   const sheet = hasShareSheet()
   const share = async () => {
-    const done = await shareLink(`${title} · Walter`, window.location.href)
+    const done = await shareLink(`${title} · Walter`, window.location.href, info ? formatShareText(info) : undefined)
     if (done === 'shared') return
     setNote(done === 'copied' ? 'Copied' : 'Copy failed')
     window.setTimeout(() => setNote(null), 2000)

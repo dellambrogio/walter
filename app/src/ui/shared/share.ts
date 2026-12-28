@@ -1,6 +1,42 @@
 // Sharing: the system's share sheet on a phone or tablet (iOS, Android), else the link copied
 
+import type { DayPlan } from '../trip/calendar'
+import { formatHours } from './format'
 import { isPhone } from './platform'
+
+export type ShareInfo = {
+  title: string
+  km?: number | null
+  time_h?: number | null
+  ascent?: number | null
+  descent?: number | null
+  plan?: DayPlan | null
+}
+
+const dayLabel = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
+const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
+
+/** The summary shown before a shared route's link: title, distance/time/elevation, and SBB times when loaded */
+export function formatShareText({ title, km, time_h, ascent, descent, plan }: ShareInfo): string {
+  const stats = [
+    km != null && `${Math.round(km * 10) / 10} km`,
+    time_h != null && formatHours(time_h),
+    ascent != null && `↑${ascent.toLocaleString('de-CH')} m`,
+    descent != null && `↓${descent.toLocaleString('de-CH')} m`,
+  ].filter(Boolean)
+  const sbb = plan
+    ? [
+        `SBB ${dayLabel(plan.day)}`,
+        `Out: ${time(plan.out.depart)} ${plan.origin} → ${time(plan.out.arrive)} ${plan.startStop} (${changes(plan.out.transfers)})`,
+        plan.back
+          ? `Back: ${time(plan.back.depart)} ${plan.endStop} → ${time(plan.back.arrive)} ${plan.origin} (${changes(plan.back.transfers)})`
+          : 'Back: no way back after the hike',
+      ].join('\n')
+    : null
+  return [title, stats.length ? stats.join(' · ') : null, sbb].filter(Boolean).join('\n')
+}
 
 /** iOS or Android by its name, whatever the pointer: a tablet with a trackpad, mouse or pen can say it's a fine one.
  *  An iPad calls itself a Mac, but no Mac has a touch screen. */
@@ -26,11 +62,11 @@ export async function openShareSheet(data: ShareData): Promise<boolean> {
   }
 }
 
-/** Shares a link by the share sheet, else copies it */
-export async function shareLink(title: string, url: string): Promise<'shared' | 'copied' | 'failed'> {
-  if (await openShareSheet({ title, url })) return 'shared'
+/** Shares a link by the share sheet, else copies it (with `text` before the link when given) */
+export async function shareLink(title: string, url: string, text?: string): Promise<'shared' | 'copied' | 'failed'> {
+  if (await openShareSheet(text ? { title, text, url } : { title, url })) return 'shared'
   try {
-    await navigator.clipboard.writeText(url)
+    await navigator.clipboard.writeText(text ? `${text}\n${url}` : url)
     return 'copied'
   } catch {
     return 'failed'
