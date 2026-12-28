@@ -10,7 +10,7 @@
   /* The gap between the window's frame and what floats along it: the dock, the search bar, the panels, the buttons */
   --edge: 9px;
   --bar-h: 32px;
-  /* The drawers on the right, and their tabs, as wide as the map buttons (desktop) */
+  /* The drawers on the right, and their tabs, as wide as the map buttons */
   --legend-w: min(300px, 85vw);
   --tab-w: 28px;
   --panel-right: calc(var(--edge) + var(--safe-r)); /* a panel's and its mini dock's right edge; past the drawers on a desktop (map-controls.css) */

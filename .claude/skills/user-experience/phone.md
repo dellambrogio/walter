@@ -9,7 +9,8 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 | Where | What |
 | --- | --- |
 | Top | the search bar, the filter chip under it |
-| Bottom row | the [dock](dock.md), the whole width, from the [activity switch](activity.md) to the [Map view](navigation.md) |
+| Bottom row | the [dock](dock.md), the whole width, from the [activity switch](activity.md) to Layers |
+| Right edge, above the row | the [map buttons](navigation.md), 3D and North up |
 | Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools) |
 | Over the bottom | a sheet: a panel or the results |
 
@@ -34,7 +35,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid; the mini dock steps aside while one is open.
 - **A dialog open** (Settings, About, Data…): the drawers and their tabs hide, back as they were when it closes.
 - **No hover**: no tooltips on the map (a tap would leave one stuck), no zoom buttons (two fingers zoom), no compass
-  (two fingers turn the map; North up is in Map view).
+  (two fingers turn the map; North up is in the [map buttons](navigation.md)).
 - **Picking closes**: a result, a place or a hike picked from a list closes the list and the keyboard, so the map shows
   it (the results are back when a hike picked from them closes); the keyboard's Search puts the keyboard away to show the results.
 - **The phone's own ways**: Share is the share sheet (a copied link elsewhere), SBB and SchweizMobil links open their

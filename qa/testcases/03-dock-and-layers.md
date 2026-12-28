@@ -1,6 +1,6 @@
 # 03 Dock and layers
 
-The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end and on a phone or tablet the **Map view** (four arrows) at its right end (a computer has the buttons bottom right instead); between them the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
+The dock, bottom centre, holds the **activity** switch (a pill with its icon, name and ▾, then a line) at its left end; then the hiking day (calendar) and its **Time** (a clock: the hour); the layers that matter most: the **Weather** folder (a
 popover with the activity's Weather layers) and the **Layers** folder (**Shadow**, **Trails** (in Hiking), **Webcams**, **Viewpoints** and **Animate map**) (the **Panorama** is in an open ski trail's mini dock, 16). About, Data and Settings are in the **☰ Walter** menu at the left of the search box, the
 activities' editor at the end of the activity switch (the dock's first icon). The layers are in the **Layers** drawer on the right (its tab above the Legend's and **My Hikes**', the list of your hikes): the activity's
 folders as sections, each layer a row with a switch.
@@ -9,7 +9,7 @@ folders as sections, each layer a row with a switch.
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Layers`,
-and at the left end `Activity: Hiking`, never faded and with no dot; no Map view on a computer); the hiking day without a day picked
+and at the left end `Activity: Hiking`, never faded and with no dot); the hiking day without a day picked
 is faded, and so is a layer that's off (Weather or Layers with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
@@ -358,7 +358,7 @@ Canton borders; it's kept per activity, and the link (`ov=…,buildings`) brings
 ### DL-32 At most 6 icons in the dock
 1. In Hiking, Winter hiking, Cycling and Cross-country skiing, look at the dock.
 
-**Expected:** the dock has at most 6 icons: the activity, the hiking day, Time, Weather, Layers and, on a phone or tablet only, Map view, never My Hikes (a drawer on the right, DL-12).
+**Expected:** the dock has at most 5 icons: the activity, the hiking day, Time, Weather and Layers, never My Hikes (a drawer on the right, DL-12).
 
 ### DL-33 The hike's day under Time
 Needs: a start station (Settings, e.g. Bern), a day with connections (tomorrow).

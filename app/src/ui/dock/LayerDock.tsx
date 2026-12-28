@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { stackLabel, type DockStack, type Activity } from '../activities/activities'
 import { ActivityChoices, ActivityPill } from '../activities/ActivitySwitch'
-import { AnimateMapRow, MapViewMenu } from '../map/MapControls'
-import { CalendarIcon, ClockIcon, LayersIcon, MapViewIcon, MoreLayersIcon, ShadowIcon, SunIcon } from './icons'
+import { AnimateMapRow } from '../map/MapControls'
+import { CalendarIcon, ClockIcon, LayersIcon, MoreLayersIcon, ShadowIcon, SunIcon } from './icons'
 import { dockGroups, dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
@@ -32,7 +32,6 @@ type Props = {
   shadow: boolean // the map lit as at the hour picked
   onShadow: (on: boolean) => void
   onMoreLayers: () => void // opens the Layers drawer
-  mapView: Omit<ComponentProps<typeof MapViewMenu>, 'onPicked'> // the map's 3D, north and zoom
 }
 
 const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -47,8 +46,8 @@ const longDay = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en
  * All the layers are in the Layers drawer on the right and your hikes in the My Hikes one (MapDrawers), About,
  * Data and Settings under the ☰ at the left of the search bar (AppMenu).
  */
-export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, unavailable, shadow, onShadow, onMoreLayers, mapView }: Props) {
-  const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | 'view' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's or the map view's
+export function LayerDock({ activity, activities, onActivity, onEditActivities, weatherDates, fogDates, snowDates, wxDay, onWxDay, lightTime, onLightTime, lightRendered, overlays, onOverlay, unavailable, shadow, onShadow, onMoreLayers }: Props) {
+  const [pop, setPop] = useState<'activity' | 'day' | 'time' | 'weather' | 'layers' | null>(null) // the popover open: the activities', the hiking day's, its time's, the Weather or Layers folder's
   const open = pop === 'day'
   const setOpen = (on: boolean) => setPop(on ? 'day' : null)
   // Play the hiking day's light: here, not in its popover, so it goes on once Play has closed it
@@ -185,17 +184,6 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
                 More layers
               </button>
             </div>
-          </Popover>
-        )}
-      </div>
-      {/* not on a desktop, where the map buttons have it all (map-controls.css) */}
-      <div className="dock-stack dock-map-view">
-        <DockItem label="Map view" on dot={false} expanded={pop === 'view'} onClick={() => setPop(pop === 'view' ? null : 'view')}>
-          <MapViewIcon />
-        </DockItem>
-        {pop === 'view' && (
-          <Popover title="Map view" untitled>
-            <MapViewMenu {...mapView} onPicked={() => setPop(null)} />
           </Popover>
         )}
       </div>

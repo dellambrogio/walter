@@ -17,8 +17,7 @@ What's always there, over the map.
 | Element | What it is | Code |
 | --- | --- | --- |
 | **Dock** | The activity, the hiking day, Time, Weather and Layers. A dot marks what's on; each icon opens its popover. | `dock/LayerDock.tsx` |
-| **Navigation buttons** | 3D terrain, north up, zoom: on the right edge, only on a desktop. | `map/MapControls.tsx` |
-| **Map view** | The same from the dock, on a phone or tablet (no zoom on a touch screen). | `map/MapControls.tsx` |
+| **Navigation buttons** | 3D terrain, north up, and on a desktop zoom: on the right edge. | `map/MapControls.tsx` |
 | **Loading indicator** | While something is on its way; a click says what. | `dock/LoadingIndicator.tsx` |
 
 ## Search and filters

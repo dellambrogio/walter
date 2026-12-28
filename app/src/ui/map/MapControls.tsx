@@ -16,16 +16,16 @@ function useBearing(map: maplibregl.Map | null) {
   return bearing
 }
 
-/** The map buttons on a desktop, bottom right on the window's edge, as wide as the drawers' tabs: 3D, North up, zoom.
- *  Always drawn, shown by map-controls.css */
-export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Omit<Props, 'onPicked'>) {
+/** The map buttons, bottom right on the window's edge, as wide as the drawers' tabs: 3D, North up, and on a desktop the zoom.
+ *  Always drawn, placed by map-controls.css */
+export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Props) {
   const bearing = useBearing(map)
   return (
     <div className="map-buttons" role="group" aria-label="Map view">
       <button type="button" className="map-button-3d" aria-label="3D terrain" aria-pressed={terrain} title={terrain ? 'Flat map' : '3D terrain'} onClick={() => onTerrain(!terrain)}>3D</button>
       <button type="button" aria-label="North up" title="North up, no tilt" onClick={onNorth}><Needle bearing={bearing} size={18} /></button>
-      <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(1)}><ZoomIcon delta={1} size={16} /></button>
-      <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => onZoom(-1)}><ZoomIcon delta={-1} size={16} /></button>
+      <button type="button" className="map-button-zoom" aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(1)}><ZoomIcon delta={1} size={16} /></button>
+      <button type="button" className="map-button-zoom" aria-label="Zoom out" title="Zoom out" onClick={() => onZoom(-1)}><ZoomIcon delta={-1} size={16} /></button>
     </div>
   )
 }
@@ -36,36 +36,6 @@ type Props = {
   map: maplibregl.Map | null // its rotation turns the needle
   onNorth: () => void
   onZoom: (delta: 1 | -1) => void
-  onPicked: () => void // closes the popover: after every pick but the zoom, to go more than a step
-}
-
-/** The Map view popover, above its icon in the dock (LayerDock): 3D terrain, North up, zoom. */
-export function MapViewMenu({ terrain, onTerrain, map, onNorth, onZoom, onPicked }: Props) {
-  const bearing = useBearing(map)
-  return (
-    <div className="map-view-menu">
-      <LayerRow label="3D terrain" on={terrain} onClick={() => { onTerrain(!terrain); onPicked() }}>
-        {/* a mountain, its shaded side: the relief */}
-        <svg viewBox="0 0 24 24" width="22" height="22">
-          <path d="M2 20 L11 4 L11 20 Z" fill="var(--muted)" />
-          <path d="M11 4 L22 20 L11 20 Z" fill="var(--muted)" opacity="0.6" />
-        </svg>
-      </LayerRow>
-      <button type="button" className="layer-row" title="North up, no tilt" onClick={() => { onNorth(); onPicked() }}>
-        <span className="layer-row-icon" aria-hidden="true"><Needle bearing={bearing} /></span>
-        <span className="layer-row-name">North up</span>
-      </button>
-      {/* not on a touch screen: two fingers zoom */}
-      {([['Zoom in', 1], ['Zoom out', -1]] as const).map(([label, delta]) => (
-        <button key={label} type="button" className="layer-row map-menu-zoom" onClick={() => onZoom(delta)}>
-          <span className="layer-row-icon" aria-hidden="true">
-            <ZoomIcon delta={delta} />
-          </span>
-          <span className="layer-row-name">{label}</span>
-        </button>
-      ))}
-    </div>
-  )
 }
 
 /** The Animate map switch in the dock's Layers popover (LayerDock), as readers want to stop what moves on the

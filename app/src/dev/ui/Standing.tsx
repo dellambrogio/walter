@@ -45,12 +45,10 @@ function Dock() {
   const [time, setTime] = useState<number | null>(null)
   const [overlays, setOverlays] = useState(['weather'])
   const [shadow, setShadow] = useState(false)
-  const [terrain, setTerrain] = useState(false)
   useEffect(() => void fetchWeather().then(setWeather, none), [])
   return (
     <LayerDock activity={activity} activities={BUILT_IN} onActivity={setActivity} onEditActivities={none} weatherDates={weather?.dates ?? null} wxDay={day} onWxDay={setDay} lightTime={time} onLightTime={setTime}
-      overlays={overlays} onOverlay={(id) => setOverlays((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} unavailable={{}} shadow={shadow} onShadow={setShadow} onMoreLayers={none}
-      mapView={{ terrain, onTerrain: setTerrain, map: null, onNorth: none, onZoom: none }} />
+      overlays={overlays} onOverlay={(id) => setOverlays((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} unavailable={{}} shadow={shadow} onShadow={setShadow} onMoreLayers={none} />
   )
 }
 

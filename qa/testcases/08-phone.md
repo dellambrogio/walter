@@ -6,8 +6,8 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
-bottom: the dock, the whole width, its icons evenly spread (the activity, calendar, Time, Weather, Layers and
-Map view: four arrows, with 3D terrain, North up, no Zoom); no compass on the map, even turned with two fingers (Map view's **North up** turns it
+bottom: the dock, the whole width, its icons evenly spread (the activity, calendar, Time, Weather and
+Layers); just above it on the right edge **3D** and **North up**, no Zoom; no compass on the map, even turned with two fingers (**North up**, its needle turning with the map, turns it
 back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock); no scale bar on the map (it's in the legend); the page never
 scrolls or widens; the filter chip is under the search box.
@@ -63,15 +63,15 @@ closes the stage, the sheet with it. With reduced motion the heights change with
 ### PH-07 Dock popovers and names
 1. Tap each dock icon.
 
-**Expected:** popovers (the activities' and Map view's too) are centred on the screen above the dock, one at a time; no stuck name tips after a tap.
+**Expected:** popovers (the activities' too) are centred on the screen above the dock, one at a time; no stuck name tips after a tap.
 
 ### PH-20 Tap targets of 44 px
 Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers, Map view) evenly spread, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, over the whole width, each about
-48 px to tap at 390 px wide, less on a narrower screen; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
+**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers) evenly spread, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, over the whole width, each about
+60 px to tap at 390 px wide, less on a narrower screen; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
 following. The search box and the filter chip are 44 px tall, its presets open just under it; with a stage open
 the mini dock is above the dock, nothing overlapping.
@@ -190,3 +190,15 @@ closed.)
 
 **Expected:** each panel fits the screen's width with a small margin, nothing cut off on the right, and the page
 doesn't zoom out or pan sideways; Data's providers and Settings scroll to their end. The closed legend never widens the page.
+
+### PH-24 3D and North up beside a panel
+**Needs:** a phone (or an emulated one, 390 × 780, touch).
+1. Tap **3D** (right edge, just above the dock), turn the map with two fingers, then tap **North up** (the needle).
+2. Open the Layers drawer from its tab, then close it.
+3. Open a stage; drag its card to half height, then down again. Close it.
+4. Turn the phone on its side and open the stage again.
+
+**Expected:** 3D tilts the map and turns to the accent colour; the needle turns with the map, and North up puts it north and flat.
+The two buttons are a strip on the screen's edge, like the drawers' tabs, and move with them beside the open drawer. With the
+stage's card open they're just above it, under the tabs, touching neither; at half height they hide, and come back after. On its
+side they're in the bottom right corner, the panel left of them. The dock has no Map view.

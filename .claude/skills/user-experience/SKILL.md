@@ -14,7 +14,7 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 | [dock.md](dock.md) | the dock, centred at the bottom: its icons and their popovers |
 | [legend.md](legend.md) | the Legend drawer, on the right: what it shows and when |
 | [search.md](search.md) | the search bar, the filter chip and its presets, the Filters drawer and the results: what they find and keep |
-| [navigation.md](navigation.md) | the map buttons on a desktop, Map view (the dock's last icon) elsewhere: 3D, North up, zoom |
+| [navigation.md](navigation.md) | the map buttons, bottom right: 3D, North up, and on a desktop zoom |
 | [panel.md](panel.md) | the panels: a stage's details, a trail, My Hikes, a centre, a webcam, a place, a closure |
 | [panorama.md](panorama.md) | the Panorama: picking the point, the view, the marker on the map |
 | [dialog.md](dialog.md) | the dialogs: Welcome, Settings, About, Data, Send feedback, Developer, Activities |
@@ -49,8 +49,8 @@ read the files across all of them.
 | --- | --- |
 | Top left | The [search bar](search.md): ☰ Walter (About, Data, Send feedback, News on WhatsApp, Developer, Settings: `dock/AppMenu.tsx`), the search box, the lens; the [filter chip](search.md) beside it |
 | Left | The [results](search.md), sliding in from the left |
-| Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to Layers, or off a desktop the [Map view](navigation.md); on a phone the [mode bar](mode-bar.md) just above it |
-| Bottom right | On a desktop the [map buttons](navigation.md) (3D, North up, zoom), always; elsewhere nothing |
+| Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to Layers; on a phone the [mode bar](mode-bar.md) just above it |
+| Bottom right | The [map buttons](navigation.md): 3D, North up, and on a desktop zoom; on a phone just above the dock or a panel's card |
 | Right | The drawers, [Layers](layers.md), [Legend](legend.md) and [My Hikes](my-hikes.md) (`map/MapDrawers.tsx`): closed, only their tabs on the edge; and [Filters](search.md), opened by the filter chip |
 | Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…), its mini dock or Edit's bar just below it: a sheet on a phone |
 | Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Data, Send feedback, Developer, Activities) |

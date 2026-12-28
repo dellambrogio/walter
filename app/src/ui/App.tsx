@@ -958,7 +958,6 @@ function App() {
         shadow={shadow}
         onShadow={changeShadow}
         onMoreLayers={() => openDrawer('layers')}
-        mapView={mapView}
       />
       <MapButtons {...mapView} />
       {panorama.picking && (

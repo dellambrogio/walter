@@ -22,7 +22,7 @@ import { CalendarField } from '../../ui/dialogs/settingsFields'
 import { WelcomeDialog } from '../../ui/dialogs/WelcomeDialog'
 import { LayerRow } from '../../ui/dock/LayersDrawer'
 import { OVERLAY_TILES } from '../../ui/dock/tiles'
-import { MapButtons, MapViewMenu } from '../../ui/map/MapControls'
+import { MapButtons } from '../../ui/map/MapControls'
 import { PresetChip } from '../../ui/search/PresetChip'
 import { useHikePresets } from '../../ui/search/presets'
 import { hikeParts } from '../../ui/search/filterText'
@@ -123,8 +123,7 @@ function Page() {
 
           <Group name="Around the map" about="What’s always there, over the map.">
             <Framed id="dock" name="Dock" about="The activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover." code="dock/LayerDock.tsx" h={520} />
-            <Item name="Navigation buttons" about="3D terrain, north up, zoom: on the right edge, only on a desktop." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} /></Item>
-            <Item name="Map view" about="The same from the dock, on a phone or tablet (no zoom on a touch screen)." code="map/MapControls.tsx" w={260}><MapViewMenu terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} onPicked={none} /></Item>
+            <Item name="Navigation buttons" about="3D terrain, north up, and on a desktop zoom: on the right edge." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} /></Item>
             <Framed id="loading" name="Loading indicator" about="While something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={150} on="phone" />
           </Group>
 

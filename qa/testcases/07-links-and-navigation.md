@@ -38,15 +38,14 @@ Filters changed while the panel was open are kept after Back.
 **Expected:** the panel closes.
 
 ### LN-07 Map controls
-**Needs:** for Map view, a touch screen (or its emulation); on a computer the dock has no Map view: use the buttons bottom right (3D, North up, Zoom in, Zoom out) for the same steps.
+**Needs:** the buttons bottom right on the window's edge; the zoom ones only on a computer.
 
-1. Open a stage. Click **Map view** (four arrows, the dock's last icon); in its popover click **Zoom in** twice, then **Zoom out**.
-2. Press Escape. From the menu, switch **3D terrain** off, then on.
-3. Turn the map (right-drag or Ctrl+drag), then click **North up** in the popover (on a computer the needle in the buttons bottom right).
+1. Open a stage. On a computer click **Zoom in** twice, then **Zoom out**.
+2. Click **3D** off, then on.
+3. Turn the map (right-drag or Ctrl+drag, two fingers on a touch screen), then click **North up** (the needle).
 
-**Expected:** the popover opens above its icon and stays open while zooming; Escape closes it alone, the
-stage still open; each switch closes it. Zoom steps; 3D tilts the terrain; on a computer 3D, North up and the zoom are always bottom right too; elsewhere nothing shows on the map while it's turned.
-North up (which closes the popover too) turns the map back north and flat. No scale bar on the map: the
+**Expected:** the stage stays open throughout. Zoom steps; 3D tilts the terrain, in the accent colour while on; the needle turns
+with the map. North up turns the map back north and flat. No scale bar on the map: the
 legend (handle on the right edge) shows it under **Scale**, following the zoom.
 
 ### LN-08 A filter in a link beside the layers (regression)

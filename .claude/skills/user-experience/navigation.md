@@ -1,29 +1,14 @@
-# Map view and the map buttons
+# The map buttons
 
 Moving the map itself: which way is north, flat or 3D, closer or farther. The code is
-`app/src/ui/map/MapControls.tsx` (`MapViewMenu`, `MapButtons`).
+`app/src/ui/map/MapControls.tsx` (`MapButtons`), placed by `styles/map-controls.css`.
 
-## Map view and its popover
-
-- **Not on a desktop**, where the map buttons (below) have it all.
-- **The [dock](dock.md)'s last icon** (four arrows on slate, `Map view`), never faded, with no dot. A click opens its
-  popover, like the dock's others: a click outside, the icon again or Escape (only the popover, not a panel behind it)
-  closes it.
-- **A pick closes it** (3D terrain, North up); only the zoom leaves it open, to go more than a step.
-
-| Row | What it does | Notes |
-| --- | --- | --- |
-| **3D terrain** (a mountain) | a switch: the 3D terrain on or off | tilt in 3D with a right-drag or Ctrl+drag |
-| **North up** (a needle, red to the north, turning with the map) | north up and no tilt again (`easeTo` bearing 0, pitch 0) | |
-| **Zoom in**, **Zoom out** (+ and −) | a step closer or farther, a row each | not on a touch screen (two fingers zoom) |
-
-## The map buttons, on a desktop
-
-- **3D, North up, Zoom in, Zoom out**, top to bottom, a strip **always bottom right**, on the window's edge, as wide as the drawers'
-  tabs (`--tab-w`) and drawn like them. 3D is a switch, in the accent colour when on; the needle turns with the map.
+- **3D, North up, Zoom in, Zoom out**, top to bottom, a strip **bottom right**, on the window's edge, as wide as the drawers'
+  tabs (`--tab-w`) and drawn like them, the same on every screen. No folder for them in the [dock](dock.md).
+- **3D** is a switch, in the accent colour when on (tilt with a right-drag or Ctrl+drag); **North up** puts north up with no
+  tilt (`easeTo` bearing 0, pitch 0), its needle, red to the north, turning with the map.
+- **No zoom on a touch screen or a small window** (up to 720 px wide or 500 px high): two fingers or the wheel zoom.
 - **A panel leaves them their strip**: it sits left of it, with its mini dock or Edit's bar. An open drawer pushes them along, as its tabs.
-- **Not on a touch screen or a phone** (or a window up to 720 px wide or 500 px high): the dock's Map view instead, with no
-  compass on the map, even while it's turned.
 
 ## Rules
 
@@ -36,4 +21,6 @@ Moving the map itself: which way is north, flat or 3D, closer or farther. The co
 
 ## On a phone
 
-- On its side, with a panel open, the dock steps aside, and Map view with it: close the panel to put north up.
+- **Taller buttons**, 44 px (40 px on its side), to tap.
+- **Just above the dock**; with a panel's card open, just above the card, the drawers' tabs moving up to make room.
+- **Hidden** while a panel is half or fully open or the results show (no room beside the sheet), and while a dialog is open.

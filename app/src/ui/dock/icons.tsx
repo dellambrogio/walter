@@ -134,15 +134,6 @@ export function MoreLayersIcon() {
     </Icon>
   )
 }
-/** Map view: four arrows, moving the map, on slate */
-export function MapViewIcon() {
-  return (
-    <Icon bg="#5b6b7a">
-      <path d="M16 6v20M6 16h20M12.8 9.2 16 6l3.2 3.2M12.8 22.8 16 26l3.2-3.2M9.2 12.8 6 16l3.2 3.2M22.8 12.8 26 16l-3.2 3.2" />
-    </Icon>
-  )
-}
-
 /** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
 export function ShadowIcon() {
   return (

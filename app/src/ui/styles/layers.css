@@ -9,6 +9,7 @@
   body:has(.panel:not(.sheet), .panel.sheet-full) .map-legend:not(.over) { display: none; }
   body:has(.panel.sheet) .drawer-tabs { --half-tabs: 120px; top: min(50%, calc(100% - var(--float-b) - var(--half-tabs))); transition: top 0.25s ease; }
 }
+@media (max-width: 720px) { body:has(.panel.sheet-peek) .drawer-tabs { --half-tabs: 224px; } } /* the card: above the 3D and North up buttons too (map-controls.css) */
 @media (max-width: 720px) and (max-height: 760px) { /* half open: smaller, to fit between the search box and the sheet; no room at all on a short one */
   body:has(.panel.sheet-half) .drawer-tabs { --half-tabs: 102px; gap: 4px; }
   body:has(.panel.sheet-half) .legend-tab { padding: 6px 0; }
@@ -25,6 +26,7 @@
 .legend-key { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; margin: 0; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border-left: 1px solid var(--border); box-shadow: var(--shadow); visibility: hidden; transition: visibility 0s 0.25s; }
 .map-legend.open .legend-key { visibility: visible; transition-delay: 0s; }
 .map-legend.over :is(.legend-key, .legend-tab) { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the panel behind doesn't show through */
+@media (min-width: 721px) and (max-height: 500px) { .drawer-tabs { top: calc(50% - 34px); gap: 4px; } .legend-tab { padding: 6px 0; } } /* a phone on its side: above the map buttons (map-controls.css) */
 @media (prefers-reduced-motion: reduce) { .map-legend, .legend-key, .drawer-tabs { transition: none !important; } }
 /* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
 .layers-search { flex: none; padding: 6px calc(16px + var(--safe-r)) 0 16px; } /* put, under the header */

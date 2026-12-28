@@ -13,6 +13,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Chill**, **I'm fit** or **I'm a beast** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
 - **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.
+- **3D and North up a tap away on phones and tablets:** they're now on the right edge of the map, as on a computer. **Map view** is gone from the dock, so its other icons have more room.
 
 ## 0.12.1 (28 Dec 2026)
 
