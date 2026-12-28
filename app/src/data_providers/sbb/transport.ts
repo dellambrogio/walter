@@ -254,8 +254,8 @@ type Place = { id: string | null; name: string }
 type Search = { trips: Trip[]; from: Place | null; to: Place | null }
 
 /** The trips, and both ends as the timetable understood them (with their ids, for the sbb.ch link) */
-async function search(from: string, to: string, date: string, at: string, signal?: AbortSignal): Promise<Search> {
-  const body = await get('connections', { from, to, date, time: at, isArrivalTime: 0, limit: OPTIONS }, signal)
+async function search(from: string, to: string, date: string, at: string, signal?: AbortSignal, arrival = false): Promise<Search> {
+  const body = await get('connections', { from, to, date, time: at, isArrivalTime: arrival ? 1 : 0, limit: OPTIONS }, signal)
   const trips = (body.connections ?? []).map(toTrip).filter((t: Trip | null): t is Trip => t !== null)
   const place = (p: Json): Place | null => (p?.name ? { id: p.id ?? null, name: p.name } : null)
   // Late searches run into the night: a trip leaving after midnight is no way home from a day hike
@@ -349,6 +349,10 @@ export async function dayConnections(
     sbb_app_back: endStop ? sbbAppLink(endStop, origin, date, ready) : null,
   }
 }
+
+/** The last connections from a station to a stop that arrive by `at`, on that day */
+export const tripsArrivingBy = async (from: string, stopId: string, date: string, at: string, signal?: AbortSignal): Promise<Trip[]> =>
+  (await search(from, stopId, date, at, signal, true)).trips
 
 /** The next connections one way, after the last of `c`'s, on the same day; none: that was the day's last */
 export async function laterTrips(c: Connections, way: 'out' | 'back', signal?: AbortSignal): Promise<Trip[]> {

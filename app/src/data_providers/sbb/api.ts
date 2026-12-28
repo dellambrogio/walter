@@ -3,13 +3,13 @@
 import { loadOrigin } from '../../storage/store'
 import { fetchStage } from '../swissmobility/api'
 import { fetchLifts, routeTrails, type LonLat } from '../swisstopo/api'
-import { dayConnections, findStations, laterTrips, nearestStop, stationsNear, stopsAt, ticketLink, TimetableError } from './transport'
+import { dayConnections, findStations, laterTrips, nearestStop, stationsNear, stopsAt, swissTime, ticketLink, TimetableError, tripsArrivingBy } from './transport'
 import { walkBy } from './walk'
 import type { StopOptions } from './transport'
 import type { Connections, Lift, StageStops, Station } from './types'
 
 export type * from './types'
-export { findStations, laterTrips, nearestStop, stationsNear, ticketLink, TimetableError }
+export { findStations, laterTrips, nearestStop, stationsNear, swissTime, ticketLink, TimetableError, tripsArrivingBy }
 
 const walk = walkBy(routeTrails)
 /** The stops picked at a hike's ends (storage/stopPicks.ts), by id */

@@ -1,7 +1,8 @@
 // The warning at the top of a hike's panel, and its line on the folded card: why the day picked isn't a good one for
 // it (dayCheck.ts).
 
-import type { DayCheck } from './dayCheck'
+import { formatHours } from '../shared/format'
+import { DAYLIGHT_CAUTION, span, type DayCheck, type DayFix } from './dayCheck'
 
 const verdict = (check: DayCheck) => (check.bad ? 'Not advised' : 'Take care')
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '')
@@ -23,7 +24,25 @@ export function DayWarning({ check }: { check: DayCheck | null }) {
       <ul>
         {check.reasons.map((r) => <li key={r.text}>{r.text}</li>)}
       </ul>
+      {check.fix && <Fix fix={check.fix} />}
     </div>
+  )
+}
+
+/** What to do about an end too late: the earlier connection, picked with a click, or that there's none */
+function Fix({ fix }: { fix: DayFix }) {
+  if (fix.depart === null) {
+    return (
+      <p className="day-warning-fix">
+        No earlier connection ends it in good daylight.
+        {fix.fits !== null && ` With this one, a hike of up to ${formatHours(fix.fits / 60)} ends ${span(DAYLIGHT_CAUTION)} before sunset.`}
+      </p>
+    )
+  }
+  return (
+    <p className="day-warning-fix">
+      <button type="button" onClick={fix.take}>Leave at {fix.depart} instead</button> to finish {span(fix.left)} before sunset
+    </p>
   )
 }
 

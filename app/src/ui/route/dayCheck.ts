@@ -7,6 +7,8 @@ import { lineSnow, type SnowGrid } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
 import { sunPlace, sunTimes } from '../shared/sun'
 import { useOpenPlan } from '../trip/openPlan'
+import { minutesOf } from '../../data_providers/sbb/clock'
+import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
 /** Snow on a summer trail, cm: from here on it slows and hides the way… */
 export const SNOW_CAUTION = 10
@@ -16,14 +18,17 @@ export const SNOW_BAD = 30
 export const DAYLIGHT_CAUTION = 60
 
 export type DayReason = { bad: boolean; text: string; short: string }
-export type DayCheck = { day: string; bad: boolean; reasons: DayReason[] }
+/** What to do about an end too late: an earlier connection, with the daylight it leaves, or none, with the hike that
+ *  would fit (minutes; null: none worth it) */
+export type DayFix = { depart: string; left: number; take: () => void } | { depart: null; fits: number | null }
+export type DayCheck = { day: string; bad: boolean; reasons: DayReason[]; fix: DayFix | null }
 /** A day's snow grid, as the forecast has it */
 export type DaySnow = { day: string; grid: SnowGrid }
 
 /** As exact as a ~1 km model is: deep snow to the nearest 10 cm */
 const about = (cm: number) => (cm >= 50 ? Math.round(cm / 10) * 10 : Math.round(cm))
 
-const span = (minutes: number) => (minutes < 60 ? `${minutes} min` : formatHours(minutes / 60))
+export const span = (minutes: number) => (minutes < 60 ? `${minutes} min` : formatHours(minutes / 60))
 
 /** What speaks against a hike; null for what isn't known. Times in minutes since midnight */
 export function dayReasons({ snowCm, end, sunset }: { snowCm: number | null; end: number | null; sunset: number | null }): DayReason[] {
@@ -54,11 +59,32 @@ export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Opti
   const plan = open?.key === planKey && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
   const day = plan?.day ?? wxDay
   const snowCm = useMemo(() => (snow && line && snow.day === day ? lineSnow(snow.grid, line) : null), [snow, line, day])
-  const check = useMemo(() => {
+  const sunset = useMemo(() => {
     const place = plan && sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null)
-    const sunset = place ? (sunTimes(day, place.lat, place.lon)?.set ?? null) : null
-    const reasons = dayReasons({ snowCm: onSnow ? null : snowCm, end: plan?.hike.end ?? null, sunset })
-    return reasons.length ? { day, bad: reasons.some((r) => r.bad), reasons } : null
-  }, [plan, day, snowCm, onSnow])
+    return place ? (sunTimes(day, place.lat, place.lon)?.set ?? null) : null
+  }, [plan, day])
+  const snowOnWay = onSnow ? null : snowCm
+  const left = plan && sunset !== null ? Math.round(sunset) - Math.round(plan.hike.end) : null
+  // Not where the snow already advises against it: an earlier train wouldn't make it a good day
+  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD)
+  const stopId = plan?.stops?.start?.id
+  const earlier = useEarlierTrain(
+    late && plan && sunset !== null && stopId
+      ? {
+          day, origin: plan.origin, stopId, left, wanted: DAYLIGHT_CAUTION, sunset: Math.round(sunset),
+          walk: plan.hike.start - minutesOf(plan.out.arrive, day), hike: plan.hike.end - plan.hike.start,
+        }
+      : null,
+  )
+  const pickOut = open?.pickOut
+  const check = useMemo((): DayCheck | null => {
+    const reasons = dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })
+    if (!reasons.length) return null
+    const { trip } = earlier ?? {}
+    const fix: DayFix | null = !earlier || !plan || !pickOut || left === null ? null
+      : trip ? { depart: trip.depart.slice(11, 16), left: earlier.left, take: () => pickOut(trip) }
+      : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION) }
+    return { day, bad: reasons.some((r) => r.bad), reasons, fix }
+  }, [plan, day, snowOnWay, sunset, left, earlier, pickOut])
   return { check, snowCm }
 }

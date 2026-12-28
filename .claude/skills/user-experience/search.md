@@ -33,6 +33,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
   **Hikes near <place>**: every hike, the nearest first (by its nearer end; the sort is **Nearest**, until another
   is chosen), each saying how far it is, the visitor's own among them. A hike being drawn stays open: the place is
   where to draw it.
+- **Connecting paths last**: SchweizMobil's short links between trails ("Verbindungsweg", `isConnector` in `filters.ts`) are found and listed, but after the hikes, sorted by anything but name or place.
 - **Picking a hike** keeps the words or the place, and the list: on a phone the list is back when the hike closes.
 - **The arrow keys** (`resultKeys.ts`): ↓ from the box goes into the list, ↑ and ↓ move through it (recent searches, places,
   hikes; a hike shows on the map as when hovered), Enter opens one, ↑ on the first or typing is back in the box.

@@ -3,10 +3,12 @@
 // every panel.
 
 import { useSyncExternalStore } from 'react'
+import type { Trip } from '../../data_providers/sbb/api'
 import type { DayPlan } from './calendar'
 
-/** key: the planner's planKey ("stage:1.05", "trail:…", a hike's ends); plan null while the connections load */
-export type OpenPlan = { key: string; plan: DayPlan | null }
+/** key: the planner's planKey ("stage:1.05", "trail:…", a hike's ends); plan null while the connections load;
+ *  pickOut: takes another connection there, one the planner doesn't list too */
+export type OpenPlan = { key: string; plan: DayPlan | null; pickOut: (trip: Trip) => void }
 
 let current: OpenPlan | null = null
 const listeners = new Set<() => void>()

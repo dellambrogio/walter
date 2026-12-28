@@ -373,7 +373,10 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 3. Fold the panel; on a phone, look at the card as it opens.
 4. Open a low, short hike without snow, then a trail in Winter hiking that ends well before sunset.
 5. Open one of My Hikes that goes over a snowy pass.
+6. Open a hike of 5–7 h without deep snow that ends after sunset or shortly before it; click **Leave at … instead**. Then pick the first connection there again in the Plan.
+7. Open a hike of over 9 h in December.
 
 **Expected:** 1: a box above the route's name, "Take care on …" from 10 cm of snow, "Not advised on …" from 30 cm, with the depth
 (the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
-follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow. 5: the box is there too.
+follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow. 5: the box is there too. 6: the Plan moves to that connection, the way back too, and the line about sunset goes (or says less); the first
+connection brings the warning and its offer back. 7: no earlier connection, and how long a hike would fit.

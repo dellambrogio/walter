@@ -1,7 +1,7 @@
 import { Section } from '../sections/Section'
 import { dayHours, type StageWeather } from '../../data_providers/meteoswiss/api'
 import { useHours } from '../sections/useHours'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, onLunchChange } from '../../storage/store'
 import { formatHours } from '../shared/format'
 import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
@@ -84,11 +84,14 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   // The later connections asked for, by the search they go on from (its link has the stops, day and time), so those
   // there outlast the new ways back a picked one asks for
   const [later, setLater] = useState<Record<string, { trips: Trip[]; done: boolean }>>({})
+  // An earlier one there taken from the warning at the top of the panel (route/earlierTrain.ts), by the same search
+  const [earlier, setEarlier] = useState<{ search: string; trip: Trip } | null>(null)
   const data = useMemo<Connections | null>(() => {
     if (!first) return null
+    const before = earlier && earlier.search === first.sbb_out && !first.out.some((t) => tripKey(t) === tripKey(earlier.trip)) ? [earlier.trip] : []
     const more = (search: string | null) => (search ? later[search]?.trips : null) ?? []
-    return { ...first, out: [...first.out, ...more(first.sbb_out)], back: [...first.back, ...more(first.sbb_back)] }
-  }, [first, later])
+    return { ...first, out: [...before, ...first.out, ...more(first.sbb_out)], back: [...first.back, ...more(first.sbb_back)] }
+  }, [first, later, earlier])
   const askLater = (way: 'out' | 'back') => {
     const search = way === 'out' ? data?.sbb_out : data?.sbb_back
     if (!data || !search || later[search]?.done) return null
@@ -98,7 +101,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
     }
   }
   useEffect(() => onConnections?.(data), [onConnections, data])
-  const out = data?.out.find((t) => tripKey(t) === picked.out) ?? data?.out[0] ?? null
+  const out = data?.out.find((t) => tripKey(t) === picked.out) ?? first?.out[0] ?? null // not the earlier one, unless picked
   // Same sum as the server's default (connections.finish_time): walk to the start, hike, walk to the stop
   const startWalk = data?.start_stop?.walk_min ?? 0
   const endWalk = data?.end_stop?.walk_min ?? 0
@@ -108,8 +111,13 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   const back = data?.back.find((t) => tripKey(t) === picked.back) ?? data?.back[0] ?? null
 
   // Another connection there, or another lunch break, moves the finish: the ways back are searched again
-  const readyAfter = (t: Trip, pause: number) => hhmm(minutesOf(t.arrive, day) + startWalk + hikeMinutes + pause + endWalk)
-  const pickOut = (t: Trip) => setChoice({ for: scope, out: tripKey(t), backAfter: readyAfter(t, lunch) })
+  const readyAfter = useCallback((t: Trip, pause: number) => hhmm(minutesOf(t.arrive, day) + startWalk + hikeMinutes + pause + endWalk), [day, startWalk, hikeMinutes, endWalk])
+  const pickOut = useCallback((t: Trip) => setChoice({ for: scope, out: tripKey(t), backAfter: readyAfter(t, lunch) }), [scope, readyAfter, lunch])
+  const outSearch = first?.sbb_out ?? null
+  const pickAnyOut = useCallback((trip: Trip) => {
+    if (outSearch) setEarlier({ search: outSearch, trip })
+    pickOut(trip)
+  }, [outSearch, pickOut])
   const changeLunch = (minutes: number) => {
     setLunch({ for: defaultLunch, minutes })
     // Without a picked connection there, the server works out the finish from the first one itself
@@ -146,8 +154,8 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   // The open route's day, for the Flyover (only the route panel's planner draws on the map, so only it publishes)
   useEffect(() => {
     if (!onTrack) return
-    publishPlan({ key: planKey, plan })
-  }, [onTrack, planKey, plan])
+    publishPlan({ key: planKey, plan, pickOut: pickAnyOut })
+  }, [onTrack, planKey, plan, pickAnyOut])
   useEffect(() => () => void (onTrack && publishPlan(null)), [onTrack])
   // The hike's hours that day, also those over: the plan is of the whole day
   const file = useHours(weather?.point_key ?? null)

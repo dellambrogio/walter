@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **An earlier train when the hike ends too late:** if you'd finish after sunset or shortly before it, the warning at the top now offers a connection that gets you there in time. One click and the whole plan moves. If there's none, it says how long a hike would fit.
+- **Real hikes first in the list:** short connecting paths (Verbindungsweg, 0.2 km) are now at the end of it.
+
 ## 0.14.0 (28 Dec 2026)
 
 - **A warning when the day isn't right for the hike:** open a hike and Walter tells you at the top if there's a lot of snow on the way that day, or if you'd finish close to sunset or after it. It's there whichever layers are on, for your own hikes too. Closed trails and avalanche danger aren't part of it yet: check them on the map.
