@@ -10,6 +10,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Closed trails in the hike's warning:** if a trail on the way is closed on your day, the warning at the top says which and until when. Click it for what the canton says. With an official detour it says so too.
 - **Avalanche danger in the hike's warning:** from level 3 (considerable), if the hike reaches the heights the SLF's bulletin names, the warning says so; from level 4 the hike is not advised. The bulletin is only for today or tomorrow, and for the whole region, so always ask locally too.
 - **Real hikes first in the list:** short connecting paths (Verbindungsweg, 0.2 km) are now at the end of it.
+- **Route summary when sharing:** sharing a hike, trail or stage now puts its title, length, time, ascent, descent and the SBB plan (with start/end stops and changes) before the link.
 
 ## 0.14.0 (28 Dec 2026)
 
