@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.15.0 (28 Dec 2026)
+
 - **An earlier train when the hike ends too late:** if you'd finish after sunset or shortly before it, the warning at the top now offers a connection that gets you there in time. One click and the whole plan moves. If there's none, it says how long a hike would fit.
 - **Closed trails in the hike's warning:** if a trail on the way is closed on your day, the warning at the top says which and until when. Click it for what the canton says. With an official detour it says so too.
 - **Avalanche danger in the hike's warning:** from level 3 (considerable), if the hike reaches the heights the SLF's bulletin names, the warning says so; from level 4 the hike is not advised. The bulletin is only for today or tomorrow, and for the whole region, so always ask locally too.
