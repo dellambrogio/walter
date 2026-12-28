@@ -9,7 +9,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 | Where | What |
 | --- | --- |
 | Top | the search bar, the filter chip under it |
-| Bottom row | the [dock](dock.md), the whole width, from the [activity switch](activity.md) to Layers |
+| Bottom row | the [dock](dock.md), compact and centred, from the [activity switch](activity.md) to Layers |
 | Right edge, above the row | the [map buttons](navigation.md), My location, 3D and North up |
 | Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools) |
 | Over the bottom | a sheet: a panel or the results |
@@ -30,7 +30,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 
 - **What the map is moved to show is above the sheet**, at the height it's open at: a stage, a whole route, a stop, the
   profile's spot.
-- **A finger wide**: the dock's icons share its width (about 48 px each at 390 px), the filter chip and
+- **A finger wide**: the dock's icons are 48 px wide each, the filter chip and
   the drawer's grades sized for a touch; a drawn hike's handles bigger.
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid; the mini dock steps aside while one is open.
 - **A dialog open** (Settings, About, Data…): the drawers and their tabs hide, back as they were when it closes.

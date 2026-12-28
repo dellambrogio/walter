@@ -244,7 +244,7 @@ Regression: on a phone, drawing lifted the activity switch and 2D/3D (now both i
 1. Click the **My Hikes** tab on the right edge, then **+ New hike**.
 2. Look at the bottom of the screen; leave with the panel's **×**.
 
-**Expected:** Edit's bar just above the dock; the dock at the bottom, the whole width,
+**Expected:** Edit's bar just above the dock; the dock at the bottom, compact and centred,
 as before drawing. After leaving, all is as it was.
 
 ### MH-30 The list of My Hikes

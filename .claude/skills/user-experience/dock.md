@@ -55,7 +55,7 @@ on the right ([my-hikes.md](my-hikes.md)).
 
 ## On a phone
 
-- **The whole width**, like the sheets and the bars above it, its icons sharing it alike;
-  the activity's short name is under its icon.
+- **Compact and centred**: only as wide as its icons, side by side, each 48 px wide to tap (the activity 60 px), narrower than the sheets and
+  the bars above it; the activity's short name is under its icon. No line after the activity.
 - It stays under an open sheet. On a phone in landscape (too short to stop a
   panel above it) it steps aside while a panel is open.

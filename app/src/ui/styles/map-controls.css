@@ -83,10 +83,12 @@ body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: 
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
-  /* One row at the bottom: the dock, as wide as the sheets and the bars above it, its icons sharing the width */
+  /* One row at the bottom: the dock, centred and only as wide as its icons, each 48 px to tap (less where they don't fit).
+     Centred by its margins: a transform would hold the fixed popovers in the dock */
   :root { --dock-row: 52px; }
-  .layer-dock { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); height: var(--dock-row); box-sizing: border-box; transform: none; padding: 4px 4px 2px; gap: 4px; border-radius: 14px; }
-  .layer-dock > .dock-item, .dock-stack { flex: 1 1 0; min-width: 0; }
+  .layer-dock { left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); width: fit-content; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r)); margin: 0 auto; height: var(--dock-row); box-sizing: border-box; transform: none; padding: 4px 4px 2px; gap: 2px; border-radius: 14px; }
+  .layer-dock > .dock-item, .dock-stack { flex: 0 1 auto; width: 48px; min-width: 0; }
+  .dock-stack:has(.activity-pill) { width: 60px; }
   .dock-stack { position: static; }
   .dock-stack > .dock-item { width: 100%; }
   .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
@@ -96,7 +98,7 @@ body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: 
   .activity-pill-arrow { grid-area: 1 / 3; width: 8px; }
   .activity-pill-name { display: none; }
   .activity-pill-name.short { display: block; grid-area: 2 / 1 / 3 / -1; max-width: 100%; font-size: 10px; line-height: 14px; }
-  .dock-divider { margin: 0; }
+  .dock-divider { display: none; }
   /* popovers (the calendar) centred on the screen above the row, not on their icon, so they stay on screen */
   .dock-popover { position: fixed; left: calc(var(--edge) + var(--safe-l)); right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--edge) + 12px + var(--safe-b) + var(--dock-row)); width: fit-content; max-width: none; margin: 0 auto; transform: none; box-sizing: border-box; overflow-x: auto; }
   .panel:not(.sheet) ~ .layer-dock { display: none; } /* a webcam's or a closure's sheet takes the full width (a detail sheet leaves the dock be) */

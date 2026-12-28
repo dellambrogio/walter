@@ -18,6 +18,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.
 - **3D and North up a tap away on phones and tablets:** they're now on the right edge of the map, as on a computer. **Map view** is gone from the dock, so its other icons have more room.
+- **A smaller dock on phones:** its icons sit close together in the middle of the screen, so more of the map shows.
 - **Easier to see when Walter is loading:** a red line runs under the dock while something is on its way, in place of the small circle beside the search. Click it to see what.
 - **A nicer Developer panel:** in **☰ Walter → Developer**, the interface, the map's signs and the source code each have a small picture of what they show, and the version you're using is at the end.
 - **The calendar starts on tomorrow:** the weather and the trip there are for tomorrow until you pick another day. If you always hike on the same weekday, pick it as your **Usual day** in Settings.

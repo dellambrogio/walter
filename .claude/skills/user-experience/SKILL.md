@@ -55,4 +55,4 @@ read the files across all of them.
 | Top right | A [panel](panel.md) (a hike, a webcam, a place, the [Panorama](panorama.md)…), its mini dock or Edit's bar just below it: a sheet on a phone |
 | Centred, over everything | A [dialog](dialog.md) (Welcome, Settings, About, Data, Send feedback, Developer, Activities) |
 
-On a phone (up to 720 px wide) the dock takes the whole width at the bottom.
+On a phone (up to 720 px wide) the dock is compact, centred at the bottom.

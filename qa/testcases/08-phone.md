@@ -6,7 +6,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site.
 
 **Expected:** the map runs edge to edge (notch and home bar clear of the search, docks and sheets); one row at the
-bottom: the dock, the whole width, its icons evenly spread (the activity, calendar, Time, Weather and
+bottom: the dock, compact and centred, its icons side by side (the activity, calendar, Time, Weather and
 Layers); just above it on the right edge **3D** and **North up**, no Zoom; no compass on the map, even turned with two fingers (**North up**, its needle turning with the map, turns it
 back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock); no scale bar on the map (it's in the legend); the page never
@@ -70,8 +70,8 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 1. Open the site in Hiking; tap the **Layers** tab; scroll the drawer; tap a layer's row.
 2. Switch to Cross-country skiing and look at the dock and Layers again; then try a wider phone (414 px).
 
-**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers) evenly spread, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, over the whole width, each about
-60 px to tap at 390 px wide, less on a narrower screen; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
+**Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers) side by side, the dock centred and only as wide as they are, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, each
+48 px wide to tap (the activity 60 px), the same on a wider phone; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
 following. The search box and the filter chip are 44 px tall, its presets open just under it; with a stage open
 the mini dock is above the dock, nothing overlapping.
