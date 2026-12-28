@@ -89,8 +89,8 @@ On a phone, the Layers, Legend and My Hikes tabs are hidden while a dialog is op
 5. In a profile that used Walter before this version, open Walter.
 
 **Expected:** 1: **Welcome to Walter** with the start station, Leaving at (once a station is picked), the
-weekday and the lunch break; a click outside doesn't close it, Escape, **×** and **Skip** do. 2: each choice
-works at once (station distances, the hiking day moves to the weekday) and Settings shows the same. 3: no
+usual day (**Tomorrow** at first, or a weekday) and the lunch break; a click outside doesn't close it, Escape, **×** and **Skip** do. 2: each choice
+works at once (station distances, the hiking day moves to the weekday, back to tomorrow with **Tomorrow**) and Settings shows the same. 3: no
 Welcome again. 4: the stage opens without the Welcome; it comes on the next plain visit. 5: no Welcome.
 
 ### SD-12 See the stored data

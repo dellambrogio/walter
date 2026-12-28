@@ -53,13 +53,13 @@ and the list narrows to those grades. Unpressing the last one goes back to any: 
 **Distance from Zürich HB**. The list shows `NN km away`.
 
 ### SF-07 The weather filters need the Weather layer and a hiking day
-1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, look at **Dry**.
-2. Pick a hiking day in the dock's calendar, then turn one on (e.g. Dry).
+1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, look at **Dry**.
+2. Pick a hiking day past the forecast in the dock's calendar, look at **Dry**; pick one it covers, then turn one on (e.g. Dry).
 3. Turn the Weather layer off, then on again.
 4. With **Dry** on, on a day with some rain about, open a few of the results, then **Hour by hour**; the same with **Sunny**.
 
-**Expected:** with the layer off there are no weather filters in the drawer; with it on but no day they're greyed out ("Set a
-hiking day in the calendar first"); with a day they filter the stages by that day's forecast and each result shows
+**Expected:** with the layer off there are no weather filters in the drawer; with it on they're there, for tomorrow at first;
+on a day past the forecast they're greyed out, saying why; with a day it covers they filter the stages by that day's forecast and each result shows
 a forecast line. Turning the layer off hides them and stops filtering (the results come back, the chip doesn't count
 them); on again, the filter is still on and filters again. 4: a dry hike has under 1 mm of rain and a chance under 50% in the table's **Day** row
 (8:00 to 18:00; rain before or after may show in the hours) and no rain or snow symbol on its day; a sunny one has sunshine for half the daylight
@@ -126,8 +126,8 @@ all hikes are back.
 2. Turn on the Snow layer, pick a hiking day the model covers, drag **Snow depth** to 30 cm and more.
 3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
 
-**Expected:** with the layer off there's no **Snow depth** filter; on without a hiking day it works with today's
-snow, as the layer on the map does ("Snow depth today" over the range; with a day, "Snow depth on the hiking day"). The range keeps the hikes whose snow depth (the most at their two trail ends and the
+**Expected:** with the layer off there's no **Snow depth** filter; on, it works with the hiking day's
+snow, as the layer on the map does ("Snow depth on the hiking day" over the range). The range keeps the hikes whose snow depth (the most at their two trail ends and the
 middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the
 map and the list agree, `snow=30-150` is in the link. A day past the model greys it out ("No snow model for the hiking day"), the layer off hides it; either
 way all hikes are back.

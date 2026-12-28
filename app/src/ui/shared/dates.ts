@@ -3,6 +3,13 @@
 /** Today in Switzerland */
 export const todayIso = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
 
+/** Tomorrow in Switzerland */
+export function tomorrowIso(now = new Date()): string {
+  const d = new Date(`${todayIso(now)}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
 /** The next date on a weekday (0 Sunday … 6 Saturday), today included */
 export function nextWeekday(weekday: number, now = new Date()): string {
   const d = new Date(`${todayIso(now)}T12:00:00Z`)

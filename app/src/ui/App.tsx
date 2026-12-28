@@ -9,7 +9,7 @@ import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
-import { nextWeekday, todayIso } from './shared/dates'
+import { nextWeekday, todayIso, tomorrowIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
@@ -97,9 +97,9 @@ function App() {
   const activityLevels = useRef<Record<string, Filters['levels']>>({})
   const [filters, setFilters] = useState<Filters>(() => {
     const f = readParams(LINK)
-    // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings
+    // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings, else tomorrow
     const weekday = loadWeekday()
-    const wxDay = weekday !== null && !(f.wxDay >= todayIso()) ? nextWeekday(weekday) : f.wxDay
+    const wxDay = f.wxDay >= todayIso() ? f.wxDay : weekday !== null ? nextWeekday(weekday) : tomorrowIso()
     return { ...f, wxDay, levels: fitToActivity(activity, f.levels, []).levels }
   })
   const [selected, setSelected] = useState<{ id: string; fly: boolean; back?: boolean } | null>(() => { // back: from its end to its start
@@ -262,10 +262,10 @@ function App() {
       changeLayers({ ...layers, overlays: fit.overlays }, edited)
     }
   }
-  // The usual hiking weekday: saved, and the hiking day moved to the next one
+  // The usual hiking weekday (null: tomorrow): saved, and the hiking day moved to the next one
   const changeWeekday = (day: number | null) => {
     saveWeekday(day)
-    if (day !== null) setFilters((f) => ({ ...f, wxDay: nextWeekday(day) }))
+    setFilters((f) => ({ ...f, wxDay: day === null ? tomorrowIso() : nextWeekday(day) }))
   }
 
   useEffect(() => {

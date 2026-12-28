@@ -7,7 +7,7 @@ import { CloseIcon } from '../shared/CloseIcon'
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
+  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to tomorrow)
   onClose: () => void // done or skipped: it isn't shown again
 }
 
@@ -67,7 +67,7 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
               }}
             />
             <LunchField id="welcome-lunch" value={lunch} onChange={setLunch} />
-            <p className="settings-hint">With a weekday, the weather and the plans are for the next one.</p>
+            <p className="settings-hint">The weather and the plans start on this day: tomorrow, or the next such weekday.</p>
           </section>
 
           <p className="settings-hint welcome-later">Kept in this browser only. Change them any time in ☰ → Settings.</p>

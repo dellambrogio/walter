@@ -7,7 +7,7 @@ import { CloseIcon } from '../shared/CloseIcon'
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one)
+  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to tomorrow)
   onClose: () => void
 }
 

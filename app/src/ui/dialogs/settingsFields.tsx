@@ -96,16 +96,16 @@ export function DepartureField({ origin, onOrigin }: { origin: Origin; onOrigin:
   )
 }
 
-/** The usual hiking weekday; `value`/`onChange` let the caller hold it */
+/** The usual hiking weekday, or tomorrow (null, the default); `value`/`onChange` let the caller hold it */
 export function WeekdayField({ id, value, onChange }: { id: string; value: number | null; onChange: (day: number | null) => void }) {
   return (
     <div className="settings-field">
-      <span id={id}>Weekday</span>
+      <span id={id}>Usual day</span>
       <Segmented
         label={id}
         className="weekdays"
         value={value}
-        options={[{ value: null, label: 'None', title: 'No weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
+        options={[{ value: null, label: 'Tomorrow', title: 'Tomorrow, whatever the weekday' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
         onChange={onChange}
       />
     </div>

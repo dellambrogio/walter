@@ -45,7 +45,7 @@ on the right ([my-hikes.md](my-hikes.md)).
   blue for the fog, violet for the snow depth (fog and snow only in an activity with them). A day's tooltip names them.
 - **Under the month a key** on one line: each forecast's icon in its colour and its name, the days it covers on hover.
 - **A day picked closes it** and becomes the hiking day: the weather layers, the filters' weather and the
-  [day there](trip.md) follow. With a usual weekday in Settings, the hiking day starts as the next one.
+  [day there](trip.md) follow. The hiking day starts as tomorrow, or with a usual weekday in Settings as the next one; a link's day is kept unless it's gone by.
 
 ## Popovers
 

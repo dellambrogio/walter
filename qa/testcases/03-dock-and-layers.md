@@ -9,8 +9,8 @@ folders as sections, each layer a row with a switch.
 1. Hover each dock icon (desktop).
 
 **Expected:** a tip with its name, which follows the state (`Hiking day: Saturday 5 December`, `Weather`, `Layers`,
-and at the left end `Activity: Hiking`, never faded and with no dot); the hiking day without a day picked
-is faded, and so is a layer that's off (Weather or Layers with none of its layers on); one that's on has a
+and at the left end `Activity: Hiking`, never faded and with no dot); the hiking day is tomorrow at first, or the
+next usual weekday set in Settings; faded is a layer that's off (Weather or Layers with none of its layers on); one that's on has a
 dot under it. No Panorama in the dock.
 
 ### DL-02 Popovers and drawers close
