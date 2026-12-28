@@ -5,9 +5,12 @@
 // over what are the cartography skill's (.claude/skills/cartography/z-index.md).
 
 import type * as maplibregl from 'maplibre-gl'
+import { isTownNames } from '../../basemap/names'
 
-/** Stands for the base map's labels (place names, peaks, roads: its symbol layers, in its own order) */
+/** Stands for the base map's minor names (hamlets, peaks, roads, points: its symbol layers, in its own order) */
 export const LABELS = 'base-map-labels'
+/** Stands for the base map's names of towns and villages (basemap/names.ts), which MapView puts over its other layers */
+export const TOWN_NAMES = 'base-map-town-names'
 
 export const LAYER_ORDER = [
   // (under everything: the vector base maps' fills and lines, light then winter, each in its own order)
@@ -97,6 +100,9 @@ export const LAYER_ORDER = [
   'trip-lift-cable',
   'trip-lift',
   'trip-walk',
+  // The base map's minor names (hamlets, peaks, roads, its own points): over the background and the routes, under our
+  // points, which they give way to
+  LABELS,
   // Points, over every line: the lift stations, car sharing, then the public transport stops (map tiles, then
   // layers/stops.ts: the bus and tram stops under the stations, lifts and piers)
   'lift-stations',
@@ -131,8 +137,9 @@ export const LAYER_ORDER = [
   // The route numbers on the stages, in a box of their level's colour: text, over the lines and points
   'route-numbers',
   'favourite-numbers',
-  // The base map's labels: over the background, the routes and the points; only the active subject goes over them
-  LABELS,
+  // The names of towns and villages: over the points too, so the place itself always reads; only the active subject goes
+  // over them
+  TOWN_NAMES,
   // The hike being drawn and the walks from the stops to its ends
   'stop-walks',
   'draft-casing',
@@ -157,15 +164,15 @@ export const LAYER_ORDER = [
 
 const ours = new Set<string>(LAYER_ORDER)
 
-/** The layer a layer goes under: the next of LAYER_ORDER on the map (the base map's first label for LABELS), or
+/** The layer a layer goes under: the next of LAYER_ORDER on the map (the base map's first such label for LABELS and TOWN_NAMES), or
  *  undefined for the top. */
 export function beforeId(map: maplibregl.Map, id: string): string | undefined {
   const at = LAYER_ORDER.indexOf(id as (typeof LAYER_ORDER)[number])
-  if (at < 0 || id === LABELS) throw new Error(`Layer ${id} is not in LAYER_ORDER (ui/map/layerOrder.ts)`)
+  if (at < 0 || id === LABELS || id === TOWN_NAMES) throw new Error(`Layer ${id} is not in LAYER_ORDER (ui/map/layerOrder.ts)`)
   for (const next of LAYER_ORDER.slice(at + 1)) {
-    if (next === LABELS) {
+    if (next === LABELS || next === TOWN_NAMES) {
       // getLayersOrder(), not getStyle(), which copies the whole style (every base map's layers)
-      const label = map.getLayersOrder().find((l) => !ours.has(l) && map.getLayer(l)?.type === 'symbol')
+      const label = map.getLayersOrder().find((l) => !ours.has(l) && isTownNames(l) === (next === TOWN_NAMES) && map.getLayer(l)?.type === 'symbol')
       if (label) return label
     } else if (map.getLayer(next)) return next
   }

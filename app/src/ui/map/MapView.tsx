@@ -54,6 +54,7 @@ import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/building
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { splashReached } from '../shared/splash'
 import { addLayer, skipChecks } from './layerOrder'
+import { isTownNames, movableNames } from '../../basemap/names'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
 import { spacedPhotos } from './photoSpacing'
@@ -244,8 +245,13 @@ export function MapView(props: Props) {
       const style = map.getStyle()
       styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
       registerBaseLayers(map, () => styleLayers.current) // for the panorama (ui/panorama/mirror.ts)
-      // The other vector maps, hidden, under the light map's labels (so our layers go under theirs too: layerOrder.ts)
-      const firstLabel = style.layers.find((l) => l.type === 'symbol')?.id
+      // The towns' names over the base map's other layers, so our points can go between them and the minor names (layerOrder.ts)
+      const towns = style.layers.filter((l) => isTownNames(l.id)).map((l) => l.id)
+      for (const id of towns) map.moveLayer(id)
+      for (const { id } of style.layers)
+        for (const [name, value] of Object.entries(movableNames(id) ?? {})) map.setLayoutProperty(id, name as 'icon-optional', value as boolean)
+      // The other vector maps, hidden, under the light map's labels of the same kind (so our layers go under theirs too)
+      const firstLabel = style.layers.find((l) => l.type === 'symbol' && !isTownNames(l.id))?.id
       const others = await vectorStyles
       if (gone) return
       const checkAgain = skipChecks(map)
@@ -258,7 +264,7 @@ export function MapView(props: Props) {
           // Its fills and lines, then its labels (in their order), so our layers can go between them (layerOrder.ts)
           const ordered = [...layers.filter((l) => l.type !== 'symbol'), ...layers.filter((l) => l.type === 'symbol')]
           for (const layer of ordered) {
-            map.addLayer({ ...layer, layout: { ...layer.layout, visibility: 'none' } } as maplibregl.AddLayerObject, firstLabel)
+            map.addLayer({ ...layer, layout: { ...layer.layout, ...movableNames(layer.id), visibility: 'none' } } as maplibregl.AddLayerObject, isTownNames(layer.id) ? towns[0] : firstLabel)
             styleLayers.current.push({ id: layer.id, label: layer.type === 'symbol', type: layer.type, base: loaded.id })
           }
         } catch (e) {

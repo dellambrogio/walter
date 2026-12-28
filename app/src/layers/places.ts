@@ -187,7 +187,6 @@ export function addPlaces(ctx: LayerContext, events: { onSelect: (pick: PlacePic
         'icon-image': FROM_AFAR.includes(place.id) ? id : dotThenSign(dotId(place.color), id),
         'icon-size': place.id === 'mountainhuts' ? SIGN_SIZE.hut : SIGN_SIZE.place,
         'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
         ...(id === VIEWPOINTS_LAYER && { 'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]] }), // where two touch, the better one on top
       },
       ...(id === VIEWPOINTS_LAYER && { filter: shownFrom(null) }),

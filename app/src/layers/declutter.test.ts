@@ -19,7 +19,7 @@ test('the webcams and the viewpoints never give way: their zoom levels keep them
   expect(overlaps(true)).not.toHaveProperty('place-viewpoints')
 })
 
-test('in 3D the stops give way only from afar: close up the base map\'s own stop labels hid them', () => {
+test('in 3D the stops give way only from afar: close up they all show', () => {
   const fromZoom12 = ['step', ['zoom'], false, 12, true]
   expect(overlaps(true)).toMatchObject({ stops: fromZoom12, 'stops-major': fromZoom12 })
   expect(overlaps(false)).toMatchObject({ stops: true, 'stops-major': true })

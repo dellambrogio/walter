@@ -15,7 +15,7 @@ import { OVERLAYS } from '../../layers/overlays'
 import { SNOW_CLASSES, snowPixels } from '../../layers/snow'
 import { sunPixel } from '../../layers/sunTile'
 import { GUST_BANDS, gustPixels } from '../../layers/wind'
-import { LABELS, LAYER_ORDER } from '../../ui/map/layerOrder'
+import { LABELS, LAYER_ORDER, TOWN_NAMES } from '../../ui/map/layerOrder'
 import { CAMERA_SVG, START_SVG } from '../../ui/map/MapView'
 import { PERSON, wedge } from '../../ui/panorama/usePanorama'
 import { AREA_GROUPS, CELL, LINE_GROUPS, NARROW, SAMPLES, SYMBOL_GROUPS, ZOOMS, type Sample, type SampleGroup } from './samples'
@@ -228,7 +228,7 @@ export default function Cartography() {
           </Group>
           <Group name="Drawing order" about="Every layer’s id, the topmost first (ui/map/layerOrder.ts).">
             <ol className="carto-order">
-              {LAYER_ORDER.toReversed().map((id) => <li key={id}>{id === LABELS ? <strong>the base map’s labels</strong> : <code>{id}</code>}</li>)}
+              {LAYER_ORDER.toReversed().map((id) => <li key={id}>{id === LABELS ? <strong>the base map’s minor names</strong> : id === TOWN_NAMES ? <strong>the base map’s towns and villages</strong> : <code>{id}</code>}</li>)}
             </ol>
           </Group>
         </main>

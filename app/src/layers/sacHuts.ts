@@ -30,7 +30,6 @@ export function addSacHuts(ctx: LayerContext) {
       'icon-image': IMAGE,
       'icon-size': SIGN_SIZE.hut,
       'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
     },
   })
   hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as HutProperties), { cursor: 'pointer' })

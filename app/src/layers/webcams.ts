@@ -101,7 +101,6 @@ export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webca
       'icon-image': ['case', ['any', ['to-boolean', ['get', 'cam']], ['to-boolean', ['get', 'image']]], IMAGE, LINK_IMAGE],
       'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
       'symbol-sort-key': ['-', ['coalesce', ['get', 'rank'], 0]], // where two touch, the better one on top
     },
   })

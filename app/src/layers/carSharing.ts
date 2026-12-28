@@ -39,7 +39,6 @@ export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () 
       'icon-image': dotThenSign(DOT_IMAGE, CAR_IMAGE),
       'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
     },
   })
   hoverTooltip(ctx, [LAYER], (f) => tip((f.properties as CarSharingProperties).name, 'Mobility car sharing · click to book'), {

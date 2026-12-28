@@ -166,7 +166,6 @@ export function addStops(ctx: LayerContext) {
         'icon-image': ['concat', 'stop-', ['get', 'symbol']],
         'icon-size': major ? STATION_SIZE : STOP_SIZE,
         'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
       },
     })
   }

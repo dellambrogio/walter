@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { OVERLAYS } from '../../layers/overlays'
 import { PLACES } from '../../layers/places'
-import { addLayer, LABELS, LAYER_ORDER } from './layerOrder'
+import { addLayer, LABELS, LAYER_ORDER, TOWN_NAMES } from './layerOrder'
 
 /** Just enough of a MapLibre map: a style of layers, added and moved before others */
 function fakeMap(style: { id: string; type: string }[]) {
@@ -23,7 +23,7 @@ function fakeMap(style: { id: string; type: string }[]) {
   }
   return { map: map as unknown as maplibregl.Map, ids: () => layers.map((l) => l.id) }
 }
-const baseMap = () => fakeMap([{ id: 'background', type: 'background' }, { id: 'roads', type: 'line' }, { id: 'peaks', type: 'symbol' }, { id: 'towns', type: 'symbol' }])
+const baseMap = () => fakeMap([{ id: 'background', type: 'background' }, { id: 'roads', type: 'line' }, { id: 'peaks', type: 'symbol' }, { id: 'place_town_village', type: 'symbol' }])
 const line = (id: string) => ({ id, type: 'line', source: 's' }) as maplibregl.AddLayerObject
 
 describe('layer order', () => {
@@ -36,11 +36,11 @@ describe('layer order', () => {
     expect(ids.filter((id) => !(LAYER_ORDER as readonly string[]).includes(id))).toEqual([])
   })
 
-  it('puts My Hikes above the stages, under the labels, and the drawn hike above the labels', () => {
+  it('puts My Hikes above the stages, under the labels, and the drawn hike above the towns’ names', () => {
     const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
     expect(at('my-hikes-casing')).toBeGreaterThan(at('stages-hit'))
     expect(at(LABELS)).toBeGreaterThan(at('my-hikes-hit'))
-    expect(at('draft')).toBeGreaterThan(at(LABELS))
+    expect(at('draft')).toBeGreaterThan(at(TOWN_NAMES))
   })
 
   it('puts the 3D buildings over the areas and canton borders, under the trails and the labels', () => {
@@ -50,19 +50,22 @@ describe('layer order', () => {
     expect(at('buildings-3d')).toBeLessThan(at(LABELS))
   })
 
-  it('puts points over lines, labels over both, and what moves over the flat symbols', () => {
+  it('puts points over lines and minor names, the towns’ names over them, and what moves over the flat symbols', () => {
     const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
     for (const point of ['stops', 'webcams', 'huts', 'place-viewpoints', 'lift-stations', 'trip-change'])
       for (const line of ['stages', 'selected', 'my-hikes', 'trip', 'lifts']) expect(at(point)).toBeGreaterThan(at(line))
-    expect(at(LABELS)).toBeGreaterThan(at('place-toilets'))
+    for (const point of ['lift-stations', 'stops', 'place-hotels', 'route-numbers', 'favourite-numbers']) {
+      expect(at(point)).toBeGreaterThan(at(LABELS))
+      expect(at(point)).toBeLessThan(at(TOWN_NAMES))
+    }
     expect(at('trip-vehicles')).toBeGreaterThan(at('weather'))
     expect(at('trip-vehicles')).toBeGreaterThan(at('snow'))
   })
 
   it('places each layer by the list, whatever order they are added in', () => {
     const { map, ids } = baseMap()
-    for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'lifts']) addLayer(map, line(id))
-    expect(ids()).toEqual(['background', 'roads', 'lifts', 'stages', 'my-hikes', 'trip', 'peaks', 'towns', 'draft', 'weather'])
+    for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'stops', 'lifts']) addLayer(map, line(id))
+    expect(ids()).toEqual(['background', 'roads', 'lifts', 'stages', 'my-hikes', 'trip', 'peaks', 'stops', 'place_town_village', 'draft', 'weather'])
   })
 
   it('refuses a layer that is not in the list', () => {

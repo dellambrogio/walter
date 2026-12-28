@@ -4,8 +4,8 @@
 // show, as before.
 // Not the webcams and the viewpoints: each has a zoom it shows from (data/webcam/levels.py), which keeps them apart. Giving way here to the place
 // names and the other symbols, they came and went with every move of the map.
-// Nor the stops close up: the base map has a label of its own at every station and bus stop (some of them see-through),
-// which always wins, so near ones went missing with nothing drawn in their place. Further out they still give way.
+// Nor the stops close up: the towns' names and the other signs win over them (ui/map/layerOrder.ts), so near ones would go
+// missing where they're wanted. Further out they still give way.
 
 import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'

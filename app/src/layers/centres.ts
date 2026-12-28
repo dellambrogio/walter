@@ -33,7 +33,6 @@ export function addCentres(ctx: LayerContext, { onSelect }: { onSelect: (id: str
       'icon-image': IMAGE,
       'icon-size': SIGN_SIZE.place,
       'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
     },
   })
   hoverTooltip(ctx, [LAYER], (f) => tooltip(f.properties as Props), { cursor: 'pointer' })

@@ -463,3 +463,13 @@ doing, the height and the slope, and the danger forecast that day, each only whe
 The click opens the SLF's list in a new tab, and not the bulletin too. 3: the date and the place beside it, at zoom 10 where there's room, from 12
 always; the tap opens the list. 4: a section **Avalanche accidents this season** with both diamonds, that places may be inaccurate, and the SLF with
 the date the list was retrieved; off, diamonds and section are gone. 5: the regions as before, no accidents, no section, no error.
+
+### DL-41 Place names and signs (regression)
+1. In Hiking on Light Base Map, 3D off, turn on **Public transport stops**, **Hotels** and **Mountain restaurants**; go to Grindelwald at zoom 14.
+2. The same on Winter Base Map, then on Imagery Base Map.
+3. Back on Light Base Map, turn 3D on.
+4. Turn the three layers off again.
+
+**Expected:** 1 and 2: no name of a hamlet, a peak or a road runs across a sign or a route number: it stands beside them, or isn't there where there's no
+room. "Grindelwald" shows whole, over the signs it meets. Trails and routes stay under the names. 3: the same, tilted. 4: the hamlets' names that had
+given way are back.

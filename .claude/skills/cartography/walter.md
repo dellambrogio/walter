@@ -20,9 +20,13 @@ What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.
 - **Adds to.** State: the selected, highlighted or hovered feature goes above the rest of its group. The user's own
   content (their hikes) goes above the matching published content (official routes). Something being drawn or
   edited goes above the finished map. Something that moves goes above what stands still.
-- **Adds to.** Labels: the base map's labels go above every background and middle-ground layer and above the
-  routes. Only the active figure may go over them: what's being drawn, what moves, and the few symbols the map
-  exists to show right now (weather, live values).
+- **Differs.** Labels: the base map's names are in two groups, on each side of our point symbols and route numbers.
+  - The names of towns and villages go above them, so the place itself always reads.
+  - The minor names (hamlets, peaks, roads, the base map's own points) go above every background and middle-ground
+    layer and above the routes, but under our symbols. They don't touch a symbol: a hamlet's name moves to another
+    side of its place, and a name with no room is hidden.
+  - Only the active figure goes above all names: what's being drawn, what moves, and the few symbols the map exists to
+    show right now (weather, live values).
 - **Differs.** The 3D buildings are the reference map, so they go under the routes and points, against "3D over
   2D".
 - An exception is written next to its layer in the stack, so the next change doesn't undo it.
