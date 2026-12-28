@@ -10,6 +10,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **Escape closes the list first:** with a drawer (Layers, Legend or My Hikes) open beside a hike, Escape now closes the open Weather, stops or Plan list before the drawer.
 - **Smoother 3D with fog and weather:** the map moves more smoothly with the fog shown.
+- **Smoother with Sunlight on:** the map moves more smoothly while the sunny patches are drawn.
 - **Quicker start:** the map holds the page up for less time while it opens.
 
 ## 0.12.0 (27 Dec 2026)

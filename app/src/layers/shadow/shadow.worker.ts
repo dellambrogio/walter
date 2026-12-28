@@ -2,7 +2,7 @@
 // tiles stay decoded between requests (the next tile, or the next sun, mostly needs the same), up to a limit.
 
 import { loadTiles, mercatorHeightsFrom, type Heights, type TileKey } from '../../ui/lookat/terrain'
-import type { Response } from '../workerPool'
+import { pngOf, type Response } from '../workerPool'
 import { SHADOW_SIZE, shadowTile, tilesFor } from './shadowTile'
 
 export type Request = { z: number; x: number; y: number; azimuth: number; altitude: number }
@@ -27,9 +27,7 @@ self.onmessage = async ({ data: { id, z, x, y, azimuth, altitude } }: MessageEve
       if (tiles.size <= KEEP) break
       tiles.delete(k)
     }
-    const canvas = new OffscreenCanvas(SHADOW_SIZE, SHADOW_SIZE)
-    canvas.getContext('2d')!.putImageData(new ImageData(pixels, SHADOW_SIZE), 0, 0)
-    const png = await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
+    const png = await pngOf(pixels, SHADOW_SIZE)
     self.postMessage({ id, png } satisfies Response, { transfer: [png] })
   } catch (e) {
     self.postMessage({ id, error: (e as Error).message } satisfies Response)

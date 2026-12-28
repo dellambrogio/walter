@@ -5,6 +5,13 @@ export type Response = { id: number; png: ArrayBuffer } | { id: number; error: s
 
 const POOL = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
 
+/** In the worker: a square tile's pixels as a PNG */
+export async function pngOf(pixels: Uint8ClampedArray<ArrayBuffer>, size: number): Promise<ArrayBuffer> {
+  const canvas = new OffscreenCanvas(size, size)
+  canvas.getContext('2d')!.putImageData(new ImageData(pixels, size), 0, 0)
+  return (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
+}
+
 /** Gives the function that has a tile made; `failed`: the error's text when a worker says none */
 export function workerPool<Request extends object>(start: () => Worker, failed: string) {
   type Job = { request: Request; resolve: (png: ArrayBuffer) => void; reject: (e: Error) => void; signal: AbortSignal }

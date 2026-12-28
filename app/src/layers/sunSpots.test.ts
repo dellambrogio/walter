@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { coverAt, sunPixel, sunshine, sunStrength, SUN_ALPHA, type CoverAt } from './sunSpots'
+import { sunStrength } from './sunSpots'
+import { coverAt, sunPixel, sunshine, SUN_ALPHA, type CoverAt } from './sunTile'
 
 const clear: CoverAt = { low: 0, mid: 0, high: 0, edge: 1 }
 const fog = { fog: 1, top_m: 1000, overcast: 0 }

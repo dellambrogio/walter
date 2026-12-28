@@ -3,7 +3,7 @@
 import type { FogGrid } from '../data_providers/meteoswiss/types'
 import { FOG_TILE_SIZE, fogTile, pixelsOf, terrarium, type FogTiles } from './fogTile'
 import { toneById } from './fogTones'
-import type { Response } from './workerPool'
+import { pngOf, type Response } from './workerPool'
 
 /** `ground`: the terrain tile there; `file`: the grid's hour */
 export type Request = { file: string; grid: FogGrid; ground: Blob; z: number; x: number; y: number; tiles: FogTiles; tone: string }
@@ -16,9 +16,7 @@ self.onmessage = async ({ data: { id, file, grid, ground, z, x, y, tiles, tone }
     if (last?.file !== file) last = { file, grid }
     const kept = last.grid
     const pixels = fogTile(terrarium(await pixelsOf(ground)), z, x, y, kept, tiles, toneById(tone))
-    const canvas = new OffscreenCanvas(FOG_TILE_SIZE, FOG_TILE_SIZE)
-    canvas.getContext('2d')!.putImageData(new ImageData(pixels, FOG_TILE_SIZE), 0, 0)
-    const png = await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
+    const png = await pngOf(pixels, FOG_TILE_SIZE)
     self.postMessage({ id, png } satisfies Response, { transfer: [png] })
   } catch (e) {
     self.postMessage({ id, error: (e as Error).message } satisfies Response)

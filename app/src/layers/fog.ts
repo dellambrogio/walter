@@ -10,7 +10,7 @@ import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { showFogSea } from './fogSea'
-import { FOG_TILE_SIZE as SIZE, pixelsOf, type FogTiles } from './fogTile'
+import { FOG_TILE_SIZE as SIZE, type FogTiles } from './fogTile'
 import type { FogTone } from './fogTones'
 import type { Request } from './fog.worker'
 import { workerPool } from './workerPool'
@@ -23,12 +23,8 @@ const MAXZOOM = 13 // ~13 m a pixel: finer than the terrain (~30 m); MapLibre sc
 
 let index: FogIndex | null = null // the forecast the tiles are made from (set by setFog)
 
-/** A 256 px tile's pixels (RGBA, unpremultiplied) */
-export async function pixels(url: string, signal: AbortSignal): Promise<Uint8ClampedArray> {
-  return pixelsOf(await tileBlob(url, signal))
-}
-
-async function tileBlob(url: string, signal: AbortSignal): Promise<Blob> {
+/** A terrain tile's image, as downloaded: its pixels are read in the worker */
+export async function tileBlob(url: string, signal: AbortSignal): Promise<Blob> {
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
   return response.blob()
