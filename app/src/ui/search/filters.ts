@@ -22,6 +22,9 @@ export type Filters = {
   hideDone: boolean // not the stages and My Hikes marked as done in this browser
 }
 
+/** A short path between two trails, listed by SchweizMobil as a route: no day out, so last in the list by length, time… */
+export const isConnector = (s: Pick<StageSummary, 'from_name'>) => /^(Verbindungsweg|Accès )/.test(s.from_name)
+
 export const GRADES: Grade[] = ['easy', 'medium', 'difficult']
 
 // Slider bounds (data: 2-35 km, 0.5-10.75 h, 0-2,300 m, 2-240 km from the start station). The top of a range means "and more".

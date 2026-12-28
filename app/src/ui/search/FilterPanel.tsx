@@ -2,7 +2,7 @@ import { type MouseEvent, type ReactNode, useMemo, useState } from 'react'
 import { formatHours } from '../shared/format'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
-import type { Filters } from './filters'
+import { isConnector, type Filters } from './filters'
 import { levelColor } from '../shared/levels'
 import { dayFor, summary } from '../../data_providers/meteoswiss/weather'
 import type { ListedMyHike } from '../app/useStageList'
@@ -69,7 +69,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
       a.route_name.localeCompare(b.route_name, 'de') || a.nr - b.nr
     const value = (s: StageSummary) => (sort === 'name' || sort === 'place' ? 0 : (s[sort] ?? Infinity))
     if (place && sort === 'place') return [...listed].map((s) => ({ s, km: kmFrom(place, s.ends) })).sort((a, b) => a.km - b.km || byName(a.s, b.s)).map(({ s }) => s)
-    return [...listed].sort((a, b) => value(a) - value(b) || byName(a, b))
+    return [...listed].sort((a, b) => (sort === 'name' ? 0 : Number(isConnector(a)) - Number(isConnector(b))) || value(a) - value(b) || byName(a, b))
   }, [listed, sort, place])
 
   const hasStation = !!results?.some((s) => s.station_km !== null)

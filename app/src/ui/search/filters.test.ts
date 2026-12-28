@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { DEFAULT_FILTERS, matches, usableFilters, matchesMyHike, matchesName, readParams, toExpression, writeParams } from './filters'
+import { isConnector, DEFAULT_FILTERS, matches, usableFilters, matchesMyHike, matchesName, readParams, toExpression, writeParams } from './filters'
 import { writeLayers } from '../shared/deeplink'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 
@@ -106,4 +106,8 @@ it('keeps a filter in a link next to the layers (one was ov=, which the layers o
   writeLayers({ base: 'light', overlays: ['trails', 'lifts'], terrain: false }, params)
   expect(readParams(params).station).toEqual([0, 30])
   expect(params.get('st')).toBe('0-30')
+})
+
+it('knows a connecting path by its ends', () => {
+  expect(['Verbindungsweg', 'Verbindungsweg Tal', 'Accès La Vacheries', 'Grindelwald'].map((from_name) => isConnector({ from_name }))).toEqual([true, true, true, false])
 })
