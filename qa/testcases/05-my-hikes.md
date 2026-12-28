@@ -233,7 +233,7 @@ Regression: a text in the mode bar or the mini dock ("Link copied") made its but
 2. Open a stage (e.g. `#stage=2.12`) and click its share icon; look at the mini dock while "Link copied" (or
    "Copy failed") shows.
 
-**Expected:** at every width up to 5 buttons are on one row and 6 or more on two, in lined-up columns (Edit's six 3 + 3; a stage's five
+**Expected:** at every width up to 5 buttons are on one row and 6 or more on two, in lined-up columns (Edit's six 3 + 3; a stage's four
 on one row), never under the dock, and the panel ends above them. Edit's has its buttons with their texts under the icons at every width, none cut.
 The mini dock's buttons have their texts below the icons too; Share's says "Copied" (or "Copy failed") for 2 s, the
 bar as tall as before.

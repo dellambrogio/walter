@@ -23,6 +23,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Find your start station by where you are:** press **Locate me** beside the station search, in the welcome or in Settings, and pick one of the stations near you.
 - **See where you are on the map:** press **My location**, above **3D** on the right edge, and a blue dot shows where you are and follows you. Your position isn't kept or sent.
 - **Clone is gone from a hike's buttons for now:** hikes you've already cloned stay in My Hikes. It will be back in a later version.
+- **SchweizMobil ↗ is back in a hike's details:** at the top, beside the route and stage number.
 
 ## 0.12.1 (28 Dec 2026)
 

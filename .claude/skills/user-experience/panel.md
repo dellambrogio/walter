@@ -9,7 +9,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 
 | Panel | Opened by | What's in it |
 | --- | --- | --- |
-| **Stage** (Detail) | a click on a hike, a result, a link | its route, stage *n* of *m*; a winter trail's status today; ← Stage, Whole route, Stage → ; the route's name, from → to, Length, Time, Ascent, Descent; the stops at its ends; SchweizMobil's text; Elevation (the profile, its spot shown on the map); the weather by day; the day there by public transport (or a hint to set a start station) |
+| **Stage** (Detail) | a click on a hike, a result, a link | its route, stage *n* of *m*, SchweizMobil ↗; a winter trail's status today; ← Stage, Whole route, Stage → ; the route's name, from → to, Length, Time, Ascent, Descent; the stops at its ends; SchweizMobil's text; Elevation (the profile, its spot shown on the map); the weather by day; the day there by public transport (or a hint to set a start station) |
 | **Trail** | a ski trail or sledge run | like a stage: its facts, profile, weather, wind, the routes it's on and their status, the day there |
 | **One of My Hikes** | the My Hikes drawer's list, the map, a result | like a stage (stops, weather, the day there), Edit by its pencil, Share as a link |
 | **Centre** | a cross-country centre | what's there, its trails and routes, the webcam, the day's weather, snow and wind, the day there |
@@ -43,9 +43,10 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   results' sheet takes its place on a phone, and it's back when they close.
 - **Closed by its ×**, which goes back to Navigation ([mode.md](mode.md)); the buttons stay at the top while
   the rest scrolls.
-- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Share, Flyover
-  and SchweizMobil ↗, a webcam's or a viewpoint's Full screen or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
+- **Its actions are in the mini dock**, not in the panel: a stage's favourite, Done, Flyover
+  and Share, a webcam's or a viewpoint's Full screen or a place's links sit in a bar just below the panel, as wide as it (Navigation only;
   [mode-bar.md](mode-bar.md)); the panel's top has just the buttons above.
+  A stage's SchweizMobil ↗ is a link to its source, not an action: a button at the panel's top, right of the route and, under it, the stage's number.
 - **The same look for every detail panel**, a place's too: the head that folds it, the type with its coloured dot, the
   name as the first section's title, sections that fold, 360 px wide. A webcam's and a viewpoint's are simpler: its type and name on one line, the picture or panorama, a list of notes; nothing folds but the panel.
 - **The same sections in the same order** for everything walked or skied (stage, trail, hike, centre): facts, the

@@ -9,7 +9,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 | Mode | The bar |
 | --- | --- |
 | **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen (its page is linked in the panel); a viewpoint's Full screen (its links are in the panel too); a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
-| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Done (the tick), then Flyover, Share (or Copy link), SchweizMobil ↗, in this order; one of My Hikes' in the same order: Edit, Done, GPX, then Flyover, Share, Delete; a trail's Share, Flyover and Panorama (only a trail has it); no name, no × (the panel has it) |
+| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Done (the tick), then Flyover, Share (or Copy link), in this order; one of My Hikes' in the same order: Edit, Done, GPX, then Flyover, Share, Delete; a trail's Share, Flyover and Panorama (only a trail has it); no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | the Flyover's own, over the whole window (below) |
 | Navigation, Search, nothing open | no bar |

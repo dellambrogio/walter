@@ -18,7 +18,6 @@ import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
-import { BarLink } from '../modes/BarLink'
 import { hasShareSheet, shareLink } from '../shared/share'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
@@ -100,10 +99,6 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
           <ShareButton title={`${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}`} />
-          {stage.url && (
-            <BarLink href={stage.url} text="SchweizMobil" title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}
-              icon={<img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />} />
-          )}
         </ModeBar>
       )}
     </>
@@ -146,9 +141,16 @@ function Details({
     <>
       <p className="eyebrow">
         <span className="swatch" style={{ background: color }} />
-        {WINTER.includes(route.level) ? `${levelLabel(route.level)} trail` : `${levelLabel(route.level)} route`}
-        {route.number && ` ${route.number}`}
-        {stage.nr > 0 && <span> · stage {stage.nr} of {route.stage_count}</span>}
+        <span className="stage-route">
+          <span>{levelLabel(route.level)} {WINTER.includes(route.level) ? 'trail' : 'route'} {route.number}</span>
+          {stage.nr > 0 && <span>Stage {stage.nr} of {route.stage_count}</span>}
+        </span>
+        {stage.url && (
+          <a className="link-button schweizmobil-link" href={stage.url} target="_blank" rel="noreferrer" title={isPhone() ? 'Open in the SchweizMobil app (schweizmobil.ch without it)' : 'Open on schweizmobil.ch'}>
+            <img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
+            SchweizMobil ↗
+          </a>
+        )}
       </p>
       {WINTER.includes(route.level) && route.number && <TrailStatus key={route.nr} land={route.level === 'snowshoe' ? 'snowshoe' : 'winterhiking'} number={route.number} />}
       {route.stage_count > 1 && (
