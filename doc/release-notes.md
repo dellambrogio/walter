@@ -17,6 +17,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.
 - **3D and North up a tap away on phones and tablets:** they're now on the right edge of the map, as on a computer. **Map view** is gone from the dock, so its other icons have more room.
 - **Easier to see when Walter is loading:** a red line runs under the dock while something is on its way, in place of the small circle beside the search. Click it to see what.
+- **A nicer Developer panel:** in **☰ Walter → Developer**, the interface, the map's signs and the source code each have a small picture of what they show, and the version you're using is at the end.
 
 ## 0.12.1 (28 Dec 2026)
 

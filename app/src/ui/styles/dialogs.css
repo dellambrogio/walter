@@ -36,15 +36,29 @@
 .about-fresh dd { margin: 0; text-align: right; color: var(--fg-2); }
 .about-sent { display: grid; gap: 6px; margin: 0; padding-left: 18px; line-height: 1.4; }
 .about-thanks { display: grid; gap: 4px; margin: 0 0 8px; padding-left: 18px; line-height: 1.4; }
-/* Developer: a card per link, its icon in a filled square */
-.dev-links { display: grid; gap: 8px; margin: 6px 0 4px; padding: 0; list-style: none; }
-.dialog.about .dev-links a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; line-height: 1.35; text-decoration: none; }
-.dialog.about .dev-links a:hover { background: var(--hover); border-color: var(--main-text); }
-.dev-links :is(strong, .muted) { display: block; }
-.dev-links strong { font-weight: 600; }
-.dev-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #fff; background: var(--main); }
-.dev-out { color: var(--fg-2); }
+/* Developer: three cards in a row, each under a picture of what it opens; on a phone one per line, its picture on the left */
+.dialog.developer { width: min(620px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
+.dev-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; padding: 0; list-style: none; }
+.dialog.about .dev-links a { position: relative; display: grid; grid-template: 104px 1fr / 1fr; height: 100%; border: 1px solid var(--border); border-radius: 12px; line-height: 1.35; text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
+.dialog.about .dev-links a:hover { border-color: var(--main-text); box-shadow: var(--shadow); }
+.dev-art { display: block; width: 100%; height: 100%; }
+.dev-art-dock { display: grid; place-items: center; background: linear-gradient(160deg, #dfe8dc, #a9c3b4); }
+.dev-dock { --dock-icon: 24px; display: flex; gap: 5px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.dev-dock .dock-icon { width: var(--dock-icon); height: var(--dock-icon); } /* not the phone's dock's */
+.dev-text { padding: 10px 12px 12px; }
+.dev-text :is(strong, .muted) { display: block; }
+.dev-text strong { padding-right: 20px; font-weight: 600; } /* clear of the arrow */
+.dev-out { position: absolute; top: 114px; right: 10px; color: var(--fg-2); }
 .dev-links a:hover .dev-out { color: var(--main-text); }
+.dialog.about .dev-version { margin: 0; text-align: center; }
+.dialog.about .dev-version, .dialog.about .dev-version a { font-size: var(--fs-sm); }
+@media (max-width: 600px) {
+  .dev-links { grid-template-columns: 1fr; }
+  .dialog.about .dev-links a { grid-template: minmax(84px, auto) / 116px 1fr; }
+  .dev-text { align-self: center; }
+  .dev-out { top: 10px; }
+  .dev-dock { --dock-icon: 18px; gap: 4px; padding: 5px; border-radius: 10px; }
+}
 .about-sources li { padding: 6px 12px; }
 .about-sources .muted { display: block; line-height: 1.4; overflow-wrap: anywhere; } /* a credit with long addresses */
 @media (max-height: 500px) { .about-sources { max-height: none; } }
