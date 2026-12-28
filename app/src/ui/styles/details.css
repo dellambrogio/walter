@@ -117,6 +117,12 @@
 .day-warning.bad { --tone: var(--err); }
 .day-warning-title { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
 .day-warning ul { margin: 2px 0 0; padding: 0 0 0 24px; list-style: none; }
+.day-warning summary { cursor: pointer; list-style: disclosure-closed inside; }
+.day-warning details[open] summary { list-style-type: disclosure-open; }
+.day-warning details p { margin: 4px 0; font-size: var(--fs-sm); color: var(--fg-2); }
+.day-warning-note { margin: 6px 0 0 24px; font-size: var(--fs-sm); color: var(--fg-2); }
+.day-unchecked { margin: 8px 0; font-size: var(--fs-sm); }
+@media (max-width: 720px), (pointer: coarse) { .day-warning summary { padding: 8px 0; } }
 .day-warning-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0 24px; }
 .day-warning-fix button { min-height: 32px; font-size: var(--fs-md); font-weight: 600; }
 @media (max-width: 720px), (pointer: coarse) { .day-warning-fix button { min-height: 44px; } }

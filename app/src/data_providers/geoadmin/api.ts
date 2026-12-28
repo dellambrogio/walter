@@ -3,11 +3,11 @@
 // for the search (places.ts).
 
 import type { BBox, LonLat } from '../swisstopo/types'
-import type { Closure, Place, WildlifeArea } from './types'
+import type { Closure, ClosureLine, Place, WildlifeArea } from './types'
 import { SEARCH, toPlaces, type SearchResult } from './places'
 import { askJson } from '../json'
 
-export type { Closure, WildlifeArea } from './types'
+export type { Closure, ClosureLine, WildlifeArea } from './types'
 
 const IDENTIFY = 'https://api3.geo.admin.ch/rest/services/api/MapServer/identify'
 export const CLOSURES_LAYER = 'ch.astra.wanderland-sperrungen_umleitungen'
@@ -43,6 +43,44 @@ export async function fetchClosuresAt(
     const key = `${c.kind}:${c.title}:${c.duration}`
     return !seen.has(key) && !!seen.add(key)
   })
+}
+
+const CELL = 0.1 // degrees: hikes near each other ask the same, and not where exactly one is
+const PAGE = 200 // the service's most at once
+const areas = new Map<string, Promise<ClosureLine[]>>() // asked once until the page is reloaded; a failure is asked again
+
+/** The closures and detours around a line, with theirs */
+export function fetchClosuresIn(line: LonLat[]): Promise<ClosureLine[]> {
+  const lons = line.map((p) => p[0])
+  const lats = line.map((p) => p[1])
+  const down = (v: number) => (Math.floor(v / CELL) * CELL).toFixed(1)
+  const up = (v: number) => ((Math.floor(v / CELL) + 1) * CELL).toFixed(1)
+  const bounds = [down(Math.min(...lons)), down(Math.min(...lats)), up(Math.max(...lons)), up(Math.max(...lats))].join(',')
+  let asked = areas.get(bounds)
+  if (!asked) {
+    asked = closuresIn(bounds)
+    areas.set(bounds, asked)
+    asked.catch(() => areas.delete(bounds))
+  }
+  return asked
+}
+
+type ClosureFeature = { geometry?: { type: string; coordinates: unknown }; properties: Attributes }
+
+async function closuresIn(bounds: string): Promise<ClosureLine[]> {
+  const found: ClosureLine[] = []
+  for (let offset = 0; ; offset += PAGE) {
+    const params = new URLSearchParams({
+      geometryType: 'esriGeometryEnvelope', geometry: bounds, sr: '4326', layers: `all:${CLOSURES_LAYER}`, mapExtent: bounds, imageDisplay: '1000,1000,96',
+      tolerance: '0', returnGeometry: 'true', geometryFormat: 'geojson', lang: 'en', limit: String(PAGE), offset: String(offset),
+    })
+    const { results = [] } = await askJson<{ results?: ClosureFeature[] }>('Trail closures', 'geo.admin.ch', `${IDENTIFY}?${params}`)
+    for (const { geometry, properties } of results) {
+      const lines = geometry?.type === 'LineString' ? [geometry.coordinates] : geometry?.type === 'MultiLineString' ? (geometry.coordinates as unknown[]) : []
+      for (const line of lines) found.push({ ...closure(properties), line: (line as number[][]).map(([lon, lat]) => [lon, lat]) })
+    }
+    if (results.length < PAGE) return found
+  }
 }
 
 const text = (a: Attributes, field: string) => a[`${field}_en`]?.trim() || a[`${field}_de`]?.trim() || null

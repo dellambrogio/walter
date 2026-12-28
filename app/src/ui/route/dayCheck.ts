@@ -1,5 +1,5 @@
-// Is the hike a good idea on the day picked? What speaks against it, from the snow on its way and the hour it ends:
-// the warning at the top of a hike's panel (DayWarning.tsx). Whichever layers are on. Closures and avalanche danger aren't
+// Is the hike a good idea on the day picked? What speaks against it, from the closures and the snow on its way and the
+// hour it ends: the warning at the top of a hike's panel (DayWarning.tsx). Whichever layers are on. Avalanche danger isn't
 // in it, so nothing found is no "all clear": then there is no warning, and nothing says the hike is fine.
 
 import { useMemo } from 'react'
@@ -8,6 +8,8 @@ import { formatHours } from '../shared/format'
 import { sunPlace, sunTimes } from '../shared/sun'
 import { useOpenPlan } from '../trip/openPlan'
 import { minutesOf } from '../../data_providers/sbb/clock'
+import type { Closure } from '../../data_providers/geoadmin/api'
+import { lasting, useClosuresOnWay, type OnWay } from './closedWay'
 import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
 /** Snow on a summer trail, cm: from here on it slows and hides the way… */
@@ -17,11 +19,11 @@ export const SNOW_BAD = 30
 /** Minutes of daylight left at the end, under which there's little to spare */
 export const DAYLIGHT_CAUTION = 60
 
-export type DayReason = { bad: boolean; text: string; short: string }
+export type DayReason = { bad: boolean; text: string; short: string; closure?: Closure } // closure: its details, to unfold
 /** What to do about an end too late: an earlier connection, with the daylight it leaves, or none, with the hike that
  *  would fit (minutes; null: none worth it) */
 export type DayFix = { depart: string; left: number; take: () => void } | { depart: null; fits: number | null }
-export type DayCheck = { day: string; bad: boolean; reasons: DayReason[]; fix: DayFix | null }
+export type DayCheck = { day: string; bad: boolean; reasons: DayReason[]; fix: DayFix | null; unchecked: boolean } // unchecked: the closures couldn't be asked; with no reasons, that's all there is to say
 /** A day's snow grid, as the forecast has it */
 export type DaySnow = { day: string; grid: SnowGrid }
 
@@ -45,6 +47,18 @@ export function dayReasons({ snowCm, end, sunset }: { snowCm: number | null; end
   return reasons
 }
 
+/** What's closed on the way. With an official detour the hike can still be done. A winter trail often runs on a hiking trail
+ *  closed for the winter: said, but no more than a caution */
+export function closureReasons(found: OnWay[], onSnow: boolean): DayReason[] {
+  return found.map(({ closure: c, detour }) => {
+    const why = [c.reason === 'Other' ? null : c.reason?.toLowerCase(), lasting(c)].filter(Boolean).join(', ')
+    const what = c.kind === 'detour' ? 'Detour on the way' : onSnow ? 'The hiking trail here is closed' : detour ? 'Trail closed, with a detour' : 'Trail closed'
+    return { bad: c.kind === 'closure' && !detour && !onSnow, text: `${what}: ${c.title}${why ? ` (${why})` : ''}`, short: c.kind === 'detour' || detour ? 'detour' : 'trail closed', closure: c }
+  })
+}
+
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD
+
 type Options = {
   planKey: string // the panel's planner's: its hike's end
   wxDay: string // the hiking day; '': the plan's
@@ -57,7 +71,10 @@ type Options = {
 export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Options): { check: DayCheck | null; snowCm: number | null } {
   const open = useOpenPlan()
   const plan = open?.key === planKey && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
-  const day = plan?.day ?? wxDay
+  const day = plan?.day ?? (wxDay || today())
+  const closures = useClosuresOnWay(line, day)
+  const closed = useMemo(() => (Array.isArray(closures) ? closureReasons(closures, onSnow) : []), [closures, onSnow])
+  const unchecked = closures === 'failed'
   const snowCm = useMemo(() => (snow && line && snow.day === day ? lineSnow(snow.grid, line) : null), [snow, line, day])
   const sunset = useMemo(() => {
     const place = plan && sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null)
@@ -65,8 +82,8 @@ export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Opti
   }, [plan, day])
   const snowOnWay = onSnow ? null : snowCm
   const left = plan && sunset !== null ? Math.round(sunset) - Math.round(plan.hike.end) : null
-  // Not where the snow already advises against it: an earlier train wouldn't make it a good day
-  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD)
+  // Not where the snow or a closure already advises against it: an earlier train wouldn't make it a good day
+  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD) && !closed.some((r) => r.bad)
   const stopId = plan?.stops?.start?.id
   const earlier = useEarlierTrain(
     late && plan && sunset !== null && stopId
@@ -78,13 +95,13 @@ export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Opti
   )
   const pickOut = open?.pickOut
   const check = useMemo((): DayCheck | null => {
-    const reasons = dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })
-    if (!reasons.length) return null
+    const reasons = [...closed, ...dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })]
+    if (!reasons.length && !unchecked) return null
     const { trip } = earlier ?? {}
     const fix: DayFix | null = !earlier || !plan || !pickOut || left === null ? null
       : trip ? { depart: trip.depart.slice(11, 16), left: earlier.left, take: () => pickOut(trip) }
       : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION) }
-    return { day, bad: reasons.some((r) => r.bad), reasons, fix }
-  }, [plan, day, snowOnWay, sunset, left, earlier, pickOut])
+    return { day, bad: reasons.some((r) => r.bad), reasons, fix, unchecked }
+  }, [plan, day, closed, unchecked, snowOnWay, sunset, left, earlier, pickOut])
   return { check, snowCm }
 }

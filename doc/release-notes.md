@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **An earlier train when the hike ends too late:** if you'd finish after sunset or shortly before it, the warning at the top now offers a connection that gets you there in time. One click and the whole plan moves. If there's none, it says how long a hike would fit.
+- **Closed trails in the hike's warning:** if a trail on the way is closed on your day, the warning at the top says which and until when. Click it for what the canton says. With an official detour it says so too. Avalanche danger still isn't part of it.
 - **Real hikes first in the list:** short connecting paths (Verbindungsweg, 0.2 km) are now at the end of it.
 
 ## 0.14.0 (28 Dec 2026)

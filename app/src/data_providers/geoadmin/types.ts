@@ -12,6 +12,9 @@ export type Closure = {
   file: string | null // a document (PDF) about it
 }
 
+/** A closure with its line (lon, lat): the closed trail, or the way around it */
+export type ClosureLine = Closure & { line: [number, number][] }
+
 /** A place found by name: a town, a canton or district, a village, a peak or pass, a valley, a landscape, a lake */
 export type Place = {
   id: string

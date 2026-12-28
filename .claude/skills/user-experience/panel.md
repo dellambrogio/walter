@@ -62,7 +62,9 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   under 1 h of daylight left at the end, **Not advised** (red) from 30 cm or an end after sunset, with its reasons. Whichever layers are on; the snow is the most along the whole line, and doesn't count on a snowshoe or winter hiking trail.
   **An end too late comes with a way out** (`route/earlierTrain.ts`): **Leave at 07:04 instead**, the last connection that leaves 1 h of daylight, else the last that ends before
   sunset; a click picks it in the Plan. With none (or only before 05:00), it says so, and how long a hike would fit. Not offered from 30 cm of snow (no train makes that a good day), nor when the timetable can't be reached.
-  The end is the Plan's, so sunset needs a start station. With nothing against it, or nothing known, there's no warning, and never an "all good": closures and avalanche danger aren't checked.
+  The end is the Plan's, so sunset needs a start station. With nothing against it, or nothing known, there's no warning, and never an "all good": avalanche danger isn't checked.
+  **Closures on the way** (`route/closedWay.ts`), in force that day: **Not advised**, or **Take care** with an official detour, on a snowshoe or winter hiking trail (it often runs on a hiking trail closed for the winter) and for a detour alone. A click on one
+  unfolds the canton's words and links, the hike staying open; three at most, then how many more. Only what runs along the hike's line counts, not what crosses it. No train is offered on a closed hike. If they can't be asked, a line says they weren't checked.
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.
 - **A stage's start and end swap** with the button beside them (not in the mini dock): everything direction-bound follows (time, ascent, profile, S and E
