@@ -137,6 +137,22 @@ export function hikeSnow(grid: SnowGrid, ends: [number, number][], [west, south,
   return depths.length ? Math.max(...depths) : null
 }
 
+const STEP_DEG = 0.004 // ~300-450 m: no ~1 km cell on a long straight piece is stepped over
+
+/** The most snow along a line (lon, lat), cm: a pass between its ends counts too; null when none of it is on the grid */
+export function lineSnow(grid: SnowGrid, line: [number, number][]): number | null {
+  let most: number | null = null
+  line.forEach(([lon, lat], i) => {
+    const [fromLon, fromLat] = line[i - 1] ?? [lon, lat]
+    const steps = Math.max(Math.ceil(Math.max(Math.abs(lon - fromLon), Math.abs(lat - fromLat)) / STEP_DEG), 1)
+    for (let k = 1; k <= steps; k++) {
+      const depth = snowAt(grid, fromLon + ((lon - fromLon) * k) / steps, fromLat + ((lat - fromLat) * k) / steps)
+      if (depth !== null && (most === null || depth > most)) most = depth
+    }
+  })
+  return most
+}
+
 const grids = new Map<string, Promise<SnowGrid>>()
 
 /** One day's grid, fetched once per page load */

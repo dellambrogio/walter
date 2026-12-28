@@ -18,7 +18,7 @@ interface Options {
   filters: Filters
   /** The hour picked, in minutes; null: none */
   lightTime: number | null
-  /** A stage is open: its card needs the fog's and the snow's grids */
+  /** A stage or one of My Hikes is open: its card needs the fog's grid, its day's warning the snow's */
   stageOpen: boolean
   wind: ReturnType<typeof useWind>
   clouds: ReturnType<typeof useClouds>
@@ -113,8 +113,8 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
   // The Snow filter: the model's day, the same way
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
-  // for the Snow filter, and for an open stage's small card on a phone (RoutePanel: its depth)
-  const snowWanted = showSnow && (!isOpen('snow', filters.snow) || stageOpen) && snowShown ? snowShown : null
+  // for the Snow filter, and, the layer on or not, for an open hike's warning (route/dayCheck.ts)
+  const snowWanted = ((showSnow && !isOpen('snow', filters.snow)) || stageOpen) && snowShown ? snowShown : null
   useEffect(() => {
     if (!snowWanted || !snowIndex) return
     let live = true
@@ -126,18 +126,19 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
     }
   }, [snowIndex, snowWanted])
   const snowGridNow = snowWanted && snowGrid?.file === snowWanted.file ? snowGrid.grid : null
+  const daySnow = useMemo(() => (snowGridNow && snowShown ? { day: snowShown.day, grid: snowGridNow } : null), [snowGridNow, snowShown])
   const layerTests = useMemo<LayerTests>(
     () => ({
       fog: fogGridNow ? (s) => aboveFog(fogGridNow.grid, s.bbox, s.top_m, fogGridNow.deck) : undefined,
-      snow: snowGridNow ? (s) => hikeSnow(snowGridNow, s.ends, s.bbox) : undefined,
+      snow: showSnow && snowGridNow ? (s) => hikeSnow(snowGridNow, s.ends, s.bbox) : undefined,
     }),
-    [fogGridNow, snowGridNow],
+    [fogGridNow, snowGridNow, showSnow],
   )
 
   return {
     weather, weatherPoints, weatherDate, weatherModel, showWeather,
     fogIndex, fogDay, fogDates, fogShown, fogInActivity, showFog,
-    snowIndex, snowShown, snowInActivity, showSnow,
+    snowIndex, snowShown, snowInActivity, showSnow, daySnow,
     sunSpots, unavailable, layerTests,
   }
 }

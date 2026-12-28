@@ -365,3 +365,15 @@ the button, its pin on the map, the way back leaves from it and the plan has its
 swapped. 3: one button, **Start and end**, and both ways use the stop picked. 4: a stop all the same, "far: … km away". 5: the pick
 is kept. 6: it came along. The list drops down under
 its field, over the rest of the panel, whole or scrolling (regression: it was hidden), and closes once one is picked, on Escape or a click outside; on a phone too nothing is cut off.
+
+### SP-33 The warning when the day isn't right for the hike
+**Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; a phone too, or device mode at 375 px.
+1. With the Snow layer off, set the hiking day to tomorrow and open `#activity=hiking&stage=1.11` (over Kleine Scheidegg). Read the top of the panel.
+2. Compare it with the Plan: the hike's end and sunset. Pick a later connection there.
+3. Fold the panel; on a phone, look at the card as it opens.
+4. Open a low, short hike without snow, then a trail in Winter hiking that ends well before sunset.
+5. Open one of My Hikes that goes over a snowy pass.
+
+**Expected:** 1: a box above the route's name, "Take care on …" from 10 cm of snow, "Not advised on …" from 30 cm, with the depth
+(the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
+follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow. 5: the box is there too.

@@ -23,6 +23,8 @@ import { isPhone } from '../shared/platform'
 import { hasShareSheet, openShareSheet, shareLink } from '../shared/share'
 import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
+import { DayWarning, DayWarningLine } from '../route/DayWarning'
+import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { TripSummary } from '../trip/TripSummary'
 import { brief } from '../../data_providers/meteoswiss/weather'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
@@ -47,6 +49,7 @@ type Props = {
   wxDay: string // highlighted forecast day
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   lightTime: number | null // the hour picked in the dock, in minutes: marked in the forecast; null: its day
+  daySnow: DaySnow | null // the snow on the hiking day, for the day's warning
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onAddStop: (end: 'start' | 'end', stop: LonLat) => void // while drawing: the hike from its stop, or to it
@@ -67,6 +70,7 @@ export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
+  const { check } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, snow: p.daySnow })
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(0) // how many times in a row the link couldn't be copied for the visitor: shown then
   // Like a stage's: on a phone a bottom sheet, on a wider screen whole or folded to its card, at the height last
@@ -97,10 +101,10 @@ export function MyHikesPanel(p: Props) {
             line={route && draft.waypoints.length >= 2
               ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
               : editing ? (p.error ?? (draft.waypoints.length < 2 ? 'Tap the map to add points' : null)) : null}
-            extra={route && draft.waypoints.length >= 2 && <TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
+            extra={route && draft.waypoints.length >= 2 && <><DayWarningLine check={check} /><TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
               const wx = weather?.weather.days[weather.dates.indexOf(day)]
               return [wx && brief(wx)]
-            }} />} />} />
+            }} /></>} />} />
         <SheetBody>
           <p className="eyebrow">
             <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
@@ -133,6 +137,7 @@ export function MyHikesPanel(p: Props) {
 
           {route && draft.waypoints.length >= 2 && (
             <>
+              <DayWarning check={check} />
               <dl className={`stats${p.routing ? ' stale' : ''}`}>
                 <div>
                   <dt>Length</dt>

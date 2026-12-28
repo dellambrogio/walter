@@ -13,6 +13,8 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StopRows, type StopEnd } from './StopRows'
+import { DayWarning, DayWarningLine } from './DayWarning'
+import { useDayCheck, type DayCheck, type DaySnow } from './dayCheck'
 import { LoadFailed } from '../trip/TimetableDown'
 import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
@@ -59,13 +61,17 @@ type Props = {
   onDone: (on: boolean) => void // mark it, or take the mark away
   dock: boolean // the stage's mini dock (favourite, done, share, clone, flyover), below its panel: Navigation only
   outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
-  snowCm?: number | null // the snow depth on the hiking day, with the Snow layer on
+  daySnow?: DaySnow | null // the snow on the hiking day, for the day's warning and the card
 }
 
-export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loading, error, onClose, onSelect, onShowRoute, onSwap, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, snowCm = null }: Props) {
+export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loading, error, onClose, onSelect, onShowRoute, onSwap, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, daySnow = null }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx); desktop: the panel whole or folded to
   // the card. Either opens at the height last picked (useSheet's remember).
   const [snap, setSnap] = useSheet(stage?.id, 'peek', 'stage')
+  const stageLine = stage?.line
+  const line = useMemo(() => stageLine?.map(toWgs84) ?? null, [stageLine])
+  const onSnow = !!stage && WINTER.includes(stage.route.level)
+  const { check, snowCm } = useDayCheck({ planKey: stage ? stageKey(stage) : '', wxDay, line, snow: daySnow, onSnow })
   return (
     <>
       <aside className={`panel stage-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -73,11 +79,11 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           summary={stage ? (
             <SheetSummary swatch={levelColor(stage.route.level)} title={<>{stage.route.name}{stage.nr > 0 && <span className="muted"> · {stage.nr}</span>}</>}
               line={`${stage.km} km · ${formatHours(stage.time_h)} · ↑${stage.ascent.toLocaleString('de-CH')} m · ${stage.from_name} → ${stage.to_name}`}
-              extra={<TripSummary planKey={stageKey(stage)} day={wxDay} conditions={(day) => {
+              extra={<><DayWarningLine check={check} /><TripSummary planKey={stageKey(stage)} day={wxDay} conditions={(day) => {
                 const wx = dayFor(weather, stage.id, day)
-                const hikingDay = day === wxDay // fog and snow are the hiking day's
-                return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', hikingDay && !!snowCm && `❄ ${snowCm} cm`]
-              }} />} />
+                const hikingDay = day === wxDay // the fog is the hiking day's
+                return [wx && brief(wx), hikingDay && outOfFog === false && '🌫 in fog', onSnow && !!snowCm && `❄ ${Math.round(snowCm)} cm`] // a summer trail's is in the warning
+              }} /></>} />
           ) : error ? <SheetSummary title="Could not load the stage" line={error} /> : loading && <SheetSummary title="Loading…" line={null} />} />
         <SheetBody>
           {/* The toolbar: stays at the top while the rest scrolls; the stage's actions are in the mini dock */}
@@ -88,7 +94,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           </div>
           {error && <p className="err">Could not load the stage ({error}).</p>}
           {!stage && loading && <p className="muted">Loading…</p>}
-          {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} lightTime={lightTime} onSelect={onSelect} onShowRoute={onShowRoute} onSwap={onSwap} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} />}
+          {stage && <Details stage={stage} originName={originName} weather={weather} wxDay={wxDay} onWxDay={onWxDay} lightTime={lightTime} onSelect={onSelect} onShowRoute={onShowRoute} onSwap={onSwap} onSettings={onSettings} onProfilePoint={onProfilePoint} onPhotoPoint={onPhotoPoint} onPhotos={onPhotos} photoPick={photoPick} onTrack={onTrack} onStops={onStops} onStop={onStop} photos={photos} check={check} />}
         </SheetBody>
         <SheetFoot snap={snap} onSnap={setSnap} what="stage" />
       </aside>
@@ -123,8 +129,10 @@ function Details({
   onStops,
   onStop,
   photos,
+  check,
 }: Pick<Props, 'originName' | 'weather' | 'wxDay' | 'onWxDay' | 'lightTime' | 'onSelect' | 'onShowRoute' | 'onSwap' | 'onSettings' | 'onProfilePoint' | 'onPhotoPoint' | 'onPhotos' | 'photoPick' | 'onTrack' | 'onStops' | 'onStop' | 'photos'> & {
   stage: StageDetail
+  check: DayCheck | null
 }) {
   const { route } = stage
   const color = levelColor(route.level)
@@ -170,6 +178,7 @@ function Details({
           )}
         </nav>
       )}
+      <DayWarning check={check} />
       <Section className="route-head" title={route.name}>
         <div className="stage-ends">
           <p className="stage-line">

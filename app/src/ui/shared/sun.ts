@@ -4,6 +4,14 @@
 /** Where the map's light is reckoned: the middle of Switzerland (the sun is a few minutes off at the borders at most) */
 export const SWISS_MIDDLE = { lat: 46.8, lon: 8.23 }
 
+type MaybePlace = { lat?: number | null; lon?: number | null } | null
+
+/** Where to reckon sunrise and sunset: a stop by the trail, else the middle of Switzerland (a few minutes off at most) */
+export function sunPlace(start: MaybePlace, end: MaybePlace): { lat: number; lon: number } {
+  const stop = [start, end].find((s) => s?.lat != null && s.lon != null)
+  return stop ? { lat: stop.lat!, lon: stop.lon! } : SWISS_MIDDLE
+}
+
 const RAD = Math.PI / 180
 const ZENITH = 90.833 // the sun's upper edge on the horizon, refraction included
 

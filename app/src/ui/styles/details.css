@@ -112,6 +112,15 @@
 .trail-status.open .trail-status-dot { background: var(--ok); }
 .trail-status.closed .trail-status-dot { background: var(--err); }
 .trail-status.noinfo, .trail-status.none { font-weight: 400; color: var(--fg-2); }
+/* Why the day picked isn't a good one for the hike (DayWarning.tsx): amber to take care, red when not advised */
+.day-warning { --tone: var(--warn); margin: 8px 0; padding: 8px 10px; font-size: var(--fs-md); line-height: 1.4; border: 1px solid var(--tone); border-left-width: 4px; border-radius: 6px; background: color-mix(in srgb, var(--tone) 10%, transparent); }
+.day-warning.bad { --tone: var(--err); }
+.day-warning-title { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.day-warning ul { margin: 2px 0 0; padding: 0 0 0 24px; list-style: none; }
+.day-warning-sign { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--tone); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sheet-line.day-warning-line { --tone: var(--warn); color: var(--fg); font-weight: 600; }
+.sheet-line.day-warning-line.bad { --tone: var(--err); }
+.day-warning-line .day-warning-sign { width: 14px; height: 14px; vertical-align: -2px; }
 /* The stops at the stage's ends: one button each, showing it on the map */
 .stop-buttons { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
 .stop-button { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; font-size: var(--fs-md); text-align: left; line-height: 1.35; }

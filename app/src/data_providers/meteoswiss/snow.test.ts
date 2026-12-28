@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SNOW_MAX_AGE_MS, hikeSnow, snowAt, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
+import { SNOW_MAX_AGE_MS, hikeSnow, lineSnow, snowAt, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
 import { SNOW_CLASSES, snowColor, snowPixels } from '../../layers/snow'
 
 const NOW = Date.parse('2026-12-05T10:35:00Z')
@@ -101,6 +101,14 @@ describe('the model at a point', () => {
     expect(hikeSnow(grid, [[6.5, 46.9], [7.5, 46.9]], [6.5, 46.1, 9.5, 46.9])).toBe(120) // the middle (8, 46.5): the south row, third column
     expect(hikeSnow(grid, [[6.5, 46.9]], [6.4, 46.8, 6.6, 46.95])).toBe(0)
     expect(hikeSnow(grid, [[2, 40]], [1, 39, 3, 41])).toBeNull()
+  })
+
+  it('takes the most along a line, between its points too', () => {
+    expect(lineSnow(grid, [[6.5, 46.9], [9.5, 46.9], [6.5, 46.9]])).toBe(60) // a pass halfway
+    expect(lineSnow(grid, [[8.5, 46.9], [8.5, 46.1], [6.5, 46.9]])).toBe(120)
+    expect(lineSnow(grid, [[6.5, 46.1], [9.5, 46.1]])).toBe(140)
+    expect(lineSnow(grid, [[6.5, 46.9]])).toBe(0)
+    expect(lineSnow(grid, [[2, 40], [3, 41]])).toBeNull()
   })
 })
 

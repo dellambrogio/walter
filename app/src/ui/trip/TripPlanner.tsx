@@ -9,6 +9,7 @@ import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_provider
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
 import { isPhone } from '../shared/platform'
+import { sunPlace } from '../shared/sun'
 import { tripKey } from './legs'
 import type { DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
@@ -214,12 +215,6 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
       </Section>
     </>
   )
-}
-
-/** Where to reckon sunrise and sunset: a stop by the trail, else the middle of Switzerland (a few minutes off at most) */
-function sunPlace(start: Stop | null, end: Stop | null) {
-  const stop = [start, end].find((s) => s?.lat != null && s.lon != null)
-  return stop ? { lat: stop.lat!, lon: stop.lon! } : { lat: 46.8, lon: 8.23 }
 }
 
 // A lift's kind as OJP names its modes, for the map's tooltip and vehicle animation

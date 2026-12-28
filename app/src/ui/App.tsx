@@ -284,11 +284,11 @@ function App() {
   }, [])
 
   // The forecasts for the hiking day
-  const forecast = useForecast({ activity, overlays: layers.overlays, filters, lightTime, stageOpen: !!selected, wind, clouds })
+  const forecast = useForecast({ activity, overlays: layers.overlays, filters, lightTime, stageOpen: !!selected || !!draft, wind, clouds })
   const {
     weather, weatherPoints, weatherDate, weatherModel, showWeather,
     fogIndex, fogDay, fogDates, fogShown, fogInActivity, showFog,
-    snowIndex, snowShown, snowInActivity, showSnow,
+    snowIndex, snowShown, snowInActivity, showSnow, daySnow,
     sunSpots, unavailable, layerTests,
   } = forecast
   // What the map draws: not those (the Weather layer would show another day's symbols). The layers themselves don't change (nothing of it is kept)
@@ -831,6 +831,7 @@ function App() {
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
           lightTime={lightTime}
+          daySnow={daySnow}
           onConnections={setPlanStops}
           onTrack={setTripTrack}
           onStop={focusStop}
@@ -900,7 +901,7 @@ function App() {
           onDone={(on) => current && setDone(current.id, on)}
           dock={mode === 'navigation'}
           outOfFog={currentSummary && layerTests.fog ? layerTests.fog(currentSummary) : null}
-          snowCm={currentSummary && layerTests.snow ? layerTests.snow(currentSummary) : null}
+          daySnow={daySnow}
         />
       )}
       {trailId && !draft && (
