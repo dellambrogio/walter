@@ -11,6 +11,7 @@ export const SCENARIOS = {
   // the same view twice: what Animate map costs
   'route-3d-still': { about: 'A route on the Rigi, 3D, wildlife and guardian dogs, Animate map off', hash: () => ROUTE },
   'route-3d-animated': { about: 'The same with Animate map on: a hiker, animals and birds (vehicles only with a connection picked)', hash: () => ROUTE, animate: true },
+  'sunlight-3d': { about: 'Hiking, 3D, sunlight and fog for tomorrow', hash: (day) => `#wxd=${day}&map=8.5/46.6/8.2/20/60&base=light&ov=sunlight,fog&3d=1&activity=hiking` },
   // measured in the Flyover, not on the map: `Idle` and `Busy, still` with it paused, `Moving` as it flies
   flyover: { about: 'The Flyover of that route (CesiumJS), for tomorrow: network quiet is when it was ready to fly', hash: (day) => `${ROUTE}&wxd=${day}&mode=preview`, flyover: true },
 }
