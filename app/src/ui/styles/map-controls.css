@@ -1,20 +1,36 @@
-/* The map buttons (3D, North up, zoom): a strip on the window's edge, as wide as the drawers' tabs and drawn like them
+/* The map buttons (My location, 3D, North up, zoom): a strip on the window's edge, as wide as the drawers' tabs and drawn like them
    (layers.css), the same on every screen. Always there: a panel, with its mini dock, leaves it its strip of the window; an
    open drawer pushes it and the panel along, as its tabs. No zoom on a touch or small screen; on a phone above the dock, or
    above an open panel's card (--float-b, sheet.css) */
 :root { --drawer-open: 0px; }
 :root:has(.map-legend.open) { --drawer-open: var(--legend-w); }
-.map-buttons { position: absolute; right: var(--drawer-open); bottom: calc(var(--edge) + var(--safe-b)); z-index: 3; display: flex; flex-direction: column; box-sizing: border-box; width: calc(var(--tab-w) + var(--safe-r)); padding-right: var(--safe-r); overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); transition: right 0.25s ease, bottom 0.25s ease; }
+.map-buttons { position: absolute; right: var(--drawer-open); bottom: calc(var(--edge) + var(--safe-b)); z-index: 3; display: flex; flex-direction: column; box-sizing: border-box; width: calc(var(--tab-w) + var(--safe-r)); padding-right: var(--safe-r); background: var(--panel); border: 1px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; box-shadow: var(--shadow); transition: right 0.25s ease, bottom 0.25s ease; }
 .map-buttons button { display: grid; place-items: center; width: 100%; height: 28px; padding: 0; font-size: var(--fs-sm); font-weight: 600; border: none; border-radius: 0; }
-.map-buttons button + button { border-top: 1px solid var(--border); }
+/* the strip's round corners, as it can't clip: its message sits outside it */
+.map-buttons button:first-child { border-top-left-radius: 7px; }
+.map-buttons button:last-child { border-bottom-left-radius: 7px; }
+.map-buttons button ~ button { border-top: 1px solid var(--border); }
 .map-buttons button:focus-visible { outline-offset: -2px; }
 .map-button-3d[aria-pressed='true'] { color: var(--accent); }
+/* My location (MyLocation.tsx): its button, what it says when it can't, and the dot on the map with how far off it may be */
+:root { --my-location: #1a73e8; }
+.map-button-location { color: var(--muted); }
+.map-button-location.on { color: var(--my-location); }
+.map-button-location.asking { color: var(--my-location); animation: my-location-asking 1.2s ease-in-out infinite alternate; }
+@keyframes my-location-asking { to { opacity: 0.35; } }
+.map-buttons-says { position: absolute; top: 0; right: calc(100% + 8px); box-sizing: border-box; width: max-content; max-width: min(260px, calc(100vw - 80px)); margin: 0; padding: 8px 12px; font-size: var(--fs-sm); background: linear-gradient(var(--panel), var(--panel)), var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+.map-buttons-says:empty { display: none; }
+.my-location-dot, .my-location-accuracy { box-sizing: border-box; border-radius: 50%; pointer-events: none; }
+.my-location-dot { z-index: 1; width: 18px; height: 18px; background: var(--my-location); border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.my-location-accuracy { background: rgb(26 115 232 / 0.15); border: 1px solid rgb(26 115 232 / 0.4); }
 body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: no map to turn yet (ui/map/MapView.tsx) */
 @media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
   .map-buttons button { height: 44px; } /* big enough to tap */
   .map-buttons .map-button-zoom { display: none; }
 }
 @media (min-width: 721px) and (max-height: 500px) { .map-buttons button { height: 40px; } } /* under the drawers' tabs */
+@media (min-width: 721px) and (max-height: 344px) { .map-buttons button { height: 32px; } }
+@media (max-width: 720px) and (max-height: 639px) { body:has(.panel.sheet-peek) .map-button-location { display: none; } } /* no room for it between the card and the tabs */
 @media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-buttons { display: none; } } /* as the tabs */
 @media (min-width: 721px) {
   :root { --panel-right: calc(var(--edge) + var(--tab-w) + var(--drawer-open) + var(--safe-r)); }
@@ -33,7 +49,7 @@ body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: 
   :root:has(.map-legend.open) .activity-pill-name { display: none; }
   :root:has(.map-legend.open) .activity-pill-name.short { display: block; max-width: 50px; }
 }
-@media (prefers-reduced-motion: reduce) { .map-buttons, .panel, .mode-bar { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .map-buttons, .panel, .mode-bar { transition: none !important; } .map-button-location.asking { animation: none; } }
 /* Animate map's icon (MapControls.tsx) */
 .motion-map { fill: var(--muted); }
 .motion-fold { opacity: 0.6; } /* the middle panel, folded away from the light */

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { loadAnimation, onAnimationChange, saveAnimation } from '../../storage/store'
 import { LayerRow } from '../dock/LayersDrawer'
+import { MyLocationButton, useMyLocation } from './MyLocation'
 
 /** The map's bearing, in the component that shows it, not in App: a rotation re-renders only that, not the whole app, each frame */
 function useBearing(map: maplibregl.Map | null) {
@@ -16,12 +17,15 @@ function useBearing(map: maplibregl.Map | null) {
   return bearing
 }
 
-/** The map buttons, bottom right on the window's edge, as wide as the drawers' tabs: 3D, North up, and on a desktop the zoom.
+/** The map buttons, bottom right on the window's edge, as wide as the drawers' tabs: My location, 3D, North up, and on a desktop the zoom.
  *  Always drawn, placed by map-controls.css */
 export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Props) {
   const bearing = useBearing(map)
+  const location = useMyLocation(map)
   return (
     <div className="map-buttons" role="group" aria-label="Map view">
+      {'geolocation' in navigator && <MyLocationButton {...location} />}
+      <p className="map-buttons-says" role="status">{location.says}</p>
       <button type="button" className="map-button-3d" aria-label="3D terrain" aria-pressed={terrain} title={terrain ? 'Flat map' : '3D terrain'} onClick={() => onTerrain(!terrain)}>3D</button>
       <button type="button" aria-label="North up" title="North up, no tilt" onClick={onNorth}><Needle bearing={bearing} size={18} /></button>
       <button type="button" className="map-button-zoom" aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(1)}><ZoomIcon delta={1} size={16} /></button>

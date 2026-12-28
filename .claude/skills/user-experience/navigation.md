@@ -1,10 +1,14 @@
 # The map buttons
 
-Moving the map itself: which way is north, flat or 3D, closer or farther. The code is
+Moving the map itself: where you are, which way is north, flat or 3D, closer or farther. The code is
 `app/src/ui/map/MapControls.tsx` (`MapButtons`), placed by `styles/map-controls.css`.
 
-- **3D, North up, Zoom in, Zoom out**, top to bottom, a strip **bottom right**, on the window's edge, as wide as the drawers'
+- **My location, 3D, North up, Zoom in, Zoom out**, top to bottom, a strip **bottom right**, on the window's edge, as wide as the drawers'
   tabs (`--tab-w`) and drawn like them, the same on every screen. No folder for them in the [dock](dock.md).
+- **My location** (`map/MyLocation.tsx`) shows where the device is: a blue dot, in a paler circle as wide as the position is
+  uncertain. The map goes there once, then stays the visitor's to move while the dot follows. Pressed again: back to the dot
+  if it's out of view, else it's hidden. The position is asked for only on a press, never kept or sent. Refused, not found or
+  outside Switzerland: a line beside the button says so for some seconds.
 - **3D** is a switch, in the accent colour when on (tilt with a right-drag or Ctrl+drag); **North up** puts north up with no
   tilt (`easeTo` bearing 0, pitch 0), its needle, red to the north, turning with the map.
 - **No zoom on a touch screen or a small window** (up to 720 px wide or 500 px high): two fingers or the wheel zoom.
@@ -21,6 +25,7 @@ Moving the map itself: which way is north, flat or 3D, closer or farther. The co
 
 ## On a phone
 
-- **Taller buttons**, 44 px (40 px on its side), to tap.
+- **Taller buttons**, 44 px (40 px on its side, 32 px on a very short one), to tap.
+- **No My location** beside a panel's card on a phone under 640 px high: no room.
 - **Just above the dock**; with a panel's card open, just above the card, the drawers' tabs moving up to make room.
 - **Hidden** while a panel is half or fully open or the results show (no room beside the sheet), and while a dialog is open.

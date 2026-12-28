@@ -10,7 +10,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 | --- | --- |
 | Top | the search bar, the filter chip under it |
 | Bottom row | the [dock](dock.md), the whole width, from the [activity switch](activity.md) to Layers |
-| Right edge, above the row | the [map buttons](navigation.md), 3D and North up |
+| Right edge, above the row | the [map buttons](navigation.md), My location, 3D and North up |
 | Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools) |
 | Over the bottom | a sheet: a panel or the results |
 

@@ -43,10 +43,13 @@ Filters changed while the panel was open are kept after Back.
 1. Open a stage. On a computer click **Zoom in** twice, then **Zoom out**.
 2. Click **3D** off, then on.
 3. Turn the map (right-drag or Ctrl+drag, two fingers on a touch screen), then click **North up** (the needle).
+4. With a faked position in Switzerland (devtools → Sensors), press **My location**; move the map away and press it again; press it
+   once more. Then refuse the position and press it.
 
 **Expected:** the stage stays open throughout. Zoom steps; 3D tilts the terrain, in the accent colour while on; the needle turns
 with the map. North up turns the map back north and flat. No scale bar on the map: the
-legend (handle on the right edge) shows it under **Scale**, following the zoom.
+legend (handle on the right edge) shows it under **Scale**, following the zoom. My location: a blue dot there, the map going to
+it; then back to it; then the dot goes. Refused, a line beside the button says so.
 
 ### LN-08 A filter in a link beside the layers (regression)
 **Needs:** a start station.
