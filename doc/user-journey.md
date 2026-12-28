@@ -32,7 +32,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 **Question in the user's head:** *What fits my time, legs, and starting point?*
 
-- **Actions:** Uses the **search bar** for a place or route, picks a **filter preset** (Chill, I'm fit, I'm a beast, or one saved) or sets the **filters** in their drawer (distance, time, ascent, fitness, technique, journey time from their start station, Favourites), pans/zooms the map, checks clusters and route numbers.
+- **Actions:** Uses the **search bar** for a place or route, picks a **filter preset** (Easy going, Good workout, Big day, or one saved) or sets the **filters** in their drawer (distance, time, ascent, fitness, technique, journey time from their start station, Favourites), pans/zooms the map, checks clusters and route numbers.
 - **Walter's role:** Keep filtering fast and reversible. Results and map stay synchronized; when the results list is closed, the active **filters pill** preserves awareness of what's hidden so the map never feels mysteriously empty.
 - **Key friction:** Silent over-filtering (zero matches with no obvious culprit) and journey-time latency when live timetable queries are slow.
 - **Success:** A shortlist of 2–3 plausible hikes, visually anchored on the map.

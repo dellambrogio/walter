@@ -43,17 +43,17 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 ## The filter chip and its presets
 
 - **One chip** (`PresetChip.tsx`) beside the search box (under it on a phone), always there where hikes or trails are listed, the
-  results open or not. It says **Filters**; with filters set it's red and says the preset on ("Chill") or how many
+  results open or not. It says **Filters**; with filters set it's red and says the preset on ("Easy going") or how many
   ("Filters · 3"), with a **×** that clears them.
 - **A click opens the presets**, each with what it filters under its name, then **All filters…**, which opens the
   Filters drawer. A preset picked closes the menu; the one on, picked again, clears.
-- **Walter's three** (`presets.ts`): **Chill**, **I'm fit**, **I'm a beast**, by how hard the day is:
+- **Walter's three** (`presets.ts`): **Easy going**, **Good workout**, **Big day**, by how hard the day is:
 
   | | Hiking | Winter only (snowshoe, winter hiking) | Ski trails, sledge runs |
   | --- | --- | --- | --- |
-  | Chill | ≤ 3 h, ↑ ≤ 300 m, technique easy | ≤ 1 h 30, ↑ ≤ 150 m | ≤ 6 km, easy |
-  | I'm fit | 3–6 h, ↑ 300–1000 m | 1 h 30–3 h 30, ↑ 150–500 m | 6–15 km |
-  | I'm a beast | ≥ 6 h, ↑ ≥ 1000 m | ≥ 3 h 30, ↑ ≥ 500 m | ≥ 15 km |
+  | Easy going | ≤ 3 h, ↑ ≤ 300 m, technique easy | ≤ 1 h 30, ↑ ≤ 150 m | ≤ 6 km, easy |
+  | Good workout | 3–6 h, ↑ 300–1000 m | 1 h 30–3 h 30, ↑ 150–500 m | 6–15 km |
+  | Big day | ≥ 6 h, ↑ ≥ 1000 m | ≥ 3 h 30, ↑ ≥ 500 m | ≥ 15 km |
 
   One of them on stays on from one season to the other, with that season's values (`withLevels`).
 - **A preset sets every filter**, those it doesn't name to any. It leaves the search, the hiking day, the levels and Map

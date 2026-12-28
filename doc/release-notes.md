@@ -12,7 +12,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Signs you can read:** the names of hamlets, peaks and roads no longer run across the stops, hotels, huts and other signs: they move aside or give way. The names of towns and villages stay on top.
 - **Signs that don't pile up:** where stops, hotels, webcams and other signs would touch, the more important one stays and the others show as you zoom in. From close up they all show, and the one you've opened always stays.
 - **Names easier to read:** on Light and Winter Base Map, the names of places and peaks stand out from the trails and roads they cross.
-- **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Chill**, **I'm fit** or **I'm a beast** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
+- **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Easy going**, **Good workout** or **Big day** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
 - **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.
 - **3D and North up a tap away on phones and tablets:** they're now on the right edge of the map, as on a computer. **Map view** is gone from the dock, so its other icons have more room.

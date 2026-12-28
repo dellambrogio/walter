@@ -1,4 +1,4 @@
-// The filter presets: three of Walter's (Chill, I'm fit, I'm a beast) and those the visitor saved
+// The filter presets: three of Walter's (Easy going, Good workout, Big day) and those the visitor saved
 // (storage/filterPresets.ts). A preset sets every filter, those it doesn't name to any; the search, the levels and the
 // hiking day aren't filters of the drawer, so it leaves them. Which one is on isn't kept anywhere: it's the one whose
 // filters are those set, so a link, Back or a slider put back finds it again.
@@ -32,17 +32,17 @@ export function hikePresets(levels: Level[]): Preset<HikeValues>[] {
   const winter = isWinter(levels)
   const preset = (id: string, name: string, values: Partial<HikeValues>) => ({ id, name, saved: false, values: { ...NO_FILTERS, ...values } })
   return [
-    preset('chill', 'Chill', winter ? { time: [0, 1.5], ascent: [0, 150] } : { time: [0, 3], ascent: [0, 300], technique: ['easy'] }),
-    preset('fit', 'I’m fit', winter ? { time: [1.5, 3.5], ascent: [150, 500] } : { time: [3, 6], ascent: [300, 1000] }),
-    preset('beast', 'I’m a beast', winter ? { time: [3.5, LONG], ascent: [500, HIGH] } : { time: [6, LONG], ascent: [1000, HIGH] }),
+    preset('easy', 'Easy going', winter ? { time: [0, 1.5], ascent: [0, 150] } : { time: [0, 3], ascent: [0, 300], technique: ['easy'] }),
+    preset('workout', 'Good workout', winter ? { time: [1.5, 3.5], ascent: [150, 500] } : { time: [3, 6], ascent: [300, 1000] }),
+    preset('big', 'Big day', winter ? { time: [3.5, LONG], ascent: [500, HIGH] } : { time: [6, LONG], ascent: [1000, HIGH] }),
   ]
 }
 
 /** And for the trails: by length, as half of them have no ascent */
 export const TRAIL_PRESETS: Preset<TrailFilters>[] = [
-  { id: 'chill', name: 'Chill', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [0, 6], difficulty: ['easy'] } },
-  { id: 'fit', name: 'I’m fit', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [6, 15] } },
-  { id: 'beast', name: 'I’m a beast', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [15, TRAIL_BOUNDS.km.max] } },
+  { id: 'easy', name: 'Easy going', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [0, 6], difficulty: ['easy'] } },
+  { id: 'workout', name: 'Good workout', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [6, 15] } },
+  { id: 'big', name: 'Big day', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [15, TRAIL_BOUNDS.km.max] } },
 ]
 
 /** The same filters, in whatever order their choices were picked */

@@ -241,24 +241,24 @@ hike is in view), then they move one by one. On a single result each ↓ shows t
 
 ### SF-24 Walter's presets
 **Needs:** Hiking, no filters set.
-1. Click the chip **Filters ▾**, then **Chill**.
-2. Open the chip again and pick **I'm fit**, then **I'm a beast**; then pick **I'm a beast** again.
-3. Pick **Chill**, copy the link and open it in a private window.
-4. With **I'm a beast** on, switch to Winter hiking, then to Cross-country skiing.
+1. Click the chip **Filters ▾**, then **Easy going**.
+2. Open the chip again and pick **Good workout**, then **Big day**; then pick **Big day** again.
+3. Pick **Easy going**, copy the link and open it in a private window.
+4. With **Big day** on, switch to Winter hiking, then to Cross-country skiing.
 
-**Expected:** the menu says what each preset filters. The chip turns red with the preset's name and a ×, and the list and the map keep its hikes: Chill ≤ 3 h, ↑ ≤ 300 m and easy (about 60), I'm
-fit 3–6 h and ↑ 300–1000 m (about 470), I'm a beast ≥ 6 h and ↑ ≥ 1000 m (about 110). Picked again, it clears. The private window's chip says Chill. In
-Winter hiking the chip still says I'm a beast, with ≥ 3 h 30 and ↑ ≥ 500 m (about 70, not an empty list); Cross-country skiing has the same three, by length, none on.
+**Expected:** the menu says what each preset filters. The chip turns red with the preset's name and a ×, and the list and the map keep its hikes: Easy going ≤ 3 h, ↑ ≤ 300 m and easy (about 60), Good
+workout 3–6 h and ↑ 300–1000 m (about 470), Big day ≥ 6 h and ↑ ≥ 1000 m (about 110). Picked again, it clears. The private window's chip says Easy going. In
+Winter hiking the chip still says Big day, with ≥ 3 h 30 and ↑ ≥ 500 m (about 70, not an empty list); Cross-country skiing has the same three, by length, none on.
 
 ### SF-25 Presets in the drawer, and one of your own
 **Needs:** a fresh profile, Hiking.
-1. Chip → **All filters…**; open the pull-down menu under **Preset** and pick **Chill**; then pick **Fitness** medium.
-2. Click **Save as preset…**, type `chill`, then `Sunday`, and **Save**.
+1. Chip → **All filters…**; open the pull-down menu under **Preset** and pick **Easy going**; then pick **Fitness** medium.
+2. Click **Save as preset…**, type `easy going`, then `Sunday`, and **Save**.
 3. Click **Clear**, then pick **Sunday** in the menu; reload; open the chip.
 4. Change another filter, **Save as preset…**, type `sunday` and **Replace**.
 5. Open the menu, click the × beside Sunday, cancel; again, and confirm.
 
-**Expected:** the menu closes on a pick and names Chill, the sliders below are set; with a filter changed it says None: your own filters, the chip counts the filters, and **Save as preset…** shows. `chill` can't be saved (one of
+**Expected:** the menu closes on a pick and names Easy going, the sliders below are set; with a filter changed it says None: your own filters, the chip counts the filters, and **Save as preset…** shows. `easy going` can't be saved (one of
 Walter's). Sunday is listed after Walter's three, on, the chip says Sunday; Clear and back, it sets the same filters, also after the reload. Replace keeps
 one Sunday, with the new filters. The × asks first; deleted, its filters stay set. Escape with the menu open closes only the menu.
 

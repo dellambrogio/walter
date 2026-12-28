@@ -11,26 +11,26 @@ const onIn = (f: Filters) => hikePresets(f.levels).find((p) => sameFilters(p.val
 describe('Walter’s presets', () => {
   it('say what they filter', () => {
     expect(hikePresets(HIKING).map((p) => [p.name, hikeParts({ ...DEFAULT_FILTERS, ...p.values }).join(' · ')])).toEqual([
-      ['Chill', 'Time ≤ 3 h · ↑ ≤ 300 m · Technique: easy'],
-      ['I’m fit', expect.stringMatching(/^Time 3 h–6 h · ↑ 300 m–1.000 m$/)],
-      ['I’m a beast', expect.stringMatching(/^Time ≥ 6 h · ↑ ≥ 1.000 m$/)],
+      ['Easy going', 'Time ≤ 3 h · ↑ ≤ 300 m · Technique: easy'],
+      ['Good workout', expect.stringMatching(/^Time 3 h–6 h · ↑ 300 m–1.000 m$/)],
+      ['Big day', expect.stringMatching(/^Time ≥ 6 h · ↑ ≥ 1.000 m$/)],
     ])
     expect(trailParts(TRAIL_PRESETS[0].values)).toEqual(['≤ 6 km', 'Difficulty: easy'])
   })
 
   it('are found again from a link, and not once a filter is changed', () => {
     const params = new URLSearchParams()
-    writeParams(using('fit'), params)
-    expect(onIn(readParams(params))).toBe('fit')
-    expect(onIn({ ...using('fit'), favourites: true })).toBeUndefined()
-    expect(onIn({ ...using('fit'), text: 'eiger', wxDay: '2026-12-28' })).toBe('fit') // not the drawer's
+    writeParams(using('workout'), params)
+    expect(onIn(readParams(params))).toBe('workout')
+    expect(onIn({ ...using('workout'), favourites: true })).toBeUndefined()
+    expect(onIn({ ...using('workout'), text: 'eiger', wxDay: '2026-12-28' })).toBe('workout') // not the drawer's
   })
 
   it('go on as the other season’s when the levels change', () => {
-    const winter = withLevels(using('beast'), WINTER)
-    expect(onIn(winter)).toBe('beast')
+    const winter = withLevels(using('big'), WINTER)
+    expect(onIn(winter)).toBe('big')
     expect(winter.time[0]).toBe(3.5)
-    expect(withLevels(winter, HIKING)).toEqual(using('beast'))
+    expect(withLevels(winter, HIKING)).toEqual(using('big'))
     const own = { ...DEFAULT_FILTERS, km: [5, 9] as [number, number] }
     expect(withLevels(own, WINTER)).toEqual({ ...own, levels: WINTER })
   })
