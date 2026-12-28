@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.13.0 (28 Dec 2026)
+
 - **A mountain skyline at the start:** above Walter's logo, it's drawn in red from left to right as the map gets ready.
 - **National Map and National Map Winter are gone from Layers:** three base maps are left, Imagery, Light and Winter. Where you had National Map, Light Base Map shows; for National Map Winter, Winter Base Map.
 - **Winter hiking and Cross-country skiing start on Light Base Map:** Winter Base Map is still in Layers, and a base map you've already picked stays.
