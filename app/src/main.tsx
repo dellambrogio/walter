@@ -5,6 +5,9 @@ import { markOnboarding } from './storage/onboarding'
 import { followTheme } from './ui/shared/theme'
 import './ui/index.css'
 import App from './ui/App.tsx'
+import { splashReached } from './ui/shared/splash'
+
+splashReached('code')
 
 // Before anything reads the store: data kept by an older version is brought up to this one; a first visit gets
 // the Welcome panel

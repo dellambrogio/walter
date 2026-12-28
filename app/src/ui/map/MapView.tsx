@@ -52,6 +52,7 @@ import { addShadows, setShadows } from '../../layers/shadow/shadows'
 import { addCanopy, setCanopy } from '../../layers/canopy'
 import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/buildings'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
+import { splashReached } from '../shared/splash'
 import { addLayer, skipChecks } from './layerOrder'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
@@ -228,6 +229,7 @@ export function MapView(props: Props) {
     // As soon as the base map's style is in, not at 'load' (its tiles drawn): the chosen base map, our layers and the
     // terrain are then in the first view, not put over a light one already drawn
     map.once('style.load', async () => {
+      splashReached('style')
       // 3D terrain, switched on with the layers widget; everything else drapes onto it
       map.addSource('terrain', {
         type: 'raster-dem',
@@ -950,12 +952,15 @@ export function MapView(props: Props) {
   // The first view, once every effect above has put its part in. Heights that come in move the camera, so it isn't
   // shown while they do
   useEffect(() => {
-    if (ready && mapRef.current) return whenDrawn(mapRef.current, () => setShown(true))
+    if (!ready || !mapRef.current) return
+    splashReached('layers')
+    return whenDrawn(mapRef.current, () => setShown(true))
   }, [ready])
 
   // index.html's splash fades as the map comes in
   useEffect(() => {
     if (!shown) return
+    splashReached('shown')
     const splash = document.getElementById('splash')
     splash?.classList.add('gone')
     const timer = setTimeout(() => splash?.remove(), 300)
