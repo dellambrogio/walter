@@ -109,12 +109,12 @@ editor shows no icon for it and nothing breaks.
 ### MO-15 Winter hiking's and Hiking's base maps
 **Needs:** a private window (no layers kept for any activity yet).
 1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (the dock's first icon).
-2. Pick **Light Base Map** in the base map stack, switch to Hiking, then back to Winter hiking.
+2. Pick **Winter Base Map** in the base map stack, switch to Hiking, then back to Winter hiking.
 3. In Activities, **Copy** Winter hiking and switch to the copy.
 
-**Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
-snowshoe and winter trails; the base map is Winter Base Map), Hiking started on Imagery Base Map;
-step 2 keeps Light Base Map for Winter hiking and Imagery Base Map for Hiking; step 3 starts the copy on the winter map. A link with
+**Expected:** step 1 shows swisstopo's light vector map (sharp labels and peak icons over the
+snowshoe and winter trails; the base map is Light Base Map), Hiking started on Imagery Base Map;
+step 2 keeps Winter Base Map for Winter hiking and Imagery Base Map for Hiking; step 3 starts the copy on the light map. A link with
 `activity=winter-hiking&base=…` opens on the link's base map.
 
 ### MO-16 The other sports
@@ -124,7 +124,7 @@ step 2 keeps Light Base Map for Winter hiking and Imagery Base Map for Hiking; s
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
 SchweizMobil's cycling and mountain bike routes, on Imagery Base Map, its folder Routes also holding the skating routes
 (geo.admin.ch tiles, © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
-trails (turquoise) in its folder Ski trails, on the winter map, and no sledge runs (no
+trails (turquoise) in its folder Ski trails, on the light map, and no sledge runs (no
 built-in activity has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
 tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Terrain, Weather, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `activity=xcski` opens there;

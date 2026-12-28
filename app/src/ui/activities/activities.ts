@@ -120,7 +120,7 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'winter'), short: 'XC ski' },
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */
@@ -131,10 +131,10 @@ function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
 // Hiking and Winter hiking were summer and winter until 0.8.0: links with those still find them (OLD_IDS), and the
 // 0.8.0 migration moved what this browser kept
 export const BUILT_IN: Activity[] = [
-  // The webcams are on at first in every activity. Hiking starts on the aerial photos, Winter hiking on the winter map
+  // The webcams are on at first in every activity. Hiking starts on the aerial photos, Winter hiking on the light map
   { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial', overlays: ['webcams'] },
   // Drawing and copying route on the summer hiking trails, so they are off in winter; the clouds on at first
-  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'winter', overlays: ['clouds', 'webcams'] },
+  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'light', overlays: ['clouds', 'webcams'] },
   ...SPORT_ACTIVITIES,
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]
