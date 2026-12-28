@@ -164,3 +164,11 @@ Activities dialog, Settings and the layers say activity, nowhere preset.
 
 **Expected:** in steps 1 and 2 all the activity's hikes are in the results and on the map (`976 of 976 hikes` in Hiking), never
 `0 of …`; in step 3 Regional is still off.
+
+### MO-21 Switching activity closes the route open
+1. In Hiking open a stage (e.g. `#stage=1.11&activity=hiking`), then switch to **Winter hiking**. Do the same with **Whole route** pressed.
+2. In Cross-country skiing open a ski trail, then switch to **Hiking**. In Hiking open one of My Hikes, then switch.
+3. In Hiking, **+ New hike**, click two points, then switch.
+
+**Expected:** 1 and 2: the panel, its mini dock and the route picked on the map go, the address has no `stage=`, `route=` or `trail=`, and the
+map stays where it is. 3: the hike being drawn is still there, with its points.

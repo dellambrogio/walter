@@ -233,9 +233,19 @@ function App() {
     if (trails.trail && !choice.overlays.includes(trails.trail.kind === 'ski' ? 'xcski' : 'sledging')) closeTrail()
   }
 
-  // Another activity: its own layers as last left (else these on its own base map, less what it turns off) and its levels
+  // Another activity: its own layers as last left (else these on its own base map, less what it turns off) and its levels. The
+  // route open (a stage, a trail, one of My Hikes) closes; a hike being drawn stays, as it'd be lost
   const changeActivity = (next: Activity, leaving: 'keep' | 'deleted' = 'keep') => {
     if (next.id === activity.id) return
+    setSelected(null)
+    setRouteShown(null)
+    closeTrail()
+    if (draft && !editing) {
+      setDraft(null)
+      setDraftRoute(null)
+    }
+    if (!editing) setTripTrack(null)
+    setPreview(null)
     activityLevels.current[activity.id] = filters.levels
     if (leaving === 'keep') saveLayers(activity.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setActivity(next)

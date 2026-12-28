@@ -35,6 +35,8 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 
 ## Changing the activity
 
+- **The route open closes**: a stage, a trail or one of My Hikes, with its whole route and its connection's line; the map stays
+  where it is. A hike being drawn stays open, as it would be lost.
 - The **layers chosen are kept per activity**: leaving one keeps its base map, overlays and hike levels; coming back
   finds them. The first time, the activity's own base map and the overlays it turns on, with those that were on.
 - What the new activity turns off goes off the map; if none of the hike levels chosen is left, its usual ones.
