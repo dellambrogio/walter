@@ -8,88 +8,482 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#f4f3ef, #171716); --card: light-dark(#fff, #222120); --ink: light-dark(#161615, #eeede8);
-    --dim: light-dark(#66645f, #a5a39c); --line: light-dark(#e0ded7, #383633); --link: light-dark(#1659b8, #82b1f5);
-    --better: light-dark(#127350, #4cc798); --worse: light-dark(#c52620, #ff8078);
-    --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); --s4: light-dark(#f2a600, #d28e05); --s5: light-dark(#ee7fac, #e24d8b); --s6: light-dark(#7a5cd6, #9a80ea);
+    --bg: light-dark(#f4f3ef, #141413);
+    --card: light-dark(#ffffff, #1f1e1d);
+    --card-2: light-dark(#f9f8f5, #272624);
+    --ink: light-dark(#161615, #eeede8);
+    --dim: light-dark(#62605a, #a5a39c);
+    --line: light-dark(#e2e0d9, #363431);
+    --link: light-dark(#1659b8, #82b1f5);
+    --better: light-dark(#11734f, #4cc798);
+    --better-bg: light-dark(#e6f5ee, #132c23);
+    --worse: light-dark(#be2620, #ff8078);
+    --worse-bg: light-dark(#fcebea, #341918);
+    --warn: light-dark(#9a6100, #f0b649);
+    --warn-bg: light-dark(#fdf3de, #322610);
+    --s1: light-dark(#257de0, #338ced);
+    --s2: light-dark(#f47230, #e76624);
+    --s3: light-dark(#00b894, #00a888);
+    --s4: light-dark(#d99200, #e0a526);
+    --s5: light-dark(#d95f90, #e24d8b);
+    --s6: light-dark(#7a5cd6, #9a80ea);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
-  header strong { font-size: 15px; } header a { color: var(--dim); padding: 4px 0; } header a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--ink); }
-  #offline { margin-left: auto; color: var(--worse); }
-  main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 60px; }
-  h1 { font-size: 21px; margin: 4px 0; } h2 { font-size: 16px; margin: 28px 0 8px; } h3 { font-size: 13px; margin: 0; }
-  .dim { color: var(--dim); } .nowrap { white-space: nowrap; } .small { font-size: 12px; }
-  .better { color: var(--better); } .worse { color: var(--worse); font-weight: 600; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-  .chip { display: inline-block; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--dim); }
-  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
-  select, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; max-width: 100%; } button { cursor: pointer; }
-  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; } .key i, #tip i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-  .scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
-  th, td { padding: 6px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); } th { font-size: 12px; color: var(--dim); font-weight: 600; }
-  .right { text-align: right; font-variant-numeric: tabular-nums; } tr.group th { padding-top: 14px; color: var(--ink); }
-  svg { display: block; width: 100%; height: auto; overflow: visible; } svg.pick { cursor: pointer; } svg:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 4px; }
-  svg text { font-size: 11px; fill: var(--dim); font-variant-numeric: tabular-nums; } .axis { stroke: var(--line); }
-  #tip { position: fixed; z-index: 3; pointer-events: none; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 3px 12px #0003; font-size: 12px; max-width: 280px; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 12.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
+    padding: 10px 24px; background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  header strong { font-size: 15px; letter-spacing: -0.01em; }
+  header a { color: var(--dim); padding: 4px 0; }
+  header a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--ink); }
+  #offline { margin-left: auto; color: var(--worse); font-size: 13px; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 64px; }
+  h1 { font-size: 22px; margin: 4px 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 16px; margin: 28px 0 8px; letter-spacing: -0.01em; }
+  h3 { font-size: 13px; margin: 0; font-weight: 600; }
+  p { margin: 6px 0; }
+
+  .dim { color: var(--dim); }
+  .small { font-size: 12px; }
+  .xs { font-size: 11px; }
+  .nowrap { white-space: nowrap; }
+  .better { color: var(--better); }
+  .worse { color: var(--worse); font-weight: 600; }
+  .warn { color: var(--warn); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 28px 0 10px; }
+  .section-head h2 { margin: 0; }
+
+  /* Verdict banner */
+  .verdict {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 12px 0 12px;
+  }
+  .verdict.good { border-left: 4px solid var(--better); }
+  .verdict.bad { border-left: 4px solid var(--worse); }
+  .verdict.flat { border-left: 4px solid var(--dim); }
+  .verdict-title { font-size: 17px; font-weight: 650; margin: 0 0 3px; }
+  .changes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 0 0 18px; }
+  .change-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .change-box.worse-box { border-top: 3px solid var(--worse); }
+  .change-box.better-box { border-top: 3px solid var(--better); }
+  .change-box h3 { font-size: 13px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .change-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .change-item {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; padding: 5px 8px; border-radius: 7px; background: var(--card-2);
+  }
+  .change-item .who { min-width: 0; }
+  .change-item .vals { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); }
+  .pill.better { background: var(--better-bg); border-color: color-mix(in srgb, var(--better) 35%, transparent); color: var(--better); }
+  .pill.worse { background: var(--worse-bg); border-color: color-mix(in srgb, var(--worse) 35%, transparent); color: var(--worse); }
+  .pill.warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--warn); }
+
+  /* Stats KPI row */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 10px 0 4px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; }
+  .stat-label { font-size: 12px; color: var(--dim); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .stat-value { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .stat-unit { font-size: 13px; font-weight: 500; color: var(--dim); margin-left: 3px; }
+  .stat-sub { font-size: 12px; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .spark { width: 100%; height: 28px; margin-top: 4px; }
+
+  /* Scenario summary cards */
+  .scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .sc-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .sc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sc-name { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 99px; flex: 0 0 auto; }
+  .sc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sc-metric { background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .sc-metric .lbl { font-size: 11px; color: var(--dim); }
+  .sc-metric .val { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .bar { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 5px; }
+  .bar > span { display: block; height: 100%; border-radius: 99px; }
+
+  /* Filters & chips */
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 12px; }
+  .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  select, button { font: inherit; font-size: 13px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; max-width: 100%; }
+  button { cursor: pointer; }
+  button:hover { background: var(--card-2); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 4px 10px; font-size: 12px; color: var(--dim); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); font-weight: 600; }
+
+  .key { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 6px 0 12px; }
+  .chip-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 12px; cursor: pointer;
+  }
+  .chip-btn[aria-pressed="false"] { opacity: 0.45; }
+  .chip-btn i, #tip i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; }
+  #tip i { margin-right: 6px; }
+
+  /* Charts */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .chart-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0; }
+  .chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .chart-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--dim); margin-top: 4px; border-top: 1px solid var(--line); padding-top: 6px; font-variant-numeric: tabular-nums; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg.pick { cursor: pointer; }
+  svg:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 4px; }
+  svg text { font-size: 11px; fill: var(--dim); font-variant-numeric: tabular-nums; }
+  .axis { stroke: var(--line); }
+
+  /* Tables */
+  .scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 7px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; color: var(--dim); font-weight: 600; background: var(--card-2); }
+  .right { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.group th { padding: 10px 11px 6px; color: var(--ink); font-size: 12.5px; background: var(--card-2); }
+
+  /* Help / glossary */
+  details.help { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 14px 0; }
+  details.help summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink); }
+  .glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 18px; margin-top: 10px; font-size: 12.5px; }
+  .glossary strong { display: block; margin-bottom: 2px; }
+
+  .live-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--warn-bg); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 10px; padding: 9px 14px; margin: 10px 0; font-size: 13px; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px #0003; font-size: 12px; max-width: 300px; }
 </style>
 </head>
 <body>
-<header><strong>Walter performance</strong><a href="#overview">Overview</a><a href="#runs">Runs</a><span id="offline" role="status"></span></header>
+<header>
+  <strong>Walter performance</strong>
+  <a href="#overview">Overview</a>
+  <a href="#runs">Runs</a>
+  <span id="offline" role="status"></span>
+</header>
 <main id="main"></main>
 <div id="tip" role="status" hidden></div>
+
 <script type="module">
 import { BUNDLE, change, METRICS, previousOf, SCENARIOS, show } from './metrics.mjs'
 
 const $ = (id) => document.getElementById(id)
 // Everything shown is text, never HTML
 function make(e, props, children) {
-  for (const [k, v] of Object.entries(props ?? {})) if (v != null && v !== false) k.startsWith('on') ? (e[k] = v) : k === 'style' ? (e.style.cssText = v) : e.setAttribute(k, v)
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (v == null || v === false) continue
+    if (k.startsWith('on')) e[k] = v
+    else if (k === 'style') e.style.cssText = v
+    else e.setAttribute(k, v)
+  }
   e.append(...children.flat(9).filter((c) => c != null && c !== false))
   return e
 }
 const h = (tag, props, ...children) => make(document.createElement(tag), props, children)
 const svg = (tag, props, ...children) => make(document.createElementNS('http://www.w3.org/2000/svg', tag), props, children)
 
+const SCENARIO_LABEL = {
+  'hiking-2d': 'Hiking 2D',
+  'hiking-3d-weather': 'Hiking 3D + weather',
+  'xcski-3d': 'Cross-country 3D',
+  'route-3d-still': 'Route 3D (still)',
+  'route-3d-animated': 'Route 3D (animated)',
+  flyover: 'Flyover (Cesium 3D)',
+}
+const STATE = { done: 'Finished', running: 'Running', failed: 'Failed', interrupted: 'Stopped' }
+const metricByKey = Object.fromEntries(METRICS.map((m) => [m.key, m]))
+
+const labelOf = (name) => SCENARIO_LABEL[name] ?? name
 const when = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const withUnit = (m, v) => (v == null ? '–' : `${show(m, v)}${m.unit && ` ${m.unit}`}`)
-const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, heads.map((x) => h('th', Array.isArray(x) ? { class: 'right' } : null, x)))), h('tbody', null, rows)))
+const withUnit = (m, v) => (v == null ? '–' : `${show(m, v)}${m.unit ? ` ${m.unit}` : ''}`)
+const avg = (xs) => {
+  const v = xs.filter((x) => x != null)
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null
+}
+const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', null,
+  h('thead', null, h('tr', null, heads.map((x) => h('th', Array.isArray(x) ? { class: 'right' } : null, x)))),
+  h('tbody', null, rows)))
 const runLink = (r, text) => h('a', { href: `#run/${r.id}` }, text ?? when(r.at))
 const commit = (r) => [h('code', null, r.commit), r.dirty && ' + uncommitted']
-// a scenario keeps its colour whatever else is shown; one no longer measured is grey
 const colour = (name) => `var(--s${Object.keys(SCENARIOS).indexOf(name) + 1}, var(--dim))`
 const namesOf = (runs) => {
   const seen = new Set(runs.flatMap((r) => Object.keys(r.scenarios)))
   return [...new Set([...Object.keys(SCENARIOS), ...seen])].filter((n) => seen.has(n))
 }
-const key = (names) => h('div', { class: 'key' }, names.map((n) => h('span', { title: SCENARIOS[n]?.about }, h('i', { style: `background:${colour(n)}` }), n)))
+const fpsTone = (fps) => (fps == null ? 'var(--dim)' : fps >= 50 ? 'var(--better)' : fps >= 30 ? 'var(--warn)' : 'var(--worse)')
+const fpsWord = (fps) => (fps == null ? 'not measured' : fps >= 50 ? 'smooth' : fps >= 30 ? 'okay' : 'choppy')
 
-function changed(m, before, now) {
+// Local UI filter state (preserved across 4s refreshes)
+const ui = { onlyChanged: false, hiddenScenarios: new Set() }
+
+function changedBadge(m, before, now) {
   const c = change(m, before, now)
   if (!c) return null
   const by = `${c.by > 0 ? '+' : '−'}${show(m, Math.abs(c.by))}`
-  return h('div', { class: `small nowrap ${c.better ? 'better' : 'worse'}` }, `${c.better ? '✓' : '✗'} ${by}${c.percent == null ? '' : ` (${c.percent > 0 ? '+' : '−'}${Math.abs(c.percent)} %)`} ${c.better ? 'better' : 'worse'}`)
+  const pct = c.percent == null ? '' : ` (${c.percent > 0 ? '+' : '−'}${Math.abs(c.percent)}%)`
+  return h('div', { class: `xs nowrap ${c.better ? 'better' : 'worse'}` }, `${c.better ? '✓' : '✗'} ${by}${pct}`)
 }
 
-/** Every number of a run by scenario, with what changed from another; `spread`: the least and most of its samples */
+function summarizeDiff(run, before) {
+  if (!before) return null
+  let better = 0, worse = 0, same = 0
+  const notable = []
+  const check = (m, b, n, where) => {
+    if (b == null || n == null) return
+    const c = change(m, b, n)
+    if (!c) { same++; return }
+    if (c.better) better++
+    else worse++
+    notable.push({ m, c, where, before: b, now: n })
+  }
+  if (before.gzipKB != null && run.gzipKB != null) check(BUNDLE, before.gzipKB, run.gzipKB, 'Bundle')
+  for (const n of Object.keys(run.scenarios)) {
+    if (!before.scenarios[n]) continue
+    for (const m of METRICS) check(m, before.scenarios[n][m.key], run.scenarios[n][m.key], labelOf(n))
+  }
+  notable.sort((a, b) => Math.abs(b.c.percent ?? 0) - Math.abs(a.c.percent ?? 0))
+  return { better, worse, same, notable }
+}
+
+function changeListBox(kind, items) {
+  const isWorse = kind === 'worse'
+  const title = isWorse ? `What got worse (${items.length})` : `What got better (${items.length})`
+  return h('div', { class: `change-box ${isWorse ? 'worse-box' : 'better-box'}` },
+    h('h3', { class: isWorse ? 'worse' : 'better' }, `${isWorse ? '↓' : '↑'} ${title}`),
+    items.length
+      ? h('ul', { class: 'change-list' }, items.map((x) => {
+          const pct = x.c.percent == null ? '' : ` (${x.c.percent > 0 ? '+' : '−'}${Math.abs(x.c.percent)}%)`
+          return h('li', { class: 'change-item' },
+            h('span', { class: 'who' }, h('strong', null, x.m.label), h('span', { class: 'dim' }, ` · ${x.where}`)),
+            h('span', { class: 'vals' },
+              h('span', { class: 'dim' }, `${show(x.m, x.before)} → `),
+              h('strong', null, withUnit(x.m, x.now)),
+              h('span', { class: isWorse ? 'worse' : 'better' }, pct)))
+        }))
+      : h('p', { class: 'dim small', style: 'margin:0' }, isWorse ? 'Nothing got slower or heavier.' : 'Nothing got faster or lighter.'))
+}
+
+function verdictBanner(run, before, heading) {
+  const diff = summarizeDiff(run, before)
+  if (!diff) {
+    return h('div', { class: 'verdict flat' },
+      h('div', null,
+        h('div', { class: 'verdict-title' }, heading ?? 'First baseline run on this device'),
+        h('div', { class: 'dim small' }, 'Future runs of the same kind will compare against this one.')),
+      h('div', { class: 'pills' }, h('span', { class: 'pill' }, 'Baseline')))
+  }
+  const { better, worse, same, notable } = diff
+  const worseItems = notable.filter((x) => !x.c.better)
+  const betterItems = notable.filter((x) => x.c.better)
+  const cls = worse > 0 && worse >= better ? 'bad' : better > worse ? 'good' : worse > 0 ? 'bad' : 'flat'
+  const title = worse === 0 && better === 0
+    ? 'No big changes (everything within 5% noise)'
+    : worse === 0
+      ? `Faster / lighter in ${better} number${better === 1 ? '' : 's'}`
+      : better === 0
+        ? `Slower / heavier in ${worse} number${worse === 1 ? '' : 's'}`
+        : `${better} better, ${worse} worse than the previous run`
+
+  return [
+    h('div', { class: `verdict ${cls}` },
+      h('div', null,
+        h('div', { class: 'verdict-title' }, title),
+        h('div', { class: 'dim small' },
+          'Compared with ', runLink(before), ' (', commit(before), '). Changes under 5% are treated as normal noise.')),
+      h('div', { class: 'pills' },
+        better > 0 && h('span', { class: 'pill better' }, `↑ ${better} better`),
+        worse > 0 && h('span', { class: 'pill worse' }, `↓ ${worse} worse`),
+        h('span', { class: 'pill' }, `= ${same} steady`))),
+    notable.length > 0 && h('div', { class: 'changes-wrap' },
+      changeListBox('worse', worseItems),
+      changeListBox('better', betterItems)),
+  ]
+}
+
+function sparkline(values, stroke = 'var(--s1)') {
+  const pts = values.map((v, i) => (v == null ? null : [i, v])).filter(Boolean)
+  if (pts.length < 2) return null
+  const W = 180, H = 28, pad = 3
+  const min = Math.min(...pts.map((p) => p[1]))
+  const max = Math.max(...pts.map((p) => p[1]))
+  const span = max - min || 1
+  const x = (i) => pad + (i / (values.length - 1)) * (W - pad * 2)
+  const y = (v) => H - pad - ((v - min) / span) * (H - pad * 2)
+  return svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'spark', 'aria-hidden': 'true' },
+    svg('polyline', { points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(' '), fill: 'none', stroke, 'stroke-width': 2, 'stroke-linejoin': 'round' }),
+    svg('circle', { cx: x(pts.at(-1)[0]), cy: y(pts.at(-1)[1]), r: 3, fill: stroke }))
+}
+
+function statCard({ label, badge, value, unit, sub, values, stroke }) {
+  return h('div', { class: 'stat' },
+    h('div', { class: 'stat-label' }, h('span', null, label), badge),
+    h('div', { class: 'stat-value' }, value, unit && h('span', { class: 'stat-unit' }, unit)),
+    sub && h('div', { class: 'stat-sub' }, sub),
+    values && sparkline(values, stroke))
+}
+
+function overviewStats(last, before, over, allRuns) {
+  const names = Object.keys(last.scenarios)
+  const lcp = metricByKey.lcpMs
+  const fps = metricByKey.fps
+  const kept = metricByKey.keptMB
+  const lastLcp = avg(names.map((n) => last.scenarios[n]?.lcpMs))
+  const prevLcp = before ? avg(names.map((n) => before.scenarios[n]?.lcpMs)) : null
+  const lastFps = avg(names.map((n) => last.scenarios[n]?.fps))
+  const prevFps = before ? avg(names.map((n) => before.scenarios[n]?.fps)) : null
+  const lastKept = avg(names.map((n) => last.scenarios[n]?.keptMB))
+  const prevKept = before ? avg(names.map((n) => before.scenarios[n]?.keptMB)) : null
+  const tracesCount = allRuns.reduce((n, r) => n + r.traces.length, 0)
+  const failedCount = allRuns.filter((r) => r.state === 'failed').length
+  const stoppedCount = allRuns.filter((r) => r.state === 'interrupted').length
+  const span = over.length > 1 ? `${day(over[0].at)} – ${day(over.at(-1).at)}` : day(last.at)
+
+  return h('section', null,
+    h('div', { class: 'section-head' },
+      h('h2', null, 'At a glance'),
+      h('span', { class: 'dim small' }, `Averages across ${names.length} scenario${names.length === 1 ? '' : 's'} in the latest run`)),
+    h('div', { class: 'stats-grid' },
+      statCard({
+        label: 'Load time (Largest paint)',
+        badge: changedBadge(lcp, prevLcp, lastLcp),
+        value: lastLcp == null ? '–' : show(lcp, lastLcp),
+        unit: 's',
+        sub: 'Lower is faster',
+        values: over.map((r) => avg(Object.values(r.scenarios).map((s) => s?.lcpMs))),
+        stroke: 'var(--s1)',
+      }),
+      statCard({
+        label: 'Smoothness (Moving FPS)',
+        badge: changedBadge(fps, prevFps, lastFps),
+        value: lastFps == null ? '–' : show(fps, lastFps),
+        unit: 'fps',
+        sub: h('span', { style: `color:${fpsTone(lastFps)};font-weight:600` }, `${fpsWord(lastFps)} · higher is better`),
+        values: over.map((r) => avg(Object.values(r.scenarios).map((s) => s?.fps))),
+        stroke: 'var(--s3)',
+      }),
+      statCard({
+        label: 'Memory (JS heap kept)',
+        badge: changedBadge(kept, prevKept, lastKept),
+        value: lastKept == null ? '–' : show(kept, lastKept),
+        unit: 'MB',
+        sub: 'After garbage collection',
+        values: over.map((r) => avg(Object.values(r.scenarios).map((s) => s?.keptMB))),
+        stroke: 'var(--s6)',
+      }),
+      statCard({
+        label: 'App bundle (gzipped)',
+        badge: changedBadge(BUNDLE, before?.gzipKB, last.gzipKB),
+        value: last.gzipKB == null ? '–' : show(BUNDLE, last.gzipKB),
+        unit: 'kB',
+        sub: last.gzipKB == null ? 'Not recorded' : `${(last.gzipKB / 1024).toFixed(2)} MB compressed`,
+        values: over.map((r) => r.gzipKB),
+        stroke: 'var(--s2)',
+      }),
+      statCard({
+        label: 'Recorded history',
+        value: String(allRuns.filter((r) => r.state === 'done').length),
+        unit: 'done',
+        sub: `${span} · ${failedCount} failed · ${stoppedCount} stopped · ${tracesCount} traces`,
+      })))
+}
+
+function scenarioCards(run, before, showSpread) {
+  const names = namesOf([run])
+  const picks = [
+    { key: 'lcpMs', label: 'Largest paint' },
+    { key: 'quietMs', label: 'Ready (quiet)' },
+    { key: 'fps', label: 'Moving speed' },
+    { key: 'keptMB', label: 'Memory kept' },
+  ]
+  return h('section', null,
+    h('div', { class: 'section-head' },
+      h('h2', null, 'By scenario'),
+      h('span', { class: 'dim small' }, 'Each test opens a fresh browser at one view')),
+    h('div', { class: 'scenario-grid' }, names.map((n) => {
+      const s = run.scenarios[n]
+      const bs = before?.scenarios[n]
+      const fpsVal = s.fps
+      const pct = fpsVal == null ? 0 : Math.min(100, Math.round((fpsVal / 60) * 100))
+      return h('div', { class: 'sc-card' },
+        h('div', { class: 'sc-head' },
+          h('div', null,
+            h('div', { class: 'sc-name' }, h('span', { class: 'dot', style: `background:${colour(n)}` }), labelOf(n)),
+            h('div', { class: 'dim small' }, SCENARIOS[n]?.about ?? n)),
+          h('code', { class: 'xs' }, n)),
+        h('div', { class: 'sc-metrics' }, picks.map((p) => {
+          const m = metricByKey[p.key]
+          const val = s[p.key]
+          const values = showSpread ? (run.samples[n] ?? []).map((x) => x[p.key]).filter((v) => v != null) : []
+          const lo = values.length ? Math.min(...values) : null
+          const hi = values.length ? Math.max(...values) : null
+          return h('div', { class: 'sc-metric' },
+            h('div', { class: 'lbl' }, p.label),
+            h('div', { class: 'val' }, withUnit(m, val)),
+            changedBadge(m, bs?.[p.key], val),
+            p.key === 'fps' && fpsVal != null && h('div', { class: 'bar', title: `${Math.round(fpsVal)} / 60 fps` },
+              h('span', { style: `width:${pct}%;background:${fpsTone(fpsVal)}` })),
+            showSpread && values.length > 1 && show(m, lo) !== show(m, hi) && h('div', { class: 'dim xs' }, `${show(m, lo)}–${show(m, hi)}`))
+        })))
+    })))
+}
+
+function glossary() {
+  const items = [
+    ['Network quiet', 'When the app finishes downloading its files and data after opening.'],
+    ['Largest paint', 'How long until the main map or biggest element appears on screen.'],
+    ['Blocking / Long frames', 'Moments where the page froze for more than 50 ms while loading.'],
+    ['Idle / Moving FPS', 'Frames per second (60 is silky smooth; under 30 feels choppy).'],
+    ['95th percentile / Worst frame', 'How slow the occasional stutter frame got while moving.'],
+    ['JS heap kept', 'Memory still held by the app after garbage collection (lower is leaner).'],
+    ['5% noise rule', 'Small swings under 5% (or under 0.05 s / 1 unit) happen by chance and are hidden.'],
+  ]
+  return h('details', { class: 'help' },
+    h('summary', null, 'What do these numbers mean?'),
+    h('div', { class: 'glossary' }, items.map(([k, v]) => h('div', null, h('strong', null, k), h('span', { class: 'dim' }, v)))))
+}
+
+/** Full metric table by scenario, with an "Only changed" toggle */
 function numbers(run, before, spread) {
   const names = namesOf([run])
+  const only = ui.onlyChanged && Boolean(before)
   const rows = []
   let group
   for (const m of METRICS) {
+    if (only && !names.some((n) => change(m, before?.scenarios[n]?.[m.key], run.scenarios[n]?.[m.key]))) continue
     if (m.group !== group) rows.push(h('tr', { class: 'group' }, h('th', { colspan: names.length + 1 }, (group = m.group))))
-    rows.push(h('tr', null, h('td', { title: m.about }, m.label, h('div', { class: 'dim small' }, m.about)), names.map((n) => {
-      const values = run.samples[n].map((s) => s[m.key]).filter((v) => v != null)
-      const lo = Math.min(...values), hi = Math.max(...values)
-      return h('td', { class: 'right' }, withUnit(m, run.scenarios[n][m.key]), changed(m, before?.scenarios[n]?.[m.key], run.scenarios[n][m.key]),
-        spread && show(m, lo) !== show(m, hi) && values.length > 1 && h('div', { class: 'dim small nowrap' }, `${show(m, lo)} to ${show(m, hi)}`))
-    })))
+    rows.push(h('tr', null,
+      h('td', { title: m.about }, h('strong', null, m.label), h('div', { class: 'dim small' }, m.about)),
+      names.map((n) => {
+        const samples = run.samples[n] ?? []
+        const values = samples.map((s) => s[m.key]).filter((v) => v != null)
+        const lo = values.length ? Math.min(...values) : null
+        const hi = values.length ? Math.max(...values) : null
+        return h('td', { class: 'right' },
+          withUnit(m, run.scenarios[n][m.key]),
+          changedBadge(m, before?.scenarios[n]?.[m.key], run.scenarios[n][m.key]),
+          spread && values.length > 1 && show(m, lo) !== show(m, hi) && h('div', { class: 'dim xs nowrap' }, `${show(m, lo)}–${show(m, hi)}`))
+      })))
   }
-  return table(['', ...names.map((n) => [n])], rows)
+  const controls = before && h('div', { class: 'seg', role: 'group', 'aria-label': 'Filter metrics' },
+    h('button', { type: 'button', 'aria-pressed': String(!ui.onlyChanged), onclick: () => { ui.onlyChanged = false; draw(true) } }, 'All metrics'),
+    h('button', { type: 'button', 'aria-pressed': String(ui.onlyChanged), onclick: () => { ui.onlyChanged = true; draw(true) } }, 'Only changed (> 5%)'))
+
+  return h('section', null,
+    h('div', { class: 'section-head' },
+      h('h2', null, 'Detailed numbers'),
+      controls),
+    rows.length
+      ? table(['Metric', ...names.map((n) => [labelOf(n)])], rows)
+      : h('p', { class: 'card dim' }, 'No metrics changed by more than 5% compared to the previous run.'))
 }
 
 // --- Charts: one number over the runs, a line per scenario ---
@@ -97,37 +491,48 @@ function numbers(run, before, spread) {
 const tip = $('tip')
 const hideTip = () => { tip.hidden = true }
 
-/** series: [{ name, colour, values }], a value per run (null: not measured) */
 function chart(m, runs, series) {
-  const W = 320, H = 130, L = 38, R = 8, T = 8, B = 20
-  const top = Math.max(...series.flatMap((s) => s.values.filter((v) => v != null))) / (m.div ?? 1)
-  // a round top, its half round too
+  const visible = series.filter((s) => !ui.hiddenScenarios.has(s.name))
+  const allVals = visible.flatMap((s) => s.values.filter((v) => v != null))
+  const W = 320, H = 132, L = 40, R = 8, T = 8, B = 20
+  const top = (allVals.length ? Math.max(...allVals) : 1) / (m.div ?? 1)
   const pow = 10 ** Math.floor(Math.log10(top || 1))
   const max = [1, 2, 3, 4, 6, 8, 10].map((n) => n * pow).find((n) => n >= top) || 1
   const x = (i) => (runs.length === 1 ? (L + W - R) / 2 : L + 6 + (i * (W - L - R - 12)) / (runs.length - 1))
   const y = (v) => H - B - (v / (m.div ?? 1) / max) * (H - T - B)
   const cross = svg('line', { y1: T, y2: H - B, stroke: 'var(--dim)', visibility: 'hidden' })
   let at = -1
+
+  const minVal = allVals.length ? Math.min(...allVals) : null
+  const maxVal = allVals.length ? Math.max(...allVals) : null
+  const lastVal = avg(visible.map((s) => s.values.at(-1)))
+
   const el = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pick', tabindex: 0, role: 'img', 'aria-label': `${m.label} over ${runs.length} runs; arrow keys to read them, Enter to open one` },
-    [0, max / 2, max].map((v) => [svg('line', { class: 'axis', x1: L, x2: W - R, y1: y(v * (m.div ?? 1)), y2: y(v * (m.div ?? 1)) }), svg('text', { x: L - 6, y: y(v * (m.div ?? 1)) + 4, 'text-anchor': 'end' }, String(+v.toPrecision(3)))]),
+    [0, max / 2, max].map((v) => [
+      svg('line', { class: 'axis', x1: L, x2: W - R, y1: y(v * (m.div ?? 1)), y2: y(v * (m.div ?? 1)) }),
+      svg('text', { x: L - 6, y: y(v * (m.div ?? 1)) + 4, 'text-anchor': 'end' }, String(+v.toPrecision(3))),
+    ]),
     svg('text', { x: L, y: H - 4 }, day(runs[0].at)),
     runs.length > 1 && svg('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, day(runs.at(-1).at)),
     cross,
-    series.map((s) => {
+    visible.map((s) => {
       const points = s.values.map((v, i) => (v == null ? null : [x(i), y(v), i])).filter(Boolean)
       return [
         svg('polyline', { points: points.map((p) => p.slice(0, 2).join()).join(' '), fill: 'none', stroke: s.colour, 'stroke-width': 2, 'stroke-linejoin': 'round' }),
-        (runs.length <= 30 ? points : points.slice(-1)).map(([px, py]) => svg('circle', { cx: px, cy: py, r: 4, fill: s.colour, stroke: 'var(--card)', 'stroke-width': 2 })),
+        (runs.length <= 30 ? points : points.slice(-1)).map(([px, py]) => svg('circle', { cx: px, cy: py, r: 3.5, fill: s.colour, stroke: 'var(--card)', 'stroke-width': 1.5 })),
       ]
     }))
+
   const read = (i, left, topPx) => {
     at = i
     const r = runs[i]
     cross.setAttribute('x1', x(i))
     cross.setAttribute('x2', x(i))
     cross.setAttribute('visibility', 'visible')
-    tip.replaceChildren(h('div', null, when(r.at), ' · ', commit(r)), r.subject && h('div', { class: 'dim' }, r.subject.length > 90 ? `${r.subject.slice(0, 90)}…` : r.subject) || '',
-      ...series.map((s) => h('div', null, h('i', { style: `background:${s.colour}` }), h('strong', null, withUnit(m, s.values[i])), h('span', { class: 'dim' }, ` ${s.name}`))))
+    tip.replaceChildren(
+      h('div', null, h('strong', null, when(r.at)), ' · ', commit(r)),
+      r.subject && h('div', { class: 'dim' }, r.subject.length > 85 ? `${r.subject.slice(0, 85)}…` : r.subject) || '',
+      ...visible.map((s) => h('div', null, h('i', { style: `background:${s.colour}` }), h('strong', null, withUnit(m, s.values[i])), h('span', { class: 'dim' }, ` ${labelOf(s.name)}`))))
     tip.hidden = false
     const box = tip.getBoundingClientRect()
     tip.style.left = `${Math.max(4, left + 14 + box.width > innerWidth ? left - box.width - 14 : left + 14)}px`
@@ -152,60 +557,131 @@ function chart(m, runs, series) {
     const box = el.getBoundingClientRect()
     read(n, box.left + (x(n) / W) * box.width, box.top)
   }
-  return h('figure', { class: 'card' }, h('h3', null, m.label, h('span', { class: 'dim' }, `${m.unit && ` · ${m.unit}`} · ${m.higher ? 'higher' : 'lower'} is better`)), el)
+
+  return h('figure', { class: 'chart-card' },
+    h('div', { class: 'chart-head' },
+      h('h3', null, m.label),
+      h('span', { class: 'xs dim' }, `${m.higher ? 'higher' : 'lower'} is better`)),
+    el,
+    h('div', { class: 'chart-stats' },
+      h('span', null, 'Latest avg: ', h('strong', null, withUnit(m, lastVal))),
+      minVal != null && h('span', null, `Min: ${withUnit(m, minVal)}`),
+      maxVal != null && h('span', null, `Max: ${withUnit(m, maxVal)}`)))
+}
+
+function scenarioChips(names) {
+  return h('div', { class: 'key', role: 'group', 'aria-label': 'Toggle scenarios on charts' },
+    names.map((n) => {
+      const on = !ui.hiddenScenarios.has(n)
+      return h('button', {
+        type: 'button',
+        class: 'chip-btn',
+        'aria-pressed': String(on),
+        title: SCENARIOS[n]?.about,
+        onclick: () => {
+          if (ui.hiddenScenarios.has(n)) ui.hiddenScenarios.delete(n)
+          else if (names.length - ui.hiddenScenarios.size > 1) ui.hiddenScenarios.add(n)
+          draw(true)
+        },
+      }, h('i', { style: `background:${colour(n)}` }), labelOf(n))
+    }),
+    ui.hiddenScenarios.size > 0 && h('button', {
+      type: 'button',
+      class: 'chip-btn',
+      onclick: () => { ui.hiddenScenarios.clear(); draw(true) },
+    }, 'Show all'))
 }
 
 // --- Pages ---
 
 const live = (runs) => runs.filter((r) => r.state === 'running').map((r) => {
   const done = Object.values(r.samples).reduce((n, s) => n + s.length, 0)
-  return h('p', { class: 'card', style: 'margin:10px 0' }, h('strong', null, runLink(r, 'A run is going on')), ` · ${r.target}, ${r.platform} · ${done} of ${r.planned.length * r.repeats} measurements done`)
+  return h('div', { class: 'live-banner', role: 'status' },
+    h('strong', null, runLink(r, 'Run in progress')),
+    h('span', null, `${r.target}, ${r.platform} · ${done} of ${r.planned.length * r.repeats} measurements done`))
 })
 
 function overview(runs, params) {
-  if (!runs.length) return [h('h1', null, 'Where it stands'), h('p', null, 'No runs yet: ', h('code', null, 'just perf'))]
+  if (!runs.length) return [h('h1', null, 'Overview'), h('p', null, 'No runs yet. Start one with ', h('code', null, 'just perf'))]
   const kinds = [...new Set(runs.map((r) => `${r.target} ${r.platform}`))]
   const kind = kinds.includes(params.get('of')) ? params.get('of') : kinds[0]
   const mine = runs.filter((r) => r.state === 'done' && `${r.target} ${r.platform}` === kind)
   const last = mine[0]
+
   const head = [
-    h('h1', null, 'Where it stands'),
+    h('div', { class: 'row-between' },
+      h('div', null,
+        h('h1', null, 'Performance overview'),
+        last && h('p', { class: 'dim small' }, 'Latest finished run: ', runLink(last), ' · ', commit(last), last.subject ? ` — ${last.subject}` : '')),
+      h('div', { class: 'filters' },
+        h('label', { class: 'small dim' }, 'Target ',
+          h('select', { 'aria-label': 'What was measured', onchange: (e) => { location.hash = `overview?${new URLSearchParams({ of: e.target.value })}` } },
+            kinds.map((k) => h('option', { value: k, selected: k === kind ? '' : null }, k.replace(' ', ', '))))))),
     live(runs),
-    h('div', { class: 'filters' }, h('select', { 'aria-label': 'What was measured', onchange: (e) => { location.hash = `overview?${new URLSearchParams({ of: e.target.value })}` } }, kinds.map((k) => h('option', { value: k, selected: k === kind ? '' : null }, k.replace(' ', ', '))))),
   ]
-  if (!last) return [head, h('p', null, 'No finished run of this kind yet.')]
+  if (!last) return [head, h('p', { class: 'card' }, 'No finished run of this kind yet.')]
+
   const before = previousOf(last, runs)
   const over = mine.toReversed()
   const names = namesOf(over)
   const groups = Map.groupBy(METRICS, (m) => m.group)
+
   return [
     head,
-    h('p', { class: 'dim' }, 'Last run ', runLink(last), ' at ', commit(last), before ? [', compared with ', runLink(before), ' at ', commit(before), '. Changes under 5 % aren’t shown.'] : ', the first of its kind on this GPU.'),
+    verdictBanner(last, before),
+    overviewStats(last, before, over, runs),
+    scenarioCards(last, before, false),
+    glossary(),
     numbers(last, before),
-    h('h2', null, `Over ${over.length} run${over.length === 1 ? '' : 's'}`),
-    h('p', { class: 'dim' }, 'Oldest first, evenly spaced. Click a chart to open the run.'),
-    key(names),
-    [...groups].map(([g, ms]) => [h('h2', null, g), h('div', { class: 'grid' }, ms.map((m) => chart(m, over, names.map((n) => ({ name: n, colour: colour(n), values: over.map((r) => r.scenarios[n]?.[m.key] ?? null) })))))]),
-    over.some((r) => r.bundle) && [h('h2', null, 'Bundle'), h('div', { class: 'grid' }, chart(BUNDLE, over, [{ name: 'gzipped', colour: 'var(--s1)', values: over.map((r) => r.gzipKB) }]))],
+    h('div', { class: 'section-head' },
+      h('h2', null, `Trends over ${over.length} run${over.length === 1 ? '' : 's'}`),
+      h('span', { class: 'dim small' }, 'Click a scenario chip to filter lines. Click a point to open that run.')),
+    scenarioChips(names),
+    [...groups].map(([g, ms]) => [
+      h('h3', { style: 'margin:20px 0 8px;font-size:14px;color:var(--dim)' }, g),
+      h('div', { class: 'grid' }, ms.map((m) => chart(m, over, names.map((n) => ({ name: n, colour: colour(n), values: over.map((r) => r.scenarios[n]?.[m.key] ?? null) }))))),
+    ]),
+    over.some((r) => r.bundle) && [
+      h('h3', { style: 'margin:20px 0 8px;font-size:14px;color:var(--dim)' }, 'Bundle'),
+      h('div', { class: 'grid' }, chart(BUNDLE, over, [{ name: 'gzipped', colour: 'var(--s1)', values: over.map((r) => r.gzipKB) }])),
+    ],
   ]
 }
 
-const STATE = { done: 'Finished', running: 'Going on', failed: 'Failed', interrupted: 'Stopped halfway' }
 function runsPage(runs) {
+  const done = runs.filter((r) => r.state === 'done')
+  const failed = runs.filter((r) => r.state === 'failed')
+  const stopped = runs.filter((r) => r.state === 'interrupted')
+  const desktop = runs.filter((r) => r.platform === 'desktop').length
+  const mobile = runs.filter((r) => r.platform === 'mobile').length
+  const traces = runs.reduce((n, r) => n + r.traces.length, 0)
+  const latestBundle = runs.find((r) => r.gzipKB != null)?.gzipKB ?? null
+
   return [
-    h('h1', null, 'Runs'), live(runs),
-    table(['Run', 'Measured', 'Commit', 'State', ['Better'], ['Worse'], 'Traces'], runs.map((r) => {
+    h('h1', null, 'Runs & history stats'),
+    live(runs),
+    h('div', { class: 'stats-grid', style: 'margin:12px 0 18px' },
+      statCard({ label: 'Total runs', value: String(runs.length), sub: `${done.length} finished · ${failed.length} failed · ${stopped.length} stopped` }),
+      statCard({ label: 'By platform', value: `${desktop} / ${mobile}`, sub: 'Desktop / mobile runs' }),
+      statCard({ label: 'Traces saved', value: String(traces), sub: 'Openable in Perfetto or Chrome' }),
+      statCard({ label: 'Latest bundle', value: latestBundle == null ? '–' : String(latestBundle), unit: latestBundle == null ? '' : 'kB', sub: 'Gzipped JS + CSS' })),
+    table(['Run', 'Target', 'Commit', 'State', ['Better'], ['Worse'], ['Traces']], runs.map((r) => {
       const before = r.state === 'done' ? previousOf(r, runs) : null
-      const all = before ? [change(BUNDLE, before.gzipKB, r.gzipKB), ...Object.keys(r.scenarios).flatMap((n) => METRICS.map((m) => change(m, before.scenarios[n]?.[m.key], r.scenarios[n][m.key])))].filter(Boolean) : null
-      const better = all?.filter((c) => c.better).length, worse = all && all.length - better
-      return h('tr', null, h('td', { class: 'nowrap' }, runLink(r)), h('td', { class: 'nowrap' }, `${r.target}, ${r.platform}`), h('td', null, commit(r), h('div', { class: 'dim small' }, r.subject)), h('td', { class: r.state === 'failed' ? 'worse' : null }, STATE[r.state]),
-        h('td', { class: `right ${better ? 'better' : 'dim'}` }, all ? String(better) : '–'), h('td', { class: `right ${worse ? 'worse' : 'dim'}` }, all ? String(worse) : '–'), h('td', null, r.traces.length ? String(r.traces.length) : ''))
+      const diff = before ? summarizeDiff(r, before) : null
+      const stateCls = r.state === 'done' ? 'better' : r.state === 'failed' ? 'worse' : r.state === 'running' ? 'warn' : ''
+      return h('tr', null,
+        h('td', { class: 'nowrap' }, runLink(r)),
+        h('td', { class: 'nowrap' }, `${r.target}, ${r.platform}`),
+        h('td', null, commit(r), r.subject && h('div', { class: 'dim small' }, r.subject)),
+        h('td', null, h('span', { class: `pill ${stateCls}` }, STATE[r.state])),
+        h('td', { class: `right ${diff?.better ? 'better' : 'dim'}` }, diff ? String(diff.better) : '–'),
+        h('td', { class: `right ${diff?.worse ? 'worse' : 'dim'}` }, diff ? String(diff.worse) : '–'),
+        h('td', { class: 'right' }, r.traces.length ? String(r.traces.length) : '–'))
     })),
-    h('p', { class: 'dim' }, 'Better, worse: how many of its numbers changed by more than 5 % from the run before it of the same kind.'),
+    h('p', { class: 'dim small', style: 'margin-top:8px' }, 'Better / Worse counts how many numbers changed by more than 5% from the previous finished run of the same kind.'),
   ]
 }
 
-/** Hands a trace to Perfetto's page, which works on it in the browser: it isn't uploaded */
 async function perfetto(run, name, button) {
   const ORIGIN = 'https://ui.perfetto.dev'
   const page = window.open(ORIGIN)
@@ -217,7 +693,7 @@ async function perfetto(run, name, button) {
     if (!res.ok) throw new Error(await res.text())
     const buffer = await res.arrayBuffer()
     await new Promise((resolve, reject) => {
-      const ping = setInterval(() => page.postMessage('PING', ORIGIN), 100) // it answers once it has loaded
+      const ping = setInterval(() => page.postMessage('PING', ORIGIN), 100)
       const late = setTimeout(() => { stop(); reject(new Error('Perfetto didn’t answer')) }, 30_000)
       const heard = (e) => { if (e.origin === ORIGIN && e.source === page && e.data === 'PONG') { stop(); resolve() } }
       const stop = () => { clearInterval(ping); clearTimeout(late); removeEventListener('message', heard) }
@@ -236,47 +712,66 @@ function runPage(runs, params, id) {
   const others = runs.filter((x) => x.id !== id && Object.keys(x.scenarios).length)
   const before = others.find((x) => x.id === params.get('with')) ?? previousOf(r, runs)
   const files = r.bundle?.map((f) => ({ ...f, stem: f.file.replace(/-[\w-]{8}\./, '.') }))
+
   return [
+    h('p', { class: 'small' }, h('a', { href: '#runs' }, '← Back to runs')),
     h('h1', null, `${when(r.at)} · ${r.target}, ${r.platform}`),
-    h('p', { class: 'dim' }, commit(r), r.subject && ` ${r.subject}`, h('br'), `${r.gpu} · ${r.url} · ${STATE[r.state].toLowerCase()} · each scenario ${r.repeats}×, the median shown${r.medianOnly ? ' (only that was kept then)' : ', and under it the least and the most'}`),
+    h('p', { class: 'dim small' },
+      commit(r), r.subject && ` — ${r.subject}`, h('br'),
+      `${r.gpu} · ${r.url} · ${STATE[r.state].toLowerCase()} · each scenario ${r.repeats}× (median shown${r.medianOnly ? '' : ', with min–max spread'})`),
     r.error && h('p', { class: 'worse' }, r.error),
     live([r]),
-    others.length > 0 && h('div', { class: 'filters' }, h('label', null, 'Compared with ', h('select', { onchange: (e) => { location.hash = `run/${id}?${new URLSearchParams({ with: e.target.value })}` } },
-      !before && h('option', { value: '' }, 'nothing like it before'),
-      others.map((x) => h('option', { value: x.id, selected: x === before ? '' : null }, `${when(x.at)} · ${x.target}, ${x.platform} · ${x.commit}${x.dirty ? ' + uncommitted' : ''}`))))),
-    before && (before.platform !== r.platform || before.gpu !== r.gpu) && h('p', { class: 'worse' }, 'Another platform or GPU: the numbers can’t really be compared.'),
-    Object.keys(r.scenarios).length > 0 && numbers(r, before, true),
+    others.length > 0 && h('div', { class: 'filters' },
+      h('label', { class: 'small dim' }, 'Compare with ',
+        h('select', { onchange: (e) => { location.hash = `run/${id}?${new URLSearchParams({ with: e.target.value })}` } },
+          !before && h('option', { value: '' }, 'nothing like it before'),
+          others.map((x) => h('option', { value: x.id, selected: x === before ? '' : null }, `${when(x.at)} · ${x.target}, ${x.platform} · ${x.commit}${x.dirty ? ' + uncommitted' : ''}`))))),
+    before && (before.platform !== r.platform || before.gpu !== r.gpu) && h('p', { class: 'pill warn' }, 'Different platform or GPU — numbers may not be comparable.'),
+    Object.keys(r.scenarios).length > 0 && [
+      verdictBanner(r, before),
+      scenarioCards(r, before, true),
+      glossary(),
+      numbers(r, before, true),
+    ],
     r.traces.length > 0 && [
       h('h2', null, 'Traces'),
-      h('p', { class: 'dim' }, 'What the main thread, the workers and the GPU did, frame by frame. Perfetto reads it in the browser, nothing is uploaded; Chrome’s Performance panel opens the file too.'),
-      table(['Scenario', '', ''], r.traces.map((t) => h('tr', null, h('td', null, t.replace('.trace.json.gz', '')), h('td', null, h('button', { type: 'button', onclick: (e) => perfetto(r, t, e.currentTarget) }, 'Open in Perfetto')), h('td', null, h('a', { href: `/trace?${new URLSearchParams({ id, name: t })}`, download: `${id}-${t}` }, 'Download'))))),
+      h('p', { class: 'dim small' }, 'Frame-by-frame timeline of main thread, workers and GPU. Perfetto opens it locally without uploading.'),
+      table(['Scenario', '', ''], r.traces.map((t) => h('tr', null,
+        h('td', null, labelOf(t.replace('.trace.json.gz', ''))),
+        h('td', null, h('button', { type: 'button', onclick: (e) => perfetto(r, t, e.currentTarget) }, 'Open in Perfetto')),
+        h('td', null, h('a', { href: `/trace?${new URLSearchParams({ id, name: t })}`, download: `${id}-${t}` }, 'Download'))))),
     ],
     files && [
-      h('h2', null, 'Bundle'),
+      h('h2', null, 'Bundle breakdown'),
       table(['File', ['kB'], ['gzipped kB']], [
         ...files.map((f) => h('tr', null, h('td', null, f.file), h('td', { class: 'right' }, String(f.kB)), h('td', { class: 'right' }, String(f.gzipKB)))),
-        h('tr', null, h('td', null, h('strong', null, 'All')), h('td', { class: 'right' }, String(files.reduce((n, f) => n + f.kB, 0))), h('td', { class: 'right' }, h('strong', null, String(r.gzipKB)), changed(BUNDLE, before?.gzipKB, r.gzipKB))),
+        h('tr', null,
+          h('td', null, h('strong', null, 'Total')),
+          h('td', { class: 'right' }, String(files.reduce((n, f) => n + f.kB, 0))),
+          h('td', { class: 'right' }, h('strong', null, String(r.gzipKB)), changedBadge(BUNDLE, before?.gzipKB, r.gzipKB))),
       ]),
     ],
   ]
 }
 
-let shown = '' // the address and data on screen: drawn again only when either changes
+let shown = ''
 let turn = 0
 let data = null
-function draw() {
+function draw(force = false) {
   const hash = location.hash.slice(1) || 'overview'
-  if (shown === hash + data) return
+  if (!force && shown === hash + data) return
   const same = shown.startsWith(hash.split('?')[0])
   const y = scrollY
   const [path, query = ''] = hash.split('?')
   const [page, id = ''] = path.split('/')
   hideTip()
   $('main').replaceChildren(...[({ overview, runs: runsPage, run: runPage }[page] ?? overview)(JSON.parse(data), new URLSearchParams(query), id)].flat(9).filter(Boolean))
-  scrollTo(0, same ? y : 0)
+  scrollTo(0, same || force ? y : 0)
   shown = hash + data
   document.title = `${{ runs: 'Runs', run: 'Run' }[page] ?? 'Overview'} · Walter performance`
-  for (const a of document.querySelectorAll('header a')) a.hash === `#${page === 'run' ? 'runs' : page}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')
+  for (const a of document.querySelectorAll('header a')) {
+    a.hash === `#${page === 'run' ? 'runs' : page}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')
+  }
 }
 async function refresh() {
   const mine = ++turn
@@ -292,7 +787,7 @@ async function refresh() {
   }
 }
 addEventListener('hashchange', () => data && draw())
-setInterval(() => document.hidden || refresh(), 4000) // a run going on shows as it goes
+setInterval(() => document.hidden || refresh(), 4000)
 refresh()
 </script>
 </body>
