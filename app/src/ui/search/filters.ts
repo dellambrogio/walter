@@ -104,11 +104,11 @@ function matchesWeather(f: Filters, s: StageSummary, weather: Weather | null): b
 
 const NONE: ReadonlySet<string> = new Set()
 
-/** Which layer chips can filter now: their layer on, and it has the hiking day (else the chip is hidden or greyed out) */
+/** Which layers' filters can filter now: their layer on, and it has the hiking day (else the filter is hidden or greyed out) */
 export type Usable = { weather: boolean; fog: boolean; snow: boolean }
 
-/** The filters as the query uses them: a chip that can't filter now (hidden or greyed out) left out, so it never
- *  narrows the list or the map; the chip keeps its value for when it can again */
+/** The filters as the query uses them: one that can't filter now (hidden or greyed out) left out, so it never
+ *  narrows the list or the map; it keeps its value for when it can again */
 export function usableFilters(f: Filters, usable: Usable): Filters {
   return {
     ...f,

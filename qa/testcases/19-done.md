@@ -1,7 +1,7 @@
 # 19 Stages done
 
 **Done**, beside the star in a stage's mini dock, marks the stage as done, kept in this browser (localStorage,
-`walter.done`): a green tick before it in the results and a ✓ in its tip on the map; the **Hide done** chip (after
+`walter.done`): a green tick before it in the results and a ✓ in its tip on the map; **Hide done** in the Filters drawer (after
 Favourites) leaves those stages out. One of My Hikes has it too (DO-04), its mark kept with the hike.
 
 Needs, for all: a fresh profile (or ☰ Walter → Data → User data → Reset), Hiking.
@@ -15,14 +15,14 @@ Needs, for all: a fresh profile (or ☰ Walter → Data → User data → Reset)
 list only that stage has a green tick before its name; its tip on the map starts with "✓". It's still there after the
 reload, and gone everywhere at once when unmarked. On a phone 360 px wide the mini dock's six texts are whole.
 
-### DO-02 The Hide done chip
-1. With no stage done, open the results. Mark two stages as done, and look at the chips again.
+### DO-02 The Hide done filter
+1. With no stage done, open the Filters drawer. Mark two stages as done, and look at it again.
 2. Tap **Hide done**; then Clear.
 3. With it on, copy the link (it has `nodone=1`) and open it in a private window.
 
-**Expected:** no chip while nothing is done. On, it's pressed, the two stages are gone from the list (the count two less)
-and from the map, and My Hikes not done stay; Clear brings them back. The private window has the chip on and hides nothing: a link
-carries the chip, not the marks.
+**Expected:** no Hide done while nothing is done. On, the two stages are gone from the list (the count two less)
+and from the map, and My Hikes not done stay; Clear brings them back. The private window has the filter on and hides nothing: a link
+carries the filter, not the marks.
 
 ### DO-03 Export and Import
 1. Mark two stages as done; ☰ Walter → Data → User data → **Export…**.
@@ -41,5 +41,5 @@ adds its hikes and leaves the marks as they are.
 6. Open the hike and tap **Done** once more.
 
 **Expected:** 1: the tick turns white on green. 2: a green tick before its name in both lists, its place and date in the drawer's the same as before; its
-tip starts with "✓"; still so after the reload. 3: still done. 4: the chip is there even with no stage done; on, the hike is gone
+tip starts with "✓"; still so after the reload. 3: still done. 4: Hide done is there even with no stage done; on, the hike is gone
 from the results and the map (it stays in the drawer's list), the other one stays. 5: the imported hike is done. 6: the mark is gone everywhere.

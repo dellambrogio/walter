@@ -95,7 +95,7 @@
   .panel.sheet-peek .sheet-buttons .close::before { border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); } /* alone: a whole pill */
   .sheet-fold svg { transform: rotate(180deg); } /* the sheet stands at the bottom: folding goes down */
   /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room
-     between the filter chips and the keyboard (--kb, ui/shared/phone.ts) */
+     between the filter chip and the keyboard (--kb, ui/shared/phone.ts) */
   .sidebar > .sidebar-cards.sheet {
     position: fixed;
     left: calc(var(--edge) + var(--safe-l));
@@ -112,16 +112,10 @@
   .sidebar > .sidebar-cards.sheet.shown { transform: none; }
   .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
   .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }
-  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 32px - var(--edge) - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the chips */
+  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 32px - var(--edge) - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the filter chip */
   .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
   .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
   .sidebar-cards .results { flex: 1 1 auto; }
   .sidebar-cards .results-head { padding-top: 0; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel.sheet, .sidebar > .sidebar-cards.sheet { transition: none; } }
-/* A row that scrolls sideways fades out at an edge with more beyond it (ui/shared/useScrollFade.ts): the filter
-   chips; not while a chip's popover is open (it's inside the row: the mask would cut it) */
-.fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-.fade-l { mask-image: linear-gradient(to right, transparent, #000 36px); }
-.fade-l.fade-r { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-.filter-row:has(.filter-popover) { mask-image: none; }

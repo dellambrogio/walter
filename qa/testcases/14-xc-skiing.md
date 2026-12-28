@@ -13,7 +13,7 @@ today. XC-06 needs a start station in Settings.
 
 **Expected:** the activity is called Cross-country skiing (no Snow sports); its Layers has Ski trails, Wind,
 Cross-country centres and Ski rental among the rest, no Sledge runs. The link shows the ski trails only: the
-sledge runs aren't turned on, and the list has no Ski / Sledge chips.
+sledge runs aren't turned on, and the filters have no Ski / Sledge choice.
 
 ### XC-02 The wind on the map
 1. Turn **Wind** on (Weather); zoom to the Goms (Oberwald – Münster), hiking day today, then tomorrow.
@@ -32,12 +32,12 @@ them) tells the wind, its direction and the gusts there. A day past tomorrow (or
 above the ground, calmer in a forest.
 
 ### XC-04 The Wind filter
-1. In the chips, open **Wind**; pick 30 km/h, then 50, then Any.
+1. In the Filters drawer, under the day's gusts, pick 30 km/h, then 50, then Any.
 2. Pick 30 km/h; reload; then copy the link and open it in a private window.
 3. Pick a hiking day without a forecast (in 3 days).
 
 **Expected:** each limit keeps only the trails whose gusts stay under it (the list rows show "· gusts N km/h"); Any
-shows all. The link has `twind=30` and the filter comes back. Without a forecast the chip is disabled and says why;
+shows all. The link has `twind=30` and the filter comes back. Without a forecast its choices are greyed out and say why;
 the filter leaves the list alone.
 
 ### XC-05 Centres

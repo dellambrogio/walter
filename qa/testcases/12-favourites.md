@@ -1,7 +1,7 @@
 # 12 Favourites
 
 A stage's star (first in its mini dock, the bar just below its panel while it's open) makes it a favourite, kept in this browser (localStorage):
-a ★ before it in the results list, a gold outline around it on the map from afar, from zoom 10 a star on its route number, and the **Favourites** chip (after Sunny)
+a ★ before it in the results list, a gold outline around it on the map from afar, from zoom 10 a star on its route number, and **Favourites** in the Filters drawer
 shows only the favourites.
 
 Needs, for all: a fresh profile (or ☰ Walter → Data → User data → Reset), Hiking.
@@ -22,11 +22,11 @@ In the list it has a gold ★ before the route name. Other stages have none.
 
 **Expected:** the star is an outline again; the gold outline or star on the map and the ★ in the list go at once.
 
-### FA-03 The Favourites chip
+### FA-03 The Favourites filter
 1. Star two stages far apart (e.g. one near Grindelwald, one in Ticino); turn on **Favourites**.
-2. With the Map area only chip off, look at the list; then turn Favourites off, or tap Clear.
+2. With Map area only off, look at the list; then turn Favourites off, or tap Clear.
 
-**Expected:** with Favourites on the chip is pressed (red, its star gold), Clear shows; the map shows only the two
+**Expected:** with Favourites on its star is gold and the filter chip says Filters · 1; the map shows only the two
 starred stages, the list only those two (My Hikes aren't listed: they have no star); the other filters still apply
 on top. Off, or Clear, everything is back.
 
@@ -42,8 +42,8 @@ on top. Off, or Clear, everything is back.
 **Expected:** after the reload the stage is still starred (panel, list, map). The second tab follows the first: the
 star, the ★ and the map's outline or star go there too, without a reload.
 
-### FA-06 The chip in a link
+### FA-06 The filter in a link
 1. With Favourites on, copy the link (it has `fav=1`); open it in a private window.
 
-**Expected:** the chip is on; the private window has no favourites, so it shows "No favourites yet" (a link carries the
-chip, not the stars).
+**Expected:** the filter is on; the private window has no favourites, so it shows "No favourites yet" (a link carries the
+filter, not the stars).

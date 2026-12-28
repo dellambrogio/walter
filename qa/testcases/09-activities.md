@@ -145,9 +145,9 @@ and About say the current version. The second reload changes nothing, and the We
 2. Switch back to Hiking.
 3. Make a custom activity with no hike levels but My Hikes on.
 
-**Expected:** in Cycling (and the other sports) no filter chips under the search; the list says the activity lists no
-hikes (no sort, no "0 of … hikes"). In Hiking the chips and list are back as left. The custom activity keeps the chips
-(they filter My Hikes). Not: Length, Time… chips over an empty list.
+**Expected:** in Cycling (and the other sports) no filter chip by the search; the list says the activity lists no
+hikes (no sort, no "0 of … hikes"). In Hiking the filters and list are back as left. The custom activity keeps the filter chip
+(they filter My Hikes). Not: a filter chip over an empty list.
 
 ### MO-19 Old links, from before activities
 1. Open a link with `preset=winter`, then one with `mode=winter`, then one with `activity=summer`.

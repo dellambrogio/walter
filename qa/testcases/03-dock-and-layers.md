@@ -26,7 +26,7 @@ not the stage panel; the Layers drawer closes on Escape too.
 1. Click the calendar icon.
 2. Pick a day marked as having a forecast.
 
-**Expected:** the calendar closes; the icon shows the day; the weather chips are enabled; the weather layer,
+**Expected:** the calendar closes; the icon shows the day; the weather filters are enabled; the weather layer,
 forecasts and plans use that day; the URL carries it.
 
 ### DL-04 Base Maps

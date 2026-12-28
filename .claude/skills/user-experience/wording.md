@@ -21,7 +21,7 @@ How Walter speaks and how everyone can use it, gathered from the other files.
 
 - **Every button has a name**: an icon-only one's label is its tooltip and what a screen reader says (`aria-label` =
   `title`, or `data-tip` in the dock).
-- **Roles say what it is**: a toolbar (the dock, the mode bar, the chips), a switch (a layer row), a radio group (the
+- **Roles say what it is**: a toolbar (the dock, the mode bar), a switch (a layer row), a radio group (the
   base maps, the activities, the connections), a dialog (popovers, dialogs, the photo), pressed and expanded states
   (`aria-pressed`, `aria-expanded`).
 - **The keyboard reaches everything**: Escape closes ([closing.md](closing.md)), the panorama turns with the arrow

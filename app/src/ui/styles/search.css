@@ -48,40 +48,57 @@
 .app-menu-pop :is(button, a) { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .app-menu-pop svg { flex: none; color: var(--fg-2); }
 .app-menu-pop :is(button, a):hover { background: var(--hover); }
-/* Filter chips to the right of the search box, over the map, like Google Maps; each opens its popover below it */
-.filter-row { position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 380px - 12px - 2 * var(--edge) - 380px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.filter-chip-wrap { position: relative; }
-.filter-chip { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h); padding: 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
-.filter-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); } /* solid: a see-through hover would show the map behind the text */
-.filter-chip[aria-pressed='true']:hover:not(:disabled) { background: color-mix(in srgb, var(--main) 85%, #000); }
-.filter-clear:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-.filter-chip:disabled { opacity: 0.55; cursor: default; }
-.filter-chip[aria-pressed='true'] { color: #fff; font-weight: 600; background: var(--main); border-color: var(--main); }
-.filter-chip[aria-pressed='true'] .filter-chip-caret { color: #fff; }
+/* The filter chip (PresetChip) to the right of the search box, over the map: "Filters", the preset on or "Filters · 3";
+   its presets open below it. Red while filters are set, with a × that clears them */
+.filter-row { position: absolute; top: 0; left: calc(100% + 8px); z-index: 6; } /* over the results' sheet on a phone */
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
-.filter-clear { height: var(--bar-h); padding: 0 10px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); text-decoration: underline; cursor: pointer; }
-/* The filters set, while the results (and the chips) are closed: "Filters · 3", a click opens them, × clears */
-.filters-pill { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--main); box-shadow: var(--shadow); }
-.filters-pill button { font: inherit; font-size: var(--fs-md); font-weight: 600; color: #fff; background: none; border: none; cursor: pointer; }
-.filters-pill-open { padding: 0 6px 0 14px; white-space: nowrap; border-radius: 999px 0 0 999px; }
-.filters-pill-clear { --disc: #fff; flex: none; width: 34px; border-radius: 0 999px 999px 0; } /* the pill is red already: a white disc */
-.filters-pill button:hover { background: color-mix(in srgb, #000 15%, transparent); }
-.filter-popover { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 260px; padding: 12px 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
-.filter-popover fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
-/* Phone, landscape phone and narrow window (too little room for the chips beside the search box): one row of
-   chips under the search box that scrolls sideways (no scrollbar, room for the shadows); the popovers are fixed
-   under it, as wide as the search column, since the scrolling row would clip them */
-@media (max-width: 1100px), (max-height: 500px) {
-  .filter-row { position: static; flex: none; width: auto; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -12px; padding: 4px 12px 8px; }
-  .filter-row::-webkit-scrollbar { display: none; }
-  .filter-popover { position: fixed; top: calc(var(--edge) + 16px + 2 * var(--bar-h) + var(--safe-t)); /* below the search box and the chips */ left: calc(var(--edge) + var(--safe-l)); width: min(380px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); box-sizing: border-box; }
-}
-/* Narrow window, but no phone: room beside the search column, so the chips wrap over it instead of scrolling
-   (clear of the route panel on the right); each popover opens under its own chip again */
-@media (min-width: 721px) and (max-width: 1100px) and (min-height: 501px) {
-  .filter-row { width: calc(100vw - 380px - 12px - 2 * var(--edge)); flex-wrap: wrap; overflow: visible; }
-  .filter-popover { position: absolute; top: calc(100% + 6px); left: 0; width: 260px; }
+.preset-chip { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.preset-chip button { font: inherit; font-size: var(--fs-md); color: var(--fg); background: none; border: none; border-radius: 0; cursor: pointer; }
+.preset-chip-open { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; white-space: nowrap; }
+.preset-chip-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.preset-chip button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.preset-chip button:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; border-radius: 999px; }
+.preset-chip.active { background: var(--main); }
+.preset-chip.active :is(button, .filter-chip-caret) { color: #fff; }
+.preset-chip.active button { font-weight: 600; }
+.preset-chip.active .preset-chip-open { padding-right: 6px; }
+.preset-chip.active button:hover { background: color-mix(in srgb, #000 15%, transparent); }
+.preset-chip-clear { --disc: #fff; flex: none; width: 34px; } /* the chip is red already: a white disc */
+.preset-menu { position: absolute; top: calc(100% + 6px); left: 0; box-sizing: border-box; width: min(300px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 12px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); }
+.preset-all { width: 100%; min-height: 36px; margin-top: 4px; font-weight: 600; font-size: var(--fs-md); }
+/* The presets, in the chip's menu and on top of the Filters drawer */
+.preset-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.preset-rows li { display: flex; align-items: center; }
+.preset-row { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; text-align: left; font-size: var(--fs-md); border: none; border-radius: 8px; overflow-wrap: anywhere; }
+.preset-row span { font-size: var(--fs-sm); color: var(--fg-2); }
+.preset-row[aria-pressed='true'] { background: var(--main); }
+.preset-row[aria-pressed='true'], .preset-row[aria-pressed='true'] span { color: #fff; }
+.preset-remove { flex: none; width: 32px; height: 32px; }
+/* Where there's no room beside the search box: under it */
+@media (max-width: 720px), (max-height: 500px) { .filter-row { position: relative; left: auto; flex: none; align-self: flex-start; } }
+/* The Filters drawer (FiltersDrawer): the presets, the filters, how many match */
+#map-filters { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the red chip and the results are behind it on a phone */
+.filter-fields section { margin: 6px 0 18px; }
+.filter-fields h3 { margin: 0 0 6px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
+.preset-select { position: relative; }
+.preset-select-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; font-size: var(--fs-md); font-weight: 600; text-align: left; }
+.preset-select-button span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-select .preset-menu { z-index: 5; width: 100%; border: 1px solid var(--border); }
+.filter-fields .muted { font-size: var(--fs-sm); }
+.filter-fields fieldset { border: none; margin: 0 0 14px; padding: 0; min-width: 0; }
+.filter-fields section > .layer-row { width: calc(100% + 8px); margin: 0 -4px 6px; }
+.preset-save { width: 100%; min-height: 36px; margin-top: 8px; font-size: var(--fs-md); font-weight: 600; }
+.preset-form { margin-top: 8px; }
+.preset-form p { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--fg-2); }
+.preset-form-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.drawer-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px calc(16px + var(--safe-r)) calc(8px + var(--safe-b)) 16px; font-size: var(--fs-md); border-top: 1px solid var(--border); }
+.drawer-foot button:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 720px), (pointer: coarse) {
+  .preset-row, .preset-select-button, .preset-all, .preset-save, .preset-form button, .drawer-foot button { min-height: 44px; }
+  .filter-fields .chip { min-height: 44px; padding: 3px 14px; }
+  .preset-remove { width: 44px; height: 44px; }
+  .preset-form .search { min-height: 44px; }
 }
 .search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
 .search-bar .search:focus { outline: none; }
@@ -90,14 +107,14 @@
 .search-clear { flex: none; align-self: center; width: 32px; height: 32px; cursor: pointer; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
-.filter-popover legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
+.filter-fields legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
 .field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--main); font-variant-numeric: tabular-nums; }
 .field-value.any { font-weight: 400; color: var(--muted); }
 .field-clear { --r: 8px; width: 16px; height: 16px; margin-left: 5px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .field-clear:hover { color: var(--fg); background: var(--hover); }
-.filter-popover fieldset.active legend { color: var(--fg); }
-.filter-popover .range.active .range-track::after { background: var(--main); }
-.filter-popover .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
+.filter-fields fieldset.active legend { color: var(--fg); }
+.filter-fields .range.active .range-track::after { background: var(--main); }
+.filter-fields .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
 @media (max-width: 720px) {
   .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
   .sidebar:has(> .loading) { right: calc(var(--edge) + 8px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
@@ -105,8 +122,8 @@
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
-.filter-popover legend { padding: 0; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
-.filter-popover legend .muted { font-weight: 400; margin-left: 4px; }
+.filter-fields legend { padding: 0; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
+.filter-fields legend .muted { font-weight: 400; margin-left: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: var(--fs-sm); color: var(--muted); }
 .chip[aria-pressed='true'] { color: var(--fg); border-color: var(--fg-2); background: var(--hover); }

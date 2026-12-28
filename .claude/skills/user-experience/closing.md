@@ -6,12 +6,12 @@ How the visitor gets out of whatever is open. Each element's own way is in its f
 
 One Escape closes **one thing, the one on top**, and stops there. Roughly innermost first:
 
-1. **A popover or menu**: a dock popover ([dock.md](dock.md)), a filter chip's, the activity switch's, ☰ Walter's, a hike's stops, a trip's connections or lunch in the Plan ([trip.md](trip.md)),
+1. **A popover or menu**: a dock popover ([dock.md](dock.md)), the filter chip's, the Filters drawer's presets, the activity switch's, ☰ Walter's, a hike's stops, a trip's connections or lunch in the Plan ([trip.md](trip.md)),
    the icon gallery in the Activities dialog.
 2. **A photo** in the viewer ([photos.md](photos.md)), or a webcam or a panorama full screen ([panel.md](panel.md)).
 3. **A dialog** ([dialog.md](dialog.md)).
-4. **A drawer**, Layers, Legend or My Hikes ([layers.md](layers.md), [legend.md](legend.md),
-   [my-hikes.md](my-hikes.md)); one hidden behind a panel leaves the key to it.
+4. **A drawer**, Layers, Legend, My Hikes or Filters ([layers.md](layers.md), [legend.md](legend.md),
+   [my-hikes.md](my-hikes.md), [search.md](search.md)); one hidden behind a panel leaves the key to it.
 5. **The mode**: Edit (asking first with unsaved changes), Preview, the Panorama ([mode-bar.md](mode-bar.md),
    [panorama.md](panorama.md)).
 6. **A panel**, in Navigation ([panel.md](panel.md)).
@@ -29,7 +29,7 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
   bar's end (closes the panel, drawer, dialog or mode): `pill`, an outlined pill with an icon in the text's colour (`CloseIcon`), white on dark red (`--main`) when pointed at with a mouse, joined with
   fold and full screen where there are any ([panel.md](panel.md)); over a picture full screen (a webcam, a viewpoint, a photo), white on see-through
   black, so it's seen over any picture. Inside the content (clears a field or the search, removes a row): `disc inner`, a dark
-  grey disc with a red × (the lighter red, `#e2696c`, to be seen on it); on the red Filters pill, a white disc. A new × gets the class, not a style of its own.
+  grey disc with a red × (the lighter red, `#e2696c`, to be seen on it); on the red filter chip, a white disc. A new × gets the class, not a style of its own.
 - A panel's × goes back to Navigation; a mode's leaves the mode; nothing closes more than itself.
 
 ## Other ways
@@ -43,6 +43,6 @@ One Escape closes **one thing, the one on top**, and stops there. Roughly innerm
 
 ## Rules
 
-- **What asks first**: only losing work or data (an unsaved hike, a hike, an activity, Reset). Nothing else confirms.
+- **What asks first**: only losing work or data (an unsaved hike, a hike, an activity, a filter preset, Reset). Nothing else confirms.
 - **Back to where it was**: a dialog to the mode it opened over, a hike opened from My Hikes to the list, Preview to
   the map as it was.

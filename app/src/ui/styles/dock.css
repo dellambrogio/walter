@@ -36,7 +36,7 @@
 .dock-item[aria-expanded='true']::after { display: none; }
 /* Beside the dock while the app waits for its data or workers (LoadingIndicator): out of the dock, so it never moves its icons */
 /* A circle of its own beside the search box (ui/dock/LoadingIndicator.tsx), its list dropping down under it; the
-   chips beside the search column make room for it, and on a phone the search box does */
+   filter chip beside the search column makes room for it, and on a phone the search box does */
 .loading { position: absolute; top: 0; left: calc(100% + 8px); }
 .loading-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
 .loading-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }

@@ -15,6 +15,12 @@ import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '.
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
 import { FilterPanel } from './search/FilterPanel'
+import { FiltersDrawer } from './search/FiltersDrawer'
+import { foundText, hikeParts, trailParts } from './search/filterText'
+import { HikeFilters } from './search/HikeFilters'
+import { PresetChip } from './search/PresetChip'
+import { useHikePresets, useTrailPresets, withLevels } from './search/presets'
+import { TrailFilters } from './search/TrailFilters'
 import type { Place } from '../data_providers/geoadmin/api'
 import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readLayers, type Camera } from './shared/deeplink'
@@ -236,7 +242,7 @@ function App() {
     saveActivity(next)
     const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withActivityOverlays(next, layers.overlays) }
     const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
-    setFilters({ ...filters, levels: fit.levels })
+    setFilters(withLevels(filters, fit.levels))
     changeLayers({ ...choice, overlays: fit.overlays }, next)
   }
 
@@ -252,7 +258,7 @@ function App() {
     else if (edited && edited !== activity) {
       setActivity(edited)
       const fit = fitToActivity(edited, levelsToGoWith(activity, filters.levels), layers.overlays)
-      setFilters((f) => ({ ...f, levels: fit.levels }))
+      setFilters((f) => withLevels(f, fit.levels))
       changeLayers({ ...layers, overlays: fit.overlays }, edited)
     }
   }
@@ -343,6 +349,21 @@ function App() {
   )
   const draftDone = !!draft && !!myHikes?.features.find((f) => f.properties.id === draft.id)?.properties.done
   const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
+
+  // The filters: the chip beside the search, and the Filters drawer, for what the activity lists
+  const activityKinds = TRAIL_LAYERS.filter(([layer]) => isOn(activity, layer)).map(([, kind]) => kind)
+  const windState = !isOn(activity, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'
+  const changeTrailFilters = (f: typeof trails.filters) => {
+    trails.setFilters(f)
+    // Ski trails or Sledge runs picked: their layer on, else the list (the kinds on the map) would be empty
+    // (only the activity's: Cross-country skiing has no sledge runs)
+    const off = TRAIL_LAYERS.filter(([layer, kind]) => isOn(activity, layer) && f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
+    if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
+  }
+  const hikesPresets = useHikePresets(filters, hikeParts(filters, { weather: showWeather, fog: showFog, snow: showSnow }).length, setFilters)
+  const trailsPresets = useTrailPresets(trails.filters, trailParts(trails.filters, { wind: windState !== 'off', kinds: activityKinds.length > 1 }).length, changeTrailFilters)
+  const presets = listsTrails ? trailsPresets : hikesPresets
+  const presetChip = <PresetChip controls={presets} onAll={() => openDrawer('filters')} />
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const back = !!selected?.back
@@ -544,7 +565,7 @@ function App() {
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
     setMapInstance(m)
-  }, [])
+  }, [setMapInstance])
   const closeCarousel = useCallback(() => {
     setCarousel(null)
     const at = webcams && webcam && placeOf(webcams, webcam)
@@ -689,7 +710,7 @@ function App() {
             value={layers}
             onChange={changeLayers}
             levels={filters.levels}
-            onLevels={(levels) => setFilters({ ...filters, levels })}
+            onLevels={(levels) => setFilters(withLevels(filters, levels))}
             shadow={shadow}
             onShadow={changeShadow}
             unavailable={unavailable}
@@ -707,6 +728,20 @@ function App() {
             open={open}
             onClose={() => openDrawer(null)}
           />
+        )}
+        filters={(listsTrails || listsHikes) && (
+          <FiltersDrawer key={listsTrails ? 'trails' : 'hikes'} controls={presets} found={listsTrails ? foundText('trail', trails.listed, trails.loadError, inViewOnly) : foundText('hike', listed, stagesError, inViewOnly)}>
+            {listsTrails ? (
+              <TrailFilters filters={trails.filters} onChange={changeTrailFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly}
+                originName={origin?.name ?? null} kinds={activityKinds} wind={windState} />
+            ) : (
+              <HikeFilters filters={filters} onChange={setFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly} originName={origin?.name ?? null}
+                weather={!showWeather ? 'off' : !weather ? 'loading' : weather.dates.includes(filters.wxDay) ? 'ready' : 'none'}
+                fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
+                snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
+                anyDone={done.size > 0 || !!myHikes?.features.some((f) => f.properties.done)} />
+            )}
+          </FiltersDrawer>
         )}
         myHikes={canMyHikes && (
           <MyHikesList
@@ -727,35 +762,25 @@ function App() {
           onPlace={goToPlace}
           panelOpen={otherPanel || !!trailId}
           menu={appMenu}
-          filters={trails.filters}
-          onChange={(f) => {
-            trails.setFilters(f)
-            // Ski trails or Sledge runs picked: their layer on, else the list (the kinds on the map) would be empty
-            // (only the activity's: Cross-country skiing has no sledge runs)
-            const off = TRAIL_LAYERS.filter(([layer, kind]) => isOn(activity, layer) && f.kinds.includes(kind) && !layers.overlays.includes(layer)).map(([layer]) => layer)
-            if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
-          }}
+          chip={presetChip}
           results={trails.results}
           listed={trails.listed}
           inViewOnly={inViewOnly}
-          onInViewOnly={setInViewOnly}
           loadError={trails.loadError}
           total={trails.total}
           selectedId={trailId}
           onSelect={(id) => leaveDraft() && trails.open(id, true)}
           onHover={trails.setHovered}
           originName={origin?.name ?? null}
-          kinds={TRAIL_LAYERS.filter(([layer]) => isOn(activity, layer)).map(([, kind]) => kind)}
-          wind={!isOn(activity, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'}
+          kinds={activityKinds}
         />
       ) : (
         <FilterPanel
           filters={filters}
-          onChange={setFilters}
+          chip={presetChip}
           results={results}
           listed={listed}
           inViewOnly={inViewOnly}
-          onInViewOnly={setInViewOnly}
           loadError={stagesError}
           total={activityTotal}
           selectedId={selected?.id ?? null}
@@ -763,11 +788,7 @@ function App() {
           onHover={setHighlightId}
           originName={origin?.name ?? null}
           weather={weather}
-          weatherOn={showWeather}
-          fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
-          snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
           myHikes={listedMyHikes}
-          myHikesDone={!!myHikes?.features.some((f) => f.properties.done)}
           onOpenMyHike={openMyHike}
           favourites={favourites}
           done={done}

@@ -36,7 +36,7 @@ What the screen says while it waits, when there's nothing, and when something ca
 - **Says why, and what to do**: "No hikes match. Try widening a filter.", "None in this part of the map. Zoom out or
   move the map.", "No favourites yet: open a hike and tap its star.", "No hikes yet. Draw one with New hike…",
   "This activity lists no hikes: its routes are on the map."
-- **A forecast that doesn't cover the day** says so where it would be (the legend, a chip's tooltip, a day without
+- **A forecast that doesn't cover the day** says so where it would be (the legend, a filter's row, a day without
   bars in the calendar), never a blank.
 
 ## Errors

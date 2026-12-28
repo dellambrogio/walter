@@ -37,8 +37,8 @@ export function useStageList({ activity, filters, origin, forecast, favourites, 
       .catch((e: Error) => e.name !== 'AbortError' && setStagesError(true))
     return () => controller.abort()
   }, [origin])
-  // A layer chip that's hidden or greyed out (its layer off, or no forecast for the day) is left out of the query;
-  // the chips (FilterPanel) are hidden or greyed out on the same conditions
+  // A layer's filter that's hidden or greyed out (its layer off, or no forecast for the day) is left out of the query;
+  // the filters (HikeFilters) are hidden or greyed out on the same conditions
   const usable = {
     weather: showWeather && !!weather?.dates.includes(filters.wxDay),
     fog: showFog && !!fogShown,

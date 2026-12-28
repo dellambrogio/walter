@@ -23,7 +23,10 @@ import { WelcomeDialog } from '../../ui/dialogs/WelcomeDialog'
 import { LayerRow } from '../../ui/dock/LayersDrawer'
 import { OVERLAY_TILES } from '../../ui/dock/tiles'
 import { MapButtons, MapViewMenu } from '../../ui/map/MapControls'
-import { Chip, FiltersPill, GradeField, RangeField } from '../../ui/search/chips'
+import { PresetChip } from '../../ui/search/PresetChip'
+import { useHikePresets } from '../../ui/search/presets'
+import { hikeParts } from '../../ui/search/filterText'
+import { Chip, GradeField, RangeField } from '../../ui/search/chips'
 import { DEFAULT_FILTERS, type Filters } from '../../ui/search/filters'
 import { ElevationProfile } from '../../ui/sections/ElevationProfile'
 import { Section } from '../../ui/sections/Section'
@@ -95,6 +98,8 @@ function Page() {
   const [chip, setChip] = useState(true)
   const [range, setRange] = useState<[number, number]>([5, 20])
   const [grades, setGrades] = useState<Filters['fitness']>(DEFAULT_FILTERS.fitness)
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const presets = useHikePresets(filters, hikeParts(filters).length, setFilters)
   const [calendar, setCalendar] = useState<CalendarApp>('google')
   const [icon, setIcon] = useState<GalleryIcon>('mountain:green')
   const close = () => setDialog(null)
@@ -125,15 +130,16 @@ function Page() {
 
           <Group name="Search and filters" about="Finding a hike or a place.">
             <Framed id="search" name="Search bar, filters and results" about="☰ Walter, the search box, the lens that shows the results; then the filters and the list." code="search/FilterPanel.tsx" h={600} />
-            <Item name="Filters pill" about="The filters set, while the results are closed." code="search/chips.tsx" w={220}><FiltersPill count={2} onOpen={none} onClear={none} /></Item>
-            <Item name="Range" about="In a filter’s popover." code="search/chips.tsx" w={300}>
-              <div className="filter-popover"><RangeField label="Length" bounds={{ min: 0, max: 40, step: 1 }} value={range} onChange={([lo, hi]) => setRange([lo, hi])} format={(v) => `${v} km`} /></div>
+            <Item name="Filter chip" about="The preset on, or how many filters are set. A click opens the presets, × clears them." code="search/PresetChip.tsx" w={300}><PresetChip controls={presets} onAll={none} /></Item>
+            <Item name="Range" about="In the Filters drawer." code="search/chips.tsx" w={300}>
+              <div className="filter-fields"><RangeField label="Length" bounds={{ min: 0, max: 40, step: 1 }} value={range} onChange={([lo, hi]) => setRange([lo, hi])} format={(v) => `${v} km`} /></div>
             </Item>
-            <Item name="Grades" about="Nothing picked is any." code="search/chips.tsx" w={300}><div className="filter-popover"><GradeField label="Fitness" value={grades} onChange={setGrades} /></div></Item>
+            <Item name="Grades" about="Nothing picked is any." code="search/chips.tsx" w={300}><div className="filter-fields"><GradeField label="Fitness" value={grades} onChange={setGrades} /></div></Item>
           </Group>
 
           <Group name="Drawers" about="On the right edge, opened and changed by their tabs.">
             <Framed id="drawers" name="Layers, Legend and My Hikes" about="Every layer, in sections, with a search; what the layers that are on mean; the visitor’s own hikes." code="map/MapDrawers.tsx" h={600} />
+            <Framed id="filters" name="Filters" about="The presets in a pull-down menu, Save as preset once a filter is changed, every filter, and how many match. Opened by the filter chip: no tab." code="search/FiltersDrawer.tsx, search/HikeFilters.tsx" h={600} />
           </Group>
 
           <Group name="Panels" about="About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, dark red when pointed at.">

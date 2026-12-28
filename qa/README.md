@@ -15,7 +15,7 @@ deep links and data providers; these cover what only shows in the page.
 
 | File | Area |
 |---|---|
-| [01-search-and-filters.md](testcases/01-search-and-filters.md) | Search box, filter chips, results list, sort, Map area only |
+| [01-search-and-filters.md](testcases/01-search-and-filters.md) | Search box, filter chip, presets and drawer, results list, sort, Map area only |
 | [02-stage-panel.md](testcases/02-stage-panel.md) | A stage's panel: stats, profile, weather, connections, plan, its photos on the map, share |
 | [03-dock-and-layers.md](testcases/03-dock-and-layers.md) | The dock (activity, hiking day, Time, Weather, Layers, Map view: at most 6), the ☰ Walter menu, Edit activities, and the Layers drawer: base map, hikes, trails, My Hikes, weather, getting there, places, accommodation |
 | [04-map-panels.md](testcases/04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
@@ -25,14 +25,14 @@ deep links and data providers; these cover what only shows in the page.
 | [08-phone.md](testcases/08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
 | [09-activities.md](testcases/09-activities.md) | Activities: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
 | [11-fog.md](testcases/11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and the map legend |
-| [12-favourites.md](testcases/12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites chip |
+| [12-favourites.md](testcases/12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites filter |
 | [13-winter-trails.md](testcases/13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
 | [14-xc-skiing.md](testcases/14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
 | [15-modes.md](testcases/15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
 | [16-panorama.md](testcases/16-panorama.md) | Panorama (from a route's mini dock): a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
 | [17-clouds.md](testcases/17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
 | [18-sunlight.md](testcases/18-sunlight.md) | Sunlight: the sunshine on the map where the forecast has sun (between the clouds, above the fog), its hour, the sun's height and the legend |
-| [19-done.md](testcases/19-done.md) | Stages done: the Done button, the tick in the results, the Hide done chip, Export and Import |
+| [19-done.md](testcases/19-done.md) | Stages done: the Done button, the tick in the results, the Hide done filter, Export and Import |
 
 ## Setup
 

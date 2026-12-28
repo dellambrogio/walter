@@ -1,12 +1,12 @@
-// The filter chips' parts, shared by the hikes' filters (FilterPanel) and the trails' (TrailFilterPanel): a chip,
-// a range and a grade field in its popover, the clear button, the icons.
+// The filters' parts, shared by the hikes' (HikeFilters) and the trails' (TrailFilters): a chip, a range, a grade
+// field, the clear button, the icons.
 
 import type { CSSProperties, ReactNode } from 'react'
 import type { Grade } from '../../data_providers/swissmobility/api'
 import type { Condition } from '../../data_providers/meteoswiss/weather'
 import { GRADES, type Range } from './filters'
 
-/** The chips' icons: the hikes' filters, the weather's conditions, and the trails' own */
+/** The filters' icons: the hikes' filters, the weather's conditions, and the trails' own */
 export type IconId = 'area' | 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'snow' | 'fog' | 'wind' | Condition
   | 'descent' | 'difficulty' | 'style' | 'lit' | 'ski' | 'sledge'
 
@@ -15,23 +15,6 @@ export function Chip({ pressed, onClick, title, disabled, children }: { pressed:
     <button className="chip" aria-pressed={pressed} onClick={onClick} title={title} disabled={disabled}>
       {children}
     </button>
-  )
-}
-
-/** In place of the filter chips while the results are closed, with filters set: how many, a click opens the
- *  results and the chips again, × clears them. No filters set, nothing shows. */
-export function FiltersPill({ count, onOpen, onClear }: { count: number; onOpen: () => void; onClear: () => void }) {
-  return (
-    <div className="filter-row" role="toolbar" aria-label="Filters">
-      <span className="filters-pill">
-        <button className="filters-pill-open" onClick={onOpen} title="Show the filters and the results">
-          Filters · {count}
-        </button>
-        <button className="filters-pill-clear disc" onClick={onClear} aria-label="Clear the filters" title="Clear the filters">
-          ×
-        </button>
-      </span>
-    </div>
   )
 }
 
@@ -121,7 +104,7 @@ export function SortIcon() {
   )
 }
 
-/** Line icons before the filter chips' text, 14 px, in the text colour */
+/** The filters' line icons, 14 px, in the text colour */
 const CHIP_ICONS: Record<IconId, ReactNode> = {
   // a viewfinder's corners: the map's area
   area: <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" />,

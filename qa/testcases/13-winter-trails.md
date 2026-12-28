@@ -1,21 +1,21 @@
 # 13 Ski trails and sledge runs
 
 Cross-country skiing lists the cross-country ski trails (OpenStreetMap, joined into whole trails, heights from
-swissALTI3D): chips to filter them, a list, and a panel like a stage's. The sledge runs are built too, but no
+swissALTI3D): filters, a list, and a panel like a stage's. The sledge runs are built too, but no
 built-in activity shows them since Snow sports became Cross-country skiing (C.3 brings them back): the cases marked
 *(sledge, parked)* wait for that; until then, run them in an activity of your own with Sledge runs on.
 
-Needs, for all: Cross-country skiing (the activity switch), a start station in Settings (for the distance chip and
+Needs, for all: Cross-country skiing (the activity switch), a start station in Settings (for the distance filter and
 connections). Wind, centres and ski rental: [14-xc-skiing.md](14-xc-skiing.md).
 
-### WT-01 The list and its chips
-1. Open the results list (the lens at the end of the search box), the Map area only chip off.
-2. Open Length, Time, Ascent, Difficulty, Style and Distance from <station> in turn, move a slider or untick an
+### WT-01 The list and its filters
+1. Open the results list (the lens at the end of the search box), Map area only off.
+2. In the Filters drawer, go through Length, Time, Ascent, Difficulty, Groomed for and Distance from <station> in turn, move a slider or untick an
    option; then tap **Lit**; then **Clear**.
 
-**Expected:** about 470 ski trails ("… of 469 trails"), no Ski trails / Sledge runs chips and no Descent chip
+**Expected:** about 470 ski trails ("… of 469 trails"), no Ski trails / Sledge runs choice and no Descent
 (only in an activity with both kinds, *sledge, parked*); each row has the trail's colour (blue), name, kind, km, time
-and ↑, its traits (easy, classic and skating, lit, loop, network) and its distance from the station. Each chip
+and ↑, its traits (easy, classic and skating, lit, loop, network) and its distance from the station. Each filter
 narrows the list and the map: the trails left out are faded, not hidden. Clear brings everything back.
 
 ### WT-02 Search and sort
@@ -61,18 +61,18 @@ and a trail replaces theirs.
 ### WT-07 Hiking activities unchanged
 1. Switch to Hiking, then back to Cross-country skiing.
 
-**Expected:** Hiking shows the stage filters and list as before (no trail chips); Cross-country skiing the trail
-chips and list again, its filters as left.
+**Expected:** Hiking shows the stage filters and list as before (not the trails'); Cross-country skiing the trail
+filters and list again, its filters as left.
 
 ### WT-08 No closed trails (regression)
-1. In the list (the Map area only chip off), search "rellerli", then "alter verlauf".
+1. In the list (Map area only off), search "rellerli", then "alter verlauf".
 2. Zoom to the Rellerli above Schönried (Saanenland), sledge runs on *(sledge, parked)*.
 
 **Expected:** nothing found for either (a closed sledge run and the Engadin marathon's old course before 2021); no
 sledge run drawn on the Rellerli's old track. Trails on old railway beds are still there.
 
 ### WT-09 The count leaves out the kind not shown (regression)
-1. In Cross-country skiing, open the results list, the Map area only chip off.
+1. In Cross-country skiing, open the results list, Map area only off.
 2. Tap **Lit**; then **Clear**.
 
 **Expected:** the count is "469 of 469 trails" (about 470), then "… of 469 trails" with Lit: the total counts the

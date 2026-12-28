@@ -2,7 +2,7 @@
 
 Every layer the activity offers, each with a switch. The code is `app/src/ui/dock/LayersDrawer.tsx` (the inside),
 `dock/layerSections.ts` (its sections), `dock/tiles.tsx` (each layer's name and icon) and `map/MapDrawers.tsx` (the
-drawer it shares with the [Legend](legend.md) and [My Hikes](my-hikes.md)).
+drawer it shares with the [Legend](legend.md), [My Hikes](my-hikes.md) and the [Filters](search.md), which have no tab).
 
 ## The drawer
 

@@ -28,8 +28,8 @@ Finding a hike or a place.
 | Element | What it is | Code |
 | --- | --- | --- |
 | **Search bar, filters and results** | ☰ Walter, the search box, the lens that shows the results; then the filters and the list. | `search/FilterPanel.tsx` |
-| **Filters pill** | The filters set, while the results are closed. | `search/chips.tsx` |
-| **Range** | In a filter's popover. | `search/chips.tsx` |
+| **Filter chip** | The preset on, or how many filters are set. A click opens the presets, × clears them. | `search/PresetChip.tsx` |
+| **Range** | In the Filters drawer. | `search/chips.tsx` |
 | **Grades** | Nothing picked is any. | `search/chips.tsx` |
 
 ## Drawers
@@ -39,6 +39,7 @@ On the right edge, opened and changed by their tabs.
 | Element | What it is | Code |
 | --- | --- | --- |
 | **Layers, Legend and My Hikes** | Every layer, in sections, with a search; what the layers that are on mean; the visitor's own hikes. | `map/MapDrawers.tsx` |
+| **Filters** | The presets in a pull-down menu, Save as preset once a filter is changed, every filter, and how many match. Opened by the filter chip: no tab. | `search/FiltersDrawer.tsx`, `search/HikeFilters.tsx` |
 
 ## Panels
 

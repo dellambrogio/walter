@@ -1023,7 +1023,7 @@ function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): 
 }
 
 /** Room round what the map fits: on a desktop for the details panel on the right; on a phone below the search box and
- *  chips, above the details' sheet (its summary card, or half the screen), the mini dock and the dock */
+ *  filter chip, above the details' sheet (its summary card, or half the screen), the mini dock and the dock */
 function fitPadding(): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
   if (window.innerWidth > 720) {

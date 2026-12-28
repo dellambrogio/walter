@@ -10,7 +10,7 @@ bottom: the dock, the whole width, its icons evenly spread (the activity, calend
 Map view: four arrows, with 3D terrain, North up, no Zoom); no compass on the map, even turned with two fingers (Map view's **North up** turns it
 back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock); no scale bar on the map (it's in the legend); the page never
-scrolls or widens; the filter chips scroll in their own row without a scrollbar.
+scrolls or widens; the filter chip is under the search box.
 
 ### PH-02 No zoom on focus, Search key
 Regression: with many places found and no hikes in the map area (`Brienz` zoomed in on the Gotthard), the places,
@@ -27,8 +27,8 @@ Regression: on a real phone the first tap on a result, with the keyboard up, onl
 dropped under the finger and the tap landed on the map, the stage not opened. Run it on a phone.
 1. Tap the search box and type; with the keyboard still up, tap a result once.
 
-**Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the chips and
-the list; the Layers and Legend tabs aren't over it (regression), and are back once it closes. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the chips and above
+**Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the filter chip and
+the list; the Layers and Legend tabs aren't over it (regression), and are back once it closes. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the filter chip and above
 its summary card. The card (the route's name and stage, km · time · ascent · from → to, a ×) sits above the mini
 dock (star, Done, Clone, Flyover, its icon moving every few seconds, share, SchweizMobil ↗), the mini dock above the layer dock.
 
@@ -73,7 +73,7 @@ Needs: a phone, or device mode at 360 × 740 with touch.
 **Expected:** the dock's icons (the activity, the hiking day, Time, Weather, Layers, Map view) evenly spread, the activity's smaller with its short name ("XC ski") under it and a ▾ beside it, the others all the same size, over the whole width, each about
 48 px to tap at 390 px wide, less on a narrower screen; Weather's and Layers' popovers centred on the screen above the row. Layers slides in from the right, most of the screen wide, scrolling if
 taller than the screen; each layer's row is at least 36 px tall and the whole row toggles it, its section's count
-following. The search box and the chips are 44 px tall, a chip's popover opens just under the chips; with a stage open
+following. The search box and the filter chip are 44 px tall, its presets open just under it; with a stage open
 the mini dock is above the dock, nothing overlapping.
 
 ### PH-08 Share sheet
@@ -125,11 +125,11 @@ dock or the buttons.
 **Expected:** each opens its panel (the webcam's panorama, the place, the centre, the trail) with no tooltip left
 over it on the map.
 
-### PH-15 The filter chips fade
-1. Look at the filter chips' row; scroll it sideways to the end, then back.
+### PH-15 The filter chip on a phone
+1. Look under the search box; tap the chip, then **All filters…**; scroll the drawer.
 
-**Expected:** the row fades out at the right edge while there are more chips beyond it, at the left edge once
-scrolled; no fade at an end with nothing past it. A chip's popover opens whole, not faded.
+**Expected:** one chip, never a row that scrolls; its presets open whole under it, over the results if they're open. The drawer covers most of the screen, its count and
+Clear staying at the foot; the presets, grades and buttons are at least 44 px tall.
 
 ### PH-16 Results as a sheet
 1. Tap the lens 🔍 at the end of the search box to show the results without typing.

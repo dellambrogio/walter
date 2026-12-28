@@ -1,16 +1,14 @@
-import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { useScrollFade } from '../shared/useScrollFade'
+import { type MouseEvent, type ReactNode, useMemo, useState } from 'react'
 import { formatHours } from '../shared/format'
-import type { Grade, StageSummary } from '../../data_providers/swissmobility/api'
+import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
-import { BOUNDS, DEFAULT_FILTERS, GRADES, rangeText, type Filters } from './filters'
+import type { Filters } from './filters'
 import { levelColor } from '../shared/levels'
-import { CONDITIONS, dayFor, summary, type Condition } from '../../data_providers/meteoswiss/weather'
+import { dayFor, summary } from '../../data_providers/meteoswiss/weather'
 import type { ListedMyHike } from '../app/useStageList'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { CheckIcon } from '../shared/CheckIcon'
 import { StarIcon } from '../shared/StarIcon'
-import { ChipIcon, FiltersPill, GradeField, RangeField } from './chips'
 import { groupByCanton, type GroupBy } from './cantons'
 import { PlaceResults } from './PlaceResults'
 import { ResultsHead } from './ResultsHead'
@@ -35,15 +33,12 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'name', label: 'Name' },
 ]
 
-type LayerState = 'off' | 'loading' | 'none' | 'ready'
-
 type Props = {
   filters: Filters
-  onChange: (filters: Filters) => void
+  chip: ReactNode // the filter chip (PresetChip); shown only where hikes are listed
   results: StageSummary[] | null // null while loading: all stages matching the filters
   listed: StageSummary[] | null // what the list shows: `results`, or only those in the map view
   inViewOnly: boolean
-  onInViewOnly: (value: boolean) => void
   loadError: boolean
   total: number
   selectedId: string | null
@@ -51,15 +46,10 @@ type Props = {
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
   weather: Weather | null // null while loading or if MeteoSwiss is unreachable
-  // A layer's chips show only while the layer is on (Dry and Sunny: Weather; Above fog: Fog; Snow: Snow)
-  weatherOn: boolean
-  fog: LayerState // the Fog layer, and whether it has a forecast for the hiking day
-  snow: LayerState // the Snow layer, and whether its model has the hiking day
   myHikes: ListedMyHike[] // those matching the search and filters, listed first (round a place, by distance as the rest)
   onOpenMyHike: (id: number) => void
   favourites: ReadonlySet<string> // the starred stages
   done: ReadonlySet<string> // those marked as done
-  myHikesDone: boolean // one of My Hikes is
   lists: boolean // the activity lists hikes (a level, or My Hikes): without, no filters, and the list says why it's empty
   place: Place | null // the place picked: the list is the hikes near it
   onText: (text: string) => void // the search typed or cleared
@@ -68,33 +58,12 @@ type Props = {
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, onChange, results, listed, inViewOnly, onInViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, weatherOn, fog, snow, myHikes, onOpenMyHike, favourites, done, myHikesDone, lists, place, onText, onPlace, panelOpen, menu }: Props) {
+export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike, favourites, done, lists, place, onText, onPlace, panelOpen, menu }: Props) {
   const places = usePlaces(filters.text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
-  const [chip, setChip] = useState<ChipId | null>(null) // the filter whose popover is open
-  const rowRef = useRef<HTMLDivElement>(null)
   const { snap, setSnap, unfold } = useResultsSheet(visible)
-  useScrollFade(rowRef, lists && visible)
-  useEffect(() => {
-    if (!chip) return
-    const onDown = (e: PointerEvent) => rowRef.current?.contains(e.target as Node) || setChip(null)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setChip(null)
-      e.stopImmediatePropagation()
-    }
-    document.addEventListener('pointerdown', onDown)
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [chip])
   const [sort, setSort] = useSort<Sort>('km', place)
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
-  const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
-  const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
-
   const sorted = useMemo(() => {
     if (!listed) return []
     const byName = (a: StageSummary, b: StageSummary) =>
@@ -116,32 +85,6 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
         ? `${listed.length.toLocaleString('de-CH')}/${results.length.toLocaleString('de-CH')}`
         : `${results.length.toLocaleString('de-CH')}${place ? '' : ` of ${total.toLocaleString('de-CH')}`}`
       : '…'
-
-  const chips = CHIPS.filter(
-    (c) => (c.id !== 'station' || !!originName) && (c.id !== 'snow' || snow !== 'off'),
-  )
-  const activeCount =
-    chips.filter((c) => c.value(filters)).length +
-    (weatherOn && filters.weather.length > 0 ? 1 : 0) +
-    (fog !== 'off' && filters.fog ? 1 : 0) +
-    (filters.hideDone ? 1 : 0) +
-    (filters.favourites ? 1 : 0) // a hidden chip (its layer is off) doesn't count
-  // A layer's chips filter only while the layer is on; off, they're greyed out and say so
-  const weatherTip = !wxDay ? 'Set a hiking day in the calendar first' : null
-  const fogTip = { off: null, loading: 'Loading the fog forecast…', none: 'No fog forecast for the hiking day', ready: null }[fog]
-  const snowTip = {
-    off: null,
-    loading: 'Loading the snow model…',
-    none: filters.wxDay ? 'No snow model for the hiking day' : 'No snow model for today', // no day picked: today
-    ready: null,
-  }[snow]
-  const active = activeCount > 0
-  const clear = () => {
-    const next = { ...filters, weather: DEFAULT_FILTERS.weather, fog: false, favourites: false, hideDone: false }
-    for (const c of CHIPS) Object.assign(next, { [c.id]: DEFAULT_FILTERS[c.id] })
-    onChange(next)
-    setChip(null)
-  }
 
   const item = (s: StageSummary) => (
     <li key={s.id}>
@@ -224,81 +167,7 @@ export function FilterPanel({ filters, onChange, results, listed, inViewOnly, on
       <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
       <LoadingIndicator />
 
-      {/* The chips only while searching and filtering (the results open); closed, a pill says filters are set */}
-      {lists && !visible && active && <FiltersPill count={activeCount} onOpen={() => setVisible(true)} onClear={clear} />}
-      {lists && visible && <div className="filter-row" ref={rowRef} role="toolbar" aria-label="Filters">
-        {/* the map area: a scope, not a filter; not counted in the pill, and Clear leaves it */}
-        <button className="filter-chip" aria-pressed={inViewOnly} title="Only the hikes in the part of the map you see"
-          onClick={() => onInViewOnly(!inViewOnly)}>
-          <ChipIcon id="area" />
-          Map area only
-        </button>
-        {chips.map((c) => {
-          // The Snow chip filters only while the Snow layer has the hiking day
-          const off = c.id === 'snow' ? snowTip : null
-          // The distance from the start station names it: "Distance from Zürich HB", "≤ 30 km from Zürich HB"
-          const from = c.id === 'station' && originName ? ` from ${originName}` : ''
-          const value = off ? null : c.value(filters)
-          const text = value ? `${value}${from}` : c.id === 'station' ? `Distance${from}` : c.label
-          return (
-            <div key={c.id} className="filter-chip-wrap">
-              <button className="filter-chip" aria-pressed={!!value} aria-expanded={chip === c.id} disabled={!!off} title={off ?? undefined}
-                onClick={() => setChip(chip === c.id ? null : c.id)}>
-                <ChipIcon id={c.id} />
-                {text} <span className="filter-chip-caret" aria-hidden="true">▾</span>
-              </button>
-              {chip === c.id && (
-                <div className="filter-popover" role="dialog" aria-label={c.label}>
-                  {c.id === 'km' && <RangeField label="Length" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={(v) => `${v} km`} />}
-                  {c.id === 'time' && <RangeField label="Hiking time" bounds={BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />}
-                  {c.id === 'ascent' && (
-                    <RangeField label="Ascent" bounds={BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={(v) => `${v.toLocaleString('de-CH')} m`} />
-                  )}
-                  {c.id === 'station' && (
-                    <RangeField label={`Distance from ${originName ?? 'the start station'}`} bounds={BOUNDS.station} value={filters.station} onChange={(v) => set('station', v)} format={(v) => `${v} km`} />
-                  )}
-                  {c.id === 'snow' && (
-                    <RangeField label={`Snow depth ${filters.wxDay ? 'on the hiking day' : 'today'} (MeteoSwiss model, the most at the ends and the middle)`} bounds={BOUNDS.snow}
-                      value={filters.snow} onChange={(v) => set('snow', v)} format={cm} />
-                  )}
-                  {(c.id === 'fitness' || c.id === 'technique') && (
-                    <GradeField label={c.label} value={filters[c.id]} onChange={(v) => set(c.id as 'fitness' | 'technique', v)} />
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        })}
-        {weatherOn && CONDITIONS.map((c) => (
-          <button key={c.id} className="filter-chip" aria-pressed={!weatherTip && filters.weather.includes(c.id)} disabled={!!weatherTip}
-            title={weatherTip ?? `${c.title} (on the hiking day)`}
-            onClick={() => set('weather', toggle<Condition>(filters.weather, c.id))}>
-            <ChipIcon id={c.id} />
-            {c.label}
-          </button>
-        ))}
-        {fog !== 'off' && <button className="filter-chip" aria-pressed={!fogTip && filters.fog} disabled={!!fogTip}
-          title={fogTip ?? 'Above the sea of fog: the hike reaches above the fog top, or has no fog, and isn’t overcast (on the hiking day, MeteoSwiss)'}
-          onClick={() => set('fog', !filters.fog)}>
-          <ChipIcon id="fog" />
-          Above fog
-        </button>}
-        <button className="filter-chip" aria-pressed={filters.favourites} title="Only the hikes you starred (in their panel)"
-          onClick={() => set('favourites', !filters.favourites)}>
-          <StarIcon filled={filters.favourites} size={14} />
-          Favourites
-        </button>
-        {(done.size > 0 || myHikesDone || filters.hideDone) && <button className="filter-chip" aria-pressed={filters.hideDone} title="Without the hikes you marked as done (in their panel)"
-          onClick={() => set('hideDone', !filters.hideDone)}>
-          <CheckIcon filled={filters.hideDone} size={14} />
-          Hide done
-        </button>}
-        {active && (
-          <button className="filter-clear" onClick={clear}>
-            Clear
-          </button>
-        )}
-      </div>}
+      {lists && chip}
 
       <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
       <section className="card results" aria-label="Results" onMouseDown={keepSearchFocus}>
@@ -360,22 +229,6 @@ function keepSearchFocus(e: MouseEvent<HTMLElement>) {
   const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('search')
   if (typing && (e.target as Element).closest('button')) e.preventDefault()
 }
-
-type ChipId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'snow'
-
-const grades = (list: Grade[]) => (list.length === GRADES.length ? null : list.length ? list.join(', ') : 'none')
-const km = (v: number) => `${v} km`
-const cm = (v: number) => `${v} cm`
-
-const CHIPS: { id: ChipId; label: string; rare?: boolean; value: (f: Filters) => string | null }[] = [
-  { id: 'km', label: 'Length', value: (f) => rangeText(BOUNDS.km, f.km, km) },
-  { id: 'time', label: 'Time', value: (f) => rangeText(BOUNDS.time, f.time, formatHours)?.replace(/^/, 'Time ') ?? null },
-  { id: 'ascent', label: 'Ascent', value: (f) => rangeText(BOUNDS.ascent, f.ascent, (v) => `${v.toLocaleString('de-CH')} m`)?.replace(/^/, '↑ ') ?? null },
-  { id: 'fitness', label: 'Fitness', value: (f) => grades(f.fitness) && `Fitness: ${grades(f.fitness)}` },
-  { id: 'technique', label: 'Technique', value: (f) => grades(f.technique) && `Technique: ${grades(f.technique)}` },
-  { id: 'station', label: 'From station', rare: true, value: (f) => rangeText(BOUNDS.station, f.station, km) }, // the chip adds "from <station>"
-  { id: 'snow', label: 'Snow', value: (f) => rangeText(BOUNDS.snow, f.snow, cm)?.replace(/^/, 'Snow ') ?? null },
-]
 
 function WeatherLine({ day }: { day: ReturnType<typeof dayFor> }) {
   return <span className="muted">{day ? summary(day) : 'No forecast'}</span>

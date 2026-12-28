@@ -21,7 +21,7 @@
 .ui-loading { position: absolute; top: 16px; left: 8px; width: 0; }
 /* On the page itself, out of its place in the app: its position and its card are the page's */
 .ui-box { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.ui-box > :is(.panel, .filter-popover, .filter-row) { position: static; width: auto; max-height: none; padding: 0; background: none; box-shadow: none; }
+.ui-box > :is(.panel, .filter-row) { position: static; width: auto; max-height: none; padding: 0; background: none; box-shadow: none; }
 .ui-box > .map-buttons { position: static; border-right: 1px solid var(--border); border-radius: 8px; }
 .ui-box > .panel > .fold { margin: 0; border: none; }
 .ui-row { display: flex; gap: 8px; }

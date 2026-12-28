@@ -6,7 +6,7 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
 | Mode | When | What it's for |
 | --- | --- | --- |
 | **Navigation** | Exploring the map: nothing opened, or a webcam, a place or a hut | Looking around: moving the map, searching, filtering, switching layers and the activity, opening what's under a click |
-| **Search** | Using the search bar, the filter chips or the results: typing in the search box, the lens, a chip or the filters pill opens the results (`visible` in `search/FilterPanel.tsx`, `TrailFilterPanel.tsx`) | Finding a hike or a place: the search text, the chips (Map area only, Length, Time, Ascent…) and their popovers, the results list sorted and grouped (places, hikes); a result opens it on the map |
+| **Search** | Using the search bar or the results: typing in the search box or the lens opens the results (`visible` in `search/FilterPanel.tsx`, `TrailFilterPanel.tsx`) | Finding a hike or a place: the search text, the filter chip and its presets, the results list sorted and grouped (places, hikes); a result opens it on the map |
 | **Detail** | After a click on a hike (a stage, a trail, a saved hike): its panel is open | Reading about that one hike: its profile, the weather, the connections, the photos; acting on it (favourite, share, Flyover) |
 | **Edit** | Drawing a hike: a new one, or a saved one after its pencil | Making the hike: adding, moving and removing points; Undo, Reverse, Clear, Save |
 | **Preview** | Playing the whole hike as an animation along its route | Seeing the way: the Flyover, in 3D over the whole window, on a phone a lighter one ([mode-bar.md](mode-bar.md)) |
@@ -24,8 +24,8 @@ in `app/src/ui/modes/` (`mode.ts`: the modes and what each allows; `ModeBar.tsx`
 - **Each mode allows only what fits** (`allows`):
   - Navigation: map clicks open what's under them; Draw, the Panorama and Preview can start.
   - Search: the map stays usable (moving it updates the results under Map area only); a result picked opens it
-    (a hike goes to Detail, a place moves the map there) and, on a phone, closes the results and the keyboard, until the hike closes. Closed with
-    filters set, a pill under the search box says how many and opens them again. On a phone the results are a
+    (a hike goes to Detail, a place moves the map there) and, on a phone, closes the results and the keyboard, until the hike closes. The
+    filter chip and the Filters drawer work with the results open or not. On a phone the results are a
     sheet in the open panel's place (it's back when they close); the dock stays
     below it, and nothing floats over the results.
   - Detail: as Navigation; a click on another hike opens that one in its place.
@@ -55,6 +55,6 @@ These change the screen but leave the mode as it is:
 - **Show whole route**: Detail, the stage's whole route drawn.
 - **The Time button's Play** (the day's light hour by hour, `useLightPlay`) and the map's **Animate map**: things moving in
   whatever mode it is; the map stays usable, a tap on Time pauses.
-- **The drawers** ([Layers](layers.md), [Legend](legend.md), [My Hikes](my-hikes.md)): beside the map, in any mode.
+- **The drawers** ([Layers](layers.md), [Legend](legend.md), [My Hikes](my-hikes.md), [Filters](search.md)): beside the map, in any mode.
 - **The dialogs** (Welcome, Settings, Activities, About, Data): modal over everything, closed with × or Escape, back to
   the mode they opened over.

@@ -1,7 +1,7 @@
 # 01 Search and filters
 
-The filter chips show only with the results open (click the lens 🔍 at the end of the search box, or into the box, first); closed, with
-filters set, a **Filters · N** pill stands for them (SF-18).
+The filters are in the **Filters** drawer on the right: click the filter chip (**Filters ▾**, or the preset on) beside the search box, then **All
+filters…**. The chip and its presets: SF-18, SF-24 to SF-26.
 
 ### SF-01 Results open from the search
 **Needs:** the page freshly loaded.
@@ -22,49 +22,46 @@ Bürgenstock (every word typed starts a word of a name; ü matches u), not Laufe
 number lists that route's stages. The map shows only the
 matching stages.
 
-### SF-03 Range chips: Length, Time, Ascent
-1. Click the **Length** chip, drag the minimum to 10 km and the maximum to 15 km.
-2. Close the popover by clicking the chip again.
-3. Do the same for **Time** (e.g. ≤ 4 h) and **Ascent** (e.g. ≥ 500 m).
+### SF-03 Ranges: Length, Time, Ascent
+1. In the Filters drawer, drag **Length**'s minimum to 10 km and its maximum to 15 km.
+2. Do the same for **Time** (e.g. ≤ 4 h) and **Ascent** (e.g. ≥ 500 m).
 
-**Expected:** the chip shows the value (`10 km–15 km`, `Time ≤ 4 h`, `↑ ≥ 500 m`) and looks pressed; the list
-and the map keep only matching stages; the count drops.
+**Expected:** each range shows its value (`10 km–15 km`, `≤ 4 h`, `500 m+`) with an × and turns red; the list
+and the map keep only matching stages; the count at the drawer's foot drops, the same as the list's; the chip says `Filters · 3`.
 
-### SF-04 Clear one chip and all chips
-1. Set two range chips as in SF-03.
-2. In one chip's popover click **×** (Clear) next to its value.
-3. Click **Clear** at the end of the chip row.
+### SF-04 Clear one filter and all of them
+1. Set two ranges as in SF-03.
+2. Click the **×** (Clear) next to the value of one.
+3. Click **Clear** at the drawer's foot.
 
-**Expected:** step 2 resets only that chip to its label and "any"; step 3 resets all chips and the weather
-chips, and **Clear** disappears.
+**Expected:** step 2 resets only that one to "any"; step 3 resets all of them, the weather's
+too, and **Clear** is greyed out.
 
 ### SF-05 Fitness and Technique grades
-1. Open **Fitness**: no grade is pressed (any). Click one grade, then a second.
+1. In the Filters drawer look at **Fitness**: no grade is pressed (any). Click one grade, then a second.
 2. Unpress both, one after the other.
 
-**Expected:** the first click presses only that grade and the chip reads `Fitness: <grade>`; the second adds it
-(`Fitness: <grade>, <grade>`) and the list narrows to those grades. Unpressing the last one goes back to any: the
-chip reads `Fitness` again and every stage is listed (nothing picked means any, never none).
+**Expected:** the first click presses only that grade; the second adds it
+and the list narrows to those grades. Unpressing the last one goes back to any: it says `any` again and every stage is listed (nothing picked means any, never none).
 
-### SF-06 Station chip
+### SF-06 Distance from the station
 **Needs:** a start station to set.
-1. Look at the chip row before and after setting the start station.
+1. Look at the Filters drawer before and after setting the start station.
 2. Set **Distance from <station>** to ≤ 30 km.
 
-**Expected:** the chip appears as soon as a start station is set, named after it (**Distance from Zürich HB**; its
-popover `Distance from Zürich HB`), and reads `≤ 30 km from Zürich HB` once set; the sort offers
+**Expected:** the range appears as soon as a start station is set, named after it (**Distance from Zürich HB**); the sort offers
 **Distance from Zürich HB**. The list shows `NN km away`.
 
-### SF-07 Weather chips need the Weather layer and a hiking day
-1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, hover **Dry**.
-2. Pick a hiking day in the dock's calendar, then press a weather chip (e.g. dry).
+### SF-07 The weather filters need the Weather layer and a hiking day
+1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, with no hiking day, look at **Dry**.
+2. Pick a hiking day in the dock's calendar, then turn one on (e.g. Dry).
 3. Turn the Weather layer off, then on again.
 4. With **Dry** on, on a day with some rain about, open a few of the results, then **Hour by hour**; the same with **Sunny**.
 
-**Expected:** with the layer off there are no weather chips; with it on but no day they're greyed out ("Set a
+**Expected:** with the layer off there are no weather filters in the drawer; with it on but no day they're greyed out ("Set a
 hiking day in the calendar first"); with a day they filter the stages by that day's forecast and each result shows
-a forecast line. Turning the layer off hides them and stops filtering (the results come back, no **Clear** for
-them); on again, the chip is still pressed and filters again. 4: a dry hike has under 1 mm of rain and a chance under 50% in the table's **Day** row
+a forecast line. Turning the layer off hides them and stops filtering (the results come back, the chip doesn't count
+them); on again, the filter is still on and filters again. 4: a dry hike has under 1 mm of rain and a chance under 50% in the table's **Day** row
 (8:00 to 18:00; rain before or after may show in the hours) and no rain or snow symbol on its day; a sunny one has sunshine for half the daylight
 or more (~4 h in December, 5 h in June).
 
@@ -77,16 +74,16 @@ shows only with a start station.
 
 ### SF-09 Map area only
 1. Zoom the map into one valley with the results open.
-2. Tap the **Map area only** chip (the first of the filter chips) to turn it on.
-3. Pan to an area with no stages (e.g. a lake); then tap the chip again.
+2. In the Filters drawer turn **Map area only** (the first of the filters) on.
+3. Pan to an area with no stages (e.g. a lake); then turn it off.
 4. Turn it on and reload the page.
 
-**Expected:** the chip is off whenever the page opens, also after the reload (regression: it was on by default); pressed, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
+**Expected:** it's off whenever the page opens, also after the reload (regression: it was on by default); on, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
 filters") and follows the map; off, it reads `M of 976 hikes` (976 of 976 with the default levels, Accessible among them; 887 with it off): the
 total is the stages the activity can list, in Hiking without the snowshoe and winter trails (regression: it once read
 `… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
-out or move the map." The chip doesn't count in the filters pill, and **Clear** leaves it as it is; the same
-chip is in the ski trails' and sledge runs' list.
+out or move the map." It doesn't count in the filter chip, and **Clear** and the presets leave it as it is; the ski trails' and sledge runs'
+filters have it too.
 
 ### SF-10 Hover and click a result
 1. Hover a result.
@@ -100,7 +97,7 @@ result is marked selected.
 1. Open the results with an empty search.
 2. Type the first word of one hike's name.
 3. Set **Length** to exclude that hike.
-4. Move the map away from it with **Map area only** pressed.
+4. Move the map away from it with **Map area only** on.
 
 **Expected:** My Hikes come first, with the My Hikes colour and `My Hikes · 8.4 km · 3 h · ↑600 m`; the search,
 Length, Time, Ascent and the map area filter them like stages; Fitness, Technique, station and weather don't.
@@ -114,10 +111,10 @@ A click opens the hike's panel.
 ### SF-13 Above fog
 **Needs:** a bundle with the fog forecast (`just fog`), on a day with a sea of fog.
 1. With the Fog layer off, look for **Above fog**.
-2. Turn on the Fog layer (Weather → Fog), pick a hiking day the forecast covers, press **Above fog**.
+2. Turn on the Fog layer (Weather → Fog), pick a hiking day the forecast covers, turn **Above fog** on.
 3. Pick a day past the forecast; then turn the Fog layer off.
 
-**Expected:** with the layer off there's no **Above fog** chip. Pressed, it keeps the
+**Expected:** with the layer off there's no **Above fog** filter. On, it keeps the
 hikes whose highest point is above the fog top where they are, or that have no fog there, and in overcast
 only those whose highest point is above the clouds' top there (e.g. 6 Dec 2026: 730 of 887); the map and the list agree, and `fog=1` is in the link. A day without a forecast
 greys it out ("No fog forecast for the hiking day") and all hikes are back; turning the layer off hides it and
@@ -126,21 +123,21 @@ all hikes are back.
 ### SF-14 Snow depth
 **Needs:** a bundle with the snow model (`just snow`).
 1. With the Snow layer off, look for **Snow**.
-2. Turn on the Snow layer, pick a hiking day the model covers, open **Snow** and drag the range to 30 cm and more.
+2. Turn on the Snow layer, pick a hiking day the model covers, drag **Snow depth** to 30 cm and more.
 3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
 
-**Expected:** with the layer off there's no **Snow** chip; on without a hiking day it works with today's
+**Expected:** with the layer off there's no **Snow depth** filter; on without a hiking day it works with today's
 snow, as the layer on the map does ("Snow depth today" over the range; with a day, "Snow depth on the hiking day"). The range keeps the hikes whose snow depth (the most at their two trail ends and the
-middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the chip reads "Snow ≥ 30 cm", the
+middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the
 map and the list agree, `snow=30-150` is in the link. A day past the model greys it out ("No snow model for the hiking day"), the layer off hides it; either
 way all hikes are back.
 
-### SF-15 A layer's chips follow the layer
+### SF-15 A layer's filters follow the layer
 1. Open a link with `fog=1` in it and the Fog layer off (e.g. `#fog=1&base=light&ov=trails`).
 2. Turn on Fog in Weather.
 
-**Expected:** at first no **Above fog** chip, no **Clear**, the fog filter doesn't filter; with the layer on the
-chip shows, pressed, and filters (with a hiking day the forecast covers).
+**Expected:** at first no **Above fog** in the Filters drawer, the chip says **Filters**, the fog filter doesn't filter; with the layer on it
+shows, on, and filters (with a hiking day the forecast covers).
 
 ### SF-16 Places: towns, regions and peaks
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch).
@@ -169,17 +166,14 @@ ViaGottardo, the regional and local routes), not only the ones whose name has a 
 (regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every
 ski trail shows.
 
-### SF-18 The chips only while searching and filtering
-1. Open the page with no filters in the link and close the results if they're open.
-2. Click into **Search hikes and places**, open **Length** and set 5–15 km, tap **Favourites**.
-3. Close the results with **‹** (on a phone, swipe the sheet down).
-4. Click **Filters · 2**, then close the results again and click **×** on the pill.
-5. Switch to Cross-country skiing and do steps 2–4 with **Lit** and a length.
+### SF-18 The filter chip
+1. Open the page with no filters in the link; look at the chip beside (on a phone under) the search box.
+2. In the Filters drawer set **Length** to 5–15 km and turn **Favourites** on; close the drawer.
+3. Open and close the results; then click the chip's **×**.
+4. Switch to Cross-country skiing and do steps 2–3 with **Lit** and a length; then switch to Cycling.
 
-**Expected:** with the results closed and no filters set, no chips show next to (or under) the search box; with
-the results open the chips show. Closed with filters set, only a **Filters · 2** pill shows (the map stays
-filtered); clicking it opens the results and the chips, × clears every filter and the pill goes. The ski
-trails' chips do the same.
+**Expected:** the chip is always there, the results open or not, and says **Filters**. With two filters set it's red and says **Filters · 2**; × clears every
+filter and it says **Filters** again. The ski trails' does the same. Cycling has no chip (it lists nothing).
 
 ### SF-19 Group the results by canton
 **Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
@@ -244,3 +238,33 @@ closes the results; the lens and the search box bring them back at the height th
 
 **Expected:** the arrows go on from the list as it is, no longer nothing: the first ↓ marks the first hike in view (the next one, if the open
 hike is in view), then they move one by one. On a single result each ↓ shows the next one.
+
+### SF-24 Walter's presets
+**Needs:** Hiking, no filters set.
+1. Click the chip **Filters ▾**, then **Chill**.
+2. Open the chip again and pick **I'm fit**, then **I'm a beast**; then pick **I'm a beast** again.
+3. Pick **Chill**, copy the link and open it in a private window.
+4. With **I'm a beast** on, switch to Winter hiking, then to Cross-country skiing.
+
+**Expected:** the menu says what each preset filters. The chip turns red with the preset's name and a ×, and the list and the map keep its hikes: Chill ≤ 3 h, ↑ ≤ 300 m and easy (about 60), I'm
+fit 3–6 h and ↑ 300–1000 m (about 470), I'm a beast ≥ 6 h and ↑ ≥ 1000 m (about 110). Picked again, it clears. The private window's chip says Chill. In
+Winter hiking the chip still says I'm a beast, with ≥ 3 h 30 and ↑ ≥ 500 m (about 70, not an empty list); Cross-country skiing has the same three, by length, none on.
+
+### SF-25 Presets in the drawer, and one of your own
+**Needs:** a fresh profile, Hiking.
+1. Chip → **All filters…**; open the pull-down menu under **Preset** and pick **Chill**; then pick **Fitness** medium.
+2. Click **Save as preset…**, type `chill`, then `Sunday`, and **Save**.
+3. Click **Clear**, then pick **Sunday** in the menu; reload; open the chip.
+4. Change another filter, **Save as preset…**, type `sunday` and **Replace**.
+5. Open the menu, click the × beside Sunday, cancel; again, and confirm.
+
+**Expected:** the menu closes on a pick and names Chill, the sliders below are set; with a filter changed it says None: your own filters, the chip counts the filters, and **Save as preset…** shows. `chill` can't be saved (one of
+Walter's). Sunday is listed after Walter's three, on, the chip says Sunday; Clear and back, it sets the same filters, also after the reload. Replace keeps
+one Sunday, with the new filters. The × asks first; deleted, its filters stay set. Escape with the menu open closes only the menu.
+
+### SF-26 The Filters drawer
+1. Open it; open the results (on a desktop); drag a slider, then press Escape with the slider still focused.
+2. Open it again and click the **Layers** tab; then on a phone with a hike open, chip → **All filters…**.
+
+**Expected:** the list, the map and the count at the foot follow the slider. Escape closes the drawer. Layers takes its place; Filters has no tab of its own.
+On a phone the drawer opens over the hike's card, nothing showing through it.

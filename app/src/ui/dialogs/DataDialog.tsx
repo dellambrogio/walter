@@ -146,7 +146,7 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
           </summary>
           <ul className="about-sent">
             <li>
-              <strong>Only in this browser:</strong> your settings, favourites, stages done and My Hikes
+              <strong>Only in this browser:</strong> your settings, favourites, stages done, filter presets and My Hikes
             </li>
             <li>
               <strong>Sent to find connections:</strong> your start station, the hike’s start and end, the time

@@ -1,8 +1,8 @@
 # Search and filters
 
-Finding a hike, a trail or a place: the search bar, the filter chips and the results. Using them is the Search mode
+Finding a hike, a trail or a place: the search bar, the filter chip, the Filters drawer and the results. Using them is the Search mode
 ([mode.md](mode.md)). The code is in `app/src/ui/search/` (`FilterPanel.tsx`: the hikes'; `TrailFilterPanel.tsx`: the
-ski trails' and sledge runs'; `chips.tsx`: the parts both share; `filters.ts`, `trailFilters.ts`: the tests, the sort
+ski trails' and sledge runs'; `presets.ts`, `PresetChip.tsx`, `FiltersDrawer.tsx`: the presets, the chip and the drawer; `chips.tsx`: the parts of a filter; `filters.ts`, `trailFilters.ts`: the tests, the sort
 and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: the bar;
 `near.ts`: the list round a place).
 
@@ -12,7 +12,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
   hikes (`FilterPanel`).
 - **Trails** in one with ski trails or sledge runs and no hikes (Cross-country skiing): `TrailFilterPanel`, with the
   same search bar.
-- **Nothing** in the other sports (Cycling): no chips, and the results say so ("its routes are on the map"). Places
+- **Nothing** in the other sports (Cycling): no filter chip, and the results say so ("its routes are on the map"). Places
   are still found.
 
 ## The search bar
@@ -40,21 +40,43 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
   hikes: places and hikes picked, words searched with Enter; a click does it again, each has a × of its own. Only
   those the activity can open; not My Hikes, which have their drawer. Kept in this browser, never in a link, nor is the place.
 
-## The filter chips
+## The filter chip and its presets
 
-- **Only while the results are open**, in a row under the search bar. Closed with filters set, a **pill** ("Filters ·
-  3") takes their place: a click opens the results and the chips again, its × clears them. No filters set, nothing
-  shows.
-- A chip with a **▾** opens a popover under it (a range, or grades); one at a time, closed by a click outside or
-  Escape. A chip in use is pressed and says its value ("≤ 15 km", "Fitness: easy"); unset, it says its name.
+- **One chip** (`PresetChip.tsx`) beside the search box (under it on a phone), always there where hikes or trails are listed, the
+  results open or not. It says **Filters**; with filters set it's red and says the preset on ("Chill") or how many
+  ("Filters · 3"), with a **×** that clears them.
+- **A click opens the presets**, each with what it filters under its name, then **All filters…**, which opens the
+  Filters drawer. A preset picked closes the menu; the one on, picked again, clears.
+- **Walter's three** (`presets.ts`): **Chill**, **I'm fit**, **I'm a beast**, by how hard the day is:
+
+  | | Hiking | Winter only (snowshoe, winter hiking) | Ski trails, sledge runs |
+  | --- | --- | --- | --- |
+  | Chill | ≤ 3 h, ↑ ≤ 300 m, technique easy | ≤ 1 h 30, ↑ ≤ 150 m | ≤ 6 km, easy |
+  | I'm fit | 3–6 h, ↑ 300–1000 m | 1 h 30–3 h 30, ↑ 150–500 m | 6–15 km |
+  | I'm a beast | ≥ 6 h, ↑ ≥ 1000 m | ≥ 3 h 30, ↑ ≥ 500 m | ≥ 15 km |
+
+  One of them on stays on from one season to the other, with that season's values (`withLevels`).
+- **A preset sets every filter**, those it doesn't name to any. It leaves the search, the hiking day, the levels and Map
+  area only.
+- **The preset on is the one whose filters are those set**: kept nowhere, so a link, or a slider put back, finds it
+  again. A filter changed, none is on.
+- **The visitor's own**: once the filters are no preset's, the drawer offers **Save as preset…**, then a name. A saved one's name again
+  replaces it (the button says Replace); Walter's names can't be taken. Its × in the drawer's menu deletes it, asking first.
+  Kept in this browser (`storage/filterPresets.ts`), the hikes' and the trails' apart, never in a link (which has the filters).
+
+## The Filters drawer
+
+- One of the map's drawers on the right ([layers.md](layers.md)), without a tab on the edge: the chip opens it (`FiltersDrawer.tsx`;
+  `HikeFilters.tsx`, `TrailFilters.tsx`: the filters). The presets on top, in a **pull-down menu** that names the one on ("Pick a preset" with no filters, "None: your own filters" once
+  one is changed), then every filter, each acting at once.
+- **Its foot stays put**: how many match, and **Clear**, which resets every filter. It leaves **Map area only**, which is a scope, not a filter:
+  not counted in the chip either.
 - A range's top end means **"and more"**; at its bounds it doesn't filter, so a hike without the value still matches.
   Grades: nothing picked is any; the first click picks only that grade.
-- **Clear** (while a filter is set) resets every filter. It leaves **Map area only**, which is a scope, not a filter:
-  not counted in the pill either.
 
-### The hikes' chips
+### The hikes' filters
 
-| Chip | What it keeps |
+| Filter | What it keeps |
 | --- | --- |
 | **Map area only** | the hikes in the part of the map seen (moving the map updates the list); off when the page opens |
 | **Length**, **Time**, **Ascent** | ranges: km, hours, metres up |
@@ -66,16 +88,16 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 | **Favourites** | the hikes starred in their panel |
 | **Hide done** | all but the hikes, My Hikes too, marked as done in their panel; only once there is one (or while it's on) |
 
-### The trails' chips
+### The trails' filters
 
 Map area only; **Ski trails** / **Sledge runs** (only in an activity with both: a click shows only that kind, a second
 both again); Length, Time, Ascent, Descent (sledge runs), Difficulty, Style (groomed for classic or skating), Distance
 from the station; **Lit** (lit in the evening); **Wind** (the day's gusts at most, with the Wind layer). An activity
-with one kind has no kind chip, nor the other kind's chips.
+with one kind has no choice of kind, nor the other kind's filters.
 
-## A layer's chips
+## A layer's filters
 
-- **Shown only while their layer is on** (Weather, Fog, Snow, Wind): a hidden chip keeps its value but doesn't filter
+- **Shown only while their layer is on** (Weather, Fog, Snow, Wind): a hidden filter keeps its value but doesn't filter
   and isn't counted.
 - **Greyed out, saying why**, while the layer can't answer: its forecast loading, or no forecast for that day. It filters again
   once it can.
@@ -111,5 +133,5 @@ with one kind has no kind chip, nor the other kind's chips.
 - **One search bar** for hikes, trails and places: the trails' panel shares the hikes' words.
 - **A link keeps the filters**, only those that differ from the defaults (`q=grindelwald&km=5-15&fit=easy,medium`; the
   trails' keys start with `t`).
-- **A chip never filters what it can't know**: a layer's chip without its layer or its day is hidden or greyed, never
+- **A filter never filters what it can't know**: a layer's without its layer or its day is hidden or greyed, never
   silently narrowing the list.

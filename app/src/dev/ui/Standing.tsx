@@ -14,7 +14,7 @@ import { LayerDock } from '../../ui/dock/LayerDock'
 import { LayersDrawer } from '../../ui/dock/LayersDrawer'
 import { LoadingIndicator } from '../../ui/dock/LoadingIndicator'
 import { MapButtons } from '../../ui/map/MapControls'
-import { MapDrawers } from '../../ui/map/MapDrawers'
+import { MapDrawers, type Drawer } from '../../ui/map/MapDrawers'
 import { MapLegend } from '../../ui/map/MapLegend'
 import { EditBar } from '../../ui/modes/EditBar'
 import { MyHikesList } from '../../ui/my-hikes/MyHikesList'
@@ -27,6 +27,11 @@ import { TurnButtons } from '../../ui/panorama/TurnButtons'
 import { RoutePanel } from '../../ui/route/RoutePanel'
 import { FilterPanel } from '../../ui/search/FilterPanel'
 import { DEFAULT_FILTERS, type Filters } from '../../ui/search/filters'
+import { FiltersDrawer } from '../../ui/search/FiltersDrawer'
+import { hikeParts } from '../../ui/search/filterText'
+import { HikeFilters } from '../../ui/search/HikeFilters'
+import { PresetChip } from '../../ui/search/PresetChip'
+import { useHikePresets } from '../../ui/search/presets'
 import { track } from '../../ui/shared/loading'
 import { CLOSURES, HIKES, PLACE, SKY, WEBCAM, WEBCAMS } from './samples'
 
@@ -53,19 +58,20 @@ function Search() {
   const [stages, setStages] = useState<StageSummary[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+  const presets = useHikePresets(filters, hikeParts(filters).length, setFilters)
   useEffect(() => {
     fetchStages().then((all) => setStages(all.slice(0, 40)), () => setFailed(true))
     document.querySelector<HTMLElement>('.results-toggle[aria-expanded="false"]')?.click() // the results shown at first
   }, [])
   return (
-    <FilterPanel filters={filters} onChange={setFilters} results={stages} listed={stages} inViewOnly={false} onInViewOnly={none} loadError={failed} total={stages?.length ?? 0} selectedId={null} onSelect={none} onHover={none}
-      originName={null} weather={null} weatherOn={false} fog="off" snow="off" myHikes={[]} onOpenMyHike={none} favourites={NONE} done={NONE} myHikesDone={false} lists place={null} onText={(text) => setFilters((f) => ({ ...f, text }))}
+    <FilterPanel filters={filters} chip={<PresetChip controls={presets} onAll={none} />} results={stages} listed={stages} inViewOnly={false} loadError={failed} total={stages?.length ?? 0} selectedId={null} onSelect={none} onHover={none}
+      originName={null} weather={null} myHikes={[]} onOpenMyHike={none} favourites={NONE} done={NONE} lists place={null} onText={(text) => setFilters((f) => ({ ...f, text }))}
       onPlace={() => false} panelOpen={false} menu={<AppMenu onSettings={none} onAbout={none} onData={none} onFeedback={none} onDeveloper={none} />} />
   )
 }
 
 function Drawers() {
-  const [open, setOpen] = useState<'layers' | 'legend' | 'my-hikes' | null>('layers')
+  const [open, setOpen] = useState<Drawer | null>('layers')
   const [layers, setLayers] = useState<LayerChoice>({ base: 'light', overlays: ['trails', 'lifts', 'weather'], terrain: false })
   const [levels, setLevels] = useState<Level[]>(['national', 'regional'])
   const [shadow, setShadow] = useState(false)
@@ -75,6 +81,20 @@ function Drawers() {
       layers={<LayersDrawer open={open === 'layers'} activity={BUILT_IN[0]} value={layers} onChange={setLayers} levels={levels} onLevels={setLevels} shadow={shadow} onShadow={setShadow} unavailable={{}} />}
       legend={(on) => <MapLegend map={null} fog={null} wind={null} clouds={null} sunlight={null} terrain={false} layers={{ ...layers, levels, favourites: true }} open={on} onClose={() => setOpen(null)} />}
       myHikes={<MyHikesList hikes={HIKES} onOpen={none} onNew={none} onData={none} shown={shown} onShown={setShown} />} />
+  )
+}
+
+function FiltersOpen() {
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+  const [inView, setInView] = useState(false)
+  const presets = useHikePresets(filters, hikeParts(filters).length, setFilters)
+  return (
+    <MapDrawers open="filters" onOpen={none} layers={null} legend={() => null}
+      filters={
+        <FiltersDrawer controls={presets} found="413 hikes">
+          <HikeFilters filters={filters} onChange={setFilters} inViewOnly={inView} onInViewOnly={setInView} originName="Zürich HB" weather="none" fog="off" snow="off" anyDone />
+        </FiltersDrawer>
+      } />
   )
 }
 
@@ -129,6 +149,7 @@ const STANDING: Record<string, () => ReactNode> = {
   loading: () => <Loading />,
   search: () => <Search />,
   drawers: () => <Drawers />,
+  filters: () => <FiltersOpen />,
   stage: () => <Stage />,
   place: () => <PlacePanel pick={PLACE} onClose={none} />,
   webcam: () => <WebcamPanel webcam={WEBCAM} onFull={none} onClose={none} />,

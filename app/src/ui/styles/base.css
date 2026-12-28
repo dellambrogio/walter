@@ -5,7 +5,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  /* The search box and filter chips: on a touch screen a
+  /* The search box and filter chip: on a touch screen a
      finger's 44 px (Apple's and Google's minimum tap target), else smaller */
   /* The gap between the window's frame and what floats along it: the dock, the search bar, the panels, the buttons */
   --edge: 9px;

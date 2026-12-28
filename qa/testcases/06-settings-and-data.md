@@ -15,7 +15,7 @@ opaque (nothing shows through, in dark mode too).
 
 **Expected:** suggestions from two characters; the pick shows as the current station with **Remove** and
 **Leaving at 08:00**; the stage list reloads with distances (`NN km away`); **Distance from <station>**
-appears among the chips; stage panels show connections.
+appears in the Filters drawer; stage panels show connections.
 
 ### SD-03 Departure time
 1. Set **Leaving at** to 06:30, open a stage.
@@ -25,7 +25,7 @@ appears among the chips; stage panels show connections.
 ### SD-04 Remove the start station
 1. Click **Remove**.
 
-**Expected:** distances, the station chip and connections go; panels show the start station hint.
+**Expected:** distances, the station filter and connections go; panels show the start station hint.
 
 ### SD-05 Default lunch break
 1. Set **Hiking day → Lunch break** to 60 with a stage panel open.

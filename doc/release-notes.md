@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Chill**, **I'm fit** or **I'm a beast** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
+- **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
+- **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.
+
 ## 0.12.1 (28 Dec 2026)
 
 - **Escape closes the list first:** with a drawer (Layers, Legend or My Hikes) open beside a hike, Escape now closes the open Weather, stops or Plan list before the drawer.
