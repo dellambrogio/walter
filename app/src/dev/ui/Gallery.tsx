@@ -127,7 +127,7 @@ function Page() {
 
           <Group name="Around the map" about="What’s always there, over the map.">
             <Framed id="dock" name="Dock" about="The activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover." code="dock/LayerDock.tsx" h={520} />
-            <Item name="Navigation buttons" about="My location, 3D terrain, north up, and on a desktop zoom: on the right edge." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} /></Item>
+            <Item name="Navigation buttons" about="My location, 3D terrain, north up, and on a desktop zoom: on the right edge." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} onHere={none} /></Item>
             <Framed id="loading" name="Loading indicator" about="A line running under the dock while something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={180} />
           </Group>
 

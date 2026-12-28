@@ -21,7 +21,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The calendar starts on tomorrow:** the weather and the trip there are for tomorrow until you pick another day. If you always hike on the same weekday, pick it as your **Usual day** in Settings.
 - **A nicer welcome:** on a first visit Walter asks two things, one at a time: where you leave from, then your hiking day. You can skip it at any time.
 - **Find your start station by where you are:** press **Locate me** beside the station search, in the welcome or in Settings, and pick one of the stations near you.
-- **See where you are on the map:** press **My location**, above **3D** on the right edge, and a blue dot shows where you are and follows you. Your position isn't kept or sent.
+- **See where you are on the map:** press **My location**, above **3D** on the right edge, and a blue dot shows where you are and follows you. The day and the hour switch to now, so the weather is what's around you. Your position isn't kept or sent.
 - **Clone is gone from a hike's buttons for now:** hikes you've already cloned stay in My Hikes. It will be back in a later version.
 - **SchweizMobil ↗ is back in a hike's details:** at the top, beside the route and stage number.
 - **Another activity, a clean map:** when you switch activity, the hike or trail you had open closes. A hike you're drawing stays.

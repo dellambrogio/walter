@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextWeekday, todayIso, tomorrowIso, WEEKDAYS } from './dates'
+import { nextWeekday, nowHour, todayIso, tomorrowIso, WEEKDAYS } from './dates'
 
 describe('dates', () => {
   const wednesday = new Date('2026-12-02T10:00:00Z')
@@ -16,6 +16,10 @@ describe('dates', () => {
     expect(tomorrowIso(wednesday)).toBe('2026-12-03')
     expect(tomorrowIso(new Date('2026-12-02T23:30:00Z'))).toBe('2026-12-04')
     expect(tomorrowIso(new Date('2026-12-31T10:00:00Z'))).toBe('2027-01-01')
+  })
+  it('has the hour it is in Zurich, whole, in minutes', () => {
+    expect(nowHour(new Date('2026-12-02T13:59:00Z'))).toBe(14 * 60)
+    expect(nowHour(new Date('2026-07-02T22:30:00Z'))).toBe(0) // summer time, just after midnight
   })
   it('lists the weekdays Monday first', () => {
     expect(WEEKDAYS.map((w) => w.name)).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])

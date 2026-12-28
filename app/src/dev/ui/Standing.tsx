@@ -123,7 +123,7 @@ function Loading() {
 
 function MapButton() {
   const [terrain, setTerrain] = useState(false)
-  return <MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} />
+  return <MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} onHere={none} />
 }
 
 function WebcamFull() {

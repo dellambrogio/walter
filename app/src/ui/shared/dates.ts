@@ -3,6 +3,9 @@
 /** Today in Switzerland */
 export const todayIso = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
 
+/** The hour it is in Switzerland, in minutes since midnight, as the dock's Time has it (whole hours) */
+export const nowHour = (now = new Date()) => Number(now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23' }).slice(0, 2)) * 60
+
 /** Tomorrow in Switzerland */
 export function tomorrowIso(now = new Date()): string {
   const d = new Date(`${todayIso(now)}T12:00:00Z`)

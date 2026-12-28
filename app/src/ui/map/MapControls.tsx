@@ -19,9 +19,9 @@ function useBearing(map: maplibregl.Map | null) {
 
 /** The map buttons, bottom right on the window's edge, as wide as the drawers' tabs: My location, 3D, North up, and on a desktop the zoom.
  *  Always drawn, placed by map-controls.css */
-export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom }: Props) {
+export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom, onHere }: Props) {
   const bearing = useBearing(map)
-  const location = useMyLocation(map)
+  const location = useMyLocation(map, onHere)
   return (
     <div className="map-buttons" role="group" aria-label="Map view">
       {'geolocation' in navigator && <MyLocationButton {...location} />}
@@ -40,6 +40,7 @@ type Props = {
   map: maplibregl.Map | null // its rotation turns the needle
   onNorth: () => void
   onZoom: (delta: 1 | -1) => void
+  onHere: () => void // My location found, or gone back to
 }
 
 /** The Animate map switch in the dock's Layers popover (LayerDock), as readers want to stop what moves on the

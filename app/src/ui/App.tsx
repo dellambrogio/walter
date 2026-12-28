@@ -9,7 +9,7 @@ import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
-import { nextWeekday, todayIso, tomorrowIso } from './shared/dates'
+import { nextWeekday, nowHour, todayIso, tomorrowIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
@@ -598,7 +598,12 @@ function App() {
   }
   const northUp = () => void map.current?.easeTo({ bearing: 0, pitch: 0 })
   const zoom = (delta: 1 | -1) => (delta > 0 ? map.current?.zoomIn() : map.current?.zoomOut())
-  const mapView = { terrain: layers.terrain, onTerrain: (terrain: boolean) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom }
+  // My location: where you are now, so the day and the hour are now's too
+  const showNow = () => {
+    setFilters((f) => ({ ...f, wxDay: todayIso() }))
+    setLightTime(nowHour())
+  }
+  const mapView = { terrain: layers.terrain, onTerrain: (terrain: boolean) => changeLayers({ ...layers, terrain }), map: mapInstance, onNorth: northUp, onZoom: zoom, onHere: showNow }
   const showRoute = () => {
     if (!current) return
     setRouteShown(current.route.nr)

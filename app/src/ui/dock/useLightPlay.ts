@@ -42,14 +42,17 @@ export function useLightPlay({ day, value, onChange, rendered }: {
     const share = PLAY_MS / Math.max(1, (end - start) / HOUR)
     let live = true
     let timer: ReturnType<typeof setTimeout> | undefined
+    let shown = valueRef.current // the hour Play last set
     const next = async () => {
       const since = performance.now()
       await (renderedRef.current?.() ?? Promise.resolve())
       await new Promise<void>((resolve) => (timer = setTimeout(resolve, Math.max(0, share - (performance.now() - since)))))
       if (!live) return
+      if (valueRef.current !== shown) return setPlaying(false) // another hour picked meanwhile (My location's)
       const now = valueRef.current ?? start
       if (now >= end) return setPlaying(false)
-      onChangeRef.current(Math.min(now + HOUR, end))
+      shown = Math.min(now + HOUR, end)
+      onChangeRef.current(shown)
       next()
     }
     next()

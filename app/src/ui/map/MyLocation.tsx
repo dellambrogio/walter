@@ -54,12 +54,16 @@ function locationMarker(map: maplibregl.Map) {
 }
 
 /** The map button's state: a press shows where you are and goes there; the next one goes back there if it's out of view,
- *  else hides it */
-export function useMyLocation(map: maplibregl.Map | null) {
+ *  else hides it. onHere: each time it goes there */
+export function useMyLocation(map: maplibregl.Map | null, onHere: () => void) {
   const [state, setState] = useState<State>('off')
   const [problem, setProblem] = useState<keyof typeof SAYS | null>(null)
   const at = useRef<[number, number] | null>(null)
   const watching = state !== 'off'
+  const hereRef = useRef(onHere)
+  useEffect(() => {
+    hereRef.current = onHere
+  })
 
   useEffect(() => {
     if (!map || !watching) return
@@ -78,6 +82,7 @@ export function useMyLocation(map: maplibregl.Map | null) {
         if (!first) return // the map stays the visitor's to move
         setState('on')
         goTo(map, here)
+        hereRef.current()
       },
       (e) => {
         if (e.code === e.PERMISSION_DENIED) fail('denied')
@@ -101,8 +106,10 @@ export function useMyLocation(map: maplibregl.Map | null) {
   const press = () => {
     if (!map) return
     setProblem(null)
-    if (at.current && !map.getBounds().contains(at.current)) goTo(map, at.current)
-    else setState(watching ? 'off' : 'asking')
+    if (at.current && !map.getBounds().contains(at.current)) {
+      goTo(map, at.current)
+      onHere()
+    } else setState(watching ? 'off' : 'asking')
   }
   return { state, press, says: problem && SAYS[problem] }
 }
