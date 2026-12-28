@@ -149,7 +149,8 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
               <strong>Only in this browser:</strong> your settings, favourites, stages done, filter presets and My Hikes
             </li>
             <li>
-              <strong>Sent to find connections:</strong> your start station, the hike’s start and end, the time
+              <strong>Sent to find connections:</strong> your start station, the hike’s start and end, the time;
+              when you press Locate me, roughly where you are
             </li>
             <li>
               <strong>Sent for search, map, weather and photos:</strong> the words you type, the area or hike you look at

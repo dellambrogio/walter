@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LonLat, TrailRoute } from '../swisstopo/types'
 import type { Connections, Stop, Trip } from './types'
 import { walkBy, type Walk } from './walk'
-import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stopAt, stopsAt, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
+import { dayConnections, drawnStop, findStations, finishTime, laterTrips, sbbAppLink, sbbLink, stationsNear, stopAt, stopsAt, swissTime, ticketLink, TimetableError, toLeg, toTrip } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -307,5 +307,18 @@ describe('ticket links', () => {
     expect(ticketLink(c, 'out', null, false)).toBe('searched-out')
     expect(ticketLink(c, 'back', null, true)).toBe('app-back')
     expect(ticketLink({ ...c, end_stop: null }, 'back', trip('2026-12-12T17:00:00+01:00'), false)).toBeNull()
+  })
+})
+
+describe('stationsNear', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('lists the stops nearest first, asked for without the exact position', async () => {
+    const at = (name: string, distance: number, id: string | null = name) => ({ id, name, distance, coordinate: { x: 46.95, y: 7.44 } })
+    const asked = vi.fn(async (_url: string | URL | Request) => new Response(JSON.stringify({ stations: [at('Bern', 420), at('Bern, Zytglogge', 20), at('Kramgasse 1', 5, null)] })))
+    vi.stubGlobal('fetch', asked)
+    expect((await stationsNear([7.447449, 46.948012])).map((s) => [s.name, s.distance_m])).toEqual([['Bern, Zytglogge', 20], ['Bern', 420]])
+    const url = String(asked.mock.calls[0][0])
+    expect(url).toContain('x=46.948&')
+    expect(url).not.toMatch(/7\.4474|46\.9480/)
   })
 })

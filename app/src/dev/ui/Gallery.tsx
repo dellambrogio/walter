@@ -19,7 +19,6 @@ import { FeedbackDialog } from '../../ui/dialogs/FeedbackDialog'
 import { IconGallery } from '../../ui/dialogs/IconGallery'
 import { SettingsDialog } from '../../ui/dialogs/SettingsDialog'
 import { CalendarField } from '../../ui/dialogs/settingsFields'
-import { WelcomeDialog } from '../../ui/dialogs/WelcomeDialog'
 import { LayerRow } from '../../ui/dock/LayersDrawer'
 import { OVERLAY_TILES } from '../../ui/dock/tiles'
 import { MapButtons } from '../../ui/map/MapControls'
@@ -35,10 +34,10 @@ import { Standing } from './Standing'
 
 const STAGE = '1.11' // Via Alpina, Grindelwald – Lauterbrunnen
 const none = () => {}
-const DIALOGS = ['Welcome', 'Settings', 'About', 'Data', 'Send feedback', 'Developer', 'Activities'] as const
+const DIALOGS = ['Settings', 'About', 'Data', 'Send feedback', 'Developer', 'Activities'] as const
 const COLOURS = ['bg', 'surface', 'panel', 'fg', 'fg-2', 'muted', 'border', 'hover', 'accent', 'main', 'main-text', 'blue', 'amber', 'warn', 'ok', 'err']
 const SIZES = ['fs-xs', 'fs-sm', 'fs-md', 'fs-lg', 'fs-xl']
-const GROUPS = ['Around the map', 'Search and filters', 'Drawers', 'Panels', 'In a panel', 'Mode bars', 'Dialogs', 'Controls', 'Colours and text']
+const GROUPS = ['Onboarding', 'Around the map', 'Search and filters', 'Drawers', 'Panels', 'In a panel', 'Mode bars', 'Dialogs', 'Controls', 'Colours and text']
 const slug = (name: string) => `ui-${name.toLowerCase().replaceAll(' ', '-')}`
 
 type Text = { name: string; about: string; code: string } // its name, what it is, where its code is (under app/src/ui/)
@@ -76,8 +75,8 @@ function Group({ name, about, children }: { name: string; about: string; childre
 export default function Gallery() {
   const alone = new URLSearchParams(window.location.search).get('ui')
   useEffect(() => {
-    document.getElementById('splash')?.remove() // index.html's: no map here to fade it out
-  }, [])
+    if (alone !== 'splash') document.getElementById('splash')?.remove() // index.html's: no map here to fade it out
+  }, [alone])
   return alone ? <Standing id={alone} /> : <Page />
 }
 
@@ -119,6 +118,12 @@ function Page() {
             The app’s own elements, live, in this device’s light or dark look: those that stand against the window as on a computer, then as on a phone.
             What’s picked in Settings and Welcome is kept in this browser, as in the app.
           </p>
+
+          <Group name="Onboarding" about="The start: the splash at each visit, and Welcome on the first.">
+            <Framed id="splash" name="Splash" about="Until the map is ready: the skyline turns red with each step of the start. Here it starts again and again, in the next of the logo’s colours." code="shared/splash.ts" h={320} />
+            <Framed id="welcome" name="Welcome, 1: the start station" about="What Walter is, and where you leave from. Skipped at any time; a click beside it doesn’t close it." code="dialogs/WelcomeDialog.tsx" h={560} />
+            <Framed id="welcome-day" name="Welcome, 2: the hiking day" about="The usual day and the lunch break; the landscape slides along from the first step." code="dialogs/WelcomeDialog.tsx" h={560} />
+          </Group>
 
           <Group name="Around the map" about="What’s always there, over the map.">
             <Framed id="dock" name="Dock" about="The activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover." code="dock/LayerDock.tsx" h={520} />
@@ -167,7 +172,7 @@ function Page() {
             <Framed id="edit" name="Edit" about="While a hike is drawn." code="modes/EditBar.tsx" h={240} />
           </Group>
 
-          <Group name="Dialogs" about="In the middle, over everything. Closed with ×, Escape or a click beside it (Welcome only with × or its buttons).">
+          <Group name="Dialogs" about="In the middle, over everything. Closed with ×, Escape or a click beside it.">
             {DIALOGS.map((d) => <button key={d} type="button" onClick={() => setDialog(d)}>{d}</button>)}
           </Group>
 
@@ -192,7 +197,6 @@ function Page() {
           </section>
         </main>
       </div>
-      {dialog === 'Welcome' && <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={none} onClose={close} />}
       {dialog === 'Settings' && <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={none} onClose={close} />}
       {dialog === 'About' && <AboutDialog onClose={close} />}
       {dialog === 'Data' && <DataDialog onMyHikesChanged={none} onClose={close} />}

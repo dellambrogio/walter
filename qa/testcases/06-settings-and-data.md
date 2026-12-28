@@ -22,6 +22,16 @@ appears in the Filters drawer; stage panels show connections.
 
 **Expected:** the connections there start around 06:30.
 
+### SD-15 Locate me
+**Needs:** a browser that can fake a position (devtools → Sensors), Bern.
+1. In Settings, press **Locate me** beside the station search and allow the position; pick a station.
+2. Press it again, then type in the search before the answer.
+3. Refuse the position in the browser and press it again.
+
+**Expected:** 1: the stations nearby, nearest first, each with how far it is; the one picked is the start station and the list closes. The
+request has the position to about 100 m only. 2: the search's results, not the nearby ones. 3: a line says Walter may not see where
+you are and how to go on; the search works. Welcome's first step has the same button.
+
 ### SD-04 Remove the start station
 1. Click **Remove**.
 
@@ -83,14 +93,15 @@ On a phone, the Layers, Legend and My Hikes tabs are hidden while a dialog is op
 ### SD-11 Welcome on the first visit
 **Needs:** a fresh profile (no Walter data in this browser, or after Reset).
 1. Open Walter.
-2. Pick a start station, a weekday and a lunch break, then **Done**. Open Settings.
+2. Pick a start station, **Next**, a weekday and a lunch break; **Back** and **Next** again, then **Done**. Open Settings.
 3. Reload.
 4. In another fresh profile, open a stage link first (`#stage=1.02`), then Walter without one.
 5. In a profile that used Walter before this version, open Walter.
 
-**Expected:** 1: **Welcome to Walter** with the start station, Leaving at (once a station is picked), the
-usual day (**Tomorrow** at first, or a weekday) and the lunch break; a click outside doesn't close it, Escape, **×** and **Skip** do. 2: each choice
-works at once (station distances, the hiking day moves to the weekday, back to tomorrow with **Tomorrow**) and Settings shows the same. 3: no
+**Expected:** 1: **Welcome to Walter** with the start station, Leaving at (once a station is picked); **Next** slides the
+picture along to **Your hiking day**: the usual day (**None** at first, "The calendar starts on tomorrow.", or a weekday) and the
+lunch break. A click outside doesn't close it; Escape, **×** and **Skip** do, at both steps. 2: each choice
+works at once (station distances, the hiking day moves to the weekday, back to tomorrow with **None**) and Settings shows the same. 3: no
 Welcome again. 4: the stage opens without the Welcome; it comes on the next plain visit. 5: no Welcome.
 
 ### SD-12 See the stored data

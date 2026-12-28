@@ -10,6 +10,9 @@ import type { LayerChoice } from '../../layers/overlays'
 import type { Webcam } from '../../layers/webcams'
 import { BUILT_IN, type Activity } from '../../ui/activities/activities'
 import { AppMenu } from '../../ui/dock/AppMenu'
+import type { Origin } from '../../storage/store'
+import { WelcomeDialog } from '../../ui/dialogs/WelcomeDialog'
+import { splashReached } from '../../ui/shared/splash'
 import { LayerDock } from '../../ui/dock/LayerDock'
 import { LayersDrawer } from '../../ui/dock/LayersDrawer'
 import { MapButtons } from '../../ui/map/MapControls'
@@ -141,7 +144,37 @@ function ViewpointFull() {
   )
 }
 
+const LOGOS = ['black', 'light', 'red', 'green', 'camo', 'camo-pink', 'rainbow'] // as index.html's
+const START = [[800, 'code'], [2400, 'style'], [4000, 'layers'], [8500, 'shown']] as const // ms, about as a real start
+
+/** index.html's own splash, which Gallery leaves in this window: the start's steps played over and over */
+function Splash() {
+  const [round, setRound] = useState(0)
+  useEffect(() => {
+    const splash = document.getElementById('splash')
+    if (!splash) return
+    // a new one, so that the line starts empty rather than glides back
+    const fresh = splash.cloneNode(true) as HTMLElement
+    fresh.style.removeProperty('--progress')
+    delete fresh.dataset.step
+    fresh.dataset.logo = LOGOS[round % LOGOS.length]
+    splash.replaceWith(fresh)
+    const timers = START.map(([ms, step]) => window.setTimeout(() => splashReached(step), ms))
+    timers.push(window.setTimeout(() => setRound(round + 1), 10500))
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [round])
+  return null
+}
+
+function Welcome({ start }: { start?: number }) {
+  const [origin, setOrigin] = useState<Origin | null>(null)
+  return <WelcomeDialog origin={origin} onOrigin={setOrigin} onWeekday={none} onClose={none} start={start} />
+}
+
 const STANDING: Record<string, () => ReactNode> = {
+  splash: () => <Splash />,
+  welcome: () => <Welcome />,
+  'welcome-day': () => <Welcome start={1} />,
   dock: () => <><Dock /><MapButton /></>,
   loading: () => <Loading />,
   search: () => <Search />,

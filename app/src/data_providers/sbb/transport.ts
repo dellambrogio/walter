@@ -111,6 +111,15 @@ async function stopsAround([lon, lat]: LonLat, signal?: AbortSignal): Promise<St
     })
     .sort((a: Stop, b: Stop) => a.distance_m - b.distance_m)
 }
+
+/** The stations and stops around where someone is, nearest first. Asked for within about 100 m: enough for this, and
+ *  their exact position isn't sent */
+export async function stationsNear([lon, lat]: LonLat, signal?: AbortSignal): Promise<(Station & { distance_m: number })[]> {
+  const round = (degrees: number) => Math.round(degrees * 1000) / 1000
+  const stops = await stopsAround([round(lon), round(lat)], signal)
+  return stops.flatMap(({ name, lon, lat, distance_m }) => (lon === null || lat === null ? [] : [{ name, lon, lat, distance_m }]))
+}
+
 const isNear = (stop: Stop) => stop.distance_m <= MAX_STOP_M
 
 /** The nearest stop, if there's one within MAX_STOP_M */

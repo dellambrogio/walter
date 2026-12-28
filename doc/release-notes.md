@@ -18,7 +18,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **3D and North up a tap away on phones and tablets:** they're now on the right edge of the map, as on a computer. **Map view** is gone from the dock, so its other icons have more room.
 - **Easier to see when Walter is loading:** a red line runs under the dock while something is on its way, in place of the small circle beside the search. Click it to see what.
 - **A nicer Developer panel:** in **☰ Walter → Developer**, the interface, the map's signs and the source code each have a small picture of what they show, and the version you're using is at the end.
-- **The calendar starts on tomorrow:** the weather and the trip there are for tomorrow until you pick another day. If you always hike on the same weekday, pick it in Settings in place of **Tomorrow**.
+- **The calendar starts on tomorrow:** the weather and the trip there are for tomorrow until you pick another day. If you always hike on the same weekday, pick it as your **Usual day** in Settings.
+- **A nicer welcome:** on a first visit Walter asks two things, one at a time: where you leave from, then your hiking day. You can skip it at any time.
+- **Find your start station by where you are:** press **Locate me** beside the station search, in the welcome or in Settings, and pick one of the stations near you.
 
 ## 0.12.1 (28 Dec 2026)
 

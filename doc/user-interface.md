@@ -10,6 +10,15 @@ The page is linked from nowhere in the app, but it isn't protected: whoever has 
 Its code is in `app/src/dev/ui/`: a new element goes in `Gallery.tsx` (`Standing.tsx` for one that stands against the window, such as a panel) and in the list below.
 How each element behaves is in the user-experience rules (`.claude/skills/user-experience/`). The paths are under `app/src/ui/`.
 
+## Onboarding
+
+The start: the splash at each visit, and Welcome on the first.
+
+| Element | What it is | Code |
+| --- | --- | --- |
+| **Splash** | Until the map is ready: the skyline turns red with each step of the start. | `shared/splash.ts`, `app/index.html` |
+| **Welcome** | Two steps: what Walter is and the start station, then the hiking day. Skipped at any time. | `dialogs/WelcomeDialog.tsx` |
+
 ## Around the map
 
 What's always there, over the map.
@@ -74,11 +83,10 @@ What can be done with what's open. A panel's own, the mini dock, is under the pa
 
 ## Dialogs
 
-In the middle, over everything. Closed with ×, Escape or a click beside it (Welcome only with × or its buttons).
+In the middle, over everything. Closed with ×, Escape or a click beside it.
 
 | Dialog | Code |
 | --- | --- |
-| **Welcome** | `dialogs/WelcomeDialog.tsx` |
 | **Settings** | `dialogs/SettingsDialog.tsx` |
 | **About** | `dialogs/AboutDialog.tsx` |
 | **Data** | `dialogs/DataDialog.tsx` |
