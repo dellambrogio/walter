@@ -36,7 +36,7 @@ export type BulletinFeature = {
     regions: { regionID: string; name: string }[]
     validTime?: { startTime: string; endTime: string }
     dangerRatings?: { mainValue: string; validTimePeriod?: ValidPeriod; customData?: { CH?: { subdivision?: string } } }[]
-    avalancheProblems?: { problemType: string; validTimePeriod?: ValidPeriod; elevation?: { lowerBound?: string; upperBound?: string }; aspects?: string[] }[]
+    avalancheProblems?: { problemType: string; dangerRatingValue?: string; customData?: { CH?: { subdivision?: string } }; validTimePeriod?: ValidPeriod; elevation?: { lowerBound?: string; upperBound?: string }; aspects?: string[] }[]
   }
 }
 

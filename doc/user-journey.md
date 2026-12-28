@@ -79,7 +79,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 ## Where the journey still hurts (watch list)
 
-- **Confidence at a glance:** A hike's panel warns of closed trails, snow and finishing after sunset, but users still have to mentally synthesize weather and avalanche data into a single "go / caution / skip" read.
+- **Confidence at a glance:** A hike's panel warns of closed trails, avalanche danger from level 3, snow and finishing after sunset, but users still have to add the weather themselves to get a single "go / caution / skip" read.
 - **Cross-device continuity:** Because state is local-first, moving a shortlist from laptop to phone relies on sharing links rather than automatic sync.
 - **In-the-field fallback:** Walter shines during planning and morning checks; poor mountain reception makes lightweight offline/handoff options (e.g., GPX or saved essentials) high-leverage.
 - **First-run discovery:** Power features like Look at, Flyover, and full-screen webcam/viewpoint carousels are genuinely differentiating, but easy for a first-time visitor to miss.

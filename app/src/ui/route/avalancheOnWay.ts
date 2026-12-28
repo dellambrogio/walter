@@ -1,0 +1,127 @@
+// The avalanche danger on a hike's way, for the warning at the top of its panel (dayCheck.ts): the SLF's bulletin in the
+// regions it goes through, at the heights it has there. The bulletin is for a region's open terrain, not for one trail.
+
+import { useEffect, useMemo, useState } from 'react'
+import { fetchBulletin, LEVELS, region, SUBDIVISION, type BulletinFeature, type DangerLevel } from '../../data_providers/slf/api'
+import type { DayReason } from './dayCheck'
+
+type Point = [number, number]
+type Problem = NonNullable<BulletinFeature['properties']['avalancheProblems']>[number]
+
+/** From here on the hike is warned of; from 4 it's advised against */
+const CAUTION = 3
+const BAD = 4
+const ABOVE_M = 300 // avalanches come down: the slopes this far over the way count too
+
+export type Danger = { level: DangerLevel; label: string; region: string; where: string; when: string; problems: string[] }
+
+function inRing([x, y]: Point, ring: number[][]): boolean {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [[xi, yi], [xj, yj]] = [ring[i], ring[j]]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+const inRegion = (p: Point, { geometry: g }: BulletinFeature) =>
+  (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).some(([outer, ...holes]) => inRing(p, outer) && !holes.some((h) => inRing(p, h)))
+
+/** Each point's height: the profile is at even steps along the line */
+function heights(line: Point[], elevations: number[]): number[] {
+  const narrow = Math.cos(((line[0]?.[1] ?? 0) * Math.PI) / 180)
+  const at = [0]
+  for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot((line[i][0] - line[i - 1][0]) * narrow, line[i][1] - line[i - 1][1]))
+  const all = at[at.length - 1] || 1
+  return at.map((d) => elevations[Math.round((d / all) * (elevations.length - 1))])
+}
+
+/** Whether the bulletin is about the day: its noon, in UTC (an hour or two after the Swiss one) */
+export function covers(f: BulletinFeature, day: string): boolean {
+  const { validTime } = f.properties
+  const noon = Date.parse(`${day}T12:00:00Z`)
+  return !!validTime && Date.parse(validTime.startTime) <= noon && noon < Date.parse(validTime.endTime)
+}
+
+const metres = (bound?: string) => (bound && /^\d+$/.test(bound) ? Number(bound) : null) // "treeline": not known, so it counts
+
+function reaches({ elevation: e }: Problem, low: number, top: number): boolean {
+  const [from, to] = [metres(e?.lowerBound), metres(e?.upperBound)]
+  return (from === null || top + ABOVE_M >= from) && (to === null || low <= to)
+}
+
+/** The highest danger on the way that day, from level 3 on; null: none, or the bulletin isn't about the day */
+export function dangerOnWay(bulletin: BulletinFeature[], line: Point[], elevations: number[], day: string): Danger | null {
+  if (line.length < 2 || !elevations.length) return null
+  const hs = heights(line, elevations)
+  let worst: Danger | null = null
+  for (const f of bulletin) {
+    if (!covers(f, day)) continue
+    const there = hs.filter((_, i) => inRegion(line[i], f))
+    if (!there.length) continue
+    const low = Math.min(...there)
+    const top = Math.max(...there)
+    const { name, level, label, problems } = region(f)
+    const found = (d: Omit<Danger, 'region' | 'problems'>) => {
+      if (d.level >= CAUTION && d.level > (worst?.level ?? 0)) worst = { ...d, region: name, problems }
+    }
+    const rated = (f.properties.avalancheProblems ?? []).filter((p) => p.dangerRatingValue && LEVELS[p.dangerRatingValue])
+    // Without its problems' own levels, or at the highest, the region's holds everywhere
+    if (!rated.length || level === 5) found({ level, label, where: '', when: '' })
+    else {
+      for (const p of rated.filter((p) => reaches(p, low, top))) {
+        const own = LEVELS[p.dangerRatingValue!]
+        const [from, to] = [metres(p.elevation?.lowerBound), metres(p.elevation?.upperBound)]
+        found({
+          level: own,
+          label: `${own}${SUBDIVISION[p.customData?.CH?.subdivision ?? ''] ?? ''}`,
+          where: from !== null ? `above ${from.toLocaleString('de-CH')} m` : to !== null ? `below ${to.toLocaleString('de-CH')} m` : '',
+          when: p.validTimePeriod === 'earlier' ? 'in the morning' : p.validTimePeriod === 'later' ? 'in the afternoon' : '',
+        })
+      }
+    }
+  }
+  return worst
+}
+
+const NAMES: Record<number, string> = { 3: 'considerable', 4: 'high', 5: 'very high' }
+
+export function avalancheReason(d: Danger): DayReason {
+  const at = [d.where, d.when].filter(Boolean).join(', ')
+  return { bad: d.level >= BAD, text: `Avalanche danger ${d.label} (${NAMES[d.level]}) in ${d.region}${at ? `, ${at}` : ''}`, short: `avalanche danger ${d.label}`, avalanche: d }
+}
+
+const ASK_AGAIN_MS = 3600_000
+let asked: { at: number; answer: Promise<BulletinFeature[]> } | null = null
+
+/** The bulletin, asked again after an hour, or when it failed */
+function bulletin(): Promise<BulletinFeature[]> {
+  if (!asked || Date.now() - asked.at > ASK_AGAIN_MS) {
+    const mine = { at: Date.now(), answer: fetchBulletin() }
+    asked = mine
+    mine.answer.catch(() => {
+      if (asked === mine) asked = null
+    })
+  }
+  return asked.answer
+}
+
+/** The danger on the way that day; null: none from level 3, or not known (yet); 'failed': the bulletin can't be reached.
+ *  Only asked for today and tomorrow (`soon`), as it's never about a later day */
+export function useDangerOnWay(line: Point[] | null, elevations: number[] | null, day: string, soon: boolean): Danger | null | 'failed' {
+  const [regions, setRegions] = useState<BulletinFeature[] | 'failed' | null>(null)
+  const wanted = soon && !!line && line.length > 1
+  useEffect(() => {
+    if (!wanted) return
+    let gone = false
+    const set = (r: BulletinFeature[] | 'failed') => !gone && setRegions(r)
+    bulletin().then(set, () => set('failed'))
+    return () => {
+      gone = true
+    }
+  }, [wanted, line, day])
+  return useMemo(() => {
+    if (!wanted || !line || !elevations || !regions) return null
+    return regions === 'failed' ? 'failed' : dangerOnWay(regions, line, elevations, day)
+  }, [wanted, line, elevations, regions, day])
+}

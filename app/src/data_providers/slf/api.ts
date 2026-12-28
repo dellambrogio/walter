@@ -18,7 +18,7 @@ export const WHITE_RISK_PAGE = 'https://whiterisk.ch/en/conditions/bulletin'
 export const REPORTED_AVALANCHES_PAGE = 'https://whiterisk.ch/en/conditions/current-avalanches'
 export const ATTRIBUTION = 'Avalanche bulletin: SLF'
 
-const LEVELS: Record<string, DangerLevel> = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 }
+export const LEVELS: Record<string, DangerLevel> = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 }
 export const LEVEL_NAMES = ['No rating', 'Low', 'Moderate', 'Considerable', 'High', 'Very high'] as const
 const PROBLEMS: Record<string, string> = {
   new_snow: 'New snow',
@@ -29,7 +29,7 @@ const PROBLEMS: Record<string, string> = {
   favourable_situation: 'Favourable situation',
   no_distinct_avalanche_problem: 'No distinct avalanche problem',
 }
-const SUBDIVISION: Record<string, string> = { minus: '-', plus: '+' }
+export const SUBDIVISION: Record<string, string> = { minus: '-', plus: '+' }
 
 const height = (bound: string) => (/^\d+$/.test(bound) ? `${Number(bound).toLocaleString('de-CH')} m` : bound.replace(/_/g, ' '))
 
@@ -73,13 +73,18 @@ export function isCurrent(file: BulletinFile, now: number): boolean {
   return age < COPY_HOURS * 3600_000 && (file.nextUpdate === null || now < Date.parse(file.nextUpdate))
 }
 
+/** The bulletin in force, as the SLF sends it: the bundle's copy while it holds */
+export async function fetchBulletin(signal?: AbortSignal): Promise<BulletinFeature[]> {
+  const copy = await getOptionalJson<BulletinFile>('avalanches/index.json')
+  return (copy && isCurrent(copy, Date.now()) ? copy : await askJson<{ features: BulletinFeature[] }>('Avalanche bulletin', 'SLF bulletin', URL, signal)).features
+}
+
 /** Today's bulletin, its regions on the map */
 export async function fetchAvalanches(signal?: AbortSignal): Promise<AvalancheCollection> {
-  const copy = await getOptionalJson<BulletinFile>('avalanches/index.json')
-  const data = copy && isCurrent(copy, Date.now()) ? copy : await askJson<{ features: BulletinFeature[] }>('Avalanche bulletin', 'SLF bulletin', URL, signal)
+  const features = await fetchBulletin(signal)
   return {
     type: 'FeatureCollection',
-    features: data.features.map((f) => {
+    features: features.map((f) => {
       const r = region(f)
       const halves = r.halves ? `Morning: ${ratingText(r.halves.morning)}\nAfternoon: ${ratingText(r.halves.afternoon)}` : ''
       // on the map, a line each: the clock's AM and PM, as a region has little room

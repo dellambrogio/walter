@@ -1,6 +1,6 @@
-// Is the hike a good idea on the day picked? What speaks against it, from the closures and the snow on its way and the
-// hour it ends: the warning at the top of a hike's panel (DayWarning.tsx). Whichever layers are on. Avalanche danger isn't
-// in it, so nothing found is no "all clear": then there is no warning, and nothing says the hike is fine.
+// Is the hike a good idea on the day picked? What speaks against it, from the closures, the avalanche danger and the snow on its way and the
+// hour it ends: the warning at the top of a hike's panel (DayWarning.tsx). Whichever layers are on. Nothing found
+// is no "all clear" (the avalanche bulletin is for a day at most, and starts at level 3 here): then there is no warning, and nothing says the hike is fine.
 
 import { useMemo } from 'react'
 import { lineSnow, type SnowGrid } from '../../data_providers/meteoswiss/api'
@@ -9,6 +9,7 @@ import { sunPlace, sunTimes } from '../shared/sun'
 import { useOpenPlan } from '../trip/openPlan'
 import { minutesOf } from '../../data_providers/sbb/clock'
 import type { Closure } from '../../data_providers/geoadmin/api'
+import { avalancheReason, useDangerOnWay, type Danger } from './avalancheOnWay'
 import { lasting, useClosuresOnWay, type OnWay } from './closedWay'
 import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
@@ -19,11 +20,12 @@ export const SNOW_BAD = 30
 /** Minutes of daylight left at the end, under which there's little to spare */
 export const DAYLIGHT_CAUTION = 60
 
-export type DayReason = { bad: boolean; text: string; short: string; closure?: Closure } // closure: its details, to unfold
+export type DayReason = { bad: boolean; text: string; short: string; closure?: Closure; avalanche?: Danger } // closure, avalanche: the details, to unfold
 /** What to do about an end too late: an earlier connection, with the daylight it leaves, or none, with the hike that
  *  would fit (minutes; null: none worth it) */
 export type DayFix = { depart: string; left: number; take: () => void } | { depart: null; fits: number | null }
-export type DayCheck = { day: string; bad: boolean; reasons: DayReason[]; fix: DayFix | null; unchecked: boolean } // unchecked: the closures couldn't be asked; with no reasons, that's all there is to say
+export type Unchecked = 'closures' | 'avalanches'
+export type DayCheck = { day: string; bad: boolean; reasons: DayReason[]; fix: DayFix | null; unchecked: Unchecked[] } // unchecked: what couldn't be asked; with no reasons, that's all there is to say
 /** A day's snow grid, as the forecast has it */
 export type DaySnow = { day: string; grid: SnowGrid }
 
@@ -57,24 +59,27 @@ export function closureReasons(found: OnWay[], onSnow: boolean): DayReason[] {
   })
 }
 
-const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD
+const swissDay = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) // YYYY-MM-DD
 
 type Options = {
   planKey: string // the panel's planner's: its hike's end
   wxDay: string // the hiking day; '': the plan's
   line: [number, number][] | null // lon, lat
+  elevations: number[] | null // its profile, at even steps along the line
   snow: DaySnow | null
   onSnow?: boolean // a snowshoe or winter hiking trail: snow is what it's for
 }
 
 /** The open hike's check, with the most snow on its way that day (null: not known) */
-export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Options): { check: DayCheck | null; snowCm: number | null } {
+export function useDayCheck({ planKey, wxDay, line, elevations, snow, onSnow = false }: Options): { check: DayCheck | null; snowCm: number | null } {
   const open = useOpenPlan()
   const plan = open?.key === planKey && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
-  const day = plan?.day ?? (wxDay || today())
+  const day = plan?.day ?? (wxDay || swissDay(0))
   const closures = useClosuresOnWay(line, day)
   const closed = useMemo(() => (Array.isArray(closures) ? closureReasons(closures, onSnow) : []), [closures, onSnow])
-  const unchecked = closures === 'failed'
+  const danger = useDangerOnWay(line, elevations, day, day === swissDay(0) || day === swissDay(1))
+  const hazards = useMemo(() => (danger && danger !== 'failed' ? [...closed, avalancheReason(danger)] : closed), [closed, danger])
+  const unchecked = useMemo(() => [...(closures === 'failed' ? ['closures' as const] : []), ...(danger === 'failed' ? ['avalanches' as const] : [])], [closures, danger])
   const snowCm = useMemo(() => (snow && line && snow.day === day ? lineSnow(snow.grid, line) : null), [snow, line, day])
   const sunset = useMemo(() => {
     const place = plan && sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null)
@@ -82,8 +87,8 @@ export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Opti
   }, [plan, day])
   const snowOnWay = onSnow ? null : snowCm
   const left = plan && sunset !== null ? Math.round(sunset) - Math.round(plan.hike.end) : null
-  // Not where the snow or a closure already advises against it: an earlier train wouldn't make it a good day
-  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD) && !closed.some((r) => r.bad)
+  // Not where the snow, a closure or the avalanche danger already advises against it: an earlier train wouldn't make it a good day
+  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD) && !hazards.some((r) => r.bad)
   const stopId = plan?.stops?.start?.id
   const earlier = useEarlierTrain(
     late && plan && sunset !== null && stopId
@@ -95,13 +100,13 @@ export function useDayCheck({ planKey, wxDay, line, snow, onSnow = false }: Opti
   )
   const pickOut = open?.pickOut
   const check = useMemo((): DayCheck | null => {
-    const reasons = [...closed, ...dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })]
-    if (!reasons.length && !unchecked) return null
+    const reasons = [...hazards, ...dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })]
+    if (!reasons.length && !unchecked.length) return null
     const { trip } = earlier ?? {}
     const fix: DayFix | null = !earlier || !plan || !pickOut || left === null ? null
       : trip ? { depart: trip.depart.slice(11, 16), left: earlier.left, take: () => pickOut(trip) }
       : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION) }
     return { day, bad: reasons.some((r) => r.bad), reasons, fix, unchecked }
-  }, [plan, day, closed, unchecked, snowOnWay, sunset, left, earlier, pickOut])
+  }, [plan, day, hazards, unchecked, snowOnWay, sunset, left, earlier, pickOut])
   return { check, snowCm }
 }
