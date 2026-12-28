@@ -126,10 +126,12 @@ dock or the buttons.
 over it on the map.
 
 ### PH-15 The filter chip on a phone
+Regression: the search box and the red chip showed through the title of the Layers, Legend and My Hikes drawers.
 1. Look to the right of the search box; tap the chip, then **All filters…**; scroll the drawer.
+2. Pick a preset, so the chip is red; open Layers, Legend and My Hikes by their tabs.
 
 **Expected:** one chip, never a row that scrolls; its presets open whole under it, over the results if they're open. The drawer covers most of the screen, its count and
-Clear staying at the foot; the presets, grades and buttons are at least 44 px tall.
+Clear staying at the foot; the presets, grades and buttons are at least 44 px tall. 2: each drawer is solid, nothing of the search or the chip seen through it.
 
 ### PH-16 Results as a sheet
 1. Tap the lens 🔍 at the end of the search box to show the results without typing.

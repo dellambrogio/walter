@@ -33,6 +33,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 - **A finger wide**: the dock's icons are 48 px wide each, the filter chip and
   the drawer's grades sized for a touch; a drawn hike's handles bigger.
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid; the mini dock steps aside while one is open.
+- **The drawers are solid**: the search bar and the filter chip are behind their title.
 - **A dialog open** (Settings, About, Data…): the drawers and their tabs hide, back as they were when it closes.
 - **No hover**: no tooltips on the map (a tap would leave one stuck), no zoom buttons (two fingers zoom), no compass
   (two fingers turn the map; North up is in the [map buttons](navigation.md)).

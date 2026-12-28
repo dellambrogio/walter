@@ -13,6 +13,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Avalanche danger in the hike's warning:** from level 3 (considerable), if the hike reaches the heights the SLF's bulletin names, the warning says so; from level 4 the hike is not advised. The bulletin is only for today or tomorrow, and for the whole region, so always ask locally too.
 - **Real hikes first in the list:** short connecting paths (Verbindungsweg, 0.2 km) are now at the end of it.
 - **Route summary when sharing:** sharing a hike, trail or stage now puts its title, length, time, ascent, descent and the SBB plan (with start/end stops and changes) before the link.
+- **Solid drawers on phones:** the search and **Filters** no longer show through the title of Layers, Legend and My Hikes.
 
 ## 0.14.0 (28 Dec 2026)
 
