@@ -24,9 +24,7 @@
         if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0d0d0d'
       })()
     </script>
-    <!-- Before the app starts (its code still loading): the loading circle where the app's own will be, beside the
-         search box (ui/App.css .loading); the app takes over from it (LoadingIndicator) -->
-    <!-- And the splash, Walter's mark and name in the middle, above everything until the map's first view is drawn
+    <!-- Before the app starts: the splash, Walter's mark and name in the middle, above everything until the map's first view is drawn
          (MapView's shown), then fades out. In one of the identity's seven colours, at random (the script after it), on
          black (doc/typography/corporate-identity.md) -->
     <style>
@@ -57,14 +55,6 @@
       @keyframes splash-cross-turn { 0%, 55% { transform: rotate(0deg); } 75%, 100% { transform: rotate(90deg); } }
       html[data-theme='dark'] { background: #0d0d0d; }
       @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash .cross { animation: none; } #splash .done, #splash .done .ridge { transition: none; } }
-      #boot-loading { position: fixed; z-index: 1; top: calc(9px + env(safe-area-inset-top, 0px)); left: calc(397px + env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 252, 251, 0.96); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08); }
-      #boot-loading svg { width: 14px; height: 14px; stroke: #8a0f14; stroke-width: 2.2; animation: boot-spin 0.9s linear infinite; }
-      @keyframes boot-spin { to { transform: rotate(360deg); } }
-      @media (pointer: coarse) { #boot-loading { width: 44px; height: 44px; } }
-      @media (max-width: 720px) { #boot-loading { left: auto; right: calc(9px + env(safe-area-inset-right, 0px)); } }
-      html[data-theme='dark'] #boot-loading { background: rgba(26, 26, 25, 0.96); }
-      html[data-theme='dark'] #boot-loading svg { stroke: #e2696c; }
-      @media (prefers-reduced-motion: reduce) { #boot-loading svg { animation-duration: 2.4s; } }
     </style>
   </head>
   <body>
@@ -98,7 +88,6 @@
         }) })
       })()
     </script>
-    <div id="boot-loading" role="status" aria-label="Loading"><svg viewBox="0 0 16 16" aria-hidden="true"><line x1="8" y1="1.5" x2="8" y2="14.5"/><line x1="1.5" y1="8" x2="14.5" y2="8"/></svg></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

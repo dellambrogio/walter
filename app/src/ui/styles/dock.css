@@ -34,16 +34,21 @@
 }
 }
 .dock-item[aria-expanded='true']::after { display: none; }
-/* Beside the dock while the app waits for its data or workers (LoadingIndicator): out of the dock, so it never moves its icons */
-/* A circle of its own beside the search box (ui/dock/LoadingIndicator.tsx), its list dropping down under it; the
-   filter chip beside the search column makes room for it, and on a phone the search box does */
-.loading { position: absolute; top: 0; left: calc(100% + 8px); }
-.loading-button { display: grid; place-items: center; width: var(--bar-h); height: var(--bar-h); padding: 0; border: none; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); cursor: pointer; }
-.loading-button:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
-.loading-button .loading-cross { width: 14px; height: 14px; stroke: var(--main-text); stroke-width: 2.2; animation: spin 0.9s linear infinite; } /* a spinning red cross: index.html's the same */
-@media (prefers-reduced-motion: reduce) { .loading-button .loading-cross { animation-duration: 2.4s; } }
-.sidebar:has(> .loading) > .filter-row { left: calc(100% + 16px + var(--bar-h)); }
-.loading-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+/* While the app waits for its data or workers, a line running in the gap under the dock (LoadingIndicator), after
+   0.4 s; done, it stops where it is and fades out. The whole gap takes the click; its list opens above the dock */
+.loading { display: contents; } /* no place in the dock's row, nor its gap */
+.loading-button { position: absolute; top: 100%; left: 14px; right: 14px; height: calc(var(--edge) + var(--safe-b)); padding: 3px 0 0; border: none; background: none; cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+.loading.on .loading-button { visibility: visible; opacity: 1; transition-delay: 0.4s; }
+.loading-line { position: relative; display: block; height: 4px; border-radius: 2px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+.loading-line::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 35%; border-radius: 2px; background: var(--main-text); animation: loading-run 1.3s ease-in-out infinite paused; }
+.loading.on .loading-line::before { animation-play-state: running; }
+@keyframes loading-run { from { transform: translateX(-100%); } to { transform: translateX(286%); } }
+@media (prefers-reduced-motion: reduce) { /* the whole line, slowly paler and back */
+  .loading-line::before { width: 100%; animation-name: loading-pulse; animation-duration: 2.4s; }
+}
+@keyframes loading-pulse { 50% { opacity: 0.35; } }
+.layer-dock:has(.loading-list) { z-index: 6; }
+.loading-list { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; padding: 8px 12px 10px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
 .loading-list h4 { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .loading-list ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); white-space: nowrap; }
 .loading-list li + li { margin-top: 3px; }

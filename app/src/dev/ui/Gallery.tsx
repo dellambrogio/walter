@@ -76,8 +76,7 @@ function Group({ name, about, children }: { name: string; about: string; childre
 export default function Gallery() {
   const alone = new URLSearchParams(window.location.search).get('ui')
   useEffect(() => {
-    document.getElementById('splash')?.remove() // index.html's, and its loading circle: no map here to fade them out
-    document.getElementById('boot-loading')?.remove()
+    document.getElementById('splash')?.remove() // index.html's: no map here to fade it out
   }, [])
   return alone ? <Standing id={alone} /> : <Page />
 }
@@ -124,7 +123,7 @@ function Page() {
           <Group name="Around the map" about="What’s always there, over the map.">
             <Framed id="dock" name="Dock" about="The activity, the hiking day, Time, Weather and Layers. A dot marks what’s on; each icon opens its popover." code="dock/LayerDock.tsx" h={520} />
             <Item name="Navigation buttons" about="3D terrain, north up, and on a desktop zoom: on the right edge." code="map/MapControls.tsx" w={260}><MapButtons terrain={terrain} onTerrain={setTerrain} map={null} onNorth={none} onZoom={none} /></Item>
-            <Framed id="loading" name="Loading indicator" about="While something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={150} on="phone" />
+            <Framed id="loading" name="Loading indicator" about="A line running under the dock while something is on its way; a click says what." code="dock/LoadingIndicator.tsx" h={180} />
           </Group>
 
           <Group name="Search and filters" about="Finding a hike or a place.">

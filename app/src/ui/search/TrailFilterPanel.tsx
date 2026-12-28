@@ -12,7 +12,6 @@ import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
 import { addRecent } from '../../storage/recentSearches'
-import { LoadingIndicator } from '../dock/LoadingIndicator'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
@@ -67,7 +66,6 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
   return (
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
       <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
-      <LoadingIndicator />
 
       {chip}
 

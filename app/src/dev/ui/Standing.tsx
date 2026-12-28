@@ -12,7 +12,6 @@ import { BUILT_IN, type Activity } from '../../ui/activities/activities'
 import { AppMenu } from '../../ui/dock/AppMenu'
 import { LayerDock } from '../../ui/dock/LayerDock'
 import { LayersDrawer } from '../../ui/dock/LayersDrawer'
-import { LoadingIndicator } from '../../ui/dock/LoadingIndicator'
 import { MapButtons } from '../../ui/map/MapControls'
 import { MapDrawers, type Drawer } from '../../ui/map/MapDrawers'
 import { MapLegend } from '../../ui/map/MapLegend'
@@ -116,7 +115,7 @@ function Stage() {
 
 function Loading() {
   useEffect(() => void track('An example', new Promise(none)), []) // never done: the indicator stays
-  return <div className="ui-loading"><LoadingIndicator /></div>
+  return <Dock />
 }
 
 function MapButton() {

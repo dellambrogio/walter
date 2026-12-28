@@ -117,8 +117,6 @@
 .filter-fields .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
 @media (max-width: 720px) {
   .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
-  .sidebar:has(> .loading) { right: calc(var(--edge) + 8px + var(--bar-h) + var(--safe-r)); } /* room for the loading circle while it shows */
-  .sidebar .loading-list { left: auto; right: 0; } /* the circle is at the screen's right edge */
 }
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }

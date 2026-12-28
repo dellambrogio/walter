@@ -168,8 +168,7 @@ export default function Cartography() {
   const [base, setBase] = useState('light')
   const [sheets, setSheets] = useState<Record<number, Sheet>>({})
   useEffect(() => {
-    document.getElementById('splash')?.remove() // index.html's, and its loading circle: no map here to fade them out
-    document.getElementById('boot-loading')?.remove()
+    document.getElementById('splash')?.remove() // index.html's: no map here to fade it out
     document.title = 'Walter: cartography'
   }, [])
   useEffect(() => drawSheets(base, (zoom, sheet) => setSheets((all) => ({ ...all, [zoom]: sheet }))), [base])

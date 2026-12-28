@@ -1,40 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { summary, useLoading } from '../shared/loading'
 
-const SHOW_AFTER_MS = 400 // quick work (a cached file, a short request) doesn't make it blink
-const BOOT = 'boot-loading' // index.html's circle, shown while the app's code loads
-const removeBoot = () => document.getElementById(BOOT)?.remove()
-
 /**
- * A small spinning ring in a circle of its own beside the search box while the app waits for its own downloads or workers (not the base map's
- * tiles after its first view). Hover for what it is waiting for; a tap lists it.
+ * A line running in the gap under the dock while the app waits for its own downloads or workers (not the base map's
+ * tiles after its first view). How much is left isn't known, so it runs rather than fills. Hover for what it is
+ * waiting for; a click lists it. Always there, CSS shows it: after 0.4 s, so quick work (a cached file, a short
+ * request) doesn't make it blink, and fading out.
  */
 export function LoadingIndicator() {
   const names = useLoading()
   const busy = names.length > 0
-  // straight after index.html's circle, without the delay: it takes over from it
-  const [shown, setShown] = useState(() => document.getElementById(BOOT) !== null)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!busy) return
-    const timer = window.setTimeout(() => setShown(true), SHOW_AFTER_MS)
-    return () => {
-      window.clearTimeout(timer)
-      setShown(false)
-      setOpen(false)
-    }
+    if (busy) return () => setOpen(false)
   }, [busy])
-
-  // index.html's circle goes once this one shows, or the app has nothing to wait for
-  useEffect(() => {
-    if (busy && shown) removeBoot()
-  }, [busy, shown])
-  useEffect(() => {
-    const timer = window.setTimeout(removeBoot, 1000)
-    return () => window.clearTimeout(timer)
-  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -43,18 +24,14 @@ export function LoadingIndicator() {
     return () => document.removeEventListener('pointerdown', onDown)
   }, [open])
 
-  if (!busy || !shown) return null
   const lines = summary(names)
-  const label = `Loading: ${lines.join(', ')}`
+  const label = busy ? `Loading: ${lines.join(', ')}` : 'Loading'
   return (
-    <div className="loading" ref={ref}>
+    <div className={busy ? 'loading on' : 'loading'} ref={ref}>
       <button className="loading-button" aria-label={label} aria-expanded={open} title={label} onClick={() => setOpen(!open)}>
-        <svg className="loading-cross" viewBox="0 0 16 16" aria-hidden="true">
-          <line x1="8" y1="1.5" x2="8" y2="14.5" />
-          <line x1="1.5" y1="8" x2="14.5" y2="8" />
-        </svg>
+        <span className="loading-line" />
       </button>
-      {open && (
+      {open && busy && (
         <div className="loading-list" role="status">
           <h4>Loading</h4>
           <ul>

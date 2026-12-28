@@ -6,6 +6,7 @@ import { CalendarIcon, ClockIcon, LayersIcon, MoreLayersIcon, ShadowIcon, SunIco
 import { dockGroups, dockLayers } from './layerSections'
 import { LayerRow } from './LayersDrawer'
 import { itemTile } from './tiles'
+import { LoadingIndicator } from './LoadingIndicator'
 import { MonthCalendar } from './MonthCalendar'
 import { DayLight } from './DayLight'
 import type { Unavailable } from './forecastDays'
@@ -87,6 +88,7 @@ export function LayerDock({ activity, activities, onActivity, onEditActivities, 
 
   return (
     <div className="layer-dock" ref={ref} role="toolbar" aria-label="Activity, hiking day, layers and map view">
+      <LoadingIndicator />
       {activities.length > 1 && (
         <div className="dock-stack">
           <DockItem label={`Activity: ${activity.name}`} on dot={false} expanded={pop === 'activity'} onClick={() => setPop(pop === 'activity' ? null : 'activity')}>
