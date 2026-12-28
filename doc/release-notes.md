@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.14.0 (28 Dec 2026)
+
 - **A warning when the day isn't right for the hike:** open a hike and Walter tells you at the top if there's a lot of snow on the way that day, or if you'd finish close to sunset or after it. It's there whichever layers are on, for your own hikes too. Closed trails and avalanche danger aren't part of it yet: check them on the map.
 - **More map on phones:** the search and **Filters** now share one line at the top. With filters set, the button shows how many.
 
