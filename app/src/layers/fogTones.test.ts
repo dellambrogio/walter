@@ -6,11 +6,10 @@ import { fogTone, toneById } from './fogTones'
 const light = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 describe('fogTone', () => {
-  it('is darker on the white maps and lighter on the aerial photos than on the others', () => {
+  it('is darker on the white maps and lighter on the aerial photos', () => {
     for (const part of ['fog', 'overcastLight', 'overcastShade', 'sea', 'deck', 'cloudTint'] as const) {
-      const [dark, mid, white] = ['light', 'color', 'aerial'].map((base) => light(fogTone(base)[part]))
-      expect(dark, part).toBeLessThan(mid)
-      expect(white, part).toBeGreaterThan(mid)
+      const [dark, white] = ['light', 'aerial'].map((base) => light(fogTone(base)[part]))
+      expect(dark, part).toBeLessThan(white)
     }
     expect(fogTone('winter')).toBe(fogTone('light'))
   })

@@ -67,9 +67,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
 /** The base maps' (basemap/basemaps.ts) and what's beside them in every activity */
 export const BASE_TEXT: Record<string, LayerText> = {
   light: { about: 'A plain, pale map', words: 'swisstopo base map' },
-  color: { about: 'The national map, in colour', words: 'swisstopo base map topographic contour lines' },
   winter: { about: 'A plain map in winter colours', words: 'swisstopo base map snow' },
-  'color-winter': { about: 'The national map, in winter colours', words: 'swisstopo base map topographic contour lines snow' },
   aerial: { about: 'Photos from the air', words: 'swisstopo base map swissimage aerial satellite orthophoto' },
 }
 export const SHADOW_TEXT: LayerText = { about: 'What the mountains shade, at the hour picked', words: 'sun shade light' }

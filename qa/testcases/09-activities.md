@@ -109,12 +109,12 @@ editor shows no icon for it and nothing breaks.
 ### MO-15 Winter hiking's and Hiking's base maps
 **Needs:** a private window (no layers kept for any activity yet).
 1. Open Walter on Hiking, then switch to **Winter hiking** with the activity switcher (the dock's first icon).
-2. Pick **National Map** in the base map stack, switch to Hiking, then back to Winter hiking.
+2. Pick **Light Base Map** in the base map stack, switch to Hiking, then back to Winter hiking.
 3. In Activities, **Copy** Winter hiking and switch to the copy.
 
 **Expected:** step 1 shows swisstopo's winter vector map (snow-white mountains, sharp labels and peak icons over the
 snowshoe and winter trails; the base map is Winter Base Map), Hiking started on Imagery Base Map;
-step 2 keeps National Map for Winter hiking and Imagery Base Map for Hiking; step 3 starts the copy on the winter map. A link with
+step 2 keeps Light Base Map for Winter hiking and Imagery Base Map for Hiking; step 3 starts the copy on the winter map. A link with
 `activity=winter-hiking&base=…` opens on the link's base map.
 
 ### MO-16 The other sports

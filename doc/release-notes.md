@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **A mountain skyline at the start:** above Walter's logo, it's drawn in red from left to right as the map gets ready.
+- **National Map and National Map Winter are gone from Layers:** three base maps are left, Imagery, Light and Winter. Where you had National Map, Light Base Map shows; for National Map Winter, Winter Base Map.
 - **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Chill**, **I'm fit** or **I'm a beast** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
 - **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.

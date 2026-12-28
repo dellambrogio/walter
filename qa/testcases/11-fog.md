@@ -2,8 +2,8 @@
 
 The sea of fog (**Layers** → Weather → **Fog**): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
 bundle. In 2D the areas under the fog are coloured, and overcast areas a lighter cloud cover; in 3D the fog is a surface
-at its top, with the mountains coming out of it. Its colour goes with the base map: dark grey on Light Base Map and Winter Base Map, mid grey
-on National Map, near white on Imagery Base Map.
+at its top, with the mountains coming out of it. Its colour goes with the base map: dark grey on Light Base Map and Winter Base Map,
+near white on Imagery Base Map.
 
 Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) and the dev server. The forecast covers
 5 days (06:00 to 18:00 Swiss time; today from the run's first hour): ICON-CH1 to its last hour (tomorrow morning or
@@ -108,11 +108,11 @@ in Cross-country skiing) for the drawers, "Legend" for the legend in it, the han
 
 ### FG-10 The fog's and the clouds' colours on each base map
 **Needs:** a day with fog or overcast, and clouds, in the forecast.
-1. Turn **Fog** on, the legend open; in **Layers**, go through the base maps: Imagery Base Map, Light Base Map, Winter Base Map, National Map, National Map Winter.
+1. Turn **Fog** on, the legend open; in **Layers**, go through the base maps: Imagery Base Map, Light Base Map, Winter Base Map.
 2. The same with **Clouds** on and Fog off.
 3. Both again in **3D**.
 
-**Expected:** fog and clouds stand out on every base map: dark grey on Light Base Map, Winter Base Map and National Map Winter, mid grey on National Map, near
+**Expected:** fog and clouds stand out on every base map: dark grey on Light Base Map and Winter Base Map, near
 white on Imagery Base Map; the clouds that rain or snow stay the darkest. The colours change with the base map, without a
 reload, and the legend's swatches with them. In 3D the sea of fog is there on each (it was missing with deck.gl 10), its edge fading
 out without a white rim, the hills in front of it hiding it; the lifts' cables (Lifts on) and an opened route's

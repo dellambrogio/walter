@@ -1,6 +1,6 @@
-// Base maps: the map always underneath everything (swisstopo light, national, winter, national winter, aerial),
+// Base maps: the map always underneath everything (swisstopo light, winter, aerial),
 // and the 3D terrain they are draped on. Light and winter are vector maps (the map's own
-// style, and a second style drawn in the same map: vectorStyle.ts), the others raster tiles.
+// style, and a second style drawn in the same map: vectorStyle.ts), the aerial photos raster tiles.
 
 // swisstopo WMTS answers 400 for tiles far outside Switzerland: sources stay within this (WGS84)
 export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.48, 48.23]
@@ -42,24 +42,10 @@ export const BASE_MAPS: BaseMap[] = [
     // It has no raster tile: its icon is the national winter map, lightened in CSS
     preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
   },
-  {
-    id: 'color',
-    label: 'National Map',
-    tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
-    maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe'),
-  },
-  {
-    id: 'color-winter',
-    label: 'National Map Winter',
-    tiles: wmts('ch.swisstopo.pixelkarte-farbe-winter', 'jpeg'),
-    maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
-  },
 ]
 
 // Base maps removed since: a link or a saved choice naming one opens the nearest
-const REMOVED: Record<string, string> = { grey: 'color' }
+const REMOVED: Record<string, string> = { grey: 'light', color: 'light', 'color-winter': 'winter' }
 
 /** The base map an id from a link or from storage stands for; undefined when unknown */
 export function knownBaseMap(id: unknown): string | undefined {
