@@ -112,7 +112,7 @@
   .sidebar > .sidebar-cards.sheet.shown { transform: none; }
   .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
   .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }
-  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 32px - var(--edge) - 2 * var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the filter chip */
+  :root.keyboard .sidebar > .sidebar-cards.sheet { height: calc(100% - var(--kb, 0px) - 8px - 24px - var(--edge) - var(--bar-h) - var(--safe-t)); max-height: none; } /* below the search box and the filter chip, side by side */
   .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
   .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
   .sidebar-cards .results { flex: 1 1 auto; }

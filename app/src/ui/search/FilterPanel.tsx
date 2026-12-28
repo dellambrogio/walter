@@ -163,9 +163,10 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
 
   return (
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
-      <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
-
-      {lists && chip}
+      <div className="search-row">
+        <SearchBar menu={menu} label="Search hikes and places" text={filters.text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
+        {lists && chip}
+      </div>
 
       <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
       <section className="card results" aria-label="Results" onMouseDown={keepSearchFocus}>

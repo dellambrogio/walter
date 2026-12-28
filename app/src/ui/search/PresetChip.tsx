@@ -24,6 +24,7 @@ export function PresetChip({ controls: { presets, current, count, pick, clear },
         <button className="preset-chip-open" aria-expanded={open} aria-haspopup="dialog" title="Filter presets" onClick={() => setOpen(!open)}>
           <FiltersIcon />
           <span className="preset-chip-name">{name ?? (active ? `Filters · ${count}` : 'Filters')}</span>
+          {active && <span className="preset-chip-count" aria-hidden="true">{count}</span>}
           <span className="filter-chip-caret" aria-hidden="true">▾</span>
         </button>
         {active && (

@@ -42,9 +42,10 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 
 ## The filter chip and its presets
 
-- **One chip** (`PresetChip.tsx`) beside the search box (under it on a phone), always there where hikes or trails are listed, the
+- **One chip** (`PresetChip.tsx`) beside the search box (on a phone too, sharing the width), always there where hikes or trails are listed, the
   results open or not. It says **Filters**; with filters set it's red and says the preset on ("Easy going") or how many
-  ("Filters · 3"), with a **×** that clears them.
+  ("Filters · 3"), with a **×** that clears them. On a phone,
+  to leave room for the words, only the number of filters and the ×, not the preset's name.
 - **A click opens the presets**, each with what it filters under its name, then **All filters…**, which opens the
   Filters drawer. A preset picked closes the menu; the one on, picked again, clears.
 - **Walter's three** (`presets.ts`): **Easy going**, **Good workout**, **Big day**, by how hard the day is:

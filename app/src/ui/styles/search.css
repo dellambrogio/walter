@@ -31,6 +31,7 @@
 @media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
+.search-row { position: relative; flex: none; }
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
@@ -57,6 +58,7 @@
 .preset-chip button { font: inherit; font-size: var(--fs-md); color: var(--fg); background: none; border: none; border-radius: 0; cursor: pointer; }
 .preset-chip-open { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; white-space: nowrap; }
 .preset-chip-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.preset-chip-count { display: none; }
 .preset-chip button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
 .preset-chip button:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; border-radius: 999px; }
 .preset-chip.active { background: var(--main); }
@@ -75,8 +77,18 @@
 .preset-row[aria-pressed='true'] { background: var(--main); }
 .preset-row[aria-pressed='true'], .preset-row[aria-pressed='true'] span { color: #fff; }
 .preset-remove { flex: none; width: 32px; height: 32px; }
-/* Where there's no room beside the search box: under it */
-@media (max-width: 720px), (max-height: 500px) { .filter-row { position: relative; left: auto; flex: none; align-self: flex-start; } }
+/* A phone: the box and the chip share the width. The chip is small, to leave room for the words: no caret, and with
+   filters set their number alone (the preset's name is still read out) */
+@media (max-width: 720px), (max-height: 500px) {
+  .search-row { display: flex; gap: 8px; }
+  .search-row .search-bar { flex: 1; min-width: 0; }
+  .search-row .search { text-overflow: ellipsis; }
+  .search-row .filter-row { position: relative; left: auto; flex: none; }
+  .search-row .preset-menu { left: auto; right: 0; }
+  .search-row .filter-chip-caret { display: none; }
+  .search-row .preset-chip-count { display: inline; }
+  .search-row .preset-chip.active .preset-chip-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 /* The Filters drawer (FiltersDrawer): the presets, the filters, how many match */
 #map-filters { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the red chip and the results are behind it on a phone */
 .filter-fields section { margin: 6px 0 18px; }

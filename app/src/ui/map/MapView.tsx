@@ -1065,5 +1065,5 @@ function fitPadding(): { top: number; bottom: number; left: number; right: numbe
   // map: room as for half, to see it once lowered.
   const opened = document.querySelector('.panel.sheet-half, .panel.sheet-full')
   const bottom = opened ? sheetBottom + (h - sheetBottom - px('--edge', 8)) / 2 + 16 : Math.min(h * 0.45, sheetBottom + px('--sheet-peek', 72) + 16)
-  return { top: Math.min(86 + 2 * px('--bar-h', 32), h * 0.18), bottom, left: 30, right: 64 }
+  return { top: Math.min(78 + px('--bar-h', 32), h * 0.18), bottom, left: 30, right: 64 }
 }

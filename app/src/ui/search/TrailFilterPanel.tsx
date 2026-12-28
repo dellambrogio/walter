@@ -65,9 +65,10 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
 
   return (
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
-      <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
-
-      {chip}
+      <div className="search-row">
+        <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
+        {chip}
+      </div>
 
       <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
         <section className="card results" aria-label="Results">

@@ -10,7 +10,7 @@ bottom: the dock, compact and centred, its icons side by side (the activity, cal
 Layers); just above it on the right edge **3D** and **North up**, no Zoom; no compass on the map, even turned with two fingers (**North up**, its needle turning with the map, turns it
 back); the search box across the top, ☰ Walter (the menu) at its left end and the lens (the results) at its right; the Layers and Legend tabs on the right edge (with a stage open, the
 mini dock just above the dock); no scale bar on the map (it's in the legend); the page never
-scrolls or widens; the filter chip is under the search box.
+scrolls or widens; the filter chip is on the same line as the search box, to its right.
 
 ### PH-02 No zoom on focus, Search key
 Regression: with many places found and no hikes in the map area (`Brienz` zoomed in on the Gotthard), the places,
@@ -126,7 +126,7 @@ dock or the buttons.
 over it on the map.
 
 ### PH-15 The filter chip on a phone
-1. Look under the search box; tap the chip, then **All filters…**; scroll the drawer.
+1. Look to the right of the search box; tap the chip, then **All filters…**; scroll the drawer.
 
 **Expected:** one chip, never a row that scrolls; its presets open whole under it, over the results if they're open. The drawer covers most of the screen, its count and
 Clear staying at the foot; the presets, grades and buttons are at least 44 px tall.
