@@ -30,7 +30,7 @@ dropped under the finger and the tap landed on the map, the stage not opened. Ru
 **Expected:** with the keyboard up, the results are a sheet just above it, the map in view between the filter chip and
 the list; the Layers and Legend tabs aren't over it (regression), and are back once it closes. One tap on a result closes the list and the keyboard and opens it; the map flies to the stage, below the filter chip and above
 its summary card. The card (the route's name and stage, km · time · ascent · from → to, a ×) sits above the mini
-dock (star, Done, Clone, Flyover, its icon moving every few seconds, share, SchweizMobil ↗), the mini dock above the layer dock.
+dock (star, Done, Flyover, its icon moving every few seconds, share, SchweizMobil ↗), the mini dock above the layer dock.
 
 ### PH-04 Pick on the map
 1. Tap a stage line.

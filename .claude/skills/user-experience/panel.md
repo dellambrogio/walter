@@ -60,6 +60,6 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **Nothing that can't load is shown broken**: a trail status, a text or a photo that can't be reached just isn't
   there; the whole stage failing says so.
 - **A stage's start and end swap** with the button beside them (not in the mini dock): everything direction-bound follows (time, ascent, profile, S and E
-  on the map, stops, day there, Flyover, Share, Clone), an open Flyover closes; its number, star, Done and SchweizMobil's
+  on the map, stops, day there, Flyover, Share), an open Flyover closes; its number, star, Done and SchweizMobil's
   text don't change. Not remembered: the next stage opened is its usual way round.
 - A shared link reopens it (`#stage=…`, with `rev=1` when swapped).
