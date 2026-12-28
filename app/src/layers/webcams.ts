@@ -85,6 +85,9 @@ export function hasPicture(w: Webcam): boolean {
   return !!(w.cam || w.image)
 }
 
+/** The camera's sign on the map */
+export const webcamSign = (w: Webcam) => (hasPicture(w) ? IMAGE : LINK_IMAGE)
+
 export function addWebcams(ctx: LayerContext, events: { onSelect: (webcam: Webcam) => void }) {
   const { map, popup } = ctx
   map.addSource(SOURCE, { type: 'geojson', data: EMPTY, attribution: ATTRIBUTION })

@@ -62,6 +62,12 @@ describe('layer order', () => {
     expect(at('trip-vehicles')).toBeGreaterThan(at('snow'))
   })
 
+  it('puts the more important signs over the others, which give way to them, and the open one over all', () => {
+    const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
+    const signs = ['place-toilets', 'place-hotels', 'stops', 'webcams', 'place-viewpoints', 'stops-major', 'huts', 'open-sign'].map(at)
+    expect(signs).toEqual([...signs].sort((a, b) => a - b))
+  })
+
   it('places each layer by the list, whatever order they are added in', () => {
     const { map, ids } = baseMap()
     for (const id of ['draft', 'my-hikes', 'stages', 'trip', 'weather', 'stops', 'lifts']) addLayer(map, line(id))

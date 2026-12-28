@@ -47,13 +47,20 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 - The map fits what's picked **clear of the panel**: on a wide screen beside it, on a phone above its card, the mini
   dock and the dock, and below the search.
 
+## Signs that would touch
+
+- Flat, below zoom 16, two signs, or a sign and a name, keep 4 px between them: the more important one stays, the other shows from closer
+  (hidden, never moved). Huts first, then stations, viewpoints, webcams, stops, and the other places (`ui/map/layerOrder.ts`,
+  `layers/declutter.ts`). From zoom 16 they all show.
+- The webcam, place or centre open in its panel always shows (`layers/openSign.ts`).
+
 ## The webcams, zooming
 
 - Zoomed out, the best ones show, spread evenly over the map: a better picture first, then the more touristic place.
   One without a picture (a link) shows only from zoom 13.
   Zooming in adds more, all of them from zoom 13 (`data/webcam/levels.py`, worked out with the data).
-- **One that shows stays** while zooming in, and zooming back gives the same ones: a webcam never gives way to a place
-  name or another symbol. The one open in its panel shows at every zoom.
+- **One that shows stays** while zooming in, and zooming back gives the same ones. In 3D a webcam never gives way to a place
+  name or another symbol; flat, it gives way below zoom 16 as the other signs do (Signs that would touch). The one open in its panel shows at every zoom.
 
 ## The viewpoints, zooming
 

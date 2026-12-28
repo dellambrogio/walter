@@ -471,5 +471,13 @@ the date the list was retrieved; off, diamonds and section are gone. 5: the regi
 4. Turn the three layers off again.
 
 **Expected:** 1 and 2: no name of a hamlet, a peak or a road runs across a sign or a route number: it stands beside them, or isn't there where there's no
-room. "Grindelwald" shows whole, over the signs it meets. Trails and routes stay under the names. 3: the same, tilted. 4: the hamlets' names that had
+room. "Grindelwald" shows whole, no sign under it, its light outline breaking the lines it crosses. Trails and routes stay under the names. 3: the same, tilted, but a stop may lie under "Grindelwald". 4: the hamlets' names that had
 given way are back.
+
+### DL-42 Signs keep their distance (regression)
+1. In Hiking on Light Base Map, 3D off, turn on **Public transport stops**, **Webcams**, **Hotels** and **Toilets**; go to Grindelwald at zoom 14.
+2. Click a hotel, then zoom out to 12.
+3. Close its panel and zoom in to 16.5.
+
+**Expected:** 1: no two signs touch, nor a sign and a name; by the station its red sign shows, not the hotels around it. 2: the open hotel's sign stays,
+the ones around it give way. 3: every sign shows, also where two touch.

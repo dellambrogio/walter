@@ -15,7 +15,7 @@ export const CENTRES: Overlay = { id: 'centres', label: 'Cross-country centres',
 export const CENTRE_COLOR = FAMILIES.service
 const SOURCE = 'centres'
 const LAYER = 'centres'
-const IMAGE = 'centre'
+export const IMAGE = 'centre'
 const ATTRIBUTION = 'Centres: MySwitzerland (CC BY-SA), © OpenStreetMap contributors'
 
 type Props = { id: string; name: string; trails: number; routes: number }

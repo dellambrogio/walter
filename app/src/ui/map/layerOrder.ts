@@ -103,31 +103,35 @@ export const LAYER_ORDER = [
   // The base map's minor names (hamlets, peaks, roads, its own points): over the background and the routes, under our
   // points, which they give way to
   LABELS,
-  // Points, over every line: the lift stations, car sharing, then the public transport stops (map tiles, then
-  // layers/stops.ts: the bus and tram stops under the stations, lifts and piers)
+  // Points, over every line, the less important first: where two signs would touch, the one further down this list stays and
+  // the other waits for a closer zoom (layers/declutter.ts). The lift stations and FOT's stops (map tiles), then services and
+  // places to eat and sleep
   'lift-stations',
-  'carsharing',
   'overlay-stops',
-  'stops',
-  'stops-major',
-  // Webcams, SAC huts, places from OpenStreetMap
-  'webcams',
-  'huts',
-  'place-mountainhuts',
-  'place-water',
-  'place-viewpoints',
-  'place-picnic',
-  'place-shelters',
-  'place-restaurants',
-  'place-hotels',
-  'place-guesthouses',
-  'place-camping',
+  'carsharing',
+  'place-toilets',
   'place-bikerental',
   'place-skirental',
-  'centres',
+  'place-guesthouses',
+  'place-hotels',
+  'place-camping',
+  'place-restaurants',
+  // What a day outdoors stops at
+  'place-picnic',
+  'place-shelters',
+  'place-water',
   'place-swimming',
   'place-sights',
-  'place-toilets',
+  'centres',
+  // The bus and tram stops, the webcams and viewpoints, the stations, lifts and piers, then the huts
+  'stops',
+  'webcams',
+  'place-viewpoints',
+  'stops-major',
+  'huts',
+  'place-mountainhuts',
+  // The webcam, place or centre open in its panel: always there (layers/openSign.ts)
+  'open-sign',
   // This season's avalanche accidents (SLF), with the avalanche regions: few, so over the other places
   'avalanches-accidents',
   // The picked trip's changes, over the other points

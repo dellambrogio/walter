@@ -9,18 +9,17 @@ function overlaps(tilted: boolean) {
   return set
 }
 
-test('flat, every point symbol shows; in 3D the colliding ones give way', () => {
-  expect(overlaps(false)).toMatchObject({ huts: true, stops: true })
-  expect(overlaps(true)).toMatchObject({ huts: false, 'place-toilets': false })
+test('flat, every kind of sign gives way until close up, where they all show', () => {
+  const fromZoom16 = ['step', ['zoom'], false, 16, true]
+  const flat = overlaps(false)
+  for (const id of ['huts', 'stops', 'stops-major', 'webcams', 'place-viewpoints', 'place-hotels', 'carsharing', 'centres']) expect(flat[id], id).toEqual(fromZoom16)
 })
 
-test('the webcams and the viewpoints never give way: their zoom levels keep them apart', () => {
-  expect(overlaps(true)).not.toHaveProperty('webcams')
-  expect(overlaps(true)).not.toHaveProperty('place-viewpoints')
+test('in 3D the signs give way at every zoom, but not the webcams and the viewpoints', () => {
+  expect(overlaps(true)).toMatchObject({ huts: false, 'place-toilets': false, webcams: true, 'place-viewpoints': true })
 })
 
 test('in 3D the stops give way only from afar: close up they all show', () => {
   const fromZoom12 = ['step', ['zoom'], false, 12, true]
   expect(overlaps(true)).toMatchObject({ stops: fromZoom12, 'stops-major': fromZoom12 })
-  expect(overlaps(false)).toMatchObject({ stops: true, 'stops-major': true })
 })

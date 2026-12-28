@@ -10,6 +10,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **National Map and National Map Winter are gone from Layers:** three base maps are left, Imagery, Light and Winter. Where you had National Map, Light Base Map shows; for National Map Winter, Winter Base Map.
 - **Winter hiking and Cross-country skiing start on Light Base Map:** Winter Base Map is still in Layers, and a base map you've already picked stays.
 - **Signs you can read:** the names of hamlets, peaks and roads no longer run across the stops, hotels, huts and other signs: they move aside or give way. The names of towns and villages stay on top.
+- **Signs that don't pile up:** where stops, hotels, webcams and other signs would touch, the more important one stays and the others show as you zoom in. From close up they all show, and the one you've opened always stays.
+- **Names easier to read:** on Light and Winter Base Map, the names of places and peaks stand out from the trails and roads they cross.
 - **Filter presets:** one button beside the search, **Filters**, instead of a row of them. Pick **Chill**, **I'm fit** or **I'm a beast** and the map and the list keep the hikes for that kind of day. In winter and for the ski trails they have values of their own.
 - **All filters in a drawer:** length, time, ascent, grades, weather and the others are together in a drawer on the right, with how many hikes match.
 - **Your own presets:** change a filter and save it as a preset, with a name. It's kept in this browser.

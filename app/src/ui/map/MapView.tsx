@@ -18,14 +18,15 @@ import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
 import { trackSources, trackUntilLoaded, whenDrawn } from './mapLoading'
 import { addCarSharing, setCarSharing, showCarSharing } from '../../layers/carSharing'
-import { addWebcams, setOpenWebcam, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
+import { addWebcams, setOpenWebcam, webcamSign, setWebcams, showWebcams, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { addFreshSnow, setFreshSnow, showFreshSnow } from '../../layers/freshSnow'
 import { addSnow, setSnow, setSnowRaster, showSnow } from '../../layers/snow'
 import { addAvalanches, showAvalanches } from '../../layers/avalanches'
 import { addWind, setWind } from '../../layers/wind'
 import { addClouds, setClouds } from '../../layers/clouds'
 import { addSunSpots, setSunSpots, type SunSpots } from '../../layers/sunSpots'
-import { addCentres, setCentres, showCentres } from '../../layers/centres'
+import { addCentres, IMAGE as CENTRE_IMAGE, setCentres, showCentres } from '../../layers/centres'
+import { addOpenSign, setOpenSign } from '../../layers/openSign'
 import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
@@ -54,7 +55,7 @@ import { addBuildings, BUILDINGS_ID, showBuildings } from '../../layers/building
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { splashReached } from '../shared/splash'
 import { addLayer, skipChecks } from './layerOrder'
-import { isTownNames, movableNames } from '../../basemap/names'
+import { isTownNames, movableNames, nameHalo } from '../../basemap/names'
 import { insertAt, legMidpoints } from '../my-hikes/editing'
 import type { MapPhoto, PhotoPoint } from '../route/StagePhotos'
 import { spacedPhotos } from './photoSpacing'
@@ -104,6 +105,7 @@ type Props = {
   clouds: CloudsGrid | null // for the 'clouds' overlay (Clouds): the hour shown's grid
   sunSpots: SunSpots | null // for the 'sunlight' overlay: the forecast's hour and the sun's altitude then
   centres: XcCentre[] | null // for the 'centres' overlay
+  centre: XcCentre | null // the one open in its panel
   onCentre: (id: string) => void
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
   sun: Sun | null // the sun at the time picked under the dock's calendar: the map's light; null: plain daylight
@@ -148,7 +150,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, centre, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -248,8 +250,10 @@ export function MapView(props: Props) {
       // The towns' names over the base map's other layers, so our points can go between them and the minor names (layerOrder.ts)
       const towns = style.layers.filter((l) => isTownNames(l.id)).map((l) => l.id)
       for (const id of towns) map.moveLayer(id)
-      for (const { id } of style.layers)
+      for (const { id } of style.layers) {
         for (const [name, value] of Object.entries(movableNames(id) ?? {})) map.setLayoutProperty(id, name as 'icon-optional', value as boolean)
+        for (const [name, value] of Object.entries(nameHalo(id) ?? {})) map.setPaintProperty(id, name as 'text-halo-blur', value as number)
+      }
       // The other vector maps, hidden, under the light map's labels of the same kind (so our layers go under theirs too)
       const firstLabel = style.layers.find((l) => l.type === 'symbol' && !isTownNames(l.id))?.id
       const others = await vectorStyles
@@ -264,7 +268,7 @@ export function MapView(props: Props) {
           // Its fills and lines, then its labels (in their order), so our layers can go between them (layerOrder.ts)
           const ordered = [...layers.filter((l) => l.type !== 'symbol'), ...layers.filter((l) => l.type === 'symbol')]
           for (const layer of ordered) {
-            map.addLayer({ ...layer, layout: { ...layer.layout, ...movableNames(layer.id), visibility: 'none' } } as maplibregl.AddLayerObject, isTownNames(layer.id) ? towns[0] : firstLabel)
+            map.addLayer({ ...layer, layout: { ...layer.layout, ...movableNames(layer.id), visibility: 'none' }, paint: { ...layer.paint, ...nameHalo(layer.id) } } as maplibregl.AddLayerObject, isTownNames(layer.id) ? towns[0] : firstLabel)
             styleLayers.current.push({ id: layer.id, label: layer.type === 'symbol', type: layer.type, base: loaded.id })
           }
         } catch (e) {
@@ -313,6 +317,7 @@ export function MapView(props: Props) {
       addWebcams(ctx, { onSelect: (webcam) => onWebcamRef.current(webcam) })
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
+      addOpenSign(ctx)
       addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id) })
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
@@ -717,6 +722,18 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setOpenPlace(map, place)
   }, [place, ready])
+
+  // The sign of the one open in its panel, over the others, while its layer is on
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    const on = (id: string) => layers.overlays.includes(id)
+    const at = webcam && webcams?.features.find((f) => f.properties.source === webcam.source && f.properties.id === webcam.id)?.geometry.coordinates
+    if (place && on(place.kind)) setOpenSign(map, { lon: place.lon, lat: place.lat, image: `place-${place.kind}`, hut: place.kind === 'mountainhuts' })
+    else if (webcam && at && on('webcams')) setOpenSign(map, { lon: at[0], lat: at[1], image: webcamSign(webcam) })
+    else if (centre && on('centres')) setOpenSign(map, { lon: centre.point[0], lat: centre.point[1], image: CENTRE_IMAGE })
+    else setOpenSign(map, null)
+  }, [place, webcam, webcams, centre, layers.overlays, ready])
 
   const placesOn = PLACES.filter((p) => layers.overlays.includes(p.id)).map((p) => p.id).join(',')
   useEffect(() => {

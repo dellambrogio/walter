@@ -23,3 +23,15 @@ const MOVABLE = { 'text-variable-anchor': ANCHORS, 'text-radial-offset': 0.9, 'i
 
 /** The layout that lets a layer's names move to another side of their place before they're hidden: the hamlets' */
 export const movableNames = (id: string) => (ownId(id) === 'place_other' ? MOVABLE : null)
+
+const HALOED = /^(place_(other|town_village|city)|peaks_rank\d|poi_rank\d.*)$/
+// The base map's own is 60 % opaque and all blur on the light map, 1 px or less on the winter one: over a line hardly there.
+// Nearly opaque it interrupts the line around the letters; 2 px, a little more close up, where the names are large
+const HALO = {
+  'text-halo-color': 'rgba(242, 242, 242, 0.95)',
+  'text-halo-width': ['interpolate', ['linear'], ['zoom'], 14, 2, 18, 3],
+  'text-halo-blur': 0.4,
+} satisfies SymbolLayerSpecification['paint']
+
+/** The paint that sets a layer's names off from the lines under them: the places', the peaks' and the points' */
+export const nameHalo = (id: string) => (HALOED.test(ownId(id)) ? HALO : null)

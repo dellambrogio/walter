@@ -662,6 +662,7 @@ function App() {
         clouds={clouds.grid}
         sunSpots={sunSpots}
         centres={centres}
+        centre={centre}
         onCentre={openCentre}
         hikingDay={filters.wxDay}
         sun={sun}
