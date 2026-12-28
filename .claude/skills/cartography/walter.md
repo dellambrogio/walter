@@ -31,6 +31,16 @@ What the map's stack (`app/src/ui/map/layerOrder.ts`) follows, besides [z-index.
   2D".
 - An exception is written next to its layer in the stack, so the next change doesn't undo it.
 
+## Labels and signs: distance and halo
+
+- **Adds to.** On the flat map, below zoom 16, two signs, or a sign and a name, keep at least 4 px between them
+  (`app/src/layers/declutter.ts`). The more important one stays: huts, then stations, viewpoints, webcams, stops, and the
+  other places (their order in the stack). The other is hidden, never moved, as a sign marks its spot, and shows from
+  closer; from zoom 16 all show. The one open in its panel always shows. In 3D: see 3D symbols below.
+- **Adds to.** On the light and winter maps, the names of places, peaks and points have a halo in the background's
+  colour, 95% opaque, 2 px wide (3 px close up) and hardly blurred (`app/src/basemap/names.ts`), so it interrupts the
+  lines behind the letters. No box behind a name: it would hide more of the map.
+
 ## Colours
 
 - **Adds to.** Magenta (`#a8329b`) is the user's own content: My hikes, a hike being drawn. Nothing else uses it.
