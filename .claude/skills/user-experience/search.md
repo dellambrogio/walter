@@ -69,7 +69,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 ## The Filters drawer
 
 - One of the map's drawers on the right ([layers.md](layers.md)), without a tab on the edge: the chip opens it (`FiltersDrawer.tsx`;
-  `HikeFilters.tsx`, `TrailFilters.tsx`: the filters). The presets on top, in a **pull-down menu** that names the one on ("Pick a preset" with no filters, "None: your own filters" once
+  `HikeFilters.tsx`, `TrailFiltersForm.tsx`: the filters). The presets on top, in a **pull-down menu** that names the one on ("Pick a preset" with no filters, "None: your own filters" once
   one is changed), then every filter, each acting at once.
 - **Its foot stays put**: how many match, and **Clear**, which resets every filter. It leaves **Map area only**, which is a scope, not a filter:
   not counted in the chip either.
