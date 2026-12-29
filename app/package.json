@@ -1,6 +1,7 @@
 {
   "name": "walter",
   "private": true,
+  "license": "MIT",
   "version": "0.17.1",
   "type": "module",
   "scripts": {

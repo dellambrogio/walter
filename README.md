@@ -91,6 +91,9 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 
 ## Data and licences
 
+Walter's own code is under the [MIT licence](LICENSE). The licence doesn't cover the data, maps, texts and photos, which keep their
+providers' terms (all of them in [doc/data-providers.md](doc/data-providers.md)):
+
 - MeteoSwiss local forecasts and ICON models: open data, source "MeteoSwiss".
 - swisstopo base maps, swissTLM3D and swissALTI3D: open government data, "© swisstopo".
 - SchweizMobil routes (`ch.astra.wanderland`) and the snowshoe and winter hiking trails
