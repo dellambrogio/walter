@@ -2,7 +2,7 @@
 
 <img src="assets/logo.gif" width="460" alt="Walter">
 
-**Find and plan day hikes in Switzerland**
+**Everything for your Swiss day hike, in one fast, free map**
 
 [Open Walter](https://heywalter.ch/) •
 [What it does](#what-it-does) •
@@ -16,12 +16,15 @@
 [![Deploy](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
+**Stop juggling four apps for one hike.** Walter brings the map, the trails, the weather and the trains together: every
+SchweizMobil stage on swisstopo maps, with trail closures and door-to-door connections for the day you pick.
+
+**See the day before you go:** fog and clouds on the 3D map, up to 5 days ahead, so you know where the trail comes out
+above them, and a flyover of the whole route.
+
 ![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
 
 </div>
-
-Walter shows every SchweizMobil hiking stage on swisstopo maps, filtered by distance, time, ascent and difficulty, with
-the weather and the train connections for the day you pick. It's free, and runs in the browser.
 
 ![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](assets/screenshot-3d.jpg)
 
