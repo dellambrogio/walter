@@ -375,7 +375,7 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 5. Open one of My Hikes that goes over a snowy pass.
 6. Open a hike of 5–7 h without deep snow that ends after sunset or shortly before it; click **Leave at … instead**. Then pick the first connection there again in the Plan.
 7. Open a hike of over 9 h in December.
-8. With **Closures & detours** on, find a hike running along a closed trail (red on the map) and open it; click the closure in the box. Then a hike that only crosses one.
+8. With **Closures & detours** on, find a hike running along a closed trail (red on the map) and open it; click the closure in the box (one with an arrow before it: the canton gives a description or a link; one without either is plain text, with nothing to unfold). Then a hike that only crosses one.
 9. Block `api3.geo.admin.ch` in the browser's tools, reload and open a hike.
 10. With **Avalanche danger** on and a region at level 3 or more, open a snowshoe trail there that goes above the height in the region's tooltip, then a low valley walk in the same region; click the line. Set the hiking day to 3 days ahead.
 
@@ -383,4 +383,4 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 (the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
 follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow. 5: the box is there too. 6: the Plan moves to that connection, the way back too, and the line about sunset goes (or says less); the first
 connection brings the warning and its offer back. 7: no earlier connection, and how long a hike would fit. 8: "Trail closed" with the place, why and until when, Not advised (Take care with a detour);
-the click unfolds the canton's words, the hike stays open; no train offered; nothing for the one crossed. 9: a line says the closures couldn't be checked. 10: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link; nothing for the valley walk below level 5, nor for the later day.
+the click unfolds the canton's words or links, the hike stays open (a closure without either is plain text); no train offered; nothing for the one crossed. 9: a line says the closures couldn't be checked. 10: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link; nothing for the valley walk below level 5, nor for the later day.
