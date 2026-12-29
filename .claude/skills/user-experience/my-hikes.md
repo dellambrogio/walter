@@ -45,7 +45,7 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 
 ## Rules
 
-- **Kept in this browser only**, never on a server; Export and Import (☰ Walter → Data → User data) move them between browsers.
+- **Kept in this browser only**, never on a server (from the first one saved, the browser is asked not to clear it: `storage/persist.ts`); Export and Import (☰ Walter → Data → User data) move them between browsers.
 - **A shared link holds the hike itself** (its points and its name, `#hike=…&name=…`): it opens in anyone's Walter,
   routed again, without being stored anywhere, and can be saved there.
 - **My Hikes lie above the stages** and win a click; they draw in their own colour, dashed, on a white casing.

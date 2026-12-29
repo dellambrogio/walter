@@ -9,6 +9,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The best hikes for your day come first:** the list now starts sorted by **Best for this day**, no longer by length. The other orders are still in its menu.
 - **Snow on a pass counts in the list too:** Best for this day now looks at the snow all along the hike, as the warning at its top does, not only at its ends and middle.
 - **What was checked, and what wasn't:** every hike now says at the top what Walter looked at for your day: closed trails, avalanche danger and snow. What it couldn't check is named, with why, so no warning no longer looks the same as not checked. The list sorted by **Best for this day** says it too.
+- **Your hikes are safer:** when you save one in My Hikes, Walter now asks the browser not to clear it when space runs low. Some browsers ask you first. A copy is still a good idea: **Export** in Data.
+- **No more blank page:** if something breaks, Walter says so and lets you reload or start again from the map.
 
 ## 0.17.1 (29 Dec 2026)
 

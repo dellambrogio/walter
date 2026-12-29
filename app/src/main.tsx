@@ -5,6 +5,7 @@ import { markOnboarding } from './storage/onboarding'
 import { followTheme } from './ui/shared/theme'
 import './ui/index.css'
 import App from './ui/App.tsx'
+import { CrashScreen } from './ui/shared/CrashScreen'
 import { splashReached } from './ui/shared/splash'
 
 splashReached('code')
@@ -15,7 +16,7 @@ markOnboarding(upgradeStore().previous)
 
 followTheme()
 
-const render = (page: ReactNode) => createRoot(document.getElementById('root')!).render(<StrictMode>{page}</StrictMode>)
+const render = (page: ReactNode) => createRoot(document.getElementById('root')!).render(<StrictMode><CrashScreen>{page}</CrashScreen></StrictMode>)
 
 // #ui: the interface's elements on one page (dev/ui), for who works on it; linked from ☰ → Developer. ?ui=dock: one of
 // them alone, in the page's frames

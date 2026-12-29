@@ -2,6 +2,7 @@
 
 import { routeAlongTrails, routeTrails } from '../data_providers/swisstopo/api'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/types'
+import { keepStorage } from './persist'
 import { addDone, loadDone } from './done'
 import { stageIds } from './stageMarks'
 import { addStopPicks, loadStopPicks, stopPicks } from './stopPicks'
@@ -36,6 +37,7 @@ export async function saveMyHike(id: number | null, name: string, waypoints: Lon
   const done = id !== null && (await getOne<MyHike>(MY_HIKES_STORE, id))?.done === true // still done once it's changed
   const hike = { ...route, name: name.trim(), auto_name: autoName, done, updated_at: new Date().toISOString(), ...(id === null ? {} : { id }) }
   const key = await put(MY_HIKES_STORE, hike)
+  void keepStorage()
   return { ...hike, id: Number(key) }
 }
 /** A new hike on the trails along a line (a SchweizMobil stage, to change as one's own) */
@@ -43,6 +45,7 @@ export async function copyToMyHikes(name: string, line: LonLat[]): Promise<MyHik
   const route = await routeAlongTrails(line)
   const hike = { ...route, name: name.trim(), auto_name: false, updated_at: new Date().toISOString() }
   const key = await put(MY_HIKES_STORE, hike)
+  void keepStorage()
   return { ...hike, id: Number(key) }
 }
 /** Marks a hike as done, or takes the mark away; not a change to the hike: it keeps its date, and its place in the list */
@@ -67,6 +70,7 @@ export async function importMyHikes(file: Blob): Promise<{ hikes: number; done: 
     await put(MY_HIKES_STORE, hike)
     count++
   }
+  if (count) void keepStorage()
   addStopPicks(stopPicks(data.stops))
   return { hikes: count, done: addDone(stageIds(data.done)) }
 }

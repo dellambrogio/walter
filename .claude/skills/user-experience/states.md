@@ -46,6 +46,7 @@ What the screen says while it waits, when there's nothing, and when something ca
   "The ground here could not be loaded."
 - **What's extra just isn't there** when it can't be reached: a trail's status, a stage's text, photos, Mapillary,
   the line of a connection. No error, no empty frame; the rest works.
+- **The app itself failing** shows "Something went wrong", never a blank page (`shared/CrashScreen.tsx`): **Reload**, or **Start from the map**, without what the link opened.
 - **Storage blocked** (private browsing): the choice just isn't remembered; nothing breaks.
 
 ## Rules
