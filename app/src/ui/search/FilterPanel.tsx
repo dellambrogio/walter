@@ -19,6 +19,8 @@ import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
+import { CHECKED } from '../route/dayCheck'
+import { WINTER } from '../shared/levels'
 import { compareFit, dayFit, type DayFit } from './bestForDay'
 import { useDayTests } from './useDayTests'
 import { usePanoramas } from './usePanoramas'
@@ -82,6 +84,8 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
     const outing = { leave: minutesOfClock(loadOrigin()?.departure ?? '08:00'), lunch: loadLunch() }
     return new Map(listed.map((s): [string, DayFit] => [s.id, dayFit(s, { weather, day, tests: dayTests, awayKm: awayKm(s), outing })]))
   }, [best, listed, place, weather, day, dayTests])
+  // Snow is no matter on winter trails
+  const missing = (best && listed?.length && dayTests.missing?.filter((m) => m !== 'snow' || listed.some((s) => !WINTER.includes(s.level)))) || []
   const sorted = useMemo(() => {
     if (!listed) return []
     const byName = (a: StageSummary, b: StageSummary) =>
@@ -224,6 +228,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
             {lists && !!results?.length && listed?.length === 0 && (
               <p className="muted empty">None in this part of the map. Zoom out or move the map.</p>
             )}
+            {lists && missing.length > 0 && <p className="muted empty">Not checked for this day: {missing.map((m) => CHECKED[m]).join(', ')}.</p>}
             <ol key={place?.id} onMouseLeave={() => onHover(null)}>{/* another place: from the top again */}
               {(groups || !mixed) && myHikes.map(myItem)}
               {groups

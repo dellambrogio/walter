@@ -11,6 +11,7 @@ import type { useWind } from '../map/useWind'
 import { isOpen, type Filters, type LayerTests } from '../search/filters'
 import { todayIso } from '../shared/dates'
 import { sunPosition, SWISS_MIDDLE } from '../shared/sun'
+import type { DaySnow } from '../route/dayCheck'
 
 interface Options {
   activity: Activity
@@ -44,8 +45,8 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
   }, [])
   // The snow depth model's, for the hiking day
   useEffect(() => {
-    if ((showSnow || snowInActivity) && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
-  }, [showSnow, snowInActivity, snowIndex])
+    if ((showSnow || snowInActivity || stageOpen) && snowIndex === undefined) fetchSnowIndex().then(setSnowIndex)
+  }, [showSnow, snowInActivity, stageOpen, snowIndex])
   // And the weather points
   useEffect(() => {
     if (!showWeather || weatherPoints) return
@@ -111,7 +112,7 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
     return { clouds: clouds.index, cloudsHour: clouds.hour, fog: fogAtHour ? fogIndex! : null, fogHour: fogAtHour, altitude }
   }, [showSunlight, clouds.index, clouds.hour, clouds.day, fogIndex, lightTime])
   // The Snow filter: the model's day, the same way
-  const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid } | null>(null)
+  const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid | null } | null>(null) // grid null: it couldn't be loaded
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
   // for the Snow filter, and, the layer on or not, for an open hike's warning (route/dayCheck.ts)
   const snowWanted = ((showSnow && !isOpen('snow', filters.snow)) || stageOpen) && snowShown ? snowShown : null
@@ -120,13 +121,17 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
     let live = true
     fetchSnowGrid(snowIndex, snowWanted)
       .then((grid) => live && setSnowGrid({ file: snowWanted.file, grid }))
-      .catch(() => {}) // no grid, no snow filter
+      .catch(() => live && setSnowGrid({ file: snowWanted.file, grid: null })) // no grid, no snow filter
     return () => {
       live = false
     }
   }, [snowIndex, snowWanted])
   const snowGridNow = snowWanted && snowGrid?.file === snowWanted.file ? snowGrid.grid : null
-  const daySnow = useMemo(() => (snowGridNow && snowShown ? { day: snowShown.day, grid: snowGridNow } : null), [snowGridNow, snowShown])
+  const snowMissing = snowIndex === null || (!!snowIndex && !snowShown) || (!!snowWanted && snowGrid?.file === snowWanted.file && !snowGrid.grid)
+  const daySnow = useMemo<DaySnow | 'none' | null>(
+    () => (snowMissing ? 'none' : snowGridNow && snowShown ? { day: snowShown.day, grid: snowGridNow } : null),
+    [snowMissing, snowGridNow, snowShown],
+  )
   const layerTests = useMemo<LayerTests>(
     () => ({
       fog: fogGridNow ? (s) => aboveFog(fogGridNow.grid, s.bbox, s.top_m, fogGridNow.deck) : undefined,

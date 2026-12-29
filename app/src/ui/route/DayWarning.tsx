@@ -3,16 +3,12 @@
 
 import { BULLETIN_PAGE } from '../../data_providers/slf/api'
 import { formatHours } from '../shared/format'
-import { DAYLIGHT_CAUTION, span, type DayCheck, type DayFix, type DayReason, type Unchecked } from './dayCheck'
+import { CHECKED, DAYLIGHT_CAUTION, span, type DayCheck, type DayFix, type DayReason, type DayStatus } from './dayCheck'
 
 const verdict = (check: DayCheck) => (check.bad ? 'Not advised' : 'Take care')
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '')
 
-const UNCHECKED: Record<Unchecked, string> = {
-  closures: 'Trail closures couldn’t be checked: the federal map service can’t be reached.',
-  avalanches: 'Avalanche danger couldn’t be checked: the SLF’s bulletin can’t be reached.',
-}
-const unchecked = (check: DayCheck) => check.unchecked.map((u) => UNCHECKED[u]).join(' ')
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const MOST = 3 // closures said one by one
 
 const Sign = () => (
@@ -24,7 +20,7 @@ const Sign = () => (
 
 export function DayWarning({ check }: { check: DayCheck | null }) {
   if (!check) return null
-  if (!check.reasons.length) return <p className="day-unchecked muted">{unchecked(check)}</p>
+  if (!check.reasons.length) return <Status status={check.status} className="day-status" day={check.day} />
   const closures = check.reasons.filter((r) => r.closure).sort((a, b) => Number(b.bad) - Number(a.bad))
   const more = closures.length - MOST
   return (
@@ -37,8 +33,20 @@ export function DayWarning({ check }: { check: DayCheck | null }) {
         {more > 0 && <li>{more} more {more === 1 ? 'closure' : 'closures'} on the way</li>}
         {check.reasons.filter((r) => !r.closure).map((r) => <li key={r.text}>{r.avalanche ? <Avalanche reason={r} /> : r.text}</li>)}
       </ul>
-      {check.unchecked.length > 0 && <p className="day-warning-note">{unchecked(check)}</p>}
+      <Status status={check.status} className="day-warning-note" />
       {check.fix && <Fix fix={check.fix} />}
+    </div>
+  )
+}
+
+/** What was looked at besides the warning, and what couldn't be: nothing found is told from not checked */
+function Status({ status: { found, asking, unchecked }, className, day }: { status: DayStatus; className: string; day?: string }) {
+  const known = [...found, ...(asking.length ? [`checking ${asking.map((a) => CHECKED[a]).join(', ')}…`] : [])].join(' · ')
+  if (!known && !unchecked.length) return null
+  return (
+    <div className={className}>
+      {known && <p>{day ? `${dayName(day)}: ${known}` : capital(known)}</p>}
+      {unchecked.length > 0 && <p><strong>Not checked:</strong> {unchecked.map((u) => `${CHECKED[u.what]} (${u.why})`).join(', ')}</p>}
     </div>
   )
 }
@@ -86,7 +94,11 @@ function Fix({ fix }: { fix: DayFix }) {
 }
 
 export function DayWarningLine({ check }: { check: DayCheck | null }) {
-  if (!check?.reasons.length) return null
+  if (!check) return null
+  if (!check.reasons.length) {
+    const { unchecked } = check.status
+    return unchecked.length ? <span className="sheet-line muted">Not checked: {unchecked.map((u) => CHECKED[u.what]).join(', ')}</span> : null
+  }
   return (
     <span className={`sheet-line day-warning-line${check.bad ? ' bad' : ''}`}>
       <Sign /> {verdict(check)}: {[...new Set(check.reasons.map((r) => r.short))].join(' · ')}

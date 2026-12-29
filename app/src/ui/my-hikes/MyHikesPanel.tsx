@@ -50,7 +50,7 @@ type Props = {
   wxDay: string // highlighted forecast day
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
   lightTime: number | null // the hour picked in the dock, in minutes: marked in the forecast; null: its day
-  daySnow: DaySnow | null // the snow on the hiking day, for the day's warning
+  daySnow: DaySnow | 'none' | null // the snow on the hiking day, for the day's warning
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   onAddStop: (end: 'start' | 'end', stop: LonLat) => void // while drawing: the hike from its stop, or to it

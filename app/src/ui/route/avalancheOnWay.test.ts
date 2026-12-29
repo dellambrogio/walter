@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { BulletinFeature } from '../../data_providers/slf/api'
-import { avalancheReason, covers, dangerOnWay } from './avalancheOnWay'
+import { avalancheReason, covers, dangerOnWay, ratedOnWay } from './avalancheOnWay'
 
 type Problems = BulletinFeature['properties']['avalancheProblems']
 const DAY = '2026-12-29'
@@ -40,4 +40,11 @@ it('advises against it from level 4', () => {
   const d = { level: 3 as const, label: '3', region: 'Testalps', where: 'above 2000 m', when: '', problems: [] }
   expect(avalancheReason(d)).toMatchObject({ bad: false, text: 'Avalanche danger 3 (considerable) in Testalps, above 2000 m' })
   expect(avalancheReason({ ...d, level: 4, label: '4-' })).toMatchObject({ bad: true, short: 'avalanche danger 4-' })
+})
+
+it('knows whether the bulletin rates the way that day', () => {
+  expect(ratedOnWay([bulletin('low', undefined)], LINE, DAY)).toBe(true)
+  expect(ratedOnWay([bulletin('low', undefined, 9)], LINE, DAY)).toBe(false)
+  expect(ratedOnWay([bulletin('low', undefined)], LINE, '2026-12-30')).toBe(false)
+  expect(ratedOnWay([bulletin('no_rating', undefined)], LINE, DAY)).toBe(false)
 })

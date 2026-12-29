@@ -83,6 +83,15 @@ describe('best for this day', () => {
     expect(order([stage('path', { from_name: 'Verbindungsweg X' }), stage('wet')], forecast({ path: sun, wet: rain }))).toEqual(['wet', 'path'])
   })
 
+  it('says what could not be checked of a hike, and puts it after those that were', () => {
+    const tests: DayTests = { snow: (s) => (s.id === 'off' ? null : 0), unknown: (s) => (s.id === 'lost' ? ['closures', 'avalanches'] : []) }
+    const weather = forecast({ off: sun, lost: sun, seen: rain })
+    expect(fitOf(stage('off'), weather, tests).why).toBe('Sunny · snow not checked')
+    expect(fitOf(stage('lost'), weather, tests).why).toBe('Sunny · no snow · closures, avalanche danger not checked')
+    expect(fitOf(stage('off', { level: 'winter' }), weather, tests).unchecked).toBe(false)
+    expect(order([stage('off'), stage('seen')], weather, tests)).toEqual(['seen', 'off'])
+  })
+
   it('says why, and nothing it does not know', () => {
     expect(fitOf(stage('a'), forecast({ a: sun }), { snow: () => 0 }).why).toBe('Sunny · no snow')
     expect(fitOf(stage('a', { station_km: null }), null).why).toBe('')

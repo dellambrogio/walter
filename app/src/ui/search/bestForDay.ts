@@ -5,13 +5,19 @@
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor, meets, sky } from '../../data_providers/meteoswiss/weather'
-import { DAYLIGHT_CAUTION, dayReasons, type DayReason } from '../route/dayCheck'
+import { CHECKED, DAYLIGHT_CAUTION, dayReasons, type Checked, type DayReason } from '../route/dayCheck'
 import { WINTER } from '../shared/levels'
 import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
 import { isConnector, type LayerTests } from './filters'
 
-/** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way; views: its panorama score */
-export type DayTests = LayerTests & { hazards?: (s: StageSummary) => DayReason[]; views?: (s: StageSummary) => number | null }
+/** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way; views: its panorama score;
+ *  missing: what isn't known of any hike, said once over the list; unknown: of this one alone */
+export type DayTests = LayerTests & {
+  hazards?: (s: StageSummary) => DayReason[]
+  views?: (s: StageSummary) => number | null
+  missing?: Checked[]
+  unknown?: (s: StageSummary) => Checked[]
+}
 
 // How much each part weighs, among hikes with the same warning (none, Take care, Not advised)
 const WEATHER = 40
@@ -37,7 +43,7 @@ const START = 9 * 60
 const CHANGES_MIN = 30
 const TRAVEL_KMH = 50
 
-export type DayFit = { warning: 0 | 1 | 2; score: number; why: string } // warning: 0 none, 1 Take care, 2 Not advised
+export type DayFit = { warning: 0 | 1 | 2; score: number; why: string; unchecked: boolean } // warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
 
 type Options = { weather: Weather | null; day: string; tests: DayTests; awayKm: number | null; outing: Outing }
 /** leave: from the start station, lunch: the break; minutes (since midnight) */
@@ -98,6 +104,9 @@ export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }:
   why.push(...new Set(others.map((r) => r.short)))
   const against = [...(snow ? [snow] : []), ...others]
 
+  const unknown = [...(tests.unknown?.(s) ?? []), ...(tests.snow && cm === null && !onSnow ? ['snow' as const] : [])]
+  if (unknown.length) why.push(`${unknown.map((u) => CHECKED[u]).join(', ')} not checked`)
+
   if (s.time_h < OUTING_H) why.push('short walk')
 
   const near = awayKm === null ? 0 : 1 - Math.min(awayKm, FAR_KM) / FAR_KM
@@ -108,10 +117,11 @@ export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }:
     // the views count as far as the weather lets one see them
     score: WEATHER * weatherScore + VIEWS * views * weatherScore + NEAR * near + OUTING * long,
     why: text.charAt(0).toUpperCase() + text.slice(1),
+    unchecked: unknown.length > 0,
   }
 }
 
-/** The best first: without a warning, then by score; the connecting paths last, as in the other sorts */
+/** The best first: without a warning (what couldn't be checked after what was), then by score; the connecting paths last, as in the other sorts */
 export function compareFit(a: { s: StageSummary; fit: DayFit }, b: { s: StageSummary; fit: DayFit }): number {
-  return Number(isConnector(a.s)) - Number(isConnector(b.s)) || a.fit.warning - b.fit.warning || b.fit.score - a.fit.score
+  return Number(isConnector(a.s)) - Number(isConnector(b.s)) || a.fit.warning - b.fit.warning || Number(a.fit.unchecked) - Number(b.fit.unchecked) || b.fit.score - a.fit.score
 }

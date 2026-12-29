@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayReasons } from './dayCheck'
+import { dayReasons, dayStatus } from './dayCheck'
 
 const none = { snowCm: null, end: null, sunset: null }
 const SUNSET = 16 * 60 + 47
@@ -23,5 +23,21 @@ describe('what speaks against a hike on its day', () => {
     expect(dayReasons({ ...none, end: SUNSET, sunset: SUNSET })).toMatchObject([{ bad: false, text: 'You finish at sunset' }])
     expect(dayReasons({ ...none, end: SUNSET + 19, sunset: SUNSET })).toMatchObject([{ bad: true, text: 'You finish 19 min after sunset' }])
     expect(dayReasons({ ...none, end: SUNSET + 90, sunset: SUNSET })).toMatchObject([{ text: 'You finish 1 h 30 after sunset' }])
+  })
+})
+
+describe('what was checked', () => {
+  const fine = { closures: [], danger: 'low' as const, snowCm: 4, onSnow: false }
+
+  it('says what was found where there is no warning', () => {
+    expect(dayStatus(fine)).toEqual({ found: ['no closures found', 'avalanche danger below level 3', 'up to about 4 cm of snow'], asking: [], unchecked: [] })
+    expect(dayStatus({ ...fine, snowCm: 86 }).found).not.toContain('up to about 90 cm of snow') // in the warning
+    expect(dayStatus({ ...fine, snowCm: 86, onSnow: true }).found).toContain('up to about 90 cm of snow')
+  })
+
+  it('tells not checked and still asked from nothing found', () => {
+    expect(dayStatus({ closures: 'failed', danger: 'unrated', snowCm: 'none', onSnow: false })).toMatchObject({ found: [], unchecked: [{ what: 'closures' }, { what: 'avalanches' }, { what: 'snow' }] })
+    expect(dayStatus({ closures: null, danger: null, snowCm: null, onSnow: false })).toEqual({ found: [], asking: ['closures', 'avalanches', 'snow'], unchecked: [] })
+    expect(dayStatus({ ...fine, danger: 'off' })).toMatchObject({ found: ['no closures found', 'up to about 4 cm of snow'], unchecked: [] })
   })
 })

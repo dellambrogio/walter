@@ -63,7 +63,7 @@ type Props = {
   onDone: (on: boolean) => void // mark it, or take the mark away
   dock: boolean // the stage's mini dock (favourite, done, share, clone, flyover), below its panel: Navigation only
   outOfFog?: boolean | null // on the hiking day, with the Fog layer on; null: no fog forecast
-  daySnow?: DaySnow | null // the snow on the hiking day, for the day's warning and the card
+  daySnow?: DaySnow | 'none' | null // the snow on the hiking day, for the day's warning and the card
 }
 
 export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loading, error, onClose, onSelect, onShowRoute, onSwap, onSettings, onProfilePoint, onPhotoPoint, onPhotos, photoPick, onTrack, onStops, onStop, onCopy, onPreview, photos, favourite, onFavourite, done, onDone, dock, onWxDay, outOfFog = null, daySnow = null }: Props) {

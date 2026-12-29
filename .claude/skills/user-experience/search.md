@@ -125,7 +125,8 @@ with one kind has no choice of kind, nor the other kind's filters.
 - **Best for this day** (`bestForDay.ts`, `useDayTests.ts`; the default; what it needs is loaded when the results first open) goes first by what speaks against a hike that day, by the panel's limits: nothing,
   Take care, Not advised, from the snow (not on snowshoe and winter trails), the closures, the avalanche danger and an end near sunset or after it. Then by the weather there (the fog too), the views along it (as far as the weather
   lets one see them; "great views" for the best fifth), how far it is (from the station, or the place picked) and whether it's a real outing (under 1 h scores less). Each says why ("Sunny · no snow · detour"),
-  and only what's known. Whichever layers are on.
+  and only what's known. Whichever layers are on. **Not checked is never taken for nothing found**: what isn't known of any hike that day is said once, over the list ("Not checked for this day: avalanche danger."; the snow not with winter
+  trails alone); what isn't known of one hike alone is in its line ("snow not checked"), and it comes after those checked.
 - **Panorama** (`usePanoramas.ts`): the best views along the way first, whatever the day, each hike with its score ("Panorama 82 of 100"). Not offered without the scores in the bundle.
 - **Best for this day is rougher than the panel**, which has the last word: the closures are those of the site's last deploy (`data/weather/ways.py`; none once two days old), the snow and the avalanche danger are by a
   point every 500 m, and the end is reckoned (from 9:00; with a station, its departure, 30 min and 50 km/h; plus lunch), as the timetable can't be asked for a thousand hikes.

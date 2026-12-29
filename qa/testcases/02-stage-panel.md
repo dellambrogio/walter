@@ -375,7 +375,7 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 
 **Expected:** 1: a box above the route's name, "Take care on …" from 10 cm of snow, "Not advised on …" from 30 cm, with the depth
 (the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
-follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow.
+follows the connection picked. 3: the same in one line. 4: no warning, but a grey line with what was checked (closures, avalanche danger, snow); the winter trail's snow is in it.
 
 ### SP-37 The day's warning: an earlier train
 **Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; the hiking day tomorrow.
@@ -402,7 +402,7 @@ connection brings the warning and its offer back. 3: no earlier connection, and 
 3. Open the snowshoe trail again and set the hiking day to 3 days ahead.
 
 **Expected:** 1: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link.
-2: nothing for the valley walk below level 5. 3: nothing for the later day.
+2: nothing for the valley walk below level 5. 3: no warning for the later day: avalanche danger is under **Not checked**.
 
 ### SP-40 The day's warning on one of My Hikes
 **Needs:** a fresh snow forecast (`just snow`), in winter; a hike in My Hikes that goes over a snowy pass (draw one with **+ New hike** if there's none).
@@ -410,8 +410,10 @@ connection brings the warning and its offer back. 3: no earlier connection, and 
 
 **Expected:** the box is at the top of it too, with the snow's depth on the way.
 
-### SP-41 The day's warning when the closures can't be checked
+### SP-41 What couldn't be checked for the day
 **Needs:** a browser whose tools can block a request.
 1. Block `api3.geo.admin.ch` in the browser's tools, reload and open a hike.
+2. Unblock it, reload and set the hiking day to 7 days ahead; open a hike in Hiking, then fold its panel. Look at the list sorted by **Best for this day** too.
 
-**Expected:** a line says the closures couldn't be checked.
+**Expected:** 1: **Not checked** names the closures and why. 2: no "no snow" or the like: **Not checked** names the snow and the avalanche danger,
+the folded card too, and a line over the list says the same once.

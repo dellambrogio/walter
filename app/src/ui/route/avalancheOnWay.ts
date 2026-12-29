@@ -107,6 +107,11 @@ export function dangerAt(bulletin: BulletinFeature[], way: { at: Point; low: num
   return worst
 }
 
+/** Whether a bulletin about the day rates a region on the way: without one, no danger found means nothing */
+export function ratedOnWay(bulletin: BulletinFeature[], line: Point[], day: string): boolean {
+  return bulletin.some((f) => covers(f, day) && region(f).level > 0 && line.some((p) => inRegion(p, f)))
+}
+
 const NAMES: Record<number, string> = { 3: 'considerable', 4: 'high', 5: 'very high' }
 
 export function avalancheReason(d: Danger): DayReason {
@@ -129,11 +134,14 @@ export function bulletin(): Promise<BulletinFeature[]> {
   return asked.answer
 }
 
-/** The danger on the way that day; null: none from level 3, or not known (yet); 'failed': the bulletin can't be reached.
- *  Only asked for today and tomorrow (`soon`), as it's never about a later day */
-export function useDangerOnWay(line: Point[] | null, elevations: number[] | null, day: string, soon: boolean): Danger | null | 'failed' {
+/** 'low': none from level 3 on; 'unrated': no bulletin for the day or the place; 'off': none at all, as in summer;
+ *  'failed': the bulletin can't be reached */
+export type DangerAnswer = Danger | 'low' | 'unrated' | 'off' | 'failed'
+
+/** The danger on the way that day; null while it's asked */
+export function useDangerOnWay(line: Point[] | null, elevations: number[] | null, day: string): DangerAnswer | null {
   const [regions, setRegions] = useState<BulletinFeature[] | 'failed' | null>(null)
-  const wanted = soon && !!line && line.length > 1
+  const wanted = !!line && line.length > 1
   useEffect(() => {
     if (!wanted) return
     let gone = false
@@ -144,7 +152,10 @@ export function useDangerOnWay(line: Point[] | null, elevations: number[] | null
     }
   }, [wanted, line, day])
   return useMemo(() => {
-    if (!wanted || !line || !elevations || !regions) return null
-    return regions === 'failed' ? 'failed' : dangerOnWay(regions, line, elevations, day)
+    if (!wanted || !line || !regions) return null
+    if (regions === 'failed') return 'failed'
+    if (!regions.length) return 'off'
+    if (!elevations?.length || !ratedOnWay(regions, line, day)) return 'unrated'
+    return dangerOnWay(regions, line, elevations, day) ?? 'low'
   }, [wanted, line, elevations, regions, day])
 }

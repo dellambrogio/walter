@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { BulletinFeature } from '../../data_providers/slf/api'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { WaysFile } from '../../data_providers/ways'
-import { closedThatDay, hazardsOf, snowOf } from './useDayTests'
+import { closedThatDay, hazardGaps, hazardsOf, snowOf } from './useDayTests'
 
 const DAY = '2026-12-30'
 const NOW = Date.parse('2026-12-29T09:00:00Z')
@@ -53,4 +53,17 @@ it('finds the snow on a pass between the ends, and without a line looks at the e
   const s = { ...stage('pass'), ends: [[7.44, 46.95], [7.44, 46.95]], bbox: [7.43, 46.94, 7.45, 46.96] } as StageSummary
   expect(snowOf(grid, { retrieved: '', stages: { pass } })(s)).toBe(80)
   expect(snowOf(grid, null)(s)).toBe(0)
+})
+
+it('tells what is not known from what was not found', () => {
+  const gaps = (...args: Parameters<typeof hazardGaps>) => {
+    const { missing, unknown } = hazardGaps(...args)
+    return [missing, unknown(stage('low')), unknown(stage('unknown'))]
+  }
+  expect(gaps(file, [high], DAY, NOW)).toEqual([[], [], ['closures', 'avalanches']])
+  expect(gaps(file, [high], '2027-01-02', NOW)).toEqual([['avalanches'], [], ['closures']]) // past the bulletin
+  expect(gaps(file, null, DAY, NOW)).toEqual([['avalanches'], [], ['closures']])
+  expect(gaps(file, [], DAY, NOW)).toEqual([[], [], ['closures']]) // no bulletin in summer
+  expect(gaps(file, [high], DAY, NOW + 3 * 86_400_000)).toEqual([['closures'], [], ['avalanches']])
+  expect(gaps(null, [high], DAY, NOW)[0]).toEqual(['closures', 'avalanches'])
 })

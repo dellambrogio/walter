@@ -7,11 +7,10 @@ import type { StageSummary } from '../../data_providers/swissmobility/api'
 import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import { closuresHold, fetchWays, wayPoints, type WayClosure, type WaysFile } from '../../data_providers/ways'
 import type { BulletinFeature } from '../../data_providers/slf/api'
-import { avalancheReason, bulletin, dangerAt } from '../route/avalancheOnWay'
+import { avalancheReason, bulletin, covers, dangerAt } from '../route/avalancheOnWay'
 import { inForce, type OnWay } from '../route/closedWay'
-import { closureReasons, type DayReason } from '../route/dayCheck'
+import { closureReasons, type Checked, type DayReason } from '../route/dayCheck'
 import { WINTER } from '../shared/levels'
-import { todayIso, tomorrowIso } from '../shared/dates'
 import type { DayTests } from './bestForDay'
 import { fetchPanoramas } from './usePanoramas'
 
@@ -75,10 +74,20 @@ export function hazardsOf(file: WaysFile, regions: BulletinFeature[], day: strin
   }
 }
 
-async function hazardTest(day: string, ways: Promise<WaysFile | null>): Promise<DayTests['hazards']> {
-  const soon = day === todayIso() || day === tomorrowIso() // the bulletin is never about a later day
-  const [file, regions] = await Promise.all([ways, soon ? bulletin().catch(() => []) : []])
-  return file ? hazardsOf(file, regions, day, Date.now()) : undefined
+/** What of the closures and the avalanche danger isn't known of any hike, and what of one alone, as it has no line;
+ *  regions null: the bulletin can't be reached; none: there is no bulletin, as in summer */
+export function hazardGaps(file: WaysFile | null, regions: BulletinFeature[] | null, day: string, now: number): { missing: Checked[]; unknown: (s: StageSummary) => Checked[] } {
+  const closures = !!file && closuresHold(file, now)
+  const rated = !!file && !!regions?.some((f) => covers(f, day))
+  const missing: Checked[] = [...(closures ? [] : ['closures' as const]), ...(rated || regions?.length === 0 ? [] : ['avalanches' as const])]
+  const alone: Checked[] = [...(closures ? ['closures' as const] : []), ...(rated ? ['avalanches' as const] : [])]
+  return { missing, unknown: (s) => (file?.stages[s.id] ? [] : alone) }
+}
+
+async function hazardTest(day: string, ways: Promise<WaysFile | null>): Promise<Pick<DayTests, 'hazards' | 'missing' | 'unknown'>> {
+  const [file, regions] = await Promise.all([ways.catch(() => null), bulletin().catch(() => null)])
+  const now = Date.now()
+  return { hazards: file ? hazardsOf(file, regions ?? [], day, now) : undefined, ...hazardGaps(file, regions, day, now) }
 }
 
 async function viewsTest(): Promise<DayTests['views']> {
@@ -94,8 +103,8 @@ export function useDayTests(on: boolean, day: string): DayTests {
     let live = true
     const ways = fetchWays()
     // one that fails leaves the others
-    Promise.all([fogTest(day).catch(() => undefined), snowTest(day, ways).catch(() => undefined), hazardTest(day, ways).catch(() => undefined), viewsTest()])
-      .then(([fog, snow, hazards, views]) => live && setLoaded({ day, tests: { fog, snow, hazards, views } }))
+    Promise.all([fogTest(day).catch(() => undefined), snowTest(day, ways).catch(() => undefined), hazardTest(day, ways), viewsTest()])
+      .then(([fog, snow, hazards, views]) => live && setLoaded({ day, tests: { fog, snow, views, ...hazards, missing: [...(hazards.missing ?? []), ...(snow ? [] : ['snow' as const])] } }))
     return () => {
       live = false
     }
