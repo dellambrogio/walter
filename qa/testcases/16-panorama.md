@@ -31,7 +31,8 @@ and narrows or widens with it. The main map doesn't move meanwhile, nor scroll w
 ### PA-03 Moving the point
 1. With the panorama open, click another point on the main map, a few km away (e.g. near Jungfraujoch).
 2. Drag the person marker to another point a few km away and drop it; then drag it a little and press Escape
-   before dropping (or, on a touch screen, let the gesture be cancelled).
+   before dropping (or, on a touch screen, let the gesture be cancelled). Drag with the real mouse or the browser tool's own drag:
+   events made in a script (`dispatchEvent`) can't start this drag; with no other way, say it couldn't be checked, not that it failed.
 
 **Expected:** the marker moves there and the panorama's view moves to the new point at eye height, its height and
 peaks those of the new place; it keeps facing the way it faced (and its tilt and width), not turning to a peak. Nothing under the click opens

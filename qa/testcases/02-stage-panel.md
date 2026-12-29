@@ -372,15 +372,46 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 2. Compare it with the Plan: the hike's end and sunset. Pick a later connection there.
 3. Fold the panel; on a phone, look at the card as it opens.
 4. Open a low, short hike without snow, then a trail in Winter hiking that ends well before sunset.
-5. Open one of My Hikes that goes over a snowy pass.
-6. Open a hike of 5–7 h without deep snow that ends after sunset or shortly before it; click **Leave at … instead**. Then pick the first connection there again in the Plan.
-7. Open a hike of over 9 h in December.
-8. With **Closures & detours** on, find a hike running along a closed trail (red on the map) and open it; click the closure in the box (one with an arrow before it: the canton gives a description or a link; one without either is plain text, with nothing to unfold). Then a hike that only crosses one.
-9. Block `api3.geo.admin.ch` in the browser's tools, reload and open a hike.
-10. With **Avalanche danger** on and a region at level 3 or more, open a snowshoe trail there that goes above the height in the region's tooltip, then a low valley walk in the same region; click the line. Set the hiking day to 3 days ahead.
 
 **Expected:** 1: a box above the route's name, "Take care on …" from 10 cm of snow, "Not advised on …" from 30 cm, with the depth
 (the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
-follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow. 5: the box is there too. 6: the Plan moves to that connection, the way back too, and the line about sunset goes (or says less); the first
-connection brings the warning and its offer back. 7: no earlier connection, and how long a hike would fit. 8: "Trail closed" with the place, why and until when, Not advised (Take care with a detour);
-the click unfolds the canton's words or links, the hike stays open (a closure without either is plain text); no train offered; nothing for the one crossed. 9: a line says the closures couldn't be checked. 10: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link; nothing for the valley walk below level 5, nor for the later day.
+follows the connection picked. 3: the same in one line. 4: no warning; the winter trail none for its snow.
+
+### SP-37 The day's warning: an earlier train
+**Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; the hiking day tomorrow.
+1. Open a hike of 5–7 h without deep snow that ends after sunset or shortly before it; click **Leave at … instead** in the box at the top.
+2. Pick the first connection there again in the Plan.
+3. Open a hike of over 9 h in December.
+
+**Expected:** 1: the Plan moves to that connection, the way back too, and the line about sunset goes (or says less). 2: the first
+connection brings the warning and its offer back. 3: no earlier connection, and how long a hike would fit.
+
+### SP-38 The day's warning: closed trails
+**Needs:** Bern as the start station; the hiking day tomorrow.
+1. With **Closures & detours** on, find a hike running along a closed trail (red on the map) and open it. Read the box at the top.
+2. Click the closure in the box: one with an arrow before it (the canton gives a description or a link). If it has none, open another hike along a closed trail.
+3. Open a hike that only crosses a closed trail.
+
+**Expected:** 1: "Trail closed" with the place, why and until when, Not advised (Take care with a detour); no train offered.
+2: the click unfolds the canton's words or links, the hike stays open (a closure without either is plain text, with nothing to unfold). 3: nothing for the one crossed.
+
+### SP-39 The day's warning: avalanche danger
+**Needs:** in winter, a region at avalanche danger level 3 or more.
+1. With **Avalanche danger** on, open a snowshoe trail in that region that goes above the height in the region's tooltip. Click the avalanche line in the box at the top.
+2. Open a low valley walk in the same region.
+3. Open the snowshoe trail again and set the hiking day to 3 days ahead.
+
+**Expected:** 1: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link.
+2: nothing for the valley walk below level 5. 3: nothing for the later day.
+
+### SP-40 The day's warning on one of My Hikes
+**Needs:** a fresh snow forecast (`just snow`), in winter; a hike in My Hikes that goes over a snowy pass (draw one with **+ New hike** if there's none).
+1. Set the hiking day to tomorrow and open that hike.
+
+**Expected:** the box is at the top of it too, with the snow's depth on the way.
+
+### SP-41 The day's warning when the closures can't be checked
+**Needs:** a browser whose tools can block a request.
+1. Block `api3.geo.admin.ch` in the browser's tools, reload and open a hike.
+
+**Expected:** a line says the closures couldn't be checked.

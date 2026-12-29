@@ -11,7 +11,7 @@ name and no ×. Drawing itself is in 05; these cases cover the modes.
 3. On a phone, open the stage again.
 
 **Expected:** the webcam's bar, below its panel, has only Full screen, an icon with its text below. With the stage open, a bar just below its panel, as wide, on one row: Favourite, Done, then
-Flyover, Share, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's icon moves: every 5 s its ridge draws itself and the paper plane flies over it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
+Flyover, Share, each an icon with its text below (no name, no ×), all in the same colours; only Flyover's icon moves: every 5 s its ridge draws itself and the paper plane flies over it (still with reduced motion); no Swap and no Add to calendar there; the panel's toolbar has only Fold and its ×. Closing the stage (× or Escape) takes the bar away. On a phone the
 bar is above the dock too, the stage's details its summary card above the bar (PH-05), nothing covered. Drawing or previewing, the mode's own bar
 replaces it.
 
@@ -20,7 +20,7 @@ replaces it.
 2. Look at the dock and the bar.
 3. Press **Escape**; confirm "Discard the unsaved hike?".
 
-**Expected:** a bar just below the panel, as wide (on a phone above the dock): Undo, Redo, Reverse, Loop, Clear, Save (purple), each with its text, no name and no ×. The My Hikes panel has no
+**Expected:** a bar just below the panel, as wide (on a phone above the dock): Undo, Redo, Reverse, Loop, Clear, Save (dark red), each with its text, no name and no ×. The My Hikes panel has no
 drawing buttons of its own, and no Panorama anywhere while drawing. Escape leaves Edit (asking
 first, as the panel's × would); the bar goes.
 
