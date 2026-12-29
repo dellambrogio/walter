@@ -18,6 +18,14 @@ describe('what speaks against a hike on its day', () => {
     expect(dayReasons({ ...none, snowCm: 92 })).toMatchObject([{ bad: true, short: '90 cm snow' }])
   })
 
+  it('says how much of the way has deep snow', () => {
+    const text = (deepKm: number, km = 17) => dayReasons({ ...none, snowCm: 60, deep: { deepKm, km } })[0].text
+    expect(text(2.2)).toBe('Up to about 60 cm of snow on the way, 30 cm or more on about 10% of it')
+    expect(text(0.3)).toBe('Up to about 60 cm of snow on the way, 30 cm or more on a short part of it')
+    expect(text(16.5)).toBe('Up to about 60 cm of snow on the way, 30 cm or more nearly all the way')
+    expect(dayReasons({ ...none, snowCm: 20, deep: { deepKm: 0, km: 17 } })[0].text).toBe('Up to about 20 cm of snow on the way')
+  })
+
   it('warns of an end close to sunset, and advises against one after it', () => {
     expect(dayReasons({ ...none, end: SUNSET - 59, sunset: SUNSET })).toMatchObject([{ bad: false, text: 'You finish only 59 min before sunset' }])
     expect(dayReasons({ ...none, end: SUNSET, sunset: SUNSET })).toMatchObject([{ bad: false, text: 'You finish at sunset' }])

@@ -121,13 +121,29 @@ export const snowDay = (index: SnowIndex, day: string): SnowDay | null => index.
 
 const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
 
-/** The model's snow depth at a point, cm (its ~1 km cell); null outside the grid */
-export function snowAt({ box, step_cm, values }: SnowGrid, lon: number, lat: number): number | null {
+const SAME_HEIGHT_M = 150 // a cell this near the trail's height speaks for it
+
+/** The model's snow depth at a point, cm; null outside the grid. Its cell (~1 km, ~2 km in ICON-CH2) has one height, and one at the
+ *  foot of a slope is often the slope's, with far more snow. So with the point's height (m) known and the cell's far from it, it's the
+ *  depth of the cell around it nearest in height. Against 254 stations on 29 December 2026, for the 53 where the cell is off
+ *  by more: 22 cm off on average, not 33, and no deep snow missed more often */
+export function snowAt({ box, step_cm, values, ground }: SnowGrid, lon: number, lat: number, height?: number): number | null {
   const x = Math.floor(((lon - box.west) / (box.east - box.west)) * box.width)
   const y = Math.floor(((mercatorY(box.north) - mercatorY(lat)) / (mercatorY(box.north) - mercatorY(box.south))) * box.height)
   if (x < 0 || y < 0 || x >= box.width || y >= box.height) return null
-  return values[y * box.width + x] * step_cm
+  let cell = y * box.width + x
+  if (ground && height !== undefined) {
+    const off = (c: number) => Math.abs(ground.values[c] * ground.step_m - height)
+    if (off(cell) > SAME_HEIGHT_M) {
+      for (const [dx, dy] of AROUND) {
+        const c = (y + dy) * box.width + x + dx
+        if (x + dx >= 0 && x + dx < box.width && y + dy >= 0 && y + dy < box.height && off(c) < off(cell)) cell = c
+      }
+    }
+  }
+  return values[cell] * step_cm
 }
+const AROUND = [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] // the nearest first
 
 /** A hike's snow depth: the most at its trail ends and the middle of its box, cm; null when none is on the grid */
 export function hikeSnow(grid: SnowGrid, ends: [number, number][], [west, south, east, north]: [number, number, number, number]): number | null {
@@ -139,19 +155,34 @@ export function hikeSnow(grid: SnowGrid, ends: [number, number][], [west, south,
 
 const STEP_DEG = 0.004 // ~300-450 m: no ~1 km cell on a long straight piece is stepped over
 
-/** The most snow along a line (lon, lat), cm: a pass between its ends counts too; null when none of it is on the grid */
-export function lineSnow(grid: SnowGrid, line: [number, number][]): number | null {
-  let most: number | null = null
+/** The snow along a line: the most, cm, and how many km of it, of how many on the grid, have `deep` cm or more */
+export type SnowOnWay = { cm: number; deepKm: number; km: number }
+
+/** The snow along a line (lon, lat), a pass between its ends too; heights: the line's, m, one per point, where known. Null when
+ *  none of it is on the grid */
+export function snowOnWay(grid: SnowGrid, line: [number, number][], heights: number[] | null, deep: number): SnowOnWay | null {
+  let found: SnowOnWay | null = null
   line.forEach(([lon, lat], i) => {
     const [fromLon, fromLat] = line[i - 1] ?? [lon, lat]
     const steps = Math.max(Math.ceil(Math.max(Math.abs(lon - fromLon), Math.abs(lat - fromLat)) / STEP_DEG), 1)
+    const km = (Math.hypot((lon - fromLon) * Math.cos((lat * Math.PI) / 180), lat - fromLat) * 111.32) / steps
+    const [from, to] = [heights?.[i - 1] ?? heights?.[i], heights?.[i]]
     for (let k = 1; k <= steps; k++) {
-      const depth = snowAt(grid, fromLon + ((lon - fromLon) * k) / steps, fromLat + ((lat - fromLat) * k) / steps)
-      if (depth !== null && (most === null || depth > most)) most = depth
+      const height = from === undefined || to === undefined ? undefined : from + ((to - from) * k) / steps
+      const cm = snowAt(grid, fromLon + ((lon - fromLon) * k) / steps, fromLat + ((lat - fromLat) * k) / steps, height)
+      if (cm === null) continue
+      found ??= { cm: 0, deepKm: 0, km: 0 }
+      found.cm = Math.max(found.cm, cm)
+      found.km += km
+      if (cm >= deep) found.deepKm += km
     }
   })
-  return most
+  return found
 }
+
+/** The most snow along a line, cm (snowOnWay) */
+export const lineSnow = (grid: SnowGrid, line: [number, number][], heights: number[] | null = null): number | null =>
+  snowOnWay(grid, line, heights, Infinity)?.cm ?? null
 
 const grids = new Map<string, Promise<SnowGrid>>()
 
@@ -159,12 +190,11 @@ const grids = new Map<string, Promise<SnowGrid>>()
 export function fetchSnowGrid(index: SnowIndex, day: SnowDay): Promise<SnowGrid> {
   let grid = grids.get(day.file)
   if (!grid) {
-    grid = track(
-      'Snow depth map',
-      getBlob(`snow/${day.file}`)
-        .then((blob) => decodeGrey(blob, index.grid))
-        .then((values) => ({ box: index.grid, step_cm: index.step_cm, values })),
-    )
+    const heights = day.model && index.heights?.[day.model]
+    const read = (file: string) => getBlob(`snow/${file}`).then((blob) => decodeGrey(blob, index.grid))
+    // without the heights, each point has its own cell's snow
+    const ground = heights && index.height_step_m ? read(heights).then((values) => ({ step_m: index.height_step_m!, values }), () => undefined) : undefined
+    grid = track('Snow depth map', Promise.all([read(day.file), ground]).then(([values, ground]) => ({ box: index.grid, step_cm: index.step_cm, values, ground })))
     grid.catch(() => grids.delete(day.file))
     grids.set(day.file, grid)
   }

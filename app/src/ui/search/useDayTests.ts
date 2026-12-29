@@ -31,7 +31,8 @@ export function snowOf(grid: SnowGrid, file: WaysFile | null): (s: StageSummary)
     const before = found.get(s.id)
     if (before !== undefined) return before
     const way = file?.stages[s.id]
-    const cm = way?.way.length ? lineSnow(grid, wayPoints(way).map((p) => toWgs84(p.at))) : hikeSnow(grid, s.ends, s.bbox)
+    const points = way ? wayPoints(way) : []
+    const cm = points.length ? lineSnow(grid, points.map((p) => toWgs84(p.at)), points.map((p) => (p.low + p.top) / 2)) : hikeSnow(grid, s.ends, s.bbox)
     found.set(s.id, cm)
     return cm
   }

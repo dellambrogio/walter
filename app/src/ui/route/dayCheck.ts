@@ -3,13 +3,13 @@
 // is no "all clear": then a line says what was looked at and what wasn't, never that the hike is fine.
 
 import { useMemo } from 'react'
-import { lineSnow, type SnowGrid } from '../../data_providers/meteoswiss/api'
+import { snowOnWay, type SnowGrid } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
 import { sunPlace, sunTimes } from '../shared/sun'
 import { useOpenPlan } from '../trip/openPlan'
 import { minutesOf } from '../../data_providers/sbb/clock'
 import type { Closure } from '../../data_providers/geoadmin/api'
-import { avalancheReason, useDangerOnWay, type Danger, type DangerAnswer } from './avalancheOnWay'
+import { avalancheReason, heights, useDangerOnWay, type Danger, type DangerAnswer } from './avalancheOnWay'
 import { lasting, useClosuresOnWay, type OnWay } from './closedWay'
 import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
@@ -38,11 +38,18 @@ const about = (cm: number) => (cm >= 50 ? Math.round(cm / 10) * 10 : Math.round(
 
 export const span = (minutes: number) => (minutes < 60 ? `${minutes} min` : formatHours(minutes / 60))
 
+/** How much of the way has too much snow: a pass, or all of it */
+function deepPart({ deepKm, km }: { deepKm: number; km: number }): string {
+  if (deepKm >= km * 0.9) return `, ${SNOW_BAD} cm or more nearly all the way`
+  const tenths = Math.round((deepKm / km) * 10) // no km: the line's length isn't quite the hike's own
+  return `, ${SNOW_BAD} cm or more on ${tenths < 1 ? 'a short part' : `about ${tenths * 10}%`} of it`
+}
+
 /** What speaks against a hike; null for what isn't known. Times in minutes since midnight */
-export function dayReasons({ snowCm, end, sunset }: { snowCm: number | null; end: number | null; sunset: number | null }): DayReason[] {
+export function dayReasons({ snowCm, deep, end, sunset }: { snowCm: number | null; deep?: { deepKm: number; km: number } | null; end: number | null; sunset: number | null }): DayReason[] {
   const reasons: DayReason[] = []
   if (snowCm !== null && snowCm >= SNOW_CAUTION) {
-    reasons.push({ bad: snowCm >= SNOW_BAD, text: `Up to about ${about(snowCm)} cm of snow on the way`, short: `${about(snowCm)} cm snow` })
+    reasons.push({ bad: snowCm >= SNOW_BAD, text: `Up to about ${about(snowCm)} cm of snow on the way${snowCm >= SNOW_BAD && deep ? deepPart(deep) : ''}`, short: `${about(snowCm)} cm snow` })
   }
   if (end !== null && sunset !== null) {
     const left = Math.round(sunset) - Math.round(end)
@@ -112,18 +119,19 @@ export function useDayCheck({ planKey, wxDay, line, elevations, snow, onSnow = f
     if (snow === 'none') return 'none'
     if (!snow || !line) return null
     if (snow.day !== day) return wxDay ? null : 'none' // the picked day's is on its way; with none picked, the plan's day isn't the snow's
-    return lineSnow(snow.grid, line) ?? 'none'
-  }, [snow, line, day, wxDay])
-  const snowCm = snowFound === 'none' ? null : snowFound
-  const status = useMemo(() => dayStatus({ closures, danger, snowCm: snowFound, onSnow }), [closures, danger, snowFound, onSnow])
+    return snowOnWay(snow.grid, line, elevations?.length ? heights(line, elevations) : null, SNOW_BAD) ?? 'none'
+  }, [snow, line, elevations, day, wxDay])
+  const deep = snowFound === 'none' ? null : snowFound
+  const snowCm = deep && deep.cm
+  const status = useMemo(() => dayStatus({ closures, danger, snowCm: snowFound === 'none' ? 'none' : snowCm, onSnow }), [closures, danger, snowFound, snowCm, onSnow])
   const sunset = useMemo(() => {
     const place = plan && sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null)
     return place ? (sunTimes(day, place.lat, place.lon)?.set ?? null) : null
   }, [plan, day])
-  const snowOnWay = onSnow ? null : snowCm
+  const snowCounts = onSnow ? null : snowCm
   const left = plan && sunset !== null ? Math.round(sunset) - Math.round(plan.hike.end) : null
   // Not where the snow, a closure or the avalanche danger already advises against it: an earlier train wouldn't make it a good day
-  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowOnWay !== null && snowOnWay >= SNOW_BAD) && !hazards.some((r) => r.bad)
+  const late = left !== null && left < DAYLIGHT_CAUTION && !(snowCounts !== null && snowCounts >= SNOW_BAD) && !hazards.some((r) => r.bad)
   const stopId = plan?.stops?.start?.id
   const earlier = useEarlierTrain(
     late && plan && sunset !== null && stopId
@@ -135,13 +143,13 @@ export function useDayCheck({ planKey, wxDay, line, elevations, snow, onSnow = f
   )
   const pickOut = open?.pickOut
   const check = useMemo((): DayCheck | null => {
-    const reasons = [...hazards, ...dayReasons({ snowCm: snowOnWay, end: plan?.hike.end ?? null, sunset })]
+    const reasons = [...hazards, ...dayReasons({ snowCm: snowCounts, deep, end: plan?.hike.end ?? null, sunset })]
     if (!line || line.length < 2) return null
     const { trip } = earlier ?? {}
     const fix: DayFix | null = !earlier || !plan || !pickOut || left === null ? null
       : trip ? { depart: trip.depart.slice(11, 16), left: earlier.left, take: () => pickOut(trip) }
       : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION) }
     return { day, bad: reasons.some((r) => r.bad), reasons, fix, status }
-  }, [line, plan, day, hazards, status, snowOnWay, sunset, left, earlier, pickOut])
+  }, [line, plan, day, hazards, status, snowCounts, deep, sunset, left, earlier, pickOut])
   return { check, snowCm }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SNOW_MAX_AGE_MS, hikeSnow, lineSnow, snowAt, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
+import { SNOW_MAX_AGE_MS, hikeSnow, lineSnow, snowAt, snowOnWay, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
 import { SNOW_CLASSES, snowColor, snowPixels } from '../../layers/snow'
 
 const NOW = Date.parse('2026-12-05T10:35:00Z')
@@ -124,5 +124,30 @@ describe('the snow classes', () => {
   it('get darker with every class, the deeper the darker', () => {
     const lums = SNOW_CLASSES.slice(1).map(([, c]) => luminance(c))
     lums.slice(1).forEach((l, i) => expect(l).toBeLessThan(lums[i]))
+  })
+})
+
+describe('the snow at the height of the trail', () => {
+  // three cells from west to east: the valley (500 m, none), the slope (1400 m, 80 cm), the ridge (2000 m, 150 cm)
+  const grid = {
+    box: { west: 0, south: 46, east: 3, north: 47, width: 3, height: 1 }, step_cm: 2,
+    values: Uint8Array.from([0, 40, 75]), ground: { step_m: 20, values: Uint8Array.from([25, 70, 100]) },
+  }
+
+  it("takes the cell around it nearest in height when its own is far off", () => {
+    expect(snowAt(grid, 1.5, 46.5)).toBe(80)
+    expect(snowAt(grid, 1.5, 46.5, 600)).toBe(0) // the foot of the slope
+    expect(snowAt(grid, 1.5, 46.5, 1300)).toBe(80)
+    expect(snowAt(grid, 1.5, 46.5, 1950)).toBe(150) // on top of it: more, too
+    expect(snowAt({ ...grid, ground: undefined }, 1.5, 46.5, 600)).toBe(80) // a bundle without heights
+  })
+
+  it('says how much of the way is deep', () => {
+    const line: [number, number][] = [[0.5, 46.5], [1.5, 46.5], [2.5, 46.5]]
+    expect(snowOnWay(grid, line, [500, 500, 500], 30)).toMatchObject({ cm: 80 }) // around the ridge's cell the slope is the lowest
+    const all = snowOnWay(grid, line, null, 30)!
+    expect(all.cm).toBe(150)
+    expect(all.deepKm / all.km).toBeCloseTo(0.75, 1)
+    expect(snowOnWay(grid, [[9, 46.5]], null, 30)).toBeNull()
   })
 })

@@ -41,7 +41,7 @@ export { loadWebcams as fetchWebcams, webcamImage, webcamTaken } from './webcams
 /** Fresh snow in the 24 hours to 07:00, measured at the stations */
 export { loadFreshSnow as fetchFreshSnow } from './freshSnow'
 /** Snow depth measured at the stations, and the model's (from the static bundle), for the snow layer */
-export { fetchSnowGrid, fetchSnowIndex, hikeSnow, lineSnow, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
+export { fetchSnowGrid, fetchSnowIndex, hikeSnow, lineSnow, snowOnWay, snowAt, loadSnow as fetchSnow, snowDay, snowWhen } from './snow'
 
 /** The wind and the peak gusts (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, a point's and a trail's
  *  wind, the map's note */

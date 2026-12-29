@@ -59,7 +59,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 - **What depends on the day says which**: the Weather is a drop-down field (as the stops' and the Plan's) with the hiking day's forecast,
   today's without one; it pulls down the next 7 days, and a day picked there becomes the hiking day and unfolds its hours.
 - **A day that isn't right for the hike says so at the top** of a stage's and a My Hike's panel, and in a line on the folded card (`route/DayWarning.tsx`, `route/dayCheck.ts`): **Take care** (amber) from 10 cm of snow on the way or
-  under 1 h of daylight left at the end, **Not advised** (red) from 30 cm or an end after sunset, with its reasons. Whichever layers are on; the snow is the most along the whole line, and doesn't count on a snowshoe or winter hiking trail.
+  under 1 h of daylight left at the end, **Not advised** (red) from 30 cm or an end after sunset, with its reasons. Whichever layers are on; the snow is the most along the whole line, at the trail's height (where the model's cell is over 150 m off it, the neighbour's nearest in height), from 30 cm with how much of the way has that much, and doesn't count on a snowshoe or winter hiking trail.
   **An end too late comes with a way out** (`route/earlierTrain.ts`): **Leave at 07:04 instead**, the last connection that leaves 1 h of daylight, else the last that ends before
   sunset; a click picks it in the Plan. With none (or only before 05:00), it says so, and how long a hike would fit. Not offered from 30 cm of snow (no train makes that a good day), nor when the timetable can't be reached.
   The end is the Plan's, so sunset needs a start station. With nothing against it there's no warning, and never an "all good".

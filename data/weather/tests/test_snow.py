@@ -66,3 +66,7 @@ def test_a_day_from_the_first_model_that_reaches_it() -> None:
         ("15 10", "ICON-CH2"),
         ("16 10", "ICON-CH2"),
     ]
+
+
+def test_encode_heights() -> None:
+    assert snow.encode_heights(np.array([[-5.0, 0, 431, 4500, 9000]])).tolist() == [[0, 0, 22, 225, 255]]

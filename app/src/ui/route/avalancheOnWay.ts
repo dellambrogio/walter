@@ -46,7 +46,7 @@ const inShape = (p: Point, { geometry: g }: BulletinFeature) =>
 const inRegion = (p: Point, f: BulletinFeature) => inBox(p, boxOf(f)) && inShape(p, f)
 
 /** Each point's height: the profile is at even steps along the line */
-function heights(line: Point[], elevations: number[]): number[] {
+export function heights(line: Point[], elevations: number[]): number[] {
   const narrow = Math.cos(((line[0]?.[1] ?? 0) * Math.PI) / 180)
   const at = [0]
   for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot((line[i][0] - line[i - 1][0]) * narrow, line[i][1] - line[i - 1][1]))

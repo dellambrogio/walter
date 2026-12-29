@@ -377,6 +377,14 @@ its field, over the rest of the panel, whole or scrolling (regression: it was hi
 (the most on the whole way, the pass's too). 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
 follows the connection picked. 3: the same in one line. 4: no warning, but a grey line with what was checked (closures, avalanche danger, snow); the winter trail's snow is in it.
 
+### SP-42 No snow of the slope above on a valley trail
+**Needs:** a fresh snow forecast (`just snow`), in winter, with snow on the slopes over the Walensee and none at the lake.
+1. Open Walenstadt → Quinten (route 934) in Hiking, for tomorrow and for 3 days ahead.
+2. Open Via Alpina stage 11 for the same days.
+
+**Expected:** 1: no warning of deep snow. 2: Not advised, with the depth and on how much of the way there are 30 cm or more.
+(Regression: a model cell of the slope above gave the lakeside trail 94 cm.)
+
 ### SP-37 The day's warning: an earlier train
 **Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; the hiking day tomorrow.
 1. Open a hike of 5–7 h without deep snow that ends after sunset or shortly before it; click **Leave at … instead** in the box at the top.

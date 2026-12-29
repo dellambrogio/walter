@@ -11,7 +11,9 @@ fog.py.
 Writes per day one 8-bit greyscale PNG: the snow depth in STEP_CM steps (0: under STEP_CM / 2, 255: that much
 or more). Its columns are equally spaced in longitude and its rows in Web Mercator y (not in latitude), so the
 map can lay it over Switzerland as one image, without the up to ~1 km shift a latitude grid would have there;
-and index.json (the run, the grid, the days). Read by app/src/data_providers/meteoswiss/snow.ts.
+and per model one with the height of its ground in HEIGHT_STEP_M steps, on the same grid: a cell can lie far
+above a trail at the foot of its slope, and have far more snow. And index.json (the run, the grid, the days).
+Read by app/src/data_providers/meteoswiss/snow.ts.
 
 As fog.py: everything is written to a new folder that replaces OUT_DIR only when all of it worked; ~2 MB
 downloaded per day.
@@ -34,6 +36,7 @@ import fog  # noqa: E402
 VARIABLE = "H_SNOW"
 HOUR = 10  # Swiss time: the hour that stands for a day, as the fog's
 STEP_CM = 2  # the PNG value × STEP_CM = snow depth (cm): up to 255 × 2 cm = 5.1 m
+HEIGHT_STEP_M = 20  # the heights' PNG value × HEIGHT_STEP_M = metres: up to 5100 m
 # Switzerland and a margin of ~10 km (smaller than the fog's grid): ~1 km cells, row 0 north
 WEST, EAST, SOUTH, NORTH, WIDTH, HEIGHT = 5.8, 10.7, 45.7, 47.905, 392, 245
 
@@ -54,6 +57,8 @@ class Index(TypedDict):
     step_cm: int
     grid: fog.Grid
     rows: str  # "mercator": the rows are equally spaced in Web Mercator y
+    height_step_m: int
+    heights: dict[str, str]  # each model's file, by its name
     days: list[Day]
 
 
@@ -96,6 +101,11 @@ def regrid(depth: Field, where: NDArray[np.intp], inside: NDArray[np.bool_]) -> 
 def encode(depth_m: Field) -> NDArray[np.uint8]:
     """The snow depth (m) in STEP_CM steps, 0 to 255."""
     return np.clip(np.round(depth_m * 100 / STEP_CM), 0, 255).astype(np.uint8)
+
+
+def encode_heights(ground_m: Field) -> NDArray[np.uint8]:
+    """The ground's height (m) in HEIGHT_STEP_M steps, 0 to 255."""
+    return np.clip(np.round(ground_m / HEIGHT_STEP_M), 0, 255).astype(np.uint8)
 
 
 def day_hours(times: set[dt.datetime]) -> list[dt.datetime]:
@@ -148,6 +158,8 @@ def convert(out: Path) -> Index:
         "step_cm": STEP_CM,
         "grid": grid(),
         "rows": "mercator",
+        "height_step_m": HEIGHT_STEP_M,
+        "heights": {},
         "days": [],
     }
     grids: dict[str, tuple[NDArray[np.intp], NDArray[np.bool_]]] = {}  # per model: where, inside
@@ -160,6 +172,11 @@ def convert(out: Path) -> Index:
             if run.model.name not in grids:
                 const = fog.constants(depth.size, run.model)
                 grids[run.model.name] = cells(fog.degrees(const["CLON"]), fog.degrees(const["CLAT"]))
+                ground = f"heights-{run.model.name}.png"
+                (out / ground).write_bytes(
+                    fog.png8(encode_heights(regrid(const["HSURF"], *grids[run.model.name])))
+                )
+                index["heights"][run.model.name] = ground
             where, inside = grids[run.model.name]
             name = fog.file_name(time)
             (out / name).write_bytes(fog.png8(encode(regrid(depth, where, inside))))

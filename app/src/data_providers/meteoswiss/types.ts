@@ -124,9 +124,12 @@ export type SnowDay = {
   file: string
 }
 /** The model's snow depth files: the run, the grid (its box, like the fog's), the depth per PNG step and the days */
-export type SnowIndex = { run: string; runs?: ModelRuns; source: string; step_cm: number; grid: FogGridBox; rows: 'mercator'; days: SnowDay[] }
+export type SnowIndex = {
+  run: string; runs?: ModelRuns; source: string; step_cm: number; grid: FogGridBox; rows: 'mercator'; days: SnowDay[]
+  height_step_m?: number; heights?: Record<string, string> // the ground's height in each model, a PNG by its name; none in a bundle from before them
+}
 /** One day's grid: the PNG values, row 0 north (× step_cm = cm) */
-export type SnowGrid = { box: FogGridBox; step_cm: number; values: Uint8Array }
+export type SnowGrid = { box: FogGridBox; step_cm: number; values: Uint8Array; ground?: { step_m: number; values: Uint8Array } } // ground: the model's height there
 
 // The sea of fog (Hochnebel), from MeteoSwiss's ICON-CH1 model (ICON-CH2's after its last hour): converted at build time (data/weather/fog.py)
 // into the static bundle, read by fog.ts
