@@ -149,17 +149,30 @@ jobs:
       - name: The local forecast, the SLF's avalanche bulletin and accidents, the closures on each hike, always afresh
         if: steps.todo.outputs.make
         timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # ways.py reads the hikes' lines, the site's stages/, beside the folder it makes: the Release's, in a folder of their own
+          work="$RUNNER_TEMP/ways"
+          mkdir -p "$work"
+          gh release download "$(tr -d '[:space:]' < data/release.txt)" --pattern walter-data.tar.gz --output - |
+            tar -xz -C "$work" ./stages || echo "::warning::the hikes' lines couldn't be read from the Release"
           # each script replaces its folder only when all of it worked: on failure the one made last stays (an old local
           # forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and
           # for an old bulletin the app asks the SLF; old closures aren't used)
-          for script in forecast avalanches accidents ways; do
+          for script in forecast avalanches accidents; do
             # 2 min each (they take seconds): one whose provider hangs is given up, before the step's own limit
             if ! timeout 120 python "data/weather/$script.py" "$KEPT/$script"; then
               rm -rf "$KEPT/.$script-"* # what it had half made, when stopped
               echo "::warning::$script.py failed: the site keeps the last $script made, else the Release's"
             fi
           done
+          if timeout 120 python data/weather/ways.py "$work/ways"; then
+            rm -rf "$KEPT/ways"
+            mv "$work/ways" "$KEPT/ways"
+          else
+            echo "::warning::ways.py failed: the site keeps the last ways made, else the Release's"
+          fi
 
       - name: Keep the weather for the site
         if: steps.todo.outputs.make
