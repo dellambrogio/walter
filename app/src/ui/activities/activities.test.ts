@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, DEFAULT_LAYERS, OVERLAYS } from '../../layers/overlays'
 import {
-  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, levelsToGoWith, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
+  addFolder, BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, FOLDER_ITEMS, cleanActivity, copyActivity, deleteFolder, fitToActivity, isOn, levelsToGoWith, overlaysToGoWith, activityById, seasonActivity, moveFolder, moveItem, nameProblem, offItems,
   OVERLAY_CAPABILITIES, removeItem, setActivityIcon, activityIcon, renameFolder, setAction, stackLabel, suggestFolder, validName, type Activity,
 } from './activities'
 
@@ -22,6 +22,21 @@ describe('activities', () => {
     const at = (month: number) => seasonActivity(new Date(2026, month, 15)).id
     expect([11, 0, 1].map(at)).toEqual(['winter-hiking', 'winter-hiking', 'winter-hiking'])
     expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(at).every((id) => id === 'hiking')).toBe(true)
+  })
+
+  it('has the hiking trails as a layer in every built-in activity', () => {
+    for (const activity of BUILT_IN) expect(activity.dock.find((s) => s.stack === 'trails')?.items).toContain('trails')
+  })
+
+  it('has the trails on the first time, coming from an activity without them', () => {
+    const into = (from: Activity, next: Activity, on: string[]) =>
+      fitToActivity(next, [], overlaysToGoWith(from, next, on, DEFAULT_LAYERS.overlays)).overlays
+    const without = removeItem(copyActivity(summer, BUILT_IN), 'trails')
+    expect(isOn(without, 'trails')).toBe(false)
+    expect(into(without, summer, ['weather', 'clouds'])).toEqual(['weather', 'clouds', 'trails', 'webcams'])
+    expect(into(without, summer, [])).not.toContain('weather') // switched off there: a choice
+    expect(into(winter, summer, ['weather'])).not.toContain('trails') // the same
+    expect(into(summer, without, ['trails', 'weather'])).not.toContain('trails')
   })
 
   it('turns on only known capabilities, and has each stack once', () => {
@@ -119,7 +134,7 @@ describe('activities', () => {
   })
 
   it('drops what an activity turns off, and falls back to its usual levels', () => {
-    expect(fitToActivity(winter, ['national', 'snowshoe'], ['trails', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
+    expect(fitToActivity(winter, ['national', 'snowshoe'], ['closures', 'weather'])).toEqual({ levels: ['snowshoe'], overlays: ['weather'] })
     expect(fitToActivity(winter, ['national'], []).levels).toEqual(['snowshoe', 'winter'])
     expect(fitToActivity(summer, ['winter'], []).levels).toEqual(['national', 'regional', 'local', 'handicap'])
     expect(fitToActivity(summer, [], []).levels).toEqual([]) // none chosen stays none

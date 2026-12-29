@@ -12,9 +12,9 @@ folder holds is **off** in that activity: not in the Layers drawer, not on the m
 | Activity | Icon | Starts on | Holds |
 | --- | --- | --- | --- |
 | **Hiking** | a boot, amber | the Imagery Base Map | the hikes, the trails and the terrain, My Hikes (Draw), the weather, getting there, places, accommodation |
-| **Winter hiking** | snowshoes, blue | the Light Base Map, Clouds on | snowshoe and winter hikes, the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
+| **Winter hiking** | snowshoes, blue | the Light Base Map, Clouds on | snowshoe and winter hikes, the trails and the terrain, the snow and the avalanches, places, accommodation; no drawing or cloning (they route on the summer trails) |
 | **Cycling** | a bike | the Imagery Base Map, cycling and mountain bike routes on | the cycling, mountain bike and skating routes, and what goes with a ride (bike rental, swimming…) |
-| **Cross-country skiing** | a skier, turquoise | the Light Base Map, ski trails on | the ski trails, the wind, the snow and the avalanches, the centres, ski rental |
+| **Cross-country skiing** | a skier, turquoise | the Light Base Map, ski trails on | the ski trails, the hiking trails and the terrain, the wind, the snow and the avalanches, the centres, ski rental |
 | *The visitor's own* | chosen from the gallery | the one copied's | what they put in its folders |
 
 Every activity has two fixed folders, always there: the **hiking day** (the dock's calendar, holding nothing) and the
@@ -38,7 +38,8 @@ Every activity has two fixed folders, always there: the **hiking day** (the dock
 - **The route open closes**: a stage, a trail or one of My Hikes, with its whole route and its connection's line; the map stays
   where it is. A hike being drawn stays open, as it would be lost.
 - The **layers chosen are kept per activity**: leaving one keeps its base map, overlays and hike levels; coming back
-  finds them. The first time, the activity's own base map and the overlays it turns on, with those that were on.
+  finds them. The first time, the activity's own base map and the overlays it turns on, with those that were on, and
+  the trails and the weather if the activity left hasn't got them.
 - What the new activity turns off goes off the map; if none of the hike levels chosen is left, its usual ones.
 - **Remembered in this browser**; a new browser gets the season's (Winter hiking from December to February, Hiking the
   rest of the year). A link's `activity=` wins, and old ids (`summer`, `winter`, `mtb`, `skating`, `sledging`) still

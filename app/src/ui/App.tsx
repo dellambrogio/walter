@@ -22,7 +22,7 @@ import { PresetChip } from './search/PresetChip'
 import { useHikePresets, useTrailPresets, withLevels } from './search/presets'
 import { TrailFilters } from './search/TrailFilters'
 import type { Place } from '../data_providers/geoadmin/api'
-import { loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
+import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readLayers, type Camera } from './shared/deeplink'
 import { LayerDock } from './dock/LayerDock'
 import { LayersDrawer } from './dock/LayersDrawer'
@@ -44,7 +44,7 @@ import { useFavourites } from './shared/useFavourites'
 import { setDone } from '../storage/done'
 import { setFavourite } from '../storage/favourites'
 import { LEVELS } from './shared/levels'
-import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, levelsToGoWith, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
+import { allActivities, DEFAULT_ACTIVITY, fitToActivity, isOn, levelsToGoWith, overlaysToGoWith, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
 import { deleteCustomActivityData, loadCustomActivities, saveCustomActivities } from './activities/customActivities'
 const ActivitiesDialog = lazy(() => import('./dialogs/ActivitiesDialog').then((m) => ({ default: m.ActivitiesDialog })))
 import { MyHikesPanel } from './my-hikes/MyHikesPanel'
@@ -77,7 +77,7 @@ const Flyover = lazy(() => import('./modes/flyover/Flyover').then((m) => ({ defa
 const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ default: m.CentrePanel })))
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isDesktop, isPhone } from './shared/platform'
-import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox, withActivityOverlays } from './app/link'
+import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox } from './app/link'
 import { useForecast } from './app/useForecast'
 import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
@@ -250,7 +250,7 @@ function App() {
     if (leaving === 'keep') saveLayers(activity.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setActivity(next)
     saveActivity(next)
-    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: withActivityOverlays(next, layers.overlays) }
+    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
     const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
     setFilters(withLevels(filters, fit.levels))
     changeLayers({ ...choice, overlays: fit.overlays }, next)

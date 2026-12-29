@@ -20,7 +20,7 @@ export const pointsBox = (points: LonLat[]): BBox => {
   return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
 }
 /** The overlays on, and those an activity turns on when first chosen (a sport's routes) */
-export const withActivityOverlays = (activity: Activity, overlays: string[]) => [...new Set([...overlays, ...(activity.overlays ?? [])])]
+const withActivityOverlays = (activity: Activity, overlays: string[]) => [...new Set([...overlays, ...(activity.overlays ?? [])])]
 /** An activity's layers before any choice is kept: the default ones on its own base map, with the routes it turns on */
 export const activityDefaults = (activity: Activity): LayerChoice => ({ ...DEFAULT_LAYERS, base: activity.baseMap ?? DEFAULT_LAYERS.base, overlays: withActivityOverlays(activity, DEFAULT_LAYERS.overlays) })
 export const overlaps = ([w1, s1, e1, n1]: BBox, [w2, s2, e2, n2]: BBox) => w1 <= e2 && w2 <= e1 && s1 <= n2 && s2 <= n1

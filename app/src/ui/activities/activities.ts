@@ -98,15 +98,16 @@ const SUMMER_DOCK = categoryDock([
   'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
-const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
+// In every activity, in the folder Hiking trails
+const TRAILS_AND_TERRAIN: TileCapability[] = ['trails', 'steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'snowshoe', 'winter', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
+  'snowshoe', 'winter', ...TRAILS_AND_TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
-], { hikes: 'Snow trails', trails: 'Terrain' })
+], { hikes: 'Snow trails' })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
 const sportDock = (label: string, items: TileCapability[]): DockLayout =>
-  categoryDock([...TERRAIN, ...items], { sport: label, trails: 'Terrain' })
+  categoryDock([...TRAILS_AND_TERRAIN, ...items], { sport: label })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({
@@ -164,6 +165,11 @@ export function fitToActivity(activity: Activity, levels: Level[], overlays: str
 export function levelsToGoWith(from: Activity, levels: Level[], before?: Level[]): Level[] {
   return before ?? (LEVELS.some((l) => isOn(from, l.id)) ? levels : DEFAULT_LEVELS)
 }
+
+/** The overlays to go into an activity with the first time: those on, those it turns on itself, and the `usual` ones that the
+ *  activity left hasn't got: that they were off there isn't a choice (a custom activity without the trails) */
+export const overlaysToGoWith = (from: Activity, next: Activity, overlays: string[], usual: string[]): string[] =>
+  [...new Set([...overlays, ...usual.filter((o) => !isOn(from, o as Capability)), ...(next.overlays ?? [])])]
 
 // Remembered per browser, like the layers; a link's activity=winter-hiking (or preset= or mode=, from older links) wins
 const KEY = 'walter.activity'

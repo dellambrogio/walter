@@ -126,7 +126,7 @@ SchweizMobil's cycling and mountain bike routes, on Imagery Base Map, its folder
 (geo.admin.ch tiles, © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
 trails (turquoise) in its folder Ski trails, on the light map, and no sledge runs (no
 built-in activity has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
-tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Terrain, Weather, Getting there, Places, Accommodation; no
+tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Hiking trails, Weather, Getting there, Places, Accommodation; no
 hikes are listed. Back in Hiking its own layers and levels are as left. A link with `activity=xcski` opens there;
 one with `activity=mtb` or `activity=skating` (from before the merge) opens Cycling, `activity=sledging` Cross-country skiing.
 
@@ -172,3 +172,12 @@ Activities dialog, Settings and the layers say activity, nowhere preset.
 
 **Expected:** 1 and 2: the panel, its mini dock and the route picked on the map go, the address has no `stage=`, `route=` or `trail=`, and the
 map stays where it is. 3: the hike being drawn is still there, with its points.
+
+### MO-22 The hiking trails in every activity (regression)
+**Needs:** a fresh browser (or Settings → Reset).
+
+1. Open `#activity=winter-hiking&map=13/46.62/7.95`, then switch to **Hiking**, **Cycling** and **Cross-country skiing**.
+2. In Hiking switch **Hiking trails** off in Layers, go to Winter hiking and back.
+
+**Expected:** 1: the hiking trails are on the map in each, and on in Layers under Hiking trails. 2: they are still off in
+Hiking, and on in Winter hiking.
