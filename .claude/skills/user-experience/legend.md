@@ -9,7 +9,8 @@ What the colours, lines and symbols on the map stand for, only for what's on the
   right edge over what's there. Closed, only their tabs show on the edge, halfway down ("Layers", "Legend", "My Hikes",
   written down them).
 - **One open at a time**; its tabs ride on its edge, so the others are a click away. A tab, the drawer's **×** or
-  Escape (not while typing in a field) closes it.
+  Escape (not while typing in a field) closes it. **On a phone a tap on the map beside it does too**, and only that: nothing under the
+  tap opens. Moving the map keeps it open.
 - It **opens only when the visitor opens it**, never by itself (a day without a forecast says so inside it).
 - **On a desktop, never hidden**: with a panel open (a hike, a trail, a centre, a webcam…) their tabs stay on the edge beside it, and an
   open drawer pushes the panel, its mini dock or Edit's bar and the [map buttons](navigation.md) to its left, covering none of them.

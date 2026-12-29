@@ -8,8 +8,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CloseIcon } from '../shared/CloseIcon'
+import { isPhone } from '../shared/phone'
 
 export type Drawer = 'layers' | 'legend' | 'my-hikes' | 'filters'
+
+const TAP_PX = 6 // moved further than this, a press isn't a tap
 
 type Props = {
   open: Drawer | null
@@ -41,6 +44,29 @@ export function MapDrawers({ open: picked, over, onOpen, layers, legend, filters
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
+  }, [open, onOpen])
+  // On a phone, where the drawer leaves only a strip of the map, a tap there closes it and does nothing else: no hike or webcam
+  // opens under it. Moving the map keeps it open
+  useEffect(() => {
+    if (!open) return
+    let from: { x: number; y: number } | null = null
+    const onDown = (e: PointerEvent) => {
+      from = { x: e.clientX, y: e.clientY }
+    }
+    const onClick = (e: MouseEvent) => {
+      if (!isPhone() || !(e.target as Element | null)?.closest?.('.map .maplibregl-canvas-container')) return
+      if (!ref.current?.getClientRects().length) return // hidden: nothing to close
+      if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > TAP_PX) return
+      e.stopPropagation()
+      e.preventDefault()
+      onOpen(null)
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('click', onClick, true)
+    }
   }, [open, onOpen])
   const tab = (id: Drawer, label: string, controls: string, name = `the ${label.toLowerCase()}`) => (
     <button type="button" className={`legend-tab${open === id ? ' current' : ''}`} aria-expanded={open === id} aria-controls={controls}

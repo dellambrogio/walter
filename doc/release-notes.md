@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Tap the map to close a drawer:** on a phone, with Layers, Legend, My Hikes or Filters open, a tap on the map beside it closes it.
+
 ## 0.17.0 (29 Dec 2026)
 
 - **The Android app has everything in it:** the hikes, the trails and the other places are in the app, so it opens faster and uses little mobile data. When there's something new it gets only what changed, and shows it the next time you start it; a big update waits for Wi-Fi. The background map, the forecasts and the timetable still need a connection.
