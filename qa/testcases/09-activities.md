@@ -123,7 +123,7 @@ step 2 keeps Winter Base Map for Winter hiking and Imagery Base Map for Hiking; 
 
 **Expected:** each has its own round icon and colour; the first time, its routes are on: in Cycling
 SchweizMobil's cycling and mountain bike routes, on Imagery Base Map, its folder Routes also holding the skating routes
-(geo.admin.ch tiles, © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
+(cycling as blue lines, unpaved stretches dashed; the others geo.admin.ch tiles; © FEDRO / SchweizMobil), and Fog in its Weather folder, off; in Cross-country skiing the ski
 trails (turquoise) in its folder Ski trails, on the light map, and no sledge runs (no
 built-in activity has them); a line of a listed trail has no tip (a click opens its panel), one in no listed trail a
 tip with the name and grading ("classic and skating, easy"). Their Layers: the sport's section, Hiking trails, Weather, Getting there, Places, Accommodation; no
@@ -181,3 +181,12 @@ map stays where it is. 3: the hike being drawn is still there, with its points.
 
 **Expected:** 1: the hiking trails are on the map in each, and on in Layers under Hiking trails. 2: they are still off in
 Hiking, and on in Winter hiking.
+
+### MO-23 The cycling routes' numbers and names
+1. Open `#activity=cycling&map=13/46.32/7.98` (Brig) and hover a blue line; on a phone, tap it.
+2. Hover a stretch several routes share (e.g. along the lake at Vevey, `map=13/46.46/6.84`).
+3. Open the legend; switch **Cycling routes** off in Layers.
+
+**Expected:** 1: a tip with the route's number and name ("1 Rhone-Route") and "Cycling route", with "unpaved here" on a dashed
+line. 2: every route on it, the national ones first, and "Cycling routes". 3: the legend has Cycling routes, Paved and Unpaved;
+switched off, the lines, their tip and the legend's section go.

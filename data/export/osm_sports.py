@@ -2,11 +2,12 @@
 
 Usage: called by export_static.py; on its own: .venv/bin/python data/export/osm_sports.py
 
-© OpenStreetMap contributors, ODbL. geo.admin.ch has SchweizMobil's cycling, mountain bike and skating routes
-as map tiles (the app shows those), but not its cross-country ski or sledging ones, and SchweizMobil's own
-tiles are its private API, in the Swiss grid: these come from OpenStreetMap instead. (Canoeing isn't here: OSM
-has no canoe routes in Switzerland and only a few dozen rivers tagged for canoes, Dec 2026.) Asked at build
-time, like the places; the answer is kept in data/raw/osm/sports.json and used when Overpass fails.
+© OpenStreetMap contributors, ODbL. geo.admin.ch has SchweizMobil's cycling (cycling_routes.py), mountain
+bike and skating routes (the app shows those two as map tiles), but not its cross-country ski or sledging
+ones, and SchweizMobil's own tiles are its private API, in the Swiss grid: these come from OpenStreetMap
+instead. (Canoeing isn't here: OSM has no canoe routes in Switzerland and only a few dozen rivers tagged
+for canoes, Dec 2026.) Asked at build time, like the places; the answer is kept in
+data/raw/osm/sports.json and used when Overpass fails.
 
 Writes sports/{sport}.geojson, lines with {name?, detail?, trail?} (empty ones left out; trail: the id of the
 trail a click opens, winter_trails.py, which this also writes):

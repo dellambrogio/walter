@@ -8,7 +8,7 @@ export const DATA = import.meta.env.VITE_DATA_BASE_URL || `${import.meta.env.BAS
 export function bundleName(path: string): string {
   if (path.startsWith('stages/')) return 'Stage'
   if (path.startsWith('places/')) return 'Places'
-  if (path.startsWith('sports/')) return path.includes('sledging') ? 'Sledge runs' : 'Ski trails'
+  if (path.startsWith('sports/')) return path.includes('cycling') ? 'Cycling routes' : path.includes('sledging') ? 'Sledge runs' : 'Ski trails'
   if (path.startsWith('winter_trails/')) return 'Trail'
   if (path.startsWith('forecast/hours/')) return 'Hourly weather'
   const names: Record<string, string> = {

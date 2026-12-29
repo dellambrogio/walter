@@ -6,7 +6,7 @@ import { LEVEL_NAMES } from '../../data_providers/slf/api'
 import { CAR_SHARING } from '../../layers/carSharing'
 import { PLACES } from '../../layers/places'
 import { SNOW_CLASSES } from '../../layers/snow'
-import { SPORT_LINES } from '../../layers/sports'
+import { CYCLING_LINE, SNOW_LINES } from '../../layers/sports'
 import { STOP_SYMBOLS } from '../../layers/stops'
 import { TRAIL_GRADES, TRAILS } from '../../layers/trailLines'
 import { LEVELS } from '../../ui/shared/levels'
@@ -66,10 +66,18 @@ export const LINE_GROUPS: SampleGroup[] = [
     samples: TRAIL_GRADES.map((g) => ({ name: g.name, about: g.kind, code: 'layers/trailLines.ts', from: TRAILS.minzoom, layers: ['trails-casing', 'trails'], features: [line('trails', { kind: g.kind })] })),
   },
   {
+    name: 'Cycling routes',
+    about: 'SchweizMobil’s, in the blue of its own map.',
+    samples: [
+      { name: 'Paved', code: 'layers/sports.ts', from: CYCLING_LINE.minzoom, layers: ['sport-cycling-casing', 'sport-cycling'], features: [line('sport-cycling')] },
+      { name: 'Unpaved', about: 'Dashed.', code: 'layers/sports.ts', from: CYCLING_LINE.minzoom, layers: ['sport-cycling-casing', 'sport-cycling-unpaved'], features: [line('sport-cycling', { unpaved: true })] },
+    ],
+  },
+  {
     name: 'Snow trails',
     about: 'OpenStreetMap’s ski trails and sledge runs.',
     samples: [
-      ...SPORT_LINES.map((s): Sample => ({ name: s.label, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}`], features: [line(`sport-${s.id}`)] })),
+      ...SNOW_LINES.map((s): Sample => ({ name: s.label, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}`], features: [line(`sport-${s.id}`)] })),
       { name: 'Picked trail', about: 'A dark line over it.', code: 'layers/sports.ts', from: 0, layers: ['trail-picked-casing', 'trail-picked'], features: [line('trail-picked')] },
     ],
   },

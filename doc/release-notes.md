@@ -9,6 +9,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Your day from left to right:** a shared hike's picture now has three columns: your connection there, the hike's profile with when you start and finish walking, and your connection back.
 - **The picture on iPhone too:** sharing a hike from an iPhone now sends its picture with the link, as on Android.
 - **Only the picture and the link:** a shared hike's picture no longer has the text below it, as it already says it all.
+- **Which cycling route is this?** Point at a cycling route, or tap it on a phone, to see its number and name; where several share the road, you see them all. The lines are sharper, and unpaved stretches are dashed.
 
 ## 0.19.0 (29 Dec 2026)
 

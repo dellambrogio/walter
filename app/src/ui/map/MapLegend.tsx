@@ -14,7 +14,7 @@ import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { TRAIL_GRADES, trailStyle } from '../../layers/trailLines'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
-import { SPORT_LINES } from '../../layers/sports'
+import { CYCLING_LINE, SNOW_LINES } from '../../layers/sports'
 import { drawSky } from '../../layers/weatherSymbols'
 import { SKIES, type Sky } from '../../data_providers/meteoswiss/weather'
 import { SNOW_CLASSES } from '../../layers/snow'
@@ -120,7 +120,6 @@ const TILE_LEGENDS: { overlay: string; name: string; layer: string }[] = [
   { overlay: 'forest', name: 'Forest', layer: 'ch.swisstopo.swisstlm3d-wald' },
   { overlay: 'trees', name: 'Tree types', layer: 'ch.bafu.landesforstinventar-waldmischungsgrad' },
   { overlay: 'vegetation', name: 'Vegetation height', layer: 'ch.bafu.landesforstinventar-vegetationshoehenmodell' },
-  { overlay: 'cycling', name: 'Cycling routes', layer: 'ch.astra.veloland' },
   { overlay: 'mtb', name: 'Mountain bike routes', layer: 'ch.astra.mountainbikeland' },
   { overlay: 'skating', name: 'Skating routes', layer: 'ch.astra.skatingland' },
 ]
@@ -266,10 +265,17 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             <dd><Line color={MY_HIKES_COLOR} dashed casing />A hike of yours</dd>
           </dl>
         )}
-        {SPORT_LINES.some((l) => on(l.id)) && (
+        {on('cycling') && (
+          <dl className="legend-section">
+            <dt>Cycling routes</dt>
+            <dd><Line color={CYCLING_LINE.color} />Paved</dd>
+            <dd><Line color={CYCLING_LINE.color} dashed />Unpaved</dd>
+          </dl>
+        )}
+        {SNOW_LINES.some((l) => on(l.id)) && (
           <dl className="legend-section">
             <dt>Snow trails</dt>
-            {SPORT_LINES.filter((l) => on(l.id)).map((l) => <dd key={l.id}><Line color={l.color} dotted={!!l.dash} />{l.label}</dd>)}
+            {SNOW_LINES.filter((l) => on(l.id)).map((l) => <dd key={l.id}><Line color={l.color} dotted={!!l.dash} />{l.label}</dd>)}
           </dl>
         )}
         {on('lifts') && (

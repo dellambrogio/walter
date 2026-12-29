@@ -11,6 +11,7 @@ project venv: `python3 -m venv .venv && .venv/bin/python -m pip install -r data/
 | `data/preprocessing/load_trails.py` (`just load-trails`) | swissTLM3D roads and paths | PostGIS `trail_vertex`, `trail_edge`: the routing graph for drawing hikes |
 | `experimental/prototype/schweizmobil_routes.py` | `data/ref/wanderland_2056.gpkg` | `experimental/processed/schweizmobil_routes.geojson` |
 | `data/export/export_static.py` (`just export-static`) | the PostGIS tables | `data/processed/static/`: the site's data bundle |
+| `data/export/cycling_routes.py` (run by `export_static.py`) | `data/ref/veloland_2056.gpkg` (geo.admin STAC, `ch.astra.veloland`; downloaded when missing) | `sports/cycling.geojson`: the cycling routes' lines, with the numbers and names of the routes on each |
 | `data/export/myswitzerland.py` (run by `export_static.py`) | Switzerland Tourism open data API (needs a key, see [API keys](../doc/api-keys.md)) | `myswitzerland.json`: stage descriptions and credited photos |
 | `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` (`just weather`) | MeteoSwiss ICON-CH1-EPS, then ICON-CH2-EPS for days 3-5 (data.geo.admin.ch STAC, GRIB2; grids cached in `data/raw/icon/`) | `data/processed/static/{fog,snow,wind,clouds}/`: PNGs per hour or day and `index.json`; kept by `just export-static`, made afresh by every deploy |
 | `data/weather/ways.py` (`just ways`) | the bundle's stages, the closures from geo.admin.ch | `ways/index.json`: the closures on each stage and its rough line, for the sort Best for this day |
