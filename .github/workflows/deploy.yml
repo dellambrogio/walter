@@ -198,10 +198,7 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Re-enable this workflow and Tick, which resets their 60-day inactivity timer
+      - name: Re-enable this workflow, which resets its 60-day inactivity timer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          for workflow in deploy.yml tick.yml; do
-            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$workflow/enable"
-          done
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable"
