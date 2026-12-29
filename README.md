@@ -54,12 +54,13 @@ data scripts + PostGIS  ─ export ─►  Release (data bundle)  ─┐
 
 ## Quick start
 
-Needs Docker (with Compose v2.24+), Node 24, Python 3 and [just](https://just.systems).
+Needs Node 24, Python 3 and [just](https://just.systems); Docker (with Compose v2.24+) only to build the data.
 
 ```bash
 python3 -m venv .venv && .venv/bin/python -m pip install -r data/requirements.txt   # once
 
-just export-static     # build the data bundle
+just fetch-data        # the site's data bundle, ready made (~180 MB): enough to work on the app
+just export-static     # or build it, from the build database (doc/data-management.md)
 just weather           # today's weather, for the local app: run it again on a new day
 just dev               # the app on http://localhost:5173/ with hot reload
 just test              # vitest + pytest
@@ -89,7 +90,7 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 | `android/` | the Android app: the site's files and data in it, updated from the live site | |
 | `ios/` | the iPhone app: the same, for Xcode | [ios/README.md](ios/README.md) |
 | `data/` | the scripts that build the data bundle | [data/README.md](data/README.md) |
-| `doc/` | release notes, data providers, cron jobs, weather | [doc/data-providers.md](doc/data-providers.md) |
+| `doc/` | release notes, data management, data providers, cron jobs, weather | [doc/data-management.md](doc/data-management.md) |
 | `qa/` | test cases and their AI runner | [qa/README.md](qa/README.md) |
 | `perf/` | performance runner | |
 | `experimental/` | personal scripts the app doesn't use | |

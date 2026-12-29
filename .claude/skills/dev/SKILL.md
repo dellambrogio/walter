@@ -82,8 +82,11 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
 The static data bundle (`data/processed/static/`: stages, trails, lifts, webcams, places… made locally from PostGIS)
 isn't in git. It goes to a **GitHub Release**:
 
-1. `just export-static` (the bundle from the build database).
-2. `just publish-data`: refuses without `stages.json` or with a `personal/` folder; tars the bundle as
+1. `just export-static` (the bundle from the build database), or `just fetch-data` (the current Release's, to change
+   a part of it, or only to work on the app).
+2. `just publish-data`: refuses without `stages.json` or with a `personal/` folder, when `origin/main`
+   has a newer `data/release.txt`, when the bundle comes from another Release than the current one, or when it has
+   much less in it (`data/export/release.py`; `--force` for the last two, only when the user says so); tars the bundle as
    `walter-data.tar.gz` into a new Release `data-YYYYMMDD-HHMM`; writes that tag in **`data/release.txt`**.
 3. **Commit `data/release.txt` and push** (a deploy): the site uses the new data only then. Until it's pushed, the
    Release is there but unused.

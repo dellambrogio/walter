@@ -7,7 +7,8 @@ Each date is the day Walter last took the data from its source, the oldest one w
   data/raw/osm/;
 - `stops`: the public transport stops, the day of FOT's file kept in data/raw/bav/;
 - `webcams`: the last whole crawl's end (data/webcam/raw/crawl.db).
-One whose files aren't all here is left out. The forecasts aren't in it: each has its run in its own
+One whose files aren't all here keeps the date the bundle has for it (a bundle from `just fetch-data`), or is
+left out. The forecasts aren't in it: each has its run in its own
 index.json, and the deploy makes them afresh.
 
 `python3 data/export/freshness.py` writes it, asking no site anything; `just publish-data` runs it first.
@@ -66,8 +67,10 @@ def freshness(files: dict[str, list[Path]], db: Path) -> dict[str, str]:
 
 
 def main() -> None:
-    found = freshness(FILES, CRAWL)
-    (STATIC / "freshness.json").write_text(json.dumps(found), encoding="utf-8")
+    file = STATIC / "freshness.json"
+    before = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+    found = {**before, **freshness(FILES, CRAWL)}
+    file.write_text(json.dumps(found), encoding="utf-8")
     print("Freshness: " + ", ".join(f"{what} {date}" for what, date in found.items()))
     if missing := {*FILES, "webcams"} - found.keys():
         print(f"Freshness: no date for {', '.join(sorted(missing))}", file=sys.stderr)

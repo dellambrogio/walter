@@ -25,7 +25,8 @@ runs on every push to `main` and by hand.
 ## Local development
 
 ```bash
-just export-static              # bundle -> data/processed/static (starts the build database)
+just fetch-data                 # the published bundle -> data/processed/static
+just export-static              # or build it there (starts the build database)
 just dev                        # http://localhost:5173/, hot reload
 ```
 

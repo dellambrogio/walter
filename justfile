@@ -9,7 +9,7 @@ otp_compose := "docker compose -f experimental/travel/docker-compose.yml"
 default:
     @just --list
 
-# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just export-static`); only says so when the forecast is old (`just weather` gets today's)
+# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just fetch-data` or `just export-static`); only says so when the forecast is old (`just weather` gets today's)
 dev: weather-check
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
@@ -219,19 +219,24 @@ deploy: venv
     [ -n "$run" ] || { echo "no deploy run found for $sha" >&2; exit 1; }
     gh run watch "$run" --exit-status
 
-# Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy)
-publish-data: venv
+# Get the site's data bundle, the Release named in data/release.txt, into data/processed/static, without building it (--force: also over one built here)
+fetch-data *flags: venv
+    .venv/bin/python data/export/release.py fetch {{flags}}
+
+# Upload data/processed/static as a new GitHub Release and point data/release.txt at it (commit that file to deploy); refuses one with much less in it than the current Release (--force: publish it anyway)
+publish-data *flags: venv
     #!/usr/bin/env bash
     set -euo pipefail
     test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
     if [ -e data/processed/static/personal ]; then echo "personal data in the bundle: refusing" >&2; exit 1; fi
+    .venv/bin/python data/export/release.py check {{flags}}
     .venv/bin/python data/export/freshness.py
     tag="data-$(date +%Y%m%d-%H%M)"
     archive="$(mktemp -d)/walter-data.tar.gz"
-    tar -czf "$archive" -C data/processed/static .
+    tar -czf "$archive" --exclude=./.release -C data/processed/static .
     gh release create "$tag" "$archive" --title "Data $tag" \
         --notes "Static data bundle for the site (public Swiss data only: SchweizMobil, swissTLM3D). See data/export/export_static.py."
-    echo "$tag" > data/release.txt
+    .venv/bin/python data/export/release.py published "$tag" "$archive"
     echo "Published $tag. Commit data/release.txt and push to main to deploy it."
 
 # Tests: the app (vitest; the router comparison runs when the bundle exists), the QA, performance and recording runners (node --test) and the data scripts (pytest)

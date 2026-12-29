@@ -1,10 +1,13 @@
 """Tests for the dates of the bundle's data."""
 
+import json
 import os
 import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import freshness  # noqa: E402
@@ -32,3 +35,14 @@ def test_only_a_whole_finished_crawl_counts(tmp_path: Path) -> None:
         rows = [(NOON - DAY, 1), (NOON, 0), (None, 1)]
         conn.executemany("INSERT INTO runs VALUES (?, ?)", rows)
     assert freshness.freshness({}, db) == {"webcams": "2025-12-22"}
+
+
+def test_a_date_that_cant_be_told_here_is_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "freshness.json").write_text('{"stops": "2025-12-01", "trails": "2025-12-01"}')
+    monkeypatch.setattr(freshness, "STATIC", tmp_path)
+    monkeypatch.setattr(freshness, "CRAWL", tmp_path / "none.db")
+    files = {"trails": [file(tmp_path / "new", NOON)], "stops": [tmp_path / "gone"]}
+    monkeypatch.setattr(freshness, "FILES", files)
+    freshness.main()
+    found = json.loads((tmp_path / "freshness.json").read_text())
+    assert found == {"stops": "2025-12-01", "trails": "2025-12-23"}
