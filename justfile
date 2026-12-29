@@ -188,12 +188,19 @@ test-ios:
     docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/ios:/ios" -w /ios swift:6.2 swift test
 
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
-deploy:
+deploy: venv
     #!/usr/bin/env bash
     set -euo pipefail
     test -z "$(git status --porcelain)" || { echo "uncommitted changes: commit them first" >&2; exit 1; }
     branch="$(git branch --show-current)"
-    (cd app && npx tsc -b && npx vite build --logLevel warn) # fail here rather than in the Action
+    # Fail here rather than in the Action: the build, then the tests and the lint, at the same time
+    (cd app && npx tsc -b && npx vite build --logLevel warn)
+    (cd app && npm test && npm run lint) & app=$!
+    .venv/bin/python -m pytest -q data android & scripts=$!
+    .venv/bin/ruff check data && .venv/bin/ruff format --check data & lint=$!
+    failed=""
+    for job in $app $scripts $lint; do wait "$job" || failed=1; done
+    [ -z "$failed" ] || { echo "tests or lint failed: nothing pushed" >&2; exit 1; }
     git fetch -q origin main
     if [ "$branch" != main ]; then
         git checkout -q main

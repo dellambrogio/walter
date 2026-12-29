@@ -506,9 +506,9 @@ def convert(out: Path) -> Index:
         str, tuple[NDArray[np.intp], NDArray[np.bool_], Field]
     ] = {}  # per model: where, inside, hsurf
     with tempfile.TemporaryDirectory() as tmp:
-        for time, run in hours:
+        for at, run in hours:
             fields = {
-                v: read_grib(download(run.files[(v, time)], Path(tmp) / f"{v}.grib2"))[v] for v in VARIABLES
+                v: read_grib(download(run.files[(v, at)], Path(tmp) / f"{v}.grib2"))[v] for v in VARIABLES
             }
             low, mid, cloud_top = fields["CLCL"], fields["CLCM"], fields["CDCT"]
             if run.model.name not in grids:
@@ -523,11 +523,11 @@ def convert(out: Path) -> Index:
             top, grey = regrid(cell_top, cloudy, where, inside)
             top, grey = smooth(top), despeckle(grey)
             clouds = deck(deck_top(cloudy, cloud_top, hsurf), grey, where, inside)
-            name = file_name(time)
+            name = file_name(at)
             deck_name = name.replace(".png", "-deck.png")
             (out / name).write_bytes(png8(encode(top, grey)))
             (out / deck_name).write_bytes(png8(encode(clouds, np.zeros_like(grey))))
-            utc = time.astimezone(dt.UTC).isoformat().replace("+00:00", "Z")
+            utc = at.astimezone(dt.UTC).isoformat().replace("+00:00", "Z")
             hour: Hour = {
                 "time": utc,
                 "model": run.model.name,

@@ -66,7 +66,7 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
 | "deploy" with nothing new | `gh workflow run deploy.yml` (a run by hand always deploys) |
 
 - **`just deploy`**: refuses with uncommitted changes; type-checks and builds the app first (`npx tsc -b`, `vite
-  build`: fail here, not in the Action); merges the current branch into `main` (fast-forward from `origin/main`
+  build`: fail here, not in the Action), then runs the app's and the scripts' tests and the lint; merges the current branch into `main` (fast-forward from `origin/main`
   first); pushes; goes back to the branch; finds the run for that commit and follows it (`gh run watch`).
 - **`[skip ci]` only skips that push's run.** The next run that deploys builds whatever `main` is then, so a skipped
   commit goes live with it: a push, a run by hand, or the **forecast refresh every 3 hours** (when
@@ -92,6 +92,9 @@ isn't in git. It goes to a **GitHub Release**:
 - `just publish-data` publishes on GitHub (a Release is public): only when the user asks for it.
 
 ### The app (a deploy)
+
+The **Checks** workflow (`checks.yml`) runs on every push to `main` and pull request: the data scripts' lint and tests, the runners' tests, the app's
+lint. It holds back no deploy: a failure shows on the commit and is mailed.
 
 The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each other:
 
