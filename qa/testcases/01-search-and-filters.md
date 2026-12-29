@@ -134,8 +134,8 @@ all hikes are back.
 3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
 
 **Expected:** with the layer off there's no **Snow depth** filter; on, it works with the hiking day's
-snow, as the layer on the map does ("Snow depth on the hiking day" over the range). The range keeps the hikes whose snow depth (the most at their two trail ends and the
-middle of their area) is in it, e.g. 6 Dec 2026: ≥ 30 cm 413 of 887, none 352; the
+snow, as the layer on the map does ("Snow depth on the hiking day" over the range). The range keeps the hikes whose snow depth is in it:
+the most along the way, at the trail's height, the same "… cm snow" as in the list sorted by **Best for this day**; the
 map and the list agree, `snow=30-150` is in the link. A day past the model greys it out ("No snow model for the hiking day"), the layer off hides it; either
 way all hikes are back.
 

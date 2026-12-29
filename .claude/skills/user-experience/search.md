@@ -84,7 +84,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 | **Length**, **Time**, **Ascent** | ranges: km, hours, metres up |
 | **Fitness**, **Technique** | the grades: easy, medium, difficult |
 | **Distance from <station>** | straight line from the start station (Settings); only with one set |
-| **Snow** | the snow depth on the hiking day (today without one); only with the Snow layer on |
+| **Snow** | the most snow along the hike on the hiking day (today without one), at the trail's height, as in Best for this day; only with the Snow layer on |
 | **Dry**, **Sunny**… | the weather on the hiking day, from 8:00 to 18:00 (the night doesn't count), as the hike's Weather says it; only with the Weather layer on |
 | **Above fog** | reaching above the sea of fog, or none, and not overcast; only with the Fog layer on |
 | **Favourites** | the hikes starred in their panel |

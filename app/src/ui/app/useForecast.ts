@@ -1,7 +1,7 @@
 // MeteoSwiss's forecasts for the hiking day: the weather, the fog, the snow depth and the sunshine, on the map and in the
 // filters. The wind's and the clouds' are in ../map/useWind.ts and useClouds.ts
 import { useEffect, useMemo, useState } from 'react'
-import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, fetchWeather, fetchWeatherPoints, fogDays, fogHour, hikeSnow, snowDay, type FogGrid, type FogIndex, type SnowGrid, type SnowIndex, type Weather, type WeatherPoints } from '../../data_providers/meteoswiss/api'
+import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, fetchWeather, fetchWeatherPoints, fogDays, fogHour, snowDay, type FogGrid, type FogIndex, type SnowGrid, type SnowIndex, type Weather, type WeatherPoints } from '../../data_providers/meteoswiss/api'
 import type { SunSpots } from '../../layers/sunSpots'
 import { isOn, type Activity } from '../activities/activities'
 import { unavailableLayers } from '../dock/forecastDays'
@@ -12,6 +12,8 @@ import { isOpen, type Filters, type LayerTests } from '../search/filters'
 import { todayIso } from '../shared/dates'
 import { sunPosition, SWISS_MIDDLE } from '../shared/sun'
 import type { DaySnow } from '../route/dayCheck'
+import { snowOf } from '../search/useDayTests'
+import { fetchWays, type WaysFile } from '../../data_providers/ways'
 
 interface Options {
   activity: Activity
@@ -115,7 +117,8 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
   const [snowGrid, setSnowGrid] = useState<{ file: string; grid: SnowGrid | null } | null>(null) // grid null: it couldn't be loaded
   const snowShown = snowIndex ? snowDay(snowIndex, filters.wxDay || todayIso()) : null // no day picked: today
   // for the Snow filter, and, the layer on or not, for an open hike's warning (route/dayCheck.ts)
-  const snowWanted = ((showSnow && !isOpen('snow', filters.snow)) || stageOpen) && snowShown ? snowShown : null
+  const snowFiltered = showSnow && !isOpen('snow', filters.snow)
+  const snowWanted = (snowFiltered || stageOpen) && snowShown ? snowShown : null
   useEffect(() => {
     if (!snowWanted || !snowIndex) return
     let live = true
@@ -132,12 +135,17 @@ export function useForecast({ activity, overlays, filters, lightTime, stageOpen,
     () => (snowMissing ? 'none' : snowGridNow && snowShown ? { day: snowShown.day, grid: snowGridNow } : null),
     [snowMissing, snowGridNow, snowShown],
   )
+  // The filter looks along each hike's rough line, as Best for this day; null: no lines in the bundle, so at its ends and middle
+  const [ways, setWays] = useState<WaysFile | null | undefined>(undefined)
+  useEffect(() => {
+    if (snowFiltered && ways === undefined) fetchWays().then(setWays)
+  }, [snowFiltered, ways])
   const layerTests = useMemo<LayerTests>(
     () => ({
       fog: fogGridNow ? (s) => aboveFog(fogGridNow.grid, s.bbox, s.top_m, fogGridNow.deck) : undefined,
-      snow: showSnow && snowGridNow ? (s) => hikeSnow(snowGridNow, s.ends, s.bbox) : undefined,
+      snow: snowFiltered && snowGridNow && ways !== undefined ? snowOf(snowGridNow, ways) : undefined,
     }),
-    [fogGridNow, snowGridNow, showSnow],
+    [fogGridNow, snowGridNow, snowFiltered, ways],
   )
 
   return {

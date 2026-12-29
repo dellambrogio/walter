@@ -10,6 +10,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Snow on a pass counts in the list too:** Best for this day now looks at the snow all along the hike, as the warning at its top does, not only at its ends and middle.
 - **What was checked, and what wasn't:** every hike now says at the top what Walter looked at for your day: closed trails, avalanche danger and snow. What it couldn't check is named, with why, so no warning no longer looks the same as not checked. The list sorted by **Best for this day** says it too.
 - **Fewer false snow warnings:** a trail at the foot of a steep slope, such as Walenstadt → Quinten, no longer gets the snow of the slope above it: Walter now compares the forecast's height with the trail's. With 30 cm or more, the warning also says on how much of the way, such as "on about 60% of it".
+- **The Snow filter agrees with the warning:** it now looks at the snow all along the hike, at the trail's height, not only at its ends and middle. A hike over a snowy pass no longer slips through.
 - **Your hikes are safer:** when you save one in My Hikes, Walter now asks the browser not to clear it when space runs low. Some browsers ask you first. A copy is still a good idea: **Export** in Data.
 - **No more blank page:** if something breaks, Walter says so and lets you reload or start again from the map.
 
