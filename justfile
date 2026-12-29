@@ -119,12 +119,16 @@ weather: venv
     done
     exit $failed
 
-# Build the Android app and install it on the phone connected by USB, keeping its data: it opens the live site, so only a change to the app itself (android/, app/capacitor.config.ts) needs this
+# Build the Android app, with the site's files and the hikes' data in it, and install it on the phone connected by USB, keeping its data: it then gets what a deploy changes by itself, so only a change to the app itself (android/, app/capacitor.config.ts) needs this
 android:
     #!/usr/bin/env bash
     set -euo pipefail
     adb get-state >/dev/null || { echo "connect one phone by USB, with USB debugging on" >&2; exit 1; }
+    test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
     cd app
+    npx tsc -b
+    npx vite build --logLevel warn --outDir ../android/build/web --emptyOutDir
+    python3 ../android/site_files_for_app.py pack ../android/build/web ../data/processed/static ../android/build/site
     npx cap sync android
     cd ../android
     jdk=/usr/lib/jvm/java-21-openjdk-amd64 # a full JDK: the default java may be a JRE, with no compiler
@@ -177,7 +181,7 @@ publish-data: venv
 test: venv
     cd app && npm test
     node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'assets/runner/*.test.mjs'
-    .venv/bin/python -m pytest -q data experimental
+    .venv/bin/python -m pytest -q data experimental android
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]
 # (regressions first, then new or changed cases, then the least recently run; --for: at most that long)

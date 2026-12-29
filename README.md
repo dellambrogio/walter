@@ -47,7 +47,7 @@ just weather           # today's weather, for the local app: run it again on a n
 just dev               # the app on http://localhost:5173/ with hot reload
 just test              # vitest + pytest
 just deploy            # merge the branch into main, push, and follow the deploy
-just android           # install the Android app (it opens the live site) on the phone connected by USB
+just android           # install the Android app, with the site and its data in it, on the phone connected by USB
 just                   # list all tasks
 ```
 
@@ -67,7 +67,7 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 | Folder | What | More |
 |---|---|---|
 | `app/` | the web app (React) | [app/README.md](app/README.md) |
-| `android/` | the Android app, which opens the live site | |
+| `android/` | the Android app: the site's files and data in it, updated from the live site | |
 | `data/` | the scripts that build the data bundle | [data/README.md](data/README.md) |
 | `doc/` | release notes, data providers, cron jobs, weather | [doc/data-providers.md](doc/data-providers.md) |
 | `qa/` | test cases and their AI runner | [qa/README.md](qa/README.md) |

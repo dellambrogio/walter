@@ -184,6 +184,10 @@ jobs:
             exit 1
           fi
 
+      # The Android app has the site's files in it and downloads those that changed (android/app/.../Site.java)
+      - name: List the files for the Android app
+        run: python android/site_files_for_app.py list app/dist
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app/dist

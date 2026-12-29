@@ -26,6 +26,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The site's files (android/site_files_for_app.py, run by `just android`), read in place: not compressed again
+    sourceSets.main.assets.srcDir '../build/site'
+    androidResources {
+        noCompress 'pack'
+    }
     buildTypes {
         release {
             minifyEnabled true

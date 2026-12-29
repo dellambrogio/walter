@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The Android app has everything in it:** the hikes, the trails and the other places are in the app, so it opens faster and uses little mobile data. When there's something new it gets only what changed, and shows it the next time you start it; a big update waits for Wi-Fi. The background map, the forecasts and the timetable still need a connection.
+
 ## 0.16.0 (29 Dec 2026)
 
 - **Best for this day:** a new way to sort the hikes. Those that suit your hiking day come first: little snow, no closed trail or avalanche danger on the way, done before dark, sunny, with great views, not too far and longer than a stroll. Each says why, such as "Sunny · no snow". It's a quick estimate for every hike: open one and check the warning at the top.
