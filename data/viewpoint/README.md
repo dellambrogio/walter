@@ -67,6 +67,12 @@ sees in each direction, and its tags. Or in SQL:
 sqlite3 data/viewpoint/raw/viewpoints.db "SELECT name, score, far_km, peaks FROM viewpoints ORDER BY score DESC LIMIT 20"
 ```
 
+## The views along a hike
+
+`just panorama` (`panorama.py`, and run by `export_static.py`) gives each stage a score from 0 to 100, for the app's sorts Panorama and Best for this day:
+the `view` part above every 500 m along it, half its average, half its best fifth. In the bundle's `panorama.json`, by
+stage id. Half the stages are over 29, one in five over 45. A valley under high walls scores low, as one doesn't see far there.
+
 ## Tests
 
 `just test`, in `tests/`: made-up terrain and elements, no network.

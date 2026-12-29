@@ -227,6 +227,10 @@ webcams-ui *args: venv
 viewpoints: venv
     .venv/bin/python data/viewpoint/viewpoints.py
 
+# How good the views along each hike are, 0 to 100, for the sorts Panorama and Best for this day → the bundle's panorama.json (about a minute)
+panorama: venv
+    .venv/bin/python data/viewpoint/panorama.py
+
 # The viewpoints' database in the browser, read only, on http://127.0.0.1:8096/: just viewpoints-ui [--port 8097]
 viewpoints-ui *args: venv
     .venv/bin/python data/viewpoint/ui/viewpoints_server.py --open {{args}}

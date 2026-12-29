@@ -21,15 +21,17 @@ import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
 import { compareFit, dayFit, type DayFit } from './bestForDay'
 import { useDayTests } from './useDayTests'
+import { usePanoramas } from './usePanoramas'
 import { minutesOfClock, todayIso } from '../shared/dates'
 import { loadLunch, loadOrigin } from '../../storage/store'
 import { addRecent } from '../../storage/recentSearches'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
 
-type Sort = 'best' | 'km' | 'time_h' | 'ascent' | 'station_km' | 'name'
+type Sort = 'best' | 'panorama' | 'km' | 'time_h' | 'ascent' | 'station_km' | 'name'
 const SORTS: { id: Sort; label: string; short?: string }[] = [
   { id: 'best', label: 'Best for this day', short: 'Best' },
+  { id: 'panorama', label: 'Panorama' },
   { id: 'km', label: 'Length' },
   { id: 'time_h', label: 'Time' },
   { id: 'ascent', label: 'Ascent' },
@@ -70,6 +72,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   const day = filters.wxDay || todayIso()
   const dayTests = useDayTests(sort === 'best', day)
+  const panoramas = usePanoramas(visible)
   const fits = useMemo(() => {
     if (sort !== 'best' || !listed) return null
     const awayKm = (s: StageSummary) => (place ? kmFrom(place, s.ends) : s.station_km)
@@ -81,10 +84,10 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
     const byName = (a: StageSummary, b: StageSummary) =>
       a.route_name.localeCompare(b.route_name, 'de') || a.nr - b.nr
     if (fits) return listed.map((s) => ({ s, fit: fits.get(s.id)! })).sort((a, b) => compareFit(a, b) || byName(a.s, b.s)).map(({ s }) => s)
-    const value = (s: StageSummary) => (sort === 'name' || sort === 'place' || sort === 'best' ? 0 : (s[sort] ?? Infinity))
+    const value = (s: StageSummary) => (sort === 'name' || sort === 'place' || sort === 'best' ? 0 : sort === 'panorama' ? -(panoramas?.[s.id] ?? -1) : (s[sort] ?? Infinity))
     if (place && sort === 'place') return [...listed].map((s) => ({ s, km: kmFrom(place, s.ends) })).sort((a, b) => a.km - b.km || byName(a.s, b.s)).map(({ s }) => s)
     return [...listed].sort((a, b) => (sort === 'name' ? 0 : Number(isConnector(a)) - Number(isConnector(b))) || value(a) - value(b) || byName(a, b))
-  }, [listed, sort, place, fits])
+  }, [listed, sort, place, fits, panoramas])
 
   const hasStation = !!results?.some((s) => s.station_km !== null)
   const hasCanton = !!results?.some((s) => s.canton !== null) // none in a bundle from before the cantons
@@ -135,6 +138,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
             {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
           </span>
           {fits?.get(s.id)?.why && <span className="muted">{fits.get(s.id)!.why}</span>}
+          {sort === 'panorama' && panoramas?.[s.id] !== undefined && <span className="muted">Panorama {panoramas[s.id]} of 100</span>}
           {wxDay && <WeatherLine day={dayFor(weather, s.id, wxDay)} />}
         </span>
       </button>
@@ -203,7 +207,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
                 countTitle={inViewOnly && listed && results ? `${listed.length} in the map area, of ${results.length} matching the filters` : undefined}
                 sorts={[
                   ...(place ? [{ id: 'place' as const, label: 'Nearest' }] : []),
-                  ...SORTS.filter((s) => s.id !== 'station_km' || hasStation).map((s) =>
+                  ...SORTS.filter((s) => (s.id !== 'station_km' || hasStation) && (s.id !== 'panorama' || panoramas)).map((s) =>
                     s.id === 'station_km' && originName ? { ...s, label: `Distance from ${originName}`, short: `From ${originName}` } : s),
                 ]}
                 sort={sort} onSort={setSort}

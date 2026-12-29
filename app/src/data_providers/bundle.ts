@@ -17,6 +17,7 @@ export function bundleName(path: string): string {
     'lifts.geojson': 'Lifts',
     'sac_huts.geojson': 'SAC huts',
     'peaks.json': 'Peaks',
+    'panorama.json': 'Views on the hikes',
     'stops.json': 'Stops',
     'winter_trails.json': 'Ski trails and sledge runs',
     'myswitzerland.json': 'Stage descriptions',

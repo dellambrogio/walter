@@ -6,7 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Best for this day:** a new way to sort the hikes. Those that suit your hiking day come first: little snow, no closed trail or avalanche danger on the way, done before dark, sunny, not too far and longer than a stroll. Each says why, such as "Sunny · no snow". It's a quick estimate for every hike: open one and check the warning at the top.
+- **Best for this day:** a new way to sort the hikes. Those that suit your hiking day come first: little snow, no closed trail or avalanche danger on the way, done before dark, sunny, with great views, not too far and longer than a stroll. Each says why, such as "Sunny · no snow". It's a quick estimate for every hike: open one and check the warning at the top.
+- **Sort by panorama:** the hikes with the best views first, each with a score from 0 to 100: how far you see along the way, how many peaks, how high you stand. Woods and houses in the way aren't counted.
 
 ## 0.15.0 (28 Dec 2026)
 

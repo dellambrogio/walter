@@ -60,6 +60,15 @@ describe('best for this day', () => {
     expect(fitOf(stage('shut'), weather, tests).why).toBe('Sunny · no snow · trail closed')
   })
 
+  it('puts the great views first, where the weather lets one see them', () => {
+    const tests: DayTests = { views: (s) => (s.id.startsWith('ridge') ? 80 : 5) }
+    const weather = forecast({ ridge: sun, valley: sun, ridgeWet: rain, valleyWet: rain })
+    expect(order([stage('valley'), stage('ridge')], weather, tests)).toEqual(['ridge', 'valley'])
+    expect(fitOf(stage('ridge'), weather, tests).why).toBe('Sunny · great views')
+    expect(fitOf(stage('ridgeWet'), weather, tests)).toEqual(fitOf(stage('valleyWet'), weather, tests))
+    expect(fitOf(stage('ridge'), weather, { ...tests, fog: () => false }).why).toBe('Fog or low cloud')
+  })
+
   it('reckons with the daylight, the way there and lunch', () => {
     expect(roughEnd({ time_h: 3, station_km: null }, outing)).toBe(12 * 60 + 30)
     expect(roughEnd({ time_h: 3, station_km: 100 }, outing)).toBe(14 * 60)

@@ -1,4 +1,4 @@
-// The fog and the snow models, the closures and the avalanche danger on the hiking day, for the sort Best for this day: whichever
+// The fog and the snow models, the closures, the avalanche danger and the views on the hiking day, for the sort Best for this day: whichever
 // layers are on, and at the fog's usual hour, so the list doesn't move with the dock's light. Loaded only while that sort is on.
 
 import { useEffect, useState } from 'react'
@@ -13,6 +13,7 @@ import { closureReasons, type DayReason } from '../route/dayCheck'
 import { WINTER } from '../shared/levels'
 import { todayIso, tomorrowIso } from '../shared/dates'
 import type { DayTests } from './bestForDay'
+import { fetchPanoramas } from './usePanoramas'
 
 const NONE: DayTests = {}
 
@@ -67,6 +68,11 @@ async function hazardTest(day: string): Promise<DayTests['hazards']> {
   return file ? hazardsOf(file, regions, day, Date.now()) : undefined
 }
 
+async function viewsTest(): Promise<DayTests['views']> {
+  const scores = await fetchPanoramas()
+  return scores ? (s) => scores[s.id] ?? null : undefined
+}
+
 /** Each test only when its model has the day; none until loaded */
 export function useDayTests(on: boolean, day: string): DayTests {
   const [loaded, setLoaded] = useState<{ day: string; tests: DayTests } | null>(null)
@@ -74,8 +80,8 @@ export function useDayTests(on: boolean, day: string): DayTests {
     if (!on) return
     let live = true
     // one that fails leaves the others
-    Promise.all([fogTest(day).catch(() => undefined), snowTest(day).catch(() => undefined), hazardTest(day).catch(() => undefined)])
-      .then(([fog, snow, hazards]) => live && setLoaded({ day, tests: { fog, snow, hazards } }))
+    Promise.all([fogTest(day).catch(() => undefined), snowTest(day).catch(() => undefined), hazardTest(day).catch(() => undefined), viewsTest()])
+      .then(([fog, snow, hazards, views]) => live && setLoaded({ day, tests: { fog, snow, hazards, views } }))
     return () => {
       live = false
     }

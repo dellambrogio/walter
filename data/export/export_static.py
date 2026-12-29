@@ -29,6 +29,7 @@ go-pmtiles build the stage tiles). Writes:
     xc_centres.json        cross-country centres, from MySwitzerland's routes and OSM (xc_centres.py)
     xc_routes.json         the ski trails on SchweizMobil's cross-country routes, for their status
     peaks.json             named peaks with a height, Switzerland and a band around it (osm_peaks.py)
+    panorama.json          how good the views along each stage are, 0 to 100 (data/viewpoint/panorama.py)
     stops.json             the public transport stops and what serves them, from FOT (bav_stops.py)
     freshness.json         how fresh each kind of data is, for the Data dialog (freshness.py)
     ATTRIBUTION.md
@@ -62,6 +63,7 @@ import myswitzerland  # noqa: E402
 import osm_peaks  # noqa: E402
 import osm_places  # noqa: E402
 import osm_sports  # noqa: E402
+import panorama  # noqa: E402  (data/viewpoint)
 import sac_huts  # noqa: E402
 import stage_legs  # noqa: E402
 import viewpoints  # noqa: E402  (data/viewpoint)
@@ -449,6 +451,7 @@ def export_static() -> None:
     xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)
     viewpoints.write(STATIC)  # after the peaks, lifts, hotels and sights: scored by them
+    panorama.write(STATIC)  # after the stages and the peaks
     bav_stops.write(STATIC)
     (STATIC / "ATTRIBUTION.md").write_text(ATTRIBUTION, encoding="utf-8")
     freshness.main()

@@ -1,6 +1,6 @@
 // The sort "Best for this day": how well a hike suits the hiking day, and why in a few words. First what speaks against it, by the
-// panel's own limits (route/dayCheck.ts): snow, closures, avalanche danger, an end near sunset or after it; then its weather, how
-// far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
+// panel's own limits (route/dayCheck.ts): snow, closures, avalanche danger, an end near sunset or after it; then its weather, the views
+// along it, how far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
 
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -10,13 +10,20 @@ import { WINTER } from '../shared/levels'
 import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
 import { isConnector, type LayerTests } from './filters'
 
-/** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way */
-export type DayTests = LayerTests & { hazards?: (s: StageSummary) => DayReason[] }
+/** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way; views: its panorama score */
+export type DayTests = LayerTests & { hazards?: (s: StageSummary) => DayReason[]; views?: (s: StageSummary) => number | null }
 
 // How much each part weighs, among hikes with the same warning (none, Take care, Not advised)
-const WEATHER = 50
-const NEAR = 30
-const OUTING = 20
+const WEATHER = 40
+const VIEWS = 25
+const NEAR = 20
+const OUTING = 15
+/** The panorama score (0 to 100, data/viewpoint/panorama.py) that's as good as it gets here: the best 3 in 100 */
+const FULL_VIEWS = 70
+/** …and from which it's said: the best 20 in 100 */
+const GREAT_VIEWS = 45
+/** Weather from which one sees them: partly sunny */
+const CLEAR = 0.55
 /** Straight line, km: from here on further away makes no difference */
 const FAR_KM = 150
 /** Hours from which a walk is a real outing; shorter ones score less */
@@ -76,6 +83,10 @@ export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }:
   else if (wx) why.push(wx.word)
   const weatherScore = grey ? Math.min(wx?.fit ?? 0.5, 0.2) : (wx?.fit ?? 0.5) // not known: in the middle
 
+  const panorama = tests.views?.(s) ?? null
+  const views = panorama === null ? 0.5 : Math.min(panorama / FULL_VIEWS, 1) // not known: in the middle
+  if (panorama !== null && panorama >= GREAT_VIEWS && weatherScore >= CLEAR) why.push('great views')
+
   const cm = tests.snow?.(s) ?? null
   const onSnow = WINTER.includes(s.level) // snow is what it's for
   const [snow] = onSnow ? [] : dayReasons({ snowCm: cm, end: null, sunset: null })
@@ -94,7 +105,8 @@ export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }:
   const text = why.join(' · ')
   return {
     warning: !against.length ? 0 : against.some((r) => r.bad) ? 2 : 1,
-    score: WEATHER * weatherScore + NEAR * near + OUTING * long,
+    // the views count as far as the weather lets one see them
+    score: WEATHER * weatherScore + VIEWS * views * weatherScore + NEAR * near + OUTING * long,
     why: text.charAt(0).toUpperCase() + text.slice(1),
   }
 }
