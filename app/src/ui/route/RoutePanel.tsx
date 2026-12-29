@@ -15,6 +15,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StopRows, type StopEnd } from './StopRows'
+import { shareDay } from './shareDay'
 import { DayWarning, DayWarningLine } from './DayWarning'
 import { useDayCheck, type DayCheck, type DaySnow } from './dayCheck'
 import { LoadFailed } from '../trip/TimetableDown'
@@ -109,7 +110,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           <DoneButton on={done} onChange={onDone} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={shareTitle} info={{ title: shareTitle, km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan }} />
+          <ShareButton title={shareTitle} info={{ title: shareTitle, type: onSnow ? levelLabel(stage.route.level) : null, day: shareDay({ id: stage.id, weather, day: wxDay, inFog: outOfFog === false, check, snowCm }), km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan }} />
         </ModeBar>
       )}
     </>

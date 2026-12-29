@@ -6,10 +6,12 @@ import { isPhone } from './platform'
 
 export type ShareInfo = {
   title: string
+  type?: string | null // a winter trail's, in words: they need other equipment
   km?: number | null
   time_h?: number | null
   ascent?: number | null
   descent?: number | null
+  day?: string[] // the hiking day's weather, snow and warning (route/shareDay.ts)
   plan?: DayPlan | null
 }
 
@@ -18,9 +20,10 @@ const dayLabel = (day: string) =>
 const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
 
-/** The summary shown before a shared route's link: title, distance/time/elevation, and SBB times when loaded */
-export function formatShareText({ title, km, time_h, ascent, descent, plan }: ShareInfo): string {
+/** The summary shown before a shared route's link: title, distance/time/elevation, the day, and SBB times when loaded */
+export function formatShareText({ title, type, km, time_h, ascent, descent, day = [], plan }: ShareInfo): string {
   const stats = [
+    type,
     km != null && `${Math.round(km * 10) / 10} km`,
     time_h != null && formatHours(time_h),
     ascent != null && `↑${ascent.toLocaleString('de-CH')} m`,
@@ -35,7 +38,7 @@ export function formatShareText({ title, km, time_h, ascent, descent, plan }: Sh
           : 'Back: no way back after the hike',
       ].join('\n')
     : null
-  return [title, stats.length ? stats.join(' · ') : null, sbb].filter(Boolean).join('\n')
+  return [title, stats.length ? stats.join(' · ') : null, ...day, sbb].filter(Boolean).join('\n')
 }
 
 /** iOS or Android by its name, whatever the pointer: a tablet with a trackpad, mouse or pen can say it's a fine one.

@@ -12,6 +12,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Fewer false snow warnings:** a trail at the foot of a steep slope, such as Walenstadt → Quinten, no longer gets the snow of the slope above it: Walter now compares the forecast's height with the trail's. With 30 cm or more, the warning also says on how much of the way, such as "on about 60% of it".
 - **The Snow filter agrees with the warning:** it now looks at the snow all along the hike, at the trail's height, not only at its ends and middle. A hike over a snowy pass no longer slips through.
 - **A clearer list:** in Winter hiking each hike now says **Snowshoe** or **Winter hiking**, not only by the colour of its dot. The weather and the reasons are together in one line, so more hikes fit on the screen.
+- **Sharing says more:** a shared hike's text now has the weather and snow on your day, any warning such as "Not advised: trail closed", and whether it's a snowshoe or a winter hiking trail.
 - **Your hikes are safer:** when you save one in My Hikes, Walter now asks the browser not to clear it when space runs low. Some browsers ask you first. A copy is still a good idea: **Export** in Data.
 - **No more blank page:** if something breaks, Walter says so and lets you reload or start again from the map.
 

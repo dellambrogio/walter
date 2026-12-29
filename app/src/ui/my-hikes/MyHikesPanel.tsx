@@ -23,6 +23,7 @@ import { isPhone } from '../shared/platform'
 import { formatShareText, hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../shared/share'
 import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
+import { shareDay } from '../route/shareDay'
 import { DayWarning, DayWarningLine } from '../route/DayWarning'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { TripSummary } from '../trip/TripSummary'
@@ -71,7 +72,7 @@ export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
-  const { check } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, elevations: route?.profile.elevations ?? null, snow: p.daySnow })
+  const { check, snowCm } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, elevations: route?.profile.elevations ?? null, snow: p.daySnow })
   const openPlan = useOpenPlan()
   const plan = route && openPlan?.key === linePlanKey(route) ? openPlan.plan : null
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
@@ -96,6 +97,7 @@ export function MyHikesPanel(p: Props) {
     return () => controller.abort()
   }, [coordinates])
   const weather = lineWx && lineWx.for === coordinates ? lineWx.weather : null
+  const day = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day: p.wxDay, check, snowCm })
   return (
     <>
       <aside className={`panel my-hikes-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -184,7 +186,7 @@ export function MyHikesPanel(p: Props) {
           <ShareButton
             link={link}
             title={p.name}
-            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, plan } : undefined}
+            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan } : undefined}
             disabled={draft.waypoints.length < 2}
             onCopyFailed={onCopyFailed}
           />

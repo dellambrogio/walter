@@ -82,6 +82,9 @@ describe('share', () => {
     expect(formatShareText({ title: 'Via Alpina, stage 12: Lenk → Adelboden', km: 14.23, time_h: 5.25, ascent: 1210, descent: 1040, plan })).toBe(
       `Via Alpina, stage 12: Lenk → Adelboden\n14.2 km · 5 h 15 · ↑${(1210).toLocaleString('de-CH')} m · ↓${(1040).toLocaleString('de-CH')} m\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (1 change)\nBack: 15:42 Adelboden → 17:58 Zürich HB (2 changes)`,
     )
+    expect(formatShareText({ title: 'Hochalp Trail', type: 'Snowshoe', km: 5, time_h: 2.75, day: ['Wed 30 Dec: Sunny · 72 cm snow', 'Take care: detour'] })).toBe(
+      'Hochalp Trail\nSnowshoe · 5 km · 2 h 45\nWed 30 Dec: Sunny · 72 cm snow\nTake care: detour',
+    )
     expect(formatShareText({ title: 'Ski trail', km: 8, time_h: 2, ascent: undefined, descent: undefined, plan: { ...plan, out: { ...plan.out, transfers: 0 }, back: null } })).toBe(
       'Ski trail\n8 km · 2 h\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (direct)\nBack: no way back after the hike',
     )

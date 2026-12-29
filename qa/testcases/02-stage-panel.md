@@ -143,7 +143,8 @@ hidden ones back, zoomed out (below ~13) the icons are smaller, and further out 
 1. Click the share icon in the stage's mini dock, just below its panel (desktop).
 2. Paste the clipboard into a new tab.
 
-**Expected:** "Link copied"; the link opens the same stage, filters, map view and layers.
+**Expected:** "Link copied"; the link opens the same stage, filters, map view and layers. Before it, the text: the name, km · time · ascent · descent (**Snowshoe** or
+**Winter hiking** first for a winter trail), the hiking day with its weather and snow, and the warning if the panel has one.
 The **SchweizMobil ↗** button (red logo), at the panel's top, right of the route and the stage's number, whole at 360 px too, opens the stage on schweizmobil.ch.
 
 ### SP-14 Close
