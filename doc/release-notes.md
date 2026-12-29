@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.17.0 (29 Dec 2026)
+
 - **The Android app has everything in it:** the hikes, the trails and the other places are in the app, so it opens faster and uses little mobile data. When there's something new it gets only what changed, and shows it the next time you start it; a big update waits for Wi-Fi. The background map, the forecasts and the timetable still need a connection.
 - **National Map and National Map Winter are back:** swisstopo's national map, in colour and in winter colours, in Layers under Base Maps, in every activity.
 - **Hiking trails in every activity:** the layer is now in Winter hiking, Cycling and Cross-country skiing too, in Layers under Hiking trails. They also no longer go missing when you switch from Winter hiking to Hiking. If you don't see them, switch **Hiking trails** on in Layers: it stays on.
