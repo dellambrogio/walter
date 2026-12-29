@@ -19,7 +19,7 @@ Moving the map itself: where you are, which way is north, flat or 3D, closer or 
 
 - **A © bottom left** (`map/mapCredits.ts`), on a phone in the corner beside the dock (open, above the dock or an open panel's card, as its text needs the width), and top left in the Panorama: who made what
   the map shows ("© swisstopo | © OpenStreetMap contributors"), only of the layers that are on. Open at the start, it folds after 5 s, when
-  the map is moved or at a click anywhere (its own text, a panel); a click on the © opens it again, for 5 s at most. In the theme's colours, see-through. **It must stay**: OpenStreetMap's licence asks for it on the map. A new layer's source gets its `attribution`.
+  the map is moved or at a click anywhere (its own text, a panel); a click on the © opens it again, for 5 s at most. Dark grey with a white halo, straight on the map as its labels, no background (in the Panorama a background while it's open, as a peak's label can lie under it). **It must stay**: OpenStreetMap's licence asks for it on the map. A new layer's source gets its `attribution`.
 
 ## Rules
 
