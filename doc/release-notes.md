@@ -6,6 +6,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Your day from left to right:** a shared hike's picture now has three columns: your connection there, the hike's profile with when you start and finish walking, and your connection back.
 - **The picture on iPhone too:** sharing a hike from an iPhone now sends its picture with the link, as on Android.
 - **Only the picture and the link:** a shared hike's picture no longer has the text below it, as it already says it all.
 

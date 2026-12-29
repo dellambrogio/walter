@@ -1,10 +1,12 @@
 // The picture sent with a shared hike's link, as a chat shows it above the link: its name on Walter's red, then its length, the
-// day, its elevation profile between the times of the day's trains, and the warning. Drawn here, in the browser: a chat can't
+// day, the connection there, its elevation profile with when it starts and ends, the connection back, and the warning. Drawn here, in the browser: a chat can't
 // make a preview of its own, as the hike is in the link's hash, which no server gets.
 
 import type { Trip } from '../../data_providers/sbb/api'
+import { hhmm } from '../../data_providers/sbb/clock'
 import { BORDER, onMinimap, SIZE } from '../panels/switzerland'
 import { legName } from '../trip/legs'
+import { SBB_ARROWS, SBB_RED } from '../trip/sbbArrows'
 import { changes, dayLabel, formatStats, time, type ShareInfo } from './share'
 
 const WIDTH = 1200
@@ -12,8 +14,10 @@ const PAD = 48
 const HEAD = 268
 const FONT = '"Helvetica Neue", Helvetica, Inter, Roboto, Arial, sans-serif'
 // the dark look's colours (index.css), whatever the visitor's: the picture is for someone else
-const COLOR = { head: '#8a0f14', body: '#1a1a19', fg: '#f0efec', fg2: '#c3c2b7', fill: 'rgba(240, 239, 236, 0.14)', warn: '#f0a81e', train: '#1f6fc9', land: 'rgba(255, 255, 255, 0.28)' }
-const ROW = 64 // a connection's
+const COLOR = { head: '#8a0f14', body: '#1a1a19', fg: '#f0efec', fg2: '#c3c2b7', fill: 'rgba(240, 239, 236, 0.14)', warn: '#f0a81e', land: 'rgba(255, 255, 255, 0.28)' }
+const SIDE = 280 // a connection's column, there and back: at most this wide
+const GAP = 48 // between the hike and the text on either side
+const NO_BACK = 'No way back after the hike'
 
 const cut = (text: string, width: number, measure: (text: string) => number): string => {
   if (measure(text) <= width) return text
@@ -49,8 +53,8 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
   const { plan } = info
   const [known, warning] = info.day ?? []
   const dayLine = known ?? (plan && dayLabel(plan.day))
-  const trains = HEAD + 330
-  const height = HEAD + 344 + (plan ? 2 * ROW + 16 : 0) + (warning ? 60 : 0)
+  const day = HEAD + 160 // the day's three columns: there, the hike, back
+  const height = HEAD + 344 + (plan ? 188 : 0) + (warning ? 60 : 0)
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
   canvas.height = height
@@ -105,14 +109,35 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
   write(formatStats(info), PAD, HEAD + 64, '700 42px', COLOR.fg)
   if (dayLine) write(dayLine, PAD, HEAD + 118, '400 34px', COLOR.fg2)
 
-  // the hike between its trains: leaving the station, and back there
-  const side = plan ? 136 : 12
-  const box = { x: PAD + side, y: HEAD + 160, w: WIDTH - 2 * (PAD + side), h: 130 }
+  // the hike alone, between the connections, over when it starts and ends
+  // each column as wide as its text, so the hike is as far from the one as from the other
+  const widest = (font: string, texts: string[]) => {
+    c.font = `${font} ${FONT}`
+    return Math.max(0, ...texts.map(measure))
+  }
+  const names = (name: string) => {
+    c.font = `400 28px ${FONT}`
+    return wrap(name, SIDE, 2, measure)
+  }
+  const ride = (trip: Trip) => {
+    const leg = trip.legs.find((l) => l.mode !== 'WALK')
+    c.font = `700 30px ${FONT}`
+    return leg ? cut(legName(leg), SIDE - 80, measure) : ''
+  }
+  const columnWidth = (trip: Trip, from: string, to: string) =>
+    Math.max(80 + widest('700 30px', [ride(trip)]), widest('700 40px', [time(trip.depart), time(trip.arrive)]), widest('400 28px', [changes(trip.transfers), ...names(from), ...names(to)]))
+  c.font = `400 32px ${FONT}`
+  const noBack = wrap(NO_BACK, SIDE, 3, measure)
+  const there = plan ? columnWidth(plan.out, plan.origin, plan.startStop) + GAP : 0
+  const home = !plan ? 0 : GAP + (plan.back ? columnWidth(plan.back, plan.endStop, plan.origin) : widest('400 32px', noBack))
+  // 12: the dots at its ends
+  const box = { x: PAD + there + 12, y: plan ? day + 16 : day, w: WIDTH - 2 * PAD - there - home - 24, h: plan ? 234 : 130 }
   const points = profilePoints(info.elevations, box)
   const [first, last] = [points[0], points[points.length - 1]]
   if (plan) {
-    write(time(plan.out.depart), PAD, first[1] + 14, '700 40px', COLOR.fg)
-    if (plan.back) write(time(plan.back.arrive), right, last[1] + 14, '700 40px', COLOR.fg, 'right')
+    const under = box.y + box.h + 62
+    write(hhmm(plan.hike.start), first[0] - 12, under, '700 40px', COLOR.fg)
+    write(hhmm(plan.hike.end), last[0] + 12, under, '700 40px', COLOR.fg, 'right')
   }
   const line = () => {
     c.beginPath()
@@ -137,25 +162,30 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
     c.fill()
   }
 
-  // the connections there and back: the first train or bus, from where to where, the changes
-  const row = (trip: Trip, from: string, to: string, y: number) => {
-    const ride = trip.legs.find((leg) => leg.mode !== 'WALK')
-    if (ride) {
-      c.fillStyle = COLOR.train
-      c.fillRect(PAD, y, 136, 44)
-      write(legName(ride), PAD + 68, y + 32, '700 28px', '#fff', 'center', 124)
+  // a connection: the SBB logo, its first train or bus and the changes, then from where and to where
+  const column = (trip: Trip, from: string, to: string, x: number) => {
+    c.save()
+    c.translate(x, day + 2)
+    c.scale(0.8, 0.8) // 64 × 40
+    c.fillStyle = SBB_RED
+    c.fillRect(0, 0, 80, 50)
+    c.fillStyle = '#fff'
+    c.fill(new Path2D(SBB_ARROWS))
+    c.restore()
+    write(ride(trip), x + 80, day + 32, '700 30px', COLOR.fg)
+    write(changes(trip.transfers), x, day + 80, '400 28px', COLOR.fg2, 'left', SIDE)
+    const stop = (at: string, name: string, y: number) => {
+      write(time(at), x, y, '700 40px', COLOR.fg)
+      names(name).forEach((text, i) => write(text, x, y + 36 + i * 32, '400 28px', COLOR.fg2, 'left', SIDE))
     }
-    // each name cut on its own, so both times stay
-    c.font = `400 32px ${FONT}`
-    const start = cut(`${time(trip.depart)} ${from}`, 370, measure)
-    const end = cut(`${time(trip.arrive)} ${to}`, 730 - measure(start), measure)
-    write(`${start} → ${end}`, PAD + 160, y + 33, '400 32px', COLOR.fg)
-    write(changes(trip.transfers), right, y + 33, '400 28px', COLOR.fg2, 'right', 150)
+    stop(trip.depart, from, day + 140)
+    stop(trip.arrive, to, day + 258)
   }
   if (plan) {
-    row(plan.out, plan.origin, plan.startStop, trains)
-    if (plan.back) row(plan.back, plan.endStop, plan.origin, trains + ROW)
-    else write('No way back after the hike', PAD, trains + ROW + 33, '400 32px', COLOR.fg2)
+    const x = right - home + GAP
+    column(plan.out, plan.origin, plan.startStop, PAD)
+    if (plan.back) column(plan.back, plan.endStop, plan.origin, x)
+    else noBack.forEach((text, i) => write(text, x, day + 32 + i * 42, '400 32px', COLOR.fg2))
   }
 
   if (warning) write(`⚠ ${warning}`, PAD, height - 36, '700 34px', COLOR.warn)
