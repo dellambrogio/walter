@@ -155,7 +155,8 @@ jobs:
         env:
           # the run's files, shared by the scripts (fog.py and clouds.py both need CLCL and CLCM): each downloaded once
           WALTER_ICON_FILES: ${{ runner.temp }}/icon-files
-        run: python data/weather/refresh.py data/raw/made app/dist/data
+        # goes on with those made last when MeteoSwiss is down or slow: a deploy never waits for it
+        run: data/weather/refresh.sh data/raw/made app/dist/data
 
       - name: Keep them for the next deploys
         if: steps.forecasts.outputs.made == 'true'

@@ -100,7 +100,7 @@ The **Deploy** workflow builds and publishes the whole site each time:
 3. The **forecast made afresh**: `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` on MeteoSwiss's newest
    ICON-CH1 run (ICON-CH2 for days 3-5), the models' grids cached between runs. `refresh.py` keeps what they made in the
    Action's cache and uses it again while MeteoSwiss has no newer run and the scripts haven't changed: then a push takes about
-   2 minutes, else up to 14. A script that fails leaves the last one made, else the Release's copy (fog, snow) or none (wind, clouds), and only warns. The local forecast (`forecast.py`) is made too; when it
+   2 minutes, else up to 14. When MeteoSwiss's catalogue is down, or they aren't made in 20 minutes, `refresh.sh` goes on with those made last. A script that fails leaves the last one made, else the Release's copy (fog, snow) or none (wind, clouds), and only warns. The local forecast (`forecast.py`) is made too; when it
    fails the app reads MeteoSwiss's daily files itself, without the hours. The SLF's avalanche
    bulletin (`avalanches.py`) and the season's accidents (`accidents.py`) are made afresh as well, and so are the closures on each hike (`ways.py`, for the sort Best for this day); a changed bulletin starts
    a deploy too, and the app asks the SLF itself when the site's copy is old.
