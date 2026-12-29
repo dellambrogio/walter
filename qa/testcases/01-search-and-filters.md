@@ -68,9 +68,13 @@ or more (~4 h in December, 5 h in June).
 ### SF-08 Sort
 1. Tap the sort, at the right end of the line over the list (**Length ▾**), and go through Length, Time, Ascent, Name.
 2. Set a start station and look at the options again.
+3. With the Weather, Fog and Snow layers off, sort by **Best for this day**; then pick another hiking day.
 
 **Expected:** the button names the order in use, a pick closes the menu, and the list reorders each time (Name: by route name, then stage number). **Distance from station**
-shows only with a start station.
+shows only with a start station. 3: the button says **Best**; each hike says why under its distance ("Sunny · no snow"), those with something to take care of come after
+those without (10 cm of snow, a detour, avalanche danger 3, an end near sunset), those not advised last (30 cm, a closed trail, danger 4, an end after sunset; snow doesn't count in Winter hiking), the connecting paths at the very end.
+A hike it says is closed or in avalanche danger has the same in the warning of its panel. The order and the reasons change with the day; on
+one past the forecasts there are no reasons for the weather, the fog, the snow or the avalanche danger, and among those with nothing against them the nearest come first.
 
 ### SF-09 Map area only
 1. Zoom the map into one valley with the results open.

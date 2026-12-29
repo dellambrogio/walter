@@ -1,0 +1,105 @@
+// The sort "Best for this day": how well a hike suits the hiking day, and why in a few words. First what speaks against it, by the
+// panel's own limits (route/dayCheck.ts): snow, closures, avalanche danger, an end near sunset or after it; then its weather, how
+// far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
+
+import type { StageSummary } from '../../data_providers/swissmobility/api'
+import type { Weather } from '../../data_providers/meteoswiss/api'
+import { dayFor, meets, sky } from '../../data_providers/meteoswiss/weather'
+import { DAYLIGHT_CAUTION, dayReasons, type DayReason } from '../route/dayCheck'
+import { WINTER } from '../shared/levels'
+import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
+import { isConnector, type LayerTests } from './filters'
+
+/** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way */
+export type DayTests = LayerTests & { hazards?: (s: StageSummary) => DayReason[] }
+
+// How much each part weighs, among hikes with the same warning (none, Take care, Not advised)
+const WEATHER = 50
+const NEAR = 30
+const OUTING = 20
+/** Straight line, km: from here on further away makes no difference */
+const FAR_KM = 150
+/** Hours from which a walk is a real outing; shorter ones score less */
+const OUTING_H = 1
+/** Minutes of sunshine in the hiking hours (8:00 to 18:00) that are the most there can be */
+const FULL_SUN_MIN = 600
+
+/** Without a start station a hike starts at 9:00, as in the Flyover */
+const START = 9 * 60
+/** Door to trail from the start station: this many minutes, and the straight line at this speed */
+const CHANGES_MIN = 30
+const TRAVEL_KMH = 50
+
+export type DayFit = { warning: 0 | 1 | 2; score: number; why: string } // warning: 0 none, 1 Take care, 2 Not advised
+
+type Options = { weather: Weather | null; day: string; tests: DayTests; awayKm: number | null; outing: Outing }
+/** leave: from the start station, lunch: the break; minutes (since midnight) */
+export type Outing = { leave: number; lunch: number }
+
+/** The weather there, 0 (wet) to 1 (sunny), and in a word; null without a forecast */
+function weatherFit(s: StageSummary, weather: Weather | null, day: string): { fit: number; word: string } | null {
+  const d = dayFor(weather, s.id, day)
+  if (!weather || !d) return null
+  if (!meets(['dry'], weather, s.id, day)) {
+    // no amount known, and nothing wet drawn: not known, rather than wet
+    const seen = sky(d)
+    if (d.precip_mm === null && seen !== 'rain' && seen !== 'snow') return null
+    return { fit: 0, word: seen === 'snow' ? 'Snowfall' : 'Wet' }
+  }
+  // the hours of sunshine tell apart those with the same word
+  const more = 0.2 * Math.min((d.sun_min ?? 0) / FULL_SUN_MIN, 1)
+  if (meets(['sunny'], weather, s.id, day)) return { fit: 0.8 + more, word: 'Sunny' }
+  return sky(d) === 'sun' || sky(d) === 'partly' ? { fit: 0.55 + more, word: 'Partly sunny' } : { fit: 0.3 + more, word: 'Dry' }
+}
+
+/** About when the hike ends, minutes since midnight: the timetable can't be asked for a thousand hikes */
+export function roughEnd({ time_h, station_km }: Pick<StageSummary, 'time_h' | 'station_km'>, { leave, lunch }: Outing): number {
+  const start = station_km === null ? START : leave + CHANGES_MIN + (station_km / TRAVEL_KMH) * 60
+  return start + time_h * 60 + lunch
+}
+
+function daylight(s: StageSummary, day: string, outing: Outing): DayReason | null {
+  const sunset = sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)?.set
+  if (sunset === undefined) return null
+  const left = sunset - roughEnd(s, outing)
+  if (left >= DAYLIGHT_CAUTION) return null
+  return left < 0 ? { bad: true, text: 'Would end after sunset', short: 'ends after sunset' } : { bad: false, text: 'Would end near sunset', short: 'ends near sunset' }
+}
+
+export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }: Options): DayFit {
+  const why: string[] = []
+  const wx = weatherFit(s, weather, day)
+  const above = tests.fog ? tests.fog(s) : null
+  // Under the fog or the clouds the sun the forecast promises doesn't reach the hike
+  const grey = above === false && wx?.fit !== 0
+  if (grey) why.push('Fog or low cloud')
+  else if (wx) why.push(wx.word)
+  const weatherScore = grey ? Math.min(wx?.fit ?? 0.5, 0.2) : (wx?.fit ?? 0.5) // not known: in the middle
+
+  const cm = tests.snow?.(s) ?? null
+  const onSnow = WINTER.includes(s.level) // snow is what it's for
+  const [snow] = onSnow ? [] : dayReasons({ snowCm: cm, end: null, sunset: null })
+  if (snow) why.push(snow.short)
+  else if (cm !== null) why.push(cm < 1 ? 'no snow' : `${Math.round(cm)} cm snow`)
+
+  const late = daylight(s, day, outing)
+  const others = [...(tests.hazards?.(s) ?? []), ...(late ? [late] : [])]
+  why.push(...new Set(others.map((r) => r.short)))
+  const against = [...(snow ? [snow] : []), ...others]
+
+  if (s.time_h < OUTING_H) why.push('short walk')
+
+  const near = awayKm === null ? 0 : 1 - Math.min(awayKm, FAR_KM) / FAR_KM
+  const long = Math.min(s.time_h / OUTING_H, 1)
+  const text = why.join(' · ')
+  return {
+    warning: !against.length ? 0 : against.some((r) => r.bad) ? 2 : 1,
+    score: WEATHER * weatherScore + NEAR * near + OUTING * long,
+    why: text.charAt(0).toUpperCase() + text.slice(1),
+  }
+}
+
+/** The best first: without a warning, then by score; the connecting paths last, as in the other sorts */
+export function compareFit(a: { s: StageSummary; fit: DayFit }, b: { s: StageSummary; fit: DayFit }): number {
+  return Number(isConnector(a.s)) - Number(isConnector(b.s)) || a.fit.warning - b.fit.warning || b.fit.score - a.fit.score
+}

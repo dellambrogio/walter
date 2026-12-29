@@ -24,8 +24,26 @@ function inRing([x, y]: Point, ring: number[][]): boolean {
   return inside
 }
 
-const inRegion = (p: Point, { geometry: g }: BulletinFeature) =>
+/** A region's west, south, east, north: most points are far from most regions */
+const boxes = new WeakMap<BulletinFeature, [number, number, number, number]>()
+function boxOf(f: BulletinFeature): [number, number, number, number] {
+  let box = boxes.get(f)
+  if (!box) {
+    box = [Infinity, Infinity, -Infinity, -Infinity]
+    for (const [outer] of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) {
+      for (const [x, y] of outer) box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]
+    }
+    boxes.set(f, box)
+  }
+  return box
+}
+
+const inBox = ([x, y]: Point, [west, south, east, north]: [number, number, number, number]) => x >= west && x <= east && y >= south && y <= north
+
+const inShape = (p: Point, { geometry: g }: BulletinFeature) =>
   (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).some(([outer, ...holes]) => inRing(p, outer) && !holes.some((h) => inRing(p, h)))
+
+const inRegion = (p: Point, f: BulletinFeature) => inBox(p, boxOf(f)) && inShape(p, f)
 
 /** Each point's height: the profile is at even steps along the line */
 function heights(line: Point[], elevations: number[]): number[] {
@@ -54,13 +72,18 @@ function reaches({ elevation: e }: Problem, low: number, top: number): boolean {
 export function dangerOnWay(bulletin: BulletinFeature[], line: Point[], elevations: number[], day: string): Danger | null {
   if (line.length < 2 || !elevations.length) return null
   const hs = heights(line, elevations)
+  return dangerAt(bulletin, line.map((at, i) => ({ at, low: hs[i], top: hs[i] })), day)
+}
+
+/** The same for points with the lowest and highest height around each: a rough line (the list's sort) */
+export function dangerAt(bulletin: BulletinFeature[], way: { at: Point; low: number; top: number }[], day: string): Danger | null {
   let worst: Danger | null = null
   for (const f of bulletin) {
     if (!covers(f, day)) continue
-    const there = hs.filter((_, i) => inRegion(line[i], f))
+    const there = way.filter(({ at }) => inRegion(at, f))
     if (!there.length) continue
-    const low = Math.min(...there)
-    const top = Math.max(...there)
+    const low = Math.min(...there.map((p) => p.low))
+    const top = Math.max(...there.map((p) => p.top))
     const { name, level, label, problems } = region(f)
     const found = (d: Omit<Danger, 'region' | 'problems'>) => {
       if (d.level >= CAUTION && d.level > (worst?.level ?? 0)) worst = { ...d, region: name, problems }
@@ -95,7 +118,7 @@ const ASK_AGAIN_MS = 3600_000
 let asked: { at: number; answer: Promise<BulletinFeature[]> } | null = null
 
 /** The bulletin, asked again after an hour, or when it failed */
-function bulletin(): Promise<BulletinFeature[]> {
+export function bulletin(): Promise<BulletinFeature[]> {
   if (!asked || Date.now() - asked.at > ASK_AGAIN_MS) {
     const mine = { at: Date.now(), answer: fetchBulletin() }
     asked = mine

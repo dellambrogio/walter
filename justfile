@@ -103,14 +103,18 @@ avalanches: venv
 accidents: venv
     .venv/bin/python data/weather/accidents.py data/processed/static/accidents
 
-# The fog, snow depth, wind, clouds, local forecast, avalanche bulletin and accidents at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
+# The closures on each stage's way and its rough line, for the sort Best for this day, into the bundle (data/processed/static/ways/)
+ways: venv
+    .venv/bin/python data/weather/ways.py data/processed/static/ways
+
+# The fog, snow depth, wind, clouds, local forecast, avalanche bulletin, accidents and ways at once (as the deploy makes them), sharing the files they have in common (CLCL and CLCM: fog and clouds)
 weather: venv
     #!/usr/bin/env bash
     set -uo pipefail
     export WALTER_ICON_FILES="$(mktemp -d)"
     trap 'rm -rf "$WALTER_ICON_FILES"' EXIT
     failed=0
-    for script in fog snow wind clouds forecast avalanches accidents; do
+    for script in fog snow wind clouds forecast avalanches accidents ways; do
         .venv/bin/python "data/weather/$script.py" "data/processed/static/$script" || { echo "$script.py failed" >&2; failed=1; }
     done
     exit $failed

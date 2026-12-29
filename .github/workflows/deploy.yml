@@ -156,12 +156,12 @@ jobs:
           path: data/raw/made
           key: forecasts-v1-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: The local forecast, the SLF's avalanche bulletin and accidents, always afresh
+      - name: The local forecast, the SLF's avalanche bulletin and accidents, the closures on each hike, always afresh
         timeout-minutes: 10
         run: |
           # each script replaces its folder only when all of it worked: on failure the Release's copy stays (an old
-          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and for an old bulletin the app asks the SLF)
-          for script in forecast avalanches accidents; do
+          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and for an old bulletin the app asks the SLF; old closures aren't used)
+          for script in forecast avalanches accidents ways; do
             if ! python "data/weather/$script.py" "app/dist/data/$script"; then
               echo "::warning::$script.py failed: the site keeps the $script from the Release"
             fi

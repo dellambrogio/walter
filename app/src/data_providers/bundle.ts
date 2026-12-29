@@ -27,6 +27,7 @@ export function bundleName(path: string): string {
     'clouds/index.json': 'Clouds forecast',
     'forecast/daily.json': 'Weather forecast',
     'avalanches/index.json': 'Avalanche bulletin',
+    'ways/index.json': 'Closures on the hikes',
     'accidents/index.json': 'Avalanche accidents',
     'xc_centres.json': 'Cross-country centres',
     'xc_routes.json': 'Cross-country routes',

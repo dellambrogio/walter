@@ -25,3 +25,9 @@ export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0].map((d) => ({
   day: d,
   name: new Date(Date.UTC(2024, 0, 7 + d)).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), // 7 Jan 2024 was a Sunday
 }))
+
+/** "08:30" -> minutes since midnight */
+export function minutesOfClock(time: string): number {
+  const [h, m] = time.split(':').map(Number)
+  return h * 60 + m
+}

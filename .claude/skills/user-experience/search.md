@@ -119,9 +119,15 @@ with one kind has no choice of kind, nor the other kind's filters.
   go on from where the list is. × closes it, as the lens does.
 - **Places**, then **Hikes**, under one line (`ResultsHead.tsx`, the trails' too): the title with the count beside it, small
   and grey ("120 of 4,300", "12/120" with Map area only, just "120" round a place), and at the right end the **sort**, a
-  button without a border that names the order in use. Its menu has **Sort by** (Length, Time, Ascent, Distance from the
+  button without a border that names the order in use. Its menu has **Sort by** (Best for this day, Length, Time, Ascent, Distance from the
   station, Travel, Name), a pick closes it, and for the hikes a switch, **Group by canton** (the stages abroad last). The
   visitor's own hikes come first, but round a place (found by name, length, time and ascent; none with Favourites, they have no star).
+- **Best for this day** (`bestForDay.ts`, `useDayTests.ts`; a sort to choose, Length is the default) goes first by what speaks against a hike that day, by the panel's limits: nothing,
+  Take care, Not advised, from the snow (not on snowshoe and winter trails), the closures, the avalanche danger and an end near sunset or after it. Then by the weather there (the fog too), how
+  far it is (from the station, or the place picked) and whether it's a real outing (under 1 h scores less). Each says why ("Sunny · no snow · detour"),
+  and only what's known. Whichever layers are on.
+- **It's rougher than the panel**, which has the last word: the closures are those of the site's last deploy (`data/weather/ways.py`; none once two days old), the avalanche danger is by a
+  point every 500 m, and the end is reckoned (from 9:00; with a station, its departure, 30 min and 50 km/h; plus lunch), as the timetable can't be asked for a thousand hikes.
 - Each hike: its level's colour, a star if a favourite, a green tick if done, the route and its stage number, from → to, km · time · ascent,
   the distance away, the travel there and back, the weather on the hiking day.
 - **An empty list says why** and what to do: "No hikes match. Try widening a filter.", "None in this part of the map.

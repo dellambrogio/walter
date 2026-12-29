@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Best for this day:** a new way to sort the hikes. Those that suit your hiking day come first: little snow, no closed trail or avalanche danger on the way, done before dark, sunny, not too far and longer than a stroll. Each says why, such as "Sunny · no snow". It's a quick estimate for every hike: open one and check the warning at the top.
+
 ## 0.15.0 (28 Dec 2026)
 
 - **An earlier train when the hike ends too late:** if you'd finish after sunset or shortly before it, the warning at the top now offers a connection that gets you there in time. One click and the whole plan moves. If there's none, it says how long a hike would fit.

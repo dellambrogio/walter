@@ -60,7 +60,7 @@ function dates(duration: string | null): [string, string] | null {
 }
 
 /** In force on the day; one whose dates are in words counts as in force */
-export function inForce(c: Closure, day: string): boolean {
+export function inForce(c: Pick<Closure, 'duration'>, day: string): boolean {
   const span = dates(c.duration)
   return !span || (span[0] <= day && day <= span[1])
 }
