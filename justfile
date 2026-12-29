@@ -143,6 +143,29 @@ ios: ios-files
     [ "$(uname)" = Darwin ] || { echo "ios/build is ready; the app itself needs a Mac, or the iPhone app workflow (.github/workflows/ios.yml)" >&2; exit 1; }
     open ios/Walter.xcodeproj
 
+# The iPhone app in a simulator, without opening Xcode's window: made, built and started, on a Mac (Xcode 26). The simulator that's on, else the first iPhone, or the one named: just ios-sim "iPhone 18 Pro"
+[positional-arguments]
+ios-sim name="": ios-files
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ "$(uname)" = Darwin ] || { echo "the simulator needs a Mac" >&2; exit 1; }
+    phone="$(xcrun simctl list devices available -j | python3 -c '
+    import json, sys
+    name = sys.argv[1]
+    all_ = [d for ds in json.load(sys.stdin)["devices"].values() for d in ds]
+    fit = [d for d in all_ if (d["name"] == name if name else d["name"].startswith("iPhone"))]
+    fit.sort(key=lambda d: d["state"] != "Booted")
+    print(fit[0]["udid"] if fit else "")' "$1")"
+    [ -n "$phone" ] || { echo "no such simulator: 'xcrun simctl list devices available' lists them, 'xcodebuild -downloadPlatform iOS' gets them" >&2; exit 1; }
+    xcodebuild -project ios/Walter.xcodeproj -scheme Walter -configuration Debug -destination "id=$phone" \
+        -derivedDataPath ios/build/xcode -quiet CODE_SIGNING_ALLOWED=NO build
+    xcrun simctl bootstatus "$phone" -b >/dev/null
+    apps="$(xcode-select -p)" # its window: DeviceHub from Xcode 27, Simulator before
+    if [ -d "$apps/../Applications/DeviceHub.app" ]; then open "$apps/../Applications/DeviceHub.app"
+    else open "$apps/Applications/Simulator.app" --args -CurrentDeviceUDID "$phone"; fi
+    xcrun simctl install "$phone" ios/build/xcode/Build/Products/Debug-iphonesimulator/Walter.app
+    xcrun simctl launch "$phone" ch.heywalter.app
+
 # What Xcode needs beside the code: ios/build/site and ios/build/Version.xcconfig
 [private]
 ios-files:

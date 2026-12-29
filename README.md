@@ -49,6 +49,7 @@ just test              # vitest + pytest
 just deploy            # merge the branch into main, push, and follow the deploy
 just android           # install the Android app, with the site and its data in it, on the phone connected by USB
 just ios               # the iPhone app's files, then its project in Xcode, on a Mac
+just ios-sim           # the iPhone app, built and started in a simulator, on a Mac
 just                   # list all tasks
 ```
 

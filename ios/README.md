@@ -23,6 +23,8 @@ year, and for TestFlight and the App Store.
 1. `ios/local.xcconfig` with `DEVELOPMENT_TEAM = <team id>`.
 2. `just ios`, choose the iPhone, Run.
 
+In a simulator, without an Apple account: `just ios-sim` (or `just ios-sim "iPhone 18 Pro"`) builds the app and starts it.
+
 Without a Mac, the iPhone app workflow (`.github/workflows/ios.yml`; by hand, `gh workflow run ios.yml`) builds it on GitHub and starts it in a simulator, with
 a screenshot. It isn't signed: not for an iPhone.
 
