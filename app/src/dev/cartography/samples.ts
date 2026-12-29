@@ -6,7 +6,7 @@ import { LEVEL_NAMES } from '../../data_providers/slf/api'
 import { CAR_SHARING } from '../../layers/carSharing'
 import { PLACES } from '../../layers/places'
 import { SNOW_CLASSES } from '../../layers/snow'
-import { CYCLING_LINE, SNOW_LINES } from '../../layers/sports'
+import { ROUTE_LINES, SNOW_LINES, WAYS } from '../../layers/sports'
 import { STOP_SYMBOLS } from '../../layers/stops'
 import { TRAIL_GRADES, TRAILS } from '../../layers/trailLines'
 import { LEVELS } from '../../ui/shared/levels'
@@ -66,12 +66,12 @@ export const LINE_GROUPS: SampleGroup[] = [
     samples: TRAIL_GRADES.map((g) => ({ name: g.name, about: g.kind, code: 'layers/trailLines.ts', from: TRAILS.minzoom, layers: ['trails-casing', 'trails'], features: [line('trails', { kind: g.kind })] })),
   },
   {
-    name: 'Cycling routes',
-    about: 'SchweizMobil’s, in the blue of its own map.',
-    samples: [
-      { name: 'Paved', code: 'layers/sports.ts', from: CYCLING_LINE.minzoom, layers: ['sport-cycling-casing', 'sport-cycling'], features: [line('sport-cycling')] },
-      { name: 'Unpaved', about: 'Dashed.', code: 'layers/sports.ts', from: CYCLING_LINE.minzoom, layers: ['sport-cycling-casing', 'sport-cycling-unpaved'], features: [line('sport-cycling', { unpaved: true })] },
-    ],
+    name: 'SchweizMobil’s other routes',
+    about: 'Cycling, mountain bike and skating, in the colours of its own map; dashed where not paved.',
+    samples: ROUTE_LINES.flatMap((s) => [
+      { name: s.label, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}`], features: [line(`sport-${s.id}`)] },
+      ...(s.ways ?? []).map((w): Sample => ({ name: `${s.label}: ${WAYS[w].label.toLowerCase()}`, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}-${w}`], features: [line(`sport-${s.id}`, { [w]: true })] })),
+    ]),
   },
   {
     name: 'Snow trails',

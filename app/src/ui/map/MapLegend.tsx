@@ -14,7 +14,7 @@ import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { LIFT_COLOR } from '../../layers/lifts'
 import { TRAIL_GRADES, trailStyle } from '../../layers/trailLines'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
-import { CYCLING_LINE, SNOW_LINES } from '../../layers/sports'
+import { ROUTE_LINES, SNOW_LINES, WAYS } from '../../layers/sports'
 import { drawSky } from '../../layers/weatherSymbols'
 import { SKIES, type Sky } from '../../data_providers/meteoswiss/weather'
 import { SNOW_CLASSES } from '../../layers/snow'
@@ -36,10 +36,11 @@ const fogSwatches = (tone: FogTone, terrain: boolean) => ({
 
 const Swatch = ({ background }: { background: string }) => <span className="legend-swatch" style={{ background }} aria-hidden="true" />
 /** A short stretch of line, as the map draws a route or a trail: solid, dashed or dash and dot, on a white casing if the map gives it one */
-const Line = ({ color, dashed, dotted, casing }: { color: string; dashed?: boolean; dotted?: boolean; casing?: boolean }) => (
+/** dash: a line's own (its dash and gap, in line widths) */
+const Line = ({ color, dashed, dotted, casing, dash }: { color: string; dashed?: boolean; dotted?: boolean; casing?: boolean; dash?: number[] }) => (
   <span
     className={`legend-line${casing ? ' cased' : ''}`}
-    style={{ background: dotted ? `linear-gradient(90deg, ${color} 0 8px, transparent 8px 10px, ${color} 10px 12px, transparent 12px 14px, ${color} 14px)` : dashed ? `repeating-linear-gradient(90deg, ${color} 0 6px, ${casing ? '#fff' : 'transparent'} 6px 10px)` : color }}
+    style={{ background: dash ? `repeating-linear-gradient(90deg, ${color} 0 ${dash[0] * 3.5}px, transparent ${dash[0] * 3.5}px ${(dash[0] + dash[1]) * 3.5}px)` : dotted ? `linear-gradient(90deg, ${color} 0 8px, transparent 8px 10px, ${color} 10px 12px, transparent 12px 14px, ${color} 14px)` : dashed ? `repeating-linear-gradient(90deg, ${color} 0 6px, ${casing ? '#fff' : 'transparent'} 6px 10px)` : color }}
     aria-hidden="true"
   />
 )
@@ -120,8 +121,6 @@ const TILE_LEGENDS: { overlay: string; name: string; layer: string }[] = [
   { overlay: 'forest', name: 'Forest', layer: 'ch.swisstopo.swisstlm3d-wald' },
   { overlay: 'trees', name: 'Tree types', layer: 'ch.bafu.landesforstinventar-waldmischungsgrad' },
   { overlay: 'vegetation', name: 'Vegetation height', layer: 'ch.bafu.landesforstinventar-vegetationshoehenmodell' },
-  { overlay: 'mtb', name: 'Mountain bike routes', layer: 'ch.astra.mountainbikeland' },
-  { overlay: 'skating', name: 'Skating routes', layer: 'ch.astra.skatingland' },
 ]
 const legendImage = (layer: string) => `https://api3.geo.admin.ch/static/images/legends/${layer}_en.png`
 
@@ -265,13 +264,13 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             <dd><Line color={MY_HIKES_COLOR} dashed casing />A hike of yours</dd>
           </dl>
         )}
-        {on('cycling') && (
-          <dl className="legend-section">
-            <dt>Cycling routes</dt>
-            <dd><Line color={CYCLING_LINE.color} />Paved</dd>
-            <dd><Line color={CYCLING_LINE.color} dashed />Unpaved</dd>
+        {ROUTE_LINES.filter((l) => on(l.id)).map((l) => (
+          <dl key={l.id} className="legend-section">
+            <dt>{l.label}</dt>
+            <dd><Line color={l.color} />Paved</dd>
+            {l.ways?.map((w) => <dd key={w}><Line color={l.color} dash={WAYS[w].dash} />{WAYS[w].label}</dd>)}
           </dl>
-        )}
+        ))}
         {SNOW_LINES.some((l) => on(l.id)) && (
           <dl className="legend-section">
             <dt>Snow trails</dt>

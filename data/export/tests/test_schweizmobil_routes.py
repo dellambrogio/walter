@@ -1,4 +1,4 @@
-"""Tests for the cycling routes' lines (no network, no file)."""
+"""Tests for SchweizMobil's routes' lines (no network, no file)."""
 
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import shapely
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-import cycling_routes  # noqa: E402
+import schweizmobil_routes  # noqa: E402
 
 X, Y = 2_600_000, 1_200_000
 RHONE, SEEN, LOCAL = ("1", "Rhone-Route"), ("9", "Seen-Route"), ("104", "Genève–Salève")
@@ -16,8 +16,8 @@ def line(*xs: int) -> shapely.LineString:
     return shapely.LineString([(X + x, Y) for x in xs])
 
 
-def found(routes: list, unpaved: list | None = None) -> dict[tuple, dict]:
-    features = cycling_routes.collection(routes, unpaved or [])["features"]
+def found(routes: list) -> dict[tuple, dict]:
+    features = schweizmobil_routes.collection(routes, [])["features"]
     return {tuple(r.split(" ")[0] for r in f["properties"]["routes"].split("\n")): f for f in features}
 
 
@@ -42,9 +42,19 @@ def test_a_way_back_of_its_own_is_kept() -> None:
     assert sum(len(points) - 1 for points in lines) == 3  # one stretch there, two back
 
 
-def test_the_unpaved_stretch_is_apart() -> None:
-    features = cycling_routes.collection([(RHONE, line(0, 100, 200))], [line(200, 100)])["features"]
-    assert sorted(f["properties"].get("unpaved", False) for f in features) == [False, True]
+def test_a_stretch_with_another_way_is_apart() -> None:
+    ways = [(None, line(0, 100)), (("unpaved", True), line(200, 100)), (("transport", "bus"), line(200, 300))]
+    features = schweizmobil_routes.collection([(RHONE, line(0, 100, 200, 300))], ways)["features"]
+    kinds = [{k: v for k, v in f["properties"].items() if k != "routes"} for f in features]
+    assert kinds == [{}, {"unpaved": True}, {"transport": "bus"}]
+
+
+def test_what_a_way_is() -> None:
+    assert schweizmobil_routes.way("paved", 0, "") is None
+    assert schweizmobil_routes.way("unpaved", 0, "") == ("unpaved", True)
+    assert schweizmobil_routes.way("unpaved", 1, "") == ("singletrail", True)
+    assert schweizmobil_routes.way("", 0, "Luftseilbahn") == ("transport", "cable car")
+    assert schweizmobil_routes.way("", 0, "Anderes Verkehrsmittel") == ("transport", "public transport")
 
 
 def test_coordinates_are_wgs84() -> None:

@@ -51,7 +51,7 @@ export const resetCursor = ({ map }: LayerContext) => {
 export function hoverTooltip(
   ctx: LayerContext,
   layers: string[],
-  content: (feature: MapGeoJSONFeature, e: MapLayerMouseEvent) => HTMLElement | null,
+  content: (feature: MapGeoJSONFeature) => HTMLElement | null,
   { cursor = 'default', skip }: { cursor?: string; skip?: (e: MapLayerMouseEvent) => boolean } = {},
 ) {
   const { map, popup } = ctx
@@ -60,7 +60,7 @@ export function hoverTooltip(
       if (skip?.(e)) return
       const feature = e.features?.[0]
       if (!feature) return
-      const html = content(feature, e)
+      const html = content(feature)
       if (!html) {
         popup.remove()
         return

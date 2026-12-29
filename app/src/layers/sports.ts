@@ -1,12 +1,10 @@
-// The other sports, each the overlay of its own activity (ui/activities): SchweizMobil's mountain bike and skating
-// routes as federal map tiles (geo.admin.ch, like the hiking trails), and as lines of our own its cycling routes, with
-// their numbers and names on hover, and the cross-country ski trails and sledge runs from OpenStreetMap (SchweizMobil's
-// aren't open data), with their name and grading on hover.
+// The other sports, each the overlay of its own activity (ui/activities), as lines of our own: SchweizMobil's cycling,
+// mountain bike and skating routes, with their numbers and names on hover, and the cross-country ski trails and sledge
+// runs from OpenStreetMap (SchweizMobil's aren't open data), with their name and grading on hover.
 // A line that's part of a listed trail (winter_trails.json) has no tooltip (its panel has the facts) and opens it on a
 // click; the trails the filters leave out are faded, the picked one outlined.
 
 import type * as maplibregl from 'maplibre-gl'
-import { wmts } from '../basemap/basemaps'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
@@ -18,28 +16,37 @@ import { setTrailVehicles } from '../animations/vehicleAnimator'
 
 const ASTRA = '© FEDRO / SchweizMobil'
 
-export const MTB: Overlay = { id: 'mtb', label: 'Mountain bike routes', tiles: wmts('ch.astra.mountainbikeland', 'png'), minzoom: 7, opacity: 0.9, attribution: ASTRA }
-export const SKATING: Overlay = { id: 'skating', label: 'Skating routes', tiles: wmts('ch.astra.skatingland', 'png'), minzoom: 7, opacity: 0.9, attribution: ASTRA }
+/** ways: the stretches drawn apart (WAYS), those its data has */
+export type SportLine = { id: SportKind; label: string; color: string; dash?: number[]; ways?: WayKind[]; minzoom: number; attribution: string }
 
-/** unpaved: the dash of its unpaved stretches */
-export type SportLine = { id: SportKind; label: string; color: string; dash?: number[]; unpaved?: number[]; minzoom: number; attribution: string }
+export type WayKind = 'unpaved' | 'singletrail' | 'transport'
+/** What a stretch of a SchweizMobil route is, when not paved: a dash each, as on SchweizMobil's own map */
+export const WAYS: Record<WayKind, { label: string; dash: number[] }> = {
+  unpaved: { label: 'Unpaved', dash: [2, 1.2] },
+  singletrail: { label: 'Single trail', dash: [0.8, 0.8] },
+  transport: { label: 'By bus, train or lift', dash: [0.6, 2.4] },
+}
 
 // Their own colours, apart from the stages' levels: ski trails turquoise (apart from the hiking greens and the picked trip's
 // dark teal, #0f5257; blue vanished on the snow depth's blues), sledge runs brown (as on piste maps),
 // dash and dot: the brown is the national routes' green with red-green colour blindness, and a plain dash is the accessible routes'
-// The cycling routes the blue of SchweizMobil's own map, the unpaved stretches dashed as there.
+// SchweizMobil's routes the colours of its own map, the skating's violet a little bluer, away from My Hikes' magenta.
 const OSM = '© OpenStreetMap contributors'
-export const CYCLING_LINE: SportLine = { id: 'cycling', label: 'Cycling routes', color: '#0a78e6', unpaved: [2, 1.2], minzoom: 7, attribution: ASTRA }
+/** SchweizMobil's routes, the first drawn lowest */
+export const ROUTE_LINES: SportLine[] = [
+  { id: 'cycling', label: 'Cycling routes', color: '#0a78e6', ways: ['unpaved', 'transport'], minzoom: 7, attribution: ASTRA },
+  { id: 'mtb', label: 'Mountain bike routes', color: '#cc6600', ways: ['unpaved', 'singletrail', 'transport'], minzoom: 7, attribution: ASTRA },
+  { id: 'skating', label: 'Skating routes', color: '#8a1fe0', ways: ['unpaved'], minzoom: 7, attribution: ASTRA },
+]
 /** The ski trails and sledge runs: the lines with listed trails */
 export const SNOW_LINES: SportLine[] = [
   { id: 'xcski', label: 'Cross-country ski trails', color: '#0a9d95', minzoom: 8, attribution: OSM },
   { id: 'sledging', label: 'Sledge runs', color: '#8d4a1c', dash: [3.5, 1.25, 0.5, 1.25], minzoom: 8, attribution: OSM },
 ]
-export const SPORT_LINES: SportLine[] = [CYCLING_LINE, ...SNOW_LINES]
-const overlay = (s: SportLine): Overlay => ({ id: s.id, label: s.label, minzoom: s.minzoom, opacity: 1 })
+export const SPORT_LINES: SportLine[] = [...ROUTE_LINES, ...SNOW_LINES]
 
 /** The sports' overlays, in the dock's order */
-export const SPORT_OVERLAYS: Overlay[] = [overlay(CYCLING_LINE), MTB, SKATING, ...SNOW_LINES.map(overlay)]
+export const SPORT_OVERLAYS: Overlay[] = SPORT_LINES.map((s) => ({ id: s.id, label: s.label, minzoom: s.minzoom, opacity: 1 }))
 
 const layerId = (kind: SportKind) => `sport-${kind}`
 
@@ -58,6 +65,8 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
     paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } })
   addLayer(map, { id: PICKED, type: 'line', source: PICKED, layout: ROUND,
     paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 5] } })
+  // A stage, webcam, place... under the pointer wins: the trail's hit line reaches well beyond it
+  const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point) || ownFeatureAt(map, e.point)
   for (const sport of SPORT_LINES) {
     const id = layerId(sport.id)
     map.addSource(id, { type: 'geojson', data: EMPTY, attribution: sport.attribution })
@@ -83,8 +92,8 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
           ...(dash ? { 'line-dasharray': dash } : {}),
         },
       })
-    line(id, sport.dash, sport.unpaved && ['!', ['has', 'unpaved']])
-    if (sport.unpaved) line(`${id}-unpaved`, sport.unpaved, ['has', 'unpaved'])
+    line(id, sport.dash, sport.ways && ['!', ['any', ...sport.ways.map((w): ExpressionSpecification => ['has', w])]])
+    for (const w of sport.ways ?? []) line(`${id}-${w}`, WAYS[w].dash, ['has', w])
     // What the pointer hits: an invisible line much wider than the drawn one (1-3.5 px), wider still for a finger
     const hit = `${id}-hit`
     addLayer(map, {
@@ -95,12 +104,7 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
       layout: { ...HIDDEN, ...ROUND },
       paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': isPhone() ? 32 : 20 },
     })
-    // A stage, webcam, place... under the pointer wins: the trail's hit line reaches well beyond it
-    const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point) || ownFeatureAt(map, e.point)
-    if (sport.id === 'cycling') {
-      hoverTooltip(ctx, [hit], (f, e) => cyclingTooltip((nearest(map, e, () => true) ?? f).properties as LineProps), { skip })
-      continue
-    }
+    if (sport.ways) continue // SchweizMobil's routes: together, below
     hoverTooltip(ctx, [hit], (f) => tooltip(sport, f.properties as LineProps, hooks), { skip })
     map.on('click', hit, (e) => {
       if (skip(e)) return
@@ -115,6 +119,24 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
     })
     map.on('mouseleave', hit, () => (map.getCanvas().style.cursor = ''))
   }
+  // One tooltip for the three: they share roads, where the line on top hides the others
+  const hits = ROUTE_LINES.map((s) => `${layerId(s.id)}-hit`)
+  map.on('mousemove', hits, (e) => {
+    if (skip(e)) return
+    const blocks = routeBlocks(ROUTE_LINES.flatMap((sport) => {
+      const near = nearest(map, e, (f) => f.layer.id === `${layerId(sport.id)}-hit`)
+      return near ? [{ sport, px: near.px, props: near.feature.properties as LineProps }] : []
+    }))
+    if (!blocks.length) return
+    const root = document.createElement('div')
+    root.append(...blocks.map(({ routes: [first, ...others], what }) => tip(first, ...others, what)))
+    map.getCanvas().style.cursor = 'default'
+    ctx.popup.setLngLat(e.lngLat).setDOMContent(root).addTo(map)
+  })
+  map.on('mouseleave', hits, () => {
+    map.getCanvas().style.cursor = ''
+    ctx.popup.remove()
+  })
 }
 
 /**
@@ -144,27 +166,28 @@ export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportColle
 export function showSports(map: maplibregl.Map, kind: SportKind, visible: boolean) {
   show(map, `${layerId(kind)}-casing`, visible)
   show(map, layerId(kind), visible)
-  if (map.getLayer(`${layerId(kind)}-unpaved`)) show(map, `${layerId(kind)}-unpaved`, visible)
+  for (const w of SPORT_LINES.find((s) => s.id === kind)?.ways ?? []) show(map, `${layerId(kind)}-${w}`, visible)
   show(map, `${layerId(kind)}-hit`, visible)
 }
 
-type LineProps = { name?: string; detail?: string; trail?: string; routes?: string; unpaved?: boolean }
+type LineProps = { name?: string; detail?: string; trail?: string; routes?: string; unpaved?: boolean; singletrail?: boolean; transport?: string }
 
 /**
  * The listed trail whose line passes nearest the pointer, among the lines its hit line reaches: not just the one
  * drawn on top, which may be a way in no trail, or a trail beside the one aimed at where several run side by side
  */
 function nearestTrail(map: maplibregl.Map, e: maplibregl.MapLayerMouseEvent, hooks: TrailHooks): string | null {
-  const listed = ({ trail }: LineProps) => !!trail && !!hooks.trail(trail)
-  return (nearest(map, e, listed)?.properties as LineProps | undefined)?.trail ?? null
+  const trailOf = (f: maplibregl.MapGeoJSONFeature) => (f.properties as LineProps).trail
+  const near = nearest(map, e, (f) => !!hooks.trail(trailOf(f) ?? ''))
+  return near ? (trailOf(near.feature) ?? null) : null
 }
 
-/** The line passing nearest the pointer, among those its hit line reaches that `counts` keeps */
-function nearest(map: maplibregl.Map, e: maplibregl.MapLayerMouseEvent, counts: (props: LineProps) => boolean): maplibregl.MapGeoJSONFeature | null {
+/** The line passing nearest the pointer and how far it is, among those its hit line reaches that `counts` keeps */
+function nearest(map: maplibregl.Map, e: maplibregl.MapLayerMouseEvent, counts: (f: maplibregl.MapGeoJSONFeature) => boolean): { feature: maplibregl.MapGeoJSONFeature; px: number } | null {
   let best: maplibregl.MapGeoJSONFeature | null = null
   let bestPx = Infinity
   for (const f of e.features ?? []) {
-    if (!counts(f.properties as LineProps)) continue
+    if (!counts(f)) continue
     const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : []
     for (const line of lines) {
       let prev: maplibregl.Point | null = null
@@ -179,7 +202,7 @@ function nearest(map: maplibregl.Map, e: maplibregl.MapLayerMouseEvent, counts: 
       }
     }
   }
-  return best
+  return best && { feature: best, px: bestPx }
 }
 
 /** Distance in pixels from `p` to the segment a-b */
@@ -191,11 +214,17 @@ function toSegment(p: maplibregl.Point, a: maplibregl.Point, b: maplibregl.Point
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
 }
 
-/** The number and name of every route on the stretch, and what they are */
-function cyclingTooltip({ routes, unpaved }: LineProps): HTMLElement | null {
-  if (!routes) return null
-  const [first, ...others] = routes.split('\n')
-  return tip(first, ...others, `Cycling route${others.length ? 's' : ''}${unpaved ? ', unpaved here' : ''}`)
+const SAME_ROAD_PX = 3 // two sports' lines closer than this are on the same road
+
+/** What the tooltip says of SchweizMobil's routes near the pointer: the nearest sport's, and the others' on the same
+ *  road, each with the number and name of every route there and what they are */
+export function routeBlocks(near: { sport: Pick<SportLine, 'label'>; px: number; props: LineProps }[]): { routes: string[]; what: string }[] {
+  const closest = Math.min(...near.map((n) => n.px))
+  return near.filter((n) => n.props.routes && n.px <= closest + SAME_ROAD_PX).map(({ sport, props }) => {
+    const routes = props.routes!.split('\n')
+    const here = props.transport ? `, by ${props.transport} here` : props.singletrail ? ', single trail here' : props.unpaved ? ', unpaved here' : ''
+    return { routes, what: `${routes.length > 1 ? sport.label : sport.label.replace(/s$/, '')}${here}` }
+  })
 }
 
 /** None on a listed trail (a click opens its panel); else the way's name (a ski trail's is often the road's it runs

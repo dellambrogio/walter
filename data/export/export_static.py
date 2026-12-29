@@ -22,8 +22,8 @@ go-pmtiles build the stage tiles). Writes:
     places/                mountain huts, drinking water, viewpoints, picnic sites, shelters, hotels, guest
                            houses, campsites, bike rental, ski rental, swimming, sights, toilets
                            (osm_places.py), mountain restaurants (mountain_restaurants.py)
-    sports/                cross-country ski trails and sledge runs (osm_sports.py), SchweizMobil's cycling
-                           routes (cycling_routes.py)
+    sports/                cross-country ski trails and sledge runs (osm_sports.py), SchweizMobil's cycling,
+                           mountain bike and skating routes (schweizmobil_routes.py)
     winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
                            heights from swissALTI3D, swissalti.py)
     winter_trails/{id}.json  one trail in full: its line, facts and profile
@@ -56,7 +56,6 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "viewpoint"))
 sys.path.insert(0, str(Path(__file__).parent))
 import bav_stops  # noqa: E402
 import cantons  # noqa: E402
-import cycling_routes  # noqa: E402
 import freshness  # noqa: E402
 import graph_tiles  # noqa: E402
 import lift_links  # noqa: E402
@@ -67,6 +66,7 @@ import osm_places  # noqa: E402
 import osm_sports  # noqa: E402
 import panorama  # noqa: E402  (data/viewpoint)
 import sac_huts  # noqa: E402
+import schweizmobil_routes  # noqa: E402
 import stage_legs  # noqa: E402
 import viewpoints  # noqa: E402  (data/viewpoint)
 import xc_centres  # noqa: E402
@@ -99,7 +99,8 @@ ATTRIBUTION = """# Data sources
 - Stages and routes: SchweizMobil (`ch.astra.wanderland`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Snowshoe and winter hiking trails: SchweizMobil and the cantons (`ch.astra.schneeschuhwanderwege`,
   `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
-- Cycling routes: SchweizMobil (`ch.astra.veloland`) via geo.admin.ch, © FEDRO / SchweizMobil.
+- Cycling, mountain bike and skating routes: SchweizMobil (`ch.astra.veloland`, `ch.astra.mountainbikeland`,
+  `ch.astra.skatingland`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
 - Mountain restaurants: swissNAMES3D, © swisstopo (open government data); their opening hours, websites and
   descriptions: © OpenStreetMap contributors, ODbL.
@@ -451,7 +452,7 @@ def export_static() -> None:
     osm_places.write(STATIC)
     mountain_restaurants.write(STATIC)
     osm_sports.write(STATIC)
-    cycling_routes.write(STATIC)
+    schweizmobil_routes.write(STATIC)
     xc_centres.write(STATIC)  # after the ski trails, with the webcams kept
     osm_peaks.write(STATIC)
     viewpoints.write(STATIC)  # after the peaks, lifts, hotels and sights: scored by them

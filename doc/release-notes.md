@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Mountain bike and skating routes too:** point at one, or tap it on a phone, to see its number and name, as with the cycling routes. Where they share a road you see the routes of each. Unpaved stretches, single trails and the parts by bus, train or lift each have their own dashes, and the legend shows them.
+
 ## 0.20.0 (29 Dec 2026)
 
 - **Your day from left to right:** a shared hike's picture now has three columns: your connection there, the hike's profile with when you start and finish walking, and your connection back.

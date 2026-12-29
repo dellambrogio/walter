@@ -58,18 +58,26 @@ export const LAYER_ORDER = [
   'trails-casing',
   'trails',
   'overlay-closures',
-  // The other sports' routes: cycling (our lines), mountain bike and skating (geo.admin.ch tiles), then the ski trails and
-  // sledge runs (OpenStreetMap)
+  // The other sports' routes: SchweizMobil's cycling, mountain bike and skating, then the ski trails and sledge runs (OpenStreetMap)
   'sport-cycling-casing',
   'sport-cycling',
   'sport-cycling-unpaved',
-  'overlay-mtb',
-  'overlay-skating',
+  'sport-cycling-transport',
+  'sport-mtb-casing',
+  'sport-mtb',
+  'sport-mtb-unpaved',
+  'sport-mtb-singletrail',
+  'sport-mtb-transport',
+  'sport-skating-casing',
+  'sport-skating',
+  'sport-skating-unpaved',
   'sport-xcski-casing',
   'sport-xcski',
   'sport-sledging-casing',
   'sport-sledging',
   'sport-cycling-hit',
+  'sport-mtb-hit',
+  'sport-skating-hit',
   'sport-xcski-hit', // their wider invisible lines, what the pointer hits (layers/sports.ts)
   'sport-sledging-hit',
   'trail-picked-casing', // the picked trail (layers/sports.ts)

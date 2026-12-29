@@ -59,14 +59,15 @@ export type PlaceCollection = { type: 'FeatureCollection'; features: PlaceFeatur
 export type Peak = [lon: number, lat: number, height_m: number, name: string]
 
 /** The other sports with ways of their own, one file each (sports/{sport}.geojson): cross-country ski trails, sledge runs, and
- *  SchweizMobil's cycling routes (from geo.admin.ch, data/export/cycling_routes.py) */
-export type SportKind = 'xcski' | 'sledging' | 'cycling'
+ *  SchweizMobil's cycling, mountain bike and skating routes (from geo.admin.ch, data/export/schweizmobil_routes.py) */
+export type SportKind = 'xcski' | 'sledging' | 'cycling' | 'mtb' | 'skating'
 
 export type SportFeature = {
   type: 'Feature'
   geometry: { type: 'LineString'; coordinates: [lon: number, lat: number][] } | { type: 'MultiLineString'; coordinates: [lon: number, lat: number][][] }
-  // A cycling stretch has only the routes on it ("1 Rhone-Route", one per line, national first) and whether it's unpaved
-  properties: { name?: string; detail?: string; trail?: string; routes?: string; unpaved?: true } // detail: e.g. "classic and skating, easy" (ski), "medium" (sledge); trail: the trail a click opens (TrailRow.id)
+  // A stretch of SchweizMobil's has only the routes on it ("1 Rhone-Route", one per line, national first) and what it is when not
+  // paved, one at most: unpaved, a single trail, or what it's travelled by ("cable car")
+  properties: { name?: string; detail?: string; trail?: string; routes?: string; unpaved?: true; singletrail?: true; transport?: string } // detail: e.g. "classic and skating, easy" (ski), "medium" (sledge); trail: the trail a click opens (TrailRow.id)
 }
 
 export type SportCollection = { type: 'FeatureCollection'; features: SportFeature[] }

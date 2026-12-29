@@ -148,7 +148,7 @@ const washes = (base: string): (Text & { draw: (c: HTMLCanvasElement) => void })
 type Tile = [number, number, number]
 const ELSEWHERE: Record<string, Tile> = {
   closures: [10, 534, 361], steep: [11, 1070, 728], wildlife: [10, 532, 362], dogs: [10, 537, 361], parks: [10, 531, 359], forest: [10, 534, 360],
-  trees: [10, 534, 359], vegetation: [10, 534, 360], mtb: [10, 536, 360], skating: [10, 538, 359], cantons: [10, 533, 358],
+  trees: [10, 534, 359], vegetation: [10, 534, 360], cantons: [10, 533, 358],
 }
 const HERE: Tile = [10, 534, 361] // the Bernese Oberland
 const WORLD = 20037508.342789244 // half the width of the Web Mercator square, m
