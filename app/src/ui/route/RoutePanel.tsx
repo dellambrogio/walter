@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
 import { fetchLineConnections, fetchStageStops, type Picks, type StageStops, type Stop } from '../../data_providers/sbb/api'
+import { siteLink } from '../shared/deeplink'
 import { formatHours } from '../shared/format'
 import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -354,7 +355,7 @@ export function ShareButton({ title, what = 'hike', info }: { title: string; wha
   const [note, setNote] = useState<string | null>(null)
   const sheet = hasShareSheet()
   const share = async () => {
-    const done = await shareLink(`${title} · Walter`, window.location.href, info ? formatShareText(info) : undefined)
+    const done = await shareLink(`${title} · Walter`, siteLink(window.location.href), info ? formatShareText(info) : undefined)
     if (done === 'shared') return
     setNote(done === 'copied' ? 'Copied' : 'Copy failed')
     window.setTimeout(() => setNote(null), 2000)

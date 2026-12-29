@@ -137,6 +137,33 @@ android:
     adb install -r app/build/outputs/apk/debug/app-debug.apk
     adb shell dumpsys package ch.heywalter.app | grep -m1 versionName
 
+# The iPhone app's files: the site's and the hikes' data (ios/build/site), its version, then the Xcode project, on a Mac (Xcode 26): choose the iPhone and Run
+ios: ios-files
+    #!/usr/bin/env bash
+    [ "$(uname)" = Darwin ] || { echo "ios/build is ready; the app itself needs a Mac, or the iPhone app workflow (.github/workflows/ios.yml)" >&2; exit 1; }
+    open ios/Walter.xcodeproj
+
+# What Xcode needs beside the code: ios/build/site and ios/build/Version.xcconfig
+[private]
+ios-files:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
+    cd app
+    npx tsc -b
+    npx vite build --logLevel warn --outDir ../ios/build/web --emptyOutDir
+    python3 ../android/site_files_for_app.py pack ../ios/build/web ../data/processed/static ../ios/build/site
+    version="$(node -p 'require("./package.json").version')"
+    build="$(node -p 'const [a, b, c] = process.argv[1].split(".").map(Number); a * 10000 + b * 100 + c' "$version")"
+    printf 'MARKETING_VERSION = %s\nCURRENT_PROJECT_VERSION = %s\n' "$version" "$build" > ../ios/build/Version.xcconfig
+
+# The iPhone app's update and file tests (ios/Tests): with Swift here, else in Docker
+test-ios:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if command -v swift >/dev/null; then cd ios && exec swift test; fi
+    docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/ios:/ios" -w /ios swift:6.2 swift test
+
 # Deploy: merge the current branch into main, push it (GitHub Actions builds and publishes to Pages) and follow the run
 deploy:
     #!/usr/bin/env bash

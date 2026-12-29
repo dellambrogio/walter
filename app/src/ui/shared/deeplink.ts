@@ -57,12 +57,15 @@ export function writeHike({ name, waypoints }: SharedHike, params: URLSearchPara
   if (name?.trim()) params.set('name', name.trim())
 }
 
+/** An address of Walter's as others can open it: in the iPhone app the page's own is walter://heywalter.ch/ (ios/App/SiteHandler.swift) */
+export const siteLink = (href: string): string => href.replace(/^walter:/, 'https:')
+
 /** The link that opens this hike in Walter */
 export function hikeLink(hike: SharedHike): string {
   const params = new URLSearchParams()
   writeHike(hike, params)
   const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/')
-  return `${window.location.origin}${window.location.pathname}#${hash}`
+  return `${siteLink(window.location.href.split(/[?#]/)[0])}#${hash}`
 }
 
 // The history entries the app writes carry a mark, so a popstate can tell Back / Forward between them from a link

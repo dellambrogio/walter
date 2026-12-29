@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOwnState, ownState, readCamera, readHike, readLayers, writeCamera, writeHike, writeLayers } from './deeplink'
+import { isOwnState, ownState, readCamera, readHike, readLayers, siteLink, writeCamera, writeHike, writeLayers } from './deeplink'
 
 describe('deep links', () => {
   it('round-trips the map view, with bearing and tilt only when set', () => {
@@ -36,6 +36,13 @@ describe('deep links', () => {
     writeHike({ name: null, waypoints: [[7, 46], [8, 47]] }, unnamed)
     expect(unnamed.has('name')).toBe(false)
     for (const hike of ['', '7,46', '7,46/8', '7,46/8,abc', '7,46/8,', '7,46/200,47']) expect(readHike(new URLSearchParams({ hike }))).toBeNull()
+  })
+})
+
+describe("a link to share", () => {
+  it("is the site's, also from the iPhone app", () => {
+    expect(siteLink('walter://heywalter.ch/#stage=5.05')).toBe('https://heywalter.ch/#stage=5.05')
+    for (const same of ['https://heywalter.ch/#stage=5.05', 'http://localhost:5173/#name=walter:']) expect(siteLink(same)).toBe(same)
   })
 })
 

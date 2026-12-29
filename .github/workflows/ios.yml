@@ -1,0 +1,68 @@
+# Builds the iPhone app on GitHub's Mac, as there may be none at hand: its tests, then the app in a simulator, with a
+# screenshot. Not signed, so it isn't for an iPhone, and nothing is published: the screenshot is the run's artifact.
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml', 'android/site_files_for_app.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # apart, so that they run at the same time
+  test:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test --package-path ios
+
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: The site's files and data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          brew install --quiet just
+          gh release download "$(tr -d '[:space:]' < data/release.txt)" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p data/processed/static
+          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C data/processed/static
+          (cd app && npm ci --no-fund --no-audit)
+          just ios-files
+
+      - name: Build
+        run: >-
+          xcodebuild -project ios/Walter.xcodeproj -scheme Walter -configuration Debug
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build/xcode -quiet
+          CODE_SIGNING_ALLOWED=NO build
+
+      - name: Start it in a simulator
+        run: |
+          phone="$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("iPhone")))')"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" ios/build/xcode/Build/Products/Debug-iphonesimulator/Walter.app
+          xcrun simctl launch "$phone" ch.heywalter.app
+          sleep 40 # the map's tiles
+          xcrun simctl io "$phone" screenshot ios/build/screenshot.png
+          xcrun simctl spawn "$phone" log show --last 3m --predicate 'process == "Walter" AND eventMessage CONTAINS "WalterSite"' --style compact
+          xcrun simctl spawn "$phone" launchctl list | grep ch.heywalter.app # still running
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshot
+          path: ios/build/screenshot.png
+          if-no-files-found: ignore

@@ -3,6 +3,7 @@ import { dayHours, type StageWeather } from '../../data_providers/meteoswiss/api
 import { useHours } from '../sections/useHours'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { loadLunch, onLunchChange } from '../../storage/store'
+import { siteLink } from '../shared/deeplink'
 import { formatHours } from '../shared/format'
 import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
@@ -125,7 +126,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   }
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
   useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
-  const href = typeof location === 'undefined' ? '' : location.href
+  const href = typeof location === 'undefined' ? '' : siteLink(location.href)
   const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH } = hike
   const plan = useMemo<DayPlan | null>(
     () =>
