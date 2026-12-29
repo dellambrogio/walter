@@ -223,6 +223,7 @@
 .results .swatch { flex: none; transform: translateY(1px); }
 .result-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-md); }
 .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-text > .result-facts { white-space: normal; } /* a warning at its end must show */
 .result-text .muted { font-size: var(--fs-sm); }
 /* Places named like the search (PlaceResults), above the hikes or trails */
 /* as tall as its few rows, however long the list of hikes below it (sharing the room with it, it was squeezed to

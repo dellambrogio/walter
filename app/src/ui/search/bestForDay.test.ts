@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { DayWeather, Weather } from '../../data_providers/meteoswiss/api'
-import { compareFit, dayFit, roughEnd, type DayTests } from './bestForDay'
+import { compareFit, dayFit, dayLine, roughEnd, type DayTests } from './bestForDay'
 
 const DAY = '2026-12-30'
 const stage = (id: string, other: Partial<StageSummary> = {}) =>
@@ -42,7 +42,7 @@ describe('best for this day', () => {
     const tests = { fog: (s: StageSummary) => s.id === 'above' }
     const weather = forecast({ under: sun, above: sun })
     expect(order([stage('under'), stage('above')], weather, tests)).toEqual(['above', 'under'])
-    expect(fitOf(stage('under'), weather, tests).why).toBe('Fog or low cloud')
+    expect(fitOf(stage('under'), weather, tests)).toMatchObject({ sky: 'Fog or low cloud', why: '' })
   })
 
   it('prefers the near, and a real outing to a short loop', () => {
@@ -57,16 +57,16 @@ describe('best for this day', () => {
     const tests: DayTests = { snow: () => 0, hazards: (s) => reasons[s.id] ?? [] }
     const weather = forecast({ shut: sun, around: sun, open: rain })
     expect(order([stage('shut'), stage('around'), stage('open')], weather, tests)).toEqual(['open', 'around', 'shut'])
-    expect(fitOf(stage('shut'), weather, tests).why).toBe('Sunny · no snow · trail closed')
+    expect(fitOf(stage('shut'), weather, tests)).toMatchObject({ sky: 'Sunny', why: 'no snow · trail closed' })
   })
 
   it('puts the great views first, where the weather lets one see them', () => {
     const tests: DayTests = { views: (s) => (s.id.startsWith('ridge') ? 80 : 5) }
     const weather = forecast({ ridge: sun, valley: sun, ridgeWet: rain, valleyWet: rain })
     expect(order([stage('valley'), stage('ridge')], weather, tests)).toEqual(['ridge', 'valley'])
-    expect(fitOf(stage('ridge'), weather, tests).why).toBe('Sunny · great views')
+    expect(fitOf(stage('ridge'), weather, tests)).toMatchObject({ sky: 'Sunny', why: 'great views' })
     expect(fitOf(stage('ridgeWet'), weather, tests)).toEqual(fitOf(stage('valleyWet'), weather, tests))
-    expect(fitOf(stage('ridge'), weather, { ...tests, fog: () => false }).why).toBe('Fog or low cloud')
+    expect(fitOf(stage('ridge'), weather, { ...tests, fog: () => false })).toMatchObject({ sky: 'Fog or low cloud', why: '' })
   })
 
   it('reckons with the daylight, the way there and lunch', () => {
@@ -74,8 +74,8 @@ describe('best for this day', () => {
     expect(roughEnd({ time_h: 3, station_km: 100 }, outing)).toBe(14 * 60)
     // sunset on 30 December: 16:44
     expect(fitOf(stage('a', { time_h: 5 }), null)).toMatchObject({ warning: 0 })
-    expect(fitOf(stage('a', { time_h: 6.5 }), null)).toMatchObject({ warning: 1, why: 'Ends near sunset' })
-    expect(fitOf(stage('a', { time_h: 9 }), null)).toMatchObject({ warning: 2, why: 'Ends after sunset' })
+    expect(fitOf(stage('a', { time_h: 6.5 }), null)).toMatchObject({ warning: 1, why: 'ends near sunset' })
+    expect(fitOf(stage('a', { time_h: 9 }), null)).toMatchObject({ warning: 2, why: 'ends after sunset' })
     expect(fitOf(stage('a', { time_h: 5, station_km: 150 }), null)).toMatchObject({ warning: 2 })
   })
 
@@ -86,14 +86,25 @@ describe('best for this day', () => {
   it('says what could not be checked of a hike, and puts it after those that were', () => {
     const tests: DayTests = { snow: (s) => (s.id === 'off' ? null : 0), unknown: (s) => (s.id === 'lost' ? ['closures', 'avalanches'] : []) }
     const weather = forecast({ off: sun, lost: sun, seen: rain })
-    expect(fitOf(stage('off'), weather, tests).why).toBe('Sunny · snow not checked')
-    expect(fitOf(stage('lost'), weather, tests).why).toBe('Sunny · no snow · closures, avalanche danger not checked')
+    expect(fitOf(stage('off'), weather, tests).why).toBe('snow not checked')
+    expect(fitOf(stage('lost'), weather, tests).why).toBe('no snow · closures, avalanche danger not checked')
     expect(fitOf(stage('off', { level: 'winter' }), weather, tests).unchecked).toBe(false)
     expect(order([stage('off'), stage('seen')], weather, tests)).toEqual(['seen', 'off'])
   })
 
   it('says why, and nothing it does not know', () => {
-    expect(fitOf(stage('a'), forecast({ a: sun }), { snow: () => 0 }).why).toBe('Sunny · no snow')
-    expect(fitOf(stage('a', { station_km: null }), null).why).toBe('')
+    expect(fitOf(stage('a'), forecast({ a: sun }), { snow: () => 0 })).toMatchObject({ sky: 'Sunny', why: 'no snow' })
+    expect(fitOf(stage('a', { station_km: null }), null)).toMatchObject({ sky: null, why: '' })
+  })
+
+  it('puts the weather and the reasons in one line', () => {
+    const line = (day: DayWeather | null | undefined, tests: DayTests = {}) => dayLine(day, fitOf(stage('a'), day ? forecast({ a: day }) : null, tests))
+    expect(line(sun, { snow: () => 0 })).toMatch(/^\S+ Sunny, 0…8 °C · no snow$/)
+    expect(line(sun, { fog: () => false })).toBe('🌫 Fog or low cloud, 0…8 °C')
+    expect(line({ ...sun, tmin: null })).toMatch(/^\S+ Sunny$/)
+    expect(line(null, { snow: () => 40 })).toBe('No forecast · 40 cm snow')
+    expect(line(undefined, { snow: () => 0 })).toBe('No snow')
+    expect(dayLine(sun)).toMatch(/0 mm · 0…8 °C$/) // another order
+    expect(dayLine(undefined)).toBe('')
   })
 })

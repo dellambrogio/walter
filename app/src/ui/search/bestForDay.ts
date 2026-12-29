@@ -3,8 +3,8 @@
 // along it, how far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
 
 import type { StageSummary } from '../../data_providers/swissmobility/api'
-import type { Weather } from '../../data_providers/meteoswiss/api'
-import { dayFor, meets, sky } from '../../data_providers/meteoswiss/weather'
+import type { DayWeather, Weather } from '../../data_providers/meteoswiss/api'
+import { dayFor, icon, meets, sky, summary, temp } from '../../data_providers/meteoswiss/weather'
 import { CHECKED, DAYLIGHT_CAUTION, dayReasons, type Checked, type DayReason } from '../route/dayCheck'
 import { WINTER } from '../shared/levels'
 import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
@@ -43,7 +43,7 @@ const START = 9 * 60
 const CHANGES_MIN = 30
 const TRAVEL_KMH = 50
 
-export type DayFit = { warning: 0 | 1 | 2; score: number; why: string; unchecked: boolean } // warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
+export type DayFit = { warning: 0 | 1 | 2; score: number; sky: string | null; why: string; unchecked: boolean } // sky: the weather in a word, why: the rest of the reasons; warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
 
 type Options = { weather: Weather | null; day: string; tests: DayTests; awayKm: number | null; outing: Outing }
 /** leave: from the start station, lunch: the break; minutes (since midnight) */
@@ -79,14 +79,26 @@ function daylight(s: StageSummary, day: string, outing: Outing): DayReason | nul
   return left < 0 ? { bad: true, text: 'Would end after sunset', short: 'ends after sunset' } : { bad: false, text: 'Would end near sunset', short: 'ends near sunset' }
 }
 
+const FOGGY = 'Fog or low cloud'
+
+/** A hike's day in one line of the list: "☀️ Sunny, −2…6 °C · no snow"; in the other orders, without a fit, "☀️ 0 mm · −2…6 °C".
+ *  day: its forecast, null when it has none, undefined when no day of the forecast is picked */
+export function dayLine(day: DayWeather | null | undefined, fit?: DayFit): string {
+  if (!fit) return day ? summary(day) : day === null ? 'No forecast' : ''
+  const temps = day && day.tmin !== null && day.tmax !== null ? `${temp(day.tmin)}…${temp(day.tmax)} °C` : null
+  const mark = fit.sky === FOGGY ? '🌫' : day && icon(day) // no sun beside the fog
+  const weather = fit.sky ? [[mark, fit.sky].filter(Boolean).join(' '), temps].filter(Boolean).join(', ') : day ? summary(day) : day === null ? 'No forecast' : ''
+  const line = [weather, fit.why].filter(Boolean).join(' · ')
+  return line.charAt(0).toUpperCase() + line.slice(1)
+}
+
 export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }: Options): DayFit {
   const why: string[] = []
   const wx = weatherFit(s, weather, day)
   const above = tests.fog ? tests.fog(s) : null
   // Under the fog or the clouds the sun the forecast promises doesn't reach the hike
   const grey = above === false && wx?.fit !== 0
-  if (grey) why.push('Fog or low cloud')
-  else if (wx) why.push(wx.word)
+  const inWords = grey ? FOGGY : (wx?.word ?? null)
   const weatherScore = grey ? Math.min(wx?.fit ?? 0.5, 0.2) : (wx?.fit ?? 0.5) // not known: in the middle
 
   const panorama = tests.views?.(s) ?? null
@@ -111,12 +123,12 @@ export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }:
 
   const near = awayKm === null ? 0 : 1 - Math.min(awayKm, FAR_KM) / FAR_KM
   const long = Math.min(s.time_h / OUTING_H, 1)
-  const text = why.join(' · ')
   return {
     warning: !against.length ? 0 : against.some((r) => r.bad) ? 2 : 1,
     // the views count as far as the weather lets one see them
     score: WEATHER * weatherScore + VIEWS * views * weatherScore + NEAR * near + OUTING * long,
-    why: text.charAt(0).toUpperCase() + text.slice(1),
+    sky: inWords,
+    why: why.join(' · '),
     unchecked: unknown.length > 0,
   }
 }

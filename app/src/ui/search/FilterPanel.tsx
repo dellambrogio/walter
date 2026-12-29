@@ -3,8 +3,8 @@ import { formatHours } from '../shared/format'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
 import { isConnector, type Filters } from './filters'
-import { levelColor } from '../shared/levels'
-import { dayFor, summary } from '../../data_providers/meteoswiss/weather'
+import { levelColor, levelLabel, WINTER } from '../shared/levels'
+import { dayFor } from '../../data_providers/meteoswiss/weather'
 import type { ListedMyHike } from '../app/useStageList'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { CheckIcon } from '../shared/CheckIcon'
@@ -20,8 +20,7 @@ import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
 import { CHECKED } from '../route/dayCheck'
-import { WINTER } from '../shared/levels'
-import { compareFit, dayFit, type DayFit } from './bestForDay'
+import { compareFit, dayFit, dayLine, type DayFit } from './bestForDay'
 import { useDayTests } from './useDayTests'
 import { usePanoramas } from './usePanoramas'
 import { minutesOfClock, todayIso } from '../shared/dates'
@@ -109,7 +108,9 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
         : `${results.length.toLocaleString('de-CH')}${place ? '' : ` of ${total.toLocaleString('de-CH')}`}`
       : '…'
 
-  const item = (s: StageSummary) => (
+  const item = (s: StageSummary) => {
+    const line = dayLine(wxDay ? dayFor(weather, s.id, wxDay) : undefined, fits?.get(s.id))
+    return (
     <li key={s.id}>
       <button
         className={s.id === selectedId ? 'selected' : undefined}
@@ -140,17 +141,19 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
           <span>
             {s.from_name} → {s.to_name}
           </span>
-          <span className="muted">
+          <span className="muted result-facts">
+            {/* in words, not by the dot alone: they need other equipment */}
+            {WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
             {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
             {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
           </span>
-          {fits?.get(s.id)?.why && <span className="muted">{fits.get(s.id)!.why}</span>}
           {sort === 'panorama' && panoramas?.[s.id] !== undefined && <span className="muted">Panorama {panoramas[s.id]} of 100</span>}
-          {wxDay && <WeatherLine day={dayFor(weather, s.id, wxDay)} />}
+          {line && <span className="muted result-facts">{line}</span>}
         </span>
       </button>
     </li>
-  )
+    )
+  }
 
   const myItem = (h: ListedMyHike) => (
     <li key={`my-${h.id}`}>
@@ -254,8 +257,4 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
 function keepSearchFocus(e: MouseEvent<HTMLElement>) {
   const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('search')
   if (typing && (e.target as Element).closest('button')) e.preventDefault()
-}
-
-function WeatherLine({ day }: { day: ReturnType<typeof dayFor> }) {
-  return <span className="muted">{day ? summary(day) : 'No forecast'}</span>
 }

@@ -72,7 +72,7 @@ or more (~4 h in December, 5 h in June).
 4. Sort by **Panorama**, in Winter hiking too; pick another hiking day.
 
 **Expected:** the button names the order in use, a pick closes the menu, and the list reorders each time (Name: by route name, then stage number). **Distance from station**
-shows only with a start station. 3: the button says **Best**; each hike says why under its distance ("Sunny · no snow"), those with something to take care of come after
+shows only with a start station. 3: the button says **Best**; each hike says why in one line with its weather ("☀️ Sunny, −2…6 °C · no snow"), those with something to take care of come after
 those without (10 cm of snow, a detour, avalanche danger 3, an end near sunset), those not advised last (30 cm, a closed trail, danger 4, an end after sunset; snow doesn't count in Winter hiking), the connecting paths at the very end.
 "Great views" shows only on a sunny or partly sunny day, out of the fog (Stoos - Panoramaweg Fronalpstock in Winter hiking).
 A hike it says has snow, is closed or in avalanche danger has the same in the warning of its panel. The order and the reasons change with the day; on
