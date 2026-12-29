@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.19.0 (29 Dec 2026)
+
 - **A picture with your shared hike:** on Android, Share now sends a card with the link: the hike's name, where in Switzerland it is, its length, weather, elevation profile, any warning, and your connections there and back.
 
 ## 0.18.0 (29 Dec 2026)
