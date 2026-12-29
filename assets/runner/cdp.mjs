@@ -47,7 +47,7 @@ export async function launch({ width, height, gpu = false, scheme, port = 9300 +
 
 async function connect({ width, height, scheme, port, reap }) {
   let targets
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 125; i++) { // 25 s: GitHub's machine took over 10 s to start four at once (cdp.test.mjs)
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some((t) => t.type === 'page')) break } catch {}
     await sleep(200)
   }
