@@ -1,13 +1,27 @@
-# <img src="assets/logo.gif" width="460" alt="Walter">
+<div align="center">
 
-Find and plan day hikes in Switzerland on swisstopo maps: every SchweizMobil hiking stage, filtered by
-distance, time, ascent and difficulty, with the weather and the train connections for the day you pick.
+<img src="assets/logo.gif" width="460" alt="Walter">
 
-**Live: [heywalter.ch](https://heywalter.ch/)**
+**Find and plan day hikes in Switzerland**
+
+[Open Walter](https://heywalter.ch/) •
+[What it does](#what-it-does) •
+[Quick start](#quick-start) •
+[Release notes](doc/release-notes.md) •
+[Video](assets/walter.mp4)
+
+[![Live](https://img.shields.io/badge/live-heywalter.ch-8a0d12)](https://heywalter.ch/)
+[![Version](https://img.shields.io/github/package-json/v/dellambrogio/walter?filename=app%2Fpackage.json&label=version)](doc/release-notes.md)
+[![Checks](https://github.com/dellambrogio/walter/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/dellambrogio/walter/actions/workflows/checks.yml)
+[![Deploy](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 ![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
 
-[Video (MP4)](assets/walter.mp4)
+</div>
+
+Walter shows every SchweizMobil hiking stage on swisstopo maps, filtered by distance, time, ascent and difficulty, with
+the weather and the train connections for the day you pick. It's free, and runs in the browser.
 
 ![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](assets/screenshot-3d.jpg)
 
