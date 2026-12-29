@@ -1,18 +1,18 @@
-# Hourly forecast refresh (cron-job.org)
+# Forecast refresh every 3 hours (cron-job.org)
 
 The site's fog, snow depth and wind forecast is made by the Deploy workflow (`.github/workflows/deploy.yml`) from
-MeteoSwiss's newest ICON-CH1/CH2 run. Deploy has an hourly `schedule` of its own, but GitHub drops most scheduled
-runs (Dec 2026: ~2 of 24 started), so an outside cron starts it instead.
+MeteoSwiss's newest ICON-CH1/CH2 run. Deploy has a `schedule` of its own (the same hours), but GitHub drops most scheduled
+runs (Dec 2026: ~2 of 24 hourly ones started), so an outside cron starts it instead.
 
 ## The job
 
-On [cron-job.org](https://console.cron-job.org/jobs) (the maintainer's account), job **Walter: hourly Deploy (only if newer
-forecast)**:
+On [cron-job.org](https://console.cron-job.org/jobs) (the maintainer's account), job **Walter: Deploy every 3 hours (only if
+newer forecast)**:
 
 | Setting        | Value                                                                                       |
 |----------------|---------------------------------------------------------------------------------------------|
 | URL            | `https://api.github.com/repos/<owner>/walter/actions/workflows/deploy.yml/dispatches`      |
-| Schedule       | `37 * * * *`, Europe/Zurich (every hour at :37, off the busy full hour)                     |
+| Schedule       | `37 */3 * * *`, time zone **UTC** (00:37, 03:37, …; off the busy full hour)                 |
 | Method         | `POST`                                                                                      |
 | Body           | `{"ref":"main","inputs":{"only_if_newer":"true"}}`                                          |
 | Header         | `Accept: application/vnd.github+json`                                                       |
@@ -21,9 +21,13 @@ forecast)**:
 
 `<owner>` is the GitHub account that holds the repository (`gh repo view --json nameWithOwner`).
 
-GitHub answers **204** (no content) when the run is started. With `only_if_newer`, Deploy's `fresh` job checks in a
-few seconds whether MeteoSwiss has a newer fog, snow or wind run than the site's, or the SLF a changed avalanche bulletin, and
-deploys only then (about one run in three).
+GitHub answers **204** (no content) when the run is started. With `only_if_newer`, Deploy's `fresh` job checks in
+about a minute whether MeteoSwiss has a newer fog, snow or wind run than the site's, or the SLF a changed avalanche bulletin, and
+deploys only then (most runs find one).
+
+Why these hours: ICON-CH1's run (every 3 h) is online ~2.5 h after its start, and ICON-CH2's (every 6 h) up to an hour
+after that. Asked every hour, the two often made two full deploys; at :37 past every third hour UTC both are usually
+online. In UTC, not Europe/Zurich, so that summer time doesn't move the checks away from the models' runs.
 
 ## The token
 
@@ -42,7 +46,7 @@ on cron-job.org.
 
 - The [cron-job.org dashboard](https://console.cron-job.org/dashboard) shows the job's recent calls and whether they
   worked; the job itself is under [Cronjobs](https://console.cron-job.org/jobs).
-- `gh run list --workflow deploy.yml` shows the runs it started (event `workflow_dispatch`, at :37).
+- `gh run list --workflow deploy.yml` shows the runs it started (event `workflow_dispatch`, at :37 every 3 hours).
 - cron-job.org's job history shows each call's status: 204 is fine, 401 is a bad or expired token (or a value
   missing `Bearer `), 403 a token without Actions write, 404 a token without access to the repository.
 - To try the token from here:
@@ -58,7 +62,7 @@ on cron-job.org.
 ## History
 
 Until Dec 2026 a workflow of our own, Tick (`tick.yml`), did this: it started Deploy, slept 59 minutes and started
-itself again, so a runner was busy all day. The cron job replaced it.
+itself again, so a runner was busy all day. The cron job replaced it, every hour at first.
 
 Deploy's own `schedule` stays as a fallback, and its monthly keepalive stops GitHub from turning the schedule off
 after 60 days without a commit.

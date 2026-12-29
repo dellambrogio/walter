@@ -95,7 +95,7 @@ and its slopes share a value; the model has more snow than the stations at some 
 
 The mean wind and the peak gusts at 10 m, for Cross-country skiing's Wind layer, its trails' panel and the Wind
 filter. ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day): `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
-hour before). `data/weather/wind.py` (`just wind`; the deploy's hourly run, beside the fog and the snow) converts the
+hour before). `data/weather/wind.py` (`just wind`; the deploy's regular run, beside the fog and the snow) converts the
 newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches
 one RGB PNG (196 × 123, ~2 km: the snow's grid in 2 × 2 blocks, rows even in Web Mercator y): R the mean wind in
 km/h, G the direction it blows from (0-255 for 0-360°, 0 north), B the gust in km/h (255: that much or more); and
@@ -115,7 +115,7 @@ before it, so only the hours of the wind are needed, 6 to 16; rain is the total 
 cover, %), `LPI` (the lightning potential, J/kg: a storm from 2), `CLCL`, `CLCM` and `CLCH` (the low, mid and high
 cover, %) and `CEILING` (the cloud base: m above the ground of the lowest layer covering more than half the sky; ~20,900
 where there's none). `data/weather/clouds.py` (`just clouds`; the
-deploy's hourly run, beside the fog, the snow and the wind) converts the newest run into the static bundle, `clouds/`:
+deploy's regular run, beside the fog, the snow and the wind) converts the newest run into the static bundle, `clouds/`:
 per hour 8, 10, 12, 14 and 16 (Swiss time) one RGB PNG on the wind's ~2 km grid: R the rain, G the snow (0.1 mm/h steps,
 255: 25.5 or more), B the cloud cover (0-100) plus 128 where a storm is likely; one RGB PNG of the layers (R low, G
 mid, B high, 0-100); one greyscale PNG of the cloud base (50 m steps, 255: none; a cell has one where more than half of

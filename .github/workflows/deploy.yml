@@ -1,6 +1,6 @@
 # Builds and deploys the client-only site to GitHub Pages (https://heywalter.ch/).
 #
-# - on push to main, by hand, and every hour for a fresh fog, snow, wind and rain forecast (the browser fetches the rest
+# - on push to main, by hand, and every 3 hours for a fresh fog, snow, wind and rain forecast (the browser fetches the rest
 #   of the weather from MeteoSwiss itself)
 # - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`); the fog and
 #   the model's snow depth in it are replaced by ones made here from MeteoSwiss's newest ICON-CH1 run (and ICON-CH2's
@@ -12,7 +12,7 @@
 # - personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up
 #   in the site anyway
 # - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
-#   and so does a run by hand with only_if_newer, which an hourly cron-job.org job starts through the API (GitHub
+#   and so does a run by hand with only_if_newer, which a cron-job.org job starts every 3 hours through the API (GitHub
 #   drops most scheduled runs; see doc/cron-jobs.md), or when the SLF's avalanche bulletin has changed; a push or a plain run by hand always deploys
 name: Deploy
 
@@ -26,10 +26,10 @@ on:
         type: boolean
         default: false
   schedule:
-    # ICON-CH1 runs every 3 h (ICON-CH2 every 6 h) and is online ~2 h later. Every hour, though only one in three finds a newer run
-    # (the `fresh` job, seconds; the others deploy nothing): GitHub drops scheduled runs when it's busy (3 of 4
-    # in Dec 2026 at 4 a day), so a dropped one now costs an hour, not 6. Off the full hour, the busiest
-    - cron: '37 * * * *'
+    # ICON-CH1 runs every 3 h and is online ~2.5 h later, ICON-CH2 every 6 h and up to an hour after ICON-CH1. So
+    # every 3 h (UTC), when both usually are: one deploy for the two. The same hours as the cron-job.org job's, whose
+    # fallback this is (doc/cron-jobs.md): GitHub drops most scheduled runs. Off the full hour, the busiest
+    - cron: '37 */3 * * *'
     # keepalive: GitHub turns off scheduled workflows after 60 days without a commit
     - cron: '41 4 1 * *'
 
@@ -65,17 +65,25 @@ jobs:
         run: |
           newer=false
           python -m pip install --quiet numpy || newer=true
+          # what's online, asked all at once (each waits for its catalogue; refresh.py does the same)
+          asked="$(mktemp -d)"
+          for kind in fog snow wind clouds; do
+            (python "data/weather/$kind.py" --newest || echo unknown) > "$asked/$kind" &
+          done
+          # at most 30 s (it takes ~3): when the SLF hangs, the script's own retries go on for over 10 minutes
+          (timeout 30 python data/weather/avalanches.py --newest || echo unknown) > "$asked/avalanches" &
+          wait
           for kind in fog snow wind clouds; do
             # each model's run (fog.index_key; an index from before ICON-CH2: its one run), as --newest says them
             live="$(curl -fsS "$SITE/$kind/index.json" | python -c 'import json, sys; d = json.load(sys.stdin); print(" ".join(d["runs"].values()) if "runs" in d else d["run"])' || echo none)"
-            online="$(python "data/weather/$kind.py" --newest || echo unknown)"
+            online="$(cat "$asked/$kind")"
             echo "$kind: the site has $live, MeteoSwiss $online"
             if [ "$online" = unknown ] || [ "$live" != "$online" ]; then newer=true; fi
           done
           # the SLF's avalanche bulletin. No answer (the SLF is down, no bulletin in summer) isn't a reason to deploy: the
           # app asks the SLF itself when the site's copy is old
           live="$(curl -fsS "$SITE/avalanches/index.json" | python -c 'import json, sys; print(json.load(sys.stdin)["run"])' || echo none)"
-          online="$(python data/weather/avalanches.py --newest || echo unknown)"
+          online="$(cat "$asked/avalanches")"
           echo "avalanches: the site has $live, the SLF $online"
           if [ "$online" != unknown ] && [ "$live" != "$online" ]; then newer=true; fi
           echo "newer=$newer" >> "$GITHUB_OUTPUT"
