@@ -22,7 +22,16 @@ export type FogTone = {
   cloudDensity: number
 }
 
-/** Light Base Map and Winter Base Map, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
+/** National Map: a cool mid grey, see-through enough for the map's own labels, which are under it */
+const MID: FogTone = {
+  id: 'mid',
+  fog: [167, 175, 186], fogAlpha: 0.75,
+  overcastLight: [205, 209, 216], overcastShade: [150, 157, 168], overcastAlpha: 0.68,
+  sea: [185, 191, 200], deck: [175, 180, 190],
+  cloudTint: [1, 1, 1], cloudDensity: 1,
+}
+
+/** Light Base Map, Winter Base Map and National Map Winter, nearly white: darker. The clouds less so than the fog, to keep the rain's clouds the darkest */
 const DARK: FogTone = {
   id: 'dark',
   fog: [124, 132, 144], fogAlpha: 0.78,
@@ -40,13 +49,13 @@ const WHITE: FogTone = {
   cloudTint: [1.17, 1.17, 1.16], cloudDensity: 1.25,
 }
 
-const BY_BASE: Record<string, FogTone> = { light: DARK, winter: DARK, aerial: WHITE }
+const BY_BASE: Record<string, FogTone> = { light: DARK, winter: DARK, 'color-winter': DARK, aerial: WHITE }
 
 /** The tone for a base map (basemaps.ts' ids) */
-export const fogTone = (base: string): FogTone => BY_BASE[base] ?? DARK
+export const fogTone = (base: string): FogTone => BY_BASE[base] ?? MID
 
 /** The tone of an id, as in a tile's address */
-export const toneById = (id: string): FogTone => [DARK, WHITE].find((t) => t.id === id) ?? DARK
+export const toneById = (id: string): FogTone => [MID, DARK, WHITE].find((t) => t.id === id) ?? MID
 
 /** The clouds' lightest grey (clouds.ts), 0-1 */
 export const CLOUD_GREY: Rgb = [0.8, 0.82, 0.85]

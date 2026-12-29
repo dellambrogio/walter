@@ -49,7 +49,7 @@ The rules for how things should look are in the cartography skill (`.claude/skil
 | **Fog and overcast** | Grey, darker on the pale base maps and near white on the aerial one. | `layers/fog.ts`, `layers/fogTones.ts` |
 | **Sunlight** | Warm yellow, stronger where the sky is clearer. | `layers/sunSpots.ts` |
 | **Map tiles** | geo.admin.ch's own: canton borders, closures, slopes over 30°, wildlife areas, guardian dogs, parks, forest, tree types, vegetation height; cycling, mountain bike and skating routes. | `layers/overlays.ts`, `layers/trails.ts`, `layers/sports.ts` |
-| **Base maps** | Imagery Base Map, Light Base Map, Winter Base Map. | `basemap/basemaps.ts` |
+| **Base maps** | Imagery Base Map, Light Base Map, Winter Base Map, National Map, National Map Winter. | `basemap/basemaps.ts` |
 
 ## Drawing order
 

@@ -26,7 +26,11 @@ type TrailStyle = {
 const CLEAR = 'rgba(0, 0, 0, 0)'
 // The yellow is lost on the pale maps: a thin dark outline, for it only
 const PLAIN: TrailStyle = { hiking: '#fdc200', mountain: '#ff0000', alpine: '#0000ff', opacity: 0.8, wider: 0, casing: ['#8a6a00', CLEAR, CLEAR] }
+// The printed maps' own lines and rocks are dark and dense: a thin white outline sets the trails off
+const PRINTED: TrailStyle = { ...PLAIN, opacity: 0.9, casing: 'rgba(255, 255, 255, 0.7)' }
 const STYLES: Record<string, TrailStyle> = {
+  color: PRINTED,
+  'color-winter': PRINTED,
   aerial: { hiking: '#ffd21f', mountain: '#ff3b30', alpine: '#4d9bff', opacity: 1, wider: 0.5, casing: 'rgba(0, 0, 0, 0.45)' },
 }
 /** How the trails are drawn on a base map: for the map and its legend */

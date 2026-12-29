@@ -14,7 +14,9 @@ export const TOWN_NAMES = 'base-map-town-names'
 
 export const LAYER_ORDER = [
   // (under everything: the vector base maps' fills and lines, light then winter, each in its own order)
-  // The raster base map, the aerial photos (it hides the vector ones)
+  // Raster base maps (one shown at a time; they hide the vector base map)
+  'base-color',
+  'base-color-winter',
   'base-aerial',
   // geo.admin.ch overlays
   // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows
