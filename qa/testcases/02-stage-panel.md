@@ -366,7 +366,7 @@ swapped. 3: one button, **Start and end**, and both ways use the stop picked. 4:
 is kept. 6: it came along. The list drops down under
 its field, over the rest of the panel, whole or scrolling (regression: it was hidden), and closes once one is picked, on Escape or a click outside; on a phone too nothing is cut off.
 
-### SP-33 The warning when the day isn't right for the hike
+### SP-36 The warning when the day isn't right for the hike
 **Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; a phone too, or device mode at 375 px.
 1. With the Snow layer off, set the hiking day to tomorrow and open `#activity=hiking&stage=1.11` (over Kleine Scheidegg). Read the top of the panel.
 2. Compare it with the Plan: the hike's end and sunset. Pick a later connection there.
