@@ -61,6 +61,7 @@ jobs:
           restore-keys: |
             weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-
             weather-v2-
+            forecasts-v1-
 
       - name: Add the weather
         run: data/weather/add_to_site.sh data/raw/made app/dist/data

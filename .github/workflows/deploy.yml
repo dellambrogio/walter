@@ -126,7 +126,7 @@ jobs:
 
       - name: Install what the scripts need
         if: steps.todo.outputs.make
-        run: python -m pip install --quiet numpy "$(grep -E '^eccodes' data/requirements.txt)"
+        run: python -m pip install --quiet numpy -r <(grep -E '^eccodes' data/requirements.txt)
 
       - name: Keep the models' grids between runs (ICON-CH1's 37 MB, ICON-CH2's 11 MB; constant)
         if: steps.todo.outputs.make
