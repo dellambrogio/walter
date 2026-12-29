@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The picture on iPhone too:** sharing a hike from an iPhone now sends its picture with the link, as on Android.
+- **Only the picture and the link:** a shared hike's picture no longer has the text below it, as it already says it all.
+
 ## 0.19.0 (29 Dec 2026)
 
 - **A picture with your shared hike:** on Android, Share now sends a card with the link: the hike's name, where in Switzerland it is, its length, weather, elevation profile, any warning, and your connections there and back.

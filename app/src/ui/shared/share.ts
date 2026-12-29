@@ -75,18 +75,15 @@ export async function openShareSheet(data: ShareData): Promise<boolean> {
   }
 }
 
-/** Whether a hike's picture goes with its link. On Android a chat shows the text and the link below the picture; on an iPhone
- *  some apps take the picture alone and drop the link, which is what matters. */
-const takesCard = (): boolean => hasShareSheet() && /Android/.test(navigator.userAgent)
-
-/** Shares a link by the share sheet, else copies it, with the hike's summary before it when given, and its picture (Android) */
+/** Shares a link by the share sheet, else copies it, with the hike's picture where there's a sheet that takes it (no text then: the
+ *  picture says it all), else its summary before it, when given */
 export async function shareLink(title: string, url: string, known?: ShareInfo): Promise<'shared' | 'copied' | 'failed'> {
-  const withCard = known && takesCard()
+  const withCard = known && hasShareSheet()
   // the trains too when Share is tapped before the timetable has answered; not for long: browsers open the sheet only soon after the tap
   const info = withCard && !known.plan && known.planKey ? { ...known, plan: await planSoon(known.planKey, 2500) } : known
   const text = info && formatShareText(info)
   const card = info && withCard ? await shareCard(info) : null
-  if (card && (await openShareSheet({ title, text, url, files: [card] }))) return 'shared'
+  if (card && (await openShareSheet({ url, files: [card] }))) return 'shared'
   if (await openShareSheet(text ? { title, text, url } : { title, url })) return 'shared'
   try {
     await navigator.clipboard.writeText(text ? `${text}\n${url}` : url)

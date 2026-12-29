@@ -69,20 +69,20 @@ describe('share', () => {
     expect(mac.writeText).toHaveBeenCalledWith('A hike\n10 km\nhttps://x/#a')
   })
 
-  it('sends the picture with the link on Android only, the link alone when it cannot', async () => {
+  it('sends the picture and the link, no text, on Android and iPhone; the text and the link when it cannot', async () => {
     const card = new File(['x'], 'walter-hike.png', { type: 'image/png' })
     vi.mocked(shareCard).mockResolvedValue(card)
     const info = { title: 'A hike', km: 10 }
     const link = { title: 'A hike', text: 'A hike\n10 km', url: 'https://x/#a' }
     const android = device(ANDROID, { canShare: () => true })
     expect(await shareLink('A hike', link.url, info)).toBe('shared')
-    expect(android.share.mock.calls).toEqual([[{ ...link, files: [card] }]])
+    expect(android.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
     const old = device(ANDROID, { canShare: () => false })
     await shareLink('A hike', link.url, info)
     expect(old.share.mock.calls).toEqual([[link]])
     const iphone = device(IPHONE, { canShare: () => true })
     await shareLink('A hike', link.url, info)
-    expect(iphone.share.mock.calls).toEqual([[link]])
+    expect(iphone.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
     vi.mocked(shareCard).mockResolvedValue(null)
   })
 
