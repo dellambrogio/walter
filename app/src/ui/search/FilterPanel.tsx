@@ -68,17 +68,20 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
   const places = usePlaces(filters.text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
   const { snap, setSnap, unfold } = useResultsSheet(visible)
-  const [sort, setSort] = useSort<Sort>('km', place)
+  const [sort, setSort] = useSort<Sort>('best', place)
+  const [opened, setOpened] = useState(visible) // the results, once: what the sort Best for this day needs is loaded then, not at the start
+  if (visible && !opened) setOpened(true)
+  const best = sort === 'best' && opened
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   const day = filters.wxDay || todayIso()
-  const dayTests = useDayTests(sort === 'best', day)
+  const dayTests = useDayTests(best, day)
   const panoramas = usePanoramas(visible)
   const fits = useMemo(() => {
-    if (sort !== 'best' || !listed) return null
+    if (!best || !listed) return null
     const awayKm = (s: StageSummary) => (place ? kmFrom(place, s.ends) : s.station_km)
     const outing = { leave: minutesOfClock(loadOrigin()?.departure ?? '08:00'), lunch: loadLunch() }
     return new Map(listed.map((s): [string, DayFit] => [s.id, dayFit(s, { weather, day, tests: dayTests, awayKm: awayKm(s), outing })]))
-  }, [sort, listed, place, weather, day, dayTests])
+  }, [best, listed, place, weather, day, dayTests])
   const sorted = useMemo(() => {
     if (!listed) return []
     const byName = (a: StageSummary, b: StageSummary) =>

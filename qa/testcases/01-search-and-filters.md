@@ -66,7 +66,7 @@ them); on again, the filter is still on and filters again. 4: a dry hike has und
 or more (~4 h in December, 5 h in June).
 
 ### SF-08 Sort
-1. Tap the sort, at the right end of the line over the list (**Length ▾**), and go through Length, Time, Ascent, Name.
+1. Tap the sort, at the right end of the line over the list (**Best ▾**, the default), and go through Length, Time, Ascent, Name.
 2. Set a start station and look at the options again.
 3. With the Weather, Fog and Snow layers off, sort by **Best for this day**; then pick another hiking day.
 4. Sort by **Panorama**, in Winter hiking too; pick another hiking day.
@@ -75,7 +75,7 @@ or more (~4 h in December, 5 h in June).
 shows only with a start station. 3: the button says **Best**; each hike says why under its distance ("Sunny · no snow"), those with something to take care of come after
 those without (10 cm of snow, a detour, avalanche danger 3, an end near sunset), those not advised last (30 cm, a closed trail, danger 4, an end after sunset; snow doesn't count in Winter hiking), the connecting paths at the very end.
 "Great views" shows only on a sunny or partly sunny day, out of the fog (Stoos - Panoramaweg Fronalpstock in Winter hiking).
-A hike it says is closed or in avalanche danger has the same in the warning of its panel. The order and the reasons change with the day; on
+A hike it says has snow, is closed or in avalanche danger has the same in the warning of its panel. The order and the reasons change with the day; on
 one past the forecasts there are no reasons for the weather, the fog, the snow or the avalanche danger, and among those with nothing against them the nearest come first.
 4: the highest **Panorama … of 100** first (Winter hiking: Stoos - Panoramaweg Fronalpstock), the connecting paths last; the order stays the same on another day.
 
@@ -186,7 +186,7 @@ filter and it says **Filters** again. The ski trails' does the same. Cycling has
 **Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
 there).
 1. Open the results (**Map area only** off, as the page opens).
-2. Open the sort's menu (**Length ▾**) and turn **Group by canton** on; scroll down the list.
+2. Open the sort's menu (**Best ▾**) and turn **Group by canton** on; scroll down the list.
 3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on.
 4. Turn **Group by canton** off.
 

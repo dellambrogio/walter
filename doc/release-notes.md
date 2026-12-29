@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The best hikes for your day come first:** the list now starts sorted by **Best for this day**, no longer by length. The other orders are still in its menu.
+- **Snow on a pass counts in the list too:** Best for this day now looks at the snow all along the hike, as the warning at its top does, not only at its ends and middle.
+
 ## 0.17.1 (29 Dec 2026)
 
 - **Tap the map to close a drawer:** on a phone, with Layers, Legend, My Hikes or Filters open, a tap on the map beside it closes it.

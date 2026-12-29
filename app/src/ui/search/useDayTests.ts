@@ -2,7 +2,7 @@
 // layers are on, and at the fog's usual hour, so the list doesn't move with the dock's light. Loaded only while that sort is on.
 
 import { useEffect, useState } from 'react'
-import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, fogHour, hikeSnow, snowDay } from '../../data_providers/meteoswiss/api'
+import { aboveFog, fetchDeckGrid, fetchFogGrid, fetchFogIndex, fetchSnowGrid, fetchSnowIndex, fogHour, hikeSnow, lineSnow, snowDay, type SnowGrid } from '../../data_providers/meteoswiss/api'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import { closuresHold, fetchWays, wayPoints, type WayClosure, type WaysFile } from '../../data_providers/ways'
@@ -25,12 +25,25 @@ async function fogTest(day: string): Promise<DayTests['fog']> {
   return (s) => aboveFog(grid, s.bbox, s.top_m, deck)
 }
 
-async function snowTest(day: string): Promise<DayTests['snow']> {
+/** The most snow on a stage's way, as the panel's (lineSnow) but by its rough line; without one, at its ends and middle */
+export function snowOf(grid: SnowGrid, file: WaysFile | null): (s: StageSummary) => number | null {
+  const found = new Map<string, number | null>() // once for each: the list is sorted again as the filters change
+  return (s) => {
+    const before = found.get(s.id)
+    if (before !== undefined) return before
+    const way = file?.stages[s.id]
+    const cm = way?.way.length ? lineSnow(grid, wayPoints(way).map((p) => toWgs84(p.at))) : hikeSnow(grid, s.ends, s.bbox)
+    found.set(s.id, cm)
+    return cm
+  }
+}
+
+async function snowTest(day: string, ways: Promise<WaysFile | null>): Promise<DayTests['snow']> {
   const index = await fetchSnowIndex()
   const shown = index && snowDay(index, day)
   if (!index || !shown) return undefined
-  const grid = await fetchSnowGrid(index, shown)
-  return (s) => hikeSnow(grid, s.ends, s.bbox)
+  const [grid, file] = await Promise.all([fetchSnowGrid(index, shown), ways.catch(() => null)])
+  return snowOf(grid, file)
 }
 
 /** Those in force on the day, a detour only where nothing is closed there: as the panel's (closuresOnWay) */
@@ -62,9 +75,9 @@ export function hazardsOf(file: WaysFile, regions: BulletinFeature[], day: strin
   }
 }
 
-async function hazardTest(day: string): Promise<DayTests['hazards']> {
+async function hazardTest(day: string, ways: Promise<WaysFile | null>): Promise<DayTests['hazards']> {
   const soon = day === todayIso() || day === tomorrowIso() // the bulletin is never about a later day
-  const [file, regions] = await Promise.all([fetchWays(), soon ? bulletin().catch(() => []) : []])
+  const [file, regions] = await Promise.all([ways, soon ? bulletin().catch(() => []) : []])
   return file ? hazardsOf(file, regions, day, Date.now()) : undefined
 }
 
@@ -79,8 +92,9 @@ export function useDayTests(on: boolean, day: string): DayTests {
   useEffect(() => {
     if (!on) return
     let live = true
+    const ways = fetchWays()
     // one that fails leaves the others
-    Promise.all([fogTest(day).catch(() => undefined), snowTest(day).catch(() => undefined), hazardTest(day).catch(() => undefined), viewsTest()])
+    Promise.all([fogTest(day).catch(() => undefined), snowTest(day, ways).catch(() => undefined), hazardTest(day, ways).catch(() => undefined), viewsTest()])
       .then(([fog, snow, hazards, views]) => live && setLoaded({ day, tests: { fog, snow, hazards, views } }))
     return () => {
       live = false

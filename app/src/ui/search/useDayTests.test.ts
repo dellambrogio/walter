@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { BulletinFeature } from '../../data_providers/slf/api'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { WaysFile } from '../../data_providers/ways'
-import { closedThatDay, hazardsOf } from './useDayTests'
+import { closedThatDay, hazardsOf, snowOf } from './useDayTests'
 
 const DAY = '2026-12-30'
 const NOW = Date.parse('2026-12-29T09:00:00Z')
@@ -44,4 +44,13 @@ it('finds the closures and the avalanche danger at the heights of the way', () =
 
 it('leaves out closures asked too long ago', () => {
   expect(hazardsOf(file, [high], DAY, NOW + 3 * 86_400_000)(stage('shut'))).toEqual([])
+})
+
+it('finds the snow on a pass between the ends, and without a line looks at the ends and the middle', () => {
+  // 0.1° cells around 7.44° E, 46.95° N (2,600,000 / 1,200,000): 80 cm only in the one to the north
+  const grid = { box: { west: 7.39, south: 46.9, east: 7.49, north: 47.1, width: 1, height: 2 }, step_cm: 2, values: Uint8Array.from([40, 0]) }
+  const pass = { way: [2_600_000, 1_200_000, 500, 600, 0, 8_000, 900, 1500, 0, -8_000, 500, 600] }
+  const s = { ...stage('pass'), ends: [[7.44, 46.95], [7.44, 46.95]], bbox: [7.43, 46.94, 7.45, 46.96] } as StageSummary
+  expect(snowOf(grid, { retrieved: '', stages: { pass } })(s)).toBe(80)
+  expect(snowOf(grid, null)(s)).toBe(0)
 })
