@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { shareCard } from './shareCard'
 import { formatShareText, hasShareSheet, openShareSheet, shareLink } from './share'
+
+vi.mock('./shareCard', () => ({ shareCard: vi.fn().mockResolvedValue(null) }))
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1'
@@ -59,11 +62,28 @@ describe('share', () => {
 
   it('includes summary text before the link when sharing or copying', async () => {
     const phone = device(ANDROID)
-    expect(await shareLink('A hike', 'https://x/#a', 'A hike\n10 km')).toBe('shared')
+    expect(await shareLink('A hike', 'https://x/#a', { title: 'A hike', km: 10 })).toBe('shared')
     expect(phone.share).toHaveBeenCalledWith({ title: 'A hike', text: 'A hike\n10 km', url: 'https://x/#a' })
     const mac = device(MAC)
-    expect(await shareLink('A hike', 'https://x/#a', 'A hike\n10 km')).toBe('copied')
+    expect(await shareLink('A hike', 'https://x/#a', { title: 'A hike', km: 10 })).toBe('copied')
     expect(mac.writeText).toHaveBeenCalledWith('A hike\n10 km\nhttps://x/#a')
+  })
+
+  it('sends the picture with the link on Android only, the link alone when it cannot', async () => {
+    const card = new File(['x'], 'walter-hike.png', { type: 'image/png' })
+    vi.mocked(shareCard).mockResolvedValue(card)
+    const info = { title: 'A hike', km: 10 }
+    const link = { title: 'A hike', text: 'A hike\n10 km', url: 'https://x/#a' }
+    const android = device(ANDROID, { canShare: () => true })
+    expect(await shareLink('A hike', link.url, info)).toBe('shared')
+    expect(android.share.mock.calls).toEqual([[{ ...link, files: [card] }]])
+    const old = device(ANDROID, { canShare: () => false })
+    await shareLink('A hike', link.url, info)
+    expect(old.share.mock.calls).toEqual([[link]])
+    const iphone = device(IPHONE, { canShare: () => true })
+    await shareLink('A hike', link.url, info)
+    expect(iphone.share.mock.calls).toEqual([[link]])
+    vi.mocked(shareCard).mockResolvedValue(null)
   })
 
   it('formats route title, length, time, ascent/descent and SBB plan at a glance', () => {

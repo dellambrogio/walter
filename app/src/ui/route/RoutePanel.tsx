@@ -23,7 +23,7 @@ import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
-import { formatShareText, hasShareSheet, shareLink, type ShareInfo } from '../shared/share'
+import { hasShareSheet, shareLink, type ShareInfo } from '../shared/share'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
@@ -110,7 +110,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           <DoneButton on={done} onChange={onDone} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={shareTitle} info={{ title: shareTitle, type: onSnow ? levelLabel(stage.route.level) : null, day: shareDay({ id: stage.id, weather, day: wxDay, inFog: outOfFog === false, check, snowCm }), km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan }} />
+          <ShareButton title={shareTitle} info={{ title: shareTitle, type: onSnow ? levelLabel(stage.route.level) : null, day: shareDay({ id: stage.id, weather, day: wxDay, inFog: outOfFog === false, check, snowCm }), km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan, planKey: stageKey(stage), at: line?.[line.length >> 1], elevations: stage.profile.elevations }} />
         </ModeBar>
       )}
     </>
@@ -356,7 +356,7 @@ export function ShareButton({ title, what = 'hike', info }: { title: string; wha
   const [note, setNote] = useState<string | null>(null)
   const sheet = hasShareSheet()
   const share = async () => {
-    const done = await shareLink(`${title} · Walter`, siteLink(window.location.href), info ? formatShareText(info) : undefined)
+    const done = await shareLink(`${title} · Walter`, siteLink(window.location.href), info)
     if (done === 'shared') return
     setNote(done === 'copied' ? 'Copied' : 'Copy failed')
     window.setTimeout(() => setNote(null), 2000)

@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **A picture with your shared hike:** on Android, Share now sends a card with the link: the hike's name, where in Switzerland it is, its length, weather, elevation profile, any warning, and your connections there and back.
+
 ## 0.18.0 (29 Dec 2026)
 
 - **Good hikes when you open Walter:** a new panel suggests six hikes for your day (three on a phone), each with a picture (in 3D on a wide screen) and where in Switzerland it is: good weather, no warnings, not closed, and spread over the country. **Explore** closes it and leaves you on the map. It comes by itself once a day; later it's in **☰ Walter → Good hikes**.

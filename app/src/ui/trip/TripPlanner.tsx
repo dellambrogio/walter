@@ -153,10 +153,11 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
     [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
   )
   // The open route's day, for the Flyover (only the route panel's planner draws on the map, so only it publishes)
+  const loading = !data && !current?.error
   useEffect(() => {
     if (!onTrack) return
-    publishPlan({ key: planKey, plan, pickOut: pickAnyOut })
-  }, [onTrack, planKey, plan, pickAnyOut])
+    publishPlan({ key: planKey, plan, loading, pickOut: pickAnyOut })
+  }, [onTrack, planKey, plan, loading, pickAnyOut])
   useEffect(() => () => void (onTrack && publishPlan(null)), [onTrack])
   // The hike's hours that day, also those over: the plan is of the whole day
   const file = useHours(weather?.point_key ?? null)

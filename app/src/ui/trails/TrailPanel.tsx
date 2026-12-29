@@ -47,6 +47,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(trail?.id, 'peek', 'trail')
   const openPlan = useOpenPlan()
+  const points = trail ? (trail.geometry.coordinates.flat(trail.geometry.type === 'LineString' ? 0 : 1) as LonLat[]) : []
   const plan = trail && openPlan?.key === `trail:${trail.id}` ? openPlan.plan : null
   return (
     <>
@@ -69,7 +70,7 @@ export function TrailPanel({ trail, loading, error, originName, wxDay, onWxDay, 
           <ShareButton
             title={trail.name}
             what={trail.kind === 'ski' ? 'ski trail' : 'sledge run'}
-            info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent, plan }}
+            info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent, plan, planKey: `trail:${trail.id}`, at: points[points.length >> 1], elevations: trail.profile?.elevations }}
           />
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
           {onPanorama && <PanoramaButton open={panoramaOpen} onPanorama={onPanorama} />}

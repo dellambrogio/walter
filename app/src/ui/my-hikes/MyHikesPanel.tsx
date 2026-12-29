@@ -20,7 +20,7 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
-import { formatShareText, hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../shared/share'
+import { hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../shared/share'
 import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
 import { shareDay } from '../route/shareDay'
@@ -186,7 +186,7 @@ export function MyHikesPanel(p: Props) {
           <ShareButton
             link={link}
             title={p.name}
-            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan } : undefined}
+            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan, planKey: linePlanKey(route), at: line?.[line.length >> 1], elevations: route.profile.elevations } : undefined}
             disabled={draft.waypoints.length < 2}
             onCopyFailed={onCopyFailed}
           />
@@ -222,7 +222,7 @@ function ShareButton({ link, title, info, disabled, onCopyFailed }: { link: stri
   }, [note])
   const copied = note === 'copied'
   const share = async () => {
-    const done = await shareLink(title || 'A hike', link, info ? formatShareText(info) : undefined)
+    const done = await shareLink(title || 'A hike', link, info)
     onCopyFailed(done === 'failed') // the panel then shows the link to copy by hand
     setNote(done === 'copied' || done === 'failed' ? done : null)
   }
