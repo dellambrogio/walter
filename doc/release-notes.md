@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.17.1 (29 Dec 2026)
+
 - **Tap the map to close a drawer:** on a phone, with Layers, Legend, My Hikes or Filters open, a tap on the map beside it closes it.
 
 ## 0.17.0 (29 Dec 2026)
