@@ -93,21 +93,25 @@ isn't in git. It goes to a **GitHub Release**:
 
 ### The app (a deploy)
 
-The **Deploy** workflow builds and publishes the whole site each time:
+The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each other:
 
-1. `npm ci`, `npm test`, `npm run build` in `app/` (the secrets `OJP_API_KEY`, `MAPILLARY_TOKEN` passed to the build).
-2. The Release named in `data/release.txt` unpacked into `app/dist/data/` (fails if the file is missing).
-3. The **forecast made afresh**: `data/weather/fog.py`, `snow.py`, `wind.py`, `clouds.py` on MeteoSwiss's newest
-   ICON-CH1 run (ICON-CH2 for days 3-5), the models' grids cached between runs. `refresh.py` keeps what they made in the
-   Action's cache and uses it again while MeteoSwiss has no newer run and the scripts haven't changed: then a push takes about
-   2 minutes, else up to 14. When MeteoSwiss's catalogue is down, or they aren't made in 20 minutes, `refresh.sh` goes on with those made last. A script that fails leaves the last one made, else the Release's copy (fog, snow) or none (wind, clouds), and only warns. The local forecast (`forecast.py`) is made too; when it
-   fails the app reads MeteoSwiss's daily files itself, without the hours. The SLF's avalanche
-   bulletin (`avalanches.py`) and the season's accidents (`accidents.py`) are made afresh as well, and so are the closures on each hike (`ways.py`, for the sort Best for this day); a changed bulletin starts
-   a deploy too, and the app asks the SLF itself when the site's copy is old.
-4. **No personal data**: the build fails if `app/dist/data/personal` exists.
-5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time, none cancelled).
+- **`weather`** makes the weather and keeps it in the Action's cache. It can take 14 minutes, and isn't in the deploys' queue.
+  - Fog, snow, wind and clouds (`refresh.py`): on MeteoSwiss's newest ICON-CH1 run (ICON-CH2 for days 3-5), again only when there's a newer
+    run or the scripts have changed. When MeteoSwiss's catalogue is down, or they aren't made in 20 minutes, `refresh.sh` goes on
+    with those made last.
+  - Always afresh: the local forecast (`forecast.py`), the SLF's avalanche bulletin (`avalanches.py`), the season's accidents
+    (`accidents.py`) and the closures on each hike (`ways.py`, for the sort Best for this day).
+  - A script that fails leaves what was made last, and only warns.
+- **`site`** (`site.yml`) puts the site online in about 2 minutes, asking none of those providers:
+  1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `app/` (the secrets `OJP_API_KEY`, `MAPILLARY_TOKEN` passed to the build).
+  2. The Release named in `data/release.txt` unpacked into `app/dist/data/` (fails if the file is missing).
+  3. The weather made last over it (`add_to_site.sh`); a kind never made keeps the Release's copy (none for wind and clouds).
+  4. **No personal data**: the build fails if `app/dist/data/personal` exists.
+  5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time; a waiting one gives its place to a later one, which
+     has all it had).
 
-So **every deploy is app + data + forecast together**; there's no deploying one without the others.
+**A push doesn't make the weather**: the site goes online with the weather made last, unless a script in `data/weather/` has changed.
+Then that push makes it all first (up to 14 minutes), as the app may need the new form.
 
 ## The GitHub Action and the cron jobs
 
@@ -115,8 +119,8 @@ So **every deploy is app + data + forecast together**; there's no deploying one 
 
 | Trigger | Deploys |
 | --- | --- |
-| **push to `main`** (without `[skip ci]`) | always |
-| **by hand**, `gh workflow run deploy.yml` | always |
+| **push to `main`** (without `[skip ci]`) | always, with the weather made last |
+| **by hand**, `gh workflow run deploy.yml` | always, with the weather made afresh first |
 | **by hand with `only_if_newer`** (what cron-job.org sends, every 3 hours at :37) | only when MeteoSwiss has a newer fog, snow, wind or clouds run than the site's |
 | **`schedule` `37 */3 * * *`** (GitHub's own, a fallback) | the same, only if newer |
 | **`schedule` `41 4 1 * *`** (monthly) | nothing: the keepalive |

@@ -1,4 +1,4 @@
-"""What the Android app keeps of the site: everything but the forecasts, which each deploy makes afresh.
+"""What the Android app keeps of the site: everything but the weather, which is made afresh every few hours.
 
     python android/site_files_for_app.py list app/dist
         the deploy: dist/android/version.txt and files.txt, which the app reads to find what's new (Site.java)
@@ -17,7 +17,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-# made by each deploy (.github/workflows/deploy.yml): always from the site, not kept in the app
+# the weather (.github/workflows/deploy.yml): always from the site, not kept in the app
 LIVE = {"fog", "snow", "wind", "clouds", "forecast", "avalanches", "accidents", "ways"}
 
 

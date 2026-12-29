@@ -1,0 +1,98 @@
+# Builds the site and puts it on GitHub Pages: the app, the static data from the Release and the weather made last. Called by
+# deploy.yml, which says when. It asks nothing of MeteoSwiss, the SLF or swisstopo: a deploy doesn't wait for them.
+#
+# Personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up in the site anyway.
+name: Site
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # main as it is now, not as it was when the run started: a forecast that took 14 minutes to make mustn't put back
+      # the app from before a push made meanwhile
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Build the app
+        working-directory: app
+        env:
+          OJP_API_KEY: ${{ secrets.OJP_API_KEY }} # the trip line on the map (README, Configuration); optional
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }} # the street-level photos of a stage (README, Configuration); optional
+        run: |
+          GITHUB_SHA="$(git rev-parse HEAD)" # the commit shown in About: main's, not the run's
+          export GITHUB_SHA
+          npm ci --no-fund --no-audit
+          npm test
+          npm run build
+
+      - name: Add the static data from the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s data/release.txt ]; then
+            echo "::error::data/release.txt is missing: publish the data first (just export-static && just publish-data)"
+            exit 1
+          fi
+          tag="$(tr -d '[:space:]' < data/release.txt)"
+          gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p app/dist/data
+          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
+
+      # The newest made by the `weather` job (deploy.yml has the same key), by these scripts; else by those from before a
+      # change to them, whose own weather is still being made
+      - name: Get the weather made last
+        uses: actions/cache/restore@v6
+        with:
+          path: data/raw/made
+          key: weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-newest
+          restore-keys: |
+            weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-
+            weather-v2-
+
+      - name: Add the weather
+        run: data/weather/add_to_site.sh data/raw/made app/dist/data
+
+      - name: Check that no personal data is in the site
+        run: |
+          if [ -e app/dist/data/personal ]; then
+            echo "::error::app/dist/data/personal exists: personal data must never be deployed"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      # The Android app has the site's files in it and downloads those that changed (android/app/.../Site.java)
+      - name: List the files for the Android app
+        run: python android/site_files_for_app.py list app/dist
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

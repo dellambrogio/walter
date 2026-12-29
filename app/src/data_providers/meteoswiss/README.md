@@ -9,7 +9,7 @@ The rain, snowfall, clouds and storms animated on the map (ICON-CH1/CH2, see bel
 **Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch. About 5,800 forecast
 points (stations, postcode centres, mountain points), 9 days, a new run every hour, one CSV file per parameter.
 
-`data/weather/forecast.py` (`just forecast`; every deploy, so about every 3 hours) condenses the newest run into the static
+`data/weather/forecast.py` (`just forecast`; on the site about every 3 hours) condenses the newest run into the static
 bundle, `forecast/`: `daily.json` (the days of every point, ~0.4 MB gzipped, with the hiking hours' rain, chance of rain and sunshine) and `hours/N.json` (the hours, below).
 `source.ts` reads `daily.json` while its run is under 12 hours old. When it's missing or older (the script failed: the site
 then has the data Release's copy), the browser makes the same `ForecastFile` itself: it finds the newest run (the STAC index)
@@ -83,7 +83,7 @@ used: fewer stations have them. The map layer is `../../layers/freshSnow.ts`.
 
 The model's snow depth, the layer's raster map: ICON-CH1-EPS's control member, `H_SNOW` (m); for the days after its
 last, to the 5th, ICON-CH2-EPS's (see the sea of fog's two models, below). `data/weather/snow.py`
-(`just snow`; every deploy, as the fog) converts the newest run into the static bundle, `snow/`: per day the run
+(`just snow`; on the site as the fog) converts the newest run into the static bundle, `snow/`: per day the run
 reaches (5 days) its 10:00 hour as an 8-bit greyscale PNG (392 × 245, the fog's box), the depth in 2 cm
 steps; and `index.json` (the run, the grid, the days). About 50 kB. Its rows are equally spaced in Web Mercator y, not
 in latitude, so the map lays it over its box as one image (a latitude grid would be up to ~1.25 km off in the middle).
@@ -142,7 +142,7 @@ Each hour (the snow's day, the wind's hour) says its `model`, the index each mod
 ICON-CH2 adds "· ICON-CH2, ~2 km" to the legend's day, and the sources name both runs (`modelRuns`). Without an
 ICON-CH2 run online the scripts make ICON-CH1's days only. Both are put on the same grids, so the app reads them
 alike (ICON-CH2's cells are bigger: its map is blockier). The browser can't
-read its GRIB files, so `data/weather/fog.py` (`just fog`; every deploy) converts
+read its GRIB files, so `data/weather/fog.py` (`just fog`; on the site about every 3 hours) converts
 the newest run into the static bundle, `fog/`: per hour 06:00-18:00 Swiss time, an 8-bit greyscale PNG on a ~1 km
 WGS84 grid over Switzerland (392 × 245): the fog top in 20 m steps, 0 none, 255 overcast; and `index.json` (the run,
 the grid, the hours, each hour's fog top and overcast share on the Plateau). About 200 kB. `just weather` (and the deploy) runs

@@ -38,5 +38,5 @@ The files the site serves under `<base>/data/`, built in `data/processed/static/
 | Files | Made by |
 |---|---|
 | `stages.json`, `stages/`, `stages.pmtiles`, `routes.json`, `lifts.geojson`, `trail_lines.pmtiles`, `trails/`, `streets/`, `stops.json`, `sac_huts.geojson`, `peaks.json`, `places/`, `sports/`, `winter_trails.json`, `winter_trails/`, `xc_centres.json`, `xc_routes.json`, `myswitzerland.json` | `just export-static` |
-| `fog/`, `snow/`, `wind/`, `clouds/`, `forecast/`, `avalanches/`, `accidents/` | `just weather`, and afresh by every deploy |
+| `fog/`, `snow/`, `wind/`, `clouds/`, `forecast/`, `avalanches/`, `accidents/` | `just weather`, and afresh on the site about every 3 hours |
 | `webcams.geojson` | `just webcams`, by hand |

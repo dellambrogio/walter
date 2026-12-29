@@ -55,9 +55,10 @@ The scripts are in `data/weather/`, and each writes one folder of the bundle:
 
 ### On the site
 
-The Deploy workflow (`.github/workflows/deploy.yml`) runs the same scripts at every deploy. An outside cron job starts it every 3
+The Deploy workflow (`.github/workflows/deploy.yml`) runs the same scripts. An outside cron job starts it every 3
 hours ([cron-jobs.md](cron-jobs.md)), and it goes on only when there is a newer fog, snow, wind or clouds run than the site's,
-as most times. The local forecast alone doesn't start a deploy: it is refreshed along with the others.
+as most times. The local forecast alone doesn't start it: it is refreshed along with the others. What the scripts make is kept, and a
+push to `main` puts the site online with it, without making it again or waiting for MeteoSwiss (unless a script has changed).
 
 ### On your computer
 

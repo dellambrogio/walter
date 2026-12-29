@@ -1,19 +1,17 @@
-# Builds and deploys the client-only site to GitHub Pages (https://heywalter.ch/).
+# Makes the weather and puts the client-only site on GitHub Pages (https://heywalter.ch/): two things that don't wait for
+# each other.
 #
-# - on push to main, by hand, and every 3 hours for a fresh fog, snow, wind and rain forecast (the browser fetches the rest
-#   of the weather from MeteoSwiss itself)
-# - the static data comes from the GitHub Release named in data/release.txt (`just publish-data`); the fog and
-#   the model's snow depth in it are replaced by ones made here from MeteoSwiss's newest ICON-CH1 run (and ICON-CH2's
-#   for the days after, to the 5th)
-#   (data/weather/fog.py, snow.py; refresh.py keeps those made last in the Action's cache and uses them again while
-#   there's no newer run, so most pushes don't wait for them), or kept as they are if that fails; so is the wind (wind.py; not in the
-#   Release: without it the site has no wind until a run works), and the clouds, rain and snow (clouds.py; the same);
-#   and the local forecast (forecast.py), whose hourly runs alone don't start a deploy: it goes with the models'
-# - personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up
-#   in the site anyway
-# - a scheduled run deploys only when MeteoSwiss has a newer fog, snow or wind run than the site's (the `fresh` job),
-#   and so does a run by hand with only_if_newer, which a cron-job.org job starts every 3 hours through the API (GitHub
-#   drops most scheduled runs; see doc/cron-jobs.md), or when the SLF's avalanche bulletin has changed; a push or a plain run by hand always deploys
+# - `weather`: the forecasts (fog, snow depth, wind, clouds and rain; the local forecast), the SLF's avalanche bulletin and
+#   accidents, and the closures on each hike, made by the scripts in data/weather/ and kept in the Action's cache. It can take
+#   14 minutes, and longer when a provider is slow
+# - `site` (site.yml): the app, the static data from the Release named in data/release.txt (`just publish-data`) and the weather
+#   made last. About 2 minutes, one at a time, asking none of the weather's providers
+#
+# A push to main puts the site online with the weather made last: it makes the weather only when a script in data/weather/
+# has changed. Every 3 hours the weather is made, then the site put online with it, but only when MeteoSwiss has a newer fog,
+# snow, wind or clouds run than the site's, or the SLF another avalanche bulletin (the `fresh` job). That's started by a
+# cron-job.org job through the API, with only_if_newer (GitHub drops most scheduled runs; see doc/cron-jobs.md). A plain run by
+# hand always does both.
 name: Deploy
 
 on:
@@ -35,10 +33,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   # On the schedule (or by hand with only_if_newer): is there a newer run than the site's? Asks MeteoSwiss's
@@ -89,123 +83,108 @@ jobs:
           echo "newer=$newer" >> "$GITHUB_OUTPUT"
           [ "$newer" = true ] || echo "::notice::No newer fog, snow, wind or rain run or avalanche bulletin than the site's: not deployed"
 
-  build:
+  # Not in the `pages` queue: a push goes online while this runs
+  weather:
     needs: fresh
-    # always(): also when `fresh` was skipped (a push, a plain run by hand) or failed
+    # !cancelled(): also when `fresh` was skipped (a push, a plain run by hand) or failed
     if: >-
-      always() && github.event.schedule != '41 4 1 * *' &&
+      !cancelled() && github.event.schedule != '41 4 1 * *' &&
       (needs.fresh.result == 'skipped' || needs.fresh.outputs.newer != 'false')
     runs-on: ubuntu-latest
+    env:
+      KEPT: data/raw/made
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      # what an earlier run made with these same scripts (site.yml has the same key). forecasts-v1: the name until 29 Dec 2026,
+      # without the local forecast and the rest; it can go once there's a weather-v2
+      - name: Get the weather made last
+        id: last
+        uses: actions/cache/restore@v6
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+          path: data/raw/made
+          key: weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-
+            forecasts-v1-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-
 
-      - name: Build the app
-        working-directory: app
+      - name: Is there anything to make? Not for a push, unless the scripts have changed
+        id: todo
         env:
-          OJP_API_KEY: ${{ secrets.OJP_API_KEY }} # the trip line on the map (README, Configuration); optional
-          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }} # the street-level photos of a stage (README, Configuration); optional
+          LAST: ${{ steps.last.outputs.cache-matched-key }}
         run: |
-          npm ci --no-fund --no-audit
-          npm test
-          npm run build
-
-      - name: Add the static data from the Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ ! -s data/release.txt ]; then
-            echo "::error::data/release.txt is missing: publish the data first (just export-static && just publish-data)"
-            exit 1
+          if [ "$GITHUB_EVENT_NAME" = push ] && [[ "$LAST" == weather-* ]]; then
+            echo "::notice::The site goes online with the weather made last"
+          else
+            echo "make=true" >> "$GITHUB_OUTPUT"
           fi
-          tag="$(tr -d '[:space:]' < data/release.txt)"
-          gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
-          mkdir -p app/dist/data
-          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
 
       - uses: actions/setup-python@v7
+        if: steps.todo.outputs.make
         with:
           python-version: '3.14'
 
-      - name: Install what the fog, snow, wind and rain scripts need
-        run: python -m pip install --quiet numpy $(grep -E '^eccodes' data/requirements.txt)
+      - name: Install what the scripts need
+        if: steps.todo.outputs.make
+        run: python -m pip install --quiet numpy "$(grep -E '^eccodes' data/requirements.txt)"
 
       - name: Keep the models' grids between runs (ICON-CH1's 37 MB, ICON-CH2's 11 MB; constant)
+        if: steps.todo.outputs.make
         uses: actions/cache@v6
         with:
           path: data/raw/icon
           key: icon-ch1-ch2-eps-grids-v1
 
-      # what an earlier deploy made with these same scripts: used again while MeteoSwiss has nothing newer
-      - name: Get the fog, snow, wind and clouds made last
-        uses: actions/cache/restore@v6
-        with:
-          path: data/raw/made
-          key: forecasts-v1-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: forecasts-v1-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-
-
-      - name: The fog, the snow depth, the wind, the rain and snow from MeteoSwiss's newest run, unless those made last are
-        id: forecasts
+      - name: The fog, snow depth, wind, clouds and rain from MeteoSwiss's newest run, unless those made last are
+        if: steps.todo.outputs.make
         timeout-minutes: 30
         env:
           # the run's files, shared by the scripts (fog.py and clouds.py both need CLCL and CLCM): each downloaded once
           WALTER_ICON_FILES: ${{ runner.temp }}/icon-files
-        # goes on with those made last when MeteoSwiss is down or slow: a deploy never waits for it
-        run: data/weather/refresh.sh data/raw/made app/dist/data
-
-      - name: Keep them for the next deploys
-        if: steps.forecasts.outputs.made == 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: data/raw/made
-          key: forecasts-v1-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        # keeps those made last when MeteoSwiss is down or slow
+        run: |
+          mkdir -p "$KEPT" "$RUNNER_TEMP/site"
+          data/weather/refresh.sh "$KEPT" "$RUNNER_TEMP/site"
 
       - name: The local forecast, the SLF's avalanche bulletin and accidents, the closures on each hike, always afresh
+        if: steps.todo.outputs.make
         timeout-minutes: 10
         run: |
-          # each script replaces its folder only when all of it worked: on failure the Release's copy stays (an old
-          # local forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and for an old bulletin the app asks the SLF; old closures aren't used)
+          # each script replaces its folder only when all of it worked: on failure the one made last stays (an old local
+          # forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and
+          # for an old bulletin the app asks the SLF; old closures aren't used)
           for script in forecast avalanches accidents ways; do
-            # 2 min each (they take seconds): one whose provider hangs is given up, before the step's own limit fails the deploy
-            if ! timeout 120 python "data/weather/$script.py" "app/dist/data/$script"; then
-              rm -rf "app/dist/data/.$script-"* # what it had half made, when stopped
-              echo "::warning::$script.py failed: the site keeps the $script from the Release"
+            # 2 min each (they take seconds): one whose provider hangs is given up, before the step's own limit
+            if ! timeout 120 python "data/weather/$script.py" "$KEPT/$script"; then
+              rm -rf "$KEPT/.$script-"* # what it had half made, when stopped
+              echo "::warning::$script.py failed: the site keeps the last $script made, else the Release's"
             fi
           done
 
-      - name: Check that no personal data is in the site
-        run: |
-          if [ -e app/dist/data/personal ]; then
-            echo "::error::app/dist/data/personal exists: personal data must never be deployed"
-            exit 1
-          fi
-
-      # The Android app has the site's files in it and downloads those that changed (android/app/.../Site.java)
-      - name: List the files for the Android app
-        run: python android/site_files_for_app.py list app/dist
-
-      - uses: actions/upload-pages-artifact@v5
+      - name: Keep the weather for the site
+        if: steps.todo.outputs.make
+        uses: actions/cache/save@v6
         with:
-          path: app/dist
+          path: data/raw/made
+          key: weather-v2-${{ hashFiles('data/weather/*.py', 'data/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-  deploy:
-    needs: build
-    if: always() && needs.build.result == 'success' # always(): `fresh` before it may have been skipped
-    runs-on: ubuntu-latest
+  site:
+    needs: weather
+    # a push goes online even when the weather couldn't be made; a refresh has nothing to bring then
+    if: >-
+      !cancelled() && github.event.schedule != '41 4 1 * *' &&
+      (needs.weather.result == 'success' || github.event_name == 'push')
+    # One at a time, none stopped halfway. A waiting one gives its place to a later one, which has all it had: each takes
+    # main and the weather as they are when it starts
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+    uses: ./.github/workflows/site.yml
+    secrets: inherit
 
   keepalive:
     if: github.event.schedule == '41 4 1 * *'

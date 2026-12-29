@@ -1,5 +1,5 @@
 // This season's avalanche accidents in Switzerland, from the SLF's list: it can't be read from a browser (no CORS), so
-// it's in the bundle (accidents/index.json), made afresh by every deploy with data/weather/accidents.py. CC BY 4.0: the
+// it's in the bundle (accidents/index.json), made afresh for the site about every 3 hours with data/weather/accidents.py. CC BY 4.0: the
 // credit is the institute's name and the date the list was retrieved (accidentsSource).
 
 import type { Feature, FeatureCollection, Point } from 'geojson'

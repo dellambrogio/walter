@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The deploy's fog, snow, wind and clouds (refresh.py), without waiting for MeteoSwiss when it's down: a deploy goes on
+# The site's fog, snow, wind and clouds (refresh.py), without waiting for MeteoSwiss when it's down: deploy.yml goes on
 # with those made last, of KEPT_DIR, when its catalogue doesn't answer or they aren't made in time.
 #
 # Usage: data/weather/refresh.sh KEPT_DIR SITE_DIR

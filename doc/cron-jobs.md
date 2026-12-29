@@ -23,7 +23,7 @@ newer forecast)**:
 
 GitHub answers **204** (no content) when the run is started. With `only_if_newer`, Deploy's `fresh` job checks in
 about a minute whether MeteoSwiss has a newer fog, snow or wind run than the site's, or the SLF a changed avalanche bulletin, and
-deploys only then (most runs find one).
+only then makes the weather and puts the site online with it (most runs find one). A push made meanwhile doesn't wait for it.
 
 Why these hours: ICON-CH1's run (every 3 h) is online ~2.5 h after its start, and ICON-CH2's (every 6 h) up to an hour
 after that. Asked every hour, the two often made two full deploys; at :37 past every third hour UTC both are usually
