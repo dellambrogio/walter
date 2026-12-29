@@ -10,6 +10,7 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 | Panel | Opened by | What's in it |
 | --- | --- | --- |
 | **Stage** (Detail) | a click on a hike, a result, a link | its route, stage *n* of *m*, SchweizMobil ↗; a winter trail's status today; ← Stage, Whole route, Stage → ; the route's name, from → to, Length, Time, Ascent, Descent; the stops at its ends; SchweizMobil's text; Elevation (the profile, its spot shown on the map); the weather by day; the day there by public transport (or a hint to set a start station) |
+| **Good hikes** (`suggest/`) | by itself once a day, when Walter isn't opened on something; ☰ Walter → Good hikes | "Good hikes for Wed 30 December": six cards, 3 × 2, on a phone three below each other, the picture beside the text; each a picture of the hike (on a wide screen in 3D, `view3d.ts`: the winter map for a winter trail, aerial photos for the others, the flat map until it's ready or if it fails; on a phone the flat map; swisstopo's, credited by the map's ©) with Switzerland's outline in its corner and a dot where the hike is, its name, ends, length, time, ascent, "Open today" or not known for a winter trail, and the list's line for the day; **Explore**, centred below, closes it, to look round the map |
 | **Trail** | a ski trail or sledge run | like a stage: its facts, profile, weather, wind, the routes it's on and their status, the day there |
 | **One of My Hikes** | the My Hikes drawer's list, the map, a result | like a stage (stops, weather, the day there), Edit by its pencil, Share as a link |
 | **Centre** | a cross-country centre | what's there, its trails and routes, the webcam, the day's weather, snow and wind, the day there |
@@ -31,6 +32,15 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
   at its bottom, both fixed: only the content between them
   scrolls, and only it has a scrollbar), and opens at the height last
   picked (the same for a stage and a hike, and for a trail and a centre; a place's and a webcam's their own; a hike being drawn opens whole).
+
+## The good hikes
+
+- **For whoever doesn't know where to go**: the list's order Best for this day (`search/bestForDay.ts`), but only what's really good (`suggest/pickHikes.ts`): no warning, not wet nor in
+  the fog, 1 to 6 hours, no connecting path, never a trail reported closed, those reported open first. **Rather fewer cards than a bad one**, and with none it says so.
+- **Spread over the country** (25 km apart, while there are enough), never two of one route. They follow the hiking day, the activity and the filters.
+- **Open or closed, never folded**, unlike the others: only a ×. The rest of the app is dimmed behind it (dark, see-through, not blurred), the search bar and the dock too: a click there closes it, and does nothing else. Opened from the menu it closes the list and any other panel.
+- **Once a day by itself**: away once closed or a hike was picked; within the visit it's back when that hike closes. Never over the Welcome, a search or another panel.
+- **In the middle**, on a phone too, unlike the others: from below the search bar to above the dock, the cards filling it, as it's what one starts with. The results take its place; an open drawer stays beside it. On a short phone the cards scroll.
 
 ## Rules
 

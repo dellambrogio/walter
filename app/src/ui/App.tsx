@@ -9,12 +9,13 @@ import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
+import { markSuggested, suggestDue } from '../storage/suggested'
 import { nextWeekday, nowHour, todayIso, tomorrowIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
-import { FilterPanel } from './search/FilterPanel'
+import { FilterPanel, type ListAsked } from './search/FilterPanel'
 import { FiltersDrawer } from './search/FiltersDrawer'
 import { foundText, hikeParts, trailParts } from './search/filterText'
 import { HikeFilters } from './search/HikeFilters'
@@ -64,6 +65,7 @@ const PlacePanel = lazy(() => import('./panels/PlacePanel').then((m) => ({ defau
 const ClosurePanel = lazy(() => import('./panels/ClosurePanel').then((m) => ({ default: m.ClosurePanel })))
 const ViewpointCarousel = lazy(() => import('./panels/ViewpointCarousel').then((m) => ({ default: m.ViewpointCarousel })))
 const WebcamCarousel = lazy(() => import('./panels/WebcamCarousel').then((m) => ({ default: m.WebcamCarousel })))
+const SuggestPanel = lazy(() => import('./suggest/SuggestPanel').then((m) => ({ default: m.SuggestPanel })))
 const WebcamPanel = lazy(() => import('./panels/WebcamPanel').then((m) => ({ default: m.WebcamPanel })))
 const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => ({ default: m.PanoramaPanel })))
 import { usePanorama } from './panorama/usePanorama'
@@ -128,13 +130,15 @@ function App() {
     const choice = readLayers(LINK) ?? loadLayers(activity.id) ?? activityDefaults(activity)
     return { ...choice, overlays: fitToActivity(activity, [], choice.overlays).overlays }
   })
+  const [suggesting, setSuggesting] = useState(() => !SHARED_HIKE && suggestDue(LINK, todayIso())) // the good hikes: when no other panel is open
+  const [listAsked, setListAsked] = useState<ListAsked>({ seq: 0, open: false })
+  const [listShown, setListShown] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [activitiesOpen, setActivitiesOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [developerOpen, setDeveloperOpen] = useState(false)
   const [dataOpen, setDataOpen] = useState<false | 'top' | 'user-data'>(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
@@ -170,6 +174,7 @@ function App() {
   const canMyHikes = FEATURES.myHikes && isOn(activity, 'my-hikes')
   // An activity with no level and no My Hikes (the other sports) lists nothing: no filters there
   const listsHikes = canMyHikes || LEVELS.some((l) => isOn(activity, l.id))
+  const appMenu = <AppMenu onSuggest={listsHikes ? showSuggestions : undefined} onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   // An activity with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
   const listsTrails = !listsHikes && (isOn(activity, 'xcski') || isOn(activity, 'sledging'))
   const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
@@ -373,6 +378,14 @@ function App() {
   const hikesPresets = useHikePresets(filters, hikeParts(filters, { weather: showWeather, fog: showFog, snow: showSnow }).length, setFilters)
   const trailsPresets = useTrailPresets(trails.filters, trailParts(trails.filters, { wind: windState !== 'off', kinds: activityKinds.length > 1 }).length, changeTrailFilters)
   const presets = listsTrails ? trailsPresets : hikesPresets
+  const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
+  // The good hikes: back once the hike picked there is closed; closed by ×, away until tomorrow or the app menu
+  const closeSuggestions = useCallback(() => {
+    markSuggested(todayIso())
+    setSuggesting(false)
+  }, [])
+  // The good hikes, on screen: nothing else is
+  const suggestShown = suggesting && listsHikes && !listShown && !welcomeOpen && !otherPanel && !trailId && !panorama.active && !filters.text && !foundPlace?.place
   const presetChip = <PresetChip controls={presets} onAll={() => openDrawer('filters')} />
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
@@ -479,7 +492,6 @@ function App() {
   // A place picked in the search: the map shows it (MapView), a peak or village with a pin, and its name stands in the
   // search box until that's typed in or cleared. It's no filter: as words, it would hide every stage there whose name
   // doesn't have it.
-  const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
   const found = useMemo(() => {
     if (!foundPlace) return null
     const { center, bbox, name } = foundPlace.place
@@ -515,6 +527,10 @@ function App() {
     setTripTrack(null)
     closeTrail()
   }
+  const pickSuggestion = (id: string) => {
+    markSuggested(todayIso())
+    selectAndFly(id)
+  }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {
     setSelected(null)
@@ -525,6 +541,22 @@ function App() {
     setWebcam(w)
   }, [])
   const closeWebcam = useCallback(() => setWebcam(null), [])
+  function showSuggestions() {
+    if (!leaveDraft()) return
+    panorama.stop()
+    setSelected(null)
+    setRouteShown(null)
+    setWebcam(null)
+    setPlace(null)
+    setClosure(null)
+    setCentreId(null)
+    setTripTrack(null)
+    closeTrail()
+    setFoundPlace(null)
+    if (filters.text) setFilters({ ...filters, text: '' })
+    setListAsked(({ seq }) => ({ seq: seq + 1, open: false }))
+    setSuggesting(true)
+  }
   // The carousel: a camera picked there is the panel's too, so closing it leaves the last one open, the map on it
   const carouselTo = useCallback((w: Webcam) => {
     setWebcam(w)
@@ -813,6 +845,8 @@ function App() {
           place={foundPlace?.place ?? null}
           onPlace={goToPlace}
           panelOpen={otherPanel || !!trailId}
+          asked={listAsked}
+          onShown={setListShown}
           menu={appMenu}
         />
       )}
@@ -929,6 +963,9 @@ function App() {
         </Suspense>
       )}
       <Suspense fallback={null}>
+      {suggestShown && mapInstance && (
+        <SuggestPanel hikes={results} numbers={winterNumbers} weather={weather} day={filters.wxDay || todayIso()} onSelect={pickSuggestion} onHover={setHighlightId} onClose={closeSuggestions} />
+      )}
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}

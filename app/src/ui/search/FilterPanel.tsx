@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, useMemo, useState } from 'react'
+import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { formatHours } from '../shared/format'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -20,11 +20,10 @@ import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
 import { CHECKED } from '../route/dayCheck'
-import { compareFit, dayFit, dayLine, type DayFit } from './bestForDay'
-import { useDayTests } from './useDayTests'
+import { compareFit, dayLine } from './bestForDay'
+import { useDayFits } from './useDayFits'
 import { usePanoramas } from './usePanoramas'
-import { minutesOfClock, todayIso } from '../shared/dates'
-import { loadLunch, loadOrigin } from '../../storage/store'
+import { todayIso } from '../shared/dates'
 import { addRecent } from '../../storage/recentSearches'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
@@ -39,6 +38,9 @@ const SORTS: { id: Sort; label: string; short?: string }[] = [
   { id: 'station_km', label: 'Distance from station' },
   { id: 'name', label: 'Name' },
 ]
+
+/** seq: counts up each time */
+export type ListAsked = { seq: number; open: boolean }
 
 type Props = {
   filters: Filters
@@ -62,12 +64,20 @@ type Props = {
   onText: (text: string) => void // the search typed or cleared
   onPlace: (place: Place) => boolean // a place picked from the search: the map goes there; false: called off (an unsaved hike kept)
   panelOpen: boolean // a hike or another thing is open in a panel
+  asked: ListAsked // the list opened or closed from elsewhere (the good hikes)
+  onShown?: (shown: boolean) => void // the list opened or closed
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
 }
 
-export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike, favourites, done, lists, place, onText, onPlace, panelOpen, menu }: Props) {
+export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, weather, myHikes, onOpenMyHike, favourites, done, lists, place, onText, onPlace, panelOpen, asked, onShown, menu }: Props) {
   const places = usePlaces(filters.text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
+  const [heard, setHeard] = useState(asked.seq)
+  if (asked.seq !== heard) {
+    setHeard(asked.seq)
+    setVisible(asked.open)
+  }
+  useEffect(() => onShown?.(visible), [visible, onShown])
   const { snap, setSnap, unfold } = useResultsSheet(visible)
   const [sort, setSort] = useSort<Sort>('best', place)
   const [opened, setOpened] = useState(visible) // the results, once: what the sort Best for this day needs is loaded then, not at the start
@@ -75,14 +85,9 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
   const best = sort === 'best' && opened
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   const day = filters.wxDay || todayIso()
-  const dayTests = useDayTests(best, day)
   const panoramas = usePanoramas(visible)
-  const fits = useMemo(() => {
-    if (!best || !listed) return null
-    const awayKm = (s: StageSummary) => (place ? kmFrom(place, s.ends) : s.station_km)
-    const outing = { leave: minutesOfClock(loadOrigin()?.departure ?? '08:00'), lunch: loadLunch() }
-    return new Map(listed.map((s): [string, DayFit] => [s.id, dayFit(s, { weather, day, tests: dayTests, awayKm: awayKm(s), outing })]))
-  }, [best, listed, place, weather, day, dayTests])
+  const awayKm = useCallback((s: StageSummary) => (place ? kmFrom(place, s.ends) : s.station_km), [place])
+  const { fits, tests: dayTests } = useDayFits(best, listed, { weather, day, awayKm })
   // Snow is no matter on winter trails
   const missing = (best && listed?.length && dayTests.missing?.filter((m) => m !== 'snow' || listed.some((s) => !WINTER.includes(s.level)))) || []
   const sorted = useMemo(() => {

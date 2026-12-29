@@ -132,10 +132,10 @@ function withDock(dock: DockLayout, actions: Capability[]): Capability[] {
 // Hiking and Winter hiking were summer and winter until 0.8.0: links with those still find them (OLD_IDS), and the
 // 0.8.0 migration moved what this browser kept
 export const BUILT_IN: Activity[] = [
-  // The webcams are on at first in every activity. Hiking starts on the aerial photos, Winter hiking on the light map
-  { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial', overlays: ['webcams'] },
-  // Drawing and copying route on the summer hiking trails, so they are off in winter; the clouds on at first
-  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'light', overlays: ['clouds', 'webcams'] },
+  // Hikes and weather only at first, so the hikes stand out. Hiking starts on the aerial photos, Winter hiking on the light map
+  { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial' },
+  // Drawing and copying route on the summer hiking trails, so they are off in winter
+  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'light' },
   ...SPORT_ACTIVITIES,
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]

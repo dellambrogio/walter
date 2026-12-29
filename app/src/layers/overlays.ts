@@ -72,7 +72,7 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
 }
 
 export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
-export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails', 'weather'], terrain: true }
+export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails', 'weather'], terrain: false }
 
 // Remembered per browser (a viewer convenience, so localStorage is enough), one choice per activity (ui/activities), under
 // walter.layers.<its id>

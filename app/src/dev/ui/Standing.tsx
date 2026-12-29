@@ -66,7 +66,7 @@ function Search() {
   return (
     <FilterPanel filters={filters} chip={<PresetChip controls={presets} onAll={none} />} results={stages} listed={stages} inViewOnly={false} loadError={failed} total={stages?.length ?? 0} selectedId={null} onSelect={none} onHover={none}
       originName={null} weather={null} myHikes={[]} onOpenMyHike={none} favourites={NONE} done={NONE} lists place={null} onText={(text) => setFilters((f) => ({ ...f, text }))}
-      onPlace={() => false} panelOpen={false} menu={<AppMenu onSettings={none} onAbout={none} onData={none} onFeedback={none} onDeveloper={none} />} />
+      onPlace={() => false} asked={{ seq: 0, open: false }} panelOpen={false} menu={<AppMenu onSettings={none} onAbout={none} onData={none} onFeedback={none} onDeveloper={none} />} />
   )
 }
 

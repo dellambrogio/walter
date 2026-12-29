@@ -10,9 +10,11 @@ const summer = BUILT_IN.find((m) => m.id === 'hiking')!
 const winter = BUILT_IN.find((m) => m.id === 'winter-hiking')!
 
 describe('activities', () => {
-  it('every built-in activity starts with the webcams on, the viewpoints off', () => {
+  it('hiking starts with the hikes and the weather only, the sports with the webcams too', () => {
     for (const activity of BUILT_IN) {
-      expect(activity.overlays).toContain('webcams')
+      const first = [...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])]
+      if (activity === summer || activity === winter) expect(first).toEqual(['trails', 'weather'])
+      else expect(first).toContain('webcams')
       expect(isOn(activity, 'webcams')).toBe(true)
       expect([...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])]).not.toContain('viewpoints')
     }
@@ -33,7 +35,7 @@ describe('activities', () => {
       fitToActivity(next, [], overlaysToGoWith(from, next, on, DEFAULT_LAYERS.overlays)).overlays
     const without = removeItem(copyActivity(summer, BUILT_IN), 'trails')
     expect(isOn(without, 'trails')).toBe(false)
-    expect(into(without, summer, ['weather', 'clouds'])).toEqual(['weather', 'clouds', 'trails', 'webcams'])
+    expect(into(without, summer, ['weather', 'clouds'])).toEqual(['weather', 'clouds', 'trails'])
     expect(into(without, summer, [])).not.toContain('weather') // switched off there: a choice
     expect(into(winter, summer, ['weather'])).not.toContain('trails') // the same
     expect(into(summer, without, ['trails', 'weather'])).not.toContain('trails')
@@ -66,7 +68,6 @@ describe('activities', () => {
     expect(isOn(summer, 'national') && !isOn(summer, 'snowshoe')).toBe(true)
     expect(isOn(winter, 'snowshoe') && !isOn(winter, 'national')).toBe(true)
     expect(isOn(winter, 'draw')).toBe(false) // drawing routes on the summer trails
-    expect(winter.overlays).toEqual(['clouds', 'webcams']) // on at first
   })
 
   it('has an activity for each other sport, with its routes on at first and no hikes', () => {

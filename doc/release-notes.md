@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Good hikes when you open Walter:** a new panel suggests six hikes for your day (three on a phone), each with a picture (in 3D on a wide screen) and where in Switzerland it is: good weather, no warnings, not closed, and spread over the country. **Explore** closes it and leaves you on the map. It comes by itself once a day; later it's in **☰ Walter → Good hikes**.
+- **A calmer start:** Hiking and Winter hiking now open on a flat map with only the hikes and the weather, so you can see the hikes. Clouds, webcams and 3D are still in Layers and the map buttons, and layers you chose before stay as they were.
 - **The best hikes for your day come first:** the list now starts sorted by **Best for this day**, no longer by length. The other orders are still in its menu.
 - **Snow on a pass counts in the list too:** Best for this day now looks at the snow all along the hike, as the warning at its top does, not only at its ends and middle.
 - **What was checked, and what wasn't:** every hike now says at the top what Walter looked at for your day: closed trails, avalanche danger and snow. What it couldn't check is named, with why, so no warning no longer looks the same as not checked. The list sorted by **Best for this day** says it too.

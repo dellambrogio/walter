@@ -17,4 +17,5 @@
 @import './styles/trails.css'; /* favourites, the wind, the cross-country centres */
 @import './styles/modes.css'; /* the mode bar, the mini dock, Edit's tools */
 @import './styles/sheet.css'; /* the bottom sheets and folding panels */
+@import './styles/suggest.css'; /* the good hikes' panel */
 @import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */

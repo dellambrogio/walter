@@ -152,3 +152,17 @@ unless a mountain hides it. The one open stays at every zoom, until its panel is
 
 **Expected:** webcams all over the view from the start, in its middle too (Titlis, Stans, Weggis, Mürren), none added by
 step 2; no `Image "webcam" could not be loaded` in the browser's console.
+
+### MP-16 The good hikes
+
+**Needs:** a private window (or `walter.suggested` and `walter.onboarding` removed from the browser's storage), a forecast for tomorrow.
+
+1. Open Walter without anything in the link; close the Welcome.
+2. Click a card, look at the hike's panel, close it.
+3. Close the good hikes with ×, reload the page.
+4. ☰ Walter → **Good hikes**, then **Explore**, then ☰ Walter → **Good hikes** once more; click beside the panel, on the dock.
+5. Open a link to a hike (`#stage=1.11`) in a new private window.
+
+**Expected:** "Good hikes for" the hiking day: up to six cards (on a phone three, one below the other), each with its map; none is closed, in the fog or has a
+warning in its own panel; the cards are back when the hike closes; not back after × and a reload, but from the menu; it has only a ×, no fold; Explore only
+closes it; all around the panel is dimmed, and a click there only closes it; with a link to a hike they don't come.
