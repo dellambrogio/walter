@@ -15,6 +15,12 @@ Moving the map itself: where you are, which way is north, flat or 3D, closer or 
 - **No zoom on a touch screen or a small window** (up to 720 px wide or 500 px high): two fingers or the wheel zoom.
 - **A panel leaves them their strip**: it sits left of it, with its mini dock or Edit's bar. An open drawer pushes them along, as its tabs.
 
+## The map's credits
+
+- **A © bottom left** (`map/mapCredits.ts`), on a phone in the corner beside the dock (open, above the dock or an open panel's card, as its text needs the width), and top left in the Panorama: who made what
+  the map shows ("© swisstopo | © OpenStreetMap contributors"), only of the layers that are on. Open at the start, it folds after 5 s, when
+  the map is moved or at a click anywhere (its own text, a panel); a click on the © opens it again, for 5 s at most. In the theme's colours, see-through. **It must stay**: OpenStreetMap's licence asks for it on the map. A new layer's source gets its `attribution`.
+
 ## Rules
 
 - **Not modes**: they act in any mode and change nothing else on the screen ([mode.md](mode.md)). The map's limits

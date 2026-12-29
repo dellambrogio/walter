@@ -4,6 +4,7 @@
 // to look round, the wheel to look nearer; the peaks seen from there are named (ui/lookat/: the worker and
 // the labels).
 
+import { addCredits } from '../map/mapCredits'
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { lightAt } from '../../layers/sunLight'
@@ -61,10 +62,11 @@ export function PanoramaView({ main, at, startBearing, facing, sunAltitude, onFa
       center: latest.current.at,
       zoom: 13,
       interactive: false,
-      attributionControl: false,
+      attributionControl: false, // addCredits
       maxPitch: PITCH.max,
       centerClampedToGround: false, // the centre is in the air along the line of sight: kept on the ground, it pulls the camera under the hills
     })
+    addCredits(m, 'top-left', '© OpenStreetMap contributors') // the peaks' names; at the top, as a phone's card can lie over its foot
     trackUntilLoaded(m, 'Panorama') // its aerial photos and terrain, until the first view is in
     const mirroring = mirror(main, m, sky)
     if (import.meta.env.DEV) Object.assign(window, { __walterPanorama: m }) // for the AI test runner, as __walterMap

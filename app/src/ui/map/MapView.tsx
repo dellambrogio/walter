@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { addCredits } from './mapCredits'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { CarSharingCollection } from '../../data_providers/sharedmobility/api'
 import type { BBox, LiftCollection, LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
@@ -213,7 +214,7 @@ export function MapView(props: Props) {
       zoom: start?.zoom ?? 7.3,
       bearing: start?.bearing ?? 0,
       pitch: startsIn3d && (start?.pitch ?? 0) < 20 ? TERRAIN.pitch : (start?.pitch ?? 0),
-      attributionControl: false, // the credits are in ☰ Walter → Data (DataDialog)
+      attributionControl: false, // ours, folding by itself: addCredits; all of them in ☰ Walter → Data (DataDialog)
       maxPitch: 75,
       // Out to Switzerland with its neighbours round it, in to a house or a path's turns: further out is all of
       // Europe and nothing of ours to see, further in the base maps' tiles are stretched past their last zoom
@@ -224,6 +225,7 @@ export function MapView(props: Props) {
       zoomLevelsToOverscale: undefined,
     })
     mapRef.current = map
+    addCredits(map)
     // The first view in the indicator too, base map and all, until the map has drawn it all once (later tiles,
     // panning and zooming, aren't counted; another base map and 3D are, below)
     trackUntilLoaded(map, 'Map')

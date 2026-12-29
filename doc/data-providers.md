@@ -93,7 +93,7 @@ What the terms of three of them add:
 - **OpenStreetMap:** our files made from it are under the ODbL too, free to download with a link to the licence
   (`ATTRIBUTION.md`). A map showing its data must [credit it where people see it without opening
   anything](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) (it may fold away after five seconds or when the
-  map moves): Walter's map doesn't yet. Overpass's public servers aren't
+  map moves): the © bottom left does (`app/src/ui/map/mapCredits.ts`), from each source's `attribution`. Overpass's public servers aren't
   [for an app's visitors](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): only the export asks them.
 - **Switzerland Tourism:** the texts and routes may be stored and republished under the same licence, with the source
   and a link back to the page; the key may not be passed on; we have to keep our copy up to date.
@@ -107,7 +107,7 @@ Rules that follow from these:
 - The MySwitzerland key never goes into the bundle: the terms forbid passing it on.
 - A site whose terms allow only a link (such as bergfex) is linked, not read by the webcam crawl.
 
-The credits show in two places: in ☰ Walter → Data, each with its provider, and in the bundle's
+The credits show in three places: on the map (the ©, of the layers that are on), in ☰ Walter → Data, each with its provider, and in the bundle's
 `ATTRIBUTION.md` (written by `data/export/export_static.py`). A new source needs its credit there, and a row here.
 
 ## Keys

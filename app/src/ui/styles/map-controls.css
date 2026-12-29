@@ -41,6 +41,28 @@ body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: 
   .map-buttons { bottom: calc(var(--float-b) + 6px); }
   body:has(.panel:not(.sheet), .panel.sheet-half, .panel.sheet-full, .sidebar-cards.sheet.shown) .map-buttons { display: none; } /* no room beside the sheet and the tabs */
 }
+/* The map's credits (mapCredits.ts), bottom left: on a phone too, in the corner beside the dock; open, its text has no room there, so it's above the dock or an open panel's card */
+:root { --credits: #8c8c8c; } /* light grey, in both themes still to be read */
+:root[data-theme='dark'] { --credits: #c8c8c8; }
+.maplibregl-ctrl-bottom-left { bottom: var(--safe-b); left: var(--safe-l, 0px); z-index: 1; }
+.maplibregl-ctrl-bottom-left > .maplibregl-ctrl-attrib.maplibregl-compact { box-sizing: border-box; max-width: min(420px, calc(100vw - var(--tab-w) - 24px)); font-size: 11px; line-height: 1.4; color: var(--credits); background: color-mix(in srgb, var(--surface) 65%, transparent); }
+body:has(.map-first:not(.shown)) .maplibregl-ctrl-attrib { display: none; } /* the splash */
+/* folded, a © on a see-through disc in the theme's colours, not MapLibre's black ⓘ */
+.maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact:not(.maplibregl-compact-show) { background: none; }
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button.maplibregl-ctrl-attrib-button { background: none; }
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button:focus { box-shadow: none; } /* no blue halo after a click */
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button:focus-visible { box-shadow: 0 0 0 2px var(--fg); } /* by keyboard */
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button::after { content: '©'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 16px/1 system-ui, sans-serif; color: var(--credits); }
+/* open, the text says © itself: the whole of it is the button */
+.maplibregl-ctrl-attrib.maplibregl-compact-show.maplibregl-compact-show { padding: 2px 10px; }
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button.maplibregl-ctrl-attrib-button { width: 100%; height: 100%; }
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button.maplibregl-ctrl-attrib-button::after { content: none; }
+@media (min-width: 721px) { .maplibregl-ctrl-bottom-left > .maplibregl-ctrl-attrib.maplibregl-compact { max-width: min(420px, calc(50vw - 260px)); } } /* clear of the dock */
+@media (max-width: 720px) { .maplibregl-ctrl-bottom-left:has(.maplibregl-compact-show) { bottom: calc(var(--float-b) - 4px); } }
+@media (max-width: 345px) { .maplibregl-ctrl-bottom-left { bottom: calc(var(--float-b) - 4px); } } /* no room beside the dock */
+@media (pointer: coarse) { .maplibregl-ctrl-attrib-button::before { content: ''; position: absolute; inset: -10px; } } /* big enough to tap */
+.panorama-view .maplibregl-ctrl-top-left > .maplibregl-ctrl-attrib.maplibregl-compact-show { font-size: 11px; line-height: 1.4; color: var(--credits); background: color-mix(in srgb, var(--surface) 92%, transparent); } /* a peak's label can lie under it */
 /* Beside an open drawer: in what's left of the window */
 @media (min-width: 721px) and (max-width: 1130px) {
   :root:has(.map-legend.open) .layer-dock { left: calc((100vw - var(--legend-w) - var(--tab-w)) / 2); }

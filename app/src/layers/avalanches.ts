@@ -66,7 +66,7 @@ export function ensureAvalanches(map: maplibregl.Map) {
     paint: { 'text-color': INK, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5, 'text-opacity': 0.8 },
   })
   for (const fatal of [false, true]) provideImage(map, accidentIcon(fatal), () => accidentImage(fatal), { pixelRatio: 2 })
-  map.addSource(ACCIDENTS, { type: 'geojson', data: EMPTY })
+  map.addSource(ACCIDENTS, { type: 'geojson', data: EMPTY, attribution: 'Avalanche accidents: SLF' })
   addLayer(map, {
     id: ACCIDENTS,
     type: 'symbol',

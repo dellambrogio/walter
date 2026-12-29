@@ -21,7 +21,7 @@ const ID = 'weather'
 export function addWeather(ctx: LayerContext) {
   const { map } = ctx
   for (const s of SKIES) provideImage(map, `sky-${s}`, () => drawSky(s, 40, 2), { pixelRatio: 2 })
-  map.addSource(ID, { type: 'geojson', data: EMPTY })
+  map.addSource(ID, { type: 'geojson', data: EMPTY, attribution: '© MeteoSwiss' })
   addLayer(map, {
     id: ID,
     type: 'symbol',
