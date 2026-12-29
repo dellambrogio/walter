@@ -36,10 +36,10 @@ private final class FakeSite: @unchecked Sendable {
     }
 }
 
-private func hash(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+private func sha256(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
 
 private func list(_ time: Int, _ content: [String: Data]) -> Data {
-    Data((["\(time) abc"] + content.map { "\(hash($1)) \($1.count) \($0)" }).joined(separator: "\n").appending("\n").utf8)
+    Data((["\(time) abc"] + content.map { "\(sha256($1)) \($1.count) \($0)" }).joined(separator: "\n").appending("\n").utf8)
 }
 
 final class SiteTests: XCTestCase {
@@ -62,7 +62,7 @@ final class SiteTests: XCTestCase {
         var all = Data()
         var places = ""
         for (_, content) in old {
-            places += "\(hash(content)) \(all.count) \(content.count) 0\n"
+            places += "\(sha256(content)) \(all.count) \(content.count) 0\n"
             all.append(content)
         }
         try all.write(to: packed.appendingPathComponent("site.pack"))
@@ -119,7 +119,7 @@ final class SiteTests: XCTestCase {
         await third.update()
         XCTAssertEqual(third.answer(path: "/", range: nil)?.content, Data("newest".utf8))
         let names = Set(try FileManager.default.contentsOfDirectory(atPath: folder.path))
-        XCTAssertEqual(names, ["files.txt", hash(Data("newest".utf8)), hash(Data("[2]".utf8))])
+        XCTAssertEqual(names, ["files.txt", sha256(Data("newest".utf8)), sha256(Data("[2]".utf8))])
     }
 
     func testAnUpdateCutOffGoesOnLater() async throws {
@@ -165,7 +165,7 @@ final class SiteTests: XCTestCase {
         let version = try Site.read(packed.appendingPathComponent("files.txt"))
         for (path, expected) in version.hashes where version.sizes[expected] != 0 {
             guard let answer = site.answer(path: "/" + path, range: nil) else { return XCTFail("\(path): no answer") }
-            guard hash(answer.content) == expected else { return XCTFail("\(path): another content") }
+            guard sha256(answer.content) == expected else { return XCTFail("\(path): another content") }
         }
     }
 }
