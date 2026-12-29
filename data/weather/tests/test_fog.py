@@ -1,6 +1,7 @@
 """Tests for fog.py with made-up model fields (no download)."""
 
 import datetime as dt
+import json
 import struct
 import sys
 import urllib.request
@@ -284,3 +285,17 @@ def test_download_without_a_shared_folder_writes_the_path(
     path = tmp_path / "CLCL.grib2"
     assert fog.download("https://example.org/clcl.grib2", path) == path
     assert path.read_bytes() == b"x"
+
+
+def test_search_skips_a_file_listed_before_it_is_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    def feature(hour: int, assets: dict[str, dict[str, str]]) -> dict[str, object]:
+        times = {
+            "datetime": f"1969-07-20T{hour:02}:00:00Z",
+            "forecast:reference_datetime": "1969-07-20T06:00:00Z",
+        }
+        return {"properties": times, "assets": assets}
+
+    page = {"features": [feature(6, {"a": {"href": "https://example.org/a"}}), feature(7, {})]}
+    monkeypatch.setattr(fog, "request", lambda url, body: json.dumps(page).encode())
+    found = fog.search("CLCL")
+    assert [url for *_, url in found] == ["https://example.org/a"]

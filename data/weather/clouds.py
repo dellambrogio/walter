@@ -226,10 +226,11 @@ def convert(out: Path) -> Index:
     }
     grids: dict[str, tuple[NDArray[np.intp], NDArray[np.bool_]]] = {}  # per model: where, inside
     with tempfile.TemporaryDirectory() as tmp:
-        cache: dict[tuple[str, str, dt.datetime], Field] = {}  # (run, variable, time): a model field
+        # (model, variable, time): a field. Not by the run: both models can have the same (00Z)
+        cache: dict[tuple[str, str, dt.datetime], Field] = {}
 
         def field(run: fog.Run, variable: str, time: dt.datetime) -> Field:
-            key = (run.ref, variable, time)
+            key = (run.model.name, variable, time)
             if key not in cache:
                 path = fog.download(run.files[(variable, time)], Path(tmp) / f"{variable}.grib2")
                 cache[key] = wind.first(fog.read_grib(path))

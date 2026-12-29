@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import clouds  # noqa: E402
@@ -89,3 +90,38 @@ def test_encode_base() -> None:
     share = np.array([[1.0, 0.75, 0.5, 0.0, 1.0]])
     base_sum = np.array([[800.0, 750.0, 600.0, 0.0, 20000.0]])
     assert clouds.encode_base(share, base_sum).tolist() == [[16, 20, clouds.BASE_NONE, clouds.BASE_NONE, 254]]
+
+
+def test_two_models_with_the_same_run_keep_their_fields_apart(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # both 00Z: ICON-CH1 ends at 09Z the next day, where the rain of ICON-CH2's first hour (11Z) starts
+    ref = "1969-07-20T00:00:00Z"
+    start = dt.datetime(1969, 7, 20, tzinfo=dt.UTC)
+    cells = {fog.CH1.name: 4, fog.CH2.name: 2}
+    found = [
+        fog.Run(
+            model,
+            ref,
+            {
+                (v, start + dt.timedelta(hours=h)): f"{model.name}/{v}"
+                for v in clouds.VARIABLES
+                for h in range(model.steps + 1)
+            },
+        )
+        for model in (fog.CH1, fog.CH2)
+    ]
+    lon, lat = np.radians([8.0, 8.1, 8.2, 8.3]), np.radians([47.0, 47.1, 47.2, 47.3])
+
+    def constants(size: int, model: fog.Model) -> dict[str, fog.Field]:
+        assert size == cells[model.name]
+        return {"CLON": lon[:size], "CLAT": lat[:size], "HSURF": np.full(size, 500.0)}
+
+    monkeypatch.setattr(fog, "use_definitions", lambda: None)
+    monkeypatch.setattr(fog, "runs", lambda newest: found)
+    monkeypatch.setattr(fog, "download", lambda url, path: Path(url))
+    monkeypatch.setattr(fog, "read_grib", lambda path: {path.name: np.zeros(cells[path.parent.name])})
+    monkeypatch.setattr(fog, "constants", constants)
+    index = clouds.convert(tmp_path)
+    models = [h["model"] for day in index["days"] for h in day["hours"]]
+    assert set(models) == set(cells)

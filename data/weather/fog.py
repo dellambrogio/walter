@@ -329,6 +329,8 @@ def search(variable: str, model: Model = CH1) -> list[Item]:
         page = json.loads(request(f"{STAC}/search", body))
         for f in page["features"]:
             p = f["properties"]
+            if not f["assets"]:  # listed a moment before its file is there: the run isn't complete yet
+                continue
             (asset,) = f["assets"].values()
             valid = dt.datetime.fromisoformat(p["datetime"].replace("Z", "+00:00"))
             items.append((variable, p["forecast:reference_datetime"], valid, asset["href"]))
