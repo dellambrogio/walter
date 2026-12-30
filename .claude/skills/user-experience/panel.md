@@ -36,7 +36,8 @@ What the visitor opened on the map: a hike, a trail, a place, a point. The code 
 ## The good hikes
 
 - **For whoever doesn't know where to go**: the list's order Best for this day (`search/bestForDay.ts`), but only what's really good (`suggest/pickHikes.ts`): no warning, not wet nor in
-  the fog, 1 to 6 hours, no connecting path, never a trail reported closed, those reported open first. **Rather fewer cards than a bad one**, and with none it says so.
+  the fog, 1 to 6 hours, no connecting path, never a trail reported closed, those reported open first. **Rather fewer cards than a bad one.**
+- **A day without a good one still has hikes**: the first card (on a phone the first row) is a warning, "Not a good day for winter hiking" with what speaks against it, the others (five, two on a phone) the best of the rest in the list's order, never a trail reported closed, each with its own "Take care" or "Not advised".
 - **Spread over the country** (25 km apart, while there are enough), never two of one route. They follow the hiking day, the activity and the filters.
 - **Open or closed, never folded**, unlike the others: only a ×. The rest of the app is dimmed behind it (dark, see-through, not blurred), the search bar and the dock too: a click there closes it, and does nothing else. Opened from the menu it closes the list and any other panel.
 - **Once a day by itself**: away once closed or a hike was picked; within the visit it's back when that hike closes. Never over the Welcome, a search or another panel.

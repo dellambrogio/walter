@@ -11,7 +11,7 @@ const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const MOST = 3 // closures said one by one
 
-const Sign = () => (
+export const Sign = () => (
   <svg className="day-warning-sign" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 3.5L22 20.5H2z" />
     <path d="M12 10v5M12 17.6v.2" />

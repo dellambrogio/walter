@@ -166,3 +166,13 @@ step 2; no `Image "webcam" could not be loaded` in the browser's console.
 **Expected:** "Good hikes for" the hiking day: up to six cards (on a phone three, one below the other), each with its map; none is closed, in the fog or has a
 warning in its own panel; the cards are back when the hike closes; not back after × and a reload, but from the menu; it has only a ×, no fold; Explore only
 closes it; all around the panel is dimmed, and a click there only closes it; with a link to a hike they don't come.
+
+### MP-17 The good hikes on a bad day
+
+**Needs:** a hiking day without a good hike (rain or snowfall everywhere), or filters that leave only such hikes.
+
+1. Pick that day, ☰ Walter → **Good hikes**.
+2. The same on a phone.
+
+**Expected:** the first card is a warning, "Not a good day for hiking" (or winter hiking, snowshoeing), with why; the others are hikes all the same,
+five on a wide screen, two below the warning on a phone, each with its weather and "Take care" or "Not advised" when it has a warning.

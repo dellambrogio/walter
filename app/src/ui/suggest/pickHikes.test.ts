@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { DayFit } from '../search/bestForDay'
-import { pickHikes, pickOpen } from './pickHikes'
+import { against, pickHikes, pickOpen } from './pickHikes'
 
 const hike = (id: string, lon: number, more: Partial<StageSummary> = {}) =>
   ({ id, route_name: id, from_name: 'A', to_name: 'B', time_h: 3, bbox: [lon, 46.8, lon + 0.02, 46.82], ...more }) as StageSummary
@@ -30,6 +30,22 @@ describe('the hikes suggested for the day', () => {
   it('never has a closed trail, and those open first', () => {
     const hikes = [hike('closed', 7), hike('unknown', 8), hike('open', 9)]
     const fits = new Map(hikes.map((s, i) => [s.id, fit(90 - i)]))
-    expect(pickOpen(hikes, fits, new Map([['closed', 'closed'], ['open', 'open']]), 3).map((s) => s.id)).toEqual(['open', 'unknown'])
+    expect(pickOpen(hikes, fits, new Map([['closed', 'closed'], ['open', 'open']]), 3)).toEqual({ hikes: [hikes[2], hikes[1]], bad: false })
+  })
+
+  it('are the best of the rest on a day without a good one, one fewer, for the warning', () => {
+    const hikes = [hike('avalanches', 6), hike('snowy', 7), hike('wet', 8), hike('wetter', 8.03), hike('stroll', 9, { time_h: 0.5 }), hike('closed', 10)]
+    const fits = new Map(hikes.map((s, i) => [s.id, [fit(95, { warning: 2 }), fit(90, { warning: 1 }), fit(40, { sky: 'Wet' }), fit(30, { sky: 'Wet' }), fit(99), fit(99)][i]]))
+    const candidates = pickHikes(hikes, fits, 48, 16)
+    const { hikes: found, bad } = pickOpen(candidates, fits, new Map([['closed', 'closed']]), 4)
+    expect(bad).toBe(true)
+    expect(found.map((s) => s.id)).toEqual(['wet', 'wetter', 'snowy']) // the near one before one with a warning
+    expect(against(hikes.slice(1), fits)).toEqual(['rain or snowfall', 'warnings on the way'])
+  })
+
+  it('has no other hikes beside a good one', () => {
+    const hikes = [hike('fine', 7), hike('wet', 8)]
+    const fits = new Map([['fine', fit(50)], ['wet', fit(90, { sky: 'Wet' })]])
+    expect(pickOpen(pickHikes(hikes, fits, 48, 16), fits, new Map(), 3)).toEqual({ hikes: [hikes[0]], bad: false })
   })
 })

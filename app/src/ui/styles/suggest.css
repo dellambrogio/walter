@@ -24,6 +24,9 @@
 .suggest-text strong { font-size: var(--fs-md, 14px); }
 .suggest-text strong, .suggest-ends { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .suggest-text .swatch { display: inline-block; margin-right: 5px; }
+.suggest-warning.suggest-warning { display: flex; flex-direction: column; justify-content: center; gap: 6px; margin: 0; padding: 10px 14px; border-radius: 10px; }
+.suggest-warning p { margin: 0; }
+.suggest-warned { font-weight: 600; }
 .suggest-note { margin: 10px 0 0; font-size: var(--fs-sm); }
 @media (min-width: 721px) {
   /* in the middle, from below the search bar to above the dock, beside the drawers' tabs or an open drawer; the cards fill it */

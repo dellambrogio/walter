@@ -1,5 +1,6 @@
 // The panel Good hikes: a few of the day's best (pickHikes.ts), each a card with its small map, for whoever opens Walter without knowing
-// where to go. Six on a wide screen (3 × 2), three on a phone, one below the other. Open or closed: it doesn't fold.
+// where to go. Six on a wide screen (3 × 2), three on a phone, one below the other. On a day without a good one the first card is a
+// warning, the others the best of the rest. Open or closed: it doesn't fold.
 
 import { useEffect, useMemo, useState } from 'react'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
@@ -7,6 +8,7 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor } from '../../data_providers/meteoswiss/weather'
 import { fetchWays, type WaysFile } from '../../data_providers/ways'
 import { CHECKED } from '../route/dayCheck'
+import { Sign } from '../route/DayWarning'
 import { dayLine } from '../search/bestForDay'
 import { useDayFits } from '../search/useDayFits'
 import { formatHours } from '../shared/format'
@@ -15,11 +17,13 @@ import { CloseIcon } from '../shared/CloseIcon'
 import { sheetLayout } from '../shared/useSheet'
 import { HikeMap, SIZES } from './HikeMap'
 import { use3d } from './use3d'
-import { pickHikes, pickOpen } from './pickHikes'
+import { against, pickHikes, pickOpen } from './pickHikes'
 import { useStatuses } from './useStatuses'
 
 /** So many are asked whether they're open */
 const CANDIDATES = 48
+/** …and so many of the rest, for when none of those is open */
+const OTHERS = 16
 /** ms to wait for the forecast: without it the hikes go by the rest */
 const FORECAST_MS = 6000
 
@@ -34,6 +38,10 @@ type Props = {
   onHover: (id: string | null) => void
   onClose: () => void
 }
+
+/** What the hikes to choose from are, in the warning */
+const activityWord = (hikes: StageSummary[]) =>
+  hikes.every((s) => s.level === 'snowshoe') ? 'snowshoeing' : hikes.every((s) => WINTER.includes(s.level)) ? 'winter hiking' : 'hiking'
 
 /** A number never parted from its unit at a line's end */
 const whole = (text: string) => text.replaceAll(' ', '\u00a0')
@@ -60,11 +68,13 @@ export function SuggestPanel({ hikes, numbers, weather, day, onSelect, onHover, 
 
   const count = sheetLayout() ? 3 : 6
   const ready = !!fits && tests.missing !== undefined && (!!weather || waited)
-  const candidates = useMemo(() => (ready && hikes && fits ? pickHikes(hikes, fits, CANDIDATES) : null), [ready, hikes, fits])
+  const candidates = useMemo(() => (ready && hikes && fits ? pickHikes(hikes, fits, CANDIDATES, OTHERS) : null), [ready, hikes, fits])
   const status = useStatuses(candidates, numbers)
-  const picked = useMemo(() => (candidates && fits && status ? pickOpen(candidates, fits, status, count) : null), [candidates, fits, status, count])
+  const found = useMemo(() => (candidates && fits && status ? pickOpen(candidates, fits, status, count) : null), [candidates, fits, status, count])
+  const picked = found?.hikes ?? null
   const views = use3d(sheetLayout() ? null : picked, ways, SIZES.wide)
   const missing = tests.missing?.filter((m) => m !== 'snow' || picked?.some((s) => !WINTER.includes(s.level))) ?? []
+  const reasons = useMemo(() => (found?.bad && hikes && fits ? against(hikes, fits) : []), [found, hikes, fits])
   const title = `Good hikes for ${dayName(day)}`
 
   return (
@@ -82,6 +92,14 @@ export function SuggestPanel({ hikes, numbers, weather, day, onSelect, onHover, 
           {picked ? (
             picked.length > 0 ? (
               <ol className="suggest-cards">
+                {found?.bad && (
+                  <li className="day-warning suggest-warning">
+                    <p className="day-warning-title">
+                      <Sign /> Not a good day for {activityWord(hikes ?? picked)}
+                    </p>
+                    <p>{reasons.length > 0 ? `No really good hike that day: ${reasons.join(', ')}.` : 'No really good hike is open that day.'} These are the best of the rest: look at each one’s weather and warnings, or try another day.</p>
+                  </li>
+                )}
                 {picked.map((s) => (
                   <li key={s.id}>
                     <button type="button" onClick={() => onSelect(s.id)} onMouseEnter={() => onHover(s.id)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(s.id)} onBlur={() => onHover(null)}>
@@ -98,6 +116,7 @@ export function SuggestPanel({ hikes, numbers, weather, day, onSelect, onHover, 
                         </span>
                         {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open today</span>}
                         {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open today</span>}
+                        {!!fits?.get(s.id)?.warning && <span className="suggest-warned">{fits.get(s.id)?.warning === 2 ? 'Not advised' : 'Take care'}</span>}
                         <span className="muted">{dayLine(dayFor(weather, s.id, day), fits?.get(s.id))}</span>
                       </span>
                     </button>
@@ -105,7 +124,7 @@ export function SuggestPanel({ hikes, numbers, weather, day, onSelect, onHover, 
                 ))}
               </ol>
             ) : (
-              <p className="muted">No hike is really good that day: all are wet, in the fog, closed or have a warning. Try another day, or explore the map.</p>
+              <p className="muted">No open hike of 1 to 6 hours to suggest. Try widening a filter or another day, or explore the map.</p>
             )
           ) : (
             <ol className="suggest-cards" aria-label="Looking for good hikes" aria-busy="true">
