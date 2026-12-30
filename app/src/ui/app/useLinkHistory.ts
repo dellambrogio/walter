@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Activity } from '../activities/activities'
 import { writeParams, type Filters } from '../search/filters'
+import { writeRideParams } from '../search/rideFilters'
 import { writeTrailParams } from '../search/trailFilters'
 import { isOwnState, ownState, writeCamera, writeHike, writeLayers, type Camera } from '../shared/deeplink'
 
@@ -20,6 +21,8 @@ interface Options {
   filters: Filters
   /** The trail list's, where an activity lists trails; else null */
   trailFilters: Parameters<typeof writeTrailParams>[0] | null
+  /** The routes' list's, where an activity lists them; else null */
+  rideFilters: Parameters<typeof writeRideParams>[0] | null
   camera: Camera | null
   layers: LayerChoice
   activity: Activity
@@ -29,7 +32,7 @@ interface Options {
 
 export function useLinkHistory({
   panelOpen, closePanel, previewing, stopPreview,
-  selected, trailId, rideId, routeShown, filters, trailFilters, camera, layers, activity, previewHike,
+  selected, trailId, rideId, routeShown, filters, trailFilters, rideFilters, camera, layers, activity, previewHike,
 }: Options) {
   // Back (a phone's back gesture or button, or the browser's) closes the route panel instead of leaving the site:
   // an open panel has a history entry of its own, dropped again when the panel is closed in the page.
@@ -88,6 +91,7 @@ export function useLinkHistory({
     if (previewHike) writeHike(previewHike, params)
     writeParams(filters, params)
     if (trailFilters) writeTrailParams(trailFilters, params)
+    if (rideFilters) writeRideParams(rideFilters, params)
     if (camera) writeCamera(camera, params)
     writeLayers(layers, params)
     params.set('activity', activity.id)
@@ -95,7 +99,7 @@ export function useLinkHistory({
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(ownState(window.history.state), '', url.current)
-  }, [selected, trailId, rideId, routeShown, filters, trailFilters, camera, layers, activity, previewing, previewHike])
+  }, [selected, trailId, rideId, routeShown, filters, trailFilters, rideFilters, camera, layers, activity, previewing, previewHike])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones.
   // A link typed or pasted into this tab's address bar (#route=1&stage=1.05) is a new entry with no state: the
   // page is read once, at load, so it's loaded afresh, as the link would be in a new tab

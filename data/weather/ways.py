@@ -17,8 +17,9 @@ Writes index.json: `retrieved` (when the closures were asked) and `stages`, by i
 
 And rides.json, for the panel Good rides, which has no list to go by: `retrieved` and `rides`, the cycling,
 mountain bike and skating routes of one stage and the stages of the others, by the app's id ("cycling.104",
-"cycling.1.2"): the same two (the way about every 1 km), and the route's name, from, to, km, ascent and
-descent.
+"cycling.1.2"): the same two (the way about every 1 km), the route's name, from, to, km, ascent and
+descent, and for the filters its grades (`fitness`, `technique`; a stage without its own has its route's),
+the km of each `surface` and those on `busy` roads (left out when not known).
 
 As the forecasts' scripts, it replaces OUT_DIR only when all of it worked.
 """
@@ -249,6 +250,13 @@ def rides(folder: Path, all_closures: dict[str, list[Closure]], now: dt.datetime
                 **{k: part[k] for k in ("from", "to", "km", "ascent", "descent")},
                 "way": rough(way, heights, RIDE_WAY_M),
             }
+            for grade in ("fitness", "technique"):
+                if value := part.get(grade) or route.get(grade):
+                    one[grade] = value
+            if "surface" in part:
+                one["surface"] = part["surface"]
+            if "traffic" in part:
+                one["busy"] = part["traffic"]["km"].get("busy", 0)
             if closed := closed_on(way, found, box, detours):
                 one["closed"] = closed
             out[ride_id] = one

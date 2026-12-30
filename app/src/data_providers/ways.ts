@@ -2,7 +2,7 @@
 // heights, for the list's sort Best for this day. A hike's panel asks for itself, with the whole line.
 
 import { getOptionalJson } from './bundle'
-import type { RideFacts } from './openstreetmap/types'
+import type { RideFacts, RideLevel, RideWay } from './openstreetmap/types'
 
 /** title: the place's, its parts as one; duration: as the canton wrote it; detours: those of the official ways around it */
 export type WayClosure = { kind: 'closure' | 'detour'; title: string; duration: string | null; detours?: (string | null)[] }
@@ -10,7 +10,13 @@ export type WayClosure = { kind: 'closure' | 'detour'; title: string; duration: 
 export type StageWay = { way: number[]; closed?: WayClosure[] }
 export type WaysFile = { retrieved: string; stages: Record<string, StageWay> }
 /** A day's ride: a cycling, mountain bike or skating route of one stage, or a stage of another; its way about every 1 km */
-export type RideWayRow = StageWay & RideFacts & { name: string }
+export type RideWayRow = StageWay & RideFacts & {
+  name: string
+  fitness?: RideLevel // its route's, for a stage without its own
+  technique?: RideLevel
+  surface?: Partial<Record<RideWay, number>> // km of each
+  busy?: number // km on roads with over 5000 vehicles a day; not there: not known
+}
 /** By the app's ids: "cycling.104", "cycling.1.2" */
 export type RidesFile = { retrieved: string; rides: Record<string, RideWayRow> }
 

@@ -2,7 +2,7 @@
 // filters are kept as the link's params (km=5-15&fit=easy), read back by the same code: what a link can't say, a
 // preset can't either.
 
-export type PresetFor = 'hikes' | 'trails' // the hikes' filters, or the ski trails' and sledge runs'
+export type PresetFor = 'hikes' | 'trails' | 'rides' // the hikes' filters, the ski trails' and sledge runs', or the cycling, mountain bike and skating routes'
 export type SavedPreset = { for: PresetFor; name: string; filters: string }
 
 export const MAX_PRESET_NAME = 30
@@ -15,7 +15,7 @@ let cached = NONE
 const isPreset = (p: unknown): p is SavedPreset => {
   if (typeof p !== 'object' || p === null) return false
   const { for: what, name, filters } = p as Record<string, unknown>
-  return (what === 'hikes' || what === 'trails') && typeof name === 'string' && name !== '' && typeof filters === 'string'
+  return (what === 'hikes' || what === 'trails' || what === 'rides') && typeof name === 'string' && name !== '' && typeof filters === 'string'
 }
 
 /** The same name whatever its capitals and the spaces around it */

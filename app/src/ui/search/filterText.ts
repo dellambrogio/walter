@@ -3,6 +3,8 @@
 import { CONDITIONS } from '../../data_providers/meteoswiss/weather'
 import { formatHours } from '../shared/format'
 import { BOUNDS, GRADES, rangeText, type Filters } from './filters'
+import { rideLabel } from '../rides/rideText'
+import { RIDE_BOUNDS, RIDE_KINDS, RIDE_LEVELS, RIDE_SURFACES, type RideFilters } from './rideFilters'
 import { TRAIL_BOUNDS, TRAIL_GRADES, TRAIL_KINDS, TRAIL_STYLES, type TrailFilters } from './trailFilters'
 
 export const km = (v: number) => `${v} km`
@@ -47,8 +49,27 @@ export const trailParts = (f: TrailFilters, on: { wind: boolean; kinds: boolean 
     on.wind && f.wind !== null && `Gusts ≤ ${f.wind} km/h`,
   ])
 
+/** The most on busy roads: "None", "1 km" */
+export const busyText = (limit: number | null) => (limit === null ? 'Any' : limit === 0 ? 'None' : km(limit))
+
+export const rideParts = (f: RideFilters): string[] =>
+  set([
+    f.kinds.length !== RIDE_KINDS.length && f.kinds.map((k) => `${rideLabel(k)}s`).join(', '),
+    rangeText(RIDE_BOUNDS.km, f.km, km),
+    named('Time', rangeText(RIDE_BOUNDS.time, f.time, formatHours)),
+    named('↑', rangeText(RIDE_BOUNDS.ascent, f.ascent, metres)),
+    f.surface && RIDE_SURFACES.find((s) => s.id === f.surface)!.label,
+    f.busy !== null && (f.busy === 0 ? 'No busy roads' : `Busy roads ≤ ${km(f.busy)}`),
+    picked('Fitness', f.fitness, RIDE_LEVELS),
+    picked('Technique', f.technique, RIDE_LEVELS),
+    named('From the station', rangeText(RIDE_BOUNDS.station, f.station, km)),
+    f.open && 'No closures',
+    f.favourites && 'Favourites',
+    f.hideDone && 'Hide ridden',
+  ])
+
 /** How many match, at the foot of the Filters drawer: "413 hikes", "12 hikes in the map area" */
-export function foundText(what: 'hike' | 'trail', list: unknown[] | null, failed: boolean, inView: boolean): string {
+export function foundText(what: 'hike' | 'trail' | 'route', list: unknown[] | null, failed: boolean, inView: boolean): string {
   if (failed) return 'Could not load'
   if (!list) return '…'
   return `${list.length.toLocaleString('de-CH')} ${what}${list.length === 1 ? '' : 's'}${inView ? ' in the map area' : ''}`

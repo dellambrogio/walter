@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Filters for cycling:** in Cycling, **Filters** beside the search narrows the cycling and mountain bike routes by length, time, ascent, surface (paved, unpaved, single trail), how much is on busy roads, fitness, technique, closures, your favourites and those you've ridden. The map and **Good rides** follow. **Easy going**, **Good workout** and **Big day** are there too, and you can save your own.
+
 ## 0.24.0 (30 Dec 2026)
 
 - **Good rides and good ski trails:** the suggestions for your day, until now only for hikes, are in Cycling and Cross-country skiing too. Cycling suggests routes, or a day's stage of a long one, that aren't closed or under snow; Cross-country skiing suggests trails with snow and no strong wind. They come by themselves once a day; later they're behind **Good rides** or **Good ski trails** at the top of the map.

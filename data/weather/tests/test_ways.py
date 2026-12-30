@@ -84,9 +84,19 @@ def test_rides_by_the_stage_or_the_whole_route(tmp_path: Path) -> None:
     }
     long = {
         "name": "Long",
+        "fitness": "medium",
         **facts,
         **along,
-        "stages": [{"nr": 1, **facts, **along}, {"nr": 2, **facts, **along}],
+        "stages": [
+            {
+                "nr": 1,
+                **facts,
+                **along,
+                "surface": {"paved": 12},
+                "traffic": {"km": {"busy": 1.5}},
+            },
+            {"nr": 2, **facts, **along, "fitness": "easy"},
+        ],
     }
     (tmp_path / "cycling.1.json").write_text(json.dumps(long))
     (tmp_path / "mtb.7.json").write_text(json.dumps({"name": "Short", **facts, **along}))
@@ -103,3 +113,7 @@ def test_rides_by_the_stage_or_the_whole_route(tmp_path: Path) -> None:
     assert data["rides"]["cycling.1.2"]["name"] == "Long"
     assert [c["title"] for c in data["rides"]["cycling.1.1"]["closed"]] == ["Bridge"]
     assert "closed" not in data["rides"]["mtb.7"]
+    one, two, short = data["rides"].values()
+    assert (one["fitness"], one["surface"], one["busy"]) == ("medium", {"paved": 12}, 1.5)
+    assert two["fitness"] == "easy"
+    assert not {"fitness", "technique", "surface", "busy"} & short.keys()

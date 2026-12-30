@@ -13,8 +13,8 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 - **Trails** in one with ski trails or sledge runs and no hikes (Cross-country skiing): `TrailFilterPanel`, with the
   same search bar.
 - **Routes** in one with cycling, mountain bike or skating routes and neither of those (Cycling): `RideSearchPanel` (`rideList.ts`), of the kinds on the map (all, with none on): each day's
-  ride, a long route by its stages, and the long one whole ("whole route, 9 stages", without a length), found by name, start, end or number. Sorted by route number, length, time, ascent or distance; only
-  the first lists whole routes. "closure on the way" where one is known. No filter chip, and the words don't filter the map: many routes share a road.
+  ride, a long route by its stages, and the long one whole ("whole route, 9 stages", without a length: last by length, time or ascent), found by name, start, end or number. "closure on the way" where one is known. The filters filter the map too, a route
+  staying while one of its stages passes; the words don't, as many routes share a road.
 - **Nothing** in any other: the results say so. Places are still found.
 
 ## The search bar
@@ -70,8 +70,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 
 ## The Good hikes chip
 
-- **After the filter chip** (`SuggestChip.tsx`), always there where there's something to suggest: **Good hikes**, **Good ski trails** or **Good rides**, by the activity; in
-  Cycling, without a filter chip, right beside the search box. A click opens [the panel](panel.md). Not in ☰ Walter: that's for the app, not for where to go.
+- **After the filter chip** (`SuggestChip.tsx`), always there where there's something to suggest: **Good hikes**, **Good ski trails** or **Good rides**, by the activity. A click opens [the panel](panel.md). Not in ☰ Walter: that's for the app, not for where to go.
 - **In a window up to 960 px wide only its icon** (sparkles). On a phone, the results' first row says it in words while the box is empty: "Good hikes for Wed 30 December".
 
 ## The Filters drawer
@@ -104,6 +103,13 @@ Map area only; **Ski trails** / **Sledge runs** (only in an activity with both: 
 both again); Length, Time, Ascent, Descent (sledge runs), Difficulty, Style (groomed for classic or skating), Distance
 from the station; **Lit** (lit in the evening); **Wind** (the day's gusts at most, with the Wind layer). An activity
 with one kind has no choice of kind, nor the other kind's filters.
+
+### The routes' filters
+
+`rideFilters.ts`, `RideFiltersForm.tsx`, `useRideSearch.ts`. Map area only; **Kind** (cycling, mountain bike, skating, those the activity has: a click shows only that kind, a second all again); Length, Time (our estimate), Ascent;
+**Surface** (Paved: at least 90 %, Unpaved: half, Single trail: 20 %) and **On busy roads, at most** (over 5’000 vehicles a day), both only once the bundle has them; Fitness, Technique (a stage has
+its route's; not known of any doesn't match); Distance from the station; **No closures**; Favourites; **Hide ridden**. A whole route passes no filter about a day's ride (length, time, ascent, surface, busy roads): its stages do.
+Presets by time: Easy going ≤ 2 h 30 and ↑ ≤ 400 m, Good workout 2 h 30–5 h, Big day ≥ 5 h. The link's keys start with `r`. The good rides follow the filters too.
 
 ## A layer's filters
 

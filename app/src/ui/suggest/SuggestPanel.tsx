@@ -40,6 +40,7 @@ type Props = {
   trails: ListedTrail[] | null // likewise
   trailKinds: TrailKind[] // the kinds the activity has
   rideKinds: RideKind[] // the routes on the map
+  rideIds: ReadonlySet<string> | null // those the filters keep
   origin: { lon: number; lat: number } | null // the start station
   numbers: Record<string, string> | null // the winter trails' numbers, to ask whether they're open
   weather: Weather | null
@@ -56,8 +57,8 @@ const whole = (text: string) => text.replaceAll(' ', '\u00a0')
 /** A ride's time is our estimate */
 const figures = (s: Outing) => [`${s.km} km`, `${rideOf(s.id) ? '~' : ''}${formatHours(s.time_h)}`, ...(s.sport && !s.ascent ? [] : [`↑${s.ascent.toLocaleString('de-CH')} m`])].map(whole).join(' · ')
 
-export function SuggestPanel({ suggests, hikes: stages, trails, trailKinds, rideKinds, origin, numbers, weather: stageWeather, day, onDay, onSelect, onHover, onClose }: Props) {
-  const { outings: hikes, ways, own, weather, failed } = useOutings({ suggests, hikes: stages, trails, rideKinds, weather: stageWeather, origin })
+export function SuggestPanel({ suggests, hikes: stages, trails, trailKinds, rideKinds, rideIds, origin, numbers, weather: stageWeather, day, onDay, onSelect, onHover, onClose }: Props) {
+  const { outings: hikes, ways, own, weather, failed } = useOutings({ suggests, hikes: stages, trails, rideKinds, rideIds, weather: stageWeather, origin })
   const { fits: dayFits, tests } = useDayFits(true, hikes, { weather, day, ways: own })
   const fits = useMemo(() => dayFits && hikes && new Map(hikes.flatMap((s) => { const fit = dayFits.get(s.id); return fit ? [[s.id, sportFit(s, fit, tests.snow?.(s))] as const] : [] })), [dayFits, hikes, tests])
   const [waited, setWaited] = useState(false)

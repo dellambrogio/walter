@@ -288,3 +288,15 @@ On a phone the drawer opens over the hike's card, nothing showing through it.
 
 **Expected:** the routes by number, a long one first whole ("whole route, 9 stages") then by stage; the words narrow the list, not the map; a click opens
 that route or stage, the map going to it; by length only the days' rides, the shortest first; with the place "Routes near Chur", the nearest first, each with its km from it.
+
+### SF-28 The cycling routes' filters
+
+**Needs:** `ways/rides.json` in the bundle, made with the surfaces (`just ways`).
+
+1. Open `#activity=cycling`, close the good rides; chip → **Easy going**; open the results.
+2. Chip → **All filters…** → **Clear**; pick **Mountain bike routes**, **Single trail**, then **None** on busy roads.
+3. Reload the page; open **Good rides**.
+4. The same on a phone.
+
+**Expected:** the list, the count at the foot and the lines on the map follow each filter; no whole route with a filter about a day's ride; the filters are in the link and
+back after the reload; the good rides are only mountain bike routes.

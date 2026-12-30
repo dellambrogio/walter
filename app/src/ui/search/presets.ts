@@ -8,7 +8,8 @@ import type { Level } from '../../data_providers/swissmobility/api'
 import { loadPresets, onPresetsChange, removePreset, savePreset, type PresetFor, type SavedPreset } from '../../storage/filterPresets'
 import { WINTER } from '../shared/levels'
 import { BOUNDS, DEFAULT_FILTERS, readParams, writeParams, type Filters } from './filters'
-import { hikeParts, trailParts } from './filterText'
+import { hikeParts, rideParts, trailParts } from './filterText'
+import { DEFAULT_RIDE_FILTERS, readRideParams, RIDE_BOUNDS, writeRideParams, type RideFilters } from './rideFilters'
 import { DEFAULT_TRAIL_FILTERS, readTrailParams, TRAIL_BOUNDS, writeTrailParams, type TrailFilters } from './trailFilters'
 
 export type Preset<F> = { id: string; name: string; saved: boolean; values: F }
@@ -45,6 +46,13 @@ export const TRAIL_PRESETS: Preset<TrailFilters>[] = [
   { id: 'big', name: 'Big day', saved: false, values: { ...DEFAULT_TRAIL_FILTERS, km: [15, TRAIL_BOUNDS.km.max] } },
 ]
 
+/** And for the rides: by time, as a km is another on a mountain bike */
+export const RIDE_PRESETS: Preset<RideFilters>[] = [
+  { id: 'easy', name: 'Easy going', saved: false, values: { ...DEFAULT_RIDE_FILTERS, time: [0, 2.5], ascent: [0, 400] } },
+  { id: 'workout', name: 'Good workout', saved: false, values: { ...DEFAULT_RIDE_FILTERS, time: [2.5, 5] } },
+  { id: 'big', name: 'Big day', saved: false, values: { ...DEFAULT_RIDE_FILTERS, time: [5, RIDE_BOUNDS.time.max] } },
+]
+
 /** The same filters, in whatever order their choices were picked */
 export function sameFilters<F extends object>(a: F, b: F): boolean {
   const text = (v: unknown) => JSON.stringify(Array.isArray(v) ? v.map(String).sort() : v)
@@ -60,6 +68,7 @@ export function withLevels(f: Filters, levels: Level[]): Filters {
 
 const toHike = (p: SavedPreset): Preset<HikeValues> => ({ id: `saved:${p.name}`, name: p.name, saved: true, values: hikeValues(readParams(new URLSearchParams(p.filters))) })
 const toTrail = (p: SavedPreset): Preset<TrailFilters> => ({ id: `saved:${p.name}`, name: p.name, saved: true, values: readTrailParams(new URLSearchParams(p.filters)) })
+const toRide = (p: SavedPreset): Preset<RideFilters> => ({ id: `saved:${p.name}`, name: p.name, saved: true, values: readRideParams(new URLSearchParams(p.filters)) })
 
 /** What the preset chip and the Filters drawer share, whichever filters they're for */
 export type PresetControls = {
@@ -115,4 +124,15 @@ export function useTrailPresets(filters: TrailFilters, count: number, onChange: 
     return out.toString()
   }
   return controls('trails', presets, filters, DEFAULT_TRAIL_FILTERS, count, trailParts, params, onChange)
+}
+
+export function useRidePresets(filters: RideFilters, onChange: (filters: RideFilters) => void): PresetControls {
+  const saved = useSaved()
+  const presets = useMemo(() => [...RIDE_PRESETS, ...saved.filter((p) => p.for === 'rides').map(toRide)], [saved])
+  const params = (values: RideFilters) => {
+    const out = new URLSearchParams()
+    writeRideParams(values, out)
+    return out.toString()
+  }
+  return controls('rides', presets, filters, DEFAULT_RIDE_FILTERS, rideParts(filters).length, rideParts, params, onChange)
 }

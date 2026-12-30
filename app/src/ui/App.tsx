@@ -21,7 +21,7 @@ import { FiltersDrawer } from './search/FiltersDrawer'
 import { foundText, hikeParts, trailParts } from './search/filterText'
 import { HikeFilters } from './search/HikeFilters'
 import { PresetChip } from './search/PresetChip'
-import { useHikePresets, useTrailPresets, withLevels } from './search/presets'
+import { useHikePresets, useRidePresets, useTrailPresets, withLevels } from './search/presets'
 import { TrailFilters } from './search/TrailFiltersForm'
 import type { Place } from '../data_providers/geoadmin/api'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
@@ -33,6 +33,8 @@ import { MapButtons } from './map/MapControls'
 import { readParams, type Filters } from './search/filters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
 import { RideSearchPanel } from './search/RideSearchPanel'
+import { RideFilters } from './search/RideFiltersForm'
+import { useRideSearch } from './search/useRideSearch'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
 import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
@@ -353,9 +355,14 @@ function App() {
     closeTrail()
   }, [closeTrail])
   const previewHike = useMemo(() => (preview?.key.startsWith('hike:') && draft ? { name: draft.name, waypoints: draft.waypoints } : null), [preview, draft])
+  const allFavourites = useFavourites()
+  const allDone = useDone()
+  const { hikes: favourites, rides: favouriteRides } = useMemo(() => splitMarks(allFavourites), [allFavourites])
+  const { hikes: done, rides: doneRides } = useMemo(() => splitMarks(allDone), [allDone])
+  const rideSearch = useRideSearch({ link: LINK, on: suggests === 'rides', kinds: ridesOn.length ? ridesOn : activityRides, text: filters.text, origin, view, inViewOnly, favourites: favouriteRides, done: doneRides, sports })
   useLinkHistory({
     panelOpen: !!selected || !!lineId, closePanel, previewing, stopPreview,
-    selected, trailId, rideId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, camera, layers, activity, previewHike,
+    selected, trailId, rideId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, rideFilters: suggests === 'rides' ? rideSearch.filters : null, camera, layers, activity, previewHike,
   })
 
   useCounting({
@@ -375,10 +382,6 @@ function App() {
     return () => controller.abort()
   }, [selected])
 
-  const allFavourites = useFavourites()
-  const allDone = useDone()
-  const { hikes: favourites, rides: favouriteRides } = useMemo(() => splitMarks(allFavourites), [allFavourites])
-  const { hikes: done, rides: doneRides } = useMemo(() => splitMarks(allDone), [allDone])
   const favouriteRideLines = useFavouriteRides(favouriteRides, sports)
   // My Hikes on the map: without those done while Hide done is on, as the stages; and whether the one open is
   const myHikesOnMap = useMemo(
@@ -399,7 +402,14 @@ function App() {
   }
   const hikesPresets = useHikePresets(filters, hikeParts(filters, { weather: showWeather, fog: showFog, snow: showSnow }).length, setFilters)
   const trailsPresets = useTrailPresets(trails.filters, trailParts(trails.filters, { wind: windState !== 'off', kinds: activityKinds.length > 1 }).length, changeTrailFilters)
-  const presets = listsTrails ? trailsPresets : hikesPresets
+  const changeRideFilters = (f: typeof rideSearch.filters) => {
+    rideSearch.setFilters(f)
+    // One kind picked: its layer on, as the trails'
+    const off = activityRides.filter((kind) => f.kinds.length === 1 && f.kinds[0] === kind && !layers.overlays.includes(kind))
+    if (off.length) changeLayers({ ...layers, overlays: [...layers.overlays, ...off] })
+  }
+  const ridesPresets = useRidePresets(rideSearch.filters, changeRideFilters)
+  const presets = listsTrails ? trailsPresets : suggests === 'rides' ? ridesPresets : hikesPresets
   const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
   // The good hikes: back once the hike picked there is closed; closed by ×, away until tomorrow or their chip
   const closeSuggestions = useCallback(() => {
@@ -733,7 +743,7 @@ function App() {
         huts={huts}
         place={place}
         places={places}
-        sports={sports}
+        sports={rideSearch.onMap}
         winterNumbers={winterNumbers}
         weather={weatherPoints}
         weatherDate={weatherDate}
@@ -818,9 +828,12 @@ function App() {
             onClose={() => openDrawer(null)}
           />
         )}
-        filters={(listsTrails || listsHikes) && (
-          <FiltersDrawer key={listsTrails ? 'trails' : 'hikes'} controls={presets} found={listsTrails ? foundText('trail', trails.listed, trails.loadError, inViewOnly) : foundText('hike', listed, stagesError, inViewOnly)}>
-            {listsTrails ? (
+        filters={suggests && (
+          <FiltersDrawer key={suggests} controls={presets} found={suggests === 'rides' ? foundText('route', rideSearch.listed, rideSearch.failed, inViewOnly) : listsTrails ? foundText('trail', trails.listed, trails.loadError, inViewOnly) : foundText('hike', listed, stagesError, inViewOnly)}>
+            {suggests === 'rides' ? (
+              <RideFilters filters={rideSearch.filters} onChange={changeRideFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly}
+                originName={origin?.name ?? null} kinds={activityRides} known={rideSearch.known} anyDone={doneRides.size > 0} />
+            ) : listsTrails ? (
               <TrailFilters filters={trails.filters} onChange={changeTrailFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly}
                 originName={origin?.name ?? null} kinds={activityKinds} wind={windState} />
             ) : (
@@ -875,8 +888,14 @@ function App() {
           panelOpen={otherPanel || !!lineId}
           menu={appMenu}
           suggest={suggest}
+          chip={presetChip}
+          all={rideSearch.all}
+          results={rideSearch.results}
+          listed={rideSearch.listed}
+          inViewOnly={inViewOnly}
+          failed={rideSearch.failed}
           kinds={ridesOn.length ? ridesOn : activityRides}
-          origin={origin}
+          originName={origin?.name ?? null}
           selectedId={rideId}
           onSelect={(id, bbox) => leaveDraft() && openRide(id, bbox)}
           asked={listAsked}
@@ -1029,7 +1048,7 @@ function App() {
       )}
       <Suspense fallback={null}>
       {suggestShown && mapInstance && (
-        <SuggestPanel key={suggests} suggests={suggests} trails={trails.results} trailKinds={activityKinds} rideKinds={ridesOn.length ? ridesOn : activityRides} origin={origin} hikes={results} numbers={winterNumbers} weather={weather} day={filters.wxDay || todayIso()} onDay={pickWxDay} onSelect={pickSuggestion} onHover={suggests === 'trails' ? trails.setHovered : setHighlightId} onClose={closeSuggestions} />
+        <SuggestPanel key={suggests} suggests={suggests} trails={trails.results} trailKinds={activityKinds} rideKinds={ridesOn.length ? ridesOn : activityRides} rideIds={rideSearch.ids} origin={origin} hikes={results} numbers={winterNumbers} weather={weather} day={filters.wxDay || todayIso()} onDay={pickWxDay} onSelect={pickSuggestion} onHover={suggests === 'trails' ? trails.setHovered : setHighlightId} onClose={closeSuggestions} />
       )}
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}

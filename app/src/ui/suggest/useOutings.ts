@@ -16,6 +16,7 @@ type Options = {
   hikes: StageSummary[] | null // those of the activity and the filters; null while loading
   trails: ListedTrail[] | null
   rideKinds: RideKind[] // the routes on the map
+  rideIds: ReadonlySet<string> | null // the rides the filters keep; null: not known (yet)
   weather: Weather | null // the hikes'
   origin: { lon: number; lat: number } | null
 }
@@ -23,7 +24,7 @@ type Options = {
 const NEVER_OLD = '9999-12-31'
 
 /** outings: null while loading; own: the ways, for the day's tests, when they aren't hikes; failed: they can't be loaded */
-export function useOutings({ suggests, hikes, trails, rideKinds, weather, origin }: Options): { outings: Outing[] | null; ways: WaysFile | null; own?: WaysFile; weather: Weather | null; failed: boolean } {
+export function useOutings({ suggests, hikes, trails, rideKinds, rideIds, weather, origin }: Options): { outings: Outing[] | null; ways: WaysFile | null; own?: WaysFile; weather: Weather | null; failed: boolean } {
   const [stageWays, setStageWays] = useState<WaysFile | null>(null)
   const [rides, setRides] = useState<RidesFile | null | undefined>(undefined) // null: not in the bundle, or not reachable
   useEffect(() => {
@@ -38,7 +39,7 @@ export function useOutings({ suggests, hikes, trails, rideKinds, weather, origin
   const kinds = rideKinds.join(',') // the array is another at each render
   const sport = useMemo((): { outings: Outing[]; ways: WaysFile } | null => {
     if (suggests === 'rides' && rides) {
-      const outings = Object.entries(rides.rides).flatMap(([id, row]) => (kinds.split(',').includes(rideOf(id)?.kind ?? '-') ? (rideOuting(id, row, origin) ?? []) : []))
+      const outings = Object.entries(rides.rides).flatMap(([id, row]) => (kinds.split(',').includes(rideOf(id)?.kind ?? '-') && (!rideIds || rideIds.has(id)) ? (rideOuting(id, row, origin) ?? []) : []))
       return { outings, ways: { retrieved: rides.retrieved, stages: rides.rides } }
     }
     if (suggests === 'trails' && trails) {
@@ -47,7 +48,7 @@ export function useOutings({ suggests, hikes, trails, rideKinds, weather, origin
       return { outings: trails.map(trailOuting), ways: { retrieved: NEVER_OLD, stages } }
     }
     return null
-  }, [suggests, rides, trails, kinds, origin])
+  }, [suggests, rides, trails, kinds, rideIds, origin])
 
   const [found, setFound] = useState<{ of: WaysFile; weather: Weather } | null>(null)
   const ways = sport?.ways
