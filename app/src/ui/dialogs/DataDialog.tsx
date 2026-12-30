@@ -146,7 +146,7 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
           </summary>
           <ul className="about-sent">
             <li>
-              <strong>Only in this browser:</strong> your settings, favourites, stages done, filter presets and My Hikes
+              <strong>Only in this browser:</strong> your settings, favourites, hiked marks, filter presets and My Hikes
             </li>
             <li>
               <strong>Never sent or kept:</strong> your position when you press My location on the map; only the map around it is downloaded

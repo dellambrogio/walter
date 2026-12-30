@@ -25,7 +25,7 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
   trip", "Around Grindelwald", "Hike to Grindelwald"); emptied, the automatic name again.
 - Its facts (length, time, ascent, descent, and in the note under them how much is on streets), the stops at its ends, the weather along it, the
   [day there](trip.md): like a stage.
-- **Its actions in the mini dock** ([mode-bar.md](mode-bar.md)): **Edit** (move, add or remove its points), **Done** (the tick: green in the list and the results, a ✓ in its tip on the map; Hide done leaves it out; kept with the hike, also when it's changed, exported or imported), **Share**
+- **Its actions in the mini dock** ([mode-bar.md](mode-bar.md)): **Edit** (move, add or remove its points), **Hiked** (the tick: green in the list and the results, a ✓ in its tip on the map; Hide hiked leaves it out; kept with the hike, also when it's changed, exported or imported), **Share**
   (a link with its points), **Export GPX** (on a phone to the share sheet: the swisstopo app or another), Flyover,
   **Delete** (asks first).
 

@@ -8,7 +8,7 @@ import type { LonLat, TrailRoute } from '../data_providers/swisstopo/api'
 import type { MyHikeCollection } from '../storage/myHikes'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { MY_HIKES_HIT, iconAt } from './stages'
+import { MY_HIKES_HIT, OTHERS_FADED, iconAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { setDraftVehicles } from '../animations/vehicleAnimator'
 
@@ -81,6 +81,13 @@ export function setMyHikes(map: maplibregl.Map, hikes: MyHikeCollection | null, 
   for (const id of LAYERS) map.setFilter(id, ['!=', ['get', 'id'], editingId ?? -1])
 }
 export const showMyHikes = (map: maplibregl.Map, visible: boolean) => LAYERS.forEach((id) => show(map, id, visible))
+
+/** With a hike open, the saved ones beside it fade, as the stages do */
+export function fadeMyHikes(map: maplibregl.Map, on: boolean) {
+  const strength = on ? OTHERS_FADED : 1
+  map.setPaintProperty('my-hikes', 'line-opacity', strength)
+  map.setPaintProperty('my-hikes-casing', 'line-opacity', 0.9 * strength)
+}
 
 /** The line of the hike being drawn, or none */
 export function setDraft(map: maplibregl.Map, line: TrailRoute['geometry'] | null) {

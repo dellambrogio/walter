@@ -37,6 +37,8 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 
 - **The selected stage** outlined, its **whole route** as a soft halo; **Whole route** (`#route=`) draws all its stages.
   Its start and end, and the stops near them, marked.
+- **With a hike open, the rest steps back**: the red and yellow hiking trails to about a third of their strength, the other hikes and My Hikes to
+  about half (their numbers less, to stay readable), a hovered one and the open one's own route at full. Not while drawing, which goes by the trails.
 - **The favourites** with a gold outline from afar, a gold star on their number from zoom 10 (one without a number keeps the outline).
 - **What the panel points at** shows on the map: the profile's spot, a stop and its trail end, the connections' line,
   a photo's place and the way it looked.

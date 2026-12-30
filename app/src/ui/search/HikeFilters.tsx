@@ -61,7 +61,7 @@ export function HikeFilters({ filters, onChange, inViewOnly, onInViewOnly, origi
         <StarIcon filled={filters.favourites} size={16} />
       </LayerRow>
       {(anyDone || filters.hideDone) && (
-        <LayerRow label="Hide done" note="Without the hikes you marked as done" on={filters.hideDone} onClick={() => set('hideDone', !filters.hideDone)}>
+        <LayerRow label="Hide hiked" note="Without the hikes you marked as hiked" on={filters.hideDone} onClick={() => set('hideDone', !filters.hideDone)}>
           <CheckIcon filled={filters.hideDone} size={16} />
         </LayerRow>
       )}

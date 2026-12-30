@@ -62,15 +62,20 @@ export function addTrails({ map }: LayerContext) {
   addLayer(map, { ...line, id: LINE })
 }
 
-/** Shows or hides the trails, drawn for the base map */
-export function showTrails(map: maplibregl.Map, visible: boolean, base: string) {
+/** How strong the trails stay beside an open hike: behind it, but there to find a variant or a way down */
+const FADED = 0.35
+
+/** Shows or hides the trails, drawn for the base map; faded while a hike is open */
+export function showTrails(map: maplibregl.Map, visible: boolean, base: string, faded = false) {
   const style = trailStyle(base)
+  const strength = faded ? FADED : 1
   map.setPaintProperty(LINE, 'line-color', byGrade(TRAIL_GRADES.map((g) => style[g.color])))
-  map.setPaintProperty(LINE, 'line-opacity', typeof style.casing === 'string' ? style.opacity : byGrade([1, style.opacity, style.opacity])) // the yellow solid over its outline
+  map.setPaintProperty(LINE, 'line-opacity', typeof style.casing === 'string' ? style.opacity * strength : byGrade([strength, style.opacity * strength, style.opacity * strength])) // the yellow solid over its outline
   map.setPaintProperty(LINE, 'line-width', width(style.wider))
   if (style.casing) {
     map.setPaintProperty(CASING, 'line-color', typeof style.casing === 'string' ? style.casing : byGrade(style.casing))
     map.setPaintProperty(CASING, 'line-width', width(style.wider + 1.6))
+    map.setPaintProperty(CASING, 'line-opacity', strength)
   }
   show(map, CASING, visible && !!style.casing)
   show(map, LINE, visible)

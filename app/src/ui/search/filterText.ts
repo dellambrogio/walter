@@ -29,7 +29,7 @@ export const hikeParts = (f: Filters, on: HikeLayers = { weather: true, fog: tru
     on.weather && CONDITIONS.filter((c) => f.weather.includes(c.id)).map((c) => c.label).join(', '),
     on.fog && f.fog && 'Above fog',
     f.favourites && 'Favourites',
-    f.hideDone && 'Hide done',
+    f.hideDone && 'Hide hiked',
   ])
 
 /** wind: the activity has the Wind filter; kinds: it has both ski trails and sledge runs to choose from */

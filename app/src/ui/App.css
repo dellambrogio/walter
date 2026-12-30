@@ -19,3 +19,4 @@
 @import './styles/sheet.css'; /* the bottom sheets and folding panels */
 @import './styles/suggest.css'; /* the good hikes' panel */
 @import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */
+@import './styles/touch.css'; /* a finger's size for what's tapped, on a phone or a touch screen */

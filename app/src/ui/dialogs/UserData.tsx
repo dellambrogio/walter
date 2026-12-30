@@ -28,7 +28,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
     if (!f) return
     try {
       const { hikes, done } = await importMyHikes(f)
-      setMessage(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} stage${done === 1 ? '' : 's'} done` : ''}.`)
+      setMessage(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} hiked mark${done === 1 ? '' : 's'}` : ''}.`)
       onMyHikesChanged()
     } catch (e) {
       setMessage((e as Error).message)
@@ -48,7 +48,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
   // Reset: everything Walter keeps in this browser gone (localStorage, My Hikes, photos, the cache), then Walter
   // opens again from its plain address, with no link's stage, activity or layers
   const reset = async () => {
-    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, stages done, filter presets, settings, your own activities, layers, cached photos) and start again?')) return
+    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, hiked marks, filter presets, settings, your own activities, layers, cached photos) and start again?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS), clear(CACHE)]).catch(() => {})
     const counted = loadCounting()
     localStorage.clear()
@@ -60,7 +60,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
     <>
       {myHikes && (
         <div className="settings-row">
-          My Hikes and stages done
+          My Hikes and hiked marks
           <span className="settings-actions">
             <button onClick={download}>Export…</button>
             <button onClick={() => file.current?.click()}>Import…</button>

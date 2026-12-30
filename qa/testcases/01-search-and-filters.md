@@ -50,7 +50,7 @@ and the list narrows to those grades. Unpressing the last one goes back to any: 
 2. Set **Distance from <station>** to ≤ 30 km.
 
 **Expected:** the range appears as soon as a start station is set, named after it (**Distance from Zürich HB**); the sort offers
-**Distance from Zürich HB**. The list shows `NN km away`.
+**Distance from Zürich HB**. The list shows `about 1 h 30 away`.
 
 ### SF-07 The weather filters need the Weather layer and a hiking day
 1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, look at **Dry**.

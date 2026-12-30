@@ -46,7 +46,7 @@ export function MyHikesList({ hikes, onOpen, onNew, onData, shown, onShown }: Pr
                 <span className="result-text">
                   <strong>
                     {h.done && (
-                      <span className="result-star" title="Done">
+                      <span className="result-star" title="Hiked">
                         <CheckIcon filled size={13} />
                       </span>
                     )}

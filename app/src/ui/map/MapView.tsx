@@ -38,8 +38,8 @@ import { addTrails, showTrails, TRAILS } from '../../layers/trailLines'
 import { addStops, setStops, showStops, STOP_TILES } from '../../layers/stops'
 import type { StopRow } from '../../data_providers/bav/api'
 import { addTileOverlays, showTileOverlays, TILE_SOURCES, type LayerChoice } from '../../layers/overlays'
-import { addMyHikes, setDraft, setDraftPreview, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
-import { addStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
+import { addMyHikes, fadeMyHikes, setDraft, setDraftPreview, setMyHikes, setStopWalks, showMyHikes, type StopWalk } from '../../layers/myHikes'
+import { addStages, fadeStages, filterStages, highlightStage, selectStage, setWinterNumbers, showLegs } from '../../layers/stages'
 import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
@@ -153,6 +153,7 @@ export type MapTrails = {
 export function MapView(props: Props) {
   const { filter, favourites, highlightId, stage, routeNr, focus, camera, photoAt, photos, onPhoto, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, centre, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
+  const hikeOpen = !drawing && (stage !== null || draftLine !== null) // what's beside it fades; not while drawing, which goes by the trails
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -373,10 +374,10 @@ export function MapView(props: Props) {
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     showTileOverlays(map, layers.overlays)
-    showTrails(map, layers.overlays.includes(TRAILS.id), layers.base)
+    showTrails(map, layers.overlays.includes(TRAILS.id), layers.base, hikeOpen)
     setCanopy(map, layers.overlays.includes('vegetation'))
     showBuildings(map, layers.overlays.includes(BUILDINGS_ID))
-  }, [layers, ready])
+  }, [layers, hikeOpen, ready])
 
 
   // 3D: terrain plus a tilted view and a sky above the horizon; 2D: flat and straight down again
@@ -842,6 +843,14 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready && highlightId) return highlightStage(map, highlightId)
   }, [highlightId, ready])
+
+  // The other hikes behind the open one
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    fadeStages(map, hikeOpen, routeNr)
+    fadeMyHikes(map, hikeOpen)
+  }, [hikeOpen, routeNr, ready])
 
   // Selected stage, its route, and start/end markers
   useEffect(() => {

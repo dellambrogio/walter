@@ -11,6 +11,7 @@ import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
+import { travelText } from './travel'
 import { addRecent } from '../../storage/recentSearches'
 import { usePlaces } from './usePlaces'
 import type { Place } from '../../data_providers/geoadmin/api'
@@ -107,7 +108,7 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
                   <span className="result-text">
                     <strong>{t.name}</strong>
                     <span className="muted">{trailFacts(t)}</span>
-                    <span className="muted">{trailTraits(t)}{place ? ` · ${awayText(kmFrom(place, [t.point]), place)}` : t.station_km !== null && ` · ${Math.round(t.station_km)} km away`}{t.wind && ` · gusts ${t.wind.gust} km/h`}</span>
+                    <span className="muted">{trailTraits(t)}{place ? ` · ${awayText(kmFrom(place, [t.point]), place)}` : t.station_km !== null && ` · ${travelText(t.station_km)}`}{t.wind && ` · gusts ${t.wind.gust} km/h`}</span>
                   </span>
                 </button>
               </li>

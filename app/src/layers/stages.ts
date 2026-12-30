@@ -355,6 +355,23 @@ export function selectStage(map: maplibregl.Map, stageId: string | null, routeNr
   map.setFilter(STAGES_BOTTOM, ['==', ['get', 'route_nr'], routeNr ?? ''])
 }
 
+/** How strong the other hikes stay beside an open one: behind it, still there to pick */
+export const OTHERS_FADED = 0.55
+/** and their numbers, less: fainter they can't be read */
+const NUMBERS_FADED = 0.75
+
+/** With a hike open, the others fade, but for its own route's stages and the one hovered; without, all at full strength */
+export function fadeStages(map: maplibregl.Map, on: boolean, routeNr: string | null) {
+  const strength = (full: number, faded = OTHERS_FADED): ExpressionSpecification | number =>
+    on ? ['case', ['any', hovered, ['==', ['to-string', ['get', 'route_nr']], routeNr ?? '-']], full, full * faded] : full
+  for (const id of ['stages', 'stages-dashed', FAVOURITES]) map.setPaintProperty(id, 'line-opacity', strength(1))
+  map.setPaintProperty('stages-casing', 'line-opacity', strength(0.9))
+  for (const id of [NUMBERS, FAVOURITE_NUMBERS]) {
+    map.setPaintProperty(id, 'icon-opacity', strength(1, NUMBERS_FADED))
+    map.setPaintProperty(id, 'text-opacity', strength(1, NUMBERS_FADED))
+  }
+}
+
 const LEGS = 'selected-legs'
 
 /** The selected stage's legs not walked (boat, cable car...): dashed white over its line, plus animated vehicles and hiker */

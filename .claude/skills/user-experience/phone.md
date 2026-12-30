@@ -30,7 +30,8 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 
 - **What the map is moved to show is above the sheet**, at the height it's open at: a stage, a whole route, a stop, the
   profile's spot.
-- **A finger wide**: the dock's icons are 48 px wide each, the filter chip and
+- **A finger wide**: what's tapped is 44 px, all in `styles/touch.css`; on the map's edge the tabs and buttons are drawn 36 px wide and answer 9 px further out.
+  Smaller only the hours of the Time popover (28 px wide, side by side; the steps beside them are 44) and, on a phone on its side, the calendar's days. The dock's icons are 48 px wide each, the filter chip and
   the drawer's grades sized for a touch; a drawn hike's handles bigger.
 - **Popovers centred** above the bottom row, not on their icon, so they stay on screen; solid; the mini dock steps aside while one is open.
 - **The drawers are solid**: the search bar and the filter chip are behind their title.

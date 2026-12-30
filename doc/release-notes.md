@@ -6,6 +6,11 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **How long to get there:** with a start station set, each hike in the list now says about how long the way there takes, such as "about 1 h 30 away", in place of the km. It's a rough guess from the distance; open the hike for the real connections.
+- **The hike you open stands out:** the other hikes and the red and yellow trails fade behind it, and come back when you close it. While you draw a hike they stay as they are.
+- **Easier to tap on a phone:** buttons, switches, the calendar's days and the tabs at the edge of the map are bigger.
+- **Hiked, not Done:** the tick on a hike now says **Hiked**, so it no longer looks like a way to close it. The filter is now **Hide hiked**. Your marks stay.
+
 ## 0.22.0 (30 Dec 2026)
 
 - **Photos fill the phone's screen:** a hike's photo, opened from its camera on the map, no longer has the filters and the drawers' tabs on top of it.

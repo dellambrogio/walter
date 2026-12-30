@@ -9,6 +9,7 @@ import { CHECKED, DAYLIGHT_CAUTION, dayReasons, type Checked, type DayReason } f
 import { WINTER } from '../shared/levels'
 import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
 import { isConnector, type LayerTests } from './filters'
+import { travelMin } from './travel'
 
 /** What's known of the hikes on the day; hazards: the closures and the avalanche danger on the way; views: its panorama score;
  *  missing: what isn't known of any hike, said once over the list; unknown: of this one alone */
@@ -39,9 +40,6 @@ const FULL_SUN_MIN = 600
 
 /** Without a start station a hike starts at 9:00, as in the Flyover */
 const START = 9 * 60
-/** Door to trail from the start station: this many minutes, and the straight line at this speed */
-const CHANGES_MIN = 30
-const TRAVEL_KMH = 50
 
 export type DayFit = { warning: 0 | 1 | 2; score: number; sky: string | null; why: string; unchecked: boolean } // sky: the weather in a word, why: the rest of the reasons; warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
 
@@ -70,7 +68,7 @@ export const skyWord = (weather: Weather | null, id: string, day: string): strin
 
 /** About when the hike ends, minutes since midnight: the timetable can't be asked for a thousand hikes */
 export function roughEnd({ time_h, station_km }: Pick<StageSummary, 'time_h' | 'station_km'>, { leave, lunch }: Outing): number {
-  const start = station_km === null ? START : leave + CHANGES_MIN + (station_km / TRAVEL_KMH) * 60
+  const start = station_km === null ? START : leave + travelMin(station_km)
   return start + time_h * 60 + lunch
 }
 

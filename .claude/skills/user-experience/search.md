@@ -88,7 +88,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 | **Dry**, **Sunny**… | the weather on the hiking day, from 8:00 to 18:00 (the night doesn't count), as the hike's Weather says it; only with the Weather layer on |
 | **Above fog** | reaching above the sea of fog, or none, and not overcast; only with the Fog layer on |
 | **Favourites** | the hikes starred in their panel |
-| **Hide done** | all but the hikes, My Hikes too, marked as done in their panel; only once there is one (or while it's on) |
+| **Hide hiked** | all but the hikes, My Hikes too, marked as hiked in their panel; only once there is one (or while it's on) |
 
 ### The trails' filters
 
@@ -131,7 +131,7 @@ with one kind has no choice of kind, nor the other kind's filters.
 - **Best for this day is rougher than the panel**, which has the last word: the closures are those of the site's last deploy (`data/weather/ways.py`; none once two days old), the snow and the avalanche danger are by a
   point every 500 m, and the end is reckoned (from 9:00; with a station, its departure, 30 min and 50 km/h; plus lunch), as the timetable can't be asked for a thousand hikes.
 - Each hike: its level's colour, a star if a favourite, a green tick if done, the route and its stage number, from → to, km · time · ascent,
-  the distance away, the weather on the hiking day. **A winter trail says which it is in words** ("Snowshoe", "Winter hiking"), as they need other equipment and the dot alone doesn't tell. The
+  about how long the way from the start station takes (30 min and 50 km/h along the straight line, to the quarter of an hour, always "about": `search/travel.ts`), or with a place picked the km from it, the weather on the hiking day. **A winter trail says which it is in words** ("Snowshoe", "Winter hiking"), as they need other equipment and the dot alone doesn't tell. The
   weather and Best for this day's reasons are one line ("☀️ Sunny, −2…6 °C · no snow"); these lines wrap rather than cut a warning off.
 - **An empty list says why** and what to do: "No hikes match. Try widening a filter.", "None in this part of the map.
   Zoom out or move the map.", "No favourites yet: open a hike and tap its star."

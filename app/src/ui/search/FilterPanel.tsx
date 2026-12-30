@@ -19,6 +19,7 @@ import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
+import { travelText } from './travel'
 import { CHECKED } from '../route/dayCheck'
 import { compareFit, dayLine } from './bestForDay'
 import { useDayFits } from './useDayFits'
@@ -136,7 +137,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
               </span>
             )}
             {done.has(s.id) && (
-              <span className="result-star" title="Done">
+              <span className="result-star" title="Hiked">
                 <CheckIcon filled size={13} />
               </span>
             )}
@@ -150,7 +151,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
             {/* in words, not by the dot alone: they need other equipment */}
             {WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
             {s.km} km · {formatHours(s.time_h)} · ↑{s.ascent.toLocaleString('de-CH')} m
-            {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${Math.round(s.station_km)} km away`}
+            {place ? ` · ${awayText(kmFrom(place, s.ends), place)}` : s.station_km !== null && ` · ${travelText(s.station_km)}`}
           </span>
           {sort === 'panorama' && panoramas?.[s.id] !== undefined && <span className="muted">Panorama {panoramas[s.id]} of 100</span>}
           {line && <span className="muted result-facts">{line}</span>}
@@ -172,7 +173,7 @@ export function FilterPanel({ filters, chip, results, listed, inViewOnly, loadEr
         <span className="result-text">
           <strong>
             {h.done && (
-              <span className="result-star" title="Done">
+              <span className="result-star" title="Hiked">
                 <CheckIcon filled size={13} />
               </span>
             )}
