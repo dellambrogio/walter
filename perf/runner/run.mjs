@@ -28,12 +28,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { launch, sleep } from '../../assets/runner/cdp.mjs'
+import { launch, sleep } from '../../media/scripts/shared/cdp.mjs'
 import { BUNDLE, change, METRICS, previousOf, SCENARIOS, show } from './metrics.mjs'
 import { openStore, runId, RUNS_DIR } from './store.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const FINDMAP = readFileSync(join(ROOT, 'assets', 'runner', 'findmap.js'), 'utf8')
+const FINDMAP = readFileSync(join(ROOT, 'media', 'scripts', 'shared', 'findmap.js'), 'utf8')
 const LIVE = 'https://heywalter.ch/'
 const PORT = 4199
 

@@ -242,7 +242,7 @@ publish-data *flags: venv
 # Tests: the app (vitest; the router comparison runs when the bundle exists), the QA, performance and recording runners (node --test) and the data scripts (pytest)
 test: venv
     cd app && npm test
-    node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'assets/runner/*.test.mjs'
+    node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'media/scripts/shared/*.test.mjs'
     .venv/bin/python -m pytest -q data experimental android
 
 # Test cases run by AI agents in headless Chrome: just qa [desktop|mobile|all] [SF-01 | SF | words of a title] [--for 30m] [--html]

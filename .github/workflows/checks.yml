@@ -54,4 +54,4 @@ jobs:
           npm run lint
       - name: Tests of the runners
         if: ${{ !cancelled() }}
-        run: node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'assets/runner/*.test.mjs'
+        run: node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'media/scripts/shared/*.test.mjs'

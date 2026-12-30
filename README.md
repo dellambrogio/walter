@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.gif" width="460" alt="Walter">
+<img src="media/artifacts/logo.gif" width="460" alt="Walter">
 
 **Everything for your Swiss day hike, in one fast, free map**
 
@@ -8,7 +8,7 @@
 [What it does](#what-it-does) •
 [Quick start](#quick-start) •
 [Release notes](doc/release-notes.md) •
-[Video](assets/walter.mp4)
+[Video](media/artifacts/walter.mp4)
 
 [![Live](https://img.shields.io/badge/live-heywalter.ch-8a0d12)](https://heywalter.ch/)
 [![Version](https://img.shields.io/github/package-json/v/dellambrogio/walter?filename=app%2Fpackage.json&label=version)](doc/release-notes.md)
@@ -22,11 +22,11 @@ SchweizMobil stage on swisstopo maps, with trail closures and door-to-door conne
 **See the day before you go:** fog and clouds on the 3D map, up to 5 days ahead, so you know where the trail comes out
 above them, and a flyover of the whole route.
 
-![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](assets/walter.gif)
+![Walter: search, pick a hike, see it in 3D, the trail closures, draw and save your own hike](media/artifacts/walter.gif)
 
 </div>
 
-![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](assets/screenshot-3d.jpg)
+![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](media/artifacts/screenshot-3d.jpg)
 
 ## What it does
 

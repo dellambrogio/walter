@@ -1,16 +1,16 @@
-// The animated logo (assets/logo.gif, 920×320, a loop): the corporate identity's animated wordmarks (doc/typography/logos/),
+// The animated logo (media/artifacts/logo.gif, 920×320, a loop): the corporate identity's animated wordmarks (doc/typography/logos/),
 // in its order, 7 seconds each, fading over, as in About (app/src/ui/dialogs/AboutLogo.tsx). Needs google-chrome and ffmpeg.
-//   node assets/runner/logo.mjs
+//   node media/scripts/github/logo.mjs
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch } from './cdp.mjs'
+import { launch } from '../shared/cdp.mjs'
 
 const LOGOS = ['black', 'light', 'red', 'green', 'camo', 'camo-pink', 'rainbow']
 const FPS = 25, SECONDS = 7, FADE = 0.4
 const TURN = 2400 // ms, the SVGs' cross-turn
-const out = new URL('../logo.gif', import.meta.url).pathname
+const out = new URL('../../artifacts/logo.gif', import.meta.url).pathname
 const work = mkdtempSync(join(tmpdir(), 'walter-logo-'))
 const ffmpeg = (...args) => {
   const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...args], { stdio: 'inherit' })
