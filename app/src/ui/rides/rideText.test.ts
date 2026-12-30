@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces } from './rideText'
+import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic } from './rideText'
 
 it('estimates the time from the length and the climb, rounded as an estimate', () => {
   expect(rideHours('cycling', { km: 350, ascent: 3500 })).toBe(29) // the Rhone-Route: whole hours
@@ -23,13 +23,24 @@ it('names the route and its page', () => {
 
 it("shares the surfaces out over what's ridden, not the cable car", () => {
   expect(rideSurfaces({ surface: { transport: 5, unpaved: 2.5, paved: 7.5 } })).toEqual([
-    { way: 'paved', km: 7.5, share: '75 %' },
-    { way: 'unpaved', km: 2.5, share: '25 %' },
-    { way: 'transport', km: 5, share: null },
+    { kind: 'paved', km: 7.5, share: '75 %' },
+    { kind: 'unpaved', km: 2.5, share: '25 %' },
+    { kind: 'transport', km: 5, share: null },
   ])
   expect(rideSurfaces({ surface: { paved: 350, unpaved: 0.2 } }).map((s) => s.share)).toEqual(['>99 %', '<1 %'])
 })
 
 it('finds the parts by lift along the profile', () => {
   expect(rideLegs({ ways: [['paved', 3], ['transport', 2], ['unpaved', 1]], profile: { step_m: 50, elevations: [] } })).toEqual([{ from_m: 150, to_m: 250 }])
+})
+
+it('tells how busy its roads are, from small to busy', () => {
+  expect(rideTraffic({ km: { transport: 3, busy: 1, small: 9 }, runs: [] })).toEqual([
+    { kind: 'small', km: 9, share: '90 %' },
+    { kind: 'busy', km: 1, share: '10 %' },
+    { kind: 'transport', km: 3, share: null },
+  ])
+  const plain = (text: string) => text.replace(/[’']/g, '')
+  expect(plain(busiestText([25953, 120]))).toBe('about 26000 vehicles a day, 100 of them lorries')
+  expect(plain(busiestText([2712, 17]))).toBe('about 2700 vehicles a day')
 })

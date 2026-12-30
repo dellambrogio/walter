@@ -63,6 +63,7 @@ advice: the source's own terms decide.
 | Data | Licence or terms | Credit |
 |---|---|---|
 | SchweizMobil routes, stages, snowshoe and winter hiking trails, cycling, mountain bike and skating routes, closures (via geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © FEDRO / SchweizMobil |
+| Traffic on the cycling, mountain bike and skating routes' roads (ARE's national traffic model, via geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © Federal Office for Spatial Development ARE |
 | swisstopo base maps, swissTLM3D, swissNAMES3D, swissALTI3D, swissBOUNDARIES3D | free use, also commercial, source required: its [terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | © swisstopo |
 | swissALTIRegio (the viewpoints' ranking and best views) | free use, also commercial, with [its own source reference](https://www.swisstopo.admin.ch/en/height-model-swissaltiregio) | that reference, whole: swisstopo and the neighbouring countries' sources |
 | Public transport stops (via data.geo.admin.ch) | [open use, source required](https://opendata.swiss/en/terms-of-use/#terms_by) | © FOT (BAV) on the map; öV-Haltestellen Bundesamt für Verkehr BAV in the bundle |

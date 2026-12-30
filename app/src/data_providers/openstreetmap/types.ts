@@ -79,6 +79,9 @@ export type RideFacts = { from: string; to: string; km: number; ascent: number; 
 export type RideLevel = 'easy' | 'medium' | 'difficult'
 /** What a way is: a single trail and transport (a bus, train or lift) whatever their surface */
 export type RideWay = 'paved' | 'unpaved' | 'singletrail' | 'transport' | 'unknown'
+/** How busy the road is, by the vehicles a day on it: quiet under 1000, busy from 5000. small: a road or path too small for the
+ *  traffic model; beside: a road next to the route, which may be on a path of its own */
+export type RideTraffic = 'quiet' | 'moderate' | 'busy' | 'small' | 'beside' | 'transport'
 /** One of them, for its panel (rides/<RideKind>.<number>.json): its figures (the length without what's by bus, train or lift) and its
  *  stages (none for a route of one) as SchweizMobil gives them, and from its line, start to end, transport too: */
 export type Ride = RideFacts & {
@@ -91,6 +94,8 @@ export type Ride = RideFacts & {
   profile: { step_m: number; elevations: number[] }
   surface: Partial<Record<RideWay, number>> // km of each
   ways: [way: RideWay, steps: number][] // along the profile, in its steps
+  // Missing in data from before it; busiest: vehicles and lorries a day, both directions together
+  traffic?: { km: Partial<Record<RideTraffic, number>>; runs: [traffic: RideTraffic, steps: number][]; busiest?: [vehicles: number, lorries: number] }
 }
 
 // --- The ski trails and sledge runs as whole trails (winter_trails.json, winter_trails/<id>.json) ---

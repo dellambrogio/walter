@@ -102,6 +102,8 @@ ATTRIBUTION = """# Data sources
   `ch.astra.winterwanderwege`) via geo.admin.ch, © FEDRO / SchweizMobil.
 - Cycling, mountain bike and skating routes: SchweizMobil (`ch.astra.veloland`, `ch.astra.mountainbikeland`,
   `ch.astra.skatingland`) via geo.admin.ch, © FEDRO / SchweizMobil.
+- How busy those routes' roads are: ARE's national traffic model (`ch.are.belastung-personenverkehr-strasse`)
+  via geo.admin.ch, © ARE.
 - Hiking trails and lifts: swissTLM3D, © swisstopo (open government data).
 - Mountain restaurants: swissNAMES3D, © swisstopo (open government data); their opening hours, websites and
   descriptions: © OpenStreetMap contributors, ODbL.

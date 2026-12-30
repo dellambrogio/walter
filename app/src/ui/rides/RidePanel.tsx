@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
-import type { Ride, RideFacts, RideKind, RideWay } from '../../data_providers/openstreetmap/api'
+import type { Ride, RideFacts, RideKind, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import type { RideAt } from '../../layers/sports'
 import { ModeBar } from '../modes/ModeBar'
 import { ShareButton } from '../route/RoutePanel'
@@ -9,7 +9,7 @@ import { Section } from '../sections/Section'
 import { formatHours } from '../shared/format'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
-import { PACE, WAY_LABEL, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces } from './rideText'
+import { PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
   id: string // "cycling.1"
@@ -27,7 +27,7 @@ const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(kind, facts))}`
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, like a trail: its facts, the other routes on the road clicked,
- *  its profile, what it runs on and its stages */
+ *  its profile, what it runs on, how busy its roads are and its stages */
 export function RidePanel({ id, ride, error, here, at, onRide, onClose, onProfilePoint, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(id, 'peek', 'ride')
@@ -81,7 +81,7 @@ export function RidePanel({ id, ride, error, here, at, onRide, onClose, onProfil
           )}
           {ride && (
             <p className="muted trail-note">
-              Route: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo. Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
+              Route: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo.{ride.traffic && ' Traffic: © ARE, national traffic model 2023, an average day, not a count: more on a fine weekend.'} Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
             </p>
           )}
         </SheetBody>
@@ -124,46 +124,79 @@ function Facts({ kind, ride }: { kind: RideKind; ride: Ride }) {
   )
 }
 
-/** The route from its start to its end: its heights, and below them, on the same scale, what it runs on */
+/** The route from its start to its end: its heights, and below them, on the same scale, what it runs on and how busy its roads are */
 function Along({ kind, ride, onPoint }: { kind: RideKind; ride: Ride; onPoint: Props['onProfilePoint'] }) {
   const color = rideColor(kind)
   const legs = useMemo(() => rideLegs(ride), [ride])
-  const surfaces = rideSurfaces(ride)
-  const steps = ride.ways.reduce((sum, [, n]) => sum + n, 0)
-  const starts = ride.ways.map((_, i) => ride.ways.slice(0, i).reduce((sum, [, n]) => sum + n, 0))
   return (
     <>
       <Section title="Elevation">
         <ElevationProfile stepM={ride.profile.step_m} elevations={ride.profile.elevations} color={color} line={ride.line} onPoint={onPoint} legs={legs} />
       </Section>
       <Section title="Surface">
-        {/* as wide as the profile's plot: the same place is above */}
-        <svg className="ride-ways" height={8} aria-hidden>
-          {ride.ways.map(([way, n], i) => (
-            <WayLine key={i} way={way} color={color} x1={`${(starts[i] / steps) * 100}%`} x2={`${((starts[i] + n) / steps) * 100}%`} />
-          ))}
-        </svg>
-        <ul className="ride-surfaces">
-          {surfaces.map(({ way, km, share }) => (
-            <li key={way}>
-              <svg width={28} height={8} aria-hidden>
-                <WayLine way={way} color={color} x1={0} x2={28} />
-              </svg>
-              {WAY_LABEL[way]}
-              <span>{km} km{share && ` · ${share}`}</span>
-            </li>
-          ))}
-        </ul>
+        <Strip runs={ride.ways} parts={rideSurfaces(ride)} label={WAY_LABEL} look={(way) => wayLook(way, color)} />
       </Section>
+      {ride.traffic && (
+        <Section title="Traffic">
+          <Strip runs={ride.traffic.runs} parts={rideTraffic(ride.traffic)} label={TRAFFIC_LABEL} about={TRAFFIC_ABOUT} look={(traffic) => trafficLook(traffic, color)}>
+            {ride.traffic.busiest && <p className="muted ride-busiest">Busiest road: {busiestText(ride.traffic.busiest)}</p>}
+          </Strip>
+        </Section>
+      )}
     </>
   )
 }
 
-/** The rougher, the paler */
-const SHADE = { paved: 1, unpaved: 0.55, singletrail: 0.25, unknown: 1 }
+type Look = { stroke: string; strokeWidth: number; strokeOpacity?: number; strokeDasharray?: string }
+type StripProps<K extends string> = {
+  runs: [kind: K, steps: number][]
+  parts: Part<K>[]
+  label: Record<K, string>
+  about?: Record<K, string>
+  look: (kind: K) => Look
+  children?: ReactNode
+}
 
-/** A stretch in its surface's shade; by bus, train or lift dashed, as the profile is there */
-function WayLine({ way, color, x1, x2 }: { way: RideWay; color: string; x1: string | number; x2: string | number }) {
-  if (way === 'transport') return <line x1={x1} x2={x2} y1={4} y2={4} stroke={color} strokeWidth={1.5} strokeDasharray="4 4" />
-  return <line x1={x1} x2={x2} y1={4} y2={4} stroke={way === 'unknown' ? 'var(--border)' : color} strokeOpacity={SHADE[way]} strokeWidth={8} />
+/** A bar as wide as the profile's plot, so the same place is above, and the km and share of each kind on it */
+function Strip<K extends string>({ runs, parts, label, about, look, children }: StripProps<K>) {
+  const steps = runs.reduce((sum, [, n]) => sum + n, 0)
+  const starts = runs.map((_, i) => runs.slice(0, i).reduce((sum, [, n]) => sum + n, 0))
+  return (
+    <>
+      <svg className="ride-ways" height={10} aria-hidden>
+        {runs.map(([kind, n], i) => (
+          <line key={i} x1={`${(starts[i] / steps) * 100}%`} x2={`${((starts[i] + n) / steps) * 100}%`} y1={5} y2={5} {...look(kind)} />
+        ))}
+      </svg>
+      <ul className="ride-surfaces">
+        {parts.map(({ kind, km, share }) => (
+          <li key={kind} title={about?.[kind]}>
+            <svg width={28} height={10} aria-hidden>
+              <line x1={0} x2={28} y1={5} y2={5} {...look(kind)} />
+            </svg>
+            {label[kind]}
+            <span>{km} km{share && ` · ${share}`}</span>
+          </li>
+        ))}
+      </ul>
+      {children}
+    </>
+  )
+}
+
+/** By bus, train or lift: dashed, as the profile is there */
+const carried = (color: string): Look => ({ stroke: color, strokeWidth: 1.5, strokeDasharray: '4 4' })
+
+/** The rougher, the paler */
+function wayLook(way: RideWay, color: string): Look {
+  if (way === 'transport') return carried(color)
+  if (way === 'unknown') return { stroke: 'var(--border)', strokeWidth: 8 }
+  return { stroke: color, strokeWidth: 8, strokeOpacity: { paved: 1, unpaved: 0.55, singletrail: 0.25 }[way] }
+}
+
+/** The busier, the thicker */
+function trafficLook(traffic: RideTraffic, color: string): Look {
+  if (traffic === 'transport') return carried(color)
+  if (traffic === 'beside') return { stroke: 'var(--muted)', strokeWidth: 3, strokeOpacity: 0.6 }
+  return { stroke: color, strokeWidth: { small: 1.5, quiet: 3, moderate: 6, busy: 10 }[traffic] }
 }

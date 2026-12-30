@@ -22,3 +22,4 @@
 .ride-surfaces { margin: 4px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); }
 .ride-surfaces li { display: flex; align-items: center; gap: 8px; }
 .ride-surfaces span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ride-busiest { margin: 6px 0 0; font-size: var(--fs-sm); }

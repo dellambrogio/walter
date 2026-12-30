@@ -102,7 +102,7 @@ def test_a_routes_line_is_its_stages_one_after_the_other_less_the_variants() -> 
 def test_the_profile_and_the_surfaces_along_a_route() -> None:
     points = np.array([(X, Y, 500), (X + 600, Y, 560), (X + 1000, Y, 520)], dtype=float)
     kinds = dict.fromkeys(schweizmobil_routes.segments(line(0, 600)), "paved")
-    found = schweizmobil_routes.along(points, kinds)
+    found = schweizmobil_routes.along(points, kinds, roads((line(5000, 6000), 9000)))
     assert found["profile"]["step_m"] == 50 and len(found["profile"]["elevations"]) == 21
     assert found["profile"]["elevations"][0] == 500 and found["profile"]["elevations"][12] == 560
     assert found["surface"] == {"paved": 0.6, "unknown": 0.4}
@@ -114,3 +114,28 @@ def test_a_way_not_known_is_not_called_paved() -> None:
     assert schweizmobil_routes.surface("unknown", 0, "") == "unknown"
     assert schweizmobil_routes.surface("paved", 1, "") == "singletrail"
     assert schweizmobil_routes.surface("", 0, "Bus") == "transport"
+
+
+def roads(*of: tuple[shapely.LineString, int]) -> schweizmobil_routes.Roads:
+    vehicles = np.array([v for _, v in of], dtype=float)
+    return schweizmobil_routes.Roads(shapely.STRtree([g for g, _ in of]), vehicles, vehicles / 10)
+
+
+def test_how_busy_a_routes_roads_are() -> None:
+    beside = shapely.LineString([(X + 400, Y + 12), (X + 800, Y + 12)])
+    across = shapely.LineString([(X + 900, Y - 500), (X + 900, Y + 500)])
+    model = roads((line(0, 400), 6000), (beside, 20000), (across, 30000))
+    points = np.array([(X + x, Y, 500) for x in range(0, 1601, 50)], dtype=float)
+    of = ["paved"] * 28 + ["transport"] * 4
+    found = schweizmobil_routes.traffic(points, of, np.full(32, 50.0), 32, model)
+    assert found["km"] == {"busy": 0.4, "beside": 0.4, "small": 0.6, "transport": 0.2}
+    assert found["runs"] == [["busy", 8], ["beside", 8], ["small", 12], ["transport", 4]]
+    assert found["busiest"] == [6000, 600]
+
+
+def test_a_route_off_the_models_roads_has_no_busiest() -> None:
+    points = np.array([(X, Y, 500), (X + 1000, Y, 500)], dtype=float)
+    found = schweizmobil_routes.traffic(
+        points, ["paved"], np.array([1000.0]), 20, roads((line(9000, 9500), 10))
+    )
+    assert found == {"km": {"small": 1.0}, "runs": [["small", 20]]}

@@ -196,3 +196,5 @@ several, SchweizMobil ↗. 2: the others there are listed; the one clicked takes
 again; the click closes it. 4: "Mountain bike route", with its technique too; "77 Engadin Skate", "Skating route". 5: the panel and the outline go.
 6: the spot moves along the route on the map. Below the profile, Surface: a bar on the same scale, paler where rougher, then the km and share of
 Paved, Unpaved and Single trail, and the km By bus, train or lift, where the profile is dashed too.
+Then Traffic: a bar, thicker where busier, the km and share of each kind (Small roads and paths, Quiet, Moderate, Busy…; pointed at, what it
+means) and the busiest road's vehicles a day.
