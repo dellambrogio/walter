@@ -15,6 +15,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **A clean start on a phone:** while Walter opens, the red line stays on the mountain skyline instead of slipping beside it.
 - **Cycling, mountain bike and skating routes open like a hike:** click or tap one and the whole route stands out on the map, with its details beside it: length, about how long it takes, ascent and descent, how hard it is, its elevation profile, how much of it is paved, unpaved or single trail and where, how busy its roads usually are (blue where there's little traffic, red where it's busy), and its stages. Where several share the road, the others are listed too. This replaces the small tip with the name.
 - **Long routes a stage at a time:** click a long cycling, mountain bike or skating route and the stage there opens, a day's ride or so, with its own length, time, profile, surface, traffic and closures. Go on to the stage before or after, or see the whole route with all its stages.
+- **Share a ride with its picture:** on a phone, a shared cycling, mountain bike or skating route shows its elevation profile, how much is paved and how busy its roads are.
 - **Closures on cycling, mountain bike and skating routes:** a route's details now say what's closed on it on your day, why, until when and whether there's a detour. On the map, closed stretches are red and detours yellow; click one to read more. Switch them off with **Route closures** in Layers.
 
 ## 0.22.0 (30 Dec 2026)

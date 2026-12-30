@@ -43,5 +43,7 @@ All in the hash, only what differs from the defaults:
   if there is one ("Not advised: trail closed"), never left out, and the plan's trains (`shared/share.ts`, `route/shareDay.ts`).
 - **On a phone, its picture instead of the text**, only the link with it (`shared/shareCard.ts`): the name and a small map of Switzerland on Walter's red, the length, the day, the day in
   three columns, the connection there, the hike's profile with when it starts and ends, and the connection back (it waits up to 2.5 s for the timetable), the warning. Always in the dark look.
+  A cycling, mountain bike or skating route's has its surface and its traffic as bars under the profile (`rides/rideShare.ts`), on its scale, with
+  the share of each; a whole route with stages says how many in place of the time. The copied text says the same in words.
 - One of My Hikes' link can't be copied: it's shown in a field, selected, to copy by hand, its details opened if folded.
 - Other ways out: SchweizMobil ↗, SBB ↗, Add to calendar ([trip.md](trip.md)), Export GPX.

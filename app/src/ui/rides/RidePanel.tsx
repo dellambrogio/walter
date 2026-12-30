@@ -11,7 +11,8 @@ import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { RideClosures, RideClosuresLine } from './RideClosures'
 import { useRideClosures } from './closedRide'
-import { PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
+import { rideStrips } from './rideShare'
+import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
   id: string // the route's: "cycling.1"
@@ -108,7 +109,7 @@ export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onSta
       </aside>
       {part && dock && (
         <ModeBar mode="navigation" label="Route actions">
-          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, time_h: rideHours(kind, part), ascent: part.ascent, descent: part.descent, at }} />
+          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part) }} />
         </ModeBar>
       )}
     </>
@@ -230,9 +231,7 @@ function wayLook(way: RideWay, color: string): Look {
   return { stroke: color, strokeWidth: 8, strokeOpacity: { paved: 1, unpaved: 0.55, singletrail: 0.25 }[way] }
 }
 
-// Cold to hot, as on a heat map (ColorBrewer's RdYlBu: told apart with red-green colour blindness too); grey beside a road
-const HEAT = { small: '#2c7bb6', quiet: '#8ec7de', moderate: '#fdae61', busy: '#d7191c' }
-
+/** Cold to hot; grey beside a road */
 function trafficLook(traffic: RideTraffic): Look {
   if (traffic === 'transport') return carried('var(--muted)')
   if (traffic === 'beside') return { stroke: 'var(--muted)', strokeWidth: 3, strokeOpacity: 0.6 }

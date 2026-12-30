@@ -7,11 +7,15 @@ import { isPhone } from './platform'
 import { planSoon } from '../trip/openPlan'
 import { shareCard } from './shareCard'
 
+/** What a route is like along its profile, in colours: its surface, its traffic (rides/rideShare.ts) */
+export type ShareStrip = { title: string; runs: [color: string, steps: number][]; parts: { color: string; text: string }[] }
+
 export type ShareInfo = {
   title: string
   type?: string | null // a winter trail's, in words: they need other equipment
   km?: number | null
   time_h?: number | null
+  stages?: number // a long route's, in place of the time
   ascent?: number | null
   descent?: number | null
   day?: string[] // the hiking day's weather, snow and warning (route/shareDay.ts)
@@ -19,6 +23,7 @@ export type ShareInfo = {
   planKey?: string // the planner's, to wait for a plan still loading
   at?: LonLat | null // where it is, for the picture's map of Switzerland
   elevations?: number[] // its profile, for the picture (shareCard.ts)
+  strips?: ShareStrip[] // under it, on its scale
 }
 
 export const dayLabel = (day: string) =>
@@ -27,18 +32,19 @@ export const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss lo
 export const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
 
 /** "Snowshoe · 14.2 km · 5 h 15 · ↑1’210 m · ↓1’040 m", what's known of it */
-export const formatStats = ({ type, km, time_h, ascent, descent }: ShareInfo): string =>
+export const formatStats = ({ type, km, time_h, stages, ascent, descent }: ShareInfo): string =>
   [
     type,
     km != null && `${Math.round(km * 10) / 10} km`,
     time_h != null && formatHours(time_h),
+    stages != null && `${stages} stages`,
     ascent != null && `↑${ascent.toLocaleString('de-CH')} m`,
     descent != null && `↓${descent.toLocaleString('de-CH')} m`,
   ].filter(Boolean).join(' · ')
 
 /** The summary shown before a shared route's link: title, distance/time/elevation, the day, and SBB times when loaded */
 export function formatShareText(info: ShareInfo): string {
-  const { title, day = [], plan } = info
+  const { title, day = [], plan, strips = [] } = info
   const sbb = plan
     ? [
         `SBB ${dayLabel(plan.day)}`,
@@ -48,7 +54,7 @@ export function formatShareText(info: ShareInfo): string {
           : 'Back: no way back after the hike',
       ].join('\n')
     : null
-  return [title, formatStats(info), ...day, sbb].filter(Boolean).join('\n')
+  return [title, formatStats(info), ...strips.map((s) => `${s.title}: ${s.parts.map((p) => p.text).join(', ')}`), ...day, sbb].filter(Boolean).join('\n')
 }
 
 /** iOS or Android by its name, whatever the pointer: a tablet with a trackpad, mouse or pen can say it's a fine one.

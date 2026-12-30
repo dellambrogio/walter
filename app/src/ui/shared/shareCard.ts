@@ -1,5 +1,5 @@
 // The picture sent with a shared hike's link, as a chat shows it above the link: its name on Walter's red, then its length, the
-// day, the connection there, its elevation profile with when it starts and ends, the connection back, and the warning. Drawn here, in the browser: a chat can't
+// day, the connection there, its elevation profile with when it starts and ends, the connection back, and the warning; a cycling, mountain bike or skating route's surface and traffic under its profile. Drawn here, in the browser: a chat can't
 // make a preview of its own, as the hike is in the link's hash, which no server gets.
 
 import type { Trip } from '../../data_providers/sbb/api'
@@ -49,17 +49,40 @@ export function profilePoints(elevations: number[] | undefined, box: { x: number
   return elevations.map((m, i) => [box.x + (i / (elevations.length - 1)) * box.w, box.y + box.h - ((m - low) / range) * box.h])
 }
 
+const STRIP = { font: `400 28px ${FONT}`, bold: `700 28px ${FONT}`, bar: 22, row: 42, swatch: 22 }
+
+/** A strip's title and parts as lines of the width: each part's place from the left and its line */
+export function flow(title: string, parts: string[], width: number, measure: (text: string, bold: boolean) => number): { x: number; line: number }[] {
+  const start = measure(title, true) + 32
+  let [x, line] = [start, 0]
+  return parts.map((text) => {
+    const w = STRIP.swatch + 10 + measure(text, false)
+    if (x > start && x + w > width) [x, line] = [start, line + 1]
+    const place = { x, line }
+    x += w + 32
+    return place
+  })
+}
+
 function draw(info: ShareInfo): HTMLCanvasElement | null {
   const { plan } = info
   const [known, warning] = info.day ?? []
   const dayLine = known ?? (plan && dayLabel(plan.day))
   const day = HEAD + 160 // the day's three columns: there, the hike, back
-  const height = HEAD + 344 + (plan ? 188 : 0) + (warning ? 60 : 0)
   const canvas = document.createElement('canvas')
-  canvas.width = WIDTH
-  canvas.height = height
   const c = canvas.getContext('2d')
   if (!c) return null
+  const strips = (info.strips ?? []).map((strip) => {
+    const places = flow(strip.title, strip.parts.map((p) => p.text), WIDTH - 2 * PAD, (text, bold) => {
+      c.font = bold ? STRIP.bold : STRIP.font
+      return c.measureText(text).width
+    })
+    return { ...strip, places, height: STRIP.bar + 14 + (Math.max(0, ...places.map((p) => p.line)) + 1) * STRIP.row + 22 }
+  })
+  const bare = HEAD + 344 + (plan ? 188 : 0) // without the strips and the warning
+  const height = bare + strips.reduce((sum, s) => sum + s.height, 0) + (warning ? 60 : 0)
+  canvas.width = WIDTH
+  canvas.height = height // after measuring: it clears the canvas
   const measure = (text: string) => c.measureText(text).width
   const write = (text: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', width = WIDTH - 2 * PAD) => {
     c.font = `${font} ${FONT}`
@@ -160,6 +183,28 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
     c.beginPath()
     c.arc(x, y, 12, 0, 2 * Math.PI)
     c.fill()
+  }
+
+  // what it runs on and how busy its roads are, below the profile on its scale, each part named under the bar
+  let y = bare - 16
+  for (const { title, runs, parts, places, height: h } of strips) {
+    const steps = runs.reduce((sum, [, n]) => sum + n, 0)
+    let at = 0
+    for (const [color, n] of runs) {
+      const [from, to] = [at / steps, (at + n) / steps].map((f) => Math.round(box.x + f * box.w))
+      c.fillStyle = color
+      c.fillRect(from, y, to - from, STRIP.bar)
+      at += n
+    }
+    const base = y + STRIP.bar + 14 + 28
+    write(title, PAD, base, '700 28px', COLOR.fg)
+    parts.forEach(({ color, text }, i) => {
+      const [x, line] = [PAD + places[i].x, base + places[i].line * STRIP.row]
+      c.fillStyle = color
+      c.fillRect(x, line - 20, STRIP.swatch, STRIP.swatch)
+      write(text, x + STRIP.swatch + 10, line, '400 28px', COLOR.fg2)
+    })
+    y += h
   }
 
   // a connection: the SBB logo, its first train or bus and the changes, then from where and to where

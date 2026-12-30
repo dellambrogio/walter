@@ -76,6 +76,9 @@ export const TRAFFIC_ABOUT: Record<RideTraffic, string> = {
 }
 const TRAFFIC_ORDER: RideTraffic[] = ['small', 'quiet', 'moderate', 'busy', 'beside', 'transport']
 
+/** Cold to hot, as on a heat map (ColorBrewer's RdYlBu: told apart with red-green colour blindness too) */
+export const HEAT = { small: '#2c7bb6', quiet: '#8ec7de', moderate: '#fdae61', busy: '#d7191c' }
+
 export type Part<K> = { kind: K; km: number; share: string | null }
 
 /** The km of each kind and its share of what's ridden (a bus, train or lift isn't: no share), in this order */
