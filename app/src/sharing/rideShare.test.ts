@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import type { RideAlong } from '../../data_providers/openstreetmap/api'
-import { formatShareText } from '../shared/share'
+import type { RideAlong } from '../data_providers/openstreetmap/api'
+import { formatShareText } from './share'
 import { rideStrips } from './rideShare'
 
 const ride: RideAlong = {

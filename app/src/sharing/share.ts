@@ -1,13 +1,14 @@
 // Sharing: the system's share sheet on a phone or tablet (iOS, Android), else the link copied
 
-import type { LonLat } from '../../data_providers/swisstopo/geo'
-import type { DayPlan } from '../trip/calendar'
-import { formatHours } from './format'
-import { isPhone } from './platform'
-import { planSoon } from '../trip/openPlan'
+import type { LonLat } from '../data_providers/swisstopo/geo'
+import type { HourWeather } from '../data_providers/meteoswiss/api'
+import type { DayPlan } from '../ui/trip/calendar'
+import { formatHours } from '../ui/shared/format'
+import { isPhone } from '../ui/shared/platform'
+import { planSoon } from '../ui/trip/openPlan'
 import { shareCard } from './shareCard'
 
-/** What a route is like along its profile, in colours: its surface, its traffic (rides/rideShare.ts) */
+/** What a route is like along its profile, in colours: its surface, its traffic (rideShare.ts) */
 export type ShareStrip = { title: string; runs: [color: string, steps: number][]; parts: { color: string; text: string }[] }
 
 export type ShareInfo = {
@@ -18,12 +19,14 @@ export type ShareInfo = {
   stages?: number // a long route's, in place of the time
   ascent?: number | null
   descent?: number | null
-  day?: string[] // the hiking day's weather, snow and warning (route/shareDay.ts)
+  day?: string[] // the hiking day's weather, snow and warning (shareDay.ts)
   plan?: DayPlan | null
   planKey?: string // the planner's, to wait for a plan still loading
   at?: LonLat | null // where it is, for the picture's map of Switzerland
   elevations?: number[] // its profile, for the picture (shareCard.ts)
   strips?: ShareStrip[] // under it, on its scale
+  hoursOn?: (day: string) => HourWeather[] // the forecast there, for the picture's weather stripe (weatherStrip.ts)
+  hikingDay?: string // its day without a plan
 }
 
 export const dayLabel = (day: string) =>

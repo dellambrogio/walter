@@ -1,13 +1,14 @@
 // The picture sent with a shared hike's link, as a chat shows it above the link: its name on Walter's red, then its length, the
-// day, the connection there, its elevation profile with when it starts and ends, the connection back, and the warning; a cycling, mountain bike or skating route's surface and traffic under its profile. Drawn here, in the browser: a chat can't
+// day, the connection there, its elevation profile with when it starts and ends, the weather by the hour under it, the connection back, and the warning; a cycling, mountain bike or skating route's surface and traffic under its profile. Drawn here, in the browser: a chat can't
 // make a preview of its own, as the hike is in the link's hash, which no server gets.
 
-import type { Trip } from '../../data_providers/sbb/api'
-import { hhmm } from '../../data_providers/sbb/clock'
-import { BORDER, onMinimap, SIZE } from '../panels/switzerland'
-import { legName } from '../trip/legs'
-import { SBB_ARROWS, SBB_RED } from '../trip/sbbArrows'
+import type { Trip } from '../data_providers/sbb/api'
+import { hhmm } from '../data_providers/sbb/clock'
+import { BORDER, onMinimap, SIZE } from '../ui/panels/switzerland'
+import { legName } from '../ui/trip/legs'
+import { SBB_ARROWS, SBB_RED } from '../ui/trip/sbbArrows'
 import { changes, dayLabel, formatStats, time, type ShareInfo } from './share'
+import { weatherStrip } from './weatherStrip'
 
 const WIDTH = 1200
 const PAD = 48
@@ -72,7 +73,9 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas')
   const c = canvas.getContext('2d')
   if (!c) return null
-  const strips = (info.strips ?? []).map((strip) => {
+  const weatherDay = plan?.day ?? info.hikingDay
+  const weather = weatherDay && info.hoursOn && info.time_h ? weatherStrip(info.hoursOn(weatherDay), plan, info.time_h) : null
+  const strips = [...(weather ? [weather] : []), ...(info.strips ?? [])].map((strip) => {
     const places = flow(strip.title, strip.parts.map((p) => p.text), WIDTH - 2 * PAD, (text, bold) => {
       c.font = bold ? STRIP.bold : STRIP.font
       return c.measureText(text).width
@@ -185,7 +188,7 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
     c.fill()
   }
 
-  // what it runs on and how busy its roads are, below the profile on its scale, each part named under the bar
+  // its weather by the hour, what it runs on and how busy its roads are, below the profile on its scale, each part named under the bar
   let y = bare - 16
   for (const { title, runs, parts, places, height: h } of strips) {
     const steps = runs.reduce((sum, [, n]) => sum + n, 0)

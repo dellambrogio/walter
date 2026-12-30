@@ -12,7 +12,9 @@ import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { RideClosures, RideClosuresLine } from './RideClosures'
 import { useRideClosures } from './closedRide'
-import { rideStrips } from './rideShare'
+import { rideStrips } from '../../sharing/rideShare'
+import { shareDay } from '../../sharing/shareDay'
+import { useRideWeather } from './useRideWeather'
 import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
@@ -45,6 +47,9 @@ export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onSta
   const title = ride ? `${number} ${ride.name}` : (here.find((r) => r.id === id)?.title ?? `${rideLabel(kind)} ${number}`)
   const name = stage ? `${title}, stage ${stage.nr}: ${stage.from} → ${stage.to}` : title
   const stages = ride?.stages
+  // for the shared picture; not a whole route's with stages: it takes days
+  const { weather, hoursOn } = useRideWeather(stages && !stage ? null : part)
+  const dayText = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day, check: null, snowCm: null })
   return (
     <>
       <aside className={`panel ride-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
@@ -112,7 +117,7 @@ export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onSta
       {part && dock && (
         <ModeBar mode="navigation" label="Route actions">
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part) }} />
+          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part), day: dayText, hoursOn, hikingDay: day }} />
         </ModeBar>
       )}
     </>

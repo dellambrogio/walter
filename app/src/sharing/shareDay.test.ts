@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import type { DayWeather, Weather } from '../../data_providers/meteoswiss/api'
-import type { DayCheck } from './dayCheck'
+import type { DayWeather, Weather } from '../data_providers/meteoswiss/api'
+import type { DayCheck } from '../ui/route/dayCheck'
 import { shareDay } from './shareDay'
 
 const DAY = '2026-12-30'

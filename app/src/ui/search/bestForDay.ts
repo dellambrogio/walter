@@ -39,7 +39,7 @@ const OUTING_H = 1
 const FULL_SUN_MIN = 600
 
 /** Without a start station a hike starts at 9:00, as in the Flyover */
-const START = 9 * 60
+export const START = 9 * 60
 
 export type DayFit = { warning: 0 | 1 | 2; score: number; sky: string | null; why: string; unchecked: boolean } // sky: the weather in a word, why: the rest of the reasons; warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
 

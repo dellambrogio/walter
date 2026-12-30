@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fetchDrawnStops, fetchLineConnections, type Connections, type Stop } from '../../data_providers/sbb/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
-import { fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
+import { dayHours, fetchLineWeather, type LineWeather } from '../../data_providers/meteoswiss/api'
 import { formatHours } from '../shared/format'
 import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
@@ -20,10 +20,11 @@ import { WeatherSection } from '../sections/WeatherSection'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
-import { hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../shared/share'
+import { useHours } from '../sections/useHours'
+import { hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../../sharing/share'
 import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
-import { shareDay } from '../route/shareDay'
+import { shareDay } from '../../sharing/shareDay'
 import { DayWarning, DayWarningLine } from '../route/DayWarning'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { TripSummary } from '../trip/TripSummary'
@@ -97,6 +98,8 @@ export function MyHikesPanel(p: Props) {
     return () => controller.abort()
   }, [coordinates])
   const weather = lineWx && lineWx.for === coordinates ? lineWx.weather : null
+  const hoursFile = useHours(weather?.weather.point_key ?? null) // for the shared picture
+  const hoursOn = (day: string) => (hoursFile && weather ? dayHours(hoursFile, weather.weather, day, { date: '', hour: 0 }) : [])
   const day = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day: p.wxDay, check, snowCm })
   return (
     <>
@@ -186,7 +189,7 @@ export function MyHikesPanel(p: Props) {
           <ShareButton
             link={link}
             title={p.name}
-            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan, planKey: linePlanKey(route), at: line?.[line.length >> 1], elevations: route.profile.elevations } : undefined}
+            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan, planKey: linePlanKey(route), at: line?.[line.length >> 1], elevations: route.profile.elevations, hoursOn, hikingDay: check?.day ?? p.wxDay } : undefined}
             disabled={draft.waypoints.length < 2}
             onCopyFailed={onCopyFailed}
           />

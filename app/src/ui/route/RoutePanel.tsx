@@ -4,7 +4,8 @@ import { fetchLineConnections, fetchStageStops, type Picks, type StageStops, typ
 import { siteLink } from '../shared/deeplink'
 import { formatHours } from '../shared/format'
 import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
-import type { Weather } from '../../data_providers/meteoswiss/api'
+import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
+import { useHours } from '../sections/useHours'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
@@ -15,7 +16,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
 import { Section } from '../sections/Section'
 import { StopRows, type StopEnd } from './StopRows'
-import { shareDay } from './shareDay'
+import { shareDay } from '../../sharing/shareDay'
 import { DayWarning, DayWarningLine } from './DayWarning'
 import { useDayCheck, type DayCheck, type DaySnow } from './dayCheck'
 import { LoadFailed } from '../trip/TimetableDown'
@@ -23,7 +24,7 @@ import { pickStop, stageEnds } from '../../storage/stopPicks'
 import { useStopPicks } from '../shared/useStopPicks'
 import { StagePhotos, type MapPhoto, type PhotoPoint } from './StagePhotos'
 import { isPhone } from '../shared/platform'
-import { hasShareSheet, shareLink, type ShareInfo } from '../shared/share'
+import { hasShareSheet, shareLink, type ShareInfo } from '../../sharing/share'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloneIcon, FavouriteIcon, ShareIcon, SwapIcon } from './toolbarIcons'
 import { fetchStageInfo, type StageInfo } from '../../data_providers/myswitzerland/api'
@@ -77,6 +78,9 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
   const { check, snowCm } = useDayCheck({ planKey: stage ? stageKey(stage) : '', wxDay, line, elevations: stage?.profile.elevations ?? null, snow: daySnow, onSnow })
   const openPlan = useOpenPlan()
   const plan = stage && openPlan?.key === stageKey(stage) ? openPlan.plan : null
+  const stageWx = stage && weather?.stages[stage.id]
+  const hoursFile = useHours(stageWx?.point_key ?? null) // for the shared picture
+  const hoursOn = (day: string) => (hoursFile && stageWx ? dayHours(hoursFile, stageWx, day, { date: '', hour: 0 }) : [])
   const shareTitle = stage ? `${stage.route.name}${stage.nr > 0 ? `, stage ${stage.nr}` : ''}: ${stage.from_name} → ${stage.to_name}` : ''
   return (
     <>
@@ -110,7 +114,7 @@ export function RoutePanel({ stage, originName, weather, wxDay, lightTime, loadi
           <DoneButton on={done} onChange={onDone} />
           {onCopy && <CloneButton key={stage.id} onCopy={() => onCopy(stage)} />}
           {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={shareTitle} info={{ title: shareTitle, type: onSnow ? levelLabel(stage.route.level) : null, day: shareDay({ id: stage.id, weather, day: wxDay, inFog: outOfFog === false, check, snowCm }), km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan, planKey: stageKey(stage), at: line?.[line.length >> 1], elevations: stage.profile.elevations }} />
+          <ShareButton title={shareTitle} info={{ title: shareTitle, type: onSnow ? levelLabel(stage.route.level) : null, day: shareDay({ id: stage.id, weather, day: wxDay, inFog: outOfFog === false, check, snowCm }), km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent, plan, planKey: stageKey(stage), at: line?.[line.length >> 1], elevations: stage.profile.elevations, hoursOn, hikingDay: check?.day ?? wxDay }} />
         </ModeBar>
       )}
     </>

@@ -40,10 +40,11 @@ All in the hash, only what differs from the defaults:
 - **Share** (a hike's mini dock, one of My Hikes): the phone's share sheet where there is one, else the link copied
   ("Link copied" beside the button). A stage's link is the page's as seen; one of My Hikes' holds the hike itself.
 - **Before a hike's link, its text**: name, km · time · ascent · descent (a winter trail's type first, "Snowshoe"), the hiking day in the list's words ("Wed 30 Dec: ⛅ Partly sunny, −4…5 °C · 72 cm snow"), the panel's warning
-  if there is one ("Not advised: trail closed"), never left out, and the plan's trains (`shared/share.ts`, `route/shareDay.ts`).
-- **On a phone, its picture instead of the text**, only the link with it (`shared/shareCard.ts`): the name and a small map of Switzerland on Walter's red, the length, the day, the day in
+  if there is one ("Not advised: trail closed"), never left out, and the plan's trains (`sharing/share.ts`, `sharing/shareDay.ts`).
+- **On a phone, its picture instead of the text**, only the link with it (`sharing/shareCard.ts`): the name and a small map of Switzerland on Walter's red, the length, the day, the day in
   three columns, the connection there, the hike's profile with when it starts and ends, and the connection back (it waits up to 2.5 s for the timetable), the warning. Always in the dark look.
-  A cycling, mountain bike or skating route's has its surface and its traffic as bars under the profile (`rides/rideShare.ts`), on its scale, with
+  Under a hike's profile, its weather by the hour as a bar in the plan's colours, each named (`sharing/weatherStrip.ts`), from the hike's start to its end; without a plan from 9:00, the times then beside it. None without an hourly forecast. A ride's or a stage's too, with the day's line above (the day picked, else today); not a whole route's with stages, which takes days.
+  A cycling, mountain bike or skating route's has its surface and its traffic as bars under the profile (`sharing/rideShare.ts`), on its scale, with
   the share of each; a whole route with stages says how many in place of the time. The copied text says the same in words.
 - One of My Hikes' link can't be copied: it's shown in a field, selected, to copy by hand, its details opened if folded.
 - Other ways out: SchweizMobil ↗, SBB ↗, Add to calendar ([trip.md](trip.md)), Export GPX.

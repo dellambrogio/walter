@@ -17,6 +17,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Long routes a stage at a time:** click a long cycling, mountain bike or skating route and the stage there opens, a day's ride or so, with its own length, time, profile, surface, traffic and closures. Go on to the stage before or after, or see the whole route with all its stages.
 - **Flyover for cycling, mountain bike and skating:** fly along a route or a stage of it in 3D, with the clock at a rider's pace.
 - **Riders on the map:** with **Animate map** on, a cyclist, a mountain biker or an inline skater goes along the cycling, mountain bike or skating route you open, in 3D too. The bikes turn with the road.
+- **The weather in the shared picture:** on a phone, a shared hike's picture now shows the weather hour by hour under the elevation profile, from start to end. So does a cycling, mountain bike or skating route's, or a stage's, with the day's forecast.
 - **Share a ride with its picture:** on a phone, a shared cycling, mountain bike or skating route shows its elevation profile, how much is paved and how busy its roads are.
 - **Closures on cycling, mountain bike and skating routes:** a route's details now say what's closed on it on your day, why, until when and whether there's a detour. On the map, closed stretches are red and detours yellow; click one to read more. Switch them off with **Route closures** in Layers.
 

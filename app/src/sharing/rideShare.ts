@@ -1,8 +1,8 @@
-// A route's or stage's surface and traffic for its shared picture and text (shared/shareCard.ts), in colours for its dark ground
+// A route's or stage's surface and traffic for its shared picture and text (shareCard.ts), in colours for its dark ground
 
-import type { RideAlong, RideKind, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
-import type { ShareStrip } from '../shared/share'
-import { HEAT, WAY_LABEL, rideColor, rideSurfaces, rideTraffic, type Part } from './rideText'
+import type { RideAlong, RideKind, RideTraffic, RideWay } from '../data_providers/openstreetmap/api'
+import type { ShareStrip } from './share'
+import { HEAT, WAY_LABEL, rideColor, rideSurfaces, rideTraffic, type Part } from '../ui/rides/rideText'
 
 const CARRIED = '#5b5a55' // by bus, train or lift: not ridden, so faint
 const GREY = '#a3a29a'

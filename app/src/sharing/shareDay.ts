@@ -1,10 +1,10 @@
 // The day in a shared hike's text: its weather and snow in the words of the list (search/bestForDay.ts), and the panel's warning
 // (dayCheck.ts), so who gets the link knows it too.
 
-import type { Weather } from '../../data_providers/meteoswiss/api'
-import { dayFor } from '../../data_providers/meteoswiss/weather'
-import { dayLine, FOGGY, skyWord } from '../search/bestForDay'
-import { SNOW_CAUTION, type DayCheck } from './dayCheck'
+import type { Weather } from '../data_providers/meteoswiss/api'
+import { dayFor } from '../data_providers/meteoswiss/weather'
+import { dayLine, FOGGY, skyWord } from '../ui/search/bestForDay'
+import { SNOW_CAUTION, type DayCheck } from '../ui/route/dayCheck'
 
 type Options = {
   id: string // the hike's in the forecast
