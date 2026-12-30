@@ -25,7 +25,7 @@ await sleep(4000)
 await js(`localStorage.removeItem('walter.onboarding')`)
 await b.send('Page.reload')
 await sleep(7000)
-await js(readFileSync(new URL('./findmap.js', import.meta.url), 'utf8'))
+await js(readFileSync(new URL('../shared/findmap.js', import.meta.url), 'utf8'))
 // A cursor drawn into the page (headless has none)
 await js(`(() => {
   const c = document.createElement('div'); c.id = 'rec-cursor'
