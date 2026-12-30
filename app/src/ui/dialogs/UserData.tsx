@@ -1,8 +1,10 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { doNotTrack, loadCounting, onCountingChange, saveCounting, WEBSITE_ID } from '../../analytics/analytics'
-import { exportMyHikes, importMyHikes } from '../../storage/myHikes'
+import { addCopied } from '../../storage/copied'
+import { importMyHikes } from '../../storage/myHikes'
 import { CACHE, clear, PHOTOS, MY_HIKES_STORE } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
+import { saveCopy } from '../my-hikes/saveCopy'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 
 type Props = {
@@ -16,18 +18,11 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
   const file = useRef<HTMLInputElement>(null)
   const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
-  const download = async () => {
-    const url = URL.createObjectURL(await exportMyHikes())
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `walter-my-hikes-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
   const upload = async (f: File | undefined) => {
     if (!f) return
     try {
-      const { hikes, done } = await importMyHikes(f)
+      const { hikes, done, ids } = await importMyHikes(f)
+      addCopied(ids.map(String)) // the file is their copy
       setMessage(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} hiked mark${done === 1 ? '' : 's'}` : ''}.`)
       onMyHikesChanged()
     } catch (e) {
@@ -62,7 +57,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
         <div className="settings-row">
           My Hikes and hiked marks
           <span className="settings-actions">
-            <button onClick={download}>Export…</button>
+            <button onClick={() => void saveCopy()}>Export…</button>
             <button onClick={() => file.current?.click()}>Import…</button>
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
           </span>

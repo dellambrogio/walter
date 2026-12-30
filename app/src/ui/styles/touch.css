@@ -13,7 +13,7 @@
   button.link::before { content: ''; position: absolute; inset: -13px -9px; }
   .panel :is(.fold-toggle, .link-button, .neighbours button) { min-height: 44px; }
   /* the ×s and a title bar's buttons */
-  .dialog .close, .legend-head .close, .panel .sheet-buttons button { width: 44px; height: 44px; }
+  .dialog .close, .legend-head .close, .copy-nudge .close, .panel .sheet-buttons button { width: 44px; height: 44px; }
   .legend-head .close { margin: -6px -8px -6px 0; }
   .search-clear, .preset-remove, .results .recent-searches li button.disc { width: 44px; height: 44px; }
   /* the Time popover */

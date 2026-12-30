@@ -8,6 +8,7 @@ import { formatHours } from '../shared/format'
 import { LayerRow } from '../dock/LayersDrawer'
 import { MyHikesIcon } from '../dock/icons'
 import { CheckIcon } from '../shared/CheckIcon'
+import { CopyNudge } from './CopyNudge'
 
 type Props = {
   hikes: MyHikeProperties[] | null // null while loading
@@ -33,6 +34,7 @@ export function MyHikesList({ hikes, onOpen, onNew, onData, shown, onShown }: Pr
           <MyHikesIcon />
         </LayerRow>
       </div>
+      {hikes && <CopyNudge ids={hikes.map((h) => h.id)} />}
       {hikes === null ? (
         <p className="muted">Loading…</p>
       ) : hikes.length === 0 ? (

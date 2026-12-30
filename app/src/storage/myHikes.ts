@@ -60,17 +60,16 @@ export async function exportMyHikes(): Promise<Blob> {
   return new Blob([JSON.stringify({ walter: 'my-hikes', version: 1, hikes, done: loadDone(), stops: loadStopPicks() }, null, 1)], { type: 'application/json' })
 }
 /** Adds the hikes of an exported file (as new hikes: ids are this browser's own) and its stages done and stops picked (none in
- *  an older file) to those here; returns how many of each were new */
-export async function importMyHikes(file: Blob): Promise<{ hikes: number; done: number }> {
+ *  an older file) to those here; returns how many of each were new, and the hikes' ids */
+export async function importMyHikes(file: Blob): Promise<{ hikes: number; done: number; ids: number[] }> {
   const data = JSON.parse(await file.text())
   if (data?.walter !== 'my-hikes' || !Array.isArray(data.hikes)) throw new Error('Not a Walter My Hikes file')
-  let count = 0
+  const ids: number[] = [] // the new ones, here
   for (const { id: _id, ...hike } of data.hikes as MyHike[]) {
     if (typeof hike.name !== 'string' || !Array.isArray(hike.waypoints) || hike.geometry?.type !== 'LineString') continue
-    await put(MY_HIKES_STORE, hike)
-    count++
+    ids.push(Number(await put(MY_HIKES_STORE, hike)))
   }
-  if (count) void keepStorage()
+  if (ids.length) void keepStorage()
   addStopPicks(stopPicks(data.stops))
-  return { hikes: count, done: addDone(stageIds(data.done)) }
+  return { hikes: ids.length, done: addDone(stageIds(data.done)), ids }
 }

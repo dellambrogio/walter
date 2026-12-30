@@ -12,6 +12,8 @@ The visitor's own hikes: drawn on the map, saved in this browser, shared as a li
 - **+ New hike** (starts Edit), **Show my hikes on the map** (the same switch as the Layers drawer's), then every saved
   hike, the newest first; a click opens it.
 - Empty: "No hikes yet. Draw one with New hike: the line follows the hiking trails."
+- **Save a copy**: a line over the list once 3 hikes have no copy ("Your 3 hikes are only on this phone.", "in this browser" on a computer), then again
+  only for 5 more; a copy (as Data's Export) or its × (Not now) puts it away, and imported hikes have one. Never a pop-up; not in the Android app, which can't save a file.
 - "Kept in this browser. Export or import them in Data." (the link opens Data at User data)
 - A hike opened from the list, closed, comes back to the list (the drawer stays open behind the panel); so does a new
   hike left.

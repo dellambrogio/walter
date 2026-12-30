@@ -25,7 +25,7 @@ describe('My Hikes in this browser', () => {
     expect(list.features[0].geometry.coordinates[0]).toEqual([7.9, 46.6]) // 2D on the map
 
     const file = await exportMyHikes()
-    expect(await importMyHikes(file)).toEqual({ hikes: 1, done: 0 }) // added as a new hike
+    expect(await importMyHikes(file)).toEqual({ hikes: 1, done: 0, ids: [expect.any(Number)] }) // added as a new hike
     expect(await getAll(MY_HIKES_STORE)).toHaveLength(2)
     await expect(importMyHikes(new Blob(['{"x":1}']))).rejects.toThrow('Not a Walter My Hikes file')
   })

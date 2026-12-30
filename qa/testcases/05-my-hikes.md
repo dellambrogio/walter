@@ -267,3 +267,14 @@ link opens the Data dialog at **User data**, with Export… and Import…. The f
 
 **Expected:** both times a line and stats (about 2.4 km, then about 5.1 km), no "No path leads to point 1"; the first point
 lands on a street that connects, a few dozen metres from the click.
+
+### MH-32 The reminder to save a copy
+Needs: a fresh profile, the Hiking activity, in a browser (not the Android app).
+1. Save two hikes and open the My Hikes drawer; save a third and look again.
+2. Tap **Save a copy**. Reload and open the drawer.
+3. Reset (☰ Walter → Data), save three hikes again and close the reminder with its **×**; reload.
+4. Import the file of step 2; then save five more hikes.
+
+**Expected:** 1: nothing with two; with three, "Your 3 hikes are only in this browser." ("on this phone" on a touch screen) over the list. 2: the
+same file as Data's Export… is saved, the reminder goes and stays away. 3: it stays away too. 4: the imported hikes bring no reminder; the
+fifth new one does, "5 of your hikes are only …".
