@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../../ui/App.css'
 import '../ui/gallery.css'
 import './cartography.css'
+import { BIKE_SPRITES } from '../../animations/bikeSprites'
 import { VEHICLE_PIXEL_RATIO, VEHICLE_SPRITES } from '../../animations/vehicleSprites'
 import { WILDLIFE_PIXEL_RATIO, WILDLIFE_SPRITES } from '../../animations/wildlifeSprites'
 import { BASE_MAPS } from '../../basemap/basemaps'
@@ -117,6 +118,7 @@ const sprites = (all: Record<string, () => ImageData>, ratio: number, prefix: st
   })
 const MOVING = [
   ...sprites(VEHICLE_SPRITES, VEHICLE_PIXEL_RATIO, 'vehicle-', 'animations/vehicleSprites.ts'),
+  ...sprites({ cyclist: BIKE_SPRITES['vehicle-cyclist-9-0'], 'mountain-biker': BIKE_SPRITES['vehicle-biker-9-0'] }, VEHICLE_PIXEL_RATIO, 'vehicle-', 'animations/bikeSprites.ts'),
   ...sprites(WILDLIFE_SPRITES, WILDLIFE_PIXEL_RATIO, 'wildlife-', 'animations/wildlifeSprites.ts'),
 ]
 

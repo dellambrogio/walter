@@ -209,9 +209,9 @@ describe('tripVehicles', () => {
       const legs = prepareRideLegs(rider, [eastLine, [...eastLine].reverse()])
       expect(legs.map((l) => l.kind)).toEqual([rider, rider])
       legs.forEach((l) => (l.phase = 0.5))
-      const seen = new Set(buildVehicleFeatures(legs, 15).features.map(({ properties: p }) => `${p.icon.slice(0, -1)} ${Math.round(p.bearing)} ${p.upright}`))
-      // a bike turned with the road, like a train; a skater standing, seen from the side
-      expect(seen).toEqual(new Set(rider === 'skater' ? ['vehicle-skater-r 0 true', 'vehicle-skater-l 0 true'] : [`vehicle-${rider}- 90 false`, `vehicle-${rider}- 270 false`]))
+      const seen = new Set(buildVehicleFeatures(legs, 15).features.map(({ properties: p }) => `${p.icon.replace(/\d+$/, '')} ${p.bearing} ${p.upright}`))
+      // always standing; a bike turned the way the road goes (east: a quarter of the ways round), a skater seen from the side
+      expect(seen).toEqual(new Set(rider === 'skater' ? ['vehicle-skater-r 0 true', 'vehicle-skater-l 0 true'] : [`vehicle-${rider}-9- 0 true`, `vehicle-${rider}-27- 0 true`]))
       expect(VEHICLE_DOT_COLOR[rider]).toBe(ROUTE_LINES.find((r) => r.id === { cyclist: 'cycling', biker: 'mtb', skater: 'skating' }[rider])!.color)
     }
   })

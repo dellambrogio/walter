@@ -23,11 +23,15 @@ export type PersonKind = 'hiker' | 'skier' | RiderKind
 export type RiderKind = 'cyclist' | 'biker' | 'skater'
 export const isPerson = (kind: VehicleKind): kind is PersonKind => kind === 'hiker' || kind === 'skier' || kind === 'cyclist' || kind === 'biker' || kind === 'skater'
 
-/** On a bike: turned with the road, as the trains and buses are: seen from above on the flat map, a model standing on it in 3D (who is on
- *  foot, skis or skates is a figure seen from the side, always standing) */
+/** On a bike: a model standing on the road, turned the way it goes, in 3D and on the flat map (bikeSprites.ts). Who is on foot, skis or
+ *  skates is a figure seen from the side */
 export type BikeKind = 'cyclist' | 'biker'
+/** A bike's pictures on the flat map: this many ways round, and steps of the pedals */
+export const HEADINGS = 36
+export const BIKE_STEPS = 6
 export const onBike = (kind: VehicleKind): kind is BikeKind => kind === 'cyclist' || kind === 'biker'
 
+export type BikeIcon = `vehicle-${BikeKind}-${number}-${number}`
 export type VehicleIcon =
   | 'vehicle-train-head'
   | 'vehicle-train-car'
@@ -40,7 +44,7 @@ export type VehicleIcon =
   | 'vehicle-funicular'
   | 'vehicle-boat'
   | `vehicle-${Exclude<PersonKind, BikeKind>}-${'l' | 'r'}${0 | 1}`
-  | `vehicle-${BikeKind}-${0 | 1}`
+  | BikeIcon
 
 export type VehicleMeshPart =
   | 'train-head'
@@ -218,8 +222,8 @@ const NATURAL_SIZE: Record<VehicleKind, { metres: number; bodyPx: number; minPx3
   chairlift: { metres: 2.2, bodyPx: 5, minPx3d: 9 },
   hiker: { metres: 1.85, bodyPx: 13, minPx3d: 11 },
   skier: { metres: 2.0, bodyPx: 14, minPx3d: 12 },
-  cyclist: { metres: 1.8, bodyPx: 17, minPx3d: 22 },
-  biker: { metres: 1.8, bodyPx: 17, minPx3d: 22 },
+  cyclist: { metres: 1.8, bodyPx: 25, minPx3d: 22 },
+  biker: { metres: 1.8, bodyPx: 25, minPx3d: 22 },
   skater: { metres: 1.85, bodyPx: 13, minPx3d: 11 },
 }
 
@@ -650,12 +654,12 @@ export function buildVehicles(
         const pose = samplePose(leg, distM, smoothM)
         if (bounds && !inBounds(pose.lon, pose.lat, bounds)) return
         const stride = (leg.stride + i * 1.7) % (Math.PI * 2)
+        const relBearing = (((pose.bearing - mapBearing) % 360) + 360) % 360
         if (onBike(personKind)) {
-          const icon: VehicleIcon = `vehicle-${personKind}-${Math.sin(stride) >= 0 ? 0 : 1}`
-          out.push({ kind: personKind, part: personKind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: false, anchor: 'center', leg, distM, slotKey: i })
+          const icon: BikeIcon = `vehicle-${personKind}-${Math.round((relBearing / 360) * HEADINGS) % HEADINGS}-${Math.floor((stride / (Math.PI * 2)) * BIKE_STEPS) % BIKE_STEPS}`
+          out.push({ kind: personKind, part: personKind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'center', leg, distM, slotKey: i })
           return
         }
-        const relBearing = (((pose.bearing - mapBearing) % 360) + 360) % 360
         const facingLeft = resolveFacingLeft(leg, i, relBearing)
         const icon = personIcon(personKind, facingLeft, stride)
         out.push({ kind: personKind, part: personKind === 'skier' ? 'skier' : 'hiker', icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'bottom', leg, distM, slotKey: i })

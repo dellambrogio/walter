@@ -13,12 +13,14 @@ import { provideImage } from '../layers/lazyImages'
 import { animates, loadAnimation, onAnimationChange } from '../storage/store'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
+import { BIKE_SPRITES } from './bikeSprites'
 import { mapCanvas } from './mapCanvas'
 import {
   DOT_ZOOM,
   buildVehicleFeatures,
   buildVehicles,
   isPerson,
+  onBike,
   prepareDraftLegs,
   prepareRideLegs,
   prepareStageLegs,
@@ -29,6 +31,7 @@ import {
   syncLegScale,
   type PreparedLeg,
   type RiderKind,
+  type BikeIcon,
   type VehicleIcon,
   type VehicleInstance,
 } from './tripVehicles'
@@ -86,7 +89,7 @@ const personSprites = new Map<VehicleIcon, HTMLCanvasElement>()
 function personSpriteOf(icon: VehicleIcon): HTMLCanvasElement {
   let made = personSprites.get(icon)
   if (!made) {
-    const data = VEHICLE_SPRITES[icon]()
+    const data = VEHICLE_SPRITES[icon as Exclude<VehicleIcon, BikeIcon>]() // the bikes are models in 3D
     made = document.createElement('canvas')
     made.width = data.width
     made.height = data.height
@@ -182,7 +185,7 @@ function vehicleLayerPair(source: string, flatId: string, uprightId: string): ma
 
 export function addVehicleAnimator(map: maplibregl.Map) {
   map.addSource(VEHICLES, { type: 'geojson', data: EMPTY })
-  for (const [id, draw] of Object.entries(VEHICLE_SPRITES)) provideImage(map, id, draw, { pixelRatio: VEHICLE_PIXEL_RATIO })
+  for (const [id, draw] of Object.entries({ ...VEHICLE_SPRITES, ...BIKE_SPRITES })) provideImage(map, id, draw, { pixelRatio: VEHICLE_PIXEL_RATIO })
   vehicleLayerPair(VEHICLES, 'trip-vehicles', 'trip-vehicles-upright').forEach((layer) => addLayer(map, layer))
 
   const anim: Animator = {
@@ -440,7 +443,7 @@ function push(map: maplibregl.Map, anim: Animator) {
     const people: VehicleInstance[] = []
     const vehicles: VehicleInstance[] = []
     for (const inst of instances) {
-      if (isPerson(inst.kind) && inst.upright) people.push(inst)
+      if (isPerson(inst.kind) && !onBike(inst.kind)) people.push(inst)
       else vehicles.push(inst)
     }
     const hadPeople = anim.canvasPeople.length > 0
