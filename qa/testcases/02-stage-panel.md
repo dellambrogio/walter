@@ -135,7 +135,8 @@ leaves the map with the panel. Without the key, no line and no error.
 **Expected:** the panel has no Photos section (regression: it once ended with one, folded, holding a carousel).
 Once the photos are found, each one with a place (Wikimedia Commons, Mapillary) has a camera icon on the map where
 it was taken; clicking one opens that photo enlarged and credited, the others a step away, and the stage stays
-selected (the click picks nothing under the icon). The icons never overlap: a photo whose icon would touch one
+selected (the click picks nothing under the icon). The photo covers the whole window, also on a phone (regression: the
+filters and the drawers' tabs were on top of it). The icons never overlap: a photo whose icon would touch one
 already shown has no icon, and none carries a number; zooming out leaves fewer icons, zooming back in brings the
 hidden ones back, zoomed out (below ~13) the icons are smaller, and further out (below ~11) there are none. Closing the stage takes the icons away.
 

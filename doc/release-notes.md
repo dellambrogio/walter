@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Photos fill the phone's screen:** a hike's photo, opened from its camera on the map, no longer has the filters and the drawers' tabs on top of it.
+
 ## 0.21.0 (30 Dec 2026)
 
 - **Mountain bike and skating routes too:** point at one, or tap it on a phone, to see its number and name, as with the cycling routes. Where they share a road you see the routes of each. Unpaved stretches, single trails and the parts by bus, train or lift each have their own dashes, and the legend shows them.

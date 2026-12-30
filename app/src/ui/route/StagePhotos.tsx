@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { fetchPhotos, type Photo } from '../../data_providers/wikimedia/api'
 import { MapillaryLogo } from './MapillaryLogo'
 import { fetchStreetPhotos, LICENCE, type StreetPhoto } from '../../data_providers/mapillary/api'
@@ -281,7 +282,8 @@ function Lightbox({ slides, index, onIndex, onClose }: {
     return () => window.removeEventListener('keydown', onKey, true)
   })
 
-  return (
+  // In the page, not in the panel: on a phone the panel is a sheet, below the filters and the drawers' tabs
+  return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={slide.title} onClick={onClose}>
       <figure onClick={(e) => e.stopPropagation()}>
         <img src={slide.large} alt={slide.alt} />
@@ -306,6 +308,7 @@ function Lightbox({ slides, index, onIndex, onClose }: {
       <button className="lightbox-close pill" onClick={onClose} aria-label="Close photo">
         <CloseIcon />
       </button>
-    </div>
+    </div>,
+    document.body,
   )
 }
