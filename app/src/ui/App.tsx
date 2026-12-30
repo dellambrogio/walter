@@ -198,7 +198,7 @@ function App() {
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
-  const rides = useRide({ link: LINK, sports }) // the open cycling, mountain bike or skating route
+  const rides = useRide({ link: LINK, sports, onFocus: setFocus }) // the open cycling, mountain bike or skating route
   const rideId = rides.id
   // A drawer and an open panel: beside it on a desktop; elsewhere over it, only once asked for there (its tab, More layers), until
   // it's closed or another thing opens. The one open before the panel steps aside for it, and is back when it closes
@@ -244,7 +244,7 @@ function App() {
     if (!choice.overlays.includes('webcams')) setWebcam(null) // switching the layer off closes the camera's panel
     if (!choice.overlays.includes('centres')) setCentreId(null) // and the centre's
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
-    if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
+    setClosure((c) => (c?.overlays.some((o) => choice.overlays.includes(o)) ? c : null)) // and the closure's
     if (trails.trail && !choice.overlays.includes(trails.trail.kind === 'ski' ? 'xcski' : 'sledging')) closeTrail()
     if (rides.kind && !choice.overlays.includes(rides.kind)) closeRide()
   }
@@ -758,10 +758,10 @@ function App() {
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
         ride={draft ? null : rides.line}
-        onRides={(here) => {
+        onRides={(here, at) => {
           if (!leaveDraft()) return
           closeListed()
-          rides.open(here)
+          rides.open(here, at)
         }}
       />
       <MapDrawers
@@ -956,7 +956,7 @@ function App() {
         />
       )}
       {rideId && !draft && (
-        <RidePanel id={rideId} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onClose={closeRide} onProfilePoint={setProfilePoint} dock={mode === 'navigation'} />
+        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} dock={mode === 'navigation'} />
       )}
       {trailId && !draft && (
         <Suspense fallback={null}>

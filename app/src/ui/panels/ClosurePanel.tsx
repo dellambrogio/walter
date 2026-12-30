@@ -4,7 +4,7 @@ import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = { pick: ClosurePick; onClose: () => void }
 
-/** The hiking trail closures and detours under a click on the map: where, why, how long, and the cantons' links */
+/** The trail and route closures and detours under a click on the map: where, why, how long, and the cantons' links */
 export function ClosurePanel({ pick, onClose }: Props) {
   const { closures } = pick
 
@@ -21,7 +21,7 @@ export function ClosurePanel({ pick, onClose }: Props) {
       </button>
       {closures.map((c, i) => (
         <section key={i} className="closure">
-          <p className={`closure-kind ${c.kind === 'detour' ? 'detour' : 'closed'}`}>{c.kind === 'detour' ? 'Detour' : 'Trail closed'}</p>
+          <p className={`closure-kind ${c.kind === 'detour' ? 'detour' : 'closed'}`}>{c.kind === 'detour' ? 'Detour' : c.route ? 'Route closed' : 'Trail closed'}</p>
           <h2>{c.title}</h2>
           <p className="muted">{[c.reason, c.duration].filter(Boolean).join(' · ')}</p>
           {c.description && <p className="place-description">{c.description}</p>}

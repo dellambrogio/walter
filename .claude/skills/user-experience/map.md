@@ -11,9 +11,9 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 | A **stage** | its [panel](panel.md) (Detail) |
 | One of **My Hikes** | its panel; it lies above the stages and wins the click, but for an icon's |
 | A **ski trail** or **sledge run** (listed) | its panel |
-| A **cycling**, **mountain bike** or **skating route** | its panel, the whole route outlined; no tooltip. On a shared road the line drawn on top, the others listed in the panel |
+| A **cycling**, **mountain bike** or **skating route** | its panel, at the stage clicked if it has stages: the stage outlined, or the whole route; no tooltip. On a shared road the line drawn on top, the others listed in the panel |
 | A **webcam**, a **place**, a **cross-country centre** | its panel |
-| A **trail closure** | the closure's panel |
+| A **closure** or detour (trail or route) | the closure's panel; on a route's own line, the route's, which lists it |
 | An **SAC hut**, a **lift**, a **car sharing** station, an **avalanche** region or accident | its website (the hut's, the lift's or its timetable, mobility.ch, the bulletin, the SLF's accident list), in a new tab |
 | A **photo's** icon | that photo, enlarged |
 | **Nothing** | closes the stage open (back to Navigation) |

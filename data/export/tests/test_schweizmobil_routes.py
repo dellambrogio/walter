@@ -82,6 +82,7 @@ def test_a_route_there_and_back_has_its_facts_once_and_its_stages_in_order() -> 
     assert list(facts) == ["1"]
     assert facts["1"]["km"] == 350 and facts["1"]["ascent"] == 3500 and facts["1"]["descent"] == 4500
     assert [s["to"] for s in facts["1"]["stages"]] == ["Oberwald", "Brig"]
+    assert [s["nr"] for s in facts["1"]["stages"]] == [1, 2]
     assert "technique" not in facts["1"] and "oneway" not in facts["1"]
 
 

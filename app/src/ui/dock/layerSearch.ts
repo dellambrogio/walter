@@ -31,6 +31,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   cycling: { about: 'Signposted cycling routes', words: `${SCHWEIZMOBIL} Veloland bike bicycle velo` },
   mtb: { about: 'Signposted mountain bike routes', words: `${SCHWEIZMOBIL} MTB bicycle trail` },
   skating: { about: 'Signposted routes for inline skates', words: `${SCHWEIZMOBIL} skates rollerblade` },
+  rideclosures: { about: 'Closed cycling, mountain bike and skating routes and the ways around them', words: `${SCHWEIZMOBIL} closed blocked detour diversion warning roadworks pass winter FEDRO geo.admin.ch` },
   xcski: { about: 'Cross-country ski trails', words: `${OSM} skiing nordic langlauf loipe classic skating track snow` },
   sledging: { about: 'Runs for a sledge', words: `${OSM} sled toboggan snow winter` },
   weather: { about: 'The day’s weather and highest temperature, place by place', words: 'MeteoSwiss forecast sunny partly cloudy rain snow degrees °C warm cold' },

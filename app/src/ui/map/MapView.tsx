@@ -138,7 +138,7 @@ type Props = {
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
   trails: MapTrails // the listed ski trails and sledge runs (an activity that lists trails)
   ride: RideLine | null // the open cycling, mountain bike or skating route, outlined
-  onRides: (rides: RideAt[]) => void // a click on those routes: every one there
+  onRides: (rides: RideAt[], at: [lon: number, lat: number]) => void // a click on those routes: every one there
 }
 
 /** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed) or the
@@ -323,7 +323,7 @@ export function MapView(props: Props) {
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
       addOpenSign(ctx)
-      addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id), onRides: (rides) => planRef.current.onRides(rides) })
+      addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id), onRides: (rides, at) => planRef.current.onRides(rides, at) })
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => {

@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
-import type { Ride, RideFacts, RideKind, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
+import type { Ride, RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import type { RideAt } from '../../layers/sports'
 import { ModeBar } from '../modes/ModeBar'
 import { ShareButton } from '../route/RoutePanel'
@@ -9,15 +9,20 @@ import { Section } from '../sections/Section'
 import { formatHours } from '../shared/format'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
+import { RideClosures, RideClosuresLine } from './RideClosures'
+import { useRideClosures } from './closedRide'
 import { PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
-  id: string // "cycling.1"
+  id: string // the route's: "cycling.1"
+  stage: RideStage | null // the one of its stages open; null: the whole route
+  day: string // the day picked, for its closures
   ride: Ride | null // null: loading, or failed
   error: string | null
   here: RideAt[] // every route where the map was clicked, this one too
   at: LonLat | null // where it is, for the shared picture
   onRide: (id: string) => void
+  onStage: (nr: number | null) => void // null: the whole route
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   dock: boolean // its mini dock (Share): Navigation only
@@ -26,18 +31,22 @@ type Props = {
 const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(kind, facts))}`
 
-/** One of SchweizMobil's cycling, mountain bike or skating routes, like a trail: its facts, the other routes on the road clicked,
- *  its profile, what it runs on, how busy its roads are and its stages */
-export function RidePanel({ id, ride, error, here, at, onRide, onClose, onProfilePoint, dock }: Props) {
+/** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, like a trail: its facts, the other routes
+ *  on the road clicked, its profile, what it runs on and how busy its roads are; the whole route's stages, each opening in its place */
+export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(id, 'peek', 'ride')
+  const [snap, setSnap] = useSheet(id, 'peek', 'ride') // the route's: another stage of it keeps the sheet as it is
   const { kind, number } = rideOf(id)!
+  const closures = useRideClosures(kind, stage ?? ride, day)
+  const part = stage ?? ride // what the panel is about
   const title = ride ? `${number} ${ride.name}` : (here.find((r) => r.id === id)?.title ?? `${rideLabel(kind)} ${number}`)
+  const name = stage ? `${title}, stage ${stage.nr}: ${stage.from} → ${stage.to}` : title
+  const stages = ride?.stages
   return (
     <>
       <aside className={`panel ride-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
         <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="route"
-          summary={<SheetSummary swatch={rideColor(kind)} title={title} line={ride ? `${rideLabel(kind)} · ${ride.km} km · ${about(kind, ride)} · ↑${metres(ride.ascent)}` : error ? 'Could not load its details' : 'Loading…'} />} />
+          summary={<SheetSummary swatch={rideColor(kind)} title={title} line={part ? `${stage ? `Stage ${stage.nr}` : rideLabel(kind)} · ${part.km} km · ${stages && !stage ? `${stages.length} stages` : about(kind, part)} · ↑${metres(part.ascent)}` : error ? 'Could not load its details' : 'Loading…'} extra={ride && <RideClosuresLine closures={closures} />} />} />
         <SheetBody>
           <p className="eyebrow">
             <span className="swatch" style={{ background: rideColor(kind) }} />
@@ -47,11 +56,33 @@ export function RidePanel({ id, ride, error, here, at, onRide, onClose, onProfil
               SchweizMobil ↗
             </a>
           </p>
+          {stages && stage && (
+            <nav className="neighbours" aria-label="Stages of the route">
+              <Neighbour stage={stages[stages.indexOf(stage) - 1]} back onStage={onStage} />
+              <button type="button" onClick={() => onStage(null)} title={`All ${stages.length} stages`}>Whole route</button>
+              <Neighbour stage={stages[stages.indexOf(stage) + 1]} onStage={onStage} />
+            </nav>
+          )}
           <Section className="route-head" title={title}>
             {error && <p className="err">Could not load the route's details ({error}).</p>}
             {!ride && !error && <p className="muted">Loading…</p>}
-            {ride && <Facts kind={kind} ride={ride} />}
+            {ride && part && <Facts kind={kind} ride={ride} stage={stage} />}
+            {ride && <RideClosures key={`${id}.${stage?.nr}`} closures={closures} day={day} />}
           </Section>
+          {stages && !stage && (
+            <Section title={`${stages.length} stages`}>
+              <ul className="centre-list">
+                {stages.map((s) => (
+                  <li key={s.nr}>
+                    <button type="button" className="ride-stage" onClick={() => onStage(s.nr)}>
+                      {s.nr}. {s.from} → {s.to}
+                      <span>{s.km} km · {about(kind, s)} · ↑{metres(s.ascent)} · ↓{metres(s.descent)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
           {here.length > 1 && (
             <Section title="Also on this road">
               <ul className="centre-list">
@@ -66,58 +97,63 @@ export function RidePanel({ id, ride, error, here, at, onRide, onClose, onProfil
               </ul>
             </Section>
           )}
-          {ride && <Along key={id} kind={kind} ride={ride} onPoint={onProfilePoint} />}
-          {ride?.stages && (
-            <Section title={`${ride.stages.length} stages`}>
-              <ol className="ride-stages">
-                {ride.stages.map((s, i) => (
-                  <li key={i}>
-                    {s.from} → {s.to}
-                    <span>{s.km} km · {about(kind, s)} · ↑{metres(s.ascent)} · ↓{metres(s.descent)}</span>
-                  </li>
-                ))}
-              </ol>
-            </Section>
-          )}
+          {part && <Along key={`${id}.${stage?.nr}`} kind={kind} ride={part} onPoint={onProfilePoint} />}
           {ride && (
             <p className="muted trail-note">
-              Route: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo.{ride.traffic && ' Traffic: © ARE, national traffic model 2023, an average day, not a count: more on a fine weekend.'} Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
+              Route and closures: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo.{part?.traffic && ' Traffic: © ARE, national traffic model 2023, an average day, not a count: more on a fine weekend.'} Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
             </p>
           )}
         </SheetBody>
         <SheetFoot snap={snap} onSnap={setSnap} what="route" />
       </aside>
-      {ride && dock && (
+      {part && dock && (
         <ModeBar mode="navigation" label="Route actions">
-          <ShareButton title={title} what="route" info={{ title, type: rideLabel(kind), km: ride.km, time_h: rideHours(kind, ride), ascent: ride.ascent, descent: ride.descent, at }} />
+          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, time_h: rideHours(kind, part), ascent: part.ascent, descent: part.descent, at }} />
         </ModeBar>
       )}
     </>
   )
 }
 
-function Facts({ kind, ride }: { kind: RideKind; ride: Ride }) {
+function Neighbour({ stage, back, onStage }: { stage?: RideStage; back?: boolean; onStage: Props['onStage'] }) {
+  if (!stage) return null
+  return (
+    <button type="button" onClick={() => onStage(stage.nr)} title={`${stage.from} → ${stage.to}`}>
+      {back ? `← Stage ${stage.nr}` : `Stage ${stage.nr} →`}
+    </button>
+  )
+}
+
+function Facts({ kind, ride, stage }: { kind: RideKind; ride: Ride; stage: RideStage | null }) {
+  const part: RideFacts = stage ?? ride
   const traits = [`Fitness: ${ride.fitness}`, ride.technique && `technique: ${ride.technique}`, ride.oneway && 'one-way'].filter(Boolean)
   return (
     <>
-      <p className="stage-line">{ride.from === ride.to ? `Round trip from ${ride.from}` : `${ride.from} → ${ride.to}`}</p>
+      <p className="stage-line">{stage && <strong>Stage {stage.nr}: </strong>}{part.from === part.to ? `Round trip from ${part.from}` : `${part.from} → ${part.to}`}</p>
       <p className="muted ride-traits">{traits.join(' · ')}</p>
       <dl className="stats">
         <div>
           <dt>Length</dt>
-          <dd>{ride.km} km</dd>
+          <dd>{part.km} km</dd>
         </div>
-        <div title="Estimated, without breaks">
-          <dt>Time</dt>
-          <dd>{about(kind, ride)}</dd>
-        </div>
+        {ride.stages && !stage ? (
+          <div>
+            <dt>Stages</dt>
+            <dd>{ride.stages.length}</dd>
+          </div>
+        ) : (
+          <div title="Estimated, without breaks">
+            <dt>Time</dt>
+            <dd>{about(kind, part)}</dd>
+          </div>
+        )}
         <div>
           <dt>Ascent</dt>
-          <dd>↑{metres(ride.ascent)}</dd>
+          <dd>↑{metres(part.ascent)}</dd>
         </div>
         <div>
           <dt>Descent</dt>
-          <dd>↓{metres(ride.descent)}</dd>
+          <dd>↓{metres(part.descent)}</dd>
         </div>
       </dl>
     </>
@@ -125,7 +161,7 @@ function Facts({ kind, ride }: { kind: RideKind; ride: Ride }) {
 }
 
 /** The route from its start to its end: its heights, and below them, on the same scale, what it runs on and how busy its roads are */
-function Along({ kind, ride, onPoint }: { kind: RideKind; ride: Ride; onPoint: Props['onProfilePoint'] }) {
+function Along({ kind, ride, onPoint }: { kind: RideKind; ride: RideAlong; onPoint: Props['onProfilePoint'] }) {
   const color = rideColor(kind)
   const legs = useMemo(() => rideLegs(ride), [ride])
   return (
@@ -138,7 +174,7 @@ function Along({ kind, ride, onPoint }: { kind: RideKind; ride: Ride; onPoint: P
       </Section>
       {ride.traffic && (
         <Section title="Traffic">
-          <Strip runs={ride.traffic.runs} parts={rideTraffic(ride.traffic)} label={TRAFFIC_LABEL} about={TRAFFIC_ABOUT} look={(traffic) => trafficLook(traffic, color)}>
+          <Strip runs={ride.traffic.runs} parts={rideTraffic(ride.traffic)} label={TRAFFIC_LABEL} about={TRAFFIC_ABOUT} look={trafficLook}>
             {ride.traffic.busiest && <p className="muted ride-busiest">Busiest road: {busiestText(ride.traffic.busiest)}</p>}
           </Strip>
         </Section>
@@ -194,9 +230,11 @@ function wayLook(way: RideWay, color: string): Look {
   return { stroke: color, strokeWidth: 8, strokeOpacity: { paved: 1, unpaved: 0.55, singletrail: 0.25 }[way] }
 }
 
-/** The busier, the thicker */
-function trafficLook(traffic: RideTraffic, color: string): Look {
-  if (traffic === 'transport') return carried(color)
+// Cold to hot, as on a heat map (ColorBrewer's RdYlBu: told apart with red-green colour blindness too); grey beside a road
+const HEAT = { small: '#2c7bb6', quiet: '#8ec7de', moderate: '#fdae61', busy: '#d7191c' }
+
+function trafficLook(traffic: RideTraffic): Look {
+  if (traffic === 'transport') return carried('var(--muted)')
   if (traffic === 'beside') return { stroke: 'var(--muted)', strokeWidth: 3, strokeOpacity: 0.6 }
-  return { stroke: color, strokeWidth: { small: 1.5, quiet: 3, moderate: 6, busy: 10 }[traffic] }
+  return { stroke: HEAT[traffic], strokeWidth: 8 }
 }

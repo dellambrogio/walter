@@ -16,7 +16,7 @@ There are two ways for data to reach the browser:
 | [swissmobility](../app/src/data_providers/swissmobility/README.md) | SchweizMobil's open data on geo.admin.ch | hiking routes and stages, snowshoe and winter hiking trails | bundle |
 | [schweizmobil](../app/src/data_providers/schweizmobil/README.md) | schweizmobil.ch's own API (WISPO, the Swiss snow report) | whether a snowshoe or winter hiking trail is open today, and a link to its snow report | live |
 | [swisstopo](../app/src/data_providers/swisstopo/README.md) | swisstopo (swissTLM3D, swissNAMES3D) | the trails and streets for drawing a hike, lifts, mountain restaurants, coordinate conversion | bundle; routing runs in the browser |
-| [geoadmin](../app/src/data_providers/geoadmin/README.md) | geo.admin.ch, the federal geoportal's API | trail closures and detours at a clicked point, places by name for the search | live |
+| [geoadmin](../app/src/data_providers/geoadmin/README.md) | geo.admin.ch, the federal geoportal's API | closures and detours of the hiking trails and the cycling, mountain bike and skating routes, at a clicked point and along a hike or route, places by name for the search | live |
 | [openstreetmap](../app/src/data_providers/openstreetmap/README.md) | OpenStreetMap (Overpass API) | SAC huts, places along the way, mountain restaurants' opening hours and websites, peaks, ski trails and sledge runs, lift websites | bundle |
 | [myswitzerland](../app/src/data_providers/myswitzerland/README.md) | Switzerland Tourism's open data | stage descriptions and photos, cross-country centres and routes | bundle; [key](#keys) |
 

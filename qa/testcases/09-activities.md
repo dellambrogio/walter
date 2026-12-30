@@ -189,12 +189,29 @@ Hiking, and on in Winter hiking.
 4. Click an orange-brown line. Switch on **Skating routes** and click a violet line (e.g. `map=12/46.55/9.90`, the Engadin).
 5. With a route open, switch its layer off in Layers.
 6. Open `#activity=cycling&ride=mtb.779` and point along the profile.
+7. Open `#activity=cycling&ride=cycling.6`, pick stage 2 in the list, then **Stage 3 →**, then **Whole route**. Reload on a stage.
+8. Close it and click the route's line near Splügen (`map=12/46.55/9.32`).
 
-**Expected:** 1: no tip, also when pointing at it (the hand shows); the whole route is outlined, dark on white, and its panel opens
-(on a phone its card): "Cycling route", number and name, from → to, Length, Time (with ~: an estimate), Ascent, Descent, its stages if it has
-several, SchweizMobil ↗. 2: the others there are listed; the one clicked takes the panel and the outline. 3: the same route is open
+**Expected:** 1: no tip, also when pointing at it (the hand shows); the route, or the stage clicked if it has several, is outlined, dark on white, and its panel opens
+(on a phone its card): "Cycling route", number and name, from → to, Length, Time (with ~: an estimate), Ascent, Descent,
+SchweizMobil ↗. 2: the others there are listed; the one clicked takes the panel and the outline. 3: the same route is open
 again; the click closes it. 4: "Mountain bike route", with its technique too; "77 Engadin Skate", "Skating route". 5: the panel and the outline go.
 6: the spot moves along the route on the map. Below the profile, Surface: a bar on the same scale, paler where rougher, then the km and share of
 Paved, Unpaved and Single trail, and the km By bus, train or lift, where the profile is dashed too.
-Then Traffic: a bar, thicker where busier, the km and share of each kind (Small roads and paths, Quiet, Moderate, Busy…; pointed at, what it
+Then Traffic: a bar, blue for little traffic to red for busy, grey beside a road, the km and share of each kind (Small roads and paths, Quiet, Moderate, Busy…; pointed at, what it
 means) and the busiest road's vehicles a day.
+7: the whole route has "Stages 7" in place of a time, and lists them; each stage opens with its own facts, profile, surface, traffic and
+closures, only it outlined, the map going to it; reloaded, the same stage is open. 8: the stage at the click opens, not the whole route.
+
+### MO-24 Closures on the cycling, mountain bike and skating routes
+Needs the internet (geo.admin.ch); the closures change, so the places may differ.
+1. Open `#activity=cycling&ride=cycling.5` with a day picked; on a phone look at the card first, then pull it up.
+2. Click one of the closures listed, then **Show … more** if it's there.
+3. Close the route and open `#activity=cycling&map=9/46.36/7.06`; zoom to a yellow line away from the blue and orange-brown ones and click it.
+4. Open the Legend, then switch off **Route closures** in Layers.
+5. In Hiking, switch on **Closures & detours** and click a closed trail.
+
+**Expected:** 1: under the facts, the day and how many closures and detours are on the way (on the card too), or "no closures found". The
+first three are listed, those without a detour first, with why and until when. 2: what the canton says unfolds; the others show. 3: closed
+stretches are red, detours yellow, over the routes; the click opens "Detour" or "Route closed" with where, why and how long. 4: the legend has
+Route closures & detours; switched off, the lines and the open closure go. 5: as before: "Trail closed", hiking trails' closures only.

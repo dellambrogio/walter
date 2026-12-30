@@ -1,8 +1,9 @@
-// What comes out of the geo.admin.ch API: the hiking trail closures and detours at a point
+// What comes out of the geo.admin.ch API: the closures and detours of the hiking trails and SchweizMobil's other routes
 
-/** A closed trail, or the detour around one, as the cantons report it to SchweizMobil (in English) */
+/** A closed trail or route, or the detour around one, as the cantons report it to SchweizMobil (in English) */
 export type Closure = {
   kind: 'closure' | 'detour'
+  route?: true // of a cycling, mountain bike or skating route, not a hiking trail
   title: string // where: "Taminaschlucht"
   reason: string | null // "Rockfall", "Other"…
   duration: string | null // "01.12.2026 – 30.04.2027", "until further notice"

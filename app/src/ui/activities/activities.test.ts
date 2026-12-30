@@ -71,7 +71,7 @@ describe('activities', () => {
   })
 
   it('has an activity for each other sport, with its routes on at first and no hikes', () => {
-    const sports = { cycling: ['cycling', 'mtb'], xcski: ['xcski'] } as const
+    const sports = { cycling: ['cycling', 'mtb', 'rideclosures'], xcski: ['xcski'] } as const
     for (const [id, routes] of Object.entries(sports)) {
       const activity = BUILT_IN.find((m) => m.id === id)!
       expect(activity.overlays).toEqual([...routes, 'webcams'])
@@ -86,7 +86,7 @@ describe('activities', () => {
   it('has cycling, mountain bike and skating in one activity, Cycling, that the old ids still open', () => {
     const bike = BUILT_IN.find((m) => m.id === 'cycling')!
     expect(bike.name).toBe('Cycling')
-    expect(bike.dock.find((s) => s.stack === 'sport')!.items).toEqual(['cycling', 'mtb', 'skating'])
+    expect(bike.dock.find((s) => s.stack === 'sport')!.items).toEqual(['cycling', 'mtb', 'skating', 'rideclosures'])
     expect(BUILT_IN.some((m) => m.id === 'mtb' || m.id === 'skating')).toBe(false)
     expect(activityById('mtb')).toBe(bike)
     expect(activityById('skating')).toBe(bike)

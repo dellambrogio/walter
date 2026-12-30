@@ -13,7 +13,7 @@ import { knownBaseMap } from '../../basemap/basemaps'
 // What an activity can turn on or off
 export const OVERLAY_CAPABILITIES = [
   'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
-  'cycling', 'mtb', 'skating', 'xcski', 'sledging', // the other sports' routes
+  'cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', // the other sports' routes
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', // places (OpenStreetMap)
   'hotels', 'guesthouses', 'camping', 'bikerental', 'skirental', 'centres', 'swimming', 'sights', 'toilets',
@@ -46,7 +46,7 @@ export type TileCapability = Exclude<Capability, SwitchAction>
 // A new layer needs one here, or the build fails.
 export const CATEGORY: Record<TileCapability, CategoryId> = {
   national: 'hikes', regional: 'hikes', local: 'hikes', handicap: 'hikes', snowshoe: 'hikes', winter: 'hikes',
-  cycling: 'sport', mtb: 'sport', skating: 'sport', xcski: 'sport', sledging: 'sport',
+  cycling: 'sport', mtb: 'sport', skating: 'sport', rideclosures: 'sport', xcski: 'sport', sledging: 'sport',
   trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
   weather: 'conditions', sunlight: 'conditions', clouds: 'conditions', fog: 'conditions', snow: 'conditions', freshsnow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions',
@@ -115,9 +115,9 @@ const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: Over
 })
 const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
-  // routes on at first, on the aerial photos
-  sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
+  // routes and their closures on at first, on the aerial photos
+  sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb', 'rideclosures'],
+    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],

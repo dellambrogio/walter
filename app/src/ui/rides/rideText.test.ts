@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic } from './rideText'
+import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, stageNear } from './rideText'
+import type { RideStage } from '../../data_providers/openstreetmap/api'
 
 it('estimates the time from the length and the climb, rounded as an estimate', () => {
   expect(rideHours('cycling', { km: 350, ascent: 3500 })).toBe(29) // the Rhone-Route: whole hours
@@ -10,7 +11,9 @@ it('estimates the time from the length and the climb, rounded as an estimate', (
 })
 
 it("reads a route's id, and nothing else", () => {
-  expect(rideOf('mtb.430')).toEqual({ kind: 'mtb', number: '430' })
+  expect(rideOf('mtb.430')).toEqual({ kind: 'mtb', number: '430', route: 'mtb.430', stage: null })
+  expect(rideOf('cycling.6.2')).toEqual({ kind: 'cycling', number: '6', route: 'cycling.6', stage: 2 })
+  expect(rideOf('cycling.6.x')).toBeNull()
   expect(rideOf('hiking.1')).toBeNull()
   expect(rideOf('cycling.')).toBeNull()
   expect(rideOf(null)).toBeNull()
@@ -43,4 +46,12 @@ it('tells how busy its roads are, from small to busy', () => {
   const plain = (text: string) => text.replace(/[’']/g, '')
   expect(plain(busiestText([25953, 120]))).toBe('about 26000 vehicles a day, 100 of them lorries')
   expect(plain(busiestText([2712, 17]))).toBe('about 2700 vehicles a day')
+})
+
+it('finds the stage at a spot, the first where two share the road', () => {
+  const stage = (nr: number, line: [number, number][]) => ({ nr, line }) as RideStage
+  const stages = [stage(1, [[9, 46.8], [9.4, 46.8]]), stage(2, [[9.4, 46.8], [9.4, 46.5]]), stage(5, [[9.4, 46.8], [9.4, 46.6], [9.1, 46.5]])]
+  expect(stageNear(stages, [9.2, 46.801]).nr).toBe(1)
+  expect(stageNear(stages, [9.401, 46.7]).nr).toBe(2)
+  expect(stageNear(stages, [9.2, 46.53]).nr).toBe(5)
 })

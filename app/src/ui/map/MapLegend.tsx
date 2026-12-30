@@ -116,6 +116,7 @@ const SYMBOLS: { overlay: string; name: string; draw: () => ImageData }[] = [
 /** The tile overlays (geo.admin.ch's layers): their legend is the layer's own image from geo.admin.ch, keyed by overlay */
 const TILE_LEGENDS: { overlay: string; name: string; layer: string }[] = [
   { overlay: 'closures', name: 'Closures & detours', layer: 'ch.astra.wanderland-sperrungen_umleitungen' },
+  { overlay: 'rideclosures', name: 'Route closures & detours', layer: 'ch.astra.veloland-sperrungen_umleitungen' },
   { overlay: 'steep', name: 'Slopes over 30°', layer: 'ch.swisstopo.hangneigung-ueber_30' },
   { overlay: 'dogs', name: 'Guardian dogs', layer: 'ch.bafu.alpweiden-herdenschutzhunde' },
   { overlay: 'forest', name: 'Forest', layer: 'ch.swisstopo.swisstlm3d-wald' },

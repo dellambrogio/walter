@@ -82,20 +82,24 @@ export type RideWay = 'paved' | 'unpaved' | 'singletrail' | 'transport' | 'unkno
 /** How busy the road is, by the vehicles a day on it: quiet under 1000, busy from 5000. small: a road or path too small for the
  *  traffic model; beside: a road next to the route, which may be on a path of its own */
 export type RideTraffic = 'quiet' | 'moderate' | 'busy' | 'small' | 'beside' | 'transport'
-/** One of them, for its panel (rides/<RideKind>.<number>.json): its figures (the length without what's by bus, train or lift) and its
- *  stages (none for a route of one) as SchweizMobil gives them, and from its line, start to end, transport too: */
-export type Ride = RideFacts & {
-  name: string
-  fitness: RideLevel
-  technique?: RideLevel
-  oneway?: true
-  stages?: RideFacts[]
-  line: [lon: number, lat: number][] // simplified, for the profile's spot
+/** From a route's or stage's line, start to end, by bus, train or lift too */
+export type RideAlong = {
+  line: [lon: number, lat: number][] // simplified: a route's only for the profile's spot, a stage's for the map too
   profile: { step_m: number; elevations: number[] }
   surface: Partial<Record<RideWay, number>> // km of each
   ways: [way: RideWay, steps: number][] // along the profile, in its steps
   // Missing in data from before it; busiest: vehicles and lorries a day, both directions together
   traffic?: { km: Partial<Record<RideTraffic, number>>; runs: [traffic: RideTraffic, steps: number][]; busiest?: [vehicles: number, lorries: number] }
+}
+export type RideStage = RideFacts & RideAlong & { nr: number }
+/** One of them, for its panel (rides/<RideKind>.<number>.json): its figures (the length without what's by bus, train or lift) and its
+ *  stages (none for a route of one) as SchweizMobil gives them, each with its own way */
+export type Ride = RideFacts & RideAlong & {
+  name: string
+  fitness: RideLevel
+  technique?: RideLevel
+  oneway?: true
+  stages?: RideStage[]
 }
 
 // --- The ski trails and sledge runs as whole trails (winter_trails.json, winter_trails/<id>.json) ---

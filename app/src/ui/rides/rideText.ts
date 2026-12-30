@@ -1,6 +1,6 @@
 // How one of SchweizMobil's cycling, mountain bike or skating routes is told: what it is, its page and about how long it takes.
 
-import type { Ride, RideFacts, RideKind, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
+import type { RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import { ROUTE_LINES, WAYS } from '../../layers/sports'
 
 const line = (kind: RideKind) => ROUTE_LINES.find((s) => s.id === kind)!
@@ -8,10 +8,27 @@ export const rideColor = (kind: RideKind) => line(kind).color
 /** "Cycling route" */
 export const rideLabel = (kind: RideKind) => line(kind).label.replace(/s$/, '')
 
-/** The route's sport and number from its id ("cycling.1"); null for anything else (a link's) */
-export function rideOf(id: string | null): { kind: RideKind; number: string } | null {
-  const [, kind, number] = id?.match(/^(cycling|mtb|skating)\.(\w+)$/) ?? []
-  return kind ? { kind: kind as RideKind, number } : null
+/** The route's sport and number from its id ("cycling.1"), and the stage of it ("cycling.1.2"); null for anything else (a link's) */
+export function rideOf(id: string | null): { kind: RideKind; number: string; route: string; stage: number | null } | null {
+  const [, route, kind, number, stage] = id?.match(/^((cycling|mtb|skating)\.(\w+))(?:\.(\d+))?$/) ?? []
+  return kind ? { kind: kind as RideKind, number, route, stage: stage ? Number(stage) : null } : null
+}
+
+/** The stage passing nearest a point (lon, lat); the first of those on the same road */
+export function stageNear(stages: RideStage[], [lon, lat]: [number, number]): RideStage {
+  const across = Math.cos((lat * Math.PI) / 180) // a degree of longitude, in degrees of latitude
+  const away = ({ line }: RideStage) => {
+    let best = Infinity
+    for (let i = 1; i < line.length; i++) {
+      const [ax, ay] = [(line[i - 1][0] - lon) * across, line[i - 1][1] - lat]
+      const [dx, dy] = [(line[i][0] - line[i - 1][0]) * across, line[i][1] - line[i - 1][1]]
+      const len = dx * dx + dy * dy
+      const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy))
+    }
+    return Math.round(best * 11_132) // to 10 m: the same road's lines are simplified each on its own
+  }
+  return stages.map((stage) => ({ stage, m: away(stage) })).reduce((a, b) => (b.m < a.m ? b : a)).stage
 }
 
 const PAGES: Record<RideKind, string> = { cycling: 'cycling', mtb: 'mountainbiking', skating: 'skating' }
@@ -73,9 +90,9 @@ function parts<K extends string>(of: Partial<Record<K, number>>, order: K[]): Pa
 }
 
 /** What the route runs on */
-export const rideSurfaces = ({ surface }: Pick<Ride, 'surface'>): Part<RideWay>[] => parts(surface, WAY_ORDER)
+export const rideSurfaces = ({ surface }: Pick<RideAlong, 'surface'>): Part<RideWay>[] => parts(surface, WAY_ORDER)
 /** How busy its roads are */
-export const rideTraffic = ({ km }: NonNullable<Ride['traffic']>): Part<RideTraffic>[] => parts(km, TRAFFIC_ORDER)
+export const rideTraffic = ({ km }: NonNullable<RideAlong['traffic']>): Part<RideTraffic>[] => parts(km, TRAFFIC_ORDER)
 
 /** "about 12’400 vehicles a day, 610 of them lorries": rounded, as the model's are no counts */
 export function busiestText([vehicles, lorries]: [number, number]): string {
@@ -87,7 +104,7 @@ export function busiestText([vehicles, lorries]: [number, number]): string {
 }
 
 /** The stretches by bus, train or lift along the profile, in metres: it's dashed there */
-export function rideLegs({ ways, profile }: Pick<Ride, 'ways' | 'profile'>): { from_m: number; to_m: number }[] {
+export function rideLegs({ ways, profile }: Pick<RideAlong, 'ways' | 'profile'>): { from_m: number; to_m: number }[] {
   let at = 0
   return ways.flatMap(([way, steps]) => {
     const from_m = at * profile.step_m

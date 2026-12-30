@@ -17,7 +17,7 @@ import { SNOW } from './snow'
 import { FRESH_SNOW } from './freshSnow'
 import { SPORT_OVERLAYS } from './sports'
 import { STOPS } from './stops'
-import { TRAIL_OVERLAYS } from './trails'
+import { RIDE_CLOSURES, TRAIL_OVERLAYS } from './trails'
 import { WEATHER } from './weather'
 import { WEBCAMS } from './webcams'
 import { WIND } from './wind'
@@ -40,7 +40,7 @@ export type Overlay = {
 // The canton borders too, in the base map's section of every activity (not a capability: no activity turns them off)
 export const CANTON_BORDERS: Overlay = { id: CANTONS, label: 'Canton borders', tiles: CANTONS_TILES, minzoom: 0, opacity: 0.8 }
 
-export const OVERLAYS: Overlay[] = [MY_HIKES, CANTON_BORDERS, BUILDINGS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, SUNLIGHT, CLOUDS, FOG, SNOW, FRESH_SNOW, WIND, AVALANCHES, CENTRES]
+export const OVERLAYS: Overlay[] = [MY_HIKES, CANTON_BORDERS, BUILDINGS, ...TRAIL_OVERLAYS, ...SPORT_OVERLAYS, RIDE_CLOSURES, STOPS, LIFTS, CAR_SHARING, WEBCAMS, SAC_HUTS, ...PLACE_OVERLAYS, WEATHER, SUNLIGHT, CLOUDS, FOG, SNOW, FRESH_SNOW, WIND, AVALANCHES, CENTRES]
 
 /** The tile overlays' sources, each with its name for the loading indicator */
 export const TILE_SOURCES = Object.fromEntries(OVERLAYS.filter((o) => o.tiles).map((o) => [`overlay-${o.id}`, o.label]))

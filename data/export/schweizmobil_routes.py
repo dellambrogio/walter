@@ -14,11 +14,12 @@ SchweizMobil's map tiles don't show either.
 
 And rides/{sport}.{number}.json ("cycling.1"), each route for its panel. As SchweizMobil gives them (the
 file has fields for the times, but they're empty): name, from, to, km, ascent, descent, fitness,
-technique?, oneway?: true, stages?: [{from, to, km, ascent, descent}] (none for a route of one stage).
+technique?, oneway?: true, stages?: [{nr, from, to, km, ascent, descent}] (none for a route of one stage).
 From its line, start to end: line, profile: {step_m, elevations} (the line's own heights, swissTLM3D's),
 surface: {paved?: km, unpaved?...} and ways: [[what it is, steps of the profile]...] along it. A route's
 own geometry has its pieces in any order, its stages' are in the order travelled: the line is the stages
-one after the other, less the variants (they don't go on from the last).
+one after the other, less the variants (they don't go on from the last). Each stage has its own line,
+profile, surface, ways and traffic too: a long route is ridden a stage at a time.
 
 How busy its roads are, traffic: {km: {quiet?, moderate?, busy?, small?, beside?, transport?}, runs: as
 ways, busiest?: [vehicles, lorries]}, a day: from ARE's traffic model
@@ -55,6 +56,7 @@ TRANSPORT = {
 }
 TOLERANCE_M = 3  # the lines' simplification
 LINE_TOLERANCE_M = 20  # a route's own line's: only for the spot pointed at in its profile
+STAGE_TOLERANCE_M = 5  # a stage's: outlined on the map too
 PROFILE_POINTS = 300  # at most, about: the chart is as many pixels wide
 ON_ROAD_M = 4  # a road of the traffic model this near and running the same way is the one the route is on
 BESIDE_M = 25  # one further, up to this: beside the route, which may be on a path of its own
@@ -219,8 +221,10 @@ def traffic(
     return found
 
 
-def along(points: np.ndarray, kinds: dict[Segment, str], roads: Roads) -> dict[str, Any]:
-    """A route's line, profile, surfaces and traffic, from its points and what each segment is"""
+def along(
+    points: np.ndarray, kinds: dict[Segment, str], roads: Roads, tolerance_m: float = LINE_TOLERANCE_M
+) -> dict[str, Any]:
+    """A route's or stage's line, profile, surfaces and traffic, from its points and what each segment is"""
     lengths = np.hypot(*np.diff(points[:, :2], axis=0).T)
     at = np.concatenate([[0], np.cumsum(lengths)])
     total = float(at[-1])
@@ -232,7 +236,7 @@ def along(points: np.ndarray, kinds: dict[Segment, str], roads: Roads) -> dict[s
     of = [kinds.get((a, b) if a < b else (b, a), "unknown") for a, b in zip(xy, xy[1:], strict=False)]
     surface_km, ways = shares(of, lengths, count)
 
-    line = shapely.LineString(points[:, :2]).simplify(LINE_TOLERANCE_M)
+    line = shapely.LineString(points[:, :2]).simplify(tolerance_m)
     lon, lat = TO_WGS84.transform(*shapely.get_coordinates(line).T)
     return {
         "line": [[round(x, 5), round(y, 5)] for x, y in zip(lon, lat, strict=True)],
@@ -274,7 +278,7 @@ def facts(routes: Iterable[Any], stages: Iterable[Any]) -> dict[str, dict[str, A
         if r.Richtung == "nur in Richtung Start - Ziel":
             found[number]["oneway"] = True
         if len(by_route[number]) > 1:
-            found[number]["stages"] = [stage for _, stage in sorted(by_route[number].items())]
+            found[number]["stages"] = [{"nr": nr} | s for nr, s in sorted(by_route[number].items())]
     return found
 
 
@@ -330,6 +334,9 @@ def write_rides(
         if str(number) not in known:  # stages of no route (mountain bike's 10001)
             continue
         ride = known[str(number)] | along(travelled(own.geometry), kinds, roads)
+        for stage in ride.get("stages", []):
+            points = travelled(own.geometry[own["NrEtappe"] == stage["nr"]])
+            stage |= along(points, kinds, roads, STAGE_TOLERANCE_M)
         text = json.dumps(ride, ensure_ascii=False, separators=(",", ":"))
         (out / f"rides/{sport}.{number}.json").write_text(text, encoding="utf-8")
 

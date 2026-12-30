@@ -147,7 +147,7 @@ const washes = (base: string): (Text & { draw: (c: HTMLCanvasElement) => void })
 // The overlays that are geo.admin.ch's tiles, each where it has something to show: a tile (z, x, y)
 type Tile = [number, number, number]
 const ELSEWHERE: Record<string, Tile> = {
-  closures: [10, 534, 361], steep: [11, 1070, 728], wildlife: [10, 532, 362], dogs: [10, 537, 361], parks: [10, 531, 359], forest: [10, 534, 360],
+  closures: [10, 534, 361], rideclosures: [10, 536, 361], steep: [11, 1070, 728], wildlife: [10, 532, 362], dogs: [10, 537, 361], parks: [10, 531, 359], forest: [10, 534, 360],
   trees: [10, 534, 359], vegetation: [10, 534, 360], cantons: [10, 533, 358],
 }
 const HERE: Tile = [10, 534, 361] // the Bernese Oberland

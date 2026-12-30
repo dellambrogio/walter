@@ -71,6 +71,7 @@ export const LAYER_ORDER = [
   'sport-skating-casing',
   'sport-skating',
   'sport-skating-unpaved',
+  'overlay-rideclosures', // their closures and detours, over them: what's in force goes over the line it's on
   'sport-xcski-casing',
   'sport-xcski',
   'sport-sledging-casing',

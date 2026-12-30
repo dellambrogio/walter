@@ -1,4 +1,5 @@
-// The closures and detours the cantons report on a hike's way, for the warning at the top of its panel (dayCheck.ts).
+// The closures and detours the cantons report on a hike's way, for the warning at the top of its panel (dayCheck.ts), and
+// on a cycling, mountain bike or skating route's (rides/RideClosures.tsx).
 // Closures lie on the hiking trails' own lines, so one on the way runs along the hike's; one that only crosses it, or
 // a path that starts there, doesn't count.
 
@@ -92,17 +93,17 @@ export function closuresOnWay(closures: ClosureLine[], hike: Line, day: string):
 }
 
 /** The closures on the way; null while they're asked; 'failed': the service can't be reached */
-export function useClosuresOnWay(line: Line | null, day: string): OnWay[] | null | 'failed' {
+export function useClosuresOnWay(line: Line | null, day: string, layer?: string): OnWay[] | null | 'failed' {
   const [answer, setAnswer] = useState<{ line: Line; closures: ClosureLine[] | null } | null>(null)
   useEffect(() => {
     if (!line || line.length < 2) return
     let gone = false
     const set = (closures: ClosureLine[] | null) => !gone && setAnswer({ line, closures })
-    fetchClosuresIn(line).then(set, () => set(null))
+    fetchClosuresIn(line, layer).then(set, () => set(null))
     return () => {
       gone = true
     }
-  }, [line])
+  }, [line, layer])
   return useMemo(() => {
     if (!line || answer?.line !== line) return null
     return answer.closures ? closuresOnWay(answer.closures, line, day) : 'failed'

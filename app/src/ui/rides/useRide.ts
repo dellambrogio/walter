@@ -1,27 +1,30 @@
-// The cycling, mountain bike or skating route open in its panel (from the link's ride= or a click on the map), its facts
-// and its line on the map.
+// The cycling, mountain bike or skating route open in its panel (from the link's ride= or a click on the map), or the stage
+// of it, its facts and its line on the map.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchRide, type Ride, type SportCollection, type SportKind } from '../../data_providers/openstreetmap/api'
-import { rideLine, type RideAt } from '../../layers/sports'
-import { rideOf } from './rideText'
+import { fetchRide, type Ride, type RideAlong, type SportCollection, type SportKind } from '../../data_providers/openstreetmap/api'
+import { rideLine, type RideAt, type RideLine } from '../../layers/sports'
+import { rideOf, stageNear } from './rideText'
 
 type Options = {
   link: URLSearchParams // the page's link as it was opened
   sports: Partial<Record<SportKind, SportCollection>> // the lines loaded so far
+  onFocus: (box: [west: number, south: number, east: number, north: number]) => void // the map to a stage picked in the panel
 }
+
+type Point = [lon: number, lat: number]
 
 const NONE: RideAt[] = []
 
-export function useRide({ link, sports }: Options) {
-  // The one open, and every route where the map was clicked
-  const [picked, setPicked] = useState<{ id: string; here: RideAt[] } | null>(() => {
+export function useRide({ link, sports, onFocus }: Options) {
+  // The one open, every route where the map was clicked, and where: its stage there is the one that opens
+  const [picked, setPicked] = useState<{ id: string; here: RideAt[]; at: Point | null } | null>(() => {
     const id = link.get('ride')
-    return id && rideOf(id) ? { id, here: NONE } : null
+    return id && rideOf(id) ? { id, here: NONE, at: null } : null
   })
   const [found, setFound] = useState<{ id: string; ride: Ride } | null>(null)
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null)
-  const id = picked?.id ?? null
+  const id = picked ? rideOf(picked.id)!.route : null // the route
 
   useEffect(() => {
     if (!id) return
@@ -33,11 +36,36 @@ export function useRide({ link, sports }: Options) {
   }, [id])
 
   const kind = rideOf(id)?.kind
-  const lines = kind && sports[kind]
-  const line = useMemo(() => (id && kind && lines ? rideLine(id, { [kind]: lines }) : null), [id, kind, lines])
-  const open = useCallback((here: RideAt[]) => setPicked({ id: here[0].id, here }), [])
-  const swap = useCallback((to: string) => setPicked((p) => p && { ...p, id: to }), [])
-  const close = useCallback(() => setPicked(null), [])
   const ride = found && found.id === id ? found.ride : null
-  return { id, kind, here: picked?.here ?? NONE, ride, line, error: !ride && failed && failed.id === id ? failed.message : null, open, swap, close }
+  const asked = picked && rideOf(picked.id)!.stage
+  const at = picked?.at ?? null
+  const stage = useMemo(() => {
+    if (!ride?.stages) return null
+    return asked !== null ? (ride.stages.find((s) => s.nr === asked) ?? null) : at && stageNear(ride.stages, at)
+  }, [ride, asked, at])
+  const lines = kind && sports[kind]
+  const finding = !ride && !!at // its stage isn't known yet: nothing outlined rather than the whole route for a moment
+  const line = useMemo((): RideLine | null => {
+    if (stage) return { type: 'MultiLineString', coordinates: [stage.line] }
+    return id && kind && lines && !finding ? rideLine(id, { [kind]: lines }) : null
+  }, [id, kind, lines, stage, finding])
+  const open = useCallback((here: RideAt[], point: Point) => setPicked({ id: here[0].id, here, at: point }), [])
+  /** Another route where the map was clicked */
+  const swap = useCallback((to: string) => setPicked((p) => p && { ...p, id: to }), [])
+  /** A stage of the open one, by its number, or the whole route (null): no longer where the map was clicked */
+  const goTo = useCallback(
+    (nr: number | null) => {
+      const way: RideAlong | null | undefined = nr === null ? ride : ride?.stages?.find((s) => s.nr === nr)
+      if (!id || !way) return
+      setPicked((p) => p && { id: nr === null ? id : `${id}.${nr}`, here: NONE, at: null })
+      const [lons, lats] = [way.line.map((c) => c[0]), way.line.map((c) => c[1])]
+      onFocus([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)])
+    },
+    [id, ride, onFocus],
+  )
+  const close = useCallback(() => setPicked(null), [])
+  return {
+    route: id, id: id && (stage ? `${id}.${stage.nr}` : id), stage, kind, here: picked?.here ?? NONE, ride, line,
+    error: !ride && failed && failed.id === id ? failed.message : null, open, swap, goTo, close,
+  }
 }

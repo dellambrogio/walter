@@ -7,7 +7,7 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import { wmts } from '../basemap/basemaps'
-import { CLOSURES_LAYER, fetchClosuresAt, type Closure } from '../data_providers/geoadmin/api'
+import { CLOSURES_LAYER, RIDE_CLOSURES_LAYERS, fetchClosuresAt, type Closure } from '../data_providers/geoadmin/api'
 import type { LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { ownFeatureAt, sportTrailAt, stageAt } from './stages'
@@ -21,6 +21,16 @@ export const CLOSURES: Overlay = {
   id: 'closures',
   label: 'Closures & detours',
   tiles: wms(CLOSURES_LAYER),
+  minzoom: 8,
+  opacity: 1,
+  attribution: '© FEDRO / SwitzerlandMobility',
+}
+
+/** The same, on SchweizMobil's cycling, mountain bike and skating routes */
+export const RIDE_CLOSURES: Overlay = {
+  id: 'rideclosures',
+  label: 'Route closures',
+  tiles: wms(Object.values(RIDE_CLOSURES_LAYERS).join(',')),
   minzoom: 8,
   opacity: 1,
   attribution: '© FEDRO / SwitzerlandMobility',
@@ -99,7 +109,8 @@ export const VEGETATION: Overlay = {
 /** The overlays of the dock's Hiking trails group, in its order */
 export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
 
-export type ClosurePick = { closures: Closure[]; lon: number; lat: number }
+/** overlays: the closure layers that were on */
+export type ClosurePick = { overlays: string[]; closures: Closure[]; lon: number; lat: number }
 
 /** A click on the map with the closures on asks geo.admin.ch what is there (nothing opens if nothing is),
  *  unless a stage, one of My Hikes or one of our points is there: those open their own panel */
@@ -109,15 +120,18 @@ export function addClosures(ctx: LayerContext, events: { onSelect: (pick: Closur
   map.on('click', (e) => {
     pending?.abort()
     pending = null
-    if (ctx.busy() || !closuresShown(map) || stageAt(map, e.point) || ownFeatureAt(map, e.point) || sportTrailAt(map, e.point)) return
+    const shown = closuresShown(map)
+    if (ctx.busy() || !shown.length || stageAt(map, e.point) || ownFeatureAt(map, e.point) || sportTrailAt(map, e.point)) return
     const b = map.getBounds()
     const canvas = map.getCanvas()
     const controller = (pending = new AbortController())
-    fetchClosuresAt([e.lngLat.lng, e.lngLat.lat], [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], [canvas.clientWidth, canvas.clientHeight], controller.signal)
-      .then((closures) => closures.length && events.onSelect({ closures, lon: e.lngLat.lng, lat: e.lngLat.lat }))
+    fetchClosuresAt(shown.flatMap((id) => CLOSURE_LAYERS[id]), [e.lngLat.lng, e.lngLat.lat], [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], [canvas.clientWidth, canvas.clientHeight], controller.signal)
+      .then((closures) => closures.length && events.onSelect({ overlays: shown, closures, lon: e.lngLat.lng, lat: e.lngLat.lat }))
       .catch(() => {}) // aborted by the next click, or geo.admin.ch not reachable: the click just does nothing
   })
 }
 
+const CLOSURE_LAYERS: Record<string, string[]> = { [CLOSURES.id]: [CLOSURES_LAYER], [RIDE_CLOSURES.id]: Object.values(RIDE_CLOSURES_LAYERS) }
+
 const closuresShown = (map: maplibregl.Map) =>
-  map.getLayoutProperty(`overlay-${CLOSURES.id}`, 'visibility') === 'visible' && map.getZoom() >= CLOSURES.minzoom
+  [CLOSURES, RIDE_CLOSURES].filter((o) => map.getLayoutProperty(`overlay-${o.id}`, 'visibility') === 'visible' && map.getZoom() >= o.minzoom).map((o) => o.id)

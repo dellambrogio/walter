@@ -55,7 +55,7 @@ const PICKED = 'trail-picked'
 export type TrailHooks = {
   trail: (id: string) => TrailRow | undefined // a listed trail's row
   onTrail: (id: string) => void // a click on a listed trail
-  onRides: (rides: RideAt[]) => void // a click on SchweizMobil's routes: those there, the one to open first
+  onRides: (rides: RideAt[], at: [lon: number, lat: number]) => void // a click on SchweizMobil's routes: those there, the one to open first, and where
 }
 
 /** One of SchweizMobil's routes on a line: its id, sport and number ("cycling.1"), and its number and name ("1 Rhone-Route") */
@@ -134,7 +134,7 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
   map.on('click', hits, (e) => {
     if (skip(e)) return
     const rides = ridesAt(e)
-    if (rides.length) hooks.onRides(rides)
+    if (rides.length) hooks.onRides(rides, [e.lngLat.lng, e.lngLat.lat])
   })
   map.on('mousemove', hits, (e) => {
     if (!skip(e)) map.getCanvas().style.cursor = 'pointer'

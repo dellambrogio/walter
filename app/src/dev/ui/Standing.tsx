@@ -185,7 +185,7 @@ const STANDING: Record<string, () => ReactNode> = {
   webcam: () => <WebcamPanel webcam={WEBCAM} onFull={none} onClose={none} />,
   'webcam-full': () => <WebcamFull />,
   'viewpoint-full': () => <ViewpointFull />,
-  closure: () => <ClosurePanel pick={{ closures: CLOSURES, lon: 7.9, lat: 46.6 }} onClose={none} />,
+  closure: () => <ClosurePanel pick={{ overlays: ['closures'], closures: CLOSURES, lon: 7.9, lat: 46.6 }} onClose={none} />,
   edit: () => (
     <EditBar points={4} saved={false} named unrouted={false} dirty saving={false} canUndo canRedo={false} loop={false} onUndo={none} onRedo={none} onLoop={none} onReverse={none} onClear={none} onSave={none} onDone={none} onCancel={none} onStop={none} />
   ),

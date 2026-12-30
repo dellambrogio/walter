@@ -52,7 +52,7 @@ function Status({ status: { found, asking, unchecked }, className, day }: { stat
 }
 
 /** A closure or detour: a click unfolds what the canton says and its links, the hike staying open */
-function Closed({ reason: { text, closure: c } }: { reason: DayReason }) {
+export function Closed({ reason: { text, closure: c } }: { reason: Pick<DayReason, 'text' | 'closure'> }) {
   if (!c || !(c.description || c.url || c.file)) return text
   return (
     <details>

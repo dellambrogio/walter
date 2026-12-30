@@ -1,4 +1,4 @@
-// The geo.admin.ch API (api3.geo.admin.ch): which hiking trail closures and detours are under a click (the map
+// The geo.admin.ch API (api3.geo.admin.ch): which closures and detours of the trails and routes are under a click (the map
 // draws them itself, WMS tiles, ../../layers/trails.ts; this only asks what a clicked one is), and places by name
 // for the search (places.ts).
 
@@ -11,6 +11,12 @@ export type { Closure, ClosureLine, WildlifeArea } from './types'
 
 const IDENTIFY = 'https://api3.geo.admin.ch/rest/services/api/MapServer/identify'
 export const CLOSURES_LAYER = 'ch.astra.wanderland-sperrungen_umleitungen'
+/** SchweizMobil's cycling, mountain bike and skating routes' */
+export const RIDE_CLOSURES_LAYERS = {
+  cycling: 'ch.astra.veloland-sperrungen_umleitungen',
+  mtb: 'ch.astra.mountainbikeland-sperrungen_umleitungen',
+  skating: 'ch.astra.skatingland-sperrungen_umleitungen',
+}
 export const WILDLIFE_LAYER = 'ch.bafu.wrz-wildruhezonen_portal'
 export const DOGS_LAYER = 'ch.bafu.alpweiden-herdenschutzhunde'
 
@@ -18,6 +24,7 @@ type Attributes = Record<string, string | null>
 
 /** The closures and detours within `tolerance` pixels of a point, on a map of `size` pixels showing `extent` */
 export async function fetchClosuresAt(
+  layers: string[],
   [lon, lat]: LonLat,
   extent: [number, number, number, number], // west, south, east, north
   size: [number, number],
@@ -28,7 +35,7 @@ export async function fetchClosuresAt(
     geometryType: 'esriGeometryPoint',
     geometry: `${lon},${lat}`,
     sr: '4326',
-    layers: `all:${CLOSURES_LAYER}`,
+    layers: `all:${layers.join(',')}`,
     mapExtent: extent.join(','),
     imageDisplay: `${Math.round(size[0])},${Math.round(size[1])},96`,
     tolerance: String(tolerance),
@@ -50,28 +57,29 @@ const PAGE = 200 // the service's most at once
 const areas = new Map<string, Promise<ClosureLine[]>>() // asked once until the page is reloaded; a failure is asked again
 
 /** The closures and detours around a line, with theirs */
-export function fetchClosuresIn(line: LonLat[]): Promise<ClosureLine[]> {
+export function fetchClosuresIn(line: LonLat[], layer = CLOSURES_LAYER): Promise<ClosureLine[]> {
   const lons = line.map((p) => p[0])
   const lats = line.map((p) => p[1])
   const down = (v: number) => (Math.floor(v / CELL) * CELL).toFixed(1)
   const up = (v: number) => ((Math.floor(v / CELL) + 1) * CELL).toFixed(1)
   const bounds = [down(Math.min(...lons)), down(Math.min(...lats)), up(Math.max(...lons)), up(Math.max(...lats))].join(',')
-  let asked = areas.get(bounds)
+  const key = `${layer}:${bounds}`
+  let asked = areas.get(key)
   if (!asked) {
-    asked = closuresIn(bounds)
-    areas.set(bounds, asked)
-    asked.catch(() => areas.delete(bounds))
+    asked = closuresIn(layer, bounds)
+    areas.set(key, asked)
+    asked.catch(() => areas.delete(key))
   }
   return asked
 }
 
 type ClosureFeature = { geometry?: { type: string; coordinates: unknown }; properties: Attributes }
 
-async function closuresIn(bounds: string): Promise<ClosureLine[]> {
+async function closuresIn(layer: string, bounds: string): Promise<ClosureLine[]> {
   const found: ClosureLine[] = []
   for (let offset = 0; ; offset += PAGE) {
     const params = new URLSearchParams({
-      geometryType: 'esriGeometryEnvelope', geometry: bounds, sr: '4326', layers: `all:${CLOSURES_LAYER}`, mapExtent: bounds, imageDisplay: '1000,1000,96',
+      geometryType: 'esriGeometryEnvelope', geometry: bounds, sr: '4326', layers: `all:${layer}`, mapExtent: bounds, imageDisplay: '1000,1000,96',
       tolerance: '0', returnGeometry: 'true', geometryFormat: 'geojson', lang: 'en', limit: String(PAGE), offset: String(offset),
     })
     const { results = [] } = await askJson<{ results?: ClosureFeature[] }>('Trail closures', 'geo.admin.ch', `${IDENTIFY}?${params}`)
@@ -85,12 +93,16 @@ async function closuresIn(bounds: string): Promise<ClosureLine[]> {
 
 const text = (a: Attributes, field: string) => a[`${field}_en`]?.trim() || a[`${field}_de`]?.trim() || null
 
+const RIDE_LANDS = ['veloland', 'mtbland', 'skatingland']
+
 function closure(a: Attributes): Closure {
+  const route = RIDE_LANDS.includes(a.land ?? '')
   return {
+    ...(route ? { route } : {}),
     kind: a.sperrungen_type === 'detour' ? 'detour' : 'closure',
-    title: text(a, 'title') ?? 'Hiking trail',
+    title: text(a, 'title') ?? (route ? 'Route' : 'Hiking trail'),
     reason: REASONS[text(a, 'reason') ?? ''] ?? text(a, 'reason'),
-    duration: text(a, 'duration')?.replace(/\s+/g, ' ') ?? null,
+    duration: text(a, 'duration')?.replace(/\s+/g, ' ').replace(/^unt\S+ f\S+ther notice$/i, 'until further notice') ?? null,
     description: text(a, 'abstract'),
     provider: text(a, 'content_provider'),
     url: text(a, 'url1_link'),
