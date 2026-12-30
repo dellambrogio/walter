@@ -113,12 +113,15 @@ def render_video_overlay(
     scene: Scene,
     audio_path: Path,
     clip_s: float = 15.0,
+    start_s: float = 0.0,
+    crop: str | None = None,  # w:h:x:y of the clip, before it's scaled
 ) -> Path:
     dur = probe_duration(audio_path) + scene.pad
     speed_factor = clip_s / dur
     out = BUILD_DIR / f"seg_{idx:02d}.mp4"
+    cropped = f"crop={crop}," if crop else ""
     fc = (
-        f"[0:v]trim=start=0:duration={clip_s},setpts=(PTS-STARTPTS)/{speed_factor:.4f},"
+        f"[0:v]trim=start={start_s}:duration={clip_s},setpts=(PTS-STARTPTS)/{speed_factor:.4f},{cropped}"
         f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}[vid];"
         f"[1:v]scale={W}:{H}[ov];"
         f"[vid][ov]overlay=0:0,{fade_filter(dur)}[v];"
@@ -126,35 +129,6 @@ def render_video_overlay(
     )
     run_ffmpeg([
         "-i", str(video_path),
-        "-loop", "1", "-t", f"{dur:.3f}", "-i", str(overlay_path),
-        "-i", str(audio_path),
-        "-filter_complex", fc,
-        "-map", "[v]", "-map", "[a]",
-        "-t", f"{dur:.3f}",
-        *VIDEO_CODEC, *AUDIO_CODEC,
-        str(out),
-    ])
-    return out
-
-
-def render_kenburns_overlay(
-    idx: int,
-    photo_path: Path,
-    overlay_path: Path,
-    scene: Scene,
-    audio_path: Path,
-) -> Path:
-    dur = probe_duration(audio_path) + scene.pad
-    frames = int(round(dur * FPS))
-    out = BUILD_DIR / f"seg_{idx:02d}.mp4"
-    fc = (
-        f"[0:v]{zoompan_filter(frames, scene.zoom_end)}[bg];"
-        f"[1:v]scale={W}:{H}[ov];"
-        f"[bg][ov]overlay=0:0,{fade_filter(dur)}[v];"
-        f"[2:a]{audio_filter(dur)}[a]"
-    )
-    run_ffmpeg([
-        "-loop", "1", "-i", str(photo_path),
         "-loop", "1", "-t", f"{dur:.3f}", "-i", str(overlay_path),
         "-i", str(audio_path),
         "-filter_complex", fc,
@@ -218,8 +192,10 @@ def build_segment(idx: int, scene: Scene) -> Path:
             idx, ARTIFACTS_DIR / "walter.mp4", SCENES_DIR / "overlay_04.png", scene, audio_path
         )
     elif scene.id == "05_3d":
-        out = render_kenburns_overlay(
-            idx, ARTIFACTS_DIR / "screenshot-3d.jpg", SCENES_DIR / "overlay_05.png", scene, audio_path
+        # The clip's 3D terrain, without its own caption and the side panel
+        out = render_video_overlay(
+            idx, ARTIFACTS_DIR / "walter.mp4", SCENES_DIR / "overlay_05.png", scene, audio_path,
+            clip_s=3.0, start_s=4.3, crop="912:513:0:165",
         )
     elif scene.id == "06_fog_clouds":
         out = render_fog_cloud(idx, scene, audio_path)
@@ -240,7 +216,6 @@ def main() -> None:
     require_files([
         ARTIFACTS_DIR / "logo.gif",
         ARTIFACTS_DIR / "walter.mp4",
-        ARTIFACTS_DIR / "screenshot-3d.jpg",
         FOG_PHOTO,
         CLOUD_PHOTO,
         *(AUDIO_DIR / f"{s.id}.mp3" for s in SCENES),

@@ -85,7 +85,6 @@ SCENES: list[Scene] = [
         id="05_3d",
         kind="kenburns",
         pad=0.4,
-        zoom_end=1.11,
         kicker="TRUE 3D TERRAIN",
         title="See every peak before you climb",
         subtitle="Via Alpina stage 11 below Eiger, Mönch & Jungfrau — one tap to 3D.",

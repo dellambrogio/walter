@@ -43,7 +43,7 @@
 
 ## Scene 5 — True 3D Terrain (0:46–0:56)
 
-**Visual:** Slow zoom across `media/artifacts/screenshot-3d.jpg` (Via Alpina stage 11 below Eiger, Mönch & Jungfrau). Lower third: *"See every peak before you climb."*
+**Visual:** The 3D part of `media/artifacts/walter.mp4`, slowed down (Via Alpina stage 11 below Eiger, Mönch & Jungfrau). Lower third: *"See every peak before you climb."*
 
 > **Voice over:**
 > Switch to 3D with one tap. Explore the peaks, the valleys, and your exact route below the Eiger, Mönch, and Jungfrau.
