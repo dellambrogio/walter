@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.24.1 (30 Dec 2026)
+
 - **Filters for cycling:** in Cycling, **Filters** beside the search narrows the cycling and mountain bike routes by length, time, ascent, surface (paved, unpaved, single trail), how much is on busy roads, fitness, technique, closures, your favourites and those you've ridden. The map and **Good rides** follow. **Easy going**, **Good workout** and **Big day** are there too, and you can save your own.
 
 ## 0.24.0 (30 Dec 2026)
