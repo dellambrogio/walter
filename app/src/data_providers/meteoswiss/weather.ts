@@ -149,12 +149,14 @@ export function lineWeather(file: ForecastFile, line: [number, number, number][]
   const ys = line.map((c) => c[1])
   const [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
   const toBox = (p: ForecastPoint) => Math.hypot(Math.max(west - p.x, 0, p.x - east), Math.max(south - p.y, 0, p.y - north))
-  // Nearest first by distance to the line's box: stop once the box is further than the best point
-  const candidates = [...file.points].sort((a, b) => toBox(a) - toBox(b))
-  let best = candidates[0]
+  // From the point nearest the line's box on, only those whose box distance could still beat the best
+  const boxD = file.points.map(toBox)
+  const first = boxD.reduce((least, d, i) => (d < boxD[least] ? i : least), 0)
+  let best = file.points[first]
   let bestD = Infinity
-  for (const p of candidates) {
-    if (toBox(p) > bestD) break
+  for (let n = -1; n < file.points.length; n++) {
+    const p = file.points[n < 0 ? first : n]
+    if (n >= 0 && (n === first || boxD[n] > bestD)) continue
     for (let i = 0; i < line.length; i++) {
       const [ax, ay] = line[i]
       const [bx, by] = line[Math.min(i + 1, line.length - 1)]

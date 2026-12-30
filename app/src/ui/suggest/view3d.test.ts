@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
-vi.mock('maplibre-gl', () => ({}))
+vi.mock('maplibre-gl', () => ({ addProtocol: () => {} }))
 const { uphill } = await import('./view3d')
 
 it('a hike is seen from below, a flat one from the south', () => {

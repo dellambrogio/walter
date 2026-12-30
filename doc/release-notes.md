@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Good rides and good ski trails:** the suggestions for your day, until now only for hikes, are in Cycling and Cross-country skiing too. Cycling suggests routes, or a day's stage of a long one, that aren't closed or under snow; Cross-country skiing suggests trails with snow and no strong wind. They come by themselves once a day; later they're in **☰ Walter → Good rides** or **Good ski trails**.
+- **Another day in one click:** **Previous day** and **Next day** below the suggestions show the best for the day before or after.
+- **You see when a 3D picture is coming:** on a wide screen, each suggestion has a small spinner on its flat map until its 3D picture is ready.
+
 ## 0.23.0 (30 Dec 2026)
 
 - **How long to get there:** with a start station set, each hike in the list now says about how long the way there takes, such as "about 1 h 30 away", in place of the km. It's a rough guess from the distance; open the hike for the real connections.

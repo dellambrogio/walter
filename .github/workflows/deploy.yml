@@ -146,17 +146,17 @@ jobs:
           mkdir -p "$KEPT" "$RUNNER_TEMP/site"
           data/weather/refresh.sh "$KEPT" "$RUNNER_TEMP/site"
 
-      - name: The local forecast, the SLF's avalanche bulletin and accidents, the closures on each hike, always afresh
+      - name: The local forecast, the SLF's avalanche bulletin and accidents, the closures on each hike and ride, always afresh
         if: steps.todo.outputs.make
         timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # ways.py reads the hikes' lines, the site's stages/, beside the folder it makes: the Release's, in a folder of their own
+          # ways.py reads the hikes' and rides' lines, the site's stages/ and rides/, beside the folder it makes: the Release's, in a folder of their own
           work="$RUNNER_TEMP/ways"
           mkdir -p "$work"
           gh release download "$(tr -d '[:space:]' < data/release.txt)" --pattern walter-data.tar.gz --output - |
-            tar -xz -C "$work" ./stages || echo "::warning::the hikes' lines couldn't be read from the Release"
+            tar -xz -C "$work" ./stages ./rides || echo "::warning::the hikes' or rides' lines couldn't be read from the Release"
           # each script replaces its folder only when all of it worked: on failure the one made last stays (an old local
           # forecast isn't shown: the app then reads MeteoSwiss's daily files itself; nor are another season's accidents, and
           # for an old bulletin the app asks the SLF; old closures aren't used)

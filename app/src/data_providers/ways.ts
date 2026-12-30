@@ -2,15 +2,22 @@
 // heights, for the list's sort Best for this day. A hike's panel asks for itself, with the whole line.
 
 import { getOptionalJson } from './bundle'
+import type { RideFacts } from './openstreetmap/types'
 
 /** title: the place's, its parts as one; duration: as the canton wrote it; detours: those of the official ways around it */
 export type WayClosure = { kind: 'closure' | 'detour'; title: string; duration: string | null; detours?: (string | null)[] }
 /** way: [east, north, lowest, highest, …] about every 500 m, LV95 metres; east and north from the point before */
 export type StageWay = { way: number[]; closed?: WayClosure[] }
 export type WaysFile = { retrieved: string; stages: Record<string, StageWay> }
+/** A day's ride: a cycling, mountain bike or skating route of one stage, or a stage of another; its way about every 1 km */
+export type RideWayRow = StageWay & RideFacts & { name: string }
+/** By the app's ids: "cycling.104", "cycling.1.2" */
+export type RidesFile = { retrieved: string; rides: Record<string, RideWayRow> }
 
 /** null: none in the bundle */
 export const fetchWays = () => getOptionalJson<WaysFile>('ways/index.json')
+/** The same for the rides, for the panel Good rides (ui/suggest); null: none in the bundle */
+export const fetchRideWays = () => getOptionalJson<RidesFile>('ways/rides.json')
 
 const CLOSURES_HOURS = 48 // the deploy asks again every few hours: a copy this old is from one that failed
 

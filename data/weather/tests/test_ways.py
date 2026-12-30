@@ -69,3 +69,37 @@ def test_every_stage_by_id(tmp_path: Path) -> None:
     data = ways.ways(tmp_path, ways.closures([feature(ALONG)]), dt.datetime(2026, 12, 29, tzinfo=dt.UTC))
     assert data["retrieved"] == "2026-12-29T00:00:00Z"
     assert [c["title"] for c in data["stages"]["1.01"]["closed"]] == ["Gorge"]
+
+
+def test_lv95_is_right_to_a_few_metres() -> None:
+    bern = ways.to_lv95(np.array([7.438632]), np.array([46.951083]))
+    assert np.abs(bern - [[2_600_000, 1_200_000]]).max() < 5
+
+
+def test_rides_by_the_stage_or_the_whole_route(tmp_path: Path) -> None:
+    facts = {"from": "A", "to": "B", "km": 12, "ascent": 100, "descent": 90}
+    along = {
+        "line": [[7.4386, 46.9511], [7.4586, 46.9511]],
+        "profile": {"step_m": 50, "elevations": [500, 600]},
+    }
+    long = {
+        "name": "Long",
+        **facts,
+        **along,
+        "stages": [{"nr": 1, **facts, **along}, {"nr": 2, **facts, **along}],
+    }
+    (tmp_path / "cycling.1.json").write_text(json.dumps(long))
+    (tmp_path / "mtb.7.json").write_text(json.dumps({"name": "Short", **facts, **along}))
+    start = ways.to_lv95(np.array([7.4386]), np.array([46.9511]))[0]
+    shut: ways.Closure = {
+        "kind": "closure",
+        "title": "Bridge",
+        "duration": NOTICE,
+        "line": np.array([start + [200, 0], start + [600, 0]]),
+    }
+    now = dt.datetime(2026, 12, 29, tzinfo=dt.UTC)
+    data = ways.rides(tmp_path, {"cycling": [shut], "mtb": []}, now)
+    assert list(data["rides"]) == ["cycling.1.1", "cycling.1.2", "mtb.7"]
+    assert data["rides"]["cycling.1.2"]["name"] == "Long"
+    assert [c["title"] for c in data["rides"]["cycling.1.1"]["closed"]] == ["Bridge"]
+    assert "closed" not in data["rides"]["mtb.7"]

@@ -1,7 +1,8 @@
 """What each stage's way goes through, for the sort Best for this day
 
 Usage: python3 data/weather/ways.py OUT_DIR
-       (`just ways`: OUT_DIR = data/processed/static/ways; reads the stages beside it, OUT_DIR/../stages/)
+       (`just ways`: OUT_DIR = data/processed/static/ways; reads the lines beside it, OUT_DIR/../stages/
+       and rides/)
 
 The list has no stage's line, and the cantons' closures are ~6.6 MB: too much for a phone. So the deploy
 matches them here, as a hike's panel does for the one open (app/src/ui/route/closedWay.ts: the same
@@ -13,6 +14,11 @@ Writes index.json: `retrieved` (when the closures were asked) and `stages`, by i
             point before
     closed  the closures and detours on it (none: left out): kind, title, duration as the canton wrote it,
             and the durations of the official detours around it (`detours`)
+
+And rides.json, for the panel Good rides, which has no list to go by: `retrieved` and `rides`, the cycling,
+mountain bike and skating routes of one stage and the stages of the others, by the app's id ("cycling.104",
+"cycling.1.2"): the same two (the way about every 1 km), and the route's name, from, to, km, ascent and
+descent.
 
 As the forecasts' scripts, it replaces OUT_DIR only when all of it worked.
 """
@@ -34,6 +40,11 @@ import fog  # noqa: E402
 
 URL = "https://api3.geo.admin.ch/rest/services/api/MapServer/identify"
 LAYER = "ch.astra.wanderland-sperrungen_umleitungen"
+RIDE_LAYERS = {
+    "cycling": "ch.astra.veloland-sperrungen_umleitungen",
+    "mtb": "ch.astra.mountainbikeland-sperrungen_umleitungen",
+    "skating": "ch.astra.skatingland-sperrungen_umleitungen",
+}
 SWISS = "2480000,1070000,2840000,1300000"  # LV95
 PAGE = 200  # the service's most at once
 MOST_PAGES = 50
@@ -43,6 +54,7 @@ ALONG_M = 100  # closed for this long on the way...
 MOST = 0.8  # ...or most of a shorter one: a bridge
 STEP_M = 10
 WAY_M = 500
+RIDE_WAY_M = 1000  # rides are longer, and the snow's model is no finer
 
 Closure = dict[str, Any]  # kind, title, duration, line (n x 2, LV95)
 
@@ -74,14 +86,14 @@ def closures(features: list[dict[str, Any]]) -> list[Closure]:
     return found
 
 
-def fetch() -> list[Closure]:
+def fetch(layer: str = LAYER) -> list[Closure]:
     features: list[dict[str, Any]] = []
     for page in range(MOST_PAGES):
         query = {
             "geometryType": "esriGeometryEnvelope",
             "geometry": SWISS,
             "sr": "2056",
-            "layers": f"all:{LAYER}",
+            "layers": f"all:{layer}",
             "mapExtent": SWISS,
             "imageDisplay": "1000,1000,96",
             "tolerance": "0",
@@ -97,7 +109,7 @@ def fetch() -> list[Closure]:
             break
     else:
         raise ValueError("the closures never end: the service has changed")
-    if not features:
+    if not features and layer == LAYER:  # the rides' can have none
         raise ValueError("no closure in all of Switzerland: the service has changed")
     return closures(features)
 
@@ -159,10 +171,10 @@ def closed_on(
     return found
 
 
-def rough(way: np.ndarray, elevations: list[float]) -> list[int]:
-    """The way about every WAY_M, each point with the lowest and highest height around it"""
+def rough(way: np.ndarray, elevations: list[float], every_m: int = WAY_M) -> list[int]:
+    """The way about every `every_m`, each point with the lowest and highest height around it"""
     at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(way, axis=0).T))])
-    n = max(2, int(np.ceil(at[-1] / WAY_M)) + 1)
+    n = max(2, int(np.ceil(at[-1] / every_m)) + 1)
     stops = np.linspace(0, at[-1], n)
     points = np.column_stack([np.interp(stops, at, way[:, i]) for i in (0, 1)]).round().astype(int)
     e = np.asarray(elevations, dtype=float)
@@ -178,12 +190,21 @@ def rough(way: np.ndarray, elevations: list[float]) -> list[int]:
     return out
 
 
-def ways(stages: Path, all_closures: list[Closure], now: dt.datetime) -> dict[str, Any]:
+def by_place(all_closures: list[Closure]) -> dict[str, list[str | None]]:
+    """The official detours' durations, by their place"""
     detours: dict[str, list[str | None]] = {}
     for c in all_closures:
         if c["kind"] == "detour" and c["duration"] not in detours.setdefault(place(c["title"]), []):
             detours[place(c["title"])].append(c["duration"])
-    box = boxes(all_closures)
+    return detours
+
+
+def stamp(now: dt.datetime) -> str:
+    return now.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def ways(stages: Path, all_closures: list[Closure], now: dt.datetime) -> dict[str, Any]:
+    detours, box = by_place(all_closures), boxes(all_closures)
     out: dict[str, Any] = {}
     for file in sorted(stages.glob("*.json")):
         s = json.loads(file.read_text(encoding="utf-8"))
@@ -197,17 +218,60 @@ def ways(stages: Path, all_closures: list[Closure], now: dt.datetime) -> dict[st
         out[s["id"]] = one
     if not out:
         raise ValueError(f"no stages in {stages}")
-    return {"retrieved": now.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "stages": out}
+    return {"retrieved": stamp(now), "stages": out}
 
 
-def convert(stages: Path, out: Path) -> None:
+def to_lv95(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
+    """swisstopo's approximate formula, right to about 1 m (the deploy has no pyproj)"""
+    y, x = (lon * 3600 - 26782.5) / 10000, (lat * 3600 - 169028.66) / 10000
+    east = 2600072.37 + 211455.93 * y - 10938.51 * y * x - 0.36 * y * x**2 - 44.54 * y**3
+    north = 1200147.07 + 308807.95 * x + 3745.25 * y**2 + 76.63 * x**2 - 194.56 * y**2 * x + 119.79 * x**3
+    return np.column_stack([east, north])
+
+
+def rides(folder: Path, all_closures: dict[str, list[Closure]], now: dt.datetime) -> dict[str, Any]:
+    """The rides of a day: a route of one stage, or each stage of the others. all_closures: by sport"""
+    around = {sport: (found, boxes(found), by_place(found)) for sport, found in all_closures.items()}
+    out: dict[str, Any] = {}
+    for file in sorted(folder.glob("*.json")):
+        route = json.loads(file.read_text(encoding="utf-8"))
+        found, box, detours = around[file.stem.split(".")[0]]
+        stages = route.get("stages")
+        parts = [(f"{file.stem}.{s['nr']}", s) for s in stages] if stages else [(file.stem, route)]
+        for ride_id, part in parts:
+            heights = part["profile"]["elevations"]
+            if len(part["line"]) < 2 or not heights:
+                continue
+            lon, lat = np.array(part["line"], dtype=float).T
+            way = to_lv95(lon, lat)
+            one = {
+                "name": route["name"],
+                **{k: part[k] for k in ("from", "to", "km", "ascent", "descent")},
+                "way": rough(way, heights, RIDE_WAY_M),
+            }
+            if closed := closed_on(way, found, box, detours):
+                one["closed"] = closed
+            out[ride_id] = one
+    return {"retrieved": stamp(now), "rides": out}
+
+
+def write(file: Path, data: dict[str, Any]) -> None:
+    file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def convert(bundle: Path, out: Path) -> None:
     now = dt.datetime.now(dt.UTC)  # before asking: never taken for newer than it is
-    data = ways(stages, fetch(), now)
-    (out / "index.json").write_text(
-        json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
-    )
+    data = ways(bundle / "stages", fetch(), now)
+    write(out / "index.json", data)
     closed = sum("closed" in s for s in data["stages"].values())
     print(f"ways: {len(data['stages'])} stages, {closed} with a closure or detour on them", file=sys.stderr)
+    if not (bundle / "rides").is_dir():
+        print("ways: no rides/ in the bundle, so no rides.json", file=sys.stderr)
+        return
+    data = rides(bundle / "rides", {sport: fetch(layer) for sport, layer in RIDE_LAYERS.items()}, now)
+    write(out / "rides.json", data)
+    closed = sum("closed" in r for r in data["rides"].values())
+    print(f"ways: {len(data['rides'])} rides, {closed} with a closure or detour on them", file=sys.stderr)
 
 
 def main() -> None:
@@ -217,7 +281,7 @@ def main() -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     new = Path(tempfile.mkdtemp(prefix=".ways-", dir=target.parent))
     try:
-        convert(target.parent / "stages", new)
+        convert(target.parent, new)
         new.chmod(0o755)
     except Exception:
         shutil.rmtree(new, ignore_errors=True)

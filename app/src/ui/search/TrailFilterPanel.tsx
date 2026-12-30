@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
 import { TRAIL_COLOR, trailFacts, trailTraits, type ListedTrail } from '../trails/trailText'
 import { TRAIL_SORTS, sortTrails, type TrailSort } from './trailFilters'
@@ -9,6 +9,7 @@ import { useResultsSheet } from './useResultsSheet'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
 import { resultKeys } from './resultKeys'
+import type { ListAsked } from './FilterPanel'
 import { useResultsOpen } from './useResultsOpen'
 import { awayText, kmFrom, useSort } from './near'
 import { travelText } from './travel'
@@ -34,13 +35,21 @@ type Props = {
   onHover: (id: string | null) => void
   originName: string | null // start station, for labels
   kinds: TrailKind[] // the kinds the activity has (Cross-country skiing: the ski trails only)
+  asked: ListAsked // the list closed from elsewhere (the good ski trails)
+  onShown: (shown: boolean) => void // the list opened or closed
 }
 
 /** The ski trails' and sledge runs' search, filter chip and results list (an activity that lists trails, e.g.
  *  Cross-country skiing) */
-export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds }: Props) {
+export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, asked, onShown }: Props) {
   const places = usePlaces(text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
+  const [heard, setHeard] = useState(asked.seq)
+  if (asked.seq !== heard) {
+    setHeard(asked.seq)
+    setVisible(asked.open)
+  }
+  useEffect(() => onShown(visible), [visible, onShown])
   const [sort, setSort] = useSort<TrailSort>('name', place)
   const { snap, setSnap, unfold } = useResultsSheet(visible)
   const sorted = useMemo(() => {

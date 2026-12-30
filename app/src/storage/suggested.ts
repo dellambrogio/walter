@@ -2,7 +2,7 @@
 
 const KEY = 'walter.suggested'
 /** What a link opens instead */
-const OPENS = ['stage', 'route', 'hike', 'trail', 'mode']
+const OPENS = ['stage', 'route', 'hike', 'trail', 'ride', 'mode']
 
 export function suggestDue(link: URLSearchParams, today: string): boolean {
   if (OPENS.some((k) => link.has(k))) return false

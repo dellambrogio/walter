@@ -103,7 +103,7 @@ avalanches: venv
 accidents: venv
     .venv/bin/python data/weather/accidents.py data/processed/static/accidents
 
-# The closures on each stage's way and its rough line, for the sort Best for this day, into the bundle (data/processed/static/ways/)
+# The closures on each stage's and ride's way and its rough line, for the sort Best for this day and the good rides, into the bundle (data/processed/static/ways/)
 ways: venv
     .venv/bin/python data/weather/ways.py data/processed/static/ways
 

@@ -167,6 +167,16 @@ step 2; no `Image "webcam" could not be loaded` in the browser's console.
 warning in its own panel; the cards are back when the hike closes; not back after × and a reload, but from the menu; it has only a ×, no fold; Explore only
 closes it; all around the panel is dimmed, and a click there only closes it; with a link to a hike they don't come.
 
+### MP-19 The good hikes on another day
+
+**Needs:** a forecast for tomorrow.
+
+1. ☰ Walter → **Good hikes**; click **Next day** until it's greyed out, then **Previous day** until it's greyed out.
+2. The same on a phone.
+
+**Expected:** the title, the cards and the dock's calendar follow the day, from today to the forecast's last day; both buttons are in the middle below the
+cards (on a phone at the left), **Explore** at the right, all on one line.
+
 ### MP-17 The good hikes on a bad day
 
 **Needs:** a hiking day without a good hike (rain or snowfall everywhere), or filters that leave only such hikes.
@@ -176,3 +186,18 @@ closes it; all around the panel is dimmed, and a click there only closes it; wit
 
 **Expected:** the first card is a warning, "Not a good day for hiking" (or winter hiking, snowshoeing), with why; the others are hikes all the same,
 five on a wide screen, two below the warning on a phone, each with its weather and "Take care" or "Not advised" when it has a warning.
+
+### MP-18 The good rides and ski trails
+
+**Needs:** a private window (or `walter.suggested` removed from the browser's storage), a forecast for tomorrow, `ways/rides.json` in the bundle (`just ways`).
+
+1. Open `#activity=cycling`; close the Welcome if it's there.
+2. Click a card, look at the route's panel, close it; close the cards with ×.
+3. ☰ Walter → **Good rides**.
+4. Switch to Cross-country skiing, ☰ Walter → **Good ski trails**; click a card, close its panel.
+5. The same on a phone.
+
+**Expected:** "Good rides for" the hiking day: cycling and mountain bike routes, or a stage of a long one ("Cycling route, stage 4"), each with its line on
+its map, "~" before its time; a click opens that route or stage, the map going to it, and the cards are back when it closes. In Cross-country skiing the
+cards are ski trails, with how they're groomed and "Not known if open today"; none without "Take care" has under 10 cm of snow or gusts from 70 km/h. On a day
+without a good one the first card says "Not a good day for riding" or "cross-country skiing".

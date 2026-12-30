@@ -51,6 +51,8 @@ export function useRide({ link, sports, onFocus }: Options) {
   }, [id, kind, lines, stage, finding])
   const onMap = useMemo((): OpenRide | null => (kind ? { kind, line, ridden: finding || !ride ? [] : stage ? ridden(stage) : (ride.stages ?? [ride]).flatMap(ridden) } : null), [kind, line, finding, ride, stage])
   const open = useCallback((here: RideAt[], point: Point) => setPicked({ id: here[0].id, here, at: point }), [])
+  /** One picked elsewhere than on the map (the good rides), by its id: a route or a stage */
+  const openId = useCallback((to: string) => setPicked({ id: to, here: NONE, at: null }), [])
   /** Another route where the map was clicked */
   const swap = useCallback((to: string) => setPicked((p) => p && { ...p, id: to }), [])
   /** A stage of the open one, by its number, or the whole route (null): no longer where the map was clicked */
@@ -67,6 +69,6 @@ export function useRide({ link, sports, onFocus }: Options) {
   const close = useCallback(() => setPicked(null), [])
   return {
     route: id, id: id && (stage ? `${id}.${stage.nr}` : id), stage, kind, here: picked?.here ?? NONE, ride, line, onMap,
-    error: !ride && failed && failed.id === id ? failed.message : null, open, swap, goTo, close,
+    error: !ride && failed && failed.id === id ? failed.message : null, open, openId, swap, goTo, close,
   }
 }

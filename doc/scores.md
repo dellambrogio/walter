@@ -5,7 +5,8 @@ behaves is in the user-experience skill (`.claude/skills/user-experience/search.
 
 ## Best for this day
 
-The hike list's default sort, also used by the Good hikes panel: how well a hike suits the hiking day. The code is
+The hike list's default sort, also used by the Good hikes panel (in Cycling and Cross-country skiing for rides and ski trails, with their own limits in
+`app/src/ui/suggest/outing.ts`): how well a hike suits the hiking day. The code is
 `app/src/ui/search/bestForDay.ts`: `dayFit` gives the warning and the score, `compareFit` the order.
 
 ### The order

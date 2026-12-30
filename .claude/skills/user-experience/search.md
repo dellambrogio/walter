@@ -17,7 +17,7 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 
 ## The search bar
 
-- **Top left**: **☰ Walter** (About, Good hikes where hikes are listed ([panel.md](panel.md)), Data, Send feedback, News on WhatsApp ↗ (a link to Walter's channel), Developer, Settings: a small icon each, Settings always last) at its left end, the search box ("Search hikes and places"), the
+- **Top left**: **☰ Walter** (About, Good hikes, Good rides or Good ski trails, by the activity ([panel.md](panel.md)), Data, Send feedback, News on WhatsApp ↗ (a link to Walter's channel), Developer, Settings: a small icon each, Settings always last) at its left end, the search box ("Search hikes and places"), the
   **lens** at its right end.
 - Typing, or the box getting the focus, opens the results; the lens shows them, and while they show is a **‹**
   that hides them. On a phone, the keyboard's Search puts the keyboard away to show the results.

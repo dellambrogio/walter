@@ -3,11 +3,10 @@
 
 import * as maplibregl from 'maplibre-gl'
 import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
-import { fetchStage, type StageSummary } from '../../data_providers/swissmobility/api'
-import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import { wayPoints, type StageWay } from '../../data_providers/ways'
 import { lightAt } from '../../layers/sunLight'
-import { levelColor, WINTER } from '../shared/levels'
+import { WINTER } from '../shared/levels'
+import { fetchPieces, outingColor, type Outing } from './outing'
 
 const PITCH = 58
 /** ms for one picture: one that isn't complete by then isn't taken, and the flat map stays */
@@ -17,7 +16,7 @@ const LINE = 'hike'
 const FILL = 0.5
 const CLOSEST = 14.5
 
-const isWinter = (s: StageSummary) => WINTER.includes(s.level)
+const isWinter = (s: Outing) => WINTER.includes(s.level)
 
 /** Looking uphill, so the slope faces the viewer: from the middle of the lower half to that of the upper one; north for a flat hike */
 export function uphill(points: { at: [number, number]; low: number; top: number }[]): number {
@@ -61,8 +60,8 @@ function fit(map: maplibregl.Map, line: [number, number][], width: number, heigh
   }
 }
 
-/** Pictures the hikes one after the other, handing over each as it's taken; one with parts missing is left out, and it stops where 3D fails (no WebGL) */
-export async function picture3d(hikes: StageSummary[], ways: Record<string, StageWay>, [width, height]: readonly [number, number], onPicture: (id: string, url: string) => void, signal: AbortSignal): Promise<void> {
+/** Pictures the hikes one after the other, handing over each as it's taken; null for one with parts missing, and it stops where 3D fails (no WebGL) */
+export async function picture3d(hikes: Outing[], ways: Record<string, StageWay>, [width, height]: readonly [number, number], onPicture: (id: string, url: string | null) => void, signal: AbortSignal): Promise<void> {
   for (const winter of [true, false]) {
     const some = hikes.filter((s) => isWinter(s) === winter)
     if (!some.length || signal.aborted) continue
@@ -89,20 +88,23 @@ export async function picture3d(hikes: StageSummary[], ways: Record<string, Stag
       map.addLayer({ id: 'hike-edge', type: 'line', source: LINE, layout, paint: { 'line-color': '#fff', 'line-width': 9 } })
       map.addLayer({ id: 'hike-line', type: 'line', source: LINE, layout, paint: { 'line-color': '#000', 'line-width': 5 } })
       for (const hike of some) {
-        const stage = await fetchStage(hike.id, signal)
-        const line = stage.line.map(toWgs84)
+        const pieces = await fetchPieces(hike, signal)
+        const line = pieces.flat()
         const way = ways[hike.id]
-        map.getSource<maplibregl.GeoJSONSource>(LINE)?.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } })
-        map.setPaintProperty('hike-line', 'line-color', levelColor(hike.level))
+        map.getSource<maplibregl.GeoJSONSource>(LINE)?.setData({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: pieces } })
+        map.setPaintProperty('hike-line', 'line-color', outingColor(hike))
         const bearing = way ? uphill(wayPoints(way)) : 0
         const camera = map.cameraForBounds(hike.bbox, { bearing, padding: Math.round(height * 0.16) })
         map.jumpTo({ ...camera, bearing, pitch: PITCH, zoom: Math.min(camera?.zoom ?? 12, CLOSEST) })
         fit(map, line, width, height)
         failed = 0
         await event(map, 'idle', signal)
-        if (failed) continue // parts of the map missing: the flat map stays
+        if (failed) { // parts of the map missing: the flat map stays
+          if (!signal.aborted) onPicture(hike.id, null)
+          continue
+        }
         const blob = await new Promise<Blob | null>((resolve) => map!.getCanvas().toBlob(resolve, 'image/jpeg', 0.85))
-        if (blob && !signal.aborted) onPicture(hike.id, URL.createObjectURL(blob))
+        if (!signal.aborted) onPicture(hike.id, blob && URL.createObjectURL(blob))
       }
     } finally {
       map?.remove()

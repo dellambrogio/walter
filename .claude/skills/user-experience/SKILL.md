@@ -47,7 +47,7 @@ read the files across all of them.
 
 | Where | What |
 | --- | --- |
-| Top left | The [search bar](search.md): ☰ Walter (About, Data, Send feedback, News on WhatsApp, Developer, Settings: `dock/AppMenu.tsx`), the search box, the lens; the [filter chip](search.md) beside it |
+| Top left | The [search bar](search.md): ☰ Walter (About, Good hikes, Data, Send feedback, News on WhatsApp, Developer, Settings: `dock/AppMenu.tsx`), the search box, the lens; the [filter chip](search.md) beside it |
 | Left | The [results](search.md), sliding in from the left |
 | Bottom centre | The [dock](dock.md), from the [activity switch](activity.md) to Layers; on a phone the [mode bar](mode-bar.md) just above it |
 | Bottom right | The [map buttons](navigation.md): 3D, North up, and on a desktop zoom; on a phone just above the dock or a panel's card |

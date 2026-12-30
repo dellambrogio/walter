@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import { fetchWinterStatus, type TrailStatus } from '../../data_providers/schweizmobil/api'
-import type { StageSummary } from '../../data_providers/swissmobility/api'
 import { WINTER } from '../shared/levels'
+import type { Outing } from './outing'
 
 /** ms to wait for the answers: one that isn't there by then isn't known */
 const WAIT_MS = 5000
 
 /** By the hikes' ids, all at once; null while asking. numbers: the winter trails', by route (a cantonal one has none, and no status) */
-export function useStatuses(hikes: StageSummary[] | null, numbers: Record<string, string> | null): Map<string, TrailStatus> | null {
-  const [asked, setAsked] = useState<{ hikes: StageSummary[]; found: Map<string, TrailStatus> } | null>(null)
+export function useStatuses(hikes: Outing[] | null, numbers: Record<string, string> | null): Map<string, TrailStatus> | null {
+  const [asked, setAsked] = useState<{ hikes: Outing[]; found: Map<string, TrailStatus> } | null>(null)
   useEffect(() => {
     if (!hikes) return
-    const winter = hikes.filter((s) => WINTER.includes(s.level))
+    const winter = hikes.filter((s) => !s.sport && WINTER.includes(s.level)) // a ski trail has no status
     if (winter.length && !numbers) return
     const controller = new AbortController()
     const found = new Map<string, TrailStatus>()

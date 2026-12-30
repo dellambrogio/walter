@@ -1,9 +1,9 @@
 // Switzerland's outline in the corner of a hike's picture, with a dot where the hike is
 
-import type { StageSummary } from '../../data_providers/swissmobility/api'
 import { BORDER, onMinimap, SIZE } from '../panels/switzerland'
+import type { Outing } from './outing'
 
-export function MiniMap({ hike }: { hike: StageSummary }) {
+export function MiniMap({ hike }: { hike: Outing }) {
   const [w, s, e, n] = hike.bbox
   const [x, y] = onMinimap([(w + e) / 2, (s + n) / 2])
   return (

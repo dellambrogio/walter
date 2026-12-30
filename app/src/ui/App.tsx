@@ -10,6 +10,7 @@ import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
 import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { markSuggested, suggestDue } from '../storage/suggested'
+import { suggestWords, type Outing, type Suggests } from './suggest/outing'
 import { nextWeekday, nowHour, todayIso, tomorrowIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
@@ -177,11 +178,17 @@ function App() {
   const canMyHikes = FEATURES.myHikes && isOn(activity, 'my-hikes')
   // An activity with no level and no My Hikes (the other sports) lists nothing: no filters there
   const listsHikes = canMyHikes || LEVELS.some((l) => isOn(activity, l.id))
-  const appMenu = <AppMenu onSuggest={listsHikes ? showSuggestions : undefined} onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   // An activity with the ski trails or sledge runs and no hikes (Snow sports) lists those trails instead
   const listsTrails = !listsHikes && (isOn(activity, 'xcski') || isOn(activity, 'sledging'))
   const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
+  const activityKinds = TRAIL_LAYERS.filter(([layer]) => isOn(activity, layer)).map(([, kind]) => kind)
   const trailKinds = TRAIL_LAYERS.filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
+  // What the panel Good hikes has here: the hikes, those trails, or the rides whose routes are on the map (all, with none on)
+  const activityRides = (['cycling', 'mtb', 'skating'] as const).filter((kind) => isOn(activity, kind))
+  const ridesOn = activityRides.filter((kind) => layers.overlays.includes(kind))
+  const suggests: Suggests | null = listsHikes ? 'hikes' : listsTrails ? 'trails' : activityRides.length ? 'rides' : null
+  const suggest = suggests ? { of: suggests, label: `Good ${suggestWords(suggests, activityKinds).many}`, onOpen: showSuggestions } : undefined
+  const appMenu = <AppMenu suggest={suggest} onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
   const wind = useWind({ layer: showWind, activity: isOn(activity, 'wind'), day: filters.wxDay || todayIso(), lightTime })
@@ -381,7 +388,6 @@ function App() {
   const { stages, stagesError, results, activityTotal, listed, listedMyHikes, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
 
   // The filters: the chip beside the search, and the Filters drawer, for what the activity lists
-  const activityKinds = TRAIL_LAYERS.filter(([layer]) => isOn(activity, layer)).map(([, kind]) => kind)
   const windState = !isOn(activity, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'
   const changeTrailFilters = (f: typeof trails.filters) => {
     trails.setFilters(f)
@@ -400,7 +406,7 @@ function App() {
     setSuggesting(false)
   }, [])
   // The good hikes, on screen: nothing else is
-  const suggestShown = suggesting && listsHikes && !listShown && !welcomeOpen && !otherPanel && !lineId && !panorama.active && !filters.text && !foundPlace?.place
+  const suggestShown = suggesting && !!suggests && !listShown && !welcomeOpen && !otherPanel && !lineId && !panorama.active && !filters.text && !foundPlace?.place
   const presetChip = <PresetChip controls={presets} onAll={() => openDrawer('filters')} />
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
@@ -547,9 +553,15 @@ function App() {
     setTripTrack(null)
     closeTrail()
   }
-  const pickSuggestion = (id: string) => {
+  const pickSuggestion = (picked: Outing) => {
+    if (suggests !== 'hikes' && !leaveDraft()) return
     markSuggested(todayIso())
-    selectAndFly(id)
+    if (suggests === 'hikes') selectAndFly(picked.id)
+    else if (suggests === 'trails') trails.open(picked.id, true)
+    else {
+      rides.openId(picked.id)
+      setFocus(picked.bbox)
+    }
   }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {
@@ -848,6 +860,8 @@ function App() {
           onHover={trails.setHovered}
           originName={origin?.name ?? null}
           kinds={activityKinds}
+          asked={listAsked}
+          onShown={setListShown}
         />
       ) : (
         <FilterPanel
@@ -995,7 +1009,7 @@ function App() {
       )}
       <Suspense fallback={null}>
       {suggestShown && mapInstance && (
-        <SuggestPanel hikes={results} numbers={winterNumbers} weather={weather} day={filters.wxDay || todayIso()} onSelect={pickSuggestion} onHover={setHighlightId} onClose={closeSuggestions} />
+        <SuggestPanel key={suggests} suggests={suggests} trails={trails.results} trailKinds={activityKinds} rideKinds={ridesOn.length ? ridesOn : activityRides} origin={origin} hikes={results} numbers={winterNumbers} weather={weather} day={filters.wxDay || todayIso()} onDay={pickWxDay} onSelect={pickSuggestion} onHover={suggests === 'trails' ? trails.setHovered : setHighlightId} onClose={closeSuggestions} />
       )}
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}

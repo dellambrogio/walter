@@ -96,19 +96,19 @@ async function viewsTest(): Promise<DayTests['views']> {
   return scores ? (s) => scores[s.id] ?? null : undefined
 }
 
-/** Each test only when its model has the day; none until loaded */
-export function useDayTests(on: boolean, day: string): DayTests {
-  const [loaded, setLoaded] = useState<{ day: string; tests: DayTests } | null>(null)
+/** Each test only when its model has the day; none until loaded. own: the ways of what isn't a hike (rides, ski trails), kept between renders */
+export function useDayTests(on: boolean, day: string, own?: WaysFile): DayTests {
+  const [loaded, setLoaded] = useState<{ day: string; own?: WaysFile; tests: DayTests } | null>(null)
   useEffect(() => {
     if (!on) return
     let live = true
-    const ways = fetchWays()
+    const ways = own ? Promise.resolve(own) : fetchWays()
     // one that fails leaves the others
     Promise.all([fogTest(day).catch(() => undefined), snowTest(day, ways).catch(() => undefined), hazardTest(day, ways), viewsTest()])
-      .then(([fog, snow, hazards, views]) => live && setLoaded({ day, tests: { fog, snow, views, ...hazards, missing: [...(hazards.missing ?? []), ...(snow ? [] : ['snow' as const])] } }))
+      .then(([fog, snow, hazards, views]) => live && setLoaded({ day, own, tests: { fog, snow, views, ...hazards, missing: [...(hazards.missing ?? []), ...(snow ? [] : ['snow' as const])] } }))
     return () => {
       live = false
     }
-  }, [on, day])
-  return on && loaded?.day === day ? loaded.tests : NONE
+  }, [on, day, own])
+  return on && loaded?.day === day && loaded.own === own ? loaded.tests : NONE
 }

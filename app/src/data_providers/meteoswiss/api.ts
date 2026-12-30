@@ -26,6 +26,17 @@ export async function fetchLineWeather(coordinates: TrailRoute['geometry']['coor
   return weather
 }
 
+/** The forecast for many lines at once (LV95 metres with heights), by their ids: as fetchLineWeather's for each */
+export async function fetchLinesWeather(lines: ReadonlyMap<string, [number, number, number][]>): Promise<Weather> {
+  const file = await forecast()
+  const stages: Weather['stages'] = {}
+  for (const [id, line] of lines) {
+    const found = lineWeather(file, line)
+    if (found) stages[id] = found.weather
+  }
+  return { run: file.run, dates: file.dates, stages }
+}
+
 /** The forecast points the stages use, for the weather symbols on the map */
 export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherPoints> {
   const [file, rows] = await Promise.all([forecast(), stageRows(signal)])
