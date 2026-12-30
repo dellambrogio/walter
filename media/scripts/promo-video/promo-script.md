@@ -1,6 +1,6 @@
 # Walter Promo Video Script
 
-- **Video:** `media/artifacts/walter-promo.mp4` (1280×720, 30 fps, ~84 s)
+- **Video:** `media/.tmp/walter-promo.mp4` (1280×720, 30 fps, ~84 s)
 - **Voice over:** `en-US-ChristopherNeural` (`edge-tts`, rate `+3%`)
 
 ---

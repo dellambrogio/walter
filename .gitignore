@@ -24,5 +24,6 @@ android/local.properties
 android/.idea/
 android/*.iml
 
-# rendered promo video
-media/artifacts/walter-promo.mp4
+# temp media
+media/.tmp/
+

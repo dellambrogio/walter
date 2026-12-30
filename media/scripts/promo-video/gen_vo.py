@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import edge_tts
 
-OUT_DIR = Path(__file__).parent / "audio"
+OUT_DIR = Path(__file__).parents[2] / ".tmp" / "promo-video" / "audio"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 VOICES_TO_TRY = [

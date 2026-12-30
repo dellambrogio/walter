@@ -2,14 +2,14 @@ import json
 import subprocess
 from pathlib import Path
 
-SCRATCH = Path(__file__).parent
+REPO = Path("/home/mda/wcode/walter")
+SCRATCH = REPO / "media" / ".tmp" / "promo-video"
 SCENES_DIR = SCRATCH / "scenes"
 AUDIO_DIR = SCRATCH / "audio"
 BUILD_DIR = SCRATCH / "build"
 BUILD_DIR.mkdir(parents=True, exist_ok=True)
 
-REPO = Path("/home/mda/wcode/walter")
-FINAL_OUT = REPO / "media" / "artifacts" / "walter-promo.mp4"
+FINAL_OUT = REPO / "media" / ".tmp" / "walter-promo.mp4"
 FINAL_OUT.parent.mkdir(parents=True, exist_ok=True)
 
 W, H, FPS = 1280, 720, 30

@@ -4,9 +4,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1280, 720
-OUT = Path(__file__).parent / "scenes"
-OUT.mkdir(parents=True, exist_ok=True)
 REPO = Path("/home/mda/wcode/walter")
+OUT = REPO / "media" / ".tmp" / "promo-video" / "scenes"
+OUT.mkdir(parents=True, exist_ok=True)
 
 FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
