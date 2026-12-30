@@ -26,8 +26,6 @@ above them, and a flyover of the whole route.
 
 </div>
 
-![Walter in 3D: Via Alpina stage 11, Grindelwald → Wengen → Lauterbrunnen, below the Eiger, Mönch and Jungfrau, with the elevation profile and the weather](media/artifacts/screenshot-3d.jpg)
-
 ## What it does
 
 - **Find a hike**: search, and filter by distance, time, ascent, difficulty, the journey from your station and favourites.
