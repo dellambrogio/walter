@@ -4,6 +4,9 @@
 - **Source:** `https://heywalter.ch/` (fresh headless Chrome, dark scheme)
 - **Playback:** 1.5× faster than recorded (~50 s recorded → ~33 s final)
 
+## Preconditions
+- **Start station:** **Zürich** (so public transport connections and the day plan are populated).
+
 ## Goal
 Lead with what makes Walter unique: **3D terrain, live weather layers, full day planning, flyover, and sharing** — across multiple activities, starting from the suggestion of the day instead of a long search flow.
 
@@ -18,9 +21,9 @@ Lead with what makes Walter unique: **3D terrain, live weather layers, full day 
 - **Actions:** Switch **3D terrain** on right away → smooth `easeTo` orbiting the route below dramatic Alpine peaks (`pitch: 55–60`, sweeping bearing) with the elevation profile visible.
 - **Shows:** Walter's core differentiator — real 3D Swiss terrain with the route draped on it.
 
-### 3. Weather in 3D: fog, clouds & rain (~12 s)
-- **Actions:** Open **Layers** → toggle **Fog** (scrub a few hours ahead so the sea of fog moves around the peaks) → switch to **Clouds** → switch to **Rain** (show precipitation moving over the valley) → close Layers.
-- **Shows:** Seeing where the trail breaks above fog, clouds, and rain up to 5 days ahead.
+### 3. Weather in 3D: fog, clouds, rain & sunny (~12 s)
+- **Actions:** Open the **Weather** popover → toggle **Fog** (scrub a few hours ahead so the sea of fog moves around the peaks) → toggle **Clouds** (clouds & rain) → toggle **Sunny** (show sunny areas over the terrain) → close popover.
+- **Shows:** Seeing where the trail breaks above fog, clouds, and rain — and where it's sunny — up to 5 days ahead.
 
 ### 4. Planning overview: transport + hike + weather (~9 s)
 - **Actions:** Open the route's **day plan / overview** showing public transport connections there and back, hike stats & elevation profile, and hourly weather side by side → pause long enough to read the whole day at a glance.

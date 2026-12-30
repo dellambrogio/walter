@@ -1,7 +1,15 @@
-// Records the README demo (media/artifacts/walter.mp4, media/artifacts/walter.gif) from the live site, in a fresh headless Chrome (no personal
-// data): search, a stage in 3D, the trail closures, drawing and saving a hike. Writes the frames and their
-// times into a work folder; encode.sh then makes the video and the GIF.
-//   node media/scripts/capture-app/record.mjs /tmp/walter-demo && media/scripts/capture-app/encode.sh /tmp/walter-demo
+// Records the app demo (media/artifacts/walter.mp4, media/artifacts/walter.gif) from the live site
+// following media/scripts/capture-app/script.md, in a fresh headless Chrome (no personal data):
+//   Precondition: start station set to Zürich HB
+//   1. Suggestion of the day & multiple activities (Winter hiking -> Hiking)
+//   2. 3D Alpine terrain front and center (Via Alpina stage 11, aerial base map)
+//   3. Weather in 3D: Fog, Clouds, Sunlight
+//   4. Planning overview: transport (from Zürich HB) + hike + weather
+//   5. 3D flyover (skips loading frames until Cesium terrain is ready)
+//   6. Share
+//
+// Writes the frames and their times into a work folder; encode.sh then makes the video and the GIF.
+//   node media/scripts/capture-app/record.mjs media/.tmp/walter-demo && media/scripts/capture-app/encode.sh media/.tmp/walter-demo
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { launch, sleep } from '../shared/cdp.mjs'
@@ -12,128 +20,188 @@ const frameDir = join(work, 'frames')
 
 const W = 1280, H = 800
 const SITE = 'https://heywalter.ch/'
+const ZURICH = { name: 'Zürich HB', lon: 8.540192, lat: 47.378177 }
+
 rmSync(frameDir, { recursive: true, force: true })
 mkdirSync(frameDir, { recursive: true })
-const b = await launch({ width: W, height: H, scheme: 'dark' }) // the system's dark look
+const b = await launch({ width: W, height: H, scheme: 'dark' })
 process.on('uncaughtException', async (e) => { console.error(e); await b.close(); process.exit(1) })
 process.on('unhandledRejection', async (e) => { console.error(e); await b.close(); process.exit(1) })
 const js = (s) => b.evaluate(s)
 
-await b.send('Page.navigate', { url: `${SITE}#map=7.25/46.78/8.23&base=light&ov=trails&activity=hiking` }) // Hiking, in winter too
-await sleep(4000)
-// A first visit opens the Welcome panel: closed as a visitor would close it, then the page loaded again
+await b.send('Page.navigate', { url: `${SITE}#map=7.25/46.78/8.23&base=light&ov=trails&activity=hiking` })
+await sleep(3000)
+// Preconditions: no onboarding modal, Zürich HB as start station
 await js(`localStorage.removeItem('walter.onboarding')`)
+await js(`localStorage.setItem('walter.origin', ${JSON.stringify(JSON.stringify(ZURICH))})`)
 await b.send('Page.reload')
-await sleep(7000)
+await sleep(5500)
 await js(readFileSync(new URL('../shared/findmap.js', import.meta.url), 'utf8'))
-// A cursor drawn into the page (headless has none)
-await js(`(() => {
+
+const waitIdle = (maxMs = 4000) => js(`new Promise((res) => {
+  const m = window.__map
+  if (!m) return res(false)
+  let done = false
+  const finish = () => { if (!done) { done = true; res(true) } }
+  m.once('idle', finish)
+  setTimeout(finish, ${maxMs})
+})`)
+
+const injectCursor = () => js(`(() => {
+  if (document.getElementById('rec-cursor')) return
   const c = document.createElement('div'); c.id = 'rec-cursor'
   c.innerHTML = '<svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2 L2 21 L7 16.5 L10.5 24 L14 22.5 L10.5 15 L17.5 15 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
-  Object.assign(c.style, { position: 'fixed', left: '0', top: '0', zIndex: 2147483647, pointerEvents: 'none', transform: 'translate(640px, 600px)', transition: 'scale 0.12s' })
+  Object.assign(c.style, { position: 'fixed', left: '0', top: '0', zIndex: 2147483647, pointerEvents: 'none', transform: 'translate(640px, 500px)', transition: 'scale 0.12s' })
   document.body.appendChild(c)
 })()`)
+await injectCursor()
+await waitIdle(5000)
 
-// Screencast: keep every frame with its time
+// Screencast with a recording gate so loading waits can be cut out cleanly
+let recording = true
 const frames = []
 b.on((m) => {
   if (m.method !== 'Page.screencastFrame') return
-  const n = frames.length
-  writeFileSync(join(frameDir, `${String(n).padStart(5, '0')}.jpg`), Buffer.from(m.params.data, 'base64'))
-  frames.push(m.params.metadata.timestamp)
+  if (recording) {
+    const n = frames.length
+    writeFileSync(join(frameDir, `${String(n).padStart(5, '0')}.jpg`), Buffer.from(m.params.data, 'base64'))
+    frames.push(m.params.metadata.timestamp)
+  }
   b.send('Page.screencastFrameAck', { sessionId: m.params.sessionId }).catch(() => {})
 })
-await b.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W, maxHeight: H, everyNthFrame: 1 })
+await b.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W, maxHeight: H, everyNthFrame: 1 })
 
-let pos = { x: 640, y: 600 }
+let pos = { x: 640, y: 500 }
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-async function move(x, y, ms = 600) {
-  const from = { ...pos }, steps = Math.max(6, Math.round(ms / 45))
+async function move(x, y, ms = 420) {
+  const from = { ...pos }, steps = Math.max(5, Math.round(ms / 40))
   for (let i = 1; i <= steps; i++) {
     const t = ease(i / steps)
     const p = { x: from.x + (x - from.x) * t, y: from.y + (y - from.y) * t }
     await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y })
-    await js(`document.getElementById('rec-cursor').style.transform = 'translate(${p.x - 2}px, ${p.y - 2}px)'`)
+    await js(`(() => { const c = document.getElementById('rec-cursor'); if (c) c.style.transform = 'translate(${p.x - 2}px, ${p.y - 2}px)' })()`)
     await sleep(ms / steps)
   }
   pos = { x, y }
 }
 async function click(x, y, ms) {
   await move(x, y, ms)
-  await sleep(150)
-  await js(`document.getElementById('rec-cursor').style.scale = '0.8'`)
+  await sleep(90)
+  await js(`(() => { const c = document.getElementById('rec-cursor'); if (c) c.style.scale = '0.8' })()`)
   await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 })
-  await sleep(80)
+  await sleep(60)
   await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 })
-  await js(`document.getElementById('rec-cursor').style.scale = '1'`)
-  await sleep(250)
+  await js(`(() => { const c = document.getElementById('rec-cursor'); if (c) c.style.scale = '1' })()`)
+  await sleep(160)
 }
-// The centre of an element found by a JS expression (scrolled into view first)
-async function at(expr) {
-  const r = await js(`(() => { const el = ${expr}; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
-  if (!r) throw new Error(`not found: ${expr}`)
-  return r
+async function findAt(expr) {
+  return js(`(() => { const el = ${expr}; if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
 }
-const clickOn = async (expr, ms) => { const p = await at(expr); await click(p.x, p.y, ms) }
-const byLabel = (start) => `[...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(${JSON.stringify(start)}))`
-const byText = (...parts) => `[...document.querySelectorAll('button')].find((b) => ${JSON.stringify(parts)}.every((p) => b.textContent.includes(p)))`
-// A drawer's tab, at the right edge
-const tab = (name) => `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(name)})`
-const project = (lon, lat) => js(`(({ x, y }) => ({ x, y }))(window.__map.project([${lon}, ${lat}]))`)
-async function type(text) {
-  for (const ch of text) { await b.send('Input.insertText', { text: ch }); await sleep(90) }
+async function clickOn(expr, label, ms = 420) {
+  const p = await findAt(expr)
+  if (!p) throw new Error(`Missing element for "${label}": ${expr}`)
+  await click(p.x, p.y, ms)
+  console.log('✓', label)
 }
+async function optionalClick(expr, label, ms = 400) {
+  const p = await findAt(expr)
+  if (!p) { console.log('– skipped', label); return false }
+  await click(p.x, p.y, ms)
+  console.log('✓', label)
+  return true
+}
+const byAria = (exact) => `[...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '') === ${JSON.stringify(exact)})`
+const byText = (text) => `[...document.querySelectorAll('button')].find((b) => b.textContent.trim().includes(${JSON.stringify(text)}))`
+const dockByTip = (tip) => `[...document.querySelectorAll('.layer-dock button.dock-item')].find((b) => (b.getAttribute('data-tip') || '').startsWith(${JSON.stringify(tip)}))`
 
-// 1. Search, pick Via Alpina stage 11
-await sleep(800)
-await clickOn(`document.querySelector('.search-bar input')`, 700)
-await type('Via Alpina')
+// 1. Suggestion of the day + multiple activities
 await sleep(900)
-await clickOn(byText('Via Alpina', 'Grindelwald', 'Lauterbrunnen'), 600)
-await sleep(3000)
-await clickOn(byLabel('Hide results'), 600)
-await sleep(800)
+await optionalClick(byAria('Close the good hikes'), 'close initial suggestion modal', 400)
+await sleep(250)
 
-// 2. 3D, turned a little
-await clickOn(byLabel('3D terrain'), 900)
-await sleep(300)
-await js(`void window.__map.easeTo({ center: [7.93, 46.615], zoom: 12.2, bearing: -20, pitch: 55, duration: 3200 })`)
+await clickOn(dockByTip('Activity:'), 'open activity switcher', 400)
+await sleep(200)
+await clickOn(`[...document.querySelectorAll('.activity-choices button[role="radio"]')].find((b) => b.textContent.includes('Winter'))`, 'switch to Winter hiking', 350)
+await waitIdle(2000); await sleep(800)
+
+await clickOn(dockByTip('Activity:'), 'open activity switcher', 350)
+await sleep(200)
+await clickOn(`[...document.querySelectorAll('.activity-choices button[role="radio"]')].find((b) => b.textContent.includes('Hiking'))`, 'switch to Hiking', 350)
+await waitIdle(1500)
+
+// 2. Open dramatic Alpine stage (Via Alpina stage 11 on aerial base map) with loading frames paused
+recording = false
+await b.send('Page.navigate', { url: `${SITE}#stage=1.11&map=11.7/46.605/7.955/168/58&base=aerial&ov=trails&3d=1&activity=hiking` })
 await sleep(5500)
-await clickOn(byLabel('3D terrain'), 700)
-await sleep(1500)
+await js(readFileSync(new URL('../shared/findmap.js', import.meta.url), 'utf8'))
+await injectCursor()
+await waitIdle(6000)
+await sleep(1000)
+recording = true
+console.log('✓ Alpine 3D hero loaded (Via Alpina 11)')
 
-// 3. Layers: closures & detours; a click on one
-await clickOn(tab('Layers'), 900)
-await sleep(700)
-await clickOn(byText('Closures & detours'), 500)
-await sleep(900)
-await clickOn(byLabel('Close the layers'), 600)
-await js(`void window.__map.easeTo({ center: [7.9315, 46.6125], zoom: 13.3, bearing: 0, pitch: 0, padding: { left: 0, right: 380, top: 0, bottom: 0 }, duration: 1800 })`)
-await sleep(2800)
-const closure = await project(7.931483, 46.614824)
-await click(closure.x, closure.y, 900)
-await sleep(3000)
+// Smooth 3D orbit toward Eiger, Mönch & Jungfrau
+await js(`(() => {
+  const m = window.__map; if (!m) return
+  m.easeTo({ center: [7.945, 46.595], zoom: 12.1, bearing: -165, pitch: 60, duration: 2800 })
+})()`)
+await sleep(3200)
 
-// 4. My Hikes: draw a hike from Grütschalp to Mürren, save it
-await clickOn(byLabel('Close closure'), 700)
-await clickOn(tab('My Hikes'), 800)
+// 3. Weather in 3D: Fog, Clouds, Sunlight
+const weatherBtn = dockByTip('Weather')
+await clickOn(weatherBtn, 'open weather popover', 450)
+await sleep(250)
+await optionalClick(byText('Fog'), 'toggle Fog', 320)
+await waitIdle(2000); await sleep(1500)
+await optionalClick(byText('Clouds'), 'toggle Clouds', 320)
+await waitIdle(2000); await sleep(1500)
+await optionalClick(byText('Sunlight'), 'toggle Sunlight', 320)
+await waitIdle(2000); await sleep(1600)
+await clickOn(weatherBtn, 'close weather popover', 320)
+await sleep(300)
+
+// 4. Planning overview: transport (from Zürich HB) + hike + weather
+const scrolledPlan = await js(`(() => {
+  const plan = document.querySelector('.plan')
+  if (!plan) return false
+  plan.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  return true
+})()`)
+console.log(scrolledPlan ? '✓ scroll to Plan' : '– Plan section not found')
+await sleep(3200)
+
+// 5. 3D flyover (wait out Cesium terrain load with recording paused)
+await clickOn(`document.querySelector('button.flyover-button')`, 'open Flyover', 450)
 await sleep(600)
-await clickOn(byText('New hike'), 500)
-await js(`void window.__map.fitBounds([[7.866, 46.553], [7.912, 46.606]], { padding: { top: 90, bottom: 110, left: 30, right: 60 }, duration: 1500 })`)
-await sleep(2200)
-for (const [lon, lat] of [[7.8910, 46.5966], [7.8968, 46.5813], [7.8921, 46.5612]]) {
-  const p = await project(lon, lat)
-  await click(p.x, p.y, 700)
-  await sleep(1200)
+recording = false
+const ready = await js(`new Promise((res) => {
+  const start = Date.now()
+  const tick = () => {
+    const btn = document.querySelector('.flyover-play')
+    if (btn && !btn.disabled) return res(true)
+    if (Date.now() - start > 25000) return res(false)
+    setTimeout(tick, 300)
+  }
+  tick()
+})`)
+console.log(ready ? '✓ Flyover terrain ready' : '– Flyover terrain timed out (25s)')
+if (ready) {
+  await sleep(600)
+  recording = true
+  await optionalClick(byAria('Play'), 'start Flyover playback', 350)
+  await sleep(6500)
+} else {
+  recording = true
 }
-await sleep(1800)
-await clickOn(byLabel('Save to My Hikes'), 900)
-await sleep(2500)
-await move(1000, 560, 700)
-await sleep(1500)
+await clickOn(byAria('Close the flyover'), 'close Flyover', 400)
+await sleep(350)
+
+// 6. Share
+await clickOn(`document.querySelector('button.share')`, 'click Share', 420)
+await sleep(1400)
 
 await b.send('Page.stopScreencast')
-await sleep(300)
+await sleep(250)
 writeFileSync(join(work, 'times.json'), JSON.stringify(frames))
-console.log(frames.length, 'frames', (frames.at(-1) - frames[0]).toFixed(1), 's')
+console.log(frames.length, 'frames', frames.length ? (frames.at(-1) - frames[0]).toFixed(1) : '0.0', 's')
 await b.close()
