@@ -1,0 +1,29 @@
+# Promo video recipes: run from media/scripts/promo-video/ or with `just -f media/scripts/promo-video/justfile <recipe>`
+
+# List available recipes
+default:
+    @just --list
+
+# Build the full promo video (voiceover + visuals + compose)
+build:
+    python3 build.py
+
+# Rebuild reusing cached voiceover MP3s
+rebuild:
+    python3 build.py --skip-vo
+
+# Regenerate voiceover MP3s with edge-tts
+vo force="":
+    python3 gen_vo.py {{ if force != "" { "--force" } else { "" } }}
+
+# Regenerate scene cards and lower-third overlays
+visuals:
+    python3 build.py --only-visuals
+
+# Compose final video from existing audio and scene PNGs
+compose:
+    python3 build.py --only-compose
+
+# Remove generated temporary files in media/.tmp/promo-video/
+clean:
+    rm -rf ../../.tmp/promo-video

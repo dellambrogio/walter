@@ -1,15 +1,27 @@
+"""Generate scene cards and lower-third overlays for the promo video.
+
+Usage:
+    python3 media/scripts/promo-video/build_visuals.py
+"""
+
 import math
 import subprocess
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
+from scenes import ARTIFACTS_DIR, HEIGHT, SCENES, SCENES_DIR, WIDTH
 
-W, H = 1280, 720
-REPO = Path("/home/mda/wcode/walter")
-OUT = REPO / "media" / ".tmp" / "promo-video" / "scenes"
-OUT.mkdir(parents=True, exist_ok=True)
+W, H = WIDTH, HEIGHT
+OUT = SCENES_DIR
 
-FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+FONT_BOLD_CANDIDATES = [
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+FONT_REG_CANDIDATES = [
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+]
 
 RED = (220, 53, 43)
 RED_SOFT = (220, 53, 43, 55)
@@ -20,12 +32,23 @@ CARD_BG = (24, 29, 40, 235)
 CARD_BORDER = (255, 255, 255, 38)
 
 
-def f_bold(size):
-    return ImageFont.truetype(FONT_BOLD, size)
+def _find_font(candidates: list[str]) -> str | None:
+    for path in candidates:
+        if Path(path).exists():
+            return path
+    return None
 
 
-def f_reg(size):
-    return ImageFont.truetype(FONT_REG, size)
+FONT_BOLD = _find_font(FONT_BOLD_CANDIDATES)
+FONT_REG = _find_font(FONT_REG_CANDIDATES)
+
+
+def f_bold(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    return ImageFont.truetype(FONT_BOLD, size) if FONT_BOLD else ImageFont.load_default()
+
+
+def f_reg(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    return ImageFont.truetype(FONT_REG, size) if FONT_REG else ImageFont.load_default()
 
 
 def make_topo_bg():
@@ -235,10 +258,13 @@ def build_lower_third(filename, kicker, title, subtitle):
 def build_scene7_features():
     # Extract a crisp frame from media/artifacts/walter.mp4 showing drawing a hike (around 34s)
     inset_path = OUT / "_draw_frame.png"
+    video = ARTIFACTS_DIR / "walter.mp4"
+    if not video.exists():
+        raise FileNotFoundError(f"Missing required input video: {video}")
     subprocess.run(
         [
             "ffmpeg", "-v", "error", "-y",
-            "-ss", "34.5", "-i", str(REPO / "media" / "artifacts" / "walter.mp4"),
+            "-ss", "34.5", "-i", str(video),
             "-frames:v", "1", str(inset_path),
         ],
         check=True,
@@ -301,22 +327,15 @@ def build_scene8_outro_bg():
     img.convert("RGB").save(OUT / "scene8_outro_bg.png")
 
 
-if __name__ == "__main__":
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
     build_scene1_pain()
     build_scene2_missing()
     build_scene3_intro_bg()
-    build_lower_third(
-        "overlay_04.png",
-        "EVERY SCHWEIZMOBIL STAGE",
-        "Search, filter & explore every trail",
-        "Distance, time, ascent, difficulty, closures & elevation profiles built in.",
-    )
-    build_lower_third(
-        "overlay_05.png",
-        "TRUE 3D TERRAIN",
-        "See every peak before you climb",
-        "Via Alpina stage 11 below Eiger, Mönch & Jungfrau — one tap to 3D.",
-    )
+    by_id = {s.id: s for s in SCENES}
+    for scene_id, filename in [("04_trails", "overlay_04.png"), ("05_3d", "overlay_05.png")]:
+        s = by_id[scene_id]
+        build_lower_third(filename, s.kicker, s.title, s.subtitle)
     build_lower_third(
         "overlay_06_fog.png",
         "3D FOG FORECAST",
@@ -332,3 +351,7 @@ if __name__ == "__main__":
     build_scene7_features()
     build_scene8_outro_bg()
     print("All scene visuals generated in", OUT)
+
+
+if __name__ == "__main__":
+    main()
