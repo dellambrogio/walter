@@ -72,6 +72,27 @@ export type SportFeature = {
 
 export type SportCollection = { type: 'FeatureCollection'; features: SportFeature[] }
 
+/** SchweizMobil's routes on wheels */
+export type RideKind = Extract<SportKind, 'cycling' | 'mtb' | 'skating'>
+
+export type RideFacts = { from: string; to: string; km: number; ascent: number; descent: number }
+export type RideLevel = 'easy' | 'medium' | 'difficult'
+/** What a way is: a single trail and transport (a bus, train or lift) whatever their surface */
+export type RideWay = 'paved' | 'unpaved' | 'singletrail' | 'transport' | 'unknown'
+/** One of them, for its panel (rides/<RideKind>.<number>.json): its figures (the length without what's by bus, train or lift) and its
+ *  stages (none for a route of one) as SchweizMobil gives them, and from its line, start to end, transport too: */
+export type Ride = RideFacts & {
+  name: string
+  fitness: RideLevel
+  technique?: RideLevel
+  oneway?: true
+  stages?: RideFacts[]
+  line: [lon: number, lat: number][] // simplified, for the profile's spot
+  profile: { step_m: number; elevations: number[] }
+  surface: Partial<Record<RideWay, number>> // km of each
+  ways: [way: RideWay, steps: number][] // along the profile, in its steps
+}
+
 // --- The ski trails and sledge runs as whole trails (winter_trails.json, winter_trails/<id>.json) ---
 
 export type TrailKind = 'ski' | 'sledge'

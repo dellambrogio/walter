@@ -84,7 +84,7 @@ function addLayers(ctx: LayerContext) {
   addWebcams(ctx, { onSelect: none })
   addSacHuts(ctx)
   addPlaces(ctx, { onSelect: none })
-  addSports(ctx, { trail: () => undefined, onTrail: none })
+  addSports(ctx, { trail: () => undefined, onTrail: none, onRides: none })
   addMyHikes(ctx, { onOpen: none, onAddWaypoint: none, drawing: () => false })
   addWeather(ctx)
 

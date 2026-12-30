@@ -42,7 +42,7 @@ describe('the Welcome panel', () => {
 
   it('waits while a link opens a stage, a route or a hike', () => {
     markOnboarding(null)
-    for (const link of ['stage=1.02', 'route=1', 'hike=7.9,46.6/8,46.6']) expect(onboardingDue(new URLSearchParams(link))).toBe(false)
+    for (const link of ['stage=1.02', 'route=1', 'hike=7.9,46.6/8,46.6', 'ride=cycling.1']) expect(onboardingDue(new URLSearchParams(link))).toBe(false)
     expect(onboardingDue(new URLSearchParams('activity=winter&map=11/46.6/8.1'))).toBe(true)
   })
 })

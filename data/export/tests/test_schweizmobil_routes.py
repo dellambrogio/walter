@@ -2,7 +2,9 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import shapely
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -60,3 +62,55 @@ def test_what_a_way_is() -> None:
 def test_coordinates_are_wgs84() -> None:
     lon, lat = found([(RHONE, line(0, 100))])[("1",)]["geometry"]["coordinates"][0][0]
     assert (round(lon, 3), round(lat, 3)) == (7.439, 46.951)
+
+
+def route(number: str, **more: object) -> SimpleNamespace:
+    row = {"NrR": number, "NameR": "Rhone-Route", "AOrt": "Andermatt", "ZOrt": "Genève", "LaengeR": 350}
+    row |= {"HoeheAufR": 3500, "HoeheAbR": 4500, "KonditionR": "medium", "TechnikR": None}
+    row |= {"Richtung": "beide"}
+    return SimpleNamespace(**(row | more))
+
+
+def stage(number: str, nr: int, start: str, end: str) -> SimpleNamespace:
+    row = {"NrR": number, "NrEtappe": nr, "NameS": start, "NameZ": end, "DistanzE": 38}
+    return SimpleNamespace(**row, HoeheAufE=1000, HoeheAbE=1100)
+
+
+def test_a_route_there_and_back_has_its_facts_once_and_its_stages_in_order() -> None:
+    stages = [stage("1", 2, "Oberwald", "Brig"), stage("1", 1, "Andermatt", "Oberwald")] * 2
+    facts = schweizmobil_routes.facts([route("1"), route("1")], stages)
+    assert list(facts) == ["1"]
+    assert facts["1"]["km"] == 350 and facts["1"]["ascent"] == 3500 and facts["1"]["descent"] == 4500
+    assert [s["to"] for s in facts["1"]["stages"]] == ["Oberwald", "Brig"]
+    assert "technique" not in facts["1"] and "oneway" not in facts["1"]
+
+
+def test_a_route_of_one_stage_has_no_list_of_them() -> None:
+    one_way = route("48", TechnikR="difficult", Richtung="nur in Richtung Start - Ziel")
+    fact = schweizmobil_routes.facts([one_way], [stage("48", 0, "Balzers", "Ruggell")])["48"]
+    assert "stages" not in fact and fact["technique"] == "difficult" and fact["oneway"] is True
+
+
+def test_a_routes_line_is_its_stages_one_after_the_other_less_the_variants() -> None:
+    def leg(a: int, b: int) -> shapely.LineString:
+        return shapely.LineString([(X + a, Y, 500), (X + b, Y, 600)])
+
+    points = schweizmobil_routes.travelled([leg(0, 5000), leg(5010, 9000), leg(0, 800)])
+    assert [int(x) - X for x in points[:, 0]] == [0, 5000, 5010, 9000]
+
+
+def test_the_profile_and_the_surfaces_along_a_route() -> None:
+    points = np.array([(X, Y, 500), (X + 600, Y, 560), (X + 1000, Y, 520)], dtype=float)
+    kinds = dict.fromkeys(schweizmobil_routes.segments(line(0, 600)), "paved")
+    found = schweizmobil_routes.along(points, kinds)
+    assert found["profile"]["step_m"] == 50 and len(found["profile"]["elevations"]) == 21
+    assert found["profile"]["elevations"][0] == 500 and found["profile"]["elevations"][12] == 560
+    assert found["surface"] == {"paved": 0.6, "unknown": 0.4}
+    assert found["ways"] == [["paved", 12], ["unknown", 8]]
+
+
+def test_a_way_not_known_is_not_called_paved() -> None:
+    assert schweizmobil_routes.surface("paved", 0, "") == "paved"
+    assert schweizmobil_routes.surface("unknown", 0, "") == "unknown"
+    assert schweizmobil_routes.surface("paved", 1, "") == "singletrail"
+    assert schweizmobil_routes.surface("", 0, "Bus") == "transport"

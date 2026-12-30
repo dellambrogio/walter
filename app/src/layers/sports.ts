@@ -1,5 +1,5 @@
 // The other sports, each the overlay of its own activity (ui/activities), as lines of our own: SchweizMobil's cycling,
-// mountain bike and skating routes, with their numbers and names on hover, and the cross-country ski trails and sledge
+// mountain bike and skating routes, a click opening the route's panel, and the cross-country ski trails and sledge
 // runs from OpenStreetMap (SchweizMobil's aren't open data), with their name and grading on hover.
 // A line that's part of a listed trail (winter_trails.json) has no tooltip (its panel has the facts) and opens it on a
 // click; the trails the filters leave out are faded, the picked one outlined.
@@ -55,11 +55,16 @@ const PICKED = 'trail-picked'
 export type TrailHooks = {
   trail: (id: string) => TrailRow | undefined // a listed trail's row
   onTrail: (id: string) => void // a click on a listed trail
+  onRides: (rides: RideAt[]) => void // a click on SchweizMobil's routes: those there, the one to open first
 }
+
+/** One of SchweizMobil's routes on a line: its id, sport and number ("cycling.1"), and its number and name ("1 Rhone-Route") */
+export type RideAt = { id: string; title: string }
+export type RideLine = { type: 'MultiLineString'; coordinates: [lon: number, lat: number][][] }
 
 export function addSports(ctx: LayerContext, hooks: TrailHooks) {
   const { map } = ctx
-  // The picked trail: a white halo and a dark line over the ski trails and sledge runs
+  // The picked trail or route: a white halo and a dark line over the sports' lines
   map.addSource(PICKED, { type: 'geojson', data: EMPTY })
   addLayer(map, { id: `${PICKED}-casing`, type: 'line', source: PICKED, layout: ROUND,
     paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } })
@@ -119,24 +124,22 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
     })
     map.on('mouseleave', hit, () => (map.getCanvas().style.cursor = ''))
   }
-  // One tooltip for the three: they share roads, where the line on top hides the others
+  // One click for the three: they share roads, where the line on top hides the others. No tooltip: the panel has it all
   const hits = ROUTE_LINES.map((s) => `${layerId(s.id)}-hit`)
-  map.on('mousemove', hits, (e) => {
-    if (skip(e)) return
-    const blocks = routeBlocks(ROUTE_LINES.flatMap((sport) => {
+  const ridesAt = (e: maplibregl.MapLayerMouseEvent) =>
+    ridesNear(ROUTE_LINES.flatMap((sport) => {
       const near = nearest(map, e, (f) => f.layer.id === `${layerId(sport.id)}-hit`)
       return near ? [{ sport, px: near.px, props: near.feature.properties as LineProps }] : []
     }))
-    if (!blocks.length) return
-    const root = document.createElement('div')
-    root.append(...blocks.map(({ routes: [first, ...others], what }) => tip(first, ...others, what)))
-    map.getCanvas().style.cursor = 'default'
-    ctx.popup.setLngLat(e.lngLat).setDOMContent(root).addTo(map)
+  map.on('click', hits, (e) => {
+    if (skip(e)) return
+    const rides = ridesAt(e)
+    if (rides.length) hooks.onRides(rides)
   })
-  map.on('mouseleave', hits, () => {
-    map.getCanvas().style.cursor = ''
-    ctx.popup.remove()
+  map.on('mousemove', hits, (e) => {
+    if (!skip(e)) map.getCanvas().style.cursor = 'pointer'
   })
+  map.on('mouseleave', hits, () => (map.getCanvas().style.cursor = ''))
 }
 
 /**
@@ -153,9 +156,10 @@ export function fadeTrails(map: maplibregl.Map, kept: string[] | null, alone = f
   }
 }
 
-/** Outline the picked trail (or the one hovered in the list), or none */
-export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null) {
-  setData(map, PICKED, trail ? { type: 'Feature', properties: {}, geometry: trail.geometry } : EMPTY)
+/** Outline the picked trail (or the one hovered in the list), else the picked route of SchweizMobil's, or none */
+export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null, ride: RideLine | null) {
+  const geometry = trail?.geometry ?? ride
+  setData(map, PICKED, geometry ? { type: 'Feature', properties: {}, geometry } : EMPTY)
   setTrailVehicles(map, trail)
 }
 
@@ -170,7 +174,7 @@ export function showSports(map: maplibregl.Map, kind: SportKind, visible: boolea
   show(map, `${layerId(kind)}-hit`, visible)
 }
 
-type LineProps = { name?: string; detail?: string; trail?: string; routes?: string; unpaved?: boolean; singletrail?: boolean; transport?: string }
+type LineProps = { name?: string; detail?: string; trail?: string; routes?: string }
 
 /**
  * The listed trail whose line passes nearest the pointer, among the lines its hit line reaches: not just the one
@@ -216,15 +220,22 @@ function toSegment(p: maplibregl.Point, a: maplibregl.Point, b: maplibregl.Point
 
 const SAME_ROAD_PX = 3 // two sports' lines closer than this are on the same road
 
-/** What the tooltip says of SchweizMobil's routes near the pointer: the nearest sport's, and the others' on the same
- *  road, each with the number and name of every route there and what they are */
-export function routeBlocks(near: { sport: Pick<SportLine, 'label'>; px: number; props: LineProps }[]): { routes: string[]; what: string }[] {
+/** SchweizMobil's routes at a click: every one of the nearest line, and of the other sports' lines on the same road, the line
+ *  drawn on top first (the one seen), each line's from national to local */
+export function ridesNear(near: { sport: Pick<SportLine, 'id'>; px: number; props: LineProps }[]): RideAt[] {
   const closest = Math.min(...near.map((n) => n.px))
-  return near.filter((n) => n.props.routes && n.px <= closest + SAME_ROAD_PX).map(({ sport, props }) => {
-    const routes = props.routes!.split('\n')
-    const here = props.transport ? `, by ${props.transport} here` : props.singletrail ? ', single trail here' : props.unpaved ? ', unpaved here' : ''
-    return { routes, what: `${routes.length > 1 ? sport.label : sport.label.replace(/s$/, '')}${here}` }
-  })
+  return near
+    .filter((n) => n.props.routes && n.px <= closest + SAME_ROAD_PX)
+    .reverse()
+    .flatMap(({ sport, props }) => props.routes!.split('\n').map((title) => ({ id: `${sport.id}.${title.split(' ')[0]}`, title })))
+}
+
+/** A route's whole line, from the stretches it's on; null while its sport's lines aren't in */
+export function rideLine(id: string, sports: Partial<Record<SportKind, SportCollection>>): RideLine | null {
+  const [kind, number] = id.split('.')
+  const on = sports[kind as SportKind]?.features.filter((f) => f.properties.routes?.split('\n').some((r) => r.split(' ')[0] === number))
+  if (!on?.length) return null
+  return { type: 'MultiLineString', coordinates: on.flatMap((f) => (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates)) }
 }
 
 /** None on a listed trail (a click opens its panel); else the way's name (a ski trail's is often the road's it runs

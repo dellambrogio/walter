@@ -24,6 +24,7 @@ go-pmtiles build the stage tiles). Writes:
                            (osm_places.py), mountain restaurants (mountain_restaurants.py)
     sports/                cross-country ski trails and sledge runs (osm_sports.py), SchweizMobil's cycling,
                            mountain bike and skating routes (schweizmobil_routes.py)
+    rides/<sport>.<nr>.json  one of those routes with its facts, profile and surfaces (the same)
     winter_trails.json     the ski trails and sledge runs as whole trails, one row each (winter_trails.py;
                            heights from swissALTI3D, swissalti.py)
     winter_trails/{id}.json  one trail in full: its line, facts and profile

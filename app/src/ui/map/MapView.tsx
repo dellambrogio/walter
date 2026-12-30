@@ -32,7 +32,7 @@ import { addSacHuts, setSacHuts, showSacHuts } from '../../layers/sacHuts'
 import type { HutCollection, PlaceCollection, PlaceKind, PlacePick, SportCollection, SportKind, TrailDetail, TrailRow } from '../../data_providers/openstreetmap/api'
 import { addClosures, type ClosurePick } from '../../layers/trails'
 import { addPlaces, PLACES, setOpenPlace, setPlaces, showPlaces } from '../../layers/places'
-import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES } from '../../layers/sports'
+import { addSports, fadeTrails, pickTrail, setSports, showSports, SPORT_LINES, type RideAt, type RideLine } from '../../layers/sports'
 import { addLifts, setLifts, showLifts } from '../../layers/lifts'
 import { addTrails, showTrails, TRAILS } from '../../layers/trailLines'
 import { addStops, setStops, showStops, STOP_TILES } from '../../layers/stops'
@@ -137,6 +137,8 @@ type Props = {
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
   trails: MapTrails // the listed ski trails and sledge runs (an activity that lists trails)
+  ride: RideLine | null // the open cycling, mountain bike or skating route, outlined
+  onRides: (rides: RideAt[]) => void // a click on those routes: every one there
 }
 
 /** The ski trails and sledge runs listed: their rows by id, those the filters keep (null: all, or none listed) or the
@@ -321,7 +323,7 @@ export function MapView(props: Props) {
       addSacHuts(ctx)
       addPlaces(ctx, { onSelect: (pick) => onPlaceRef.current(pick) })
       addOpenSign(ctx)
-      addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id) })
+      addSports(ctx, { trail: (id) => planRef.current.trails.rows?.get(id), onTrail: (id) => planRef.current.trails.onTrail(id), onRides: (rides) => planRef.current.onRides(rides) })
       addMyHikes(ctx, {
         onOpen: (id) => planRef.current.onOpenMyHike(id),
         onAddWaypoint: (point) => {
@@ -767,8 +769,8 @@ export function MapView(props: Props) {
   }, [keptKey, trailAlone, ready])
   useEffect(() => {
     const map = mapRef.current
-    if (map && ready) pickTrail(map, trailOutline)
-  }, [trailOutline, ready])
+    if (map && ready) pickTrail(map, trailOutline, props.ride)
+  }, [trailOutline, props.ride, ready])
 
   const sportsOn = SPORT_LINES.filter((s) => layers.overlays.includes(s.id)).map((s) => s.id).join(',')
   useEffect(() => {

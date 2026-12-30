@@ -10,6 +10,7 @@ const SPORTS: Record<string, string> = { cycling: 'Cycling routes', mtb: 'Mounta
 export function bundleName(path: string): string {
   if (path.startsWith('stages/')) return 'Stage'
   if (path.startsWith('places/')) return 'Places'
+  if (path.startsWith('rides/')) return 'Route'
   if (path.startsWith('sports/')) return SPORTS[path.slice(7, -8)] ?? 'Ski trails' // sports/<id>.geojson
   if (path.startsWith('winter_trails/')) return 'Trail'
   if (path.startsWith('forecast/hours/')) return 'Hourly weather'

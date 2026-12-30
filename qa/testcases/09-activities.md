@@ -182,15 +182,17 @@ map stays where it is. 3: the hike being drawn is still there, with its points.
 **Expected:** 1: the hiking trails are on the map in each, and on in Layers under Hiking trails. 2: they are still off in
 Hiking, and on in Winter hiking.
 
-### MO-23 The cycling, mountain bike and skating routes' numbers and names
-1. Open `#activity=cycling&map=13/46.32/7.98` (Brig) and hover a blue line; on a phone, tap it.
-2. Hover a stretch several routes share (e.g. along the lake at Vevey, `map=13/46.46/6.84`).
-3. Open the legend; switch **Cycling routes** off in Layers.
-4. Hover an orange-brown line: a dashed one, one in short dashes, and one a cycling route shares. Switch on **Skating routes** and hover
-   a violet line (e.g. `map=12/46.55/9.90`, the Engadin).
+### MO-23 A cycling, mountain bike or skating route's details
+1. Open `#activity=cycling&map=13/46.32/7.98` (Brig) and click a blue line; on a phone, tap it.
+2. Click a stretch several routes share (e.g. along the lake at Vevey, `map=13/46.46/6.84`), then one under **Also on this road**.
+3. Reload the page. Click the map beside the lines.
+4. Click an orange-brown line. Switch on **Skating routes** and click a violet line (e.g. `map=12/46.55/9.90`, the Engadin).
+5. With a route open, switch its layer off in Layers.
+6. Open `#activity=cycling&ride=mtb.779` and point along the profile.
 
-**Expected:** 1: a tip with the route's number and name ("1 Rhone-Route") and "Cycling route", with "unpaved here" on a dashed
-line. 2: every route on it, the national ones first, and "Cycling routes". 3: the legend has a section for each
-layer on, with its kinds of line; switched off, Cycling's lines, tip and section go. 4: the number, name and "Mountain bike route", with
-"unpaved here", "single trail here" or "by cable car here"; on a shared road the cycling routes and the mountain bike ones, both;
-"77 Engadin Skate", "Skating route".
+**Expected:** 1: no tip, also when pointing at it (the hand shows); the whole route is outlined, dark on white, and its panel opens
+(on a phone its card): "Cycling route", number and name, from → to, Length, Time (with ~: an estimate), Ascent, Descent, its stages if it has
+several, SchweizMobil ↗. 2: the others there are listed; the one clicked takes the panel and the outline. 3: the same route is open
+again; the click closes it. 4: "Mountain bike route", with its technique too; "77 Engadin Skate", "Skating route". 5: the panel and the outline go.
+6: the spot moves along the route on the map. Below the profile, Surface: a bar on the same scale, paler where rougher, then the km and share of
+Paved, Unpaved and Single trail, and the km By bus, train or lift, where the profile is dashed too.

@@ -34,6 +34,8 @@ import { TrailFilterPanel } from './search/TrailFilterPanel'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
 import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
+import { RidePanel } from './rides/RidePanel'
+import { useRide } from './rides/useRide'
 import { MapView, type StopWalk } from './map/MapView'
 import { MapLegend } from './map/MapLegend'
 import { useWind } from './map/useWind'
@@ -196,19 +198,27 @@ function App() {
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's stops, for the map
   const trailId = trails.selectedId
+  const rides = useRide({ link: LINK, sports }) // the open cycling, mountain bike or skating route
+  const rideId = rides.id
   // A drawer and an open panel: beside it on a desktop; elsewhere over it, only once asked for there (its tab, More layers), until
   // it's closed or another thing opens. The one open before the panel steps aside for it, and is back when it closes
-  const inPanel = JSON.stringify([selected?.id, trailId, centreId, webcam?.id, place && [place.kind, place.lon, place.lat], closure && [closure.lon, closure.lat], !!draft, panorama.active])
-  const drawersOver = !!(selected || trailId || centreId || webcam || place || closure || draft || panorama.active) && !isDesktop()
+  const inPanel = JSON.stringify([selected?.id, trailId, rideId, centreId, webcam?.id, place && [place.kind, place.lon, place.lat], closure && [closure.lon, closure.lat], !!draft, panorama.active])
+  const drawersOver = !!(selected || trailId || rideId || centreId || webcam || place || closure || draft || panorama.active) && !isDesktop()
   const drawerOver = drawersOver && dockDrawer?.over === inPanel ? dockDrawer.drawer : null
   const drawerOpen = drawersOver ? drawerOver : drawer
   const openDrawer = (d: Drawer | null) => (drawersOver ? setDockDrawer(d && { drawer: d, over: inPanel }) : setDrawer(d))
-  const closeTrail = trails.close
-  // A trail opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
-  const [trailFor, setTrailFor] = useState(trailId)
-  if (trailId !== trailFor) {
-    setTrailFor(trailId)
-    if (trailId) {
+  const { close: closeListed } = trails
+  const { close: closeRide } = rides
+  const closeTrail = useCallback(() => {
+    closeListed()
+    closeRide()
+  }, [closeListed, closeRide])
+  // A trail or route opened takes the panel's place; a stage, camera, place, closure or hike opened takes the trail's
+  const lineId = trailId ?? rideId
+  const [lineFor, setLineFor] = useState(lineId)
+  if (lineId !== lineFor) {
+    setLineFor(lineId)
+    if (lineId) {
       setSelected(null)
       setRouteShown(null)
       setWebcam(null)
@@ -236,6 +246,7 @@ function App() {
     setPlace((p) => (p && choice.overlays.includes(p.kind) ? p : null)) // and the place's
     if (!choice.overlays.includes('closures')) setClosure(null) // and the closure's
     if (trails.trail && !choice.overlays.includes(trails.trail.kind === 'ski' ? 'xcski' : 'sledging')) closeTrail()
+    if (rides.kind && !choice.overlays.includes(rides.kind)) closeRide()
   }
 
   // Another activity: its own layers as last left (else these on its own base map, less what it turns off) and its levels. The
@@ -334,8 +345,8 @@ function App() {
   }, [closeTrail])
   const previewHike = useMemo(() => (preview?.key.startsWith('hike:') && draft ? { name: draft.name, waypoints: draft.waypoints } : null), [preview, draft])
   useLinkHistory({
-    panelOpen: !!selected || !!trailId, closePanel, previewing, stopPreview,
-    selected, trailId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, camera, layers, activity, previewHike,
+    panelOpen: !!selected || !!lineId, closePanel, previewing, stopPreview,
+    selected, trailId, rideId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, camera, layers, activity, previewHike,
   })
 
   useCounting({
@@ -385,7 +396,7 @@ function App() {
     setSuggesting(false)
   }, [])
   // The good hikes, on screen: nothing else is
-  const suggestShown = suggesting && listsHikes && !listShown && !welcomeOpen && !otherPanel && !trailId && !panorama.active && !filters.text && !foundPlace?.place
+  const suggestShown = suggesting && listsHikes && !listShown && !welcomeOpen && !otherPanel && !lineId && !panorama.active && !filters.text && !foundPlace?.place
   const presetChip = <PresetChip controls={presets} onAll={() => openDrawer('filters')} />
 
   // Only show data that belongs to the current selection (fetches finish after it changes)
@@ -675,7 +686,7 @@ function App() {
   })
 
   // On a phone, the screen stays on while a stage, a trail or a saved hike is open: to follow it on the trail
-  useWakeLock(isPhone() && !!(selected || trailId || (draft && draft.id !== null && !editing)))
+  useWakeLock(isPhone() && !!(selected || lineId || (draft && draft.id !== null && !editing)))
 
   return (
     <>
@@ -746,6 +757,12 @@ function App() {
         stopWalks={stopWalks}
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
+        ride={draft ? null : rides.line}
+        onRides={(here) => {
+          if (!leaveDraft()) return
+          closeListed()
+          rides.open(here)
+        }}
       />
       <MapDrawers
         open={drawerOpen}
@@ -808,7 +825,7 @@ function App() {
           onText={search}
           place={foundPlace?.place ?? null}
           onPlace={goToPlace}
-          panelOpen={otherPanel || !!trailId}
+          panelOpen={otherPanel || !!lineId}
           menu={appMenu}
           chip={presetChip}
           results={trails.results}
@@ -844,7 +861,7 @@ function App() {
           onText={search}
           place={foundPlace?.place ?? null}
           onPlace={goToPlace}
-          panelOpen={otherPanel || !!trailId}
+          panelOpen={otherPanel || !!lineId}
           asked={listAsked}
           onShown={setListShown}
           menu={appMenu}
@@ -937,6 +954,9 @@ function App() {
           outOfFog={currentSummary && layerTests.fog ? layerTests.fog(currentSummary) : null}
           daySnow={daySnow}
         />
+      )}
+      {rideId && !draft && (
+        <RidePanel id={rideId} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onClose={closeRide} onProfilePoint={setProfilePoint} dock={mode === 'navigation'} />
       )}
       {trailId && !draft && (
         <Suspense fallback={null}>

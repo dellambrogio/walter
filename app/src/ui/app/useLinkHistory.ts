@@ -15,6 +15,7 @@ interface Options {
   // What the link holds; the address is written again when any of it changes
   selected: { id: string; back?: boolean } | null
   trailId: string | null
+  rideId: string | null
   routeShown: string | null
   filters: Filters
   /** The trail list's, where an activity lists trails; else null */
@@ -28,7 +29,7 @@ interface Options {
 
 export function useLinkHistory({
   panelOpen, closePanel, previewing, stopPreview,
-  selected, trailId, routeShown, filters, trailFilters, camera, layers, activity, previewHike,
+  selected, trailId, rideId, routeShown, filters, trailFilters, camera, layers, activity, previewHike,
 }: Options) {
   // Back (a phone's back gesture or button, or the browser's) closes the route panel instead of leaving the site:
   // an open panel has a history entry of its own, dropped again when the panel is closed in the page.
@@ -81,6 +82,7 @@ export function useLinkHistory({
     if (selected) params.set('stage', selected.id)
     if (selected?.back) params.set('rev', '1')
     if (trailId) params.set('trail', trailId)
+    if (rideId) params.set('ride', rideId)
     if (routeShown) params.set('route', routeShown)
     // Previewing one of My Hikes: the hike itself in the link, as its share link has it (R19)
     if (previewHike) writeHike(previewHike, params)
@@ -93,7 +95,7 @@ export function useLinkHistory({
     const hash = params.toString().replaceAll('%2C', ',').replaceAll('%2F', '/') // readable: fit=easy,medium map=11/46.6/8.1
     url.current = hash ? `#${hash}` : window.location.pathname
     window.history.replaceState(ownState(window.history.state), '', url.current)
-  }, [selected, trailId, routeShown, filters, trailFilters, camera, layers, activity, previewing, previewHike])
+  }, [selected, trailId, rideId, routeShown, filters, trailFilters, camera, layers, activity, previewing, previewHike])
   // Back to the entry before the panel: it still has the filters as they were then, so write the current ones.
   // A link typed or pasted into this tab's address bar (#route=1&stage=1.05) is a new entry with no state: the
   // page is read once, at load, so it's loaded afresh, as the link would be in a new tab

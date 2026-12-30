@@ -13,10 +13,10 @@ export function markOnboarding(previous: string | null): void {
   }
 }
 
-/** Whether to show the Welcome panel now: due, and the page wasn't opened on something (a stage, route or hike) */
+/** Whether to show the Welcome panel now: due, and the page wasn't opened on something (a stage, route, hike or cycling route) */
 export function onboardingDue(link: URLSearchParams): boolean {
   try {
-    return localStorage.getItem(KEY) === 'due' && !['stage', 'route', 'hike'].some((k) => link.has(k))
+    return localStorage.getItem(KEY) === 'due' && !['stage', 'route', 'hike', 'ride'].some((k) => link.has(k))
   } catch {
     return false
   }

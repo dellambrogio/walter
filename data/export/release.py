@@ -35,7 +35,7 @@ URL = "https://github.com/dellambrogio/walter/releases/download/{tag}/walter-dat
 # Made afresh by every deploy (data/weather/), with other files and sizes each time
 FORECASTS = ("fog", "snow", "wind", "clouds", "forecast", "avalanches", "accidents", "ways")
 # Folders of many small files, compared as a whole; the other files one by one
-WHOLE = ("stages", "trails", "streets", "winter_trails")
+WHOLE = ("stages", "trails", "streets", "winter_trails", "rides")
 SMALLER = 0.8  # less than this share of what the Release has is "much smaller"
 MIN_BYTES, MIN_VALUES = 1000, 20  # below these, a big change in share says little
 

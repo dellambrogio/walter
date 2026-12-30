@@ -320,10 +320,10 @@ export function ownFeatureAt(map: maplibregl.Map, point: PointLike): boolean {
   return own.length > 0 && map.queryRenderedFeatures(point, { layers: own }).length > 0
 }
 
-/** Whether a ski trail or sledge run's (wide) hit line is under a point, which opens that trail on a click (sports.ts) */
+/** Whether a ski trail's, sledge run's or SchweizMobil route's (wide) hit line is under a point, which opens it on a click (sports.ts) */
 export function sportTrailAt(map: maplibregl.Map, point: PointLike): boolean {
-  const layers = ['sport-xcski-hit', 'sport-sledging-hit'].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
-  return layers.length > 0 && map.queryRenderedFeatures(point, { layers }).some((f) => !!f.properties.trail)
+  const layers = ['sport-xcski-hit', 'sport-sledging-hit', 'sport-cycling-hit', 'sport-mtb-hit', 'sport-skating-hit'].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none')
+  return layers.length > 0 && map.queryRenderedFeatures(point, { layers }).some((f) => !!(f.properties.trail || f.properties.routes))
 }
 
 /** Whether one of My Hikes (shown) is under a point */

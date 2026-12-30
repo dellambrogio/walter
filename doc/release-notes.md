@@ -13,6 +13,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The list closes cleanly on a phone:** dragging the results down no longer draws their text over the dock; they slide away behind it.
 - **A copy of your hikes:** once you've saved three hikes, My Hikes reminds you they're only on this phone or in this browser, with **Save a copy** beside it. It comes back only after five more.
 - **A clean start on a phone:** while Walter opens, the red line stays on the mountain skyline instead of slipping beside it.
+- **Cycling, mountain bike and skating routes open like a hike:** click or tap one and the whole route stands out on the map, with its details beside it: length, about how long it takes, ascent and descent, how hard it is, its elevation profile, how much of it is paved, unpaved or single trail and where, and its stages. Where several share the road, the others are listed too. This replaces the small tip with the name.
 
 ## 0.22.0 (30 Dec 2026)
 

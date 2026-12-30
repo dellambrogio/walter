@@ -13,6 +13,7 @@ All in the hash, only what differs from the defaults:
 | `stage=5.05`, `route=5` | the stage open (Detail), its whole route shown |
 | `rev=1` | that stage with its start and end swapped |
 | `trail=…` | the ski trail or sledge run open |
+| `ride=cycling.1` | the cycling (`mtb`, `skating`) route open, by its number |
 | `hike=lon,lat/…&name=…` | a shared hike: its points and its name ([my-hikes.md](my-hikes.md)) |
 | `map=zoom/lat/lon[/bearing/pitch]` | where the map looks (bearing and tilt only when turned or tilted) |
 | `base=`, `ov=`, `3d=1` | the base map, the overlays on, 3D |
