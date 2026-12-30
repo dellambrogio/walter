@@ -1,0 +1,170 @@
+// The phone's Hikes: all of them, by canton, or those saved. By what a hike is, not by the day (that's the Plan's)
+
+import { useState } from 'react'
+import type { Place } from '../../data_providers/geoadmin/api'
+import { WhereMap, WhereOutline } from './WhereMap'
+import type { MyHikeProperties } from '../../storage/myHikes'
+import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { CANTONS } from '../search/cantons'
+import { awayText, kmFrom } from '../search/near'
+import { PlaceResults } from '../search/PlaceResults'
+import type { PresetControls } from '../search/presets'
+import { travelText } from '../search/travel'
+import { usePanoramas } from '../search/usePanoramas'
+import { usePlaces } from '../search/usePlaces'
+import { CheckIcon } from '../shared/CheckIcon'
+import { formatHours } from '../shared/format'
+import { levelLabel, WINTER } from '../shared/levels'
+import { rideOf } from '../rides/rideText'
+import { outingColor, type Outing } from '../suggest/outing'
+import { BottomSheet } from './BottomSheet'
+import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
+
+const MORE = 30
+export type HikesView = 'all' | 'cantons' | 'saved'
+
+export type HikesPageProps = {
+  words: { one: string; many: string } // what the activity has: hikes, rides, ski trails
+  hikes: boolean // SchweizMobil's: with cantons and views
+  view: HikesView
+  onView: (view: HikesView) => void
+  text: string
+  place: Place | null // picked in the search: the nearest to it first
+  onPlace: (place: Place) => void
+  results: Outing[] | null // matching the search, the filters and the canton; null while loading
+  counts: ReadonlyMap<string, number> // the same by canton, whichever is picked
+  failed: boolean
+  canton: string
+  onCanton: (canton: string) => void
+  saved: Outing[]
+  hiked: Outing[] // marked as done, saved or not
+  myHikes: MyHikeProperties[]
+  done: ReadonlySet<string>
+  presets: PresetControls
+  onFilters: () => void
+  onClear: () => void // the filters, the canton and the search
+  originName: string | null
+  onSelect: (picked: Outing) => void
+  onMyHike: (id: number) => void
+}
+
+export function HikesPage(p: HikesPageProps) {
+  const { view, results, counts, canton, place, presets, originName } = p
+  const [sort, setSort] = useState<HikeSort>(place ? 'near' : p.hikes ? 'views' : originName ? 'near' : 'long')
+  const [sorting, setSorting] = useState(false)
+  // A place picked in the search: the nearest to it, until another order is chosen
+  const [sortedFor, setSortedFor] = useState(place?.id)
+  if (place?.id !== sortedFor) {
+    setSortedFor(place?.id)
+    if (place) setSort('near')
+  }
+  // Another list starts from its top again
+  const listKey = [view, canton, p.text, sort, presets.current, presets.count, place?.id].join('|')
+  const [shown, setShown] = useState({ of: listKey, n: MORE })
+  const n = shown.of === listKey ? shown.n : MORE
+  const views = usePanoramas(p.hikes)
+  const places = usePlaces(p.text)
+  const away = (s: Outing) => (place ? kmFrom(place, s.ends) : s.station_km)
+  const sorted = results && view === 'all' ? sortHikes(results, sort, views, away) : []
+  const sorts = (Object.keys(SORT_NAMES) as HikeSort[]).filter((id) => (id === 'views' ? p.hikes : id !== 'near' || place || originName))
+  const nearName = place?.name ?? originName
+  const filtered = presets.count > 0 || !!canton || !!p.text
+  const item = (s: Outing) => (
+    <li key={s.id}>
+      <button type="button" className="m-hike" onClick={() => p.onSelect(s)}>
+        <span className="swatch" style={{ background: outingColor(s) }} />
+        <span>
+          <strong>{s.sport || s.from_name === s.to_name ? s.route_name : `${s.from_name} → ${s.to_name}`}{p.done.has(s.id) && <CheckIcon filled size={14} />}</strong>
+          <span className="muted">
+            {s.sport ? s.what : WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
+            {!s.sport && (s.from_name === s.to_name ? `Round trip from ${s.from_name}` : s.route_name)}
+            {s.canton && !canton && ` · ${CANTONS[s.canton]}`}
+          </span>
+          <span>{rideOf(s.id) ? '~' : ''}{formatHours(s.time_h)} · {s.km} km{(!s.sport || s.ascent > 0) && ` · ↑ ${s.ascent.toLocaleString('de-CH')} m`}</span>
+          {place ? <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span> : sort === 'near' && s.station_km !== null && <span className="muted">{travelText(s.station_km)}</span>}
+        </span>
+        <WhereMap at={[(s.bbox[0] + s.bbox[2]) / 2, (s.bbox[1] + s.bbox[3]) / 2]} color={outingColor(s)} />
+      </button>
+    </li>
+  )
+  const myItem = (h: MyHikeProperties) => (
+    <li key={`my-${h.id}`}>
+      <button type="button" className="m-hike" onClick={() => p.onMyHike(h.id)}>
+        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+        <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong><span className="muted">Drawn by you</span><span>{formatHours(h.time_h)} · {h.km.toFixed(1)} km · ↑ {h.ascent.toLocaleString('de-CH')} m</span></span>
+      </button>
+    </li>
+  )
+  const myHiked = p.myHikes.filter((h) => h.done)
+  return (
+    <section className="m-page m-hikes" aria-label={p.words.many}>
+      <WhereOutline />
+      <div className="m-seg" role="group" aria-label={`Which ${p.words.many}`}>
+        {([['all', 'All'], ['cantons', 'By canton'], ['saved', `Favourites${p.saved.length + p.myHikes.length ? ` ${p.saved.length + p.myHikes.length}` : ''}`]] as const).filter(([id]) => id !== 'cantons' || p.hikes).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => p.onView(id)}>{label}</button>
+        ))}
+      </div>
+      {view !== 'saved' && (
+        <div className="m-chips">
+          <button type="button" aria-pressed={presets.count > 0 && !presets.current} onClick={p.onFilters}>Filters{presets.count > 0 && !presets.current ? ` · ${presets.count}` : ''}</button>
+          {canton && <button type="button" aria-pressed aria-label={`${CANTONS[canton]}: all of Switzerland again`} onClick={() => p.onCanton('')}>{CANTONS[canton]} ×</button>}
+          {presets.presets.map((preset) => <button key={preset.id} type="button" aria-pressed={presets.current === preset.id} onClick={() => presets.pick(preset.id)}>{preset.name}</button>)}
+        </div>
+      )}
+      {view === 'all' && (
+        <>
+          {p.text && <PlaceResults text={p.text} places={places ?? []} onPick={p.onPlace} />}
+          <div className="m-list-head">
+            <h2>{results ? `${results.length.toLocaleString('de-CH')} ${results.length === 1 ? p.words.one : p.words.many}${canton ? ` in ${CANTONS[canton]}` : ''}` : p.failed ? `The ${p.words.many} couldn’t be loaded` : `Loading the ${p.words.many}…`}</h2>
+            <button type="button" className="m-plain" aria-haspopup="dialog" onClick={() => setSorting(true)}>{SORT_NAMES[sort]} ▾</button>
+          </div>
+          <ol className="m-list">{sorted.slice(0, n).map(item)}</ol>
+          {sorted.length > n && <button type="button" className="m-second" onClick={() => setShown({ of: listKey, n: n + MORE })}>Show more</button>}
+          {results?.length === 0 && (
+            <>
+              <p className="m-empty">No {p.words.many} match. Try another word or fewer filters.</p>
+              {filtered && <button type="button" className="m-second" onClick={p.onClear}>Clear search and filters</button>}
+            </>
+          )}
+        </>
+      )}
+      {view === 'cantons' && (
+        <ul className="m-list">
+          {[...counts].sort(([a], [b]) => CANTONS[a].localeCompare(CANTONS[b], 'de')).map(([id, count]) => (
+            <li key={id}><button type="button" className="m-row" onClick={() => p.onCanton(id)}><span>{CANTONS[id]}</span><span className="muted">{count}</span></button></li>
+          ))}
+          {results && !counts.size && <p className="m-empty">No {p.words.many} match. Try another word or fewer filters.</p>}
+        </ul>
+      )}
+      {view === 'saved' && (
+        <>
+          <ol className="m-list">
+            {p.saved.map(item)}
+            {p.myHikes.map(myItem)}
+          </ol>
+          {!p.saved.length && !p.myHikes.length && <p className="m-empty">No favourites yet. Open one and tap Add to favourites or its star, and it will be here.</p>}
+          {(p.hiked.length > 0 || myHiked.length > 0) && (
+            <>
+              <h2 className="m-group">{p.hikes ? 'Hiked' : 'Ridden'} <span className="muted">{p.hiked.length + myHiked.length}</span></h2>
+              <ol className="m-list">
+                {p.hiked.map(item)}
+                {myHiked.map(myItem)}
+              </ol>
+            </>
+          )}
+        </>
+      )}
+      {sorting && (
+        <BottomSheet title="Sort by" onClose={() => setSorting(false)}>
+          <div role="radiogroup" aria-label="Sort by">
+            {sorts.map((id) => (
+              <button key={id} type="button" role="radio" aria-checked={sort === id} className="m-choice" onClick={() => { setSort(id); setSorting(false) }}>
+                {SORT_NAMES[id]}{id === 'near' && nearName ? ` to ${nearName}` : ''}
+              </button>
+            ))}
+          </div>
+        </BottomSheet>
+      )}
+    </section>
+  )
+}

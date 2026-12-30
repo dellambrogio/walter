@@ -1,0 +1,59 @@
+# Test cases
+
+By hand, with `just dev-web`, at 390 × 780 or on a phone.
+
+### WB-01 From the country to a hike
+1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Tap **×** on the card.
+
+**Expected:** 0: all of Switzerland is in view, a bubble with its number of hikes on each canton that has some, none over another. 1: the map goes there, the bubbles
+give way to the hikes, a strip above the tabs says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
+both are red in the row of buttons. 3: the map with the hike above its card (time, length, ascent). 4: the mountains, and flat again. 5: back to the list.
+
+### WB-02 Search and sort
+Regression: the Sort by sheet opened under the tabs, and after picking a place the list wasn't sorted by the nearest.
+1. Search `grindelwald`; tap the first place. 2. Tap **Hikes**, then **Nearest**. 3. Pick **Longest**. 4. On Map, tap × on the strip.
+
+**Expected:** 1: places above the hikes; the map goes there, the keyboard closes. 2: the nearest first, each with its distance; the sheet is
+over the tabs. 3: the longest first. 4: the strip and the search are empty, the bubbles are back once zoomed out.
+
+### WB-03 Plan a hike
+Needs a start station and the timetable. 1. Open a hike, tap **Plan this hike**. 2. Pick a day. 3. Pick another connection, tap **Next** twice.
+4. Tap **See the hike on the map**, then **Back to the plan**. 5. Reload; tap **Plan**. 6. Tap ×.
+
+**Expected:** 1: the days, each with its weather at the hike. 2: the connections there and back. 3: Check says what speaks against the day (closures, snow,
+avalanche danger, daylight) and what wasn't checked; Ready has the day by the hour, with the connection picked, Add to calendar, the tickets and Share.
+4: back at Ready. 5: the same hike, day and step. 6: Plan asks for a day.
+
+### WB-04 Plan without a hike
+1. Tap **Plan**, pick a day. 2. Tap a hike, then **Plan this hike**.
+
+**Expected:** 1: three good hikes for that day (also when a warning says it isn't a good one). 2: straight to Travel, for that day.
+
+### WB-05 First visit, activity, season
+1. In a new browser open the app; pick **Cycling**, **Next**, a station, **Start**. 2. ☰ → **Activity** → **Hiking**.
+3. Clear `walter.mobile.season` from the local storage, and open the site in winter with Hiking on.
+
+**Expected:** 1: asked for the activity, then the station; the second tab is Rides. 2: it's Hikes again, nothing offers another
+season. 3: a strip offers winter hiking; × and it doesn't come back.
+
+### WB-06 The other way round
+1. Open a hike that isn't a round trip; tap the button with two arrows beside its name. 2. Tap **Plan this hike**, pick a day, tap it again in Travel.
+3. Go to Ready, tap **See the hike on the map**. 4. Open a round trip. 5. Swap a hike, plan it, and in Ready share it; open the link.
+
+**Expected:** 1: the start and end change places in the name and on the map, the ascent, descent, time and profile with them. 2: turned again, still in Travel on the
+same day, with new connections. 3: the hike on the map runs as planned, and the card says **Back to the plan**. 4: no such button. 5: the hike opens the way round it was planned.
+
+### WB-07 Hiked
+Regression: with a filter on, Favourites left out the favourite rides that didn't match it.
+1. Open a hike, tap **Details**, then **Mark as hiked**. 2. Close it; look at Hikes, then **Favourites**; reload.
+3. Open it from there and tap **Hiked**. 4. In Cycling, star a ride and mark it as ridden; turn on **Hide ridden** and another filter it doesn't match; look at Favourites.
+
+**Expected:** 1: a green tick beside its name, also with the details closed. 2: the tick in the list; Favourites has a group Hiked with it, below the favourites, still after the
+reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but still in Favourites, and in its group Ridden.
+
+### WB-08 Share a hike, and fly along it
+1. Open a hike, swap it, tap **Share** on its card; open the link. 2. Tap **Details**, then **Fly along it**; leave it with ×.
+3. Plan this hike for another day with a connection, see it on the map and fly along it. 4. Open another hike and fly along that one.
+
+**Expected:** 1: the hike opens the same way round, with no day and no filters of yours. 2: the flight goes the way round it's shown; × is back at the card.
+3: it's on the planned day, from the planned start. 4: not with the planned hike's times.

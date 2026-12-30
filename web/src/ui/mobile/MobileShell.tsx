@@ -1,0 +1,292 @@
+// The frame round the map: a row at the top (search, layers), three tabs at the bottom,
+// Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. App has the state; here is only which tab and sheet is open.
+
+import { Search } from 'lucide-react'
+import type * as maplibregl from 'maplibre-gl'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import type { Place } from '../../data_providers/geoadmin/api'
+import { stageKey, swapStage, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
+import type { TripTrack } from '../../data_providers/opentransportdata/api'
+import type { BBox } from '../../data_providers/swisstopo/api'
+import type { Weather } from '../../data_providers/meteoswiss/api'
+import type { MyHikeProperties } from '../../storage/myHikes'
+import type { LayerChoice } from '../../layers/overlays'
+import type { Activity } from '../activities/activities'
+import { AppMenu } from '../dock/AppMenu'
+import { MyLocationButton, useMyLocation } from '../map/MyLocation'
+import type { DaySnow } from '../route/dayCheck'
+import { CANTONS } from '../search/cantons'
+import type { PresetControls } from '../search/presets'
+import { todayIso } from '../shared/dates'
+import { suggestWords, type Outing } from '../suggest/outing'
+import { SuggestCards, type SuggestCardsProps } from '../suggest/SuggestCards'
+import { useOutings } from '../suggest/useOutings'
+import { ActivityChoice } from './ActivityChoice'
+import { BottomSheet } from './BottomSheet'
+import { CantonBubbles } from './CantonBubbles'
+import { cantonBox, cantonCounts } from './cantonAreas'
+import { HikeCard } from './HikeCard'
+import { HikesPage, type HikesPageProps, type HikesView } from './HikesPage'
+import { LayersSheet } from './LayersSheet'
+import { PlanPage } from './PlanPage'
+import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
+import type { PlanStep, usePlannedHike } from './usePlannedHike'
+
+type Tab = 'map' | 'hikes' | 'plan'
+/** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
+const OVERVIEW_ZOOM = 8.7
+
+type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'day' | 'onSelect' | 'onHover' | 'suggests' | 'weather'>
+type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
+
+type Props = {
+  hidden: boolean // drawing a hike or the Flyover has the whole screen
+  map: maplibregl.Map | null
+  zoom: number
+  menu: Omit<ComponentProps<typeof AppMenu>, 'onActivity'>
+  activity: Activity
+  activities: Activity[]
+  onActivity: (activity: Activity) => void
+  layers: LayerChoice
+  onLayers: (layers: LayerChoice) => void
+  suggests: SuggestCardsProps['suggests'] | null // what the activity has to find; null: nothing
+  suggestions: Suggestions
+  text: string
+  onText: (text: string) => void
+  place: Place | null
+  onPlace: (place: Place) => boolean
+  stages: StageSummary[] | null
+  everywhere: StageSummary[] | null // the hikes matching, in every canton
+  results: StageSummary[] | null // those in the canton picked
+  failed: boolean
+  canton: string
+  onCanton: (canton: string) => void
+  onFocus: (box: BBox) => void
+  presets: PresetControls
+  filterFields: ReactNode
+  favourites: ReadonlySet<string>
+  favouriteRides: ReadonlySet<string>
+  myHikes: MyHikeProperties[]
+  onMyHike: (id: number) => void
+  done: ReadonlySet<string>
+  doneRides: ReadonlySet<string>
+  onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
+  openId: string | null // the hike, trail or ride open
+  panelOpen: boolean // that, or another panel over the map
+  card: Card | null // the hike's
+  planned: ReturnType<typeof usePlannedHike>
+  day: string
+  onDay: (day: string) => void
+  weather: Weather | null
+  daySnow: DaySnow | 'none' | null
+  originName: string | null
+  onTrack: (track: TripTrack | null) => void
+}
+
+export function MobileShell(p: Props) {
+  const { map, activity, suggests, canton, presets, place, text, planned, card, openId, layers } = p
+  const [tab, setTab] = useState<Tab>('map')
+  const [view, setView] = useState<HikesView>('all')
+  const [sheet, setSheet] = useState<'layers' | 'filters' | 'activity' | null>(null)
+  // A hike opened from a list: closed, back to that list
+  const [opened, setOpened] = useState<{ id: string; from: Tab } | null>(null)
+  const [lastOpen, setLastOpen] = useState(openId)
+  if (openId !== lastOpen) {
+    setLastOpen(openId)
+    if (opened && opened.id !== openId) {
+      if (lastOpen === opened.id && !openId && tab === 'map') setTab(opened.from)
+      if (lastOpen === opened.id) setOpened(null)
+    }
+  }
+  const turnedDown = useSyncExternalStore(onTurnedDown, loadTurnedDown)
+  const [today] = useState(() => new Date())
+  const offer = seasonOffer(activity, today, turnedDown)
+  const location = useMyLocation(map, () => setTab('map'))
+  const bearing = useTurned(map)
+
+  const isHikes = suggests === 'hikes'
+  const words = suggestWords(suggests ?? 'hikes', p.suggestions.trailKinds)
+  const counts = useMemo(() => cantonCounts(p.everywhere ?? []), [p.everywhere])
+  const name = words.many[0].toUpperCase() + words.many.slice(1)
+  // The other sports' short names fit a tab; both kinds of winter trails don't
+  const tabName = name.length > 12 ? 'Trails' : name
+
+  const open = (s: Outing, from: Tab, back = false) => {
+    putKeyboardAway()
+    setOpened({ id: s.id, from })
+    setTab('map')
+    p.onSelect(s, back)
+  }
+  const toCanton = (id: string) => {
+    p.onCanton(id)
+    const box = id && cantonBox(id)
+    if (box) p.onFocus(box)
+  }
+  const { onCanton, onFocus } = p
+  const pickBubble = useMemo(() => (id: string) => {
+    onCanton(id)
+    const box = cantonBox(id)
+    if (box) onFocus(box)
+  }, [onCanton, onFocus])
+  const clear = () => {
+    presets.clear()
+    p.onCanton('')
+    p.onText('')
+  }
+  const toPlace = (to: Place) => {
+    putKeyboardAway()
+    if (p.onPlace(to)) setTab('map')
+  }
+
+  const narrowed = isHikes && (!!canton || presets.count > 0 || !!text)
+  const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && tab === 'map' && !p.hidden
+  const isPlanned = !!card?.stage && !!planned.stage && stageKey(card.stage) === stageKey(planned.stage)
+  const plan = (stage: StageDetail) => {
+    // Found in Plan, for a day: that day is picked already
+    // Planned already, the other way round: the same day and step
+    if (!isPlanned) planned.plan(stage, planned.stage?.id === stage.id ? planned.step : opened?.from === 'plan' ? 1 : 0)
+    setTab('plan')
+  }
+  const strip = [
+    canton && CANTONS[canton],
+    narrowed && p.results && `${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}`,
+    !narrowed && place && `Near ${place.name}`,
+    presets.presets.find((x) => x.id === presets.current)?.name ?? (presets.count > 0 && 'Filtered'),
+    text && `“${text}”`,
+  ].filter(Boolean).join(' · ')
+
+  const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
+    words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
+    onCanton: (id) => {
+      toCanton(id)
+      setView('all')
+    },
+    myHikes: p.myHikes, done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
+    onSelect: (s) => open(s, 'hikes'),
+    onMyHike: (id) => {
+      setTab('map')
+      p.onMyHike(id)
+    },
+  }
+
+  return (
+    <div className="m-shell" hidden={p.hidden}>
+      <header className="m-top">
+        <div className="m-search">
+          <AppMenu {...p.menu} onActivity={() => setSheet('activity')} />
+          <Search size={17} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label={`Search ${words.many} and places`}
+            placeholder={tab === 'map' ? `Search ${words.many}` : `Search ${words.many} and places`}
+            enterKeyHint="search"
+            autoComplete="off"
+            value={text || (place?.name ?? '')}
+            onChange={(e) => {
+              p.onText(e.target.value)
+              setView('all')
+              if (e.target.value) setTab('hikes')
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+          {'geolocation' in navigator && <MyLocationButton {...location} />}
+        </div>
+        {/* flat again: in Layers */}
+        {tab === 'map' && card && !layers.terrain && <button type="button" className="m-layers" aria-label="See it in 3D" onClick={() => p.onLayers({ ...layers, terrain: true })}>3D</button>}
+        {tab === 'map' && <button type="button" className="m-layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}>Layers</button>}
+        {tab === 'map' && bearing && <button type="button" className="m-layers" aria-label="Turn the map north up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
+      </header>
+      <p className="m-says" role="status">{location.says}</p>
+
+      {map && overview && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
+      {tab === 'map' && !p.panelOpen && (strip || offer) && (
+        <div className="m-strip">
+          {strip ? (
+            <>
+              <span>{strip}</span>
+              <button type="button" className="m-plain" onClick={() => { setView('all'); setTab('hikes') }}>See list</button>
+              <button type="button" className="m-x" aria-label="Clear search and filters" onClick={clear}>×</button>
+            </>
+          ) : offer && (
+            <>
+              <span>{offer.id === 'winter-hiking' ? 'It’s winter' : 'The snow is going'}: see the {offer.name.toLowerCase()}?</span>
+              <button type="button" className="m-plain" onClick={() => p.onActivity(offer)}>Switch</button>
+              <button type="button" className="m-x" aria-label="No thanks" onClick={() => saveTurnedDown(offer.id)}>×</button>
+            </>
+          )}
+        </div>
+      )}
+      {tab === 'map' && card && (
+        <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(card.stage)} />
+      )}
+      {tab === 'hikes' && (isHikes || !suggests ? (
+        <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
+      ) : (
+        <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} saved={p.favouriteRides} />
+      ))}
+      <PlanPage
+        shown={tab === 'plan'} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => planned.plan(null)}
+        onSwap={() => {
+          const { stage } = planned
+          if (!stage) return
+          // the same hike open on the map turns with it
+          if (isPlanned) card?.onSwap()
+          planned.plan(swapStage(stage), planned.step)
+        }}
+        day={p.day} onDay={p.onDay} weather={p.weather} stages={p.stages} originName={p.originName} onSettings={p.menu.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
+        onShow={() => {
+          const shown = planned.stage && p.stages?.find((s) => s.id === planned.stage!.id)
+          if (shown) open(shown, 'plan', planned.stage?.swapped)
+        }}
+        savedCount={isHikes ? p.favourites.size : 0}
+        onSaved={() => { setView('saved'); setTab('hikes') }}
+        many={words.many}
+        good={(count) => suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={count} plusWarning onSelect={(s) => open(s, 'plan')} onHover={NOTHING} />}
+      />
+
+      <nav className="m-tabs" aria-label="Walter">
+        {([['map', 'Map'], ['hikes', tabName], ['plan', 'Plan']] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </nav>
+
+      {sheet === 'layers' && <LayersSheet activity={activity} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
+      {sheet === 'filters' && (
+        <BottomSheet title="Filters" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
+          foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>
+          {p.filterFields}
+        </BottomSheet>
+      )}
+      {sheet === 'activity' && (
+        <BottomSheet title="Activity" onClose={() => setSheet(null)}>
+          <ActivityChoice activities={p.activities} activity={activity} onPick={(a) => { chosen(); p.onActivity(a); setSheet(null) }} />
+        </BottomSheet>
+      )}
+    </div>
+  )
+}
+
+const NOTHING = () => {}
+const putKeyboardAway = () => document.activeElement instanceof HTMLInputElement && document.activeElement.blur()
+
+/** The list of an activity without SchweizMobil's hikes: the rides, the ski trails and sledge runs */
+function SportPage({ list, suggests, suggestions, weather, saved }: { list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'>; suggests: SuggestCardsProps['suggests']; suggestions: Suggestions; weather: Weather | null; saved: ReadonlySet<string> }) {
+  // All of them: the filters are for the list, not for those saved or ridden
+  const { outings, failed } = useOutings({ ...suggestions, rideIds: null, suggests, hikes: null, weather })
+  const { rideIds } = suggestions
+  const results = suggests === 'rides' && rideIds && outings ? outings.filter((s) => rideIds.has(s.id)) : outings
+  return <HikesPage {...list} results={results} failed={failed} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} myHikes={[]} />
+}
+
+/** Whether the map is turned away from north */
+function useTurned(map: maplibregl.Map | null): boolean {
+  const [turned, setTurned] = useState(false)
+  useEffect(() => {
+    if (!map) return
+    const follow = () => setTurned(Math.abs(map.getBearing()) > 2)
+    follow()
+    map.on('rotateend', follow)
+    return () => void map.off('rotateend', follow)
+  }, [map])
+  return turned
+}

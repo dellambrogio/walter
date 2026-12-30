@@ -13,6 +13,10 @@ default:
 dev: weather-check
     cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
 
+# The new, phone-first version (web/) with hot reload on http://localhost:5180/, and for a phone in the same Wi-Fi on the address it prints
+dev-web: weather-check
+    cd web && npm ci --no-fund --no-audit --silent && npx vite
+
 # Say when the fog, snow, wind, clouds or local forecast is missing or from before today (downloads nothing)
 [private]
 weather-check:

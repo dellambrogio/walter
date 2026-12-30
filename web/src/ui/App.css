@@ -1,0 +1,23 @@
+/* The app's styles, a file per area in styles/. The order matters: a later file wins over an earlier one */
+@import './styles/base.css'; /* safe areas, sizes, links and buttons */
+@import './styles/search.css'; /* the brand, the search box, the filter chip, the Filters drawer and the results */
+@import './styles/details.css'; /* the stage panel and what the detail panels share */
+@import './styles/connections.css'; /* public transport in a panel */
+@import './styles/photos.css'; /* photos in a panel and on the map, the pin of a place found */
+@import './styles/activity.css'; /* the activity switch and the My Hikes list */
+@import './styles/dock.css'; /* the layer dock, the loading indicator, the popovers */
+@import './styles/time.css'; /* the calendar's forecasts and the Time popover */
+@import './styles/map-controls.css'; /* the map buttons, where the columns go */
+@import './styles/drawing.css'; /* drawing one of My Hikes, and its panel */
+@import './styles/dialogs.css'; /* Settings, About, Data and Welcome */
+@import './styles/activities-dialog.css'; /* the Activities dialog, and controls big enough to tap */
+@import './styles/webcams.css'; /* the webcam panel and carousel */
+@import './styles/places.css'; /* the place and closure panels, the Panorama's pick */
+@import './styles/layers.css'; /* the legend and the Layers drawer */
+@import './styles/trails.css'; /* favourites, the wind, the cross-country centres */
+@import './styles/modes.css'; /* the mode bar, the mini dock, Edit's tools */
+@import './styles/sheet.css'; /* the bottom sheets and folding panels */
+@import './styles/suggest.css'; /* the good hikes' panel */
+@import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */
+@import './styles/mobile.css'; /* the frame: the row at the top, the tabs, the pages, the sheets */
+@import './styles/touch.css'; /* a finger's size for what's tapped, on a phone or a touch screen */

@@ -1,0 +1,146 @@
+// The sea of fog: MeteoSwiss's ICON-CH1 forecast (ICON-CH2's after its last hour, to the 5th day) converted at build time (data/weather/fog.py) into the static
+// bundle: fog/index.json and one 8-bit PNG per hour (the fog top in 20 m steps, 255 overcast) on a ~1 km grid.
+
+import { getBlob, getOptionalJson } from '../bundle'
+import { track } from '../../ui/shared/loading'
+import { fogAt } from './fogGrid'
+import type { FogGrid, FogGridBox, FogHour, FogIndex, ModelName, ModelRuns } from './types'
+
+export { edgeCells, FOG_OVERCAST, fogAt, fogNear, gridEdge } from './fogGrid'
+
+/** The hour (Swiss time) that stands for a day */
+export const FOG_HOUR = 10
+
+// An hour's Swiss date and hour, worked out once per forecast hour: toLocaleString with a time zone makes a new
+// formatter each call, and fogHour runs on each render of the app, over every hour of the forecast
+const DATE = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' })
+const HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hour12: false })
+const swiss = new Map<string, { date: string; hour: number }>()
+const inSwitzerland = (iso: string) => {
+  let s = swiss.get(iso)
+  if (!s) swiss.set(iso, (s = { date: DATE.format(new Date(iso)), hour: Number(HOUR.format(new Date(iso))) }))
+  return s
+}
+const swissDate = (iso: string) => inSwitzerland(iso).date
+const swissHour = (iso: string) => inSwitzerland(iso).hour
+
+/** The fog forecast's index; null when the bundle has none (or it can't be read) */
+export const fetchFogIndex = () => getOptionalJson<FogIndex>('fog/index.json')
+
+/**
+ * The hour shown for a day (YYYY-MM-DD): `hour` (Swiss time; the hour of the dock's light, else FOG_HOUR) if the
+ * forecast has it, else the nearest one of that day; null when the day isn't covered
+ */
+export function fogHour(index: FogIndex, day: string, hour: number = FOG_HOUR): FogHour | null {
+  let best: FogHour | null = null
+  for (const h of index.hours) {
+    if (swissDate(h.time) !== day) continue
+    if (!best || Math.abs(swissHour(h.time) - hour) < Math.abs(swissHour(best.time) - hour)) best = h
+  }
+  return best
+}
+
+/** The hours (Swiss time) the forecast has for a day */
+export const fogHours = (index: FogIndex, day: string): number[] =>
+  index.hours.filter((h) => swissDate(h.time) === day).map((h) => swissHour(h.time))
+
+/** The days the forecast covers, in order */
+export const fogDays = (index: FogIndex) => [...new Set(index.hours.map((h) => swissDate(h.time)))].sort()
+
+const grids = new Map<string, Promise<FogGrid>>()
+
+/** One hour's grid, fetched once per page load */
+export const fetchFogGrid = (index: FogIndex, hour: FogHour): Promise<FogGrid> => fetchGrid(index, hour.file)
+
+/** One hour's cloud deck (values: the overcast's cloud top in step_m steps, 0 none); null when the bundle has none */
+export const fetchDeckGrid = (index: FogIndex, hour: FogHour): Promise<FogGrid> | null => (hour.deck ? fetchGrid(index, hour.deck) : null)
+
+function fetchGrid(index: FogIndex, file: string): Promise<FogGrid> {
+  let grid = grids.get(file)
+  if (!grid) {
+    grid = track(
+      'Fog map',
+      getBlob(`fog/${file}`)
+        .then((blob) => decodeGrey(blob, index.grid))
+        .then((values) => ({ box: index.grid, step_m: index.step_m, values })),
+    )
+    grid.catch(() => grids.delete(file))
+    grids.set(file, grid)
+  }
+  return grid
+}
+
+/** An 8-bit greyscale PNG's values, as drawn (no colour conversion); also the snow depth's grid (snow.ts) */
+export async function decodeGrey(blob: Blob, box: FogGridBox): Promise<Uint8Array> {
+  const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+  const canvas = new OffscreenCanvas(box.width, box.height)
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(bitmap, 0, 0)
+  const rgba = ctx.getImageData(0, 0, box.width, box.height).data
+  const values = new Uint8Array(box.width * box.height)
+  for (let i = 0; i < values.length; i++) values[i] = rgba[i * 4]
+  return values
+}
+
+/** The cloud deck's top at a point (m; its grid cell's), 0 where there's none */
+export function deckAt(deck: FogGrid, lon: number, lat: number): number {
+  const { box, values, step_m } = deck
+  const c = Math.floor(((lon - box.west) / (box.east - box.west)) * box.width)
+  const r = Math.floor(((box.north - lat) / (box.north - box.south)) * box.height)
+  return c < 0 || r < 0 || c >= box.width || r >= box.height ? 0 : values[r * box.width + c] * step_m
+}
+
+/**
+ * Whether a hike is out of the fog, in the middle of its box: where it's overcast, its highest point (`top_m`)
+ * above the cloud deck's top (with an hour's `deck`, else never); else either no sea of fog there or its highest
+ * point above the fog's top
+ */
+export function aboveFog(grid: FogGrid, [west, south, east, north]: [number, number, number, number], top_m: number | null, deck?: FogGrid | null): boolean {
+  const lon = (west + east) / 2, lat = (south + north) / 2
+  const at = fogAt(grid, lon, lat)
+  if (at.overcast >= 0.5) {
+    const clouds = deck ? deckAt(deck, lon, lat) : 0
+    return clouds > 0 && top_m !== null && top_m > clouds
+  }
+  if (at.fog < 0.5) return true
+  return top_m !== null && top_m > at.top_m
+}
+
+/** The fog's row in the map's legend: the day and hour shown, the Plateau's fog top, whether it's overcast (in
+ *  places, or mostly: then no fog top), or a message when there's nothing to show */
+export type FogLegend = { when: string | null; message: string | null; top: string | null; overcast: 'places' | 'mostly' | null }
+
+export function fogLegend(index: FogIndex | null, day: string, hour: FogHour | null): FogLegend {
+  const none = (message: string): FogLegend => ({ when: null, message, top: null, overcast: null })
+  if (!index) return none('forecast not available')
+  if (!hour) {
+    const last = fogDays(index).at(-1)
+    return none(last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast')
+  }
+  const when = `${dayName(day)} ${String(swissHour(hour.time)).padStart(2, '0')}:00${coarser(hour.model)}`
+  const overcast = hour.overcast >= 0.5 && hour.plateau_m === null ? 'mostly' : hour.overcast >= 0.1 ? 'places' : null
+  const top = hour.plateau_m === null ? null : `~${hour.plateau_m.toLocaleString('de-CH')} m`
+  return { when, message: top || overcast === 'mostly' ? null : 'no sea of fog', top, overcast }
+}
+
+/** After the legend's day and hour, for an hour from the coarser ICON-CH2 (days 3-5): which, so a blockier map
+ *  makes sense; nothing for ICON-CH1's */
+export const coarser = (model: ModelName | undefined) => (model === 'ICON-CH2' ? ' · ICON-CH2, ~2 km' : '')
+
+const runTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+/** The models and their runs, for a source line: ICON-CH1's, then ICON-CH2's and the first day it gives
+ *  (`from`: the index's first day from it; none: no ICON-CH2 in the index) */
+export function modelRuns(index: { run: string; runs?: ModelRuns }, from: string | null): string {
+  const ch1 = `ICON-CH1, run ${runTime(index.runs?.['ICON-CH1'] ?? index.run)}`
+  const ch2 = index.runs?.['ICON-CH2']
+  return ch2 && from ? `${ch1}; from ${dayName(from)} ICON-CH2, run ${runTime(ch2)}` : ch1
+}
+
+/** The source, for the legend's details */
+export const fogSource = (index: FogIndex) => {
+  const first = index.hours.find((h) => h.model === 'ICON-CH2')
+  return `Fog: MeteoSwiss (${modelRuns(index, first ? swissDate(first.time) : null)})`
+}
+
+const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
