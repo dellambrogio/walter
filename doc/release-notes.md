@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.23.0 (30 Dec 2026)
+
 - **How long to get there:** with a start station set, each hike in the list now says about how long the way there takes, such as "about 1 h 30 away", in place of the km. It's a rough guess from the distance; open the hike for the real connections.
 - **The hike you open stands out:** the other hikes and the red and yellow trails fade behind it, and come back when you close it. While you draw a hike they stay as they are.
 - **Easier to tap on a phone:** buttons, switches, the calendar's days and the tabs at the edge of the map are bigger.
