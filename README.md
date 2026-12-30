@@ -90,7 +90,7 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 | `android/` | the Android app: the site's files and data in it, updated from the live site | |
 | `ios/` | the iPhone app: the same, for Xcode | [ios/README.md](ios/README.md) |
 | `data/` | the scripts that build the data bundle | [data/README.md](data/README.md) |
-| `doc/` | release notes, data management, data providers, cron jobs, weather | [doc/data-management.md](doc/data-management.md) |
+| `doc/` | release notes, data management, data providers, cron jobs, weather, scores | [doc/data-management.md](doc/data-management.md) |
 | `qa/` | test cases and their AI runner | [qa/README.md](qa/README.md) |
 | `perf/` | performance runner | |
 | `experimental/` | personal scripts the app doesn't use | |
