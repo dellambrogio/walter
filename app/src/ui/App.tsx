@@ -74,7 +74,7 @@ import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
 import { EditBar } from './modes/EditBar'
 import { buildTimeline } from './modes/flyover/timeline'
-import { hikeRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
+import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
 import { useOpenPlan } from './trip/openPlan'
 import { useCounting } from '../analytics/uses'
 const Flyover = lazy(() => import('./modes/flyover/Flyover').then((m) => ({ default: m.Flyover })))
@@ -314,7 +314,7 @@ function App() {
   )
   // The Flyover's day: the hike's line at the plan's times
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, plan: openPlan?.plan ?? null, day: filters.wxDay || todayIso() }) : null),
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, pace: preview.pace, plan: openPlan?.plan ?? null, day: filters.wxDay || todayIso() }) : null),
     [preview, openPlan, filters.wxDay],
   )
   const canPreview = FEATURES.preview && allowed.preview
@@ -406,12 +406,13 @@ function App() {
   const currentSummary = useMemo(() => (current && stages?.find((s) => s.id === current.id)) || null, [current, stages])
   const currentError = error && error.id === selected?.id ? error.message : null
   // The route previewed is gone (its panel closed, another opened): so is the flyover
-  const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : null
+  const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : rideId && !draft ? `ride:${rideId}` : null
+  const rideFlown = useMemo(() => (rideId && rides.kind && rides.ride ? rideRoute(rideId, rides.kind, rides.ride, rides.stage) : null), [rideId, rides.kind, rides.ride, rides.stage])
   if (preview && openRouteKey !== preview.key) setPreview(null)
   // A #mode=preview link: the Flyover once its route's line is in. Leaving it, or opening something else first, calls it off
   const [linkPreview, setLinkPreview] = useState(LINK_PREVIEW)
   if (linkPreview) {
-    const route = current ? stageRoute(current) : trailId && trails.trail ? trailRoute(trails.trail) : draft && !editing && draftRoute ? hikeRoute(draft.id, draftRoute) : null
+    const route = current ? stageRoute(current) : trailId && trails.trail ? trailRoute(trails.trail) : draft && !editing && draftRoute ? hikeRoute(draft.id, draftRoute) : draft ? null : rideFlown
     if (route) {
       setLinkPreview(false)
       setPreview(route)
@@ -757,7 +758,7 @@ function App() {
         stopWalks={stopWalks}
         tripTrack={selected || trailId || draft || centre ? tripTrack : null}
         trails={trails.map}
-        ride={draft ? null : rides.line}
+        ride={draft ? null : rides.onMap}
         onRides={(here, at) => {
           if (!leaveDraft()) return
           closeListed()
@@ -956,7 +957,7 @@ function App() {
         />
       )}
       {rideId && !draft && (
-        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} dock={mode === 'navigation'} />
+        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} dock={mode === 'navigation'} />
       )}
       {trailId && !draft && (
         <Suspense fallback={null}>
@@ -1043,7 +1044,7 @@ function App() {
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={sun?.altitude ?? null} onFace={panorama.face} onClose={panorama.stop} />
       )}
-      {preview && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
+      {preview && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || (rides.ride && [rides.ride.name, rides.stage && `${rides.stage.from} → ${rides.stage.to}`].filter(Boolean).join(': ')) || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
       {developerOpen && <DeveloperDialog onClose={() => setDeveloperOpen(false)} />}
       {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}

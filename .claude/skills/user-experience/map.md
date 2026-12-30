@@ -82,4 +82,4 @@ what each mode lets a click do is in `ui/modes/mode.ts` ([mode.md](mode.md)).
 
 - **The map's limits**: zoom 6 (Switzerland and its neighbours) to 18 (a house, a path's turns).
 - **A click opens one thing**, the one on top; a click that opens nothing closes the stage open.
-- **What moves** (vehicles, hikers, clouds, rain) follows Animate map ([dock.md](dock.md)); it stands still under the Flyover.
+- **What moves** (vehicles, hikers, skiers, the rider on an open cycling, mountain bike or skating route, clouds, rain) follows Animate map ([dock.md](dock.md)); it stands still under the Flyover.

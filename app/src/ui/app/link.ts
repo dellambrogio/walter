@@ -12,7 +12,7 @@ export const LINK = hashParams() // as the page was opened
 export const LINK_CAMERA = readCamera(LINK) // a linked view wins over flying to the stage or the route
 // A hike someone shared (#hike=…): opened to be drawn, unsaved, until it's saved to this browser's My Hikes
 export const SHARED_HIKE = FEATURES.drawHike ? readHike(LINK) : null
-// A link that opens straight into the Flyover (#mode=preview with a stage, trail or hike): once its route is in (R19)
+// A link that opens straight into the Flyover (#mode=preview with a stage, trail, hike or cycling, mountain bike or skating route): once its route is in (R19)
 export const LINK_PREVIEW = FEATURES.preview && LINK.get('mode') === 'preview'
 export const pointsBox = (points: LonLat[]): BBox => {
   const lons = points.map((p) => p[0])

@@ -3,8 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchRide, type Ride, type RideAlong, type SportCollection, type SportKind } from '../../data_providers/openstreetmap/api'
-import { rideLine, type RideAt, type RideLine } from '../../layers/sports'
-import { rideOf, stageNear } from './rideText'
+import { rideLine, type OpenRide, type RideAt, type RideLine } from '../../layers/sports'
+import { rideOf, ridden, stageNear } from './rideText'
 
 type Options = {
   link: URLSearchParams // the page's link as it was opened
@@ -49,6 +49,7 @@ export function useRide({ link, sports, onFocus }: Options) {
     if (stage) return { type: 'MultiLineString', coordinates: [stage.line] }
     return id && kind && lines && !finding ? rideLine(id, { [kind]: lines }) : null
   }, [id, kind, lines, stage, finding])
+  const onMap = useMemo((): OpenRide | null => (kind ? { kind, line, ridden: finding || !ride ? [] : stage ? ridden(stage) : (ride.stages ?? [ride]).flatMap(ridden) } : null), [kind, line, finding, ride, stage])
   const open = useCallback((here: RideAt[], point: Point) => setPicked({ id: here[0].id, here, at: point }), [])
   /** Another route where the map was clicked */
   const swap = useCallback((to: string) => setPicked((p) => p && { ...p, id: to }), [])
@@ -65,7 +66,7 @@ export function useRide({ link, sports, onFocus }: Options) {
   )
   const close = useCallback(() => setPicked(null), [])
   return {
-    route: id, id: id && (stage ? `${id}.${stage.nr}` : id), stage, kind, here: picked?.here ?? NONE, ride, line,
+    route: id, id: id && (stage ? `${id}.${stage.nr}` : id), stage, kind, here: picked?.here ?? NONE, ride, line, onMap,
     error: !ride && failed && failed.id === id ? failed.message : null, open, swap, goTo, close,
   }
 }

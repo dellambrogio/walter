@@ -1,4 +1,4 @@
-// Miniature vehicles (trains, trams, buses, lifts, funiculars, boats) plus hikers and cross-country skiers gliding
+// Miniature vehicles (trains, trams, buses, lifts, funiculars, boats) plus hikers, cross-country skiers, cyclists and skaters gliding
 // along the selected route: crisp 2D sprites in flat top-down view, and true lit 3D low-poly objects via deck.gl
 // whenever 3D terrain is enabled or the map is tilted. Pauses when the tab is hidden or reduced motion is preferred.
 
@@ -18,7 +18,9 @@ import {
   DOT_ZOOM,
   buildVehicleFeatures,
   buildVehicles,
+  isPerson,
   prepareDraftLegs,
+  prepareRideLegs,
   prepareStageLegs,
   prepareTrailLegs,
   prepareTripLegs,
@@ -26,6 +28,7 @@ import {
   stepLegs,
   syncLegScale,
   type PreparedLeg,
+  type RiderKind,
   type VehicleIcon,
   type VehicleInstance,
 } from './tripVehicles'
@@ -56,7 +59,7 @@ type Animator = {
   legs: PreparedLeg[]
   /** Reused instance array for 3D scene builds */
   instances: VehicleInstance[]
-  /** Hikers and skiers drawn on mapCanvas in 3D instead of triggering deck.gl full-map repaints */
+  /** Hikers, skiers and skaters drawn on mapCanvas in 3D instead of triggering deck.gl full-map repaints */
   canvasPeople: VehicleInstance[]
   personTokens: WeakMap<PreparedLeg, Map<number, object>>
   lifts: LiftCollection | null
@@ -253,10 +256,10 @@ export function addVehicleAnimator(map: maplibregl.Map) {
   })
 }
 
-/** Layers → Animation: the hikers and skiers have a switch, all that carries them (trains, buses, boats, lifts) another */
+/** Layers → Animation: the hikers, skiers, cyclists and skaters have a switch, all that carries them (trains, buses, boats, lifts) another */
 function rebuildLegs(anim: Animator) {
   const on = { hikers: animates('hikers'), transport: animates('transport') }
-  anim.legs = [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs].filter((l) => on[l.kind === 'hiker' || l.kind === 'skier' ? 'hikers' : 'transport'])
+  anim.legs = [...anim.tripLegs, ...anim.stageLegs, ...anim.trailLegs, ...anim.draftLegs].filter((l) => on[isPerson(l.kind) ? 'hikers' : 'transport'])
 }
 
 /** Animated vehicles along the picked public transport trip */
@@ -277,11 +280,11 @@ export function setStageVehicles(map: maplibregl.Map, features: GeoJSON.Feature<
   sync(map, anim)
 }
 
-/** Animated cross-country skier (or hiker) along the selected winter trail */
-export function setTrailVehicles(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null) {
+/** Animated cross-country skier (or hiker) along the selected winter trail, else the rider along the open cycling, mountain bike or skating route */
+export function setTrailVehicles(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null, ride: { rider: RiderKind; lines: [number, number][][] } | null = null) {
   const anim = animators.get(map)
   if (!anim) return
-  anim.trailLegs = prepareTrailLegs(trail)
+  anim.trailLegs = trail || !ride ? prepareTrailLegs(trail) : prepareRideLegs(ride.rider, ride.lines)
   rebuildLegs(anim)
   sync(map, anim)
 }
@@ -401,7 +404,7 @@ function sampleElevation3d(map: maplibregl.Map, anim: Animator, terrainOn: boole
   if (!terrainOn || inst.kind === 'boat') return { z: groundZ + liftBias, slope: 0 }
 
   // Widen the slope sample window with worldScale and smooth per-slot over time so vehicles glide calmly over DEM crests
-  const halfLen = inst.kind === 'hiker' || inst.kind === 'skier'
+  const halfLen = isPerson(inst.kind)
     ? Math.max(4, 3 * inst.worldScale)
     : Math.max(8, 6 * inst.worldScale)
   const pBack = samplePos(inst.leg, Math.max(0, inst.distM - halfLen))
@@ -437,7 +440,7 @@ function push(map: maplibregl.Map, anim: Animator) {
     const people: VehicleInstance[] = []
     const vehicles: VehicleInstance[] = []
     for (const inst of instances) {
-      if (inst.kind === 'hiker' || inst.kind === 'skier') people.push(inst)
+      if (isPerson(inst.kind) && inst.upright) people.push(inst)
       else vehicles.push(inst)
     }
     const hadPeople = anim.canvasPeople.length > 0

@@ -191,6 +191,8 @@ Hiking, and on in Winter hiking.
 6. Open `#activity=cycling&ride=mtb.779` and point along the profile.
 7. Open `#activity=cycling&ride=cycling.6`, pick stage 2 in the list, then **Stage 3 →**, then **Whole route**. Reload on a stage.
 8. Close it and click the route's line near Splügen (`map=12/46.55/9.32`).
+9. Switch **Animate map** on (Layers) and open `ride=cycling.6.2`, `ride=mtb.1.1` and `ride=skating.77`, flat and in 3D, from zoom 12 in, then out to 11.
+10. On `ride=cycling.6.2`, press **Flyover** below the panel, reload while it plays, then press Escape. Open **Whole route**.
 
 **Expected:** 1: no tip, also when pointing at it (the hand shows); the route, or the stage clicked if it has several, is outlined, dark on white, and its panel opens
 (on a phone its card): "Cycling route", number and name, from → to, Length, Time (with ~: an estimate), Ascent, Descent,
@@ -202,6 +204,10 @@ Then Traffic: a bar, blue for little traffic to red for busy, grey beside a road
 means) and the busiest road's vehicles a day.
 7: the whole route has "Stages 7" in place of a time, and lists them; each stage opens with its own facts, profile, surface, traffic and
 closures, only it outlined, the map going to it; reloaded, the same stage is open. 8: the stage at the click opens, not the whole route.
+9: a cyclist in blue, a mountain biker in orange-brown and a skater in violet go along the outlined line, from its start, facing the way they go, not where it's
+by train or lift; the bikes turn with the road like the trains (from above on the flat map, standing on the road in 3D), the skater always stands; further out than 12, a dot in the route's colour. Switched off, or with the route closed, they're gone.
+10: the stage is flown along in 3D, "Graubünden-Route: Thusis → Bergün" top left, the clock from 09:00 to about 12:45; reloaded, it opens again; Escape goes
+back to the stage's panel. The whole route has no Flyover.
 
 ### MO-24 Closures on the cycling, mountain bike and skating routes
 Needs the internet (geo.admin.ch); the closures change, so the places may differ.

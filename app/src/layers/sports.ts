@@ -6,12 +6,13 @@
 
 import type * as maplibregl from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
-import type { SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
+import type { RideKind, SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { ownFeatureAt, stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
+import type { RiderKind } from '../animations/tripVehicles'
 import { setTrailVehicles } from '../animations/vehicleAnimator'
 
 const ASTRA = '© FEDRO / SchweizMobil'
@@ -156,11 +157,15 @@ export function fadeTrails(map: maplibregl.Map, kept: string[] | null, alone = f
   }
 }
 
-/** Outline the picked trail (or the one hovered in the list), else the picked route of SchweizMobil's, or none */
-export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null, ride: RideLine | null) {
-  const geometry = trail?.geometry ?? ride
+/** SchweizMobil's route or stage open in its panel: its line (null: not in yet), and the stretches ridden, start to end */
+export type OpenRide = { kind: RideKind; line: RideLine | null; ridden: [lon: number, lat: number][][] }
+const RIDER = { cycling: 'cyclist', mtb: 'biker', skating: 'skater' } as const satisfies Record<RideKind, RiderKind>
+
+/** Outline the picked trail (or the one hovered in the list), else the picked route of SchweizMobil's, or none; and who goes along it */
+export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' | 'geometry'> | null, ride: OpenRide | null) {
+  const geometry = trail?.geometry ?? ride?.line
   setData(map, PICKED, geometry ? { type: 'Feature', properties: {}, geometry } : EMPTY)
-  setTrailVehicles(map, trail)
+  setTrailVehicles(map, trail, ride && { rider: RIDER[ride.kind], lines: ride.ridden })
 }
 
 export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportCollection) {

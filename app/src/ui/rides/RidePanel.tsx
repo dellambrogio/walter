@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import type { Ride, RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import type { RideAt } from '../../layers/sports'
+import { FlyoverButton } from '../modes/flyover/FlyoverButton'
 import { ModeBar } from '../modes/ModeBar'
 import { ShareButton } from '../route/RoutePanel'
 import { ElevationProfile } from '../sections/ElevationProfile'
@@ -26,7 +27,8 @@ type Props = {
   onStage: (nr: number | null) => void // null: the whole route
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
-  dock: boolean // its mini dock (Share): Navigation only
+  onPreview?: () => void // fly along it; no button without it
+  dock: boolean // its mini dock (Flyover, Share): Navigation only
 }
 
 const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
@@ -34,7 +36,7 @@ const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(ki
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, like a trail: its facts, the other routes
  *  on the road clicked, its profile, what it runs on and how busy its roads are; the whole route's stages, each opening in its place */
-export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, dock }: Props) {
+export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(id, 'peek', 'ride') // the route's: another stage of it keeps the sheet as it is
   const { kind, number } = rideOf(id)!
@@ -109,6 +111,7 @@ export function RidePanel({ id, stage, day, ride, error, here, at, onRide, onSta
       </aside>
       {part && dock && (
         <ModeBar mode="navigation" label="Route actions">
+          {onPreview && <FlyoverButton onFlyover={onPreview} />}
           <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part) }} />
         </ModeBar>
       )}

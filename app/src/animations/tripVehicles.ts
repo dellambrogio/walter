@@ -15,8 +15,18 @@ export type VehicleKind =
   | 'chairlift'
   | 'funicular'
   | 'boat'
-  | 'hiker'
-  | 'skier'
+  | PersonKind
+
+/** Who goes along a route by themselves, as small standing figures */
+export type PersonKind = 'hiker' | 'skier' | RiderKind
+/** On SchweizMobil's cycling, mountain bike and skating routes */
+export type RiderKind = 'cyclist' | 'biker' | 'skater'
+export const isPerson = (kind: VehicleKind): kind is PersonKind => kind === 'hiker' || kind === 'skier' || kind === 'cyclist' || kind === 'biker' || kind === 'skater'
+
+/** On a bike: turned with the road, as the trains and buses are: seen from above on the flat map, a model standing on it in 3D (who is on
+ *  foot, skis or skates is a figure seen from the side, always standing) */
+export type BikeKind = 'cyclist' | 'biker'
+export const onBike = (kind: VehicleKind): kind is BikeKind => kind === 'cyclist' || kind === 'biker'
 
 export type VehicleIcon =
   | 'vehicle-train-head'
@@ -29,14 +39,8 @@ export type VehicleIcon =
   | 'vehicle-chairlift'
   | 'vehicle-funicular'
   | 'vehicle-boat'
-  | 'vehicle-hiker-r0'
-  | 'vehicle-hiker-r1'
-  | 'vehicle-hiker-l0'
-  | 'vehicle-hiker-l1'
-  | 'vehicle-skier-r0'
-  | 'vehicle-skier-r1'
-  | 'vehicle-skier-l0'
-  | 'vehicle-skier-l1'
+  | `vehicle-${Exclude<PersonKind, BikeKind>}-${'l' | 'r'}${0 | 1}`
+  | `vehicle-${BikeKind}-${0 | 1}`
 
 export type VehicleMeshPart =
   | 'train-head'
@@ -51,6 +55,7 @@ export type VehicleMeshPart =
   | 'boat'
   | 'hiker'
   | 'skier'
+  | BikeKind
 
 export type VehicleAnchor = 'center' | 'top' | 'bottom'
 
@@ -156,6 +161,10 @@ export function vehicleKind(mode: string | null | undefined): VehicleKind | null
     case 'skier':
     case 'ski':
       return 'skier'
+    case 'cyclist':
+    case 'biker':
+    case 'skater':
+      return mode
     default:
       return null
   }
@@ -172,7 +181,7 @@ export function metersPerPixel(lat: number, zoom: number): number {
  */
 export function minIconScale(_zoom: number, kind?: VehicleKind): number {
   if (kind === 'cable_car' || kind === 'gondola' || kind === 'chairlift') return 0.75
-  return kind === 'hiker' || kind === 'skier' ? 0.9 : 1.0
+  return kind && isPerson(kind) ? 0.9 : 1.0
 }
 
 /** Below this zoom level, vehicles render as small colored circles (red, yellow, blue...) instead of detailed sprites/3D models */
@@ -190,6 +199,10 @@ export const VEHICLE_DOT_COLOR: Record<VehicleKind, string> = {
   boat: '#2471b8',
   hiker: '#1b7f5c',
   skier: '#1565c0',
+  // their routes' colours (layers/sports.ts)
+  cyclist: '#0a78e6',
+  biker: '#cc6600',
+  skater: '#8a1fe0',
 }
 
 /** Natural real-world size (metres) and matching 2D sprite body size (CSS px at icon-size 1) */
@@ -205,6 +218,9 @@ const NATURAL_SIZE: Record<VehicleKind, { metres: number; bodyPx: number; minPx3
   chairlift: { metres: 2.2, bodyPx: 5, minPx3d: 9 },
   hiker: { metres: 1.85, bodyPx: 13, minPx3d: 11 },
   skier: { metres: 2.0, bodyPx: 14, minPx3d: 12 },
+  cyclist: { metres: 1.8, bodyPx: 17, minPx3d: 22 },
+  biker: { metres: 1.8, bodyPx: 17, minPx3d: 22 },
+  skater: { metres: 1.85, bodyPx: 13, minPx3d: 11 },
 }
 
 /** Rendered 2D icon-size: readable mini size when zoomed out, scaling up to natural real-world size when zoomed in */
@@ -292,6 +308,11 @@ export function prepareTrailLegs(
     if (prepared) legs.push(prepared)
   }
   return legs
+}
+
+/** Prepares a cycling, mountain bike or skating route's ridden stretches, each start to end */
+export function prepareRideLegs(rider: RiderKind, lines: LonLat[][]): PreparedLeg[] {
+  return lines.flatMap((line, i) => prepareLeg(rider, line, i * 0.37) ?? [])
 }
 
 /** Prepares a My Hike draft line for an animated hiker */
@@ -383,7 +404,7 @@ export function pingPong(u: number): { frac: number; dir: 1 | -1; moving: number
 
 /**
  * Natural speed in metres per second, the most anything moves zoomed in: real average speeds for trains, trams,
- * buses, boats and lifts, hikers and cross-country skiers at 10 times theirs
+ * buses, boats and lifts, whoever goes by themselves (hikers, skiers, cyclists, skaters) at 10 times theirs
  */
 export const SPEED_MPS: Record<VehicleKind, number> = {
   train: 25, // ~90 km/h, a regional train between stops
@@ -396,6 +417,10 @@ export const SPEED_MPS: Record<VehicleKind, number> = {
   chairlift: 2.5,
   hiker: 10 * 1.1, // 4 km/h on foot, 10 times
   skier: 10 * 3.3, // 12 km/h on cross-country skis, 10 times
+  // as the routes' times are estimated (ui/rides/rideText.ts, PACE)
+  cyclist: 10 * 4.4, // 16 km/h
+  biker: 10 * 3.3, // 12 km/h
+  skater: 10 * 3.9, // 14 km/h
 }
 
 /** Centre-to-centre car spacing in CSS px at icon-size 1 */
@@ -422,6 +447,9 @@ const MIN_SMOOTH_M: Record<VehicleKind, number> = {
   chairlift: 5,
   hiker: 4,
   skier: 4,
+  cyclist: 4,
+  biker: 4,
+  skater: 4,
 }
 
 /** Extra distance (metres) a multi-car consist needs past the leg end; matches both 2D and 3D renderers identically */
@@ -472,9 +500,9 @@ export function stepLegs(legs: PreparedLeg[], dtSec: number, zoom: number, model
     } else {
       const runM = leg.totalM + consistExtraM(leg.kind, zoom, leg.midLat, models3d)
       leg.phase = (leg.phase + (dt * speed) / runM) % 1
-      if (leg.kind === 'hiker' || leg.kind === 'skier') {
+      if (isPerson(leg.kind)) {
         // Calm, natural alpine cadence (avoids frantic flickering on 2-frame 2D sprites)
-        const freq = leg.kind === 'skier' ? 6.2 : 5.4
+        const freq = leg.kind === 'hiker' ? 5.4 : leg.kind === 'skater' ? 4.2 : 6.2
         leg.stride = (leg.stride + dt * freq) % (Math.PI * 2)
       }
     }
@@ -525,9 +553,9 @@ function resolveFacingLeft(leg: PreparedLeg, slotIndex: number, relBearing: numb
 }
 
 /** The walking figure facing the way it goes on screen: `bearing` relative to the map's own (rotated map) */
-function personIcon(kind: 'hiker' | 'skier', facingLeft: boolean, stride: number): VehicleIcon {
-  const frame = Math.sin(stride) >= 0 ? '0' : '1'
-  return `vehicle-${kind}-${facingLeft ? 'l' : 'r'}${frame}` as VehicleIcon
+function personIcon(kind: Exclude<PersonKind, BikeKind>, facingLeft: boolean, stride: number): VehicleIcon {
+  const frame = Math.sin(stride) >= 0 ? 0 : 1
+  return `vehicle-${kind}-${facingLeft ? 'l' : 'r'}${frame}`
 }
 
 const TRAIN_PARTS: readonly { icon: VehicleIcon; part: VehicleMeshPart }[] = [
@@ -608,8 +636,8 @@ export function buildVehicles(
       continue
     }
 
-    // Hiker and cross-country skier along the selected trail/stage
-    if (leg.kind === 'hiker' || leg.kind === 'skier') {
+    // Hiker, cross-country skier, cyclist, mountain biker or skater along the selected trail, stage or route
+    if (isPerson(leg.kind)) {
       const personKind = leg.kind
       const legFade = fadeRamp(legPx, 24, 42)
       if (legFade <= 0.01) continue
@@ -622,10 +650,15 @@ export function buildVehicles(
         const pose = samplePose(leg, distM, smoothM)
         if (bounds && !inBounds(pose.lon, pose.lat, bounds)) return
         const stride = (leg.stride + i * 1.7) % (Math.PI * 2)
+        if (onBike(personKind)) {
+          const icon: VehicleIcon = `vehicle-${personKind}-${Math.sin(stride) >= 0 ? 0 : 1}`
+          out.push({ kind: personKind, part: personKind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: false, anchor: 'center', leg, distM, slotKey: i })
+          return
+        }
         const relBearing = (((pose.bearing - mapBearing) % 360) + 360) % 360
         const facingLeft = resolveFacingLeft(leg, i, relBearing)
         const icon = personIcon(personKind, facingLeft, stride)
-        out.push({ kind: personKind, part: personKind, icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'bottom', leg, distM, slotKey: i })
+        out.push({ kind: personKind, part: personKind === 'skier' ? 'skier' : 'hiker', icon, lon: pose.lon, lat: pose.lat, bearing: pose.bearing, opacity, size, worldScale, stride, upright: true, anchor: 'bottom', leg, distM, slotKey: i })
       })
       continue
     }

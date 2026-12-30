@@ -9,7 +9,7 @@ stage's mini dock in `route/RoutePanel.tsx` (each panel has its own).
 | Mode | The bar |
 | --- | --- |
 | **Navigation**, a webcam or a place open | its **mini dock**: a webcam's Full screen (its page is linked in the panel); a viewpoint's Full screen (its links are in the panel too); a place's Website (none of these: no mini dock; Wikipedia is linked in the panel's text, OpenStreetMap in the panel's credit) |
-| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Hiked (the tick), then Flyover, Share (or Copy link), in this order; one of My Hikes' in the same order: Edit, Hiked, GPX, then Flyover, Share, Delete; a trail's Share, Flyover and Panorama (only a trail has it); no name, no × (the panel has it) |
+| **Navigation**, a hike open | the **mini dock**: a stage's favourite (the star), Hiked (the tick), then Flyover, Share (or Copy link), in this order; one of My Hikes' in the same order: Edit, Hiked, GPX, then Flyover, Share, Delete; a trail's Share, Flyover and Panorama (only a trail has it); a cycling, mountain bike or skating route's or stage's Flyover, Share (the whole of a route in stages only Share: days long, each stage has its own); no name, no × (the panel has it) |
 | **Edit** | the tools, each with its text; no name, no × (the panel has it) |
 | **Preview** | the Flyover's own, over the whole window (below) |
 | Navigation, Search, nothing open | no bar |
@@ -45,7 +45,7 @@ route is flown along in 3D (CesiumJS, over swisstopo's terrain and aerial photos
   return to the hike's panel, the map as it was.
 - **Its bar** at the bottom: Play / Pause, Speed, **Video**, a scrubber along the route, the km done and, at the far right and bigger, the clock, and on a
   row below what's shown, each a button, dark red (`--main`) while pressed in: **Light**, **Shadows**, **Fog**, **Clouds**, **Rain & snowfall**, **Snow** (all on at first; the last four, each greyed out on a day without a forecast), **Buildings** and **Trees** (both off at first). It starts by itself once the first view is loaded; with reduced motion, the scrubber alone.
-- **The clock** runs from the hike's planned start (09:00 without a plan), slower uphill, with a rest for lunch, when a label above the walker says so with its times ("Lunch break 12:05–12:50"); the light, the
+- **The clock** runs from the hike's planned start (09:00 without a plan), slower uphill (on a cycling, mountain bike or skating route at that pace, from 09:00), with a rest for lunch, when a label above the walker says so with its times ("Lunch break 12:05–12:50"); the light, the
   sky and the mountains' shadows follow it, on the hiking day. Without **Light**: plain daylight whatever the time.
 - **The weather** is the hiking day's forecast, each with its switch: **Fog**, hour by hour, the sea of fog, a haze and no sun when in
   it; **Clouds**, hour by hour, the clouds at their forecast heights, thinner near the camera so they never hide the way, and a grey sky without sun under the overcast; **Rain & snowfall**, drops and flakes around the camera, as many as is forecast at the walker, still while paused; **Snow**, the snow lying. In the fog the way stays readable: it's thinner than a real one.

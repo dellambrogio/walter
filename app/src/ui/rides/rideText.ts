@@ -92,6 +92,35 @@ function parts<K extends string>(of: Partial<Record<K, number>>, order: K[]): Pa
   })
 }
 
+/** The line without what's by bus, train or lift: its ridden stretches, start to end */
+export function ridden({ line, ways }: Pick<RideAlong, 'line' | 'ways'>): [lon: number, lat: number][][] {
+  const across = Math.cos(((line[0]?.[1] ?? 0) * Math.PI) / 180)
+  const at = [0]
+  for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot((line[i][0] - line[i - 1][0]) * across, line[i][1] - line[i - 1][1]))
+  const total = at[at.length - 1]
+  const steps = ways.reduce((sum, [, n]) => sum + n, 0)
+  const spot = (d: number): [number, number] => {
+    const i = Math.max(1, at.findIndex((a) => a >= d))
+    const t = at[i] > at[i - 1] ? (d - at[i - 1]) / (at[i] - at[i - 1]) : 0
+    return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]
+  }
+  const stretches: [from: number, to: number][] = []
+  let done = 0
+  for (const [way, n] of ways) {
+    const last = stretches[stretches.length - 1]
+    if (way !== 'transport') {
+      if (last && last[1] === done) last[1] = done + n
+      else stretches.push([done, done + n])
+    }
+    done += n
+  }
+  if (stretches.length === 1 && stretches[0][0] === 0 && stretches[0][1] === steps) return [line]
+  return stretches.map(([from, to]) => {
+    const [a, b] = [(from / steps) * total, (to / steps) * total]
+    return [spot(a), ...line.filter((_, i) => at[i] > a && at[i] < b), spot(b)]
+  })
+}
+
 /** What the route runs on */
 export const rideSurfaces = ({ surface }: Pick<RideAlong, 'surface'>): Part<RideWay>[] => parts(surface, WAY_ORDER)
 /** How busy its roads are */

@@ -3,7 +3,7 @@
 // hanging lift cabins attach to the cable at Z = 0 and hang into -Z), then packed into flat typed arrays for a single
 // WebGL draw call in VehicleMeshLayer.
 
-import type { VehicleInstance, VehicleMeshPart } from './tripVehicles'
+import type { BikeKind, VehicleInstance, VehicleMeshPart } from './tripVehicles'
 
 type Vec3 = readonly [number, number, number]
 type RGBA = readonly [number, number, number, number]
@@ -409,18 +409,58 @@ function makeSkier(stride: number): VehicleMesh {
   return b.finish()
 }
 
+type BikeLook = { jersey: RGBA; helmet: RGBA; frame: RGBA; tyre: number; backpack: boolean }
+const BIKES: Record<BikeKind, BikeLook> = {
+  cyclist: { jersey: [0.04, 0.47, 0.9, 1], helmet: WHITE, frame: RED, tyre: 0.035, backpack: false },
+  biker: { jersey: [0.8, 0.4, 0, 1], helmet: YELLOW, frame: [0.08, 0.5, 0.24, 1], tyre: 0.06, backpack: true },
+}
+
+/** Cyclist or mountain biker pedalling (a bike 1.8 m long, thicker than a real one: it's seen from far) */
+function makeBike(look: BikeLook, stride: number): VehicleMesh {
+  const b = new Builder()
+  b.shadow(0.3, 0.95)
+  const r = 0.34
+  for (const y of [-0.54, 0.54]) {
+    const rim = (i: number): Vec3 => [0, y + r * Math.cos((i * Math.PI) / 6), r + 0.03 + r * Math.sin((i * Math.PI) / 6)]
+    for (let i = 0; i < 12; i++) b.rod(rim(i), rim(i + 1), look.tyre, DARK)
+  }
+  const [rear, front, crank, seat, head]: Vec3[] = [[0, -0.54, 0.37], [0, 0.54, 0.37], [0, -0.06, 0.32], [0, -0.24, 0.92], [0, 0.4, 0.88]]
+  for (const [from, to] of [[rear, crank], [rear, seat], [crank, seat], [crank, head], [seat, head], [head, front]]) b.rod(from, to, 0.035, look.frame)
+  b.rod([-0.27, 0.46, 1], [0.27, 0.46, 1], 0.03, DARK)
+  const [hip, shoulder]: Vec3[] = [[0, -0.22, 1.02], [0, 0.18, 1.46]]
+  for (const side of [-1, 1]) {
+    const turn = -stride + (side > 0 ? Math.PI : 0) // forwards over the top
+    const foot: Vec3 = [side * 0.12, crank[1] + 0.17 * Math.cos(turn), crank[2] + 0.17 * Math.sin(turn)]
+    const knee: Vec3 = [side * 0.13, (hip[1] + foot[1]) / 2 + 0.2, (hip[2] + foot[2]) / 2 + 0.1]
+    b.rod([side * 0.1, hip[1], hip[2]], knee, 0.075, DARK)
+    b.rod(knee, foot, 0.06, SKIN)
+    b.rod([side * 0.17, shoulder[1], shoulder[2]], [side * 0.24, 0.45, 1.03], 0.05, look.jersey)
+  }
+  b.rod(hip, shoulder, 0.19, look.jersey)
+  if (look.backpack) b.rod([0, -0.24, 1.26], [0, 0, 1.54], 0.14, POLE)
+  b.box(-0.09, 0.09, 0.19, 0.39, 1.5, 1.68, SKIN)
+  b.box(-0.13, 0.13, 0.13, 0.43, 1.66, 1.8, look.helmet)
+  return b.finish()
+}
+
 // Static vehicle meshes are generated once and reused every frame; animated people use 16 pre-baked stride frames for silky limb motion!
 const STRIDE_FRAMES = 16
 
 const STATIC_MESHES: Partial<Record<VehicleMeshPart, VehicleMesh>> = {}
 let hikerFrames: VehicleMesh[] | null = null
 let skierFrames: VehicleMesh[] | null = null
+const bikeFrames: Partial<Record<BikeKind, VehicleMesh[]>> = {}
 
 export function meshFor(part: VehicleMeshPart, stride = 0): VehicleMesh {
   if (part === 'hiker') {
     if (!hikerFrames) hikerFrames = Array.from({ length: STRIDE_FRAMES }, (_, i) => makeHiker((i / STRIDE_FRAMES) * Math.PI * 2))
     const idx = Math.floor((((stride % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * STRIDE_FRAMES) % STRIDE_FRAMES
     return hikerFrames[idx]
+  }
+  if (part === 'cyclist' || part === 'biker') {
+    const frames = (bikeFrames[part] ??= Array.from({ length: STRIDE_FRAMES }, (_, i) => makeBike(BIKES[part], (i / STRIDE_FRAMES) * Math.PI * 2)))
+    const idx = Math.floor((((stride % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * STRIDE_FRAMES) % STRIDE_FRAMES
+    return frames[idx]
   }
   if (part === 'skier') {
     if (!skierFrames) skierFrames = Array.from({ length: STRIDE_FRAMES }, (_, i) => makeSkier((i / STRIDE_FRAMES) * Math.PI * 2))

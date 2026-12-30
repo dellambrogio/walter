@@ -15,7 +15,7 @@ const ROWS: Record<Animated, { label: string; note: string; icon: ReactNode }> =
   wildlife: { label: 'Wildlife', note: 'With the Wildlife areas layer on, zoomed in', icon: <WildlifeIcon /> },
   birds: { label: 'Birds', note: 'Around the peaks, zoomed in', icon: <GalleryIconView icon="bird:blue" /> },
   transport: { label: 'Public transport', note: 'Trains, buses, boats and lifts on the selected route', icon: <BusIcon /> },
-  hikers: { label: 'Hikers and skiers', note: 'On the selected route', icon: <GalleryIconView icon="boot:green" /> },
+  hikers: { label: 'Hikers, cyclists, skiers', note: 'On the selected route, skaters too', icon: <GalleryIconView icon="boot:green" /> },
   precipitation: { label: 'Rain and snow', note: 'Falling from the clouds: with the Clouds layer on, in 3D', icon: <GalleryIconView icon="cloud-rain:blue" /> },
 }
 

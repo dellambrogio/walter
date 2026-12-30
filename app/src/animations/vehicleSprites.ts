@@ -588,6 +588,123 @@ function skier(facingLeft: boolean, step: 0 | 1): ImageData {
   })
 }
 
+type Rider = { jersey: string; helmet: string; frame: string; tyre: number; backpack: boolean }
+const CYCLIST: Rider = { jersey: '#0a78e6', helmet: '#ffffff', frame: RED, tyre: 2.4, backpack: false }
+const BIKER: Rider = { jersey: '#cc6600', helmet: '#facc15', frame: '#15803d', tyre: 4, backpack: true } // fat tyres
+
+/** Cyclist or mountain biker from above, pedalling, the front wheel at the top (12 x 19 CSS px, the bike 17 long) */
+function bike(rider: Rider, step: 0 | 1): ImageData {
+  return sprite(24, 38, (c) => {
+    const drawAll = (outlineOnly: boolean) => {
+      const line = (points: [number, number][], color: string, width: number) => {
+        c.beginPath()
+        points.forEach(([x, y]) => c.lineTo(x, y))
+        if (!outlineOnly) {
+          c.strokeStyle = color
+          c.lineWidth = width
+          c.lineCap = 'round'
+          c.lineJoin = 'round'
+        }
+        c.stroke()
+      }
+      const oval = (x: number, y: number, rx: number, ry: number, color: string) => {
+        c.beginPath()
+        c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+        if (outlineOnly) return c.stroke()
+        c.fillStyle = color
+        c.fill()
+      }
+      line([[12, 4], [12, 11]], DARK, rider.tyre)
+      line([[12, 27], [12, 34]], DARK, rider.tyre)
+      line([[12, 9], [12, 29]], rider.frame, 2.4)
+      line([[5.4, 11.4], [8, 10.2], [16, 10.2], [18.6, 11.4]], DARK, 1.8) // the handlebar
+      const push = step === 0 ? 2.6 : -2.6 // one knee ahead, then the other
+      oval(8.2, 24 - push, 1.9, 3.4, '#334155')
+      oval(15.8, 24 + push, 1.9, 3.4, '#334155')
+      line([[7.6, 18.6], [5.8, 12]], rider.jersey, 2.6)
+      line([[16.4, 18.6], [18.2, 12]], rider.jersey, 2.6)
+      oval(12, 21.6, 5.4, 6.4, rider.jersey)
+      if (rider.backpack) oval(12, 23.4, 3.4, 4.4, '#4b5563')
+      else if (!outlineOnly) line([[12, 21], [12, 26]], '#ffffff', 1.6)
+      oval(12, 15.6, 3.7, 4.5, rider.helmet)
+      if (outlineOnly) return
+      c.strokeStyle = DARK
+      c.lineWidth = 0.8
+      c.stroke()
+      line([[12, 13.4], [12, 17.6]], '#94a3b8', 1)
+    }
+    halo(c, () => drawAll(true), 3)
+    drawAll(false)
+  })
+}
+
+/** Inline skater pushing off one leg, then the other (16 x 16 CSS px, wheels at bottom for icon-anchor: 'bottom') */
+function skater(facingLeft: boolean, step: 0 | 1): ImageData {
+  return sprite(32, 32, (c) => {
+    if (facingLeft) {
+      c.translate(32, 0)
+      c.scale(-1, 1)
+    }
+    const hip: [number, number] = [13.6, 17.4]
+    // the leg pushing off stretched behind, or both under the body, gliding
+    const [push, glide]: [[number, number], [number, number]] = step === 0 ? [[5.6, 25.6], [18, 27]] : [[11.4, 27], [18.4, 27]]
+    const swing = step === 0 ? 1 : -1
+    const drawAll = (outlineOnly: boolean) => {
+      const line = (points: [number, number][], color: string, width: number) => {
+        c.beginPath()
+        points.forEach(([x, y]) => c.lineTo(x, y))
+        if (!outlineOnly) {
+          c.strokeStyle = color
+          c.lineWidth = width
+          c.lineCap = 'round'
+          c.lineJoin = 'round'
+        }
+        c.stroke()
+      }
+      const skate = ([x, y]: [number, number]) => {
+        line([[x - 1.6, y], [x + 2.4, y]], '#e5e7eb', 2.6)
+        for (const dx of [-2, 0.4, 2.8]) {
+          c.beginPath()
+          c.arc(x + dx, y + 2.3, 1.1, 0, Math.PI * 2)
+          if (outlineOnly) c.stroke()
+          else {
+            c.fillStyle = DARK
+            c.fill()
+          }
+        }
+      }
+      line([[18.4, 11.6], [18.4 - 6 * swing, 15.4]], '#6b21a8', 2.2) // the far arm
+      line([hip, [step === 0 ? 10.4 : 15.6, 21.6], push], '#475569', 2.8)
+      skate(push)
+      line([hip, [19.4, 21.4], glide], DARK, 2.8)
+      skate(glide)
+      line([hip, [18.2, 11]], '#8a1fe0', 5.4)
+      line([[18.2, 11.6], [18.2 + 5.4 * swing, 15.2]], '#a855f7', 2.2)
+      c.beginPath()
+      c.arc(20.6, 7, 3, 0, Math.PI * 2)
+      if (outlineOnly) c.stroke()
+      else {
+        c.fillStyle = '#f2c49b'
+        c.fill()
+        c.fillStyle = POST_YELLOW
+        c.strokeStyle = DARK
+        c.lineWidth = 0.6
+        c.beginPath()
+        c.arc(20.4, 6.4, 3.4, Math.PI, 0.1)
+        c.closePath()
+        c.fill()
+        c.stroke()
+      }
+    }
+    halo(c, () => drawAll(true), 3)
+    c.fillStyle = 'rgba(15, 23, 42, 0.22)'
+    c.beginPath()
+    c.ellipse(14, 30.4, 9, 1.4, 0, 0, Math.PI * 2)
+    c.fill()
+    drawAll(false)
+  })
+}
+
 /** Each vehicle's sprite by its MapLibre image id, drawn when first needed (layers/lazyImages.ts) */
 export const VEHICLE_SPRITES: Record<VehicleIcon, () => ImageData> = {
   'vehicle-train-head': () => trainHead(),
@@ -608,4 +725,12 @@ export const VEHICLE_SPRITES: Record<VehicleIcon, () => ImageData> = {
   'vehicle-skier-r1': () => skier(false, 1),
   'vehicle-skier-l0': () => skier(true, 0),
   'vehicle-skier-l1': () => skier(true, 1),
+  'vehicle-cyclist-0': () => bike(CYCLIST, 0),
+  'vehicle-cyclist-1': () => bike(CYCLIST, 1),
+  'vehicle-biker-0': () => bike(BIKER, 0),
+  'vehicle-biker-1': () => bike(BIKER, 1),
+  'vehicle-skater-r0': () => skater(false, 0),
+  'vehicle-skater-r1': () => skater(false, 1),
+  'vehicle-skater-l0': () => skater(true, 0),
+  'vehicle-skater-l1': () => skater(true, 1),
 }

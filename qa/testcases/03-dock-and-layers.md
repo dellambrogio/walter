@@ -393,7 +393,7 @@ least one shows; at 16 and 14 they keep their usual spacing.
 ### DL-35 Choose what moves on the map
 **Needs:** Hiking with the **Wildlife areas** and **Guardian dogs** layers on, a stage selected, zoom 13 or closer; no reduced motion.
 1. Open **Layers** and scroll to **Animation**, its last section; switch **Animate map** off, then on.
-2. Switch **Birds** off, then **Hikers and skiers**, looking at the map each time.
+2. Switch **Birds** off, then **Hikers, cyclists, skiers**, looking at the map each time.
 3. With a start station and a connection picked, switch **Public transport** off (lifts too), then on.
 4. Switch **Animate map** off and on again; reload the page.
 5. Look at **Animate map** in the dock's Layers, then open Settings.

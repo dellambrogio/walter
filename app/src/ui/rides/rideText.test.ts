@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, stageNear } from './rideText'
+import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, ridden, stageNear } from './rideText'
 import type { RideStage } from '../../data_providers/openstreetmap/api'
 
 it('estimates the time from the length and the climb, rounded as an estimate', () => {
@@ -54,4 +54,12 @@ it('finds the stage at a spot, the first where two share the road', () => {
   expect(stageNear(stages, [9.2, 46.801]).nr).toBe(1)
   expect(stageNear(stages, [9.401, 46.7]).nr).toBe(2)
   expect(stageNear(stages, [9.2, 46.53]).nr).toBe(5)
+})
+
+it('leaves out what is by train or lift, for the rider on the map', () => {
+  const line: [number, number][] = [[8, 0], [8.1, 0], [8.2, 0]]
+  expect(ridden({ line, ways: [['paved', 3], ['unpaved', 1]] })).toEqual([line])
+  const cut = ridden({ line, ways: [['paved', 1], ['transport', 2], ['unpaved', 1]] })
+  expect(cut.map((l) => l.map(([lon]) => Math.round(lon * 1000) / 1000))).toEqual([[8, 8.05], [8.15, 8.2]])
+  expect(ridden({ line, ways: [['transport', 4]] })).toEqual([])
 })

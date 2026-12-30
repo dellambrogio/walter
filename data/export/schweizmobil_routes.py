@@ -55,8 +55,8 @@ TRANSPORT = {
     "railway": "train",
 }
 TOLERANCE_M = 3  # the lines' simplification
-LINE_TOLERANCE_M = 20  # a route's own line's: only for the spot pointed at in its profile
-STAGE_TOLERANCE_M = 5  # a stage's: outlined on the map too
+LINE_TOLERANCE_M = 20  # a route of several stages': only for the spot pointed at in its profile
+STAGE_TOLERANCE_M = 5  # a stage's, or a route of one: on the map too, its outline and its rider
 PROFILE_POINTS = 300  # at most, about: the chart is as many pixels wide
 ON_ROAD_M = 4  # a road of the traffic model this near and running the same way is the one the route is on
 BESIDE_M = 25  # one further, up to this: beside the route, which may be on a path of its own
@@ -333,7 +333,9 @@ def write_rides(
     for number, own in there.groupby("NrR"):
         if str(number) not in known:  # stages of no route (mountain bike's 10001)
             continue
-        ride = known[str(number)] | along(travelled(own.geometry), kinds, roads)
+        ride = known[str(number)]
+        tolerance_m = LINE_TOLERANCE_M if "stages" in ride else STAGE_TOLERANCE_M
+        ride |= along(travelled(own.geometry), kinds, roads, tolerance_m)
         for stage in ride.get("stages", []):
             points = travelled(own.geometry[own["NrEtappe"] == stage["nr"]])
             stage |= along(points, kinds, roads, STAGE_TOLERANCE_M)

@@ -38,7 +38,7 @@ The rules for how things should look are in the cartography skill (`.claude/skil
 | **Snow at the stations** | The depth in a dot, fresh snow in a badge with a +; the deeper, the darker. | `layers/snow.ts`, `layers/freshSnow.ts` |
 | **Avalanche accidents** | A diamond with an exclamation mark, black where someone died. | `layers/avalanches.ts` |
 | **Markers** | The hike's ends, a drawn hike's points and stops, the place found, the profile's point, photos, the panorama's wedge. | `ui/map/MapView.tsx`, `layers/myHikes.ts`, `ui/panorama/usePanorama.ts` |
-| **What moves** | Vehicles, hikers and skiers along the picked route; the wildlife areas' animals. | `animations/vehicleSprites.ts`, `animations/wildlifeSprites.ts` |
+| **What moves** | Vehicles, hikers, skiers, cyclists, mountain bikers and skaters along the picked route; the wildlife areas' animals. | `animations/vehicleSprites.ts`, `animations/wildlifeSprites.ts` |
 
 ## Areas
 

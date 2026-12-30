@@ -35,7 +35,7 @@ the largest file (~4,800 pieces, ~2.5 MB, ~600 kB compressed), loaded when their
 `ch.astra.veloland`, `mountainbikeland` and `skatingland`, © FEDRO / SchweizMobil. Each line is a stretch with the same routes on
 it (their numbers and names) and whether it's unpaved, a single trail, or by bus, train or lift. The largest is the mountain
 bike's (~3.9 MB, ~1 MB compressed), then cycling (~2.6 MB, ~760 kB); each loads when its layer is first switched on.
-`rides/<sport>.<number>.json` has one route for its panel (455, ~17 kB each, up to 300: length, climb, fitness, technique, stages, and along its
+`rides/<sport>.<number>.json` has one route for its panel (455, ~20 kB each, up to 300: length, climb, fitness, technique, stages, and along its
 line the profile, the surfaces and how busy the roads are, from ARE's traffic model), loaded when it opens. Each of its stages has the same for itself. There are no times: the app estimates them (`app/src/ui/rides/rideText.ts`).
 
 **Ski trails and sledge runs as whole trails**, for Snow sports' list, filters and trail panel

@@ -12,6 +12,7 @@ import {
   pingPong,
   prepareDraftLegs,
   prepareLeg,
+  prepareRideLegs,
   prepareStageLegs,
   prepareTrailLegs,
   prepareTripLegs,
@@ -24,6 +25,7 @@ import {
   type VehicleMeshPart,
 } from './tripVehicles'
 import { buildVehicleMeshScene, meshFor } from './vehicleMeshes'
+import { ROUTE_LINES } from '../layers/sports'
 
 const northLine: [number, number][] = [
   [8.5, 47.0],
@@ -200,6 +202,18 @@ describe('tripVehicles', () => {
 
     // Train coach (~24 m) renders noticeably larger than a bus (~12 m) at the same street-level zoom
     expect(trainZ18).toBeGreaterThan(busZ18)
+  })
+
+  it('sends a rider along each stretch of a cycling, mountain bike or skating route, facing the way it goes', () => {
+    for (const rider of ['cyclist', 'biker', 'skater'] as const) {
+      const legs = prepareRideLegs(rider, [eastLine, [...eastLine].reverse()])
+      expect(legs.map((l) => l.kind)).toEqual([rider, rider])
+      legs.forEach((l) => (l.phase = 0.5))
+      const seen = new Set(buildVehicleFeatures(legs, 15).features.map(({ properties: p }) => `${p.icon.slice(0, -1)} ${Math.round(p.bearing)} ${p.upright}`))
+      // a bike turned with the road, like a train; a skater standing, seen from the side
+      expect(seen).toEqual(new Set(rider === 'skater' ? ['vehicle-skater-r 0 true', 'vehicle-skater-l 0 true'] : [`vehicle-${rider}- 90 false`, `vehicle-${rider}- 270 false`]))
+      expect(VEHICLE_DOT_COLOR[rider]).toBe(ROUTE_LINES.find((r) => r.id === { cyclist: 'cycling', biker: 'mtb', skater: 'skating' }[rider])!.color)
+    }
   })
 
   it('animates hikers and cross-country skiers with compact minimum size and left/right facing', () => {

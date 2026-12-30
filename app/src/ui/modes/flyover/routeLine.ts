@@ -1,15 +1,16 @@
 // The line the Flyover follows for each kind of route, with heights where known (spec R8): a SchweizMobil stage (its
 // simplified LV95 line, the heights from its profile), a winter trail (a line or loop, its profile), one of My
-// Hikes (routed, heights in every point). A trail that's a network of paths has no single line: no flyover.
+// Hikes (routed, heights in every point), a cycling, mountain bike or skating route or a stage of it (its profile). A trail that's a network of paths has no single line: no flyover.
 
 import { stageKey, type StageDetail } from '../../../data_providers/swissmobility/api'
-import type { TrailDetail } from '../../../data_providers/openstreetmap/api'
+import type { Ride, RideKind, RideStage, TrailDetail } from '../../../data_providers/openstreetmap/api'
 import { toWgs84 } from '../../../data_providers/swisstopo/geo'
 import type { LonLat, TrailRoute } from '../../../data_providers/swisstopo/api'
-import { metres, type HikeLine } from './timeline'
+import { PACE, rideHours } from '../../rides/rideText'
+import { metres, type HikeLine, type Pace } from './timeline'
 
-/** What the Flyover needs of a route: its key (to tell when it's gone), its line and its time */
-export type FlyoverRoute = { key: string; line: HikeLine; hikeHours: number }
+/** What the Flyover needs of a route: its key (to tell when it's gone), its line, its time, and how fast it's gone along when that's not on foot */
+export type FlyoverRoute = { key: string; line: HikeLine; hikeHours: number; pace?: Pace }
 
 /** Heights along a line from a profile sampled every step_m along it */
 export function withProfile(line: LonLat[], profile: { step_m: number; elevations: number[] } | null | undefined): HikeLine {
@@ -40,4 +41,12 @@ export function trailRoute(trail: TrailDetail): FlyoverRoute | null {
 /** One of My Hikes (its id), or a shared one opened from a link (id null) */
 export function hikeRoute(id: number | null, hike: TrailRoute): FlyoverRoute | null {
   return route(`hike:${id ?? 'shared'}`, hike.geometry.coordinates, hike.time_h)
+}
+
+/** A cycling, mountain bike or skating route (its id), or its stage open. A whole route in stages has no flyover: days long, hundreds of km */
+export function rideRoute(id: string, kind: RideKind, ride: Ride, stage: RideStage | null): FlyoverRoute | null {
+  if (ride.stages && !stage) return null
+  const part = stage ?? ride
+  const flown = route(`ride:${id}`, withProfile(part.line, part.profile), rideHours(kind, part))
+  return flown && { ...flown, pace: PACE[kind] }
 }
