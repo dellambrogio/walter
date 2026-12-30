@@ -12,12 +12,14 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
   hikes (`FilterPanel`).
 - **Trails** in one with ski trails or sledge runs and no hikes (Cross-country skiing): `TrailFilterPanel`, with the
   same search bar.
-- **Nothing** in the other sports (Cycling): no filter chip, and the results say so ("its routes are on the map"). Places
-  are still found.
+- **Routes** in one with cycling, mountain bike or skating routes and neither of those (Cycling): `RideSearchPanel` (`rideList.ts`), of the kinds on the map (all, with none on): each day's
+  ride, a long route by its stages, and the long one whole ("whole route, 9 stages", without a length), found by name, start, end or number. Sorted by route number, length, time, ascent or distance; only
+  the first lists whole routes. "closure on the way" where one is known. No filter chip, and the words don't filter the map: many routes share a road.
+- **Nothing** in any other: the results say so. Places are still found.
 
 ## The search bar
 
-- **Top left**: **☰ Walter** (About, Good hikes, Good rides or Good ski trails, by the activity ([panel.md](panel.md)), Data, Send feedback, News on WhatsApp ↗ (a link to Walter's channel), Developer, Settings: a small icon each, Settings always last) at its left end, the search box ("Search hikes and places"), the
+- **Top left**: **☰ Walter** (About, Data, Send feedback, News on WhatsApp ↗ (a link to Walter's channel), Developer, Settings: a small icon each, Settings always last) at its left end, the search box ("Search hikes and places"), the
   **lens** at its right end.
 - Typing, or the box getting the focus, opens the results; the lens shows them, and while they show is a **‹**
   that hides them. On a phone, the keyboard's Search puts the keyboard away to show the results.
@@ -65,6 +67,12 @@ and the link; `PlaceResults.tsx`, `usePlaces.ts`: the places; `SearchBar.tsx`: t
 - **The visitor's own**: once the filters are no preset's, the drawer offers **Save as preset…**, then a name. A saved one's name again
   replaces it (the button says Replace); Walter's names can't be taken. Its × in the drawer's menu deletes it, asking first.
   Kept in this browser (`storage/filterPresets.ts`), the hikes' and the trails' apart, never in a link (which has the filters).
+
+## The Good hikes chip
+
+- **After the filter chip** (`SuggestChip.tsx`), always there where there's something to suggest: **Good hikes**, **Good ski trails** or **Good rides**, by the activity; in
+  Cycling, without a filter chip, right beside the search box. A click opens [the panel](panel.md). Not in ☰ Walter: that's for the app, not for where to go.
+- **In a window up to 960 px wide only its icon** (sparkles). On a phone, the results' first row says it in words while the box is empty: "Good hikes for Wed 30 December".
 
 ## The Filters drawer
 

@@ -8,6 +8,7 @@ import { ResultsSheet } from './ResultsSheet'
 import { useResultsSheet } from './useResultsSheet'
 import { RecentSearches } from './RecentSearches'
 import { SearchBar } from './SearchBar'
+import { SuggestChip, SuggestRow, type SuggestControls } from './SuggestChip'
 import { resultKeys } from './resultKeys'
 import type { ListAsked } from './FilterPanel'
 import { useResultsOpen } from './useResultsOpen'
@@ -25,6 +26,7 @@ type Props = {
   menu: ReactNode // the app menu (☰ Walter: About, Data and Settings), at the bar's left end; the lens at its right end shows the results
   onText: (text: string) => void
   chip: ReactNode // the filter chip (PresetChip)
+  suggest?: SuggestControls // the good ski trails' chip, beside it
   results: ListedTrail[] | null // null while loading: all trails matching the filters
   listed: ListedTrail[] | null // what the list shows: `results`, or only those in the map view
   inViewOnly: boolean
@@ -41,7 +43,7 @@ type Props = {
 
 /** The ski trails' and sledge runs' search, filter chip and results list (an activity that lists trails, e.g.
  *  Cross-country skiing) */
-export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu, chip, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, asked, onShown }: Props) {
+export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu, chip, suggest, results, listed, inViewOnly, loadError, total, selectedId, onSelect, onHover, originName, kinds, asked, onShown }: Props) {
   const places = usePlaces(text)
   const { visible, setVisible, closeOnPhone } = useResultsOpen(panelOpen) // the results (a bottom sheet on a phone)
   const [heard, setHeard] = useState(asked.seq)
@@ -77,13 +79,17 @@ export function TrailFilterPanel({ text, onText, place, onPlace, panelOpen, menu
     <div className="sidebar" onKeyDown={(e) => resultKeys(e, visible, setVisible)}>
       <div className="search-row">
         <SearchBar menu={menu} label={searchLabel} text={text} place={place} onText={(words) => { onText(words); if (words) unfold() }} visible={visible} onVisible={setVisible} />
-        {chip}
+        <div className="search-chips">
+          {chip}
+          {suggest && <SuggestChip suggest={suggest} />}
+        </div>
       </div>
 
       <ResultsSheet snap={snap} onSnap={setSnap} visible={visible} onClose={() => setVisible(false)} selectedId={selectedId} rows={sorted}>
         <section className="card results" aria-label="Results">
+          {suggest && !text.trim() && !place && <SuggestRow suggest={suggest} />}
           {!text.trim() && !place && (
-            <RecentSearches shows={(r) => r.kind !== 'hike'}
+            <RecentSearches shows={(r) => r.kind !== 'hike' && r.kind !== 'ride'}
               onPick={(r) => {
                 if (r.kind === 'place') return pickPlace(r.place)
                 addRecent(r)

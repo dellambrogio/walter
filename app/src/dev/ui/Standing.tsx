@@ -64,7 +64,7 @@ function Search() {
     document.querySelector<HTMLElement>('.results-toggle[aria-expanded="false"]')?.click() // the results shown at first
   }, [])
   return (
-    <FilterPanel filters={filters} chip={<PresetChip controls={presets} onAll={none} />} results={stages} listed={stages} inViewOnly={false} loadError={failed} total={stages?.length ?? 0} selectedId={null} onSelect={none} onHover={none}
+    <FilterPanel filters={filters} chip={<PresetChip controls={presets} onAll={none} />} suggest={{ label: 'Good hikes', day: 'tomorrow', onOpen: none }} results={stages} listed={stages} inViewOnly={false} loadError={failed} total={stages?.length ?? 0} selectedId={null} onSelect={none} onHover={none}
       originName={null} weather={null} myHikes={[]} onOpenMyHike={none} favourites={NONE} done={NONE} lists place={null} onText={(text) => setFilters((f) => ({ ...f, text }))}
       onPlace={() => false} asked={{ seq: 0, open: false }} panelOpen={false} menu={<AppMenu onSettings={none} onAbout={none} onData={none} onFeedback={none} onDeveloper={none} />} />
   )

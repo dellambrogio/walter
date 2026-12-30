@@ -275,3 +275,16 @@ one Sunday, with the new filters. The × asks first; deleted, its filters stay s
 
 **Expected:** the list, the map and the count at the foot follow the slider. Escape closes the drawer. Layers takes its place; Filters has no tab of its own.
 On a phone the drawer opens over the hike's card, nothing showing through it.
+
+### SF-27 Searching the cycling routes
+
+**Needs:** `ways/rides.json` in the bundle (`just ways`).
+
+1. Open `#activity=cycling`, close the good rides and click the lens.
+2. Type "rhein zürich"; clear it, type "2".
+3. Click a whole route, close it; click one of its stages.
+4. Sort by **Length**; type "Chur" and pick the place.
+5. The same on a phone.
+
+**Expected:** the routes by number, a long one first whole ("whole route, 9 stages") then by stage; the words narrow the list, not the map; a click opens
+that route or stage, the map going to it; by length only the days' rides, the shortest first; with the place "Routes near Chur", the nearest first, each with its km from it.

@@ -14,7 +14,7 @@ import { Sign } from '../route/DayWarning'
 import { rideOf } from '../rides/rideText'
 import { dayLine } from '../search/bestForDay'
 import { useDayFits } from '../search/useDayFits'
-import { todayIso } from '../shared/dates'
+import { dayName, todayIso } from '../shared/dates'
 import { formatHours } from '../shared/format'
 import type { ListedTrail } from '../trails/trailText'
 import { levelLabel, WINTER } from '../shared/levels'
@@ -33,8 +33,6 @@ const CANDIDATES = 48
 const OTHERS = 16
 /** ms to wait for the forecast: without it the hikes go by the rest */
 const FORECAST_MS = 6000
-
-const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '')
 
 type Props = {
   suggests: Suggests // what the activity has to suggest

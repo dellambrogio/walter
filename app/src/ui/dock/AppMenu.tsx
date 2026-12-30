@@ -1,19 +1,14 @@
 // The app menu: ☰ Walter at the left end of the search bar, opening About, Data, Send feedback, Developer and Settings, with a link to the WhatsApp channel. The lens at the bar's other
 // end shows and hides the results (FilterPanel, TrailFilterPanel).
 
-import { Bike, CodeXml, Database, Footprints, Info, Megaphone, MessageSquare, Settings, Snowflake } from 'lucide-react'
+import { CodeXml, Database, Info, Megaphone, MessageSquare, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { Suggests } from '../suggest/outing'
 import { WHATSAPP } from '../../storage/version'
 
-const SUGGEST_ICONS = { hikes: Footprints, rides: Bike, trails: Snowflake }
+type Props = { onSettings: () => void; onAbout: () => void; onData: () => void; onFeedback: () => void; onDeveloper: () => void }
 
-/** suggest: the panel Good hikes, or what the activity has in their place */
-type Props = { suggest?: { of: Suggests; label: string; onOpen: () => void }; onSettings: () => void; onAbout: () => void; onData: () => void; onFeedback: () => void; onDeveloper: () => void }
-
-export function AppMenu({ suggest, onSettings, onAbout, onData, onFeedback, onDeveloper }: Props) {
+export function AppMenu({ onSettings, onAbout, onData, onFeedback, onDeveloper }: Props) {
   const [open, setOpen] = useState(false)
-  const SuggestIcon = suggest && SUGGEST_ICONS[suggest.of]
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -52,7 +47,6 @@ export function AppMenu({ suggest, onSettings, onAbout, onData, onFeedback, onDe
       {open && (
         <div className="app-menu-pop" role="menu" aria-label="Menu">
           <button role="menuitem" onClick={pick(onAbout)}><Info size={18} aria-hidden="true" />About</button>
-          {suggest && SuggestIcon && <button role="menuitem" onClick={pick(suggest.onOpen)}><SuggestIcon size={18} aria-hidden="true" />{suggest.label}</button>}
           <button role="menuitem" onClick={pick(onData)}><Database size={18} aria-hidden="true" />Data</button>
           <button role="menuitem" onClick={pick(onFeedback)}><MessageSquare size={18} aria-hidden="true" />Send feedback</button>
           <a role="menuitem" href={WHATSAPP} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}><Megaphone size={18} aria-hidden="true" />News on WhatsApp ↗</a>

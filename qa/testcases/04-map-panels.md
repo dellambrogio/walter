@@ -160,18 +160,18 @@ step 2; no `Image "webcam" could not be loaded` in the browser's console.
 1. Open Walter without anything in the link; close the Welcome.
 2. Click a card, look at the hike's panel, close it.
 3. Close the good hikes with ×, reload the page.
-4. ☰ Walter → **Good hikes**, then **Explore**, then ☰ Walter → **Good hikes** once more; click beside the panel, on the dock.
+4. **Good hikes** beside Filters, then **Explore**, then **Good hikes** beside Filters once more; click beside the panel, on the dock.
 5. Open a link to a hike (`#stage=1.11`) in a new private window.
 
 **Expected:** "Good hikes for" the hiking day: up to six cards (on a phone three, one below the other), each with its map; none is closed, in the fog or has a
-warning in its own panel; the cards are back when the hike closes; not back after × and a reload, but from the menu; it has only a ×, no fold; Explore only
+warning in its own panel; the cards are back when the hike closes; not back after × and a reload, but from the chip **Good hikes** (on a phone its icon, and the first row of the results), not in ☰ Walter; it has only a ×, no fold; Explore only
 closes it; all around the panel is dimmed, and a click there only closes it; with a link to a hike they don't come.
 
 ### MP-19 The good hikes on another day
 
 **Needs:** a forecast for tomorrow.
 
-1. ☰ Walter → **Good hikes**; click **Next day** until it's greyed out, then **Previous day** until it's greyed out.
+1. **Good hikes** beside Filters; click **Next day** until it's greyed out, then **Previous day** until it's greyed out.
 2. The same on a phone.
 
 **Expected:** the title, the cards and the dock's calendar follow the day, from today to the forecast's last day; both buttons are in the middle below the
@@ -181,7 +181,7 @@ cards (on a phone at the left), **Explore** at the right, all on one line.
 
 **Needs:** a hiking day without a good hike (rain or snowfall everywhere), or filters that leave only such hikes.
 
-1. Pick that day, ☰ Walter → **Good hikes**.
+1. Pick that day, **Good hikes** beside Filters.
 2. The same on a phone.
 
 **Expected:** the first card is a warning, "Not a good day for hiking" (or winter hiking, snowshoeing), with why; the others are hikes all the same,
@@ -193,8 +193,8 @@ five on a wide screen, two below the warning on a phone, each with its weather a
 
 1. Open `#activity=cycling`; close the Welcome if it's there.
 2. Click a card, look at the route's panel, close it; close the cards with ×.
-3. ☰ Walter → **Good rides**.
-4. Switch to Cross-country skiing, ☰ Walter → **Good ski trails**; click a card, close its panel.
+3. **Good rides** beside Filters.
+4. Switch to Cross-country skiing, **Good ski trails** beside Filters; click a card, close its panel.
 5. The same on a phone.
 
 **Expected:** "Good rides for" the hiking day: cycling and mountain bike routes, or a stage of a long one ("Cycling route, stage 4"), each with its line on

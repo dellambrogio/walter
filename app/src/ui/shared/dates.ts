@@ -31,3 +31,6 @@ export function minutesOfClock(time: string): number {
   const [h, m] = time.split(':').map(Number)
   return h * 60 + m
 }
+
+/** "Wed 30 December" */
+export const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '')

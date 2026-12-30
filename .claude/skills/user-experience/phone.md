@@ -8,7 +8,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
 
 | Where | What |
 | --- | --- |
-| Top | the search bar, the filter chip beside it |
+| Top | the search bar, the filter chip and the Good hikes icon beside it |
 | Bottom row | the [dock](dock.md), compact and centred, from the [activity switch](activity.md) to Layers |
 | Right edge, above the row | the [map buttons](navigation.md), My location, 3D and North up |
 | Above the row | the [mode bar](mode-bar.md) (a hike's mini dock, Edit's tools) |

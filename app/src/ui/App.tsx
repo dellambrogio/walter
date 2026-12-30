@@ -11,7 +11,7 @@ import { toWgs84 } from '../data_providers/swisstopo/geo'
 import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
 import { markSuggested, suggestDue } from '../storage/suggested'
 import { suggestWords, type Outing, type Suggests } from './suggest/outing'
-import { nextWeekday, nowHour, todayIso, tomorrowIso } from './shared/dates'
+import { dayName, nextWeekday, nowHour, todayIso, tomorrowIso } from './shared/dates'
 import { sunPosition, SWISS_MIDDLE } from './shared/sun'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections, StageStops } from '../data_providers/sbb/api'
@@ -32,6 +32,7 @@ import { MapDrawers, type Drawer } from './map/MapDrawers'
 import { MapButtons } from './map/MapControls'
 import { readParams, type Filters } from './search/filters'
 import { TrailFilterPanel } from './search/TrailFilterPanel'
+import { RideSearchPanel } from './search/RideSearchPanel'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
 import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
@@ -187,8 +188,8 @@ function App() {
   const activityRides = (['cycling', 'mtb', 'skating'] as const).filter((kind) => isOn(activity, kind))
   const ridesOn = activityRides.filter((kind) => layers.overlays.includes(kind))
   const suggests: Suggests | null = listsHikes ? 'hikes' : listsTrails ? 'trails' : activityRides.length ? 'rides' : null
-  const suggest = suggests ? { of: suggests, label: `Good ${suggestWords(suggests, activityKinds).many}`, onOpen: showSuggestions } : undefined
-  const appMenu = <AppMenu suggest={suggest} onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
+  const suggest = suggests ? { label: `Good ${suggestWords(suggests, activityKinds).many}`, day: dayName(filters.wxDay || todayIso()), onOpen: showSuggestions } : undefined
+  const appMenu = <AppMenu onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onData={() => setDataOpen('top')} onFeedback={() => setFeedbackOpen(true)} onDeveloper={() => setDeveloperOpen(true)} />
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
   const wind = useWind({ layer: showWind, activity: isOn(activity, 'wind'), day: filters.wxDay || todayIso(), lightTime })
@@ -400,7 +401,7 @@ function App() {
   const trailsPresets = useTrailPresets(trails.filters, trailParts(trails.filters, { wind: windState !== 'off', kinds: activityKinds.length > 1 }).length, changeTrailFilters)
   const presets = listsTrails ? trailsPresets : hikesPresets
   const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
-  // The good hikes: back once the hike picked there is closed; closed by ×, away until tomorrow or the app menu
+  // The good hikes: back once the hike picked there is closed; closed by ×, away until tomorrow or their chip
   const closeSuggestions = useCallback(() => {
     markSuggested(todayIso())
     setSuggesting(false)
@@ -558,10 +559,11 @@ function App() {
     markSuggested(todayIso())
     if (suggests === 'hikes') selectAndFly(picked.id)
     else if (suggests === 'trails') trails.open(picked.id, true)
-    else {
-      rides.openId(picked.id)
-      setFocus(picked.bbox)
-    }
+    else openRide(picked.id, picked.bbox)
+  }
+  const openRide = (id: string, bbox?: Outing['bbox']) => {
+    rides.openId(id)
+    if (bbox) setFocus(bbox)
   }
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {
@@ -850,6 +852,7 @@ function App() {
           panelOpen={otherPanel || !!lineId}
           menu={appMenu}
           chip={presetChip}
+          suggest={suggest}
           results={trails.results}
           listed={trails.listed}
           inViewOnly={inViewOnly}
@@ -863,10 +866,27 @@ function App() {
           asked={listAsked}
           onShown={setListShown}
         />
+      ) : suggests === 'rides' ? (
+        <RideSearchPanel
+          text={filters.text}
+          onText={search}
+          place={foundPlace?.place ?? null}
+          onPlace={goToPlace}
+          panelOpen={otherPanel || !!lineId}
+          menu={appMenu}
+          suggest={suggest}
+          kinds={ridesOn.length ? ridesOn : activityRides}
+          origin={origin}
+          selectedId={rideId}
+          onSelect={(id, bbox) => leaveDraft() && openRide(id, bbox)}
+          asked={listAsked}
+          onShown={setListShown}
+        />
       ) : (
         <FilterPanel
           filters={filters}
           chip={presetChip}
+          suggest={suggest}
           results={results}
           listed={listed}
           inViewOnly={inViewOnly}

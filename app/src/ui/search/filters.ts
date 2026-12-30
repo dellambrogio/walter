@@ -81,7 +81,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 
 /** Every word typed starts a word of the route name or a stage end ("grindel" finds Grindelwald), or is the route number. */
-function matchesText(text: string, s: StageSummary): boolean {
+export function matchesText(text: string, s: Pick<StageSummary, 'route_name' | 'from_name' | 'to_name' | 'route_nr'>): boolean {
   const query = words(text)
   if (!query.length) return true
   const names = words(`${s.route_name} ${s.from_name} ${s.to_name}`)

@@ -51,7 +51,18 @@
 .app-menu-pop :is(button, a):hover { background: var(--hover); }
 /* The filter chip (PresetChip) to the right of the search box, over the map: "Filters", the preset on or "Filters · 3";
    its presets open below it. Red while filters are set, with a × that clears them */
-.filter-row { position: absolute; top: 0; left: calc(100% + 8px); z-index: 6; } /* over the results' sheet on a phone */
+.search-chips { position: absolute; top: 0; left: calc(100% + 8px); z-index: 6; display: flex; gap: 8px; } /* over the results' sheet on a phone */
+.filter-row { position: relative; flex: none; }
+/* The good hikes' chip (SuggestChip), after the filter chip; its row in the results is a phone's */
+.suggest-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--bar-h); padding: 0 14px 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.suggest-chip svg { flex: none; color: var(--accent); }
+.suggest-chip:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.suggest-chip:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; }
+.suggest-row { display: none; }
+@media (max-width: 960px), (max-height: 500px) {
+  .suggest-chip { width: var(--bar-h); padding: 0; }
+  .suggest-chip-name { display: none; }
+}
 .filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
 .preset-chip { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
@@ -83,7 +94,7 @@
   .search-row { display: flex; gap: 8px; }
   .search-row .search-bar { flex: 1; min-width: 0; }
   .search-row .search { text-overflow: ellipsis; }
-  .search-row .filter-row { position: relative; left: auto; flex: none; }
+  .search-row .search-chips { position: relative; left: auto; flex: none; }
   .search-row .preset-menu { left: auto; right: 0; }
   .search-row .filter-chip-caret { display: none; }
   .search-row .preset-chip-count { display: inline; }
@@ -231,6 +242,7 @@
    heading stays put, like the hikes': only the list under it scrolls */
 .place-results { flex: none; max-height: 45vh; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
 @media (max-width: 720px), (max-height: 500px) { .place-results { max-height: 26vh; } }
+@media (max-width: 720px), (max-height: 500px) { .place-results.suggest-row { display: flex; padding: 0; } }
 .place-results-head { flex: none; }
 .results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }

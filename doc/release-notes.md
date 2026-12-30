@@ -6,7 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Good rides and good ski trails:** the suggestions for your day, until now only for hikes, are in Cycling and Cross-country skiing too. Cycling suggests routes, or a day's stage of a long one, that aren't closed or under snow; Cross-country skiing suggests trails with snow and no strong wind. They come by themselves once a day; later they're in **☰ Walter → Good rides** or **Good ski trails**.
+- **Good rides and good ski trails:** the suggestions for your day, until now only for hikes, are in Cycling and Cross-country skiing too. Cycling suggests routes, or a day's stage of a long one, that aren't closed or under snow; Cross-country skiing suggests trails with snow and no strong wind. They come by themselves once a day; later they're behind **Good rides** or **Good ski trails** at the top of the map.
+- **Search the cycling routes:** in Cycling, the search now finds cycling and mountain bike routes too, by name, start, end or number ("Rhone", "Chur", "2"). A long route is listed whole and by its stages, and you can sort by length, time or ascent, or pick a place to see the routes near it.
+- **Good hikes, easier to find:** **Good hikes** is now a button of its own beside the search and **Filters**, no longer in the ☰ Walter menu. On a phone it's the sparkles icon, and the first line when you open the search.
 - **Another day in one click:** **Previous day** and **Next day** below the suggestions show the best for the day before or after.
 - **You see when a 3D picture is coming:** on a wide screen, each suggestion has a small spinner on its flat map until its 3D picture is ready.
 

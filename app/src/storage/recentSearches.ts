@@ -8,6 +8,7 @@ export type RecentSearch =
   | { kind: 'place'; place: Place }
   | { kind: 'hike'; id: string; name: string; detail: string; level: Level } // a stage
   | { kind: 'trail'; id: string; name: string } // a ski trail or sledge run
+  | { kind: 'ride'; id: string; name: string } // a cycling, mountain bike or skating route, or a stage of one
   | { kind: 'words'; text: string }
 
 export const MAX_RECENT = 5
@@ -27,7 +28,7 @@ function isRecent(r: unknown): r is RecentSearch {
   if (!isRecord(r)) return false
   if (r.kind === 'words') return typeof r.text === 'string' && r.text !== ''
   if (r.kind === 'hike') return [r.id, r.name, r.detail, r.level].every((v) => typeof v === 'string')
-  if (r.kind === 'trail') return typeof r.id === 'string' && typeof r.name === 'string'
+  if (r.kind === 'trail' || r.kind === 'ride') return typeof r.id === 'string' && typeof r.name === 'string'
   const p = r.place
   return r.kind === 'place' && isRecord(p) && [p.id, p.name, p.kind].every((v) => typeof v === 'string') && numbers(p.center, 2) && (p.bbox === null || numbers(p.bbox, 4))
 }
