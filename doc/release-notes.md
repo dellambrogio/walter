@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 0.22.0 (30 Dec 2026)
+
 - **Photos fill the phone's screen:** a hike's photo, opened from its camera on the map, no longer has the filters and the drawers' tabs on top of it.
 - **Good hikes on a bad day too:** when no hike is really good, the panel now says it's not a good day for it and why, and still shows the best of the rest, each with its own warning.
 
