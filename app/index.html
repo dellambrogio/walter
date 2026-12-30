@@ -42,19 +42,17 @@
       #splash { --w: min(260px, 68vw); }
       #splash svg { width: var(--w); height: auto; border-radius: 10px; background: var(--ground); }
       /* The progress line, a mountain skyline above the logo (which stays in the middle): --progress, 0 to 1, moved on by
-         ui/shared/splash.ts. The red one is uncovered from the left: its box slides in and the line in it slides back as
-         much, so the line stands still (transforms only: they move on while the main thread is busy) */
-      #splash .progress { position: absolute; bottom: calc(50% + var(--w) * 80 / 460 + 20px); left: calc(50% - var(--w) / 2); width: var(--w); overflow: hidden; color: rgba(255, 255, 255, 0.22); }
-      #splash .ridge { display: block; width: 100%; border-radius: 0; background: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-      #splash .done { position: absolute; inset: 0; overflow: hidden; color: #b92d32; transform: translateX(calc((var(--progress, 0) - 1) * 100%)); }
-      #splash .done .ridge { transform: translateX(calc((1 - var(--progress, 0)) * 100%)); }
-      #splash .done, #splash .done .ridge { transition: transform 1.6s cubic-bezier(0.1, 0.6, 0.3, 1); }
-      #splash[data-step='layers'] .done, #splash[data-step='layers'] .done .ridge { transition-duration: 6s; } /* the longest step, 6 s at most: slowly on, not standing still */
-      #splash.gone .done, #splash.gone .done .ridge { transition-duration: 0.15s; }
+         ui/shared/splash.ts. The skyline is a mask that stands still, and a red box slides in behind it from the left: one
+         thing moves, by a transform alone, so it goes on while the main thread is busy. Not two that cancel each other
+         out: on a phone they get out of step, and the red line leaves the skyline */
+      #splash .progress { position: absolute; bottom: calc(50% + var(--w) * 80 / 460 + 20px); left: calc(50% - var(--w) / 2); width: var(--w); aspect-ratio: 260 / 46; overflow: hidden; background: rgba(255, 255, 255, 0.22); --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 46' fill='none' stroke='%23000' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpolyline points='2,43 20,34 31,37 52,21 61,26 79,12 88,20 97,17 116,31 128,25 156,3 165,13 172,11 190,29 200,24 215,34 226,30 258,43'/%3E%3C/svg%3E"); -webkit-mask: var(--ridge) center / 100% 100% no-repeat; mask: var(--ridge) center / 100% 100% no-repeat; }
+      #splash .done { position: absolute; inset: 0; background: #b92d32; transform: translateX(calc((var(--progress, 0) - 1) * 100%)); transition: transform 1.6s cubic-bezier(0.1, 0.6, 0.3, 1); }
+      #splash[data-step='layers'] .done { transition-duration: 6s; } /* the longest step, 6 s at most: slowly on, not standing still */
+      #splash.gone .done { transition-duration: 0.15s; }
       #splash .cross { transform-box: view-box; transform-origin: 392px 52px; animation: splash-cross-turn 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
       @keyframes splash-cross-turn { 0%, 55% { transform: rotate(0deg); } 75%, 100% { transform: rotate(90deg); } }
       html[data-theme='dark'] { background: #0d0d0d; }
-      @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash .cross { animation: none; } #splash .done, #splash .done .ridge { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash .cross { animation: none; } #splash .done { transition: none; } }
     </style>
   </head>
   <body>
@@ -72,10 +70,7 @@
           <line x1="376" y1="52" x2="408" y2="52"/>
         </g>
       </svg>
-      <div class="progress">
-        <svg class="ridge" viewBox="0 0 260 46"><polyline id="splash-ridge" points="2,43 20,34 31,37 52,21 61,26 79,12 88,20 97,17 116,31 128,25 156,3 165,13 172,11 190,29 200,24 215,34 226,30 258,43"/></svg>
-        <div class="done"><svg class="ridge" viewBox="0 0 260 46"><use href="#splash-ridge"/></svg></div>
-      </div>
+      <div class="progress"><div class="done"></div></div>
     </div>
     <script>
       ;(function () {

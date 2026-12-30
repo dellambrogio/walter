@@ -12,6 +12,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Hiked, not Done:** the tick on a hike now says **Hiked**, so it no longer looks like a way to close it. The filter is now **Hide hiked**. Your marks stay.
 - **The list closes cleanly on a phone:** dragging the results down no longer draws their text over the dock; they slide away behind it.
 - **A copy of your hikes:** once you've saved three hikes, My Hikes reminds you they're only on this phone or in this browser, with **Save a copy** beside it. It comes back only after five more.
+- **A clean start on a phone:** while Walter opens, the red line stays on the mountain skyline instead of slipping beside it.
 
 ## 0.22.0 (30 Dec 2026)
 
