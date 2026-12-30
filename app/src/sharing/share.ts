@@ -2,7 +2,7 @@
 
 import type { LonLat } from '../data_providers/swisstopo/geo'
 import type { HourWeather } from '../data_providers/meteoswiss/api'
-import type { DayPlan } from '../ui/trip/calendar'
+import { dayWord, type DayPlan } from '../ui/trip/calendar'
 import { formatHours } from '../ui/shared/format'
 import { isPhone } from '../ui/shared/platform'
 import { planSoon } from '../ui/trip/openPlan'
@@ -48,13 +48,13 @@ export const formatStats = ({ type, km, time_h, stages, ascent, descent }: Share
 /** The summary shown before a shared route's link: title, distance/time/elevation, the day, and SBB times when loaded */
 export function formatShareText(info: ShareInfo): string {
   const { title, day = [], plan, strips = [] } = info
-  const sbb = plan
+  const sbb = plan?.out
     ? [
         `SBB ${dayLabel(plan.day)}`,
         `Out: ${time(plan.out.depart)} ${plan.origin} → ${time(plan.out.arrive)} ${plan.startStop} (${changes(plan.out.transfers)})`,
         plan.back
           ? `Back: ${time(plan.back.depart)} ${plan.endStop} → ${time(plan.back.arrive)} ${plan.origin} (${changes(plan.back.transfers)})`
-          : 'Back: no way back after the hike',
+          : `Back: no way back after the ${dayWord(plan)}`,
       ].join('\n')
     : null
   return [title, formatStats(info), ...strips.map((s) => `${s.title}: ${s.parts.map((p) => p.text).join(', ')}`), ...day, sbb].filter(Boolean).join('\n')

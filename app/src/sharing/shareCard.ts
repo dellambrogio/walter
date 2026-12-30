@@ -5,6 +5,7 @@
 import type { Trip } from '../data_providers/sbb/api'
 import { hhmm } from '../data_providers/sbb/clock'
 import { BORDER, onMinimap, SIZE } from '../ui/panels/switzerland'
+import { dayWord } from '../ui/trip/calendar'
 import { legName } from '../ui/trip/legs'
 import { SBB_ARROWS, SBB_RED } from '../ui/trip/sbbArrows'
 import { changes, dayLabel, formatStats, time, type ShareInfo } from './share'
@@ -18,7 +19,6 @@ const FONT = '"Helvetica Neue", Helvetica, Inter, Roboto, Arial, sans-serif'
 const COLOR = { head: '#8a0f14', body: '#1a1a19', fg: '#f0efec', fg2: '#c3c2b7', fill: 'rgba(240, 239, 236, 0.14)', warn: '#f0a81e', land: 'rgba(255, 255, 255, 0.28)' }
 const SIDE = 280 // a connection's column, there and back: at most this wide
 const GAP = 48 // between the hike and the text on either side
-const NO_BACK = 'No way back after the hike'
 
 const cut = (text: string, width: number, measure: (text: string) => number): string => {
   if (measure(text) <= width) return text
@@ -153,9 +153,9 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
   const columnWidth = (trip: Trip, from: string, to: string) =>
     Math.max(80 + widest('700 30px', [ride(trip)]), widest('700 40px', [time(trip.depart), time(trip.arrive)]), widest('400 28px', [changes(trip.transfers), ...names(from), ...names(to)]))
   c.font = `400 32px ${FONT}`
-  const noBack = wrap(NO_BACK, SIDE, 3, measure)
-  const there = plan ? columnWidth(plan.out, plan.origin, plan.startStop) + GAP : 0
-  const home = !plan ? 0 : GAP + (plan.back ? columnWidth(plan.back, plan.endStop, plan.origin) : widest('400 32px', noBack))
+  const noBack = wrap(`No way back after the ${dayWord(plan ?? {})}`, SIDE, 3, measure)
+  const there = plan?.out ? columnWidth(plan.out, plan.origin, plan.startStop) + GAP : 0
+  const home = !plan?.out ? 0 : GAP + (plan.back ? columnWidth(plan.back, plan.endStop, plan.origin) : widest('400 32px', noBack))
   // 12: the dots at its ends
   const box = { x: PAD + there + 12, y: plan ? day + 16 : day, w: WIDTH - 2 * PAD - there - home - 24, h: plan ? 234 : 130 }
   const points = profilePoints(info.elevations, box)
@@ -229,7 +229,7 @@ function draw(info: ShareInfo): HTMLCanvasElement | null {
     stop(trip.depart, from, day + 140)
     stop(trip.arrive, to, day + 258)
   }
-  if (plan) {
+  if (plan?.out) {
     const x = right - home + GAP
     column(plan.out, plan.origin, plan.startStop, PAD)
     if (plan.back) column(plan.back, plan.endStop, plan.origin, x)

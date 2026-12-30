@@ -4,10 +4,11 @@
 import { LocateFixed } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { CalendarApp, Origin, Theme } from '../../storage/store'
-import { LUNCH_OPTIONS, saveCalendar, saveLunch, saveTheme } from '../../storage/store'
+import { LUNCH_OPTIONS, saveCalendar, saveLunch, saveNoTransit, saveTheme } from '../../storage/store'
 import { WEEKDAYS } from '../shared/dates'
 import { findStations, stationsNear, type Station } from '../../data_providers/sbb/transport'
 import { TimetableDown } from '../trip/TimetableDown'
+import { useNoTransit } from '../trip/useNoTransit'
 
 type Near = 'asking' | 'denied' | 'unknown' | 'down' | (Station & { distance_m: number })[]
 const NEAR_SAYS = {
@@ -145,6 +146,22 @@ export function StationField({ origin, onOrigin }: { origin: Origin | null; onOr
         </ul>
       )}
     </>
+  )
+}
+
+const TRANSIT_OPTIONS: Option<boolean>[] = [
+  { value: false, label: 'Public transport', title: 'Trains and buses there and back, from your start station' },
+  { value: true, label: 'No public transport', title: 'Only the hike in the plan: you choose when it starts' },
+]
+
+/** With public transport or without: what each hike's plan starts with */
+export function TransitField({ id }: { id: string }) {
+  const none = useNoTransit()
+  return (
+    <div className="settings-field">
+      <span id={id}>Getting there</span>
+      <Segmented label={id} value={none} options={TRANSIT_OPTIONS} onChange={saveNoTransit} />
+    </div>
   )
 }
 

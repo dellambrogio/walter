@@ -21,10 +21,14 @@ const MIN_TRIP = (MIN_TRIP_PX / PX_PER_HOUR) * 60 // in minutes
 const FIELD_PX = 30 // the field at the top of a trip, and the room above it
 
 const MIN_LUNCH_PX = 24
+const NONE_PX = 34 // "No public transport", above the hike
 
 let skyShown = false // the hike's box in its weather's colours: kept from one hike to the next, until the page is reloaded
 
-type Menu = 'out' | 'lunch' | 'back'
+const START_PX = 28 // the hike's field, to pick when it starts
+const STARTS = Array.from({ length: 21 }, (_, i) => 6 * 60 + i * 30) // 6:00 to 16:00
+
+type Menu = 'out' | 'start' | 'lunch' | 'back'
 
 type Props = {
   day: string
@@ -32,12 +36,13 @@ type Props = {
   back: TripWay
   hike: { start: number; end: number; lunch: { start: number; minutes: number }; title: string; detail: string; color: string } // color: its line's on the map
   onLunch: (minutes: number) => void
+  onStart?: (minutes: number) => void // to pick when the hike starts; without it, the connection there says it
   readyAt: number // at the stop after the hike, walk included
   hours: HourWeather[] // the forecast at the hike that day; empty: none
   place: { lat: number; lon: number } // where the sun rises and sets for the plan: near the trail
 }
 
-export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, readyAt, hours, place }: Props) {
+export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, onStart, readyAt, hours, place }: Props) {
   const [open, setOpen] = useState<Menu | null>(null) // what's pulled down
   const [inSky, setInSky] = useState(skyShown)
   const cal = useRef<HTMLDivElement>(null)
@@ -51,14 +56,16 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
   const at = (iso: string) => minutesOf(iso, day)
   const first = Math.min(out ? Math.min(at(out.depart), at(out.arrive) - MIN_TRIP) : hike.start, hike.start)
   const last = Math.max(back ? Math.max(at(back.arrive), at(back.depart) + MIN_TRIP) : hike.end, hike.end)
-  const from = Math.floor(first / 60) * 60
+  const from = Math.floor((outWay.none ? first - (NONE_PX / PX_PER_HOUR) * 60 : first) / 60) * 60
   const to = Math.ceil(last / 60) * 60
   const y = (minutes: number) => ((minutes - from) / 60) * PX_PER_HOUR
   const height = (start: number, end: number) => Math.max(y(end) - y(start), 3)
   // Lunch's box, in the hike, is a drop-down whole: a short break's is taller than its time, to be read and tapped
   const { lunch } = hike
   const lunchPx = Math.max(y(lunch.start + lunch.minutes) - y(lunch.start), MIN_LUNCH_PX)
-  const lunchTop = Math.max(Math.min(y(lunch.start) - y(hike.start), height(hike.start, hike.end) - lunchPx), 0)
+  const fieldPx = onStart ? START_PX : 0
+  const hikePx = Math.max(height(hike.start, hike.end), onStart ? START_PX + lunchPx : 0) // a short one's is taller than its time, for both fields
+  const lunchTop = Math.max(Math.min(y(lunch.start) - y(hike.start), hikePx - lunchPx), fieldPx)
   const menuAt = (top: number, px: number) => ({ top, bottom: top + px, height: y(to) })
   const spare = back ? at(back.depart) - readyAt : null
   // The forecast is the hike's, not the trips': from its start to its end, or to the way back
@@ -97,7 +104,18 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
         </div>
       ))}
       {out && <TripBlock way={outWay} trip={out} day={day} y={y} open={open === 'out'} onToggle={() => toggle('out')} />}
-      <div className={skyFill ? 'cal-block hike in-sky' : 'cal-block hike'} style={{ borderLeftColor: hike.color, background: skyFill, top: y(hike.start), height: height(hike.start, hike.end) }} title={`${hike.title}\n${hike.detail}`}>
+      {outWay.none && !outWay.trips.length && ( // no start station, or none found (yet): nothing to pick
+        <div className="cal-block trip none" style={{ top: y(hike.start) - NONE_PX, height: NONE_PX - 2 }}>
+          <span className="cal-none">No public transport</span>
+        </div>
+      )}
+      {outWay.none && outWay.trips.length > 0 && (
+        <button type="button" className="cal-block trip none cal-pick" style={{ top: y(hike.start) - NONE_PX, height: NONE_PX - 2 }}
+          aria-expanded={open === 'out'} title={'No public transport\nChoose a connection'} onClick={() => toggle('out')}>
+          <Field>No public transport</Field>
+        </button>
+      )}
+      <div className={skyFill ? 'cal-block hike in-sky' : 'cal-block hike'} style={{ borderLeftColor: hike.color, background: skyFill, top: y(hike.start), height: hikePx }} title={`${hike.title}\n${hike.detail}`}>
         {skies.length > 0 && (
           <button type="button" className="cal-skies" aria-pressed={inSky} aria-label="Colour the hike by its weather"
             title={inSky ? "Back to grey" : "Colour the hike by its weather, hour by hour"} onClick={() => setInSky((skyShown = !inSky))}>
@@ -106,10 +124,16 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
             ))}
           </button>
         )}
+        {onStart && (
+          <button type="button" className="cal-start cal-pick" aria-expanded={open === 'start'} title={`${hhmm(hike.start)}–${hhmm(hike.end)}\nChoose when to start`}
+            onClick={() => toggle('start')}>
+            <Field>{hhmm(hike.start)} → {hhmm(hike.end)}</Field>
+          </button>
+        )}
         <BlockText
-          title={`${hhmm(hike.start)}–${hhmm(hike.end)} ${hike.title}`}
+          title={onStart ? hike.title : `${hhmm(hike.start)}–${hhmm(hike.end)} ${hike.title}`}
           detail={hike.detail}
-          room={lunchTop}
+          room={lunchTop - fieldPx}
         />
         <button
           type="button"
@@ -143,6 +167,25 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, r
         </span>
       ))}
       {open === 'out' && out && <TripMenu key="out" way={outWay} at={menuAt(Math.min(y(at(out.depart)), y(at(out.arrive)) - MIN_TRIP_PX), FIELD_PX)} onClose={close} />}
+      {open === 'out' && outWay.none && <TripMenu key="none" way={outWay} at={menuAt(y(hike.start) - NONE_PX, NONE_PX - 2)} onClose={close} />}
+      {open === 'start' && onStart && (
+        <CalMenu className="start" label="When to start" at={menuAt(y(hike.start), START_PX)} onClose={close}>
+          <ul>
+            {STARTS.map((m) => (
+              <li key={m}>
+                <button type="button" aria-pressed={m === hike.start}
+                  onClick={() => {
+                    close(true)
+                    if (m !== hike.start) onStart(m)
+                  }}>
+                  <strong>{hhmm(m)}</strong>
+                  <span className="muted">ends {hhmm(m + hike.end - hike.start)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </CalMenu>
+      )}
       {open === 'lunch' && (
         <CalMenu className="lunch" label="Lunch break" at={menuAt(y(hike.start) + lunchTop - 2, lunchPx + 4)} onClose={close}>
           <ul>

@@ -22,14 +22,14 @@ function hourColour(day: string, hour: number): string {
   return `color-mix(in srgb, ${tint} ${Math.round(Math.min(1, strength * 1.6) * 100)}%, #ffe9a8)`
 }
 
-/** The open hike's day, in minutes since midnight: leaving, on the trail, back home (null: no plan for this day) */
-type Day = { leave: number; there: number; start: number; end: number; backAt: number | null; home: number | null; plan: DayPlan }
+/** The open hike's day, in minutes since midnight: leaving (null: without public transport), on the trail, back home (null: no plan for this day) */
+type Day = { leave: number | null; there: number | null; start: number; end: number; backAt: number | null; home: number | null; plan: DayPlan }
 
 function planDay(plan: DayPlan | null | undefined, day: string): Day | null {
   if (!plan || plan.day !== day) return null
   return {
-    leave: minutesOf(plan.out.depart, day),
-    there: minutesOf(plan.out.arrive, day),
+    leave: plan.out && minutesOf(plan.out.depart, day),
+    there: plan.out && minutesOf(plan.out.arrive, day),
     start: plan.hike.start,
     end: plan.hike.end,
     backAt: plan.back ? minutesOf(plan.back.depart, day) : null,
@@ -62,7 +62,7 @@ export function DayLight({ day, value, onChange, play }: Props) {
     let a = rise === null ? 6 : Math.max(0, Math.floor(rise / HOUR) - 1)
     let b = set === null ? 20 : Math.min(23, Math.ceil(set / HOUR))
     if (trip) {
-      a = Math.min(a, Math.floor(trip.leave / HOUR))
+      a = Math.min(a, Math.floor((trip.leave ?? trip.start) / HOUR))
       b = Math.max(b, Math.min(23, Math.floor((trip.home ?? trip.end) / HOUR)))
     }
     if (hour !== null) {
@@ -152,7 +152,7 @@ export function DayLight({ day, value, onChange, play }: Props) {
         {/* The open hike's day on the same scale: the way there, the hike, the way back */}
         {trip && (
           <div className="day-light-lane" aria-hidden="true">
-            <i className="ride" style={{ left: at(trip.leave), width: width(trip.leave, trip.there) }} title={`${trip.plan.origin} → ${trip.plan.startStop}`} />
+            {trip.leave !== null && trip.there !== null && <i className="ride" style={{ left: at(trip.leave), width: width(trip.leave, trip.there) }} title={`${trip.plan.origin} → ${trip.plan.startStop}`} />}
             <i className="walk" style={{ left: at(trip.start), width: width(trip.start, trip.end) }} title={trip.plan.title} />
             {trip.backAt !== null && trip.home !== null && (
               <i className="ride" style={{ left: at(trip.backAt), width: width(trip.backAt, trip.home) }} title={`${trip.plan.endStop} → ${trip.plan.origin}`} />
@@ -163,12 +163,12 @@ export function DayLight({ day, value, onChange, play }: Props) {
 
       {trip && (
         <div className="day-light-trip" role="group" aria-label="The hike's day: pick its hour">
-          <TripTime kind="ride" label="Leave" minutes={trip.leave} hint={`From ${trip.plan.origin}`} hour={hour} onPick={pickAt} />
+          {trip.leave !== null && <TripTime kind="ride" label="Leave" minutes={trip.leave} hint={`From ${trip.plan.origin}`} hour={hour} onPick={pickAt} />}
           <TripTime kind="walk" label="Start" minutes={trip.start} hint={`On the trail at ${trip.plan.startStop}`} hour={hour} onPick={pickAt} />
           <TripTime kind="walk" label="End" minutes={trip.end} hint={`At ${trip.plan.endStop}, lunch included`} hour={hour} onPick={pickAt} />
           {trip.home !== null ? (
             <TripTime kind="ride" label="Home" minutes={trip.home} hint={`Back in ${trip.plan.origin}`} hour={hour} onPick={pickAt} />
-          ) : (
+          ) : trip.leave !== null && (
             <span className="day-light-trip-none">No way back</span>
           )}
         </div>

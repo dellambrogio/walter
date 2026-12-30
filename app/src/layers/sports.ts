@@ -9,7 +9,7 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import type { RideKind, SportCollection, SportKind, TrailDetail, TrailRow } from '../data_providers/openstreetmap/api'
 import { EMPTY, HIDDEN, INK, ROUND, hoverTooltip, setData, show, tip, type LayerContext } from './common'
 import type { Overlay } from './overlays'
-import { ownFeatureAt, stageAt } from './stages'
+import { FAVOURITE_COLOR, ownFeatureAt, stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { isPhone } from '../ui/shared/platform'
 import type { RiderKind } from '../animations/tripVehicles'
@@ -52,6 +52,7 @@ export const SPORT_OVERLAYS: Overlay[] = SPORT_LINES.map((s) => ({ id: s.id, lab
 const layerId = (kind: SportKind) => `sport-${kind}`
 
 const PICKED = 'trail-picked'
+const FAVOURITES = 'ride-favourites'
 
 export type TrailHooks = {
   trail: (id: string) => TrailRow | undefined // a listed trail's row
@@ -71,6 +72,10 @@ export function addSports(ctx: LayerContext, hooks: TrailHooks) {
     paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } })
   addLayer(map, { id: PICKED, type: 'line', source: PICKED, layout: ROUND,
     paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 5] } })
+  // The favourites, as the hikes': a gold outline around the white casing
+  map.addSource(FAVOURITES, { type: 'geojson', data: EMPTY })
+  addLayer(map, { id: FAVOURITES, type: 'line', source: FAVOURITES, minzoom: 7, layout: ROUND, filter: ['in', ['get', 'kind'], ['literal', []]],
+    paint: { 'line-color': FAVOURITE_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 10.5] } })
   // A stage, webcam, place... under the pointer wins: the trail's hit line reaches well beyond it
   const skip = (e: maplibregl.MapLayerMouseEvent) => ctx.busy() || !!stageAt(map, e.point) || ownFeatureAt(map, e.point)
   for (const sport of SPORT_LINES) {
@@ -166,6 +171,15 @@ export function pickTrail(map: maplibregl.Map, trail: Pick<TrailDetail, 'kind' |
   const geometry = trail?.geometry ?? ride?.line
   setData(map, PICKED, geometry ? { type: 'Feature', properties: {}, geometry } : EMPTY)
   setTrailVehicles(map, trail, ride && { rider: RIDER[ride.kind], lines: ride.ridden })
+}
+
+/** A starred route or stage of SchweizMobil's, by its line */
+export type FavouriteRide = { kind: RideKind; line: RideLine }
+
+/** The starred ones' outline, of the sports shown */
+export function setFavouriteRides(map: maplibregl.Map, rides: FavouriteRide[], shown: string[]) {
+  setData(map, FAVOURITES, { type: 'FeatureCollection', features: rides.map(({ kind, line }) => ({ type: 'Feature', properties: { kind }, geometry: line })) })
+  map.setFilter(FAVOURITES, ['in', ['get', 'kind'], ['literal', shown]])
 }
 
 export function setSports(map: maplibregl.Map, kind: SportKind, ways: SportCollection) {

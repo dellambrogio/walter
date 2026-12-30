@@ -172,7 +172,7 @@ const SNOW_SWATCH = 'radial-gradient(circle at 30% 40%, #fff 0 2px, #7389b3 2.5p
 const SUN_SWATCH = `rgba(${SUN_RGB.join(', ')}, ${SUN_ALPHA})`
 const STORM_SWATCH = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 /** What else is on the map: the routes' levels shown, the overlays on, whether there are favourites */
-export type LegendLayers = { base: string; levels: Level[]; overlays: string[]; favourites: boolean }
+export type LegendLayers = { base: string; levels: Level[]; overlays: string[]; favourites: boolean; favouriteRides: string[] } // favouriteRides: the sports with one
 
 /**
  * The map's legend: one of the map's drawers (MapDrawers, beside Layers), opened from its tab. In it the map's scale, and a section
@@ -270,6 +270,7 @@ export function MapLegend({ map, fog, wind, clouds, sunlight, terrain, layers, o
             <dt>{l.label}</dt>
             <dd><Line color={l.color} />Paved</dd>
             {l.ways?.map((w) => <dd key={w}><Line color={l.color} dash={WAYS[w].dash} />{WAYS[w].label}</dd>)}
+            {layers.favouriteRides.includes(l.id) && <dd><Line color={FAVOURITE_COLOR} />Favourite: outlined</dd>}
           </dl>
         ))}
         {SNOW_LINES.some((l) => on(l.id)) && (

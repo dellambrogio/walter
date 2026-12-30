@@ -40,6 +40,20 @@ describe('the day in the calendar', () => {
     expect(planIcs({ ...plan, back: null })).toContain('DTEND:20261208T155000Z')
   })
 
+  it('is the hike alone without public transport, in Swiss time all year', () => {
+    const alone = { ...plan, out: null, back: null, tickets: undefined, readyAt: plan.hike.end }
+    expect(planIcs(alone)).toContain('DTSTART:20261208T084500Z')
+    expect(planIcs(alone)).toContain('DTEND:20261208T154500Z')
+    expect(planIcs({ ...alone, day: '2026-07-08' })).toContain('DTSTART:20260708T074500Z')
+    expect(planNotes(alone).split('\n')).toEqual([expect.stringMatching(/^09:45–16:45 Hike: /), '', plan.url])
+  })
+
+  it('says a ride is one', () => {
+    const notes = planNotes({ ...plan, ride: true, back: null })
+    expect(notes).toContain('(6 h 15 riding, lunch 45 min)')
+    expect(notes).toContain('No connection back after the ride')
+  })
+
   it('lists the trips, their legs and the hike in the notes', () => {
     const notes = planNotes(plan)
     expect(notes).toContain('07:35–09:40 Zürich HB → Weisstannen, Oberdorf (2 h 05, 1 change)')

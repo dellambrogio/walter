@@ -29,6 +29,7 @@ import { DayWarning, DayWarningLine } from '../route/DayWarning'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { TripSummary } from '../trip/TripSummary'
 import { useOpenPlan } from '../trip/openPlan'
+import { useNoTransit } from '../trip/useNoTransit'
 import { brief } from '../../data_providers/meteoswiss/weather'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
@@ -360,6 +361,7 @@ const linePlanKey = (route: TrailRoute) => {
 }
 
 function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, onConnections, onTrack, onStop, onAddStop, onSettings, children }: DayPlanProps) {
+  const noTransit = useNoTransit()
   const [stops, setStops] = useState<(Pick<Connections, 'start_stop' | 'end_stop'> & { for: string }) | null>(null)
   const line = route.geometry.coordinates
   useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
@@ -430,8 +432,8 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
       )}
       {children}
       {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
-      {!originName && <StationHint onSettings={onSettings} />}
-      {originName && (
+      {!originName && !noTransit && <StationHint onSettings={onSettings} />}
+      {(originName || noTransit) && (
         <TripPlanner
           planKey={planKey}
           stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}

@@ -134,7 +134,7 @@ export function useDayCheck({ planKey, wxDay, line, elevations, snow, onSnow = f
   const late = left !== null && left < DAYLIGHT_CAUTION && !(snowCounts !== null && snowCounts >= SNOW_BAD) && !hazards.some((r) => r.bad)
   const stopId = plan?.stops?.start?.id
   const earlier = useEarlierTrain(
-    late && plan && sunset !== null && stopId
+    late && plan?.out && sunset !== null && stopId
       ? {
           day, origin: plan.origin, stopId, left, wanted: DAYLIGHT_CAUTION, sunset: Math.round(sunset),
           walk: plan.hike.start - minutesOf(plan.out.arrive, day), hike: plan.hike.end - plan.hike.start,

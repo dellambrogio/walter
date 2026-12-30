@@ -14,7 +14,7 @@ import { addMyHikes } from '../../layers/myHikes'
 import { addPlaces } from '../../layers/places'
 import { addSacHuts } from '../../layers/sacHuts'
 import { addSnow } from '../../layers/snow'
-import { addSports } from '../../layers/sports'
+import { addSports, setFavouriteRides } from '../../layers/sports'
 import { addStages, filterStages, selectStage, setWinterNumbers } from '../../layers/stages'
 import { addStops } from '../../layers/stops'
 import { addTrails, showTrails } from '../../layers/trailLines'
@@ -91,6 +91,7 @@ function addLayers(ctx: LayerContext) {
   for (const id of new Set(SAMPLES.flatMap((s) => s.layers))) show(map, id, true)
   setWinterNumbers(map, WINTER_NUMBERS)
   filterStages(map, ['literal', true], new Set([STAGE.favourite]))
+  setFavouriteRides(map, [], ['cycling'])
   selectStage(map, STAGE.selected, STAGE.selectedRoute)
 }
 

@@ -19,6 +19,7 @@ import { todayIso } from '../shared/dates'
 import { Section } from '../sections/Section'
 import { WeatherSection } from '../sections/WeatherSection'
 import { StationHint } from '../route/RoutePanel'
+import { useNoTransit } from '../trip/useNoTransit'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
@@ -46,6 +47,7 @@ type Props = {
 }
 
 export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
+  const noTransit = useNoTransit()
   const [lon, lat] = centre.point
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(centre.id, 'peek', 'trail')
@@ -167,8 +169,8 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind
 
           {atCentre && <WindSection wind={atCentre} where="at the centre" />}
           {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
-          {!originName && <StationHint onSettings={onSettings} />}
-          {originName && (
+          {!originName && !noTransit && <StationHint onSettings={onSettings} />}
+          {(originName || noTransit) && (
             <TripPlanner
               planKey={`centre:${centre.id}`}
               hike={{ from_name: centre.stop?.name ?? centre.name, to_name: centre.stop?.name ?? centre.name, km: 0, ascent: 0, descent: 0, time_h: DAY_H, name: centre.name, activity: 'Skiing' }}

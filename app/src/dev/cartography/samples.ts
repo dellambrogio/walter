@@ -68,10 +68,12 @@ export const LINE_GROUPS: SampleGroup[] = [
   {
     name: 'SchweizMobil’s other routes',
     about: 'Cycling, mountain bike and skating, in the colours of its own map; dashed where not paved.',
-    samples: ROUTE_LINES.flatMap((s) => [
+    samples: [...ROUTE_LINES.flatMap((s) => [
       { name: s.label, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}`], features: [line(`sport-${s.id}`)] },
       ...(s.ways ?? []).map((w): Sample => ({ name: `${s.label}: ${WAYS[w].label.toLowerCase()}`, code: 'layers/sports.ts', from: s.minzoom, layers: [`sport-${s.id}-casing`, `sport-${s.id}-${w}`], features: [line(`sport-${s.id}`, { [w]: true })] })),
     ]),
+      { name: 'Favourite ride', about: 'A gold outline around a starred cycling, mountain bike or skating route or stage.', code: 'layers/sports.ts', from: 7, layers: ['ride-favourites', 'sport-cycling-casing', 'sport-cycling'], features: [line('ride-favourites', { kind: 'cycling' }), line('sport-cycling')] },
+    ],
   },
   {
     name: 'Snow trails',

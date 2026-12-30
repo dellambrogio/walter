@@ -12,9 +12,11 @@ import { PlanCalendar } from './PlanCalendar'
 import { isPhone } from '../shared/platform'
 import { sunPlace } from '../shared/sun'
 import { tripKey } from './legs'
-import type { DayPlan } from './calendar'
+import { START } from '../search/bestForDay'
+import { dayWord, type DayPlan } from './calendar'
 import { CalendarButton } from './CalendarButton'
 import { publishPlan } from './openPlan'
+import { useNoTransit } from './useNoTransit'
 import { TicketLink } from './TicketLink'
 import { LoadFailed, TimetableDown } from './TimetableDown'
 
@@ -28,7 +30,7 @@ function nextSaturday(): string {
 }
 
 /** What the day is planned around: a SchweizMobil stage or one of My Hikes */
-export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number; name?: string; activity?: string } // name: one of My Hikes'; activity: Hiking unless said
+export type PlanHike = { from_name: string; to_name: string; km: number; ascent: number; descent: number; time_h: number; name?: string; activity?: string; ride?: boolean } // name: one of My Hikes'; activity: Hiking unless said; ride: by bike or on skates
 export type FetchConnections = (date: string, pauseMin: number, backAfter: string | null, signal: AbortSignal) => Promise<Connections>
 
 type Props = {
@@ -38,7 +40,7 @@ type Props = {
   color: string // the hike's line on the map: its side in the plan
   fetchConnections: FetchConnections
   date: string
-  originName: string
+  originName: string | null // null: no start station, so only without public transport
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
   weather?: StageWeather | null // the hike's forecast: its hours show in the plan
@@ -56,24 +58,26 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   // The hiking day (the dock's), else the coming Saturday
   const day = date || saturday
   // Choices are kept per plan and day, so moving on to another one starts from the defaults again
-  const [choice, setChoice] = useState<{ for: string; out?: string; back?: string; backAfter?: string }>({ for: '' })
+  const [choice, setChoice] = useState<{ for: string; none?: boolean; start?: number; out?: string; back?: string; backAfter?: string }>({ for: '' })
   const [result, setResult] = useState<{ key: string; data: Connections | null; error: Error | null } | null>(null)
   const [attempt, setAttempt] = useState(0) // Try again asks once more
   // The lunch break from the settings, unless another one is picked here for this plan
   const defaultLunch = useSyncExternalStore(onLunchChange, loadLunch)
   const [pickedLunch, setLunch] = useState<{ for: number; minutes: number } | null>(null)
+  const noTransit = useNoTransit() // the settings', unless picked here for this plan and day
   const lunch = pickedLunch?.for === defaultLunch ? pickedLunch.minutes : defaultLunch
 
   const scope = `${planKey}/${day}/${stopsKey}`
   const picked = choice.for === scope ? choice : { for: scope }
   const key = `${scope}/${lunch}/${picked.backAfter ?? ''}`
   useEffect(() => {
+    if (!originName) return
     const controller = new AbortController()
     fetchConnections(day, lunch, picked.backAfter ?? null, controller.signal)
       .then((data) => setResult({ key, data, error: null }))
       .catch((e: Error) => e.name !== 'AbortError' && setResult({ key, data: null, error: e }))
     return () => controller.abort()
-  }, [fetchConnections, day, lunch, picked.backAfter, key, attempt])
+  }, [fetchConnections, day, lunch, picked.backAfter, key, attempt, originName])
   const retry = () => {
     setResult(null)
     setAttempt((n) => n + 1)
@@ -102,18 +106,19 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
     }
   }
   useEffect(() => onConnections?.(data), [onConnections, data])
-  const out = data?.out.find((t) => tripKey(t) === picked.out) ?? first?.out[0] ?? null // not the earlier one, unless picked
+  const none = !originName || (picked.none ?? noTransit) // without public transport: the hike alone, from the start picked, else about when hikes start
+  const out = none ? null : data?.out.find((t) => tripKey(t) === picked.out) ?? first?.out[0] ?? null // not the earlier one, unless picked
   // Same sum as the server's default (connections.finish_time): walk to the start, hike, walk to the stop
   const startWalk = data?.start_stop?.walk_min ?? 0
-  const endWalk = data?.end_stop?.walk_min ?? 0
+  const endWalk = none ? 0 : (data?.end_stop?.walk_min ?? 0)
   const hikeMinutes = Math.floor(hike.time_h * 60)
-  const hikeStart = out ? minutesOf(out.arrive, day) + startWalk : null
+  const hikeStart = none ? (picked.start ?? START) : out ? minutesOf(out.arrive, day) + startWalk : null
   const hikeEnd = hikeStart === null ? null : hikeStart + hikeMinutes + lunch
-  const back = data?.back.find((t) => tripKey(t) === picked.back) ?? data?.back[0] ?? null
+  const back = none ? null : data?.back.find((t) => tripKey(t) === picked.back) ?? data?.back[0] ?? null
 
   // Another connection there, or another lunch break, moves the finish: the ways back are searched again
   const readyAfter = useCallback((t: Trip, pause: number) => hhmm(minutesOf(t.arrive, day) + startWalk + hikeMinutes + pause + endWalk), [day, startWalk, hikeMinutes, endWalk])
-  const pickOut = useCallback((t: Trip) => setChoice({ for: scope, out: tripKey(t), backAfter: readyAfter(t, lunch) }), [scope, readyAfter, lunch])
+  const pickOut = useCallback((t: Trip) => setChoice({ for: scope, none: false, out: tripKey(t), backAfter: readyAfter(t, lunch) }), [scope, readyAfter, lunch])
   const outSearch = first?.sbb_out ?? null
   const pickAnyOut = useCallback((trip: Trip) => {
     if (outSearch) setEarlier({ search: outSearch, trip })
@@ -122,38 +127,40 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   const changeLunch = (minutes: number) => {
     setLunch({ for: defaultLunch, minutes })
     // Without a picked connection there, the server works out the finish from the first one itself
-    if (picked.out && out) setChoice({ for: scope, out: picked.out, backAfter: readyAfter(out, minutes) })
+    if (picked.out && out) setChoice({ for: scope, none: false, out: picked.out, backAfter: readyAfter(out, minutes) })
   }
+  const pickNone = () => setChoice({ for: scope, none: true })
   const pickBack = (t: Trip) => setChoice({ ...picked, back: tripKey(t) })
-  useTripTrack(out, back, data?.start_stop ?? null, data?.end_stop ?? null, onTrack)
+  useTripTrack(out, back, none ? null : (data?.start_stop ?? null), none ? null : (data?.end_stop ?? null), onTrack)
   const href = typeof location === 'undefined' ? '' : siteLink(location.href)
-  const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH } = hike
+  const { name: hikeName, from_name: fromName, to_name: toName, time_h: hikeH, ride = false } = hike
   const plan = useMemo<DayPlan | null>(
     () =>
-      data && out && hikeStart !== null && hikeEnd !== null
+      (none || (data && out)) && hikeStart !== null && hikeEnd !== null
         ? {
             day,
-            title: `Hike: ${hikeName || `${fromName} → ${toName}`}`,
-            origin: originName,
-            startStop: data.start_stop?.name ?? fromName,
-            endStop: data.end_stop?.name ?? toName,
+            title: `${ride ? 'Ride' : 'Hike'}: ${hikeName || `${fromName} → ${toName}`}`,
+            ride,
+            origin: originName ?? '',
+            startStop: (!none && data?.start_stop?.name) || fromName,
+            endStop: (!none && data?.end_stop?.name) || toName,
             out,
             back,
             hike: { start: hikeStart, end: hikeEnd, lunch, time_h: hikeH },
             readyAt: hikeEnd + endWalk,
             url: href,
-            tickets: {
+            tickets: none || !data ? undefined : {
               out: { app: ticketLink(data, 'out', out, true), web: ticketLink(data, 'out', out, false) },
               back: { app: ticketLink(data, 'back', back, true), web: ticketLink(data, 'back', back, false) },
             },
-            stops: { start: data.start_stop ?? null, end: data.end_stop ?? null },
+            stops: { start: data?.start_stop ?? null, end: data?.end_stop ?? null },
           }
         : null,
     // the hike's values, not the object: My Hikes makes a new one each render
-    [data, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, originName, lunch, endWalk, href],
+    [data, none, out, back, hikeStart, hikeEnd, day, hikeName, fromName, toName, hikeH, ride, originName, lunch, endWalk, href],
   )
   // The open route's day, for the Flyover (only the route panel's planner draws on the map, so only it publishes)
-  const loading = !data && !current?.error
+  const loading = !none && !data && !current?.error
   useEffect(() => {
     if (!onTrack) return
     publishPlan({ key: planKey, plan, loading, pickOut: pickAnyOut })
@@ -165,38 +172,42 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   return (
     <>
       <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>
-        {!data && !current?.error && <p className="muted">Asking the timetable…</p>}
-        {current?.error &&
+        {!none && !data && !current?.error && <p className="muted">Asking the timetable…</p>}
+        {!none && current?.error &&
           (current.error instanceof TimetableError ? (
             <TimetableDown onRetry={retry} />
           ) : (
             <LoadFailed text="Could not load connections." onRetry={retry} />
           ))}
-        {data && !out && (
+        {data && !out && !none && (
           <>
             <NoWay text={data.start_stop ? 'No connection there that morning.' : 'No stop near the start.'} search={ticketLink(data, 'out', null, phone)} />
             {!back && !data.end_stop && <NoWay text="No stop near the end." search={null} />}
           </>
         )}
-        {data && out && hikeStart !== null && hikeEnd !== null && (
+        {(none || (data && out)) && hikeStart !== null && hikeEnd !== null && (
           <>
             <PlanCalendar
               day={day}
               out={{
-                label: `${originName} → ${data.start_stop?.name ?? hike.from_name}`,
-                trips: data.out,
+                label: `${originName} → ${data?.start_stop?.name ?? hike.from_name}`,
+                trips: data?.out ?? [],
                 selected: out,
                 onPick: pickOut,
                 onLater: askLater('out'),
-                tickets: ticketLink(data, 'out', out, phone),
+                tickets: data && ticketLink(data, 'out', out, phone),
+                none,
+                onNone: pickNone,
               }}
               back={{
-                label: `${data.end_stop?.name ?? hike.to_name} → ${originName}`,
-                trips: data.back,
+                label: `${data?.end_stop?.name ?? hike.to_name} → ${originName}`,
+                trips: data?.back ?? [],
                 selected: back,
                 onPick: pickBack,
                 onLater: askLater('back'),
-                tickets: ticketLink(data, 'back', back, phone),
+                tickets: data && ticketLink(data, 'back', back, phone),
+                none,
+                onNone: pickNone,
               }}
               hike={{
                 start: hikeStart,
@@ -207,17 +218,18 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
                 color,
               }}
               onLunch={changeLunch}
+              onStart={none ? (start) => setChoice({ for: scope, none: true, start }) : undefined}
               readyAt={hikeEnd + endWalk}
               hours={hours}
-              place={sunPlace(data.start_stop, data.end_stop)}
+              place={sunPlace(data?.start_stop ?? null, data?.end_stop ?? null)}
             />
-            <LiftNote stop={data.start_stop} way="out" />
-            <LiftNote stop={data.end_stop} way="back" />
-            {!back && <NoWay text={data.end_stop ? 'No connection back after the hike.' : 'No stop near the end.'} search={ticketLink(data, 'back', null, phone)} />}
+            {!none && data && <LiftNote stop={data.start_stop} way="out" />}
+            {!none && data && <LiftNote stop={data.end_stop} way="back" />}
+            {!back && !none && data && <NoWay text={data.end_stop ? `No connection back after the ${dayWord(hike)}.` : 'No stop near the end.'} search={ticketLink(data, 'back', null, phone)} />}
             {back && minutesOf(back.depart, day) < hikeEnd + endWalk && (
               <p className="err plan-note">
                 The way back leaves {formatHours((hikeEnd + endWalk - minutesOf(back.depart, day)) / 60)} before the
-                official hiking time is up.
+                {ride ? 'estimated riding' : 'official hiking'} time is up.
               </p>
             )}
           </>

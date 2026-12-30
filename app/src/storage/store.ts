@@ -42,6 +42,24 @@ export function onLunchChange(listener: () => void): () => void {
   return () => window.removeEventListener(LUNCH_EVENT, listener)
 }
 
+const NO_TRANSIT_KEY = 'walter.no-transit'
+const NO_TRANSIT_EVENT = 'walter-no-transit'
+
+/** Whether the days are planned without public transport (chosen in the settings): the hikes alone; with it at first */
+export const loadNoTransit = (): boolean => localStorage.getItem(NO_TRANSIT_KEY) === 'true'
+
+export function saveNoTransit(on: boolean): void {
+  if (on) localStorage.setItem(NO_TRANSIT_KEY, 'true')
+  else localStorage.removeItem(NO_TRANSIT_KEY)
+  window.dispatchEvent(new Event(NO_TRANSIT_EVENT))
+}
+
+/** Calls `listener` whenever that changes (for useSyncExternalStore) */
+export function onNoTransitChange(listener: () => void): () => void {
+  window.addEventListener(NO_TRANSIT_EVENT, listener)
+  return () => window.removeEventListener(NO_TRANSIT_EVENT, listener)
+}
+
 const CALENDAR_KEY = 'walter.calendar'
 const CALENDAR_EVENT = 'walter-calendar'
 export const CALENDARS = ['google', 'apple', 'microsoft'] as const

@@ -20,6 +20,7 @@ import { ModeBar } from '../modes/ModeBar'
 import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
 import { TripSummary } from '../trip/TripSummary'
 import { useOpenPlan } from '../trip/openPlan'
+import { useNoTransit } from '../trip/useNoTransit'
 import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
 
 type Props = {
@@ -165,6 +166,7 @@ function Details({ trail, originName, wxDay, onWxDay, lightTime, wind, onSetting
 }
 
 function DayOut({ trail, originName, wxDay, onWxDay, lightTime, onSettings, onConnections, onTrack }: Pick<Props, 'originName' | 'wxDay' | 'onWxDay' | 'lightTime' | 'onSettings' | 'onConnections' | 'onTrack'> & { trail: TrailDetail }) {
+  const noTransit = useNoTransit()
   const [weather, setWeather] = useState<LineWeather | null>(null)
   useEffect(() => {
     // the weather along it, at about its middle height (the line's heights aren't in the file, only its profile)
@@ -197,8 +199,8 @@ function DayOut({ trail, originName, wxDay, onWxDay, lightTime, onSettings, onCo
   return (
     <>
       {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
-      {!originName && <StationHint onSettings={onSettings} />}
-      {originName && (
+      {!originName && !noTransit && <StationHint onSettings={onSettings} />}
+      {(originName || noTransit) && (
         <TripPlanner
           planKey={`trail:${trail.id}`}
           hike={{ from_name: stops?.start_stop?.name ?? 'the trail', to_name: stops?.end_stop?.name ?? 'the trail', km: trail.km, ascent: trail.ascent ?? 0, descent: trail.descent ?? 0, time_h: trail.time_h, name: trail.name, activity: trail.kind === 'ski' ? 'Skiing' : 'Sledging' }}

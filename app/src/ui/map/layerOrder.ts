@@ -59,6 +59,7 @@ export const LAYER_ORDER = [
   'trails',
   'overlay-closures',
   // The other sports' routes: SchweizMobil's cycling, mountain bike and skating, then the ski trails and sledge runs (OpenStreetMap)
+  'ride-favourites', // the starred ones' gold outline, under all their casings: they share roads
   'sport-cycling-casing',
   'sport-cycling',
   'sport-cycling-unpaved',

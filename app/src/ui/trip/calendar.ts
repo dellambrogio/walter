@@ -14,10 +14,11 @@ export type Tickets = { app: string | null; web: string | null }
 export type DayPlan = {
   day: string // "YYYY-MM-DD"
   title: string // "Hike: Weisstannen → Elm"
+  ride?: boolean // by bike or on skates, not a hike
   origin: string
   startStop: string
   endStop: string
-  out: Trip
+  out: Trip | null // null: without public transport, back neither
   back: Trip | null
   hike: { start: number; end: number; lunch: number; time_h: number } // minutes since midnight of the day
   readyAt: number // at the stop after the hike
@@ -26,19 +27,26 @@ export type DayPlan = {
   stops?: { start: Stop | null; end: Stop | null } // where the rides end and start, and the walks (and lifts) to the trail
 }
 
+/** What the day is planned around, in a word */
+export const dayWord = ({ ride }: { ride?: boolean }) => (ride ? 'ride' : 'hike')
+
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
+
+/** Switzerland's UTC offset on a day, "+01:00" */
+const swissOffset = (day: string) =>
+  new Intl.DateTimeFormat('en', { timeZone: 'Europe/Zurich', timeZoneName: 'longOffset' }).formatToParts(new Date(`${day}T12:00:00Z`)).find((p) => p.type === 'timeZoneName')?.value.slice(3) || 'Z'
 
 /** The day's time as an instant: minutes since midnight of `day`, at the trip's UTC offset (Swiss time) */
 function instant(plan: DayPlan, minutes: number): Date {
-  const offset = plan.out.depart.slice(19) || 'Z' // "+01:00"
+  const offset = plan.out ? plan.out.depart.slice(19) || 'Z' : swissOffset(plan.day) // "+01:00"
   return new Date(Date.parse(`${plan.day}T00:00:00${offset}`) + minutes * 60_000)
 }
 
 const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '') // 20261208T063500Z
 
-/** When the event starts and ends: leaving the station, and back there (or at the stop after the hike, without a way back) */
+/** When the event starts and ends: leaving the station, and back there (or at the stop after the hike, without a way back); the hike alone without public transport */
 function span(plan: DayPlan): [Date, Date] {
-  return [new Date(plan.out.depart), plan.back ? new Date(plan.back.arrive) : instant(plan, plan.readyAt)]
+  return [plan.out ? new Date(plan.out.depart) : instant(plan, plan.hike.start), plan.back ? new Date(plan.back.arrive) : instant(plan, plan.readyAt)]
 }
 
 function tripLines(trip: Trip, from: string, to: string, day: string): string[] {
@@ -59,12 +67,9 @@ export function planNotes(plan: DayPlan): string {
   const { hike } = plan
   const lunch = hike.lunch ? `, lunch ${hike.lunch} min` : ''
   return [
-    ...tripLines(plan.out, plan.origin, plan.startStop, plan.day),
-    ...ticketLines(plan.tickets?.out),
-    '',
-    `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} hiking${lunch})`,
-    '',
-    ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : ['No connection back after the hike']),
+    ...(plan.out ? [...tripLines(plan.out, plan.origin, plan.startStop, plan.day), ...ticketLines(plan.tickets?.out), ''] : []),
+    `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} ${plan.ride ? 'riding' : 'hiking'}${lunch})`,
+    ...(!plan.out ? [] : ['', ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : [`No connection back after the ${dayWord(plan)}`])]),
     '',
     plan.url,
   ].join('\n')

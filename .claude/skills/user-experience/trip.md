@@ -6,8 +6,8 @@ Getting to a hike and back by public transport, and the day it makes. The code i
 
 ## Where it is
 
-- In every panel of something walked or skied ([panel.md](panel.md)): a stage, a trail, one of My Hikes, a centre.
-- **Without a start station**, a hint in its place that opens Settings ([dialog.md](dialog.md)).
+- In every panel of something walked or skied ([panel.md](panel.md)): a stage, a trail, one of My Hikes, a centre; and a cycling, mountain bike or skating route or stage (its words say ride, not hike), not a whole route with stages.
+- **Without a start station**, a hint in its place that opens Settings ([dialog.md](dialog.md)); not with **No public transport** set there: the Plan is then the hike alone, with nothing to pick above it.
 - **The day** is the hiking day (the [dock's](dock.md) calendar), else the coming Saturday.
 
 ## Connections
@@ -22,6 +22,8 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 - **The list lies over the timeline, which stays as tall**: under its field, over it where there's more room there, a long one scrolls. One at a time; a pick,
   Escape, a click outside or on the trip again closes it.
 - **A short ride's button is taller than the ride**, to be read and tapped; its red bar stays to scale.
+- **No public transport**, under **Later ›** in either way's list: the plan is the hike alone, from 9:00, without connections, tickets, lifts or their line on the map; the phone's card, the calendar's event, Time, the Flyover and the shared picture too.
+  It then stands above the hike as a drop-down field, to pick a connection again, and the hike's times (`09:00 → 16:05 ⌄`) are one too, to pick when it starts: each half hour from 6:00 to 16:00, with when it ends.
 - **Later ones**: **Later ›** at the list's end asks for the next two and adds them; they
   stay when one is picked. "No later ones" after the day's last; **Try again** in Later's place when the timetable can't be reached.
 - A **lift** between a stop and the trail end is said under the timeline ("To the start", "From the end"), always in view.
@@ -50,7 +52,7 @@ times are drawn as a drop-down field (`08:04 → 09:40 ⌄`), and the list opens
 
 ## Rules
 
-- **Choices are kept per plan and day**: another hike or another day starts from the defaults again.
+- **Choices are kept per plan and day**: another hike or another day starts from the defaults again (Settings' lunch break, and with public transport or without).
 - **One planned day per open hike**: what the panel picked is what the map, Time and the Flyover show.
 - The timetable can't be reached: the Plan says so, with **Try again** and no technical error; the rest of the panel
   stays. The station search (Settings, Welcome) says the same, and in other words when no station has that name.

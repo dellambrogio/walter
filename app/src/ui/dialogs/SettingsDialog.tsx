@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Origin } from '../../storage/store'
 import { loadCalendar, loadLunch, loadTheme, loadWeekday, saveOrigin } from '../../storage/store'
-import { CalendarField, DepartureField, LunchField, StationField, ThemeField, WeekdayField } from './settingsFields'
+import { CalendarField, DepartureField, LunchField, StationField, ThemeField, TransitField, WeekdayField } from './settingsFields'
+import { useNoTransit } from '../trip/useNoTransit'
 import { CloseIcon } from '../shared/CloseIcon'
 
 type Props = {
@@ -17,6 +18,7 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
   const [theme, setTheme] = useState(loadTheme)
+  const noTransit = useNoTransit()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -46,12 +48,13 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) 
         <section className="settings-section">
           <h3>Transportation</h3>
           <StationField origin={origin} onOrigin={choose} />
-          <p className="settings-hint">For the distance filter and the public transport there and back.</p>
+          <TransitField id="settings-transit" />
+          <p className="settings-hint">{noTransit ? 'The station is for the distance filter.' : 'For the distance filter and the public transport there and back.'}</p>
         </section>
 
         <section className="settings-section">
           <h3>Hiking day</h3>
-          {origin && <DepartureField origin={origin} onOrigin={choose} />}
+          {origin && !noTransit && <DepartureField origin={origin} onOrigin={choose} />}
           <WeekdayField
             id="settings-weekday"
             value={weekday}

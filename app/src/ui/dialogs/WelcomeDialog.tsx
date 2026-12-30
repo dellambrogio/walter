@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Origin } from '../../storage/store'
 import { loadLunch, loadWeekday, saveOrigin } from '../../storage/store'
-import { DepartureField, LunchField, StationField, WeekdayField } from './settingsFields'
+import { DepartureField, LunchField, StationField, TransitField, WeekdayField } from './settingsFields'
+import { useNoTransit } from '../trip/useNoTransit'
 import { CloseIcon } from '../shared/CloseIcon'
 import { WelcomeArt } from './WelcomeArt'
 
@@ -30,6 +31,7 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose, start = 0 
   }, [step])
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
+  const noTransit = useNoTransit()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -61,8 +63,9 @@ export function WelcomeDialog({ origin, onOrigin, onWeekday, onClose, start = 0 
             <>
               <p>Hikes all over Switzerland, with the weather and the train there and back. Where do you leave from?</p>
               <StationField origin={origin} onOrigin={choose} />
-              {origin && <DepartureField origin={origin} onOrigin={choose} />}
-              <p className="settings-hint">For the distance to each hike and the connections there and back.</p>
+              <TransitField id="welcome-transit" />
+              {origin && !noTransit && <DepartureField origin={origin} onOrigin={choose} />}
+              <p className="settings-hint">{noTransit ? 'The station is for the distance to each hike.' : 'For the distance to each hike and the connections there and back.'}</p>
             </>
           ) : (
             <>

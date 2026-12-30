@@ -11,6 +11,7 @@ import { levelColor, levelLabel, WINTER } from '../shared/levels'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { TripSummary } from '../trip/TripSummary'
 import { useOpenPlan } from '../trip/openPlan'
+import { useNoTransit } from '../trip/useNoTransit'
 import { brief, dayFor } from '../../data_providers/meteoswiss/weather'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { WeatherSection } from '../sections/WeatherSection'
@@ -144,6 +145,7 @@ function Details({
   stage: StageDetail
   check: DayCheck | null
 }) {
+  const noTransit = useNoTransit()
   const { route } = stage
   const color = levelColor(route.level)
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
@@ -243,8 +245,8 @@ function Details({
         <WeatherSection weather={weather.stages[stage.id]} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />
       )}
 
-      {!originName && <StationHint onSettings={onSettings} />}
-      {originName && (
+      {!originName && !noTransit && <StationHint onSettings={onSettings} />}
+      {(originName || noTransit) && (
         <TripPlanner
           planKey={stageKey(stage)}
           stopsKey={`${startPick ?? ''}~${endPick ?? ''}`}
@@ -334,7 +336,7 @@ function StopButtons({ stage, picks, onStops, onStop }: { stage: StageDetail; pi
 }
 
 /** The star: a favourite (gold) or not (an outline); kept in this browser */
-function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+export function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const label = on ? 'Remove from favourites' : 'Add to favourites'
   return (
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
@@ -344,13 +346,13 @@ function StarButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
   )
 }
 
-/** The tick: a stage or one of My Hikes hiked (green) or not (an outline); kept in this browser */
-export function DoneButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  const label = on ? 'Hiked: take the mark away' : 'Mark as hiked'
+/** The tick: a stage or one of My Hikes hiked, a ride ridden (`word`), green, or not (an outline); kept in this browser */
+export function DoneButton({ on, onChange, word = 'Hiked' }: { on: boolean; onChange: (on: boolean) => void; word?: string }) {
+  const label = on ? `${word}: take the mark away` : `Mark as ${word.toLowerCase()}`
   return (
     <button type="button" className="star" aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
       <CheckIcon filled={on} size={18} />
-      <span className="bar-label">Hiked</span>
+      <span className="bar-label">{word}</span>
     </button>
   )
 }

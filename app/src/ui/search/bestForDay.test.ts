@@ -72,6 +72,7 @@ describe('best for this day', () => {
   it('reckons with the daylight, the way there and lunch', () => {
     expect(roughEnd({ time_h: 3, station_km: null }, outing)).toBe(12 * 60 + 30)
     expect(roughEnd({ time_h: 3, station_km: 100 }, outing)).toBe(14 * 60)
+    expect(roughEnd({ time_h: 3, station_km: 100 }, { ...outing, noTransit: true })).toBe(12 * 60 + 30)
     // sunset on 30 December: 16:44
     expect(fitOf(stage('a', { time_h: 5 }), null)).toMatchObject({ warning: 0 })
     expect(fitOf(stage('a', { time_h: 6.5 }), null)).toMatchObject({ warning: 1, why: 'ends near sunset' })

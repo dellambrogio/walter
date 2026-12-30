@@ -38,14 +38,14 @@ const OUTING_H = 1
 /** Minutes of sunshine in the hiking hours (8:00 to 18:00) that are the most there can be */
 const FULL_SUN_MIN = 600
 
-/** Without a start station a hike starts at 9:00, as in the Flyover */
+/** Without a start station or public transport a hike starts at 9:00, as in the Flyover */
 export const START = 9 * 60
 
 export type DayFit = { warning: 0 | 1 | 2; score: number; sky: string | null; why: string; unchecked: boolean } // sky: the weather in a word, why: the rest of the reasons; warning: 0 none, 1 Take care, 2 Not advised; unchecked: something isn't known of this hike
 
 type Options = { weather: Weather | null; day: string; tests: DayTests; awayKm: number | null; outing: Outing }
 /** leave: from the start station, lunch: the break; minutes (since midnight) */
-export type Outing = { leave: number; lunch: number }
+export type Outing = { leave: number; lunch: number; noTransit?: boolean } // noTransit: planned without public transport
 
 /** The weather there, 0 (wet) to 1 (sunny), and in a word; null without a forecast */
 function weatherFit(s: { id: string }, weather: Weather | null, day: string): { fit: number; word: string } | null {
@@ -67,8 +67,8 @@ function weatherFit(s: { id: string }, weather: Weather | null, day: string): { 
 export const skyWord = (weather: Weather | null, id: string, day: string): string | null => weatherFit({ id }, weather, day)?.word ?? null
 
 /** About when the hike ends, minutes since midnight: the timetable can't be asked for a thousand hikes */
-export function roughEnd({ time_h, station_km }: Pick<StageSummary, 'time_h' | 'station_km'>, { leave, lunch }: Outing): number {
-  const start = station_km === null ? START : leave + travelMin(station_km)
+export function roughEnd({ time_h, station_km }: Pick<StageSummary, 'time_h' | 'station_km'>, { leave, lunch, noTransit }: Outing): number {
+  const start = station_km === null || noTransit ? START : leave + travelMin(station_km)
   return start + time_h * 60 + lunch
 }
 

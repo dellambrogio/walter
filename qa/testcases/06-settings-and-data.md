@@ -98,7 +98,7 @@ On a phone, the Layers, Legend and My Hikes tabs are hidden while a dialog is op
 4. In another fresh profile, open a stage link first (`#stage=1.02`), then Walter without one.
 5. In a profile that used Walter before this version, open Walter.
 
-**Expected:** 1: **Welcome to Walter** with the start station, Leaving at (once a station is picked); **Next** slides the
+**Expected:** 1: **Welcome to Walter** with the start station, Getting there (**Public transport** at first), Leaving at (once a station is picked, with public transport); **Next** slides the
 picture along to **Your hiking day**: the usual day (**None** at first, "The calendar starts on tomorrow.", or a weekday) and the
 lunch break. A click outside doesn't close it; Escape, **×** and **Skip** do, at both steps. 2: each choice
 works at once (station distances, the hiking day moves to the weekday, back to tomorrow with **None**) and Settings shows the same. 3: no

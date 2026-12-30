@@ -15,10 +15,12 @@ export type TripWay = {
   onPick: (trip: Trip) => void
   onLater: (() => Promise<void>) | null // adds the next ones to trips; null: there are none
   tickets: string | null // the picked one's search at the SBB
+  none: boolean // the day is without public transport
+  onNone: () => void // plan it so
 }
 
 export function TripMenu({ way, at, onClose }: { way: TripWay; at: MenuAt; onClose: (refocus: boolean) => void }) {
-  const { label, trips, selected, onPick, onLater } = way
+  const { label, trips, selected, onPick, onLater, none, onNone } = way
   const [is, setIs] = useState<'asking' | 'failed' | null>(null)
 
   const later = () => {
@@ -55,6 +57,13 @@ export function TripMenu({ way, at, onClose }: { way: TripWay; at: MenuAt; onClo
       ) : (
         <p className="cal-later muted">No later ones</p>
       )}
+      <button type="button" aria-pressed={none} title="Without connections there and back"
+        onClick={() => {
+          onClose(true)
+          if (!none) onNone()
+        }}>
+        No public transport
+      </button>
       {selected && (
         <div className="cal-picked">
           <TripLegs trip={selected} />

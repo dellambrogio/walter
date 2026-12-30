@@ -15,6 +15,9 @@
 .cal-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1; box-sizing: border-box; height: 24px; padding: 0 7px; font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); background: linear-gradient(var(--surface), var(--surface)), Canvas; border: 1px solid var(--fg-2); border-radius: 6px; } /* a drop-down field */
 .cal-chevron { flex: none; }
 .cal-block.trip .cal-field { flex: none; margin: 4px 75px 0 4px; padding: 0 5px; gap: 3px; font-size: var(--fs-sm); } /* the SBB logo at its right */
+.cal-block.trip.none { border-left-color: var(--muted); }
+.cal-none { padding: 0 9px; line-height: 32px; font-size: var(--fs-sm); font-weight: 600; }
+.cal-block.trip.none .cal-field { margin-right: 4px; padding: 0 5px; } /* no ticket at its right */
 .cal-pick:hover .cal-field { border-color: var(--fg); }
 .cal-pick[aria-expanded='true'] .cal-field { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cal-ticket { position: absolute; right: 89px; } /* in the trip's block, beside its field */
@@ -24,6 +27,7 @@
 .cal-pick[aria-expanded='true'] .cal-chevron { transform: rotate(180deg); }
 .cal-menu { position: absolute; z-index: 1; left: 42px; right: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px; box-sizing: border-box; font-size: var(--fs-sm); background: linear-gradient(var(--surface), var(--surface)), Canvas; /* opaque: the hike is under it */ border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
 .cal-menu.lunch { left: 49px; right: auto; width: 124px; } /* no wider than its lengths need */
+.cal-menu.start { left: 49px; right: auto; width: 170px; }
 .cal-menu ul, .cal-menu ol { list-style: none; margin: 0; padding: 0; }
 .cal-menu button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 34px; padding: 4px 8px; font: inherit; font-variant-numeric: tabular-nums; text-align: left; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }
 .cal-menu button:hover { background: var(--hover); }
@@ -36,6 +40,7 @@
 .plan-missing { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cal-block.hike { background: var(--box); border-left: 3px solid; /* its line's colour on the map: PlanCalendar */ color: var(--fg); }
 .cal-block.hike > .cal-lunch { position: absolute; left: 4px; right: 10px; box-sizing: border-box; padding: 0 6px; border-radius: 4px; font-size: var(--fs-md); display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-weight: 600; cursor: pointer; color: var(--fg); background: var(--box); border: 1px solid var(--muted); } /* lunch: a pause, its border telling it apart */
+.cal-block.hike > .cal-start { position: relative; /* over the weather's stripe */ display: block; box-sizing: border-box; width: 100%; height: 28px; padding: 4px 10px 0 4px; font-family: inherit; text-align: left; background: none; border: none; cursor: pointer; }
 .cal-block.hike > .cal-lunch:hover { background: color-mix(in srgb, var(--muted) 40%, var(--panel)); }
 .cal-block.hike > .cal-lunch[aria-expanded='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .cal-block.hike > .cal-lunch.none { background: none; border-style: dashed; }

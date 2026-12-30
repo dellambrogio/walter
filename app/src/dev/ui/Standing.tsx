@@ -79,7 +79,7 @@ function Drawers() {
   return (
     <MapDrawers open={open} onOpen={setOpen}
       layers={<LayersDrawer open={open === 'layers'} activity={BUILT_IN[0]} value={layers} onChange={setLayers} levels={levels} onLevels={setLevels} shadow={shadow} onShadow={setShadow} unavailable={{}} />}
-      legend={(on) => <MapLegend map={null} fog={null} wind={null} clouds={null} sunlight={null} terrain={false} layers={{ ...layers, levels, favourites: true }} open={on} onClose={() => setOpen(null)} />}
+      legend={(on) => <MapLegend map={null} fog={null} wind={null} clouds={null} sunlight={null} terrain={false} layers={{ ...layers, levels, favourites: true, favouriteRides: [] }} open={on} onClose={() => setOpen(null)} />}
       myHikes={<MyHikesList hikes={HIKES} onOpen={none} onNew={none} onData={none} shown={shown} onShown={setShown} />} />
   )
 }
