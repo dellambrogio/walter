@@ -109,6 +109,8 @@
     transform: translateY(calc(100% + var(--sheet-b)));
     transition: transform var(--drawer-move), height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  .sidebar > .sidebar-cards.sheet:is(.sheet-dragging, :not(.shown)) { overflow: hidden; } /* lower than its content: none of it over the dock; else open, for the sort's menu */
+  .sidebar > .sidebar-cards.sheet:not(.shown) { z-index: 2; } /* going away or coming: behind the dock */
   .sidebar > .sidebar-cards.sheet.shown { transform: none; }
   .sidebar > .sidebar-cards.sheet-full { height: var(--sheet-max); }
   .sidebar > .sidebar-cards.sheet.sheet-dragging { transition: none; }

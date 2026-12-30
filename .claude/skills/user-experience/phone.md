@@ -21,7 +21,7 @@ screen is `pointer: coarse` / `hover: none` (`ui/shared/phone.ts`).
   ([panel.md](panel.md)). It leaves the dock be.
 - **A webcam's** is the same, but opens at half height, to show its picture.
 - **The results** are a sheet at half the screen, in the open panel's place (back when they close), dragged down to
-  close ([search.md](search.md)). The drawers' tabs step aside, so nothing floats over them
+  close, sliding away behind the dock ([search.md](search.md)). The drawers' tabs step aside, so nothing floats over them
   (nor over a mini dock, as wide as its sheet).
 - **The Flyover** covers the whole screen, lighter than elsewhere, its switches folded behind Layers ([mode-bar.md](mode-bar.md)).
 - **On its side**: the panel the full height, the dock stepping aside while it's open.

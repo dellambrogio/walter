@@ -204,3 +204,12 @@ doesn't zoom out or pan sideways; Data's providers and Settings scroll to their 
 The two buttons are a strip on the screen's edge, like the drawers' tabs, and move with them beside the open drawer. With the
 stage's card open they're just above it, under the tabs, touching neither; at half height they hide, and come back after. On its
 side they're in the bottom right corner, the panel left of them. The dock has no Map view.
+
+### PH-25 Dragging the results down leaves the dock clean (regression)
+**Needs:** a phone (or an emulated one, 390 × 844, touch), Hiking.
+1. Tap the lens: the results open at half the screen. Drag their grip slowly down to just above the dock, without letting go.
+2. Let go.
+3. Open them again, drag the grip a little down and let go; then tap the sort's button.
+
+**Expected:** 1: the sheet gets lower, its text cut at its edge, none of it over the dock's icons. 2: it slides away behind the dock,
+without growing again on the way; the dock stays whole. 3: it goes back to half the screen; the sort's menu shows whole.

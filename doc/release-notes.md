@@ -10,6 +10,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The hike you open stands out:** the other hikes and the red and yellow trails fade behind it, and come back when you close it. While you draw a hike they stay as they are.
 - **Easier to tap on a phone:** buttons, switches, the calendar's days and the tabs at the edge of the map are bigger.
 - **Hiked, not Done:** the tick on a hike now says **Hiked**, so it no longer looks like a way to close it. The filter is now **Hide hiked**. Your marks stay.
+- **The list closes cleanly on a phone:** dragging the results down no longer draws their text over the dock; they slide away behind it.
 
 ## 0.22.0 (30 Dec 2026)
 

@@ -33,6 +33,7 @@ type Props = {
 const stepDown = (snaps: Snap[], snap: Snap): Snap => snaps[snaps.indexOf(snap) - 1] ?? snaps[snaps.length - 1]
 
 const MOVED = 6 // px: less is a tap
+const LEAVES_MS = 350 // a dismissed sheet is off the screen by then (--drawer-move, search.css)
 
 /** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the buttons. Hidden on a wider screen,
  *  but for a detail panel (.desk-sheet). */
@@ -91,10 +92,13 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
     if (!d.moved) return // a tap: the grip's or the summary's click
     const h = el.getBoundingClientRect().height
     el.classList.remove('sheet-dragging')
-    el.style.height = ''
     const at = heights(el)
-    const lowest = at[snaps[0]]
-    if (onDismiss && h < lowest * 0.7) return onDismiss()
+    if (onDismiss && h < at[snaps[0]] * 0.7) {
+      // slides away as low as it was let go: its own height back at once, it'd grow while it goes
+      setTimeout(() => { el.style.height = '' }, LEAVES_MS)
+      return onDismiss()
+    }
+    el.style.height = ''
     // the nearest, nudged the way it was flung
     const flung = e.clientY - d.y
     const target = h + (flung < 0 ? 40 : -40)
