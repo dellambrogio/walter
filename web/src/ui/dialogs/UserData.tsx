@@ -4,6 +4,7 @@ import { addCopied } from '../../storage/copied'
 import { importMyHikes } from '../../storage/myHikes'
 import { CACHE, clear, PHOTOS, MY_HIKES_STORE } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
+import { FieldRow, Row, Rows } from '../mobile/MenuRows'
 import { saveCopy } from '../my-hikes/saveCopy'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 
@@ -53,43 +54,19 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
 
   return (
     <>
-      {myHikes && (
-        <div className="settings-row">
-          My Hikes and hiked marks
-          <span className="settings-actions">
-            <button onClick={() => void saveCopy()}>Export…</button>
-            <button onClick={() => file.current?.click()}>Import…</button>
-            <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
-          </span>
-        </div>
-      )}
-      {message && (
-        <p className="muted" role="status">
-          {message}
-        </p>
-      )}
-      {WEBSITE_ID && (
-        <>
-          <label className="settings-row">
-            Count my visits
-            <input type="checkbox" checked={counting && !doNotTrack()} disabled={doNotTrack()} onChange={(e) => saveCounting(e.target.checked)} />
-          </label>
-          {doNotTrack() && <p className="settings-hint">Off: your browser asks sites not to track you.</p>}
-        </>
-      )}
-      <div className="settings-row">
-        Stored data
-        <button aria-expanded={stored !== null} onClick={showStored}>
-          {stored ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <Rows>
+        {myHikes && <Row does name="Export" sub="My Hikes and hiked marks, as a file" onClick={() => void saveCopy()} />}
+        {myHikes && <Row does name="Import" sub="From a file exported before" onClick={() => file.current?.click()} />}
+        {WEBSITE_ID && (
+          <FieldRow name="Count my visits" sub={doNotTrack() && 'Off: your browser asks sites not to track you.'}
+            field={<input type="checkbox" checked={counting && !doNotTrack()} disabled={doNotTrack()} onChange={(e) => saveCounting(e.target.checked)} />} />
+        )}
+        <Row does name="Stored data" sub="What this browser keeps" now={stored ? 'Hide' : 'Show'} onClick={() => void showStored()} />
+      </Rows>
+      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
+      {message && <p className="m-by" role="status">{message}</p>}
       {stored && <StoredData local={stored.local} stores={stored.stores} />}
-      <div className="settings-row">
-        Layers and your data
-        <button className="danger" onClick={reset}>
-          Reset
-        </button>
-      </div>
+      <Rows><Row does danger name="Reset Walter" sub="Deletes your hikes, favourites and settings here. Asks first." onClick={() => void reset()} /></Rows>
     </>
   )
 }

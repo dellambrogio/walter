@@ -1,4 +1,4 @@
-// A first visit on the phone: what for, then from where. Both can be changed later in ☰. Skipped at any time, but not by a stray tap beside it
+// A first visit on the phone: what for, then from where. Both can be changed later in the menu. Skipped at any time, but not by a stray tap beside it
 
 import { useEffect, useRef, useState } from 'react'
 import { saveOrigin, type Origin } from '../../storage/store'
@@ -29,7 +29,7 @@ export function FirstVisit({ activities, activity, onActivity, origin, onOrigin,
             <>
               <StationField origin={origin} onOrigin={(next) => { saveOrigin(next); onOrigin(next) }} />
               <TransitField id="first-transit" />
-              <p className="settings-hint">For the hikes near you and the trains there and back. You can change it in ☰.</p>
+              <p className="settings-hint">For the hikes near you and the trains there and back. You can change it in the menu, under Walter’s logo.</p>
             </>
           )}
         </div>

@@ -30,7 +30,7 @@ avalanche danger, daylight) and what wasn't checked; Ready has the day by the ho
 **Expected:** 1: three good hikes for that day (also when a warning says it isn't a good one). 2: straight to Travel, for that day.
 
 ### WB-05 First visit, activity, season
-1. In a new browser open the app; pick **Cycling**, **Next**, a station, **Start**. 2. ☰ → **Activity** → **Hiking**.
+1. In a new browser open the app; pick **Cycling**, **Next**, a station, **Start**. 2. The logo → **Activity** → **Hiking**.
 3. Clear `walter.mobile.season` from the local storage, and open the site in winter with Hiking on.
 
 **Expected:** 1: asked for the activity, then the station; the second tab is Rides. 2: it's Hikes again, nothing offers another
@@ -57,3 +57,22 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 
 **Expected:** 1: the hike opens the same way round, with no day and no filters of yours. 2: the flight goes the way round it's shown; × is back at the card.
 3: it's on the planned day, from the planned start. 4: not with the planned hike's times.
+
+### WB-09 The lens
+1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
+
+**Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with My location and Layers. 3: at the first letter the results, still typing in the
+same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo and the lens only.
+
+### WB-10 The menu
+1. Tap Walter's logo. 2. Tap beside the sheet. 3. Open it again, tap **Activity**, pick another. 4. Open it, tap **Settings**; close them.
+
+**Expected:** 1: a sheet from the bottom, with the activity and the start station as they are now. 2: closed. 3: the activity is changed, and the menu says so.
+4: the settings, then the page as it was.
+
+### WB-11 The menu's pages
+1. In the menu open **Settings**; tap **Lunch break**, pick another. 2. **Start station**: search one and pick it. 3. Tap ‹. 4. Open **Data**, each of its three pages, with ‹
+between them. 5. Open **About** and **Developer**. 6. In Plan, Travel, tap **Choose start station** (without one).
+
+**Expected:** 1, 2: back at Settings, which says the new one. 3: the menu, with the new station. 4, 5: the same sheet and rows everywhere, nothing cut off at the sides;
+× closes it all. 6: Settings, without ‹.

@@ -35,7 +35,6 @@
 .search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
 .search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
-.app-menu { position: relative; flex: none; display: flex; }
 .app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
 .app-menu-button svg { color: var(--fg-2); }
 .app-menu-brand { display: inline-flex; align-items: flex-start; font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
@@ -45,10 +44,6 @@
 .results-toggle { flex: none; display: grid; place-items: center; width: calc(var(--bar-h) + 4px); padding: 0 4px 0 0; color: var(--fg-2); background: none; border: none; border-radius: 0 999px 999px 0; cursor: pointer; }
 .results-toggle:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
 .results-toggle[aria-expanded='true'] { color: var(--fg); }
-.app-menu-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
-.app-menu-pop :is(button, a) { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.app-menu-pop svg { flex: none; color: var(--fg-2); }
-.app-menu-pop :is(button, a):hover { background: var(--hover); }
 /* The filter chip (PresetChip) to the right of the search box, over the map: "Filters", the preset on or "Filters · 3";
    its presets open below it. Red while filters are set, with a × that clears them */
 .search-chips { position: absolute; top: 0; left: calc(100% + 8px); z-index: 6; display: flex; gap: 8px; } /* over the results' sheet on a phone */

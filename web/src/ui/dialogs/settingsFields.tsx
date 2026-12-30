@@ -1,11 +1,9 @@
-// The settings' fields, shared by the Settings dialog and the first visit's Welcome panel: each saves what's picked
-// at once (the start station through onOrigin, which the caller saves)
+// The fields shared by Settings and the first visit: each saves what's picked at once (the start station through onOrigin, which the caller saves)
 
 import { LocateFixed } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { CalendarApp, Origin, Theme } from '../../storage/store'
-import { LUNCH_OPTIONS, saveCalendar, saveLunch, saveNoTransit, saveTheme } from '../../storage/store'
-import { WEEKDAYS } from '../shared/dates'
+import type { Origin } from '../../storage/store'
+import { saveNoTransit } from '../../storage/store'
 import { findStations, stationsNear, type Station } from '../../data_providers/sbb/transport'
 import { TimetableDown } from '../trip/TimetableDown'
 import { useNoTransit } from '../trip/useNoTransit'
@@ -162,97 +160,6 @@ export function TransitField({ id }: { id: string }) {
       <span id={id}>Getting there</span>
       <Segmented label={id} value={none} options={TRANSIT_OPTIONS} onChange={saveNoTransit} />
     </div>
-  )
-}
-
-/** Leaving at: the start station's departure time (only with a start station) */
-export function DepartureField({ origin, onOrigin }: { origin: Origin; onOrigin: (origin: Origin) => void }) {
-  return (
-    <label className="settings-row">
-      Leaving at
-      <input type="time" value={origin.departure ?? '08:00'} onChange={(e) => e.target.value && onOrigin({ ...origin, departure: e.target.value })} />
-    </label>
-  )
-}
-
-/** The usual hiking weekday, or none (null, the default: the hiking day starts as tomorrow); `value`/`onChange` let the caller hold it */
-export function WeekdayField({ id, value, onChange }: { id: string; value: number | null; onChange: (day: number | null) => void }) {
-  return (
-    <div className="settings-field">
-      <span id={id}>Usual day</span>
-      <Segmented
-        label={id}
-        className="weekdays"
-        value={value}
-        options={[{ value: null, label: 'None', title: 'No usual day: tomorrow' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name.slice(0, 2), title: w.name }))]}
-        onChange={onChange}
-      />
-      <p className="settings-hint">{value === null ? 'The calendar starts on tomorrow.' : `The calendar starts on the next ${WEEKDAYS.find((w) => w.day === value)?.name}.`}</p>
-    </div>
-  )
-}
-
-/** The lunch break a day's plan starts with */
-export function LunchField({ id, value, onChange }: { id: string; value: number; onChange: (minutes: number) => void }) {
-  return (
-    <div className="settings-field">
-      <span id={id}>Lunch break, minutes</span>
-      <Segmented
-        label={id}
-        value={value}
-        options={LUNCH_OPTIONS.map((m) => ({ value: m, label: String(m), title: m ? `${m} min` : 'No lunch break' }))}
-        onChange={(minutes) => {
-          saveLunch(minutes)
-          onChange(minutes)
-        }}
-      />
-    </div>
-  )
-}
-
-const CALENDAR_OPTIONS: Option<CalendarApp>[] = [
-  { value: 'google', label: 'Google', title: 'Google Calendar: its page in a new tab, the Calendar app on Android' },
-  { value: 'apple', label: 'Apple', title: 'Apple Calendar: a calendar file (.ics) it opens (most calendar apps do)' },
-  { value: 'microsoft', label: 'Microsoft', title: 'Outlook on the web (Outlook.com), in a new tab' },
-]
-
-/** The calendar "Add to calendar" puts the day in */
-export function CalendarField({ id, value, onChange }: { id: string; value: CalendarApp; onChange: (calendar: CalendarApp) => void }) {
-  return (
-    <div className="settings-field">
-      <span id={id}>Your calendar</span>
-      <Segmented
-        label={id}
-        value={value}
-        options={CALENDAR_OPTIONS}
-        onChange={(calendar) => {
-          saveCalendar(calendar)
-          onChange(calendar)
-        }}
-      />
-    </div>
-  )
-}
-
-const THEME_OPTIONS: Option<Theme>[] = [
-  { value: 'system', label: 'System preference', title: 'Dark or white, as your device' },
-  { value: 'dark', label: 'Dark', title: 'Always dark' },
-  { value: 'light', label: 'White', title: 'Always white' },
-]
-
-/** The interface's look: the system's, dark or white */
-export function ThemeField({ id, value, onChange }: { id: string; value: Theme; onChange: (theme: Theme) => void }) {
-  return (
-    <Segmented
-      label={id}
-      className="themes"
-      value={value}
-      options={THEME_OPTIONS}
-      onChange={(theme) => {
-        saveTheme(theme)
-        onChange(theme)
-      }}
-    />
   )
 }
 

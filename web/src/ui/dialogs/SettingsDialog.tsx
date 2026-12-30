@@ -1,88 +1,95 @@
-import { useEffect, useState } from 'react'
-import type { Origin } from '../../storage/store'
-import { loadCalendar, loadLunch, loadTheme, loadWeekday, saveOrigin } from '../../storage/store'
-import { CalendarField, DepartureField, LunchField, StationField, ThemeField, TransitField, WeekdayField } from './settingsFields'
+import { useState } from 'react'
+import type { CalendarApp, Origin, Theme } from '../../storage/store'
+import { loadCalendar, loadLunch, loadTheme, loadWeekday, LUNCH_OPTIONS, saveCalendar, saveLunch, saveNoTransit, saveOrigin, saveTheme } from '../../storage/store'
+import { BottomSheet } from '../mobile/BottomSheet'
+import { Choice, FieldRow, Row, Rows, type Option } from '../mobile/MenuRows'
+import { WEEKDAYS } from '../shared/dates'
 import { useNoTransit } from '../trip/useNoTransit'
-import { CloseIcon } from '../shared/CloseIcon'
+import { StationField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
   onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to tomorrow)
   onClose: () => void
+  onBack?: () => void // to the menu, when opened from it
 }
 
-/** Start station, hiking day, calendar and interface theme: everything is kept in this browser only. What's kept, its export and Reset are in DataDialog. */
-export function SettingsDialog({ origin, onOrigin, onWeekday, onClose }: Props) {
+const TRANSIT: Option<boolean>[] = [
+  { value: false, label: 'Public transport', title: 'Trains and buses there and back, from your start station' },
+  { value: true, label: 'No public transport', title: 'Only the hike in the plan: you choose when it starts' },
+]
+const DAYS: Option<number | null>[] = [{ value: null, label: 'None', title: 'The calendar starts on tomorrow' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name }))]
+const lunchText = (min: number) => (min ? `${min} min` : 'None')
+const LUNCH: Option<number>[] = LUNCH_OPTIONS.map((m) => ({ value: m, label: lunchText(m) }))
+const CALENDARS: Option<CalendarApp>[] = [
+  { value: 'google', label: 'Google', title: 'Its page in a new tab, the Calendar app on Android' },
+  { value: 'apple', label: 'Apple', title: 'A calendar file (.ics); most calendar apps open it' },
+  { value: 'microsoft', label: 'Microsoft', title: 'Outlook on the web, in a new tab' },
+]
+const THEMES: Option<Theme>[] = [
+  { value: 'system', label: 'As your device' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'White' },
+]
+const nameOf = <T,>(options: Option<T>[], value: T) => options.find((o) => o.value === value)?.label
+
+const PAGES = { station: 'Start station', transit: 'Getting there', day: 'Usual day', lunch: 'Lunch break', calendar: 'Calendar', theme: 'Appearance' }
+
+/** What's set, a row each; a row opens its choice, and picking one comes back. Kept in this browser only: its export and Reset are in DataDialog */
+export function SettingsDialog({ origin, onOrigin, onWeekday, onClose, onBack }: Props) {
+  const [page, setPage] = useState<keyof typeof PAGES | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
   const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
   const [theme, setTheme] = useState(loadTheme)
   const noTransit = useNoTransit()
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopImmediatePropagation()
-      onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
-
   const choose = (next: Origin | null) => {
     saveOrigin(next)
     onOrigin(next)
   }
+  const back = () => setPage(null)
+  /** Saves it, shows it, and is back at the list */
+  const picks = <T,>(...then: ((value: T) => void)[]) => (value: T) => {
+    then.forEach((f) => f(value))
+    back()
+  }
 
+  if (page) {
+    return (
+      <BottomSheet key={page} title={PAGES[page]} tall={page === 'station'} onClose={onClose} onBack={back}>
+        {page === 'station' && (
+          <div className="m-station">
+            <StationField origin={origin} onOrigin={(next) => { choose(next); if (next) back() }} />
+            <p className="settings-hint">{noTransit ? 'For the hikes near you.' : 'For the hikes near you and the trains there and back.'}</p>
+          </div>
+        )}
+        {page === 'transit' && <Choice label={PAGES.transit} value={noTransit} options={TRANSIT} onPick={picks(saveNoTransit)} />}
+        {page === 'day' && <Choice label={PAGES.day} value={weekday} options={DAYS} onPick={picks(setWeekday, onWeekday)} />}
+        {page === 'lunch' && <Choice label={PAGES.lunch} value={lunch} options={LUNCH} onPick={picks<number>(saveLunch, setLunch)} />}
+        {page === 'calendar' && <Choice label={PAGES.calendar} value={calendar} options={CALENDARS} onPick={picks<CalendarApp>(saveCalendar, setCalendar)} />}
+        {page === 'theme' && <Choice label={PAGES.theme} value={theme} options={THEMES} onPick={picks(saveTheme, setTheme)} />}
+      </BottomSheet>
+    )
+  }
   return (
-    <div className="dialog-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="dialog" role="dialog" aria-modal="true" aria-label="Settings">
-        <header>
-          <h2>Settings</h2>
-          <button className="close pill" aria-label="Close" onClick={onClose}>
-            <CloseIcon />
-          </button>
-        </header>
-
-        <section className="settings-section">
-          <h3>Transportation</h3>
-          <StationField origin={origin} onOrigin={choose} />
-          <TransitField id="settings-transit" />
-          <p className="settings-hint">{noTransit ? 'The station is for the distance filter.' : 'For the distance filter and the public transport there and back.'}</p>
-        </section>
-
-        <section className="settings-section">
-          <h3>Hiking day</h3>
-          {origin && !noTransit && <DepartureField origin={origin} onOrigin={choose} />}
-          <WeekdayField
-            id="settings-weekday"
-            value={weekday}
-            onChange={(day) => {
-              setWeekday(day)
-              onWeekday(day)
-            }}
-          />
-          <LunchField id="settings-lunch" value={lunch} onChange={setLunch} />
-        </section>
-
-        <section className="settings-section">
-          <h3>Calendar</h3>
-          <CalendarField id="settings-calendar" value={calendar} onChange={setCalendar} />
-        </section>
-
-        <section className="settings-section">
-          <h3 id="settings-theme">Interface theme</h3>
-          <ThemeField id="settings-theme" value={theme} onChange={setTheme} />
-        </section>
-
-        {/* each field is saved as it's picked: this closes, as Welcome's Done */}
-        <div className="settings-save">
-          <button className="primary" onClick={onClose}>
-            Save
-          </button>
-        </div>
-      </section>
-    </div>
+    <BottomSheet key="settings" title="Settings" onClose={onClose} onBack={onBack}>
+      <Rows title="Getting there">
+        <Row name="Start station" now={origin?.name ?? 'none'} onClick={() => setPage('station')} />
+        <Row name="With" now={nameOf(TRANSIT, noTransit)} onClick={() => setPage('transit')} />
+        {origin && !noTransit && (
+          <FieldRow name="Leaving at" field={<input type="time" value={origin.departure ?? '08:00'} onChange={(e) => e.target.value && choose({ ...origin, departure: e.target.value })} />} />
+        )}
+      </Rows>
+      <Rows title="Hiking day">
+        <Row name="Usual day" now={nameOf(DAYS, weekday)} onClick={() => setPage('day')} />
+        <Row name="Lunch break" now={lunchText(lunch)} onClick={() => setPage('lunch')} />
+        <Row name="Calendar" now={nameOf(CALENDARS, calendar)} onClick={() => setPage('calendar')} />
+      </Rows>
+      <Rows title="Walter">
+        <Row name="Appearance" now={nameOf(THEMES, theme)} onClick={() => setPage('theme')} />
+      </Rows>
+    </BottomSheet>
   )
 }

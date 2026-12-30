@@ -1,9 +1,6 @@
-import { ArrowUpRight } from 'lucide-react'
-import { useEffect } from 'react'
 import { APP_VERSION, BUILD_COMMIT, REPO } from '../../storage/version'
-import { CloseIcon } from '../shared/CloseIcon'
-
-
+import { BottomSheet } from '../mobile/BottomSheet'
+import { FieldRow, LinkRow, Rows } from '../mobile/MenuRows'
 
 /** The source in small: a few lines of code, as bars in an editor's colours. Dark in both looks */
 const CODE: [x: number, width: number, colour: string][][] = [
@@ -27,58 +24,16 @@ const CodeArt = () => (
   </svg>
 )
 
-const LINKS = [
-  { name: 'Source code', url: REPO, about: 'The app and its data scripts, on GitHub', Art: CodeArt },
-]
-
 /** For who works on Walter, or is curious how it's made: its source code */
-export function DeveloperDialog({ onClose }: { onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopImmediatePropagation()
-      onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
-
+export function DeveloperDialog({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   return (
-    <div className="dialog-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="dialog about developer" role="dialog" aria-modal="true" aria-label="Developer">
-        <header>
-          <h2>Developer</h2>
-          <button className="close pill" aria-label="Close" onClick={onClose}>
-            <CloseIcon />
-          </button>
-        </header>
-        <p className="muted">How Walter is made, for who works on it or is curious.</p>
-        <ul className="dev-links">
-          {LINKS.map(({ name, url, about, Art }) => (
-            <li key={name}>
-              <a href={url} target="_blank" rel="noreferrer">
-                <Art />
-                <span className="dev-text">
-                  <strong>{name}</strong>
-                  <span className="muted">{about}</span>
-                </span>
-                <ArrowUpRight className="dev-out" size={16} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="muted dev-version">
-          Version {APP_VERSION}
-          {BUILD_COMMIT && (
-            <>
-              {' '}·{' '}
-              <a href={`${REPO}/commit/${BUILD_COMMIT}`} target="_blank" rel="noreferrer">
-                {BUILD_COMMIT}
-              </a>
-            </>
-          )}
-        </p>
-      </section>
-    </div>
+    <BottomSheet title="Developer" onClose={onClose} onBack={onBack}>
+      <CodeArt />
+      <p className="m-by">How Walter is made, for who works on it or is curious.</p>
+      <Rows>
+        <LinkRow name="Source code" sub="The app and its data scripts" now="GitHub" url={REPO} />
+        {BUILD_COMMIT ? <LinkRow name="Version" now={`${APP_VERSION} · ${BUILD_COMMIT}`} url={`${REPO}/commit/${BUILD_COMMIT}`} /> : <FieldRow name="Version" now={APP_VERSION} />}
+      </Rows>
+    </BottomSheet>
   )
 }

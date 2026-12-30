@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { CloseIcon } from '../shared/CloseIcon'
 
-/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. × , a tap beside it or Escape closes it */
-export function BottomSheet({ title, onClose, extra, foot, children }: { title: string; onClose: () => void; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. ×, a tap beside it or Escape closes it;
+ *  ‹ goes back to the one it was opened from. tall: the same height whatever is in it, for a field to stay above the keyboard */
+export function BottomSheet({ title, onClose, onBack, tall, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; tall?: boolean; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
@@ -23,8 +25,9 @@ export function BottomSheet({ title, onClose, extra, foot, children }: { title: 
   return createPortal(
     <div className="m-shell">
       <div className="m-shade" aria-hidden="true" onClick={onClose} />
-      <section className="m-sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      <section className={`m-sheet${tall ? ' tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <header>
+          {onBack && <button type="button" className="m-back" aria-label="Back" onClick={onBack}><ChevronLeft size={24} aria-hidden="true" /></button>}
           <h2>{title}</h2>
           {extra}
           <button type="button" className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>

@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { WEBSITE_ID } from '../../analytics/analytics'
 import { fetchFreshness, type Freshness } from '../../data_providers/freshness'
 import { DATA_RELEASE, REPO, formatDate, formatDay, releaseDate } from '../../storage/version'
 import { FEATURES } from '../shared/features'
 import { UserData } from './UserData'
-import { CloseIcon } from '../shared/CloseIcon'
+import { BottomSheet } from '../mobile/BottomSheet'
+import { FieldRow, LinkRow, Row, Rows } from '../mobile/MenuRows'
 
 type Source = {
   name: string
@@ -44,14 +45,17 @@ const DATES: [keyof Freshness['dates'], string][] = [
 ]
 
 type Props = {
-  userData?: boolean // opened at User data, not at Last updated
   onMyHikesChanged: () => void // after an import
   onClose: () => void
+  onBack?: () => void
 }
 
-/** Walter's data, in sections, one open at a time (their shared name): how fresh it is, where it comes from (each source with its credit), and the
- * visitor's own: what leaves the browser, what's kept in it, export, import and Reset. */
-export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Props) {
+const PAGES = { fresh: 'Last updated', sources: 'Providers and credits', yours: 'Your data' }
+
+/** Walter's data, a page each: how fresh it is, where it comes from (each source with its credit), and the visitor's own: what leaves the browser,
+ *  what's kept in it, export, import and Reset. */
+export function DataDialog({ onMyHikesChanged, onClose, onBack }: Props) {
+  const [page, setPage] = useState<keyof typeof PAGES | null>(null)
   const [fresh, setFresh] = useState<Freshness | null>(null)
   useEffect(() => {
     let open = true
@@ -61,90 +65,50 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
     }
   }, [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopImmediatePropagation()
-      onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
-
+  if (!page) {
+    return (
+      <BottomSheet key="data" title="Data" onClose={onClose} onBack={onBack}>
+        <Rows>
+          <Row name={PAGES.fresh} sub="How old the maps, stops and forecasts are" onClick={() => setPage('fresh')} />
+          <Row name={PAGES.sources} sub="Where it all comes from" onClick={() => setPage('sources')} />
+        </Rows>
+        <Rows>
+          <Row name={PAGES.yours} sub="What’s kept and sent; export, import, reset" onClick={() => setPage('yours')} />
+        </Rows>
+      </BottomSheet>
+    )
+  }
   return (
-    <div className="dialog-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="dialog about" role="dialog" aria-modal="true" aria-label="Data">
-        <header>
-          <h2>Data</h2>
-          <button className="close pill" aria-label="Close" onClick={onClose}>
-            <CloseIcon />
-          </button>
-        </header>
-        <details name="data-section" className="data-section" open={!userData}>
-          <summary>
-            <h3>Last updated</h3>
-          </summary>
-          <dl className="about-fresh">
-            <dt>Weather, connections, closures</dt>
-            <dd>live</dd>
-            {fresh?.forecast && (
-              <>
-                <dt>Fog, snow, wind, rain forecast</dt>
-                <dd>{formatDate(new Date(fresh.forecast), 'Europe/Zurich', 'short')}</dd>
-              </>
-            )}
-            {DATES.map(([what, name]) => {
-              const date = fresh?.dates[what]
-              return (
-                date && (
-                  <Fragment key={what}>
-                    <dt>{name}</dt>
-                    <dd>{formatDay(date)}</dd>
-                  </Fragment>
-                )
-              )
-            })}
-          </dl>
-          <p className="muted">
-            {DATA_RELEASE ? (
-              <>
-                Data version{' '}
-                <a href={`${REPO}/releases/tag/${DATA_RELEASE}`} target="_blank" rel="noreferrer">
-                  {DATA_RELEASE}
-                </a>
-                {releaseDate(DATA_RELEASE) && <>, published {releaseDate(DATA_RELEASE)}</>}
-              </>
-            ) : (
-              'Data version: local bundle'
-            )}
-          </p>
-        </details>
-        <details name="data-section" className="data-section">
-          <summary>
-            <h3>Providers and credits</h3>
-          </summary>
-          <ul className="about-sources" aria-label="Providers and credits" tabIndex={0}>
+    <BottomSheet key={page} title={PAGES[page]} onClose={onClose} onBack={() => setPage(null)}>
+      {page === 'fresh' && (
+        <>
+          <Rows>
+            <FieldRow name="Weather, connections, closures" now="live" />
+            {fresh?.forecast && <FieldRow name="Fog, snow, wind, rain" now={formatDate(new Date(fresh.forecast), 'Europe/Zurich', 'short')} />}
+            {DATES.map(([what, name]) => fresh?.dates[what] && <FieldRow key={what} name={name} now={formatDay(fresh.dates[what])} />)}
+          </Rows>
+          <Rows>
+            {DATA_RELEASE
+              ? <LinkRow name="Data version" sub={releaseDate(DATA_RELEASE) && `published ${releaseDate(DATA_RELEASE)}`} now={DATA_RELEASE} url={`${REPO}/releases/tag/${DATA_RELEASE}`} />
+              : <FieldRow name="Data version" now="local bundle" />}
+          </Rows>
+        </>
+      )}
+      {page === 'sources' && (
+        <>
+          <Rows>
             {SOURCES.filter((d) => !d.photos || FEATURES.photos).map((d) => (
-              <li key={d.name}>
-                <a href={d.url} target="_blank" rel="noreferrer">
-                  {d.name}
-                </a>
-                <span className="muted">{d.what}</span>
-                {d.credit && <span className="muted">{d.credit}</span>}
-              </li>
+              <LinkRow key={d.name} name={d.name} sub={<>{d.what}{d.credit && <i>{d.credit}</i>}</>} url={d.url} />
             ))}
-          </ul>
-          <p>
-            <a href="https://github.com/dellambrogio/walter/blob/main/doc/data-providers.md" target="_blank" rel="noreferrer">
-              Details and licences ↗
-            </a>
-          </p>
-        </details>
-        <details name="data-section" className="data-section" open={userData}>
-          <summary>
-            <h3>User data</h3>
-          </summary>
-          <ul className="about-sent">
+          </Rows>
+          <Rows><LinkRow name="Details and licences" url="https://github.com/dellambrogio/walter/blob/main/doc/data-providers.md" /></Rows>
+        </>
+      )}
+      {page === 'yours' && (
+        <>
+          <UserData myHikes={FEATURES.myHikes} onMyHikesChanged={onMyHikesChanged} />
+          <h3 className="m-rows-title">Where it goes</h3>
+          <ul className="m-sent">
             <li>
               <strong>Only in this browser:</strong> your settings, favourites, hiked marks, filter presets and My Hikes
             </li>
@@ -170,9 +134,8 @@ export function DataDialog({ userData = false, onMyHikesChanged, onClose }: Prop
               </li>
             )}
           </ul>
-          <UserData myHikes={FEATURES.myHikes} onMyHikesChanged={onMyHikesChanged} />
-        </details>
-      </section>
-    </div>
+        </>
+      )}
+    </BottomSheet>
   )
 }

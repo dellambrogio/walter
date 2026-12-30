@@ -1,8 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { Activity } from '../activities/activities'
 import { APP_VERSION } from '../../storage/version'
 import { feedbackUrl } from './feedback'
-import { CloseIcon } from '../shared/CloseIcon'
+import { BottomSheet } from '../mobile/BottomSheet'
 
 const onConnection = (listener: () => void) => {
   window.addEventListener('online', listener)
@@ -16,33 +16,18 @@ const onConnection = (listener: () => void) => {
 type Props = {
   activity: Activity
   onClose: () => void
+  onBack?: () => void
 }
 
 /** The feedback form, Tally's, in a frame: loaded only once this is open, so nothing of theirs runs before. */
-export function FeedbackDialog({ activity, onClose }: Props) {
+export function FeedbackDialog({ activity, onClose, onBack }: Props) {
   const online = useSyncExternalStore(onConnection, () => navigator.onLine)
   const [started, setStarted] = useState(online) // stays once shown: a connection lost while writing doesn't lose the text
   const [loaded, setLoaded] = useState(false)
   if (online && !started) setStarted(true)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopImmediatePropagation()
-      onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
-
   return (
-    <div className="dialog-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="dialog feedback" role="dialog" aria-modal="true" aria-label="Send feedback">
-        <header>
-          <h2>Send feedback</h2>
-          <button className="close pill" aria-label="Close" onClick={onClose}>
-            <CloseIcon />
-          </button>
-        </header>
+    <BottomSheet title="Send feedback" tall onClose={onClose} onBack={onBack}>
+      <div className="m-feedback">
         {!online && <p role="status">You’re offline. Sending feedback needs a connection.</p>}
         {started && (
           <>
@@ -57,7 +42,7 @@ export function FeedbackDialog({ activity, onClose }: Props) {
             </p>
           </>
         )}
-      </section>
-    </div>
+      </div>
+    </BottomSheet>
   )
 }

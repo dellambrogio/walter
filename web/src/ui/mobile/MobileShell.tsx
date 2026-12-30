@@ -1,9 +1,10 @@
 // The frame round the map: a row at the top (search, layers), three tabs at the bottom,
 // Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. App has the state; here is only which tab and sheet is open.
 
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
-import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { stageKey, swapStage, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
@@ -12,7 +13,7 @@ import type { Weather } from '../../data_providers/meteoswiss/api'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Activity } from '../activities/activities'
-import { AppMenu } from '../dock/AppMenu'
+import { AppMenu } from './AppMenu'
 import { MyLocationButton, useMyLocation } from '../map/MyLocation'
 import type { DaySnow } from '../route/dayCheck'
 import { CANTONS } from '../search/cantons'
@@ -43,7 +44,8 @@ type Props = {
   hidden: boolean // drawing a hike or the Flyover has the whole screen
   map: maplibregl.Map | null
   zoom: number
-  menu: Omit<ComponentProps<typeof AppMenu>, 'onActivity'>
+  menu: Pick<ComponentProps<typeof AppMenu>, 'open' | 'onOpen' | 'onPage'>
+  onSettings: () => void
   activity: Activity
   activities: Activity[]
   onActivity: (activity: Activity) => void
@@ -103,6 +105,16 @@ export function MobileShell(p: Props) {
   const offer = seasonOffer(activity, today, turnedDown)
   const location = useMyLocation(map, () => setTab('map'))
   const bearing = useTurned(map)
+
+  // On the map and in Plan the search is a lens, until it's tapped; in Hikes always the whole box
+  const [searchOn, setSearchOn] = useState<Tab | null>(null)
+  const searching = tab === 'hikes' || searchOn === tab
+  const searchBox = useRef<HTMLInputElement>(null)
+  const openSearch = () => {
+    flushSync(() => setSearchOn(tab)) // an iPhone brings up the keyboard only within the tap
+    searchBox.current?.focus()
+  }
+  const myLocation = 'geolocation' in navigator && <MyLocationButton {...location} />
 
   const isHikes = suggests === 'hikes'
   const words = suggestWords(suggests ?? 'hikes', p.suggestions.trailKinds)
@@ -172,29 +184,45 @@ export function MobileShell(p: Props) {
   return (
     <div className="m-shell" hidden={p.hidden}>
       <header className="m-top">
-        <div className="m-search">
-          <AppMenu {...p.menu} onActivity={() => setSheet('activity')} />
-          <Search size={17} aria-hidden="true" />
-          <input
-            type="search"
-            aria-label={`Search ${words.many} and places`}
-            placeholder={tab === 'map' ? `Search ${words.many}` : `Search ${words.many} and places`}
-            enterKeyHint="search"
-            autoComplete="off"
-            value={text || (place?.name ?? '')}
-            onChange={(e) => {
-              p.onText(e.target.value)
-              setView('all')
-              if (e.target.value) setTab('hikes')
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
-          {'geolocation' in navigator && <MyLocationButton {...location} />}
+        <div className={`m-search${searching ? '' : ' short'}`}>
+          <AppMenu {...p.menu} activityName={activity.name} originName={p.originName} onActivity={() => setSheet('activity')} />
+          {searching ? (
+            <>
+              <Search size={17} aria-hidden="true" />
+              <input
+                ref={searchBox}
+                type="search"
+                aria-label={`Search ${words.many} and places`}
+                placeholder={`Search ${words.many} and places`}
+                enterKeyHint="search"
+                autoComplete="off"
+                value={text || (place?.name ?? '')}
+                onChange={(e) => {
+                  p.onText(e.target.value)
+                  setView('all')
+                  if (e.target.value) setTab('hikes')
+                }}
+                onKeyDown={(e) => (e.key === 'Enter' || (e.key === 'Escape' && searchOn)) && e.currentTarget.blur()}
+                // later: what was tapped is still where it was
+                onBlur={() => window.setTimeout(() => setSearchOn(null), 200)}
+              />
+              {tab !== 'hikes' && <button type="button" className="m-icon" aria-label="Close the search" onClick={() => setSearchOn(null)}><X size={20} aria-hidden="true" /></button>}
+            </>
+          ) : (
+            <button type="button" className="m-icon" aria-label={`Search ${words.many} and places`} onClick={openSearch}><Search size={20} aria-hidden="true" /></button>
+          )}
+          {tab === 'hikes' && myLocation}
         </div>
-        {/* flat again: in Layers */}
-        {tab === 'map' && card && !layers.terrain && <button type="button" className="m-layers" aria-label="See it in 3D" onClick={() => p.onLayers({ ...layers, terrain: true })}>3D</button>}
-        {tab === 'map' && <button type="button" className="m-layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}>Layers</button>}
-        {tab === 'map' && bearing && <button type="button" className="m-layers" aria-label="Turn the map north up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
+        {/* What changes the map, together */}
+        {tab === 'map' && !searching && (
+          <div className="m-tools" role="group" aria-label="Map">
+            {myLocation}
+            {bearing && <button type="button" aria-label="Turn the map north up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
+            {/* flat again: in Layers */}
+            {card && !layers.terrain && <button type="button" aria-label="See it in 3D" onClick={() => p.onLayers({ ...layers, terrain: true })}>3D</button>}
+            <button type="button" aria-haspopup="dialog" onClick={() => setSheet('layers')}>Layers</button>
+          </div>
+        )}
       </header>
       <p className="m-says" role="status">{location.says}</p>
 
@@ -233,7 +261,7 @@ export function MobileShell(p: Props) {
           if (isPlanned) card?.onSwap()
           planned.plan(swapStage(stage), planned.step)
         }}
-        day={p.day} onDay={p.onDay} weather={p.weather} stages={p.stages} originName={p.originName} onSettings={p.menu.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
+        day={p.day} onDay={p.onDay} weather={p.weather} stages={p.stages} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         onShow={() => {
           const shown = planned.stage && p.stages?.find((s) => s.id === planned.stage!.id)
           if (shown) open(shown, 'plan', planned.stage?.swapped)

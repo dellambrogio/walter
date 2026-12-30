@@ -61,6 +61,7 @@ import { EditBar } from './modes/EditBar'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
 import { useOpenPlan } from './trip/openPlan'
+import type { MenuPage } from './mobile/AppMenu'
 import { useCounting } from '../analytics/uses'
 const Flyover = lazy(() => import('./modes/flyover/Flyover').then((m) => ({ default: m.Flyover })))
 const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ default: m.CentrePanel })))
@@ -110,10 +111,16 @@ function App() {
     return { ...choice, overlays: fitToActivity(activity, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const [developerOpen, setDeveloperOpen] = useState(false)
-  const [dataOpen, setDataOpen] = useState<false | 'top' | 'user-data'>(false)
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  // The menu, and the page of it that's open. Settings are opened from elsewhere too (settingsOpen): then there's no menu to go back to
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPage, setMenuPage] = useState<MenuPage | null>(null)
+  const pageProps = {
+    onClose: () => setMenuPage(null),
+    onBack: () => {
+      setMenuPage(null)
+      setMenuOpen(true)
+    },
+  }
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
@@ -695,7 +702,8 @@ function App() {
           hidden={mode !== 'navigation'}
           map={mapInstance}
           zoom={camera?.zoom ?? 7.3}
-          menu={{ onSettings: () => setSettingsOpen(true), onAbout: () => setAboutOpen(true), onData: () => setDataOpen('top'), onFeedback: () => setFeedbackOpen(true), onDeveloper: () => setDeveloperOpen(true) }}
+          menu={{ open: menuOpen, onOpen: setMenuOpen, onPage: (page) => { setMenuOpen(false); setMenuPage(page) } }}
+          onSettings={() => setSettingsOpen(true)}
           activity={activity}
           activities={activities}
           onActivity={(m) => changeActivity(m)}
@@ -860,10 +868,11 @@ function App() {
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={null} onFace={panorama.face} onClose={panorama.stop} />
       )}
       {preview && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || (rides.ride && [rides.ride.name, rides.stage && `${rides.stage.from} → ${rides.stage.to}`].filter(Boolean).join(': ')) || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
-      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
-      {developerOpen && <DeveloperDialog onClose={() => setDeveloperOpen(false)} />}
-      {dataOpen && <DataDialog userData={dataOpen === 'user-data'} onMyHikesChanged={reloadMyHikes} onClose={() => setDataOpen(false)} />}
-      {feedbackOpen && <FeedbackDialog activity={activity} onClose={() => setFeedbackOpen(false)} />}
+      {menuPage === 'about' && <AboutDialog {...pageProps} />}
+      {menuPage === 'developer' && <DeveloperDialog {...pageProps} />}
+      {menuPage === 'data' && <DataDialog onMyHikesChanged={reloadMyHikes} {...pageProps} />}
+      {menuPage === 'feedback' && <FeedbackDialog activity={activity} {...pageProps} />}
+      {menuPage === 'settings' && <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} {...pageProps} />}
       {settingsOpen && (
         <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
       )}

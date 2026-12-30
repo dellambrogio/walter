@@ -14,10 +14,11 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 
 - It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers.
   The panels of a ride, a ski trail and one of My Hikes are still as in `app/`, with their Flyover, Panorama and Edit.
-- Controls are only at the **top** (search with ☰ and My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
+- Controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two. What's closed today is on the hike's card too.
+- **Search** is a lens on Map and in Plan; tapped, it's a box over the whole row. In Hikes the box is always there.
 - Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Layers** is a short sheet, and the legend: each row has the symbol the map draws. A layer without a row isn't drawn (`phoneLayers.ts`).
@@ -25,4 +26,4 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first, then
   three good hikes for it.
-- The **activity** is asked once, on the first visit, and is in ☰ afterwards. When the season turns, a strip offers the other hiking, once.
+- The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
