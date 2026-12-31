@@ -56,6 +56,7 @@ type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
 
 type Props = {
   hidden: boolean // drawing a hike or the Flyover has the whole screen
+  welcome: boolean // the first visit's dialog is open: no notification over its buttons
   map: maplibregl.Map | null
   zoom: number
   menu: Pick<ComponentProps<typeof AppMenu>, 'open' | 'onOpen' | 'onPage'>
@@ -269,7 +270,7 @@ export function MobileShell(p: Props) {
     text && `“${text}”`,
   ].filter(Boolean).join(' · ')
   // A wide window's list says itself what narrows it
-  const free = !p.hidden && (wide || (tab === 'map' && !p.panelOpen))
+  const free = !p.hidden && !p.welcome && (wide || (tab === 'map' && !p.panelOpen))
   useNotice('shell', !free ? null
     : strip && !wide ? { text: strip, action: { label: 'See list', run: () => { setView('all'); setTab('hikes') } }, close: { label: 'Clear search and filters', run: clear } }
     : offer ? {

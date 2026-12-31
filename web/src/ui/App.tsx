@@ -836,6 +836,7 @@ function App() {
       <Suspense fallback={null}>
         <MobileShell
           hidden={mode !== 'navigation'}
+          welcome={welcomeOpen}
           map={mapInstance}
           zoom={camera?.zoom ?? 7.3}
           menu={{ open: menuOpen, onOpen: setMenuOpen, onPage: (page) => { setMenuOpen(false); setMenuPage(page) } }}

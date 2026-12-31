@@ -90,7 +90,7 @@ tabs or the buttons.
 1. Open the site in portrait, then turn the phone to landscape; go through both steps.
 
 **Expected:** the welcome fits the screen; its middle scrolls, the title and its buttons stay in view
-either way up.
+either way up, with no notification over them (in the other season "It’s winter…" comes once it's closed).
 
 ### PH-18 The screen stays on
 **Needs:** a phone with the screen set to go off after 30 s.

@@ -64,9 +64,9 @@
 .dialog.welcome > .close { position: absolute; top: 10px; right: 10px; margin: 0; background: var(--panel); }
 .welcome-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 16px; animation: welcome-step 0.35s ease-out; }
 @keyframes welcome-step { from { opacity: 0; transform: translateY(6px); } }
-.dialog .welcome-body > h2 { font-size: 24px; letter-spacing: -0.01em; outline: none; }
+.dialog .welcome-body > h2 { position: sticky; top: -20px; z-index: 1; margin: -20px -22px 0; padding: 20px 22px 6px; font-size: 24px; letter-spacing: -0.01em; outline: none; background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* it stays while the rest scrolls under it, on a phone on its side */
 .dialog .welcome-body > p { margin: 0; }
-.dialog .welcome-body > p:not(.settings-hint) { margin-top: -6px; font-size: 14px; color: var(--fg-2); }
+.dialog .welcome-body > p:not(.settings-hint) { margin-top: -12px; font-size: 14px; color: var(--fg-2); }
 .dialog .welcome-body .settings-stations { flex: none; margin: -4px 0 0; }
 .dialog .welcome-body .search { margin: 0; }
 @media (min-height: 600px) { .welcome-body { min-height: 318px; } } /* the same height at both steps */

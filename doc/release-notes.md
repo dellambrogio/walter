@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **The sky meets the land in 3D:** no more gap between them at the map's border, and no band of sky at the top when you zoom out.
+- **The welcome fits a phone on its side:** its title stays in view, and no message covers its buttons.
 
 ## 1.3.1 (31 Dec 2026)
 
