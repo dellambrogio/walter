@@ -98,16 +98,22 @@
 .m-chips button[aria-pressed='true'] { font-weight: 600; border-color: transparent; background: var(--selected); }
 .m-list-head { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .m-list-head h2 { flex: 1; min-width: 0; }
-.m-list-head + .suggest-cards { margin-top: 10px; }
-.m-shell .m-hikes .suggest-cards { grid-auto-rows: auto; }
-.m-shell .m-hikes .suggest-facts > span:last-child b { font-size: 16px; line-height: inherit; } /* no weather sign */
 .m-list { margin: 0; padding: 0; list-style: none; }
 .m-list li + li { border-top: 1px solid var(--border); }
 .m-list button { display: flex; width: 100%; text-align: left; border: none; border-radius: 0; background: none; }
 .m-hike.m-hike { gap: 10px; padding: 12px 2px; }
 .m-hike .swatch { flex: none; margin-top: 7px; }
-.m-hike > span:not(.swatch) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.m-hike > span:not(.swatch) { flex: 1; display: grid; align-content: start; gap: 2px; min-width: 0; }
 .m-hike strong { font-size: 16px; }
+.m-hike.m-hike { flex-wrap: wrap; }
+/* its figures, over the whole row, from under its name */
+.m-hike.m-hike > .m-row-facts { flex: 0 0 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; margin: 8px 0 0; padding: 0 4px 0 20px; }
+.m-row-facts > span { display: grid; align-content: start; font-size: 13px; line-height: 1.3; color: var(--fg-2); }
+.m-row-facts b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); }
+/* The list as cards: the same row, a map of it on top */
+.m-list-cards { display: grid; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.m-shell .m-mapped { display: block; width: 100%; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--border); border-radius: 16px; background: none; }
+.m-mapped .m-hike.m-hike { display: flex; width: auto; margin: 0; padding: 12px; }
 .m-where { flex: none; align-self: center; width: 76px; }
 .m-where use { fill: color-mix(in srgb, var(--fg) 9%, transparent); stroke: color-mix(in srgb, var(--fg) 38%, transparent); stroke-width: 4; stroke-linejoin: round; }
 .m-where circle { stroke: var(--surface); stroke-width: 5; }
@@ -293,13 +299,13 @@
 .m-plan-title .m-swap { margin-block: -8px; } /* no higher a row than without it */
 .m-plan-top:has(.m-swap) h2 { flex: 0 1 auto; }
 .m-plan-title + .muted { margin: -6px 0 6px; font-size: 16px; }
-.m-plan > .suggest-cards { flex: 1 0 auto; }
 .m-plan > .m-travel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .m-plan .m-foot { margin-top: auto; padding-top: 18px; }
 .m-plan > .m-ready { margin-top: auto; }
 .m-plan > .m-steps { margin: 6px 0 12px; }
 .m-plan > .m-steps + h3 { margin-top: 4px; }
-.m-shell .m-plan-day { display: flex; align-items: center; gap: 4px; margin-left: auto; padding: 0 10px 0 16px; }
+.m-shell .m-plan-day { display: flex; align-items: center; gap: 4px; margin-left: 0; padding: 0 10px 0 16px; }
+.m-shell .m-icon:has(+ .m-plan-day) { margin-left: auto; }
 .m-plan-bar > .m-search + button { margin-left: auto; }
 .day-checks { display: grid; gap: 10px; margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16px; }
 .day-checks li { display: flex; align-items: flex-start; gap: 10px; line-height: 22px; }
@@ -309,16 +315,6 @@
 .m-plan .day-warning { padding: 12px 14px; font-size: 15px; border-radius: 14px; }
 @media (max-width: 720px) {
   .m-plan .m-foot { position: sticky; z-index: 1; bottom: -24px; margin-bottom: -24px; padding: 12px 0; background: var(--surface); }
-  .m-page .suggest-cards { grid-auto-rows: minmax(152px, 1fr); gap: 12px; }
-  .m-page .suggest-cards:has(.suggest-warning) { grid-template-rows: auto; }
-  .m-page .suggest-cards button { border-radius: 16px; }
-  .m-page .suggest-cards li:not(.suggest-warning) > button { display: grid; grid-template: minmax(92px, 1fr) auto / 34% minmax(0, 1fr); }
-  .m-page .hike-map { width: auto; }
-  .m-page .suggest-facts { grid-column: 1 / -1; }
-  .m-page .suggest-text { gap: 3px; padding: 8px 14px; font-size: 15px; line-height: 1.3; }
-  .m-page .suggest-text strong { font-size: 17px; }
-  .m-page .suggest-ends { font-size: 16px; }
-  .m-page .suggest-text :is(strong, .suggest-ends) { -webkit-line-clamp: 2; }
   .m-plan .suggest-warning { padding: 12px 14px; font-size: 15px; border-radius: 16px; }
 }
 /* Check: the weather in figures */

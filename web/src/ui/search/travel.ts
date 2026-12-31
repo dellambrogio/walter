@@ -11,8 +11,8 @@ const STEP_MIN = 15
 /** Minutes from the start station, by the straight line, km */
 export const travelMin = (km: number): number => CHANGES_MIN + (km / TRAVEL_KMH) * 60
 
-/** "about 1 h 30 away", "about 45 min away" */
+/** "1 h 30", "45 min": the way there from the start station */
 export function travelText(km: number): string {
   const min = Math.round(travelMin(km) / STEP_MIN) * STEP_MIN
-  return `about ${min < 60 ? `${min} min` : formatHours(min / 60)} away`
+  return `${min < 60 ? `${min} min` : formatHours(min / 60)}`
 }

@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **More at a glance in the lists:** every hike, ride and ski trail shows its time, length, climb, descent, difficulty and about how long the journey from your start station takes.
+- **Suggested hikes in Plan look like those in Hikes:** a list or cards with a map, with the day's weather, lowest and highest temperature and snow.
+
 ## 1.0.0 (31 Dec 2026)
 
 - **A new Walter:** made for the phone first, with three tabs: **Map**, **Hikes** and **Plan**. On a computer the list and the plan are in a column beside the map. Your hikes, favourites, start station and settings are still there.

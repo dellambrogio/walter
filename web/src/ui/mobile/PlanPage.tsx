@@ -2,6 +2,7 @@
 // the map or in its list, the same for each; without one, the day first, then the good ones for it.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { LookButton } from '../suggest/OutingList'
 import { ChevronDown, ChevronRight, Map as MapIcon } from 'lucide-react'
 import { hhmm } from '../../data_providers/sbb/clock'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
@@ -136,7 +137,7 @@ function Suggest({ menu, day, onDay, weather, good, onSaved, savedCount, many, t
     )
   return (
     <>
-      <Title menu={menu} title={`Suggested ${many}`}><button type="button" className="m-second m-plan-day" aria-label={`${date}: change the day`} onClick={() => setPicked(false)}>{date}<ChevronDown size={18} aria-hidden="true" /></button></Title>
+      <Title menu={menu} title={`Suggested ${many}`}><LookButton page="plan" /><button type="button" className="m-second m-plan-day" aria-label={`${date}: change the day`} onClick={() => setPicked(false)}>{date}<ChevronDown size={18} aria-hidden="true" /></button></Title>
       {good}
     </>
   )

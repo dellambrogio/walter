@@ -15,8 +15,10 @@ import { KIND_LABEL, TRAIL_COLOR, trailTraits, type ListedTrail } from '../trail
 /** What an activity suggests */
 export type Suggests = 'hikes' | 'rides' | 'trails'
 
-/** sport: what it is when not a hike; its level then only says whether it's on snow. what: that in words, with its stage; traits: how it is; gust: the day's highest, km/h */
-export type Outing = StageSummary & { sport?: RideKind | TrailKind; what?: string; traits?: string; gust?: number }
+/** sport: what it is when not a hike; its level then only says whether it's on snow. what: that in words, with its stage; traits: how it is; ratings: how hard, only what's known (its fitness and technique are stand-ins); gust: the day's highest, km/h */
+export type Outing = StageSummary & { sport?: RideKind | TrailKind; what?: string; traits?: string; gust?: number; ratings?: Rating[] }
+/** How hard it is, with what: technique, fitness */
+type Rating = [what: string, grade: string]
 
 type Origin = { lon: number; lat: number } | null
 
@@ -35,6 +37,7 @@ export function rideOuting(id: string, row: RideWayRow, origin: Origin): Outing 
     km: row.km, ascent: row.ascent, descent: row.descent, time_h: rideHours(ride.kind, row),
     bbox: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], ends, top_m: Math.max(...points.map((p) => p.top)),
     station_km: away.length ? Math.min(...away) : null,
+    ratings: [...(row.technique ? [['technique', row.technique] as Rating] : []), ...(row.fitness ? [['fitness', row.fitness] as Rating] : [])],
     what: `${rideLabel(ride.kind)}${ride.stage === null ? '' : `, stage ${ride.stage}`}`,
   }
 }
@@ -42,7 +45,7 @@ export function rideOuting(id: string, row: RideWayRow, origin: Origin): Outing 
 export const trailOuting = (t: ListedTrail): Outing => ({
   ...NONE, id: t.id, sport: t.kind, level: 'winter', nr: 1, route_name: t.name, from_name: '', to_name: '',
   km: t.km, ascent: t.ascent ?? 0, descent: t.descent ?? 0, time_h: t.time_h, bbox: t.bbox, ends: [t.point], top_m: t.top_m ?? null,
-  station_km: t.station_km, what: KIND_LABEL[t.kind], traits: trailTraits(t), gust: t.wind?.gust,
+  station_km: t.station_km, what: KIND_LABEL[t.kind], traits: trailTraits({ ...t, difficulty: undefined }), ratings: t.difficulty && [['difficulty', t.difficulty]], gust: t.wind?.gust,
 })
 
 /** A trail's rough way, as the hikes' (ways.ts), from its sample points: its lowest and highest height for each, as no more is known */

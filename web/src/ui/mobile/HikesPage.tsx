@@ -1,6 +1,6 @@
 // Hikes, the list: all of them, by canton, those saved, or one's own (My Hikes). By what a hike is, not by the day (that's the Plan's)
 
-import { LayoutGrid, List, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { WhereMap, WhereOutline } from './WhereMap'
@@ -13,23 +13,22 @@ import { CANTONS } from '../search/cantons'
 import { awayText, kmFrom } from '../search/near'
 import { PlaceResults } from '../search/PlaceResults'
 import type { PresetControls } from '../search/presets'
-import { travelText } from '../search/travel'
 import { usePanoramas } from '../search/usePanoramas'
 import { usePlaces } from '../search/usePlaces'
 import { CheckIcon } from '../shared/CheckIcon'
 import { formatHours } from '../shared/format'
 import { useWide } from '../shared/useWide'
-import { levelLabel, WINTER } from '../shared/levels'
-import { rideOf } from '../rides/rideText'
-import { outingColor, type Outing } from '../suggest/outing'
-import { ListedCard } from '../suggest/OutingCard'
+import { metres } from '../suggest/figures'
+import type { Outing } from '../suggest/outing'
+import { Figures } from '../suggest/OutingRow'
+import { useAsCards } from '../suggest/asCards'
+import { LookButton, OutingList } from '../suggest/OutingList'
 import { fetchWays, type WaysFile } from '../../data_providers/ways'
 import { BottomSheet } from './BottomSheet'
 import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
 
 const MORE = 30 // hikes added at a time, as each row draws a map
 const AHEAD = '800px' // how far before the list's end the next ones are added
-const AS_CARDS = 'walter.mobile.cards' // the list as cards, kept in this browser
 /** One of My Hikes, and where it is */
 export type PlacedMyHike = MyHikeProperties & { bbox: BBox }
 export type HikesView = 'all' | 'cantons' | 'saved' | 'mine'
@@ -75,7 +74,8 @@ export function HikesPage(p: HikesPageProps) {
     if (place) setSort('near')
   }
   // Another list starts from its top again
-  const listKey = [view, canton, p.text, sort, presets.current, presets.count, place?.id].join('|')
+  const cards = useAsCards('hikes')
+  const listKey = [cards, view, canton, p.text, sort, presets.current, presets.count, place?.id].join('|')
   const [shown, setShown] = useState({ of: listKey, n: MORE })
   const n = shown.of === listKey ? shown.n : MORE
   const page = useRef<HTMLElement>(null)
@@ -93,14 +93,6 @@ export function HikesPage(p: HikesPageProps) {
     near.observe(end.current)
     return () => near.disconnect()
   }, [more, listKey, n])
-  const [cards, setCards] = useState(() => {
-    try { return localStorage.getItem(AS_CARDS) === '1' } catch { return false }
-  })
-  const showCards = (on: boolean) => {
-    setCards(on)
-    page.current?.scrollTo(0, 0)
-    try { localStorage.setItem(AS_CARDS, on ? '1' : '0') } catch { /* not kept */ }
-  }
   const [stageWays, setStageWays] = useState<WaysFile | null>(null)
   const wantWays = cards && p.hikes
   useEffect(() => {
@@ -114,34 +106,11 @@ export function HikesPage(p: HikesPageProps) {
   const nearName = place?.name ?? originName
   const sortName = (id: HikeSort) => `${SORT_NAMES[id]}${id === 'near' && nearName ? ` to ${nearName}` : ''}`
   const filtered = presets.count > 0 || !!canton || !!p.text
-  const item = (s: Outing) => (
-    <li key={s.id}>
-      <button type="button" className="m-hike" onClick={() => p.onSelect(s)} onMouseEnter={() => p.onHover(s.id)} onMouseLeave={() => p.onHover(null)}>
-        <span className="swatch" style={{ background: outingColor(s) }} />
-        <span>
-          <strong>{s.sport || s.from_name === s.to_name ? s.route_name : `${s.from_name} → ${s.to_name}`}{p.done.has(s.id) && <CheckIcon filled size={14} />}</strong>
-          <span className="muted">
-            {s.sport ? s.what : WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
-            {!s.sport && (s.from_name === s.to_name ? `Round trip from ${s.from_name}` : s.route_name)}
-            {s.canton && !canton && ` · ${CANTONS[s.canton]}`}
-          </span>
-          <span>{rideOf(s.id) ? '~' : ''}{formatHours(s.time_h)} · {s.km} km{(!s.sport || s.ascent > 0) && ` · ↑ ${s.ascent.toLocaleString('de-CH')} m`}</span>
-          {place ? <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span> : sort === 'near' && s.station_km !== null && <span className="muted">{travelText(s.station_km)}</span>}
-        </span>
-        <WhereMap bbox={s.bbox} color={outingColor(s)} />
-      </button>
-    </li>
+  const list = (some: Outing[]) => (
+    <OutingList page="hikes" outings={some} ways={ways} from={originName} canton={!canton} done={p.done} onSelect={p.onSelect} onHover={p.onHover}
+      lines={(s) => place && <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span>} />
   )
-  const card = (s: Outing) => (
-    <ListedCard key={s.id} hike={s} way={ways?.stages[s.id]} done={p.done.has(s.id)} onSelect={p.onSelect} onHover={p.onHover}
-      note={place ? awayText(kmFrom(place, s.ends), place) : sort === 'near' && s.station_km !== null ? travelText(s.station_km) : s.canton && !canton ? CANTONS[s.canton] : undefined} />
-  )
-  const list = (some: Outing[]) => (cards ? <ol className="suggest-cards">{some.map(card)}</ol> : <ol className="m-list">{some.map(item)}</ol>)
-  const look = (
-    <button type="button" className="m-icon" aria-label={cards ? 'Show as a list' : 'Show as cards'} title={cards ? 'Show as a list' : 'Show as cards'} onClick={() => showCards(!cards)}>
-      {cards ? <List size={20} aria-hidden="true" /> : <LayoutGrid size={20} aria-hidden="true" />}
-    </button>
-  )
+  const look = <LookButton page="hikes" />
   return (
     <section ref={page} className={`m-page m-hikes${p.covered ? ' covered' : ''}`} aria-label={p.words.many}>
       <WhereOutline />
@@ -225,8 +194,9 @@ function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown }: NonNullab
         <li key={h.id}>
           <button type="button" className="m-hike" onClick={() => onOpen(h.id)}>
             <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-            <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong><span>{formatHours(h.time_h)} · {h.km.toFixed(1)} km · ↑ {h.ascent.toLocaleString('de-CH')} m</span></span>
+            <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong></span>
             <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />
+            <Figures of={[['time', formatHours(h.time_h)], ['long', `${h.km.toFixed(1)} km`], ['up', metres(h.ascent)], ['down', metres(h.descent)]]} />
           </button>
         </li>
       ))}

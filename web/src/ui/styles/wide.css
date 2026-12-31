@@ -23,9 +23,6 @@
   .m-plan-top { padding-top: 10px; }
   .m-card { padding: 8px 16px 24px calc(16px + var(--safe-l)); }
   .m-card-head { top: -8px; }
-  .m-page .suggest-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-  .m-page .suggest-cards .hike-map { flex: none; height: 150px; }
-  .m-page .suggest-empty { height: 236px; }
 
   /* The other panels (a ride, a ski trail, one of My Hikes, a webcam, a place) in the same place, whole; their buttons at the column's foot */
   .panel.panel:not(.panorama-panel) { top: var(--col-head); left: 0; right: auto; bottom: 0; width: var(--col); height: auto; max-height: none; border-radius: 0; background: var(--surface); box-shadow: none; }
@@ -63,7 +60,7 @@
 }
 /* What the mouse is on: the rows and cards that open something */
 @media (min-width: 721px) and (hover: hover) {
-  .m-shell :is(.m-list button, .m-tools button, .m-zoom button, .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day, .m-country-day):hover { background: var(--hover); }
+  .m-shell :is(.m-list button, .m-mapped, .m-tools button, .m-zoom button, .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day, .m-country-day):hover { background: var(--hover); }
   .m-shell .m-main:hover { filter: brightness(1.12); }
   .m-shell :is(.m-chips button, .m-tools button, .m-second, .m-day, .m-country-day)[aria-pressed='true']:hover { background: var(--selected); }
   .m-hike.m-hike { padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px); border-radius: 10px; }

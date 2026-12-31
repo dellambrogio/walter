@@ -1,4 +1,4 @@
-// The good hikes' cards: a few of the day's best (pickHikes.ts), each with its small map. In Plan. On a day without a good one the first card is a warning, the others the best of the rest.
+// Plan's suggested hikes: a few of the day's best (pickHikes.ts), in the list of Hikes (OutingList.tsx) with the day's weather. On a day without a good one the first item is a warning, the others the best of the rest
 
 import { useEffect, useMemo, useState } from 'react'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
@@ -13,13 +13,14 @@ import { FOGGY, type DayFit } from '../search/bestForDay'
 import { useDayFits } from '../search/useDayFits'
 import type { ListedTrail } from '../trails/trailText'
 import { WINTER } from '../shared/levels'
-import { sheetLayout } from '../shared/useSheet'
-import { SIZES } from './HikeMap'
-import { OutingCard } from './OutingCard'
-import { use3d } from './use3d'
+import { WhereOutline } from '../mobile/WhereMap'
+import type { Fact } from './figures'
+import { useAsCards } from './asCards'
+import { OutingList } from './OutingList'
+import { Figures } from './OutingRow'
 import { against, pickHikes, pickOpen } from './pickHikes'
-import { activityWord, sportFit, suggestWords, type Outing, type Suggests } from './outing'
-import { useOutings, usePieces } from './useOutings'
+import { activityWord, sportFit, STRONG_GUST, suggestWords, type Outing, type Suggests } from './outing'
+import { useOutings } from './useOutings'
 import { useStatuses } from './useStatuses'
 
 /** So many are asked whether they're open */
@@ -36,7 +37,7 @@ export type SuggestCardsProps = {
   trailKinds: TrailKind[] // the kinds the activity has
   rideKinds: RideKind[] // the routes on the map
   rideIds: ReadonlySet<string> | null // those the filters keep
-  origin: { lon: number; lat: number } | null // the start station
+  origin: { name: string; lon: number; lat: number } | null // the start station
   numbers: Record<string, string> | null // the winter trails' numbers, to ask whether they're open
   weather: Weather | null
   day: string
@@ -44,12 +45,21 @@ export type SuggestCardsProps = {
   onHover: (id: string | null) => void
 }
 
-/** The day's temperature and weather, the last of a card's figures */
-function dayFacts(wx: ReturnType<typeof dayFor>, fit?: DayFit): [string, string][] {
-  const mark = fit?.sky === FOGGY ? '🌫️' : wx && icon(wx) // no sun beside the fog
-  const temps = wx && wx.tmin !== null && wx.tmax !== null ? `${temp(wx.tmin)}…${temp(wx.tmax)}°` : '–'
-  return [['temp.', temps], [(fit?.sky === FOGGY ? 'fog' : fit?.sky) || (wx ? 'weather' : 'no forecast'), mark || '–']]
+/** What the day is like there, a card's last line: the weather's sign, its lowest and highest temperature, the snow on the ground and strong gusts, each with its word as the figures above */
+function DayFigures({ wx, fit, snowCm, gust }: { wx: ReturnType<typeof dayFor>; fit?: DayFit; snowCm: number | null | undefined; gust?: number }) {
+  const foggy = fit?.sky === FOGGY
+  const figures: Fact[] = [
+    [foggy ? 'fog' : fit?.sky || (wx ? 'weather' : 'no forecast'), (foggy ? '🌫️' : wx && icon(wx)) || '–'], // no sun beside the fog
+    ...(wx && wx.tmin !== null ? [['temp min', `${temp(wx.tmin)}°`] as Fact] : []),
+    ...(wx && wx.tmax !== null ? [['temp max', `${temp(wx.tmax)}°`] as Fact] : []),
+    ...(typeof snowCm === 'number' ? [['snow', `${Math.round(snowCm)} cm`] as Fact] : []),
+    ...(gust !== undefined && gust >= STRONG_GUST ? [['gusts', `${Math.round(gust)} km/h`] as Fact] : []),
+  ]
+  return <Figures className="suggest-weather" of={figures} />
 }
+
+/** The reasons that aren't among the figures already */
+const otherReasons = (why: string) => why.split(' · ').filter((w) => !/^(no snow|\d+ cm snow|gusts .*)$/.test(w)).join(' · ')
 
 /** count: how many cards, the warning of a bad day one of them; plusWarning: that one on top, as many hikes all the same */
 export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, rideKinds, rideIds, origin, numbers, weather: stageWeather, day, onSelect, onHover, count: cards, plusWarning = false }: SuggestCardsProps & { count: number; plusWarning?: boolean }) {
@@ -72,16 +82,16 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
     return picked.bad && plusWarning ? pickOpen(candidates, fits, status, cards + 1) : picked
   }, [candidates, fits, status, cards, plusWarning])
   const picked = found?.hikes ?? null
-  const { views, waiting } = use3d(sheetLayout() ? null : picked, ways, SIZES.wide)
   const missing = tests.missing?.filter((m) => m !== 'snow' || picked?.some((s) => !!s.sport || !WINTER.includes(s.level))) ?? []
   const reasons = useMemo(() => (found?.bad && hikes && fits ? against(hikes, fits) : []), [found, hikes, fits])
   const unchecked = missing.filter((m) => m !== 'avalanches')
   const now = day === todayIso() ? 'today' : 'now' // the resorts say it only for today
-  const pieces = usePieces(picked)
+  const asCards = useAsCards('plan')
   const { many, one } = suggestWords(suggests, trailKinds)
 
   return (
     <>
+      <WhereOutline />
       {!!picked?.length && missing.includes('avalanches') && (
         <p className="suggest-avalanche"><strong>Avalanche danger not known yet for this day.</strong> Check the <a href={BULLETIN_PAGE} target="_blank" rel="noopener noreferrer">SLF bulletin</a> before you go.</p>
       )}
@@ -89,8 +99,8 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
         <p className="muted">The {many} couldn’t be loaded. Try again later, or explore the map.</p>
       ) : picked ? (
         picked.length > 0 ? (
-          <ol className="suggest-cards">
-            {found?.bad && (
+          <OutingList page="plan" outings={picked} ways={ways} from={origin?.name ?? null} onSelect={onSelect} onHover={onHover}
+            first={found?.bad && (
               <li className="day-warning suggest-warning">
                 <p className="day-warning-title">
                   <Sign /> Not a good day for {activityWord(hikes ?? picked)}
@@ -98,22 +108,26 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
                 <p>{reasons.length > 0 ? `No really good ${one} that day: ${reasons.join(', ')}.` : `No really good ${one} is open that day.`} These are the best of the rest.</p>
               </li>
             )}
-            {picked.map((s) => (
-              <li key={s.id}>
-                <OutingCard hike={s} way={ways?.stages[s.id]} pieces={pieces.get(s.id)} view={views.get(s.id)} waiting={waiting.has(s.id)} facts={dayFacts(dayFor(weather, s.id, day), fits?.get(s.id))} onSelect={onSelect} onHover={onHover}>
-                  {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open {now}</span>}
-                  {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open {now}</span>}
-                  {!!fits?.get(s.id)?.warning && <span className="suggest-warned">{fits.get(s.id)?.warning === 2 ? 'Not advised' : 'Take care'}</span>}
-                  {!!fits?.get(s.id)?.why && <span className="muted suggest-why">{fits.get(s.id)?.why}</span>}
-                </OutingCard>
-              </li>
-            ))}
-          </ol>
+            foot={(s) => <DayFigures wx={dayFor(weather, s.id, day)} fit={fits?.get(s.id)} snowCm={tests.snow?.(s)} gust={s.gust} />}
+            lines={(s) => {
+              const fit = fits?.get(s.id)
+              const open = status?.get(s.id) === 'open'
+              const why = otherReasons(fit?.why ?? '')
+              return (
+                <>
+                  {s.traits && <span className="muted">{s.traits}</span>}
+                  {open && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open {now}</span>}
+                  {WINTER.includes(s.level) && !open && <span className="muted">Not known if open {now}</span>}
+                  {!!fit?.warning && <span className="suggest-warned">{fit.warning === 2 ? 'Not advised' : 'Take care'}</span>}
+                  {why && <span className="muted suggest-why">{why}</span>}
+                </>
+              )
+            }} />
         ) : (
           <p className="muted">No open {one} of 1 to 6 hours to suggest. Try {suggests === 'rides' ? 'another day' : 'widening a filter or another day'}, or explore the map.</p>
         )
       ) : (
-        <ol className="suggest-cards" aria-label={`Looking for good ${many}`} aria-busy="true">
+        <ol className={asCards ? 'm-list-cards' : 'm-list-cards suggest-rows'} aria-label={`Looking for good ${many}`} aria-busy="true">
           {Array.from({ length: cards }, (_, i) => <li key={i} className="suggest-empty" />)}
         </ol>
       )}

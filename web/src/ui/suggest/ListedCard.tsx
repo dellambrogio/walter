@@ -1,0 +1,39 @@
+// A hike, ride or ski trail as a card: its row (OutingRow.tsx) with a map of it on top. In a list shown as cards (OutingList.tsx)
+
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import type { StageWay } from '../../data_providers/ways'
+import { HikeMap } from './HikeMap'
+import type { Outing } from './outing'
+import { usePieces } from './useOutings'
+
+type Props = {
+  hike: Outing
+  way: StageWay | undefined
+  children: ReactNode // its row
+  press: ComponentProps<'button'> // what a press and a hover do
+}
+
+/** Its own line is asked for only once it's near the screen: the list is long */
+export function ListedCard({ hike, way, children, press }: Props) {
+  const item = useRef<HTMLLIElement>(null)
+  const [near, setNear] = useState<Outing[] | null>(null)
+  useEffect(() => {
+    if (!hike.sport || !item.current) return
+    const watch = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      setNear([hike])
+      watch.disconnect()
+    }, { rootMargin: '300px' })
+    watch.observe(item.current)
+    return () => watch.disconnect()
+  }, [hike])
+  const pieces = usePieces(near)
+  return (
+    <li ref={item}>
+      <button type="button" className="m-mapped" {...press}>
+        <HikeMap hike={hike} way={way} pieces={pieces.get(hike.id)} />
+        <span className="m-hike">{children}</span>
+      </button>
+    </li>
+  )
+}

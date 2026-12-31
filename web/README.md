@@ -15,7 +15,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 
 - It has a **part** of what `app/` had: no Panorama, own activities or specialist layers (tree types, vegetation height).
   One of My Hikes is drawn in the same card as it's looked at, with the tools in it and **Cancel** at its top.
-- The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; the cards are Plan's suggested ones (`suggest/OutingCard.tsx`), without the day's weather. This browser keeps the choice.
+- The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; a card is the same row with a map on top. Plan's suggested hikes have the same list and button (`suggest/OutingList.tsx`), as cards at first. This browser keeps the choice for each.
 - **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them. **Show on the map** there and the My Hikes tile in Layers (once there is one) are the same switch; saving or importing turns it on.
 - A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
@@ -48,7 +48,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
 - A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
-  each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, each with its time, length, climb, temperature and weather in a row.
+  each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, as the cards in Hikes, each with the day's weather and temperature on its last line.
 - In **Travel** each way shows what it goes with (`ui/trip/RideIcons.tsx`): the SBB's logo for every train, PostBus's only for its own buses, a plain bus for others, a lift, a boat, a tram.
 - **Share the day** sends a picture with the link (`sharing/dayPicture.ts`): the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a notification offers the other hiking, once.
