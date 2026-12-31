@@ -25,7 +25,7 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 ## Zooming
 
-- **Zoomed out**: a bubble per canton with its number of hikes (`mobile/CantonBubbles.tsx`), and the routes. They make room for Conditions.
+- **Zoomed out**, on the flat map (not in 3D): a bubble per canton with its number of hikes (`mobile/CantonBubbles.tsx`), and the routes. They make room for Conditions.
 - **Signs keep their distance**: of two that would touch, the more important stays and the other shows from closer (`layers/declutter.ts`, `map/layerOrder.ts`).
 - Webcams and viewpoints: the best ones first, more of them zooming in, all from zoom 13; one that shows stays.
 - A layer that needs a closer zoom says so in a notification.
@@ -33,7 +33,13 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 ## 3D
 
 - **3D** at the top right tilts the map and raises the mountains; again, flat. The hike stays open.
-- **A new visitor starts in 3D**: the map tilts once the Welcome is closed, by Start or Skip. Switched off, it stays off. Who was here before keeps theirs.
+- In 3D there are no canton bubbles: zoomed out it has the routes.
+
+## The first view
+
+- **A new visitor starts on a real hike** (ride, ski trail), open on the map in 3D once the Welcome is closed, by Start or Skip (`app/firstOuting.ts`): a good one near the start station, 1½ to 4½ hours and open;
+  without a station one at a famous place. A notification says which of the two. Never all of Switzerland in 3D.
+- **Who was here before**, without a link: the flat map round the start station, or Switzerland without one.
 - **North up** is there only while the map is turned.
 
 ## Rules

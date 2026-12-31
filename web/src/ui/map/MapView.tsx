@@ -895,7 +895,9 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (!map || !focus) return
     // Room for the details panel (fitPadding): on a phone a bottom sheet, at the height it's open at (.panel.sheet)
-    map.fitBounds(focus, { padding: fitPadding(HIKE_CARD), maxZoom: 14, duration: 800 })
+    // Going into 3D at the same time: tilted in the same move, which would otherwise end the tilt's
+    const pitch = map.getTerrain() && map.getPitch() < 20 ? TERRAIN.pitch : map.getPitch()
+    map.fitBounds(focus, { padding: fitPadding(HIKE_CARD), maxZoom: 14, duration: 800, pitch })
     // Tilted, the fit is only roughly right, and a phone's sheet leaves little room: put right once there, unless the
     // visitor has taken the map meanwhile
     if (window.innerWidth > 720 || !map.getPitch()) return

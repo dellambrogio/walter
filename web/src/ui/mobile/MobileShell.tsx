@@ -354,8 +354,8 @@ export function MobileShell(p: Props) {
       {wide && <ZoomButtons map={map} />}
       {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} />}
 
-      {/* they'd hide the weather */}
-      {map && overview && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
+      {/* they'd hide the weather, and in 3D float over the mountains */}
+      {map && overview && !layers.terrain && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
       {(tab === 'map' || split) && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />

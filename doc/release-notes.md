@@ -7,6 +7,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **One look for everything you share:** a hike, a ride, a ski trail, one of My Hikes or your planned day all send the same kind of picture, with the map, the figures and now the elevation profile.
+- **A better first look:** new visitors start on a real hike in 3D, near their station or at one of the country's famous places, instead of all of Switzerland covered in circles.
+- **Walter opens near you:** with a start station set, the map starts around it, and the list of hikes with the nearest first.
 
 ## 1.1.0 (31 Dec 2026)
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
@@ -8,8 +8,9 @@ import { sheetLayout } from './shared/sheetLayout'
 import { type PlaceCollection, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
-import { fetchOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
-import { type Outing, type Suggests } from './suggest/outing'
+import { fetchOrigin, loadOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
+import { suggestWords, trailOuting, type Outing, type Suggests } from './suggest/outing'
+import { travelText } from './search/travel'
 import { nextWeekday, todayIso, tomorrowIso } from './shared/dates'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections } from '../data_providers/sbb/api'
@@ -71,6 +72,8 @@ const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ de
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isPhone } from './shared/platform'
 import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox } from './app/link'
+import type { FirstOuting } from './app/firstOuting'
+import { useFirstOuting } from './app/useFirstOuting'
 import { useForecast } from './app/useForecast'
 import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
@@ -85,6 +88,12 @@ import './App.css'
 const NO_PLACES: PlaceCollection = { type: 'FeatureCollection', features: [] }
 const SWITZERLAND: BBox = [5.95, 45.81, 10.5, 47.81]
 const NO_MY_HIKES: PlacedMyHike[] = []
+/** Opened without a link, not on a first visit: flat, round the start station if there's one */
+const PLAIN = [...LINK.keys()].length === 0 && !onboardingDue(LINK)
+const startBox = (): BBox => {
+  const home = PLAIN ? loadOrigin() : null
+  return home ? [home.lon - 0.25, home.lat - 0.15, home.lon + 0.25, home.lat + 0.15] : SWITZERLAND
+}
 
 function App() {
   const activities = BUILT_IN
@@ -118,7 +127,7 @@ function App() {
   const [layers, setLayers] = useState<LayerChoice>(() => {
     const usual = loadLayers(activity.id) ?? activityDefaults(activity)
     const choice = readLayers(LINK, usual.base) ?? usual
-    return { ...choice, overlays: fitToActivity(activity, [], choice.overlays).overlays }
+    return { ...choice, terrain: choice.terrain && !PLAIN, overlays: fitToActivity(activity, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
   // The menu, and the page of it that's open. Settings are opened from elsewhere too (settingsOpen): then there's no menu to go back to
@@ -132,6 +141,8 @@ function App() {
     },
   }
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
+  const [startDue, setStartDue] = useState(false) // the Welcome is closed: the first hike is to open
+  const [firstBox] = useState(startBox)
   const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: closed
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
   const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
@@ -598,6 +609,26 @@ function App() {
     rides.openId(id)
     if (bbox) setFocus(bbox)
   }
+  // A new visitor's first view: a hike, a ride or a ski trail, open and in 3D. Nothing found, or something opened before: as it is
+  const trailOutings = useMemo(() => trails.results?.map(trailOuting) ?? null, [trails.results])
+  const listed = suggests === 'hikes' ? everywhere : suggests === 'rides' ? rideSearch.results : trailOutings
+  const first = useFirstOuting({ on: welcomeOpen || startDue, outings: listed, origin, numbers: winterNumbers })
+  if (startDue && (otherPanel || lineId)) setStartDue(false)
+  const openFirst = useEffectEvent((found: FirstOuting | null) => {
+    setStartDue(false)
+    if (!found) return
+    const { outing, km } = found
+    changeLayers({ ...layers, terrain: true })
+    if (suggests === 'hikes') setSelected({ id: outing.id, fly: false })
+    else if (suggests === 'trails') trails.open(outing.id, false)
+    else rides.openId(outing.id)
+    setFocus(outing.bbox) // now, with the tilt: one move
+    const one = suggestWords(suggests ?? 'hikes', activityKinds).one
+    notify(`${km === null || !origin ? 'One of the country’s famous places.' : `Near ${origin.name}, ${travelText(km)} away.`} More in the list.`, { title: `A ${one} to start with` })
+  })
+  useEffect(() => {
+    if (startDue && first !== undefined) openFirst(first)
+  }, [startDue, first])
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {
     setSelected(null)
@@ -742,7 +773,7 @@ function App() {
         stage={current}
         routeNr={current?.route.nr ?? null}
         focus={focus}
-        startBox={SWITZERLAND}
+        startBox={firstBox}
         layers={mapLayers}
         lifts={lifts}
         stops={stops}
@@ -904,12 +935,8 @@ function App() {
           onClose={() => {
             finishOnboarding()
             setWelcomeOpen(false)
-            // From here on in 3D, in every activity, also in those already looked at in the first step
-            for (const a of activities) {
-              const kept = loadLayers(a.id)
-              if (kept) saveLayers(a.id, { ...kept, terrain: true })
-            }
-            changeLayers({ ...layers, terrain: true })
+            // Not over a link's own view of some place
+            setStartDue(!LINK_CAMERA || LINK_CAMERA.zoom < 8.7)
           }} />
       )}
       </Suspense>

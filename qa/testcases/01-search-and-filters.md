@@ -55,7 +55,7 @@ word or fewer filters.", then all the hikes again.
 ### SF-08 The sort
 Regression: on a phone the Sort by sheet opened under the tabs, and after picking a place the list wasn't sorted by the nearest.
 **Needs:** a start station.
-1. In Hikes open the sort (**Best views**) and go through **Nearest**, **Shortest** and **Longest**; the same in Winter hiking.
+1. In Hikes open the sort (**Best views**, or **Nearest** with a start station) and go through **Nearest**, **Shortest** and **Longest**; the same in Winter hiking.
 2. Search `grindelwald`, pick the place under **Places**, and look at the sort and the list.
 3. In Cycling and Cross-country skiing open the sort.
 

@@ -66,7 +66,9 @@ export function HikesPage(p: HikesPageProps) {
   const { results, counts, canton, place, presets, originName } = p
   const segments: [HikesView, string][] = [['all', 'All'], ...(p.hikes ? [['cantons', 'Cantons'] as [HikesView, string]] : []), ['saved', 'Favourites'], ...(p.mine ? [['mine', 'My Hikes'] as [HikesView, string]] : [])]
   const view = segments.some(([id]) => id === p.view) ? p.view : 'all' // another activity may not have it
-  const [sort, setSort] = useState<HikeSort>(place ? 'near' : p.hikes ? 'views' : originName ? 'near' : 'long')
+  // Until one is picked: the nearest, if it's known from where
+  const [picked, setSort] = useState<HikeSort | null>(null)
+  const sort = picked && (picked !== 'near' || place || originName) ? picked : place || originName ? 'near' : p.hikes ? 'views' : 'long'
   const [sorting, setSorting] = useState(false)
   // A place picked in the search: the nearest to it, until another order is chosen
   const [sortedFor, setSortedFor] = useState(place?.id)

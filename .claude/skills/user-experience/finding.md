@@ -5,6 +5,7 @@ The second tab, **Hikes** (Rides, Ski trails): `mobile/HikesPage.tsx`, the list 
 ## The list
 
 - **All, Cantons, Favourites** and, where the activity has them, **My Hikes** ([my-hikes.md](my-hikes.md)).
+- **Sorted by the nearest** with a start station or a place searched, else the hikes by Best views; until another order is picked.
 - **Cards or rows**, by the button beside the sort (`suggest/OutingList.tsx`), cards at first; this browser keeps the choice, for Hikes and for Plan each.
 - **A row** has the name, what it is and its canton, a small map of Switzerland with where it is, and its **figures**, in a grid of always four
   columns: the figure in bold, its word under it (time, long, up, down, travel, technique, fitness). What isn't known is left out. In Plan a last line has the day's weather.

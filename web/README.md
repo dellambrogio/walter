@@ -29,7 +29,8 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two, but for the map's Conditions. What's closed today is on the hike's card too.
 - **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: **Change hike**, at the top right in every step, goes back to the days.
-- Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification above
+- A new visitor starts on a hike near their station, or at a famous place, in 3D (`src/ui/app/firstOuting.ts`); later visits on the flat map round the station.
+- Zoomed out and flat, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Notifications** are all one kind, in one place (`ui/notification/`): on a phone just above the tabs or what's open over them (a card, a sheet), at the bottom of the map in a wide window, one at a time. `notify()` says what just happened (a link copied, what a layer
   shows) and goes by itself; `useNotice()` says what holds for now (what narrows the hikes, the season's offer, where to tap for the Panorama) and stays until it no longer does. What's part of a page (loading, a card that can't be loaded) stays in the page.
