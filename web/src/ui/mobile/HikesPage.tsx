@@ -1,6 +1,6 @@
 // The phone's Hikes: all of them, by canton, or those saved. By what a hike is, not by the day (that's the Plan's)
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { WhereMap, WhereOutline } from './WhereMap'
 import type { BBox } from '../../data_providers/swisstopo/types'
@@ -21,7 +21,8 @@ import { outingColor, type Outing } from '../suggest/outing'
 import { BottomSheet } from './BottomSheet'
 import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
 
-const MORE = 30
+const MORE = 30 // hikes added at a time, as each row draws a map
+const AHEAD = '800px' // how far before the list's end the next ones are added
 /** One of My Hikes, and where it is */
 export type PlacedMyHike = MyHikeProperties & { bbox: BBox }
 export type HikesView = 'all' | 'cantons' | 'saved'
@@ -65,10 +66,21 @@ export function HikesPage(p: HikesPageProps) {
   const listKey = [view, canton, p.text, sort, presets.current, presets.count, place?.id].join('|')
   const [shown, setShown] = useState({ of: listKey, n: MORE })
   const n = shown.of === listKey ? shown.n : MORE
+  const page = useRef<HTMLElement>(null)
+  const end = useRef<HTMLDivElement>(null) // after the last row, while there are more
+  useEffect(() => { page.current?.scrollTo(0, 0) }, [listKey]) // in braces: newer browsers return a promise, no clean-up
   const views = usePanoramas(p.hikes)
   const places = usePlaces(p.text)
   const away = (s: Outing) => (place ? kmFrom(place, s.ends) : s.station_km)
   const sorted = results && view === 'all' ? sortHikes(results, sort, views, away) : []
+  const more = sorted.length > n
+  // Watched afresh after each addition, so it goes on while the end is still near
+  useEffect(() => {
+    if (!more || !end.current) return
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && setShown({ of: listKey, n: n + MORE }), { root: page.current, rootMargin: `0px 0px ${AHEAD} 0px` })
+    near.observe(end.current)
+    return () => near.disconnect()
+  }, [more, listKey, n])
   const sorts = (Object.keys(SORT_NAMES) as HikeSort[]).filter((id) => (id === 'views' ? p.hikes : id !== 'near' || place || originName))
   const nearName = place?.name ?? originName
   const filtered = presets.count > 0 || !!canton || !!p.text
@@ -101,7 +113,7 @@ export function HikesPage(p: HikesPageProps) {
   )
   const myHiked = p.myHikes.filter((h) => h.done)
   return (
-    <section className="m-page m-hikes" aria-label={p.words.many}>
+    <section ref={page} className="m-page m-hikes" aria-label={p.words.many}>
       <WhereOutline />
       <div className="m-seg" role="group" aria-label={`Which ${p.words.many}`}>
         {([['all', 'All'], ['cantons', 'By canton'], ['saved', `Favourites${p.saved.length + p.myHikes.length ? ` ${p.saved.length + p.myHikes.length}` : ''}`]] as const).filter(([id]) => id !== 'cantons' || p.hikes).map(([id, label]) => (
@@ -123,7 +135,7 @@ export function HikesPage(p: HikesPageProps) {
             <button type="button" className="m-plain" aria-haspopup="dialog" onClick={() => setSorting(true)}>{SORT_NAMES[sort]} ▾</button>
           </div>
           <ol className="m-list">{sorted.slice(0, n).map(item)}</ol>
-          {sorted.length > n && <button type="button" className="m-second" onClick={() => setShown({ of: listKey, n: n + MORE })}>Show more</button>}
+          {more && <div ref={end} />}
           {results?.length === 0 && (
             <>
               <p className="m-empty">No {p.words.many} match. Try another word or fewer filters.</p>
