@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.2.1 (31 Dec 2026)
+
 - **Searching the rides works again:** in Cycling, the words you type narrow the list.
 - **Show on the map** in Plan goes back to the hike or ride every time, also when you have moved the map away.
 - **Escape goes back one step** in More layers, the Legend and the menu's pages, instead of closing everything.
