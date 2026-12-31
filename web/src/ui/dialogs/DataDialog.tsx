@@ -79,7 +79,7 @@ export function DataDialog({ onMyHikesChanged, onClose, onBack }: Props) {
     )
   }
   return (
-    <BottomSheet key={page} title={PAGES[page]} onClose={onClose} onBack={() => setPage(null)}>
+    <BottomSheet key={page} title={PAGES[page]} onClose={onClose} onBack={() => setPage(null)} depth={onBack ? 3 : 2}>
       {page === 'fresh' && (
         <>
           <Rows>

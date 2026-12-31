@@ -10,7 +10,6 @@ import { stageKey, swapStage, type StageDetail, type StageSummary } from '../../
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import type { BBox } from '../../data_providers/swisstopo/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
-import type { MyHikeProperties } from '../../storage/myHikes'
 import type { LayerChoice } from '../../layers/overlays'
 import type { Activity } from '../activities/activities'
 import { AppMenu } from './AppMenu'
@@ -27,7 +26,7 @@ import { BottomSheet } from './BottomSheet'
 import { CantonBubbles } from './CantonBubbles'
 import { cantonBox, cantonCounts } from './cantonAreas'
 import { HikeCard } from './HikeCard'
-import { HikesPage, type HikesPageProps, type HikesView } from './HikesPage'
+import { HikesPage, type HikesPageProps, type HikesView, type PlacedMyHike } from './HikesPage'
 import { LayersSheet } from './LayersSheet'
 import { PlanPage } from './PlanPage'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
@@ -68,7 +67,7 @@ type Props = {
   filterFields: ReactNode
   favourites: ReadonlySet<string>
   favouriteRides: ReadonlySet<string>
-  myHikes: MyHikeProperties[]
+  myHikes: PlacedMyHike[]
   onMyHike: (id: number) => void
   done: ReadonlySet<string>
   doneRides: ReadonlySet<string>

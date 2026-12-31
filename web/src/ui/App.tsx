@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
-import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike, type MyHikeProperties } from '../storage/myHikes'
+import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
 import { placeOf } from '../layers/webcamNeighbours'
 import { type Webcam } from '../layers/webcams'
@@ -61,6 +61,7 @@ import { EditBar } from './modes/EditBar'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
 import { useOpenPlan } from './trip/openPlan'
+import type { PlacedMyHike } from './mobile/HikesPage'
 import type { MenuPage } from './mobile/AppMenu'
 import { useCounting } from '../analytics/uses'
 const Flyover = lazy(() => import('./modes/flyover/Flyover').then((m) => ({ default: m.Flyover })))
@@ -79,7 +80,7 @@ import './App.css'
 
 const NO_PLACES: PlaceCollection = { type: 'FeatureCollection', features: [] }
 const SWITZERLAND: BBox = [5.95, 45.81, 10.5, 47.81]
-const NO_MY_HIKES: MyHikeProperties[] = []
+const NO_MY_HIKES: PlacedMyHike[] = []
 
 function App() {
   const activities = BUILT_IN
@@ -328,6 +329,7 @@ function App() {
     () => (myHikes && filters.hideDone ? { ...myHikes, features: myHikes.features.filter((f) => !f.properties.done) } : myHikes),
     [myHikes, filters.hideDone],
   )
+  const myHikesListed = useMemo(() => myHikes?.features.map((f) => ({ ...f.properties, bbox: pointsBox(f.geometry.coordinates) })) ?? NO_MY_HIKES, [myHikes])
   const draftDone = !!draft && !!myHikes?.features.find((f) => f.properties.id === draft.id)?.properties.done
   const pickCanton = useCallback((canton: string) => setFilters((f) => ({ ...f, canton })), [])
   const { stages, stagesError, everywhere, listed, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
@@ -726,7 +728,7 @@ function App() {
           filterFields={filterFields}
           favourites={favourites}
           favouriteRides={favouriteRides}
-          myHikes={canMyHikes ? (myHikes?.features.map((f) => f.properties) ?? NO_MY_HIKES) : NO_MY_HIKES}
+          myHikes={canMyHikes ? myHikesListed : NO_MY_HIKES}
           onMyHike={openMyHike}
           done={done}
           doneRides={doneRides}

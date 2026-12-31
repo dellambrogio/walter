@@ -99,4 +99,3 @@
 .weather-hours .weather-day-row > * { font-weight: 600; }
 .weather-hours .weather-icon { font-size: 16px; line-height: 1.2; text-align: center; }
 .weather-hours tbody .weather-rain { color: var(--blue); }
-.weather-conditions { margin-top: 6px; }

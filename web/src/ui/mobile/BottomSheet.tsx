@@ -1,12 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
+import { useSheetHistory } from './useSheetHistory'
 import { CloseIcon } from '../shared/CloseIcon'
 
 /** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. ×, a tap beside it or Escape closes it;
- *  ‹ goes back to the one it was opened from. tall: the same height whatever is in it, for a field to stay above the keyboard */
-export function BottomSheet({ title, onClose, onBack, tall, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; tall?: boolean; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+ *  ‹ goes back to the one it was opened from. So does a phone's Back. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard */
+export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
+  useSheetHistory(depth, onBack ?? onClose)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     ref.current?.focus({ preventScroll: true })

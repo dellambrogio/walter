@@ -76,3 +76,9 @@ between them. 5. Open **About** and **Developer**. 6. In Plan, Travel, tap **Cho
 
 **Expected:** 1, 2: back at Settings, which says the new one. 3: the menu, with the new station. 4, 5: the same sheet and rows everywhere, nothing cut off at the sides;
 × closes it all. 6: Settings, without ‹.
+
+### WB-12 Back, on an Android phone
+1. Open a hike; open the menu, **Settings**, **Lunch break**. 2. Press the phone's Back three times, without touching the screen. 3. Press it once more. 4. Open **Layers**, close it
+with ×, press Back.
+
+**Expected:** 2: Settings, the menu, then the hike's card. 3: the card is closed. 4: Back does what it would have without Layers. Walter is never left.

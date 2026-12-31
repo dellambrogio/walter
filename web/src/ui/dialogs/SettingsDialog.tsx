@@ -58,7 +58,7 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose, onBack }:
 
   if (page) {
     return (
-      <BottomSheet key={page} title={PAGES[page]} tall={page === 'station'} onClose={onClose} onBack={back}>
+      <BottomSheet key={page} title={PAGES[page]} tall={page === 'station'} onClose={onClose} onBack={back} depth={onBack ? 3 : 2}>
         {page === 'station' && (
           <div className="m-station">
             <StationField origin={origin} onOrigin={(next) => { choose(next); if (next) back() }} />

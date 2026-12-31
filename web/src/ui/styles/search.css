@@ -1,145 +1,33 @@
 /* Title + level toggles */
-/* Brand, filters and results: a left column of cards on desktop, stacked across the top on phone */
-.sidebar {
-  position: absolute;
-  top: calc(var(--edge) + var(--safe-t));
-  left: calc(var(--edge) + var(--safe-l));
-  bottom: calc(var(--edge) + 63px + var(--safe-b)); /* stops above the dock (55 px, and the gap), which it reaches in a narrow window; to the bottom in a wide one, below */
-  width: 380px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none; /* the map stays usable between and below the cards */
-}
-.sidebar > * { pointer-events: auto; }
 /* The search drawer: filters above results in the left column, sliding in from the left when the dock's search button opens it */
 :root { --drawer-move: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.sidebar > .sidebar-cards {
-  flex: 0 1 auto; /* as tall as its results, up to the bottom of the map */
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  transform: translateX(calc(-100% - 24px));
-  transition: transform var(--drawer-move);
-}
 .sidebar-cards.shown { transform: none; }
 .sidebar-cards:not(.shown) { pointer-events: none; }
 .sidebar-cards .card { border-radius: 0; background: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
 .sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
 .sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
-.search-row { position: relative; flex: none; }
-.search-bar { position: relative; flex: none; display: flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); }
-.search-bar:has(.search:focus) { box-shadow: var(--shadow), 0 0 0 2px var(--fg-2); }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
 .app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
 .app-menu-button svg { color: var(--fg-2); }
 .app-menu-brand { display: inline-flex; align-items: flex-start; font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .app-menu-button svg.app-menu-tick { margin-left: 1px; margin-top: -1px; color: var(--accent); stroke: currentColor; stroke-width: 2.4; }
 .app-menu-button:hover, .app-menu-button[aria-expanded='true'] { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-/* The lens at the bar's right end: shows and hides the results */
-.results-toggle { flex: none; display: grid; place-items: center; width: calc(var(--bar-h) + 4px); padding: 0 4px 0 0; color: var(--fg-2); background: none; border: none; border-radius: 0 999px 999px 0; cursor: pointer; }
-.results-toggle:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-.results-toggle[aria-expanded='true'] { color: var(--fg); }
-/* The filter chip (PresetChip) to the right of the search box, over the map: "Filters", the preset on or "Filters · 3";
-   its presets open below it. Red while filters are set, with a × that clears them */
-.search-chips { position: absolute; top: 0; left: calc(100% + 8px); z-index: 6; display: flex; gap: 8px; } /* over the results' sheet on a phone */
-.filter-row { position: relative; flex: none; }
 /* The good hikes' chip (SuggestChip), after the filter chip; its row in the results is a phone's */
-.suggest-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--bar-h); padding: 0 14px 0 12px; font: inherit; font-size: var(--fs-md); white-space: nowrap; color: var(--fg); background: var(--panel); border: none; border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
-.suggest-chip svg { flex: none; color: var(--accent); }
-.suggest-chip:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
-.suggest-chip:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; }
-.suggest-row { display: none; }
-@media (max-width: 960px), (max-height: 500px) {
-  .suggest-chip { width: var(--bar-h); padding: 0; }
-  .suggest-chip-name { display: none; }
-}
-.filter-chip-caret { font-size: 9px; color: var(--muted); }
 .filter-chip-icon { flex: none; margin-left: -2px; }
-.preset-chip { display: inline-flex; align-items: stretch; height: var(--bar-h); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
-.preset-chip button { font: inherit; font-size: var(--fs-md); color: var(--fg); background: none; border: none; border-radius: 0; cursor: pointer; }
-.preset-chip-open { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; white-space: nowrap; }
-.preset-chip-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
-.preset-chip-count { display: none; }
-.preset-chip button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.preset-chip button:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; border-radius: 999px; }
-.preset-chip.active { background: var(--main); }
-.preset-chip.active :is(button, .filter-chip-caret) { color: #fff; }
-.preset-chip.active button { font-weight: 600; }
-.preset-chip.active .preset-chip-open { padding-right: 6px; }
-.preset-chip.active button:hover { background: color-mix(in srgb, #000 15%, transparent); }
-.preset-chip-clear { --disc: #fff; flex: none; width: 34px; } /* the chip is red already: a white disc */
-.preset-menu { position: absolute; top: calc(100% + 6px); left: 0; box-sizing: border-box; width: min(300px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 12px; background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: var(--shadow); }
-.preset-all { width: 100%; min-height: 36px; margin-top: 4px; font-weight: 600; font-size: var(--fs-md); }
-/* The presets, in the chip's menu and on top of the Filters drawer */
-.preset-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.preset-rows li { display: flex; align-items: center; }
-.preset-row { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; text-align: left; font-size: var(--fs-md); border: none; border-radius: 8px; overflow-wrap: anywhere; }
-.preset-row span { font-size: var(--fs-sm); color: var(--fg-2); }
-.preset-row[aria-pressed='true'] { background: var(--main); }
-.preset-row[aria-pressed='true'], .preset-row[aria-pressed='true'] span { color: #fff; }
-.preset-remove { flex: none; width: 32px; height: 32px; }
 /* A phone: the box and the chip share the width. The chip is small, to leave room for the words: no caret, and with
    filters set their number alone (the preset's name is still read out) */
-@media (max-width: 720px), (max-height: 500px) {
-  .search-row { display: flex; gap: 8px; }
-  .search-row .search-bar { flex: 1; min-width: 0; }
-  .search-row .search { text-overflow: ellipsis; }
-  .search-row .search-chips { position: relative; left: auto; flex: none; }
-  .search-row .preset-menu { left: auto; right: 0; }
-  .search-row .filter-chip-caret { display: none; }
-  .search-row .preset-chip-count { display: inline; }
-  .search-row .preset-chip.active .preset-chip-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
 /* The Filters drawer (FiltersDrawer): the presets, the filters, how many match */
 #map-filters { background: linear-gradient(var(--panel), var(--panel)), var(--bg); } /* opaque: the red chip and the results are behind it on a phone */
-.filter-fields section { margin: 6px 0 18px; }
-.filter-fields h3 { margin: 0 0 6px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
-.preset-select { position: relative; }
-.preset-select-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; font-size: var(--fs-md); font-weight: 600; text-align: left; }
-.preset-select-button span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.preset-select .preset-menu { z-index: 5; width: 100%; border: 1px solid var(--border); }
-.filter-fields .muted { font-size: var(--fs-sm); }
-.filter-fields fieldset { border: none; margin: 0 0 14px; padding: 0; min-width: 0; }
-.filter-fields section > .layer-row { width: calc(100% + 8px); margin: 0 -4px 6px; }
-.preset-save { width: 100%; min-height: 36px; margin-top: 8px; font-size: var(--fs-md); font-weight: 600; }
-.preset-form { margin-top: 8px; }
-.preset-form p { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--fg-2); }
-.preset-form-buttons { display: flex; justify-content: flex-end; gap: 8px; }
-.drawer-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px calc(16px + var(--safe-r)) calc(8px + var(--safe-b)) 16px; font-size: var(--fs-md); border-top: 1px solid var(--border); }
-.drawer-foot button:disabled { opacity: 0.4; cursor: default; }
-@media (max-width: 720px), (pointer: coarse) {
-  .preset-row, .preset-select-button, .preset-all, .preset-save, .preset-form button, .drawer-foot button { min-height: 44px; }
-  .filter-fields .chip { min-height: 44px; padding: 3px 14px; }
-  .preset-remove { width: 44px; height: 44px; }
-  .preset-form .search { min-height: 44px; }
-}
-.search-bar .search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 4px 0 12px; font-size: var(--fs-md); background: none; border: none; border-radius: 0; box-shadow: none; }
-.search-bar .search:focus { outline: none; }
 /* Its own ×, seen in every browser and without a hover; the browser's (base.css) left out */
-.search-bar .search::-webkit-search-cancel-button { display: none; }
-.search-clear { flex: none; align-self: center; width: 32px; height: 32px; cursor: pointer; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 /* A filter in use: its label and value stand out, the slider's range turns red, × clears it */
-.filter-fields legend { display: flex; align-items: baseline; gap: 6px; width: 100%; }
 .field-value { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--fs-sm); font-weight: 700; color: var(--main); font-variant-numeric: tabular-nums; }
 .field-value.any { font-weight: 400; color: var(--muted); }
 .field-clear { --r: 8px; width: 16px; height: 16px; margin-left: 5px; padding: 0; font-size: var(--fs-md); line-height: 1; color: var(--muted); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .field-clear:hover { color: var(--fg); background: var(--hover); }
-.filter-fields fieldset.active legend { color: var(--fg); }
-.filter-fields .range.active .range-track::after { background: var(--main); }
-.filter-fields .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
-@media (max-width: 720px) {
-  .sidebar { right: calc(var(--edge) + var(--safe-r)); width: auto; bottom: auto; max-height: 60vh; }
-}
 
 .search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 6px 8px; font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
-.filter-fields legend { padding: 0; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
-.filter-fields legend .muted { font-weight: 400; margin-left: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: var(--fs-sm); color: var(--muted); }
 .chip[aria-pressed='true'] { color: var(--fg); border-color: var(--fg-2); background: var(--hover); }
@@ -186,27 +74,6 @@
 .results { display: flex; flex-direction: column; min-height: 0; }
 /* The list's header, one line (ResultsHead): what's listed, how many, and the sort, a quiet button with its menu. A long
    place's name is cut short, the count never; a long station's on the button too */
-.results-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 6px 16px; }
-.results-head h3 { flex: 0 1 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: var(--fs-md); font-weight: 700; white-space: nowrap; }
-.results-title { overflow: hidden; text-overflow: ellipsis; }
-.results-count { flex: none; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-.results-sort { position: relative; flex: none; }
-.results-sort-button { display: flex; align-items: center; gap: 5px; height: 32px; max-width: 170px; padding: 0 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); border: none; border-radius: 8px; }
-.results-sort-button svg { flex: none; }
-.results-sort-button span:not(.filter-chip-caret) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.results-sort-button:hover, .results-sort-button[aria-expanded='true'] { color: var(--fg); background: var(--hover); }
-.results-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; box-sizing: border-box; width: max-content; min-width: 210px; max-width: min(300px, calc(100vw - 40px)); padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
-.results-menu.up { top: auto; bottom: calc(100% + 4px); }
-.results-menu p { margin: 0; padding: 4px 10px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.results-menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 10px; font-size: var(--fs-md); text-align: left; border: none; border-radius: 8px; }
-.results-menu button:focus-visible { outline: 2px solid var(--fg-2); outline-offset: -2px; }
-.results-menu button svg { flex: none; }
-.results-menu button[role='menuitemradio'][aria-checked='true'] { font-weight: 600; }
-.results-menu .results-group { position: relative; justify-content: space-between; margin-top: 13px; }
-.results-menu .results-group::before { content: ''; position: absolute; top: -7px; left: 0; right: 0; border-top: 1px solid var(--border); } /* a line over it */
-.results-group[aria-checked='true'] .layer-switch { background: var(--main); }
-.results-group[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
-@media (max-width: 720px), (pointer: coarse) { .results-sort-button, .results-menu button { min-height: 44px; } }
 .results .empty { padding: 0 14px; }
 .results ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; }
 .results li button {
@@ -220,16 +87,12 @@
   padding: 6px 8px;
 }
 /* Group by canton: a heading over each canton's hikes, staying at the top while they scroll by */
-.results .result-group ol { overflow: visible; padding: 0 0 4px; }
-.results .result-group h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 8px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-2); background: var(--surface); }
-.results .result-group h3 .muted { font-weight: 400; font-variant-numeric: tabular-nums; }
 .results li button { scroll-margin: 32px 0 8px; } /* reached with the arrow keys: clear of a canton's heading */
 .results li button:not(.disc):focus-visible { background: var(--hover); outline: 2px solid var(--fg-2); outline-offset: -2px; }
 .results li button.selected { background: var(--hover); box-shadow: inset 2px 0 0 var(--fg); }
 .results .swatch { flex: none; transform: translateY(1px); }
 .result-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-md); }
 .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.result-text > .result-facts { white-space: normal; } /* a warning at its end must show */
 .result-text .muted { font-size: var(--fs-sm); }
 /* Places named like the search (PlaceResults), above the hikes or trails */
 /* as tall as its few rows, however long the list of hikes below it (sharing the room with it, it was squeezed to
@@ -237,14 +100,9 @@
    heading stays put, like the hikes': only the list under it scrolls */
 .place-results { flex: none; max-height: 45vh; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-top: 6px; }
 @media (max-width: 720px), (max-height: 500px) { .place-results { max-height: 26vh; } }
-@media (max-width: 720px), (max-height: 500px) { .place-results.suggest-row { display: flex; padding: 0; } }
 .place-results-head { flex: none; }
 .results .place-results ol { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .place-results-head { margin: 0; padding: 4px 16px 2px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 .more-places { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-2); }
 /* The last searches, while the box is empty: each with its × */
-.recent-searches li { display: flex; align-items: center; }
-.recent-searches li button:first-child { flex: 1; min-width: 0; width: auto; }
-.results .recent-searches li button.disc { flex: none; display: grid; place-items: center; text-align: center; width: 32px; height: 32px; }
-.place-pin.recent-clock { color: var(--fg-2); }
 .place-pin { flex: none; color: var(--accent); transform: translateY(2px); }

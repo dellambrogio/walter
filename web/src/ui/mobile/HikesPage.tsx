@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { WhereMap, WhereOutline } from './WhereMap'
+import type { BBox } from '../../data_providers/swisstopo/types'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { CANTONS } from '../search/cantons'
@@ -21,6 +22,8 @@ import { BottomSheet } from './BottomSheet'
 import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
 
 const MORE = 30
+/** One of My Hikes, and where it is */
+export type PlacedMyHike = MyHikeProperties & { bbox: BBox }
 export type HikesView = 'all' | 'cantons' | 'saved'
 
 export type HikesPageProps = {
@@ -38,7 +41,7 @@ export type HikesPageProps = {
   onCanton: (canton: string) => void
   saved: Outing[]
   hiked: Outing[] // marked as done, saved or not
-  myHikes: MyHikeProperties[]
+  myHikes: PlacedMyHike[]
   done: ReadonlySet<string>
   presets: PresetControls
   onFilters: () => void
@@ -83,15 +86,16 @@ export function HikesPage(p: HikesPageProps) {
           <span>{rideOf(s.id) ? '~' : ''}{formatHours(s.time_h)} · {s.km} km{(!s.sport || s.ascent > 0) && ` · ↑ ${s.ascent.toLocaleString('de-CH')} m`}</span>
           {place ? <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span> : sort === 'near' && s.station_km !== null && <span className="muted">{travelText(s.station_km)}</span>}
         </span>
-        <WhereMap at={[(s.bbox[0] + s.bbox[2]) / 2, (s.bbox[1] + s.bbox[3]) / 2]} color={outingColor(s)} />
+        <WhereMap bbox={s.bbox} color={outingColor(s)} />
       </button>
     </li>
   )
-  const myItem = (h: MyHikeProperties) => (
+  const myItem = (h: PlacedMyHike) => (
     <li key={`my-${h.id}`}>
       <button type="button" className="m-hike" onClick={() => p.onMyHike(h.id)}>
         <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
         <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong><span className="muted">Drawn by you</span><span>{formatHours(h.time_h)} · {h.km.toFixed(1)} km · ↑ {h.ascent.toLocaleString('de-CH')} m</span></span>
+        <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />
       </button>
     </li>
   )

@@ -10,7 +10,7 @@
 @import './styles/map-controls.css'; /* the map buttons, where the columns go */
 @import './styles/drawing.css'; /* drawing one of My Hikes, and its panel */
 @import './styles/dialogs.css'; /* Settings, About, Data and Welcome */
-@import './styles/activities-dialog.css'; /* the Activities dialog, and controls big enough to tap */
+@import './styles/activities-dialog.css'; /* controls big enough to tap */
 @import './styles/webcams.css'; /* the webcam panel and carousel */
 @import './styles/places.css'; /* the place and closure panels, the Panorama's pick */
 @import './styles/layers.css'; /* the legend and the Layers drawer */

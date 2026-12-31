@@ -23,57 +23,16 @@
 .dialog.about .muted { color: var(--fg-2); }
 .dialog.about a { font-weight: 400; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
 .dialog.about a:hover { text-decoration-color: currentColor; }
-.about-sources { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; margin: 4px 0 10px; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 8px; font-size: var(--fs-md); }
-.data-section { border-top: 1px solid var(--border); }
-.dialog > header + .data-section { margin-top: 8px; }
-.data-section > summary { padding: 10px 0; cursor: pointer; }
-.data-section > summary h3 { display: inline; margin: 0; }
-.data-section[open] { padding-bottom: 8px; }
-.data-section .settings-row { margin-top: 8px; }
-.data-section .stored-data { margin-top: 4px; }
-/* How fresh each kind of data is, its date on the right */
-.about-fresh { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 8px; line-height: 1.35; }
-.about-fresh dd { margin: 0; text-align: right; color: var(--fg-2); }
-.about-sent { display: grid; gap: 6px; margin: 0; padding-left: 18px; line-height: 1.4; }
-.about-thanks { display: grid; gap: 4px; margin: 0 0 8px; padding-left: 18px; line-height: 1.4; }
 /* Developer: three cards in a row, each under a picture of what it opens; on a phone one per line, its picture on the left */
 .dialog.developer { width: min(620px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); }
-.dev-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; padding: 0; list-style: none; }
-.dialog.about .dev-links a { position: relative; display: grid; grid-template: 104px 1fr / 1fr; height: 100%; border: 1px solid var(--border); border-radius: 12px; line-height: 1.35; text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
-.dialog.about .dev-links a:hover { border-color: var(--main-text); box-shadow: var(--shadow); }
 .dev-art { display: block; width: 100%; height: 100%; }
-.dev-art-dock { display: grid; place-items: center; background: linear-gradient(160deg, #dfe8dc, #a9c3b4); }
-.dev-dock { --dock-icon: 24px; display: flex; gap: 5px; padding: 6px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
-.dev-dock .dock-icon { width: var(--dock-icon); height: var(--dock-icon); } /* not the phone's dock's */
-.dev-text { padding: 10px 12px 12px; }
-.dev-text :is(strong, .muted) { display: block; }
-.dev-text strong { padding-right: 20px; font-weight: 600; } /* clear of the arrow */
-.dev-out { position: absolute; top: 114px; right: 10px; color: var(--fg-2); }
-.dev-links a:hover .dev-out { color: var(--main-text); }
-.dialog.about .dev-version { margin: 0; text-align: center; }
-.dialog.about .dev-version, .dialog.about .dev-version a { font-size: var(--fs-sm); }
-@media (max-width: 600px) {
-  .dev-links { grid-template-columns: 1fr; }
-  .dialog.about .dev-links a { grid-template: minmax(84px, auto) / 116px 1fr; }
-  .dev-text { align-self: center; }
-  .dev-out { top: 10px; }
-  .dev-dock { --dock-icon: 18px; gap: 4px; padding: 5px; border-radius: 10px; }
-}
-.about-sources li { padding: 6px 12px; }
-.about-sources .muted { display: block; line-height: 1.4; overflow-wrap: anywhere; } /* a credit with long addresses */
-@media (max-height: 500px) { .about-sources { max-height: none; } }
 .dialog .close { width: 40px; height: 40px; margin: -8px -10px -8px 0; border: none; border-radius: 50%; font-size: 22px; line-height: 1; padding: 0; }
-.settings-section { margin-top: 12px; padding: 4px 12px 10px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
-.dialog .settings-section h3 { margin: 8px 0 0; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--fs-xs); }
-.dialog .settings-section .search { margin: 0; }
-.dialog .settings-section .settings-stations { margin: -4px 0 0; }
 .settings-field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-md); }
 .segmented { display: flex; padding: 2px; gap: 2px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, var(--panel)); border: 1px solid var(--border); }
 .segmented button { flex: 1 1 0; min-width: 0; padding: 5px 0; border: none; border-radius: 6px; background: none; font: inherit; font-size: var(--fs-sm); color: var(--fg-2); }
 .segmented button:hover { background: var(--hover); color: var(--fg); }
 .segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark activity too */
 .segmented.weekdays button:first-child { flex: 0 0 auto; padding-inline: 10px; } /* None: as wide as its name */
-.segmented.themes button:first-child { flex-grow: 1.8; } /* System preference: a longer name */
 @media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
 .dialog .settings-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 .settings-current { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -85,7 +44,6 @@
 .settings-stations .station-near { display: flex; justify-content: space-between; gap: 12px; }
 .settings-stations button { width: 100%; text-align: left; border: none; border-radius: 0; padding: 6px 8px; font-size: var(--fs-md); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: var(--fs-md); }
-.settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 /* Data → User data → Stored data: what's kept in this browser */
 .stored-data { font-size: var(--fs-sm); }
 .stored-data h4 { margin: 4px 0 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-2); }
@@ -114,11 +72,6 @@
 @media (min-height: 600px) { .welcome-body { min-height: 318px; } } /* the same height at both steps */
 @media (max-height: 500px) { .welcome-art { aspect-ratio: auto; height: 60px; } .welcome-art svg { margin-top: -20%; } }
 @media (prefers-reduced-motion: reduce) { .welcome-art svg { transition: none; } .welcome-train, .welcome-body { animation: none; } }
-.welcome-dots { display: flex; gap: 6px; margin-right: auto; }
-.welcome-dots span { width: 7px; height: 7px; border-radius: 4px; background: var(--axis); transition: width 0.25s, background 0.25s; }
-.welcome-dots .on { width: 20px; background: var(--main); }
-.settings-save { display: flex; justify-content: flex-end; margin: 14px -18px 0; padding: 12px 18px 0; border-top: 1px solid var(--border); }
-.welcome-actions { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 22px 16px; }
 /* Send feedback: Tally's form in a frame, always light (its text is dark on any background) */
 .feedback-form { display: block; box-sizing: border-box; width: 100%; height: 680px; margin: 8px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color-scheme: light; }
 .dialog.feedback .muted a { color: inherit; }

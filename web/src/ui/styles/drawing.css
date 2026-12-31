@@ -54,10 +54,10 @@
 .my-hikes-name:is(:hover, :focus, :placeholder-shown) { border-color: var(--border); }
 .my-hikes-panel .my-hikes-note { margin: 6px 0 0; font-size: var(--fs-xs); }
 .stats.stale { opacity: 0.5; }
-.panel-bar .icon-button, .mode-controls .icon-button { width: 34px; height: 34px; border-radius: 8px; }
-.panel-bar .icon-button:not(.primary), .mode-controls .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
-.panel-bar .icon-button.danger, .mode-controls .icon-button.danger { color: var(--err); }
-.panel-bar .icon-button:not(.primary):hover:not(:disabled), .mode-controls .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
+.mode-controls .icon-button { width: 34px; height: 34px; border-radius: 8px; }
+.mode-controls .icon-button:not(.primary) { color: var(--fg); background: none; border-color: transparent; }
+.mode-controls .icon-button.danger { color: var(--err); }
+.mode-controls .icon-button:not(.primary):hover:not(:disabled) { background: var(--hover); }
 .icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
 .my-hikes-link { width: 100%; margin-top: 8px; font-size: var(--fs-sm); }
 .actions button:disabled { opacity: 0.4; cursor: default; }
