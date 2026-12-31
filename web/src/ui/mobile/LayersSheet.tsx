@@ -1,4 +1,4 @@
-// The phone's layers: the light map, the winter one or the satellite picture, 3D, and the few layers that help to find a hike; the others on a page of
+// The phone's layers: the light map, the winter one or the satellite picture, and the few layers that help to find a hike; the others on a page of
 // their own, More layers, from where one switched on joins the few. All are tiles to tap. Beside it another page, Legend: what the map's lines, colours and signs
 // mean. The weather's layers are in Conditions.
 
@@ -70,6 +70,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     return { id, ...itemTile(id), about: LAYER_TEXT[id].about, on, far: zoom < (OVERLAYS.find((o) => o.id === id)?.minzoom ?? 0), flip: () => toggle(id) }
   }
   const buildings: Tile = { id: BUILDINGS_ID, label: BUILDINGS.label, about: BUILDINGS_TEXT.about, icon: <BuildingsIcon />, on: value.overlays.includes(BUILDINGS_ID), far: zoom < BUILDINGS.minzoom, flip: () => toggle(BUILDINGS_ID) }
+  const borders: Tile = { id: CANTON_BORDERS, label: 'Canton borders', about: CANTONS_TEXT.about, icon: <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />, on: value.overlays.includes(CANTON_BORDERS), flip: () => toggle(CANTON_BORDERS) }
   // Opened: those that are on and can't be seen from here
   const sayFar = useEffectEvent(() => {
     const far = [...PHONE_LAYERS.filter((id) => isOn(activity, id)), ...groups.flatMap((g) => g.layers)].map(tile).concat(buildings).filter((t) => t.on && t.far).map((t) => t.label)
@@ -91,6 +92,10 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
           <h3 className="m-rows-title">Base maps</h3>
           <Bases bases={MORE_BASES} value={value.base} onPick={pickBase} />
         </section>
+        <section aria-label="Borders">
+          <h3 className="m-rows-title">Borders</h3>
+          <Tiles tiles={[borders]} />
+        </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>
             <h3 className="m-rows-title">{g.title}</h3>
@@ -101,11 +106,10 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     )
   }
   const tiles: Tile[] = [
-    { id: '3d', label: '3D mountains', about: 'The map tilted, the mountains standing up', icon: <span className="m-3d">3D</span>, on: value.terrain, flip: () => onChange({ ...value, terrain: !value.terrain }) },
     ...PHONE_LAYERS.filter((id) => isOn(activity, id)).map(tile),
-    { id: CANTON_BORDERS, label: 'Canton borders', about: CANTONS_TEXT.about, icon: <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />, on: value.overlays.includes(CANTON_BORDERS), flip: () => toggle(CANTON_BORDERS) },
     buildings,
     ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
+    ...(used.includes(CANTON_BORDERS) || value.overlays.includes(CANTON_BORDERS) ? [borders] : []),
   ]
   return (
     <BottomSheet key="layers" title="Layers" at="tools" onClose={onClose}>

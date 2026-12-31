@@ -239,7 +239,6 @@
 .m-shell .m-bases button { padding: 6px 6px 8px; }
 .m-bases .tile { width: 100%; height: 56px; box-sizing: border-box; border-radius: 9px; }
 /* What the one just tapped shows: a note over the sheet for a few seconds, taps going through it */
-.m-3d { display: grid; place-items: center; font-weight: 700; }
 .m-choice.m-choice { position: relative; display: block; width: 100%; min-height: 48px; padding: 0 30px 0 2px; font-size: 16px; text-align: left; border: none; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
 .m-choice[aria-checked='true'] { font-weight: 700; }
 .m-choice[aria-checked='true']::after { content: '✓'; position: absolute; right: 6px; color: var(--main-text, var(--main)); }

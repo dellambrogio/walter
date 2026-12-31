@@ -3,7 +3,7 @@
 By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide window” at 1440 × 900.
 
 ### WB-01 From the country to a hike
-1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Drag the card's handle down.
+1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then again. 5. Drag the card's handle down.
 
 **Expected:** 0: all of Switzerland is in view, a bubble with its number of hikes on each canton that has some, none over another. 1: the map goes there, the bubbles
 give way to the hikes, a notification under the logo says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;

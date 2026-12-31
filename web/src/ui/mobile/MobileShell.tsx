@@ -276,8 +276,7 @@ export function MobileShell(p: Props) {
     <div className={`m-tools${wide ? ' m-map-tools' : ''}`} role="group" aria-label="Map">
       {myLocation}
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
-      {/* on a phone flat again in Layers */}
-      {(wide || (openId && !layers.terrain)) && <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={wide ? layers.terrain : undefined} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>}
+      <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={layers.terrain} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>
       <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} onClick={() => {
         const seen = wide || !p.panelOpen || weatherOver
         setWeatherOver(!wide && p.panelOpen && !(mapWeather.value && seen))
