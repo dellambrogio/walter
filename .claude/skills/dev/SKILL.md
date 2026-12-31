@@ -113,7 +113,9 @@ The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each ot
   2. The Release named in `data/release.txt` unpacked into `app/dist/data/` (fails if the file is missing).
   3. The weather made last over it (`add_to_site.sh`); a kind never made keeps the Release's copy (none for wind and clouds).
   4. **No personal data**: the build fails if `app/dist/data/personal` exists.
-  5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time; a waiting one gives its place to a later one, which
+  5. The new version (`web/`) built into `app/dist/next/`, for https://heywalter.ch/next/, on the same `/data/`. If its tests or build fail,
+     the site goes online without it, with a warning.
+  6. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time; a waiting one gives its place to a later one, which
      has all it had).
 
 **A push doesn't make the weather**: the site goes online with the weather made last, unless a script in `data/weather/` has changed.

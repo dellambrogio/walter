@@ -30,4 +30,3 @@
 .viewpoint-carousel .webcam-carousel-minimap .here { fill: #6a45c9; } /* the viewpoints' (layers/places.ts) */
 .viewpoint-carousel .webcam-carousel-minimap .over { stroke: #6a45c9; }
 /* the chosen base map (the Layers switch has its own look, below) */
-@media (max-width: 720px), (max-height: 480px) { .viewpoint-carousel .panorama-view .maplibregl-ctrl-top-left { top: calc(84px + var(--safe-t)); max-width: calc(100% - 156px); } } /* the credits (off for now), under the name */

@@ -1,11 +1,14 @@
 # Walter, phone first
 
 The new version of Walter, on its own: it started as a copy of `app/` with a new interface (`src/ui/mobile/`), and shares no code with it, so a
-fix there has to be made here too. It reads the same data (`data/processed/static`) and isn't deployed: https://heywalter.ch/ is `app/`.
+fix there has to be made here too. It reads the same data (`data/processed/static`) and the same browser storage (My Hikes, stars, settings), so a change to how
+that's kept has to work in both. Every deploy puts it at https://heywalter.ch/next/ (`.github/workflows/site.yml`), hidden from search engines and
+not linked from https://heywalter.ch/, which is `app/`.
 
 ```bash
 just dev-web    # http://localhost:5180/, and on the address it prints for a phone in the same Wi-Fi
 npm run build && npm run lint && npm test
+npm run preview  # the build, at http://localhost:4173/next/
 ```
 
 The test cases to go through by hand are in [testcases.md](testcases.md).
@@ -45,10 +48,10 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - **Share the day** sends a picture with the link (`sharing/dayPicture.ts`): the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
 
-## To do before it goes online
+## To do later
 
-- **Credits** of the panorama's map (a viewpoint, the Panorama): taken off for now, as they popped up over the view. swisstopo, OpenStreetMap and Mapzen / AWS Open Data have to be named there
-  again: `addCredits(m, 'top-left', '© OpenStreetMap contributors')` in `PanoramaView.tsx`, or in another form.
+- **Credits** of the panorama's map (a viewpoint, the Panorama): taken off for now. swisstopo, OpenStreetMap and Mapzen / AWS Open Data have to be
+  named there again, on one small line that doesn't pop up over the view.
 
 ## In a wide window
 

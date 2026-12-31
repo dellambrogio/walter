@@ -1,8 +1,8 @@
-// The static data bundle (data/export/export_static.py), served next to the app under <base>/data/.
+// The static data bundle (data/export/export_static.py), served under /data/: the site has one, app/'s, also for this app at /next/.
 
 import { track } from '../ui/shared/loading'
 
-export const DATA = import.meta.env.VITE_DATA_BASE_URL || `${import.meta.env.BASE_URL}data/`
+export const DATA = import.meta.env.VITE_DATA_BASE_URL || '/data/'
 
 const SPORTS: Record<string, string> = { cycling: 'Cycling routes', mtb: 'Mountain bike routes', skating: 'Skating routes', sledging: 'Sledge runs' }
 
