@@ -4,11 +4,11 @@ From 721 px on Walter has a column on the left (the logo and the search box, the
 
 ### WW-01 The list and the map
 **Needs:** a desktop window.
-1. Open the app. Scroll the list, click a hike. Click **×**.
+1. Open the app. Scroll the list, click a hike, then another one in the list. Click **×**.
 2. Click a hike's line on the map. Search `rigi`.
 3. Open the menu, then **Layers**, then **Conditions**.
 
-**Expected:** 1: the column with Hikes and Plan, the map beside it with the cantons' bubbles; the whole hike in the column, its way in view and not under it; then the list, where it was scrolled to. 2: that hike in the column; then the list of those matching, over the hike.
+**Expected:** 1: the column with Hikes and Plan, the map beside it with the cantons' bubbles; the hike slides in from the bottom, under the list, which stays with that hike marked and in sight; its way in view on the map; the other hike in its place; then the whole list, where it was. 2: that hike under the list; then the list of those matching, the hike still under it.
 3: the menu is under the logo, Layers under its button, each with a × and no handle; the map stays free to move under Conditions.
 
 ### WW-02 The plan beside the map
@@ -28,3 +28,12 @@ hike on the map again. 4: the map is back on the hike, the plan still open. 5: P
 2. Do the same with a ride and with a webcam.
 
 **Expected:** 1: the phone's layout, the same hike in its card, three tabs at the bottom; the column again, with the hike. 2: the same, nothing cut off or left behind.
+
+### WW-04 The bar between the list and the details
+**Needs:** a desktop window.
+1. Click a hike. Drag the bar between the list and the hike up, then down, each as far as it goes. Double-click it.
+2. Put it in the middle, close the hike, open another; reload with one open.
+3. Focus the bar with Tab, press the up and down arrows. Make the window lower.
+4. The same with a ride, a ski trail, a webcam and one of My Hikes.
+
+**Expected:** 1: both follow the mouse; some of the list and the hike's name always stay in view; then as it was at first. 2: it stays where it was put. 3: it moves a little each time; neither is ever lost. 4: the same.

@@ -24,6 +24,20 @@
   .m-card { padding: 8px 16px 24px calc(16px + var(--safe-l)); }
   .m-card-head { top: -8px; }
 
+  /* The list and, under it, what's opened, which slides in from the bottom; between them a bar to drag (mobile/SplitBar.tsx sets --split, the list's share) */
+  :root:has(.m-split) { --split-top: calc(var(--col-head) + (100vh - var(--col-head)) * var(--split, 0.42)); }
+  :root:has(.m-split) .m-hikes { bottom: calc(100vh - var(--split-top)); transition: bottom 0.25s ease-out; }
+  :root:has(.m-split) .m-card, :root:has(.m-split) .panel.panel:not(.panorama-panel) { top: calc(var(--split-top) + 14px); animation: m-split-in 0.25s ease-out; }
+  .m-split { position: fixed; z-index: 8; top: var(--split-top); left: 0; box-sizing: border-box; display: grid; place-items: center; width: var(--col); height: 14px; border-top: 1px solid var(--border); background: var(--surface); cursor: row-resize; touch-action: none; user-select: none; animation: m-split-in 0.25s ease-out; }
+  .m-split::before { content: ''; position: absolute; inset: -5px 0; } /* easier to catch */
+  .m-split span { width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
+  .m-split:is(:hover, :active, :focus-visible) span { background: var(--main); }
+  .m-split:focus-visible { outline: none; }
+  :root:has(.m-split:active) .m-hikes { transition: none; } /* dragged: at once */
+  .m-shell :is(.m-hike, .m-mapped)[aria-current] { background: color-mix(in srgb, var(--main-text) 8%, transparent); }
+  .m-shell .m-mapped[aria-current] { border-color: var(--main-text); }
+  .m-shell :is(.m-hike, .m-mapped) { scroll-margin: 10px; }
+
   /* The other panels (a ride, a ski trail, one of My Hikes, a webcam, a place) in the same place, whole; their buttons at the column's foot */
   .panel.panel:not(.panorama-panel) { top: var(--col-head); left: 0; right: auto; bottom: 0; width: var(--col); height: auto; max-height: none; border-radius: 0; background: var(--surface); box-shadow: none; }
   body:has(.mode-navigation) .panel.panel:not(.panorama-panel) { bottom: var(--under-bar); max-height: none; }
@@ -50,6 +64,8 @@
   /* The sheets: a dialog in the middle; the menu under the logo, Layers under its button, the filters in the column, with the map beside them to see what they do */
   .m-sheet { top: 50%; left: 50%; right: auto; bottom: auto; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100% - 48px); translate: -50% -50%; border-radius: 18px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3); }
   .m-sheet.tall { height: min(720px, calc(100% - 48px)); }
+@keyframes m-split-in { from { translate: 0 calc(100vh - var(--split-top, 0px)); } }
+@media (prefers-reduced-motion: reduce) { :root:has(.m-split) :is(.m-hikes, .m-card, .panel.panel, .m-split) { animation: none; transition: none; } }
   .m-shade.clear { background: none; }
   .m-sheet.at-menu, .m-sheet.at-tools { top: calc(var(--safe-t) + 62px); width: 360px; max-height: calc(100% - 80px); translate: none; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); }
   .m-sheet.at-menu { left: calc(10px + var(--safe-l)); }

@@ -57,7 +57,8 @@ export type HikesPageProps = {
   originName: string | null
   onSelect: (picked: Outing) => void
   onHover: (id: string | null) => void // the row the mouse is on
-  covered?: boolean // a wide window: what's opened from it lies over it, and it's back as it was
+  covered?: boolean // a wide window: the plan, or what's opened over that, lies over it, and it's back as it was
+  open?: string | null // a wide window: the one whose details are under the list
 }
 
 export function HikesPage(p: HikesPageProps) {
@@ -81,6 +82,24 @@ export function HikesPage(p: HikesPageProps) {
   const page = useRef<HTMLElement>(null)
   const end = useRef<HTMLDivElement>(null) // after the last row, while there are more
   useEffect(() => { page.current?.scrollTo(0, 0) }, [listKey]) // in braces: newer browsers return a promise, no clean-up
+  // The one opened stays in sight while its details come up under the list, which gets lower
+  const { open } = p
+  useEffect(() => {
+    const list = page.current
+    if (!open || !list) return
+    const follow = new ResizeObserver(() => list.querySelector('.m-hike[aria-current], .m-mapped[aria-current]')?.scrollIntoView({ block: 'nearest' }))
+    follow.observe(list)
+    const stop = () => follow.disconnect() // from then on it's scrolled, and resized, by hand
+    const timer = setTimeout(stop, 3000)
+    window.addEventListener('pointerdown', stop, { once: true })
+    window.addEventListener('wheel', stop, { once: true, passive: true })
+    return () => {
+      stop()
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', stop)
+      window.removeEventListener('wheel', stop)
+    }
+  }, [open])
   const views = usePanoramas(p.hikes)
   const places = usePlaces(p.text)
   const away = (s: Outing) => (place ? kmFrom(place, s.ends) : s.station_km)
@@ -107,7 +126,7 @@ export function HikesPage(p: HikesPageProps) {
   const sortName = (id: HikeSort) => `${SORT_NAMES[id]}${id === 'near' && nearName ? ` to ${nearName}` : ''}`
   const filtered = presets.count > 0 || !!canton || !!p.text
   const list = (some: Outing[]) => (
-    <OutingList page="hikes" outings={some} ways={ways} from={originName} canton={!canton} done={p.done} onSelect={p.onSelect} onHover={p.onHover}
+    <OutingList page="hikes" outings={some} ways={ways} from={originName} canton={!canton} done={p.done} open={open} onSelect={p.onSelect} onHover={p.onHover}
       lines={(s) => place && <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span>} />
   )
   const look = <LookButton page="hikes" />
@@ -169,7 +188,7 @@ export function HikesPage(p: HikesPageProps) {
           )}
         </>
       )}
-      {view === 'mine' && p.mine && <MyHikes {...p.mine} />}
+      {view === 'mine' && p.mine && <MyHikes {...p.mine} open={open} />}
       {sorting && (
         <BottomSheet title="Sort by" onClose={() => setSorting(false)}>
           <div role="radiogroup" aria-label="Sort by">
@@ -186,13 +205,13 @@ export function HikesPage(p: HikesPageProps) {
 }
 
 /** The hikes drawn by the visitor: New hike, those to do, then those done */
-function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown }: NonNullable<HikesPageProps['mine']>) {
+function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown, open }: NonNullable<HikesPageProps['mine']> & Pick<HikesPageProps, 'open'>) {
   const importing = useImportHikes(onImported)
   const list = (some: PlacedMyHike[]) => (
     <ol className="m-list">
       {some.map((h) => (
         <li key={h.id}>
-          <button type="button" className="m-hike" onClick={() => onOpen(h.id)}>
+          <button type="button" className="m-hike" aria-current={open === `hike:${h.id}` || undefined} onClick={() => onOpen(h.id)}>
             <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
             <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong></span>
             <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />

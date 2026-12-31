@@ -37,6 +37,7 @@ import { HikesPage, type HikesPageProps, type HikesView, type PlacedMyHike } fro
 import { LayersSheet } from './LayersSheet'
 import { conditionsOf, loadChoice, saveChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
+import { SplitBar } from './SplitBar'
 import { WeatherPanel } from './WeatherPanel'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
 import { hikeWay, type PlannedWay } from './plannedWay'
@@ -261,6 +262,8 @@ export function MobileShell(p: Props) {
         action: { label: 'Switch', run: () => p.onActivity(offer) }, close: { label: 'No thanks', run: () => saveTurnedDown(offer.id) },
       } : null)
 
+  // A wide window: what's opened is under the list, in the same column; one picked beside the plan has the whole of it, over the plan
+  const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !overPlan
   const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
     words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
     onCanton: (id) => {
@@ -268,7 +271,7 @@ export function MobileShell(p: Props) {
       setView('all')
     },
     done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
-    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (tab === 'map' && p.panelOpen)),
+    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (p.panelOpen && !split)), open: split ? p.openId : null,
     mine: p.hasMyHikes ? {
       hikes: p.myHikes,
       onOpen: (id) => {
@@ -353,7 +356,8 @@ export function MobileShell(p: Props) {
 
       {/* they'd hide the weather */}
       {map && overview && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
-      {tab === 'map' && card && (
+      {split && <SplitBar />}
+      {(tab === 'map' || split) && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
