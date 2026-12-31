@@ -1,9 +1,10 @@
 // Where the map ends, seen zoomed out: in 3D MapLibre's walls round the terrain's tiles, and the white swisstopo's image tiles have outside what they cover
 
 import type * as maplibregl from 'maplibre-gl'
+import { BASE_MAPS, SWISS_BOUNDS } from './basemaps'
 import { mixHex } from '../layers/sunLight'
 import { addLayer } from '../ui/map/layerOrder'
-import { toWgs84, type LonLat } from '../data_providers/swisstopo/geo'
+import type { LonLat } from '../data_providers/swisstopo/geo'
 
 /** m: enough to hide the gaps between tiles of different zooms */
 const SKIRT = 1500
@@ -16,33 +17,26 @@ export function shortSkirts(map: maplibregl.Map): void {
   if (terrain && auto) terrain.getSkirtLength = (zoom) => Math.min(auto(zoom), SKIRT)
 }
 
-/** What the image base maps cover, measured on their tiles: a rectangle in LV95 (km: west, south, east, north). South of it there are no tiles */
-const COVERED: Record<string, [west: number, south: number, east: number, north: number]> = {
-  aerial: [2383, 850, 2989, 1416],
-  color: [2317, 850, 3056, 1413],
-  'color-winter': [2317, 850, 3056, 1413],
-}
-const INSET = 3 // km: over the edge's blended pixels too
-const AROUND: LonLat[] = [[0, 42], [18, 42], [18, 52], [0, 52], [0, 42]]
+/** Far enough round the map to cover the whole tiles of what is drawn over it */
+const AROUND: LonLat[] = [[-20, 30], [40, 30], [40, 62], [-20, 62], [-20, 30]]
 
-/** All round what a base map covers; null for one that has no such edge (the vector ones) */
-export function outside(base: string): GeoJSON.Polygon | null {
-  const covered = COVERED[base]
-  if (!covered) return null
-  const [w, s, e, n] = [covered[0] + INSET, covered[1] + INSET, covered[2] - INSET, covered[3] - INSET]
-  const corners = [[w, s], [w, n], [e, n], [e, s], [w, s]]
-  // Straight in LV95, curved on the map: a point every 1/20 of a side
-  const hole = corners.slice(1).flatMap(([x, y], i) => {
-    const [x0, y0] = corners[i]
-    return Array.from({ length: 20 }, (_, k) => toWgs84([(x0 + ((x - x0) * k) / 20) * 1000, (y0 + ((y - y0) * k) / 20) * 1000]))
-  })
-  return { type: 'Polygon', coordinates: [AROUND, [...hole, hole[0]]] }
+const isImage = (base: string) => !!BASE_MAPS.find((b) => b.id === base)?.tiles
+
+/** All round what is shown of the map; null for a vector base map, which goes on, unless the relief is shaded from the sun.
+ *  The images, the shading and the shadows have the tiles touching SWISS_BOUNDS: they end further out the more you zoom out,
+ *  each at its own line. So all is cut at the bounds */
+export function outside(base: string, shaded: boolean): GeoJSON.Polygon | null {
+  if (!isImage(base) && !shaded) return null
+  const [w, s, e, n] = SWISS_BOUNDS
+  return { type: 'Polygon', coordinates: [AROUND, [[w, s], [w, n], [e, n], [e, s], [w, s]]] }
 }
 
 const ID = 'base-edge'
 const NOTHING: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-/** The page's colour, seen where the map ends */
+/** The vector base maps' own background: past the border they go on as plain paper */
+const PAPER = 'rgb(253, 253, 254)'
+/** The page's colour, seen where an image base map ends */
 const pageColor = () => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f9f9f7'
 
 /** The zooms between which the sky comes in */
@@ -57,7 +51,7 @@ export const atZoom = (page: string, color: string, zoom: number) => mixHex(page
 
 /** The 3D sky (null: flat, none), and all there is past the map's border in the colour of its horizon, so that it comes down to the ground without a gap.
  *  It follows the theme (shared/theme.ts); returns what takes it back */
-export function drawSky(map: maplibregl.Map, colors: Sky | null): () => void {
+export function drawSky(map: maplibregl.Map, colors: Sky | null, base: string): () => void {
   const box = map.getContainer() // shows where the map has nothing
   const behind = () => { box.style.background = colors ? atZoom(pageColor(), colors.horizon, map.getZoom()) : '' }
   const draw = () => {
@@ -66,7 +60,7 @@ export function drawSky(map: maplibregl.Map, colors: Sky | null): () => void {
       const horizon = byZoom(page, colors.horizon)
       map.setSky({ 'sky-color': byZoom(page, colors.sky), 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6 })
     }
-    map.setPaintProperty(ID, 'fill-color', colors ? byZoom(page, colors.horizon) : page)
+    map.setPaintProperty(ID, 'fill-color', !isImage(base) ? PAPER : colors ? byZoom(page, colors.horizon) : page)
     behind()
   }
   draw()
@@ -79,12 +73,12 @@ export function drawSky(map: maplibregl.Map, colors: Sky | null): () => void {
   }
 }
 
-/** Over the white round an image base map: its colour is drawSky's */
+/** Over all there is past the map's border: its colour is drawSky's */
 export function addMapEdge(map: maplibregl.Map): void {
   map.addSource(ID, { type: 'geojson', data: NOTHING })
   addLayer(map, { id: ID, type: 'fill', source: ID, paint: { 'fill-color': pageColor(), 'fill-antialias': false } })
 }
 
-export function showMapEdge(map: maplibregl.Map, base: string): void {
-  void map.getSource<maplibregl.GeoJSONSource>(ID)?.setData(outside(base) ?? NOTHING)
+export function showMapEdge(map: maplibregl.Map, base: string, shaded: boolean): void {
+  void map.getSource<maplibregl.GeoJSONSource>(ID)?.setData(outside(base, shaded) ?? NOTHING)
 }

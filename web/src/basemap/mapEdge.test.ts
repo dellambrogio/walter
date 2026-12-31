@@ -1,5 +1,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { expect, test } from 'vitest'
+import { LAYER_ORDER } from '../ui/map/layerOrder'
+import { SWISS_BOUNDS } from './basemaps'
 import { atZoom, byZoom, outside, shortSkirts } from './mapEdge'
 
 test('the terrain’s walls are never deep, and stay as they are where they are short', () => {
@@ -10,15 +12,19 @@ test('the terrain’s walls are never deep, and stay as they are where they are 
   shortSkirts({ terrain: null } as unknown as maplibregl.Map) // flat: nothing to do
 })
 
-test('outside an image base map there is a closed hole round Switzerland; a vector one has no edge', () => {
-  const hole = outside('aerial')!.coordinates[1]
-  expect(hole[0]).toEqual(hole.at(-1))
-  const lons = hole.map(([lon]) => lon)
-  const lats = hole.map(([, lat]) => lat)
-  expect(Math.min(...lons)).toBeLessThan(5.9)
-  expect(Math.max(...lons)).toBeGreaterThan(10.5)
-  expect(Math.max(...lats)).toBeGreaterThan(48.7)
-  expect(outside('light')).toBeNull()
+test('an image base map is cut at the bounds of what is drawn over it; a vector one only while the relief is shaded', () => {
+  const [w, s, e, n] = SWISS_BOUNDS
+  for (const base of ['aerial', 'color', 'color-winter']) expect(outside(base, false)!.coordinates[1]).toEqual([[w, s], [w, n], [e, n], [e, s], [w, s]])
+  for (const base of ['light', 'winter']) {
+    expect(outside(base, false)).toBeNull()
+    expect(outside(base, true)).toEqual(outside('aerial', true))
+  }
+})
+
+test('the cover goes over the shading, the shadows and the washes, under the trails', () => {
+  const at = (id: (typeof LAYER_ORDER)[number]) => LAYER_ORDER.indexOf(id)
+  for (const id of ['base-aerial', 'sun-shade', 'sun-cast', 'sun-spots', 'snow-raster', 'overlay-fog'] as const) expect(at('base-edge')).toBeGreaterThan(at(id))
+  expect(at('base-edge')).toBeLessThan(at('trails-casing'))
 })
 
 test('zoomed out the sky is the page’s colour, closer in its own', () => {

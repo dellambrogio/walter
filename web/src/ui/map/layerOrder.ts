@@ -18,8 +18,6 @@ export const LAYER_ORDER = [
   'base-color',
   'base-color-winter',
   'base-aerial',
-  // The page's colour over the white round what they cover (basemap/mapEdge.ts)
-  'base-edge',
   // geo.admin.ch overlays
   // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows
   'overlay-forest',
@@ -40,6 +38,8 @@ export const LAYER_ORDER = [
   'wind-raster',
   // The sea of fog and the overcast cloud cover (MeteoSwiss): over the map, under the trails and the hikes
   'overlay-fog',
+  // The page's colour over all of the above past the map's border (basemap/mapEdge.ts)
+  'base-edge',
   'fog-sea-3d',
   'fog-deck-3d',
   // and its mean wind's arrows, over the fog, under the trails

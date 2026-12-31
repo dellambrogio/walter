@@ -3,7 +3,7 @@
 // canvas (MapView.tsx, .sun-tint); the shading a hillshade layer from its own copy of the terrain.
 
 import type * as maplibregl from 'maplibre-gl'
-import { TERRAIN } from '../basemap/basemaps'
+import { SWISS_BOUNDS, TERRAIN } from '../basemap/basemaps'
 import { addLayer } from '../ui/map/layerOrder'
 import type { LayerContext } from './common'
 
@@ -18,7 +18,7 @@ export type Sun = { azimuth: number; altitude: number }
 
 export function addSunLight({ map }: LayerContext) {
   // A source of its own: MapLibre draws a hillshade from the 3D terrain's source poorly
-  map.addSource(ID, { type: 'raster-dem', tiles: [TERRAIN.tiles], tileSize: 256, encoding: 'terrarium', maxzoom: TERRAIN.maxzoom })
+  map.addSource(ID, { type: 'raster-dem', tiles: [TERRAIN.tiles], tileSize: 256, encoding: 'terrarium', maxzoom: TERRAIN.maxzoom, bounds: SWISS_BOUNDS })
   addLayer(map, { id: ID, type: 'hillshade', source: ID, layout: { visibility: 'none' }, paint: { 'hillshade-illumination-anchor': 'map' } })
 }
 

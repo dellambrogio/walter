@@ -132,11 +132,12 @@ text, upright, not one every few metres, and none small, box-less or turned alon
 least one shows; at 16 and 14 they keep their usual spacing.
 
 ### DL-45 The map's border in 3D (regression)
-Regression: vertical stripes hung from the map's border, and a white strip ran along it.
+Regression: vertical stripes hung from the map's border, a white strip ran along it, and Shadow shaded mountains past it.
 1. In 3D, in the dark theme, with Layers → **Imagery Base Map**, zoom out bit by bit to the end; tilt the map more, and move it to see its south, then its north border.
 2. The same with **National map**, and with the light theme.
+3. Conditions → **Shadow** at 16:00, and look at the borders again, also in 2D and with **Light Base Map**.
 
-**Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it, up to the top of the screen: no stripes under the south border, no white along the north one or at the sides, no band of sky. Zoomed in, the sky is there and comes down to the land, without a gap. Zoomed in on the mountains there are no gaps in the ground.
+**Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it, up to the top of the screen: no stripes under the south border, no white along the north one or at the sides, no band of sky. Zoomed in, the sky is there and comes down to the land, without a gap. Zoomed in on the mountains there are no gaps in the ground. 3: the shading and the shadows end at the same straight border, nothing shaded beyond it.
 
 ### DL-39 Mountain restaurants
 **Needs:** the bundle's `places/restaurants.geojson` (`just export-static`, or `data/export/mountain_restaurants.py` alone).

@@ -370,7 +370,6 @@ export function MapView(props: Props) {
     shownBase.current = layers.base
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
-    showMapEdge(map, layers.base)
     showTileOverlays(map, layers.overlays)
     showTrails(map, layers.overlays.includes(TRAILS.id), layers.base, hikeOpen)
     setCanopy(map, layers.overlays.includes('vegetation'))
@@ -407,11 +406,16 @@ export function MapView(props: Props) {
     setSunShade(map, sun)
     setShadows(map, sun, sun ? Math.min(1, Math.max(0, sun.altitude / 2)) : 0) // in as the sun clears the horizon
   }, [sun, ready])
+  const shaded = !!sun
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) showMapEdge(map, layers.base, shaded)
+  }, [layers.base, shaded, ready])
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    return drawSky(map, layers.terrain ? { sky: light?.sky ?? DAY_SKY, horizon: light?.horizon ?? DAY_HORIZON } : null)
-  }, [light?.sky, light?.horizon, layers.terrain, ready])
+    return drawSky(map, layers.terrain ? { sky: light?.sky ?? DAY_SKY, horizon: light?.horizon ?? DAY_HORIZON } : null, layers.base)
+  }, [light?.sky, light?.horizon, layers.terrain, layers.base, ready])
 
   useEffect(() => {
     const map = mapRef.current
