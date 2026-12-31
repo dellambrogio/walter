@@ -8,6 +8,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 - **On a phone, a tap on the map above an open hike** brings its details back to the short card, instead of closing the hike.
 - **The map's border is clean in 3D** when you zoom out: no more vertical stripes under it, nor a white strip along it.
+- **Turn off** and **Legend** in Conditions are easier to tap.
 
 ## 1.3.0 (31 Dec 2026)
 
