@@ -43,6 +43,7 @@ import { hikeWay, type PlannedWay } from './plannedWay'
 import type { PlanStep, usePlannedWay } from './usePlannedWay'
 
 type Tab = 'map' | 'hikes' | 'plan'
+const NEW_HIKE = 'hike:null' // openId of a hike being drawn, not saved yet
 /** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
 const OVERVIEW_ZOOM = 8.7
 /** How far up the panel Conditions and the tabs go, px */
@@ -83,6 +84,9 @@ type Props = {
   favouriteRides: ReadonlySet<string>
   myHikes: PlacedMyHike[]
   onMyHike: (id: number) => void
+  onNewHike?: () => boolean // draws one; false: what's being drawn is kept. Without it the activity doesn't draw
+  onMyHikesChanged: () => void // after an import
+  hasMyHikes: boolean // the activity has them
   done: ReadonlySet<string>
   doneRides: ReadonlySet<string>
   onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
@@ -118,7 +122,8 @@ export function MobileShell(p: Props) {
     setLastOpen(openId)
     if (opened && opened.id !== openId) {
       if (lastOpen === opened.id && !openId && tab === 'map') setTab(opened.from)
-      if (lastOpen === opened.id) setOpened(null)
+      // A new hike, saved: closed, back to the list too
+      if (lastOpen === opened.id) setOpened(lastOpen === NEW_HIKE && openId?.startsWith('hike:') ? { ...opened, id: openId } : null)
     }
     if (wide && openId && tab === 'hikes') setTab('map') // with the browser's Back
   }
@@ -262,13 +267,22 @@ export function MobileShell(p: Props) {
       toCanton(id)
       setView('all')
     },
-    myHikes: p.myHikes, done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
+    done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
     onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (tab === 'map' && p.panelOpen)),
-    onMyHike: (id) => {
-      setOpened({ id: `hike:${id}`, from: 'hikes' })
-      setTab('map')
-      p.onMyHike(id)
-    },
+    mine: p.hasMyHikes ? {
+      hikes: p.myHikes,
+      onOpen: (id) => {
+        setOpened({ id: `hike:${id}`, from: 'hikes' })
+        setTab('map')
+        p.onMyHike(id)
+      },
+      onNew: p.onNewHike && (() => {
+        if (!p.onNewHike?.()) return
+        setOpened({ id: NEW_HIKE, from: 'hikes' })
+        setTab('map')
+      }),
+      onImported: p.onMyHikesChanged,
+    } : null,
   }
 
   const menu = <AppMenu {...p.menu} activityName={activity.name} originName={p.originName} onActivity={() => setSheet('activity')} />
@@ -401,7 +415,7 @@ function SportPage({ list, suggests, suggestions, weather, saved }: { list: Omit
   const { outings, failed } = useOutings({ ...suggestions, rideIds: null, suggests, hikes: null, weather })
   const { rideIds } = suggestions
   const results = suggests === 'rides' && rideIds && outings ? outings.filter((s) => rideIds.has(s.id)) : outings
-  return <HikesPage {...list} results={results} failed={failed} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} myHikes={[]} />
+  return <HikesPage {...list} results={results} failed={failed} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} mine={null} />
 }
 
 /** Whether the map is turned away from north */

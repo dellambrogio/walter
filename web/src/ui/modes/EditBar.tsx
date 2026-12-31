@@ -1,8 +1,10 @@
 // Edit's controls in the mode bar (spec R6): the drawing tools and the way out, moved here from the My Hikes
 // panel's toolbar, each with its text under its icon. A new hike is saved (Save), a saved one done (Done: saved if
-// changed). The panel's × leaves; Escape too (a new hike: stop drawing; a saved one: back to it as it was).
+// changed). The panel's × leaves, on a phone, which has none, Cancel; Escape too (a new hike: stop drawing; a saved one: back to it as it was).
 
 import { ClearIcon, DoneIcon, IconButton, LoopIcon, RedoIcon, ReverseIcon, SaveIcon, UndoIcon } from '../my-hikes/MyHikesPanel'
+import { X } from 'lucide-react'
+import { useWide } from '../shared/useWide'
 import { ModeBar } from './ModeBar'
 
 type Props = {
@@ -28,6 +30,7 @@ type Props = {
 
 export function EditBar(p: Props) {
   const valid = p.points >= 2 && p.named && !p.unrouted
+  const wide = useWide()
   const why = p.unrouted ? 'No route through these points yet' : !p.named ? 'Give it a name first' : p.saving ? 'Saving…' : null
   return (
     <ModeBar mode="edit" onExit={p.saved ? p.onCancel : p.onStop}>
@@ -36,6 +39,7 @@ export function EditBar(p: Props) {
       <IconButton label="Reverse" text="Reverse" onClick={p.onReverse} disabled={p.points < 2} icon={<ReverseIcon />} />
       <IconButton label={p.loop ? 'It ends where it starts' : 'Close the loop: back to the start'} text="Loop" onClick={p.onLoop} disabled={p.points < 2 || p.loop} icon={<LoopIcon />} />
       <IconButton label="Clear all points" text="Clear" onClick={p.onClear} disabled={!p.points} icon={<ClearIcon />} />
+      {!wide && <IconButton label={p.saved ? 'Cancel: back to it as saved' : 'Cancel: stop drawing'} text="Cancel" onClick={p.saved ? p.onCancel : p.onStop} icon={<X size={18} aria-hidden="true" />} />}
       {p.saved ? (
         <IconButton
           label={why ?? (p.dirty ? 'Done: save the changes' : 'Done')}

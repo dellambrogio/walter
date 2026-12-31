@@ -48,6 +48,7 @@
 :root:has(.mode-bar:is(.mode-navigation, .mode-edit) .mode-controls > :nth-child(6 of :is(button, a))) { --under-bar: 106px; }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(6 of :is(button, a))) { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(7 of :is(button, a))) { grid-template-columns: repeat(4, minmax(max-content, 1fr)); }
+@media (max-width: 720px) { .mode-bar.mode-edit .mode-controls button.primary { grid-column: span 2; } } /* with Cancel, two full rows of four */
 .mode-bar:is(.mode-navigation, .mode-edit) .mode-controls:has(> :nth-child(9 of :is(button, a))) { grid-template-columns: repeat(5, minmax(max-content, 1fr)); }
 .mode-bar .bar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); line-height: 1.2; }
 .mode-bar.mode-navigation .mode-controls button.danger { color: var(--err); }

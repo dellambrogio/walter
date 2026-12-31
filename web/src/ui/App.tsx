@@ -409,6 +409,14 @@ function App() {
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
   const pickWxDay = (wxDay: string) => setFilters((f) => ({ ...f, wxDay }))
+  const newHike = () => {
+    if (!leaveDraft()) return false
+    selectFromMap(null)
+    panorama.stop()
+    if (previewing) stopPreview()
+    openDraft({ id: null, name: null, waypoints: [] }, null, true)
+    return true
+  }
   const openMyHike = (id: number, fly = true) => {
     if (!leaveDraft()) return
     panorama.stop()
@@ -816,6 +824,9 @@ function App() {
           favouriteRides={favouriteRides}
           myHikes={canMyHikes ? myHikesListed : NO_MY_HIKES}
           onMyHike={openMyHike}
+          onNewHike={canMyHikes && FEATURES.drawHike && isOn(activity, 'draw') ? newHike : undefined}
+          onMyHikesChanged={reloadMyHikes}
+          hasMyHikes={canMyHikes}
           done={done}
           doneRides={doneRides}
           onSelect={pickSuggestion}

@@ -1,11 +1,13 @@
-// Hikes, the list: all of them, by canton, or those saved. By what a hike is, not by the day (that's the Plan's)
+// Hikes, the list: all of them, by canton, those saved, or one's own (My Hikes). By what a hike is, not by the day (that's the Plan's)
 
+import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { WhereMap, WhereOutline } from './WhereMap'
 import type { BBox } from '../../data_providers/swisstopo/types'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { useImportHikes } from '../my-hikes/useImportHikes'
 import { CANTONS } from '../search/cantons'
 import { awayText, kmFrom } from '../search/near'
 import { PlaceResults } from '../search/PlaceResults'
@@ -26,7 +28,7 @@ const MORE = 30 // hikes added at a time, as each row draws a map
 const AHEAD = '800px' // how far before the list's end the next ones are added
 /** One of My Hikes, and where it is */
 export type PlacedMyHike = MyHikeProperties & { bbox: BBox }
-export type HikesView = 'all' | 'cantons' | 'saved'
+export type HikesView = 'all' | 'cantons' | 'saved' | 'mine'
 
 export type HikesPageProps = {
   words: { one: string; many: string } // what the activity has: hikes, rides, ski trails
@@ -43,21 +45,22 @@ export type HikesPageProps = {
   onCanton: (canton: string) => void
   saved: Outing[]
   hiked: Outing[] // marked as done, saved or not
-  myHikes: PlacedMyHike[]
+  mine: { hikes: PlacedMyHike[]; onOpen: (id: number) => void; onNew?: () => void; onImported: () => void } | null // My Hikes; null: the activity has none
   done: ReadonlySet<string>
   presets: PresetControls
   onFilters: () => void
   onClear: () => void // the filters, the canton and the search
   originName: string | null
   onSelect: (picked: Outing) => void
-  onMyHike: (id: number) => void
   onHover: (id: string | null) => void // the row the mouse is on
   covered?: boolean // a wide window: what's opened from it lies over it, and it's back as it was
 }
 
 export function HikesPage(p: HikesPageProps) {
   const wide = useWide()
-  const { view, results, counts, canton, place, presets, originName } = p
+  const { results, counts, canton, place, presets, originName } = p
+  const segments: [HikesView, string][] = [['all', 'All'], ...(p.hikes ? [['cantons', 'Cantons'] as [HikesView, string]] : []), ['saved', 'Favourites'], ...(p.mine ? [['mine', 'My Hikes'] as [HikesView, string]] : [])]
+  const view = segments.some(([id]) => id === p.view) ? p.view : 'all' // another activity may not have it
   const [sort, setSort] = useState<HikeSort>(place ? 'near' : p.hikes ? 'views' : originName ? 'near' : 'long')
   const [sorting, setSorting] = useState(false)
   // A place picked in the search: the nearest to it, until another order is chosen
@@ -107,25 +110,15 @@ export function HikesPage(p: HikesPageProps) {
       </button>
     </li>
   )
-  const myItem = (h: PlacedMyHike) => (
-    <li key={`my-${h.id}`}>
-      <button type="button" className="m-hike" onClick={() => p.onMyHike(h.id)}>
-        <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-        <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong><span className="muted">Drawn by you</span><span>{formatHours(h.time_h)} · {h.km.toFixed(1)} km · ↑ {h.ascent.toLocaleString('de-CH')} m</span></span>
-        <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />
-      </button>
-    </li>
-  )
-  const myHiked = p.myHikes.filter((h) => h.done)
   return (
     <section ref={page} className={`m-page m-hikes${p.covered ? ' covered' : ''}`} aria-label={p.words.many}>
       <WhereOutline />
       <div className="m-seg" role="group" aria-label={`Which ${p.words.many}`}>
-        {([['all', 'All'], ['cantons', 'By canton'], ['saved', `Favourites${p.saved.length + p.myHikes.length ? ` ${p.saved.length + p.myHikes.length}` : ''}`]] as const).filter(([id]) => id !== 'cantons' || p.hikes).map(([id, label]) => (
+        {segments.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={view === id} onClick={() => p.onView(id)}>{label}</button>
         ))}
       </div>
-      {view !== 'saved' && (
+      {(view === 'all' || view === 'cantons') && (
         <div className="m-chips">
           <button type="button" aria-pressed={presets.count > 0 && !presets.current} onClick={p.onFilters}>Filters{presets.count > 0 && !presets.current ? ` · ${presets.count}` : ''}</button>
           {canton && <button type="button" aria-pressed aria-label={`${CANTONS[canton]}: all of Switzerland again`} onClick={() => p.onCanton('')}>{CANTONS[canton]} ×</button>}
@@ -163,22 +156,17 @@ export function HikesPage(p: HikesPageProps) {
       )}
       {view === 'saved' && (
         <>
-          <ol className="m-list">
-            {p.saved.map(item)}
-            {p.myHikes.map(myItem)}
-          </ol>
-          {!p.saved.length && !p.myHikes.length && <p className="m-empty">No favourites yet. Open one and {wide ? 'click' : 'tap'} Add to favourites or its star, and it will be here.</p>}
-          {(p.hiked.length > 0 || myHiked.length > 0) && (
+          <ol className="m-list">{p.saved.map(item)}</ol>
+          {!p.saved.length && <p className="m-empty">No favourites yet. Open one and {wide ? 'click' : 'tap'} Add to favourites or its star, and it will be here.</p>}
+          {p.hiked.length > 0 && (
             <>
-              <h2 className="m-group">{p.hikes ? 'Hiked' : 'Ridden'} <span className="muted">{p.hiked.length + myHiked.length}</span></h2>
-              <ol className="m-list">
-                {p.hiked.map(item)}
-                {myHiked.map(myItem)}
-              </ol>
+              <h2 className="m-group">{p.hikes ? 'Hiked' : 'Ridden'} <span className="muted">{p.hiked.length}</span></h2>
+              <ol className="m-list">{p.hiked.map(item)}</ol>
             </>
           )}
         </>
       )}
+      {view === 'mine' && p.mine && <MyHikes {...p.mine} />}
       {sorting && (
         <BottomSheet title="Sort by" onClose={() => setSorting(false)}>
           <div role="radiogroup" aria-label="Sort by">
@@ -191,5 +179,37 @@ export function HikesPage(p: HikesPageProps) {
         </BottomSheet>
       )}
     </section>
+  )
+}
+
+/** The hikes drawn by the visitor: New hike, those to do, then those done */
+function MyHikes({ hikes, onOpen, onNew, onImported }: NonNullable<HikesPageProps['mine']>) {
+  const importing = useImportHikes(onImported)
+  const list = (some: PlacedMyHike[]) => (
+    <ol className="m-list">
+      {some.map((h) => (
+        <li key={h.id}>
+          <button type="button" className="m-hike" onClick={() => onOpen(h.id)}>
+            <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+            <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong><span>{formatHours(h.time_h)} · {h.km.toFixed(1)} km · ↑ {h.ascent.toLocaleString('de-CH')} m</span></span>
+            <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+  const hiked = hikes.filter((h) => h.done)
+  return (
+    <>
+      {!hikes.length && <p className="m-empty">No hikes of your own yet.{onNew && ' Draw one on the map: the line follows the hiking trails.'}</p>}
+      {!onNew && <p className="m-empty">To draw a new one, switch to Hiking: the line follows the summer trails.</p>}
+      {(onNew || !hikes.length) && <div className="m-mine">
+        {onNew && <button type="button" className="m-second" onClick={onNew}><Pencil size={18} aria-hidden="true" />New hike</button>}
+        {!hikes.length && <button type="button" className="m-second" title="From a file exported before" onClick={importing.pick}>Import</button>}
+      </div>}
+      {importing.field}
+      {list(hikes.filter((h) => !h.done))}
+      {hiked.length > 0 && <><h2 className="m-group">Hiked <span className="muted">{hiked.length}</span></h2>{list(hiked)}</>}
+    </>
   )
 }

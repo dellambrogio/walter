@@ -109,6 +109,8 @@
 .m-outline { position: absolute; }
 .m-row.m-row { align-items: center; justify-content: space-between; min-height: 50px; padding: 0 2px; font-size: 16px; }
 .m-empty { padding: 14px 2px; color: var(--fg-2); }
+.m-mine { display: flex; gap: 8px; margin: 12px 0 4px; }
+.m-shell .m-mine .m-second { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
 
 .m-page .place-results { margin: 14px 0 0; }
 .m-page .place-results-head { margin: 0; font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; }

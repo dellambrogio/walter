@@ -104,7 +104,7 @@ Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send
 ### WB-16 The day in the other panels
 Needs: a start station. 1. Open one of your drawn hikes whole, then a ride and a ski trail. 2. Tap **Edit** on the drawn hike, look at its weather and **The day there**.
 3. In Cycling, open a route with stages, tap **See the … stages**, then one, then **All stages**. 4. On a phone, open a ski trail whole, tap **Panorama**, then the map.
-5. Open the drawn hike from **Favourites**, change its **Name**, tap **Edit**, move a point, tap **Done**, close it.
+5. Open the drawn hike from **My Hikes**, change its **Name**, tap **Edit**, move a point, tap **Done**, close it.
 
 **Expected:** 1: none has weather or trains, each has its **Plan this …**; the drawn hike has its stops, to pick another.
 2: both are in the sheet while it's drawn, and follow the line. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small sheet and the bar; then the card again, and closed, the list.
@@ -188,6 +188,13 @@ Needs: Bern as the start station. 1. In **Cycling**, open route 8, stage 3 (Spie
 
 **Expected:** 1: “You’re back at Bern” after the ride, nothing in red; in Ready a ticket there, none back. 2: Bern → Spiez, up and down swapped, “You’re already at Bern”, then the ride and the way back. 3: the way back is searched again for the new time.
 4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too. 6: the plan is as it was. 7: no arrows.
+
+### WB-30 My Hikes, a list of its own
+Needs: no hikes of your own, a file exported from another browser. 1. Hikes, **My Hikes**. 2. **New hike**, add two points, **Save**, close it. 3. **New hike** again, add two points, close it (on a phone **Cancel**).
+4. Open the saved one, mark it **Hiked**, close it. 5. Delete it, then **Import** the file. 6. Look at **Favourites**, then switch to Cycling with My Hikes picked.
+
+**Expected:** 1: it says there are none, with New hike and Import. 2: the map to draw on; then the hike's card; closed, the list with it. 3: it asks before it's lost, then the list again.
+4: it's under Hiked. 5: the file's hikes are listed at once. 6: no hikes of your own among them; Cycling has no My Hikes and shows All.
 
 ### WB-28 Plan one of My Hikes
 Needs: a start station, a drawn hike. 1. Open it, tap **Plan this hike**, all four steps. 2. **Show on the map**, **Edit**, **Reverse**, **Done**, then **Back to the plan**. 3. Reload. 4. Open it on the map, **Delete** it, open Plan.

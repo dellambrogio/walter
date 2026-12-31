@@ -1,12 +1,10 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { doNotTrack, loadCounting, onCountingChange, saveCounting, WEBSITE_ID } from '../../analytics/analytics'
-import { addCopied } from '../../storage/copied'
-import { importMyHikes } from '../../storage/myHikes'
 import { CACHE, clear, PHOTOS, MY_HIKES_STORE } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
 import { FieldRow, Row, Rows } from '../mobile/MenuRows'
-import { notify } from '../notification/notifications'
 import { saveCopy } from '../my-hikes/saveCopy'
+import { useImportHikes } from '../my-hikes/useImportHikes'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 
 type Props = {
@@ -16,20 +14,9 @@ type Props = {
 
 /** The visitor's own data, in the Data dialog: My Hikes out and in, what this browser keeps, and Reset. */
 export function UserData({ myHikes, onMyHikesChanged }: Props) {
-  const file = useRef<HTMLInputElement>(null)
+  const importing = useImportHikes(onMyHikesChanged)
   const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
-  const upload = async (f: File | undefined) => {
-    if (!f) return
-    try {
-      const { hikes, done, ids } = await importMyHikes(f)
-      addCopied(ids.map(String)) // the file is their copy
-      notify(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} hiked mark${done === 1 ? '' : 's'}` : ''}.`)
-      onMyHikesChanged()
-    } catch (e) {
-      notify((e as Error).message)
-    }
-  }
   const counting = useSyncExternalStore(onCountingChange, loadCounting)
   const showStored = async () => {
     if (stored) return setStored(null)
@@ -56,14 +43,14 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
     <>
       <Rows>
         {myHikes && <Row does name="Export" sub="My Hikes and hiked marks, as a file" onClick={() => void saveCopy()} />}
-        {myHikes && <Row does name="Import" sub="From a file exported before" onClick={() => file.current?.click()} />}
+        {myHikes && <Row does name="Import" sub="From a file exported before" onClick={importing.pick} />}
         {WEBSITE_ID && (
           <FieldRow name="Count my visits" sub={doNotTrack() && 'Off: your browser asks sites not to track you.'}
             field={<input type="checkbox" checked={counting && !doNotTrack()} disabled={doNotTrack()} onChange={(e) => saveCounting(e.target.checked)} />} />
         )}
         <Row does name="Stored data" sub="What this browser keeps" now={stored ? 'Hide' : 'Show'} onClick={() => void showStored()} />
       </Rows>
-      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
+      {importing.field}
       {stored && <StoredData local={stored.local} stores={stored.stores} />}
       <Rows><Row does danger name="Reset Walter" sub="Deletes your hikes, favourites and settings here. Asks first." onClick={() => void reset()} /></Rows>
     </>
