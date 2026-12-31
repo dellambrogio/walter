@@ -5,16 +5,14 @@ import { useMemo } from 'react'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
 import { toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
 import { TrailStatus } from '../route/RoutePanel'
-import { Closed } from '../route/DayWarning'
-import { closureReasons } from '../route/dayCheck'
-import { useClosuresOnWay } from '../route/closedWay'
+import { ClosedToday } from './ClosedToday'
+import { useClosedToday } from './useClosedToday'
 import { useStageInfo } from '../route/useStageInfo'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { hikeLink } from './hikeLink'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { SwapButton } from './SwapButton'
 import { Done, Favourite, Known, Share, WayCard } from './WayCard'
-import { todayIso } from '../shared/dates'
 import { formatHours } from '../shared/format'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 
@@ -61,17 +59,11 @@ function More({ stage, onProfilePoint }: Pick<Props, 'onProfilePoint'> & { stage
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
   const info = useStageInfo(stage.id)
   const onSnow = WINTER.includes(stage.route.level)
-  const closures = useClosuresOnWay(line, todayIso())
-  const closed = Array.isArray(closures) ? closureReasons(closures, onSnow) : []
+  const { closed, says } = useClosedToday(line, onSnow)
   return (
     <>
       {onSnow && stage.route.number && <TrailStatus key={stage.route.nr} land={stage.route.level === 'snowshoe' ? 'snowshoe' : 'winterhiking'} number={stage.route.number} />}
-      {closed.length > 0 && (
-        <div className={`day-warning${closed.some((c) => c.bad) ? ' bad' : ''}`} role="note">
-          <p className="day-warning-title">On the way today</p>
-          <ul>{closed.map((c) => <li key={c.text}><Closed reason={c} /></li>)}</ul>
-        </div>
-      )}
+      <ClosedToday closed={closed} />
       <section>
         <h3>Profile</h3>
         <ElevationProfile stepM={stage.profile.step_m} elevations={stage.profile.elevations} color={levelColor(stage.route.level)} line={line} onPoint={onProfilePoint} legs={stage.legs} />
@@ -86,7 +78,7 @@ function More({ stage, onProfilePoint }: Pick<Props, 'onProfilePoint'> & { stage
       <Known rows={[
         ['Technique', stage.technique],
         ['Fitness', stage.fitness],
-        ['Closures', closures === null ? 'checking…' : closures === 'failed' ? 'couldn’t be checked' : closed.length ? 'see above' : 'none known today'],
+        ['Closures', says],
       ]} />
       {(stage.url || info?.url) && (
         <div className="m-grid m-links">

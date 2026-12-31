@@ -40,7 +40,7 @@ export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyA
         </section>
       ) : strip && createPortal(glance, strip)}
       <ol className="m-cards" aria-label="The day">
-        <Ride name="There" way={out} onOpen={() => setOpen('out')} />
+        <Ride name="There" way={out} again={out.trips.length ? () => setOpen('out') : back.trips.length ? () => setOpen('back') : undefined} onOpen={() => setOpen('out')} />
         {walkThere > 0 && <Between>{walkThere} min to the start</Between>}
         <li className="m-daycard" style={{ borderLeftColor: hike.color }}>
           {onStart ? (
@@ -83,14 +83,15 @@ const Between = ({ children }: { children: ReactNode }) => <li className="m-betw
 const lasts = (t: Trip) => `${formatHours(hoursBetween(t.depart, t.arrive))} · ${changes(t.transfers)}`
 
 /** The way there or back: the connection picked, another one a tap away (its ticket is in Ready) */
-function Ride({ name, way, onOpen }: { name: string; way: TripWay; onOpen: () => void }) {
+function Ride({ name, way, again, onOpen }: { name: string; way: TripWay; again?: () => void; onOpen: () => void }) { // again: to have public transport after all
   const trip = way.selected
   if (way.none)
-    return way.trips.length > 0 && (
+    return again && (
       <li className="m-daycard ride">
-        <button type="button" className="m-daycard-row first" onClick={onOpen}><span>No public transport</span><span className="muted">Change</span><ChevronRight size={20} aria-hidden="true" /></button>
+        <button type="button" className="m-daycard-row first" onClick={again}><span>No public transport</span><span className="muted">Change</span><ChevronRight size={20} aria-hidden="true" /></button>
       </li>
     )
+  if (way.home) return <Between>{name === 'There' ? `You’re already at ${way.home}` : `You’re back at ${way.home}`}</Between>
   return trip && (
     <li className="m-daycard ride">
       <button type="button" className="m-daycard-main" aria-label={`${name}: ${time(trip.depart)} to ${time(trip.arrive)}, ${way.label}, by ${rideKinds(trip).map((k) => (k === 'SBB' ? 'train' : k)).join(', ')}: choose another connection`} onClick={onOpen}>

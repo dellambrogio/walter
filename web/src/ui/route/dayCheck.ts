@@ -126,8 +126,8 @@ type Options = {
 
 /** The open hike's check, with the most snow on its way that day (null: not known) */
 export function useDayCheck({ planKey, wxDay, line, elevations, snow, weather, onSnow = false, kind = 'hike', closuresLayer, range }: Options): { check: DayCheck | null; snowCm: number | null } {
-  const open = useOpenPlan()
-  const plan = open?.key === planKey && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
+  const open = useOpenPlan(planKey)
+  const plan = open && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
   const day = plan?.day ?? (wxDay || swissToday())
   const ski = kind === 'ski' || kind === 'sledge'
   const reported = useClosuresOnWay(ski ? null : line, day, closuresLayer)

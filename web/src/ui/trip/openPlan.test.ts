@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DayPlan } from './calendar'
-import { planSoon, publishPlan } from './openPlan'
+import { dropPlan, planSoon, publishPlan } from './openPlan'
 
 const plan = { day: '2026-12-30' } as DayPlan
 const pickOut = () => {}
 
 describe('planSoon', () => {
   afterEach(() => {
-    publishPlan(null)
+    dropPlan('a')
     vi.useRealTimers()
     vi.unstubAllGlobals()
   })

@@ -44,9 +44,9 @@ export function hikeRoute(id: number | null, hike: TrailRoute): FlyoverRoute | n
 }
 
 /** A cycling, mountain bike or skating route (its id), or its stage open. A whole route in stages has no flyover: days long, hundreds of km */
-export function rideRoute(id: string, kind: RideKind, ride: Ride, stage: RideStage | null): FlyoverRoute | null {
+export function rideRoute(id: string, kind: RideKind, ride: Ride, stage: RideStage | null, back = false): FlyoverRoute | null {
   if (ride.stages && !stage) return null
   const part = stage ?? ride
-  const flown = route(`ride:${id}`, withProfile(part.line, part.profile), rideHours(kind, part))
+  const flown = route(`ride:${id}${back ? ':back' : ''}`, withProfile(part.line, part.profile), rideHours(kind, part))
   return flown && { ...flown, pace: PACE[kind] }
 }

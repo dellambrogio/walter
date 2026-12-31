@@ -5,6 +5,7 @@ import type { Ride, RideAlong, RideFacts, RideKind, RideStage, RideTraffic, Ride
 import type { RideAt } from '../../layers/sports'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { rideWay, type PlannedWay } from '../mobile/plannedWay'
+import { SwapButton } from '../mobile/SwapButton'
 import { Done, Favourite, Known, Share, WayCard } from '../mobile/WayCard'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { formatHours } from '../shared/format'
@@ -20,6 +21,8 @@ import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideC
 type Props = {
   id: string // the route's: "cycling.1"
   stage: RideStage | null // the one of its stages open; null: the whole route
+  back: boolean // the stage, or the route of one, from its end to its start
+  onSwap: () => void
   day: string // the day picked, else today, for its closures
   favourites: ReadonlySet<string> // the starred routes and stages
   onFavourite: (id: string, on: boolean) => void
@@ -44,14 +47,14 @@ const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(ki
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, in a hike's card: its figures; whole, what's closed, the
  *  whole route's stages, each opening in its place, its profile, what it runs on and how busy its roads are. No weather nor trains: those are the Plan's matter */
-export function RidePanel({ id, stage, day, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
+export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
   const { kind, number } = rideOf(id)!
   const closures = useRideClosures(kind, stage ?? ride, day)
   const part = stage ?? ride // what the card is about
   const routeName = ride ? `${number} ${ride.name}` : (here.find((r) => r.id === id)?.title ?? `${rideLabel(kind)} ${number}`)
   const name = stage ? `${routeName}, stage ${stage.nr}: ${stage.from} → ${stage.to}` : routeName
   const stages = ride?.stages
-  const way = useMemo(() => ride && rideWay(id, ride, stage), [id, ride, stage]) // to plan; not a route of several days
+  const way = useMemo(() => ride && rideWay(id, ride, stage, back), [id, ride, stage, back]) // to plan; not a route of several days
   const own = stage ? `${id}.${stage.nr}` : id // the stage's, or the route's
   const word = doneWord(kind)
   const others = here.filter((r) => r.id !== id)
@@ -77,6 +80,7 @@ export function RidePanel({ id, stage, day, favourites, onFavourite, done, onDon
         title={stage ? `${stage.from} → ${stage.to}` : routeName}
         line={<><span className="swatch" style={{ background: rideColor(kind) }} /> {stage && stages ? `${routeName}, stage ${stage.nr} of ${stages.length}` : `${rideLabel(kind)}${part ? ` · ${part.from === part.to ? `round trip from ${part.from}` : `${part.from} → ${part.to}`}` : ''}`}</>}
         says={<><p className="m-empty" role="status">{error ? `The route couldn’t be loaded (${error}).` : 'Loading…'}</p>{error && otherRoutes}</>}
+        beside={way?.swap && <SwapButton stage={{ ...way.outing, swapped: back }} onSwap={onSwap} />}
         facts={part ? [
           stages && !stage ? ['stages', String(stages.length)] : [kind === 'skating' ? 'skating' : 'riding', about(kind, part)],
           ['long', `${part.km} km`], ['up', metres(part.ascent)], ['down', metres(part.descent)],
@@ -96,9 +100,9 @@ export function RidePanel({ id, stage, day, favourites, onFavourite, done, onDon
           <>
             {stages && stage && (
               <nav className="way-stages" aria-label="Stages of the route">
-                <Neighbour stage={stages[stages.indexOf(stage) - 1]} back onStage={onStage} />
+                <Neighbour stage={stages[stages.findIndex((s) => s.nr === stage.nr) - 1]} back onStage={onStage} />
                 <button type="button" className="m-second" onClick={() => onStage(null)}>All stages</button>
-                <Neighbour stage={stages[stages.indexOf(stage) + 1]} onStage={onStage} />
+                <Neighbour stage={stages[stages.findIndex((s) => s.nr === stage.nr) + 1]} onStage={onStage} />
               </nav>
             )}
             <RideClosures key={`${own} closures`} closures={closures} day={day} />

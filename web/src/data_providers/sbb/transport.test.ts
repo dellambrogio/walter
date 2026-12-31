@@ -114,6 +114,27 @@ describe('day connections', () => {
     expect(asked).toContain('/v1/connections Bern')
   })
 
+  it('asks for no way there, or back, where the start station is', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = new URL(input)
+      if (url.pathname.endsWith('/locations')) {
+        const near = url.searchParams.get('x') === '46.73'
+        return Response.json({ stations: [near ? { id: '8507100', name: 'Thun', distance: 0, coordinate: { x: 46.73, y: 7.9 } } : { id: '8571393', name: 'Bern, Bahnhof', distance: 0, coordinate: { x: 46.951, y: 7.44 } }] })
+      }
+      asked.push(`${url.searchParams.get('from')}`)
+      return Response.json({ from: { id: '3', name: 'x' }, to: { id: '4', name: 'y' }, connections: [] })
+    })
+    const bern = { name: 'Bern', lon: 7.44, lat: 46.95 }
+    const [thun, home] = [[7.9, 46.73], [7.44, 46.951]] as [[number, number], [number, number]]
+    const ends = await dayConnections(bern, thun, home, 2, '1969-07-20', null, 30)
+    expect(ends).toMatchObject({ ends_home: true, back: [], sbb_back: null, sbb_app_back: null })
+    expect([ends.starts_home, asked.length]).toEqual([undefined, 1])
+    const starts = await dayConnections({ ...bern, departure: '09:00' }, home, thun, 2, '1969-07-20', null, 30)
+    expect(starts).toMatchObject({ starts_home: '09:00', out: [], sbb_out: null, back_after: '11:30' })
+    expect([starts.ends_home, asked.length]).toEqual([undefined, 2])
+  })
+
   it('links the same search in the SBB Mobile app, by name, the time in Unix seconds', () => {
     const link = new URL(sbbAppLink({ id: '8503000', name: 'Zürich HB' }, { id: null, name: 'Grindelwald Terminal' }, '2026-12-08', '07:35'))
     expect(link.origin + link.pathname).toBe('https://app.sbbmobile.ch/timetable')

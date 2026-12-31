@@ -93,4 +93,8 @@ export type Connections = {
   /** And in the SBB Mobile app (app.sbbmobile.ch: the app opens it on a phone, else a page that offers it) */
   sbb_app_out: string | null
   sbb_app_back: string | null
+  /** The start's stop is the start station: nothing to take there; when one leaves, "HH:MM" */
+  starts_home?: string
+  /** The end's stop is the start station: nothing to take back */
+  ends_home?: boolean
 }

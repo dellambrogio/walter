@@ -6,7 +6,7 @@ import { weatherLine, type PlannedWay } from './plannedWay'
 export function useWayWeather(way: PlannedWay, hikes: Weather | null): Weather | null {
   const [got, setGot] = useState<{ way: PlannedWay; weather: Weather } | null>(null)
   useEffect(() => {
-    const line = way.kind === 'hike' ? [] : weatherLine(way)
+    const line = way.kind === 'hike' && !way.mine ? [] : weatherLine(way)
     if (!line.length) return
     const controller = new AbortController()
     fetchLineWeather(line, controller.signal)

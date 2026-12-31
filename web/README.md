@@ -19,8 +19,10 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   Only while one of My Hikes is drawn is its panel still a sheet as in `app/`.
 - A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
-  One of My Hikes and a centre can't be planned there: a drawn hike's **Plan the day** goes to the weather and trains further down in its card. A route of several days has
+  One of My Hikes is planned in the same way (its weather and trains are in its sheet only while it's drawn); a change to it changes the plan. A centre can't be planned. A route of several days has
   **See the 8 stages**, each stage opening in the same card: a day is planned for a stage, not for the whole route.
+  A hike and a ride can be **swapped**, start for end, in the card and in Travel; not a round trip, a one-way route, a ski trail nor one of My Hikes (**Edit** has Reverse).
+- A plan that **starts or ends at the start station** (its stop has that name, or is within 300 m) has nothing to take there or back: it says so, and from home the start can be picked.
 - On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, Conditions, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,

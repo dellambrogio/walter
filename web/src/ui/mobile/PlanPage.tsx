@@ -19,7 +19,7 @@ import { dayName, todayIso } from '../shared/dates'
 import { formatHours } from '../shared/format'
 import { sunPlace } from '../shared/sun'
 import { useStopPicks } from '../shared/useStopPicks'
-import { dayDoing, type DayPlan } from '../trip/calendar'
+import { byTransit, dayDoing, type DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
@@ -156,13 +156,13 @@ function Steps({ menu, way, step, onStep, onDrop, onSwap, day, onDay, weather: h
   const { check } = useDayCheck({
     planKey: key, wxDay: day, line: way.line, elevations: way.elevations, range: way.range, snow: daySnow, weather: wx ?? null, onSnow: way.onSnow, kind: way.kind, closuresLayer: way.closures,
   })
-  const open = useOpenPlan()
+  const open = useOpenPlan(key)
   const [strip, setStrip] = useState<HTMLElement | null>(null)
-  const plan = open?.key === key ? open.plan : null
+  const plan = open?.plan ?? null
   const figures = `${way.kind === 'ride' ? '~' : ''}${formatHours(outing.time_h)} · ${outing.km} km${outing.ascent || way.elevations ? ` · ↑ ${outing.ascent.toLocaleString('de-CH')} m` : ''}`
   const date = dayName(day || todayIso())
   const dated = step > 0 || !!day
-  const from = originName && !noTransit && !(plan && !plan.out) ? `from ${originName}` : null
+  const from = originName && !noTransit && !(plan && !byTransit(plan)) ? `from ${originName}` : null
   // From leaving home to being back; the hike's own times without trains
   const times = plan && `${plan.out ? clock(plan.out.depart) : hhmm(plan.hike.start)} – ${plan.back ? clock(plan.back.arrive) : hhmm(plan.hike.end)}`
   const file = useHours(wx?.point_key ?? null)
@@ -244,12 +244,12 @@ function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { 
     setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
     window.setTimeout(() => setNote(null), 2000)
   }
-  const onTrail = way.kind === 'ski' || way.kind === 'sledge' // named after itself, not from where to where
+  const onTrail = !!way.outing.name // named after itself, not from where to where
   const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
     ? [
         ...(plan.out ? [{ at: clock(plan.out.depart), what: `Leave ${plan.origin}`, more: `to ${plan.startStop}, ${clock(plan.out.arrive)}`, kind: 'ride' as const }] : []),
         { at: hhmm(plan.hike.start), what: onTrail ? `Start ${dayDoing(way)}` : `Start in ${way.outing.from_name}`, more: `${formatHours(plan.hike.time_h)}${plan.hike.lunch ? `, and ${plan.hike.lunch} min for lunch` : ''}`, kind: 'hike' },
-        { at: hhmm(plan.hike.end), what: onTrail ? `Finish ${dayDoing(way)}` : `Arrive in ${way.outing.to_name}`, kind: 'wait' },
+        { at: hhmm(plan.hike.end), what: onTrail ? `Finish ${dayDoing(way)}` : `Arrive in ${way.outing.to_name}`, more: plan.home?.end ? `you’re back at ${plan.origin}` : undefined, kind: 'wait' },
         ...(plan.back ? [{ at: clock(plan.back.depart), what: 'Head back', more: `from ${plan.endStop}`, kind: 'ride' as const }, { at: clock(plan.back.arrive), what: 'Home', kind: 'wait' as const }] : []),
       ]
     : []

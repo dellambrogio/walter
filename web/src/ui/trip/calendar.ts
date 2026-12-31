@@ -21,8 +21,9 @@ export type DayPlan = {
   origin: string
   startStop: string
   endStop: string
-  out: Trip | null // null: without public transport, back neither
+  out: Trip | null // null: without public transport, or it starts at home
   back: Trip | null
+  home?: { start: boolean; end: boolean } // by public transport, but it starts or ends at the start station: nothing to take
   hike: { start: number; end: number; lunch: number; time_h: number } // minutes since midnight of the day
   readyAt: number // at the stop after the hike
   url: string // back to this plan in Walter
@@ -36,6 +37,9 @@ const WORDS: Record<DayKind, { one: string; doing: string }> = {
 }
 export const dayWord = ({ kind = 'hike' }: { kind?: DayKind }) => WORDS[kind].one
 export const dayDoing = ({ kind = 'hike' }: { kind?: DayKind }) => WORDS[kind].doing
+
+/** Not the one without public transport */
+export const byTransit = (plan: DayPlan) => !!(plan.out || plan.back || plan.home)
 
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
 
@@ -76,7 +80,7 @@ export function planNotes(plan: DayPlan): string {
   return [
     ...(plan.out ? [...tripLines(plan.out, plan.origin, plan.startStop, plan.day), ...ticketLines(plan.tickets?.out), ''] : []),
     `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} ${dayDoing(plan)}${lunch})`,
-    ...(!plan.out ? [] : ['', ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : [`No connection back after the ${dayWord(plan)}`])]),
+    ...(!byTransit(plan) ? [] : ['', ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : [plan.home?.end ? `Back at ${plan.origin}` : `No connection back after the ${dayWord(plan)}`])]),
     '',
     plan.url,
   ].join('\n')

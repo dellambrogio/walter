@@ -3,7 +3,7 @@
 // without a start station, or for another plan. After them, the day's conditions in a few characters (weather, fog,
 // snow, wind: what the panel has), for the plan's day.
 
-import { dayWord } from './calendar'
+import { byTransit, dayWord } from './calendar'
 import { useOpenPlan } from './openPlan'
 import { SbbLogo } from './SbbLogo'
 
@@ -17,13 +17,13 @@ type Props = {
 }
 
 export function TripSummary({ planKey, conditions, day = '' }: Props) {
-  const open = useOpenPlan()
-  const plan = open?.key === planKey ? open.plan : null
+  const open = useOpenPlan(planKey)
+  const plan = open?.plan ?? null
   const notes = (conditions?.(plan?.day ?? day) ?? []).filter((c): c is string => !!c)
   if (!plan && !notes.length) return null
   return (
     <span className="sheet-line sheet-trip">
-      {plan && !plan.out && 'No public transport'}
+      {plan && !plan.out && (byTransit(plan) ? [plan.home?.start && `from ${plan.origin}`, plan.back && `back ${time(plan.back.depart)} → ${time(plan.back.arrive)}`].filter(Boolean).join(' · ') : 'No public transport')}
       {plan?.out && (
         <>
           <SbbLogo width={18} height={11} /> {time(plan.out.depart)} → {time(plan.out.arrive)} ·{' '}
@@ -32,7 +32,7 @@ export function TripSummary({ planKey, conditions, day = '' }: Props) {
               <SbbLogo width={18} height={11} /> {time(plan.back.depart)} → {time(plan.back.arrive)}
             </>
           ) : (
-            `no way back after the ${dayWord(plan)}`
+            plan.home?.end ? `ends at ${plan.origin}` : `no way back after the ${dayWord(plan)}`
           )}
         </>
       )}

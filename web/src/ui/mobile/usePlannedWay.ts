@@ -4,16 +4,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { fetchRide, fetchTrail } from '../../data_providers/openstreetmap/api'
 import { fetchStage, swapStage } from '../../data_providers/swissmobility/api'
 import { rideOf } from '../rides/rideText'
+import { fetchMyHike } from '../../storage/myHikes'
 import type { Suggests } from '../suggest/outing'
-import { hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
+import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
 
 /** Day, Travel, Check, Ready */
 export type PlanStep = 0 | 1 | 2 | 3
-/** of: what it is; where: the activity's list it was planned in, whose Plan it is */
-type Kept = { id: string; of: Suggests; where: Suggests; back: boolean; step: PlanStep; day: string }
+type Of = Suggests | 'mine'
+/** of: what it is, mine: one of My Hikes; where: the activity's list it was planned in, whose Plan it is */
+type Kept = { id: string; of: Of; where: Suggests; back: boolean; step: PlanStep; day: string }
 
 const KINDS: Suggests[] = ['hikes', 'rides', 'trails']
 const OF: Record<PlannedWay['kind'], Suggests> = { hike: 'hikes', ride: 'rides', ski: 'trails', sledge: 'trails' }
+const ofWay = (way: PlannedWay): Of => (way.mine ? 'mine' : OF[way.kind])
 const KEY = 'walter.mobile.plan'
 
 /** What was kept, if it still makes sense: not a day that's gone by */
@@ -22,8 +25,8 @@ export function readKept(raw: string | null, today: string): Kept | null {
     const k = JSON.parse(raw ?? 'null') as Partial<Kept> | null
     if (!k || typeof k.id !== 'string' || typeof k.day !== 'string') return null
     const gone = k.day < today
-    const of = KINDS.includes(k.of as Suggests) ? k.of! : 'hikes' // from before there were others
-    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of, back: k.back === true, step: !gone && [0, 1, 2, 3].includes(k.step as number) ? (k.step as PlanStep) : 0, day: k.day }
+    const of = k.of === 'mine' || KINDS.includes(k.of as Suggests) ? k.of! : 'hikes' // from before there were others
+    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of === 'mine' ? 'hikes' : of, back: k.back === true, step: !gone && [0, 1, 2, 3].includes(k.step as number) ? (k.step as PlanStep) : 0, day: k.day }
   } catch {
     return null
   }
@@ -39,11 +42,13 @@ function load(today: string): Kept | null {
 
 async function fetchWay({ id, of, back }: Kept, signal: AbortSignal): Promise<PlannedWay | null> {
   if (of === 'trails') return trailWay(await fetchTrail(id, signal))
+  if (of === 'mine') return fetchMyHike(Number(id.slice('hike:'.length))).then((h) => drawnWay({ id: h.id, name: h.name, typed: h.auto_name ? null : h.name, waypoints: h.waypoints }, h))
   if (of === 'hikes') return fetchStage(id, signal).then((s) => hikeWay(back ? swapStage(s) : s))
   const ride = rideOf(id)
   if (!ride) return null
   const found = await fetchRide(ride.route, signal)
-  return rideWay(ride.route, found, found.stages?.find((s) => s.nr === ride.stage) ?? null)
+  const way = rideWay(ride.route, found, found.stages?.find((s) => s.nr === ride.stage) ?? null)
+  return back ? (way?.swap?.() ?? way) : way
 }
 
 export function usePlannedWay(today: string, day: string, onDay: (day: string) => void) {
@@ -70,7 +75,7 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
   useEffect(() => {
     if (loading) return
     try {
-      if (way) localStorage.setItem(KEY, JSON.stringify({ id: way.id, of: OF[way.kind], where, back: way.back, step, day } satisfies Kept))
+      if (way) localStorage.setItem(KEY, JSON.stringify({ id: way.id, of: ofWay(way), where, back: way.back, step, day } satisfies Kept))
       else localStorage.removeItem(KEY)
     } catch {
       // storage blocked: the plan lasts for the visit

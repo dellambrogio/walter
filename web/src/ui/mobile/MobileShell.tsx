@@ -86,7 +86,7 @@ type Props = {
   onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
   onWay: (way: PlannedWay, fly: boolean) => void // what's planned, on the map again
   openKey: string | null // what's open, as a plan's key
-  lineCard: ((onPlan: (way: PlannedWay) => void, planned: string | null) => ReactNode) | null // a ride's or ski trail's card; planned: the plan's key
+  lineCard: ((onPlan: (way: PlannedWay) => void, planned: string | null) => ReactNode) | null // a ride's, a ski trail's or one of My Hikes' card; planned: the plan's key
   onHover: (id: string | null) => void // the hike the mouse is on, in the list or a card
   mapPicks: number // one more each time something is picked on the map
   openId: string | null // the hike (one of My Hikes: "hike:5"), trail or ride open
@@ -364,7 +364,7 @@ export function MobileShell(p: Props) {
           const swapped = planned.way?.swap?.()
           if (!swapped) return
           // the same hike open on the map turns with it
-          if (isPlanned) card?.onSwap()
+          if (isPlanned) onWay(swapped, false)
           planned.plan(swapped, planned.step)
         }}
         day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}

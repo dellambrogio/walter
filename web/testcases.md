@@ -102,12 +102,12 @@ Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send
 **Expected:** 1: a picture goes with the link: the name, figures, day and overview over the steps, as on the screen.
 
 ### WB-16 The day in the other panels
-Needs: a start station. 1. Open one of your drawn hikes, tap **Plan the day**, look at **Weather** and **The day there**; then open a ride and a ski trail whole. 2. Tap the day, pick another.
+Needs: a start station. 1. Open one of your drawn hikes whole, then a ride and a ski trail. 2. Tap **Edit** on the drawn hike, look at its weather and **The day there**.
 3. In Cycling, open a route with stages, tap **See the … stages**, then one, then **All stages**. 4. On a phone, open a ski trail whole, tap **Panorama**, then the map.
 5. Open the drawn hike from **Favourites**, change its **Name**, tap **Edit**, move a point, tap **Done**, close it.
 
-**Expected:** 1: the day's weather in four figures, the day in short with its bar, a card for the way there, the outing and the way back, then the tickets and Add to calendar; nothing to fold. The ride and the ski trail have no weather and no trains.
-2: the weather, the trains and the date all follow. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small sheet and the bar; then the card again, and closed, the list.
+**Expected:** 1: none has weather or trains, each has its **Plan this …**; the drawn hike has its stops, to pick another.
+2: both are in the sheet while it's drawn, and follow the line. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small sheet and the bar; then the card again, and closed, the list.
 
 ### WB-17 A storm in Check
 Needs: a day with gusts from 60 km/h on a hike. 1. Plan it for that day, open **Check**.
@@ -174,3 +174,15 @@ Needs: a start station. 1. In **Cycling**, open a stage of a route, tap **Plan t
 
 **Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains. 2: the plan is still there, in its step. 3: straight to Travel, the day is known.
 4: Plan starts empty, not with the ride; Check says that closures are to be asked at the resort, and warns when there's hardly any snow. 5: one plan at a time: the days to pick from. 6: **See the … stages** in place of Plan this ride.
+
+### WB-27 A ride the other way, from home and back home
+Needs: Bern as the start station. 1. In **Cycling**, open route 8, stage 3 (Spiez → Bern), plan it for a day, look at **Travel** and **Ready**. 2. In Travel, tap the arrows beside the name. 3. Tap **Start**, pick 10:00. 4. Tap **Back**, **No public transport**, then
+**Change** and a connection. 5. **Ready**, then **Show on the map**. 6. Reload. 7. Open a one-way route or a round trip.
+
+**Expected:** 1: “You’re back at Bern” after the ride, nothing in red; in Ready a ticket there, none back. 2: Bern → Spiez, up and down swapped, “You’re already at Bern”, then the ride and the way back. 3: the way back is searched again for the new time.
+4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too. 6: the plan is as it was. 7: no arrows.
+
+### WB-28 Plan one of My Hikes
+Needs: a start station, a drawn hike. 1. Open it, tap **Plan this hike**, all four steps. 2. **Show on the map**, **Edit**, **Reverse**, **Done**, then **Back to the plan**. 3. Reload. 4. Open it on the map, **Delete** it, open Plan.
+
+**Expected:** 1: the same as for another hike, with its name in place of from where to where. 2: the plan goes the other way round, at the same step. 3: it's still there. 4: Plan is empty.

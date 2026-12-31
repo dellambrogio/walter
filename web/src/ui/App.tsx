@@ -39,7 +39,7 @@ import { setDone } from '../storage/done'
 import { setFavourite } from '../storage/favourites'
 import { LEVELS } from './shared/levels'
 import { BUILT_IN, fitToActivity, isOn, levelsToGoWith, overlaysToGoWith, loadActivity, activityById, saveActivity, type Activity } from './activities/activities'
-import { MyHikesPanel } from './my-hikes/MyHikesPanel'
+import { MyHikesPanel, type EndStops } from './my-hikes/MyHikesPanel'
 import { addStop, closeLoop, insertAt, redo, undo } from './my-hikes/editing'
 const SettingsDialog = lazy(() => import('./dialogs/SettingsDialog').then((m) => ({ default: m.SettingsDialog })))
 const MobileShell = lazy(() => import('./mobile/MobileShell').then((m) => ({ default: m.MobileShell })))
@@ -76,7 +76,7 @@ import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
-import type { PlannedWay } from './mobile/plannedWay'
+import { drawnWay, type PlannedWay } from './mobile/plannedWay'
 import { usePlannedWay } from './mobile/usePlannedWay'
 import { useDraft } from './my-hikes/useDraft'
 import './App.css'
@@ -143,17 +143,17 @@ function App() {
     draft, setDraft, editing, setEditing, drawing, draftRoute, setDraftRoute, draftName, draftPreview, dirty,
     history, stepHistory, editWaypoints, dragWaypoints, routing, unrouted, unreachable, planError, setPlanError, saving,
     hikeDraft, openDraft, leaveDraft, finishEditing, cancelEditing, saveDraft, deleteDraft,
-  } = useDraft({ map, onSaved: () => myHikeSaved(), onDeleted: () => reloadMyHikes() })
+  } = useDraft({ map, onSaved: () => myHikeSaved(), onDeleted: () => myHikeDeleted() })
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
   const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own
   // The Flyover (mode=preview; spec R8–R18): the route flown along, over the whole app, its day from the open panel's trip planner
   const [preview, setPreview] = useState<FlyoverRoute | null>(null)
   const previewing = preview !== null
-  const openPlan = useOpenPlan()
+  const openPlan = useOpenPlan(preview?.key)
   const mode = modeOf({ previewing, drawing })
   const allowed = allows(mode)
   const mapWeather = useMapWeather(mode === 'navigation' ? mapWeatherOn : null, activity) // drawing a hike or in the Flyover its panel isn't there
-  const [planStops, setPlanStops] = useState<Connections | null>(null) // the day plan's stops, for the map
+  const [planStops, setPlanStops] = useState<EndStops | null>(null) // the stops at the ends of one of My Hikes, for the map
   const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   // What the activity allows, of what the build has
   const canPanorama = FEATURES.panorama
@@ -258,6 +258,7 @@ function App() {
   // The forecasts for the hiking day
   const pickDay = useCallback((wxDay: string) => setFilters((f) => ({ ...f, wxDay })), [])
   const planned = usePlannedWay(todayIso(), filters.wxDay, pickDay) // the Plan's
+  const dayPlan = useOpenPlan(planned.way?.key)
   const [plannedTrack, setPlannedTrack] = useState<TripTrack | null>(null) // its connections, on the map with its hike
   const shownOverlays = useMemo(() => drawnOnPhone(layers.overlays), [layers.overlays])
   const forecast = useForecast({ activity, overlays: shownOverlays, filters, lightTime: null, stageOpen: !!selected || !!draft || !!planned.way, wind, clouds })
@@ -275,7 +276,7 @@ function App() {
   )
   // The Flyover's day: the hike's line at the plan's times. Not those of another hike, the one in the phone's Plan
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, pace: preview.pace, plan: openPlan && (openPlan.key === preview.key || !openPlan.key.startsWith('stage:')) ? openPlan.plan : null, day: filters.wxDay || todayIso() }) : null),
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, pace: preview.pace, plan: openPlan?.plan ?? null, day: filters.wxDay || todayIso() }) : null),
     [preview, openPlan, filters.wxDay],
   )
   const canPreview = FEATURES.preview && allowed.preview
@@ -308,12 +309,12 @@ function App() {
   const rideSearch = useRideSearch({ link: LINK, on: suggests === 'rides', kinds: ridesOn.length ? ridesOn : activityRides, text: filters.text, origin, favourites: favouriteRides, done: doneRides, sports })
   useLinkHistory({
     panelOpen: !!selected || !!lineId, closePanel, previewing, stopPreview,
-    selected, trailId, rideId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, rideFilters: suggests === 'rides' ? rideSearch.filters : null, camera, layers, activity, previewHike,
+    selected, trailId, rideId, rideBack: rides.back, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, rideFilters: suggests === 'rides' ? rideSearch.filters : null, camera, layers, activity, previewHike,
   })
 
   useCounting({
     activity, layers, defaults: activityDefaults(activity), stage: !!selected, trail: !!trailId, myHike: !!draft && draft.id !== null, drawing,
-    plan: !!openPlan?.plan, preview: previewing, panorama: panorama.active, myHikesList: false,
+    plan: !!dayPlan?.plan, preview: previewing, panorama: panorama.active, myHikesList: false,
   })
 
   useEffect(() => {
@@ -373,8 +374,8 @@ function App() {
   // The open stage's summary, for its conditions on the hiking day (fog, snow) in the phone's small card
   const currentError = error && error.id === selected?.id ? error.message : null
   // The route previewed is gone (its panel closed, another opened): so is the flyover
-  const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : rideId && !draft ? `ride:${rideId}` : null
-  const rideFlown = useMemo(() => (rideId && rides.kind && rides.ride ? rideRoute(rideId, rides.kind, rides.ride, rides.stage) : null), [rideId, rides.kind, rides.ride, rides.stage])
+  const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : rideId && !draft ? `ride:${rideId}${rides.back ? ':back' : ''}` : null
+  const rideFlown = useMemo(() => (rideId && rides.kind && rides.ride ? rideRoute(rideId, rides.kind, rides.ride, rides.stage, rides.back) : null), [rideId, rides.kind, rides.ride, rides.stage, rides.back])
   if (preview && openRouteKey !== preview.key) setPreview(null)
   // A #mode=preview link: the Flyover once its route's line is in. Leaving it, or opening something else first, calls it off
   const [linkPreview, setLinkPreview] = useState(LINK_PREVIEW)
@@ -405,7 +406,7 @@ function App() {
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
   const pickWxDay = (wxDay: string) => setFilters((f) => ({ ...f, wxDay }))
-  const openMyHike = (id: number) => {
+  const openMyHike = (id: number, fly = true) => {
     if (!leaveDraft()) return
     panorama.stop()
     if (previewing) stopPreview()
@@ -416,7 +417,7 @@ function App() {
         setPlace(null)
         setClosure(null)
         openDraft(hikeDraft(hike), hike, false)
-        setFocus(hike.bbox)
+        if (fly) setFocus(hike.bbox)
       })
       .catch((e: Error) => setPlanError(e.message))
   }
@@ -434,6 +435,10 @@ function App() {
   const myHikeSaved = () => {
     reloadMyHikes()
     if (!layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
+  }
+  const myHikeDeleted = () => {
+    reloadMyHikes()
+    if (planned.way && planned.way.id === `hike:${draft?.id}`) planned.plan(null)
   }
   // A SchweizMobil stage as a hike of one's own, looked at in My Hikes once saved
   const stopWalks = useMemo(() => {
@@ -487,18 +492,62 @@ function App() {
     closeTrail()
   }
   const showWay = (way: PlannedWay, fly: boolean) => {
-    if (way.kind === 'ride') {
-      rides.openId(way.id)
+    if (way.mine) {
+      if (way.id === `hike:${draft?.id}`) return fly && setFocus(way.bbox)
+      const id = Number(way.id.slice('hike:'.length))
+      if (id) openMyHike(id, fly)
+    } else if (way.kind === 'ride') {
+      rides.openId(way.id, way.back)
       if (fly) setFocus(way.bbox)
     } else if (way.kind !== 'hike') trails.open(way.id, fly)
     else if (fly) selectAndFly(way.id, way.back)
     else setSelected({ id: way.id, fly: false, back: way.back })
   }
-  // The card of the ride or ski trail open: the shell shows it, as it leads to its Plan
-  const lineCard = !lineId || draft ? null : (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
+  // One of My Hikes as it's looked at, to plan; what's planned goes with a change to it
+  const mine = useMemo(() => (draft && !editing && draftRoute && draft.waypoints.length >= 2 ? drawnWay({ id: draft.id, name: draftName, typed: draft.name, waypoints: draft.waypoints }, draftRoute) : null), [draft, editing, draftRoute, draftName])
+  const { way: plannedWay, step: plannedStep, plan: planWay } = planned
+  const outdated = !!mine && !dirty && plannedWay?.key === mine.key && plannedWay !== mine
+  useEffect(() => {
+    if (outdated) planWay(mine, plannedStep)
+  }, [outdated, mine, plannedStep, planWay])
+  // The card of the ride, ski trail or one of My Hikes open (or the sheet it's drawn with): the shell shows it, as it leads to its Plan
+  const lineCard = draft ? (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
+    <MyHikesPanel
+      draft={draft}
+      way={mine}
+      planned={plannedKey}
+      onPlan={onPlan}
+      editing={editing}
+      name={draftName}
+      route={draftRoute}
+      routing={routing}
+      error={planError}
+      dirty={dirty}
+      saving={saving}
+      originName={origin?.name ?? null}
+      onSettings={() => setSettingsOpen(true)}
+      wxDay={filters.wxDay}
+      onWxDay={pickWxDay}
+      daySnow={daySnow}
+      onConnections={setPlanStops}
+      onTrack={setTripTrack}
+      onStop={focusStop}
+      onAddStop={(end, stop) => editWaypoints((points) => addStop(points, end, stop))}
+      onName={(name) => setDraft((d) => d && { ...d, name })}
+      onSave={saveDraft}
+      onEdit={() => setEditing(true)}
+      done={draftDone}
+      onDone={(on) => draft.id !== null && void setMyHikeDone(draft.id, on).then(reloadMyHikes)}
+      onDelete={deleteDraft}
+      onClose={leaveDraft}
+      onProfilePoint={setProfilePoint}
+      onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
+      dock={mode === 'navigation'}
+    />
+  ) : !lineId ? null : (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
     <>
       {rideId && (
-        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()}
+        <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={filters.wxDay || todayIso()}
           favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
       )}
       {trailId && (
@@ -793,37 +842,6 @@ function App() {
           onTrack={setPlannedTrack}
         />
       </Suspense>
-      {draft && (
-        <MyHikesPanel
-          draft={draft}
-          editing={editing}
-          name={draftName}
-          route={draftRoute}
-          routing={routing}
-          error={planError}
-          dirty={dirty}
-          saving={saving}
-          originName={origin?.name ?? null}
-          onSettings={() => setSettingsOpen(true)}
-          wxDay={filters.wxDay}
-          onWxDay={pickWxDay}
-          daySnow={daySnow}
-          onConnections={setPlanStops}
-          onTrack={setTripTrack}
-          onStop={focusStop}
-          onAddStop={(end, stop) => editWaypoints((points) => addStop(points, end, stop))}
-          onName={(name) => setDraft((d) => d && { ...d, name })}
-          onSave={saveDraft}
-          onEdit={() => setEditing(true)}
-          done={draftDone}
-          onDone={(on) => draft.id !== null && void setMyHikeDone(draft.id, on).then(reloadMyHikes)}
-          onDelete={deleteDraft}
-          onClose={leaveDraft}
-          onProfilePoint={setProfilePoint}
-          onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
-          dock={mode === 'navigation'}
-        />
-      )}
       {mode === 'edit' && draft && (
         <EditBar
           points={draft.waypoints.length}

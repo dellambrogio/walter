@@ -272,7 +272,7 @@ async function search(from: string, to: string, date: string, at: string, signal
  * Ready for the way back after the earliest arrival: walk to the start, hike and pause, walk to the stop.
  * The trip planner does the same sum for the connection it picked. Mid-afternoon if there's no way there.
  */
-export function finishTime(out: Trip[], timeH: number, start: Stop | null, end: Stop | null, pauseMin = 0): string {
+export function finishTime(out: Pick<Trip, 'arrive'>[], timeH: number, start: Stop | null, end: Stop | null, pauseMin = 0): string {
   if (!out.length) return '15:00'
   const first = out.map((t) => t.arrive).sort()[0]
   const arrival = Number(first.slice(11, 13)) * 60 + Number(first.slice(14, 16))
@@ -319,6 +319,11 @@ export function ticketLink(c: Connections, way: 'out' | 'back', trip: Trip | nul
   return app ? sbbAppLink(from, to, date, at) : sbbLink(from, to, date, at)
 }
 
+/** As far from the start station as another stop of the same place can be: "Bern, Bahnhof" is Bern */
+const HOME_M = 300
+const isHome = (stop: Stop | null, station: Station) =>
+  !!stop && (stop.name === station.name || (stop.lon != null && stop.lat != null && metres([stop.lon, stop.lat], [station.lon, station.lat]) < HOME_M))
+
 /** Connections for a hike from `start` to `end` taking `timeH` hours, from and back to `station` */
 export async function dayConnections(
   station: Station,
@@ -333,10 +338,11 @@ export async function dayConnections(
 ): Promise<Connections> {
   const departure = station.departure || '08:00'
   const [startStop, endStop] = await stopsAt(start, end, options, signal)
-  const there = startStop ? await search(station.name, startStop.id, date, departure, signal) : null
+  const [startsHome, endsHome] = [isHome(startStop, station), isHome(endStop, station)]
+  const there = startStop && !startsHome ? await search(station.name, startStop.id, date, departure, signal) : null
   const out = there?.trips ?? []
-  const ready = backAfter ?? finishTime(out, timeH, startStop, endStop, pauseMin)
-  const home = endStop ? await search(endStop.id, station.name, date, ready, signal) : null
+  const ready = backAfter ?? finishTime(startsHome ? [{ arrive: `${date}T${departure}` }] : out, timeH, startStop, endStop, pauseMin)
+  const home = endStop && !endsHome ? await search(endStop.id, station.name, date, ready, signal) : null
   const back = home?.trips ?? []
   // The start station's id comes from the search (the settings keep only its name)
   const origin: Place = { id: there?.from?.id ?? home?.to?.id ?? null, name: station.name }
@@ -349,10 +355,12 @@ export async function dayConnections(
     out,
     back,
     back_after: ready,
-    sbb_out: startStop ? sbbLink(origin, startStop, date, departure) : null,
-    sbb_back: endStop ? sbbLink(endStop, origin, date, ready) : null,
-    sbb_app_out: startStop ? sbbAppLink(origin, startStop, date, departure) : null,
-    sbb_app_back: endStop ? sbbAppLink(endStop, origin, date, ready) : null,
+    ...(startsHome ? { starts_home: departure } : {}),
+    ...(endsHome ? { ends_home: true } : {}),
+    sbb_out: startStop && !startsHome ? sbbLink(origin, startStop, date, departure) : null,
+    sbb_back: endStop && !endsHome ? sbbLink(endStop, origin, date, ready) : null,
+    sbb_app_out: startStop && !startsHome ? sbbAppLink(origin, startStop, date, departure) : null,
+    sbb_app_back: endStop && !endsHome ? sbbAppLink(endStop, origin, date, ready) : null,
   }
 }
 

@@ -15,6 +15,7 @@ export type TripWay = {
   onPick: (trip: Trip) => void
   onLater: (() => Promise<void>) | null // adds the next ones to trips; null: there are none
   tickets: string | null // the picked one's search at the SBB
+  home: string | null // the start station, when it starts or ends there: nothing to take
   none: boolean // the day is without public transport
   onNone: () => void // plan it so
 }

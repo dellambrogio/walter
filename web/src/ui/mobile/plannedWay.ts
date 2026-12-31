@@ -5,9 +5,12 @@ import type { Ride, RideStage, TrailDetail } from '../../data_providers/openstre
 import { stageKey, swapStage, type StageDetail } from '../../data_providers/swissmobility/api'
 import { toLv95, toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
 import { RIDE_CLOSURES_LAYERS } from '../../data_providers/geoadmin/api'
-import { stageEnds, type EndKeys } from '../../storage/stopPicks'
+import type { TrailRoute } from '../../data_providers/swisstopo/types'
+import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { drawnEnds, stageEnds, type EndKeys } from '../../storage/stopPicks'
 import { rideColor, rideHours, rideOf } from '../rides/rideText'
-import { siteLink } from '../shared/deeplink'
+import { canSwap, swapRide } from '../rides/swapRide'
+import { hikeLink as drawnLink, siteLink } from '../shared/deeplink'
 import { levelColor, WINTER } from '../shared/levels'
 import { dayEnds, TRAIL_COLOR } from '../trails/trailText'
 import type { DayKind } from '../trip/calendar'
@@ -22,6 +25,7 @@ export type PlannedWay = {
   id: string
   key: string // the planner's, and what's open on the map goes by it too
   kind: DayKind
+  mine?: boolean // one of My Hikes, drawn
   what: string // "hike", "ride", "ski trail", "sledge run"
   name: string
   outing: PlanHike // its names and figures, for the timetable's part
@@ -43,10 +47,10 @@ export type PlannedWay = {
 const boxOf = (line: LonLat[]): Box => line.reduce<Box>(([w, s, e, n], [lon, lat]) => [Math.min(w, lon), Math.min(s, lat), Math.max(e, lon), Math.max(n, lat)], [180, 90, -180, -90])
 
 /** Not the map's place, nor the filters; the activity, as its tabs are its own */
-function linkTo(param: 'ride' | 'trail', id: string, here: string, day: string): string {
+function linkTo(param: 'ride' | 'trail', id: string, here: string, day: string, back = false): string {
   const url = new URL(siteLink(here))
   const activity = new URLSearchParams(new URL(here).hash.slice(1)).get('activity')
-  url.hash = new URLSearchParams({ ...(activity ? { activity } : {}), [param]: id, wxd: day }).toString()
+  url.hash = new URLSearchParams({ ...(activity ? { activity } : {}), [param]: id, ...(back ? { rev: '1' } : {}), wxd: day }).toString()
   return url.toString()
 }
 
@@ -66,8 +70,23 @@ export function hikeWay(stage: StageDetail): PlannedWay {
 
 const SPORT = { cycling: 'Cycling', mtb: 'Mountain biking', skating: 'Skating' }
 
-/** A stage, or a route of one; null for a whole route of several days */
-export function rideWay(route: string, ride: Ride, stage: RideStage | null): PlannedWay | null {
+/** One of My Hikes; id null: not saved. typed: its name if it was given one, for the link */
+export function drawnWay({ id, name, typed, waypoints }: { id: number | null; name: string; typed: string | null; waypoints: LonLat[] }, route: TrailRoute): PlannedWay {
+  const line = route.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat])
+  const [start, end] = [line[0], line[line.length - 1]]
+  const called = name || 'My hike'
+  return {
+    id: `hike:${id ?? 'shared'}`, key: `hike:${id ?? 'shared'}`, kind: 'hike', mine: true, what: 'hike', name: called,
+    outing: { from_name: called, to_name: called, km: Number(route.km.toFixed(1)), ascent: route.ascent, descent: route.descent, time_h: route.time_h, name: called },
+    color: MY_HIKES_COLOR, onSnow: false, pieces: [line.map((p) => toLv95(p))], line, elevations: route.profile.elevations, bbox: route.bbox,
+    ends: drawnEnds(start, end),
+    connections: (date, pause, backAfter, signal, picks) => fetchLineConnections(start, end, route.time_h, date, pause, backAfter, signal, { drawn: true, picks }),
+    link: (_, day) => `${drawnLink({ name: typed, waypoints })}&wxd=${day}`, back: false,
+  }
+}
+
+/** A stage, or a route of one, as it's ridden: back says that it's turned round already (swapRide); null for a whole route of several days */
+export function rideWay(route: string, ride: Ride, stage: RideStage | null, back = false): PlannedWay | null {
   const of = rideOf(route)
   const part = stage ?? ride
   if (!of || (!stage && ride.stages) || part.line.length < 2) return null
@@ -75,12 +94,13 @@ export function rideWay(route: string, ride: Ride, stage: RideStage | null): Pla
   const time_h = rideHours(of.kind, part)
   const { line, from, to } = part
   return {
-    id, key: `ride:${id}`, kind: 'ride', what: 'ride', name: from === to || !stage ? ride.name : `${from} → ${to}`,
+    id, key: `ride:${id}${back ? ':back' : ''}`, kind: 'ride', what: 'ride', name: from === to || !stage ? ride.name : `${from} → ${to}`,
     outing: { from_name: from, to_name: to, km: part.km, ascent: part.ascent, descent: part.descent, time_h, activity: SPORT[of.kind], kind: 'ride' },
     color: rideColor(of.kind), onSnow: false, pieces: [line.map((p) => toLv95(p))], line, elevations: part.profile.elevations, bbox: boxOf(line),
     closures: RIDE_CLOSURES_LAYERS[of.kind],
     connections: (date, pause, backAfter, signal) => fetchLineConnections(line[0], line[line.length - 1], time_h, date, pause, backAfter, signal),
-    link: (here, day) => linkTo('ride', id, here, day), back: false,
+    link: (here, day) => linkTo('ride', id, here, day, back), back,
+    swap: canSwap(ride, stage) ? () => rideWay(route, ...swapRide(ride, stage), !back)! : undefined,
   }
 }
 
