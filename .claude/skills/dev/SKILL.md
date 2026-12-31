@@ -46,8 +46,8 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
 - **Shared with the main folder** (links): `.venv`, `.secrets`, `.tmp`, `data/raw`, `qa/.runs`, `qa/BUGS.md`. If the branch
   changes `data/requirements.txt`, replace the `.venv` link with a venv of its own (`rm .venv && just venv`). Its own:
   `app/node_modules` and `data/processed` (a copy).
-- **The app**: 5173 is the main folder's. Use another port, and give it to the QA runner, or it tests the other
-  folder's app: `cd app && npx vite --port 5174 --strictPort`, then `QA_URL=http://localhost:5174/ just qa …`.
+- **The app**: 5180 is the main folder's. Use another port, and give it to the QA runner, or it tests the other
+  folder's app: `cd web && npx vite --port 5181 --strictPort`, then `QA_URL=http://localhost:5181/ just qa …`.
 - **Finish**: commit, `git rebase main` in the worktree, then in the main folder `git merge --ff-only <branch>` (git
   refuses if that would overwrite uncommitted changes there: wait for the other agent to commit). `just deploy` works
   only from the main folder: `main` can't be checked out twice.

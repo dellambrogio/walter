@@ -36,7 +36,7 @@ import { dirname, join, relative } from 'node:path'
 import { isRegression, key, openStore, QA_DIR, readCases, ROOT, RUNS_DIR, targetsOf } from './store.mjs'
 import { parseAgentOutput } from './verdict.mjs'
 
-const URL_ = process.env.QA_URL ?? 'http://localhost:5173/'
+const URL_ = process.env.QA_URL ?? 'http://localhost:5180/'
 const BROWSER_URL = (process.env.QA_BROWSER_URL ?? '').trim()
 const JOBS = BROWSER_URL ? 1 : Number(process.env.QA_JOBS ?? 1)
 const AGENT = (process.env.QA_AGENT || (process.env.ANTIGRAVITY_AGENT ? 'agy' : 'claude')).trim().toLowerCase()
@@ -191,10 +191,10 @@ How to work:
 - Do what a person would: click, type, press keys, scroll, take screenshots and snapshots to see the page.
 - The map is a canvas. To find something drawn on it (a stage line, a webcam, a hut…), evaluate script with the
   MapLibre map at window.__walterMap: e.g. queryRenderedFeatures(undefined, { layers: ['stages-hit'] }) and
-  project() a coordinate to screen pixels, then click there. Layer ids: stages-hit (SchweizMobil stages),
+  project() a coordinate to screen pixels, then click there. Layer ids: stages-hit (SchweizMobil hikes),
   my-hikes-hit, webcams, huts, lifts-hit, carsharing, place-<kind>, overlay-<id>. Wait for the map to settle
   (no isMoving(), areTilesLoaded()) before reading it.
-- Set up what "Needs" asks for through the app itself (Settings, the dock…) unless that is impossible.
+- Set up what "Needs" asks for through the app itself (the menu under Walter's logo, Layers, Conditions…) unless that is impossible.
 - Check every point of "Expected". Something outside the browser (another device, the home screen, a clipboard
   paste into another app) can't be checked: say so.
 - Don't change anything but this browser's page. Use only the chrome-devtools browser tools (no shell commands or file access).
@@ -323,7 +323,7 @@ async function main() {
   if (!(await serverUp())) {
     if (process.env.QA_URL) throw new Error(`${URL_} is not reachable`)
     console.log('Starting the dev server…')
-    server = spawn('npx', ['vite', '--port', '5173', '--strictPort'], { cwd: join(ROOT, 'app'), stdio: 'ignore', detached: true })
+    server = spawn('npx', ['vite', '--port', '5180', '--strictPort'], { cwd: join(ROOT, 'web'), stdio: 'ignore', detached: true })
     for (let i = 0; i < 60 && !(await serverUp()); i++) await new Promise((r) => setTimeout(r, 1000))
   }
 

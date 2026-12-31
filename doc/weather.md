@@ -120,6 +120,6 @@ connection you pick.
 - Tests: `data/weather/tests/` for the scripts, `*.test.ts` beside the app's files.
 - The number of hour files (127) is set in both `forecast.py` and `hours.ts`: change them together.
 - `daily.json` has two makers, `forecast.py` and `digest` in `source.ts`: they must give the same form.
-- Test cases by hand: `qa/testcases/02-stage-panel.md`, SP-33 (Hour by hour) and SP-34 (the Plan).
+- Test cases by hand: `qa/testcases/02-hike-card-and-plan.md`, SP-33 (Check) and SP-34 (the day over the steps).
 
 Source: MeteoSwiss. The ICON models are CC BY; see [data-providers.md](data-providers.md) for every source's terms.

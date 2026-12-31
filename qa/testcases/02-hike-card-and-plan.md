@@ -1,0 +1,330 @@
+# 02 A hike's card and its Plan
+
+A hike opens in a card: at the bottom of a phone's map (its button **Details**, or its handle pulled up, shows the whole of it), in the column on the left in a wide window (whole from the start). **Plan this hike** in it
+opens the page **Plan**: four steps, Day, Travel, Check and Ready, under a summary with the day as a strip. Rides and ski trails have the same card and the same steps.
+
+### SP-01 Open a hike from the map
+1. Click a hike's line on the map.
+2. Look at the whole card (on a phone tap **Details**).
+
+**Expected:** its card has the route and its stage ("Via Alpina, stage 11 of 20"), from → to, then walking, long, up and down; **Plan this hike**; Add to favourites and Share; whole also Mark as hiked, Fly along it, what's closed on
+the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and SchweizMobil ↗. The hike stands out on the map. No weather and no trains in it: they're in the plan.
+
+### SP-03 The profile follows the map
+1. In a hike's whole card move the pointer along the profile (on a phone, a finger).
+2. Move it off.
+
+**Expected:** a marker moves along the hike on the map at that distance and disappears on leaving.
+
+### SP-04 The way in words
+1. Open `#activity=hiking&stage=1.11`, whole; then a cantonal winter trail.
+
+**Expected:** **The way** describes it, credited "Text: SchweizMobil", with MySwitzerland ↗ at the end of the card; a hike without a text has no such part.
+
+### SP-06 No start station
+**Needs:** no start station.
+1. Open a hike, **Plan this hike**, pick a day.
+2. In Travel tap **Choose start station**, pick one, close the settings.
+
+**Expected:** "🚆 Public transport" with why a station is needed; the button opens the settings (without ‹). With the station the connections come by themselves.
+
+### SP-43 Plan a hike
+**Needs:** a start station and the timetable.
+1. Open a hike, tap **Plan this hike**. Pick a day.
+2. Tap the way there, pick another connection; tap **Next** twice.
+3. Tap **Show on the map**, then **Back to the plan**.
+4. Reload; tap **Plan**. Then tap **Change hike**.
+
+**Expected:** 1: the days, each with its weather at the hike; then Travel with the connections there and back. 2: Check has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
+Ready has the day by the hour with the connection picked, the tickets, Add to calendar, Show on the map and Share the day. 3: the hike and its trains on the map, then back at Ready. 4: the same hike, day and step; then Plan asks for a day.
+
+### SP-07 The day in Travel
+**Needs:** a start station.
+1. Plan a hike near a station for tomorrow; look at Travel.
+2. Tap the way there, then **Later connections**; pick one.
+3. Do the same with the way back.
+4. Tap the way there, **No public transport**; tap the hike's times, pick another start. Then **Change** and a connection.
+
+**Expected:** 1: over the steps the day from left to right (SP-34), under them a card for the way there, one for the hike and one for the way back, with the minutes to the start and to spare between them. 2: a sheet with the connections, each with its times, how long and how
+many changes, the picked one with its legs; Later adds the next ones; after the pick the hike's times and the way back follow. 4: no ways there and back, the hike starts when you say; then the trains again. A phone's Back closes each sheet.
+
+### SP-34 The day over the steps
+**Needs:** a start station; today's local forecast in the bundle (`just forecast`).
+1. Plan a hike near a station for tomorrow; look at the summary over the steps, in Travel, Check and Ready.
+2. Pick a later connection there.
+3. Plan it for a day more than 9 days ahead (Another day).
+
+**Expected:** 1: the day's date, from when to when, the hike's figures and the station; a strip with the weather's symbol and temperature by the hour, the rides and the hike (in its colour on the map, lunch in it) over the light and the dark, and the hours under it; nothing cut off at 360 px.
+2: the strip follows. 3: "No weather by the hour for this day yet.", with the rest as before.
+
+### SP-33 The weather in Check
+**Needs:** today's local forecast in the bundle (`just forecast`).
+1. Plan `#activity=hiking&stage=1.05` for tomorrow, open **Check**; then for a day past the forecast.
+2. Pick a much later connection in Travel and look at Check again.
+
+**Expected:** 1: **Weather on the way**: the temperature from the coldest to the warmest, rain or snow (and how likely), sunshine and gusts, over the hike's hours; past the forecast "Weather that day" and "No forecast for this day yet.", nothing breaks. 2: those of the new hours.
+
+### SP-08 A way back that's too early
+**Needs:** a start station.
+1. In Travel pick a much later connection there; look at the way back.
+2. Pick another way back.
+
+**Expected:** the ways back are searched again from the new end of the hike, so that none leaves before it. If one does, it says "The way back leaves … before the official hiking time is up."
+
+### SP-09 Lunch and the day
+**Needs:** a start station.
+1. In Travel tap **Lunch break**, pick another length; then **No lunch**, then a length again.
+2. Tap the step **Day** and pick another day.
+
+**Expected:** 1: the hike ends later or earlier, and the way back with it. It holds for this plan; the usual one is in Settings. 2: Travel again, with that day's connections.
+
+### SP-10 No connection
+1. Block `transport.opendata.ch` in the browser's tools and plan a hike; unblock it and tap **Try again**.
+2. Plan a hike far from any stop, or one no train reaches in the morning.
+
+**Expected:** 1: "The timetable service can't be reached right now.", then the connections. 2: "No stop near the start" (or the end), or "No connection there that morning."; the hike can still be planned with **No public transport**.
+
+### SP-11 The trains on the map
+**Needs:** a build with the OJP key; a start station.
+1. Plan a hike, pick its connections, look at the map (on a phone **Show on the map** in Ready).
+2. Pick another connection.
+3. Close the plan with **Change hike**.
+
+**Expected:** the picked connections are drawn along rails and roads: trains and metro red, buses yellow, boats blue, lifts black, trams blue and funiculars near black, all white striped, a white
+circle ringed in teal at each change, and none where you stay on board. The line changes with the pick and leaves the map with the plan. Without the key, no line and no error.
+
+### SP-13 Share a hike
+1. Open a hike and turn it round (SP-30); plan another one, so that there's a day and a plan of yours; set a filter.
+2. Tap **Share** on the first one's card; paste the link into a new tab.
+3. Open **SchweizMobil ↗** at the end of its whole card.
+
+**Expected:** a phone's share sheet, else "Link copied" ("Couldn’t copy the link" if the browser blocks it). The link opens the same hike the same way round, with no day and no filters of yours. SchweizMobil ↗ opens it on schweizmobil.ch.
+
+### SP-45 Share the day
+**Needs:** a phone, over https; a start station.
+1. Plan a hike turned round, go to **Ready**, tap **Share the day**, send it to a chat.
+2. Open the link.
+
+**Expected:** 1: a picture goes with the link: the name, figures, day and the strip over the steps, as on the screen. 2: the hike, the way round it was planned.
+
+### SP-14 Close
+1. Click **×** (on a phone the card's handle). Open a hike again and press Escape.
+2. Open a hike, open Conditions over it, press Escape twice.
+
+**Expected:** 1: both close it and drop `stage=` from the URL. 2: one thing at a time: Conditions, then the hike.
+
+### SP-15 A hike that fails to load
+1. Open `#activity=hiking&stage=999.99`, on a phone too.
+
+**Expected:** its card says "The hike couldn’t be loaded (…)" (regression: the card was blank), and can be closed.
+
+### SP-16 A trail only a lift reaches
+**Needs:** a start station (e.g. Bern).
+1. Open `#activity=winter-hiking&stage=S69197.00` (Percorso Mornera, snowshoe: it starts at the top of the Monte Carasso–Mornera cable
+   car, which isn't in the timetable) and plan it.
+
+**Expected:** the trains go to the bus stop by the cable car's valley station (Monte Carasso) and back from it,
+with "🚡 To the start, the lift …" and "🚡 From the end, the lift …" (Monte Carasso-Mornera, about 11 min with the wait, not in the timetable) and its
+website; the hike starts after the ride up. On the map the line goes on from the bus stop, dotted to the
+valley station, then up to the trail black and white striped, with white cabin dots. Not "No stop near the start", nor a far stop.
+
+### SP-17 The tickets (regression)
+**Needs:** a start station (e.g. Bern), on a computer and on a phone.
+1. Plan a hike and go to **Ready**.
+2. Click **Ticket there ↗**, then **Ticket back ↗**.
+
+**Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the hike's end, and the
+other way round), the day, the time of the picked connection's departure, there and back, and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
+the old `stops=[{"value":…}]` links.
+On a phone the SBB Mobile app opens on the same search instead (with "Open supported
+links" on for it; else app.sbbmobile.ch's page, whose "open in app" does it).
+
+### SP-18 The schweizmobil.ch link opens the SchweizMobil app (regression)
+**Needs:** a phone with the SchweizMobil app, and "Open supported links" on for it (Android: App info → Open by
+default).
+1. Open a summer stage (e.g. `#activity=hiking&stage=1.03`, Weisstannen → Elm), whole, and tap **SchweizMobil ↗**.
+
+**Expected:** the app opens on the route with that stage picked (03 Weisstannen → Elm). The link is
+`schweizmobil.ch/en/hiking-in-switzerland/route-1/stage-3`; it must not be a `/de/wanderland/...` one, which an
+app without German hands back to the browser. On a computer it opens the stage's English page on schweizmobil.ch.
+
+### SP-19 Add to calendar
+**Needs:** a start station (e.g. Zürich HB), on a computer and on a phone.
+1. Plan `#activity=hiking&stage=1.03` for a day; in **Ready** tap **Add to calendar** (Google Calendar, the first time).
+2. In Settings set **Calendar** to Apple; tap it again and open the file. Then Microsoft.
+
+**Expected:** it goes straight to the calendar chosen in Settings: Google Calendar's add-event page in a new tab (the Calendar app on
+Android), for Apple a calendar file (.ics) that opens in the calendar app, for Microsoft
+Outlook on the web's; each one event from leaving the station to back there, the trips' legs and the hike in its
+notes, and under each trip its two ticket links, with the stops, the day and the picked connection's departure filled in.
+
+### SP-20 A winter trail's status
+**Needs:** winter (December to April), network to schweizmobil.ch.
+1. In Winter hiking, open the snowshoe trail **121** (Jaunpass Trail, `#activity=winter-hiking&stage=S68997.00`), then **140**
+   (Wetterhorn Trail), then a cantonal trail (no number); each whole.
+
+**Expected:** a line with a dot: green **Open today**, red **Closed today**, or grey **No status
+today** / **No live snow report**, as SchweizMobil's app shows it; while the resort reports, **Snow report ↗**
+opens its page on snow.myswitzerland.com. A cantonal trail and a summer hike have no such line. Offline, no line
+and nothing breaks.
+
+### SP-22 Sunrise and sunset in the plan
+**Needs:** a start station.
+1. Plan a hike of 4 h or more for a day in December; look at the strip over the steps.
+2. Plan one in Geneva and one in the Engadin for the same day.
+
+**Expected:** Sunrise and Sunset with their times under the strip, its dark ends there. They're the hike's place's: a few minutes later in Geneva than in the Engadin.
+
+### SP-23 Legs not walked
+1. Open `#activity=hiking&stage=2.07` (Neuchâtel → Murten) and zoom to Lake Neuchâtel; look at its profile.
+2. Open `stage=53.03` (Diavolezza → Pontresina), then `stage=7.07` (Luzern → Altdorf).
+3. Open a hike without a boat or lift (`stage=1.05`), and the Monte Generoso loop (`stage=635.00`).
+
+**Expected:** the boat across Lake Neuchâtel (the first ~7 km) is dashed white over the hike's line, the
+walk after it solid; in the profile that stretch is a thin dashed line with no fill, the km unchanged. Diavolezza's cable car (the first ~3.5 km) and Luzern → Altdorf's boat (nearly all of
+it) the same. The plain hike and the Monte Generoso loop (it only crosses the rack railway) have nothing dashed.
+
+### SP-24 Open a hike from a steep 3D view (regression)
+**Needs:** a desktop window.
+1. Open `#lvl=local,regional,national&map=13.65/47.04076/8.90237/-13/73&base=aerial&3d=1&activity=hiking` (3D,
+   tilted 73°, the sky showing at the top).
+2. Hover, then click, the orange regional route 55 / 29 line in the valley near the bottom (Pragelpass).
+3. Tilt the map to the maximum and click another hike's line.
+
+**Expected:** hovering shows the hike's tip and a pointer; the click opens its card (Pragelpass-Weg). Before
+the fix, nothing on the map could be clicked or hovered once the top of the screen showed sky (a MapLibre bug,
+patched in `web/vite.config.ts`).
+
+### SP-29 The timetable can't be reached (regression)
+**Needs:** a start station; a way to block `transport.opendata.ch` (the browser's developer tools, request blocking).
+1. Block it and plan a hike. Open Settings → Start station and search "Thun".
+2. Unblock it and tap **Try again** in both.
+3. Search a station that doesn't exist, e.g. "Qqxxzz".
+
+**Expected:** 1: both say "The timetable service can't be reached right now.", with **Try again** and no
+technical error; the rest of the page stays. 2: the connections and the stations come. 3: "No station called “Qqxxzz”…" instead.
+
+### SP-30 The other way round
+**Needs:** a start station.
+1. Open `#activity=hiking&stage=1.11` (Grindelwald → Lauterbrunnen); note its figures; tap the button with two arrows beside its name. Reload.
+2. **Plan this hike**, pick a day; in Travel tap the arrows beside the name.
+3. Go to Ready, tap **Show on the map**.
+4. Open another hike, then a round trip.
+
+**Expected:** 1: "Lauterbrunnen → Grindelwald"; ascent and descent trade places, the time is the one for that way, the profile is mirrored, start and end trade places on the map; the link has `rev=1`, and it's
+still turned after the reload. 2: turned again, still in Travel on the same day, with new connections. 3: the hike on the map runs as planned, and the card says **Back to the plan**. 4: the other hike goes its usual way; a round trip has no such button.
+
+### SP-31 The walk from the stop follows the paths (regression)
+**Needs:** a start station.
+1. Plan `#activity=hiking&stage=30.08` (Poschiavo → San Romerio); in Travel read the minutes from the hike's end to the stop.
+2. Turn it round and read the minutes to the start.
+
+**Expected:** 1: about 2 h down to Brusio, if that's the stop (regression: 14 min, the straight line's). 2: longer, about 3 h, as it's
+uphill; the hike starts that long after the arrival.
+
+### SP-36 Check: snow and daylight
+**Needs:** a fresh snow forecast (`just snow`), in winter; Bern as the start station; a phone too, or device mode at 375 px.
+1. Plan `#activity=hiking&stage=1.11` (over Kleine Scheidegg) for tomorrow; open **Check**, then **Ready**.
+2. Pick a later connection there and look at Check again.
+3. Plan a low, short hike without snow, then a trail in Winter hiking that ends well before sunset.
+
+**Expected:** 1: "Take care on …" from 10 cm of snow, "Not advised on …" from 30 cm, with the depth
+(the most on the whole way, the pass's too); **Go on anyway** in place of Next, and Ready says "Take care that day: see Check". 2: with an end after sunset, or less than 1 h before it, a line says by how much, and it
+follows the connection. 3: no warning, but green checkmarks for what was looked at (closures, avalanche danger, snow, gusts); the winter trail's snow is one of them.
+
+### SP-42 No snow of the slope above on a valley trail
+**Needs:** a fresh snow forecast (`just snow`), in winter, with snow on the slopes over the Walensee and none at the lake.
+1. Plan Walenstadt → Quinten (route 934) in Hiking, for tomorrow and for 3 days ahead; look at Check.
+2. Plan Via Alpina stage 11 for the same days.
+
+**Expected:** 1: no warning of deep snow. 2: Not advised, with the depth and on how much of the way there are 30 cm or more.
+(Regression: a model cell of the slope above gave the lakeside trail 94 cm.)
+
+### SP-37 Check: an earlier train
+**Needs:** in winter; Bern as the start station.
+1. Plan a hike of 5–7 h without deep snow for tomorrow, with a connection that has it end after sunset or shortly before it; in Check tap **Leave at … instead**.
+2. Pick the later connection again in Travel.
+3. Plan a hike of over 9 h in December.
+
+**Expected:** 1: the plan moves to that connection, the way back too, and the line about sunset goes (or says less). 2: the
+warning and its offer are back. 3: no earlier connection, and how long a hike would fit.
+
+### SP-38 Check: closed trails
+**Needs:** Bern as the start station.
+1. With **Closures & detours** on (Layers), find a hike running along a closed trail (red on the map); look at its whole card, then plan it for tomorrow and open Check.
+2. Click the closure in the warning, one with an arrow before it (the canton gives a description or a link).
+3. Plan a hike that only crosses a closed trail.
+
+**Expected:** 1: "Trail closed" with the place, why and until when, on the card under "On the way today" and in Check, Not advised (Take care with a detour).
+2: the canton's words or links unfold (a closure without either is plain text). 3: nothing for the one crossed.
+
+### SP-39 Check: avalanche danger
+**Needs:** in winter, a region at avalanche danger level 3 or more.
+1. In Winter hiking plan for today a snowshoe trail in that region that goes above the height in the region's tip (Conditions → Avalanches). In Check click the avalanche line.
+2. Plan a low valley walk in the same region.
+3. Plan the snowshoe trail for 3 days ahead.
+
+**Expected:** 1: "Avalanche danger 3" (or more) with the region and the height; Not advised from level 4; the click unfolds the problems and the SLF's link.
+2: nothing for the valley walk below level 5. 3: no warning for the later day, but "Avalanche danger not checked" with why.
+
+### SP-46 Check: a storm
+**Needs:** a day with gusts from 60 km/h on a hike (Conditions → Wind shows where).
+1. Plan it for that day, open **Check**.
+
+**Expected:** "Take care", from 90 km/h "Not advised", with the gusts among the reasons.
+
+### SP-41 Check: what couldn't be checked
+**Needs:** a browser whose tools can block a request.
+1. Block `api3.geo.admin.ch`, reload, plan a hike and open Check.
+2. Unblock it, reload and plan the hike for 7 days ahead.
+
+**Expected:** 1: "Closures not checked", with why. 2: no "no snow" or the like: the snow and the avalanche danger are not checked, each with a grey sign and why.
+
+### MP-16 Plan without a hike
+**Needs:** a forecast for tomorrow; a start station; a fresh profile.
+1. Open **Plan**. Look at the days, then pick one.
+2. Look at the suggested hikes; tap **Show as a list** beside the day, then reload and look again.
+3. Open one, then **Plan this hike**.
+4. Tap **Change hike**, pick another day, then change the day with the day's button over the suggestions.
+
+**Expected:** 1: the days, each with a small map of Switzerland: the weather in seven places, and under it the range of the highest temperatures; then **Suggested hikes**, up to three for that day, as cards at first. 2: a card is the same as in Hikes (SF-29):
+the map with its line on top, then its row with its figures, and on a last line the day's: the weather's sign with its word, temp min, temp max and snow, each with its word under it. As a list the same without the map on top, still so after the
+reload, whatever Hikes shows. None without a warning on it is closed or in the fog. 3: straight to Travel, for that day. 4: the suggestions follow the day.
+
+### MP-17 Plan on a bad day
+**Needs:** a day without a good hike (rain or snowfall everywhere), or filters that leave only such hikes.
+1. Plan → that day; look at the suggestions as cards and as a list.
+
+**Expected:** a warning first, "Not a good day for hiking" (or winter hiking, snowshoeing), with why; then three hikes all the same, each with its weather, and
+"Take care" or "Not advised" when it has a warning.
+
+### MP-18 Suggested rides and ski trails
+**Needs:** a forecast for tomorrow, `ways/rides.json` in the bundle (`just ways`).
+1. In Cycling open **Plan**, pick tomorrow; open a suggested ride.
+2. In Cross-country skiing do the same.
+
+**Expected:** **Suggested rides**: cycling and mountain bike routes, or a stage of a long one ("Cycling route, stage 4"), each as in Rides with the day's weather on its last line; the click opens that route or stage. In Cross-country skiing they're
+ski trails, with how they're groomed and whether they're open, or that it isn't known, and strong gusts on the last line; none without "Take care" has under 10 cm of snow or strong gusts. On a day
+without a good one the first says "Not a good day for riding" or "cross-country skiing".
+
+### SP-47 Plan a ride and a ski trail
+**Needs:** a start station.
+1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through Travel, Check and Ready, tap **Show on the map**, then **Back to the plan**. Reload.
+2. Tap **Change ride**, pick a day, open one of the suggested rides, plan it.
+3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, **Plan this ski trail**, all four steps.
+4. Back to **Cycling**, open **Plan**. Open a whole route with stages.
+
+**Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains; still there after the reload, in its step. 2: straight to Travel, the day is known.
+3: Plan starts empty, not with the ride; Check says that closures are to be asked at the resort, and warns when there's hardly any snow. 4: one plan at a time: the days to pick from. A whole route has **See the … stages** in place of Plan this ride.
+
+### SP-48 A ride from home, or back home
+**Needs:** Bern as the start station.
+1. In **Cycling**, open route 8, stage 3 (Spiez → Bern), plan it for a day, look at Travel and Ready.
+2. In Travel, tap the arrows beside the name.
+3. Tap **Start**, pick 10:00.
+4. Tap **Back**, **No public transport**, then **Change** and a connection.
+5. **Ready**, then **Show on the map**. Reload.
+6. Open a one-way route, then a round trip.
+
+**Expected:** 1: "You’re back at Bern" after the ride, nothing in red; in Ready a ticket there, none back. 2: Bern → Spiez, up and down swapped, "You’re already at Bern", then the ride and the way back. 3: the way back is searched again for the new time.
+4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too; the plan is as it was after the reload. 6: no arrows.

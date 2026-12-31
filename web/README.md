@@ -9,7 +9,7 @@ npm run build && npm run lint && npm test
 npm run preview  # the build, at http://localhost:4173/
 ```
 
-The test cases to go through by hand are in [testcases.md](testcases.md).
+The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 
 ## How it behaves
 

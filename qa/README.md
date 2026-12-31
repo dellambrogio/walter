@@ -15,33 +15,37 @@ deep links and data providers; these cover what only shows in the page.
 
 | File | Area |
 |---|---|
-| [01-search-and-filters.md](testcases/01-search-and-filters.md) | Search box, filter chip, presets and drawer, results list, sort, Map area only |
-| [02-stage-panel.md](testcases/02-stage-panel.md) | A stage's panel: stats, profile, weather, connections, plan, its photos on the map, share |
-| [03-dock-and-layers.md](testcases/03-dock-and-layers.md) | The dock (activity, hiking day, Time, Weather, Layers, Map view: at most 6), the ☰ Walter menu, Edit activities, and the Layers drawer: base map, hikes, trails, My Hikes, weather, getting there, places, accommodation |
-| [04-map-panels.md](testcases/04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing |
-| [05-my-hikes.md](testcases/05-my-hikes.md) | Drawing, saving, opening, editing, sharing, exporting and deleting My Hikes |
-| [06-settings-and-data.md](testcases/06-settings-and-data.md) | Settings: start station, lunch break; About; Data: My Hikes import/export, Reset; the first visit's Welcome |
-| [07-links-and-navigation.md](testcases/07-links-and-navigation.md) | URL hash, shared links, reload, Back, Escape, 2D/3D and zoom |
-| [08-phone.md](testcases/08-phone.md) | Phone and touch: bottom sheets, keyboard, dock, safe areas |
-| [09-activities.md](testcases/09-activities.md) | Activities: your own, copied from Hiking or Winter hiking; their folders, items, drag and drop |
-| [11-fog.md](testcases/11-fog.md) | Fog: the sea of fog in 2D and 3D, its day and the map legend |
-| [12-favourites.md](testcases/12-favourites.md) | Favourites: starring a stage, the ★ in the results, the gold outline, the Favourites filter |
-| [13-winter-trails.md](testcases/13-winter-trails.md) | Cross-country skiing: ski trails (and the parked sledge runs) listed and filtered, their panel, links |
-| [14-xc-skiing.md](testcases/14-xc-skiing.md) | Cross-country skiing: wind and gusts, the Wind filter, centres, ski rental, SchweizMobil routes |
-| [15-modes.md](testcases/15-modes.md) | Modes: Navigation, Edit's bar, Preview (a route's day in 3D: rides, hike, light), its links and Back |
-| [16-panorama.md](testcases/16-panorama.md) | Panorama (from a route's mini dock): a panel onto the view from a point, a map of its own at eye level; picking, turning, moving, closing |
-| [17-clouds.md](testcases/17-clouds.md) | Clouds: the weather animated on the map (clouds, the rain under them, snow, storms) in 2D and 3D, its hour and the legend |
-| [18-sunlight.md](testcases/18-sunlight.md) | Sunlight: the sunshine on the map where the forecast has sun (between the clouds, above the fog), its hour, the sun's height and the legend |
-| [19-done.md](testcases/19-done.md) | Stages done: the Done button, the tick in the results, the Hide done filter, Export and Import |
+| [01-search-and-filters.md](testcases/01-search-and-filters.md) | The page Hikes: search, places, filters, presets, cantons, sort, rows or cards |
+| [02-hike-card-and-plan.md](testcases/02-hike-card-and-plan.md) | A hike's card (swap, share, status) and Plan: the day, the trains, Check, Ready, the suggested hikes; rides and ski trails too |
+| [03-layers.md](testcases/03-layers.md) | The menu, Layers with More layers and the Legend, and what the layers draw |
+| [04-map-panels.md](testcases/04-map-panels.md) | Things clicked on the map: webcams, places, closures, lifts, SAC huts, car sharing, viewpoints |
+| [05-my-hikes.md](testcases/05-my-hikes.md) | Drawing, saving, opening, editing, sharing, planning, exporting and deleting My Hikes |
+| [06-settings-and-data.md](testcases/06-settings-and-data.md) | The menu's pages: Settings, About, Data (import, export, Reset), feedback; the first visit, the season's offer |
+| [07-links-and-navigation.md](testcases/07-links-and-navigation.md) | URL hash, shared links, reload, Back, 2D/3D, North up and zoom |
+| [08-phone.md](testcases/08-phone.md) | Phone and touch: the cards and sheets with their handle, Back, keyboard, safe areas |
+| [09-activities.md](testcases/09-activities.md) | Hiking, Winter hiking, Cycling (its routes) and Cross-country skiing: what each has, switching |
+| [10-wide-window.md](testcases/10-wide-window.md) | The column beside the map, and from wide to narrow |
+| [11-fog.md](testcases/11-fog.md) | Fog: the sea of fog in 2D and 3D, its day |
+| [12-favourites.md](testcases/12-favourites.md) | Favourites: in the list, on the map, the filter |
+| [13-winter-trails.md](testcases/13-winter-trails.md) | Ski trails listed and filtered, their card, links |
+| [14-xc-skiing.md](testcases/14-xc-skiing.md) | Cross-country skiing: the wind, the gusts filter, centres, ski rental, SchweizMobil routes |
+| [15-flyover.md](testcases/15-flyover.md) | Fly along it: a route's day in 3D, its light and weather, the video, its links and Back |
+| [16-panorama.md](testcases/16-panorama.md) | Panorama: the view from a point (a ski trail's card) or a viewpoint; picking, turning, moving, closing |
+| [17-clouds.md](testcases/17-clouds.md) | Clouds in 2D and 3D, the weather symbols, their hour |
+| [18-sun.md](testcases/18-sun.md) | Sun: where the forecast has sun (between the clouds, above the fog), its hour |
+| [19-done.md](testcases/19-done.md) | Hiked and ridden: the mark, the Hide hiked filter, Export and Import |
+| [20-conditions.md](testcases/20-conditions.md) | Conditions: finding a hike by the weather; snow, fresh snow, avalanches, the shadows |
 
 ## Setup
 
-- Local, always: `just dev`, then http://localhost:5173/ (never the live site).
+- Local, always: `just dev`, then http://localhost:5180/ (never the live site): `web/`, Walter as it's online.
 - Desktop: a current Chrome or Firefox, window at least 1280 × 800.
 - Phone: Android Chrome and iOS Safari, or the browser's device mode (360 × 740) for a first pass.
-- A fresh profile, or ☰ Walter → Data → User data → Reset, unless a case says otherwise.
+- A fresh profile, or Walter's logo → Data → Your data → Reset Walter, unless a case says otherwise. Close the Welcome with Skip.
+- The menu is under Walter's logo. On a phone the pages are the tabs at the bottom, and a card's or sheet's handle closes it (a wide window has a ×). "Whole": the hike's card with its Details.
+- A layer in a link counts only beside a base map: `#activity=hiking&base=light&ov=webcams`.
 - Unless a case says otherwise, start in Hiking (`#activity=hiking`): from December to February Walter opens in Winter hiking.
-- Some cases need a start station (☰ Walter, left of the search box → Settings → Start station, e.g. Bern) or a hiking day (dock → calendar).
+- Some cases need a start station (Walter's logo → Settings → Start station, e.g. Bern) and a fresh forecast (`just weather`).
 
 ## Run by AI
 

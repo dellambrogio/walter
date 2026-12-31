@@ -1,302 +1,156 @@
-# 01 Search and filters
+# 01 Search, list and filters
 
-The filters are in the **Filters** drawer on the right: click the filter chip (**Filters ▾**, or the preset on) beside the search box, then **All
-filters…**. The chip and its presets: SF-18, SF-24 to SF-26.
+The list is on the page **Hikes** (**Rides** in Cycling, **Ski trails** in Cross-country skiing): a tab at the bottom of a phone, in the column on the left in a wide window. Over it All, Cantons, Favourites and
+My Hikes; then **Filters** and the presets; then how many there are, the button for cards or a list, and the sort. The search is the lens at the top on a phone, the box **Search hikes and places** in a wide window.
 
-### SF-01 Results open from the search
-**Needs:** the page freshly loaded.
-1. Click the lens 🔍 at the right end of the search box.
-2. Click it again (now a ‹).
-3. Click into the search box.
+### SF-01 The lens and the search box
+1. On a phone, on Map, tap the lens at the top. Tap **×**.
+2. Tap it again, type `rigi`; tap **Map**.
+3. Open a hike and look at the top row; then tap **Plan**.
+4. In a wide window, click into the search box and type `rigi`.
 
-**Expected:** the results list opens under the search, shows a count like `976 of 976 hikes` and closes again; focusing
-the search box opens it too.
+**Expected:** 1: the box takes the whole row, with the keyboard up; then the lens again, with Conditions, Layers and 3D. 2: at the first letter the page Hikes with the results, still typing in the same box; on Map the lens
+again, and “rigi” in the notice above the tabs. 3: nothing is cut off; on Plan there's the logo but no lens. 4: the list beside the map narrows as you type.
 
 ### SF-02 Search by word start, without accents
-1. Type `zurich` in **Search hikes and places**.
+1. Type `zurich` in the search.
 2. Replace it with `burg`.
 3. Replace it with a route number, e.g. `5`.
 
-**Expected:** `zurich` finds stages with Zürich in the route, start or end name; `burg` finds Burgdorf and
+**Expected:** `zurich` finds hikes with Zürich in the route, start or end name; `burg` finds Burgdorf and
 Bürgenstock (every word typed starts a word of a name; ü matches u), not Laufenburg or Schwarzenburg; the route
-number lists that route's stages. The map shows only the
-matching stages.
+number lists that route's stages. The map shows only the matching hikes.
 
-### SF-03 Ranges: Length, Time, Ascent
-1. In the Filters drawer, drag **Length**'s minimum to 10 km and its maximum to 15 km.
+### SF-03 The filters: Length, Time, Ascent
+1. Hikes → **Filters**; drag **Length**'s minimum to 10 km and its maximum to 15 km.
 2. Do the same for **Time** (e.g. ≤ 4 h) and **Ascent** (e.g. ≥ 500 m).
+3. Click **Show N hikes**.
 
-**Expected:** each range shows its value (`10 km–15 km`, `≤ 4 h`, `500 m+`) with an × and turns red; the list
-and the map keep only matching stages; the count at the drawer's foot drops, the same as the list's; the chip says `Filters · 3`.
+**Expected:** each says its value in place of "any"; the number in the button at the foot drops with each. Closed, the list has as many hikes as the button said, the map only
+those, and the button over the list says **Filters · 3** in red.
 
-### SF-04 Clear one filter and all of them
-1. Set two ranges as in SF-03.
-2. Click the **×** (Clear) next to the value of one.
-3. Click **Clear** at the drawer's foot.
+### SF-04 Clear a filter, a canton, the search, or all of them
+1. Set two ranges as in SF-03; drag one back to its ends; then click **Clear** at the top of the filters.
+2. On Map with all of Switzerland in view, tap a canton's bubble; tap **×** in the notice (on a phone above the tabs).
+3. Tap a canton again, **See list**, then **Big day**; tap **Map**, then **×** in the notice (in a wide window: the × in the canton's button, then Big day again).
+4. In Hikes, search `zzzz`; tap **Clear search and filters**.
 
-**Expected:** step 2 resets only that one to "any"; step 3 resets all of them, the weather's
-too, and **Clear** is greyed out.
+**Expected:** 1: the one is "any" again, then all of them. 2: the notice is gone; zoomed out, the bubbles are back. 3: the canton and the preset are both gone. 4: "No hikes match. Try another
+word or fewer filters.", then all the hikes again.
 
 ### SF-05 Fitness and Technique grades
-1. In the Filters drawer look at **Fitness**: no grade is pressed (any). Click one grade, then a second.
+1. In Filters look at **Fitness**: no grade is pressed (any). Click one grade, then a second.
 2. Unpress both, one after the other.
 
-**Expected:** the first click presses only that grade; the second adds it
-and the list narrows to those grades. Unpressing the last one goes back to any: it says `any` again and every stage is listed (nothing picked means any, never none).
+**Expected:** the first click presses only that grade; the second adds it, and the number of hikes follows. Unpressing the last one goes back to any: every hike is listed (nothing picked means any, never none).
 
-### SF-06 Distance from the station
+### SF-06 The distance from the station
 **Needs:** a start station to set.
-1. Look at the Filters drawer before and after setting the start station.
+1. Without a start station look at a hike in the list and at Filters; then set one (the logo → Settings → Start station) and look again.
 2. Set **Distance from <station>** to ≤ 30 km.
 
-**Expected:** the range appears as soon as a start station is set, named after it (**Distance from Zürich HB**); the sort offers
-**Distance from Zürich HB**. The list shows `about 1 h 30 away`.
+**Expected:** 1: nothing about it at first. With the station each row has, whatever the sort, how long the way there takes among its figures ("1 h 15", with **travel** under it); Filters has **Distance from Zürich HB**, and the sort
+**Nearest to Zürich HB**. 2: only the hikes nearby stay.
 
-### SF-07 The weather filters need the Weather layer and a hiking day
-1. With the Weather layer off, look for **Dry** and **Sunny**; turn the layer on, look at **Dry**.
-2. Pick a hiking day past the forecast in the dock's calendar, look at **Dry**; pick one it covers, then turn one on (e.g. Dry).
-3. Turn the Weather layer off, then on again.
-4. With **Dry** on, on a day with some rain about, open a few of the results, then **Hour by hour**; the same with **Sunny**.
+### SF-08 The sort
+Regression: on a phone the Sort by sheet opened under the tabs, and after picking a place the list wasn't sorted by the nearest.
+**Needs:** a start station.
+1. In Hikes open the sort (**Best views**) and go through **Nearest**, **Shortest** and **Longest**; the same in Winter hiking.
+2. Search `grindelwald`, pick the place under **Places**, and look at the sort and the list.
+3. In Cycling and Cross-country skiing open the sort.
 
-**Expected:** with the layer off there are no weather filters in the drawer; with it on they're there, for tomorrow at first;
-on a day past the forecast they're greyed out, saying why; with a day it covers they filter the stages by that day's forecast and each result shows
-a forecast line. Turning the layer off hides them and stops filtering (the results come back, the chip doesn't count
-them); on again, the filter is still on and filters again. 4: a dry hike has under 1 mm of rain and a chance under 50% in the table's **Day** row
-(8:00 to 18:00; rain before or after may show in the hours) and no rain or snow symbol on its day; a sunny one has sunshine for half the daylight
-or more (~4 h in December, 5 h in June).
+**Expected:** 1: the hikes with the best views first (Stoos (Klingenstock) → Stoos (Fronalpstock); in winter the Stoos - Panoramaweg Fronalpstock), then by each sort; on a phone the sheet is over the tabs and closes on a pick.
+2: sorted by the nearest to Grindelwald, each hike with its distance from it; another sort can be picked. 3: no Best views there: Nearest first.
 
-### SF-08 Sort
-1. Tap the sort, at the right end of the line over the list (**Best ▾**, the default), and go through Length, Time, Ascent, Name.
-2. Set a start station and look at the options again.
-3. With the Weather, Fog and Snow layers off, sort by **Best for this day**; then pick another hiking day.
-4. Sort by **Panorama**, in Winter hiking too; pick another hiking day.
+### SF-10 Hover and click a hike in the list
+**Needs:** a desktop window.
+1. Put the mouse on a hike in the list whose line is in view on the map.
+2. Click it. Click its **×**.
 
-**Expected:** the button names the order in use, a pick closes the menu, and the list reorders each time (Name: by route name, then stage number). **Distance from station**
-shows only with a start station. 3: the button says **Best**; each hike says why in one line with its weather ("☀️ Sunny, −2…6 °C · no snow"), those with something to take care of come after
-those without (10 cm of snow, a detour, avalanche danger 3, an end near sunset), those not advised last (30 cm, a closed trail, danger 4, an end after sunset; snow doesn't count in Winter hiking), the connecting paths at the very end.
-"Great views" shows only on a sunny or partly sunny day, out of the fog (Stoos - Panoramaweg Fronalpstock in Winter hiking).
-A hike it says has snow, is closed or in avalanche danger has the same in the warning of its panel. The order and the reasons change with the day; on
-one past the forecasts there are no reasons for the weather, the fog, the snow or the avalanche danger, and among those with nothing against them the nearest come first.
-4: the highest **Panorama … of 100** first (Winter hiking: Stoos - Panoramaweg Fronalpstock), the connecting paths last; the order stays the same on another day.
+**Expected:** 1: its line stands out on the map. 2: its card opens in the column and the map goes to it, the whole way in view beside the column; closed, the list is where it was scrolled to.
 
-### SF-09 Map area only
-1. Zoom the map into one valley with the results open.
-2. In the Filters drawer turn **Map area only** (the first of the filters) on.
-3. Pan to an area with no stages (e.g. a lake); then turn it off.
-4. Turn it on and reload the page.
+### SF-12 The hikes fail to load
+1. In devtools, block the hikes' list (`stages.json`) and reload.
 
-**Expected:** it's off whenever the page opens, also after the reload (regression: it was on by default); on, the count reads `listed/matching` (tooltip "N in the map area, of M matching the
-filters") and follows the map; off, it reads `M of 976 hikes` (976 of 976 with the default levels, Accessible among them; 887 with it off): the
-total is the stages the activity can list, in Hiking without the snowshoe and winter trails (regression: it once read
-`… of 2'083`); in Winter hiking `… of 1'107`. In an empty area the list says "None in this part of the map. Zoom
-out or move the map." It doesn't count in the filter chip, and **Clear** and the presets leave it as it is; the ski trails' and sledge runs'
-filters have it too.
-
-### SF-10 Hover and click a result
-1. Hover a result.
-2. Click it.
-
-**Expected:** hovering highlights the stage on the map; clicking opens its panel and the map flies to it; the
-result is marked selected.
-
-### SF-11 My Hikes in the results
-**Needs:** two saved My Hikes with different names (see 05).
-1. Open the results with an empty search.
-2. Type the first word of one hike's name.
-3. Set **Length** to exclude that hike.
-4. Move the map away from it with **Map area only** on.
-
-**Expected:** My Hikes come first, with the My Hikes colour and `My Hikes · 8.4 km · 3 h · ↑600 m`; the search,
-Length, Time, Ascent and the map area filter them like stages; Fitness, Technique, station and weather don't.
-A click opens the hike's panel.
-
-### SF-12 Stages fail to load
-1. In devtools, block the stage list request (`stages` in the data bundle) and reload.
-
-**Expected:** the count reads "Could not load hikes"; the rest of the page still works.
-
-### SF-13 Above fog
-**Needs:** a bundle with the fog forecast (`just fog`), on a day with a sea of fog.
-1. With the Fog layer off, look for **Above fog**.
-2. Turn on the Fog layer (Weather → Fog), pick a hiking day the forecast covers, turn **Above fog** on.
-3. Pick a day past the forecast; then turn the Fog layer off.
-
-**Expected:** with the layer off there's no **Above fog** filter. On, it keeps the
-hikes whose highest point is above the fog top where they are, or that have no fog there, and in overcast
-only those whose highest point is above the clouds' top there (e.g. 6 Dec 2026: 730 of 887); the map and the list agree, and `fog=1` is in the link. A day without a forecast
-greys it out ("No fog forecast for the hiking day") and all hikes are back; turning the layer off hides it and
-all hikes are back.
-
-### SF-14 Snow depth
-**Needs:** a bundle with the snow model (`just snow`).
-1. With the Snow layer off, look for **Snow**.
-2. Turn on the Snow layer, pick a hiking day the model covers, drag **Snow depth** to 30 cm and more.
-3. Set it to 0–0 (no snow); then pick a day past the model, then turn the layer off.
-
-**Expected:** with the layer off there's no **Snow depth** filter; on, it works with the hiking day's
-snow, as the layer on the map does ("Snow depth on the hiking day" over the range). The range keeps the hikes whose snow depth is in it:
-the most along the way, at the trail's height, the same "… cm snow" as in the list sorted by **Best for this day**; the
-map and the list agree, `snow=30-150` is in the link. A day past the model greys it out ("No snow model for the hiking day"), the layer off hides it; either
-way all hikes are back.
-
-### SF-15 A layer's filters follow the layer
-1. Open a link with `fog=1` in it and the Fog layer off (e.g. `#fog=1&base=light&ov=trails`).
-2. Turn on Fog in Weather.
-
-**Expected:** at first no **Above fog** in the Filters drawer, the chip says **Filters**, the fog filter doesn't filter; with the layer on it
-shows, on, and filters (with a hiking day the forecast covers).
+**Expected:** the list says "The hikes couldn’t be loaded"; the rest of the page still works.
 
 ### SF-16 Places: towns, regions and peaks
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch).
-1. Type `säntis` in **Search hikes and places**.
-2. Click **Säntis** (Peak · AI · Schwende-Rüte) under **Places**.
-3. Replace the search with `engadin` and click the landscape (Alta Engadina or Oberengadin).
-4. Clear the search.
-5. Switch to Cross-country skiing and search `davos`.
-6. On a phone (or a narrow window), search `zermatt` and pick the municipality.
+1. Search `säntis`; pick **Säntis** (Peak · AI · Schwende-Rüte) under **Places**.
+2. Replace the search with `engadin` and pick the landscape (Alta Engadina or Oberengadin).
+3. Clear the search. Switch to Cross-country skiing and search `davos`.
 
-**Expected:** a **Places** group lists above the hikes: three, then **More places** for the others, up to 6 (each with a
-red pin, its kind and its canton and municipality; no buildings, roads or rail tracks); the hikes matching the text
-still list under it. Picking the peak flies the map there, close up and clear of the list, with a red pin on the summit;
-picking the landscape fits all of it to the right of the list, without a pin. The place's name stays in the box; ×, or
-typing again, takes the place and its pin away. The trails' search lists places too. On a phone the list closes after the pick so
-the place shows.
+**Expected:** **Places** are listed above the hikes: three, then **More places** for the others (each with its kind and its canton or municipality; no buildings, roads or rail tracks); the hikes matching the text
+still list under it. The peak: the map goes there, close up, with a red pin on the summit (on a phone the page changes to Map and the keyboard closes).
+The landscape: all of it is in view, without a pin. The place's name stays in the search; cleared, the place and its pin go. Ski trails and rides have places too.
 
 ### SF-17 Picking a place shows all the routes there (regression)
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch).
-1. Type `bell` in **Search hikes and places**.
-2. Click **Bellinzona** (Municipality · TI) under **Places**.
-3. Switch to Cross-country skiing, type `davos` in **Search ski trails** and click **Davos** (Municipality · GR).
+1. Search `bell`; pick **Bellinzona** (Municipality · TI) under **Places**.
+2. Switch to Cross-country skiing, search `davos` and pick **Davos** (Municipality · GR).
 
-**Expected:** the box says Bellinzona, then Davos, and the map around Bellinzona shows every stage there (the
-ViaGottardo, the regional and local routes), not only the ones whose name has a word starting with "bell"
-(regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every
-ski trail shows.
+**Expected:** the map around Bellinzona shows every hike there (the ViaGottardo, the regional and local routes), not only those whose name has a word starting with "bell"
+(regression: the typed letters stayed and kept filtering the map, so most routes seemed gone); around Davos every ski trail shows.
 
-### SF-18 The filter chip
-1. Open the page with no filters in the link; look at the chip beside (on a phone under) the search box.
-2. In the Filters drawer set **Length** to 5–15 km and turn **Favourites** on; close the drawer.
-3. Open and close the results; then click the chip's **×**.
-4. Switch to Cross-country skiing and do steps 2–3 with **Lit** and a length; then switch to Cycling.
+### SF-19 The hikes by canton
+1. Open Walter with all of Switzerland in view. Tap a canton's bubble on the map.
+2. Zoom out. Hikes → **Cantons**; pick a canton.
+3. Tap its **×** (its button beside Filters). Switch to Cycling.
 
-**Expected:** the chip is always there, the results open or not, and says **Filters**. With two filters set it's red and says **Filters · 2**; × clears every
-filter and it says **Filters** again. The ski trails' does the same. Cycling has no chip (it lists nothing).
+**Expected:** at first a bubble with its number of hikes is on each canton that has some, none over another. 1: the map goes there, the bubbles give way to the hikes; on a phone a notice above the tabs says the canton and how many.
+2: the cantons in alphabetical order, each with its number; picked, only its hikes are listed, under "N hikes in …", the canton in a red button. 3: all the hikes again. Cycling and Cross-country skiing have no Cantons.
 
-### SF-19 Group the results by canton
-**Needs:** a bundle with the cantons (`just export-static`, or `.venv/bin/python data/export/cantons.py` on the one
-there).
-1. Open the results (**Map area only** off, as the page opens).
-2. Open the sort's menu (**Best ▾**) and turn **Group by canton** on; scroll down the list.
-3. Sort by **Time**; zoom the map into the Bernese Oberland and turn **Map area only** on.
-4. Turn **Group by canton** off.
+### SF-20 The search and the place stay until they're cleared
+**Needs:** the network (swisstopo's search, api3.geo.admin.ch).
+1. Search `grindelwald` and open **Eiger Trail** from the list; close it.
+2. Under **Places** pick **Grindelwald** (Municipality · BE); open the first hike of the list and close it.
+3. Clear the search.
+4. In Hiking draw a new hike with a point or two (My Hikes → New hike), then search `zermatt` in a wide window and pick the municipality.
 
-**Expected:** the hikes come under a heading per canton (`AARGAU 13`, `APPENZELL AUSSERRHODEN 17`…), the cantons
-in alphabetical order, **Outside Switzerland** last (e.g. the Liechtenstein and Italian stages); a stage is under
-the canton it starts in (Vaduz → Sargans: St. Gallen, its start being abroad). While scrolling, the canton's
-heading stays at the top of the list. Each group keeps the sort, and only the cantons with hikes in the map area
-show. Off: the plain list again. My Hikes stay first, outside the groups. A bundle without cantons has no such switch.
+**Expected:** 1: the search still says grindelwald, the list its hikes. Grindelwald is listed once for BE. 2: the list is by the nearest to Grindelwald, before and after. 3: all the hikes again, in the
+order of before. 4: the drawing stays, with its points.
 
-### SF-20 The search stays until it's cleared
-**Needs:** the network (swisstopo's search, api3.geo.admin.ch); a fresh browser (no recent searches).
-1. Type `grindelwald` in **Search hikes and places** and click **Eiger Trail**.
-2. On a phone, close the hike.
-3. Under **Places**, click **Grindelwald** (Municipality · BE).
-4. Click the first hike, then the box's **×** (on a phone, close the hike first).
-5. Type `burg`, press Enter, then click ×.
-6. In **Recent**, click the × of `burg`, then **Grindelwald**.
-7. Draw a new hike with a point or two (My Hikes → New hike), search `zermatt` and pick the municipality.
+### SF-24 The presets
+1. In Hiking, with no filters set, tap **Easy going** over the list; then **Good workout**, then **Big day**; then **Big day** again.
+2. Tap **Easy going**, open **Filters** and pick **Fitness** medium.
+3. With **Big day** on, copy the link and open it in a private window.
+4. With **Big day** on, switch to Winter hiking, then to Cross-country skiing and Cycling.
 
-**Expected:** after the Eiger Trail the box still says grindelwald and the list its hikes (on a phone the list closes,
-and is back once the hike is closed). Grindelwald is listed once for BE. Picking it closes the hike; the box says
-Grindelwald, the list **Hikes near Grindelwald**, sorted by **Nearest**: the Via Alpina's stages first, each with its
-distance from Grindelwald. × empties the box and the list is all the hikes again, by length, under **Recent**: the
-hike, Grindelwald and the Eiger Trail, the newest first. `burg` comes on top, and goes with its ×; Grindelwald there does as
-picking it did. In a reloaded page they're still there. The hike being drawn stays open, with its points, when the map
-goes to Zermatt.
+**Expected:** 1: one at a time, in red, the list and the map with its hikes: Easy going ≤ 3 h, ↑ ≤ 300 m and easy (about 60), Good
+workout 3–6 h and ↑ 300–1000 m (about 470), Big day ≥ 6 h and ↑ ≥ 1000 m (about 110). Tapped again, it's off. 2: no preset is red any more, Filters counts the filters. 3: Big day is on there too. 4: in
+Winter hiking it's still Big day, with ≥ 3 h 30 and ↑ ≥ 500 m (about 70, not an empty list); the other two have the same three of their own.
 
-### SF-21 The results with the arrow keys
-**Needs:** a computer's keyboard; the network (swisstopo's search).
-1. Type `grindelwald` in **Search hikes and places**; press ↓ three times, then ↑ three times.
-2. Press ↓ until **More places**, then Enter; go on with ↓ to the first hike and press Enter.
-3. Press ↑ up to **Grindelwald** (Municipality) and Enter; then ↓.
-4. On a result, type a letter.
+### SF-26 The filters beside the map
+1. On a phone open **Filters**, scroll to the end, close it with its handle; open it again and press the phone's Back.
+2. In a wide window open **Filters**, drag a range, then drag and zoom the map; press Escape.
 
-**Expected:** ↓ marks the places one by one and ↑ goes back up, from the first into the box. Enter on More places
-shows the others and marks the first of them. A hike marked shows on the map, the list scrolls to keep it in view, and
-Enter opens it. Enter on Grindelwald goes there, and ↓ marks the first hike near it. A letter typed goes in the box.
+**Expected:** 1: a sheet from the bottom, the button with the number of hikes always in view at its foot; closed each time, the filters as set. 2: the filters are in the column, the map beside them can be moved and shows what they keep; Escape closes them.
 
-### SF-22 The results' three heights
-**Needs:** a computer (a window wider than 720 px).
-1. Open the results and scroll the list; click the grip at the bottom, three times.
-2. Click the **up arrow** (Show less) twice, then the **down arrow** (Show more) twice.
-3. Open a hike from the list, then the **up arrow** twice; scroll over the single result; open another hike on the map.
-4. Click in the search box; then type `eiger`.
-5. Make it half, click the results' **×**, then the lens; the same with a single result, then click in the search box.
-
-**Expected:** the panel goes from whole to half as tall, to a single result, and whole again; the grips, the arrows and × stay in place as the
-list scrolls. At half both arrows show. The single result is the first one that was in view, or the open hike if it's listed, whole
-and alone, under **Hikes** and the count; scrolling goes to the next one. A click in the search box leaves it so; typing makes it whole. ×
-closes the results; the lens and the search box bring them back at the height they had.
-
-### SF-23 The arrow keys after changing the results' height (regression)
-**Needs:** a computer's keyboard.
-1. Open the results and scroll the list; click the grip at the bottom, then press ↓ twice and ↑ once.
-2. Click the **up arrow** down to a single result, then press ↓ twice; click the **down arrow** twice, then press ↓.
-
-**Expected:** the arrows go on from the list as it is, no longer nothing: the first ↓ marks the first hike in view (the next one, if the open
-hike is in view), then they move one by one. On a single result each ↓ shows the next one.
-
-### SF-24 Walter's presets
-**Needs:** Hiking, no filters set.
-1. Click the chip **Filters ▾**, then **Easy going**.
-2. Open the chip again and pick **Good workout**, then **Big day**; then pick **Big day** again.
-3. Pick **Easy going**, copy the link and open it in a private window.
-4. With **Big day** on, switch to Winter hiking, then to Cross-country skiing.
-
-**Expected:** the menu says what each preset filters. The chip turns red with the preset's name and a ×, and the list and the map keep its hikes: Easy going ≤ 3 h, ↑ ≤ 300 m and easy (about 60), Good
-workout 3–6 h and ↑ 300–1000 m (about 470), Big day ≥ 6 h and ↑ ≥ 1000 m (about 110). Picked again, it clears. The private window's chip says Easy going. In
-Winter hiking the chip still says Big day, with ≥ 3 h 30 and ↑ ≥ 500 m (about 70, not an empty list); Cross-country skiing has the same three, by length, none on.
-
-### SF-25 Presets in the drawer, and one of your own
-**Needs:** a fresh profile, Hiking.
-1. Chip → **All filters…**; open the pull-down menu under **Preset** and pick **Easy going**; then pick **Fitness** medium.
-2. Click **Save as preset…**, type `easy going`, then `Sunday`, and **Save**.
-3. Click **Clear**, then pick **Sunday** in the menu; reload; open the chip.
-4. Change another filter, **Save as preset…**, type `sunday` and **Replace**.
-5. Open the menu, click the × beside Sunday, cancel; again, and confirm.
-
-**Expected:** the menu closes on a pick and names Easy going, the sliders below are set; with a filter changed it says None: your own filters, the chip counts the filters, and **Save as preset…** shows. `easy going` can't be saved (one of
-Walter's). Sunday is listed after Walter's three, on, the chip says Sunday; Clear and back, it sets the same filters, also after the reload. Replace keeps
-one Sunday, with the new filters. The × asks first; deleted, its filters stay set. Escape with the menu open closes only the menu.
-
-### SF-26 The Filters drawer
-1. Open it; open the results (on a desktop); drag a slider, then press Escape with the slider still focused.
-2. Open it again and click the **Layers** tab; then on a phone with a hike open, chip → **All filters…**.
-
-**Expected:** the list, the map and the count at the foot follow the slider. Escape closes the drawer. Layers takes its place; Filters has no tab of its own.
-On a phone the drawer opens over the hike's card, nothing showing through it.
-
-### SF-27 Searching the cycling routes
-
+### SF-27 Searching the rides
 **Needs:** `ways/rides.json` in the bundle (`just ways`).
+1. In Cycling open **Rides**. Search "rhein zürich"; clear it, search "2".
+2. Open a whole route, close it; open one of its stages.
+3. Sort by **Longest**; then search "Chur" and pick the place.
 
-1. Open `#activity=cycling`, close the good rides and click the lens.
-2. Type "rhein zürich"; clear it, type "2".
-3. Click a whole route, close it; click one of its stages.
-4. Sort by **Length**; type "Chur" and pick the place.
-5. The same on a phone.
+**Expected:** the routes and their stages, each with its kind, time, length, up and down; the words narrow the list; a click opens
+that route or stage, the map going to it. With the place, the nearest first, each with its distance from it.
 
-**Expected:** the routes by number, a long one first whole ("whole route, 9 stages") then by stage; the words narrow the list, not the map; a click opens
-that route or stage, the map going to it; by length only the days' rides, the shortest first; with the place "Routes near Chur", the nearest first, each with its km from it.
-
-### SF-28 The cycling routes' filters
-
+### SF-28 The rides' filters
 **Needs:** `ways/rides.json` in the bundle, made with the surfaces (`just ways`).
+1. In Cycling tap **Easy going**, then again.
+2. **Filters**: pick **Mountain bike routes**, **Single trail**, then **None** on busy roads.
+3. Reload the page; open **Plan**, pick a day and look at the suggested rides.
 
-1. Open `#activity=cycling`, close the good rides; chip → **Easy going**; open the results.
-2. Chip → **All filters…** → **Clear**; pick **Mountain bike routes**, **Single trail**, then **None** on busy roads.
-3. Reload the page; open **Good rides**.
-4. The same on a phone.
+**Expected:** the list and the lines on the map follow each filter; no whole route with a filter about a day's ride; the filters are in the link and
+back after the reload; the suggested rides are only mountain bike routes.
 
-**Expected:** the list, the count at the foot and the lines on the map follow each filter; no whole route with a filter about a day's ride; the filters are in the link and
-back after the reload; the good rides are only mountain bike routes.
+### SF-29 The list as cards
+**Needs:** a start station.
+1. In a browser new to Walter, open Hikes (cards at first); scroll down past 30. Open a card, close it.
+2. **Favourites**, with a favourite and a hiked one. Reload, open Hikes.
+3. The same in Winter hiking, Cycling and Cross-country skiing.
+4. Tap **Show as a list** beside the sort, reload. Look at the suggested hikes in **Plan** (MP-16).
+
+**Expected:** a row has the name, what it is and its canton, a small map of Switzerland with where it is, and its figures in bold with the word under each: time, long, up, down, technique, fitness and, with a start station, travel (a ski trail without heights
+has no up and down). 1: a card is that same row, with the same texts and small map, and on top of it a wide map with the hike's line (with a spinner in its corner, then a 3D picture in its place, for the cards on the screen; the flat map stays on a phone that is slow, and with data saving on); more come while scrolling; closed, the cards again. 2: cards
+too, also under Hiked, and still cards after the reload. 3: each with its own line on its map. 4: rows, also after the reload; Plan keeps its own choice.
