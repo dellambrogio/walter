@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { formatHours } from '../shared/format'
 import type { HourWeather } from '../../data_providers/meteoswiss/api'
-import { symbolIcon, symbolSky, temp } from '../../data_providers/meteoswiss/weather'
+import { symbolIcon, symbolSky } from '../../data_providers/meteoswiss/weather'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { sunTimes } from '../shared/sun'
 import { LUNCH_OPTIONS } from '../../storage/store'
 import { CalMenu, Chevron } from './CalMenu'
+import { STARTS, temps } from './dayParts'
 import { changes } from './legs'
 import { TicketLink } from './TicketLink'
 import { TripMenu, type TripWay } from './TripMenu'
@@ -26,11 +27,11 @@ const NONE_PX = 34 // "No public transport", above the hike
 let skyShown = false // the hike's box in its weather's colours: kept from one hike to the next, until the page is reloaded
 
 const START_PX = 28 // the hike's field, to pick when it starts
-const STARTS = Array.from({ length: 21 }, (_, i) => 6 * 60 + i * 30) // 6:00 to 16:00
 
 type Menu = 'out' | 'start' | 'lunch' | 'back'
 
-type Props = {
+export type DayProps = {
+  strip?: HTMLElement | null // the phone's: where the day at a glance goes
   day: string
   out: TripWay
   back: TripWay
@@ -42,7 +43,7 @@ type Props = {
   place: { lat: number; lon: number } // where the sun rises and sets for the plan: near the trail
 }
 
-export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, onStart, readyAt, hours, place }: Props) {
+export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, onStart, readyAt, hours, place }: DayProps) {
   const [open, setOpen] = useState<Menu | null>(null) // what's pulled down
   const [inSky, setInSky] = useState(skyShown)
   const cal = useRef<HTMLDivElement>(null)
@@ -206,12 +207,6 @@ export function PlanCalendar({ day, out: outWay, back: backWay, hike, onLunch, o
       {open === 'back' && back && <TripMenu key="back" way={backWay} at={menuAt(y(at(back.depart)), FIELD_PX)} onClose={close} />}
     </div>
   )
-}
-
-/** "0…5°": at the hike's highest and lowest point, as on the small card; one where they're the same */
-function temps({ low, top }: HourWeather): string {
-  if (low === null || top === null) return ''
-  return temp(low) === temp(top) ? `${temp(low)}°` : `${temp(top)}…${temp(low)}°`
 }
 
 function weatherTitle(h: HourWeather): string {

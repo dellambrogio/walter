@@ -62,7 +62,7 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
 
 **Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with My location and Layers. 3: at the first letter the results, still typing in the
-same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo and the lens only.
+same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo beside the title, no lens; the logo opens the menu.
 
 ### WB-10 The menu
 1. Tap Walter's logo. 2. Tap beside the sheet. 3. Open it again, tap **Activity**, pick another. 4. Open it, tap **Settings**; close them.
@@ -88,3 +88,15 @@ with ×, press Back.
 4. In Hikes, type `zzzz`, then tap **Clear search and filters**.
 
 **Expected:** 2: the bar is gone; zoomed out, the bubbles are back. 3: the canton and the filter are both gone. 4: all the hikes again.
+
+### WB-14 The day in Travel
+Needs: a start station. 1. Plan a hike for tomorrow; look at Travel. 2. Tap the way there, pick a later connection. 3. Tap **Lunch break**, pick **No lunch**.
+4. Tap the way there, **No public transport**; tap the hike's times, pick another start.
+
+**Expected:** 1: over the steps, the day from left to right, with the weather by hour, light and dark, the rides and the hike (in Check and Ready too); under them a card for the way there, the hike and the way back. 2: a sheet with the connections, the picked one with its changes; the hike's times and
+the way back follow. 3: the hike ends earlier. 4: no ways there and back; the hike starts then. A phone's Back closes each sheet.
+
+### WB-15 Sharing the day
+Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send it to a chat.
+
+**Expected:** 1: a picture goes with the link: the name, figures, day and overview over the steps, as on the screen.

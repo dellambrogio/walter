@@ -81,7 +81,6 @@
 .m-page .place-results .result-text { display: grid; }
 .m-page .place-results strong { font-size: 16px; }
 .m-page .place-pin { flex: none; color: var(--main-text, var(--main)); }
-.m-travel .calendar-button { display: none; } /* it's the last step's */
 
 .m-card { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--m-tabs); box-sizing: border-box; max-height: calc(100% - var(--m-top) - var(--m-tabs)); padding: 0 16px 10px; overflow-y: auto; overscroll-behavior: contain; border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25); }
 .m-shell .m-swap { flex: none; display: grid; place-items: center; width: 44px; padding: 0; color: var(--fg-2); border-radius: 50%; }
@@ -117,7 +116,6 @@
 .m-known dd { margin: 0; font-weight: 600; text-align: right; }
 .m-links { margin: 18px 0 8px; }
 .m-links a { box-sizing: border-box; min-height: 44px; color: var(--fg); text-decoration: none; border: 1px solid var(--border); }
-.m-ticket { display: inline-flex; align-items: center; gap: 6px; }
 
 .m-shade { position: fixed; z-index: 9; inset: 0; background: rgba(0, 0, 0, 0.4); }
 .m-sheet { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: 85%; border-radius: 18px 18px 0 0; background: var(--surface); outline: none; }
@@ -181,9 +179,71 @@
 .m-steps button { width: 100%; padding: 0; font-size: 15px; color: var(--fg-2); border: none; border-bottom: 3px solid var(--border); border-radius: 0; background: none; }
 .m-steps button.done { border-color: color-mix(in srgb, var(--main) 45%, var(--border)); }
 .m-steps button[aria-current] { font-weight: 700; color: var(--fg); border-color: var(--main); }
-.m-when { display: flex; align-items: center; flex-wrap: wrap; margin: 0; font-weight: 600; }
 .m-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; } /* the same width, whatever they say */
 .m-foot button { min-width: 0; min-height: 48px; padding-inline: 8px; }
+/* Plan: the logo in the title's row, which stays at the top */
+.m-plan { padding-top: 0; }
+.m-plan::before { content: none; }
+.m-plan-top { position: sticky; z-index: 2; top: 0; min-height: 48px; margin: 0; padding: calc(var(--safe-t) + 8px) 0 6px; background: var(--surface); }
+.m-plan-top h2 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 18px; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.m-shell .m-plan-top .app-menu-button { min-height: 44px; margin-right: 4px; padding: 0 4px 0 0; border: none; background: none; }
+.m-plan-top .app-menu-brand { font-size: 18px; }
+.m-plan-top + .muted { margin-top: 4px; }
+/* Check: the weather in figures */
+.m-way-weather h3 { margin: 18px 0 8px; }
+.m-way-weather dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.m-way-weather dl > div { padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; }
+.m-way-weather dt { font-size: 14px; color: var(--fg-2); }
+.m-way-weather dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+.m-way-weather small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--fg-2); }
+/* Travel: the day as cards */
+.m-plan-day { margin-top: 12px; }
+.m-cards { margin: 0; padding: 0; list-style: none; }
+.m-daycard { overflow: hidden; border: 1px solid var(--border); border-left: 4px solid; border-radius: 14px; background: var(--surface); }
+.m-daycard + .m-daycard { margin-top: 10px; }
+.m-daycard.ride { border-left-color: var(--muted); }
+.m-shell .m-daycard > button { width: 100%; color: var(--fg); text-align: left; border: none; border-radius: 0; background: none; }
+.m-daycard .m-daycard-main { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 12px 10px 12px 14px; font-size: 15px; font-weight: 400; }
+.m-daycard-main > span { grid-column: 1 / -1; }
+.m-daycard-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--fg-2); }
+.m-times { font-size: 20px; font-variant-numeric: tabular-nums; }
+.m-daycard svg:last-child:not(a svg) { color: var(--muted); }
+.m-shell .m-daycard > .m-daycard-row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 10px 0 14px; font-size: 16px; font-weight: 400; border-top: 1px solid var(--border); }
+.m-shell .m-daycard > .m-daycard-row.first { border-top: none; }
+.m-daycard-row > span:first-child { flex: 1; }
+.m-between { position: relative; padding: 8px 0 8px 30px; font-size: 14px; }
+.m-between::before { content: ''; position: absolute; top: 0; bottom: 0; left: 14px; border-left: 2px dotted var(--muted); }
+/* the day in short: when, the hike's figures, then its weather, light and dark, and what's when */
+.m-summary { margin: 6px 0 4px; padding: 14px 16px 12px; border-radius: 18px; background: var(--hover); }
+.m-summary > div:not(.m-strip-slot) { display: flex; justify-content: space-between; gap: 10px; }
+.m-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.m-summary > div > span { font-size: 14px; color: var(--fg-2); }
+.m-strip-slot.asking { min-height: 124px; } /* the steps under it don't jump */
+.m-strip-day { --strip-light: #ffe08a; --strip-dark: #3b4a6b; padding-top: 12px; }
+.m-strip-day p { margin: 0 0 8px; font-size: 14px; }
+.m-strip-sky { position: relative; height: 48px; }
+.m-strip-sky > span { position: absolute; top: 0; display: grid; justify-items: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.m-strip-sky > .away { opacity: 0.4; }
+.m-strip-sky i { height: 26px; font-size: 22px; line-height: 26px; font-style: normal; font-weight: 400; }
+.m-strip-bar { position: relative; height: 22px; border-radius: 11px; overflow: hidden; }
+.m-strip-bar > span { position: absolute; top: 6px; height: 10px; border-radius: 5px; }
+.m-strip-bar > .ride { background: #77756f; }
+.m-strip-bar > .lunch { border-radius: 0; background: rgba(255, 255, 255, 0.65); }
+.m-strip-hours { position: relative; height: 17px; margin-top: 4px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.m-strip-hours > span { position: absolute; translate: -50%; }
+.m-strip-hours > span:first-child { translate: 0; }
+.m-strip-hours > span[style*='100%'] { translate: -100%; }
+.m-strip-day .m-strip-sun { display: flex; justify-content: space-between; margin: 2px 0 0; font-size: 13px; color: var(--fg-2); }
+.m-way { margin: 0 0 4px; }
+.m-connections { margin: 0 0 12px; padding: 0; list-style: none; }
+.m-connections li { border-bottom: 1px solid var(--border); }
+.m-shell .m-connections button { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 12px 2px; color: var(--fg); border: none; border-radius: 0; background: none; }
+.m-connections .m-times { font-size: 17px; }
+.m-connections .on { margin: 0 -10px; padding: 0 10px 12px; border-radius: 12px; background: var(--hover); }
+.m-connections .trip { margin: 0; padding: 0; font-size: 14px; list-style: none; }
+.m-connections .trip li { display: flex; gap: 10px; padding: 3px 0; border: none; }
+.m-connections .leg-time { flex: none; min-width: 42px; font-variant-numeric: tabular-nums; }
+.m-sheet-body > .m-second { width: 100%; margin-bottom: 10px; }
 .m-timeline { margin: 10px 0 16px; padding: 0; list-style: none; }
 .m-timeline li { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 26px; padding-bottom: 18px; }
 .m-timeline li > span { display: grid; }
@@ -191,7 +251,13 @@
 .m-timeline li::before { content: ''; position: absolute; top: 5px; left: 55px; width: 11px; height: 11px; border-radius: 50%; background: var(--main); }
 .m-timeline li:not(:last-child)::after { content: ''; position: absolute; top: 16px; bottom: -5px; left: 60px; width: 2px; background: var(--border); }
 .m-timeline li.hike::after { background: var(--main); }
-.m-warned.m-warned { width: 100%; margin-top: 8px; padding: 8px 12px; text-align: left; border-radius: 12px; }
+.m-warned.m-warned { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 8px 0 14px; padding: 0 12px; font-size: 15px; font-weight: 600; text-align: left; border-color: #e08a00; border-radius: 14px; }
+.m-warned > span { flex: 1; }
+.m-warned > svg:first-child { flex: none; width: 20px; height: 20px; fill: none; stroke: #b86e00; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Ready: what to do with the day, two beside each other, Share the widest */
+.m-ready { gap: 10px; }
+.m-shell .m-ready :is(.m-second, .calendar-button > *) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
+.m-shell .m-ready > .m-main { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-size: 16px; }
 .m-first .m-foot { padding: 0 18px 16px; }
 .m-first :is(.m-main, .m-second) { font-weight: 700; border-radius: 24px; }
 .m-first .m-main { color: #fff; border: none; background: var(--main); }

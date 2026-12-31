@@ -18,7 +18,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two. What's closed today is on the hike's card too.
-- **Search** is a lens on Map and in Plan; tapped, it's a box over the whole row. In Hikes the box is always there.
+- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: the logo is in its title's row.
 - Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Layers** is a short sheet, and the legend: each row has the symbol the map draws. A layer without a row isn't drawn (`phoneLayers.ts`).

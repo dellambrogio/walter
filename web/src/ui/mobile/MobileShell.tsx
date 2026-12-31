@@ -180,11 +180,13 @@ export function MobileShell(p: Props) {
     },
   }
 
+  const menu = <AppMenu {...p.menu} activityName={activity.name} originName={p.originName} onActivity={() => setSheet('activity')} />
   return (
     <div className="m-shell" hidden={p.hidden}>
-      <header className="m-top">
+      {/* Plan has the logo beside its title, and nothing to search */}
+      {tab !== 'plan' && <header className="m-top">
         <div className={`m-search${searching ? '' : ' short'}`}>
-          <AppMenu {...p.menu} activityName={activity.name} originName={p.originName} onActivity={() => setSheet('activity')} />
+          {menu}
           {searching ? (
             <>
               <Search size={17} aria-hidden="true" />
@@ -221,7 +223,7 @@ export function MobileShell(p: Props) {
             <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
           </div>
         )}
-      </header>
+      </header>}
       <p className="m-says" role="status">{location.says}</p>
 
       {map && overview && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
@@ -251,7 +253,7 @@ export function MobileShell(p: Props) {
         <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} saved={p.favouriteRides} />
       ))}
       <PlanPage
-        shown={tab === 'plan'} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => planned.plan(null)}
+        shown={tab === 'plan'} menu={tab === 'plan' && menu} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => planned.plan(null)}
         onSwap={() => {
           const { stage } = planned
           if (!stage) return

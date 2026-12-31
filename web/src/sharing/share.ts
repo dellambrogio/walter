@@ -85,13 +85,13 @@ export async function openShareSheet(data: ShareData): Promise<boolean> {
 }
 
 /** Shares a link by the share sheet, else copies it, with the hike's picture where there's a sheet that takes it (no text then: the
- *  picture says it all), else its summary before it, when given */
-export async function shareLink(title: string, url: string, known?: ShareInfo): Promise<'shared' | 'copied' | 'failed'> {
-  const withCard = known && hasShareSheet()
+ *  picture says it all), else its summary before it, when given. draw: a picture of its own (Plan's day) */
+export async function shareLink(title: string, url: string, known?: ShareInfo, draw?: () => Promise<File | null>): Promise<'shared' | 'copied' | 'failed'> {
+  const withCard = (known || draw) && hasShareSheet()
   // the trains too when Share is tapped before the timetable has answered; not for long: browsers open the sheet only soon after the tap
-  const info = withCard && !known.plan && known.planKey ? { ...known, plan: await planSoon(known.planKey, 2500) } : known
+  const info = withCard && known && !known.plan && known.planKey ? { ...known, plan: await planSoon(known.planKey, 2500) } : known
   const text = info && formatShareText(info)
-  const card = info && withCard ? await shareCard(info) : null
+  const card = !withCard ? null : draw ? await draw() : info ? await shareCard(info) : null
   if (card && (await openShareSheet({ url, files: [card] }))) return 'shared'
   if (await openShareSheet(text ? { title, text, url } : { title, url })) return 'shared'
   try {

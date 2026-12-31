@@ -9,6 +9,7 @@ import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, ty
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { PlanCalendar } from './PlanCalendar'
+import { DayCards } from '../mobile/DayCards'
 import { isPhone } from '../shared/platform'
 import { sunPlace } from '../shared/sun'
 import { tripKey } from './legs'
@@ -43,6 +44,7 @@ type Props = {
   originName: string | null // null: no start station, so only without public transport
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
+  cards?: { strip: HTMLElement | null } // the phone's Plan: the day as cards, without the section's title to fold it; strip: where the day at a glance goes
   weather?: StageWeather | null // the hike's forecast: its hours show in the plan
 }
 
@@ -51,7 +53,7 @@ type Props = {
  * make, as a timeline: trip, hike and trip home; each trip pulls down the other connections, to pick one.
  * Picking a later connection there searches the way back again from the new finish time.
  */
-export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnections, date, originName, onConnections, onTrack, weather = null }: Props) {
+export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnections, date, originName, onConnections, onTrack, cards, weather = null }: Props) {
   // On a touch screen the SBB logo opens the SBB Mobile app (or a page that offers it), elsewhere sbb.ch
   const phone = isPhone()
   const [saturday] = useState(nextSaturday)
@@ -169,9 +171,9 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   // The hike's hours that day, also those over: the plan is of the whole day
   const file = useHours(weather?.point_key ?? null)
   const hours = useMemo(() => (file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }) : []), [file, weather, day])
-  return (
+  const Day = cards ? DayCards : PlanCalendar
+  const content = (
     <>
-      <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>
         {!none && !data && !current?.error && <p className="muted">Asking the timetable…</p>}
         {!none && current?.error &&
           (current.error instanceof TimetableError ? (
@@ -187,7 +189,8 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
         )}
         {(none || (data && out)) && hikeStart !== null && hikeEnd !== null && (
           <>
-            <PlanCalendar
+            <Day
+              strip={cards?.strip}
               day={day}
               out={{
                 label: `${originName} → ${data?.start_stop?.name ?? hike.from_name}`,
@@ -213,7 +216,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
                 start: hikeStart,
                 end: hikeEnd,
                 lunch: { start: hikeStart + Math.floor(hikeMinutes / 2), minutes: lunch }, // halfway
-                title: `${hike.activity ?? 'Hiking'} ${hike.from_name} → ${hike.to_name}`,
+                title: hike.from_name === hike.to_name ? `${hike.activity ?? 'Hiking'} from ${hike.from_name} and back` : `${hike.activity ?? 'Hiking'} ${hike.from_name} → ${hike.to_name}`,
                 detail: formatHours(hike.time_h),
                 color,
               }}
@@ -234,9 +237,9 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
             )}
           </>
         )}
-      </Section>
     </>
   )
+  return cards ? <div className="m-plan-day">{content}</div> : <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>{content}</Section>
 }
 
 // A lift's kind as OJP names its modes, for the map's tooltip and vehicle animation

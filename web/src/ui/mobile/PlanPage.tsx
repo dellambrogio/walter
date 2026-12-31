@@ -2,33 +2,38 @@
 // Hikes; without one, the day first, then the good hikes for it.
 
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { ChevronRight, Map as MapIcon } from 'lucide-react'
 import { fetchLineConnections } from '../../data_providers/sbb/api'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { stageKey, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
 import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
-import type { Weather } from '../../data_providers/meteoswiss/api'
+import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor, icon, temp } from '../../data_providers/meteoswiss/weather'
+import { dayPicture, type DayPicture } from '../../sharing/dayPicture'
 import { shareLink } from '../../sharing/share'
 import { stageEnds } from '../../storage/stopPicks'
 import { MonthCalendar } from '../dock/MonthCalendar'
 import { StationHint } from '../route/RoutePanel'
-import { DayWarning } from '../route/DayWarning'
+import { DayWarning, Sign } from '../route/DayWarning'
+import { ShareIcon } from '../route/toolbarIcons'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
-import { WeatherSection } from '../sections/WeatherSection'
+import { useHours } from '../sections/useHours'
 import { CloseIcon } from '../shared/CloseIcon'
 import { dayName, todayIso } from '../shared/dates'
 import { hikeLink } from './hikeLink'
 import { formatHours } from '../shared/format'
 import { levelColor, WINTER } from '../shared/levels'
+import { sunPlace } from '../shared/sun'
 import { useStopPicks } from '../shared/useStopPicks'
 import { CalendarButton } from '../trip/CalendarButton'
 import type { DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
-import { TicketLink } from '../trip/TicketLink'
+import { SbbLogo } from '../trip/SbbLogo'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
 import { SwapButton } from './SwapButton'
+import { WayWeather } from './WayWeather'
 import type { PlanStep } from './usePlannedHike'
 
 const STEPS = ['Day', 'Travel', 'Check', 'Ready'] as const
@@ -52,6 +57,7 @@ type Props = {
   onSaved: () => void // to those saved
   savedCount: number
   many: string // hikes, rides, ski trails
+  menu: ReactNode // the logo
   good: ReactNode // the good hikes for the day
 }
 
@@ -62,6 +68,11 @@ export function PlanPage(p: Props) {
     </section>
   )
 }
+
+/** The row at the top, there while the page scrolls: Walter's logo (the menu), the title, what goes with it */
+const Title = ({ menu, title, children }: { menu: ReactNode; title: string; children?: ReactNode }) => (
+  <div className="m-list-head m-plan-top">{menu}<h2>{title}</h2>{children}</div>
+)
 
 /** The forecast's days, each with its weather at a hike; another day from the calendar */
 function Days({ id, weather, day, onPick }: { id: string | null; weather: Weather | null; day: string; onPick: (day: string) => void }) {
@@ -84,14 +95,14 @@ function Days({ id, weather, day, onPick }: { id: string | null; weather: Weathe
 }
 
 /** Without a hike yet */
-function Suggest({ day, onDay, weather, stages, originName, good, onSaved, savedCount, many }: Props) {
+function Suggest({ menu, day, onDay, weather, stages, originName, good, onSaved, savedCount, many }: Props) {
   const [picked, setPicked] = useState(false)
   // The weather near home, by the hike nearest to the start station
   const near = useMemo(() => (originName && stages ? stages.reduce<StageSummary | null>((a, b) => (b.station_km !== null && (!a || b.station_km < a.station_km!) ? b : a), null) : null), [stages, originName])
   if (!picked)
     return (
       <>
-        <h2>When do you want to go?</h2>
+        <Title menu={menu} title="When do you want to go?" />
         <p className="muted">Pick a day, and Walter suggests {many} for it.{near && ` The weather is ${originName}’s.`}</p>
         <Days id={near?.id ?? null} weather={weather} day={day} onPick={(d) => { onDay(d); setPicked(true) }} />
         {savedCount > 0 && <button type="button" className="m-plain" onClick={onSaved}>Or start from a favourite</button>}
@@ -99,13 +110,15 @@ function Suggest({ day, onDay, weather, stages, originName, good, onSaved, saved
     )
   return (
     <>
-      <div className="m-list-head"><h2>Good {many} for {dayName(day || todayIso())}</h2><button type="button" className="m-plain" onClick={() => setPicked(false)}>Change day</button></div>
+      <Title menu={menu} title={`Good ${many} for ${dayName(day || todayIso())}`}><button type="button" className="m-plain" onClick={() => setPicked(false)}>Change day</button></Title>
       {good}
     </>
   )
 }
 
-function Steps({ stage, step, onStep, onDrop, onSwap, day, onDay, weather, originName, onSettings, daySnow, onTrack, onShow }: Props & { stage: StageDetail }) {
+const clock = (iso: string) => iso.slice(11, 16)
+
+function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather, originName, onSettings, daySnow, onTrack, onShow }: Props & { stage: StageDetail }) {
   const noTransit = useNoTransit()
   const key = stageKey(stage)
   const { start, end } = useStopPicks(stageEnds(stage.id, !!stage.swapped))
@@ -116,9 +129,24 @@ function Steps({ stage, step, onStep, onDrop, onSwap, day, onDay, weather, origi
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
   const { check } = useDayCheck({ planKey: key, wxDay: day, line, elevations: stage.profile.elevations, snow: daySnow, onSnow: WINTER.includes(stage.route.level) })
   const open = useOpenPlan()
+  const [strip, setStrip] = useState<HTMLElement | null>(null)
   const plan = open?.key === key ? open.plan : null
   const wx = weather?.stages[stage.id]
   const name = stage.from_name === stage.to_name ? stage.route.name : `${stage.from_name} → ${stage.to_name}`
+  const figures = `${formatHours(stage.time_h)} · ${stage.km} km · ↑ ${stage.ascent.toLocaleString('de-CH')} m`
+  const date = dayName(day || todayIso())
+  const from = originName && !noTransit && !(plan && !plan.out) ? `from ${originName}` : null
+  // From leaving home to being back; the hike's own times without trains
+  const times = plan && `${plan.out ? clock(plan.out.depart) : hhmm(plan.hike.start)} – ${plan.back ? clock(plan.back.arrive) : hhmm(plan.hike.end)}`
+  const file = useHours(wx?.point_key ?? null)
+  const hours = file && wx && plan ? dayHours(file, wx, plan.day, { date: '', hour: 0 }) : [] // the whole day's, also those over
+  // What's over the steps, for the picture Share sends
+  const picture: DayPicture | null = plan && {
+    title: name, date, times: times ?? '', figures, from, color: levelColor(stage.route.level),
+    day: plan.day, rides: [plan.out, plan.back], hours,
+    hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
+    place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
+  }
   const next = (label: string) => (
     <div className="m-foot">
       <button type="button" className="m-second" onClick={() => onStep((step - 1) as PlanStep)}>Back</button>
@@ -127,8 +155,15 @@ function Steps({ stage, step, onStep, onDrop, onSwap, day, onDay, weather, origi
   )
   return (
     <>
-      <div className="m-list-head"><h2>{name}</h2>{step === 1 && <SwapButton stage={stage} onSwap={onSwap} />}<button type="button" className="close pill" aria-label="Drop this plan" onClick={onDrop}><CloseIcon /></button></div>
-      <p className="muted">{formatHours(stage.time_h)} · {stage.km} km · ↑ {stage.ascent.toLocaleString('de-CH')} m</p>
+      <Title menu={menu} title={name}>{step === 1 && <SwapButton stage={stage} onSwap={onSwap} />}<button type="button" className="close pill" aria-label="Drop this plan" onClick={onDrop}><CloseIcon /></button></Title>
+      {step === 0 ? <p className="muted">{figures}</p> : (
+        // the day in short, through the steps after the day, and the picture Share sends; Travel's planner draws the overview in it (DayCards)
+        <section className="m-summary" aria-label="Your day">
+          <div><strong>{date}</strong>{times && <strong>{times}</strong>}</div>
+          <div><span>{figures}</span>{from && <span>{from}</span>}</div>
+          <div className={!plan && (originName || noTransit) && (!open || open.loading) ? 'm-strip-slot asking' : 'm-strip-slot'} ref={setStrip} />
+        </section>
+      )}
       <ol className="m-steps">
         {STEPS.map((label, i) => (
           <li key={label}><button type="button" aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : undefined} disabled={i > 0 && step === 0} onClick={() => onStep(i as PlanStep)}>{label}</button></li>
@@ -143,10 +178,9 @@ function Steps({ stage, step, onStep, onDrop, onSwap, day, onDay, weather, origi
       {/* kept through the steps after the day: it holds the connections picked, and the day they make */}
       {step > 0 && (
         <div className="m-travel" hidden={step !== 1}>
-          <p className="m-when">{dayName(day || todayIso())}{originName && !noTransit && ` · from ${originName}`} <button type="button" className="m-plain" onClick={onSettings}>Change</button></p>
           {!originName && !noTransit && <StationHint onSettings={onSettings} />}
           {(originName || noTransit) && (
-            <TripPlanner planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={stage} color={levelColor(stage.route.level)} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
+            <TripPlanner cards={{ strip }} planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={stage} color={levelColor(stage.route.level)} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
           )}
           {next('Next')}
         </div>
@@ -154,28 +188,26 @@ function Steps({ stage, step, onStep, onDrop, onSwap, day, onDay, weather, origi
       {step === 2 && (
         <>
           <DayWarning check={check} />
-          {wx && weather && <WeatherSection weather={wx} dates={weather.dates} highlight={day} onDay={onDay} time={null} />}
-          {!wx && <p className="muted">No forecast for this hike yet.</p>}
+          <WayWeather hours={plan ? hours.filter((h) => (h.hour + 1) * 60 > plan.hike.start && h.hour * 60 < plan.hike.end) : []} day={wx?.days[weather?.dates.indexOf(day || todayIso()) ?? -1]} />
           {next(check?.reasons.length ? 'Go on anyway' : 'Next')}
         </>
       )}
       {step === 3 && (
         <>
-          <Ready plan={plan} stage={stage} name={name} day={day || todayIso()} loading={!!open?.loading} warned={!!check?.reasons.length} onCheck={() => onStep(2)} />
-          <button type="button" className="m-plain" onClick={onShow}>See the hike on the map</button>
+          <Ready plan={plan} picture={picture} stage={stage} name={name} day={day || todayIso()} loading={!!open?.loading} warned={!!check?.reasons.length} onCheck={() => onStep(2)} onShow={onShow} />
         </>
       )}
     </>
   )
 }
 
-const clock = (iso: string) => iso.slice(11, 16)
-
-function Ready({ plan, stage, name, day, loading, warned, onCheck }: { plan: DayPlan | null; stage: StageDetail; name: string; day: string; loading: boolean; warned: boolean; onCheck: () => void }) {
+function Ready({ plan, picture, stage, name, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: DayPicture | null; stage: StageDetail; name: string; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
   const [note, setNote] = useState<string | null>(null)
   const share = async () => {
-    const done = await shareLink(`${name} · Walter`, hikeLink(stage, window.location.href, day))
-    if (done !== 'shared') setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
+    const done = await shareLink(`${name} · Walter`, hikeLink(stage, window.location.href, day), undefined, picture ? () => dayPicture(picture) : undefined)
+    if (done === 'shared') return
+    setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
+    window.setTimeout(() => setNote(null), 2000)
   }
   const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
     ? [
@@ -187,17 +219,18 @@ function Ready({ plan, stage, name, day, loading, warned, onCheck }: { plan: Day
     : []
   return (
     <>
-      <h3>{dayName(day)}</h3>
-      {warned && <button type="button" className="m-warned" onClick={onCheck}>Something speaks against this day. See Check.</button>}
+      {warned && <button type="button" className="m-warned" onClick={onCheck}><Sign /><span>Take care that day: see Check</span><ChevronRight size={20} aria-hidden="true" /></button>}
       {plan ? (
         <ol className="m-timeline">
           {rows.map((r) => <li key={r.what} className={r.kind}><time>{r.at}</time><span><strong>{r.what}</strong>{r.more && <span className="muted">{r.more}</span>}</span></li>)}
         </ol>
       ) : <p className="muted" role="status">{loading ? 'Asking the timetable…' : 'No times yet: pick a connection in Travel.'}</p>}
-      <CalendarButton plan={plan} />
-      <div className="m-actions">
-        {plan?.tickets && <><span className="m-ticket">There <TicketLink href={plan.tickets.out.app} /></span><span className="m-ticket">Back <TicketLink href={plan.tickets.back.app} /></span></>}
-        <button type="button" className="m-second" onClick={share}>{note ?? 'Share'}</button>
+      <div className="m-grid m-ready">
+        {plan?.tickets?.out.app && <a className="m-second" href={plan.tickets.out.app} target="_blank" rel="noreferrer"><SbbLogo />Ticket there ↗</a>}
+        {plan?.tickets?.back.app && <a className="m-second" href={plan.tickets.back.app} target="_blank" rel="noreferrer"><SbbLogo />Ticket back ↗</a>}
+        <CalendarButton plan={plan} />
+        <button type="button" className="m-second" onClick={onShow}><MapIcon size={18} aria-hidden="true" />Show on the map</button>
+        <button type="button" className="m-main" onClick={share}><ShareIcon />{note ?? 'Share the day'}</button>
       </div>
     </>
   )
