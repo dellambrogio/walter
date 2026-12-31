@@ -70,5 +70,5 @@ From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same com
   scrolled where it was. Only the Panorama is on the map.
 - The **planned hike** stays on the map beside Plan, with its trains.
 - The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.
-- On the map: 3D, Conditions and Layers at the top right, + and − at the bottom right.
+- On the map: Conditions, Layers and 3D at the top right, + and − at the bottom right.
 - The sheets are dialogs, but the menu opens under the logo, Layers under its button, and Filters in the column, with the map free to use beside them. Sort by is a plain list.
