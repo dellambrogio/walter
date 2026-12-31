@@ -43,8 +43,7 @@
 
   /* On the map */
   .m-map-tools { position: fixed; z-index: 4; top: calc(var(--safe-t) + 12px); right: calc(12px + var(--safe-r)); }
-  .m-weather-key, .m-weather-toggle { order: 1; } /* last: the panel hangs from the top here, and grows downwards */
-  .m-shell .m-weather-toggle { margin-top: 4px; }
+  .m-weather-key { order: 1; } /* last: the panel hangs from the top here, and grows downwards */
   .m-weather-key.legend { order: 2; padding: 10px 0 6px; }
   .m-weather-toggle svg { rotate: 180deg; }
   .m-weather { z-index: 4; display: flex; flex-direction: column; top: calc(var(--safe-t) + 66px); bottom: auto; left: auto; right: calc(12px + var(--safe-r)); width: 360px; box-sizing: border-box; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); animation: none; }

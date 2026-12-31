@@ -14,6 +14,9 @@ import { GUST_BANDS } from '../../layers/wind'
 import { ShadowIcon } from '../dock/icons'
 import { itemTile } from '../dock/tiles'
 import { CloseIcon } from '../shared/CloseIcon'
+import { Handle } from '../shared/Handle'
+import { useHandle } from '../shared/useHandle'
+import { useWide } from '../shared/useWide'
 import { dayName, todayIso } from '../shared/dates'
 import { sunTimes, SWISS_MIDDLE } from '../shared/sun'
 import { DAY_HOURS, nearestHour, weatherDays, type Condition, type MapWeather, type MapWeatherChoice } from './mapWeather'
@@ -27,6 +30,8 @@ const RAIN = 'repeating-linear-gradient(100deg, transparent 0 3px, #29579e 3px 4
 const SNOWFALL = 'radial-gradient(circle at 30% 40%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), radial-gradient(circle at 72% 65%, #fff 0 2px, #7389b3 2.5px, transparent 3.5px), #dfe6f0'
 const STORM = 'linear-gradient(135deg, #616675 60%, #fff6d0 60% 70%, #616675 70%)'
 
+/** Those with colours to explain: the weather's symbols need none */
+const EXPLAINED = new Set<string>(['sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'wind'])
 const PLAY_MS = 1400 // an hour's time on the map
 
 /** over: on a phone, in place of what's open (a hike's card) until it's closed */
@@ -51,7 +56,6 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
     if (!playing && next === undefined) onChange({ ...value, minutes: hours[0] * 60 }) // at the end: again from the start
     setPlaying(!playing)
   }
-  const [legend, setLegend] = useState(true)
   // Its height, for what stands above it (mobile.css): with the legend's, which changes
   const panel = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -63,6 +67,8 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
       root.style.removeProperty('--m-weather-h')
     }
   }, [])
+  const wide = useWide()
+  const drag = useHandle({ what: '.m-weather', onDown: onClose })
   const days = weatherDays(today)
   return (
     <section ref={panel} className={`m-weather${over ? ' over' : ''}`} aria-label="Conditions on the map" onKeyDown={(e) => {
@@ -70,12 +76,18 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
       e.stopPropagation()
       onClose()
     }}>
-      <header>
+      <header className={wide ? undefined : 'm-drag'} {...(wide ? {} : drag)}>
+        {!wide && <Handle label="Close the conditions" onTap={onClose} />}
         <h2>Conditions</h2>
-        <button type="button" className="close pill" aria-label="Close the conditions" onClick={onClose}><CloseIcon /></button>
+        {shown.overlays.some((id) => EXPLAINED.has(id)) && (
+          <button type="button" className="m-weather-toggle" aria-expanded={value.legend} aria-controls="m-legend" onClick={() => onChange({ ...value, legend: !value.legend })}>
+            Legend {value.legend ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
+          </button>
+        )}
+        {wide && <button type="button" className="close pill" aria-label="Close the conditions" onClick={onClose}><CloseIcon /></button>}
       </header>
       {/* Over the tiles: the panel grows upwards, and they stay where they are */}
-      <Key value={value} shown={shown} base={base} open={legend} onOpen={() => setLegend(!legend)} />
+      <Key value={value} shown={shown} base={base} />
       {/* two rows */}
       <div className="m-weather-kinds" style={{ gridTemplateColumns: `repeat(${Math.ceil((kinds.length + 1) / 2)}, minmax(0, 1fr))` }}>
         {kinds.map((id) => {
@@ -109,7 +121,7 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
 
 const swatch = (name: string, background: string) => ({ name, style: { background } satisfies CSSProperties })
 
-function Key({ value: { conditions, shadow, day }, shown, base, open, onOpen }: Pick<Props, 'value' | 'shown' | 'base'> & { open: boolean; onOpen: () => void }) {
+function Key({ value: { conditions, shadow, day, legend }, shown, base }: Pick<Props, 'value' | 'shown' | 'base'>) {
   const { overlays, missing, until, loading } = shown
   const has = (id: Condition) => overlays.includes(id)
   const alone = overlays.length === 1
@@ -126,7 +138,6 @@ function Key({ value: { conditions, shadow, day }, shown, base, open, onOpen }: 
   const sun = shadow && !conditions.length && sunTimes(day, SWISS_MIDDLE.lat, SWISS_MIDDLE.lon)
   const late = missing.filter((id) => id !== 'avalanches')
   const names = late.map((id) => NAMES[id] ?? itemTile(id).label).join(', ')
-  const some = colours.length > 0 || has('snow') || has('freshsnow') || has('avalanches') || has('wind')
   return (
     <>
       <div className="m-weather-key">
@@ -135,7 +146,7 @@ function Key({ value: { conditions, shadow, day }, shown, base, open, onOpen }: 
         {loading && <p>Loading…</p>}
         {!conditions.length && <p>{sun ? `Sunrise ${hhmm(sun.rise)}, sunset ${hhmm(sun.set)}` : 'Pick what the map shows'}</p>}
       </div>
-      {some && open && <div className="m-weather-key legend" id="m-legend">
+      {legend && overlays.some((id) => EXPLAINED.has(id)) && <div className="m-weather-key legend" id="m-legend">
       {colours.length > 0 && <Colours of={colours} />}
       {has('freshsnow') && <p>Fresh snow{has('snow') && ' (squares)'}: the last 24 hours</p>}
       {(has('snow') || has('freshsnow')) && <Scale label="Snow, cm" steps={SNOW_CLASSES.map(([from, color]) => [from === 0 ? '0' : `${from}+`, color])} />}
@@ -147,11 +158,6 @@ function Key({ value: { conditions, shadow, day }, shown, base, open, onOpen }: 
       )}
       {has('wind') && <Scale label="Gusts, km/h" steps={GUST_BANDS.map(([, color, name]) => [name === 'under 20' ? '<20' : name.replace('-', '–'), color])} />}
       </div>}
-      {some && (
-        <button type="button" className="m-weather-toggle" aria-expanded={open} aria-controls="m-legend" onClick={onOpen}>
-          Legend {open ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
-        </button>
-      )}
     </>
   )
 }

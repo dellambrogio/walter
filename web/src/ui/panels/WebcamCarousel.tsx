@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import type { Direction } from '../../layers/neighbours'
-import { closestTo, neighbours, placeOf } from '../../layers/webcamNeighbours'
+import { closestTo, placeOf } from '../../layers/webcamNeighbours'
 import { hasPicture, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
 import { Carousel } from './Carousel'
 import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
+import { useWebcamsAround } from './useWebcamsAround'
 
 type Props = {
   webcam: Webcam
@@ -18,14 +19,7 @@ type Props = {
  *  scrolled sideways; only the cameras with a picture */
 export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Props) {
   const at = useMemo(() => placeOf(webcams, webcam), [webcams, webcam])
-  const around = useMemo(() => {
-    const near = neighbours(webcams, webcam)
-    const to = (d: Direction) => {
-      const n = near[d]
-      return n && { name: n.webcam.name, distance_m: n.distance_m, go: () => onWebcam(n.webcam) }
-    }
-    return { north: to('north'), east: to('east'), south: to('south'), west: to('west') }
-  }, [webcams, webcam, onWebcam])
+  const around = useWebcamsAround(webcams, webcam, onWebcam)
   const dots = useMemo(() => webcams.features.filter((f) => hasPicture(f.properties)).map((f): LonLat => [f.geometry.coordinates[0], f.geometry.coordinates[1]]), [webcams])
   const closest = useCallback((where: LonLat) => {
     const to = closestTo(webcams, where)
@@ -38,7 +32,7 @@ export function WebcamCarousel({ webcam, webcams, onWebcam, onGo, onClose }: Pro
     document.querySelector('.webcam-carousel-picture')?.scrollBy({ left: by * 80 })
   }, [])
   return (
-    <Carousel what="webcam" label="Full-screen webcam" name={webcam.name} credit={<Credit key={`${webcam.source}:${webcam.id}`} webcam={webcam} />} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
+    <Carousel what="webcam" tapHides label="Full-screen webcam" name={webcam.name} credit={<Credit key={`${webcam.source}:${webcam.id}`} webcam={webcam} />} at={at} around={around} dots={dots} closest={closest} onShiftArrow={slide} onGo={onGo} onClose={onClose}>
       <Picture key={`${webcam.source}:${webcam.id}`} webcam={webcam} />
     </Carousel>
   )

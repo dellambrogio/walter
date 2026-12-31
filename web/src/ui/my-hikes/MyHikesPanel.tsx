@@ -104,7 +104,7 @@ export function MyHikesPanel(p: Props) {
   return (
     <>
       <aside className={`panel my-hikes-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={p.onClose} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
+        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={p.onClose} stays={editing} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
           summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
             line={route && draft.waypoints.length >= 2
               ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`

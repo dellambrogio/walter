@@ -3,14 +3,18 @@ import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useSheetHistory } from './useSheetHistory'
 import { CloseIcon } from '../shared/CloseIcon'
+import { Handle } from '../shared/Handle'
+import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 
-/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. ×, a tap beside it or Escape closes it;
+/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. Its handle (a tap, or dragged down; a × in a wide window), a tap beside it or Escape closes it;
  *  ‹ goes back to the one it was opened from. So does a phone's Back. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard.
  *  In a wide window a dialog in the middle, or `at` a place of its own (wide.css): the menu under the logo, Layers under its button; the filters in the column, where the map stays free to use */
 export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, at, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; at?: 'menu' | 'tools' | 'column'; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
-  const beside = useWide() && at === 'column'
+  const wide = useWide()
+  const beside = wide && at === 'column'
+  const drag = useHandle({ what: '.m-sheet', onDown: onClose })
   useSheetHistory(depth, onBack ?? onClose)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
@@ -31,11 +35,12 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
     <div className="m-shell">
       {!beside && <div className={`m-shade${at ? ' clear' : ''}`} aria-hidden="true" onClick={onClose} />}
       <section className={`m-sheet${tall ? ' tall' : ''}${at ? ` at-${at}` : ''}`} role="dialog" aria-modal={!beside} aria-label={title} tabIndex={-1} ref={ref}>
-        <header>
+        <header className={wide ? undefined : 'm-drag'} {...(wide ? {} : drag)}>
+          {!wide && <Handle label="Close" onTap={onClose} />}
           {onBack && <button type="button" className="m-back" aria-label="Back" onClick={onBack}><ChevronLeft size={24} aria-hidden="true" /></button>}
           <h2>{title}</h2>
           {extra}
-          <button type="button" className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>
+          {wide && <button type="button" className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>}
         </header>
         <div className="m-sheet-body">{children}</div>
         {foot && <footer>{foot}</footer>}

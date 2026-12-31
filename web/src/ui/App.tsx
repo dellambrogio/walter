@@ -4,6 +4,7 @@ import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type M
 import { windDay } from '../data_providers/meteoswiss/api'
 import { placeOf } from '../layers/webcamNeighbours'
 import { type Webcam } from '../layers/webcams'
+import { sheetLayout } from './shared/useSheet'
 import { type PlaceCollection, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
@@ -565,11 +566,24 @@ function App() {
     map.current = m
     setMapInstance(m)
   }, [setMapInstance])
+  // The map on a camera, if it isn't in view: on a phone, above its card
+  const showWebcam = useCallback((w: Webcam | null) => {
+    const m = map.current
+    const at = webcams && w && placeOf(webcams, w)
+    if (!m || !at) return
+    const { clientWidth, clientHeight } = m.getContainer()
+    const under = sheetLayout() ? (document.querySelector<HTMLElement>('.webcam-panel')?.offsetHeight ?? 0) + 56 : 0 // the tabs too
+    const { x, y } = m.project(at)
+    if (x < 20 || x > clientWidth - 20 || y < 70 || y > clientHeight - under - 20) m.easeTo({ center: at, offset: [0, (60 - under) / 2] })
+  }, [webcams])
   const closeCarousel = useCallback(() => {
     setCarousel(null)
-    const at = webcams && webcam && placeOf(webcams, webcam)
-    if (at && map.current && !map.current.getBounds().contains(at)) map.current.easeTo({ center: at })
-  }, [webcams, webcam])
+    showWebcam(webcam)
+  }, [showWebcam, webcam])
+  const toWebcam = useCallback((w: Webcam) => {
+    openWebcam(w)
+    showWebcam(w)
+  }, [openWebcam, showWebcam])
   // Its Go there: closed too, the map up close on the camera
   const goToWebcam = () => {
     setCarousel(null)
@@ -838,7 +852,7 @@ function App() {
         </Suspense>
       )}
       <Suspense fallback={null}>
-      {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
+      {webcam && webcams && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} webcams={webcams} onWebcam={toWebcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
       {place && !draft && !selected && !panorama.active && (

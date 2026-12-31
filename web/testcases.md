@@ -3,7 +3,7 @@
 By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide window” at 1440 × 900.
 
 ### WB-01 From the country to a hike
-1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Tap **×** on the card.
+1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Drag the card's handle down.
 
 **Expected:** 0: all of Switzerland is in view, a bubble with its number of hikes on each canton that has some, none over another. 1: the map goes there, the bubbles
 give way to the hikes, a strip above the tabs says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
@@ -52,10 +52,10 @@ Regression: with a filter on, Favourites left out the favourite rides that didn'
 reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but still in Favourites, and in its group Ridden.
 
 ### WB-08 Share a hike, and fly along it
-1. Open a hike, swap it, tap **Share** on its card; open the link. 2. Tap **Details**, then **Fly along it**; leave it with ×.
+1. Open a hike, swap it, tap **Share** on its card; open the link. 2. Tap **Details**, then **Fly along it**; drag the handle at the top down.
 3. Plan this hike for another day with a connection, see it on the map and fly along it. 4. Open another hike and fly along that one.
 
-**Expected:** 1: the hike opens the same way round, with no day and no filters of yours. 2: the flight goes the way round it's shown; × is back at the card.
+**Expected:** 1: the hike opens the same way round, with no day and no filters of yours. 2: the flight goes the way round it's shown; the handle is back at the card.
 3: it's on the planned day, from the planned start. 4: not with the planned hike's times.
 
 ### WB-09 The lens
@@ -75,11 +75,11 @@ same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there
 between them. 5. Open **About** and **Developer**. 6. In Plan, Travel, tap **Choose start station** (without one).
 
 **Expected:** 1, 2: back at Settings, which says the new one. 3: the menu, with the new station. 4, 5: the same sheet and rows everywhere, nothing cut off at the sides;
-× closes it all. 6: Settings, without ‹.
+the handle, dragged down or tapped, closes it all. 6: Settings, without ‹.
 
 ### WB-12 Back, on an Android phone
 1. Open a hike; open the menu, **Settings**, **Lunch break**. 2. Press the phone's Back three times, without touching the screen. 3. Press it once more. 4. Open **Layers**, close it
-with ×, press Back.
+with its handle, press Back.
 
 **Expected:** 2: Settings, the menu, then the hike's card. 3: the card is closed. 4: Back does what it would have without Layers. Walter is never left.
 
@@ -141,8 +141,21 @@ is open. 4: the signs and the slopes are on the map, the tap opens its card. 5: 
 
 ### WB-22 Find a hike by the weather
 Needs: a fresh forecast (`just weather`). 1. On Map with all of Switzerland in view, tap **Conditions** at the top right. 2. Switch on and off each of **Sun**, **Clouds**, **Fog**, **Snow** and **Wind**, and some together (Sun and Fog; Snow and Wind); move the hour.
-Then **Fresh snow** and **Avalanches**, today and on a later day. 3. Set the hour to 08:00, tap **Shadow** too (the hour stays), then tap **▶** beside the hours. 4. Tap the last day. 5. Back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**. 6. Back on Map, tap **Conditions**, then close the panel with **×**.
+Then **Fresh snow** and **Avalanches**, today and on a later day. 3. Set the hour to 08:00, tap **Shadow** too (the hour stays), then tap **▶** beside the hours. 4. Tap the last day. 5. Back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**. 6. Back on Map, tap **Conditions**, then drag the panel's handle down.
 
-**Expected:** 1: a panel at the bottom with the day and the hour, the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: all those on are on the map, their colours explained under the panel's title (the weather's symbols need none), which the bar **Legend** hides and shows, and the tiles don't move; with only Snow, Fresh snow or Avalanches on the hour is greyed out; the avalanche danger is there today (tomorrow too once the evening's bulletin is out), on a later day the panel says there's no bulletin yet and the map shows none. 3: the
+**Expected:** 1: a panel at the bottom with the day and the hour, the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: all those on are on the map, their colours explained under the panel's title (the weather's symbols need none), which **Legend**, right of the title, hides and shows, and the tiles don't move; with only Snow, Fresh snow or Avalanches on the hour is greyed out; the avalanche danger is there today (tomorrow too once the evening's bulletin is out), on a later day the panel says there's no bulletin yet and the map shows none. 3: the
 hours go by from the one picked to the last and stop there, the mountains' shadows turning with the sun, over the conditions; ▶ again starts from the first. 4: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. 5: the hike's card opens with the weather still
-on the map; Plan has tomorrow as its day. 6: with the hike still open, the button brings the panel up over its card, and × brings the card back; the plain map, with the bubbles once zoomed out.
+on the map; Plan has tomorrow as its day. 6: with the hike still open, the button brings the panel up over its card, with the conditions, the day and the hour as they were left, and the handle dragged down brings the card back; the plain map, with the bubbles once zoomed out.
+
+### WB-23 Webcams
+Needs: a phone. 1. In Layers switch on **Webcams**, zoom in near Pilatus and tap a camera's sign. 2. Swipe the picture sideways. 3. Tap one under **Nearby**. 4. Swipe down on the card's name, then up. 5. Tap the picture, then the picture again, twice.
+6. Tap one in the row at the bottom, then the phone's Back. 7. Open it full screen again, tap the pin at the top right. 8. Swipe down on the card's name twice.
+
+**Expected:** 1: a card with the name, the picture from edge to edge and the closest cameras. 2: a 360° one goes round; the card stays. 3: that camera's card, the map on it if it wasn't in view. 4: only the name is left, then all of it. 5: full screen; the name and the buttons go, then they're back.
+6: the other camera full screen, then its card. 7: the map up close on the camera, its card open. 8: folded, then closed.
+
+### WB-24 The handle closes, on a phone
+1. Open each of the menu, **Layers**, **Conditions**, a hike, a viewpoint and a closure on the map; drag its handle down a little and let go, then well down. 2. Open a hike, drag its handle up, then down a little past the title, then again. 3. Open it whole and drag the handle to the bottom of the screen.
+4. Open a sheet, tap its handle. 5. The same in a wide window.
+
+**Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once. 4: closed. 5: a ×, no handle.

@@ -53,7 +53,7 @@
 @keyframes m-weather-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .m-weather { animation: none; } }
 .m-weather > header { display: flex; align-items: center; padding-left: 8px; }
-.m-weather > header h2 { flex: 1; }
+.m-weather > header h2 { flex: 1; line-height: 36px; } /* as high with the Legend button as without */
 .m-shell .m-weather > header .close.close { position: relative; float: none; width: 44px; margin: 0; }
 .m-weather-kinds { display: grid; gap: 2px; margin-top: 4px; }
 .m-shell .m-weather-kinds button { display: grid; justify-items: center; gap: 3px; min-width: 0; min-height: 54px; padding: 5px 0 4px; font: inherit; font-size: 13px; line-height: 1.2; color: var(--fg); border: none; border-radius: 12px; background: none; box-shadow: none; }
@@ -68,8 +68,8 @@
 .m-shell .m-weather-days .play { display: grid; place-items: center; color: var(--main-text, var(--main)); }
 .m-weather-key:empty { display: none; }
 .m-weather-key { box-sizing: border-box; display: grid; gap: 8px; padding: 4px 0 6px; }
-/* Shows the legend or not: a bar right over the tiles, so it stays in its place */
-.m-shell .m-weather-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; padding: 0; font: inherit; font-size: 14px; color: var(--fg-2); border: none; border-radius: 10px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+/* Shows the legend or not: right of the title */
+.m-shell .m-weather-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; margin: 0 2px; padding: 0 10px 0 14px; font: inherit; font-size: 14px; color: var(--fg-2); border: none; border-radius: 18px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
 .m-weather-key a { color: var(--main-text, var(--main)); }
 .m-weather-key p { margin: 0 8px; font-size: 14px; color: var(--fg-2); }
 .m-weather .m-key { margin: 0; padding: 0 8px; align-content: start; }
@@ -124,7 +124,20 @@
 .m-swap[aria-pressed='true'] { color: var(--fg); background: var(--hover); }
 .m-card p { margin: 4px 0; }
 .m-card-head { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: 1fr 44px; align-items: center; margin: 0 -16px; padding: 0 8px 0 16px; background: var(--surface); }
-.m-shell .m-grip { grid-column: 1 / -1; display: grid; place-items: center; width: 100%; min-height: 20px; height: 20px; padding: 0; border: none; background: none; }
+/* The handle (shared/Handle.tsx): on a phone all that's opened is closed by it, not by a ×, which only a keyboard and a screen reader still find in a card */
+.m-drag { touch-action: none; }
+.m-grip.m-grip.m-grip { grid-column: 1 / -1; display: grid; place-items: center; width: 100%; min-height: 28px; height: 28px; margin: 0; padding: 0; border: none; background: none; box-shadow: none; cursor: grab; }
+@media (max-width: 720px) {
+  .m-card-head, .m-drag { user-select: none; -webkit-user-select: none; }
+  :is(.m-sheet, .m-weather) > header.m-drag { flex-wrap: wrap; row-gap: 0; padding-top: 0; }
+  body .panel:is(.closure-panel, .panorama-panel) { bottom: var(--m-tabs); background: var(--surface); } /* above the tabs */
+  :is(.m-sheet, .m-weather) > header.m-drag > .m-grip { flex: 0 0 100%; }
+  :is(.m-card-head, .panel .sheet-buttons) .close.close.close.close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .panel .sheet-buttons.sheet-buttons button.pill:nth-last-child(2)::before { border-right: 1px solid var(--pill-line); border-top-right-radius: calc(var(--pill-h) / 2); border-bottom-right-radius: calc(var(--pill-h) / 2); }
+  .panel > .m-close-handle { position: sticky; z-index: 3; top: -16px; margin: -16px -18px 0; background: var(--surface); }
+  .webcam-carousel > .m-close-handle { position: absolute; z-index: 3; top: var(--safe-t); left: 50%; width: 160px; translate: -50% 0; }
+  .webcam-carousel > .m-close-handle .m-grip span { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }
+}
 .m-grip span { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
 .m-shell .m-card-head .close.close { float: none; width: 44px; margin: 0; border: none; background: none; box-shadow: none; }
 .m-title { display: flex; align-items: center; gap: 8px; margin-right: -8px; }

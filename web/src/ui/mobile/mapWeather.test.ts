@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { bulletinDays, commonHours, firstChoice, nearestHour, weatherDays } from './mapWeather'
+import { bulletinDays, commonHours, firstChoice, nearestHour, readChoice, weatherDays } from './mapWeather'
 
 beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-12-31T09:20:00Z') }))
 afterEach(() => void vi.useRealTimers())
@@ -33,4 +33,12 @@ test('an avalanche bulletin is for the days it’s valid, never a later one', ()
   expect(bulletinDays('2027-01-01T16:00:00Z', '2026-12-31')).toEqual(['2026-12-31', '2027-01-01']) // the evening's
   expect(bulletinDays('2026-12-30T16:00:00Z', '2026-12-31')).toEqual([]) // an old one
   expect(bulletinDays(null, '2026-12-31')).toEqual(['2026-12-31'])
+})
+
+test('it opens again as it was left', () => {
+  const left = { conditions: ['fog', 'snow'], shadow: true, day: '2027-01-02', minutes: 840, legend: false }
+  expect(readChoice(JSON.stringify(left), '')).toEqual({ ...left, conditions: ['fog', 'snow'] })
+  expect(readChoice(JSON.stringify({ ...left, day: '2026-12-30' }), '')).toEqual({ ...left, day: '2026-12-31', minutes: 600 }) // a day gone by
+  expect(readChoice(JSON.stringify({ ...left, conditions: [], shadow: false }), '')).toEqual(firstChoice('')) // nothing picked
+  for (const broken of [null, '{', '3', '{"conditions":["x"]}']) expect(readChoice(broken, '')).toEqual(firstChoice(''))
 })

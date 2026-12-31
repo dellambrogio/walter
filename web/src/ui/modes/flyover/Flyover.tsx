@@ -7,6 +7,8 @@ import { createPortal } from 'react-dom'
 import { pauseAnimation } from '../../../animations/vehicleAnimator'
 import { toLv95 } from '../../../data_providers/swisstopo/geo'
 import { CloseIcon } from '../../shared/CloseIcon'
+import { CloseHandle } from '../../shared/Handle'
+import { useWide } from '../../shared/useWide'
 import { isPhone } from '../../shared/phone'
 import { hhmm } from '../../../data_providers/sbb/clock'
 import { clockOf, sunThrough } from './clock'
@@ -243,15 +245,15 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
   const moment = clock.at(at)
   const time = hhmm(Math.round(moment.minute))
   const done = `${(moment.share * km).toFixed(1)} km of ${km.toFixed(1)}`
+  const wide = useWide()
   const labels = labelsAt(clock, moment.lunch, storm)
 
   return createPortal(
     <div className="webcam-carousel flyover" role="dialog" aria-modal="true" aria-label={`Flyover: ${name}`}>
       <div className="flyover-scene" ref={box} />
       <p className="webcam-carousel-title"><strong>{name}</strong></p>
-      <button type="button" className="webcam-carousel-close pill" ref={close} onClick={onExit} aria-label="Close the flyover" title="Close">
-        <CloseIcon />
-      </button>
+      {wide ? <button type="button" className="webcam-carousel-close pill" ref={close} onClick={onExit} aria-label="Close the flyover" title="Close"><CloseIcon /></button>
+        : <CloseHandle what=".webcam-carousel" label="Close the flyover" onClose={onExit} ref={close} />}
       {(error || !ready) && <p className="flyover-state" role="status">{error ? "The flyover can't be shown: the 3D terrain couldn't be loaded." : 'Loading the terrain…'}</p>}
       {ready && !error && !isFilming && labels.length > 0 && <div className="flyover-labels">{labels.map((text) => <p key={text}>{text}</p>)}</div>}
       {!error && video && (

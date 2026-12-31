@@ -1,87 +1,104 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FullSizeIcon } from '../modes/BarLink'
-import { ModeBar } from '../modes/ModeBar'
-import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
-import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
+import { WEBCAM_COLOR, type Webcam, type WebcamMapCollection } from '../../layers/webcams'
+import { CloseIcon } from '../shared/CloseIcon'
+import { Handle } from '../shared/Handle'
+import { useHandle } from '../shared/useHandle'
+import { useWide } from '../shared/useWide'
+import { Nearby } from './Nearby'
 import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
+import { useWebcamsAround } from './useWebcamsAround'
 
-type Props = { webcam: Webcam; onFull: () => void; onClose: () => void }
+type Props = {
+  webcam: Webcam
+  webcams: WebcamMapCollection
+  onWebcam: (webcam: Webcam) => void // one nearby
+  onFull: () => void
+  onClose: () => void
+}
 
 /**
- * A camera's latest image: a Roundshot's 360° panorama, scrollable sideways and renewed while the panel is open
- * (MeteoSwiss's cameras and the crawl's Roundshots), or a crawled camera's own image, as its site serves it.
- * Its name, the picture, then whose it is, how fresh it is and its page; Full screen shows it over the whole window (WebcamCarousel).
+ * A camera's latest image, in a card as a hike's: a Roundshot's 360° panorama, swiped sideways and renewed while it's open
+ * (MeteoSwiss's cameras and the crawl's Roundshots), or a crawled camera's own image, as its site serves it. A tap on it
+ * shows it over the whole window (WebcamCarousel); under it the closest cameras, and whose it is, linked to its page.
+ * On a phone the card folds to its name, by its grip or a swipe down; another swipe down closes it.
  */
-export function WebcamPanel({ webcam, onFull, onClose }: Props) {
+export function WebcamPanel({ webcam, webcams, onWebcam, onFull, onClose }: Props) {
   const { source, id, name, height_m, cam, page } = webcam
   const src = useWebcamPicture(webcam)
   const taken = useWebcamTaken(webcam, src)
-  const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const height = source === 'meteoswiss' && height_m != null ? `${height_m.toLocaleString('de-CH')} m` : null
-  // As a place's, but on a phone it opens half up: the picture is what it's for
-  const [snap, setSnap] = useSheet(`${source}:${id}`, 'half', 'webcam')
+  const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading')
+  const [folded, setFolded] = useState(false)
+  const wide = useWide()
+  const open = wide || !folded
+  const around = useWebcamsAround(webcams, webcam, onWebcam)
+  const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+  // How much of the map it covers, for what floats above it and what the map is moved to show
+  useEffect(() => {
+    const card = ref.current
+    if (!card) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--sheet-peek', `${card.offsetHeight}px`))
+    observer.observe(card)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--sheet-peek')
+    }
+  }, [])
 
+  const swipe = useHandle({ what: '.m-card', onDown: (far) => (open && !far ? setFolded(true) : onClose()), onUp: () => setFolded(false) })
   const about =
     source === 'meteoswiss'
       ? `https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${id}`
       : page
+  const line = ['Webcam', source === 'meteoswiss' && height_m != null && `${height_m.toLocaleString('de-CH')} m`, taken].filter(Boolean).join(' · ')
   return (
-    <>
-      <aside className={`panel webcam-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close webcam" onFull={onFull} what="webcam"
-          summary={<SheetSummary swatch={WEBCAM_COLOR} title={name} line={['Webcam', height].filter(Boolean).join(' · ')} />} />
-        <SheetBody>
-          <section className="fold route-head">
-            <h3 className="fold-head look-name">
-              <span className="swatch" style={{ background: WEBCAM_COLOR }} />
-              <span>Webcam: {name.replace(/^webcam\s+/i, '')}</span>
-            </h3>
-          </section>
-          <section className="fold webcam-look">
-            <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={!loaded && !failed}>
-              {failed ? (
-                <p className="err">The image could not be loaded.</p>
-              ) : (
-                <img
-                  key={src}
-                  src={src}
-                  alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
-                  referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
-                  onLoad={() => setLoaded(true)}
-                  onError={() => setFailed(true)}
-                />
-              )}
-              {!loaded && !failed && <p className="muted webcam-loading">Loading…</p>}
+    <div className="m-shell">
+      <aside className="m-card webcam-panel" aria-live="polite" ref={ref}>
+        <div className="m-drag" {...(wide ? {} : swipe)}>
+          <div className="m-card-head">
+            {!wide && <Handle label={open ? 'Show less' : 'Show more'} expanded={open} onTap={() => setFolded(open)} />}
+            <p className="muted"><span className="swatch" style={{ background: WEBCAM_COLOR }} /> {line}</p>
+            <button type="button" className="close pill" aria-label="Close webcam" onClick={onClose}><CloseIcon /></button>
+          </div>
+          <h2>{name.replace(/^webcam\s+/i, '')}</h2>
+        </div>
+        {open && (
+          <>
+            <div className="webcam-look">
+              <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={state === 'loading'}>
+                {state === 'failed' ? (
+                  <p className="webcam-loading" role="status">The image could not be loaded.</p>
+                ) : (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={`Latest ${cam ? '360° panorama' : 'image'} from ${name}`}
+                    referrerPolicy={source === 'crawl' ? 'no-referrer' : undefined}
+                    onLoad={() => setState('shown')}
+                    onError={() => setState('failed')}
+                    onClick={onFull}
+                  />
+                )}
+                {state === 'loading' && <p className="muted webcam-loading">Loading…</p>}
+              </div>
+              {cam && state === 'shown' && <span className="webcam-round" aria-hidden="true">↔ 360°</span>}
+              {state !== 'failed' && <button type="button" className="webcam-full" aria-label="Full screen" title="Full screen" onClick={onFull}><FullSizeIcon /></button>}
             </div>
-          </section>
-          <ul className="look-notes">
-            <li>{webcamCredit(webcam)}</li>
-            <li>{cam ? `${taken ? `Taken: ${taken} · a` : 'A'} new panorama every 10 minutes` : 'The latest image from its site'}</li>
-            {about && (
-              <li>
-                <a href={about} target="_blank" rel="noopener noreferrer">
-                  {source === 'meteoswiss' ? 'Webcam page at MeteoSwiss' : 'Webcam page'} ↗
-                </a>
-              </li>
-            )}
-          </ul>
-        </SheetBody>
-        <SheetFoot snap={snap} onSnap={setSnap} what="webcam" />
+            <h3>Nearby</h3>
+            <Nearby around={around} what="webcam" />
+            <p className="muted webcam-credit">
+              {about ? <a href={about} target="_blank" rel="noopener noreferrer">{webcamCredit(webcam)} ↗</a> : webcamCredit(webcam)}
+            </p>
+          </>
+        )}
       </aside>
-      <ModeBar mode="navigation" label="Webcam actions">
-        <button type="button" onClick={onFull} title="Full screen: the webcams over the whole window, one after the other">
-          <FullSizeIcon />
-          <span className="bar-label">Full screen</span>
-        </button>
-      </ModeBar>
-    </>
+    </div>
   )
 }

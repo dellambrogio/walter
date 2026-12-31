@@ -4,7 +4,8 @@
 // again. The results open at half and go away dragged down. On a wider screen the head is hidden and the panel is
 // as before, but for a detail panel (.desk-sheet): there the head folds the panel to its summary card and back.
 // At its top right, always in this order, in one pill (.pill, base.css): fold (an arrow, the way the
-// panel goes), full screen (a webcam, a viewpoint), ×.
+// panel goes), full screen (a viewpoint), ×; on a phone the × is only for a keyboard or a screen reader: the grip
+// dragged below the peek closes it (mobile.css).
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
@@ -20,7 +21,8 @@ type Props = {
   snap: Snap
   onSnap: (snap: Snap) => void
   snaps?: Snap[] // the heights it stops at, lowest first
-  onDismiss?: () => void // dragged down below its lowest height: it goes (the results)
+  onDismiss?: () => void // dragged down below its lowest height: it goes (the results; on a phone a panel, by its onClose)
+  stays?: boolean // it doesn't go that way: a hike being drawn
   summary?: ReactNode // shown in the peek: the card's name and line
   onClose?: () => void // its × (the panel's own × is hidden on a phone)
   closeLabel?: string
@@ -37,7 +39,7 @@ const LEAVES_MS = 350 // a dismissed sheet is off the screen by then (--drawer-m
 
 /** The sheet's head on a phone: a grip to drag or tap, the summary in the peek, the buttons. Hidden on a wider screen,
  *  but for a detail panel (.desk-sheet). */
-export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, summary, onClose, closeLabel = 'Close', onFull, steps = false, what }: Props) {
+export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDismiss, stays, summary, onClose, closeLabel = 'Close', onFull, steps = false, what }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
   const peeks = snaps.includes('peek')
@@ -93,10 +95,11 @@ export function SheetHead({ snap, onSnap, snaps = ['peek', 'half', 'full'], onDi
     const h = el.getBoundingClientRect().height
     el.classList.remove('sheet-dragging')
     const at = heights(el)
-    if (onDismiss && h < at[snaps[0]] * 0.7) {
+    const dismiss = onDismiss ?? (sheetLayout() && !stays ? onClose : undefined)
+    if (dismiss && h < at[snaps[0]] * 0.7) {
       // slides away as low as it was let go: its own height back at once, it'd grow while it goes
       setTimeout(() => { el.style.height = '' }, LEAVES_MS)
-      return onDismiss()
+      return dismiss()
     }
     el.style.height = ''
     // the nearest, nudged the way it was flung

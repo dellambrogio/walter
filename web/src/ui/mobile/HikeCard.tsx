@@ -18,6 +18,8 @@ import { StarIcon } from '../shared/StarIcon'
 import { SwapButton } from './SwapButton'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloseIcon } from '../shared/CloseIcon'
+import { Handle } from '../shared/Handle'
+import { useHandle } from '../shared/useHandle'
 import { todayIso } from '../shared/dates'
 import { formatHours } from '../shared/format'
 import { useWide } from '../shared/useWide'
@@ -59,11 +61,13 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
   const title = stage && (loop ? stage.route.name : `${stage.from_name} → ${stage.to_name}`)
   const words = title?.split(' ')
   const toggle = () => setOpenFor(open ? null : (stage?.id ?? null))
+  const swipe = useHandle({ what: '.m-card', onDown: (far) => (open && !far ? toggle() : onClose()), onUp: () => stage && !open && toggle() })
+  const drag = wide ? {} : swipe
   const tick = done && <span className="m-done" role="img" aria-label="Hiked"><CheckIcon filled size={18} /></span>
   return (
     <aside className={`m-card${open ? ' open' : ''}`} aria-live="polite" ref={ref}>
-      <div className="m-card-head">
-        {!wide && <button type="button" className="m-grip" aria-label={open ? 'Show less' : 'Show more'} aria-expanded={open} disabled={!stage} onClick={toggle}><span /></button>}
+      <div className="m-card-head m-drag" {...drag}>
+        {!wide && <Handle label={open ? 'Show less' : 'Show more'} expanded={open} disabled={!stage} onTap={toggle} />}
         <p className="muted">
           {stage && <><span className="swatch" style={{ background: levelColor(stage.route.level) }} /> {WINTER.includes(stage.route.level) ? `${levelLabel(stage.route.level)} · ` : ''}{loop ? `Round trip from ${stage.from_name}` : stage.route.name}{stage.nr > 0 && stage.route.stage_count > 1 && `, stage ${stage.nr} of ${stage.route.stage_count}`}</>}
         </p>
@@ -72,7 +76,7 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
       {!stage && <p className="m-empty" role="status">{error ? `The hike couldn’t be loaded (${error}).` : 'Loading…'}</p>}
       {stage && (
         <>
-          <div className="m-title">
+          <div className="m-title m-drag" {...drag}>
             {/* the tick stays on the last word's line */}
             <h2>{words?.slice(0, -1).join(' ')} <span className="m-last">{words?.at(-1)}{tick}</span></h2>
             <SwapButton stage={stage} onSwap={onSwap} />

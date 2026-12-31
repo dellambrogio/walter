@@ -20,7 +20,7 @@ export type Condition = (typeof CONDITIONS)[number]
 /** Those to choose from: fresh snow and avalanches only where the activity has them */
 export const conditionsOf = (activity: Activity): Condition[] => CONDITIONS.filter((id) => (id !== 'freshsnow' && id !== 'avalanches') || isOn(activity, id))
 /** minutes: the time picked; what's shown is the forecast's nearest */
-export type MapWeatherChoice = { conditions: Condition[]; shadow: boolean; day: string; minutes: number }
+export type MapWeatherChoice = { conditions: Condition[]; shadow: boolean; day: string; minutes: number; legend: boolean } // legend: shown
 
 const DAYS = 6 // today and the forecast's five
 
@@ -28,7 +28,40 @@ const DAYS = 6 // today and the forecast's five
 export function firstChoice(hikingDay: string): MapWeatherChoice {
   const today = todayIso()
   const day = weatherDays(today).includes(hikingDay) ? hikingDay : today
-  return { conditions: ['weather'], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60 }
+  return { conditions: ['weather'], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60, legend: true }
+}
+
+const KEY = 'walter.mobile.conditions'
+
+/** As it was left, in this browser: a day gone by is as at first, and so is all of it with nothing picked */
+export function readChoice(raw: string | null, hikingDay: string): MapWeatherChoice {
+  const first = firstChoice(hikingDay)
+  try {
+    const kept = JSON.parse(raw ?? 'null') as Partial<MapWeatherChoice> | null
+    const conditions = CONDITIONS.filter((id) => Array.isArray(kept?.conditions) && kept.conditions.includes(id))
+    const shadow = kept?.shadow === true
+    if (!kept || (!conditions.length && !shadow)) return first
+    const when = typeof kept.day === 'string' && weatherDays(todayIso()).includes(kept.day) && typeof kept.minutes === 'number' ? { day: kept.day, minutes: kept.minutes } : { day: first.day, minutes: first.minutes }
+    return { conditions, shadow, ...when, legend: kept.legend !== false }
+  } catch {
+    return first
+  }
+}
+
+export function loadChoice(hikingDay: string): MapWeatherChoice {
+  try {
+    return readChoice(localStorage.getItem(KEY), hikingDay)
+  } catch {
+    return firstChoice(hikingDay) // storage blocked
+  }
+}
+
+export function saveChoice(choice: MapWeatherChoice) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(choice))
+  } catch {
+    // storage blocked: it starts over each time
+  }
 }
 
 /** The days to choose from */

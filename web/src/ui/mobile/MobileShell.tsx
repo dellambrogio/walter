@@ -32,7 +32,7 @@ import { cantonBox, cantonCounts } from './cantonAreas'
 import { HikeCard } from './HikeCard'
 import { HikesPage, type HikesPageProps, type HikesView, type PlacedMyHike } from './HikesPage'
 import { LayersSheet } from './LayersSheet'
-import { conditionsOf, firstChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
+import { conditionsOf, loadChoice, saveChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
 import { WeatherPanel } from './WeatherPanel'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
@@ -254,7 +254,7 @@ export function MobileShell(p: Props) {
         const seen = wide || !p.panelOpen || weatherOver
         setWeatherOver(!wide && p.panelOpen && !(mapWeather.value && seen))
         if (!mapWeather.value && !wide && overview) showCountry()
-        mapWeather.onChange(mapWeather.value && seen ? null : mapWeather.value ?? firstChoice(p.day))
+        mapWeather.onChange(mapWeather.value && seen ? null : mapWeather.value ?? loadChoice(p.day))
       }}><CloudSun aria-hidden="true" /></button>
       <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
     </div>
@@ -305,7 +305,7 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver))) && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={mapWeather.onChange} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={() => { setWeatherOver(false); mapWeather.onChange(null) }} />}
+      {mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver))) && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={() => { setWeatherOver(false); mapWeather.onChange(null) }} />}
       <p className="m-says" role="status">{location.says}</p>
 
       {/* they'd hide the weather */}
