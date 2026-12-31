@@ -1,7 +1,7 @@
 // The frame round the map: a row at the top (search, layers), three tabs at the bottom,
 // Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. App has the state; here is only which tab and sheet is open.
 
-import { Search, X } from 'lucide-react'
+import { Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
 import { flushSync } from 'react-dom'
@@ -218,7 +218,7 @@ export function MobileShell(p: Props) {
             {bearing && <button type="button" aria-label="Turn the map north up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
             {/* flat again: in Layers */}
             {card && !layers.terrain && <button type="button" aria-label="See it in 3D" onClick={() => p.onLayers({ ...layers, terrain: true })}>3D</button>}
-            <button type="button" aria-haspopup="dialog" onClick={() => setSheet('layers')}>Layers</button>
+            <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
           </div>
         )}
       </header>
