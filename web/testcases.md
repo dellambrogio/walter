@@ -82,3 +82,9 @@ between them. 5. Open **About** and **Developer**. 6. In Plan, Travel, tap **Cho
 with ×, press Back.
 
 **Expected:** 2: Settings, the menu, then the hike's card. 3: the card is closed. 4: Back does what it would have without Layers. Walter is never left.
+
+### WB-13 Clearing a canton, the filters and the search
+1. On Map, tap a canton's bubble. 2. Tap **×** in the bar above the tabs. 3. Tap a canton again, **See list**, then **Big day**; tap **Map**, then **×**.
+4. In Hikes, type `zzzz`, then tap **Clear search and filters**.
+
+**Expected:** 2: the bar is gone; zoomed out, the bubbles are back. 3: the canton and the filter are both gone. 4: all the hikes again.

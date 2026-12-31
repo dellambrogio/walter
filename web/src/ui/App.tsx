@@ -389,7 +389,7 @@ function App() {
   // The mini dock's Panorama (a trail open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
   // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
-  const pickWxDay = (wxDay: string) => setFilters({ ...filters, wxDay })
+  const pickWxDay = (wxDay: string) => setFilters((f) => ({ ...f, wxDay }))
   const openMyHike = (id: number) => {
     if (!leaveDraft()) return
     panorama.stop()
@@ -451,7 +451,7 @@ function App() {
     return { center, bbox, name, seq: foundPlace.seq, pin: !bbox }
   }, [foundPlace])
   const search = (text: string) => {
-    setFilters({ ...filters, text })
+    setFilters((f) => ({ ...f, text })) // only its own part: Clear also clears the rest in the same tap
     setFoundPlace(null)
   }
   // What was open elsewhere closes; a hike being drawn stays: the place is where to draw it
@@ -466,7 +466,7 @@ function App() {
     setCentreId(null)
     setTripTrack(null)
     closeTrail()
-    setFilters({ ...filters, text: '' })
+    setFilters((f) => ({ ...f, text: '' }))
     setFoundPlace((f) => ({ place: picked, seq: (f?.seq ?? 0) + 1 }))
     return true
   }
