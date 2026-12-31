@@ -13,7 +13,38 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Walter" />
-    <title>Walter</title>
+    <title>Walter: Swiss hiking map with weather, trail closures and trains</title>
+    <!-- For search engines and link previews (with public/robots.txt and sitemap.xml) -->
+    <meta name="description" content="Plan a day hike in Switzerland on one free map: SchweizMobil trails, fog and weather up to 5 days ahead, trail closures, and public transport there and back." />
+    <link rel="canonical" href="https://heywalter.ch/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Walter" />
+    <meta property="og:url" content="https://heywalter.ch/" />
+    <meta property="og:title" content="Walter: Swiss hiking map with weather, trail closures and trains" />
+    <meta property="og:description" content="Plan a day hike in Switzerland on one free map: SchweizMobil trails, fog and weather up to 5 days ahead, trail closures, and public transport there and back." />
+    <meta property="og:image" content="https://heywalter.ch/icons/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Walter, everything for your Swiss day hike" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Walter",
+        "url": "https://heywalter.ch/",
+        "description": "Plan a day hike in Switzerland on one free map: SchweizMobil trails, fog and weather up to 5 days ahead, trail closures, and public transport there and back.",
+        "image": "https://heywalter.ch/icons/og.png",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CHF" }
+      }
+    </script>
+    <!-- Without JavaScript: the page's text, not a splash that never ends -->
+    <noscript><style>#splash { display: none !important; } #page-title { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }</style></noscript>
     <!-- The interface theme chosen in Settings, else the system's, before anything is drawn (as ui/shared/theme.ts) -->
     <script>
       ;(function () {
@@ -56,7 +87,21 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The page's heading, for screen readers and search engines: it stays, the app shows none of its own -->
+    <h1 id="page-title" style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Walter, the Swiss hiking map</h1>
+    <!-- What Walter is, in the page as it's served: the app takes its place when it starts -->
+    <div id="root">
+      <p>Everything for your Swiss day hike, in one fast, free map: the trails, the weather and the trains together.</p>
+      <ul>
+        <li>Find a hike: every SchweizMobil stage on swisstopo maps, by distance, time, ascent and difficulty.</li>
+        <li>See the conditions: fog, clouds, rain, snow and wind for up to 5 days, and trail closures.</li>
+        <li>Plan the day: elevation profile, weather, and public transport there and back.</li>
+        <li>Draw your own hike along the trails, save it and share it as a link.</li>
+        <li>Look around in 3D, and fly over the whole route.</li>
+      </ul>
+      <p><a href="https://github.com/dellambrogio/walter">About Walter, its source code and release notes</a></p>
+      <noscript><p>Walter's map needs JavaScript: turn it on in your browser to open it.</p></noscript>
+    </div>
     <div id="splash" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 160">
         <g class="camo">

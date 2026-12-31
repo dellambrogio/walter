@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Links to Walter show what it is:** a picture, a title and a description when you share the site in a chat, and in search results.
+
 ## 1.3.3 (1 Jan 2027)
 
 - **Shadows stop at the map's border:** no more shaded mountains drawn on the empty page around the map.
