@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.3.3 (1 Jan 2027)
+
+- **Shadows stop at the map's border:** no more shaded mountains drawn on the empty page around the map.
+
 ## 1.3.2 (31 Dec 2026)
 
 - **The sky meets the land in 3D:** no more gap between them at the map's border, and no band of sky at the top when you zoom out.
