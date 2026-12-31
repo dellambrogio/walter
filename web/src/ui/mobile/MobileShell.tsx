@@ -280,7 +280,7 @@ export function MobileShell(p: Props) {
       {sheet === 'filters' && (
         <BottomSheet title="Filters" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
           foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>
-          {p.filterFields}
+          <div className="m-filters">{p.filterFields}</div>
         </BottomSheet>
       )}
       {sheet === 'activity' && (

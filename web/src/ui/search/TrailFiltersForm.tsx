@@ -9,8 +9,6 @@ import { isOpenTrail, TRAIL_BOUNDS, TRAIL_GRADES, TRAIL_KINDS, TRAIL_STYLES, WIN
 type Props = {
   filters: Filters
   onChange: (filters: Filters) => void
-  inViewOnly: boolean
-  onInViewOnly: (value: boolean) => void
   originName: string | null // the start station
   kinds: TrailKind[] // the kinds the activity has (Cross-country skiing: the ski trails only)
   wind: LayerState // off: not in the activity
@@ -18,7 +16,7 @@ type Props = {
 
 /** The ski trails' and sledge runs' filters, in the Filters drawer. An activity with one kind has no choice of kind, nor
  *  the other kind's filters. */
-export function TrailFilters({ filters, onChange, inViewOnly, onInViewOnly, originName, kinds, wind }: Props) {
+export function TrailFilters({ filters, onChange, originName, kinds, wind }: Props) {
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const both = kinds.length > 1
   const ski = kinds.includes('ski') && (!both || filters.kinds.includes('ski'))
@@ -26,9 +24,6 @@ export function TrailFilters({ filters, onChange, inViewOnly, onInViewOnly, orig
   const windOff = { off: undefined, loading: 'Loading the wind forecast…', none: 'No wind forecast for the hiking day', ready: undefined }[wind]
   return (
     <>
-      <LayerRow label="Map area only" note="The trails in the part of the map you see" on={inViewOnly} onClick={() => onInViewOnly(!inViewOnly)}>
-        <ChipIcon id="area" />
-      </LayerRow>
       {both && (
         <fieldset>
           <legend>Kind</legend>

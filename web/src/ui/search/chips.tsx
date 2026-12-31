@@ -7,7 +7,7 @@ import type { Condition } from '../../data_providers/meteoswiss/weather'
 import { GRADES, type Range } from './filters'
 
 /** The filters' icons: the hikes' filters, the weather's conditions, and the trails' own */
-export type IconId = 'area' | 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'snow' | 'fog' | 'wind' | Condition
+export type IconId = 'km' | 'time' | 'ascent' | 'fitness' | 'technique' | 'station' | 'snow' | 'fog' | 'wind' | Condition
   | 'descent' | 'difficulty' | 'style' | 'lit' | 'ski' | 'sledge'
 
 export function Chip({ pressed, onClick, title, disabled, children }: { pressed: boolean; onClick: () => void; title?: string; disabled?: boolean; children: ReactNode }) {
@@ -106,8 +106,6 @@ export function SortIcon() {
 
 /** The filters' line icons, 14 px, in the text colour */
 const CHIP_ICONS: Record<IconId, ReactNode> = {
-  // a viewfinder's corners: the map's area
-  area: <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" />,
   // a winding path between two points
   km: <><circle cx="3.5" cy="12.5" r="1.5" /><circle cx="12.5" cy="3.5" r="1.5" /><path d="M5 12.5h4.5a2 2 0 0 0 0-4h-3a2 2 0 0 1 0-4H11" /></>,
   time: <><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></>,

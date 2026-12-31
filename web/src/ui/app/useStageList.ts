@@ -1,16 +1,10 @@
-// The stages and My Hikes the results list and the map show: by the filters, the layers' forecasts and the map area
+// The stages the results list and the map show: by the filters and the layers' forecasts
 import { useEffect, useMemo, useState } from 'react'
 import { fetchStages, type StageSummary } from '../../data_providers/swissmobility/api'
-import type { BBox, LonLat } from '../../data_providers/swisstopo/api'
-import type { MyHikeCollection, MyHikeProperties } from '../../storage/myHikes'
 import type { Origin } from '../../storage/store'
 import { isOn, type Activity } from '../activities/activities'
-import { matches, matchesMyHike, toExpression, usableFilters, type Filters } from '../search/filters'
-import { overlaps, pointsBox } from './link'
+import { matches, toExpression, usableFilters, type Filters } from '../search/filters'
 import type { Forecast } from './useForecast'
-
-/** One of My Hikes in the list, with its two ends: how far it is from a place */
-export type ListedMyHike = MyHikeProperties & { ends: LonLat[] }
 
 interface Options {
   activity: Activity
@@ -19,13 +13,9 @@ interface Options {
   forecast: Forecast
   favourites: ReadonlySet<string>
   done: ReadonlySet<string>
-  myHikes: MyHikeCollection | null
-  /** The map's area, and whether the list is only of what's in it */
-  view: BBox | null
-  inViewOnly: boolean
 }
 
-export function useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly }: Options) {
+export function useStageList({ activity, filters, origin, forecast, favourites, done }: Options) {
   const { weather, showWeather, showFog, fogShown, showSnow, snowShown, layerTests } = forecast
   const [stages, setStages] = useState<StageSummary[] | null>(null)
   const [stagesError, setStagesError] = useState(false)
@@ -56,21 +46,7 @@ export function useStageList({ activity, filters, origin, forecast, favourites, 
   const results = useMemo(() => (everywhere && query.canton ? everywhere.filter((s) => s.canton === query.canton) : everywhere), [everywhere, query.canton])
   // Of how many: the stages this activity can list (Hiking's count leaves out the snowshoe and winter trails)
   const activityTotal = useMemo(() => stages?.filter((s) => isOn(activity, s.level)).length ?? 0, [stages, activity])
-  // The list follows the map: only matching stages that overlap the visible area
-  const listed = useMemo(
-    () => (results && inViewOnly && view ? results.filter((s) => overlaps(s.bbox, view)) : results),
-    [results, inViewOnly, view],
-  )
-  // My Hikes in the results: by the search, the distance, time and ascent filters, and the map area like the stages
-  const listedMyHikes = useMemo(
-    () =>
-      (myHikes?.features ?? [])
-        .filter((f) => matchesMyHike(filters, f.properties))
-        .filter((f) => !inViewOnly || !view || overlaps(pointsBox(f.geometry.coordinates), view))
-        .map((f): ListedMyHike => ({ ...f.properties, ends: [f.geometry.coordinates[0], f.geometry.coordinates[f.geometry.coordinates.length - 1]] })),
-    [myHikes, filters, inViewOnly, view],
-  )
   const mapFilter = useMemo(() => toExpression(query, stages, weather, favourites, layerTests, done), [query, stages, weather, favourites, layerTests, done])
 
-  return { stages, stagesError, everywhere, results, activityTotal, listed, listedMyHikes, mapFilter }
+  return { stages, stagesError, everywhere, results, activityTotal, mapFilter }
 }

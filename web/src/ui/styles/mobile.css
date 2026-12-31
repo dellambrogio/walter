@@ -198,6 +198,33 @@
 .m-first .m-main { color: #fff; border: none; background: var(--main); }
 
 /* A wide window: the same, no wider than it reads well */
+/* The Filters sheet: a filter's name and its value on one line, its slider or its choices below, big enough for a thumb */
+.m-filters fieldset { margin: 0; padding: 14px 0 0; min-width: 0; border: none; }
+.m-filters legend { float: left; display: flex; align-items: center; width: 100%; min-height: 28px; margin: 0 0 6px; padding: 0; font-size: 16px; font-weight: 600; }
+.m-filters legend + * { clear: both; }
+.m-filters :is(.field-value, .muted) { font-size: 14px; }
+.m-filters .field-value { color: var(--main-text, var(--main)); }
+.m-filters .field-value.any { color: var(--muted); }
+.m-filters .field-clear { position: relative; width: 28px; height: 28px; min-height: 0; font-size: 20px; }
+.m-filters .field-clear::before { content: ''; position: absolute; inset: -8px; }
+.m-filters .chips { gap: 8px; }
+.m-filters .chip { flex: 1 0 auto; justify-content: center; min-height: 44px; padding: 0 14px; font-size: 15px; color: var(--fg); border-radius: 22px; }
+.m-filters .chip[aria-pressed='true'] { color: #fff; border-color: var(--main); background: var(--main); }
+.m-filters .range-track { height: 44px; margin: -6px 0; }
+.m-filters .range-track input { height: 44px; }
+.m-filters .range.active .range-track::after { background: var(--main); }
+.m-filters .range-track input::-webkit-slider-thumb { width: 28px; height: 28px; }
+.m-filters .range-track input::-moz-range-thumb { width: 24px; height: 24px; }
+/* an on/off filter: as the others, its name at the left edge, without an icon */
+.m-filters .layer-row { min-height: 56px; margin: 0; padding: 0; font-weight: 600; border-radius: 0; }
+.m-filters fieldset + .layer-row { margin-top: 12px; }
+.m-filters .layer-row:hover { background: none; }
+.m-filters .layer-row-icon { display: none; }
+.m-filters .layer-row-note { margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.m-filters .layer-switch { width: 52px; height: 32px; border-radius: 16px; }
+.m-filters .layer-switch::after { top: 3px; left: 3px; width: 26px; height: 26px; }
+.m-filters .layer-row[aria-checked='true'] .layer-switch::after { transform: translateX(20px); }
+
 @media (min-width: 721px) {
   .m-top { right: auto; width: 460px; }
   .m-page { padding-inline: max(14px, 50% - 340px); }

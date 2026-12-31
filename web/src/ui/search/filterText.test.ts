@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { busyText, foundText, hikeParts, rideParts, trailParts } from './filterText'
+import { busyText, hikeParts, rideParts, trailParts } from './filterText'
 import { DEFAULT_FILTERS } from './filters'
 import { DEFAULT_RIDE_FILTERS } from './rideFilters'
 import { DEFAULT_TRAIL_FILTERS } from './trailFilters'
@@ -35,19 +35,5 @@ describe('the filters in words', () => {
     expect(rideParts({ ...DEFAULT_RIDE_FILTERS, busy: 0, open: true, hideDone: true })).toEqual(['No busy roads', 'No closures', 'Hide ridden'])
     expect(rideParts({ ...DEFAULT_RIDE_FILTERS, busy: 2 })).toEqual(['Busy roads ≤ 2 km'])
     expect([null, 0, 1].map(busyText)).toEqual(['Any', 'None', '1 km'])
-  })
-})
-
-describe('how many are found', () => {
-  it('counts them, one without an s', () => {
-    expect(foundText('hike', [], false, false)).toBe('0 hikes')
-    expect(foundText('route', [1], false, false)).toBe('1 route')
-    expect(foundText('trail', [1, 2], false, true)).toBe('2 trails in the map area')
-    expect(foundText('hike', Array(1234).fill(0), false, false)).toMatch(/^1.234 hikes$/)
-  })
-
-  it('tells loading from failed', () => {
-    expect(foundText('hike', null, false, true)).toBe('…')
-    expect(foundText('hike', null, true, true)).toBe('Could not load')
   })
 })

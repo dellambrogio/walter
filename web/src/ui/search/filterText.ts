@@ -67,10 +67,3 @@ export const rideParts = (f: RideFilters): string[] =>
     f.favourites && 'Favourites',
     f.hideDone && 'Hide ridden',
   ])
-
-/** How many match, at the foot of the Filters drawer: "413 hikes", "12 hikes in the map area" */
-export function foundText(what: 'hike' | 'trail' | 'route', list: unknown[] | null, failed: boolean, inView: boolean): string {
-  if (failed) return 'Could not load'
-  if (!list) return '…'
-  return `${list.length.toLocaleString('de-CH')} ${what}${list.length === 1 ? '' : 's'}${inView ? ' in the map area' : ''}`
-}

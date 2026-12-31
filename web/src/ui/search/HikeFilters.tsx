@@ -12,8 +12,6 @@ export type LayerState = 'off' | 'loading' | 'none' | 'ready' // a layer, and wh
 type Props = {
   filters: Filters
   onChange: (filters: Filters) => void
-  inViewOnly: boolean
-  onInViewOnly: (value: boolean) => void
   originName: string | null // the start station
   // A layer's filters show only while it's on, greyed out saying why while it can't answer
   weather: LayerState
@@ -23,17 +21,13 @@ type Props = {
 }
 
 /** The hikes' filters, in the Filters drawer */
-export function HikeFilters({ filters, onChange, inViewOnly, onInViewOnly, originName, weather, fog, snow, anyDone }: Props) {
+export function HikeFilters({ filters, onChange, originName, weather, fog, snow, anyDone }: Props) {
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   const weatherOff = weather === 'ready' ? undefined : !filters.wxDay ? 'Set a hiking day in the calendar first' : weather === 'loading' ? 'No forecast yet' : 'No forecast for the hiking day'
   const fogOff = { off: undefined, loading: 'Loading the fog forecast…', none: 'No fog forecast for the hiking day', ready: undefined }[fog]
   const snowOff = { off: undefined, loading: 'Loading the snow model…', none: filters.wxDay ? 'No snow model for the hiking day' : 'No snow model for today', ready: undefined }[snow]
   return (
     <>
-      {/* a scope, not a filter: not counted, and neither Clear nor a preset changes it */}
-      <LayerRow label="Map area only" note="The hikes in the part of the map you see" on={inViewOnly} onClick={() => onInViewOnly(!inViewOnly)}>
-        <ChipIcon id="area" />
-      </LayerRow>
       <RangeField label="Length" bounds={BOUNDS.km} value={filters.km} onChange={(v) => set('km', v)} format={km} />
       <RangeField label="Time" bounds={BOUNDS.time} value={filters.time} onChange={(v) => set('time', v)} format={formatHours} />
       <RangeField label="Ascent" bounds={BOUNDS.ascent} value={filters.ascent} onChange={(v) => set('ascent', v)} format={metres} />
@@ -57,7 +51,7 @@ export function HikeFilters({ filters, onChange, inViewOnly, onInViewOnly, origi
           <ChipIcon id="fog" />
         </LayerRow>
       )}
-      <LayerRow label="Favourites" note="The hikes you starred in their panel" on={filters.favourites} onClick={() => set('favourites', !filters.favourites)}>
+      <LayerRow label="Favourites" note="Only the hikes you added to them" on={filters.favourites} onClick={() => set('favourites', !filters.favourites)}>
         <StarIcon filled={filters.favourites} size={16} />
       </LayerRow>
       {(anyDone || filters.hideDone) && (

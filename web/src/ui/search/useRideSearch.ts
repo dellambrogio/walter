@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { RideKind, SportCollection, SportKind } from '../../data_providers/openstreetmap/api'
-import type { BBox } from '../../data_providers/swisstopo/api'
 import { fetchRideWays, type RidesFile } from '../../data_providers/ways'
 import { rideOf } from '../rides/rideText'
 import { matchesRide, readRideParams, type RideFilters } from './rideFilters'
@@ -14,8 +13,6 @@ type Options = {
   kinds: RideKind[] // those on the map, or all the activity's with none on
   text: string // the search
   origin: { lon: number; lat: number } | null // the start station
-  view: BBox | null // the map's area, for "Map area only"
-  inViewOnly: boolean
   favourites: ReadonlySet<string>
   done: ReadonlySet<string>
   sports: Partial<Record<SportKind, SportCollection>> // the routes' lines, loaded so far
@@ -24,9 +21,7 @@ type Options = {
 const REDRAW_MS = 250 // after a slider's last move: the lines are some MB
 const RETRY_MS = 30_000
 
-const overlaps = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
-
-export function useRideSearch({ link, on, kinds, text, origin, view, inViewOnly, favourites, done, sports }: Options) {
+export function useRideSearch({ link, on, kinds, text, origin, favourites, done, sports }: Options) {
   const [filters, setFilters] = useState<RideFilters>(() => readRideParams(link))
   const [file, setFile] = useState<{ found: RidesFile | null; now: number } | null>(null) // found null: not in the bundle, or not reachable
   useEffect(() => {
@@ -50,7 +45,6 @@ export function useRideSearch({ link, on, kinds, text, origin, view, inViewOnly,
     return all.filter((r) => matchesRide(f, r, favourites, done))
   }, [all, kindsKey, filters, favourites, done])
   const results = useMemo(() => kept && findRides(kept, text), [kept, text])
-  const listed = useMemo(() => (results && inViewOnly && view ? results.filter((r) => overlaps(r.bbox, view)) : results), [results, inViewOnly, view])
   const known = useMemo(() => !!all?.some((r) => r.paved !== undefined), [all])
 
   // The map: the routes with a ride that passes the filters; all of them with none set (null)
@@ -64,7 +58,7 @@ export function useRideSearch({ link, on, kinds, text, origin, view, inViewOnly,
 
   /** The filters' rides, whatever the words: for the good rides */
   const ids = useMemo(() => kept && new Set(kept.map((r) => r.id)), [kept])
-  return { filters, setFilters, all, results, listed, ids, known, failed: file?.found === null, onMap }
+  return { filters, setFilters, all, results, ids, known, failed: file?.found === null, onMap }
 }
 
 /** The lines with one of these routes ("cycling.1") on them; the other sports' as they are */

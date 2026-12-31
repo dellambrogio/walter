@@ -15,15 +15,11 @@ type Options = {
   kinds: TrailKind[] // the kinds on the map (their layers on)
   text: string // the search
   origin: { lon: number; lat: number } | null // the start station
-  view: BBox | null // the map's area, for "Map area only"
-  inViewOnly: boolean
   onFocus: (bbox: BBox) => void // fly to a trail opened from the list or the link
   wind: Map<number, WindGrid> | null // the hiking day's wind, by hour; null: no forecast for it (or not loaded)
 }
 
-const overlaps = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
-
-export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onFocus, wind }: Options) {
+export function useTrails({ link, on, kinds, text, origin, onFocus, wind }: Options) {
   const [rows, setRows] = useState<TrailRow[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [filters, setFilters] = useState<TrailFilters>(() => readTrailParams(link))
@@ -80,7 +76,6 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
       .map((r) => ({ ...r, station_km: stationKm(origin, r.point), wind: winds?.get(r.id) ?? null }))
       .filter((r) => matchesTrail(f, text, r, r.station_km, winds ? (r.wind?.gust ?? null) : undefined))
   }, [rows, on, kindsKey, origin, filters, text, winds])
-  const listed = useMemo(() => (results && inViewOnly && view ? results.filter((r) => overlaps(r.bbox, view)) : results), [results, inViewOnly, view])
 
   const open = useCallback((id: string, fly: boolean) => setSelected({ id, fly }), [])
   const close = useCallback(() => setSelected(null), [])
@@ -104,7 +99,6 @@ export function useTrails({ link, on, kinds, text, origin, view, inViewOnly, onF
     filters,
     setFilters,
     results,
-    listed,
     selectedId: selected?.id ?? null,
     trail: current,
     loading: !!selected && !current,

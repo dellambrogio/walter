@@ -11,8 +11,6 @@ import { BUSY_LIMITS, isOpenRide, RIDE_BOUNDS, RIDE_KINDS, RIDE_LEVELS, RIDE_SUR
 type Props = {
   filters: Filters
   onChange: (filters: Filters) => void
-  inViewOnly: boolean
-  onInViewOnly: (value: boolean) => void
   originName: string | null // the start station
   kinds: RideKind[] // the kinds the activity has
   known: boolean // the surfaces and the traffic are in the bundle
@@ -20,13 +18,10 @@ type Props = {
 }
 
 /** The cycling, mountain bike and skating routes' filters, in the Filters drawer */
-export function RideFilters({ filters, onChange, inViewOnly, onInViewOnly, originName, kinds, known, anyDone }: Props) {
+export function RideFilters({ filters, onChange, originName, kinds, known, anyDone }: Props) {
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value })
   return (
     <>
-      <LayerRow label="Map area only" note="The routes in the part of the map you see" on={inViewOnly} onClick={() => onInViewOnly(!inViewOnly)}>
-        <ChipIcon id="area" />
-      </LayerRow>
       {kinds.length > 1 && (
         <fieldset>
           <legend>Kind</legend>
@@ -70,7 +65,7 @@ export function RideFilters({ filters, onChange, inViewOnly, onInViewOnly, origi
       <LayerRow label="No closures" note="Without the routes with a closure on the way" on={filters.open} onClick={() => set('open', !filters.open)}>
         <ChipIcon id="km" />
       </LayerRow>
-      <LayerRow label="Favourites" note="The routes and stages you starred in their panel" on={filters.favourites} onClick={() => set('favourites', !filters.favourites)}>
+      <LayerRow label="Favourites" note="Only the rides you added to them" on={filters.favourites} onClick={() => set('favourites', !filters.favourites)}>
         <StarIcon filled={filters.favourites} size={16} />
       </LayerRow>
       {(anyDone || filters.hideDone) && (

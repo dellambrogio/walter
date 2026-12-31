@@ -130,8 +130,6 @@ function App() {
   const [place, setPlace] = useState<PlacePick | null>(null) // the one open in the place panel
   const [closure, setClosure] = useState<ClosurePick | null>(null) // the trail closures clicked on
   const [centreId, setCentreId] = useState<string | null>(null) // the one open in the centre panel
-  const [view, setView] = useState<BBox | null>(null)
-  const [inViewOnly, setInViewOnly] = useState(false)
   const [myHikes, setMyHikes] = useState<MyHikeCollection | null>(null)
   const map = useRef<maplibregl.Map | null>(null)
   // The hike in the My Hikes panel
@@ -172,7 +170,7 @@ function App() {
   // and the sunshine where they leave the sun through (the Sunlight layer), from the same forecast
   const showSunlight = layers.overlays.includes('sunlight')
   const clouds = useClouds({ layer: showClouds || showSunlight, activity: isOn(activity, 'clouds') || isOn(activity, 'sunlight'), day: filters.wxDay || todayIso(), lightTime: null })
-  const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, view, inViewOnly, onFocus: setFocus, wind: wind.dayGrids })
+  const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, onFocus: setFocus, wind: wind.dayGrids })
   const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's or ride's stops, for the map
   const trailId = trails.selectedId
   const rides = useRide({ link: LINK, sports, onFocus: setFocus }) // the open cycling, mountain bike or skating route
@@ -300,7 +298,7 @@ function App() {
   const allDone = useDone()
   const { hikes: favourites, rides: favouriteRides } = useMemo(() => splitMarks(allFavourites), [allFavourites])
   const { hikes: done, rides: doneRides } = useMemo(() => splitMarks(allDone), [allDone])
-  const rideSearch = useRideSearch({ link: LINK, on: suggests === 'rides', kinds: ridesOn.length ? ridesOn : activityRides, text: filters.text, origin, view, inViewOnly, favourites: favouriteRides, done: doneRides, sports })
+  const rideSearch = useRideSearch({ link: LINK, on: suggests === 'rides', kinds: ridesOn.length ? ridesOn : activityRides, text: filters.text, origin, favourites: favouriteRides, done: doneRides, sports })
   useLinkHistory({
     panelOpen: !!selected || !!lineId, closePanel, previewing, stopPreview,
     selected, trailId, rideId, routeShown, filters, trailFilters: listsTrails ? trails.filters : null, rideFilters: suggests === 'rides' ? rideSearch.filters : null, camera, layers, activity, previewHike,
@@ -332,7 +330,7 @@ function App() {
   const myHikesListed = useMemo(() => myHikes?.features.map((f) => ({ ...f.properties, bbox: pointsBox(f.geometry.coordinates) })) ?? NO_MY_HIKES, [myHikes])
   const draftDone = !!draft && !!myHikes?.features.find((f) => f.properties.id === draft.id)?.properties.done
   const pickCanton = useCallback((canton: string) => setFilters((f) => ({ ...f, canton })), [])
-  const { stages, stagesError, everywhere, listed, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done, myHikes, view, inViewOnly })
+  const { stages, stagesError, everywhere, results, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done })
 
   // The filters, for what the activity lists
   const windState = !isOn(activity, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'
@@ -608,13 +606,13 @@ function App() {
   })
 
   const filterFields = suggests === 'rides' ? (
-      <RideFilters filters={rideSearch.filters} onChange={changeRideFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly}
+      <RideFilters filters={rideSearch.filters} onChange={changeRideFilters}
         originName={origin?.name ?? null} kinds={activityRides} known={rideSearch.known} anyDone={doneRides.size > 0} />
     ) : listsTrails ? (
-      <TrailFilters filters={trails.filters} onChange={changeTrailFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly}
+      <TrailFilters filters={trails.filters} onChange={changeTrailFilters}
         originName={origin?.name ?? null} kinds={activityKinds} wind={windState} />
     ) : (
-      <HikeFilters filters={filters} onChange={setFilters} inViewOnly={inViewOnly} onInViewOnly={setInViewOnly} originName={origin?.name ?? null}
+      <HikeFilters filters={filters} onChange={setFilters} originName={origin?.name ?? null}
         weather={!showWeather ? 'off' : !weather ? 'loading' : weather.dates.includes(filters.wxDay) ? 'ready' : 'none'}
         fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
         snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
@@ -662,9 +660,8 @@ function App() {
         hikingDay={filters.wxDay}
         sun={null}
         camera={LINK_CAMERA}
-        onView={(bounds, view) => {
+        onView={(_, view) => {
           if (previewing) return // the Flyover's: not where the map is, nor for the link
-          setView(bounds)
           setCamera(view)
         }}
         profileAt={profilePoint}
@@ -719,7 +716,7 @@ function App() {
           onPlace={goToPlace}
           stages={stages}
           everywhere={everywhere}
-          results={listed}
+          results={results}
           failed={stagesError}
           canton={filters.canton}
           onCanton={pickCanton}
