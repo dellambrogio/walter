@@ -5,9 +5,8 @@ import { createGzip } from 'node:zlib'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
-// Served from GitHub Pages at https://heywalter.ch/next/, beside app/, which is the site itself (.github/workflows/site.yml); in dev at the root
-const SITE_BASE = '/next/'
-const DATA_BASE = '/data/' // app/'s, for both: data_providers/bundle.ts
+// Served from GitHub Pages at https://heywalter.ch/ (the repo's custom domain; dellambrogio.github.io/walter/ redirects there)
+const BASE = '/'
 const PROCESSED = resolve(import.meta.dirname, '../data/processed')
 
 const TYPES: Record<string, string> = {
@@ -23,7 +22,7 @@ const TYPES: Record<string, string> = {
  * (`just export-static`). Range requests are answered, as GitHub Pages does, for the PMTiles file.
  */
 function localData(): Plugin {
-  const prefix = DATA_BASE
+  const prefix = `${BASE}data/`
   const root = join(PROCESSED, 'static')
   const serve: Connect.NextHandleFunction = (req, res, next) => {
     const url = decodeURIComponent((req.url ?? '').split('?')[0])
@@ -62,7 +61,7 @@ function localData(): Plugin {
 /** <base>/cesium/ is CesiumJS's own files (its workers, textures and decoders), for the Flyover: served in dev, copied
  *  into the build. A browser downloads only those it uses, at the first flyover */
 function cesiumFiles(): Plugin {
-  const prefix = '/cesium/' // dev's: a build has them as files
+  const prefix = `${BASE}cesium/`
   const root = resolve(import.meta.dirname, 'node_modules/@cesium/engine/Build')
   const types: Record<string, string> = { '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png' }
   return {
@@ -132,8 +131,8 @@ function dataRelease(): string {
   return process.env.GITHUB_ACTIONS && existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
 }
 
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? SITE_BASE : '/',
+export default defineConfig({
+  base: BASE,
   define: {
     __OJP_KEY__: JSON.stringify(OJP_KEY),
     __APP_VERSION__: JSON.stringify(VERSION),
@@ -144,4 +143,4 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [react(), localData(), cesiumFiles(), maplibrePitchFix()],
   optimizeDeps: { exclude: ['maplibre-gl'] }, // served as is (it's ESM), so maplibrePitchFix reaches it in dev too
   server: { port: 5180, strictPort: true, host: true, fs: { allow: ['.', '../doc/typography/logos'] } }, // the logos: About shows the identity's own files
-}))
+})

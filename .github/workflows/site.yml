@@ -1,4 +1,4 @@
-# Builds the site and puts it on GitHub Pages: the app, the new version of it (web/) at /next/, the static data from the Release and the weather made last. Called by
+# Builds the site and puts it on GitHub Pages: the app (web/; app/ is the one before 1.0, kept for reference), the static data from the Release and the weather made last. Called by
 # deploy.yml, which says when. It asks nothing of MeteoSwiss, the SLF or swisstopo: a deploy doesn't wait for them.
 #
 # Personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up in the site anyway.
@@ -24,15 +24,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            app/package-lock.json
-            web/package-lock.json
+          cache-dependency-path: web/package-lock.json
 
       - name: Build the app
-        working-directory: app
+        working-directory: web
         env:
           OJP_API_KEY: ${{ secrets.OJP_API_KEY }} # the trip line on the map (README, Configuration); optional
-          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }} # the street-level photos of a stage (README, Configuration); optional
         run: |
           GITHUB_SHA="$(git rev-parse HEAD)" # the commit shown in About: main's, not the run's
           export GITHUB_SHA
@@ -50,8 +47,8 @@ jobs:
           fi
           tag="$(tr -d '[:space:]' < data/release.txt)"
           gh release download "$tag" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
-          mkdir -p app/dist/data
-          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C app/dist/data
+          mkdir -p web/dist/data
+          tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C web/dist/data
 
       # The newest made by the `weather` job (deploy.yml has the same key), by these scripts; else by those from before a
       # change to them, whose own weather is still being made
@@ -66,12 +63,12 @@ jobs:
             forecasts-v1-
 
       - name: Add the weather
-        run: data/weather/add_to_site.sh data/raw/made app/dist/data
+        run: data/weather/add_to_site.sh data/raw/made web/dist/data
 
       - name: Check that no personal data is in the site
         run: |
-          if [ -e app/dist/data/personal ]; then
-            echo "::error::app/dist/data/personal exists: personal data must never be deployed"
+          if [ -e web/dist/data/personal ]; then
+            echo "::error::web/dist/data/personal exists: personal data must never be deployed"
             exit 1
           fi
 
@@ -81,33 +78,11 @@ jobs:
 
       # The Android app has the site's files in it and downloads those that changed (android/app/.../Site.java)
       - name: List the files for the Android app
-        run: python android/site_files_for_app.py list app/dist
-
-      # The new version, at /next/, with the site's own data. After the Android app's list, which mustn't have it. It never holds back
-      # the site: when it fails, the site goes online without /next/
-      - name: Build the new version (web/)
-        id: next
-        continue-on-error: true
-        timeout-minutes: 8
-        working-directory: web
-        env:
-          OJP_API_KEY: ${{ secrets.OJP_API_KEY }}
-        run: |
-          GITHUB_SHA="$(git rev-parse HEAD)"
-          export GITHUB_SHA
-          npm ci --no-fund --no-audit
-          npm test
-          npm run build
-          mv dist ../app/dist/next
-
-      - name: Say when the new version is missing
-        if: steps.next.outcome != 'success'
-        run: |
-          echo "::warning::web/ failed its tests or build: the site goes online without /next/"
+        run: python android/site_files_for_app.py list web/dist
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: app/dist
+          path: web/dist
 
   deploy:
     needs: build

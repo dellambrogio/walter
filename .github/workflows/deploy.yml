@@ -4,7 +4,7 @@
 # - `weather`: the forecasts (fog, snow depth, wind, clouds and rain; the local forecast), the SLF's avalanche bulletin and
 #   accidents, and the closures on each hike, made by the scripts in data/weather/ and kept in the Action's cache. It can take
 #   14 minutes, and longer when a provider is slow
-# - `site` (site.yml): the app, the static data from the Release named in data/release.txt (`just publish-data`) and the weather
+# - `site` (site.yml): the app (web/), the static data from the Release named in data/release.txt (`just publish-data`) and the weather
 #   made last. About 2 minutes, one at a time, asking none of the weather's providers
 #
 # A push to main puts the site online with the weather made last: it makes the weather only when a script in data/weather/

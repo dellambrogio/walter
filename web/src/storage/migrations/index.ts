@@ -8,7 +8,7 @@ import { migration_0_8_0 } from './0.8.0'
 import { migration_0_8_0_reset } from './0.8.0-reset'
 
 export type Migration = {
-  version: string // the version that brings it (app/package.json): it runs where the newest version used is older
+  version: string // the version that brings it (web/package.json): it runs where the newest version used is older
   run: () => void // brings localStorage up to that version (IndexedDB has its own upgrade, in store.ts)
 }
 

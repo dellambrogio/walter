@@ -1,6 +1,6 @@
 # Walter tasks. `just` lists them.
 #
-# The app is a static site (app) on GitHub Pages. Locally: a PostGIS build database (docker compose,
+# The app is a static site (web) on GitHub Pages; app is the one before 1.0, kept for reference. Locally: a PostGIS build database (docker compose,
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
 compose := "docker compose -f data/infra/docker-compose.yml"
@@ -9,13 +9,13 @@ otp_compose := "docker compose -f experimental/travel/docker-compose.yml"
 default:
     @just --list
 
-# The app with hot reload on http://localhost:5173/, reading data/processed (needs `just fetch-data` or `just export-static`); only says so when the forecast is old (`just weather` gets today's)
+# The app with hot reload on http://localhost:5180/, and for a phone in the same Wi-Fi on the address it prints, reading data/processed (needs `just fetch-data` or `just export-static`); only says so when the forecast is old (`just weather` gets today's)
 dev: weather-check
-    cd app && npm ci --no-fund --no-audit --silent && npx vite --open /walter/
+    cd web && npm ci --no-fund --no-audit --silent && npx vite --open /
 
-# The new, phone-first version (web/) with hot reload on http://localhost:5180/, and for a phone in the same Wi-Fi on the address it prints
-dev-web: weather-check
-    cd web && npm ci --no-fund --no-audit --silent && npx vite
+# The app before 1.0 (app/, for reference, no longer online) with hot reload on http://localhost:5173/
+dev-app: weather-check
+    cd app && npm ci --no-fund --no-audit --silent && npx vite --open /
 
 # Say when the fog, snow, wind, clouds or local forecast is missing or from before today (downloads nothing)
 [private]
@@ -42,7 +42,8 @@ worktree-setup:
     done
     # a copy: the forecast scripts and exports of one worktree don't change another's
     if [ ! -e data/processed ]; then cp -r --preserve=timestamps "$main/data/processed" data/processed; fi
-    cd app && npm ci --no-fund --no-audit --silent
+    (cd app && npm ci --no-fund --no-audit --silent)
+    cd web && npm ci --no-fund --no-audit --silent
 
 # The Python venv (.venv) with data/requirements.txt, made if missing with python3.14 (the deploy's; `brew install python@3.14`) or else python3 (macOS has no `python`)
 venv:
@@ -129,10 +130,11 @@ android:
     set -euo pipefail
     adb get-state >/dev/null || { echo "connect one phone by USB, with USB debugging on" >&2; exit 1; }
     test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
-    cd app
+    cd web
     npx tsc -b
     npx vite build --logLevel warn --outDir ../android/build/web --emptyOutDir
     python3 ../android/site_files_for_app.py pack ../android/build/web ../data/processed/static ../android/build/site
+    cd ../app # Capacitor and its settings are still there
     npx cap sync android
     cd ../android
     jdk=/usr/lib/jvm/java-21-openjdk-amd64 # a full JDK: the default java may be a JRE, with no compiler
@@ -176,7 +178,7 @@ ios-files:
     #!/usr/bin/env bash
     set -euo pipefail
     test -f data/processed/static/stages.json || { echo "run 'just export-static' first" >&2; exit 1; }
-    cd app
+    cd web
     npx tsc -b
     npx vite build --logLevel warn --outDir ../ios/build/web --emptyOutDir
     python3 ../android/site_files_for_app.py pack ../ios/build/web ../data/processed/static ../ios/build/site
@@ -198,8 +200,8 @@ deploy: venv
     test -z "$(git status --porcelain)" || { echo "uncommitted changes: commit them first" >&2; exit 1; }
     branch="$(git branch --show-current)"
     # Fail here rather than in the Action: the build, then the tests and the lint, at the same time
-    (cd app && npx tsc -b && npx vite build --logLevel warn)
-    (cd app && npm test && npm run lint) & app=$!
+    (cd web && npx tsc -b && npx vite build --logLevel warn)
+    (cd web && npm test && npm run lint) & app=$!
     .venv/bin/python -m pytest -q data android & scripts=$!
     .venv/bin/ruff check data && .venv/bin/ruff format --check data & lint=$!
     failed=""
@@ -245,7 +247,7 @@ publish-data *flags: venv
 
 # Tests: the app (vitest; the router comparison runs when the bundle exists), the QA, performance and recording runners (node --test) and the data scripts (pytest)
 test: venv
-    cd app && npm test
+    cd web && npm test
     node --test 'qa/runner/*.test.mjs' 'perf/runner/*.test.mjs' 'media/scripts/shared/*.test.mjs'
     .venv/bin/python -m pytest -q data experimental android
 
@@ -278,7 +280,7 @@ perf-ui *args:
 lint: venv
     .venv/bin/ruff check data experimental/travel experimental/export
     .venv/bin/ruff format --check data experimental/travel experimental/export
-    cd app && npx tsc -b && npm run lint
+    cd web && npx tsc -b && npm run lint
 
 # Type-check the data scripts with pyrefly
 typecheck: venv

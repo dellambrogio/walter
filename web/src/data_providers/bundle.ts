@@ -1,4 +1,4 @@
-// The static data bundle (data/export/export_static.py), served under /data/: the site has one, app/'s, also for this app at /next/.
+// The static data bundle (data/export/export_static.py), served under /data/.
 
 import { track } from '../ui/shared/loading'
 

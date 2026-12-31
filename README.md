@@ -11,7 +11,7 @@
 [Video](media/artifacts/walter.mp4)
 
 [![Live](https://img.shields.io/badge/live-heywalter.ch-8a0d12)](https://heywalter.ch/)
-[![Version](https://img.shields.io/github/package-json/v/dellambrogio/walter?filename=app%2Fpackage.json&label=version)](doc/release-notes.md)
+[![Version](https://img.shields.io/github/package-json/v/dellambrogio/walter?filename=web%2Fpackage.json&label=version)](doc/release-notes.md)
 [![Checks](https://github.com/dellambrogio/walter/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/dellambrogio/walter/actions/workflows/checks.yml)
 [![Deploy](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dellambrogio/walter/actions/workflows/deploy.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
@@ -60,7 +60,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r data/requirements.tx
 just fetch-data        # the site's data bundle, ready made (~180 MB): enough to work on the app
 just export-static     # or build it, from the build database (doc/data-management.md)
 just weather           # today's weather, for the local app: run it again on a new day
-just dev               # the app on http://localhost:5173/ with hot reload
+just dev               # the app on http://localhost:5180/ with hot reload
 just test              # vitest + pytest
 just deploy            # merge the branch into main, push, and follow the deploy
 just android           # install the Android app, with the site and its data in it, on the phone connected by USB
@@ -84,7 +84,8 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 
 | Folder | What | More |
 |---|---|---|
-| `app/` | the web app (React) | [app/README.md](app/README.md) |
+| `web/` | the web app (React) | [web/README.md](web/README.md) |
+| `app/` | the web app before 1.0, for reference | [app/README.md](app/README.md) |
 | `android/` | the Android app: the site's files and data in it, updated from the live site | |
 | `ios/` | the iPhone app: the same, for Xcode | [ios/README.md](ios/README.md) |
 | `data/` | the scripts that build the data bundle | [data/README.md](data/README.md) |
@@ -100,7 +101,7 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
   opentransportdata.swiss.
 - **Statistics**: visits and the names of the features used are counted with [Umami Cloud](https://umami.is), without
   cookies, never which hike, station or place. Not for who switched it off (Data → User data) or whose browser sends Do
-  Not Track. What's sent is all in [`app/src/analytics/`](app/src/analytics/).
+  Not Track. What's sent is all in [`web/src/analytics/`](web/src/analytics/).
 - **Personal data**: the site and its Release hold public Swiss data only. Walter began as a map of my own hikes, from my
   Google Maps Timeline; that data stays on my machine, in git-ignored folders of `experimental/`. Never publish what
   the scripts there make: it contains personal locations.

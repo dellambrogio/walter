@@ -1,6 +1,6 @@
 # Test cases
 
-By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide window” at 1440 × 900.
+By hand, with `just dev`, at 390 × 780 or on a phone; those named “wide window” at 1440 × 900.
 
 ### WB-01 From the country to a hike
 1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then again. 5. Drag the card's handle down.

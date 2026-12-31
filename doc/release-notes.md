@@ -1,10 +1,19 @@
 # Release notes
 
-What's new in Walter for the people using it, newest first. The version is `app/package.json`'s, shown in
+What's new in Walter for the people using it, newest first. The version is `web/package.json`'s, shown in
 About; a new version that changes what this browser keeps also brings a store migration
-(`app/src/storage/migrations/`).
+(`web/src/storage/migrations/`).
 
 ## Unreleased
+
+## 1.0.0 (31 Dec 2026)
+
+- **A new Walter:** made for the phone first, with three tabs: **Map**, **Hikes** and **Plan**. On a computer the list and the plan are in a column beside the map. Your hikes, favourites, start station and settings are still there.
+- **Plan your day in four steps:** pick a day and a hike, a ride or a ski trail, then **Travel**, **Check** and **Ready**: the trains there and back, what to watch out for that day, and the whole day at a glance, to share as a picture.
+- **Conditions:** weather, sun, clouds, fog, snow, avalanches and shadow on the map, with a day and a time, to find where to go by them.
+- **Hikes as a list or as cards:** by canton, your favourites and **My Hikes**, with **New hike** to draw your own.
+- **Simpler layers:** the few you need most as tiles, the others behind **More layers**, and a **Legend** for the lines, colours and signs.
+- **Not in the new version for now:** activities of your own, and the layers for tree types and vegetation height.
 
 ## 0.24.1 (30 Dec 2026)
 

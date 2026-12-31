@@ -1,4 +1,6 @@
-# Walter app
+# Walter app, before 1.0
+
+**Kept for reference, no longer online:** https://heywalter.ch/ is now [`web/`](../web/README.md). What follows is as it was. `just dev-app` starts it.
 
 A static site (React + MapLibre) with no server of its own, deployed to GitHub Pages at
 https://heywalter.ch/ by `.github/workflows/deploy.yml`. Tasks are in the repo-root

@@ -1,6 +1,6 @@
 """What the Android app keeps of the site: everything but the weather, which is made afresh every few hours.
 
-    python android/site_files_for_app.py list app/dist
+    python android/site_files_for_app.py list web/dist
         the deploy: dist/android/version.txt and files.txt, which the app reads to find what's new (Site.java)
     python android/site_files_for_app.py pack <web> <data> <out>
         `just android`: the same files, packed for the APK

@@ -1,21 +1,19 @@
 # Walter, phone first
 
-The new version of Walter, on its own: it started as a copy of `app/` with a new interface (`src/ui/mobile/`), and shares no code with it, so a
-fix there has to be made here too. It reads the same data (`data/processed/static`) and the same browser storage (My Hikes, stars, settings), so a change to how
-that's kept has to work in both. Every deploy puts it at https://heywalter.ch/next/ (`.github/workflows/site.yml`), hidden from search engines and
-not linked from https://heywalter.ch/, which is `app/`.
+Walter's app since 1.0: a static site at https://heywalter.ch/ (`.github/workflows/site.yml`), also in the Android and iPhone apps. It started as a copy of
+`app/`, the one before, with a new interface (`src/ui/mobile/`), and shares no code with it. `app/` is no longer online: it's kept for reference.
 
 ```bash
-just dev-web    # http://localhost:5180/, and on the address it prints for a phone in the same Wi-Fi
+just dev        # http://localhost:5180/, and on the address it prints for a phone in the same Wi-Fi
 npm run build && npm run lint && npm test
-npm run preview  # the build, at http://localhost:4173/next/
+npm run preview  # the build, at http://localhost:4173/
 ```
 
 The test cases to go through by hand are in [testcases.md](testcases.md).
 
 ## How it behaves
 
-- It has a **part** of what `app/` has: no Panorama, own activities or specialist layers (tree types, vegetation height).
+- It has a **part** of what `app/` had: no Panorama, own activities or specialist layers (tree types, vegetation height).
   One of My Hikes is drawn in the same card as it's looked at, with the tools in it and **Cancel** at its top.
 - The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; the cards are Plan's suggested ones (`suggest/OutingCard.tsx`), without the day's weather. This browser keeps the choice.
 - **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them. **Show on the map** there and the My Hikes tile in Layers (once there is one) are the same switch; saving or importing turns it on.

@@ -1,4 +1,4 @@
-// Walter's version (app/package.json, set at build by vite.config.ts) and the newest one this browser has run,
+// Walter's version (web/package.json, set at build by vite.config.ts) and the newest one this browser has run,
 // kept so the data stored by an older version can be brought up to date by the migrations in migrations/ (its
 // README says how to add one): each runs once in each browser that last ran an older version.
 

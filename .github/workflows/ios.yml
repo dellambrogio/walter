@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: web/package-lock.json
 
       - name: The site's files and data
         env:
@@ -37,7 +37,7 @@ jobs:
           gh release download "$(tr -d '[:space:]' < data/release.txt)" --pattern walter-data.tar.gz --dir "$RUNNER_TEMP"
           mkdir -p data/processed/static
           tar -xzf "$RUNNER_TEMP/walter-data.tar.gz" -C data/processed/static
-          (cd app && npm ci --no-fund --no-audit)
+          (cd web && npm ci --no-fund --no-audit)
           just ios-files
 
       - name: Build

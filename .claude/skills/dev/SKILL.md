@@ -109,13 +109,11 @@ The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each ot
     (`accidents.py`) and the closures on each hike (`ways.py`, for the sort Best for this day).
   - A script that fails leaves what was made last, and only warns.
 - **`site`** (`site.yml`) puts the site online in about 2 minutes, asking none of those providers:
-  1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `app/` (the secrets `OJP_API_KEY`, `MAPILLARY_TOKEN` passed to the build).
-  2. The Release named in `data/release.txt` unpacked into `app/dist/data/` (fails if the file is missing).
+  1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `web/` (the secret `OJP_API_KEY` passed to the build); `app/`, the one before 1.0, is only kept for reference.
+  2. The Release named in `data/release.txt` unpacked into `web/dist/data/` (fails if the file is missing).
   3. The weather made last over it (`add_to_site.sh`); a kind never made keeps the Release's copy (none for wind and clouds).
-  4. **No personal data**: the build fails if `app/dist/data/personal` exists.
-  5. The new version (`web/`) built into `app/dist/next/`, for https://heywalter.ch/next/, on the same `/data/`. If its tests or build fail,
-     the site goes online without it, with a warning.
-  6. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time; a waiting one gives its place to a later one, which
+  4. **No personal data**: the build fails if `web/dist/data/personal` exists.
+  5. Uploaded to GitHub Pages and deployed (`concurrency: pages`: one at a time; a waiting one gives its place to a later one, which
      has all it had).
 
 **A push doesn't make the weather**: the site goes online with the weather made last, unless a script in `data/weather/` has changed.
@@ -153,7 +151,7 @@ Then that push makes it all first (up to 14 minutes), as the app may need the ne
 
 - **Release notes**: add to the Unreleased section of `doc/release-notes.md` as you go, in words for the people
   using Walter (a TODO issue done goes there, unless there is nothing for them to see; the `linear` skill).
-- **A version** (`version` in `app/package.json`, shown in About with the commit and build date) for a release worth
+- **A version** (`version` in `web/package.json`, shown in About with the commit and build date) for a release worth
   noting, and always with a store migration (`app/src/storage/migrations/`, safe to run twice): bump it, give
   Unreleased that version and the date, commit "Version x.y.z".
 - The data's Releases (`data-…`) are not app versions: they're named by date and only `data/release.txt` points at
