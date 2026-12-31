@@ -13,6 +13,12 @@
 .closure-kind { margin: 0; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .closure-kind.closed { color: var(--err); }
 .closure-kind.detour { color: var(--warn); }
+@media (max-width: 720px) { /* read at arm's length; the links easy to tap */
+  .closure-panel p { font-size: 17px; line-height: 1.45; }
+  .closure-panel h2 { font-size: 22px; line-height: 1.25; }
+  .closure-panel .closure-kind, .closure-panel .webcam-credit { font-size: 15px; }
+  .closure-panel .webcam-links a { padding: 10px 0; }
+}
 
 /* The Panorama's pick (ui/panorama/, with ui/lookat/'s peaks): the person marker, a crosshair while picking */
 .lookat-picking .maplibregl-canvas { cursor: crosshair !important; }
