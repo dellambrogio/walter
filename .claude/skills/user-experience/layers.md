@@ -1,51 +1,29 @@
-# The Layers drawer
+# Layers, Legend and Conditions
 
-Every layer the activity offers, each with a switch. The code is `app/src/ui/dock/LayersDrawer.tsx` (the inside),
-`dock/layerSections.ts` (its sections), `dock/tiles.tsx` (each layer's name and icon) and `map/MapDrawers.tsx` (the
-drawer it shares with the [Legend](legend.md), [My Hikes](my-hikes.md) and the [Filters](search.md), which have no tab).
+Two buttons at the top right of the map. **Conditions** is what the weather and the light do on a day; **Layers** is what's always there.
 
-## The drawer
+## Layers
 
-- On the right, the whole height of the screen, sliding in over what's there; closed, only its tab ("Layers", above
-  "Legend" and "My Hikes") shows on the edge. One drawer open at a time; its tab, its **×** or Escape closes it. It never opens by
-  itself. **More layers**, in the dock's Layers folder, opens it too: beside an open panel on a desktop
-  ([legend.md](legend.md)); elsewhere over it until it's closed or another thing opens.
-- Not a mode: open in any mode, the map stays usable ([mode.md](mode.md)).
-- Its header, the name and the **×**, stays put; what's under it scrolls. The same in the Legend and My Hikes.
+- A short sheet of **tiles** (`mobile/LayersSheet.tsx`): the base maps **Light**, **Winter**, **Satellite**, each with a piece of the map; then the common layers, each with the sign the map draws.
+- **More layers**: the two national maps, then the others in groups by what they're for (Skiing, Nature, Food and rest, To see and do, Places to sleep, Getting around). One switched on there joins the short sheet, and its tile stays there while the sheet is open.
+- A tile tapped is on at once; a notification says for a few seconds what it shows, and "Zoom in" if it isn't in view yet.
+- **Only what goes with the activity**, and only layers with a tile are drawn (`mobile/phoneLayers.ts`): a layer without one could never be switched off.
+- Kept in this browser, for each activity.
 
-## What's in it
+## Legend
 
-- **A search on top**, staying put under the header as the layers scroll, over all of a layer's text, not only its name: its section, what it shows, its legend's words and
-  its source (`dock/layerSearch.ts`). Every word typed has to start one of the text's words ("rain" finds Clouds, not
-  what only says "terrain"). Only the sections and layers found stay, each with what it shows under its name, so it's clear why
-  it's there, and a section's count is of those; Animate map stays with any of its kinds. Nothing found says so, and names the activity. The drawer opened
-  again starts with an empty search.
-- **A section for each of the activity's folders** ([activity.md](activity.md)), in its order and under its name, with
-  how many of its layers are on ("Weather · 2"). The hiking day isn't one (it's in the [dock](dock.md)), nor Draw new
-  hike (an action, not a layer); a folder left with nothing has no section.
-- **Each layer a row**: its icon, its name and a switch, the whole row clickable. A hike level's icon is its line.
-- **The base maps' section** (Base Maps), always there: the base maps (a choice of one, each with its preview: picking one
-  unpicks the other): named after swisstopo's, in one order for every activity
-  (`BASE_MAPS`, `basemap/basemaps.ts`). Then Shadow, Canton borders and 3D buildings (in every
-  activity).
+- A page beside More layers (`mobile/Legend.tsx`): what the lines, areas and signs **on the map now** mean, and the scale.
+- One that needs a closer zoom says "zoom in to see".
+- **A new layer needs its entry** in `mobile/legendGroups.ts`; a test checks it.
 
-- **Animation, always the last section**, in every activity: **Animate map** over everything that moves (the same switch as
-  in the dock's [Layers](dock.md)), then Guardian dogs, Wildlife (these two only where the activity has their
-  layer), Birds, Public transport (lifts too), Hikers, cyclists, skiers (skaters too), Rain and snow (only where it has Clouds; off, the clouds still drift), all on at first (`dock/AnimationSection.tsx`). With
-  Animate map off they're greyed out, each switch kept as it was; with reduced motion asked, all of it is.
+## Conditions
 
-## Rules
+To find where to go by the weather and the light (`mobile/WeatherPanel.tsx`, `mobile/mapWeather.ts`).
 
-- **The drawer has every layer the activity has; the dock only the few that matter most** (its Weather
-  folder, and its Layers folder: Shadow, Trails, Webcams and Viewpoints). The same switch in both stays in step: one state, two places.
-- **What the activity turns off isn't here**: no greyed rows. Changing what's offered is the activity's job (the
-  Activities dialog), not the drawer's.
-- **A layer with no forecast for the hiking day is greyed out**, here and in the dock's Weather folder, with why under its
-  name ("Until Sun 27 Dec"), and can't be switched: Weather, Sunlight, Clouds, Fog, Wind
-  (`dock/forecastDays.ts`). It isn't drawn nor counted as on, but its switch is kept: it's back on a day it has. Snow depth
-  and Fresh snow stay: their stations' measurements show on any day.
-- **A switch acts at once** on the map and is kept in this browser per activity; the link carries the layers too.
-  Animation's are the visitor's own: the same in every activity, never in a link.
-- **Names and icons are the same everywhere** (`tiles.tsx`): the drawer, the dock's Weather and Layers popovers, the Activities
-  editor. A new layer gets its tile there, its text in `layerSearch.ts`, its category in `activities.ts`, and its [Legend](legend.md) section if it
-  draws colours or symbols.
+- **Tiles, several at once**: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them.
+- Then the **hours** and the **days**, in one grid. The hours are the same whatever is on, so **switching a layer never moves the time**; greyed out when nothing on depends on them (snow, avalanches). ▶ plays the day.
+- **What the colours mean** is in the panel, under its title; **Legend**, right of the title, shows or hides it. The tiles stay where they are.
+- The map stays free: it can be moved and a hike tapped, whose card lies over the panel.
+- It has **its own day**, and doesn't change the plan's; **Plan this hike** takes it over.
+- Closed, it's all off the map; opened again, it's as it was left.
+- **No forecast for that day**: it says until when it goes, and draws nothing. An avalanche bulletin shows only for the days it's valid; an old danger level must never show for a later day.

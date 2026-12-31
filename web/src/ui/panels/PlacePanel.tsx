@@ -1,119 +1,50 @@
-import { useEffect } from 'react'
 import type { PlacePick } from '../../data_providers/openstreetmap/api'
-import { BarLink, GlobeIcon } from '../modes/BarLink'
-import { ModeBar } from '../modes/ModeBar'
 import { PLACES, placeKind } from '../../layers/places'
-import { Section } from '../sections/Section'
-import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
-import { usePlacePhotos } from './usePlacePhotos'
+import { LookCard } from './LookCard'
+import { usePlacePhotos, type PlacePhotos } from './usePlacePhotos'
 
 type Props = {
   pick: PlacePick
+  onUp: (height: number) => void
   onClose: () => void
 }
 
-/** A place picked on the map (a hut, fountain…; a viewpoint has its own, ViewpointPanel): what OpenStreetMap knows of it, its links, and
- *  openly licensed photos of it from Wikimedia Commons, scrollable sideways. Laid out as a stage's panel (its head,
- *  its type, its name, its sections). A new place remounts it (key). */
-export function PlacePanel({ pick, onClose }: Props) {
+/** A place picked on the map (a hut, fountain…; a viewpoint has its own, ViewpointPanel), in a webcam's card: openly licensed photos
+ *  of it from Wikimedia Commons, if there are any, swiped sideways; under them what OpenStreetMap knows of it, and its links. A new place remounts it (key). */
+export function PlacePanel({ pick, onUp, onClose }: Props) {
   const { kind, place, lon, lat } = pick
   const type = PLACES.find((p) => p.id === kind)!
   const what = placeKind(type, place)
   const height = place.height_m != null ? `${place.height_m.toLocaleString('de-CH')} m` : null
-  // As a stage's: on a phone a bottom sheet opened as its summary card, on a wider screen whole or folded to the card
-  const [snap, setSnap] = useSheet(`${kind}:${lon},${lat}`, 'peek', 'place')
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  const facts = (place.description || place.wikipedia || height || place.hours) && (
-    <>
-      {(place.description || place.wikipedia) && (
-        <p className="stage-line">
-          {place.description}
-          {place.description && place.wikipedia && ' '}
-          {place.wikipedia && (
-            <a href={place.wikipedia} target="_blank" rel="noopener noreferrer" title="Its Wikipedia article">
-              Wikipedia ↗
-            </a>
-          )}
-        </p>
-      )}
-      {height && (
-        <dl className="stats">
-          <div>
-            <dt>Height</dt>
-            <dd>{height}</dd>
-          </div>
-        </dl>
-      )}
-      {place.hours && (
-        <dl className="stats place-hours">
-          <div>
-            <dt title="As mapped on OpenStreetMap: may be out of date">Opening hours</dt>
-            {place.hours.split('; ').map((line, i) => <dd key={i}>{line}</dd>)}
-          </div>
-        </dl>
-      )}
-    </>
-  )
-
+  const photos = usePlacePhotos(pick)
   const osm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
-  const credit = (
-    <>
-      ©{' '}
-      <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
-        OpenStreetMap contributors
-      </a>
-      {kind === 'restaurants' && ' · name and height © swisstopo'}
-      {place.name_from === 'swisstopo' && ' · name © swisstopo'}
-    </>
-  )
   return (
-    <>
-      <aside className={`panel place-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close place" what="place"
-          summary={<SheetSummary swatch={type.color} title={place.name ?? what} line={[place.name ? what : null, height].filter(Boolean).join(' · ')} />} />
-        <SheetBody>
-          <p className="eyebrow">
-            <span className="swatch" style={{ background: type.color }} />
-            {what}
-          </p>
-          {/* without a name, its type above is all there is to say: no title */}
-          {place.name && (facts ? <Section className="route-head" title={place.name}>{facts}</Section> : (
-            <section className="fold route-head">
-              <h3 className="fold-head">{place.name}</h3>
-            </section>
-          ))}
-          {!place.name && facts}
-          <Section title="Photos">
-            <Photos pick={pick} />
-          </Section>
-          <p className="muted webcam-credit">
-            {credit}
-            {' · photos from Wikimedia Commons'}
-          </p>
-        </SheetBody>
-        <SheetFoot snap={snap} onSnap={setSnap} what="place" />
-      </aside>
-      {place.url && (
-        <ModeBar mode="navigation" label="Place actions">
-          <BarLink href={place.url} text="Website" title="Its website" icon={<GlobeIcon />} />
-        </ModeBar>
+    <LookCard what="place" color={type.color} title={place.name ?? what} line={[place.name && what, height].filter(Boolean).join(' · ') || 'Place'}
+      onUp={onUp} onClose={onClose} picture={(photos === null || (photos !== 'failed' && photos.length > 0)) && <Photos photos={photos} />}>
+      {place.description && <p>{place.description}</p>}
+      {place.hours && (
+        <section title="As mapped on OpenStreetMap: may be out of date">
+          <h3>Opening hours</h3>
+          {place.hours.split('; ').map((line, i) => <p key={i} className="place-hours">{line}</p>)}
+        </section>
       )}
-    </>
+      {(place.url || place.wikipedia) && (
+        <div className="m-grid m-links">
+          {place.url && <a className="m-second" href={place.url} target="_blank" rel="noopener noreferrer">Website ↗</a>}
+          {place.wikipedia && <a className="m-second" href={place.wikipedia} target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>}
+        </div>
+      )}
+      <p className="muted look-credit">
+        <a href={osm} target="_blank" rel="noopener noreferrer" title="This place on OpenStreetMap">
+          © OpenStreetMap contributors{kind === 'restaurants' ? ', name and height © swisstopo' : place.name_from === 'swisstopo' && ', name © swisstopo'} ↗
+        </a>
+      </p>
+    </LookCard>
   )
 }
 
-function Photos({ pick }: { pick: PlacePick }) {
-  const photos = usePlacePhotos(pick)
-  if (photos === null) return <p className="muted">Looking for photos…</p>
-  if (photos === 'failed') return <p className="muted">Photos unavailable (Wikimedia Commons not reachable)</p>
-  if (!photos.length) return <p className="muted">No photos taken here on Wikimedia Commons yet</p>
+function Photos({ photos }: { photos: Exclude<PlacePhotos, 'failed'> }) {
+  if (photos === null) return <p className="muted place-note" role="status">Looking for photos…</p>
   return (
     <div className="place-photos">
       {photos.map((p) => (
@@ -122,7 +53,7 @@ function Photos({ pick }: { pick: PlacePick }) {
             <img src={p.thumb} alt={p.description || p.title} loading="lazy" />
           </a>
           <figcaption className="muted">
-            {p.author} ·{' '}
+            {p.author}, Wikimedia Commons ·{' '}
             {p.licence_url ? (
               <a href={p.licence_url} target="_blank" rel="noopener noreferrer">
                 {p.licence}

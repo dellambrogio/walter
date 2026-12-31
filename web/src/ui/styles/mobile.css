@@ -3,8 +3,6 @@
 .m-shell[hidden] { display: none; }
 :root:has(.m-shell:not([hidden])) { --m-tabs: calc(56px + var(--safe-b)); --m-top: calc(var(--safe-t) + 60px); --sheet-b: calc(var(--m-tabs) + 8px); --sheet-max: calc(100% - var(--sheet-b) - var(--m-top)); --float-b: calc(var(--m-tabs) + 8px); --mode-bar-top: calc(var(--m-tabs)); }
 /* :root twice: stronger than the rule above */
-:root:root:has(.panel.sheet-peek) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
-:root:root:has(.panel.sheet-half) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
 :root:root:has(.m-card) { --float-b: calc(var(--m-tabs) + var(--sheet-peek, 200px) + 8px); }
 :root:root:has(.m-weather) { --float-b: calc(var(--m-tabs) + var(--m-weather-h, 260px) + 8px); }
 .m-shell button { min-height: 44px; }
@@ -149,7 +147,6 @@
   body .panel:is(.closure-panel, .panorama-panel) { bottom: var(--m-tabs); background: var(--surface); } /* above the tabs */
   :is(.m-sheet, .m-weather) > header.m-drag > .m-grip { flex: 0 0 100%; }
   :is(.m-card-head, .panel .sheet-buttons) .close.close.close.close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
-  .panel .sheet-buttons.sheet-buttons button.pill:nth-last-child(2)::before { border-right: 1px solid var(--pill-line); border-top-right-radius: calc(var(--pill-h) / 2); border-bottom-right-radius: calc(var(--pill-h) / 2); }
   .panel > .m-close-handle { position: sticky; z-index: 3; top: -16px; margin: -16px -18px 0; background: var(--surface); }
   .webcam-carousel > .m-close-handle { position: absolute; z-index: 3; top: var(--safe-t); left: 50%; width: 160px; translate: -50% 0; }
   .webcam-carousel > .m-close-handle .m-grip span { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }

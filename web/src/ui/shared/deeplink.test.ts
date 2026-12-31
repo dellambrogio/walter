@@ -20,11 +20,14 @@ describe('deep links', () => {
     const params = new URLSearchParams()
     writeLayers({ base: 'light', overlays: ['trails', 'lifts'], terrain: true }, params)
     expect(params.toString()).toBe('base=light&ov=trails%2Clifts&3d=1')
-    expect(readLayers(params)).toEqual({ base: 'light', overlays: ['trails', 'lifts'], terrain: true })
-    expect(readLayers(new URLSearchParams('base=light&ov=trails,nope'))?.overlays).toEqual(['trails'])
-    expect(readLayers(new URLSearchParams('base=light&ov='))?.overlays).toEqual([])
-    expect(readLayers(new URLSearchParams('base=nope'))).toBeNull()
-    expect(readLayers(new URLSearchParams('stage=1.01'))).toBeNull()
+    expect(readLayers(params, 'winter')).toEqual({ base: 'light', overlays: ['trails', 'lifts'], terrain: true })
+    expect(readLayers(new URLSearchParams('base=light&ov=trails,nope'), 'winter')?.overlays).toEqual(['trails'])
+    expect(readLayers(new URLSearchParams('base=light&ov='), 'winter')?.overlays).toEqual([])
+    expect(readLayers(new URLSearchParams('base=nope'), 'winter')).toBeNull()
+    expect(readLayers(new URLSearchParams('stage=1.01'), 'winter')).toBeNull()
+    // only the layers, or a base map there is no more: on the usual one
+    expect(readLayers(new URLSearchParams('ov=trails'), 'winter')).toEqual({ base: 'winter', overlays: ['trails'], terrain: false })
+    expect(readLayers(new URLSearchParams('base=nope&ov=trails'), 'winter')?.base).toBe('winter')
   })
 
   it('round-trips a shared hike, its name only when it has one', () => {

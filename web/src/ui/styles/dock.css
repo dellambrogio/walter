@@ -1,15 +1,4 @@
-/* Layer dock, centred at the bottom in the manner of the macOS Dock: a row of colourful icons, a dot under
-   each one that is on, its name on hover; base map, hikes and weather open a popover of tiles above */
-.layer-dock { position: absolute; left: 50%; bottom: calc(var(--edge) + var(--safe-b)); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 8px 4px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
-/* the hour over the Time item while the day plays (a tap pauses) */
 .dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
-.layer-dock { border-radius: calc(var(--dock-icon, 34px) * 0.53); }
-/* While the app waits for its data or workers, a line running in the gap under the dock (LoadingIndicator), after
-   0.4 s; done, it stops where it is and fades out. The whole gap takes the click; its list opens above the dock */
-.loading { display: contents; } /* no place in the dock's row, nor its gap */
-@keyframes loading-run { from { transform: translateX(-100%); } to { transform: translateX(286%); } }
-@keyframes loading-pulse { 50% { opacity: 0.35; } }
-/* Popovers: centred above their icon, rows of square tiles with a label below, the chosen one outlined */
 .month-cal { width: 232px; }
 .month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-md); }
 .month-cal-head button { width: 28px; height: 28px; font-size: 18px; line-height: 1; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }

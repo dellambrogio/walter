@@ -4,7 +4,7 @@ import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type M
 import { windDay } from '../data_providers/meteoswiss/api'
 import { placeOf } from '../layers/webcamNeighbours'
 import { type Webcam } from '../layers/webcams'
-import { sheetLayout } from './shared/useSheet'
+import { sheetLayout } from './shared/sheetLayout'
 import { type PlaceCollection, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
@@ -21,7 +21,7 @@ import { TrailFilters } from './search/TrailFiltersForm'
 import type { Place } from '../data_providers/geoadmin/api'
 import { DEFAULT_LAYERS, loadLayers, saveLayers, type LayerChoice } from '../layers/overlays'
 import { readLayers, type Camera } from './shared/deeplink'
-import { readParams, type Filters } from './search/filters'
+import { readParams, withoutWeather, type Filters } from './search/filters'
 import { RideFilters } from './search/RideFiltersForm'
 import { useRideSearch } from './search/useRideSearch'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
@@ -59,7 +59,7 @@ const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => 
 import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
 import { Notifications } from './notification/Notifications'
-import { useNotice } from './notification/notifications'
+import { notify, useNotice } from './notification/notifications'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
 import { useOpenPlan } from './trip/openPlan'
@@ -93,12 +93,16 @@ function App() {
   // The levels each activity had this visit, to go back to them
   const activityLevels = useRef<Record<string, Filters['levels']>>({})
   const [filters, setFilters] = useState<Filters>(() => {
-    const f = readParams(LINK)
+    const linked = readParams(LINK)
+    const f = withoutWeather(linked) ?? linked // said below
     // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings, else tomorrow
     const weekday = loadWeekday()
     const wxDay = f.wxDay >= todayIso() ? f.wxDay : weekday !== null ? nextWeekday(weekday) : tomorrowIso()
     return { ...f, wxDay, levels: fitToActivity(activity, f.levels, []).levels }
   })
+  useEffect(() => {
+    if (withoutWeather(readParams(LINK))) notify('Plan suggests hikes for the day’s weather.', { title: 'This link’s weather filters are no longer there' })
+  }, [])
   const [selected, setSelected] = useState<{ id: string; fly: boolean; back?: boolean } | null>(() => { // back: from its end to its start
     const id = LINK.get('stage')
     return id ? { id, fly: !LINK_CAMERA && !LINK.get('route'), back: LINK.get('rev') === '1' } : null
@@ -112,7 +116,8 @@ function App() {
   const [origin, setOrigin] = useState<Origin | null>(null)
   useKeyboardInset() // a phone's keyboard: the results sheet rises above it
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const choice = readLayers(LINK) ?? loadLayers(activity.id) ?? activityDefaults(activity)
+    const usual = loadLayers(activity.id) ?? activityDefaults(activity)
+    const choice = readLayers(LINK, usual.base) ?? usual
     return { ...choice, overlays: fitToActivity(activity, [], choice.overlays).overlays }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -690,7 +695,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (mode !== 'navigation') return // Escape leaves the mode instead (ModeBar)
+    if (mode !== 'navigation') return // Escape leaves the mode instead
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -863,7 +868,7 @@ function App() {
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onUp={(h) => showAbove(webcams && placeOf(webcams, webcam), h)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
-      {place && !draft && !selected && !panorama.active && place.kind !== 'viewpoints' && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
+      {place && !draft && !selected && !panorama.active && place.kind !== 'viewpoints' && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onUp={(h) => showAbove([place.lon, place.lat], h)} onClose={closePlace} />}
       {place?.kind === 'viewpoints' && !draft && !selected && !panorama.active && (
         <ViewpointPanel key={`${place.lon},${place.lat}`} pick={place} onUp={(h) => showAbove([place.lon, place.lat], h)} onClose={closePlace}
           view={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, full: viewFull === place, onFull: () => setViewFull(place) } : undefined} />

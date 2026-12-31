@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { sheetLayout } from './useSheet'
+import { sheetLayout } from './sheetLayout'
 
 /** A wide window: a column on the left with the map beside it (styles/wide.css), else a phone's layout. The same test as the panels' (sheetLayout) */
 export const useWide = (): boolean => useSyncExternalStore(onLayout, () => !sheetLayout())

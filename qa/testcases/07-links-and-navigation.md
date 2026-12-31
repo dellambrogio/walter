@@ -65,3 +65,9 @@ Back closes it the same way, and a second Back leaves the site.
 **Expected:** the hikes and the webcams (hundreds, not only MeteoSwiss's few) show within some seconds, without
 another reload, and stay as the map moves. They were missing until a reload, above all after a deploy: one failed
 answer was never asked again, and each deploy gives the hikes' file a new ETag, which the map took for an error.
+
+### LN-11 An old link with weather filters (regression)
+Regression: a link from before 1.0 with a weather, fog or snow filter showed all hikes without saying why.
+1. Open `…/#activity=hiking&km=5-15&fog=1&snow=20-150&wx=dry&ov=trails,water` in a new tab.
+
+**Expected:** a notification says that the link's weather filters are no longer there and that Plan suggests hikes for the day's weather; the hikes are those of 5 to 15 km; Drinking water is on, on the usual base map; the address has no `fog=`, `snow=` or `wx=`.

@@ -1,15 +1,9 @@
 # Cartography
 
-Everything Walter draws on the map, flat (2D). To see it live, drawn by the app's own layers with sample data, open the app at `#cartography`:
+Everything Walter draws on the map, flat (2D). To see it, open the app (`just dev`, http://localhost:5180/): **Layers** → **Legend** explains what's on the map.
 
-- locally (`just dev`): http://localhost:5173/#cartography
-- on the site, once deployed: https://heywalter.ch/#cartography
-
-The page is linked from nowhere in the app, but it isn't protected: whoever has the address can open it.
-Each symbol and line is shown at zooms 8, 11 and 14, at its size on the map; the buttons at the top put them on another base map.
-
-Its code is in `app/src/dev/cartography/`: a new symbol, line or area goes in `samples.ts` (a test fails until every flat layer has a sample) and in the list below.
-The rules for how things should look are in the cartography skill (`.claude/skills/cartography/`); the interface's elements are in [user-interface.md](user-interface.md). The paths are under `app/src/`.
+The rules for how things should look are in the cartography skill (`.claude/skills/cartography/`); the interface's elements are in [user-interface.md](user-interface.md). The paths are under `web/src/`.
+A page with every symbol, line and area at zooms 8, 11 and 14 is only in `app/`, the version before 1.0 (`just dev-app`, http://localhost:5173/#cartography): most of them are still the same.
 
 ## Lines
 
@@ -38,7 +32,6 @@ The rules for how things should look are in the cartography skill (`.claude/skil
 | **Snow at the stations** | The depth in a dot, fresh snow in a badge with a +; the deeper, the darker. | `layers/snow.ts`, `layers/freshSnow.ts` |
 | **Avalanche accidents** | A diamond with an exclamation mark, black where someone died. | `layers/avalanches.ts` |
 | **Markers** | The hike's ends, a drawn hike's points and stops, the place found, the profile's point, photos, the panorama's wedge. | `ui/map/MapView.tsx`, `layers/myHikes.ts`, `ui/panorama/usePanorama.ts` |
-| **What moves** | Vehicles, hikers, skiers, cyclists, mountain bikers and skaters along the picked route; the wildlife areas' animals. | `animations/vehicleSprites.ts`, `animations/wildlifeSprites.ts` |
 
 ## Areas
 
@@ -54,10 +47,10 @@ The rules for how things should look are in the cartography skill (`.claude/skil
 
 ## Drawing order
 
-What is drawn over what is one list, `ui/map/layerOrder.ts`: the page shows it, topmost first.
+What is drawn over what is one list, `ui/map/layerOrder.ts`.
 
-## Not on the page
+## Not flat, or not a symbol
 
-- 3D: terrain, buildings, the sea of fog, cables in the air, the vehicles' and birds' models.
-- The animated clouds, rain, snow and storms (`layers/clouds.ts`), and the sun's shading and shadows (`layers/sunLight.ts`, `layers/shadow/`).
+- 3D: terrain, buildings, the sea of fog, cables in the air.
+- The clouds, rain, snow and storms (`layers/clouds.ts`), and the sun's shading and shadows (`layers/sunLight.ts`, `layers/shadow/`).
 - Routes dashed under the trees, with Vegetation height on (`layers/canopy.ts`).

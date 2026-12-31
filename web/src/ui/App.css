@@ -5,18 +5,17 @@
 @import './styles/connections.css'; /* public transport in a panel */
 @import './styles/photos.css'; /* photos in a panel and on the map, the pin of a place found */
 @import './styles/activity.css'; /* the activity switch and the My Hikes list */
-@import './styles/dock.css'; /* the layer dock, the loading indicator, the popovers */
+@import './styles/dock.css'; /* the calendar, the layers' icons */
 @import './styles/time.css'; /* the calendar's forecasts and the Time popover */
 @import './styles/map-controls.css'; /* the map buttons, where the columns go */
 @import './styles/drawing.css'; /* drawing one of My Hikes, and its panel */
 @import './styles/dialogs.css'; /* Settings, About, Data and Welcome */
 @import './styles/activities-dialog.css'; /* controls big enough to tap */
 @import './styles/webcams.css'; /* the webcam panel and carousel */
-@import './styles/places.css'; /* the place and closure panels, the Panorama's pick */
-@import './styles/layers.css'; /* the legend and the Layers drawer */
+@import './styles/places.css'; /* a place's card, the closures, the Panorama's pick */
+@import './styles/layers.css'; /* the layers' switches */
 @import './styles/trails.css'; /* favourites, the wind, the cross-country centres */
-@import './styles/modes.css'; /* the mode bar, the mini dock, Edit's tools */
-@import './styles/sheet.css'; /* the bottom sheets and folding panels */
+@import './styles/sheet.css'; /* a phone: what stands at the bottom, and how high */
 @import './styles/suggest.css'; /* the good hikes' panel */
 @import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */
 @import './styles/mobile.css'; /* the frame: the row at the top, the tabs, the pages, the sheets */

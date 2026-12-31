@@ -10,7 +10,7 @@ import { formatHours } from '../ui/shared/format'
 import { STAGE_TILES, type StageDetail } from '../data_providers/swissmobility/api'
 import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
-import { INK, ROUND, resetCursor, sheetTookTap, tip, alive, type LayerContext } from './common'
+import { INK, ROUND, resetCursor, tip, alive, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
 import { drawImage, provideImage } from './lazyImages'
 import { tileFileUrl } from './tileFiles'
@@ -168,7 +168,6 @@ export function addStages(ctx: LayerContext, events: { onSelect: (id: string | n
     if (busy() || myHikeAt(map, e.point) || iconAt(map, e.point)) return // one of My Hikes or an icon is on top: it opens itself
     const feature = stageAt(map, e.point)
     if (!feature && (ownFeatureAt(map, e.point) || sportTrailAt(map, e.point))) return // it opens itself
-    if (!feature && sheetTookTap()) return // the tap lowered a phone's sheet to its card: the stage stays open
     if (feature) {
       // The panel opens and the map may move under a still mouse: no mouseleave would take the tooltip away
       setHover(null)

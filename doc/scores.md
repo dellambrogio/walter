@@ -1,13 +1,13 @@
 # Scores
 
 How Walter works out the scores it sorts the hikes by: **Best for this day** and **Panorama**. How the list looks and
-behaves is in the user-experience skill (`.claude/skills/user-experience/search.md`).
+behaves is in the user-experience skill (`.claude/skills/user-experience/finding.md`).
 
 ## Best for this day
 
-The hike list's default sort, also used by the Good hikes panel (in Cycling and Cross-country skiing for rides and ski trails, with their own limits in
-`app/src/ui/suggest/outing.ts`): how well a hike suits the hiking day. The code is
-`app/src/ui/search/bestForDay.ts`: `dayFit` gives the warning and the score, `compareFit` the order.
+The hike list's default sort, also used by Plan’s suggestions (in Cycling and Cross-country skiing for rides and ski trails, with their own limits in
+`web/src/ui/suggest/outing.ts`): how well a hike suits the hiking day. The code is
+`web/src/ui/search/bestForDay.ts`: `dayFit` gives the warning and the score, `compareFit` the order.
 
 ### The order
 
@@ -25,7 +25,7 @@ The score only decides between hikes that are equal in all that comes before it:
 | Avalanche danger | level 3 | level 4 or 5 |
 | End of the hike | less than 60 min before sunset | after sunset |
 
-The limits are the hike panel's (`app/src/ui/route/dayCheck.ts`, `avalancheOnWay.ts`).
+The limits are the hike panel's (`web/src/ui/route/dayCheck.ts`, `avalancheOnWay.ts`).
 
 The end is a rough one, as the timetable can't be asked for a thousand hikes: departure + 30 min + the straight line at
 50 km/h + hiking time + lunch. Without a start station the hike starts at 9:00.

@@ -17,8 +17,8 @@ camera's site with its credit. 2: a 360° one goes round, the card stays; the si
 1. Hover a place, then click it; try one with a website and one without.
 2. Close it.
 
-**Expected:** its kind with a coloured dot, its name, what's known (height, opening hours, Wikipedia); **Website** when it has one; **Photos**: "Looking for photos…", then Commons photos taken within 150 m, or "No photos taken here
-on Wikimedia Commons yet", or "Photos unavailable (Wikimedia Commons not reachable)"; the credit links to the place on OpenStreetMap.
+**Expected:** a card like a webcam's: its kind and height with a coloured dot, its name, its photos from edge to edge ("Looking for photos…", then those on Wikimedia Commons taken within 150 m, swiped sideways, each with its author and licence; nothing there when there
+are none or Commons can't be reached), its opening hours, **Website** and **Wikipedia** when it has them; the credit links to the place on OpenStreetMap. The place stays in view above the card. 2: closed with its handle, × or Escape.
 
 ### MP-03 Trail closure
 **Needs:** Layers → Closures & detours on, and a reported closure (zoom into a canton that has some).

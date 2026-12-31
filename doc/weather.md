@@ -2,7 +2,7 @@
 
 Where Walter's weather comes from, how it gets to the browser and what each part of the app does with it. The details per
 source (parameters, file formats, thresholds) are in the
-[MeteoSwiss README](../app/src/data_providers/meteoswiss/README.md).
+[MeteoSwiss README](../web/src/data_providers/meteoswiss/README.md).
 
 ## In short
 
@@ -46,7 +46,7 @@ The scripts are in `data/weather/`, and each writes one folder of the bundle:
 | `wind.py` | `just wind` | `wind/` | mean wind, direction and gusts, every 2 hours from 8:00 to 16:00 |
 | `clouds.py` | `just clouds` | `clouds/` | rain, snowfall, cloud cover, cloud base and storms, at the wind's hours |
 
-- `just weather` runs all five, and `avalanches.py` and `accidents.py` (the SLF's avalanche bulletin and accidents, for the Avalanches layer: `app/src/data_providers/slf/README.md`). The files two of them need are downloaded once.
+- `just weather` runs all five, and `avalanches.py` and `accidents.py` (the SLF's avalanche bulletin and accidents, for the Avalanches layer: `web/src/data_providers/slf/README.md`). The files two of them need are downloaded once.
 - A script replaces its folder only when everything worked, so a failed run never leaves half a forecast.
 - The model's values are stored as the colours of small PNGs, a pixel per cell. The browser decodes them back into numbers.
 - The hours are split into 127 files by point id, so a panel downloads only one (~40 kB).
@@ -67,7 +67,7 @@ before today.
 
 ## A hike's forecast
 
-The code is in `app/src/data_providers/meteoswiss/`.
+The code is in `web/src/data_providers/meteoswiss/`.
 
 1. **Get the days** (`source.ts`). `forecast/daily.json` if its run is under 12 hours old. Else the browser's own copy if it is
    under 3 hours old, else MeteoSwiss's four daily files (~6 MB), condensed to the same form. If that fails too, the older copy.
@@ -82,20 +82,18 @@ The symbol (sunny, partly sunny, cloudy, rain, snow) is our own, from MeteoSwiss
 
 ## Where it shows
 
-| Where | What it uses | Code (`app/src/`) |
+| Where | What it uses | Code (`web/src/`) |
 |---|---|---|
-| **Weather** in a panel | the days; tap one for its hours | `ui/sections/WeatherSection.tsx`, `WeatherHours.tsx` |
-| **Plan** in a panel | the hours from the hike's start to its end, or until the way back leaves | `ui/trip/PlanCalendar.tsx` |
-| Weather filters | the hiking day: *Dry* is under 1 mm, *Sunny* a sunny symbol | `meets` in `weather.ts` |
-| **Weather** layer (symbols) | the day's symbol; with a time picked in the dock, the model's at that hour | `layers/weather.ts`, `ui/map/useCloudsSky.ts` |
-| **Clouds** layer | ICON: clouds, rain, snowfall, storms | `layers/clouds.ts` |
-| **Fog** layer | ICON: ground below the fog's top is in the fog | `layers/fog.ts`, `fogSea.ts` |
-| **Wind** layer, and wind on ski trails and centres | ICON: wind and gusts at 10 m | `layers/wind.ts`, `trailWind` in `wind.ts` |
-| **Snow depth** layer | ICON for the map, measurements for the stations | `layers/snow.ts` |
-| **Fresh snow** layer | measured at the stations, the 24 hours to 07:00 | `layers/freshSnow.ts` |
+| **Plan**, the days | each day at the hike; without a hike, a small map of Switzerland for each | `ui/mobile/DayButtons.tsx`, `DayCards.tsx`, `CountryWeather.tsx` |
+| **Plan**, the overview and Check | the hours from the hike's start to its end | `ui/mobile/DayStrip.tsx`, `WayWeather.tsx`, `ui/route/dayCheck.ts` |
+| **Conditions → Weather** | the symbols: the day's, or the model's at the hour picked | `layers/weather.ts`, `ui/map/useCloudsSky.ts` |
+| **Clouds** | ICON: clouds, rain, snowfall, storms | `layers/clouds.ts` |
+| **Fog** | ICON: ground below the fog's top is in the fog | `layers/fog.ts`, `fogSea.ts` |
+| **Wind**, and the gusts filter for ski trails | ICON: wind and gusts at 10 m | `layers/wind.ts`, `trailWind` in `wind.ts` |
+| **Snow** | ICON for the map, measurements for the stations | `layers/snow.ts` |
+| **Fresh snow** | measured at the stations, the 24 hours to 07:00 | `layers/freshSnow.ts` |
 
-The dock's day and time drive most of it: the day picks the forecast's day, and the time picks the nearest hour the model has. In
-**Hour by hour** a picked time highlights its hour; without one, the **Day** line is highlighted. The Plan instead follows the
+Conditions has a day and an hour of its own: the day picks the forecast's day, the hour the nearest one the model has. Plan follows the day and the
 connection you pick.
 
 ## When something is missing

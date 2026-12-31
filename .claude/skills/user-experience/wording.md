@@ -1,33 +1,20 @@
 # Wording and accessibility
 
-How Walter speaks and how everyone can use it, gathered from the other files.
-
 ## Words
 
-- **For people out on their day**, not the data's: "Slopes over 30°", "Rest zone, binding",
-  "Above fog", "No stop near the start". No layer ids, no model names in a label (the sources go in the
-  legend and ☰ Walter → Data).
-- **Short, plain, British English**: "favourite", "colour", dates "Wed 23 December", numbers in Swiss style
-  ("2’300 m", `toLocaleString('de-CH')`), times 24 h ("08:15").
-- **A button says what it does**: "Mark as hiked", "Close the loop: back to the start", "Give it a name first",
-  "Open this search on sbb.ch"; a disabled one says why on hover.
-- **The app's names are the same everywhere**: a layer's name in the drawer, the dock, the editor and the legend
-  (`tiles.tsx`); a mode's in the bar ([mode.md](mode.md)).
-- **Empty and error texts say why and what to do** ([states.md](states.md)).
-- **The data's own credits** where its licence asks: photos, the map (with each provider in ☰ Walter → Data), the
-  texts ("Text: SchweizMobil").
+- **For people out on their day**, not the data's: "Slopes over 30°", "No stop near the start". No layer ids, no model names in a label (the sources are in the menu → Data).
+- **Short, plain, British English**: "favourite", "colour", dates "Wed 23 December", numbers in Swiss style (`toLocaleString('de-CH')`), times 24 h ("08:15").
+- **As few as they can be**: a figure in bold and one word under it, no "about" or "from Zurich HB" where a word like "travel" says it. No hint that says what the button already does.
+- **A button says what it does**, in words beside its icon: "Plan this hike", "Mark as hiked", "Change hike".
+- **The same name everywhere**: a layer's on its tile and in the legend; hike, ride and ski trail each by its own word ("Plan this ride", "Mark as ridden").
+- **The data's own credits** where its licence asks: photos, the shared picture's map, the texts ("Text: SchweizMobil").
 
 ## Accessibility
 
-- **Every button has a name**: an icon-only one's label is its tooltip and what a screen reader says (`aria-label` =
-  `title`, or `data-tip` in the dock).
-- **Roles say what it is**: a toolbar (the dock, the mode bar), a switch (a layer row), a radio group (the
-  base maps, the activities, the connections), a dialog (popovers, dialogs, the photo), pressed and expanded states
-  (`aria-pressed`, `aria-expanded`).
-- **The keyboard reaches everything**: Escape closes ([closing.md](closing.md)), the panorama turns with the arrow
-  keys, Edit undoes with Ctrl+Z, ranges are native inputs; a field keeps its own keys.
-- **A finger's target** on a touch screen ([phone.md](phone.md)).
-- **Reduced motion is respected**: no Animate map switch in the dock's Layers (the map stands still), no Play in the Flyover, no transitions.
-- **Colour is never alone**: a dash tells the kind of route, a dot under a dock icon says on, the forecasts' bars keep
-  their place in the calendar, the legend names every colour ([legend.md](legend.md)).
-- **What changes is announced** where it matters: the hour picked (`aria-live`), a panel's content, the picking bar.
+- **Every button has a name**: an icon-only one's is its `aria-label`. So does a handle ("Close webcam", "Show more").
+- **Roles say what it is**: a dialog (a sheet), pressed and expanded states (`aria-pressed`, `aria-expanded`), what changes (`aria-live`, `role="status"`).
+- **The keyboard reaches everything**: Escape closes ([closing.md](closing.md)), the arrow keys turn a panorama and go from webcam to webcam, Ctrl+Z undoes while drawing.
+- **A finger's target**: 44 px.
+- **Reduced motion is respected**: no transitions, no Play in the Flyover.
+- **Colour is never alone**: a figure, a word or a dash says it too, and the legend names every colour.
+- **Text grown by the visitor** wraps; nothing is cut off at 320 px.

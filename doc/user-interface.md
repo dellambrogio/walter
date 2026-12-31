@@ -1,111 +1,83 @@
 # User interface
 
-Every kind of element in Walter's interface. To see them live, the app's own components with sample data, open the app at `#ui`:
+Every kind of element in Walter's interface, and where its code is. To see them, open the app: `just dev`, http://localhost:5180/. How each one behaves is in the
+user-experience rules (`.claude/skills/user-experience/`). The paths are under `web/src/ui/`.
 
-- locally (`just dev`): http://localhost:5173/#ui
-- on the site, once deployed: https://heywalter.ch/#ui
+There is no page with all of them, as `app/`, the interface before 1.0, has at `#ui` (`just dev-app`, http://localhost:5173/#ui): that one shows the old elements.
 
-The page is linked from nowhere in the app, but it isn't protected: whoever has the address can open it.
-
-Its code is in `app/src/dev/ui/`: a new element goes in `Gallery.tsx` (`Standing.tsx` for one that stands against the window, such as a panel) and in the list below.
-How each element behaves is in the user-experience rules (`.claude/skills/user-experience/`). The paths are under `app/src/ui/`.
-
-## Onboarding
-
-The start: the splash at each visit, and Welcome on the first.
+## The frame
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Splash** | Until the map is ready: the skyline turns red with each step of the start. | `shared/splash.ts`, `app/index.html` |
-| **Welcome** | Two steps: what Walter is and the start station, then the hiking day. Skipped at any time. | `dialogs/WelcomeDialog.tsx` |
+| **Splash** | Until the map is ready: the skyline turns red with each step of the start. | `shared/splash.ts`, `web/index.html` |
+| **First visit** | What you are out to do, asked once. | `mobile/FirstVisit.tsx` |
+| **Shell** | The logo, the search, the tabs Map, Hikes and Plan; in a wide window a column on the left. | `mobile/MobileShell.tsx` |
+| **Map buttons** | Conditions, Layers and 3D, top right; North up while the map is turned. | `mobile/MobileShell.tsx` |
+| **Zoom buttons** | + and −, in a wide window. | `mobile/ZoomButtons.tsx` |
+| **Notification** | What just happened, or what holds for now; one at a time. | `notification/` |
 
-## Around the map
+## Sheets
 
-What's always there, over the map.
-
-| Element | What it is | Code |
-| --- | --- | --- |
-| **Dock** | The activity, the hiking day, Time, Weather and Layers. A dot marks what's on; each icon opens its popover. | `dock/LayerDock.tsx` |
-| **Navigation buttons** | My location, 3D terrain, north up, and on a desktop zoom: on the right edge. | `map/MapControls.tsx` |
-| **Loading indicator** | A line running under the dock while something is on its way; a click says what. | `dock/LoadingIndicator.tsx` |
-
-## Search and filters
-
-Finding a hike or a place.
+From the bottom on a phone; in a wide window under their button or in the middle.
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Search bar, filters and results** | ☰ Walter, the search box, the lens that shows the results; then the filters and the list. | `search/FilterPanel.tsx` |
-| **Filter chip** | The preset on, or how many filters are set. A click opens the presets, × clears them. | `search/PresetChip.tsx` |
-| **Range** | In the Filters drawer. | `search/chips.tsx` |
-| **Grades** | Nothing picked is any. | `search/chips.tsx` |
+| **Bottom sheet** | The one they are all made of: a handle or a ×, ‹ back, a title. | `mobile/BottomSheet.tsx` |
+| **Menu** | The activity, Settings, About, Data, Send feedback… | `mobile/AppMenu.tsx`, rows in `mobile/MenuRows.tsx`, pages in `dialogs/` |
+| **Layers, More layers, Legend** | Tiles to tap; what's on the map now, explained. | `mobile/LayersSheet.tsx`, `mobile/Legend.tsx` |
+| **Conditions** | The weather and the light on the map, by day and hour. | `mobile/WeatherPanel.tsx` |
+| **Filters** | Ranges, grades and switches. | `search/HikeFilters.tsx`, `RideFiltersForm.tsx`, `TrailFiltersForm.tsx`, parts in `search/chips.tsx` |
 
-## Drawers
-
-On the right edge, opened and changed by their tabs.
-
-| Element | What it is | Code |
-| --- | --- | --- |
-| **Layers, Legend and My Hikes** | Every layer, in sections, with a search; what the layers that are on mean; the visitor's own hikes. | `map/MapDrawers.tsx` |
-| **Filters** | The presets in a pull-down menu, Save as preset once a filter is changed, every filter, and how many match. Opened by the filter chip: no tab. | `search/FiltersDrawer.tsx`, `search/HikeFilters.tsx` |
-
-## Panels
-
-About one thing picked on the map: at the top right on a computer, a sheet on a phone. Fold, full screen (a webcam, a viewpoint) and close are in one pill, dark red when pointed at.
+## Lists
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Stage** | A hike, with its mini dock below. | `route/RoutePanel.tsx` |
-| **Place** | A hut, fountain, viewpoint… | `panels/PlacePanel.tsx` |
-| **Webcam** | Its latest picture (here a plain colour). | `panels/WebcamPanel.tsx` |
-| **Webcam, full screen** | Over the whole window: the closest webcams each way, a minimap, and Go there, back to the map. | `panels/WebcamCarousel.tsx`, `panels/Carousel.tsx` |
-| **Viewpoint, full screen** | In the same frame, the panorama, with ‹ › to turn. | `panels/ViewpointCarousel.tsx`, `panels/Carousel.tsx` |
+| **Hikes** | All, Cantons, Favourites, My Hikes; the chips, the sort. | `mobile/HikesPage.tsx` |
+| **List** | Cards or rows, also Plan's suggestions. | `suggest/OutingList.tsx` |
+| **Row** | A name, a small map of Switzerland, figures in four columns. | `suggest/OutingRow.tsx` |
+| **Card in a list** | That row with a map on top, then a 3D picture. | `suggest/ListedCard.tsx`, `suggest/HikeMap.tsx` |
+| **Places found** | In the search. | `search/PlaceResults.tsx` |
+
+## Cards
+
+What's picked on the map or in a list.
+
+| Element | What it is | Code |
+| --- | --- | --- |
+| **Way card** | The frame of the five below: short, or whole with its details. | `mobile/WayCard.tsx` |
+| **Hike**, **Ride**, **Ski trail** | | `mobile/HikeCard.tsx` with `route/RoutePanel.tsx`, `rides/RidePanel.tsx`, `trails/TrailPanel.tsx` |
+| **Cross-country centre** | | `centres/CentrePanel.tsx` |
+| **One of My Hikes** | Also while it's drawn, with the tools. | `my-hikes/MyHikesPanel.tsx`, `my-hikes/DrawTools.tsx` |
+| **Look card** | The frame of the three below: a picture from edge to edge. | `panels/LookCard.tsx` |
+| **Webcam**, **Viewpoint**, **Place** | | `panels/WebcamPanel.tsx`, `ViewpointPanel.tsx`, `PlacePanel.tsx` |
 | **Closure** | The closures and detours at a point. | `panels/ClosurePanel.tsx` |
+| **Elevation profile** | Point at it for the height and the spot on the map. | `sections/ElevationProfile.tsx` |
 
-## In a panel
-
-The parts panels are made of.
-
-| Element | What it is | Code |
-| --- | --- | --- |
-| **Section** | A heading that folds what's under it. | `sections/Section.tsx` |
-| **Elevation profile** | Point at it for the height. | `sections/ElevationProfile.tsx` |
-| **Weather** | A day clicked opens its hours. | `sections/WeatherSection.tsx` |
-
-## Mode bars
-
-What can be done with what's open. A panel's own, the mini dock, is under the panels above.
+## Plan
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Edit** | While a hike is drawn. | `modes/EditBar.tsx` |
-| **Flyover** | Elsewhere, over the whole window: flies along the route in 3D. | `modes/flyover/Flyover.tsx` |
+| **Plan** | The steps Day, Travel, Check, Ready. | `mobile/PlanPage.tsx` |
+| **Days** | Each with a map of the weather, or with the hike's. | `mobile/DayCards.tsx`, `mobile/DayButtons.tsx` |
+| **Overview** | The day's weather and light by the hour, as a bar. | `mobile/DayStrip.tsx` |
+| **Travel** | The ways there and back, with the companies' logos. | `trip/TripPlanner.tsx`, `trip/RideIcons.tsx` |
+| **Check** | What's fine, what isn't known, what speaks against the day. | `route/DayWarning.tsx`, `route/dayCheck.ts` |
 
-## Dialogs
-
-In the middle, over everything. Closed with ×, Escape or a click beside it.
-
-| Dialog | Code |
-| --- | --- |
-| **Settings** | `dialogs/SettingsDialog.tsx` |
-| **About** | `dialogs/AboutDialog.tsx` |
-| **Data** | `dialogs/DataDialog.tsx` |
-| **Send feedback** | `dialogs/FeedbackDialog.tsx` |
-| **Developer** | `dialogs/DeveloperDialog.tsx` |
-| **Activities** | `dialogs/ActivitiesDialog.tsx` |
-
-## Controls
-
-The small parts, the same everywhere.
+## Full screen
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Layer switch** | A layer's icon, name and switch. | `dock/LayersDrawer.tsx` |
-| **Segmented control** | One choice of a few. | `dialogs/settingsFields.tsx` |
-| **Chip** | On or off. | `search/chips.tsx` |
-| **Buttons** | The main action filled, the other outlined. | `styles/base.css` |
-| **Clear ×** | Inside the content: clears a field, removes a row. | `styles/base.css` |
-| **Icon gallery** | In Activities: an icon and its colour. | `dialogs/IconGallery.tsx` |
+| **Webcam, viewpoint** | One frame: the closest ones each way, a small map of Switzerland. | `panels/Carousel.tsx`, `WebcamCarousel.tsx`, `ViewpointCarousel.tsx` |
+| **Panorama** | The view from a point, the peaks named. | `panorama/PanoramaPanel.tsx` |
+| **Flyover** | Along the route in 3D. | `modes/flyover/Flyover.tsx` |
+
+## Buttons
+
+| Element | What it is | Code |
+| --- | --- | --- |
+| **Main and second button** | The main one filled in dark red, the others outlined. | `m-main`, `m-second` in `styles/mobile.css` |
+| **Handle** | Closes or folds what's opened, on a phone. | `shared/Handle.tsx` |
+| **×** | Closes, in a wide window; clears a field. | `shared/CloseIcon.tsx`, `styles/base.css` |
 
 ## Colours and text
 
@@ -128,6 +100,7 @@ The names in `index.css`, for the light and the dark look.
 | `--accent` | `#e5322d` | `#f0534e` |
 | `--main` | `#8a0f14` | `#b92d32` |
 | `--main-text` | `#8a0f14` | `#e2696c` |
+| `--selected` | `--main-text`, 20 % | the same |
 | `--blue` | `#1f6fc9` | `#5aa2e6` |
 | `--amber` | `#d9a21b` | `#f2c14e` |
 | `--warn` | `#b86e00` | `#f0a81e` |
@@ -140,8 +113,4 @@ The names in `index.css`, for the light and the dark look.
 | `--fs-lg` | 15px |
 | `--fs-xl` | 19px |
 
-## Not on the page
-
-They need a map or live data; see them in the app: the map itself and its tooltips, a trail, a cross-country centre, one of My Hikes, the Panorama, and a webcam, viewpoint or photo full screen.
-
-What the map itself draws, its symbols, lines and areas, has a page of its own, `#cartography`: [cartography.md](cartography.md).
+What the map itself draws, its symbols, lines and areas: [cartography.md](cartography.md).

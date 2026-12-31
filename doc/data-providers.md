@@ -1,59 +1,59 @@
 # Data providers
 
-Where Walter's data comes from. Each service has a folder in [`app/src/data_providers/`](../app/src/data_providers/),
+Where Walter's data comes from. Each service has a folder in [`web/src/data_providers/`](../web/src/data_providers/),
 with its details in the folder's own README. How they work in the code, and how to add one, is in
-[`app/src/data_providers/README.md`](../app/src/data_providers/README.md).
+[`web/src/data_providers/README.md`](../web/src/data_providers/README.md).
 
 There are two ways for data to reach the browser:
 
 - **Live**: the browser asks the service itself; Walter has no server of its own.
-- **Bundle**: prepared beforehand into the [static bundle](../app/src/data_providers/README.md#the-static-bundle), served with the site.
+- **Bundle**: prepared beforehand into the [static bundle](../web/src/data_providers/README.md#the-static-bundle), served with the site.
 
 ## Hikes, trails and places
 
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
-| [swissmobility](../app/src/data_providers/swissmobility/README.md) | SchweizMobil's open data on geo.admin.ch | hiking routes and stages, snowshoe and winter hiking trails | bundle |
-| [schweizmobil](../app/src/data_providers/schweizmobil/README.md) | schweizmobil.ch's own API (WISPO, the Swiss snow report) | whether a snowshoe or winter hiking trail is open today, and a link to its snow report | live |
-| [swisstopo](../app/src/data_providers/swisstopo/README.md) | swisstopo (swissTLM3D, swissNAMES3D) | the trails and streets for drawing a hike, lifts, mountain restaurants, coordinate conversion | bundle; routing runs in the browser |
-| [geoadmin](../app/src/data_providers/geoadmin/README.md) | geo.admin.ch, the federal geoportal's API | closures and detours of the hiking trails and the cycling, mountain bike and skating routes, at a clicked point and along a hike or route, places by name for the search | live |
-| [openstreetmap](../app/src/data_providers/openstreetmap/README.md) | OpenStreetMap (Overpass API) | SAC huts, places along the way, mountain restaurants' opening hours and websites, peaks, ski trails and sledge runs, lift websites | bundle |
-| [myswitzerland](../app/src/data_providers/myswitzerland/README.md) | Switzerland Tourism's open data | stage descriptions and photos, cross-country centres and routes | bundle; [key](#keys) |
+| [swissmobility](../web/src/data_providers/swissmobility/README.md) | SchweizMobil's open data on geo.admin.ch | hiking routes and stages, snowshoe and winter hiking trails | bundle |
+| [schweizmobil](../web/src/data_providers/schweizmobil/README.md) | schweizmobil.ch's own API (WISPO, the Swiss snow report) | whether a snowshoe or winter hiking trail is open today, and a link to its snow report | live |
+| [swisstopo](../web/src/data_providers/swisstopo/README.md) | swisstopo (swissTLM3D, swissNAMES3D) | the trails and streets for drawing a hike, lifts, mountain restaurants, coordinate conversion | bundle; routing runs in the browser |
+| [geoadmin](../web/src/data_providers/geoadmin/README.md) | geo.admin.ch, the federal geoportal's API | closures and detours of the hiking trails and the cycling, mountain bike and skating routes, at a clicked point and along a hike or route, places by name for the search | live |
+| [openstreetmap](../web/src/data_providers/openstreetmap/README.md) | OpenStreetMap (Overpass API) | SAC huts, places along the way, mountain restaurants' opening hours and websites, peaks, ski trails and sledge runs, lift websites | bundle |
+| [myswitzerland](../web/src/data_providers/myswitzerland/README.md) | Switzerland Tourism's open data | stage descriptions and photos, cross-country centres and routes | bundle; [key](#keys) |
 
 ## Getting there
 
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
-| [bav](../app/src/data_providers/bav/README.md) | Federal Office of Transport (BAV) | every public transport stop and what serves it | bundle |
-| [sbb](../app/src/data_providers/sbb/README.md) | transport.opendata.ch, the Swiss timetable | the stops near a hike, connections there and back | live, cached 5 minutes |
-| [opentransportdata](../app/src/data_providers/opentransportdata/README.md) | Open Journey Planner on opentransportdata.swiss | the line on the map of a picked connection | live; [key](#keys) |
-| [sharedmobility](../app/src/data_providers/sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy) | Mobility car sharing stations | live, cached a day |
+| [bav](../web/src/data_providers/bav/README.md) | Federal Office of Transport (BAV) | every public transport stop and what serves it | bundle |
+| [sbb](../web/src/data_providers/sbb/README.md) | transport.opendata.ch, the Swiss timetable | the stops near a hike, connections there and back | live, cached 5 minutes |
+| [opentransportdata](../web/src/data_providers/opentransportdata/README.md) | Open Journey Planner on opentransportdata.swiss | the line on the map of a picked connection | live; [key](#keys) |
+| [sharedmobility](../web/src/data_providers/sharedmobility/README.md) | sharedmobility.ch (Federal Office of Energy) | Mobility car sharing stations | live, cached a day |
 
 ## Weather and safety
 
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
-| [meteoswiss](../app/src/data_providers/meteoswiss/README.md) | MeteoSwiss's local forecast | the forecast for a hike, up to 9 days, and hour by hour | bundle, refreshed by the deploy; the days live when that is old |
+| [meteoswiss](../web/src/data_providers/meteoswiss/README.md) | MeteoSwiss's local forecast | the forecast for a hike, up to 9 days, and hour by hour | bundle, refreshed by the deploy; the days live when that is old |
 | | MeteoSwiss's weather cameras | webcams | live, cached a day |
 | | MeteoSwiss's snow measurements | snow depth and fresh snow at the stations | live, cached 30 minutes |
 | | MeteoSwiss's ICON-CH1 and ICON-CH2 models | fog, snow depth, wind, clouds with rain, snow and storms | bundle, refreshed by the deploy |
-| [slf](../app/src/data_providers/slf/README.md) | the SLF's avalanche bulletin and accident list | today's danger level and avalanche problems per region; this season's avalanche accidents | in the bundle, afresh by every deploy; the bulletin live when that copy is old |
+| [slf](../web/src/data_providers/slf/README.md) | the SLF's avalanche bulletin and accident list | today's danger level and avalanche problems per region; this season's avalanche accidents | in the bundle, afresh by every deploy; the bulletin live when that copy is old |
 
 ## Photos and webcams
 
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
-| [wikimedia](../app/src/data_providers/wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage or place | live, cached 30 days |
-| [mapillary](../app/src/data_providers/mapillary/README.md) | Mapillary (Meta) | street-level photos looking along the trail | live, cached 7 days; [key](#keys) |
-| [webcams](../app/src/data_providers/webcams/README.md) | our own [crawl](../data/webcam/README.md) of OpenStreetMap, SchweizMobil's route API, the bundle's places' websites (lifts, huts, viewpoints, shelters, hotels, guesthouses, campsites, swimming spots, cross-country centres, ski and bike rentals, sights), foto-webcam.eu's and Panomax's camera lists, and `manual.csv` | webcams beyond MeteoSwiss's | bundle; images load from each camera's site |
+| [wikimedia](../web/src/data_providers/wikimedia/README.md) | Wikimedia Commons | openly licensed photos near a stage or place | live, cached 30 days |
+| [mapillary, only in `app/`](../app/src/data_providers/mapillary/README.md) | Mapillary (Meta) | street-level photos looking along the trail | live, cached 7 days; [key](#keys) |
+| [webcams](../web/src/data_providers/webcams/README.md) | our own [crawl](../data/webcam/README.md) of OpenStreetMap, SchweizMobil's route API, the bundle's places' websites (lifts, huts, viewpoints, shelters, hotels, guesthouses, campsites, swimming spots, cross-country centres, ski and bike rentals, sights), foto-webcam.eu's and Panomax's camera lists, and `manual.csv` | webcams beyond MeteoSwiss's | bundle; images load from each camera's site |
 
 ## Not a provider
 
-- **Base maps** (swisstopo): the map loads its tiles itself, see [`app/src/basemap/`](../app/src/basemap/).
+- **Base maps** (swisstopo): the map loads its tiles itself, see [`web/src/basemap/`](../web/src/basemap/).
 - **The visitor's own data** (start station, My Hikes, favourites): kept in their browser, see
-  [`app/src/storage/`](../app/src/storage/).
+  [`web/src/storage/`](../web/src/storage/).
 - **Umami** (umami.is): gets data instead of giving it, the count of visits and features used, see
-  [`app/src/analytics/`](../app/src/analytics/).
+  [`web/src/analytics/`](../web/src/analytics/).
 
 ## Licences and credits
 
@@ -94,7 +94,7 @@ What the terms of three of them add:
 - **OpenStreetMap:** our files made from it are under the ODbL too, free to download with a link to the licence
   (`ATTRIBUTION.md`). A map showing its data must [credit it where people see it without opening
   anything](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) (it may fold away after five seconds or when the
-  map moves): the © bottom left does (`app/src/ui/map/mapCredits.ts`), from each source's `attribution`. Overpass's public servers aren't
+  map moves): the © bottom left does (`web/src/ui/map/mapCredits.ts`), from each source's `attribution`. Overpass's public servers aren't
   [for an app's visitors](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): only the export asks them.
 - **Switzerland Tourism:** the texts and routes may be stored and republished under the same licence, with the source
   and a link back to the page; the key may not be passed on; we have to keep our copy up to date.

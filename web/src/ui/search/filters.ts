@@ -211,6 +211,12 @@ export function readParams(params: URLSearchParams): Filters {
   return f
 }
 
+/** A link's filters by weather, fog or snow (from before 1.0): there are none now, so they're dropped. null: it had none */
+export function withoutWeather(f: Filters): Filters | null {
+  if (!f.weather.length && !f.fog && isOpen('snow', f.snow)) return null
+  return usableFilters(f, { weather: false, fog: false, snow: false })
+}
+
 /** The text of a range in use, or null at its bounds (not filtering). */
 export function rangeText({ min, max }: { min: number; max: number }, [lo, hi]: Range, format: (v: number) => string): string | null {
   if (lo <= min && hi >= max) return null

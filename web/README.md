@@ -48,6 +48,7 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
   it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Map** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a notification, the search.
 - A **webcam** opens as a card too (`panels/WebcamPanel.tsx`): its picture from edge to edge and its site.
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
+- A **place** (a hut, a restaurant, a fountain…) opens in the same card (`panels/PlacePanel.tsx`), with photos of it in place of the picture, if there are any.
 - A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
   each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, as the cards in Hikes, each with the day's weather and temperature on its last line.

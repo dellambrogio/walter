@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { isConnector, DEFAULT_FILTERS, matches, usableFilters, matchesName, readParams, toExpression, writeParams } from './filters'
+import { isConnector, DEFAULT_FILTERS, matches, usableFilters, matchesName, readParams, toExpression, withoutWeather, writeParams } from './filters'
 import { writeLayers } from '../shared/deeplink'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 
@@ -78,4 +78,11 @@ it('shows only a canton’s hikes, on the list, the map and in the link', () => 
   writeParams(f, params)
   expect(readParams(params).canton).toBe('VS')
   expect(readParams(new URLSearchParams('canton=<b>')).canton).toBe('')
+})
+
+it('drops an old link’s weather filters, and only those', () => {
+  const link = (hash: string) => withoutWeather(readParams(new URLSearchParams(hash)))
+  expect(link('km=5-15&fit=easy&wxd=2027-01-02')).toBeNull() // none: nothing to say
+  const kept = link('km=5-15&fog=1&snow=0-20&wx=dry')!
+  expect(kept).toEqual({ ...DEFAULT_FILTERS, km: [5, 15] })
 })

@@ -16,7 +16,14 @@ type Page = {
   imageinfo?: { thumburl?: string; descriptionurl: string; mime?: string; extmetadata?: Record<string, { value: string }> }[]
 }
 
-type Answer = { query?: { pages?: Page[] } }
+type Answer = { query?: { pages?: Page[] }; error?: { code: string } }
+
+/** Too many questions at once, or Commons too busy: its answer is a 200 with an error in it, which isn't "no photos" (kept for CACHE_DAYS) */
+async function ask(params: URLSearchParams, signal?: AbortSignal): Promise<Page[]> {
+  const body = await askJson<Answer>('Photos', 'Wikimedia Commons', `${COMMONS}?${params}`, signal)
+  if (body.error) throw new Error(`Wikimedia Commons: ${body.error.code}`)
+  return body.query?.pages ?? []
+}
 
 async function geosearch([north, west, south, east]: [number, number, number, number], signal?: AbortSignal): Promise<Page[]> {
   const params = new URLSearchParams({
@@ -33,8 +40,7 @@ async function geosearch([north, west, south, east]: [number, number, number, nu
     iiurlwidth: String(THUMB_WIDTH),
     iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
   })
-  const body = await askJson<Answer>('Photos', 'Wikimedia Commons', `${COMMONS}?${params}`, signal)
-  return body.query?.pages ?? []
+  return ask(params, signal)
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -100,7 +106,7 @@ async function filePhoto(file: string, at: [number, number], signal?: AbortSigna
     iiurlwidth: String(THUMB_WIDTH),
     iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
   })
-  const page = (await askJson<Answer>('Photos', 'Wikimedia Commons', `${COMMONS}?${params}`, signal)).query?.pages?.[0]
+  const [page] = await ask(params, signal)
   return page ? toPhoto({ ...page, coordinates: page.coordinates?.length ? page.coordinates : [{ lon: at[0], lat: at[1] }] }) : null
 }
 

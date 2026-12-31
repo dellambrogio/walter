@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
-import { FullSizeIcon } from '../modes/BarLink'
+import { FullSizeIcon } from '../shared/FullSizeIcon'
 import { CloseIcon } from '../shared/CloseIcon'
 import { Handle } from '../shared/Handle'
 import { useHandle } from '../shared/useHandle'

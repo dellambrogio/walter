@@ -10,7 +10,7 @@
   button.link::before { content: ''; position: absolute; inset: -13px -9px; }
   .panel :is(.fold-toggle, .link-button, .neighbours button) { min-height: 44px; }
   /* the ×s and a title bar's buttons */
-  .dialog .close, .panel .sheet-buttons button { width: 44px; height: 44px; }
+  .dialog .close { width: 44px; height: 44px; }
 }
 /* The calendar, where there's the height for it: not on a phone on its side */
 @media (max-width: 720px) and (min-height: 501px), (pointer: coarse) and (min-height: 501px) {
