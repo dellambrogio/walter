@@ -162,8 +162,29 @@
 .m-station .settings-hint { font-size: 14px; color: var(--fg-2); }
 .m-feedback { display: flex; flex-direction: column; height: 100%; }
 .m-feedback .feedback-form { flex: 1; min-height: 0; }
-.m-sheet .layer-row { min-height: 50px; font-size: 16px; }
-.m-3d { font-weight: 700; }
+/* The colours of a layer that's on, under the tiles */
+.m-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0; padding: 0 4px; list-style: none; font-size: 14px; color: var(--fg-2); }
+.m-key li { display: flex; align-items: center; gap: 6px; }
+.m-key .name { flex-basis: 100%; font-weight: 600; color: var(--fg); }
+.m-key span { flex: none; width: 18px; height: 12px; border-radius: 2px; }
+.m-key .line { height: 3px; }
+.m-sheet .m-more-layers { margin: 12px 0 4px; }
+.m-more-layers .m-menu { margin-bottom: 0; }
+/* The layers: tiles to tap, three to a row; on, a ring */
+.m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.m-shell .m-tiles button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 92px; padding: 12px 4px 8px; font: inherit; font-size: 14px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; color: var(--fg); border: none; border-radius: 14px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.m-tiles .layer-row-icon, .m-tiles .layer-row-icon > * { width: 32px; height: 32px; }
+.m-shell .m-tiles [aria-checked='true'] { background: color-mix(in srgb, var(--main) 6%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--main-text, var(--main)) 55%, transparent); }
+/* The base maps: the same, with a piece of each map across the tile */
+.m-bases { margin-bottom: 16px; }
+.m-shell .m-bases button { padding: 6px 6px 8px; }
+.m-bases .tile { width: 100%; height: 56px; box-sizing: border-box; border-radius: 9px; }
+/* What the one just tapped shows: a note over the sheet for a few seconds, taps going through it */
+.m-sheet > footer:has(> .m-tile-about) { position: absolute; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b)); padding: 0; border: none; pointer-events: none; }
+.m-tile-about { margin: 0; font-size: 14px; line-height: 1.35; }
+.m-tile-about span { display: block; padding: 10px 14px; color: var(--surface); border-radius: 12px; background: var(--fg); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); animation: m-note 4s forwards; }
+@keyframes m-note { 0% { opacity: 0; } 4%, 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.m-3d { display: grid; place-items: center; font-weight: 700; }
 .m-choice.m-choice { position: relative; display: block; width: 100%; min-height: 48px; padding: 0 30px 0 2px; font-size: 16px; text-align: left; border: none; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
 .m-choice[aria-checked='true'] { font-weight: 700; }
 .m-choice[aria-checked='true']::after { content: '✓'; position: absolute; right: 6px; color: var(--main-text, var(--main)); }

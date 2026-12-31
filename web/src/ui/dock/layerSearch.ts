@@ -47,7 +47,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   carsharing: { about: 'Mobility’s stations', words: 'rent hire vehicle sharedmobility.ch' },
   webcams: { about: 'Live pictures from the mountains', words: 'camera panorama view Roundshot foto-webcam MeteoSwiss' },
   huts: { about: 'Huts of the Swiss Alpine Club', words: `${OSM} CAS overnight sleep stay food` },
-  mountainhuts: { about: 'Other huts to sleep or eat at', words: `${OSM} cabin refuge overnight stay` },
+  mountainhuts: { about: 'Huts other than the SAC’s, to sleep or eat at', words: `${OSM} cabin refuge overnight stay` },
   water: { about: 'Fountains and springs to fill a bottle', words: `${OSM} tap` },
   viewpoints: { about: 'Places with a view', words: `${OSM} panorama lookout scenic` },
   picnic: { about: 'Picnic tables and places to grill', words: `${OSM} fireplace barbecue BBQ lunch` },

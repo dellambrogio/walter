@@ -131,3 +131,10 @@ hike on the map again. 4: the map is back on the hike, the plan still open. 5: P
 1. In a wide window open a hike. 2. Make the window narrower than 720 px. 3. Make it wide again. 4. Do the same with a ride and with a webcam.
 
 **Expected:** 2: the phone's layout, the same hike in its card, three tabs at the bottom. 3: the column again, with the hike. 4: the same, nothing cut off or left behind.
+
+### WB-21 More layers
+1. On Map with all of Switzerland in view, open **Layers**, tap **More layers**. 2. Switch on **Drinking water** and **Slopes over 30°**, tap **‹**. 3. Switch Drinking water off and on again. 4. Close, zoom in on a
+mountain village, tap a tap's sign. 5. Open Layers, More layers, press the phone's Back twice. 6. Change the activity to Winter hiking, open More layers.
+
+**Expected:** 1: tiles, three to a row, in groups by what they're for. 2: a ring round each, and for a few seconds a note on what the last one shows and “Zoom in to see it”; then both are in the short sheet, with a note “Zoom in to see” them and the slopes' colours under the tiles. 3: its tile stays while the sheet
+is open. 4: the signs and the slopes are on the map, the tap opens its card. 5: the short sheet, then the map. 6: only what goes with winter: no drinking water, picnic or guardian dogs.

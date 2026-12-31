@@ -12,7 +12,7 @@ import { provideImage } from './lazyImages'
 import { dotThenSign, ICON_RATIO, plainDotImage, SIGN_SIZE } from './signs'
 import { stopImage } from './stops'
 
-export const CAR_SHARING: Overlay = { id: 'carsharing', label: 'Car sharing', minzoom: 0, opacity: 1 }
+export const CAR_SHARING: Overlay = { id: 'carsharing', label: 'Car sharing', minzoom: 8, opacity: 1 }
 
 export const CAR_SHARING_COLOR = '#eb0000' // Mobility red, like the dock icon
 const SOURCE = 'carsharing'

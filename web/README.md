@@ -12,7 +12,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 
 ## How it behaves
 
-- It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers.
+- It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (forest, tree types, vegetation).
   The panels of a ride, a ski trail and one of My Hikes are sheets as in `app/`, with their Flyover, Panorama and
   Edit; their weather (with the choice of the day) and the day there are Plan's cards.
 - On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
@@ -22,7 +22,9 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: the logo is in its title's row.
 - Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
   the tabs, with × to clear it: never narrowed without saying so.
-- **Layers** is a short sheet, and the legend: each row has the symbol the map draws. A layer without a row isn't drawn (`phoneLayers.ts`).
+- **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a note says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
+  The common ones are always there. The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
+  says so. The weather's layers aren't there: they're about the day, so Plan's.
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,

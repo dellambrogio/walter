@@ -2,6 +2,8 @@
 // and the 3D terrain they are draped on. Light and winter are vector maps (the map's own
 // style, and a second style drawn in the same map: vectorStyle.ts), the others raster tiles.
 
+import LIGHT_PREVIEW from './light-preview.webp'
+
 // swisstopo WMTS answers 400 for tiles far outside Switzerland: sources stay within this (WGS84)
 export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.48, 48.23]
 
@@ -33,8 +35,8 @@ export const BASE_MAPS: BaseMap[] = [
     keepLabels: true,
     preview: preview('ch.swisstopo.swissimage'),
   },
-  // The light vector map has no raster tile: its icon is the grey national map's, lightened in CSS
-  { id: 'light', label: 'Light Base Map', preview: preview('ch.swisstopo.pixelkarte-grau') },
+  // The light vector map has no raster tile: a picture of it, round the Niesen (© swisstopo)
+  { id: 'light', label: 'Light Base Map', preview: LIGHT_PREVIEW },
   {
     id: 'winter',
     label: 'Winter Base Map',
