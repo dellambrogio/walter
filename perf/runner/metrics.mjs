@@ -3,15 +3,14 @@
 
 const ROUTE = '#stage=831.00&map=12.6/47.04/8.5/0/60&base=light&ov=wildlife,dogs,trails&3d=1&activity=hiking'
 
-/** What is measured: the app as it opens from a link, in a fresh browser. `day` (YYYY-MM-DD): one the forecasts cover */
+/** What is measured: the app as it opens from a link, in a fresh browser. `day` (YYYY-MM-DD): one the forecasts cover;
+ *  `conditions`: those on in the panel Conditions, at 10:00 of that day */
 export const SCENARIOS = {
   'hiking-2d': { about: 'Hiking, 2D, light base map', hash: () => '#map=7.3/46.8/8.23&base=light&activity=hiking' },
-  'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: (day) => `#wxd=${day}&map=8.5/46.6/8.2/20/60&base=winter&ov=snow,fog,weather&3d=1&activity=hiking` },
-  'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: () => '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski,wind&3d=1&activity=xcski' },
-  // the same view twice: what Animate map costs
-  'route-3d-still': { about: 'A route on the Rigi, 3D, wildlife and guardian dogs, Animate map off', hash: () => ROUTE },
-  'route-3d-animated': { about: 'The same with Animate map on: a hiker, animals and birds (vehicles only with a connection picked)', hash: () => ROUTE, animate: true },
-  'sunlight-3d': { about: 'Hiking, 3D, sunlight and fog for tomorrow', hash: (day) => `#wxd=${day}&map=8.5/46.6/8.2/20/60&base=light&ov=sunlight,fog&3d=1&activity=hiking` },
+  'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: () => '#map=8.5/46.6/8.2/20/60&base=winter&ov=trails&3d=1&activity=hiking', conditions: ['snow', 'fog', 'weather'] },
+  'xcski-3d': { about: 'Cross-country skiing, 3D, ski trails and wind', hash: () => '#map=8.5/46.6/8.2/0/60&base=winter&ov=xcski&3d=1&activity=xcski', conditions: ['wind'] },
+  'route-3d-still': { about: 'A route on the Rigi, 3D, wildlife and guardian dogs', hash: () => ROUTE },
+  'sunlight-3d': { about: 'Hiking, 3D, sunlight and fog for tomorrow', hash: () => '#map=8.5/46.6/8.2/20/60&base=light&ov=trails&3d=1&activity=hiking', conditions: ['sunlight', 'fog'] },
   // measured in the Flyover, not on the map: `Idle` and `Busy, still` with it paused, `Moving` as it flies
   flyover: { about: 'The Flyover of that route (CesiumJS), for tomorrow: network quiet is when it was ready to fly', hash: (day) => `${ROUTE}&wxd=${day}&mode=preview`, flyover: true },
 }

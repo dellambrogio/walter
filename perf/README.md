@@ -5,6 +5,8 @@
   `just test`.
 - `ui/`: the results in the browser (`just perf-ui`, http://127.0.0.1:8096/, read only).
 
+It measures `web/`; the local runs up to 31 Dec 2026 measured `app/`, the version before 1.0, so don't compare across that day.
+
 The results are in `.runs/` here (gitignored): the database `perf.db`, and a folder per run with its `report.md` and
 its traces.
 

@@ -68,7 +68,7 @@ function usage(msg) {
 /** The production build of this checkout in a temporary folder, and its files' sizes */
 function build() {
   const dir = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'walter-perf-'))
-  execFileSync('npx', ['vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'warn'], { cwd: join(ROOT, 'app'), stdio: ['ignore', 'ignore', 'inherit'] })
+  execFileSync('npx', ['vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'warn'], { cwd: join(ROOT, 'web'), stdio: ['ignore', 'ignore', 'inherit'] })
   const assets = join(dir, 'assets')
   const files = readdirSync(assets)
     .filter((f) => /\.(m?js|css)$/.test(f))
@@ -82,7 +82,7 @@ function build() {
 
 /** vite preview over the build, with the local data (vite.config.ts's localData); resolves once it answers */
 async function preview(dir) {
-  const server = spawn('npx', ['vite', 'preview', '--outDir', dir, '--port', String(PORT), '--strictPort'], { cwd: join(ROOT, 'app'), stdio: 'ignore', detached: true })
+  const server = spawn('npx', ['vite', 'preview', '--outDir', dir, '--port', String(PORT), '--strictPort'], { cwd: join(ROOT, 'web'), stdio: 'ignore', detached: true })
   const url = `http://localhost:${PORT}/`
   for (let i = 0; i < 100; i++) {
     try {
@@ -193,7 +193,12 @@ async function measure(base, scenario, traceFile) {
     }
     if (p.cpu) await b.send('Emulation.setCPUThrottlingRate', { rate: p.cpu })
     if (p.network) await b.send('Network.emulateNetworkConditions', { offline: false, ...p.network })
-    if (SCENARIOS[scenario].animate) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.animation', 'true')` })
+    const { conditions } = SCENARIOS[scenario]
+    if (conditions) {
+      // as left by an earlier visit (web/src/ui/mobile/mapWeather.ts); the panel is opened below, as links don't keep it
+      const choice = JSON.stringify({ conditions, shadow: false, day: tomorrow, minutes: 600, legend: true })
+      await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.mobile.conditions', ${JSON.stringify(choice)})` })
+    }
     // the long frames from the start: an observer registered before the page's own code runs
     await b.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `window.__loaf = []; new PerformanceObserver((l) => window.__loaf.push(...l.getEntries().map((e) => [e.startTime, e.duration, e.blockingDuration]))).observe({ type: 'long-animation-frame', buffered: true })`,
@@ -203,6 +208,14 @@ async function measure(base, scenario, traceFile) {
 
     const t0 = Date.now()
     await b.send('Page.navigate', { url: base + SCENARIOS[scenario].hash(tomorrow) })
+    if (conditions) {
+      const on = `document.querySelector('button[aria-label="Conditions"]')`
+      while (!(await b.evaluate(`!!${on}`)) && Date.now() - t0 < 30_000) await sleep(100)
+      await b.evaluate(`${on}.click()`)
+      await sleep(500)
+      const seen = await b.evaluate(`document.querySelectorAll('.m-weather-kinds [aria-pressed="true"]').length`)
+      if (seen !== conditions.length) throw new Error(`${seen} of ${conditions.length} conditions are on`)
+    }
     // quiet: nothing in flight (a long poll aside) for 2.5 s, at most 60 s
     while (Date.now() - t0 < 60_000) {
       await sleep(250)
@@ -372,7 +385,7 @@ try {
   // live: the site's own commit isn't known, this is the checkout's
   store.startRun({
     id, at, target, platform, url, gpu, repeats: RUNS, planned: scenarios,
-    commit: git('rev-parse', '--short', 'HEAD'), subject: git('log', '-1', '--format=%s'), dirty: target === 'local' && git('status', '--porcelain', '--', 'app').length > 0,
+    commit: git('rev-parse', '--short', 'HEAD'), subject: git('log', '-1', '--format=%s'), dirty: target === 'local' && git('status', '--porcelain', '--', 'web').length > 0,
   }, built?.files)
   mkdirSync(folder, { recursive: true })
   const disturbed = [] // the measurements taken beside a QA run
