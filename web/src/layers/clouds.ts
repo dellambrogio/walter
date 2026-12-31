@@ -10,7 +10,8 @@
 // 2D (a flat or nearly flat map): the clouds lie on the ground. 3D (terrain, tilted past PITCH_3D): the
 // low clouds float at the forecast's cloud base above the ground (LOW_BASE_M where it has none), the mid ones at MID_M,
 // the high ones at HIGH_M. Each cloud layer is then a few thin slices through its depth (CLOUD_SLICES), not one flat
-// sheet, faded at the grid's edges and where seen edge-on, so the three layers blend instead of standing out as planes.
+// sheet, faded where seen edge-on, so the three layers blend instead of standing out as planes. In 2D and 3D they end in
+// an uneven line of their own before the grid's edges.
 
 import { CLOUD_GREY, fogTone, type FogTone } from './fogTones'
 import type * as maplibregl from 'maplibre-gl'
@@ -41,8 +42,10 @@ export const CLOUD_SLICES = [8, 4, 3]
 const LOW_DEPTH_M = 600
 const MID_DEPTH_M = 900
 const HIGH_DEPTH_M = 500
-/** 3D: the clouds fade out over this many cells at the grid's edges (no straight line across the sky) */
-const EDGE_CELLS = 8
+/** The clouds fade out over this many cells (~2 km each) towards the grid's edges, starting up to EDGE_FRAY cells further
+ *  in, here more, there less: no straight line where the forecast ends. Not more: the grid ends ~6 cells past the border */
+const EDGE_CELLS = 6
+const EDGE_FRAY = 10
 /** The cloud base's step in the layers texture, m (up to 254 steps) */
 export const BASE_STEP = 50
 /** The heaviest rain and snow (mm/h) drawn as such: heavier looks the same */
@@ -212,13 +215,16 @@ ${CLOUD_SHAPES}
 // their top), so a cloud is denser inside
 float sliceFray(vec2 km) { return u_slices > 1.0 ? 0.16 * (noise(km * 3.1 + u_slice * 23.7) - 0.5) : 0.0; }
 float sliceThin(float face) { return u_slices > 1.0 ? 0.12 * face : 0.0; }
-// The slice's share of the layer: the slices together as opaque as one sheet; in 3D faded at the grid's edges and
-// where the sheet is seen edge-on (towards the horizon a flat sheet looks like a solid band)
+// The slice's share of the layer: the slices together as opaque as one sheet; in 3D faded
+// where the sheet is seen edge-on (towards the horizon a flat sheet looks like a solid band). Each layer frays at the
+// grid's edges in its own line
 vec4 finish(vec4 c) {
-  if (u_slices <= 1.0 || c.a <= 0.0) return c;
-  float a = 1.0 - pow(1.0 - min(c.a, 0.999), 1.0 / u_slices);
+  if (c.a <= 0.0) return c;
   vec2 cells = min(v_uv, 1.0 - v_uv) * u_cells;
-  float edge = smoothstep(0.0, ${EDGE_CELLS.toFixed(1)}, min(cells.x, cells.y));
+  float fray = smoothstep(0.25, 0.75, fbm(v_uv * u_cells / 9.0 + u_layer * 31.0)) * ${EDGE_FRAY.toFixed(1)};
+  float edge = smoothstep(fray, fray + ${EDGE_CELLS.toFixed(1)}, min(cells.x, cells.y));
+  if (u_slices <= 1.0) return c * edge;
+  float a = 1.0 - pow(1.0 - min(c.a, 0.999), 1.0 / u_slices);
   float facing = smoothstep(0.04, 0.3, v_facing);
   return c * (a / c.a) * edge * facing;
 }

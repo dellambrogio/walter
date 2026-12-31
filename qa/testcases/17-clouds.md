@@ -14,7 +14,8 @@ with rain or snow in the forecast; on a dry day only RS-04 and RS-05 have someth
 
 **Expected:** only clouds, nothing falling. Where it rains or snows, darker clouds with soft edges; the
 heavier the rain, the bigger and darker they are; light rain is a few small pale ones. Zoomed
-in they stay visible (fainter); the plain cloud wash elsewhere fades so the map stays readable.
+in they stay visible (fainter); the plain cloud wash elsewhere fades so the map stays readable. Where the forecast's area ends, the clouds
+fray out: no straight edge.
 
 ### RS-03 Clouds in 3D
 1. As RS-02, then **3D** and tilt the map steeply (over 30°) over the rain, then over the Alps where it snows.

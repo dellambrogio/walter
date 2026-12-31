@@ -13,7 +13,7 @@ How the visitor gets out of whatever is open.
 ## In a wide window: × and Escape
 
 - A × at the top right, named for a screen reader ("Close webcam"): the class `pill`, with `CloseIcon`. Inside the content (clears a field) it's `disc inner`. A new × gets the class, not a style of its own.
-- **Escape closes one thing, the one on top**: a full screen view, a page or a sheet, Conditions, then the card. The inner ones take the key first (`defaultPrevented`, `stopImmediatePropagation`).
+- **Escape closes one thing, the one on top**: a full screen view, a page or a sheet (one opened from another goes back to it, as ‹ does), Conditions, then the card. The inner ones take the key first (`defaultPrevented`, `stopImmediatePropagation`).
 - **Never while typing**: the field keeps its Escape.
 - A click beside a sheet closes it; one beside Conditions or a card doesn't, as the map stays usable.
 

@@ -75,6 +75,7 @@ type Props = {
   stages: StageSummary[] | null
   everywhere: StageSummary[] | null // the hikes matching, in every canton
   results: StageSummary[] | null // those in the canton picked
+  foundRides: ReadonlySet<string> | null // the rides the filters and the search keep; null while loading
   failed: boolean
   canton: string
   onCanton: (canton: string) => void
@@ -363,7 +364,7 @@ export function MobileShell(p: Props) {
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
         <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
       ) : (
-        <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} saved={p.favouriteRides} />
+        <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} found={p.foundRides} saved={p.favouriteRides} />
       ))}
       <PlanPage
         shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => {
@@ -416,11 +417,10 @@ export function MobileShell(p: Props) {
 const putKeyboardAway = () => document.activeElement instanceof HTMLInputElement && document.activeElement.blur()
 
 /** The list of an activity without SchweizMobil's hikes: the rides, the ski trails and sledge runs */
-function SportPage({ list, suggests, suggestions, weather, saved }: { list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'>; suggests: SuggestCardsProps['suggests']; suggestions: Suggestions; weather: Weather | null; saved: ReadonlySet<string> }) {
-  // All of them: the filters are for the list, not for those saved or ridden
+function SportPage({ list, suggests, suggestions, weather, found, saved }: { list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'>; suggests: SuggestCardsProps['suggests']; suggestions: Suggestions; weather: Weather | null; found: ReadonlySet<string> | null; saved: ReadonlySet<string> }) {
+  // All of them: the filters and the search are for the list, not for those saved or ridden
   const { outings, ways, failed } = useOutings({ ...suggestions, rideIds: null, suggests, hikes: null, weather })
-  const { rideIds } = suggestions
-  const results = suggests === 'rides' && rideIds && outings ? outings.filter((s) => rideIds.has(s.id)) : outings
+  const results = suggests === 'rides' && found && outings ? outings.filter((s) => found.has(s.id)) : outings
   return <HikesPage {...list} results={results} failed={failed} ways={ways} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} mine={null} />
 }
 

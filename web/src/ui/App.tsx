@@ -120,7 +120,9 @@ function App() {
   const [camera, setCamera] = useState<Camera | null>(LINK_CAMERA)
   const [stage, setStage] = useState<StageDetail | null>(null)
   const [error, setError] = useState<{ id: string; message: string } | null>(null)
-  const [focus, setFocus] = useState<BBox | null>(() => (SHARED_HIKE && !LINK_CAMERA ? pointsBox(SHARED_HIKE.waypoints) : null))
+  const [focus, setFocusBox] = useState<BBox | null>(() => (SHARED_HIKE && !LINK_CAMERA ? pointsBox(SHARED_HIKE.waypoints) : null))
+  // A new array each time: the map goes there again too, moved away meanwhile
+  const setFocus = useCallback((box: BBox) => setFocusBox([...box]), [])
   const [profilePoint, setProfilePoint] = useState<LonLat | null>(null) // hovered in the elevation profile
   const [origin, setOrigin] = useState<Origin | null>(null)
   useKeyboardInset() // a phone's keyboard: the results sheet rises above it
@@ -343,7 +345,7 @@ function App() {
       })
       .catch((e: Error) => e.name !== 'AbortError' && setError({ id: selected.id, message: e.message }))
     return () => controller.abort()
-  }, [selected])
+  }, [selected, setFocus])
 
   const favouriteRideLines = useFavouriteRides(favouriteRides, sports)
   // My Hikes on the map: without those done while Hide done is on, as the stages; and whether the one open is
@@ -723,7 +725,7 @@ function App() {
         if (!LINK_CAMERA) setFocus(route.bbox)
       })
       .catch(() => setRouteShown(null)) // no such route
-  }, [])
+  }, [setFocus])
 
   useEffect(() => {
     if (mode !== 'navigation') return // Escape leaves the mode instead
@@ -852,6 +854,7 @@ function App() {
           stages={stages}
           everywhere={everywhere}
           results={results}
+          foundRides={rideSearch.found}
           failed={stagesError}
           canton={filters.canton}
           onCanton={pickCanton}

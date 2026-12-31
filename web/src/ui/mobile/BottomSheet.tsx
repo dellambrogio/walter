@@ -7,8 +7,8 @@ import { Handle } from '../shared/Handle'
 import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 
-/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. Its handle (a tap, or dragged down; a × in a wide window), a tap beside it or Escape closes it;
- *  ‹ goes back to the one it was opened from. So does a phone's Back. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard.
+/** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. Its handle (a tap, or dragged down; a × in a wide window) or a tap beside it closes it;
+ *  ‹ goes back to the one it was opened from. So do Escape and a phone's Back, which close one opened from none. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard.
  *  In a wide window a dialog in the middle, or `at` a place of its own (wide.css): the menu under the logo (its title only read out), Layers under its button; the filters in the column, where the map stays free to use */
 export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, at, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; at?: 'menu' | 'tools' | 'column'; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
@@ -30,15 +30,16 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
     return () => before?.isConnected ? before.focus({ preventScroll: true }) : undefined
   }, [])
   useEffect(() => {
-    // Capture phase, so Escape closes the sheet and not the hike behind it
+    // Capture phase, so Escape closes the sheet and not the hike behind it; one sheet at a time
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
-      onClose()
+      if (onBack) onBack()
+      else onClose()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [onClose, onBack])
   return createPortal(
     <div className="m-shell">
       {!beside && <div className={`m-shade${at ? ' clear' : ''}`} aria-hidden="true" onClick={onClose} />}

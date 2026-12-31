@@ -58,7 +58,9 @@ export function useRideSearch({ link, on, kinds, text, origin, favourites, done,
 
   /** The filters' rides, whatever the words: for the good rides */
   const ids = useMemo(() => kept && new Set(kept.map((r) => r.id)), [kept])
-  return { filters, setFilters, all, results, ids, known, failed: file?.found === null, onMap }
+  /** Those the words find too: for the list */
+  const found = useMemo(() => results && new Set(results.map((r) => r.id)), [results])
+  return { filters, setFilters, all, results, ids, found, known, failed: file?.found === null, onMap }
 }
 
 /** The lines with one of these routes ("cycling.1") on them; the other sports' as they are */
