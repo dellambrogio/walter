@@ -182,9 +182,8 @@
 .m-steps button.done { border-color: color-mix(in srgb, var(--main) 45%, var(--border)); }
 .m-steps button[aria-current] { font-weight: 700; color: var(--fg); border-color: var(--main); }
 .m-when { display: flex; align-items: center; flex-wrap: wrap; margin: 0; font-weight: 600; }
-.m-foot { display: flex; gap: 10px; margin-top: 18px; }
-.m-foot button { min-height: 48px; }
-.m-foot .m-main { flex: 1; }
+.m-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; } /* the same width, whatever they say */
+.m-foot button { min-width: 0; min-height: 48px; padding-inline: 8px; }
 .m-timeline { margin: 10px 0 16px; padding: 0; list-style: none; }
 .m-timeline li { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 26px; padding-bottom: 18px; }
 .m-timeline li > span { display: grid; }
