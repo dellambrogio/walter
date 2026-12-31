@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.3.0 (31 Dec 2026)
+
 - **The weather stays on the map** when you close **Conditions**: a label at the bottom says what you see and for when. Tap it to open the panel again, or × to turn it off.
 - **3D and Conditions have swapped places** at the top right of the map.
 - **Escape closes Conditions first**, then the hike behind it.
