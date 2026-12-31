@@ -52,7 +52,7 @@ type Props = {
   onSaved: () => void // to those saved
   savedCount: number
   many: string // hikes, rides, ski trails
-  good: (count: number) => ReactNode // the good hikes for the day
+  good: ReactNode // the good hikes for the day
 }
 
 export function PlanPage(p: Props) {
@@ -86,7 +86,6 @@ function Days({ id, weather, day, onPick }: { id: string | null; weather: Weathe
 /** Without a hike yet */
 function Suggest({ day, onDay, weather, stages, originName, good, onSaved, savedCount, many }: Props) {
   const [picked, setPicked] = useState(false)
-  const [count, setCount] = useState(3)
   // The weather near home, by the hike nearest to the start station
   const near = useMemo(() => (originName && stages ? stages.reduce<StageSummary | null>((a, b) => (b.station_km !== null && (!a || b.station_km < a.station_km!) ? b : a), null) : null), [stages, originName])
   if (!picked)
@@ -94,15 +93,14 @@ function Suggest({ day, onDay, weather, stages, originName, good, onSaved, saved
       <>
         <h2>When do you want to go?</h2>
         <p className="muted">Pick a day, and Walter suggests {many} for it.{near && ` The weather is ${originName}’s.`}</p>
-        <Days id={near?.id ?? null} weather={weather} day={day} onPick={(d) => { onDay(d); setPicked(true); setCount(3) }} />
+        <Days id={near?.id ?? null} weather={weather} day={day} onPick={(d) => { onDay(d); setPicked(true) }} />
         {savedCount > 0 && <button type="button" className="m-plain" onClick={onSaved}>Or start from a favourite</button>}
       </>
     )
   return (
     <>
       <div className="m-list-head"><h2>Good {many} for {dayName(day || todayIso())}</h2><button type="button" className="m-plain" onClick={() => setPicked(false)}>Change day</button></div>
-      {good(count)}
-      {count < 9 && <button type="button" className="m-second" onClick={() => setCount(count + 3)}>Show more</button>}
+      {good}
     </>
   )
 }

@@ -267,7 +267,7 @@ export function MobileShell(p: Props) {
         savedCount={isHikes ? p.favourites.size : 0}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
-        good={(count) => suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={count} plusWarning onSelect={(s) => open(s, 'plan')} onHover={NOTHING} />}
+        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={NOTHING} />}
       />
 
       <nav className="m-tabs" aria-label="Walter">
