@@ -35,7 +35,6 @@ type Props = {
   day: string // the day picked, else today, for its closures
   wxDay: string // the day picked; '': none
   onWxDay: (day: string) => void
-  lightTime: number | null // the dock's time, marked in the weather's hours
   originName: string | null
   onSettings: () => void
   onConnections: (data: Connections | null) => void // the stops, for the map
@@ -61,7 +60,7 @@ const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(ki
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, like a trail: its facts, the other routes
  *  on the road clicked, its profile, what it runs on and how busy its roads are; the whole route's stages, each opening in its place */
-export function RidePanel({ id, stage, day, wxDay, onWxDay, lightTime, originName, onSettings, onConnections, onTrack, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, dock }: Props) {
+export function RidePanel({ id, stage, day, wxDay, onWxDay, originName, onSettings, onConnections, onTrack, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, dock }: Props) {
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
   const [snap, setSnap] = useSheet(id, 'peek', 'ride') // the route's: another stage of it keeps the sheet as it is
   const { kind, number } = rideOf(id)!
@@ -140,7 +139,7 @@ export function RidePanel({ id, stage, day, wxDay, onWxDay, lightTime, originNam
             </Section>
           )}
           {part && <Along key={`${id}.${stage?.nr}`} kind={kind} ride={part} onPoint={onProfilePoint} />}
-          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
+          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
           {ride && dayRide && (
             <DayOut key={planKey} planKey={planKey} kind={kind} ride={dayRide} name={stage ? undefined : title} weather={weather?.weather ?? null}
               wxDay={wxDay} originName={originName} onSettings={onSettings} onConnections={onConnections} onTrack={onTrack} />

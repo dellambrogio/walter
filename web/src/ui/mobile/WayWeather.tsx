@@ -7,7 +7,7 @@ import { wayFigures } from './wayFigures'
 const mm = (v: number) => (v < 0.1 ? 'None' : `${v.toFixed(1)} mm`)
 
 /** hours: those of the hike, empty when there's no forecast by the hour; then the whole day's */
-export function WayWeather({ hours, day }: { hours: HourWeather[]; day: DayWeather | null | undefined }) {
+export function WeatherFigures({ hours, day }: { hours: HourWeather[]; day: DayWeather | null | undefined }) {
   const way = hours.length ? wayFigures(hours) : null
   const [low, high] = way ? [way.low, way.high] : [day?.tmin ?? null, day?.tmax ?? null]
   const rain = way ? way.rain : (day?.precip_mm ?? null)
@@ -18,12 +18,14 @@ export function WayWeather({ hours, day }: { hours: HourWeather[]; day: DayWeath
     ['Gusts, up to', way?.gust == null ? null : `${Math.round(way.gust)} km/h`],
   ]
   const known = rows.filter(([, value]) => value !== null)
-  return (
-    <section className="m-way-weather" aria-label="Weather">
-      <h3>{way ? 'Weather on the way' : 'Weather that day'}</h3>
-      {known.length ? (
-        <dl>{known.map(([name, value, more]) => <div key={name}><dt>{name}</dt><dd>{value}{more && <small>{more}</small>}</dd></div>)}</dl>
-      ) : <p className="muted">No forecast for this day yet.</p>}
-    </section>
-  )
+  return known.length ? (
+    <dl className="m-figures">{known.map(([name, value, more]) => <div key={name}><dt>{name}</dt><dd>{value}{more && <small>{more}</small>}</dd></div>)}</dl>
+  ) : <p className="muted">No forecast for this day yet.</p>
 }
+
+export const WayWeather = (p: { hours: HourWeather[]; day: DayWeather | null | undefined }) => (
+  <section aria-label="Weather">
+    <h3>{p.hours.length ? 'Weather on the way' : 'Weather that day'}</h3>
+    <WeatherFigures {...p} />
+  </section>
+)

@@ -761,7 +761,6 @@ function App() {
           onSettings={() => setSettingsOpen(true)}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
-          lightTime={null}
           daySnow={daySnow}
           onConnections={setPlanStops}
           onTrack={setTripTrack}
@@ -802,7 +801,7 @@ function App() {
         />
       )}
       {rideId && !draft && (
-        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} wxDay={filters.wxDay} onWxDay={pickWxDay} lightTime={null} originName={origin?.name ?? null}
+        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} wxDay={filters.wxDay} onWxDay={pickWxDay} originName={origin?.name ?? null}
           onSettings={() => setSettingsOpen(true)} onConnections={setTrailStops} onTrack={setTripTrack} favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} dock={mode === 'navigation'} />
       )}
       {trailId && !draft && (
@@ -815,7 +814,6 @@ function App() {
           originName={origin?.name ?? null}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
-          lightTime={null}
           wind={(isOn(activity, 'wind') && trailId && trails.winds?.get(trailId)) || null}
           onClose={closeTrail}
           onSettings={() => setSettingsOpen(true)}
@@ -847,7 +845,6 @@ function App() {
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
           wxDay={filters.wxDay}
           onWxDay={pickWxDay}
-          lightTime={null}
           wind={isOn(activity, 'wind') ? wind.dayGrids : null}
           originName={origin?.name ?? null}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}

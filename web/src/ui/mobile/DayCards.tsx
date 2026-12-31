@@ -7,12 +7,11 @@ import { ChevronRight, Footprints, TrainFront } from 'lucide-react'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { LUNCH_OPTIONS } from '../../storage/store'
+import { dayName } from '../shared/dates'
 import { formatHours } from '../shared/format'
 import { changes, hoursBetween, time, tripKey } from '../trip/legs'
-import { STARTS } from '../trip/dayParts'
-import type { DayProps } from '../trip/PlanCalendar'
+import { STARTS, type DayProps, type TripWay } from '../trip/dayParts'
 import { TripLegs } from '../trip/TripLegs'
-import type { TripWay } from '../trip/TripMenu'
 import { BottomSheet } from './BottomSheet'
 import { DayStrip } from './DayStrip'
 import { Choice } from './MenuRows'
@@ -21,6 +20,7 @@ const inWords = (minutes: number) => (minutes < 60 ? `${minutes} min` : formatHo
 const lunchText = (minutes: number) => (minutes ? `${minutes} min` : 'No lunch')
 
 export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyAt, hours, place }: DayProps) {
+  const glance = <DayStrip {...{ day, out, back, hike, hours, place }} />
   const [open, setOpen] = useState<'out' | 'back' | 'lunch' | 'start' | null>(null)
   const close = () => setOpen(null)
   const walkThere = out.selected ? hike.start - minutesOf(out.selected.arrive, day) : 0
@@ -29,7 +29,12 @@ export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyA
   const times = <strong className="m-times">{hhmm(hike.start)} → {hhmm(hike.end)}</strong>
   return (
     <>
-      {strip && createPortal(<DayStrip {...{ day, out, back, hike, hours, place }} />, strip)}
+      {strip === undefined ? (
+        <section className="m-summary" aria-label="The day in short">
+          <div><strong>{dayName(day)}</strong><strong>{out.selected ? time(out.selected.depart) : hhmm(hike.start)} – {back.selected ? time(back.selected.arrive) : hhmm(hike.end)}</strong></div>
+          <div className="m-strip-slot">{glance}</div>
+        </section>
+      ) : strip && createPortal(glance, strip)}
       <ol className="m-cards" aria-label="The day">
         <Ride name="There" way={out} onOpen={() => setOpen('out')} />
         {walkThere > 0 && <Between>{walkThere} min to the start</Between>}

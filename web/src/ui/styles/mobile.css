@@ -41,8 +41,8 @@
 .m-shell .m-x { min-width: 44px; padding: 0; font-size: 22px; color: var(--fg-2); border: none; background: none; }
 .m-shell .m-plain { padding: 0 10px; font-weight: 600; color: var(--main-text, var(--main)); border: none; background: none; }
 .m-shell .m-main { padding: 0 18px; font-weight: 700; color: #fff; border: none; border-radius: 24px; background: var(--main); }
-.m-shell .m-second { padding: 0 16px; font-weight: 600; border-radius: 24px; background: var(--surface); }
-.m-shell .m-second[aria-pressed='true'] { background: var(--hover); }
+:is(.m-shell, .m-outing) .m-second { padding: 0 16px; font-weight: 600; border-radius: 24px; background: var(--surface); }
+:is(.m-shell, .m-outing) .m-second[aria-pressed='true'] { background: var(--hover); }
 
 /* A canton's bubble: the area grows with its hikes (--r); what's tapped is at least 32px */
 .m-canton.m-canton { display: grid; place-items: center; min-width: 32px; min-height: 32px; width: calc(2 * var(--r)); height: calc(2 * var(--r)); padding: 0; font-size: 13px; font-weight: 700; color: #fff; border: none; background: radial-gradient(circle closest-side, var(--main) calc(100% - 2px), #fff calc(100% - 1.5px), #fff calc(100% - 0.5px), transparent); }
@@ -104,9 +104,8 @@
 .m-facts dd { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .m-lead { display: flex; gap: 8px; }
 .m-shell .m-lead > button { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: nowrap; }
-.m-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .m-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
-.m-shell .m-grid .m-second { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; white-space: nowrap; }
+:is(.m-shell, .m-outing) .m-grid .m-second { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; white-space: nowrap; }
 .m-grid svg { flex: none; }
 .m-card section { margin-top: 22px; }
 .m-card section h3 { margin: 0 0 6px; }
@@ -190,26 +189,33 @@
 .m-plan-top .app-menu-brand { font-size: 18px; }
 .m-plan-top + .muted { margin-top: 4px; }
 /* Check: the weather in figures */
-.m-way-weather h3 { margin: 18px 0 8px; }
-.m-way-weather dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
-.m-way-weather dl > div { padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; }
-.m-way-weather dt { font-size: 14px; color: var(--fg-2); }
-.m-way-weather dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
-.m-way-weather small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--fg-2); }
+.m-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 0; }
+.m-figures > div { padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; }
+.m-figures dt { font-size: 14px; color: var(--fg-2); }
+.m-figures dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+.m-figures small { display: block; font-size: 13px; font-weight: 400; color: var(--fg-2); }
 /* Travel: the day as cards */
-.m-plan-day { margin-top: 12px; }
+.m-outing { margin-top: 12px; }
+.panel .m-outing { margin-top: 24px; }
+.panel .m-outing h3 { margin: 0 0 8px; font-size: 18px; color: var(--fg); }
+.m-outing .m-summary { margin: 0 0 14px; }
+.m-outing .plan-note { font-size: 14px; }
+.m-dayfield { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 12px; text-align: left; color: var(--fg); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.m-dayfield i { font-size: 26px; font-style: normal; }
+.m-dayfield > span { flex: 1; display: grid; font-size: 14px; color: var(--fg-2); }
+.m-dayfield strong { font-size: 16px; color: var(--fg); }
 .m-cards { margin: 0; padding: 0; list-style: none; }
 .m-daycard { overflow: hidden; border: 1px solid var(--border); border-left: 4px solid; border-radius: 14px; background: var(--surface); }
 .m-daycard + .m-daycard { margin-top: 10px; }
 .m-daycard.ride { border-left-color: var(--muted); }
-.m-shell .m-daycard > button { width: 100%; color: var(--fg); text-align: left; border: none; border-radius: 0; background: none; }
+:is(.m-shell, .m-outing) .m-daycard > button { width: 100%; color: var(--fg); text-align: left; border: none; border-radius: 0; background: none; }
 .m-daycard .m-daycard-main { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 12px 10px 12px 14px; font-size: 15px; font-weight: 400; }
 .m-daycard-main > span { grid-column: 1 / -1; }
 .m-daycard-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--fg-2); }
 .m-times { font-size: 20px; font-variant-numeric: tabular-nums; }
 .m-daycard svg:last-child:not(a svg) { color: var(--muted); }
-.m-shell .m-daycard > .m-daycard-row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 10px 0 14px; font-size: 16px; font-weight: 400; border-top: 1px solid var(--border); }
-.m-shell .m-daycard > .m-daycard-row.first { border-top: none; }
+:is(.m-shell, .m-outing) .m-daycard > .m-daycard-row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 10px 0 14px; font-size: 16px; font-weight: 400; border-top: 1px solid var(--border); }
+:is(.m-shell, .m-outing) .m-daycard > .m-daycard-row.first { border-top: none; }
 .m-daycard-row > span:first-child { flex: 1; }
 .m-between { position: relative; padding: 8px 0 8px 30px; font-size: 14px; }
 .m-between::before { content: ''; position: absolute; top: 0; bottom: 0; left: 14px; border-left: 2px dotted var(--muted); }
@@ -256,7 +262,7 @@
 .m-warned > svg:first-child { flex: none; width: 20px; height: 20px; fill: none; stroke: #b86e00; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Ready: what to do with the day, two beside each other, Share the widest */
 .m-ready { gap: 10px; }
-.m-shell .m-ready :is(.m-second, .calendar-button > *) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
+:is(.m-shell, .m-outing) .m-ready :is(.m-second, .calendar-button > *) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
 .m-shell .m-ready > .m-main { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-size: 16px; }
 .m-first .m-foot { padding: 0 18px 16px; }
 .m-first :is(.m-main, .m-second) { font-weight: 700; border-radius: 24px; }

@@ -13,7 +13,8 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 ## How it behaves
 
 - It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers.
-  The panels of a ride, a ski trail and one of My Hikes are still as in `app/`, with their Flyover, Panorama and Edit.
+  The panels of a ride, a ski trail and one of My Hikes are sheets as in `app/`, with their Flyover, Panorama and
+  Edit; their weather (with the choice of the day) and the day there are Plan's cards.
 - Controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,

@@ -52,7 +52,6 @@ type Props = {
   onSettings: () => void
   wxDay: string // highlighted forecast day
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
-  lightTime: number | null // the hour picked in the dock, in minutes: marked in the forecast; null: its day
   daySnow: DaySnow | 'none' | null // the snow on the hiking day, for the day's warning
   onConnections: (data: Connections | null) => void // the stops, for the map
   onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
@@ -74,7 +73,6 @@ export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
   const saved = draft.id !== null
   const line = useMemo(() => route?.geometry.coordinates.map(([lon, lat]): LonLat => [lon, lat]), [route])
-  const { check, snowCm } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, elevations: route?.profile.elevations ?? null, snow: p.daySnow })
   const openPlan = useOpenPlan()
   const plan = route && openPlan?.key === linePlanKey(route) ? openPlan.plan : null
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
@@ -99,6 +97,7 @@ export function MyHikesPanel(p: Props) {
     return () => controller.abort()
   }, [coordinates])
   const weather = lineWx && lineWx.for === coordinates ? lineWx.weather : null
+  const { check, snowCm } = useDayCheck({ planKey: route ? linePlanKey(route) : '', wxDay: p.wxDay, line: line ?? null, elevations: route?.profile.elevations ?? null, snow: p.daySnow, weather: weather?.weather ?? null })
   const hoursFile = useHours(weather?.weather.point_key ?? null) // for the shared picture
   const hoursOn = (day: string) => (hoursFile && weather ? dayHours(hoursFile, weather.weather, day, { date: '', hour: 0 }) : [])
   const day = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day: p.wxDay, check, snowCm })
@@ -168,7 +167,7 @@ export function MyHikesPanel(p: Props) {
               <p className="muted my-hikes-note">
                 {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
               </p>
-              <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} lightTime={p.lightTime} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
+              <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
                 {route.profile.elevations.length > 1 && (
                   <Section title="Elevation">
                     <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
@@ -339,7 +338,6 @@ type DayPlanProps = {
   onSettings: () => void
   wxDay: string
   onWxDay?: (day: string) => void
-  lightTime: number | null
   weather: LineWeather | null // the line's forecast (MyHikesPanel's, for its small card too)
   onConnections: (data: Connections | null) => void
   onTrack: (track: TripTrack | null) => void
@@ -360,7 +358,7 @@ const linePlanKey = (route: TrailRoute) => {
   return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
 }
 
-function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, onConnections, onTrack, onStop, onAddStop, onSettings, children }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onAddStop, onSettings, children }: DayPlanProps) {
   const noTransit = useNoTransit()
   const [stops, setStops] = useState<(Pick<Connections, 'start_stop' | 'end_stop'> & { for: string }) | null>(null)
   const line = route.geometry.coordinates
@@ -431,7 +429,7 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, lightTime, weather, 
         />
       )}
       {children}
-      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
+      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
       {!originName && !noTransit && <StationHint onSettings={onSettings} />}
       {(originName || noTransit) && (
         <TripPlanner

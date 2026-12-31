@@ -18,6 +18,12 @@ describe('what speaks against a hike on its day', () => {
     expect(dayReasons({ ...none, snowCm: 92 })).toMatchObject([{ bad: true, short: '90 cm snow' }])
   })
 
+  it('warns of gusts from 60 km/h, and advises against them from 90', () => {
+    expect(dayReasons({ ...none, gust: 59 })).toEqual([])
+    expect(dayReasons({ ...none, gust: 60 })).toMatchObject([{ bad: false }])
+    expect(dayReasons({ ...none, gust: 102 })).toMatchObject([{ bad: true, text: 'Gusts of up to 102 km/h on the way' }])
+  })
+
   it('says how much of the way has deep snow', () => {
     const text = (deepKm: number, km = 17) => dayReasons({ ...none, snowCm: 60, deep: { deepKm, km } })[0].text
     expect(text(2.2)).toBe('Up to about 60 cm of snow on the way, 30 cm or more on about 10% of it')
@@ -41,6 +47,12 @@ describe('what was checked', () => {
     expect(dayStatus(fine)).toEqual({ found: ['no closures found', 'avalanche danger below level 3', 'up to about 4 cm of snow'], asking: [], unchecked: [] })
     expect(dayStatus({ ...fine, snowCm: 86 }).found).not.toContain('up to about 90 cm of snow') // in the warning
     expect(dayStatus({ ...fine, snowCm: 86, onSnow: true }).found).toContain('up to about 90 cm of snow')
+  })
+
+  it('says it of the wind too, but not of a wind in the warning', () => {
+    expect(dayStatus({ ...fine, gust: 40 }).found).toContain('gusts below 60 km/h')
+    expect(dayStatus({ ...fine, gust: 70 }).found).toHaveLength(3)
+    expect(dayStatus({ ...fine, gust: null }).unchecked).toMatchObject([{ what: 'wind' }])
   })
 
   it('tells not checked and still asked from nothing found', () => {

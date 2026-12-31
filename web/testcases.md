@@ -100,3 +100,14 @@ the way back follow. 3: the hike ends earlier. 4: no ways there and back; the hi
 Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send it to a chat.
 
 **Expected:** 1: a picture goes with the link: the name, figures, day and overview over the steps, as on the screen.
+
+### WB-16 The day in the other panels
+Needs: a start station. 1. Open a ride, a ski trail and one of your drawn hikes; in each, look at **Weather** and **The day there**. 2. Tap the day, pick another.
+
+**Expected:** 1: the day's weather in four figures, the day in short with its bar, a card for the way there, the outing and the way back, then the tickets and Add to calendar; nothing to fold.
+2: the weather, the trains and the date all follow.
+
+### WB-17 A storm in Check
+Needs: a day with gusts from 60 km/h on a hike. 1. Plan it for that day, open **Check**.
+
+**Expected:** 1: “Take care”, from 90 km/h “Not advised”, with the gusts among the reasons.

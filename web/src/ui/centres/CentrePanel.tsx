@@ -36,7 +36,6 @@ type Props = {
   trailName: (id: string) => string | undefined // the trail's name, when the trails are loaded
   wxDay: string // '': no hiking day picked
   onWxDay?: (day: string) => void // a click on a forecast day makes it the hiking day
-  lightTime: number | null // the hour picked in the dock, in minutes: marked in the forecast; null: its day
   wind: Map<number, WindGrid> | null // the hiking day's wind, by hour
   originName: string | null
   onTrail: (id: string) => void
@@ -46,7 +45,7 @@ type Props = {
   onTrack: (track: TripTrack | null) => void
 }
 
-export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
+export function CentrePanel({ centre, trailName, wxDay, onWxDay, wind, originName, onTrail, onClose, onSettings, onConnections, onTrack }: Props) {
   const noTransit = useNoTransit()
   const [lon, lat] = centre.point
   // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
@@ -168,7 +167,7 @@ export function CentrePanel({ centre, trailName, wxDay, onWxDay, lightTime, wind
           )}
 
           {atCentre && <WindSection wind={atCentre} where="at the centre" />}
-          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} time={lightTime} />}
+          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
           {!originName && !noTransit && <StationHint onSettings={onSettings} />}
           {(originName || noTransit) && (
             <TripPlanner

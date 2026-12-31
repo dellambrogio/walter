@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { symbolIcon, temp } from '../../data_providers/meteoswiss/weather'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { layStrip, TWILIGHT } from '../trip/dayStrip'
-import type { DayProps } from '../trip/PlanCalendar'
+import type { DayProps } from '../trip/dayParts'
 
 export function DayStrip({ day, out, back, hike, hours, place }: Pick<DayProps, 'day' | 'out' | 'back' | 'hike' | 'hours' | 'place'>) {
   const { trips, x, written, weather, sun } = layStrip({ day, rides: [out.selected, back.selected], hike, hours, place })

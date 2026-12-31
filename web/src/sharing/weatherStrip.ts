@@ -1,5 +1,5 @@
 // The weather of the hike's or ride's hours as a stripe under the profile of its shared picture (shareCard.ts), in the plan's colours
-// (trip/PlanCalendar.tsx, connections.css), but snowfall white, not as the rain: here each colour is named
+// (its symbols, over Plan’s steps: ui/mobile/DayStrip.tsx), but snowfall white, not as the rain: here each colour is named
 
 import type { HourWeather } from '../data_providers/meteoswiss/api'
 import { symbolSky, type Sky } from '../data_providers/meteoswiss/weather'

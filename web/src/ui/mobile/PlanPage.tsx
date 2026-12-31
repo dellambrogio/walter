@@ -26,12 +26,11 @@ import { formatHours } from '../shared/format'
 import { levelColor, WINTER } from '../shared/levels'
 import { sunPlace } from '../shared/sun'
 import { useStopPicks } from '../shared/useStopPicks'
-import { CalendarButton } from '../trip/CalendarButton'
 import type { DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
-import { SbbLogo } from '../trip/SbbLogo'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
+import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayWeather } from './WayWeather'
 import type { PlanStep } from './usePlannedHike'
@@ -127,11 +126,11 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
     [stage.start, stage.end, stage.time_h, start, end],
   )
   const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
-  const { check } = useDayCheck({ planKey: key, wxDay: day, line, elevations: stage.profile.elevations, snow: daySnow, onSnow: WINTER.includes(stage.route.level) })
+  const wx = weather?.stages[stage.id]
+  const { check } = useDayCheck({ planKey: key, wxDay: day, line, elevations: stage.profile.elevations, snow: daySnow, weather: wx ?? null, onSnow: WINTER.includes(stage.route.level) })
   const open = useOpenPlan()
   const [strip, setStrip] = useState<HTMLElement | null>(null)
   const plan = open?.key === key ? open.plan : null
-  const wx = weather?.stages[stage.id]
   const name = stage.from_name === stage.to_name ? stage.route.name : `${stage.from_name} → ${stage.to_name}`
   const figures = `${formatHours(stage.time_h)} · ${stage.km} km · ↑ ${stage.ascent.toLocaleString('de-CH')} m`
   const date = dayName(day || todayIso())
@@ -225,13 +224,10 @@ function Ready({ plan, picture, stage, name, day, loading, warned, onCheck, onSh
           {rows.map((r) => <li key={r.what} className={r.kind}><time>{r.at}</time><span><strong>{r.what}</strong>{r.more && <span className="muted">{r.more}</span>}</span></li>)}
         </ol>
       ) : <p className="muted" role="status">{loading ? 'Asking the timetable…' : 'No times yet: pick a connection in Travel.'}</p>}
-      <div className="m-grid m-ready">
-        {plan?.tickets?.out.app && <a className="m-second" href={plan.tickets.out.app} target="_blank" rel="noreferrer"><SbbLogo />Ticket there ↗</a>}
-        {plan?.tickets?.back.app && <a className="m-second" href={plan.tickets.back.app} target="_blank" rel="noreferrer"><SbbLogo />Ticket back ↗</a>}
-        <CalendarButton plan={plan} />
+      <DayButtons plan={plan}>
         <button type="button" className="m-second" onClick={onShow}><MapIcon size={18} aria-hidden="true" />Show on the map</button>
         <button type="button" className="m-main" onClick={share}><ShareIcon />{note ?? 'Share the day'}</button>
-      </div>
+      </DayButtons>
     </>
   )
 }

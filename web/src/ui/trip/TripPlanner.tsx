@@ -1,4 +1,3 @@
-import { Section } from '../sections/Section'
 import { dayHours, type StageWeather } from '../../data_providers/meteoswiss/api'
 import { useHours } from '../sections/useHours'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
@@ -8,14 +7,13 @@ import { formatHours } from '../shared/format'
 import { laterTrips, ticketLink, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
-import { PlanCalendar } from './PlanCalendar'
 import { DayCards } from '../mobile/DayCards'
 import { isPhone } from '../shared/platform'
 import { sunPlace } from '../shared/sun'
 import { tripKey } from './legs'
 import { START } from '../search/bestForDay'
 import { dayWord, type DayPlan } from './calendar'
-import { CalendarButton } from './CalendarButton'
+import { DayButtons } from '../mobile/DayButtons'
 import { publishPlan } from './openPlan'
 import { useNoTransit } from './useNoTransit'
 import { TicketLink } from './TicketLink'
@@ -44,13 +42,13 @@ type Props = {
   originName: string | null // null: no start station, so only without public transport
   onConnections?: (data: Connections | null) => void // e.g. to show the stops on the map
   onTrack?: (track: TripTrack | null) => void // the picked connections' line there and back, for the map
-  cards?: { strip: HTMLElement | null } // the phone's Plan: the day as cards, without the section's title to fold it; strip: where the day at a glance goes
+  cards?: { strip: HTMLElement | null } // Plan's: strip is where the day at a glance goes, and the tickets are in its last step
   weather?: StageWeather | null // the hike's forecast: its hours show in the plan
 }
 
 /**
  * Live connections for a date (the weather day if one is picked, else next Saturday), and the day they
- * make, as a timeline: trip, hike and trip home; each trip pulls down the other connections, to pick one.
+ * make, as cards (DayCards): trip, hike and trip home; each trip opens the other connections, to pick one.
  * Picking a later connection there searches the way back again from the new finish time.
  */
 export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnections, date, originName, onConnections, onTrack, cards, weather = null }: Props) {
@@ -171,7 +169,6 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
   // The hike's hours that day, also those over: the plan is of the whole day
   const file = useHours(weather?.point_key ?? null)
   const hours = useMemo(() => (file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }) : []), [file, weather, day])
-  const Day = cards ? DayCards : PlanCalendar
   const content = (
     <>
         {!none && !data && !current?.error && <p className="muted">Asking the timetable…</p>}
@@ -189,7 +186,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
         )}
         {(none || (data && out)) && hikeStart !== null && hikeEnd !== null && (
           <>
-            <Day
+            <DayCards
               strip={cards?.strip}
               day={day}
               out={{
@@ -239,7 +236,7 @@ export function TripPlanner({ planKey, stopsKey = '', hike, color, fetchConnecti
         )}
     </>
   )
-  return cards ? <div className="m-plan-day">{content}</div> : <Section className="plan" title="Plan" extra={<CalendarButton plan={plan} />}>{content}</Section>
+  return <section className="m-outing">{!cards && <h3>The day there</h3>}{content}{!cards && plan && <DayButtons plan={plan} />}</section>
 }
 
 // A lift's kind as OJP names its modes, for the map's tooltip and vehicle animation
