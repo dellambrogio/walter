@@ -2,7 +2,8 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { shareLink, type ShareInfo } from '../../sharing/share'
+import { readyMap, type SharePicture } from '../../sharing/picture'
+import { hasShareSheet, shareLink, type ShareInfo } from '../../sharing/share'
 import { ShareIcon } from '../route/toolbarIcons'
 import { CheckIcon } from '../shared/CheckIcon'
 import { CloseIcon } from '../shared/CloseIcon'
@@ -114,15 +115,17 @@ export const Done = ({ on, word, onChange }: { on: boolean; word: string; onChan
   <button type="button" className="m-second" aria-pressed={on} onClick={() => onChange(!on)}><CheckIcon filled={on} size={18} />{on ? word : `Mark as ${word.toLowerCase()}`}</button>
 )
 
-export function Share({ what, title, url, info, onFailed }: { what: string; title: string; url: () => string; info?: ShareInfo; onFailed?: (failed: boolean) => void }) {
+/** picture: made as it's shared */
+export function Share({ what, url, info, picture, onFailed }: { what: string; url: () => string; info: ShareInfo; picture: () => SharePicture; onFailed?: (failed: boolean) => void }) {
+  const ahead = () => void (hasShareSheet() && readyMap(picture())) // its map, a moment ahead
   const share = async () => {
-    const done = await shareLink(`${title} · Walter`, url(), info)
+    const done = await shareLink(`${info.title} · Walter`, url(), info, picture())
     onFailed?.(done === 'failed')
     if (done === 'shared') return
     notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
   }
   return (
-    <button type="button" className="m-second" aria-label={`Share this ${what}`} onClick={share}>
+    <button type="button" className="m-second" aria-label={`Share this ${what}`} onClick={share} onPointerDown={ahead}>
       <ShareIcon /><span>Share</span>
     </button>
   )

@@ -127,3 +127,6 @@ export function weatherLine({ line, elevations, range }: Pick<PlannedWay, 'line'
   const [low, top] = [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]
   return line.map(([lon, lat], i) => [lon, lat, i === 0 ? top : low])
 }
+
+/** What its shared picture (sharing/picture.ts) goes by, but for the figures */
+export const wayPicture = ({ name, color, pieces, onSnow, elevations, range }: PlannedWay) => ({ title: name, color, lines: pieces, winter: onSnow, elevations, range })

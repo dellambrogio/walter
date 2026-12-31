@@ -1,5 +1,5 @@
 // The day at a glance, from left to right: the hike's weather by the hour, the day drawn as a bar
-// over the daylight and the dark, the hours, sunrise and sunset. In Plan's summary card. Share sends the same as a picture (sharing/dayPicture)
+// over the daylight and the dark, the hours, sunrise and sunset. In Plan's summary card. Share sends the same as a picture (sharing/picture)
 
 import type { CSSProperties } from 'react'
 import { symbolIcon, temp } from '../../data_providers/meteoswiss/weather'

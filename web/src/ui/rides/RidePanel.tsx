@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { LonLat } from '../../data_providers/swisstopo/geo'
+import { toLv95, type LonLat } from '../../data_providers/swisstopo/geo'
 import type { Ride, RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import type { RideAt } from '../../layers/sports'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
@@ -14,7 +14,7 @@ import { StarIcon } from '../shared/StarIcon'
 import { siteLink } from '../shared/deeplink'
 import { RideClosures, RideClosuresLine } from './RideClosures'
 import { useRideClosures } from './closedRide'
-import { rideStrips } from '../../sharing/rideShare'
+import { pictureFigures } from '../../sharing/share'
 import { doneWord } from './useRideMarks'
 import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
@@ -31,7 +31,6 @@ type Props = {
   ride: Ride | null // null: loading, or failed
   error: string | null
   here: RideAt[] // every route where the map was clicked, this one too
-  at: LonLat | null // where it is, for the shared picture
   onRide: (id: string) => void
   onStage: (nr: number | null) => void // null: the whole route
   onClose: () => void
@@ -47,7 +46,7 @@ const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(ki
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, in a hike's card: its figures; whole, what's closed, the
  *  whole route's stages, each opening in its place, its profile, what it runs on and how busy its roads are. No weather nor trains: those are the Plan's matter */
-export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
+export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourite, done, onDone, ride, error, here, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
   const { kind, number } = rideOf(id)!
   const closures = useRideClosures(kind, stage ?? ride, day)
   const part = stage ?? ride // what the card is about
@@ -57,6 +56,7 @@ export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourit
   const way = useMemo(() => ride && rideWay(id, ride, stage, back), [id, ride, stage, back]) // to plan; not a route of several days
   const own = stage ? `${id}.${stage.nr}` : id // the stage's, or the route's
   const word = doneWord(kind)
+  const figuresOf = (part: Ride | RideStage) => ({ type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent })
   const others = here.filter((r) => r.id !== id)
   const otherRoutes = others.length > 0 && (
     <section>
@@ -90,8 +90,9 @@ export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourit
         buttons={(open) => part && (
           <>
             <Favourite on={favourites.has(own)} onChange={(on) => onFavourite(own, on)} />
-            <Share key={own} what={stage ? 'stage' : 'route'} title={name} url={() => siteLink(window.location.href)}
-              info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part) }} />
+            <Share key={own} what={stage ? 'stage' : 'route'} url={() => siteLink(window.location.href)}
+              info={{ title: name, ...figuresOf(part) }}
+              picture={() => ({ ...pictureFigures(figuresOf(part), true), title: stage ? `${stage.from} → ${stage.to}` : routeName, color: rideColor(kind), lines: [part.line.map((p) => toLv95(p))], winter: false, elevations: part.profile.elevations })} />
             {open && <Done on={done.has(own)} word={word} onChange={(on) => onDone(own, on)} />}
             {open && onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon />Fly along it</button>}
           </>

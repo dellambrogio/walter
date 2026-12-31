@@ -566,7 +566,7 @@ function App() {
     <>
       {rideId && (
         <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={filters.wxDay || todayIso()}
-          favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
+          favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
       )}
       {trailId && (
         <Suspense fallback={null}>

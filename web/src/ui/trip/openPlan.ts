@@ -29,20 +29,4 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
-/** The route's plan, waiting up to `ms` while the timetable is still asked; null when it has none */
-export function planSoon(key: string, ms: number): Promise<DayPlan | null> {
-  const plan = () => open.get(key)?.plan ?? null
-  const loading = () => !!open.get(key)?.loading
-  if (!loading()) return Promise.resolve(plan())
-  return new Promise((resolve) => {
-    const done = () => {
-      window.clearTimeout(timer)
-      stop()
-      resolve(plan())
-    }
-    const timer = window.setTimeout(done, ms)
-    const stop = subscribe(() => void (loading() || done()))
-  })
-}
-
 export const useOpenPlan = (key: string | null | undefined): OpenPlan | null => useSyncExternalStore(subscribe, () => (key ? open.get(key) : null) ?? null)

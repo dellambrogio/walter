@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { shareCard } from './shareCard'
-import { formatShareText, hasShareSheet, openShareSheet, shareLink } from './share'
+import { sharePicture, type SharePicture } from './picture'
+import { formatShareText, hasShareSheet, openShareSheet, pictureFigures, shareLink } from './share'
 
-vi.mock('./shareCard', () => ({ shareCard: vi.fn().mockResolvedValue(null) }))
+vi.mock('./picture', () => ({ sharePicture: vi.fn().mockResolvedValue(null) }))
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1'
@@ -70,44 +70,33 @@ describe('share', () => {
   })
 
   it('sends the picture and the link, no text, on Android and iPhone; the text and the link when it cannot', async () => {
-    const card = new File(['x'], 'walter-hike.png', { type: 'image/png' })
-    vi.mocked(shareCard).mockResolvedValue(card)
+    const card = new File(['x'], 'walter-route.png', { type: 'image/png' })
+    vi.mocked(sharePicture).mockResolvedValue(card)
     const info = { title: 'A hike', km: 10 }
+    const picture = { title: 'A hike' } as SharePicture
     const link = { title: 'A hike', text: 'A hike\n10 km', url: 'https://x/#a' }
     const android = device(ANDROID, { canShare: () => true })
-    expect(await shareLink('A hike', link.url, info)).toBe('shared')
+    expect(await shareLink('A hike', link.url, info, picture)).toBe('shared')
     expect(android.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
     const old = device(ANDROID, { canShare: () => false })
-    await shareLink('A hike', link.url, info)
+    await shareLink('A hike', link.url, info, picture)
     expect(old.share.mock.calls).toEqual([[link]])
     const iphone = device(IPHONE, { canShare: () => true })
-    await shareLink('A hike', link.url, info)
+    await shareLink('A hike', link.url, info, picture)
     expect(iphone.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
-    vi.mocked(shareCard).mockResolvedValue(null)
+    vi.mocked(sharePicture).mockResolvedValue(null)
   })
 
-  it('formats route title, length, time, ascent/descent and SBB plan at a glance', () => {
-    const plan = {
-      day: '2026-12-28',
-      title: 'Lenk → Adelboden',
-      origin: 'Zürich HB',
-      startStop: 'Lenk im Simmental',
-      endStop: 'Adelboden',
-      out: { depart: '2026-12-28T07:02:00+01:00', arrive: '2026-12-28T09:15:00+01:00', transfers: 1, legs: [] },
-      back: { depart: '2026-12-28T15:42:00+01:00', arrive: '2026-12-28T17:58:00+01:00', transfers: 2, legs: [] },
-      hike: { start: 560, end: 900, lunch: 30, time_h: 5.2 },
-      readyAt: 920,
-      url: 'https://x/#stage=1.12',
-    }
-    expect(formatShareText({ title: 'Via Alpina, stage 12: Lenk → Adelboden', km: 14.23, time_h: 5.25, ascent: 1210, descent: 1040, plan })).toBe(
-      `Via Alpina, stage 12: Lenk → Adelboden\n14.2 km · 5 h 15 · ↑${(1210).toLocaleString('de-CH')} m · ↓${(1040).toLocaleString('de-CH')} m\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (1 change)\nBack: 15:42 Adelboden → 17:58 Zürich HB (2 changes)`,
+  it('formats title, length, time, ascent and descent at a glance', () => {
+    expect(formatShareText({ title: 'Lenk → Adelboden', km: 14.23, time_h: 5.25, ascent: 1210, descent: 1040 })).toBe(
+      `Lenk → Adelboden\n14.2 km · 5 h 15 · ↑${(1210).toLocaleString('de-CH')} m · ↓${(1040).toLocaleString('de-CH')} m`,
     )
-    expect(formatShareText({ title: 'By car', km: 8, plan: { ...plan, out: null, back: null } })).toBe('By car\n8 km')
-    expect(formatShareText({ title: 'Hochalp Trail', type: 'Snowshoe', km: 5, time_h: 2.75, day: ['Wed 30 Dec: Sunny · 72 cm snow', 'Take care: detour'] })).toBe(
-      'Hochalp Trail\nSnowshoe · 5 km · 2 h 45\nWed 30 Dec: Sunny · 72 cm snow\nTake care: detour',
-    )
-    expect(formatShareText({ title: 'Ski trail', km: 8, time_h: 2, ascent: undefined, descent: undefined, plan: { ...plan, out: { ...plan.out, transfers: 0 }, back: null } })).toBe(
-      'Ski trail\n8 km · 2 h\nSBB Mon 28 Dec\nOut: 07:02 Zürich HB → 09:15 Lenk im Simmental (direct)\nBack: no way back after the hike',
-    )
+    expect(formatShareText({ title: 'Hochalp Trail', type: 'Snowshoe', km: 5, time_h: 2.75 })).toBe('Hochalp Trail\nSnowshoe · 5 km · 2 h 45')
+    expect(formatShareText({ title: '6 Graubünden-Route', km: 155, stages: 7 })).toBe('6 Graubünden-Route\n155 km · 7 stages')
+  })
+
+  it('gives the picture its figures: a ride’s time is a guess, a long route has its stages', () => {
+    expect(pictureFigures({ type: 'Cycling', km: 30, time_h: 2.33, ascent: 240, descent: 210 }, true)).toEqual({ km: 30, figures: 'Cycling · ~2 h 20 · 30 km', climbs: '↑ 240 m · ↓ 210 m' })
+    expect(pictureFigures({ km: 155, stages: 7 }, true)).toEqual({ km: 155, figures: '7 stages · 155 km', climbs: null })
   })
 })

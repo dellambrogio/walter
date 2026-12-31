@@ -8,7 +8,8 @@ import { fetchTrailRoutes, type XcRoute } from '../../data_providers/myswitzerla
 import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR } from './trailText'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { PanoramaIcon } from '../panorama/PanoramaButton'
-import { trailWay, type PlannedWay } from '../mobile/plannedWay'
+import { trailWay, wayPicture, type PlannedWay } from '../mobile/plannedWay'
+import { pictureFigures } from '../../sharing/share'
 import { Known, Share, WayCard } from '../mobile/WayCard'
 import { siteLink } from '../shared/deeplink'
 
@@ -30,7 +31,6 @@ const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 
 /** A ski trail or sledge run, in a hike's card: its figures; whole, its status and profile. No weather nor trains: those are the Plan's matter */
 export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onPreview, panoramaOpen = false, onPanorama, planned, onPlan, dock }: Props) {
-  const points = trail ? (trail.geometry.coordinates.flat(trail.geometry.type === 'LineString' ? 0 : 1) as LonLat[]) : []
   const what = trail?.kind === 'sledge' ? 'sledge run' : 'ski trail'
   const kind = trail && [KIND_LABEL[trail.kind], trail.shape === 'loop' ? 'a loop' : trail.shape === 'network' ? 'a network of trails' : trail.operator].filter(Boolean).join(' · ')
   return (
@@ -42,8 +42,8 @@ export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onP
         main={trail ? { label: planned === `trail:${trail.id}` ? 'Back to the plan' : `Plan this ${what}`, onClick: () => onPlan(trailWay(trail)) } : undefined}
         buttons={(open) => trail && (
           <>
-            <Share key={trail.id} what={what} title={trail.name} url={() => siteLink(window.location.href)}
-              info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent, at: points[points.length >> 1], elevations: trail.profile?.elevations }} />
+            <Share key={trail.id} what={what} url={() => siteLink(window.location.href)}
+              info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent }} picture={() => ({ ...wayPicture(trailWay(trail)), ...pictureFigures(trail) })} />
             {onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon />Fly along it</button>}
             {(open || !onPreview) && onPanorama && <button type="button" className="m-second" aria-pressed={panoramaOpen} title="The view from a point on the map" onClick={onPanorama}><PanoramaIcon />{panoramaOpen ? 'Close panorama' : 'Panorama'}</button>}
           </>

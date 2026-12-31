@@ -1,4 +1,4 @@
-// The day from left to right, worked out once for the screen (mobile/DayStrip) and the shared picture (sharing/dayPicture)
+// The day from left to right, worked out once for the screen (mobile/DayStrip) and the shared picture (sharing/picture)
 
 import type { HourWeather } from '../../data_providers/meteoswiss/api'
 import { minutesOf } from '../../data_providers/sbb/clock'

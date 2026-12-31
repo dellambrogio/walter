@@ -12,6 +12,8 @@ import { ElevationProfile } from '../sections/ElevationProfile'
 import { hikeLink } from './hikeLink'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { SwapButton } from './SwapButton'
+import { pictureFigures } from '../../sharing/share'
+import { hikeWay, wayPicture } from './plannedWay'
 import { Done, Favourite, Known, Share, WayCard } from './WayCard'
 import { formatHours } from '../shared/format'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
@@ -45,7 +47,7 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
       buttons={(open) => stage && (
         <>
           <Favourite on={saved} onChange={onSave} />
-          <Share key={stage.id} what="hike" title={title ?? ''} url={() => hikeLink(stage, window.location.href)} info={{ title: title ?? '', type, km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent }} />
+          <Share key={stage.id} what="hike" url={() => hikeLink(stage, window.location.href)} {...shared(stage, title ?? '', type)} />
           {open && <Done on={done} word="Hiked" onChange={onDone} />}
           {open && onFlyover && <button type="button" className="m-second" onClick={onFlyover}><FlyoverIcon />Fly along it</button>}
         </>
@@ -53,6 +55,11 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
       {stage && <More stage={stage} onProfilePoint={onProfilePoint} />}
     </WayCard>
   )
+}
+
+function shared(stage: StageDetail, title: string, type: string | null) {
+  const info = { title, type, km: stage.km, time_h: stage.time_h, ascent: stage.ascent, descent: stage.descent }
+  return { info, picture: () => ({ ...wayPicture(hikeWay(stage)), ...pictureFigures(info) }) }
 }
 
 function More({ stage, onProfilePoint }: Pick<Props, 'onProfilePoint'> & { stage: StageDetail }) {

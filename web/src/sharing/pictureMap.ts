@@ -1,4 +1,4 @@
-// The map on the shared picture (dayPicture.ts): swisstopo's National Map around the hike, its line on top
+// The map on the shared picture (picture.ts): swisstopo's National Map around the hike, its line on top
 
 import { loadImage } from './loadImage'
 
@@ -25,7 +25,7 @@ export function frameLine(line: XY[], w: number, h: number) {
 
 /** The map's picture, asked for at two thirds of its size: its names stay large enough to be read in a chat. Kept, so
  *  that it's there when Share is tapped; null when it can't be had */
-export function dayMapImage(line: XY[], w: number, h: number, winter: boolean): Promise<HTMLImageElement | null> {
+export function mapImage(line: XY[], w: number, h: number, winter: boolean): Promise<HTMLImageElement | null> {
   const { box } = frameLine(line, w, h)
   const layer = winter ? 'ch.swisstopo.pixelkarte-farbe-winter' : 'ch.swisstopo.pixelkarte-farbe'
   return loadImage(`https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${layer}&STYLES=&CRS=EPSG:2056&BBOX=${box.join(',')}&WIDTH=${Math.round((w * 2) / 3)}&HEIGHT=${Math.round((h * 2) / 3)}&FORMAT=image/jpeg`)

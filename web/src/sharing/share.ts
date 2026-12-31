@@ -1,63 +1,43 @@
 // Sharing: the system's share sheet on a phone or tablet (iOS, Android), else the link copied
 
-import type { LonLat } from '../data_providers/swisstopo/geo'
-import type { HourWeather } from '../data_providers/meteoswiss/api'
-import { dayWord, type DayPlan } from '../ui/trip/calendar'
 import { formatHours } from '../ui/shared/format'
 import { isPhone } from '../ui/shared/platform'
-import { planSoon } from '../ui/trip/openPlan'
-import { shareCard } from './shareCard'
-
-/** What a route is like along its profile, in colours: its surface, its traffic (rideShare.ts) */
-export type ShareStrip = { title: string; runs: [color: string, steps: number][]; parts: { color: string; text: string }[] }
+import { sharePicture, type SharePicture } from './picture'
 
 export type ShareInfo = {
   title: string
-  type?: string | null // a winter trail's, in words: they need other equipment
-  km?: number | null
-  time_h?: number | null
+  type?: string | null // a winter trail's or a ride's, in words: they need other equipment
+  km: number
+  time_h?: number
   stages?: number // a long route's, in place of the time
   ascent?: number | null
   descent?: number | null
-  day?: string[] // the hiking day's weather, snow and warning (shareDay.ts)
-  plan?: DayPlan | null
-  planKey?: string // the planner's, to wait for a plan still loading
-  at?: LonLat | null // where it is, for the picture's map of Switzerland
-  elevations?: number[] // its profile, for the picture (shareCard.ts)
-  strips?: ShareStrip[] // under it, on its scale
-  hoursOn?: (day: string) => HourWeather[] // the forecast there, for the picture's weather stripe (weatherStrip.ts)
-  hikingDay?: string // its day without a plan
 }
 
-export const dayLabel = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
-export const time = (iso: string) => iso.slice(11, 16) // the API sends Swiss local time
-export const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
+const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 
 /** "Snowshoe · 14.2 km · 5 h 15 · ↑1’210 m · ↓1’040 m", what's known of it */
 export const formatStats = ({ type, km, time_h, stages, ascent, descent }: ShareInfo): string =>
   [
     type,
-    km != null && `${Math.round(km * 10) / 10} km`,
+    `${Math.round(km * 10) / 10} km`,
     time_h != null && formatHours(time_h),
     stages != null && `${stages} stages`,
-    ascent != null && `↑${ascent.toLocaleString('de-CH')} m`,
-    descent != null && `↓${descent.toLocaleString('de-CH')} m`,
+    ascent != null && `↑${metres(ascent)}`,
+    descent != null && `↓${metres(descent)}`,
   ].filter(Boolean).join(' · ')
 
-/** The summary shown before a shared route's link: title, distance/time/elevation, the day, and SBB times when loaded */
-export function formatShareText(info: ShareInfo): string {
-  const { title, day = [], plan, strips = [] } = info
-  const sbb = plan?.out
-    ? [
-        `SBB ${dayLabel(plan.day)}`,
-        `Out: ${time(plan.out.depart)} ${plan.origin} → ${time(plan.out.arrive)} ${plan.startStop} (${changes(plan.out.transfers)})`,
-        plan.back
-          ? `Back: ${time(plan.back.depart)} ${plan.endStop} → ${time(plan.back.arrive)} ${plan.origin} (${changes(plan.back.transfers)})`
-          : `Back: no way back after the ${dayWord(plan)}`,
-      ].join('\n')
-    : null
-  return [title, formatStats(info), ...strips.map((s) => `${s.title}: ${s.parts.map((p) => p.text).join(', ')}`), ...day, sbb].filter(Boolean).join('\n')
+/** The summary before the link, where the picture can't go with it */
+export const formatShareText = (info: ShareInfo): string => `${info.title}\n${formatStats(info)}`
+
+/** What the picture says of it (picture.ts), from the same figures as the text. about: a ride's time is a guess ("~2 h 20") */
+export function pictureFigures({ type, km, time_h, stages, ascent, descent }: Omit<ShareInfo, 'title'>, about = false): Pick<SharePicture, 'figures' | 'km' | 'climbs'> {
+  const long = Math.round(km * 10) / 10
+  return {
+    km: long,
+    figures: [type, stages != null ? `${stages} stages` : time_h != null && `${about ? '~' : ''}${formatHours(time_h)}`, `${long} km`].filter(Boolean).join(' · '),
+    climbs: ascent == null || descent == null ? null : `↑ ${metres(ascent)} · ↓ ${metres(descent)}`,
+  }
 }
 
 /** iOS or Android by its name, whatever the pointer: a tablet with a trackpad, mouse or pen can say it's a fine one.
@@ -84,15 +64,12 @@ export async function openShareSheet(data: ShareData): Promise<boolean> {
   }
 }
 
-/** Shares a link by the share sheet, else copies it, with the hike's picture where there's a sheet that takes it (no text then: the
- *  picture says it all), else its summary before it, when given. draw: a picture of its own (Plan's day) */
-export async function shareLink(title: string, url: string, known?: ShareInfo, draw?: () => Promise<File | null>): Promise<'shared' | 'copied' | 'failed'> {
-  const withCard = (known || draw) && hasShareSheet()
-  // the trains too when Share is tapped before the timetable has answered; not for long: browsers open the sheet only soon after the tap
-  const info = withCard && known && !known.plan && known.planKey ? { ...known, plan: await planSoon(known.planKey, 2500) } : known
+/** Shares a link by the share sheet, else copies it: with its picture where there's a sheet that takes it (no text then: the
+ *  picture says it all), else its summary before it, when given */
+export async function shareLink(title: string, url: string, info?: ShareInfo, picture?: SharePicture | null): Promise<'shared' | 'copied' | 'failed'> {
   const text = info && formatShareText(info)
-  const card = !withCard ? null : draw ? await draw() : info ? await shareCard(info) : null
-  if (card && (await openShareSheet({ url, files: [card] }))) return 'shared'
+  const file = picture && hasShareSheet() ? await sharePicture(picture) : null
+  if (file && (await openShareSheet({ url, files: [file] }))) return 'shared'
   if (await openShareSheet(text ? { title, text, url } : { title, url })) return 'shared'
   try {
     await navigator.clipboard.writeText(text ? `${text}\n${url}` : url)

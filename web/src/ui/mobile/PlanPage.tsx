@@ -8,8 +8,8 @@ import { hhmm } from '../../data_providers/sbb/clock'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor, icon, temp } from '../../data_providers/meteoswiss/weather'
-import { dayPicture, readyDayMap, type DayPicture } from '../../sharing/dayPicture'
-import { shareLink } from '../../sharing/share'
+import { readyMap, type SharePicture } from '../../sharing/picture'
+import { pictureFigures, shareLink } from '../../sharing/share'
 import { MonthCalendar } from '../dock/MonthCalendar'
 import { StationHint } from '../route/RoutePanel'
 import { DayWarning, Sign, warningText } from '../route/DayWarning'
@@ -28,7 +28,7 @@ import { CountryWeather, useCountryWeather } from './CountryWeather'
 import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayWeather } from './WayWeather'
-import type { PlannedWay } from './plannedWay'
+import { wayPicture, type PlannedWay } from './plannedWay'
 import type { PlanStep } from './usePlannedWay'
 import { useWayWeather } from './useWayWeather'
 import { notify } from '../notification/notifications'
@@ -171,16 +171,19 @@ function Steps({ menu, way, step, onStep, onDrop, onSwap, day, onDay, weather: h
   const hours = file && wx && plan ? dayHours(file, wx, plan.day, { date: '', hour: 0 }) : [] // the whole day's, also those over
   // What's over the steps, for the picture Share sends
   const warning = check && warningText(check)
-  const picture: DayPicture | null = plan && {
-    lines: way.pieces, winter: way.onSnow, what: PICTURE_WORD[way.kind], warning: warning ? { bad: check.bad, text: warning } : null,
-    title: name, date, times: times ?? '', figures, from, color: way.color,
-    day: plan.day, rides: [plan.out, plan.back], hours,
-    hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
-    place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
+  const picture: SharePicture | null = plan && {
+    ...wayPicture(way), ...pictureFigures({ km: outing.km, ...(outing.ascent || way.elevations ? { ascent: outing.ascent, descent: outing.descent } : {}) }), figures,
+    day: {
+      what: PICTURE_WORD[way.kind], warning: warning ? { bad: check.bad, text: warning } : null,
+      date, times: times ?? '', from,
+      day: plan.day, rides: [plan.out, plan.back], hours,
+      hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
+      place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
+    },
   }
   // its map, ahead of the tap on Share
   useEffect(() => {
-    if (step === 3) void readyDayMap(way.pieces, way.onSnow)
+    if (step === 3) void readyMap(wayPicture(way))
   }, [step, way])
   const next = (label: string) => (
     <div className="m-foot">
@@ -238,9 +241,9 @@ function Steps({ menu, way, step, onStep, onDrop, onSwap, day, onDay, weather: h
   )
 }
 
-function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: DayPicture | null; way: PlannedWay; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
+function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: SharePicture | null; way: PlannedWay; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
   const share = async () => {
-    const done = await shareLink(`${way.name} · Walter`, way.link(window.location.href, day), undefined, picture ? () => dayPicture(picture) : undefined)
+    const done = await shareLink(`${way.name} · Walter`, way.link(window.location.href, day), undefined, picture)
     if (done === 'shared') return
     notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
   }

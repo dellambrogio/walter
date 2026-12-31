@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameLine } from './dayMap'
+import { frameLine } from './pictureMap'
 
 describe('frameLine', () => {
   it('has the whole line in the picture, with room around it', () => {

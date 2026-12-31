@@ -53,7 +53,8 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
   each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, as the cards in Hikes, each with the day's weather and temperature on its last line.
 - In **Travel** each way shows what it goes with (`ui/trip/RideIcons.tsx`): the SBB's logo for every train, PostBus's only for its own buses, a plain bus for others, a lift, a boat, a tram.
-- **Share the day** sends a picture with the link (`sharing/dayPicture.ts`): the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
+- **Share**, on a card, sends a picture with the link (`sharing/picture.ts`): the hike, ride or ski trail on the map, its figures and its profile.
+- **Share the day** sends the same picture with the day: the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a notification offers the other hiking, once.
 
 ## To do later

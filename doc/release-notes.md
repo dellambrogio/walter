@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **One look for everything you share:** a hike, a ride, a ski trail, one of My Hikes or your planned day all send the same kind of picture, with the map, the figures and now the elevation profile.
+
 ## 1.1.0 (31 Dec 2026)
 
 - **More at a glance in the lists:** every hike, ride and ski trail shows its time, length, climb, descent, difficulty and about how long the journey from your start station takes.

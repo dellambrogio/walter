@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClosedToday } from '../mobile/ClosedToday'
-import type { PlannedWay } from '../mobile/plannedWay'
+import { wayPicture, type PlannedWay } from '../mobile/plannedWay'
 import { useClosedToday } from '../mobile/useClosedToday'
 import { fetchDrawnStops, type Connections, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
@@ -15,7 +15,7 @@ import { useStopPicks } from '../shared/useStopPicks'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
-import { openShareSheet } from '../../sharing/share'
+import { openShareSheet, pictureFigures } from '../../sharing/share'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { Done, Known, Share, WayCard } from '../mobile/WayCard'
 import { DrawTools, Glyph, type Tools } from './DrawTools'
@@ -91,6 +91,7 @@ function Looked(p: Props) {
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(0) // how many times in a row the link couldn't be copied for the visitor: shown then
   const way = p.way
+  const figures = route && { km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent }
   const title = p.name || (saved ? 'My hike' : 'A hike')
   const edit = <button type="button" className="m-second" title="Move, add or remove its points on the map" onClick={p.onEdit}><EditIcon />Edit</button>
   const remove = saved && <button type="button" className="m-second m-danger" onClick={p.onDelete} disabled={p.saving}><DeleteIcon />Delete</button>
@@ -101,11 +102,11 @@ function Looked(p: Props) {
         says={<><p className="m-empty" role="status">{p.error ?? 'Loading…'}</p>{p.error && <div className="m-grid">{edit}{remove}</div>}</>}
         facts={route && way ? factsOf(route) : []}
         main={way ? { label: p.planned === way.key ? 'Back to the plan' : 'Plan this hike', onClick: () => p.onPlan(way) } : undefined}
-        buttons={(open) => route && way && (
+        buttons={(open) => figures && route && way && (
           <>
             {edit}
-            <Share what="hike" title={title} url={() => link} onFailed={(failed) => setShowLink((n) => (failed ? n + 1 : 0))}
-              info={{ title, km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, at: way.line[way.line.length >> 1], elevations: route.profile.elevations }} />
+            <Share what="hike" url={() => link} onFailed={(failed) => setShowLink((n) => (failed ? n + 1 : 0))}
+              info={{ title, ...figures }} picture={() => ({ ...wayPicture(way), ...pictureFigures(figures), title })} />
             {open && saved && <Done on={p.done} word="Hiked" onChange={p.onDone} />}
             {open && p.onPreview && <button type="button" className="m-second" onClick={p.onPreview}><FlyoverIcon />Fly along it</button>}
             {open && <button type="button" className="m-second" title={isPhone() ? 'Send it to the swisstopo app (or another)' : undefined} onClick={() => exportGpx(p.name, route)}><ExportIcon />Export GPX</button>}
