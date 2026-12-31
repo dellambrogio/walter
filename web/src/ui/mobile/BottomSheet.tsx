@@ -3,11 +3,14 @@ import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useSheetHistory } from './useSheetHistory'
 import { CloseIcon } from '../shared/CloseIcon'
+import { useWide } from '../shared/useWide'
 
 /** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. ×, a tap beside it or Escape closes it;
- *  ‹ goes back to the one it was opened from. So does a phone's Back. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard */
-export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+ *  ‹ goes back to the one it was opened from. So does a phone's Back. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard.
+ *  In a wide window a dialog in the middle, or `at` a place of its own (wide.css): the menu under the logo, Layers under its button; the filters in the column, where the map stays free to use */
+export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, at, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; at?: 'menu' | 'tools' | 'column'; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
+  const beside = useWide() && at === 'column'
   useSheetHistory(depth, onBack ?? onClose)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
@@ -26,8 +29,8 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
   }, [onClose])
   return createPortal(
     <div className="m-shell">
-      <div className="m-shade" aria-hidden="true" onClick={onClose} />
-      <section className={`m-sheet${tall ? ' tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      {!beside && <div className={`m-shade${at ? ' clear' : ''}`} aria-hidden="true" onClick={onClose} />}
+      <section className={`m-sheet${tall ? ' tall' : ''}${at ? ` at-${at}` : ''}`} role="dialog" aria-modal={!beside} aria-label={title} tabIndex={-1} ref={ref}>
         <header>
           {onBack && <button type="button" className="m-back" aria-label="Back" onClick={onBack}><ChevronLeft size={24} aria-hidden="true" /></button>}
           <h2>{title}</h2>

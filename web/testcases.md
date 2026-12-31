@@ -1,6 +1,6 @@
 # Test cases
 
-By hand, with `just dev-web`, at 390 × 780 or on a phone.
+By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide window” at 1440 × 900.
 
 ### WB-01 From the country to a hike
 1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Tap **×** on the card.
@@ -111,3 +111,23 @@ Needs: a start station. 1. Open a ride, a ski trail and one of your drawn hikes;
 Needs: a day with gusts from 60 km/h on a hike. 1. Plan it for that day, open **Check**.
 
 **Expected:** 1: “Take care”, from 90 km/h “Not advised”, with the gusts among the reasons.
+
+### WB-18 Wide window: the list and the map
+1. Open the app. 2. Put the mouse on a hike in the list whose way is in view. 3. Scroll the list, click a hike. 4. Click **×**. 5. Click a hike's line on the map. 6. Type `rigi` in the search.
+7. Click **Filters**, move **Length**, drag the map. 8. Open the menu, then **Layers**.
+
+**Expected:** 1: a column on the left with Hikes and Plan, the map beside it with the cantons' bubbles, + and − at its bottom right. 2: its line stands out on the map. 3: the whole hike
+in the column, its way in view and not under it. 4: the list, where it was scrolled to. 5: that hike in the column. 6: the list of those matching, over the hike.
+7: the filters are in the column, their button counts the hikes, the map can be moved. 8: the menu is under the logo, Layers under its button.
+
+### WB-19 Wide window: the plan beside the map
+Needs: a start station. 1. Open a hike, click **Plan this hike**, pick a day. 2. Click the map where there's nothing. 3. Click another hike on the map, then its **×**. 4. In Ready, move the map away, click **Show on the map**.
+5. Click × beside the plan's title.
+
+**Expected:** 1: the steps are in the column, the hike and its trains on the map. 2: the hike stays, the map doesn't move. 3: the other hike over the plan, then the plan at the same step, with its own
+hike on the map again. 4: the map is back on the hike, the plan still open. 5: Plan asks for a day, and the hike is gone from the map.
+
+### WB-20 From wide to narrow and back
+1. In a wide window open a hike. 2. Make the window narrower than 720 px. 3. Make it wide again. 4. Do the same with a ride and with a webcam.
+
+**Expected:** 2: the phone's layout, the same hike in its card, three tabs at the bottom. 3: the column again, with the hike. 4: the same, nothing cut off or left behind.

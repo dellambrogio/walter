@@ -15,7 +15,7 @@ export function LayersSheet({ activity, value, onChange, onClose }: Props) {
   const toggle = (id: string) => onChange({ ...value, overlays: value.overlays.includes(id) ? value.overlays.filter((o) => o !== id) : [...value.overlays, id] })
   const base = phoneBase(value.base)
   return (
-    <BottomSheet title="Layers" onClose={onClose}>
+    <BottomSheet title="Layers" at="tools" onClose={onClose}>
       <div className="m-seg" role="radiogroup" aria-label="Base map">
         {PHONE_BASES.map((b) => (
           <button key={b.id} type="button" role="radio" aria-checked={b.id === base} onClick={() => b.id !== base && onChange({ ...value, base: baseFor(b.id, activity) })}>{b.name}</button>

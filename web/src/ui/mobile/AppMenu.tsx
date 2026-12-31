@@ -1,4 +1,4 @@
-// Walter's menu: the logo at the top left, and a sheet from the bottom with what isn't for a hike. First what's chosen, with what it is now
+// Walter's menu: the logo at the top left, and a sheet from the bottom (in a wide window under the logo) with what isn't for a hike. First what's chosen, with what it is now
 
 import { CodeXml, Database, Footprints, Info, Megaphone, MessageSquare, Settings } from 'lucide-react'
 import { WHATSAPP } from '../../storage/version'
@@ -31,7 +31,7 @@ export function AppMenu({ open, onOpen, onPage, activityName, originName, onActi
         </span>
       </button>
       {open && (
-        <BottomSheet title="Menu" onClose={() => onOpen(false)}>
+        <BottomSheet title="Menu" at="menu" onClose={() => onOpen(false)}>
           <Rows>
             <Row Icon={Footprints} name="Activity" now={activityName} onClick={() => { onOpen(false); onActivity() }} />
             <Row Icon={Settings} name="Settings" now={originName && `from ${originName}`} onClick={to('settings')} />

@@ -15,7 +15,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers.
   The panels of a ride, a ski trail and one of My Hikes are sheets as in `app/`, with their Flyover, Panorama and
   Edit; their weather (with the choice of the day) and the day there are Plan's cards.
-- Controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
+- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two. What's closed today is on the hike's card too.
@@ -28,3 +28,16 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first, then
   three good hikes for it.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
+
+## In a wide window
+
+From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same components, with the map always there:
+
+- One **column** on the left has it all: the logo and the search, two tabs (Hikes, Plan; no Map), and under them the list, the plan or what's opened. The
+  map starts beside it, so nothing on the map is ever under the column.
+- What's **opened**, from the list or on the map (a hike, a ride, a webcam, a place), lies over the list or the plan, whole; closed, that's back as it was,
+  scrolled where it was. Only the Panorama is on the map.
+- The **planned hike** stays on the map beside Plan, with its trains.
+- The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.
+- On the map: My location, 3D and Layers at the top right, + and − at the bottom right.
+- The sheets are dialogs, but the menu opens under the logo, Layers under its button, and Filters in the column, with the map free to use beside them. Sort by is a plain list.

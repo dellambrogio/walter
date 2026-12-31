@@ -14,7 +14,6 @@ import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
-import { isDesktop } from '../shared/platform'
 import type { Camera } from '../shared/deeplink'
 import { track } from '../shared/loading'
 import { trackSources, trackUntilLoaded, whenDrawn } from './mapLoading'
@@ -885,16 +884,13 @@ export function MapView(props: Props) {
     }
   }, [profileAt])
 
-  // A place picked in the search: an area whole, a point close up, clear of the results list on the left (on a phone the
-  // list has closed); its pin stays while the search names it
+  // A place picked in the search: an area whole, a point close up; its pin stays while the search names it
   useEffect(() => {
     const map = mapRef.current
     if (!map || !found) return
     const [lon, lat] = found.center
     const pad = 0.012 // ~1 km round a point: the map stops at maxZoom anyway
-    const list = document.querySelector('.sidebar-cards.shown:not(.sheet-peek)')?.getBoundingClientRect()
     const padding = fitPadding()
-    if (window.innerWidth > 720) Object.assign(padding, { left: (list?.right ?? 0) + 40, right: 80 })
     map.fitBounds(found.bbox ?? [lon - pad, lat - pad, lon + pad, lat + pad], { padding, maxZoom: 14, duration: 800 })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pick (seq), not when its pin comes and goes
   }, [found?.seq])
@@ -1003,14 +999,11 @@ function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): 
   return stop
 }
 
-/** Room round what the map fits: on a desktop for the details panel on the right; on a phone below the search box and
+/** Room round what the map fits: in a wide window only its tools, as the map starts beside the column (wide.css); on a phone below the search box and
  *  filter chip, above the details' sheet (its summary card, or half the screen), the mini dock and the dock */
 function fitPadding(card = 72): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
-  if (window.innerWidth > 720) {
-    const drawer = isDesktop() && document.querySelector('.map-legend.open') ? 300 : 0 // beside the panel
-    return { top: 60, bottom: 60, left: 60, right: Math.min(410 + drawer, Math.max(410, window.innerWidth - 260)) }
-  }
+  if (window.innerWidth > 720) return { top: 74, bottom: 50, left: 50, right: 70 }
   const root = getComputedStyle(document.documentElement)
   const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
   const sheetBottom = px('--mode-bar-top', 76) + 8

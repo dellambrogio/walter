@@ -1,4 +1,4 @@
-// A hike opened on the phone: a card over the map with what it is, and Plan this hike. What the day brings (weather, trains, snow) is in
+// A hike opened: on a phone a card over the map, in a wide window the whole of it in the column, with what it is, and Plan this hike. What the day brings (weather, trains, snow) is in
 // the Plan; only what's closed is here too, today's.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -20,6 +20,7 @@ import { CheckIcon } from '../shared/CheckIcon'
 import { CloseIcon } from '../shared/CloseIcon'
 import { todayIso } from '../shared/dates'
 import { formatHours } from '../shared/format'
+import { useWide } from '../shared/useWide'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
 
 type Props = {
@@ -39,7 +40,8 @@ type Props = {
 
 export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, onDone, onSwap, onFlyover, onClose, ...more }: Props) {
   const [openFor, setOpenFor] = useState<string | null>(null) // the hike whose card is whole
-  const open = !!stage && openFor === stage.id
+  const wide = useWide() // no smaller card: the map is beside it
+  const open = !!stage && (wide || openFor === stage.id)
   const ref = useRef<HTMLElement>(null)
   // How much of the map it covers, for what the map is moved to show (MapView's fitPadding)
   useEffect(() => {
@@ -61,7 +63,7 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
   return (
     <aside className={`m-card${open ? ' open' : ''}`} aria-live="polite" ref={ref}>
       <div className="m-card-head">
-        <button type="button" className="m-grip" aria-label={open ? 'Show less' : 'Show more'} aria-expanded={open} disabled={!stage} onClick={toggle}><span /></button>
+        {!wide && <button type="button" className="m-grip" aria-label={open ? 'Show less' : 'Show more'} aria-expanded={open} disabled={!stage} onClick={toggle}><span /></button>}
         <p className="muted">
           {stage && <><span className="swatch" style={{ background: levelColor(stage.route.level) }} /> {WINTER.includes(stage.route.level) ? `${levelLabel(stage.route.level)} · ` : ''}{loop ? `Round trip from ${stage.from_name}` : stage.route.name}{stage.nr > 0 && stage.route.stage_count > 1 && `, stage ${stage.nr} of ${stage.route.stage_count}`}</>}
         </p>

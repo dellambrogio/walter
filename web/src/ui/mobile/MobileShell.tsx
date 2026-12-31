@@ -1,5 +1,6 @@
 // The frame round the map: a row at the top (search, layers), three tabs at the bottom,
-// Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. App has the state; here is only which tab and sheet is open.
+// Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. In a wide window the same in a column on the left, with
+// the map beside it: two tabs, Hikes and Plan, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
 
 import { Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
@@ -18,6 +19,8 @@ import type { DaySnow } from '../route/dayCheck'
 import { CANTONS } from '../search/cantons'
 import type { PresetControls } from '../search/presets'
 import { todayIso } from '../shared/dates'
+import { useWide } from '../shared/useWide'
+import { ZoomButtons } from './ZoomButtons'
 import { suggestWords, type Outing } from '../suggest/outing'
 import { SuggestCards, type SuggestCardsProps } from '../suggest/SuggestCards'
 import { useOutings } from '../suggest/useOutings'
@@ -72,6 +75,9 @@ type Props = {
   done: ReadonlySet<string>
   doneRides: ReadonlySet<string>
   onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
+  onKeep: (id: string, back: boolean) => void // the planned hike, on the map again without moving it
+  onHover: (id: string | null) => void // the hike the mouse is on, in the list or a card
+  mapPicks: number // one more each time something is picked on the map
   openId: string | null // the hike, trail or ride open
   panelOpen: boolean // that, or another panel over the map
   card: Card | null // the hike's
@@ -86,6 +92,8 @@ type Props = {
 
 export function MobileShell(p: Props) {
   const { map, activity, suggests, canton, presets, place, text, planned, card, openId, layers } = p
+  const wide = useWide()
+  // In a wide window, where the map is always there, 'map' is what's opened: over the list, which shows without it
   const [tab, setTab] = useState<Tab>('map')
   const [view, setView] = useState<HikesView>('all')
   const [sheet, setSheet] = useState<'layers' | 'filters' | 'activity' | null>(null)
@@ -98,6 +106,26 @@ export function MobileShell(p: Props) {
       if (lastOpen === opened.id && !openId && tab === 'map') setTab(opened.from)
       if (lastOpen === opened.id) setOpened(null)
     }
+    if (wide && openId && tab === 'hikes') setTab('map') // with the browser's Back
+  }
+  // Picked on the map beside the plan or the list: it's shown over them; closed, back to the plan
+  const [picks, setPicks] = useState(p.mapPicks)
+  const [overPlan, setOverPlan] = useState(false)
+  if (picks !== p.mapPicks) {
+    setPicks(p.mapPicks)
+    if (wide) {
+      if (tab !== 'map') setOverPlan(tab === 'plan')
+      setTab('map')
+      setSheet(null)
+    }
+  }
+  const [wasOpen, setWasOpen] = useState(p.panelOpen)
+  if (p.panelOpen !== wasOpen) {
+    setWasOpen(p.panelOpen)
+    if (!p.panelOpen && overPlan) {
+      setOverPlan(false)
+      if (wide && tab === 'map') setTab('plan')
+    }
   }
   const turnedDown = useSyncExternalStore(onTurnedDown, loadTurnedDown)
   const [today] = useState(() => new Date())
@@ -107,7 +135,7 @@ export function MobileShell(p: Props) {
 
   // On the map and in Plan the search is a lens, until it's tapped; in Hikes always the whole box
   const [searchOn, setSearchOn] = useState<Tab | null>(null)
-  const searching = tab === 'hikes' || searchOn === tab
+  const searching = wide || tab === 'hikes' || searchOn === tab
   const searchBox = useRef<HTMLInputElement>(null)
   const openSearch = () => {
     flushSync(() => setSearchOn(tab)) // an iPhone brings up the keyboard only within the tap
@@ -124,6 +152,8 @@ export function MobileShell(p: Props) {
 
   const open = (s: Outing, from: Tab, back = false) => {
     putKeyboardAway()
+    p.onHover(null)
+    setOverPlan(false)
     setOpened({ id: s.id, from })
     setTab('map')
     p.onSelect(s, back)
@@ -138,6 +168,8 @@ export function MobileShell(p: Props) {
     onCanton(id)
     const box = cantonBox(id)
     if (box) onFocus(box)
+    setView('all')
+    setTab('map') // beside the plan: to the list, which says it's narrowed
   }, [onCanton, onFocus])
   const clear = () => {
     presets.clear()
@@ -150,13 +182,27 @@ export function MobileShell(p: Props) {
   }
 
   const narrowed = isHikes && (!!canton || presets.count > 0 || !!text)
-  const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && tab === 'map' && !p.hidden
+  const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && (wide || tab === 'map') && !p.hidden
   const isPlanned = !!card?.stage && !!planned.stage && stageKey(card.stage) === stageKey(planned.stage)
   const plan = (stage: StageDetail) => {
     // Found in Plan, for a day: that day is picked already
     // Planned already, the other way round: the same day and step
     if (!isPlanned) planned.plan(stage, planned.stage?.id === stage.id ? planned.step : opened?.from === 'plan' ? 1 : 0)
     setTab('plan')
+  }
+  // The planned hike on the map, there and back as it's planned; in a wide window it's beside the plan as long as nothing else is open
+  const plannedOnMap = isHikes && planned.stage ? p.stages?.find((s) => s.id === planned.stage!.id) : undefined
+  const besidePlan = wide && tab === 'plan' && !p.hidden && !p.panelOpen ? plannedOnMap : undefined
+  const { onKeep } = p
+  const plannedSwapped = !!planned.stage?.swapped
+  useEffect(() => {
+    if (besidePlan) onKeep(besidePlan.id, plannedSwapped)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onKeep is a new one each time
+  }, [besidePlan, plannedSwapped])
+  const toTab = (to: Tab) => {
+    setOverPlan(false)
+    if (wide && to === 'plan' && plannedOnMap && !isPlanned) p.onSelect(plannedOnMap, plannedSwapped)
+    setTab(to)
   }
   const strip = [
     canton && CANTONS[canton],
@@ -173,7 +219,7 @@ export function MobileShell(p: Props) {
       setView('all')
     },
     myHikes: p.myHikes, done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
-    onSelect: (s) => open(s, 'hikes'),
+    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (tab === 'map' && p.panelOpen)),
     onMyHike: (id) => {
       setTab('map')
       p.onMyHike(id)
@@ -181,10 +227,27 @@ export function MobileShell(p: Props) {
   }
 
   const menu = <AppMenu {...p.menu} activityName={activity.name} originName={p.originName} onActivity={() => setSheet('activity')} />
+  const tools = (
+    <div className={`m-tools${wide ? ' m-map-tools' : ''}`} role="group" aria-label="Map">
+      {myLocation}
+      {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
+      {/* on a phone flat again in Layers */}
+      {(wide || (card && !layers.terrain)) && <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={wide ? layers.terrain : undefined} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>}
+      <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
+    </div>
+  )
+  const tabs: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
+  const nav = (
+    <nav className="m-tabs" aria-label="Walter">
+      {(wide ? tabs : [['map', 'Map'] as [Tab, string], ...tabs]).map(([id, label]) => (
+        <button key={id} type="button" aria-current={(wide && tab === 'map' ? 'hikes' : tab) === id ? 'page' : undefined} onClick={() => toTab(id)}>{label}</button>
+      ))}
+    </nav>
+  )
   return (
     <div className="m-shell" hidden={p.hidden}>
-      {/* Plan has the logo beside its title, and nothing to search */}
-      {tab !== 'plan' && <header className="m-top">
+      {/* On a phone Plan has the logo beside its title, and nothing to search */}
+      {(wide || tab !== 'plan') && <header className="m-top">
         <div className={`m-search${searching ? '' : ' short'}`}>
           {menu}
           {searching ? (
@@ -207,29 +270,25 @@ export function MobileShell(p: Props) {
                 // later: what was tapped is still where it was
                 onBlur={() => window.setTimeout(() => setSearchOn(null), 200)}
               />
-              {tab !== 'hikes' && <button type="button" className="m-icon" aria-label="Close the search" onClick={() => setSearchOn(null)}><X size={20} aria-hidden="true" /></button>}
+              {!wide && tab !== 'hikes' && <button type="button" className="m-icon" aria-label="Close the search" onClick={() => setSearchOn(null)}><X size={20} aria-hidden="true" /></button>}
             </>
           ) : (
             <button type="button" className="m-icon" aria-label={`Search ${words.many} and places`} onClick={openSearch}><Search size={20} aria-hidden="true" /></button>
           )}
         </div>
         {/* What changes the map, together */}
-        {tab === 'map' && !searching && (
-          <div className="m-tools" role="group" aria-label="Map">
-            {myLocation}
-            {bearing && <button type="button" aria-label="Turn the map north up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
-            {/* flat again: in Layers */}
-            {card && !layers.terrain && <button type="button" aria-label="See it in 3D" onClick={() => p.onLayers({ ...layers, terrain: true })}>3D</button>}
-            <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
-          </div>
-        )}
+        {!wide && tab === 'map' && !searching && tools}
       </header>}
+      {wide && nav}
+      {wide && tools}
+      {wide && <ZoomButtons map={map} />}
       <p className="m-says" role="status">{location.says}</p>
 
       {map && overview && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
-      {tab === 'map' && !p.panelOpen && (strip || offer) && (
+      {/* A wide window's list says itself what narrows it */}
+      {(wide ? offer : tab === 'map' && !p.panelOpen && (strip || offer)) && (
         <div className="m-strip">
-          {strip ? (
+          {strip && !wide ? (
             <>
               <span>{strip}</span>
               <button type="button" className="m-plain" onClick={() => { setView('all'); setTab('hikes') }}>See list</button>
@@ -247,13 +306,16 @@ export function MobileShell(p: Props) {
       {tab === 'map' && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(card.stage)} />
       )}
-      {tab === 'hikes' && (isHikes || !suggests ? (
+      {(wide || tab === 'hikes') && (isHikes || !suggests ? (
         <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
       ) : (
         <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} saved={p.favouriteRides} />
       ))}
       <PlanPage
-        shown={tab === 'plan'} menu={tab === 'plan' && menu} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => planned.plan(null)}
+        shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => {
+          planned.plan(null)
+          if (wide && isPlanned) card?.onClose() // it was on the map for the plan
+        }}
         onSwap={() => {
           const { stage } = planned
           if (!stage) return
@@ -264,23 +326,21 @@ export function MobileShell(p: Props) {
         day={p.day} onDay={p.onDay} weather={p.weather} stages={p.stages} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         onShow={() => {
           const shown = planned.stage && p.stages?.find((s) => s.id === planned.stage!.id)
-          if (shown) open(shown, 'plan', planned.stage?.swapped)
+          if (!shown) return
+          if (wide) p.onSelect(shown, plannedSwapped) // the map is beside the plan
+          else open(shown, 'plan', plannedSwapped)
         }}
         savedCount={isHikes ? p.favourites.size : 0}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
-        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={NOTHING} />}
+        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
       />
 
-      <nav className="m-tabs" aria-label="Walter">
-        {([['map', 'Map'], ['hikes', tabName], ['plan', 'Plan']] as const).map(([id, label]) => (
-          <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </nav>
+      {!wide && nav}
 
       {sheet === 'layers' && <LayersSheet activity={activity} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
       {sheet === 'filters' && (
-        <BottomSheet title="Filters" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
+        <BottomSheet title="Filters" at="column" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
           foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>
           <div className="m-filters">{p.filterFields}</div>
         </BottomSheet>
@@ -294,7 +354,6 @@ export function MobileShell(p: Props) {
   )
 }
 
-const NOTHING = () => {}
 const putKeyboardAway = () => document.activeElement instanceof HTMLInputElement && document.activeElement.blur()
 
 /** The list of an activity without SchweizMobil's hikes: the rides, the ski trails and sledge runs */

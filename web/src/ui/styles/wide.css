@@ -1,0 +1,70 @@
+/* A wide window: one column on the left, the whole height, with the logo, the search and the tabs at its top, and under them the list, the
+   plan or what's opened; the map has the rest, with its tools at the top right and the zoom at the bottom right (ui/mobile/, shared/useWide.ts) */
+@media (min-width: 721px) {
+  :root { --col: calc(clamp(340px, 34vw, 420px) + var(--safe-l)); --col-head: var(--safe-t); --panel-right: calc(12px + var(--safe-r)); --under-bar: 60px; }
+  :root:has(#root > .m-shell:not([hidden])) { --col-head: calc(var(--safe-t) + 112px); }
+  .map-first { left: var(--col); border-left: 1px solid var(--border); }
+  .maplibregl-ctrl-bottom-left > .maplibregl-ctrl-attrib.maplibregl-compact { max-width: min(420px, calc(100vw - var(--col) - 80px)); }
+
+  /* The column's top */
+  .m-top { top: 0; left: 0; right: auto; box-sizing: border-box; width: var(--col); padding: calc(var(--safe-t) + 10px) 14px 6px calc(14px + var(--safe-l)); background: var(--surface); }
+  .m-top .m-search { box-shadow: none; background: var(--hover); }
+  .m-tabs { top: calc(var(--safe-t) + 62px); right: auto; bottom: auto; width: var(--col); height: 50px; padding: 0 14px 0 calc(14px + var(--safe-l)); border-top: none; border-bottom: 1px solid var(--border); }
+  .m-tabs button { box-shadow: inset 0 -3px transparent; }
+  .m-tabs button[aria-current] { box-shadow: inset 0 -3px var(--main); }
+
+  /* What's under it: the list, the plan, a hike */
+  .m-page, .m-card { top: var(--col-head); left: 0; right: auto; bottom: 0; width: var(--col); max-height: none; border-radius: 0; box-shadow: none; }
+  .m-page { padding: 14px 14px 24px calc(14px + var(--safe-l)); }
+  .m-page::before { content: none; }
+  .m-page .m-chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } /* no swiping along them with a mouse */
+  .m-page.covered { visibility: hidden; } /* by what's opened from it: still there, scrolled as it was */
+  .m-plan { padding-top: 0; }
+  .m-plan-top { padding-top: 10px; }
+  .m-card { padding: 8px 16px 24px calc(16px + var(--safe-l)); }
+  .m-card-head { top: -8px; }
+  .m-page .suggest-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .m-page .suggest-cards .hike-map { flex: none; height: 150px; }
+  .m-page .suggest-empty { height: 236px; }
+
+  /* The other panels (a ride, a ski trail, one of My Hikes, a webcam, a place) in the same place, whole; their buttons at the column's foot */
+  .panel.panel:not(.panorama-panel) { top: var(--col-head); left: 0; right: auto; bottom: 0; width: var(--col); height: auto; max-height: none; border-radius: 0; background: var(--surface); box-shadow: none; }
+  body:has(.mode-navigation, .mode-edit) .panel.panel:not(.panorama-panel) { bottom: var(--under-bar); max-height: none; }
+  body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: visible; }
+  .panel .sheet-grip.sheet-grip, .panel .sheet-fold.sheet-fold.sheet-fold.sheet-fold, .panel .sheet-foot.sheet-foot { display: none; }
+  .panel.desk-sheet.desk-sheet .sheet-head { min-height: 38px; border-radius: 0; }
+  /* the fold gone, what's left is the whole pill */
+  .panel .sheet-buttons.sheet-buttons .sheet-larger::before { border-left: 1px solid var(--pill-line); border-top-left-radius: calc(var(--pill-h) / 2); border-bottom-left-radius: calc(var(--pill-h) / 2); }
+  .panel .sheet-buttons.sheet-buttons .sheet-fold:first-child + .close::before { border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); }
+  /* over the places ModeBar gives them by script, under a floating panel */
+  .mode-bar.mode-bar:is(.mode-navigation, .mode-edit) { top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: var(--col) !important; max-width: none; min-height: var(--under-bar); padding: 4px 10px calc(4px + var(--safe-b)); border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; }
+  .panel.panorama-panel { top: calc(var(--safe-t) + 70px); max-width: calc(100vw - var(--col) - 24px); max-height: calc(100% - 90px); }
+  .lookat-bar { top: calc(var(--safe-t) + 70px); left: auto; }
+
+  /* On the map */
+  .m-map-tools { position: fixed; z-index: 4; top: calc(var(--safe-t) + 12px); right: calc(12px + var(--safe-r)); }
+  .m-shell .m-map-tools button[aria-pressed='true']:not(.map-button-location) { color: var(--main-text, var(--main)); background: var(--hover); }
+  .m-zoom { position: fixed; z-index: 4; right: calc(12px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); display: grid; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
+  .m-zoom button { display: grid; place-items: center; width: 44px; padding: 0; border: none; border-radius: 0; background: none; }
+  .m-zoom button + button { border-top: 1px solid var(--border); }
+  .m-says { top: calc(var(--safe-t) + 70px); left: auto; right: calc(12px + var(--safe-r)); max-width: 320px; }
+  .m-strip { left: calc((100vw + var(--col)) / 2); right: auto; bottom: 20px; width: max-content; max-width: calc(100vw - var(--col) - 140px); translate: -50% 0; }
+
+  /* The sheets: a dialog in the middle; the menu under the logo, Layers under its button, the filters in the column, with the map beside them to see what they do */
+  .m-sheet { top: 50%; left: 50%; right: auto; bottom: auto; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100% - 48px); translate: -50% -50%; border-radius: 18px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3); }
+  .m-sheet.tall { height: min(720px, calc(100% - 48px)); }
+  .m-shade.clear { background: none; }
+  .m-sheet.at-menu, .m-sheet.at-tools { top: calc(var(--safe-t) + 62px); width: 360px; max-height: calc(100% - 80px); translate: none; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); }
+  .m-sheet.at-menu { left: calc(10px + var(--safe-l)); }
+  .m-sheet.at-tools { left: auto; right: calc(12px + var(--safe-r)); }
+  .m-sheet.at-column { top: 0; left: 0; bottom: 0; width: var(--col); max-width: none; max-height: none; padding-left: var(--safe-l); translate: none; border-radius: 0; box-shadow: none; }
+
+  .m-sort { height: 44px; max-width: 50%; padding: 0 6px; font: inherit; font-weight: 600; color: var(--main-text, var(--main)); border: none; border-radius: 8px; background: var(--surface); cursor: pointer; }
+}
+/* What the mouse is on: the rows and cards that open something */
+@media (min-width: 721px) and (hover: hover) {
+  .m-shell :is(.m-list button, .m-tools button, .m-zoom button, .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day):hover { background: var(--hover); }
+  .m-shell .m-main:hover { filter: brightness(1.12); }
+  .m-chips button[aria-pressed='true']:hover { background: var(--main); }
+  .m-hike.m-hike { padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px); border-radius: 10px; }
+}

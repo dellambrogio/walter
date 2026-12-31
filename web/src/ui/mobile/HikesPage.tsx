@@ -1,4 +1,4 @@
-// The phone's Hikes: all of them, by canton, or those saved. By what a hike is, not by the day (that's the Plan's)
+// Hikes, the list: all of them, by canton, or those saved. By what a hike is, not by the day (that's the Plan's)
 
 import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
@@ -15,6 +15,7 @@ import { usePanoramas } from '../search/usePanoramas'
 import { usePlaces } from '../search/usePlaces'
 import { CheckIcon } from '../shared/CheckIcon'
 import { formatHours } from '../shared/format'
+import { useWide } from '../shared/useWide'
 import { levelLabel, WINTER } from '../shared/levels'
 import { rideOf } from '../rides/rideText'
 import { outingColor, type Outing } from '../suggest/outing'
@@ -50,9 +51,12 @@ export type HikesPageProps = {
   originName: string | null
   onSelect: (picked: Outing) => void
   onMyHike: (id: number) => void
+  onHover: (id: string | null) => void // the row the mouse is on
+  covered?: boolean // a wide window: what's opened from it lies over it, and it's back as it was
 }
 
 export function HikesPage(p: HikesPageProps) {
+  const wide = useWide()
   const { view, results, counts, canton, place, presets, originName } = p
   const [sort, setSort] = useState<HikeSort>(place ? 'near' : p.hikes ? 'views' : originName ? 'near' : 'long')
   const [sorting, setSorting] = useState(false)
@@ -83,10 +87,11 @@ export function HikesPage(p: HikesPageProps) {
   }, [more, listKey, n])
   const sorts = (Object.keys(SORT_NAMES) as HikeSort[]).filter((id) => (id === 'views' ? p.hikes : id !== 'near' || place || originName))
   const nearName = place?.name ?? originName
+  const sortName = (id: HikeSort) => `${SORT_NAMES[id]}${id === 'near' && nearName ? ` to ${nearName}` : ''}`
   const filtered = presets.count > 0 || !!canton || !!p.text
   const item = (s: Outing) => (
     <li key={s.id}>
-      <button type="button" className="m-hike" onClick={() => p.onSelect(s)}>
+      <button type="button" className="m-hike" onClick={() => p.onSelect(s)} onMouseEnter={() => p.onHover(s.id)} onMouseLeave={() => p.onHover(null)}>
         <span className="swatch" style={{ background: outingColor(s) }} />
         <span>
           <strong>{s.sport || s.from_name === s.to_name ? s.route_name : `${s.from_name} → ${s.to_name}`}{p.done.has(s.id) && <CheckIcon filled size={14} />}</strong>
@@ -113,7 +118,7 @@ export function HikesPage(p: HikesPageProps) {
   )
   const myHiked = p.myHikes.filter((h) => h.done)
   return (
-    <section ref={page} className="m-page m-hikes" aria-label={p.words.many}>
+    <section ref={page} className={`m-page m-hikes${p.covered ? ' covered' : ''}`} aria-label={p.words.many}>
       <WhereOutline />
       <div className="m-seg" role="group" aria-label={`Which ${p.words.many}`}>
         {([['all', 'All'], ['cantons', 'By canton'], ['saved', `Favourites${p.saved.length + p.myHikes.length ? ` ${p.saved.length + p.myHikes.length}` : ''}`]] as const).filter(([id]) => id !== 'cantons' || p.hikes).map(([id, label]) => (
@@ -132,7 +137,11 @@ export function HikesPage(p: HikesPageProps) {
           {p.text && <PlaceResults text={p.text} places={places ?? []} onPick={p.onPlace} />}
           <div className="m-list-head">
             <h2>{results ? `${results.length.toLocaleString('de-CH')} ${results.length === 1 ? p.words.one : p.words.many}${canton ? ` in ${CANTONS[canton]}` : ''}` : p.failed ? `The ${p.words.many} couldn’t be loaded` : `Loading the ${p.words.many}…`}</h2>
-            <button type="button" className="m-plain" aria-haspopup="dialog" onClick={() => setSorting(true)}>{SORT_NAMES[sort]} ▾</button>
+            {wide ? (
+              <select className="m-sort" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as HikeSort)}>
+                {sorts.map((id) => <option key={id} value={id}>{sortName(id)}</option>)}
+              </select>
+            ) : <button type="button" className="m-plain" aria-haspopup="dialog" onClick={() => setSorting(true)}>{SORT_NAMES[sort]} ▾</button>}
           </div>
           <ol className="m-list">{sorted.slice(0, n).map(item)}</ol>
           {more && <div ref={end} />}
@@ -158,7 +167,7 @@ export function HikesPage(p: HikesPageProps) {
             {p.saved.map(item)}
             {p.myHikes.map(myItem)}
           </ol>
-          {!p.saved.length && !p.myHikes.length && <p className="m-empty">No favourites yet. Open one and tap Add to favourites or its star, and it will be here.</p>}
+          {!p.saved.length && !p.myHikes.length && <p className="m-empty">No favourites yet. Open one and {wide ? 'click' : 'tap'} Add to favourites or its star, and it will be here.</p>}
           {(p.hiked.length > 0 || myHiked.length > 0) && (
             <>
               <h2 className="m-group">{p.hikes ? 'Hiked' : 'Ridden'} <span className="muted">{p.hiked.length + myHiked.length}</span></h2>
@@ -175,7 +184,7 @@ export function HikesPage(p: HikesPageProps) {
           <div role="radiogroup" aria-label="Sort by">
             {sorts.map((id) => (
               <button key={id} type="button" role="radio" aria-checked={sort === id} className="m-choice" onClick={() => { setSort(id); setSorting(false) }}>
-                {SORT_NAMES[id]}{id === 'near' && nearName ? ` to ${nearName}` : ''}
+                {sortName(id)}
               </button>
             ))}
           </div>

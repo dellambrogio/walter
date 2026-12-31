@@ -351,6 +351,14 @@ function App() {
   }
   const ridesPresets = useRidePresets(rideSearch.filters, changeRideFilters)
   const presets = listsTrails ? trailsPresets : suggests === 'rides' ? ridesPresets : hikesPresets
+  const [hovered, setHovered] = useState<string | null>(null) // the hike whose row or card the mouse is on
+  // How often something was picked on the map: in a wide window it opens over the list or the plan
+  const [mapPicks, setMapPicks] = useState(0)
+  const fromMap = <A extends unknown[]>(open: (...what: A) => void) => (...what: A) => {
+    if (what[0] !== null) setMapPicks((n) => n + 1) // null: beside everything
+    open(...what)
+  }
+  const trailsOnMap = useMemo(() => ({ ...trails.map, onTrail: (id: string) => { setMapPicks((n) => n + 1); trails.map.onTrail(id) } }), [trails.map])
   const [foundPlace, setFoundPlace] = useState<{ place: Place; seq: number } | null>(null) // seq: picked again, shown again
   // Only show data that belongs to the current selection (fetches finish after it changes)
   const back = !!selected?.back
@@ -628,7 +636,7 @@ function App() {
         filter={mapFilter}
         favourites={favourites}
         done={done}
-        highlightId={null}
+        highlightId={hovered}
         stage={current}
         routeNr={current?.route.nr ?? null}
         focus={focus}
@@ -656,7 +664,7 @@ function App() {
         sunSpots={sunSpots}
         centres={centres}
         centre={centre}
-        onCentre={openCentre}
+        onCentre={fromMap(openCentre)}
         hikingDay={filters.wxDay}
         sun={null}
         camera={LINK_CAMERA}
@@ -666,10 +674,10 @@ function App() {
         }}
         profileAt={profilePoint}
         found={found}
-        onSelect={selectFromMap}
-        onWebcam={openWebcam}
-        onPlace={openPlace}
-        onClosure={openClosure}
+        onSelect={fromMap(selectFromMap)}
+        onWebcam={fromMap(openWebcam)}
+        onPlace={fromMap(openPlace)}
+        onClosure={fromMap(openClosure)}
         onMap={setMap}
         myHikes={showMyHikes ? myHikesOnMap : null}
         drawing={drawing}
@@ -684,17 +692,17 @@ function App() {
         onDragWaypoints={dragWaypoints}
         draftPreview={draftPreview}
         unreachable={unreachable}
-        onOpenMyHike={openMyHike}
+        onOpenMyHike={fromMap(openMyHike)}
         stopWalks={stopWalks}
         tripTrack={selected ? (planned.stage?.id === selected.id && !!planned.stage.swapped === !!selected.back ? plannedTrack : null) : trailId || draft || centre ? tripTrack : null}
-        trails={trails.map}
+        trails={trailsOnMap}
         favouriteRides={favouriteRideLines}
         ride={draft ? null : rides.onMap}
-        onRides={(here, at) => {
+        onRides={fromMap((here, at) => {
           if (!leaveDraft()) return
           closeListed()
           rides.open(here, at)
-        }}
+        })}
       />
       <Suspense fallback={null}>
         <MobileShell
@@ -730,6 +738,9 @@ function App() {
           done={done}
           doneRides={doneRides}
           onSelect={pickSuggestion}
+          onKeep={(id, back) => setSelected({ id, fly: false, back })}
+          onHover={setHovered}
+          mapPicks={mapPicks}
           openId={selected?.id ?? lineId}
           panelOpen={otherPanel || !!lineId}
           card={selected && !draft ? {

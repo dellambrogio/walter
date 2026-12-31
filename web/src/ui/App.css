@@ -20,4 +20,5 @@
 @import './styles/suggest.css'; /* the good hikes' panel */
 @import './styles/panorama.css'; /* the panorama and a viewpoint's full screen */
 @import './styles/mobile.css'; /* the frame: the row at the top, the tabs, the pages, the sheets */
+@import './styles/wide.css'; /* the same frame in a wide window: a column on the left, the map beside it */
 @import './styles/touch.css'; /* a finger's size for what's tapped, on a phone or a touch screen */

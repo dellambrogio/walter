@@ -60,7 +60,7 @@ export function useSheet(key: unknown, initial: Snap = 'peek', remember?: string
     return () => map?.removeEventListener('pointerdown', onDown)
   }, [snap, initial])
   const unfold = useCallback(() => setSnapState((s) => (s !== 'peek' ? s : sheetLayout() ? 'half' : 'full')), [])
-  return [snap, setSnap, unfold]
+  return [sheetLayout() ? snap : 'full', setSnap, unfold] // in a wide window's column (wide.css) always whole
 }
 
 /** The sheet's classes for its panel: `sheet sheet-<snap>` */
