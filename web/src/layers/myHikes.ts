@@ -10,7 +10,6 @@ import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, tip, type LayerConte
 import type { Overlay } from './overlays'
 import { MY_HIKES_HIT, OTHERS_FADED, iconAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
-import { setDraftVehicles } from '../animations/vehicleAnimator'
 
 export const MY_HIKES: Overlay = { id: 'my-hikes', label: 'My Hikes', minzoom: 0, opacity: 1 }
 export const MY_HIKES_COLOR = '#a8329b' // magenta: apart from the level hues
@@ -92,7 +91,6 @@ export function fadeMyHikes(map: maplibregl.Map, on: boolean) {
 /** The line of the hike being drawn, or none */
 export function setDraft(map: maplibregl.Map, line: TrailRoute['geometry'] | null) {
   setData(map, DRAFT, line ? { type: 'Feature', geometry: line, properties: {} } : EMPTY)
-  setDraftVehicles(map, line)
 }
 
 /** While a point is dragged or the line is routed again: the line as it will be (dashed), where the dragged point

@@ -33,13 +33,6 @@ export const SNOW_CLASSES = [
   [200, '#3b1a5c'],
 ] as const
 
-/** The colour of a depth (cm) */
-export function snowColor(cm: number): string {
-  let color: string = SNOW_CLASSES[0][1]
-  for (const [from, c] of SNOW_CLASSES) if (cm >= from) color = c
-  return color
-}
-
 const depth: maplibregl.ExpressionSpecification = ['get', 'depth_cm']
 const image = (i: number) => `snow-${i}`
 

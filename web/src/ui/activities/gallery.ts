@@ -42,7 +42,6 @@ export const COLORS = {
   slate: '#5b6b7a',
 } as const
 export type ColorId = keyof typeof COLORS
-export const COLOR_IDS = Object.keys(COLORS) as ColorId[]
 
 export type GalleryIcon = `${GlyphId}:${ColorId}`
 
@@ -52,7 +51,3 @@ export function parseGallery(icon: unknown): { glyph: GlyphId; color: ColorId } 
   if (extra !== undefined || !(GLYPHS as readonly string[]).includes(glyph) || !(color in COLORS)) return null
   return { glyph: glyph as GlyphId, color: color as ColorId }
 }
-export const isGallery = (icon: unknown): icon is GalleryIcon => parseGallery(icon) !== null
-export const galleryIcon = (glyph: GlyphId, color: ColorId): GalleryIcon => `${glyph}:${color}`
-/** "mountain-snow" → "Mountain snow" */
-export const glyphName = (glyph: GlyphId) => glyph[0].toUpperCase() + glyph.slice(1).replace(/-/g, ' ')

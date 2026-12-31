@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loads, summary, track } from './loading'
+import { loads, track } from './loading'
 
 const tick = () => new Promise((r) => setTimeout(r))
 
@@ -19,12 +19,5 @@ describe('track', () => {
     await expect(b).rejects.toThrow('offline') // the caller still sees the failure
     await tick()
     expect(loads()).toEqual([])
-  })
-})
-
-describe('summary', () => {
-  it('names each once, with a count when there are more', () => {
-    expect(summary(['Photos', 'Fog map', 'Photos'])).toEqual(['Photos ×2', 'Fog map'])
-    expect(summary([])).toEqual([])
   })
 })

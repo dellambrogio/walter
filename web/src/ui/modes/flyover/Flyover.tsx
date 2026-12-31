@@ -1,10 +1,8 @@
 // The Flyover: a route flown along in 3D, in CesiumJS (scene.ts), over the whole window, as a viewpoint full screen
 // (panels/Carousel.tsx, whose title and × it has). On a phone a lighter scene, its switches folded behind Layers. Its × and Escape go back to the route, the map as it was.
 
-import type * as maplibregl from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { pauseAnimation } from '../../../animations/vehicleAnimator'
 import { toLv95 } from '../../../data_providers/swisstopo/geo'
 import { CloseIcon } from '../../shared/CloseIcon'
 import { CloseHandle } from '../../shared/Handle'
@@ -37,11 +35,10 @@ type Props = {
   name: string
   line: HikeLine
   timeline: Timeline // the hike alone: its clock and its day
-  map: maplibregl.Map | null // the app's, under it: its animation stands still meanwhile
   onExit: () => void
 }
 
-export function Flyover({ name, line, timeline, map, onExit }: Props) {
+export function Flyover({ name, line, timeline, onExit }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const scene = useRef<Scene | null>(null)
@@ -93,12 +90,6 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
       if (before instanceof HTMLElement) before.focus()
     }
   }, [])
-
-  useEffect(() => {
-    if (!map) return
-    pauseAnimation(map, true)
-    return () => pauseAnimation(map, false)
-  }, [map])
 
   useEffect(() => {
     const stop = new AbortController()

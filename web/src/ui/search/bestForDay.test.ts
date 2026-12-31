@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { DayWeather, Weather } from '../../data_providers/meteoswiss/api'
-import { compareFit, dayFit, dayLine, roughEnd, type DayTests } from './bestForDay'
+import { compareFit, dayFit, roughEnd, type DayTests } from './bestForDay'
 
 const DAY = '2026-12-30'
 const stage = (id: string, other: Partial<StageSummary> = {}) =>
@@ -96,16 +96,5 @@ describe('best for this day', () => {
   it('says why, and nothing it does not know', () => {
     expect(fitOf(stage('a'), forecast({ a: sun }), { snow: () => 0 })).toMatchObject({ sky: 'Sunny', why: 'no snow' })
     expect(fitOf(stage('a', { station_km: null }), null)).toMatchObject({ sky: null, why: '' })
-  })
-
-  it('puts the weather and the reasons in one line', () => {
-    const line = (day: DayWeather | null | undefined, tests: DayTests = {}) => dayLine(day, fitOf(stage('a'), day ? forecast({ a: day }) : null, tests))
-    expect(line(sun, { snow: () => 0 })).toMatch(/^\S+ Sunny, 0…8 °C · no snow$/)
-    expect(line(sun, { fog: () => false })).toBe('🌫 Fog or low cloud, 0…8 °C')
-    expect(line({ ...sun, tmin: null })).toMatch(/^\S+ Sunny$/)
-    expect(line(null, { snow: () => 40 })).toBe('No forecast · 40 cm snow')
-    expect(line(undefined, { snow: () => 0 })).toBe('No snow')
-    expect(dayLine(sun)).toMatch(/0 mm · 0…8 °C$/) // another order
-    expect(dayLine(undefined)).toBe('')
   })
 })

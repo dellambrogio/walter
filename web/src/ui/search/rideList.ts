@@ -18,15 +18,6 @@ function share(surface: RideWayRow['surface'], kind: 'paved' | 'singletrail'): n
   return ridden ? (surface[kind] ?? 0) / ridden : undefined
 }
 
-export type RideSort = 'route' | 'km' | 'time_h' | 'ascent' | 'station_km'
-export const RIDE_SORTS: { id: RideSort; label: string }[] = [
-  { id: 'route', label: 'Route number' },
-  { id: 'km', label: 'Length' },
-  { id: 'time_h', label: 'Time' },
-  { id: 'ascent', label: 'Ascent' },
-  { id: 'station_km', label: 'Distance from station' },
-]
-
 const KINDS: RideKind[] = ['cycling', 'mtb', 'skating']
 
 /** By sport, then the route's number, a long one whole before its stages */
@@ -55,10 +46,3 @@ export function listRides({ rides, retrieved }: RidesFile, kinds: RideKind[], or
 }
 
 export const findRides = (rides: ListedRide[], text: string) => rides.filter((r) => matchesText(text, r))
-
-/** By its length, time or ascent a whole route comes last: none is told of it here */
-export function sortRides(rides: ListedRide[], sort: RideSort): ListedRide[] {
-  if (sort === 'route') return rides
-  const value = (r: ListedRide) => (r.whole && sort !== 'station_km' ? Infinity : (r[sort] ?? Infinity))
-  return [...rides].sort((a, b) => (value(a) === value(b) ? 0 : value(a) - value(b)) || byRoute(a, b))
-}

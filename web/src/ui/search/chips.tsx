@@ -95,15 +95,6 @@ export function RangeField({ label, bounds, value: [lo, hi], onChange, format }:
   )
 }
 
-/** Arrows up and down, before the sort menu */
-export function SortIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
-    </svg>
-  )
-}
-
 /** The filters' line icons, 14 px, in the text colour */
 const CHIP_ICONS: Record<IconId, ReactNode> = {
   // a winding path between two points

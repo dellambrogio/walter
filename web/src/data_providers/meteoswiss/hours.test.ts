@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayHours, daySummary, freezing } from './hours'
+import { dayHours } from './hours'
 import { fromToday, recent } from './source'
 import type { HoursFile } from './types'
 
@@ -26,24 +26,6 @@ describe('hours', () => {
     expect(left[0].gust).toBeNull()
     expect(dayHours(file, at, '1969-07-20', { date: '1969-07-21', hour: 0 })).toEqual([])
     expect(dayHours(file, at, '1969-07-22', before)).toEqual([])
-  })
-
-  it('sums a day up: the mean temperature, the rain in all', () => {
-    expect(daySummary(dayHours(file, at, '1969-07-20', before))).toEqual({ low: 11, top: 4.5, rain: 0.4, chance: null, sun: null, gust: null })
-    expect(daySummary([]).low).toBeNull()
-  })
-
-  it('sums up the hiking hours only', () => {
-    const [hour] = dayHours(file, at, '1969-07-20', before)
-    const rain = (h: number, mm: number) => ({ ...hour, hour: h, rain: mm })
-    expect(daySummary([rain(7, 5), rain(8, 1), rain(17, 2), rain(18, 5)]).rain).toBe(3)
-  })
-
-  it('says the freezing level to 100 m', () => {
-    const day = dayHours(file, at, '1969-07-20', before)
-    expect(freezing(day)).toBe('2,800–3,000 m')
-    expect(freezing(day.slice(2))).toBe('3,000 m')
-    expect(freezing([])).toBeNull()
   })
 })
 

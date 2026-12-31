@@ -50,7 +50,7 @@ describe('layer order', () => {
     expect(at('buildings-3d')).toBeLessThan(at(LABELS))
   })
 
-  it('puts points over lines and minor names, the towns’ names over them, and what moves over the flat symbols', () => {
+  it('puts points over lines and minor names, the towns’ names over them', () => {
     const at = (id: string) => (LAYER_ORDER as readonly string[]).indexOf(id)
     for (const point of ['stops', 'webcams', 'huts', 'place-viewpoints', 'lift-stations', 'trip-change'])
       for (const line of ['stages', 'selected', 'my-hikes', 'trip', 'lifts']) expect(at(point)).toBeGreaterThan(at(line))
@@ -58,8 +58,6 @@ describe('layer order', () => {
       expect(at(point)).toBeGreaterThan(at(LABELS))
       expect(at(point)).toBeLessThan(at(TOWN_NAMES))
     }
-    expect(at('trip-vehicles')).toBeGreaterThan(at('weather'))
-    expect(at('trip-vehicles')).toBeGreaterThan(at('snow'))
   })
 
   it('puts the more important signs over the others, which give way to them, and the open one over all', () => {

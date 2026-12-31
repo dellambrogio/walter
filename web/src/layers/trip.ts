@@ -3,12 +3,9 @@
 // boats blue/white striped, lifts black/white striped with cabins along them (white dots edged teal; also the ones outside the
 // timetable to the trail), other rail legs dark teal (TRIP_COLOR) solid, the walks between platforms dotted, and a white circle ringed in teal where to change. Under the stage lines,
 // so the hike stays on top; hover a leg or a circle for its line or station.
-// Animated vehicles along the trip are driven by animations/vehicleAnimator.ts.
 
 import type * as maplibregl from 'maplibre-gl'
-import { VEHICLE_DOT_COLOR } from '../animations/tripVehicles'
 import { LIFT_DARK, TRAM_BLUE } from './stops'
-import { addVehicleAnimator, setTripVehicles } from '../animations/vehicleAnimator'
 import type { TrackProps, TripTrack } from '../data_providers/opentransportdata/api'
 import { addLayer } from '../ui/map/layerOrder'
 import { EMPTY, ROUND, hoverTooltip, setData, tip, type LayerContext } from './common'
@@ -19,6 +16,8 @@ type Props = Partial<TrackProps>
 const SOURCE = 'trip-track'
 /** The trip's own colour, a dark teal: no other line or point on the map has it (the red it had was the train
  *  stops', car sharing's and the mountain trails') */
+/** The lines' colours, by what runs on them */
+const LINE_COLOR = { train: '#eb0000', boat: '#2471b8', bus: '#ffcc00' }
 export const TRIP_COLOR = '#0f5257'
 const CABIN_IMAGE = 'trip-cabin'
 const ROAD = ['bus', 'coach', 'trolleyBus'] // OJP's modes on the road
@@ -62,11 +61,11 @@ export function addTrip(ctx: LayerContext) {
   const layers: maplibregl.AddLayerObject[] = [
     { id: 'trip-casing', type: 'line', source: SOURCE, filter: PT, layout: ROUND, paint: { 'line-color': '#1f2937', 'line-width': 5.5, 'line-opacity': 0.45 } },
     { id: 'trip-bg', type: 'line', source: SOURCE, filter: STRIPED, layout: ROUND, paint: { 'line-color': '#ffffff', 'line-width': 3.5 } },
-    { id: 'trip', type: 'line', source: SOURCE, filter: TRAIN, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.train, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
-    { id: 'trip-boat', type: 'line', source: SOURCE, filter: BOAT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.boat, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip', type: 'line', source: SOURCE, filter: TRAIN, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': LINE_COLOR.train, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip-boat', type: 'line', source: SOURCE, filter: BOAT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': LINE_COLOR.boat, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-other', type: 'line', source: SOURCE, filter: OTHER_PT, layout: ROUND, paint: { 'line-color': TRIP_COLOR, 'line-width': 3.5 } },
     { id: 'trip-local', type: 'line', source: SOURCE, filter: LOCAL, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': ['match', ['get', 'mode'], 'tram', TRAM_BLUE, LIFT_DARK], 'line-width': 3.5, 'line-dasharray': [2, 2] } },
-    { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': VEHICLE_DOT_COLOR.bus, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
+    { id: 'trip-bus', type: 'line', source: SOURCE, filter: BUS, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': LINE_COLOR.bus, 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     { id: 'trip-lift-cable', type: 'line', source: SOURCE, filter: LIFT, layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#111827', 'line-width': 3.5, 'line-dasharray': [2, 2] } },
     {
       id: 'trip-lift',
@@ -85,7 +84,6 @@ export function addTrip(ctx: LayerContext) {
     },
   ]
   layers.forEach((layer) => addLayer(map, layer))
-  addVehicleAnimator(map)
 
   const way = (p: Props) => (p.way === 'back' ? 'The way back' : 'The way there')
   hoverTooltip(ctx, ['trip', 'trip-boat', 'trip-other', 'trip-local', 'trip-bus', 'trip-lift-cable', 'trip-lift'], (f) => {
@@ -102,7 +100,6 @@ export function addTrip(ctx: LayerContext) {
 /** The picked connections' line, or none */
 export function setTrip(map: maplibregl.Map, track: TripTrack | null) {
   setData(map, SOURCE, track ?? EMPTY)
-  setTripVehicles(map, track)
 }
 
 /** A lift's cabin along its line: a white dot edged in the trip's teal, 7 px across (drawn at twice the size) */

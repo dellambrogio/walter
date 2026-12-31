@@ -3,18 +3,12 @@
 // Only stage coordinates (public data) go to Commons. Results are cached in IndexedDB for CACHE_DAYS.
 
 import type { Photo } from './types'
-import { locate, toLv95, type XY } from '../swisstopo/geo'
 import { getOne, PHOTOS, put } from '../../storage/store'
 import { askJson } from '../json'
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php'
-export const MAX_DISTANCE_M = 500 // from the trail
-export const MAX_PHOTOS = 24
 const CACHE_DAYS = 30
 const THUMB_WIDTH = 800
-
-/** The parts of a stage the search needs (from its static detail file). */
-export type PhotoStage = { id: string; line: XY[]; photo_boxes: [number, number, number, number][] } // N, W, S, E
 
 type Page = {
   title: string
@@ -82,34 +76,6 @@ export function toPhoto(page: Page): Photo | null {
   }
 }
 
-/** At most MAX_PHOTOS, evenly spread along the stage, preferring the ones closest to the trail. */
-export function spread(photos: Photo[]): Photo[] {
-  if (photos.length <= MAX_PHOTOS) return photos
-  const bins = new Map<number, Photo>()
-  for (const p of photos) {
-    const b = Math.min(Math.floor(p.position * MAX_PHOTOS), MAX_PHOTOS - 1)
-    const have = bins.get(b)
-    if (!have || p.distance_m < have.distance_m) bins.set(b, p)
-  }
-  return [...bins.values()].sort((a, b) => a.position - b.position)
-}
-
-export async function findPhotos(stage: PhotoStage, signal?: AbortSignal): Promise<Photo[]> {
-  const candidates = new Map<string, Page>()
-  for (const box of stage.photo_boxes) {
-    for (const page of await geosearch(box, signal)) if (!candidates.has(page.title)) candidates.set(page.title, page)
-  }
-  const located: Photo[] = []
-  for (const photo of [...candidates.values()].map(toPhoto)) {
-    if (!photo) continue
-    const { distance, position } = locate(toLv95([photo.lon, photo.lat]), stage.line)
-    if (distance <= MAX_DISTANCE_M) {
-      located.push({ ...photo, distance_m: Math.round(distance), position: Math.round(position * 10000) / 10000 })
-    }
-  }
-  return spread(located.sort((a, b) => a.position - b.position))
-}
-
 type Cached = { fetched: number; photos: Photo[] }
 
 export const NEAR_M = 150 // a place's photos: taken at most this far from it
@@ -164,20 +130,6 @@ export async function placePhotos(at: [number, number], file?: string, signal?: 
   try {
     const photos = await findPlacePhotos(at, file, signal)
     await put(PHOTOS, { fetched: Date.now(), photos } satisfies Cached, key).catch(() => {})
-    return photos
-  } catch (e) {
-    if (cached && (e as Error).name !== 'AbortError') return cached.photos
-    throw e
-  }
-}
-
-/** Photos for a stage: from the cache while fresh, else from Commons (the stale cache if that fails). */
-export async function stagePhotos(stage: PhotoStage, signal?: AbortSignal): Promise<Photo[]> {
-  const cached = await getOne<Cached>(PHOTOS, stage.id).catch(() => undefined)
-  if (cached && Date.now() - cached.fetched < CACHE_DAYS * 86_400_000) return cached.photos
-  try {
-    const photos = await findPhotos(stage, signal)
-    await put(PHOTOS, { fetched: Date.now(), photos } satisfies Cached, stage.id).catch(() => {})
     return photos
   } catch (e) {
     if (cached && (e as Error).name !== 'AbortError') return cached.photos

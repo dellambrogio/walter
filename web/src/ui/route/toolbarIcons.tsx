@@ -25,14 +25,6 @@ export const SwapIcon = () => (
   </Line>
 )
 
-/** Clone to My Hikes: two sheets, one over the other */
-export const CloneIcon = () => (
-  <Line>
-    <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5" />
-    <path d="M10.5 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h.5" />
-  </Line>
-)
-
 /** A calendar page, as the dock's, without its colours: the day of the month on it, or a grid before there's one */
 export const CalendarPageIcon = ({ day }: { day: string }) => (
   <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">

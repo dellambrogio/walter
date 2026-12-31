@@ -90,7 +90,6 @@ export type WebcamProperties = {
   /** The Roundshot camera id: backend.roundshot.com/cams/<cam>/thumbnail (or /default) is its latest panorama */
   cam: string
 }
-export type WebcamFeature = GeoJSON.Feature<GeoJSON.Point, WebcamProperties>
 export type WebcamCollection = GeoJSON.FeatureCollection<GeoJSON.Point, WebcamProperties>
 
 // --- Snow depth at the stations (snow.ts) ---
@@ -271,9 +270,6 @@ export type HoursFile = {
   /** By "kind/id" */
   points: Record<string, (number | null)[][]>
 }
-
-/** A day's hours in one: the mean temperature, the rain and the sunshine in all, the highest chance and gust */
-export type DaySummary = Pick<HourWeather, 'low' | 'top' | 'rain' | 'chance' | 'sun' | 'gust'>
 
 /** One hour's forecast; any value null where MeteoSwiss has none */
 export type HourWeather = {

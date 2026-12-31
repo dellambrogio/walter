@@ -48,33 +48,6 @@ export function pointAlong(line: LonLat[], fraction: number): LonLat | null {
 
 export const distance = ([x1, y1]: XY, [x2, y2]: XY) => Math.hypot(x2 - x1, y2 - y1)
 
-/** Distance from a point to a polyline and where along it the nearest point lies (0 = start, 1 = end). */
-export function locate(point: XY, line: XY[]): { distance: number; position: number } {
-  let best = Infinity
-  let bestAlong = 0
-  let total = 0
-  const lengths: number[] = []
-  for (let i = 1; i < line.length; i++) {
-    lengths.push(distance(line[i - 1], line[i]))
-  }
-  let along = 0
-  for (let i = 1; i < line.length; i++) {
-    const [ax, ay] = line[i - 1]
-    const [bx, by] = line[i]
-    const len = lengths[i - 1]
-    const t = len ? Math.max(0, Math.min(1, ((point[0] - ax) * (bx - ax) + (point[1] - ay) * (by - ay)) / (len * len))) : 0
-    const d = distance(point, [ax + t * (bx - ax), ay + t * (by - ay)])
-    if (d < best) {
-      best = d
-      bestAlong = along + t * len
-    }
-    along += len
-  }
-  total = along
-  if (line.length === 1) best = distance(point, line[0])
-  return { distance: best, position: total ? bestAlong / total : 0 }
-}
-
 /** The part of a line (LV95) between two fractions of its length (0-1) */
 export function sliceAlong(line: XY[], from: number, to: number): XY[] {
   const cum = [0]

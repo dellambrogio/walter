@@ -12,10 +12,6 @@ export type * from './types'
 const URL = 'https://aws.slf.ch/api/bulletin/caaml/en/geojson'
 /** The bulletin on SLF's site, for the whole text */
 export const BULLETIN_PAGE = 'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/'
-/** The same bulletin on White Risk, the SLF's portal and app for avalanche prevention */
-export const WHITE_RISK_PAGE = 'https://whiterisk.ch/en/conditions/bulletin'
-/** White Risk's map of the avalanches people have reported, which the SLF doesn't verify; its data has no public API */
-export const REPORTED_AVALANCHES_PAGE = 'https://whiterisk.ch/en/conditions/current-avalanches'
 export const ATTRIBUTION = 'Avalanche bulletin: SLF'
 
 export const LEVELS: Record<string, DangerLevel> = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 }

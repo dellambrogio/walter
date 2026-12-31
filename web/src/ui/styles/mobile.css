@@ -329,10 +329,6 @@
 :is(.panel, .m-card) .m-outing h3 { margin: 0 0 8px; font-size: 18px; color: var(--fg); }
 .m-outing .m-summary { margin: 0 0 14px; }
 .m-outing .plan-note { font-size: 14px; }
-.m-dayfield { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 12px; text-align: left; color: var(--fg); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
-.m-dayfield i { font-size: 26px; font-style: normal; }
-.m-dayfield > span { flex: 1; display: grid; font-size: 14px; color: var(--fg-2); }
-.m-dayfield strong { font-size: 16px; color: var(--fg); }
 .m-cards { margin: 0; padding: 0; list-style: none; }
 .m-daycard { overflow: hidden; border: 1px solid var(--border); border-left: 4px solid; border-radius: 14px; background: var(--surface); }
 .m-daycard + .m-daycard { margin-top: 10px; }

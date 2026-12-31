@@ -1,12 +1,6 @@
 /* Title + level toggles */
 /* The search drawer: filters above results in the left column, sliding in from the left when the dock's search button opens it */
 :root { --drawer-move: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.sidebar-cards.shown { transform: none; }
-.sidebar-cards:not(.shown) { pointer-events: none; }
-.sidebar-cards .card { border-radius: 0; background: none; box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .sidebar-cards { transition: none !important; } }
-.sidebar-cards .results { flex: 0 1 auto; min-width: 0; min-height: 0; }
-.sidebar-cards .results ol { flex: 0 1 auto; min-height: 0; }
 /* The app menu (AppMenu): ☰ Walter at the bar's left end, About, Data and Settings under it; a divider separates it from the search text */
 .app-menu-button { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 12px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--fg); background: none; border: none; border-right: 1px solid var(--border); border-radius: 999px 0 0 999px; cursor: pointer; }
 .app-menu-button svg { color: var(--fg-2); }

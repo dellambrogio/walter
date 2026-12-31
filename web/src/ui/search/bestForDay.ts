@@ -3,8 +3,8 @@
 // along it, how far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
 
 import type { StageSummary } from '../../data_providers/swissmobility/api'
-import type { DayWeather, Weather } from '../../data_providers/meteoswiss/api'
-import { dayFor, icon, meets, sky, summary, temp } from '../../data_providers/meteoswiss/weather'
+import type { Weather } from '../../data_providers/meteoswiss/api'
+import { dayFor, meets, sky } from '../../data_providers/meteoswiss/weather'
 import { CHECKED, DAYLIGHT_CAUTION, dayReasons, type Checked, type DayReason } from '../route/dayCheck'
 import { WINTER } from '../shared/levels'
 import { SWISS_MIDDLE, sunTimes } from '../shared/sun'
@@ -63,9 +63,6 @@ function weatherFit(s: { id: string }, weather: Weather | null, day: string): { 
   return sky(d) === 'sun' || sky(d) === 'partly' ? { fit: 0.55 + more, word: 'Partly sunny' } : { fit: 0.3 + more, word: 'Dry' }
 }
 
-/** The day's weather in the list's word, "Partly sunny"; null without a forecast */
-export const skyWord = (weather: Weather | null, id: string, day: string): string | null => weatherFit({ id }, weather, day)?.word ?? null
-
 /** About when the hike ends, minutes since midnight: the timetable can't be asked for a thousand hikes */
 export function roughEnd({ time_h, station_km }: Pick<StageSummary, 'time_h' | 'station_km'>, { leave, lunch, noTransit }: Outing): number {
   const start = station_km === null || noTransit ? START : leave + travelMin(station_km)
@@ -81,17 +78,6 @@ function daylight(s: StageSummary, day: string, outing: Outing): DayReason | nul
 }
 
 export const FOGGY = 'Fog or low cloud'
-
-/** A hike's day in one line of the list: "☀️ Sunny, −2…6 °C · no snow"; in the other orders, without a fit, "☀️ 0 mm · −2…6 °C".
- *  day: its forecast, null when it has none, undefined when no day of the forecast is picked */
-export function dayLine(day: DayWeather | null | undefined, fit?: Pick<DayFit, 'sky' | 'why'>): string {
-  if (!fit) return day ? summary(day) : day === null ? 'No forecast' : ''
-  const temps = day && day.tmin !== null && day.tmax !== null ? `${temp(day.tmin)}…${temp(day.tmax)} °C` : null
-  const mark = fit.sky === FOGGY ? '🌫' : day && icon(day) // no sun beside the fog
-  const weather = fit.sky ? [[mark, fit.sky].filter(Boolean).join(' '), temps].filter(Boolean).join(', ') : day ? summary(day) : day === null ? 'No forecast' : ''
-  const line = [weather, fit.why].filter(Boolean).join(' · ')
-  return line.charAt(0).toUpperCase() + line.slice(1)
-}
 
 export function dayFit(s: StageSummary, { weather, day, tests, awayKm, outing }: Options): DayFit {
   const why: string[] = []

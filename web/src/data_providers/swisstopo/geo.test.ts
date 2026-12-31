@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { locate, pointAlong, round, sliceAlong, toLv95, toWgs84, type LonLat, type XY } from './geo'
+import { pointAlong, round, sliceAlong, toLv95, toWgs84, type LonLat, type XY } from './geo'
 
 describe('Swiss coordinates', () => {
   it('have their origin at the old observatory in Bern', () => {
@@ -44,29 +44,6 @@ describe('pointAlong', () => {
     expect(pointAlong([], 0.5)).toBeNull()
     expect(pointAlong([[8, 46]], 0.5)).toEqual([8, 46])
     expect(pointAlong([[8, 46], [8, 46]], 0.5)).toEqual([8, 46]) // no length
-  })
-})
-
-describe('locate', () => {
-  const line: XY[] = [[0, 0], [100, 0], [100, 300]]
-
-  it('gives the distance to the line and how far along it is', () => {
-    expect(locate([50, 20], line)).toEqual({ distance: 20, position: 0.125 })
-    expect(locate([130, 100], line)).toEqual({ distance: 30, position: 0.5 })
-  })
-
-  it('goes to the ends for a point past them', () => {
-    expect(locate([-30, -40], line)).toEqual({ distance: 50, position: 0 })
-    expect(locate([100, 310], line)).toEqual({ distance: 10, position: 1 })
-  })
-
-  it('takes the first place where a line passes twice', () => {
-    expect(locate([50, 0], [[0, 0], [100, 0], [0, 0]]).position).toBe(0.25)
-  })
-
-  it('works for a line of one point, and one with a point twice', () => {
-    expect(locate([3, 4], [[0, 0]])).toEqual({ distance: 5, position: 0 })
-    expect(locate([50, 5], [[0, 0], [0, 0], [100, 0]])).toEqual({ distance: 5, position: 0.5 })
   })
 })
 

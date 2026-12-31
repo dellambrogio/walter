@@ -2,11 +2,8 @@
    to be drawn so big, answers as far out. Last, over the areas' own sizes */
 @media (max-width: 720px), (pointer: coarse) {
   :root { --tab-w: 36px; }
-  /* the strip on the map's edge, 36 px wide: the rest is a reach over the map beside it */
-  .map-buttons button { position: relative; }
-  .map-buttons button::before { content: ''; position: absolute; inset: 0 0 0 -9px; }
   /* rows, fields and buttons with words */
-  .layer-row, .my-hikes-new, .search:not(.search-box *) { min-height: 44px; box-sizing: border-box; }
+  .layer-row, .search:not(.search-box *) { min-height: 44px; box-sizing: border-box; }
   .dialog :is(button:not(.close, .link, .disc), select, input:not([type='checkbox'], [type='radio'], [type='range'])) { min-height: 44px; box-sizing: border-box; }
   .cal-menu button { min-height: 44px; }
   button.link { position: relative; }

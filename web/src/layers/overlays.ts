@@ -105,13 +105,3 @@ export function saveLayers(activity: string, choice: LayerChoice): void {
     // storage blocked: the choice just isn't remembered
   }
 }
-
-
-/** The activity's saved choice forgotten (a custom activity deleted) */
-export function removeLayers(activity: string): void {
-  try {
-    localStorage.removeItem(key(activity))
-  } catch {
-    // storage blocked: nothing was kept
-  }
-}

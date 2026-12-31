@@ -76,15 +76,6 @@ export function summary(d: DayWeather, shown?: Sky): string {
   return `${parts[0]} ${parts.slice(1).join(' · ')}`
 }
 
-/** The day in a few characters, for a phone's small card: "☀ −1…10°" (the icon alone without temperatures) */
-export function brief(d: DayWeather): string {
-  return d.tmin !== null && d.tmax !== null ? `${icon(d)} ${temp(d.tmin)}…${temp(d.tmax)}°` : icon(d)
-}
-
-/** "Sat 31" */
-export const shortDay = (iso: string) =>
-  new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })
-
 // --- The forecast (source.ts), worked out per stage or line ---
 
 function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lowM: number): DayWeather | null {

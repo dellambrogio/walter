@@ -4,10 +4,6 @@
 import type { ReactNode } from 'react'
 import { FAMILIES, type Glyph } from '../../layers/signs'
 
-const weekday = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })
-const dayOfMonth = (iso: string) => new Date(`${iso}T12:00`).getDate()
-
-
 // App-style icons: a white glyph on a coloured rounded square
 const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
   <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -17,58 +13,6 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
     </g>
   </svg>
 )
-/** A tear-off calendar page showing the chosen day (weekday and day of the month), or blank before one is chosen */
-export function CalendarIcon({ day }: { day: string }) {
-  const text = { textAnchor: 'middle', fontWeight: 700, fontFamily: 'system-ui, sans-serif' } as const
-  return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
-      <path d="M0 8a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v3H0z" fill="#e5322d" />
-      {day && (
-        <text x="16" y="8.6" fontSize="7" fill="#fff" {...text}>
-          {weekday(day).toUpperCase()}
-        </text>
-      )}
-      {day && (
-        <text x="16" y="27" fontSize="15" fill="#1a1a1a" {...text}>
-          {dayOfMonth(day)}
-        </text>
-      )}
-      {!day && (
-        <g fill="#c9c7c0">
-          {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={6 + c * 5.5} y={14 + r * 5} width="3.5" height="3" rx="0.8" />))}
-        </g>
-      )}
-    </svg>
-  )
-}
-/** The Swiss railway clock: a white face, black bars for the hours (thin ones for the minutes), black bar hands at
- *  the hour picked for the map's light (minutes since midnight, 10:10 with none) and the red second hand with its
- *  disc, on 12 */
-export function ClockIcon({ time = null }: { time?: number | null }) {
-  const minutes = time ?? 10 * 60 + 10
-  const hourAngle = ((minutes / 60) % 12) * 30
-  const minuteAngle = (minutes % 60) * 6
-  return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#fff" stroke="#d8d6d0" />
-      <circle cx="16" cy="16" r="13.6" fill="#fff" stroke="#1a1a1a" strokeWidth="0.9" />
-      {Array.from({ length: 60 }, (_, i) =>
-        i % 5 === 0 ? (
-          <rect key={i} x="15.35" y="3.4" width="1.3" height="3.6" fill="#1a1a1a" transform={`rotate(${i * 6} 16 16)`} />
-        ) : (
-          <rect key={i} x="15.8" y="3.4" width="0.4" height="1.1" fill="#1a1a1a" transform={`rotate(${i * 6} 16 16)`} />
-        ),
-      )}
-      <path d="M15.1 19.2h1.8l-.25-11.6h-1.3z" fill="#1a1a1a" transform={`rotate(${hourAngle} 16 16)`} />
-      <path d="M15.3 19.6h1.4l-.2-15.6h-1z" fill="#1a1a1a" transform={`rotate(${minuteAngle} 16 16)`} />
-      <g fill="#e5322d">
-        <rect x="15.7" y="9" width="0.6" height="11" />
-        <circle cx="16" cy="8.6" r="2" />
-      </g>
-    </svg>
-  )
-}
 /** Fog: a sunny peak above a sea of fog, on the weather's sky blue */
 export function FogIcon() {
   return (
@@ -115,23 +59,6 @@ export function FreshSnowIcon() {
       <path d="M16 4v14M9.9 7.5l12.2 7M9.9 14.5l12.2-7M14 5l2 2 2-2M14 17l2-2 2 2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
       <path d="M3 27v-3c4-2.5 8-3.2 13-2.8s9 1.4 13 2.8v3z" fill="#e8f3fc" />
     </svg>
-  )
-}
-/** Layers: three sheets stacked, the top one filled, on teal */
-export function LayersIcon() {
-  return (
-    <Icon bg="#1f8a8a">
-      <path d="M16 6 26 11.5 16 17 6 11.5z" fill="#fff" />
-      <path d="M6 16.5 16 22l10-5.5M6 21.5 16 27l10-5.5" />
-    </Icon>
-  )
-}
-/** More layers: an arrow up and out, on grey: a way on, not a layer */
-export function MoreLayersIcon() {
-  return (
-    <Icon bg="#8a8a86">
-      <path d="M10 22 22 10M12.5 10H22v9.5" />
-    </Icon>
   )
 }
 /** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
@@ -276,17 +203,6 @@ export function WebcamIcon() {
     </svg>
   )
 }
-/** Draw a hike: a pencil and the line it leaves, white on the magenta of drawn hikes. */
-/** My Hikes: a dotted path to a pin (the switch that shows them on the map) */
-export function MyHikesIcon() {
-  return (
-    <Icon bg="#a8329b">
-      <path d="M6 26c2-4 6-3 8-6s1-6 4-7" strokeDasharray="0.1 3.2" />
-      <path d="M22 17s-4.5-3.8-4.5-7.6a4.5 4.5 0 0 1 9 0C26.5 13.2 22 17 22 17z" />
-      <circle cx="22" cy="9.6" r="1.3" />
-    </Icon>
-  )
-}
 
 export function DrawIcon() {
   return (
@@ -348,4 +264,3 @@ export function LevelLine({ color, dashed }: { color: string; dashed?: boolean }
     </svg>
   )
 }
-

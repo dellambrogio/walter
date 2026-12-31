@@ -96,12 +96,6 @@ export function matchesName(text: string, name: string): boolean {
   return words(text).every((q) => names.some((w) => w.startsWith(q)))
 }
 
-/** One of My Hikes in the results: found by its name, and within distance, time and ascent (the rest is the stages');
- *  none while only favourites are shown (only stages have a star) */
-export function matchesMyHike(f: Filters, h: { name: string; km: number; time_h: number; ascent: number; done?: boolean }): boolean {
-  return !f.favourites && !(f.hideDone && h.done) && matchesName(f.text, h.name) && inRange('km', f.km, h.km) && inRange('time', f.time, h.time_h) && inRange('ascent', f.ascent, h.ascent)
-}
-
 /** Weather conditions only filter once a forecast day is picked (and the forecast has loaded). */
 function matchesWeather(f: Filters, s: StageSummary, weather: Weather | null): boolean {
   return !f.weather.length || !weather?.dates.includes(f.wxDay) || meets(f.weather, weather, s.id, f.wxDay)
@@ -177,8 +171,6 @@ export function toExpression(f: Filters, stages: StageSummary[] | null, weather:
   }
   return ['all', ...all]
 }
-
-export const isDefault = (f: Filters) => JSON.stringify(f) === JSON.stringify(DEFAULT_FILTERS)
 
 // URL hash params: only what differs from the defaults, e.g. q=grindelwald&km=5-15&fit=easy,medium. The link's other
 // keys (deeplink.ts: stage, route, map, base, ov, 3d, activity, hike, name) are taken: a filter named as one of them

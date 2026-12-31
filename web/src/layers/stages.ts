@@ -12,7 +12,6 @@ import { sliceAlong, toWgs84 } from '../data_providers/swisstopo/geo'
 import { DASHED, LEVELS, WINTER } from '../ui/shared/levels'
 import { INK, ROUND, resetCursor, sheetTookTap, tip, alive, type LayerContext } from './common'
 import { addLayer } from '../ui/map/layerOrder'
-import { setStageVehicles } from '../animations/vehicleAnimator'
 import { drawImage, provideImage } from './lazyImages'
 import { tileFileUrl } from './tileFiles'
 
@@ -374,7 +373,7 @@ export function fadeStages(map: maplibregl.Map, on: boolean, routeNr: string | n
 
 const LEGS = 'selected-legs'
 
-/** The selected stage's legs not walked (boat, cable car...): dashed white over its line, plus animated vehicles and hiker */
+/** The selected stage's legs not walked (boat, cable car...): dashed white over its line */
 export function showLegs(map: maplibregl.Map, stage: StageDetail | null) {
   const total = stage ? (stage.profile.elevations.length - 1) * stage.profile.step_m : 0
   const nonWalked = (stage?.legs ?? []).map((leg) => ({
@@ -383,36 +382,6 @@ export function showLegs(map: maplibregl.Map, stage: StageDetail | null) {
     geometry: { type: 'LineString' as const, coordinates: sliceAlong(stage!.line, leg.from_m / total, leg.to_m / total).map(toWgs84) },
   }))
   map.getSource<maplibregl.GeoJSONSource>(LEGS)?.setData({ type: 'FeatureCollection', features: nonWalked })
-  setStageVehicles(map, stage ? [...nonWalked, ...walkedLegs(stage, total)] : [])
-}
-
-/** Walked stretches of a stage (complement of its non-walked legs) for the animated hiker */
-function walkedLegs(stage: StageDetail, total: number): GeoJSON.Feature<GeoJSON.LineString, { mode: string }>[] {
-  if (stage.line.length < 2) return []
-  const gaps = (stage.legs ?? []).slice().sort((a, b) => a.from_m - b.from_m)
-  if (!gaps.length || total <= 0) {
-    return [{ type: 'Feature', properties: { mode: 'hiker' }, geometry: { type: 'LineString', coordinates: stage.line.map(toWgs84) } }]
-  }
-  const out: GeoJSON.Feature<GeoJSON.LineString, { mode: string }>[] = []
-  let cursor = 0
-  for (const leg of gaps) {
-    if (leg.from_m - cursor > 10) {
-      out.push({
-        type: 'Feature',
-        properties: { mode: 'hiker' },
-        geometry: { type: 'LineString', coordinates: sliceAlong(stage.line, cursor / total, leg.from_m / total).map(toWgs84) },
-      })
-    }
-    cursor = Math.max(cursor, leg.to_m)
-  }
-  if (total - cursor > 10) {
-    out.push({
-      type: 'Feature',
-      properties: { mode: 'hiker' },
-      geometry: { type: 'LineString', coordinates: sliceAlong(stage.line, cursor / total, 1).map(toWgs84) },
-    })
-  }
-  return out
 }
 
 /** Highlight a stage (from the results list); returns the undo */

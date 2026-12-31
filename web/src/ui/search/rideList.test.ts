@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { SportCollection } from '../../data_providers/openstreetmap/api'
 import type { RidesFile } from '../../data_providers/ways'
-import { findRides, listRides, sortRides } from './rideList'
+import { findRides, listRides } from './rideList'
 import { keepRoutes } from './useRideSearch'
 
 const row = (name: string, from: string, to: string, km: number) => ({ name, from, to, km, ascent: 100, descent: 100, way: [2600000, 1200000, 500, 510, 1000, 0, 510, 520] })
@@ -28,10 +28,6 @@ it('finds by name, end or number, without accents', () => {
   expect(ids(findRides(all, 'rhein zurich'))).toEqual(['cycling.2', 'cycling.2.2'])
   expect(ids(findRides(all, 'laax'))).toEqual(['mtb.2'])
   expect(ids(findRides(all, '2'))).toEqual(['cycling.2', 'cycling.2.1', 'cycling.2.2', 'mtb.2'])
-})
-
-it("sorts by length, the whole routes last", () => {
-  expect(ids(sortRides(all, 'km'))).toEqual(['mtb.2', 'cycling.10.1', 'cycling.2.1', 'cycling.2.2', 'cycling.2', 'cycling.10'])
 })
 
 it("doesn't tell closures of an old file", () => {

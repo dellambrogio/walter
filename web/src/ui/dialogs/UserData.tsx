@@ -31,7 +31,7 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
   // Reset: everything Walter keeps in this browser gone (localStorage, My Hikes, photos, the cache), then Walter
   // opens again from its plain address, with no link's stage, activity or layers
   const reset = async () => {
-    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, hiked marks, filter presets, settings, your own activities, layers, cached photos) and start again?')) return
+    if (!window.confirm('Delete everything Walter keeps in this browser (My Hikes, favourites, hiked marks, settings, layers, saved downloads) and start again?')) return
     await Promise.all([clear(MY_HIKES_STORE), clear(PHOTOS), clear(CACHE)]).catch(() => {})
     const counted = loadCounting()
     localStorage.clear()

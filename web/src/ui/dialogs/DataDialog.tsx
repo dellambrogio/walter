@@ -110,10 +110,7 @@ export function DataDialog({ onMyHikesChanged, onClose, onBack }: Props) {
           <h3 className="m-rows-title">Where it goes</h3>
           <ul className="m-sent">
             <li>
-              <strong>Only in this browser:</strong> your settings, favourites, hiked marks, filter presets and My Hikes
-            </li>
-            <li>
-              <strong>Never sent or kept:</strong> your position when you press My location on the map; only the map around it is downloaded
+              <strong>Only in this browser:</strong> your settings, favourites, hiked marks and My Hikes
             </li>
             <li>
               <strong>Sent to find connections:</strong> your start station, the hike’s start and end, the time;

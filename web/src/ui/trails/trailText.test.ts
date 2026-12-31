@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TrailDetail } from '../../data_providers/openstreetmap/api'
-import { dayEnds, trailFacts, trailTraits } from './trailText'
+import { dayEnds, trailTraits } from './trailText'
 
 const trail = (more: Partial<TrailDetail> = {}): TrailDetail => ({
   id: 'r1',
@@ -16,19 +16,6 @@ const trail = (more: Partial<TrailDetail> = {}): TrailDetail => ({
   point: [8.1, 46.1],
   geometry: { type: 'LineString', coordinates: [[8, 46], [8.1, 46.1], [8.2, 46.2]] },
   ...more,
-})
-
-describe('a trail’s figures', () => {
-  it('have a ski trail’s climb, and a sledge run’s descent', () => {
-    expect(trailFacts(trail({ ascent: 120, descent: 90 }))).toBe('Ski trail · 12 km · 1 h 30 · ↑120 m')
-    expect(trailFacts(trail({ kind: 'sledge', ascent: 10, descent: 450 }))).toBe('Sledge run · 12 km · 1 h 30 · ↓450 m')
-  })
-
-  it('leave out what isn’t known, but not a flat one’s 0', () => {
-    expect(trailFacts(trail())).toBe('Ski trail · 12 km · 1 h 30')
-    expect(trailFacts(trail({ kind: 'sledge', ascent: 10 }))).toBe('Sledge run · 12 km · 1 h 30')
-    expect(trailFacts(trail({ ascent: 0 }))).toMatch(/↑0 m$/)
-  })
 })
 
 it('a trail’s traits: only those it has', () => {

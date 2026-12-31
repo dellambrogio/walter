@@ -83,20 +83,6 @@ export function matchesTrail(f: TrailFilters, text: string, t: TrailRow, station
   )
 }
 
-export type TrailSort = 'name' | 'km' | 'time_h' | 'station_km'
-export const TRAIL_SORTS: { id: TrailSort; label: string }[] = [
-  { id: 'name', label: 'Name' },
-  { id: 'km', label: 'Length' },
-  { id: 'time_h', label: 'Time' },
-  { id: 'station_km', label: 'Distance from station' },
-]
-
-/** The trails in the list's order; one without the value last, then by name */
-export function sortTrails<T extends TrailRow & { station_km: number | null }>(rows: T[], sort: TrailSort): T[] {
-  const value = (t: T) => (sort === 'name' ? 0 : (t[sort] ?? Infinity))
-  return [...rows].sort((a, b) => value(a) - value(b) || a.name.localeCompare(b.name, 'de'))
-}
-
 /** Straight line from the start station to where a day at the trail starts, km */
 export function stationKm(origin: { lon: number; lat: number } | null, [lon, lat]: [number, number]): number | null {
   if (!origin) return null

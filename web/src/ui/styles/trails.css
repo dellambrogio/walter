@@ -8,7 +8,6 @@
 .way-card .m-grid > :only-child { grid-column: 1 / -1; }
 .way-card [data-main] { scroll-margin-top: 88px; } /* under the card's head */
 .way-card .m-facts + .sheet-line { display: block; margin: -2px 0 12px; }
-.way-card .way-day { min-height: 420px; } /* so there's room to go to it while the timetable is asked */
 .way-card .day-status, .way-card .day-warning { margin-top: 12px; }
 .m-shell .way-card .m-grid a { box-sizing: border-box; min-height: 44px; color: var(--fg); text-decoration: none; border: 1px solid var(--border); }
 .m-shell .way-card .m-danger { color: var(--err); }

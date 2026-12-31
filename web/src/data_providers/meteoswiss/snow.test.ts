@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SNOW_MAX_AGE_MS, hikeSnow, lineSnow, snowAt, snowOnWay, snowDay, snowStations, snowWhen, type SourceFile } from './snow'
-import { SNOW_CLASSES, snowColor, snowPixels } from '../../layers/snow'
+import { SNOW_CLASSES, snowPixels } from '../../layers/snow'
 
 const NOW = Date.parse('2026-12-05T10:35:00Z')
 const station = (id: string, value: number | null, reference_ts: string, east = 2771330, altitude = '1845.00') => ({
@@ -48,15 +48,6 @@ describe('snowWhen', () => {
     expect(snowWhen({ time: '2026-12-05T06:00:00Z', kind: 'manual' }, NOW)).toBe('today 07:00, by an observer')
     expect(snowWhen({ time: '2026-12-04T09:30:00Z', kind: 'auto' }, NOW)).toBe('yesterday 10:30, automatic')
     expect(snowWhen({ time: '2026-12-03T06:00:00Z', kind: 'manual' }, NOW)).toBe('Thu 3 Dec 07:00, by an observer')
-  })
-})
-
-describe('snowColor', () => {
-  it('grey without snow, deeper blues for more', () => {
-    expect(snowColor(0)).toBe('#b9bec6')
-    expect(snowColor(5)).toBe('#cfe9f7')
-    expect(snowColor(45)).toBe('#4a9de0')
-    expect(snowColor(250)).toBe('#3b1a5c')
   })
 })
 

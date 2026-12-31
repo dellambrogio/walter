@@ -5,7 +5,7 @@
 
 import { getBlob, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/loading'
-import { coarser, decodeGrey, modelRuns } from './fog'
+import { decodeGrey, modelRuns } from './fog'
 import { decodeRgb, windCell } from './wind'
 import type { CloudsAt, CloudsDay, CloudsGrid, CloudsHour, CloudsIndex } from './types'
 import type { Sky } from './weather'
@@ -100,32 +100,6 @@ export function cloudsSky(at: CloudsAt[]): Sky | null {
   if (rain + snow >= WET_MM) return snow > rain ? 'snow' : 'rain'
   const cloud = mean((a) => a.cloud)
   return cloud < 20 ? 'sun' : cloud < 60 ? 'partly' : 'cloud'
-}
-
-/** In words: "Light rain 0.6 mm/h", "Snow 1.2 mm/h", "Thunderstorm", "Cloudy 80 %", "Clear" */
-export function cloudsWords({ rain, snow, cloud, storm }: CloudsAt): string[] {
-  const out: string[] = []
-  const strength = (mm: number) => (mm < 0.5 ? 'Light ' : mm >= 4 ? 'Heavy ' : '')
-  const mm = (v: number) => `${v.toFixed(1)} mm/h`
-  if (storm) out.push('Thunderstorm likely')
-  if (snow >= 0.1) out.push(`${strength(snow)}snow`.replace(/^./, (c) => c.toUpperCase()) + ` ${mm(snow)} (water)`)
-  if (rain >= 0.1) out.push(`${strength(rain)}rain`.replace(/^./, (c) => c.toUpperCase()) + ` ${mm(rain)}`)
-  out.push(cloud < 10 ? 'Clear sky' : `Cloud cover ${Math.round(cloud)} %`)
-  return out
-}
-
-const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-
-/** The layer's row in the map's legend: the day and hour shown, or a message when there's nothing to show */
-export type CloudsLegend = { when: string | null; message: string | null }
-
-export function cloudsLegend(index: CloudsIndex | null, day: string, hour: CloudsHour | null): CloudsLegend {
-  if (!index) return { when: null, message: 'forecast not available' }
-  if (!hour) {
-    const last = index.days.filter((d) => d.hours.length).at(-1)?.day
-    return { when: null, message: last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast' }
-  }
-  return { when: `${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00${coarser(hour.model)}`, message: null }
 }
 
 /** The source, for the legend's details */

@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { routeAlongTrails, routeTrails } from '../data_providers/swisstopo/api'
+import { routeTrails } from '../data_providers/swisstopo/api'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/types'
-import { copyToMyHikes, deleteMyHike, fetchMyHike, fetchMyHikes, importMyHikes, saveMyHike, setMyHikeDone } from './myHikes'
+import { deleteMyHike, fetchMyHike, fetchMyHikes, importMyHikes, saveMyHike, setMyHikeDone } from './myHikes'
 import { clear, MY_HIKES_STORE } from './store'
 
-vi.mock('../data_providers/swisstopo/api', () => ({ routeTrails: vi.fn(), routeAlongTrails: vi.fn() }))
+vi.mock('../data_providers/swisstopo/api', () => ({ routeTrails: vi.fn() }))
 
 const route = (waypoints: LonLat[], km = 4.2): TrailRoute => ({
   waypoints,
@@ -22,7 +22,6 @@ const ENDS: LonLat[] = [[7.9, 46.6], [7.95, 46.62]]
 beforeEach(async () => {
   await clear(MY_HIKES_STORE)
   vi.mocked(routeTrails).mockReset().mockImplementation(async (points) => route(points))
-  vi.mocked(routeAlongTrails).mockReset().mockImplementation(async (line) => route(line, 9))
 })
 
 describe('saving a drawn hike', () => {
@@ -47,12 +46,6 @@ describe('saving a drawn hike', () => {
     await expect(saveMyHike(before.id, 'Other', ENDS)).rejects.toThrow('No path')
     expect(await fetchMyHike(before.id)).toEqual(before)
   })
-})
-
-it('a stage copied is a new hike along its line', async () => {
-  const hike = await copyToMyHikes(' Via Alpina 11 ', ENDS)
-  expect(routeAlongTrails).toHaveBeenCalledWith(ENDS)
-  expect(await fetchMyHike(hike.id)).toMatchObject({ name: 'Via Alpina 11', km: 9 })
 })
 
 it('a deleted hike is gone', async () => {

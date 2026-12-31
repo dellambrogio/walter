@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cloudBase, cloudsAt, cloudsCell, cloudsHour, cloudsLegend, cloudsSky, cloudsWords } from './clouds'
+import { cloudBase, cloudsAt, cloudsCell, cloudsHour, cloudsSky } from './clouds'
 import type { CloudsGrid, CloudsIndex } from './types'
 
 const box = { west: 6, south: 46, east: 10, north: 48, width: 2, height: 1 }
@@ -42,17 +42,6 @@ describe('clouds', () => {
     expect(cloudsAt(grid, 7, 47)?.storm).toBe(true)
     expect(cloudsAt(grid, 9, 47)?.snow).toBe(2.5)
     expect(cloudsAt(grid, 11, 47)).toBeNull()
-  })
-
-  it('says it in words', () => {
-    expect(cloudsWords(cloudsCell(grid, 0))).toEqual(['Thunderstorm likely', 'Rain 1.2 mm/h', 'Cloud cover 80 %'])
-    expect(cloudsWords({ rain: 0.2, snow: 0, cloud: 0, storm: false })).toEqual(['Light rain 0.2 mm/h', 'Clear sky'])
-  })
-
-  it('says when the day has no forecast', () => {
-    expect(cloudsLegend(index, '1969-07-20', index.days[0].hours[1]).when).toBe('Sun 20 Jul 10:00')
-    expect(cloudsLegend(index, '1969-07-22', null).message).toBe('no forecast for Tue 22 Jul (until Sun 20 Jul)')
-    expect(cloudsLegend(null, '1969-07-20', null).message).toBe('forecast not available')
   })
 })
 

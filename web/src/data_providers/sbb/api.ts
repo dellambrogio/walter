@@ -1,12 +1,11 @@
 // Live public transport connections for a hike, from and back to the visitor's start station
 
 import { loadOrigin } from '../../storage/store'
-import { fetchStage } from '../swissmobility/api'
 import { fetchLifts, routeTrails, type LonLat } from '../swisstopo/api'
 import { dayConnections, findStations, laterTrips, nearestStop, stationsNear, stopsAt, swissTime, ticketLink, TimetableError, tripsArrivingBy } from './transport'
 import { walkBy } from './walk'
 import type { StopOptions } from './transport'
-import type { Connections, Lift, StageStops, Station } from './types'
+import type { Connections, Lift, Station } from './types'
 
 export type * from './types'
 export { findStations, laterTrips, nearestStop, stationsNear, swissTime, ticketLink, TimetableError, tripsArrivingBy }
@@ -39,15 +38,6 @@ function lifts(): Promise<Lift[]> {
       return []
     })
   return liftList
-}
-
-/** The stops at a stage's start and end (no start station needed): those picked, else the quickest to walk to, or the one a
- *  lift brings there; `swapped`: the stage walked from its end to its start */
-export async function fetchStageStops(id: string, swapped: boolean, picks: Picks, signal?: AbortSignal): Promise<StageStops> {
-  const [stage, list] = await Promise.all([fetchStage(id, signal), lifts()])
-  const [from, to] = swapped ? [stage.end, stage.start] : [stage.start, stage.end]
-  const [start, end] = await stopsAt(from, to, { lifts: list, walk, picks }, signal)
-  return { start, end }
 }
 
 /** The stops at the ends of one of My Hikes (no start station needed) */

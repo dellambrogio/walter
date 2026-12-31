@@ -1,21 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { Photo } from './types'
-import { MAX_PHOTOS, metres, plain, spread, toPhoto } from './photos'
-
-const photo = (position: number, distance_m: number): Photo => ({
-  title: 't', thumb: '', large: '', page: '', lon: 0, lat: 0, author: 'a', licence: 'CC0', licence_url: null, description: '', position, distance_m,
-})
+import { metres, plain, toPhoto } from './photos'
 
 describe('photos', () => {
   it('strips Commons HTML', () => {
     expect(plain('<a href="//commons.wikimedia.org/wiki/User:X">Jane &amp; Joe</a>\n')).toBe('Jane & Joe')
     expect(plain('Caf&#233; &#x41;')).toBe('Café A')
-  })
-
-  it('spreads along the stage and prefers photos near the trail', () => {
-    const picked = spread(Array.from({ length: 100 }, (_, i) => photo(i / 100, i % 7)))
-    expect(picked).toHaveLength(MAX_PHOTOS)
-    expect(picked.map((p) => p.position)).toEqual([...picked.map((p) => p.position)].sort((a, b) => a - b))
   })
 
   it('keeps only photographs with a licence and coordinates', () => {

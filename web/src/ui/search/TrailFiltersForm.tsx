@@ -1,5 +1,5 @@
 import type { TrailKind } from '../../data_providers/openstreetmap/api'
-import { LayerRow } from '../dock/LayersDrawer'
+import { LayerRow } from '../dock/LayerRow'
 import { formatHours } from '../shared/format'
 import { Chip, ChipIcon, GradeField, RangeField } from './chips'
 import { km, metres } from './filterText'

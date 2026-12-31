@@ -172,14 +172,6 @@ export const LAYER_ORDER = [
   'snow',
   // and the fresh snow's badges, above its dots (layers/freshSnow.ts)
   'fresh-snow',
-  // The animated vehicles, hikers and skiers on every selected route (animations/vehicleAnimator.ts): what moves and stands up
-  // from the map, over every flat symbol
-  'trip-vehicles-dots',
-  'trip-vehicles',
-  'trip-vehicles-upright',
-  'vehicles-3d',
-  // Over everything, drawn as WebGL2 sprites and triangles inside MapLibre: wildlife, guardian dogs, hikers, birds
-  'map-sprites',
 ] as const
 
 const ours = new Set<string>(LAYER_ORDER)

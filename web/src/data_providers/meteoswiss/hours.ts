@@ -3,7 +3,7 @@
 
 import { getOptionalJson } from '../bundle'
 import { recent } from './source'
-import type { DaySummary, HoursFile, HourWeather, StageWeather } from './types'
+import type { HoursFile, HourWeather, StageWeather } from './types'
 import { atHeight } from './height'
 
 const SHARDS = 127 // forecast.py's
@@ -40,25 +40,4 @@ export function dayHours(file: HoursFile, at: Pick<StageWeather, 'point_key' | '
       zero: get('zero'),
     }]
   })
-}
-
-/** The day in one line, from its hiking hours (`all` its hours, also those over): null for what none of them has */
-export function daySummary(all: HourWeather[]): DaySummary {
-  const hours = all.filter((h) => h.hour >= HIKING.from && h.hour < HIKING.to)
-  const of = (field: keyof HourWeather, combine: (values: number[]) => number) => {
-    const values = hours.flatMap((h) => h[field] ?? [])
-    return values.length ? combine(values) : null
-  }
-  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
-  const mean = (values: number[]) => sum(values) / values.length
-  const max = (values: number[]) => Math.max(...values)
-  return { low: of('low', mean), top: of('top', mean), rain: of('rain', sum), chance: of('chance', max), sun: of('sun', sum), gust: of('gust', max) }
-}
-
-/** The freezing level over the hours, to 100 m: "1,800 m", "1,800–2,400 m"; null without values */
-export function freezing(hours: HourWeather[]): string | null {
-  const levels = hours.flatMap((h) => (h.zero === null ? [] : [Math.round(h.zero / 100) * 100]))
-  if (!levels.length) return null
-  const [min, max] = [Math.min(...levels), Math.max(...levels)]
-  return `${min === max ? '' : `${min.toLocaleString('en')}–`}${max.toLocaleString('en')} m`
 }

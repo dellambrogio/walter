@@ -130,9 +130,3 @@ export function GalleryIconView({ icon }: { icon: string }) {
     </svg>
   )
 }
-
-/** Just the glyph, in the current colour (on a round activity button) */
-export function GlyphView({ glyph, size = 22 }: { glyph: GlyphId; size?: number }) {
-  const Glyph = GLYPH_ICONS[glyph]
-  return <Glyph size={size} strokeWidth={2} aria-hidden="true" />
-}

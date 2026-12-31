@@ -24,13 +24,6 @@
   .panel.desk-sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
   .desk-sheet .sheet-body { display: block; flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 6px 18px 8px; }
   .desk-sheet.sheet-peek .sheet-body { visibility: hidden; }
-  /* the results (ResultsSheet): their list scrolls already. Half: up to half the column's height. A
-     single result: the list as tall as one (ResultsSheet), scrolled one by one, without what's over and between */
-  .sidebar-cards.sheet-peek :is(.place-results, .result-group h3) { display: none; }
-  .sidebar-cards.sheet-peek .results > ol { flex: none; height: 66px; padding-bottom: 0; scroll-snap-type: y mandatory; }
-  .sidebar-cards.sheet-peek .results li:not(.result-group) { scroll-snap-align: start; }
-  .sidebar-cards.sheet-peek .results li button { scroll-margin: 0; }
-  .sidebar-cards.desk-sheet .results > :first-child { padding-top: 0; }
   /* the foot (SheetFoot): the grip again, as tall as the head, its handle as far from the edge */
   .desk-sheet .sheet-foot { flex: none; display: block; border-radius: 0 0 12px 12px; background: var(--surface); }
   .desk-sheet .sheet-foot .sheet-grip { box-sizing: border-box; width: 100%; height: 30px; margin: 0; padding-top: 10px; border-radius: 0 0 12px 12px; }
@@ -39,7 +32,6 @@
   .desk-sheet .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
   .desk-sheet .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .desk-sheet .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
-  .desk-sheet .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
   :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons { top: 2px; right: 6px; }
   :is(.panel, .sidebar-cards).desk-sheet .sheet-buttons button { width: var(--pill-w); height: 32px; }
   .panel.desk-sheet.sheet-peek .sheet-summary { box-sizing: border-box; padding-right: 32px; } /* clear of + and × */
@@ -49,7 +41,7 @@
   :root { --sheet-b: calc(var(--edge) + 72px + var(--safe-b)); --sheet-max: calc(100% - var(--sheet-b) - var(--edge) - var(--safe-t)); --float-b: calc(var(--edge) + 60px + var(--safe-b)); }
   :root:has(.mode-bar) { --sheet-b: calc(var(--mode-bar-top, 84px) + 8px); --float-b: calc(var(--mode-bar-top, 84px) + 8px); }
   :root:has(.panel.sheet-peek) { --float-b: calc(var(--sheet-b) + var(--sheet-peek, 72px) + 8px); }
-  :root:has(.panel.sheet-half), :root:has(.sidebar-cards.sheet.shown) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
+  :root:has(.panel.sheet-half) { --float-b: calc(var(--sheet-b) + var(--sheet-max) * 0.5 + 8px); }
   .panel.sheet {
     top: auto;
     left: calc(var(--edge) + var(--safe-l));
@@ -69,7 +61,6 @@
   .panel.sheet.sheet-peek { height: var(--sheet-peek, 72px); overflow: hidden; padding-bottom: 0; }
   .panel.sheet.sheet-full { height: var(--sheet-max); }
   .sheet.sheet-dragging { transition: none; }
-  body:has(.sidebar-cards.shown) .panel.sheet { display: none; } /* the results' sheet in its place; it's back when they close */
   /* the head has the ×: the panel's own toolbar loses it (a stage's, a trail's and a centre's had nothing else) */
   .sheet-head { position: sticky; top: -16px; z-index: 3; display: block; margin: -16px -18px 6px; padding: 0 48px 0 16px; border-radius: 14px 14px 0 0; background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; }
   .sheet-grip { display: grid; place-items: center; width: calc(100% + 64px); height: 36px; margin: 0 -48px 0 -16px; padding: 0; border: none; border-radius: 14px 14px 0 0; background: none; cursor: grab; }
@@ -82,17 +73,11 @@
   .sheet-title { font-size: var(--fs-lg); font-weight: 700; }
   .sheet-title .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
   .sheet-line { font-size: var(--fs-sm); color: var(--fg-2); }
-  .sheet-trip .sbb-logo { display: inline-block; vertical-align: -1px; margin-right: 2px; border-radius: 2px; }
   .panel .sheet-buttons { top: 0; right: 6px; }
   .panel .sheet-buttons button { width: 40px; height: 40px; }
   .panel.sheet-peek .sheet-buttons { top: 10px; }
   .panel.sheet-peek .sheet-buttons button.pill.pill.pill:not(.close) { display: none; } /* a tap on the card opens it */
   .panel.sheet-peek .sheet-buttons .close::before { border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); } /* alone: a whole pill */
   .sheet-fold svg { transform: rotate(180deg); } /* the sheet stands at the bottom: folding goes down */
-  /* the results: the sheet starts at half and goes away dragged down; with the keyboard up, it fills the room
-     between the filter chip and the keyboard (--kb, ui/shared/phone.ts) */
-  .sidebar-cards .sheet-head { flex: none; position: static; margin: 0; padding: 0; }
-  .sidebar-cards .sheet-grip { width: 100%; height: 28px; margin: 0; }
-  .sidebar-cards .results { flex: 1 1 auto; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .panel.sheet { transition: none; } }

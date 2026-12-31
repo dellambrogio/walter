@@ -108,48 +108,6 @@ export function onThemeChange(listener: () => void): () => void {
   return () => window.removeEventListener(THEME_EVENT, listener)
 }
 
-const ANIMATION_KEY = 'walter.animation'
-const ANIMATION_EVENT = 'walter-animation'
-
-/** Animate map: whether anything moves on the map (the dock's Layers, the Layers drawer's Animation), off by default */
-export function loadAnimation(): boolean {
-  return localStorage.getItem(ANIMATION_KEY) === 'true'
-}
-
-/** Saves the animation setting; null puts back the default (off) */
-export function saveAnimation(on: boolean | null): void {
-  if (on === null) localStorage.removeItem(ANIMATION_KEY)
-  else localStorage.setItem(ANIMATION_KEY, String(on))
-  window.dispatchEvent(new Event(ANIMATION_EVENT))
-}
-
-const ANIMATION_OFF_KEY = 'walter.animation-off'
-/** What Animate map moves, each with a switch of its own in Layers → Animation, in its order there */
-export const ANIMATED = ['dogs', 'wildlife', 'birds', 'transport', 'hikers', 'precipitation'] as const
-export type Animated = (typeof ANIMATED)[number]
-
-const animatedOff = () => (localStorage.getItem(ANIMATION_OFF_KEY) ?? '').split(',')
-
-/** The kind's own switch, on by default, whatever Animate map says: it moves only with both on (`animates`) */
-export const loadAnimated = (kind: Animated): boolean => !animatedOff().includes(kind)
-
-/** Whether `kind` moves on the map: Animate map on, and its own switch too */
-export const animates = (kind: Animated): boolean => loadAnimation() && loadAnimated(kind)
-
-/** Saves a kind's switch: only those switched off are kept */
-export function saveAnimated(kind: Animated, on: boolean): void {
-  const off = ANIMATED.filter((k) => (k === kind ? !on : !loadAnimated(k)))
-  if (off.length) localStorage.setItem(ANIMATION_OFF_KEY, off.join(','))
-  else localStorage.removeItem(ANIMATION_OFF_KEY)
-  window.dispatchEvent(new Event(ANIMATION_EVENT))
-}
-
-/** Calls `listener` whenever the animation setting, or a kind's switch, changes */
-export function onAnimationChange(listener: () => void): () => void {
-  window.addEventListener(ANIMATION_EVENT, listener)
-  return () => window.removeEventListener(ANIMATION_EVENT, listener)
-}
-
 const WEEKDAY_KEY = 'walter.weekday'
 
 /** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none (the hiking day starts as tomorrow) */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TrailRow } from '../../data_providers/openstreetmap/api'
-import { DEFAULT_TRAIL_FILTERS, matchesTrail, readTrailParams, sortTrails, stationKm, writeTrailParams, type TrailFilters } from './trailFilters'
+import { DEFAULT_TRAIL_FILTERS, matchesTrail, readTrailParams, stationKm, writeTrailParams, type TrailFilters } from './trailFilters'
 
 const trail = (over: Partial<TrailRow> = {}): TrailRow => ({
   id: 'r1',
@@ -62,17 +62,6 @@ describe('the trails’ filters', () => {
     expect(matchesTrail(f({ station: [0, 30] }), '', trail(), 25)).toBe(true)
     expect(matchesTrail(f({ station: [0, 30] }), '', trail(), 45)).toBe(false)
     expect(matchesTrail(f({ station: [0, 30] }), '', trail(), null)).toBe(false)
-  })
-
-  it('sort with missing values last, then by name', () => {
-    const rows = [
-      { ...trail({ id: 'a', name: 'B', km: 5 }), station_km: null },
-      { ...trail({ id: 'b', name: 'A', km: 5 }), station_km: 10 },
-      { ...trail({ id: 'c', name: 'C', km: 2 }), station_km: 3 },
-    ]
-    expect(sortTrails(rows, 'km').map((r) => r.id)).toEqual(['c', 'b', 'a'])
-    expect(sortTrails(rows, 'station_km').map((r) => r.id)).toEqual(['c', 'b', 'a'])
-    expect(sortTrails(rows, 'name').map((r) => r.id)).toEqual(['b', 'a', 'c'])
   })
 
   it('measure the distance from the start station', () => {

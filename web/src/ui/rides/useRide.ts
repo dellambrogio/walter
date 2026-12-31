@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchRide, type Ride, type RideAlong, type SportCollection, type SportKind } from '../../data_providers/openstreetmap/api'
 import { rideLine, type OpenRide, type RideAt, type RideLine } from '../../layers/sports'
-import { rideOf, ridden, stageNear } from './rideText'
+import { rideOf, stageNear } from './rideText'
 import { canSwap, swapRide } from './swapRide'
 
 type Options = {
@@ -53,7 +53,7 @@ export function useRide({ link, sports, onFocus }: Options) {
     if (stage) return { type: 'MultiLineString', coordinates: [stage.line] }
     return id && kind && lines && !finding ? rideLine(id, { [kind]: lines }) : null
   }, [id, kind, lines, stage, finding])
-  const onMap = useMemo((): OpenRide | null => (kind ? { kind, line, ridden: finding || !ride ? [] : stage ? ridden(stage) : (ride.stages ?? [ride]).flatMap(ridden) } : null), [kind, line, finding, ride, stage])
+  const onMap = useMemo((): OpenRide | null => (kind ? { kind, line } : null), [kind, line])
   const open = useCallback((here: RideAt[], point: Point) => setPicked({ id: here[0].id, here, at: point }), [])
   /** One picked elsewhere than on the map (the good rides), by its id: a route or a stage */
   const openId = useCallback((to: string, back = false) => setPicked({ id: to, here: NONE, at: null, back }), [])

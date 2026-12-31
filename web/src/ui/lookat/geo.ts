@@ -28,11 +28,6 @@ export function bearing(a: LngLat, b: LngLat): number {
   return (deg(Math.atan2(y, x)) + 360) % 360
 }
 
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
-
-/** A bearing as one of eight compass points: 135 → "SE" */
-export const compass = (bearing: number): string => COMPASS[Math.round((((bearing % 360) + 360) % 360) / 45) % 8]
-
 /**
  * How far a point `d` metres away sits below the eye's level plane, from the Earth's curvature less the
  * refraction: 150 km → ~1.5 km, 20 km → ~27 m

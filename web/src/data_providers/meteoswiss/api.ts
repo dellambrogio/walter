@@ -49,7 +49,7 @@ export async function fetchCountryWeather(): Promise<WeatherPoints> {
 }
 
 /** A stage's or line's forecast hour by hour (from the static bundle) */
-export { dayHours, daySummary, fetchHours, freezing, HIKING } from './hours'
+export { dayHours, fetchHours, HIKING } from './hours'
 
 /** The MeteoSwiss weather cameras, for the webcams layer; webcamImage links to a camera's latest panorama, webcamTaken says when it was taken */
 export { loadWebcams as fetchWebcams, webcamImage, webcamTaken } from './webcams'
@@ -61,13 +61,11 @@ export { fetchSnowGrid, fetchSnowIndex, hikeSnow, lineSnow, snowOnWay, snowAt, l
 
 /** The wind and the peak gusts (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, a point's and a trail's
  *  wind, the map's note */
-export { compass, fetchWindDay, fetchWindGrid, fetchWindIndex, trailWind, windAt, windDay, windHour, windLegend, windSource } from './wind'
-export type { WindLegend } from './wind'
+export { compass, fetchWindDay, fetchWindGrid, fetchWindIndex, trailWind, windAt, windDay, windHour, windSource } from './wind'
 
 /** Rain, snowfall, cloud cover and thunderstorms (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's
  *  grid, what a point has, the map's note */
-export { fetchCloudsGrid, fetchCloudsIndex, cloudsAt, cloudsCell, cloudsDay, cloudsHour, cloudsLegend, cloudsSky, cloudsSource, cloudsWords } from './clouds'
-export type { CloudsLegend } from './clouds'
+export { fetchCloudsGrid, fetchCloudsIndex, cloudsAt, cloudsCell, cloudsDay, cloudsHour, cloudsSky, cloudsSource } from './clouds'
 
 /** The sea of fog (ICON-CH1, then ICON-CH2, from the static bundle): the index, an hour's grid, what a point has, the map's note */
 export { aboveFog, edgeCells, deckAt, fetchDeckGrid, fetchFogIndex, fetchFogGrid, fogAt, fogDays, fogHour, fogHours, fogLegend, fogNear, fogSource, gridEdge, FOG_HOUR, FOG_OVERCAST } from './fog'

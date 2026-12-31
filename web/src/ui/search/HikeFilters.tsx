@@ -1,5 +1,5 @@
 import { CONDITIONS } from '../../data_providers/meteoswiss/weather'
-import { LayerRow } from '../dock/LayersDrawer'
+import { LayerRow } from '../dock/LayerRow'
 import { CheckIcon } from '../shared/CheckIcon'
 import { formatHours } from '../shared/format'
 import { StarIcon } from '../shared/StarIcon'

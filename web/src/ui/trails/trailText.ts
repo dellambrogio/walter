@@ -3,7 +3,6 @@
 import type { TrailDetail, TrailKind, TrailRow } from '../../data_providers/openstreetmap/api'
 import type { TrailWind } from '../../data_providers/meteoswiss/api'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
-import { formatHours } from '../shared/format'
 
 /** A trail as listed: its row, how far its start is from the start station, and its wind over the hiking day (null:
  *  no forecast) */
@@ -13,12 +12,6 @@ export type ListedTrail = TrailRow & { station_km: number | null; wind?: TrailWi
 export const TRAIL_COLOR: Record<TrailKind, string> = { ski: '#0a9d95', sledge: '#8d4a1c' }
 export const KIND_LABEL: Record<TrailKind, string> = { ski: 'Ski trail', sledge: 'Sledge run' }
 export const STYLE_LABEL = { classic: 'classic', skating: 'skating', both: 'classic and skating', backcountry: 'backcountry' }
-
-/** "Ski trail · 12 km · 1 h 30 · ↑120 m": what it is and its figures */
-export function trailFacts(t: TrailRow): string {
-  const climb = t.kind === 'sledge' ? (t.descent !== undefined ? ` · ↓${t.descent.toLocaleString('de-CH')} m` : '') : t.ascent !== undefined ? ` · ↑${t.ascent.toLocaleString('de-CH')} m` : ''
-  return `${KIND_LABEL[t.kind]} · ${t.km} km · ${formatHours(t.time_h)}${climb}`
-}
 
 /** "easy · classic and skating · lit · network": how it is */
 export function trailTraits(t: TrailRow): string {

@@ -10,18 +10,9 @@
 }
 @media (max-width: 720px) and (max-height: 659px) { body:has(.panel.sheet-half) .map-legend:not(.over) { display: none; } }
 @media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-legend { display: none; } } /* a phone: a dialog (Settings, About, Data…) takes the width, the tabs would stick out beside it */
-@media (max-width: 720px) { body:has(.sidebar-cards.sheet.shown) .map-legend:not(.open) { display: none; } } /* a phone: the tabs would stand over the results */
 /* The tabs, Layers, Legend and My Hikes, on the drawer's left edge halfway down: on the screen's edge while closed, riding
    on the open one's edge so the others are a click away (ui/map/MapDrawers.tsx) */
 @media (prefers-reduced-motion: reduce) { .map-legend { transition: none !important; } }
-/* The Layers drawer (ui/dock/LayersDrawer.tsx): a section per folder, a row per layer (icon, name, switch) */
-.layers-search { flex: none; padding: 6px calc(16px + var(--safe-r)) 0 16px; } /* put, under the header */
-.layers-none { margin: 0; color: var(--fg-2); }
-.layer-section ~ .layers-none { display: none; } /* something was found */
-.layer-section { margin: 0 0 16px; }
-.animation-kinds { min-width: 0; margin: 0; padding: 0; border: none; } /* Animation's kinds, under Animate map */
-.layer-section h3 { margin: 0 0 4px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.02em; color: var(--fg-2); }
-.layer-count { font-weight: 600; color: var(--main-text); }
 .layer-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 4px; font: inherit; font-size: var(--fs-md); text-align: left; color: var(--fg); background: none; border: none; border-radius: 8px; cursor: pointer; }
 .layer-row:hover { background: var(--hover); }
 .layer-row-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
@@ -39,7 +30,4 @@
 .layer-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
 .layer-row[aria-checked='true'] .layer-switch { background: var(--main); }
 .layer-row[aria-checked='true'] .layer-switch::after { transform: translateX(14px); }
-.layer-bases { display: contents; } /* the base maps' radio group: rows like the others */
 @media (prefers-reduced-motion: reduce) { .layer-switch, .layer-switch::after { transition: none; } }
-/* The header stays put, what's under it scrolls */
-.drawer-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; }

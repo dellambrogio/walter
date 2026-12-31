@@ -1,6 +1,6 @@
 // My Hikes: drawn on the map, kept in this browser (IndexedDB), exported and imported as a file
 
-import { routeAlongTrails, routeTrails } from '../data_providers/swisstopo/api'
+import { routeTrails } from '../data_providers/swisstopo/api'
 import type { LonLat, TrailRoute } from '../data_providers/swisstopo/types'
 import { keepStorage } from './persist'
 import { addDone, loadDone } from './done'
@@ -36,14 +36,6 @@ export async function saveMyHike(id: number | null, name: string, waypoints: Lon
   const route = await routeTrails(waypoints)
   const done = id !== null && (await getOne<MyHike>(MY_HIKES_STORE, id))?.done === true // still done once it's changed
   const hike = { ...route, name: name.trim(), auto_name: autoName, done, updated_at: new Date().toISOString(), ...(id === null ? {} : { id }) }
-  const key = await put(MY_HIKES_STORE, hike)
-  void keepStorage()
-  return { ...hike, id: Number(key) }
-}
-/** A new hike on the trails along a line (a SchweizMobil stage, to change as one's own) */
-export async function copyToMyHikes(name: string, line: LonLat[]): Promise<MyHike> {
-  const route = await routeAlongTrails(line)
-  const hike = { ...route, name: name.trim(), auto_name: false, updated_at: new Date().toISOString() }
   const key = await put(MY_HIKES_STORE, hike)
   void keepStorage()
   return { ...hike, id: Number(key) }

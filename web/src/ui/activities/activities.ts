@@ -7,8 +7,7 @@
 
 import type { Level } from '../../data_providers/swissmobility/api'
 import { DEFAULT_LEVELS, LEVELS } from '../shared/levels'
-import { parseGallery, galleryIcon, type GalleryIcon } from './gallery'
-import { knownBaseMap } from '../../basemap/basemaps'
+import { type GalleryIcon } from './gallery'
 
 // What an activity can turn on or off
 export const OVERLAY_CAPABILITIES = [
@@ -33,7 +32,6 @@ export const CAPABILITIES: readonly Capability[] = [...LEVELS.map((l) => l.id), 
 // A category: a built-in stack. Each tile has one (CATEGORY), and the built-in activities' docks are made from them.
 export const CATEGORIES = ['day', 'base', 'hikes', 'sport', 'trails', 'mine', 'conditions', 'transport', 'places', 'stay'] as const
 export type CategoryId = (typeof CATEGORIES)[number]
-export type StackId = CategoryId
 export const FIXED_STACKS = ['day', 'base'] as const
 
 /** The actions with a switch of their own in the editor, not a tile in the dock */
@@ -66,20 +64,6 @@ export type DockLayout = DockStack[]
 // else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (the webcams, a sport's routes, Winter hiking's clouds), with those that were on
 export type Activity = { id: string; name: string; short?: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
 
-// Each built-in stack's own name
-const STACK_DEFAULTS: Record<StackId, string> = {
-  day: 'Hiking day',
-  base: 'Base Maps',
-  hikes: 'Hiking Switzerland Mobility',
-  trails: 'Hiking trails',
-  mine: 'My Hikes',
-  sport: 'Routes', // each sports activity names it after its sport
-  conditions: 'Weather',
-  transport: 'Getting there',
-  places: 'Places',
-  stay: 'Accommodation',
-}
-export const stackLabel = (s: DockStack) => s.label ?? STACK_DEFAULTS[s.stack as StackId] ?? 'Folder'
 export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
 /** A built-in activity's dock: what it holds, each tile in its category's folder, the folders in the categories' order
@@ -140,8 +124,6 @@ export const BUILT_IN: Activity[] = [
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]
 
-/** Every activity: the built-in ones, then the visitor's own */
-export const allActivities = (custom: Activity[]) => [...BUILT_IN, ...custom]
 /** Hiking's and Winter hiking's ids before 0.8.0 */
 export const OLD_IDS: Record<string, string> = { summer: 'hiking', winter: 'winter-hiking' }
 // Activities merged into another, and the old ids: a link or this browser naming one still opens it
@@ -199,136 +181,3 @@ export function saveActivity(activity: Activity): void {
 
 // Editing a custom activity. Each edit returns a new activity, its capabilities worked out again from its folders (and the
 // action switches), so the dock and the capabilities never disagree.
-
-/** What a folder can hold: the levels, the overlays, Draw new hike */
-export const FOLDER_ITEMS: readonly Capability[] = CAPABILITIES.filter((c) => !(SWITCH_ACTIONS as readonly Capability[]).includes(c))
-
-const recompute = (activity: Activity, dock: DockLayout, actions = SWITCH_ACTIONS.filter((a) => isOn(activity, a))): Activity => ({
-  ...activity,
-  dock,
-  capabilities: withDock(dock, actions),
-})
-const randomId = () => Math.random().toString(36).slice(2, 10)
-const NAME_MAX = 30
-
-/** The name trimmed, or null when it's empty, too long, or another activity's (case ignored) */
-export function validName(name: string, activities: Activity[], self?: string): string | null {
-  const trimmed = name.trim()
-  if (!trimmed || trimmed.length > NAME_MAX) return null
-  return activities.some((m) => m.id !== self && m.name.toLowerCase() === trimmed.toLowerCase()) ? null : trimmed
-}
-/** Why a name can't be used, or null when it can */
-export function nameProblem(name: string, activities: Activity[], self?: string): string | null {
-  const trimmed = name.trim()
-  if (!trimmed) return 'A name is needed'
-  if (trimmed.length > NAME_MAX) return `At most ${NAME_MAX} characters`
-  return validName(name, activities, self) ? null : 'Another activity has this name'
-}
-
-/** A new custom activity, the same as this one, named "<name> copy" (or "copy 2", …) */
-export function copyActivity(activity: Activity, activities: Activity[]): Activity {
-  let name = `${activity.name} copy`.slice(0, NAME_MAX)
-  for (let n = 2; !validName(name, activities); n++) name = `${activity.name} copy ${n}`
-  return { id: `c-${randomId()}`, name, custom: true, icon: activityIcon(activity), ...(activity.baseMap ? { baseMap: activity.baseMap } : {}), capabilities: [...activity.capabilities], dock: activity.dock.map((s) => ({ ...s, items: [...s.items] })) }
-}
-
-/** An activity's icon: its own (a custom or a sports activity's), or for summer and winter their glyph in violet (so a copy
- *  doesn't pass for the original) */
-export function activityIcon(activity: Activity): GalleryIcon {
-  if (activity.icon) return activity.icon
-  return galleryIcon(activity.id === 'winter-hiking' ? 'snowshoes' : activity.id === 'hiking' ? 'boot' : 'star', 'violet')
-}
-export const setActivityIcon = (activity: Activity, icon: GalleryIcon): Activity => ({ ...activity, icon })
-
-export const renameActivity = (activity: Activity, name: string): Activity => ({ ...activity, name: name.trim() })
-
-const mapStack = (activity: Activity, stack: string, f: (s: DockStack) => DockStack) => activity.dock.map((s) => (s.stack === stack ? f(s) : s))
-
-/** A new empty folder at the end */
-export function addFolder(activity: Activity): Activity {
-  return recompute(activity, [...activity.dock, { stack: `f-${randomId()}`, label: 'New folder', items: [] }])
-}
-export const renameFolder = (activity: Activity, stack: string, label: string): Activity => ({ ...activity, dock: mapStack(activity, stack, (s) => ({ ...s, label: label.trim() })) })
-export const validFolderName = (label: string) => { const t = label.trim(); return t.length > 0 && t.length <= NAME_MAX }
-
-/** The folder at `from` moved to `to` (indexes in the dock, clamped) */
-export function moveFolder(activity: Activity, from: number, to: number): Activity {
-  if (from < 0 || from >= activity.dock.length) return activity
-  const dock = [...activity.dock]
-  const [moved] = dock.splice(from, 1)
-  dock.splice(Math.max(0, Math.min(to, dock.length)), 0, moved)
-  return { ...activity, dock }
-}
-
-/** The folder gone, what it held now off. The hiking day and the base map stay. */
-export function deleteFolder(activity: Activity, stack: string): Activity {
-  if (isFixed(stack)) return activity
-  return recompute(activity, activity.dock.filter((s) => s.stack !== stack))
-}
-
-/** The item put in a folder at `index` (the end when left out), taken out of wherever it was, so turned on.
- *  Only what a folder can hold, and never into the hiking day or the base map. */
-export function moveItem(activity: Activity, item: Capability, stack: string, index?: number): Activity {
-  if (!FOLDER_ITEMS.includes(item) || isFixed(stack) || !activity.dock.some((s) => s.stack === stack)) return activity
-  const dock = activity.dock.map((s) => ({ ...s, items: s.items.filter((c) => c !== item) }))
-  const target = dock.find((s) => s.stack === stack)!
-  const at = index === undefined ? target.items.length : Math.max(0, Math.min(index, target.items.length))
-  target.items.splice(at, 0, item)
-  return recompute(activity, dock)
-}
-
-/** The item out of its folder: off */
-export const removeItem = (activity: Activity, item: Capability): Activity =>
-  recompute(activity, activity.dock.map((s) => (s.items.includes(item) ? { ...s, items: s.items.filter((c) => c !== item) } : s)))
-
-/** Clone to My Hikes or the photos, on or off */
-export function setAction(activity: Activity, action: SwitchAction, on: boolean): Activity {
-  const actions = SWITCH_ACTIONS.filter((a) => (a === action ? on : isOn(activity, a)))
-  return recompute(activity, activity.dock, actions)
-}
-
-/** What no folder holds: off in this activity */
-export const offItems = (activity: Activity) => FOLDER_ITEMS.filter((c) => !activity.dock.some((s) => s.items.includes(c)))
-
-/** Where to put an item turned on again: its category's folder, if this activity has it, else the first folder that
- *  can hold it; null when there is none */
-export function suggestFolder(activity: Activity, item: Capability): string | null {
-  const own = CATEGORY[item as TileCapability]
-  if (own && !isFixed(own) && activity.dock.some((s) => s.stack === own)) return own
-  return activity.dock.find((s) => !isFixed(s.stack))?.stack ?? null
-}
-
-/** A custom activity as read from storage, made safe: unknown capabilities dropped, each item in one folder only, the
- *  hiking day and the base map added back if missing; null when it can't be used at all. */
-export function cleanActivity(raw: unknown): Activity | null {
-  if (!raw || typeof raw !== 'object') return null
-  const r = raw as Partial<Activity>
-  if (typeof r.id !== 'string' || !r.id.startsWith('c-') || typeof r.name !== 'string' || !r.name.trim() || !Array.isArray(r.dock)) return null
-  const seenStacks = new Set<string>()
-  const seenItems = new Set<Capability>()
-  const dock: DockLayout = []
-  for (const s of r.dock as unknown[]) {
-    if (!s || typeof s !== 'object') continue
-    const { stack, label, items } = s as Partial<DockStack>
-    if (typeof stack !== 'string' || seenStacks.has(stack) || !Array.isArray(items)) continue
-    seenStacks.add(stack)
-    const allowed = isFixed(stack) ? [] : FOLDER_ITEMS
-    const kept: Capability[] = []
-    for (const c of items as Capability[]) {
-      if (!allowed.includes(c) || seenItems.has(c)) continue
-      seenItems.add(c)
-      kept.push(c)
-    }
-    dock.push({
-      stack,
-      ...(typeof label === 'string' && label.trim() ? { label: label.trim().slice(0, NAME_MAX) } : {}),
-      items: kept,
-    })
-  }
-  if (!seenStacks.has('day')) dock.unshift({ stack: 'day', items: [] })
-  if (!seenStacks.has('base')) dock.splice(1, 0, { stack: 'base', items: [] })
-  const actions = SWITCH_ACTIONS.filter((a) => Array.isArray(r.capabilities) && r.capabilities.includes(a))
-  const icon = parseGallery(r.icon) ? (r.icon as GalleryIcon) : undefined
-  const baseMap = knownBaseMap(r.baseMap)
-  return { id: r.id, name: r.name.trim().slice(0, NAME_MAX), custom: true, ...(icon ? { icon } : {}), ...(baseMap ? { baseMap } : {}), dock, capabilities: withDock(dock, actions) }
-}

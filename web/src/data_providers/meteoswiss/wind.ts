@@ -4,7 +4,7 @@
 
 import { getBlob, getOptionalJson } from '../bundle'
 import { track } from '../../ui/shared/loading'
-import { coarser, modelRuns } from './fog'
+import { modelRuns } from './fog'
 import type { FogGridBox, TrailWind, WindAt, WindDay, WindGrid, WindHour, WindIndex } from './types'
 
 /** The forecast's index; null when the bundle has none (or it can't be read) */
@@ -93,20 +93,6 @@ export function trailWind(grids: Map<number, WindGrid>, points: [number, number]
 
 /** The way the wind blows from, as a compass point (N, NE, …) */
 export const compass = (from: number) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((from % 360) + 360) % 360 / 45) % 8]
-
-const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-
-/** The wind's row in the map's legend: the day and hour shown, or a message when there's nothing to show */
-export type WindLegend = { when: string | null; message: string | null }
-
-export function windLegend(index: WindIndex | null, day: string, hour: WindHour | null): WindLegend {
-  if (!index) return { when: null, message: 'forecast not available' }
-  if (!hour) {
-    const last = index.days.filter((d) => d.hours.length).at(-1)?.day
-    return { when: null, message: last ? `no forecast for ${dayName(day)} (until ${dayName(last)})` : 'no forecast' }
-  }
-  return { when: `${dayName(day)} ${String(hour.hour).padStart(2, '0')}:00${coarser(hour.model)}`, message: null }
-}
 
 /** The source, for the legend's details */
 export const windSource = (index: WindIndex) =>

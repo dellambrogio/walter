@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bearing, compass, curvatureDrop, distance, elevationAngle, pitchFor } from './geo'
+import { bearing, curvatureDrop, distance, elevationAngle, pitchFor } from './geo'
 
 describe('geo', () => {
   it('measures distances on the sphere', () => {
@@ -13,12 +13,6 @@ describe('geo', () => {
     expect(bearing([8, 46], [9, 46])).toBeCloseTo(89.64, 1)
     expect(bearing([8, 46], [8, 45])).toBeCloseTo(180)
     expect(bearing([8, 46], [7, 46])).toBeCloseTo(270.36, 1)
-  })
-
-  it('names eight compass points', () => {
-    expect([0, 44, 46, 135, 180, 225, 270, 315, 338, 359, -45].map(compass)).toEqual([
-      'N', 'NE', 'NE', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'N', 'NW',
-    ])
   })
 
   it('lowers far points by the curvature, less the refraction', () => {

@@ -12,8 +12,7 @@ function begin(name: string): () => void {
   return done
 }
 
-/** Whether the tiles in view are all in, of every source but our own data's (GeoJSON): the vehicles' (trip.ts) is set
- *  anew many times a second, so with Animate map on the map is never idle */
+/** Whether the tiles in view are all in, of every source but our own data's (GeoJSON) */
 function tilesIn(map: maplibregl.Map): boolean {
   if (!alive(map)) return false
   const sources = new Set(map.getLayersOrder().map((id) => map.getLayer(id)?.source))

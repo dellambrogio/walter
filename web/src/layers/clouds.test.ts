@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CloudsGrid } from '../data_providers/meteoswiss/types'
-import { cameraFrom, cloudsShapeMeter, particlesOn, gridTexture, groundTexture, layersTexture, LOW_BASE_M, BASE_STEP, MAX_TILES, mercator, mercatorPerMetre, seeds, tilesInView } from './clouds'
+import { cameraFrom, cloudsShapeMeter, gridTexture, groundTexture, layersTexture, LOW_BASE_M, BASE_STEP, mercator, mercatorPerMetre } from './clouds'
 
 const grid: CloudsGrid = {
   box: { west: 6, south: 46, east: 10, north: 48, width: 2, height: 1 },
@@ -40,13 +40,6 @@ describe('clouds layer', () => {
     expect(cameraFrom([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])).toBeNull() // no perspective: w never 0 at a point
   })
 
-  it('lets the rain and snow fall only in 3D, with their animation on and no reduced motion', () => {
-    expect(particlesOn(1, true, false)).toBe(true)
-    expect(particlesOn(1, false, false)).toBe(false)
-    expect(particlesOn(1, true, true)).toBe(false)
-    expect(particlesOn(0, true, false)).toBe(false)
-  })
-
   it("sizes the clouds' shapes from the grid's middle, not the view: a drag doesn't change them", () => {
     expect(cloudsShapeMeter(grid)).toBe(mercatorPerMetre(47))
     expect(mercatorPerMetre(0) * 40075016.686).toBeCloseTo(1)
@@ -58,24 +51,6 @@ describe('clouds layer', () => {
     expect(mercator(180, 0)[0]).toBe(1)
     expect(mercator(8, 47)[1]).toBeLessThan(0.5)
   })
-
-  it('lists the tiles in view, nearest the centre first, at most MAX_TILES', () => {
-    const tiles = tilesInView([0.1, 0.1, 0.35, 0.29], [0.34, 0.12], 0.1) // 3 × 2 tiles
-    expect(tiles.length).toBe(6)
-    expect(tiles[0][0]).toBeCloseTo(0.3)
-    expect(tiles[0][1]).toBeCloseTo(0.1)
-    expect(tiles.every(([x, y]) => x + 0.1 > 0.1 && x < 0.35 && y + 0.1 > 0.1 && y < 0.3)).toBe(true)
-    expect(tilesInView([0, 0, 1, 1], [0.5, 0.5], 0.01).length).toBe(MAX_TILES)
-  })
-
-  it('makes the same seeds each time, between 0 and 1', () => {
-    const a = seeds(100, 1)
-    expect([...a]).toEqual([...seeds(100, 1)])
-    expect([...a]).not.toEqual([...seeds(100, 2)])
-    expect(Math.min(...a)).toBeGreaterThanOrEqual(0)
-    expect(Math.max(...a)).toBeLessThan(1)
-  })
-
 })
 
 describe('layersTexture', () => {
