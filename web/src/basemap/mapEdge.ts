@@ -1,6 +1,7 @@
 // Where the map ends, seen zoomed out: in 3D MapLibre's walls round the terrain's tiles, and the white swisstopo's image tiles have outside what they cover
 
 import type * as maplibregl from 'maplibre-gl'
+import { mixHex } from '../layers/sunLight'
 import { addLayer } from '../ui/map/layerOrder'
 import { toWgs84, type LonLat } from '../data_providers/swisstopo/geo'
 
@@ -41,14 +42,47 @@ export function outside(base: string): GeoJSON.Polygon | null {
 const ID = 'base-edge'
 const NOTHING: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-/** The page's colour over the white round an image base map; it follows the theme (shared/theme.ts) */
-export function addMapEdge(map: maplibregl.Map): void {
-  const color = () => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f9f9f7'
-  map.addSource(ID, { type: 'geojson', data: NOTHING })
-  addLayer(map, { id: ID, type: 'fill', source: ID, paint: { 'fill-color': color(), 'fill-antialias': false } })
-  const theme = new MutationObserver(() => map.setPaintProperty(ID, 'fill-color', color()))
+/** The page's colour, seen where the map ends */
+const pageColor = () => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f9f9f7'
+
+/** The zooms between which the sky comes in */
+const SKY_FROM = 7.5
+const SKY_FULL = 9
+type Sky = { sky: string; horizon: string }
+
+/** A colour of the sky by zoom. Zoomed out the ground ends well before the horizon, and the sky would be a band of its own at the top: there it's the page's */
+export const byZoom = (page: string, color: string): maplibregl.ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], SKY_FROM, page, SKY_FULL, color]
+/** The same at one zoom */
+export const atZoom = (page: string, color: string, zoom: number) => mixHex(page, color, Math.min(1, Math.max(0, (zoom - SKY_FROM) / (SKY_FULL - SKY_FROM))))
+
+/** The 3D sky (null: flat, none), and all there is past the map's border in the colour of its horizon, so that it comes down to the ground without a gap.
+ *  It follows the theme (shared/theme.ts); returns what takes it back */
+export function drawSky(map: maplibregl.Map, colors: Sky | null): () => void {
+  const box = map.getContainer() // shows where the map has nothing
+  const behind = () => { box.style.background = colors ? atZoom(pageColor(), colors.horizon, map.getZoom()) : '' }
+  const draw = () => {
+    const page = pageColor()
+    if (colors) {
+      const horizon = byZoom(page, colors.horizon)
+      map.setSky({ 'sky-color': byZoom(page, colors.sky), 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6 })
+    }
+    map.setPaintProperty(ID, 'fill-color', colors ? byZoom(page, colors.horizon) : page)
+    behind()
+  }
+  draw()
+  if (colors) map.on('zoom', behind)
+  const theme = new MutationObserver(draw)
   theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
-  map.once('remove', () => theme.disconnect())
+  return () => {
+    map.off('zoom', behind)
+    theme.disconnect()
+  }
+}
+
+/** Over the white round an image base map: its colour is drawSky's */
+export function addMapEdge(map: maplibregl.Map): void {
+  map.addSource(ID, { type: 'geojson', data: NOTHING })
+  addLayer(map, { id: ID, type: 'fill', source: ID, paint: { 'fill-color': pageColor(), 'fill-antialias': false } })
 }
 
 export function showMapEdge(map: maplibregl.Map, base: string): void {

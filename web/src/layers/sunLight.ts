@@ -36,7 +36,7 @@ const KEYS: { at: number; tint: string; strength: number; sky: string; horizon: 
 ]
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const mixHex = (a: string, b: string, t: number) =>
+export const mixHex = (a: string, b: string, t: number) =>
   `#${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
 
 /** The light at a sun altitude: the wash over the map and the 3D sky */

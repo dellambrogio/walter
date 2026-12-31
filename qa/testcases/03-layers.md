@@ -136,7 +136,7 @@ Regression: vertical stripes hung from the map's border, and a white strip ran a
 1. In 3D, in the dark theme, with Layers → **Imagery Base Map**, zoom out bit by bit to the end; tilt the map more, and move it to see its south, then its north border.
 2. The same with **National map**, and with the light theme.
 
-**Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it: no stripes under the south border, no white along the north one or at the sides. Zoomed in on the mountains there are no gaps in the ground.
+**Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it, up to the top of the screen: no stripes under the south border, no white along the north one or at the sides, no band of sky. Zoomed in, the sky is there and comes down to the land, without a gap. Zoomed in on the mountains there are no gaps in the ground.
 
 ### DL-39 Mountain restaurants
 **Needs:** the bundle's `places/restaurants.geojson` (`just export-static`, or `data/export/mountain_restaurants.py` alone).

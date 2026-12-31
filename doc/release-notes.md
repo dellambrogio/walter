@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **The sky meets the land in 3D:** no more gap between them at the map's border, and no band of sky at the top when you zoom out.
+
 ## 1.3.1 (31 Dec 2026)
 
 - **On a phone, a tap on the map above an open hike** brings its details back to the short card, instead of closing the hike.

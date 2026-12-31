@@ -11,7 +11,7 @@ import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { FogHour, FogIndex, CloudsGrid, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WindGrid } from '../../data_providers/meteoswiss/api'
 import type { XcCentre } from '../../data_providers/myswitzerland/api'
 import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
-import { addMapEdge, shortSkirts, showMapEdge } from '../../basemap/mapEdge'
+import { addMapEdge, drawSky, shortSkirts, showMapEdge } from '../../basemap/mapEdge'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
@@ -409,10 +409,8 @@ export function MapView(props: Props) {
   }, [sun, ready])
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !ready || !layers.terrain) return
-    const sky = light?.sky ?? DAY_SKY
-    const horizon = light?.horizon ?? DAY_HORIZON
-    map.setSky({ 'sky-color': sky, 'horizon-color': horizon, 'fog-color': horizon, 'sky-horizon-blend': 0.6 })
+    if (!map || !ready) return
+    return drawSky(map, layers.terrain ? { sky: light?.sky ?? DAY_SKY, horizon: light?.horizon ?? DAY_HORIZON } : null)
   }, [light?.sky, light?.horizon, layers.terrain, ready])
 
   useEffect(() => {
