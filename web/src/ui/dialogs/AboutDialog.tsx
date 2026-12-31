@@ -9,6 +9,7 @@ const INSPIRATION: { name: string; url?: string }[] = [
   { name: 'Raluca Nicola', url: 'https://raluca-nicola.net/' },
   { name: 'Julia Mia Stirnemann', url: 'https://www.worldmapgenerator.com/' },
   { name: 'Sandra Greulich', url: 'https://www.climbing-map.com/' },
+  { name: 'Simon Willi', url: 'https://jusi-touren.ch/' },
 ]
 
 /** What Walter is, who made it and, at its end, the app's version. Its data, with its own version, is in DataDialog. */
