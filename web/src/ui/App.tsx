@@ -80,6 +80,7 @@ import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
+import { foldCard } from './mobile/wholeCard'
 import { drawnWay, type PlannedWay } from './mobile/plannedWay'
 import { usePlannedWay } from './mobile/usePlannedWay'
 import { useDraft } from './my-hikes/useDraft'
@@ -409,6 +410,7 @@ function App() {
   // A click on the map leaves the view alone, except on a phone (either way up), where the route panel covers much of it
   const selectFromMap = useCallback(
     (id: string | null) => {
+      if (!id && foldCard()) return // nothing there: a whole card on a phone comes small first
       setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
       setRouteShown(null)
       setWebcam(null)

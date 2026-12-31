@@ -12,6 +12,7 @@ import { StarIcon } from '../shared/StarIcon'
 import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 import { notify } from '../notification/notifications'
+import { onFoldCard } from './wholeCard'
 
 type Props = {
   id: string | null // another one comes small again; null while loading
@@ -61,6 +62,9 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  // On a phone a tap on the map beside it folds it
+  const folds = open && !wide && !cancel
+  useEffect(() => (folds ? onFoldCard(() => setOpenFor(null)) : undefined), [folds])
   const unfold = () => {
     setOpenFor(id)
     setSeen(id)
