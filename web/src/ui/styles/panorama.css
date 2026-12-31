@@ -21,9 +21,7 @@
 .panorama-glass svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .panorama-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 8px; }
 .panorama-turn .panorama-glass { width: 34px; }
-.panel .place-look { border-top: none; } /* a viewpoint's panorama, in its panel */
 .mode-bar.mode-navigation .mode-controls button[aria-pressed='true']:not(.star) { background: color-mix(in srgb, var(--fg) 12%, transparent); font-weight: 600; } /* the one shown */
-.place-look .panorama-view { height: 240px; margin: 0 -6px; }
 /* A viewpoint full screen (ViewpointCarousel.tsx), in the webcams' carousel: the turn buttons at the sides */
 .viewpoint-carousel .webcam-carousel-title a { color: inherit; }
 .viewpoint-carousel .panorama-view { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0; border-radius: 0; }
@@ -32,3 +30,4 @@
 .viewpoint-carousel .webcam-carousel-minimap .here { fill: #6a45c9; } /* the viewpoints' (layers/places.ts) */
 .viewpoint-carousel .webcam-carousel-minimap .over { stroke: #6a45c9; }
 /* the chosen base map (the Layers switch has its own look, below) */
+@media (max-width: 720px), (max-height: 480px) { .viewpoint-carousel .panorama-view .maplibregl-ctrl-top-left { top: calc(84px + var(--safe-t)); max-width: calc(100% - 156px); } } /* the credits (off for now), under the name */

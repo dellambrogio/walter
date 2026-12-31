@@ -40,7 +40,7 @@ export function ViewpointCarousel({ pick, viewpoints, main, sunAltitude, onViewp
     const near = aroundPlace(viewpoints.features, at, APART_M)
     const to = (d: Direction) => {
       const n = near[d]
-      return n && { name: nameOf(n.item), distance_m: n.distance_m, go: () => onViewpoint(pickOf(n.item)) }
+      return n && { name: nameOf(n.item).replace(/^viewpoint\s+/i, ''), distance_m: n.distance_m, go: () => onViewpoint(pickOf(n.item)) }
     }
     return { north: to('north'), east: to('east'), south: to('south'), west: to('west') }
   }, [viewpoints, at, onViewpoint])

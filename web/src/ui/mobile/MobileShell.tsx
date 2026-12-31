@@ -86,6 +86,7 @@ type Props = {
   mapPicks: number // one more each time something is picked on the map
   openId: string | null // the hike, trail or ride open
   panelOpen: boolean // that, or another panel over the map
+  onClosePanel: () => void
   card: Card | null // the hike's
   planned: ReturnType<typeof usePlannedHike>
   day: string
@@ -216,7 +217,18 @@ export function MobileShell(p: Props) {
     if (besidePlan) onKeep(besidePlan.id, plannedSwapped)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onKeep is a new one each time
   }, [besidePlan, plannedSwapped])
+  const weatherShown = !!mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver)))
+  const closeWeather = () => {
+    setWeatherOver(false)
+    mapWeather.onChange(null)
+  }
   const toTab = (to: Tab) => {
+    if (!wide && to === 'map' && tab === 'map') { // Map again: what's open over it goes, the one on top first
+      if (weatherShown) return closeWeather()
+      setOpened(null) // it stays on the map, not back to the list
+      if (p.panelOpen) p.onClosePanel()
+      return
+    }
     setOverPlan(false)
     if (wide && to === 'plan' && plannedOnMap && !isPlanned) p.onSelect(plannedOnMap, plannedSwapped)
     setTab(to)
@@ -305,7 +317,7 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver))) && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={() => { setWeatherOver(false); mapWeather.onChange(null) }} />}
+      {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} />}
       <p className="m-says" role="status">{location.says}</p>
 
       {/* they'd hide the weather */}

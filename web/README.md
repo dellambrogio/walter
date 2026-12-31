@@ -32,14 +32,20 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Closing**: on a phone what's opened (a sheet, a card, a panel, a full screen view) has no ×, but a handle at its top (`shared/Handle.tsx`): dragged down it closes, or a card that's open whole folds first (dragged past half its height
-  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. What isn't a panel keeps its ×: a strip, the search, Plan's hike.
-- A **webcam** opens as a card too (`panels/WebcamPanel.tsx`): its picture from edge to edge, the closest ones each way in a row to swipe, and its site. The handle or a swipe down folds it
-  to its name, another swipe down closes it. A tap on the picture shows it full screen, with the same row; there a tap hides everything but the picture, and Back closes it.
+  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Map** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a strip, the search.
+- A **webcam** opens as a card too (`panels/WebcamPanel.tsx`): its picture from edge to edge and its site.
+  Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
+- A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
   each with a small map of the weather over Switzerland (where to go is still open), then three good hikes for it.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
 
 ## In a wide window
+
+## To do before it goes online
+
+- **Credits** of the panorama's map (a viewpoint, the Panorama): taken off for now, as they popped up over the view. swisstopo, OpenStreetMap and Mapzen / AWS Open Data have to be named there
+  again: `addCredits(m, 'top-left', '© OpenStreetMap contributors')` in `PanoramaView.tsx`, or in another form.
 
 From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same components, with the map always there:
 

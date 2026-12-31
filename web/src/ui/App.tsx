@@ -54,6 +54,7 @@ const PlacePanel = lazy(() => import('./panels/PlacePanel').then((m) => ({ defau
 const ClosurePanel = lazy(() => import('./panels/ClosurePanel').then((m) => ({ default: m.ClosurePanel })))
 const ViewpointCarousel = lazy(() => import('./panels/ViewpointCarousel').then((m) => ({ default: m.ViewpointCarousel })))
 const WebcamCarousel = lazy(() => import('./panels/WebcamCarousel').then((m) => ({ default: m.WebcamCarousel })))
+const ViewpointPanel = lazy(() => import('./panels/ViewpointPanel').then((m) => ({ default: m.ViewpointPanel })))
 const WebcamPanel = lazy(() => import('./panels/WebcamPanel').then((m) => ({ default: m.WebcamPanel })))
 const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => ({ default: m.PanoramaPanel })))
 import { usePanorama } from './panorama/usePanorama'
@@ -566,24 +567,16 @@ function App() {
     map.current = m
     setMapInstance(m)
   }, [setMapInstance])
-  // The map on a camera, if it isn't in view: on a phone, above its card
-  const showWebcam = useCallback((w: Webcam | null) => {
+  // The map on what a card shows, if it isn't in view: on a phone, above the card
+  const showAbove = (at: LonLat | null | undefined, card: number) => {
     const m = map.current
-    const at = webcams && w && placeOf(webcams, w)
     if (!m || !at) return
     const { clientWidth, clientHeight } = m.getContainer()
-    const under = sheetLayout() ? (document.querySelector<HTMLElement>('.webcam-panel')?.offsetHeight ?? 0) + 56 : 0 // the tabs too
+    const under = sheetLayout() ? card + 56 : 0 // the tabs too
     const { x, y } = m.project(at)
     if (x < 20 || x > clientWidth - 20 || y < 70 || y > clientHeight - under - 20) m.easeTo({ center: at, offset: [0, (60 - under) / 2] })
-  }, [webcams])
-  const closeCarousel = useCallback(() => {
-    setCarousel(null)
-    showWebcam(webcam)
-  }, [showWebcam, webcam])
-  const toWebcam = useCallback((w: Webcam) => {
-    openWebcam(w)
-    showWebcam(w)
-  }, [openWebcam, showWebcam])
+  }
+  const closeCarousel = useCallback(() => setCarousel(null), [])
   // Its Go there: closed too, the map up close on the camera
   const goToWebcam = () => {
     setCarousel(null)
@@ -591,10 +584,7 @@ function App() {
     if (at) setFocus([...at, ...at])
   }
   // The same for a viewpoint full screen
-  const closeViewFull = useCallback(() => {
-    setViewFull(null)
-    if (place && map.current && !map.current.getBounds().contains([place.lon, place.lat])) map.current.easeTo({ center: [place.lon, place.lat] })
-  }, [place])
+  const closeViewFull = useCallback(() => setViewFull(null), [])
   const goToViewpoint = () => {
     setViewFull(null)
     if (place) setFocus([place.lon, place.lat, place.lon, place.lat])
@@ -756,6 +746,11 @@ function App() {
           mapPicks={mapPicks}
           openId={selected?.id ?? lineId}
           panelOpen={otherPanel || !!lineId}
+          onClosePanel={() => {
+            if (!leaveDraft()) return
+            panorama.stop()
+            selectFromMap(null)
+          }}
           card={selected && !draft ? {
             stage: current, error: currentError, saved: !!current && favourites.has(current.id), onSave: (on) => current && setFavourite(current.id, on), onClose: close,
             done: !!current && done.has(current.id), onDone: (on) => current && setDone(current.id, on),
@@ -852,12 +847,13 @@ function App() {
         </Suspense>
       )}
       <Suspense fallback={null}>
-      {webcam && webcams && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} webcams={webcams} onWebcam={toWebcam} onFull={() => setCarousel(webcam)} onClose={closeWebcam} />}
+      {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onUp={(h) => showAbove(webcams && placeOf(webcams, webcam), h)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
       {closure && !draft && !selected && !panorama.active && <ClosurePanel key={`${closure.lon},${closure.lat}`} pick={closure} onClose={closeClosure} />}
-      {place && !draft && !selected && !panorama.active && (
-        <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace}
-          panorama={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, sunAltitude: null, full: viewFull === place, onFull: () => setViewFull(place) } : undefined} />
+      {place && !draft && !selected && !panorama.active && place.kind !== 'viewpoints' && <PlacePanel key={`${place.kind}:${place.lon},${place.lat}`} pick={place} onClose={closePlace} />}
+      {place?.kind === 'viewpoints' && !draft && !selected && !panorama.active && (
+        <ViewpointPanel key={`${place.lon},${place.lat}`} pick={place} onUp={(h) => showAbove([place.lon, place.lat], h)} onClose={closePlace}
+          view={canPanorama && allowed.panorama && mapInstance ? { main: mapInstance, full: viewFull === place, onFull: () => setViewFull(place) } : undefined} />
       )}
       {place && viewFull === place && mapInstance && (
         <ViewpointCarousel pick={place} viewpoints={places.viewpoints ?? NO_PLACES} main={mapInstance} sunAltitude={null} onViewpoint={viewFullTo} onGo={goToViewpoint} onClose={closeViewFull} />

@@ -148,14 +148,20 @@ hours go by from the one picked to the last and stop there, the mountains' shado
 on the map; Plan has tomorrow as its day. 6: with the hike still open, the button brings the panel up over its card, with the conditions, the day and the hour as they were left, and the handle dragged down brings the card back; the plain map, with the bubbles once zoomed out.
 
 ### WB-23 Webcams
-Needs: a phone. 1. In Layers switch on **Webcams**, zoom in near Pilatus and tap a camera's sign. 2. Swipe the picture sideways. 3. Tap one under **Nearby**. 4. Swipe down on the card's name, then up. 5. Tap the picture, then the picture again, twice.
-6. Tap one in the row at the bottom, then the phone's Back. 7. Open it full screen again, tap the pin at the top right. 8. Swipe down on the card's name twice.
+Needs: a phone. 1. In Layers switch on **Webcams**, zoom in near Pilatus and tap a camera's sign. 2. Swipe the picture sideways. 3. Tap the picture, then the picture again, twice.
+4. Tap **North**, **South**, **West** and **East** at the bottom, then the phone's Back. 5. Open it full screen again, tap Ticino on the small map of Switzerland, then the pin at the top right. 6. Drag the card's handle down; open a camera again and tap the handle.
 
-**Expected:** 1: a card with the name, the picture from edge to edge and the closest cameras. 2: a 360° one goes round; the card stays. 3: that camera's card, the map on it if it wasn't in view. 4: only the name is left, then all of it. 5: full screen; the name and the buttons go, then they're back.
-6: the other camera full screen, then its card. 7: the map up close on the camera, its card open. 8: folded, then closed.
+**Expected:** 1: a card with the name, the picture from edge to edge and its site. 2: a 360° one goes round; the card stays. 3: full screen; the name and the buttons go, then they're back.
+4: each time the closest camera that way, the buttons staying in place (greyed out where there's none), then the last one's card, the map on it if it wasn't in view. 5: a camera in Ticino, its dot there on the small map; the map up close on it, its card open. 6: closed at once, both times.
 
 ### WB-24 The handle closes, on a phone
 1. Open each of the menu, **Layers**, **Conditions**, a hike, a viewpoint and a closure on the map; drag its handle down a little and let go, then well down. 2. Open a hike, drag its handle up, then down a little past the title, then again. 3. Open it whole and drag the handle to the bottom of the screen.
-4. Open a sheet, tap its handle. 5. The same in a wide window.
+4. Open a sheet, tap its handle. 5. Open a hike from Hikes, tap **Map**; open a webcam, tap **Map**; open a hike, **Conditions** over it, tap **Map** twice. 6. The same as 1 in a wide window.
 
-**Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once. 4: closed. 5: a ×, no handle.
+**Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once. 4: closed. 5: closed each time, still on the map; Conditions first, then the hike. 6: a ×, no handle.
+
+### WB-25 Viewpoints
+Needs: a phone. 1. In Layers switch on **Viewpoints**, zoom in and tap one near the bottom of the map. 2. Drag the panorama sideways. 3. Tap the full screen button, then **North**, then the small map of Switzerland. 4. Press the phone's Back. 5. Drag the card's handle down.
+
+**Expected:** 1: a webcam's card with the panorama from edge to edge, no summary to unfold; the map moves so that the viewpoint is above it. 2: the view turns, the card stays. 3: another viewpoint each time.
+4: the last one's card, the map on it. 5: closed.

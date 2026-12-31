@@ -7,10 +7,12 @@ import { CloseIcon } from '../shared/CloseIcon'
 import { CloseHandle } from '../shared/Handle'
 import { useWide } from '../shared/useWide'
 import { useSheetHistory } from '../mobile/useSheetHistory'
-import { ARROWS, kmText, Nearby, NAMES, type AroundHere } from './Nearby'
 
 /** Somewhere the carousel can go */
 export type Stop = { name: string; at: LonLat; go: () => void }
+
+/** Where one can go from here, each way; null where there's nothing */
+export type AroundHere = Record<Direction, { name: string; distance_m: number; go: () => void } | null>
 
 type Props = {
   what: string // "webcam", "viewpoint": for the labels
@@ -29,6 +31,8 @@ type Props = {
   children: ReactNode // the picture
 }
 
+const NAMES: Record<Direction, string> = { north: 'North', east: 'East', south: 'South', west: 'West' }
+const ARROWS: Record<Direction, string> = { north: '↑', east: '→', south: '↓', west: '←' }
 const PHONE = '(max-width: 720px), (max-height: 480px)' // as in webcams.css
 const ARROW_KEYS: Record<Direction, string> = { north: 'ArrowUp', east: 'ArrowRight', south: 'ArrowDown', west: 'ArrowLeft' }
 const LETTERS: Record<Direction, string> = { north: 'W', east: 'D', south: 'S', west: 'A' }
@@ -38,7 +42,7 @@ const KEYS: Record<string, Direction> = { ArrowUp: 'north', ArrowRight: 'east', 
  * A picture over the whole window, one place at a time (the webcams', the viewpoints' panorama). North, East, South and
  * West (or the arrow keys, or W A S D) go to the closest place that way, with Shift they move within the picture; Go there, in their middle, back to the map at the one
  * shown. A minimap of Switzerland says where that is; a click on it goes to the closest place there.
- * On a phone (webcams.css) a row to swipe at the bottom has the closest instead of the four buttons and the minimap, and Back closes it.
+ * On a phone (webcams.css) the four buttons say only the way, beside the minimap at the bottom, a pin at the top is Go there, and Back closes it.
  */
 export function Carousel({ what, label, name, credit, at, around, dots, closest, className = '', tapHides, onShiftArrow, onGo, onClose, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -78,7 +82,6 @@ export function Carousel({ what, label, name, credit, at, around, dots, closest,
           <strong>Go there</strong>
         </button>
       </div>
-      <div className="webcam-carousel-near"><Nearby key={name} around={around} what={what} /></div>
       <button type="button" className="webcam-carousel-map" onClick={onGo} aria-label="Show on the map" title="Show on the map"><MapPin size={20} aria-hidden="true" /></button>
       {at && <SwissMinimap name={name} at={at} dots={dots} closest={closest} />}
       {!wide && <CloseHandle what=".webcam-carousel" label={`Close: ${label}`} onClose={onClose} />}
@@ -90,7 +93,7 @@ export function Carousel({ what, label, name, credit, at, around, dots, closest,
 }
 
 function DirectionButton({ direction, to, what }: { direction: Direction; to: Props['around'][Direction]; what: string }) {
-  const km = to && kmText(to.distance_m)
+  const km = to && `${(to.distance_m / 1000).toFixed(to.distance_m < 9950 ? 1 : 0)} km`
   const label = to ? `${NAMES[direction]}: ${to.name}, ${km}` : `No ${what} further ${direction}`
   return (
     <button type="button" className={`webcam-carousel-go ${direction}`} disabled={!to} onClick={() => to?.go()} aria-label={label} aria-keyshortcuts={`${LETTERS[direction]} ${ARROW_KEYS[direction]}`} title={label}>

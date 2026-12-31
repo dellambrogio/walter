@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { Direction } from '../../layers/neighbours'
 import { neighbours } from '../../layers/webcamNeighbours'
 import type { Webcam, WebcamMapCollection } from '../../layers/webcams'
-import type { AroundHere } from './Nearby'
+import type { AroundHere } from './Carousel'
 
 /** The closest cameras with a picture each way, and how to go to them */
 export function useWebcamsAround(webcams: WebcamMapCollection, webcam: Webcam, onWebcam: (webcam: Webcam) => void): AroundHere {
