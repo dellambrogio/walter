@@ -1,4 +1,4 @@
-// The warning at the top of a hike's panel, and its line on the folded card: why the day picked isn't a good one for
+// The warning at the top of a hike's plan: why the day picked isn't a good one for
 // it (dayCheck.ts).
 
 import { CircleCheck, CircleDashed, CircleQuestionMark } from 'lucide-react'
@@ -112,16 +112,3 @@ function Fix({ fix }: { fix: DayFix }) {
 
 /** The warning in one line: "Not advised: closed · snow"; null without one */
 export const warningText = (check: DayCheck) => (check.reasons.length ? `${verdict(check)}: ${[...new Set(check.reasons.map((r) => r.short))].join(' · ')}` : null)
-
-export function DayWarningLine({ check }: { check: DayCheck | null }) {
-  if (!check) return null
-  if (!check.reasons.length) {
-    const { unchecked } = check.status
-    return unchecked.length ? <span className="sheet-line muted">Not checked: {unchecked.map((u) => CHECKED[u.what]).join(', ')}</span> : null
-  }
-  return (
-    <span className={`sheet-line day-warning-line${check.bad ? ' bad' : ''}`}>
-      <Sign /> {warningText(check)}
-    </span>
-  )
-}

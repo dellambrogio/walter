@@ -29,7 +29,7 @@
 
   /* The other panels (a ride, a ski trail, one of My Hikes, a webcam, a place) in the same place, whole; their buttons at the column's foot */
   .panel.panel:not(.panorama-panel) { top: var(--col-head); left: 0; right: auto; bottom: 0; width: var(--col); height: auto; max-height: none; border-radius: 0; background: var(--surface); box-shadow: none; }
-  body:has(.mode-navigation, .mode-edit) .panel.panel:not(.panorama-panel) { bottom: var(--under-bar); max-height: none; }
+  body:has(.mode-navigation) .panel.panel:not(.panorama-panel) { bottom: var(--under-bar); max-height: none; }
   body:has(.panorama-panel) .panel:not(.panorama-panel) { visibility: visible; }
   .panel .sheet-grip.sheet-grip, .panel .sheet-fold.sheet-fold.sheet-fold.sheet-fold, .panel .sheet-foot.sheet-foot { display: none; }
   .panel.desk-sheet.desk-sheet .sheet-head { min-height: 38px; border-radius: 0; }
@@ -37,7 +37,7 @@
   .panel .sheet-buttons.sheet-buttons .sheet-larger::before { border-left: 1px solid var(--pill-line); border-top-left-radius: calc(var(--pill-h) / 2); border-bottom-left-radius: calc(var(--pill-h) / 2); }
   .panel .sheet-buttons.sheet-buttons .sheet-fold:first-child + .close::before { border: 1px solid var(--pill-line); border-radius: calc(var(--pill-h) / 2); }
   /* over the places ModeBar gives them by script, under a floating panel */
-  .mode-bar.mode-bar:is(.mode-navigation, .mode-edit) { top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: var(--col) !important; max-width: none; min-height: var(--under-bar); padding: 4px 10px calc(4px + var(--safe-b)); border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; }
+  .mode-bar.mode-bar.mode-navigation { top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: var(--col) !important; max-width: none; min-height: var(--under-bar); padding: 4px 10px calc(4px + var(--safe-b)); border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; }
   .panel.panorama-panel { top: calc(var(--safe-t) + 70px); max-width: calc(100vw - var(--col) - 24px); max-height: calc(100% - 90px); }
 
   /* On the map */

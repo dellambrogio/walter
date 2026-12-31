@@ -60,7 +60,6 @@ import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
 import { Notifications } from './notification/Notifications'
 import { useNotice } from './notification/notifications'
-import { EditBar } from './modes/EditBar'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
 import { useOpenPlan } from './trip/openPlan'
@@ -157,7 +156,6 @@ function App() {
   const allowed = allows(mode)
   const mapWeather = useMapWeather(mode === 'navigation' ? mapWeatherOn : null, activity) // drawing a hike or in the Flyover its panel isn't there
   const [planStops, setPlanStops] = useState<EndStops | null>(null) // the stops at the ends of one of My Hikes, for the map
-  const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   // What the activity allows, of what the build has
   const canPanorama = FEATURES.panorama
   const canMyHikes = FEATURES.myHikes && isOn(activity, 'my-hikes')
@@ -233,7 +231,6 @@ function App() {
       setDraft(null)
       setDraftRoute(null)
     }
-    if (!editing) setTripTrack(null)
     setPreview(null)
     activityLevels.current[activity.id] = filters.levels
     if (leaving === 'keep') saveLayers(activity.id, layers) // as it's left, even if never changed (a link's, or the defaults)
@@ -400,10 +397,9 @@ function App() {
       setPlace(null)
       setClosure(null)
       setCentreId(null)
-      setTripTrack(null)
       closeTrail()
     },
-    [closeTrail, setTripTrack],
+    [closeTrail],
   )
   // The mini dock's Panorama (a trail open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
@@ -486,7 +482,6 @@ function App() {
     setPlace(null)
     setClosure(null)
     setCentreId(null)
-    setTripTrack(null)
     closeTrail()
     setFilters((f) => ({ ...f, text: '' }))
     setFoundPlace((f) => ({ place: picked, seq: (f?.seq ?? 0) + 1 }))
@@ -499,7 +494,6 @@ function App() {
     setWebcam(null)
     setPlace(null)
     setClosure(null)
-    setTripTrack(null)
     closeTrail()
   }
   const showWay = (way: PlannedWay, fly: boolean) => {
@@ -521,7 +515,7 @@ function App() {
   useEffect(() => {
     if (outdated) planWay(mine, plannedStep)
   }, [outdated, mine, plannedStep, planWay])
-  // The card of the ride, ski trail or one of My Hikes open (or the sheet it's drawn with): the shell shows it, as it leads to its Plan
+  // The card of the ride, ski trail or one of My Hikes open (also while it's drawn): the shell shows it, as it leads to its Plan
   const lineCard = draft ? (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
     <MyHikesPanel
       draft={draft}
@@ -535,18 +529,26 @@ function App() {
       error={planError}
       dirty={dirty}
       saving={saving}
-      originName={origin?.name ?? null}
-      onSettings={() => setSettingsOpen(true)}
-      wxDay={filters.wxDay}
-      onWxDay={pickWxDay}
-      daySnow={daySnow}
       onConnections={setPlanStops}
-      onTrack={setTripTrack}
       onStop={focusStop}
       onAddStop={(end, stop) => editWaypoints((points) => addStop(points, end, stop))}
       onName={(name) => setDraft((d) => d && { ...d, name })}
       onSave={saveDraft}
       onEdit={() => setEditing(true)}
+      onFinish={finishEditing}
+      onCancel={draft.id !== null ? cancelEditing : leaveDraft}
+      unrouted={unrouted}
+      tools={{
+        points: draft.waypoints.length,
+        canUndo: history.past.length > 0,
+        canRedo: history.future.length > 0,
+        loop: draft.waypoints.length > 1 && draft.waypoints[0].join() === draft.waypoints[draft.waypoints.length - 1].join(),
+        onUndo: () => stepHistory(undo),
+        onRedo: () => stepHistory(redo),
+        onLoop: () => editWaypoints(closeLoop),
+        onReverse: () => editWaypoints((points) => [...points].reverse()),
+        onClear: () => editWaypoints(() => []),
+      }}
       done={draftDone}
       onDone={(on) => draft.id !== null && void setMyHikeDone(draft.id, on).then(reloadMyHikes)}
       onDelete={deleteDraft}
@@ -781,7 +783,7 @@ function App() {
         unreachable={unreachable}
         onOpenMyHike={fromMap(openMyHike)}
         stopWalks={stopWalks}
-        tripTrack={openRouteKey && planned.way?.key === openRouteKey ? plannedTrack : draft ? tripTrack : null}
+        tripTrack={openRouteKey && planned.way?.key === openRouteKey ? plannedTrack : null}
         trails={trailsOnMap}
         favouriteRides={favouriteRideLines}
         ride={draft ? null : rides.onMap}
@@ -857,28 +859,6 @@ function App() {
           onTrack={setPlannedTrack}
         />
       </Suspense>
-      {mode === 'edit' && draft && (
-        <EditBar
-          points={draft.waypoints.length}
-          saved={draft.id !== null}
-          named={!!draftName}
-          unrouted={unrouted}
-          dirty={dirty}
-          saving={saving}
-          canUndo={history.past.length > 0}
-          canRedo={history.future.length > 0}
-          loop={draft.waypoints.length > 1 && draft.waypoints[0].join() === draft.waypoints[draft.waypoints.length - 1].join()}
-          onUndo={() => stepHistory(undo)}
-          onRedo={() => stepHistory(redo)}
-          onLoop={() => editWaypoints(closeLoop)}
-          onReverse={() => editWaypoints((points) => [...points].reverse())}
-          onClear={() => editWaypoints(() => [])}
-          onSave={saveDraft}
-          onDone={finishEditing}
-          onCancel={cancelEditing}
-          onStop={leaveDraft}
-        />
-      )}
       <Suspense fallback={null}>
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onUp={(h) => showAbove(webcams && placeOf(webcams, webcam), h)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}

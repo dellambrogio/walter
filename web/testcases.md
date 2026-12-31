@@ -102,12 +102,12 @@ Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send
 **Expected:** 1: a picture goes with the link: the name, figures, day and overview over the steps, as on the screen.
 
 ### WB-16 The day in the other panels
-Needs: a start station. 1. Open one of your drawn hikes whole, then a ride and a ski trail. 2. Tap **Edit** on the drawn hike, look at its weather and **The day there**.
+Needs: a start station. 1. Open one of your drawn hikes whole, then a ride and a ski trail. 2. Tap **Edit** on the drawn hike, use **Undo**, **Redo**, **Reverse**, **Loop** and **Clear**, swipe the card down, then **Cancel**.
 3. In Cycling, open a route with stages, tap **See the … stages**, then one, then **All stages**. 4. On a phone, open a ski trail whole, tap **Panorama**, then the map.
 5. Open the drawn hike from **My Hikes**, change its **Name**, tap **Edit**, move a point, tap **Done**, close it.
 
 **Expected:** 1: none has weather or trains, each has its **Plan this …**; the drawn hike has its stops, to pick another.
-2: both are in the sheet while it's drawn, and follow the line. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small sheet and the bar; then the card again, and closed, the list.
+2: the same card, with the tools in it, its figures following the line; the swipe doesn't leave it, Cancel goes back to it as saved. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small card with the tools; then the card again, and closed, the list.
 
 ### WB-17 A storm in Check
 Needs: a day with gusts from 60 km/h on a hike. 1. Plan it for that day, open **Check**.

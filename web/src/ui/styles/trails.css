@@ -14,6 +14,18 @@
 .m-shell .way-card .m-danger { color: var(--err); }
 .way-card .my-hikes-link { box-sizing: border-box; grid-column: 1 / -1; min-height: 44px; margin: 0; font-size: 16px; }
 .way-card .my-hikes-name { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font-size: 16px; font-weight: 600; border-color: var(--border); }
+/* While it's drawn (ui/my-hikes/MyHikesPanel.tsx): the tools in a row, Cancel at its top. No tabs under it, nor anything over the map */
+:root:root:has(#root > .m-shell > .m-drawing) { --m-tabs: 0px; --col-head: var(--safe-t); --mode-bar-top: 0px; }
+.m-shell .m-drawing { padding-bottom: calc(10px + var(--safe-b)); }
+.m-drawing .m-card-head { grid-template-columns: 1fr auto; }
+.m-drawing.stale .m-facts { opacity: 0.5; }
+.m-shell .m-drawing .m-cancel { padding: 0 8px; font: inherit; font-weight: 600; color: var(--main-text, var(--main)); border: none; background: none; cursor: pointer; }
+.m-shell .m-drawing .m-main:disabled { opacity: 0.4; cursor: default; }
+.draw-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.m-shell .draw-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 0; font: inherit; font-size: var(--fs-sm); color: var(--fg); border: none; border-radius: 10px; background: none; cursor: pointer; }
+.m-shell .draw-tool:hover:not(:disabled) { background: var(--hover); }
+.m-shell .draw-tool:disabled { opacity: 0.4; cursor: default; }
+.m-shell .way-card .stop-add { min-height: 44px; margin-left: 0; padding: 0 14px; }
 .way-card .m-known dt { flex: none; }
 .way-card .stop-button { align-items: center; }
 .way-stages { display: flex; gap: 8px; margin: 8px 0; }

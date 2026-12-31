@@ -24,13 +24,14 @@ type Props = {
   beside?: ReactNode // at the right of its name
   facts: [name: string, value: string][]
   note?: ReactNode // small: under the figures
-  main?: { label: string; onClick?: () => void } // none: Details is the main one; without onClick it goes to the part of the details marked data-main
+  main?: { label: string; onClick?: () => void; disabled?: boolean } // none: Details is the main one; without onClick it goes to the part of the details marked data-main
   buttons?: (open: boolean) => ReactNode
   onClose: () => void
+  cancel?: string // drawing: left only by a Cancel at its top (its tooltip), not by a swipe; the details are there from the start, as they put the stops on the map
   children: ReactNode // the details
 }
 
-export function WayCard({ id, page = id ?? '', what, className = '', line, title, says, done, beside, facts, note, main, buttons, onClose, children }: Props) {
+export function WayCard({ id, page = id ?? '', what, className = '', line, title, says, done, beside, facts, note, main, buttons, onClose, cancel, children }: Props) {
   const [openFor, setOpenFor] = useState<string | null>(null) // the one whose card is whole
   const [seen, setSeen] = useState<string | null>(null) // the one it has been whole for: its details stay, with what's picked in them
   const wide = useWide() // no smaller card: the map is beside it
@@ -52,7 +53,7 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
   useLayoutEffect(() => { ref.current?.scrollTo(0, 0) }, [page])
   const escape = useEffectEvent((e: KeyboardEvent) => {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-    if (e.key === 'Escape' && !typing && ref.current?.checkVisibility({ visibilityProperty: true })) onClose()
+    if (e.key === 'Escape' && !e.defaultPrevented && !typing && ref.current?.checkVisibility({ visibilityProperty: true })) onClose()
   })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => escape(e)
@@ -68,7 +69,7 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
     flushSync(unfold)
     ref.current?.querySelector('[data-main]')?.scrollIntoView({ block: 'start' })
   }
-  const swipe = useHandle({ what: '.m-card', onDown: (far) => (open && !far ? toggle() : onClose()), onUp: () => ready && !open && toggle() })
+  const swipe = useHandle({ what: '.m-card', onDown: (far) => (open && (!far || cancel) ? toggle() : !cancel && onClose()), onUp: () => ready && !open && toggle() })
   const drag = wide ? {} : swipe
   const words = title?.split(' ')
   return (
@@ -76,7 +77,9 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
       <div className="m-card-head m-drag" {...drag}>
         {!wide && <Handle label={open ? 'Show less' : 'Show more'} expanded={open} disabled={!ready} onTap={toggle} />}
         <p className="muted">{line}</p>
-        <button type="button" className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>
+        {cancel
+          ? <button type="button" className="m-cancel" title={cancel} onClick={onClose}>Cancel</button>
+          : <button type="button" className="close pill" aria-label="Close" onClick={onClose}><CloseIcon /></button>}
       </div>
       {title && (
         <div className="m-title m-drag" {...drag}>
@@ -91,11 +94,11 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
           {facts.length > 0 && <dl className="m-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
           {!open && note}
           {(main || !open) && <div className="m-lead">
-            {main && <button type="button" className="m-main" onClick={main.onClick ?? toMain}>{main.label}</button>}
+            {main && <button type="button" className="m-main" disabled={main.disabled} onClick={main.onClick ?? toMain}>{main.label}</button>}
             {!open && <button type="button" className={main ? 'm-second' : 'm-main'} aria-label={`More about this ${what}`} onClick={toggle}>Details</button>}
           </div>}
           {buttons && <div className="m-grid">{buttons(open)}</div>}
-          {(open || seen === id) && <div hidden={!open}>{children}</div>}
+          {(open || seen === id || cancel) && <div hidden={!open}>{children}</div>}
         </>
       )}
     </aside>

@@ -15,13 +15,13 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 
 ## How it behaves
 
-- It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (tree types, vegetation height).
-  Only while one of My Hikes is drawn is its panel still a sheet as in `app/`.
+- It has a **part** of what `app/` has: no Panorama, own activities or specialist layers (tree types, vegetation height).
+  One of My Hikes is drawn in the same card as it's looked at, with the tools in it and **Cancel** at its top.
 - The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; the cards are Plan's suggested ones (`suggest/OutingCard.tsx`), without the day's weather. This browser keeps the choice.
 - **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them.
 - A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
-  One of My Hikes is planned in the same way (its weather and trains are in its sheet only while it's drawn); a change to it changes the plan. A centre can't be planned. A route of several days has
+  One of My Hikes is planned in the same way; a change to it changes the plan. A centre can't be planned. A route of several days has
   **See the 8 stages**, each stage opening in the same card: a day is planned for a stage, not for the whole route.
   A hike and a ride can be **swapped**, start for end, in the card and in Travel; not a round trip, a one-way route, a ski trail nor one of My Hikes (**Edit** has Reverse).
 - A plan that **starts or ends at the start station** (its stop has that name, or is within 300 m) has nothing to take there or back: it says so, and from home the start can be picked.

@@ -32,7 +32,7 @@ body:has(.map-first:not(.shown)) .map-buttons { display: none; } /* the splash: 
 @media (max-width: 720px), (max-height: 500px) { body:has(.dialog-backdrop) .map-buttons { display: none; } } /* as the tabs */
 @media (min-width: 721px) {
   :root { --panel-right: calc(var(--edge) + var(--tab-w) + var(--drawer-open) + var(--safe-r)); }
-  .panel, .mode-bar:is(.mode-navigation, .mode-edit) { transition: right 0.25s ease; } /* with the drawer (layers.css) */
+  .panel, .mode-bar.mode-navigation { transition: right 0.25s ease; } /* with the drawer (layers.css) */
 }
 @media (max-width: 720px) {
   .map-buttons { bottom: calc(var(--float-b) + 6px); }
@@ -70,25 +70,25 @@ body:has(.map-first:not(.shown)) .maplibregl-ctrl-attrib { display: none; } /* t
 .motion-play { fill: var(--err); stroke: var(--panel); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; } /* the North up needle's red, cut out of the map */
 @media (min-width: 721px) {
   .panel { max-height: calc(100% - 63px - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); } /* as tall as its content, stopping above the dock (55 px, and the gap: .sidebar's), which it reaches in a narrow window */
-  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 63px - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); } /* and leaving room for its mini dock or Edit's bar below it (--under-bar, modes.css) */
+  body:has(.mode-navigation) .panel { max-height: calc(100% - 63px - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); } /* and leaving room for its mini dock or Edit's bar below it (--under-bar, modes.css) */
 }
 /* Wide enough for a column on each side of the centred dock. The results, on the left: the whole height. The panel too, its mini dock or Edit's bar at the window's edge.
    Not the wider Panorama: it'd reach the dock */
 @media (min-width: 1230px) and (min-height: 501px) {
   .panel:not(.panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
-  body:has(.mode-navigation, .mode-edit) .panel:not(.panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation) .panel:not(.panorama-panel) { max-height: calc(100% - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
 }
 /* A drawer open: the panel, moved left, would reach the dock but in a very wide window */
 @media (min-width: 1230px) and (max-width: 1859px) and (min-height: 501px) and (not (pointer: coarse)) {
   :root:has(.map-legend.open) .panel:not(.panorama-panel) { max-height: calc(100% - 63px - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
-  :root:has(.map-legend.open) body:has(.mode-navigation, .mode-edit) .panel:not(.panorama-panel) { max-height: calc(100% - 63px - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
+  :root:has(.map-legend.open) body:has(.mode-navigation) .panel:not(.panorama-panel) { max-height: calc(100% - 63px - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
 }
 /* Just wide enough: the activity's short name, so the dock fits between the columns */
 /* Landscape phone: too short to stop above the dock. The panel takes the full height, and the dock steps aside while
    it is open */
 @media (min-width: 721px) and (max-height: 500px) {
   .panel { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
-  body:has(.mode-navigation, .mode-edit) .panel { max-height: calc(100% - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
+  body:has(.mode-navigation) .panel { max-height: calc(100% - 2 * var(--edge) - var(--under-bar) - var(--safe-t) - var(--safe-b)); }
   .panel ~ .layer-dock { display: none; }
 }
 @media (max-width: 720px) {
