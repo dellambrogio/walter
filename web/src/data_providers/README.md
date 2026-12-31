@@ -12,14 +12,14 @@ One folder per service the app talks to, even when two serve the same kind of da
 - `types.ts`: exactly what data comes out
 - `README.md`: the source, its limits and its licence
 
-Some providers build on others: the forecast and the photos need the stage (`swissmobility/`), the connections need the
+Some providers build on others: the forecast needs the stage (`swissmobility/`), the connections need the
 stage and the start station (`../storage/`). A provider that needs another's types imports them from that folder.
 
 ## Adding one
 
 1. Make its folder, with the three files above.
 2. Add its row and its licence to [`doc/data-providers.md`](../../../doc/data-providers.md).
-3. Add its credit to the map layer's `attribution`, with its provider to ☰ Walter → Data (`../ui/dialogs/DataDialog.tsx`) and, if its data goes in
+3. Add its credit to the map layer's `attribution`, with its provider to the menu's Data (`../ui/dialogs/DataDialog.tsx`) and, if its data goes in
    the bundle, to `ATTRIBUTION` in `data/export/export_static.py`.
 
 ## Shared helpers

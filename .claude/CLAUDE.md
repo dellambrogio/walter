@@ -1,11 +1,13 @@
 # Walter
 
+The site is `web/`; `app/` is the version before 1.0, only for reference: don't change it.
+
 ## Reading files (keep the context small)
 
 - Search first (`grep -n`), then read only the lines needed (`sed -n`, Read with `offset` and `limit`), not whole files
-  over ~300 lines. Never print whole: `app/src/ui/App.tsx`, `app/src/ui/map/MapView.tsx`, `doc/release-notes-archive.md`,
+  over ~300 lines. Never print whole: `web/src/ui/App.tsx`, `web/src/ui/map/MapView.tsx`, `doc/release-notes-archive.md`,
   a big `qa/testcases/` file. Of `doc/release-notes.md`, the Unreleased section is enough.
-- Styles are in `app/src/ui/styles/`, a file per area: `app/src/ui/App.css` lists them, in the order they apply. Open only
+- Styles are in `web/src/ui/styles/`, a file per area: `web/src/ui/App.css` lists them, in the order they apply. Open only
   the area's.
 - Cut long command output (`| tail`, `| head`, `cut -c1-200`), the QA runner's excepted (the `qa` skill). Don't read again
   what is already in the conversation.

@@ -13,7 +13,7 @@ Nothing is asked from the API at runtime; the browser loads the photos from mysw
 **Terms** ([terms and conditions](https://developer.myswitzerland.io/terms-and-conditions/)):
 - texts: CC BY-SA 4.0, shown with "SchweizMobil" as source and a link to the stage
 - photos: each under its own copyright. A photo without copyright information may not be used, so only those
-  with a copyright holder are kept (about 1 in 12 stages), shown with that holder as credit
+  with a copyright holder are kept (about 1 in 12 stages), with that holder as credit. The site doesn't show them since 1.0
 
 ## Types (`types.ts`)
 

@@ -145,7 +145,7 @@ sqlite3 data/webcam/raw/crawl.db "SELECT run, checked, verdict, note FROM findin
 
 A whole run (all sources, no `--sites`, no `--out`) also writes `data/processed/static/webcams.geojson` for the app
 (`bundle.py`): the cameras it can use, one per page and per place, MeteoSwiss's left out (the app has them from
-MeteoSwiss). The Webcams layer shows both (`app/src/data_providers/webcams/`). It reaches the site with the
+MeteoSwiss). The Webcams layer shows both (`web/src/data_providers/webcams/`). It reaches the site with the
 next `just publish-data`.
 
 ## Which show first on the map

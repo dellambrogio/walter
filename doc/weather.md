@@ -13,11 +13,11 @@ Walter has no server. All the weather is MeteoSwiss's open data, and it reaches 
 - **Live:** the browser reads small files straight from MeteoSwiss (`data.geo.admin.ch`).
 
 ```
-MeteoSwiss local forecast ──> forecast.py ──> forecast/daily.json ────> days: panels, filters, map symbols
+MeteoSwiss local forecast ──> forecast.py ──> forecast/daily.json ────> days: Plan and its suggestions, map symbols
   (CSV, ~5,800 points)                   └──> forecast/hours/N.json ──> hours: Hour by hour, the Plan
               └── live, when the bundle's is old ──────────────────────> days only
 
-MeteoSwiss ICON-CH1/CH2 ────> fog.py, snow.py, wind.py, clouds.py ────> map layers, wind in the panels,
+MeteoSwiss ICON-CH1/CH2 ────> fog.py, snow.py, wind.py, clouds.py ────> map layers, snow and wind in Plan,
   (GRIB, a grid over the Alps)      (index.json + a PNG per hour)        map symbols at a picked time
 
 MeteoSwiss measurements, cameras ── live ─────────────────────────────> snow depth, fresh snow, webcams
@@ -30,9 +30,9 @@ MeteoSwiss measurements, cameras ── live ───────────�
 | What | values for ~5,800 places | a weather model's grid |
 | Reach | up to 9 days | ICON-CH1 ~33 hours, then ICON-CH2 to the 5th day |
 | Detail | per point, hourly and daily | ~1 km (CH1) and ~2 km (CH2); wind and clouds are kept at ~2 km |
-| Used for | a hike's forecast, the filters, the map's symbols | fog, snow depth, wind, clouds, rain, snowfall, storms |
+| Used for | a hike's forecast, Plan's suggestions, the map's symbols | fog, snow depth, wind, clouds, rain, snowfall, storms |
 
-They are separate products, so they can disagree: the Clouds layer may show rain where a hike's panel says dry.
+They are separate products, so they can disagree: Clouds may show rain where a hike's plan says dry.
 
 ## Making the data
 
@@ -46,17 +46,17 @@ The scripts are in `data/weather/`, and each writes one folder of the bundle:
 | `wind.py` | `just wind` | `wind/` | mean wind, direction and gusts, every 2 hours from 8:00 to 16:00 |
 | `clouds.py` | `just clouds` | `clouds/` | rain, snowfall, cloud cover, cloud base and storms, at the wind's hours |
 
-- `just weather` runs all five, and `avalanches.py` and `accidents.py` (the SLF's avalanche bulletin and accidents, for the Avalanches layer: `web/src/data_providers/slf/README.md`). The files two of them need are downloaded once.
+- `just weather` runs all five, then `avalanches.py` and `accidents.py` (the SLF's avalanche bulletin and accidents, for Avalanches in Conditions: `web/src/data_providers/slf/README.md`) and `ways.py` (the closures on each hike and ride, for Plan's suggestions). The files two of them need are downloaded once.
 - A script replaces its folder only when everything worked, so a failed run never leaves half a forecast.
 - The model's values are stored as the colours of small PNGs, a pixel per cell. The browser decodes them back into numbers.
-- The hours are split into 127 files by point id, so a panel downloads only one (~40 kB).
+- The hours are split into 127 files by point id, so a plan downloads only one (~40 kB).
 - MeteoSwiss's hourly values are stamped in UTC with the *end* of what they cover. `forecast.py` turns that into the hour's start in
   Swiss time, summer and winter time included.
 
 ### On the site
 
 The Deploy workflow (`.github/workflows/deploy.yml`) runs the same scripts. An outside cron job starts it every 3
-hours ([cron-jobs.md](cron-jobs.md)), and it goes on only when there is a newer fog, snow, wind or clouds run than the site's,
+hours ([cron-jobs.md](cron-jobs.md)), and it goes on only when there is a newer fog, snow, wind or clouds run than the site's, or a newer avalanche bulletin,
 as most times. The local forecast alone doesn't start it: it is refreshed along with the others. What the scripts make is kept, and a
 push to `main` puts the site online with it, without making it again or waiting for MeteoSwiss (unless a script has changed).
 
@@ -75,7 +75,7 @@ The code is in `web/src/data_providers/meteoswiss/`.
    A hike you drew, a ski trail or a centre takes the point nearest to its line.
 3. **Shift the temperatures.** The point is rarely at the hike's height, so 0.65 °C is taken off per 100 m up. A day's minimum is given
    at the hike's highest point, its maximum at the lowest. An hour has both: `1…7°` is the top and the low point at the same time.
-4. **Get the hours** (`hours.ts`, `useHours.ts`), only when a panel needs them. They exist only in the bundle: without a run under 12 hours
+4. **Get the hours** (`hours.ts`, and `web/src/ui/sections/useHours.ts`), only when a plan needs them. They exist only in the bundle: without a run under 12 hours
    old, the app shows the days alone.
 
 The symbol (sunny, partly sunny, cloudy, rain, snow) is our own, from MeteoSwiss's pictogram number: their drawings may not be reused.

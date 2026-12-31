@@ -1,5 +1,7 @@
 # App Capture Script
 
+**Outdated:** it (and `record.mjs`) clicks through the version before 1.0, with its dock, so it no longer runs on the site. The video and the GIF show that version too.
+
 - **Output:** `media/artifacts/walter.mp4` (1280×800, 15 fps) & `media/artifacts/walter.gif` (720 px, 6 fps)
 - **Source:** `https://heywalter.ch/` (fresh headless Chrome, dark scheme)
 - **Playback:** 1.5× faster than recorded (~50 s recorded → ~33 s final)

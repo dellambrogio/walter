@@ -10,7 +10,7 @@ visit (nothing to migrate); a browser with data from before versions were kept c
 
 ## Adding one
 
-1. Bump `version` in `app/package.json` (e.g. to `0.2.0`).
+1. Bump `version` in `web/package.json` (e.g. to `0.2.0`).
 2. Add a file named after it, e.g. `0.2.0.ts`:
 
    ```ts

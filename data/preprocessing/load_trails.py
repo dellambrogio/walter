@@ -48,7 +48,7 @@ CLOSED = (
 def hiking_hours(km: np.ndarray, ascent: np.ndarray, descent: np.ndarray) -> np.ndarray:
     """DIN 33466: 4 km/h on the flat, 300 m/h up, 500 m/h down; the smaller part counts half.
 
-    Same formula as app/src/data_providers/swisstopo/router/route.ts.
+    Same formula as web/src/data_providers/swisstopo/router/route.ts.
     """
     flat = km / 4
     climb = ascent / 300 + descent / 500

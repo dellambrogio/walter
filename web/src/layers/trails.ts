@@ -1,4 +1,4 @@
-// What bears on walking the hiking trails, as federal map tiles (the dock's Hiking trails group, with the trails
+// What bears on walking the hiking trails, as federal map tiles (the Hiking trails group, with the trails
 // themselves, our own lines: trailLines.ts): the closures and
 // detours the cantons report (WMS, the only one; a click asks what a closure is), slopes steeper than 30°,
 // the wildlife areas (rest zones and game reserves), the alps with livestock guardian dogs (summer) and the Swiss
@@ -106,7 +106,7 @@ export const VEGETATION: Overlay = {
   attribution: '© FOEN / WSL',
 }
 
-/** The overlays of the dock's Hiking trails group, in its order */
+/** The overlays of the Hiking trails group, in its order */
 export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
 
 /** overlays: the closure layers that were on */

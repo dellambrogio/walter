@@ -171,7 +171,7 @@ function App() {
   const TRAIL_LAYERS = [['xcski', 'ski'], ['sledging', 'sledge']] as const
   const activityKinds = TRAIL_LAYERS.filter(([layer]) => isOn(activity, layer)).map(([, kind]) => kind)
   const trailKinds = TRAIL_LAYERS.filter(([layer]) => layers.overlays.includes(layer)).map(([, kind]) => kind)
-  // What the panel Good hikes has here: the hikes, those trails, or the rides whose routes are on the map (all, with none on)
+  // What Plan suggests from here: the hikes, those trails, or the rides whose routes are on the map (all, with none on)
   const activityRides = (['cycling', 'mtb', 'skating'] as const).filter((kind) => isOn(activity, kind))
   const ridesOn = activityRides.filter((kind) => layers.overlays.includes(kind))
   const suggests: Suggests | null = listsHikes ? 'hikes' : listsTrails ? 'trails' : activityRides.length ? 'rides' : null

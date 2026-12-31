@@ -28,7 +28,7 @@ const swissHour = (iso: string) => inSwitzerland(iso).hour
 export const fetchFogIndex = () => getOptionalJson<FogIndex>('fog/index.json')
 
 /**
- * The hour shown for a day (YYYY-MM-DD): `hour` (Swiss time; the hour of the dock's light, else FOG_HOUR) if the
+ * The hour shown for a day (YYYY-MM-DD): `hour` (Swiss time; the hour picked in Conditions, else FOG_HOUR) if the
  * forecast has it, else the nearest one of that day; null when the day isn't covered
  */
 export function fogHour(index: FogIndex, day: string, hour: number = FOG_HOUR): FogHour | null {

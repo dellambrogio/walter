@@ -21,7 +21,7 @@ def file(param: str, *lines: str) -> str:
 
 
 def test_daily_as_the_browser_makes_it() -> None:
-    # the same files as in app/src/data_providers/meteoswiss/source.test.ts
+    # the same files as in web/src/data_providers/meteoswiss/source.test.ts
     files = {
         "jp2000d0": file("jp2000d0", "1;1;196907190000;4", "1;1;196907200000;1", "381800;2;196907210000;5"),
         "rka150p0": file("rka150p0", "1;1;196907200000;0.0", "381800;2;196907210000;-"),

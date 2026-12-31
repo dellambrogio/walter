@@ -1,4 +1,4 @@
-// How well each hike suits the hiking day (bestForDay.ts), for the list's sort Best for this day and the panel Good hikes (ui/suggest)
+// How well each hike suits the hiking day (bestForDay.ts), for Plan's suggestions (ui/suggest)
 
 import { useMemo } from 'react'
 import type { StageSummary } from '../../data_providers/swissmobility/api'

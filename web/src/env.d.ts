@@ -1,6 +1,6 @@
 /** The opentransportdata.swiss API key, set at build time by vite.config.ts; '' without one */
 declare const __OJP_KEY__: string
-/** Walter's version (app/package.json), set at build by vite.config.ts */
+/** Walter's version (web/package.json), set at build by vite.config.ts */
 declare const __APP_VERSION__: string
 /** The commit the app was built from (short hash), '' when unknown */
 declare const __BUILD_COMMIT__: string

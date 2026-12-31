@@ -1,6 +1,6 @@
 # Forecast refresh every 3 hours (cron-job.org)
 
-The site's fog, snow depth and wind forecast is made by the Deploy workflow (`.github/workflows/deploy.yml`) from
+The site's fog, snow depth, wind and clouds forecast is made by the Deploy workflow (`.github/workflows/deploy.yml`) from
 MeteoSwiss's newest ICON-CH1/CH2 run. Deploy has a `schedule` of its own (the same hours), but GitHub drops most scheduled
 runs (Dec 2026: ~2 of 24 hourly ones started), so an outside cron starts it instead.
 
@@ -22,7 +22,7 @@ newer forecast)**:
 `<owner>` is the GitHub account that holds the repository (`gh repo view --json nameWithOwner`).
 
 GitHub answers **204** (no content) when the run is started. With `only_if_newer`, Deploy's `fresh` job checks in
-about a minute whether MeteoSwiss has a newer fog, snow or wind run than the site's, or the SLF a changed avalanche bulletin, and
+about a minute whether MeteoSwiss has a newer fog, snow, wind or clouds run than the site's, or the SLF a changed avalanche bulletin, and
 only then makes the weather and puts the site online with it (most runs find one). A push made meanwhile doesn't wait for it.
 
 Why these hours: ICON-CH1's run (every 3 h) is online ~2.5 h after its start, and ICON-CH2's (every 6 h) up to an hour

@@ -15,7 +15,7 @@ is noisy cell to cell, which PNG doesn't compress, and the arrows are far apart 
 Writes per hour one RGB PNG: R the mean wind's speed, G the direction it blows from (0 north, clockwise, in
 360/256° steps), B the peak gust's speed; speeds in km/h (1 km/h steps, 255: that much or more). And
 index.json: the run, the grid, the days and their hours, each hour with the highest gust on the grid. Read
-by app/src/data_providers/meteoswiss/wind.ts.
+by web/src/data_providers/meteoswiss/wind.ts.
 
 As fog.py: everything is written to a new folder that replaces OUT_DIR only when all of it worked; 3 files
 of ~2 MB are downloaded per hour from ICON-CH1, of ~0.6 MB from ICON-CH2 (~95 MB a run).

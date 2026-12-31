@@ -1,4 +1,4 @@
-// What the panel Good hikes chooses from in the activity: its hikes, its ski trails and sledge runs, or its cycling, mountain bike
+// What Plan's suggestions are chosen from in the activity: its hikes, its ski trails and sledge runs, or its cycling, mountain bike
 // and skating routes (a long one's stages), each with its rough way and the forecast there.
 
 import { useEffect, useMemo, useState } from 'react'

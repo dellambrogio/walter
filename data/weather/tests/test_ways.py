@@ -1,4 +1,4 @@
-"""Tests for ways.py with made-up closures: the same cases as app/src/ui/route/closedWay.test.ts."""
+"""Tests for ways.py with made-up closures: the same cases as web/src/ui/route/closedWay.test.ts."""
 
 import datetime as dt
 import json

@@ -13,7 +13,7 @@ or more). Its columns are equally spaced in longitude and its rows in Web Mercat
 map can lay it over Switzerland as one image, without the up to ~1 km shift a latitude grid would have there;
 and per model one with the height of its ground in HEIGHT_STEP_M steps, on the same grid: a cell can lie far
 above a trail at the foot of its slope, and have far more snow. And index.json (the run, the grid, the days).
-Read by app/src/data_providers/meteoswiss/snow.ts.
+Read by web/src/data_providers/meteoswiss/snow.ts.
 
 As fog.py: everything is written to a new folder that replaces OUT_DIR only when all of it worked; ~2 MB
 downloaded per day.

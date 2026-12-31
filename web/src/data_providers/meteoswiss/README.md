@@ -4,7 +4,7 @@ The weather forecast for the next days (up to 9), for every stage and for a hike
 weather type, rain and snow, minimum and maximum temperature. The weather cameras. The snow depth measured at the
 stations. The sea of fog.
 
-The rain, snowfall, clouds and storms animated on the map (ICON-CH1/CH2, see below).
+The rain, snowfall, clouds and storms on the map (ICON-CH1/CH2, see below).
 
 **Source:** MeteoSwiss local forecasts (open data, "Source: MeteoSwiss") on data.geo.admin.ch. About 5,800 forecast
 points (stations, postcode centres, mountain points), 9 days, a new run every hour, one CSV file per parameter.
@@ -27,16 +27,16 @@ Each stage takes its nearest forecast point (chosen at export time, kept in `sta
 shifted to the stage's heights (0.65 °C per 100 m): the minimum to the highest point, the maximum to the
 lowest one.
 
-**The hiking hours** are 8:00 to 18:00 (`HIKING` in `hours.ts` and in `forecast.py`). A day's rain in the panels, the lists and the map's
-tips is theirs, and the filters go by them: **Dry** is under 1 mm, a chance of rain under 50% and no rain or snow on the day's symbol;
+**The hiking hours** are 8:00 to 18:00 (`HIKING` in `hours.ts` and in `forecast.py`). A day's rain in Plan and the map's
+tips is theirs, and Plan's suggestions go by them: **Dry** is under 1 mm, a chance of rain under 50% and no rain or snow on the day's symbol;
 **Sunny** is sunshine for half the daylight in them or more (~4 h in December, 5 h in June), and no rain or snow on the symbol. With
 the browser's own download there are no hours: the rain is the whole day's, Dry is under 1 mm of it, Sunny is a sunny symbol.
 
 ### Hour by hour (`hours.ts`)
 
 MeteoSwiss's hourly files are ~32 MB each and sorted by time, too big for a browser: only the bundle has the hours, and
-without a recent one the panels show the days alone. `hours/N.json` has the points whose id % 127 is N (~40 kB gzipped),
-so a panel reads one file. Per point a list per field, a value for each hour from 06:00 to 20:00 (Swiss time, by its start) of
+without a recent one Plan shows the days alone. `hours/N.json` has the points whose id % 127 is N (~40 kB gzipped),
+so a plan reads one file. Per point a list per field, a value for each hour from 06:00 to 20:00 (Swiss time, by its start) of
 each date:
 
 | Field | Parameter | Meaning |
@@ -93,7 +93,7 @@ and its slopes share a value; the model has more snow than the stations at some 
 
 ## The wind (`wind.ts`)
 
-The mean wind and the peak gusts at 10 m, for Cross-country skiing's Wind layer, its trails' panel and the Wind
+The mean wind and the peak gusts at 10 m, for Wind in Conditions, Plan's Check and the ski trails' gusts
 filter. ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day): `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
 hour before). `data/weather/wind.py` (`just wind`; the deploy's regular run, beside the fog and the snow) converts the
 newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches
@@ -101,14 +101,14 @@ one RGB PNG (196 × 123, ~2 km: the snow's grid in 2 × 2 blocks, rows even in W
 km/h, G the direction it blows from (0-255 for 0-360°, 0 north), B the gust in km/h (255: that much or more); and
 `index.json` (the run, the grid, the days and their hours, each with its highest gust). ~55 kB an hour. The wind is
 noisy cell to cell, which PNG can't compress: at ~1 km an hour was ~200 kB. `windHour` picks the hour nearest the
-dock's light (as the fog's), `fetchWindGrid` / `fetchWindDay` read them, `windAt` a point, `trailWind` a ski trail's
+one picked (as the fog's), `fetchWindGrid` / `fetchWindDay` read them, `windAt` a point, `trailWind` a ski trail's
 day over its sample points (`samples` in `winter_trails.json`, about one per km): per hour the strongest gust among
 them, and the day's highest gust and mean wind. A model at ~2 km: stronger than in a forest, and a narrow valley may
-have its own wind; said so in the panel.
+have its own wind; 
 
 ## Clouds, rain and snow (`clouds.ts`)
 
-The rain, the snowfall, the cloud cover and the thunderstorms, for the Clouds layer (the weather animated on the map,
+The rain, the snowfall, the cloud cover and the thunderstorms, for Clouds in Conditions (the weather on the map,
 `../../layers/clouds.ts`). ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day):
 `TOT_PREC` and `SNOW_GSP` (the total and the snow since the run's start, mm: an hour's rate is what fell over the 2 hours
 before it, so only the hours of the wind are needed, 6 to 16; rain is the total less the snow), `CLCT` (the total cloud
@@ -125,12 +125,12 @@ hours, each with its heaviest rain and snow and whether it has a storm). ~55 kB 
 the ground (at most 2,000 m: where the low ones cover less than half, the base is a higher layer's; 1,500 m without
 one), the mid ones at 4,000 m, the high ones at 9,000 m; the rain falls from the base. A bundle from before the layers
 (no `layers` in an hour) shows its total cover as low clouds. `cloudsHour` picks the hour
-nearest the dock's light (as the fog's and the wind's), `fetchCloudsGrid` reads it with the ground, `cloudsAt` a point.
+nearest the one picked (as the fog's and the wind's), `fetchCloudsGrid` reads it with the ground, `cloudsAt` a point.
 A model at ~2 km, not radar: said so in the legend.
 
 The map's weather symbols (`layers/weather.ts`) are MeteoSwiss's daily pictogram (`sky` in `weather.ts`: the
 number's meaning from MeteoSwiss's list of weather symbols, valid for the daytime; not the 00-24 h rain total, which
-counts the night). With a time picked in the dock they come from this model instead, where it reaches the day
+counts the night). With a time picked in Conditions they come from this model instead, where it reaches the day
 (`ui/map/useCloudsSky.ts`): `cloudsSky` makes a point's symbol from that hour's values, rain or snow from 0.1 mm/h,
 else sun, partly sunny or cloudy from the cloud cover, so they agree with the Clouds layer.
 

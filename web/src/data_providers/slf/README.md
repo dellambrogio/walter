@@ -1,6 +1,6 @@
 # SLF (avalanche bulletin and accidents)
 
-Today's avalanche danger and this season's avalanche accidents, for the Avalanches layer in Weather.
+Today's avalanche danger and this season's avalanche accidents, for Avalanches in Conditions.
 
 **Source:** the avalanche bulletin of the [SLF](https://www.slf.ch) (WSL Institute for Snow and Avalanche
 Research), `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150 warning regions with their outlines,
@@ -8,7 +8,7 @@ Research), `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150
 browser reads the bundle's copy, `avalanches/index.json` (`data/weather/avalanches.py`: `just avalanches`, on the site about every 3 hours,
 and a deploy within the hour when the bulletin changes). An old danger level must never show: once the next bulletin is
 due, or the copy is 4 hours old or missing, the browser asks the SLF itself (`isCurrent`). Open data under
-CC BY 4.0: the source must show wherever it's used (the layer's attribution and ☰ Walter → Data). Nothing of the visitor's is
+CC BY 4.0: the source must show wherever it's used (the layer's attribution and the menu's Data). Nothing of the visitor's is
 sent. SLF asks users of the API to join its bulletin mailing list to hear of changes.
 
 Only the danger level and the avalanche problems per region: the bulletin's full text is on SLF's site (a click

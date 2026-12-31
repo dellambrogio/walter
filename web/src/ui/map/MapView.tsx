@@ -101,7 +101,7 @@ type Props = {
   centre: XcCentre | null // the one open in its panel
   onCentre: (id: string) => void
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
-  sun: Sun | null // the sun at the time picked under the dock's calendar: the map's light; null: plain daylight
+  sun: Sun | null // the sun at the time picked in Conditions: the map's light; null: plain daylight
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void

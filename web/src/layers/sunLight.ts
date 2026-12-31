@@ -1,4 +1,4 @@
-// The light of an hour of the hiking day (the dock's calendar's time slider): the relief shaded from where the sun
+// The light of an hour of the hiking day (picked in Conditions): the relief shaded from where the sun
 // is, and the map tinted warm at sunrise and sunset, blue at dusk, dark at night. The tint is a wash over the map's
 // canvas (MapView.tsx, .sun-tint); the shading a hillshade layer from its own copy of the terrain.
 

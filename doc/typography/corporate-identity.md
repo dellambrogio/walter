@@ -43,14 +43,16 @@ Each variant rotates its registration cross (`+`) by 90° around `(392, 52)` wit
 | ![Walter wordmark pink camouflage animated](logos/walter-wordmark-camo-pink-animated.svg) | ![Walter wordmark rainbow animated](logos/walter-wordmark-rainbow-animated.svg) |
 | `walter-wordmark-camo-pink-animated.svg` | `walter-wordmark-rainbow-animated.svg` |
 
-## 05 · Scale Check & Dock Context (In Use: Icon A Grid)
+## 05 · Scale Check (In Use: Icon C Black)
 
-| 60px | 32px | 16px | Light dock (52px) | Dark dock (52px) |
+The site's icons (`web/public/favicon.svg`, `web/public/icons/`) are icon C, with the cross in `#e2696c`.
+
+| 60px | 32px | 16px | On light (52px) | On dark (52px) |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="icons/walter-icon-a-grid.svg" width="60" height="60" alt="60px" /> | <img src="icons/walter-icon-a-grid.svg" width="32" height="32" alt="32px" /> | <img src="icons/walter-icon-a-grid.svg" width="16" height="16" alt="16px" /> | <img src="icons/walter-icon-a-grid.svg" width="52" height="52" alt="Light dock" /> | <img src="icons/walter-icon-c-black.svg" width="52" height="52" alt="Dark dock" /> |
+| <img src="icons/walter-icon-a-grid.svg" width="60" height="60" alt="60px" /> | <img src="icons/walter-icon-a-grid.svg" width="32" height="32" alt="32px" /> | <img src="icons/walter-icon-a-grid.svg" width="16" height="16" alt="16px" /> | <img src="icons/walter-icon-a-grid.svg" width="52" height="52" alt="On light" /> | <img src="icons/walter-icon-c-black.svg" width="52" height="52" alt="On dark" /> |
 | `60px` | `32px` | `16px` | `walter-icon-a-grid.svg` | `walter-icon-c-black.svg` |
 
-## 06 · Colour Palette (`app/src/ui/index.css`)
+## 06 · Colour Palette (`web/src/ui/index.css`)
 
 The app's colours, for the light and the dark look.
 
@@ -73,6 +75,7 @@ The app's colours, for the light and the dark look.
 | `--accent` | `#e5322d` | `#f0534e` | What's chosen (a connection, the day) |
 | `--main` | `#8a0f14` | `#b92d32` | Blood red, filled: main buttons, what's switched on |
 | `--main-text` | `#8a0f14` | `#e2696c` | Blood red as text or a thin line |
+| `--selected` | `--main-text`, 20 % | the same | Behind what's switched on or picked |
 | `--blue` | `#1f6fc9` | `#5aa2e6` | Public transport, rain |
 | `--amber` | `#d9a21b` | `#f2c14e` | Lunch |
 | `--warn` | `#b86e00` | `#f0a81e` | Text in amber: a detour |

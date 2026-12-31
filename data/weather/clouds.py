@@ -23,7 +23,7 @@ layers, R low, G mid, B high cover (0-100 %); and one greyscale PNG of the cloud
 BASE_STEP_M steps (BASE_NONE: none). And index.json:
 the run, the grid, the days and their hours, each with its heaviest rain and snow and whether it has a
 storm. And ground.png, the model's ground height (8-bit, in GROUND_STEP_M steps) per cell, ICON-CH1's:
-where the 3D rain and snow stop falling. Read by app/src/data_providers/meteoswiss/clouds.ts.
+where the 3D rain and snow stop falling. Read by web/src/data_providers/meteoswiss/clouds.ts.
 
 As fog.py: everything is written to a new folder that replaces OUT_DIR only when all of it worked. ~8
 files of ~1-2 MB per hour from ICON-CH1, ~0.5 MB from ICON-CH2 (~180 MB a run).

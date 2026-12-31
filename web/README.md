@@ -13,7 +13,7 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 
 ## How it behaves
 
-- It has a **part** of what `app/` had: no Panorama, own activities or specialist layers (tree types, vegetation height).
+- It has a **part** of what `app/` had: no own activities or specialist layers (tree types, vegetation height).
   One of My Hikes is drawn in the same card as it's looked at, with the tools in it and **Cancel** at its top.
 - The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; a card is the same row with a map on top. Plan's suggested hikes have the same list and button (`suggest/OutingList.tsx`). They're cards at first; this browser keeps the choice for each.
   The map of each card on the screen is replaced by a picture in 3D once it's made (`suggest/use3d.ts`), with a spinner until then; cards scrolled past are left out, and with data saving on none is made. A phone makes them if it's strong enough, on a quick connection and quick at it (`suggest/able3d.ts`).
@@ -67,7 +67,7 @@ From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same com
 
 - One **column** on the left has it all: the logo and the search, two tabs (Hikes, Plan; no Map), and under them the list, the plan or what's opened. The
   map starts beside it, so nothing on the map is ever under the column.
-- What's **opened**, from the list or on the map (a hike, a ride, a webcam, a place), lies over the list or the plan, whole; closed, that's back as it was,
+- What's **opened**, from the list or on the map (a hike, a ride, a webcam, a place), comes up under the list, or over the plan, whole; closed, that's back as it was,
   scrolled where it was. Only the Panorama is on the map.
 - The **planned hike** stays on the map beside Plan, with its trains.
 - The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.

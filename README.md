@@ -28,7 +28,7 @@ above them, and a flyover of the whole route.
 
 ## What it does
 
-- **Find a hike**: search, and filter by distance, time, ascent, difficulty, the journey from your station and favourites.
+- **Find a hike**: search, and filter by distance, time, ascent, difficulty, how far it is from your station and favourites.
 - **Plan the day**: elevation profile, weather, connections there and back, and a plan of the whole day.
 - **See the conditions**: fog, clouds, rain, snow and wind on the map for up to 5 days, trail closures, slopes over
   30° and wildlife areas.
@@ -71,13 +71,12 @@ just                   # list all tasks
 
 ## Configuration
 
-Two optional API keys go into the build, and one into the data bundle. Without one, everything works except what it's
+One optional API key goes into the build, and one into the data bundle. Without one, everything works except what it's
 for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 
 | Key | For |
 |---|---|
 | Open Journey Planner 2.0 | the trip's line on the map |
-| Mapillary | street-level photos |
 | MySwitzerland | stage descriptions |
 
 ## Where things are
@@ -118,6 +117,5 @@ providers' terms (all of them in [doc/data-providers.md](doc/data-providers.md))
   "© FEDRO / SchweizMobil".
 - Stage descriptions from SchweizMobil via Switzerland Tourism's open data
   ([terms](https://developer.myswitzerland.io/terms-and-conditions/)): CC BY-SA 4.0, credited to SchweizMobil
-  with a link to the stage. Their photos keep their own copyright: only those with a copyright holder are shown,
-  credited.
+  with a link to the stage. Their photos aren't shown.
 - Wikimedia Commons photos: each with its own licence and author, shown with the photo.

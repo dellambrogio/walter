@@ -1,5 +1,5 @@
 // The animated logo (media/artifacts/logo.gif, 920×320, a loop): the corporate identity's animated wordmarks (doc/typography/logos/),
-// in its order, 7 seconds each, fading over, as in About (app/src/ui/dialogs/AboutLogo.tsx). Needs google-chrome and ffmpeg.
+// in its order, 7 seconds each, fading over, as in About (web/src/ui/dialogs/AboutLogo.tsx). Needs google-chrome and ffmpeg.
 //   node media/scripts/github/logo.mjs
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'

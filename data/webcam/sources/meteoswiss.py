@@ -1,6 +1,6 @@
 """MeteoSwiss's weather cameras, which the app reads from MeteoSwiss itself: here only for their level on the
 map (levels.py), worked out together with the crawl's. Read as the app does
-(app/src/data_providers/meteoswiss/webcams.ts). It gives no links to visit, so it isn't one of model.SOURCES.
+(web/src/data_providers/meteoswiss/webcams.ts). It gives no links to visit, so it isn't one of model.SOURCES.
 """
 
 import json

@@ -81,7 +81,7 @@ replaces everything: agree on who publishes, and start from the current data.
 
 ## Forecasts
 
-Fog, snow, wind, clouds, the local forecast, avalanches and closures are in the bundle too, but the site doesn't depend
+Fog, snow, wind, clouds, the local forecast, avalanches, avalanche accidents and closures are in the bundle too, but the site doesn't depend
 on the Release for them: GitHub Actions makes them afresh ([cron-jobs.md](cron-jobs.md)). `just weather` is only for the
 local app.
 

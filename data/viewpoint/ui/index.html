@@ -221,7 +221,7 @@ async function details(id) {
   const where = `${d.lat}/${d.lon}`;
   side.replaceChildren(h("div", {},
     h("div", { class: "row" }, h("h2", { style: "flex:1;font-size:16px" }, nameOf(d)), h("button", { id: "close", onclick: close }, "Close")),
-    h("div", { class: "row" }, link(`http://localhost:5173/walter/#map=14/${where}&ov=viewpoints`, "Walter (just dev)"), link(`https://www.openstreetmap.org/${d.id}`, "OpenStreetMap"), link(`https://map.geo.admin.ch/#/map?center=${d.lon},${d.lat}&z=9`, "swisstopo"), d.wikipedia && link(d.wikipedia, "Wikipedia"), /^https?:/i.test(d.url ?? "") && link(d.url, "Website")),
+    h("div", { class: "row" }, link(`http://localhost:5180/#map=14/${where}&base=light&ov=viewpoints`, "Walter (just dev)"), link(`https://www.openstreetmap.org/${d.id}`, "OpenStreetMap"), link(`https://map.geo.admin.ch/#/map?center=${d.lon},${d.lat}&z=9`, "swisstopo"), d.wikipedia && link(d.wikipedia, "Wikipedia"), /^https?:/i.test(d.url ?? "") && link(d.url, "Website")),
     d.description && h("p", {}, d.description),
     file ? h("img", { src: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=640`, alt: file, referrerpolicy: "no-referrer", onerror: (e) => e.target.remove() }) : "",
     h("h3", {}, `Score ${d.score.toFixed(1)}${d.rank == null ? "" : `, number ${d.rank + 1}`}`),

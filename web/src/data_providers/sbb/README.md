@@ -37,7 +37,7 @@ Each live trip also keeps the timetable ids of its first and last stop (`from_id
 - `Trip`: one connection (depart, arrive, transfers, legs)
 - `Leg`: one vehicle or walk (`Mode`, line, from, to, times, delay)
 - `Stop`: a stop near a trail end, with the walk to it (and the lift between, when only a lift reaches the trail)
-- `StageStops`: the stops at a stage's start and end, without a start station (the stage panel's stop buttons)
+- `StageStops`: the stops at a stage's start and end, without a start station 
 - `Lift`: a lift's name, website, kind, length and its two stations, for that
 - `Station`: the visitor's start station
 

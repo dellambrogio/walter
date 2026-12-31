@@ -124,7 +124,7 @@ def features(cams: list[Camera]) -> list[dict[str, Any]]:
 
 def with_levels(feats: list[dict[str, Any]], meteo: list[Station], places: Tourism) -> dict[str, list[int]]:
     """Gives each feature its level and rank; MeteoSwiss's by station. A crawled camera MeteoSwiss has too
-    isn't on the map (mergeWebcams, app/src/layers/webcams.ts), so it takes no room from the others."""
+    isn't on the map (mergeWebcams, web/src/layers/webcams.ts), so it takes no room from the others."""
     theirs = {s["cam"] for s in meteo}
     ours = [f for f in feats if f["properties"]["cam"] not in theirs]
     candidates = [

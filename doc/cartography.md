@@ -31,7 +31,7 @@ A page with every symbol, line and area at zooms 8, 11 and 14 is only in `app/`,
 | **Wind** | An arrow the way it blows, longer when stronger. | `layers/wind.ts` |
 | **Snow at the stations** | The depth in a dot, fresh snow in a badge with a +; the deeper, the darker. | `layers/snow.ts`, `layers/freshSnow.ts` |
 | **Avalanche accidents** | A diamond with an exclamation mark, black where someone died. | `layers/avalanches.ts` |
-| **Markers** | The hike's ends, a drawn hike's points and stops, the place found, the profile's point, photos, the panorama's wedge. | `ui/map/MapView.tsx`, `layers/myHikes.ts`, `ui/panorama/usePanorama.ts` |
+| **Markers** | The hike's ends, a drawn hike's points and stops, the place found, the profile's point, the panorama's wedge. | `ui/map/MapView.tsx`, `layers/myHikes.ts`, `ui/panorama/usePanorama.ts` |
 
 ## Areas
 
@@ -42,7 +42,7 @@ A page with every symbol, line and area at zooms 8, 11 and 14 is only in `app/`,
 | **Gusts** | Clear under 20 km/h, then one green-blue, the stronger the darker (yellow to red is the avalanche danger's). | `layers/wind.ts` |
 | **Fog and overcast** | Grey, darker on the pale base maps and near white on the aerial one. | `layers/fog.ts`, `layers/fogTones.ts` |
 | **Sunlight** | Warm yellow, stronger where the sky is clearer. | `layers/sunSpots.ts` |
-| **Map tiles** | geo.admin.ch's own: canton borders, closures, slopes over 30°, wildlife areas, guardian dogs, parks, forest, tree types, vegetation height. | `layers/overlays.ts`, `layers/trails.ts` |
+| **Map tiles** | geo.admin.ch's own: canton borders, closures, slopes over 30°, wildlife areas, guardian dogs, parks, forest. Tree types and vegetation height are in the code, but Layers doesn't offer them since 1.0. | `layers/overlays.ts`, `layers/trails.ts` |
 | **Base maps** | Imagery Base Map, Light Base Map, Winter Base Map, National Map, National Map Winter. | `basemap/basemaps.ts` |
 
 ## Drawing order
@@ -53,4 +53,4 @@ What is drawn over what is one list, `ui/map/layerOrder.ts`.
 
 - 3D: terrain, buildings, the sea of fog, cables in the air.
 - The clouds, rain, snow and storms (`layers/clouds.ts`), and the sun's shading and shadows (`layers/sunLight.ts`, `layers/shadow/`).
-- Routes dashed under the trees, with Vegetation height on (`layers/canopy.ts`).
+- Routes dashed under the trees, with Vegetation height on (`layers/canopy.ts`): so not seen since 1.0.

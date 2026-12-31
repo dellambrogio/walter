@@ -1,5 +1,5 @@
-// What the panel Good hikes suggests: a hike, or a ride or ski trail told as one, so that the same limits, order and cards
-// (search/bestForDay.ts, pickHikes.ts, SuggestPanel.tsx) serve every activity.
+// What Plan suggests: a hike, or a ride or ski trail told as one, so that the same limits, order and cards
+// (search/bestForDay.ts, pickHikes.ts, SuggestCards.tsx) serve every activity.
 
 import type { RideKind, TrailKind, TrailRow } from '../../data_providers/openstreetmap/api'
 import { fetchRide, fetchTrail } from '../../data_providers/openstreetmap/api'

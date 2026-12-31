@@ -25,7 +25,7 @@ def p(pattern: str) -> re.Pattern[str]:
 
 
 VIEWERS = (
-    # the latest panorama by the backend's hex id (as MeteoSwiss's: app/src/data_providers/meteoswiss/)
+    # the latest panorama by the backend's hex id (as MeteoSwiss's: web/src/data_providers/meteoswiss/)
     Kind(
         "roundshot",
         p(r"https?://backend\.roundshot\.com/cams/(?P<id>[0-9a-f]{8,})"),

@@ -1,4 +1,4 @@
-// The panel Good hikes: which few of the day's best hikes it shows. By the list's own order (Best for this day), but only real outings
+// Plan's suggestions: which few of the day's best hikes it shows. By their order for the day (bestForDay.ts), but only real outings
 // nothing speaks against, and spread over the country: rather fewer than one that isn't good. On a day without any, the best of the rest,
 // under a warning. The same for rides and ski trails, told as hikes (outing.ts).
 

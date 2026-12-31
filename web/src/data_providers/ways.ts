@@ -22,7 +22,7 @@ export type RidesFile = { retrieved: string; rides: Record<string, RideWayRow> }
 
 /** null: none in the bundle */
 export const fetchWays = () => getOptionalJson<WaysFile>('ways/index.json')
-/** The same for the rides, for the panel Good rides (ui/suggest); null: none in the bundle */
+/** The same for the rides, for Plan's suggested rides (ui/suggest); null: none in the bundle */
 export const fetchRideWays = () => getOptionalJson<RidesFile>('ways/rides.json')
 
 const CLOSURES_HOURS = 48 // the deploy asks again every few hours: a copy this old is from one that failed

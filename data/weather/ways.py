@@ -5,7 +5,7 @@ Usage: python3 data/weather/ways.py OUT_DIR
        and rides/)
 
 The list has no stage's line, and the cantons' closures are ~6.6 MB: too much for a phone. So the deploy
-matches them here, as a hike's panel does for the one open (app/src/ui/route/closedWay.ts: the same
+matches them here, as a hike's panel does for the one open (web/src/ui/route/closedWay.ts: the same
 distances, keep them alike). The avalanche danger isn't worked out here, as an old one must never show: the
 app does it, from the line and the bulletin in force.
 
@@ -15,7 +15,7 @@ Writes index.json: `retrieved` (when the closures were asked) and `stages`, by i
     closed  the closures and detours on it (none: left out): kind, title, duration as the canton wrote it,
             and the durations of the official detours around it (`detours`)
 
-And rides.json, for the panel Good rides, which has no list to go by: `retrieved` and `rides`, the cycling,
+And rides.json, for Plan's suggested rides, which has no list to go by: `retrieved` and `rides`, the cycling,
 mountain bike and skating routes of one stage and the stages of the others, by the app's id ("cycling.104",
 "cycling.1.2"): the same two (the way about every 1 km), the route's name, from, to, km, ascent and
 descent, and for the filters its grades (`fitness`, `technique`; a stage without its own has its route's),

@@ -1,4 +1,4 @@
-// The mountains' cast shadows for the sun at the time picked under the dock's calendar: map tiles made in Web
+// The mountains' cast shadows for the sun at the time picked in Conditions: map tiles made in Web
 // Workers (shadow.worker.ts), sunshadow://<azimuth>/<altitude>/{z}/{x}/{y}. The sun is rounded (1° of azimuth,
 // ½° of altitude) so a nudge of the slider reuses the tiles; a new sun's tiles replace the old ones as they come.
 

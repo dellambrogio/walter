@@ -12,7 +12,7 @@ The forecasts, the background map and the timetable come from the internet.
 | `build/` | made by `just ios`, not in git: the packed files and the version |
 
 The page's address in the app is `walter://heywalter.ch/`, as iOS doesn't let an app answer https itself. So a link to
-share goes through `siteLink` (`app/src/ui/shared/deeplink.ts`), and what the page asks of another site needs that site to
+share goes through `siteLink` (`web/src/ui/shared/deeplink.ts`), and what the page asks of another site needs that site to
 allow any origin (`Access-Control-Allow-Origin: *`; all of today's do).
 
 ## On an iPhone

@@ -17,7 +17,7 @@ Its cloud deck: the top of the overcast's clouds (CDCT), for the 3D map to draw 
 Writes, for each hour from FIRST_HOUR to LAST_HOUR (Swiss time) in the run, one 8-bit greyscale PNG on a
 regular WGS84 grid: the fog top in STEP_M steps, 0 = no fog, OVERCAST = overcast; and index.json (the run,
 the grid, the hours, each hour's model, fog top and overcast share on the Plateau for the map's note). Read by
-app/src/data_providers/meteoswiss/fog.ts. Next to each, an hour's cloud deck (`deck` in the index,
+web/src/data_providers/meteoswiss/fog.ts. Next to each, an hour's cloud deck (`deck` in the index,
 <hour>-deck.png): the overcast's cloud top in STEP_M steps (capped at 254), 0 where not overcast or no top.
 
 Runs unattended (later in a GitHub Action): everything is written to a new folder that replaces OUT_DIR only

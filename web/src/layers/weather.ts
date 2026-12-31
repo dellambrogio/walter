@@ -1,6 +1,6 @@
 // The weather (MeteoSwiss forecast): a symbol and the day's maximum per forecast point, for the day chosen
 // above the map; thinned out where they collide, the higher point winning. On top of everything. The symbol is
-// MeteoSwiss's for the day (its daytime pictogram); with a time picked in the dock, the model's (the Clouds
+// MeteoSwiss's for the day (its daytime pictogram); with a time picked in Conditions, the model's (the Clouds
 // forecast's) at the point for that hour, as the Clouds layer shows it, when it reaches the day.
 
 import type * as maplibregl from 'maplibre-gl'

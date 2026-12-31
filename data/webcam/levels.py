@@ -9,7 +9,7 @@ all show; those without a picture, only a link, not before, so they never take t
 import math
 from typing import NamedTuple
 
-FIRST_LEVEL = 6  # the map's own limit, zoomed out (app/src/ui/map/MapView.tsx)
+FIRST_LEVEL = 6  # the map's own limit, zoomed out (web/src/ui/map/MapView.tsx)
 ALL_LEVEL = 13
 # between two cameras, at the zoom the level starts at (twice that just before the next): about two symbols
 SPACING_PX = 44

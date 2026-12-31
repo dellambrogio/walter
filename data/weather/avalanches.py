@@ -9,7 +9,7 @@ site: the warning regions with only what the app reads (of ~2.4 MB). CC BY 4.0.
 
 Writes index.json: GeoJSON, with when it was fetched (`retrieved`), when the next bulletin is due
 (`nextUpdate`) and `run`, a digest of what it says. An old danger level must never show: the app
-(app/src/data_providers/slf/api.ts) asks the SLF itself once the next one is due or the copy is a few hours
+(web/src/data_providers/slf/api.ts) asks the SLF itself once the next one is due or the copy is a few hours
 old. As the forecasts' scripts, it replaces OUT_DIR only when all of it worked.
 """
 

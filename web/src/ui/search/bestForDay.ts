@@ -1,4 +1,4 @@
-// The sort "Best for this day": how well a hike suits the hiking day, and why in a few words. First what speaks against it, by the
+// The order of Plan's suggestions: how well a hike suits the hiking day, and why in a few words. First what speaks against it, by the
 // panel's own limits (route/dayCheck.ts): snow, closures, avalanche danger, an end near sunset or after it; then its weather, the views
 // along it, how far it is and its length. Rougher than the panel: a rough line for the avalanche danger, and no timetable for the end.
 

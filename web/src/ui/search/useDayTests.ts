@@ -1,4 +1,4 @@
-// The fog and the snow models, the closures, the avalanche danger and the views on the hiking day, for the sort Best for this day: whichever
+// The fog and the snow models, the closures, the avalanche danger and the views on the hiking day, for Plan's suggestions: whichever
 // layers are on, and at the fog's usual hour, so the list doesn't move with the dock's light. Loaded only while that sort is on.
 
 import { useEffect, useState } from 'react'

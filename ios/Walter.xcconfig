@@ -1,4 +1,4 @@
-// Walter's version, from app/package.json: `just ios` writes it
+// Walter's version, from web/package.json: `just ios` writes it
 #include "build/Version.xcconfig"
 // DEVELOPMENT_TEAM = <your Apple team's id>, to sign for an iPhone; not in git
 #include? "local.xcconfig"

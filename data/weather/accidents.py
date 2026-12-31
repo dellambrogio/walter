@@ -8,7 +8,7 @@ without the CORS header a browser needs, so the deploy fetches it. CC BY 4.0; th
 the date of the download, and says that places may be inaccurate and that the list isn't updated daily.
 
 Writes index.json: GeoJSON points, the newest last, and when the list was fetched (`retrieved`). Read by
-app/src/data_providers/slf/accidents.ts. As the forecasts' scripts, it replaces OUT_DIR only when all of it
+web/src/data_providers/slf/accidents.ts. As the forecasts' scripts, it replaces OUT_DIR only when all of it
 worked; a file in another form than expected is an error, a season without accidents isn't.
 """
 

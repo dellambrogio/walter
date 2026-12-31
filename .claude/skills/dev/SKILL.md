@@ -11,7 +11,7 @@ publish-data`), `.github/workflows/deploy.yml`, `data/release.txt`, `doc/cron-jo
 ```
 this machine                            GitHub                                  browser
 data scripts + PostGIS ─ publish-data ─► Release data-YYYYMMDD-HHMM ─┐
-app/ ─────────────── push to main ─────► Deploy (deploy.yml) ◄────────┘ ──────► heywalter.ch (Pages)
+web/ ─────────────── push to main ─────► Deploy (deploy.yml) ◄────────┘ ──────► heywalter.ch (Pages)
                      cron-job.org, 3-hourly ┘  + the newest MeteoSwiss forecast
 ```
 
@@ -45,7 +45,7 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
   it. Not Claude Code's `EnterWorktree` with a name: it makes them in `.claude/worktrees/`.
 - **Shared with the main folder** (links): `.venv`, `.secrets`, `.tmp`, `data/raw`, `qa/.runs`, `qa/BUGS.md`. If the branch
   changes `data/requirements.txt`, replace the `.venv` link with a venv of its own (`rm .venv && just venv`). Its own:
-  `app/node_modules` and `data/processed` (a copy).
+  `web/node_modules`, `app/node_modules` and `data/processed` (a copy).
 - **The app**: 5180 is the main folder's. Use another port, and give it to the QA runner, or it tests the other
   folder's app: `cd web && npx vite --port 5181 --strictPort`, then `QA_URL=http://localhost:5181/ just qa …`.
 - **Finish**: commit, `git rebase main` in the worktree, then in the main folder `git merge --ff-only <branch>` (git
@@ -106,7 +106,7 @@ The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each ot
     run or the scripts have changed. When MeteoSwiss's catalogue is down, or they aren't made in 20 minutes, `refresh.sh` goes on
     with those made last.
   - Always afresh: the local forecast (`forecast.py`), the SLF's avalanche bulletin (`avalanches.py`), the season's accidents
-    (`accidents.py`) and the closures on each hike (`ways.py`, for the sort Best for this day).
+    (`accidents.py`) and the closures on each hike (`ways.py`, for Plan's suggestions).
   - A script that fails leaves what was made last, and only warns.
 - **`site`** (`site.yml`) puts the site online in about 2 minutes, asking none of those providers:
   1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `web/` (the secret `OJP_API_KEY` passed to the build); `app/`, the one before 1.0, is only kept for reference.
@@ -143,8 +143,8 @@ Then that push makes it all first (up to 14 minutes), as the app may need the ne
 - Checking: `gh run list --workflow deploy.yml` (the event says which trigger: `push`, `workflow_dispatch`,
   `schedule`), `gh run watch <id>`, `gh run view <id> --log-failed`; the cron-job.org dashboard for the job's calls
   (204 fine, 401 token expired, 403 no Actions write, 404 no access).
-- **Secrets**: `OJP_API_KEY`, `MAPILLARY_TOKEN` in the repository's Actions secrets (`gh secret set`), then
-  `gh workflow run deploy.yml` to rebuild with them (README, Configuration).
+- **Secrets**: `OJP_API_KEY` in the repository's Actions secrets (`gh secret set`), then
+  `gh workflow run deploy.yml` to rebuild with it (README, Configuration).
 - **Locally nothing refreshes the forecast**: run `just weather` (`just dev` only says when it's old).
 
 ## Versions and release notes
@@ -152,7 +152,7 @@ Then that push makes it all first (up to 14 minutes), as the app may need the ne
 - **Release notes**: add to the Unreleased section of `doc/release-notes.md` as you go, in words for the people
   using Walter (a TODO issue done goes there, unless there is nothing for them to see; the `linear` skill).
 - **A version** (`version` in `web/package.json`, shown in About with the commit and build date) for a release worth
-  noting, and always with a store migration (`app/src/storage/migrations/`, safe to run twice): bump it, give
+  noting, and always with a store migration (`web/src/storage/migrations/`, safe to run twice): bump it, give
   Unreleased that version and the date, commit "Version x.y.z".
 - The data's Releases (`data-…`) are not app versions: they're named by date and only `data/release.txt` points at
   one.

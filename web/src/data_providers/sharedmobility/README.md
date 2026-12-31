@@ -1,6 +1,6 @@
 # Shared mobility (car sharing)
 
-Where to pick up a car near a hike: the Mobility car sharing stations, for the Car sharing layer in Services.
+Where to pick up a car near a hike: the Mobility car sharing stations, for the Car sharing layer (More layers → Getting around).
 
 **Source:** [sharedmobility.ch](https://sharedmobility.ch), the Federal Office of Energy's open data on Swiss
 shared mobility (a [GBFS](https://gbfs.org) feed), read by the browser itself. `api.sharedmobility.ch/station_information.json` holds every provider's stations (~13,000, ~3.3 MB, the

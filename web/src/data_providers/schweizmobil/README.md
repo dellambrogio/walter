@@ -12,7 +12,7 @@ SchweizMobil number (`route.number`, e.g. "121"); cantonal trails have none, so 
 `{status: {content: OPEN|CLOSED|NOINFO|null}, isStationActive: {content: 1|0|null}, link: {content: url|null}}`;
 a trail the snow report doesn't know answers 404 or an error object, read as no live report. The server allows
 the site's origin (CORS) and caches an answer 15 minutes; the app asks once per trail and page load. Not
-documented or promised by SchweizMobil: if it changes, the stage panel just shows no status.
+documented or promised by SchweizMobil: if it changes, the hike's card just shows no status.
 
 ## Files
 

@@ -7,7 +7,7 @@ centres, mountain points), 9 days, a new run every hour, one CSV per parameter w
 hourly ones are ~32 MB each and sorted by time, so a browser can't read one place's: this script writes
 
 - daily.json: per point and local day [symbol, precip_mm, tmin, tmax], the form the browser makes itself from
-  MeteoSwiss's daily files when this one is missing or old (app/src/data_providers/meteoswiss/source.ts);
+  MeteoSwiss's daily files when this one is missing or old (web/src/data_providers/meteoswiss/source.ts);
   then, only in this one, for the hiking hours (HIKING) [rain in mm, highest chance of rain in %, sunshine in
   minutes];
 - hours/N.json, N = point id % SHARDS (the browser reads only its point's): per point a list per FIELDS, with
