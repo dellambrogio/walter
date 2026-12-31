@@ -9,17 +9,16 @@ import { BULLETIN_PAGE } from '../../data_providers/slf/api'
 import { CHECKED } from '../route/dayCheck'
 import { todayIso } from '../shared/dates'
 import { Sign } from '../route/DayWarning'
-import { rideOf } from '../rides/rideText'
 import { FOGGY, type DayFit } from '../search/bestForDay'
 import { useDayFits } from '../search/useDayFits'
-import { formatHours } from '../shared/format'
 import type { ListedTrail } from '../trails/trailText'
-import { levelLabel, WINTER } from '../shared/levels'
+import { WINTER } from '../shared/levels'
 import { sheetLayout } from '../shared/useSheet'
-import { HikeMap, SIZES } from './HikeMap'
+import { SIZES } from './HikeMap'
+import { OutingCard } from './OutingCard'
 import { use3d } from './use3d'
 import { against, pickHikes, pickOpen } from './pickHikes'
-import { activityWord, outingColor, sportFit, suggestWords, type Outing, type Suggests } from './outing'
+import { activityWord, sportFit, suggestWords, type Outing, type Suggests } from './outing'
 import { useOutings, usePieces } from './useOutings'
 import { useStatuses } from './useStatuses'
 
@@ -45,21 +44,11 @@ export type SuggestCardsProps = {
   onHover: (id: string | null) => void
 }
 
-/** A number never parted from its unit at a line's end */
-const whole = (text: string) => text.replaceAll(' ', '\u00a0')
-
-/** What to choose by, each figure over what it is: the time (a ride's is our estimate), the length, the climb, the day's temperature and its weather */
-function Facts({ hike: s, wx, fit }: { hike: Outing; wx: ReturnType<typeof dayFor>; fit?: DayFit }) {
+/** The day's temperature and weather, the last of a card's figures */
+function dayFacts(wx: ReturnType<typeof dayFor>, fit?: DayFit): [string, string][] {
   const mark = fit?.sky === FOGGY ? '🌫️' : wx && icon(wx) // no sun beside the fog
   const temps = wx && wx.tmin !== null && wx.tmax !== null ? `${temp(wx.tmin)}…${temp(wx.tmax)}°` : '–'
-  const facts = [
-    [rideOf(s.id) ? 'about' : 'time', formatHours(s.time_h)],
-    ['long', `${s.km} km`],
-    ...(s.sport && !s.ascent ? [] : [['up', `${s.ascent.toLocaleString('de-CH')} m`]]),
-    ['temp.', temps],
-    [(fit?.sky === FOGGY ? 'fog' : fit?.sky) || (wx ? 'weather' : 'no forecast'), mark || '–'],
-  ]
-  return <span className="suggest-facts">{facts.map(([what, value]) => <span key={what}><b>{whole(value)}</b> <span>{what}</span></span>)}</span>
+  return [['temp.', temps], [(fit?.sky === FOGGY ? 'fog' : fit?.sky) || (wx ? 'weather' : 'no forecast'), mark || '–']]
 }
 
 /** count: how many cards, the warning of a bad day one of them; plusWarning: that one on top, as many hikes all the same */
@@ -111,22 +100,12 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
             )}
             {picked.map((s) => (
               <li key={s.id}>
-                <button type="button" onClick={() => onSelect(s)} onMouseEnter={() => onHover(s.id)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(s.id)} onBlur={() => onHover(null)}>
-                  <HikeMap hike={s} way={ways?.stages[s.id]} pieces={pieces.get(s.id)} view={views.get(s.id)} waiting={waiting.has(s.id)} />
-                  <span className="suggest-text">
-                    <strong>
-                      <span className="swatch" style={{ background: outingColor(s) }} />
-                      {s.route_name}
-                    </strong>
-                    <span className="suggest-ends">{s.traits ?? (s.from_name === s.to_name ? `Round trip from ${s.from_name}` : `${s.from_name} → ${s.to_name}`)}</span>
-                    {(s.what || WINTER.includes(s.level)) && <span className="muted">{s.what ?? levelLabel(s.level)}</span>}
-                    {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open {now}</span>}
-                    {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open {now}</span>}
-                    {!!fits?.get(s.id)?.warning && <span className="suggest-warned">{fits.get(s.id)?.warning === 2 ? 'Not advised' : 'Take care'}</span>}
-                    {!!fits?.get(s.id)?.why && <span className="muted suggest-why">{fits.get(s.id)?.why}</span>}
-                  </span>
-                  <Facts hike={s} wx={dayFor(weather, s.id, day)} fit={fits?.get(s.id)} />
-                </button>
+                <OutingCard hike={s} way={ways?.stages[s.id]} pieces={pieces.get(s.id)} view={views.get(s.id)} waiting={waiting.has(s.id)} facts={dayFacts(dayFor(weather, s.id, day), fits?.get(s.id))} onSelect={onSelect} onHover={onHover}>
+                  {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open {now}</span>}
+                  {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open {now}</span>}
+                  {!!fits?.get(s.id)?.warning && <span className="suggest-warned">{fits.get(s.id)?.warning === 2 ? 'Not advised' : 'Take care'}</span>}
+                  {!!fits?.get(s.id)?.why && <span className="muted suggest-why">{fits.get(s.id)?.why}</span>}
+                </OutingCard>
               </li>
             ))}
           </ol>

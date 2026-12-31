@@ -196,6 +196,11 @@ Needs: no hikes of your own, a file exported from another browser. 1. Hikes, **M
 **Expected:** 1: it says there are none, with New hike and Import. 2: the map to draw on; then the hike's card; closed, the list with it. 3: it asks before it's lost, then the list again.
 4: it's under Hiked. 5: the file's hikes are listed at once. 6: no hikes of your own among them; Cycling has no My Hikes and shows All.
 
+### WB-31 The hikes as cards
+1. Hikes, tap the grid button beside the sort; scroll down past 30. 2. Open a card, close it. 3. **Favourites**, with a favourite and a hiked one. 4. Reload, open Hikes. 5. Cycling and Cross-country skiing. 6. The button again.
+
+**Expected:** 1: cards with a map, the hike's line, time, length, up and down; more come while scrolling. 2: the list of cards again. 3: cards too. 4: still cards. 5: each with its own line on its map. 6: rows again.
+
 ### WB-28 Plan one of My Hikes
 Needs: a start station, a drawn hike. 1. Open it, tap **Plan this hike**, all four steps. 2. **Show on the map**, **Edit**, **Reverse**, **Done**, then **Back to the plan**. 3. Reload. 4. Open it on the map, **Delete** it, open Plan.
 

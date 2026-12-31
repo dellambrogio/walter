@@ -1,6 +1,6 @@
 // Hikes, the list: all of them, by canton, those saved, or one's own (My Hikes). By what a hike is, not by the day (that's the Plan's)
 
-import { Pencil } from 'lucide-react'
+import { LayoutGrid, List, Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../../data_providers/geoadmin/api'
 import { WhereMap, WhereOutline } from './WhereMap'
@@ -21,11 +21,14 @@ import { useWide } from '../shared/useWide'
 import { levelLabel, WINTER } from '../shared/levels'
 import { rideOf } from '../rides/rideText'
 import { outingColor, type Outing } from '../suggest/outing'
+import { ListedCard } from '../suggest/OutingCard'
+import { fetchWays, type WaysFile } from '../../data_providers/ways'
 import { BottomSheet } from './BottomSheet'
 import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
 
 const MORE = 30 // hikes added at a time, as each row draws a map
 const AHEAD = '800px' // how far before the list's end the next ones are added
+const AS_CARDS = 'walter.mobile.cards' // the list as cards, kept in this browser
 /** One of My Hikes, and where it is */
 export type PlacedMyHike = MyHikeProperties & { bbox: BBox }
 export type HikesView = 'all' | 'cantons' | 'saved' | 'mine'
@@ -41,6 +44,7 @@ export type HikesPageProps = {
   results: Outing[] | null // matching the search, the filters and the canton; null while loading
   counts: ReadonlyMap<string, number> // the same by canton, whichever is picked
   failed: boolean
+  ways?: WaysFile | null // the rides' and ski trails' rough lines, for the cards' maps; the hikes' are fetched here
   canton: string
   onCanton: (canton: string) => void
   saved: Outing[]
@@ -88,6 +92,23 @@ export function HikesPage(p: HikesPageProps) {
     near.observe(end.current)
     return () => near.disconnect()
   }, [more, listKey, n])
+  const [cards, setCards] = useState(() => {
+    try { return localStorage.getItem(AS_CARDS) === '1' } catch { return false }
+  })
+  const showCards = (on: boolean) => {
+    setCards(on)
+    page.current?.scrollTo(0, 0)
+    try { localStorage.setItem(AS_CARDS, on ? '1' : '0') } catch { /* not kept */ }
+  }
+  const [stageWays, setStageWays] = useState<WaysFile | null>(null)
+  const wantWays = cards && p.hikes
+  useEffect(() => {
+    if (!wantWays) return
+    let live = true
+    void fetchWays().then((file) => live && setStageWays(file))
+    return () => { live = false }
+  }, [wantWays])
+  const ways = p.hikes ? stageWays : p.ways
   const sorts = (Object.keys(SORT_NAMES) as HikeSort[]).filter((id) => (id === 'views' ? p.hikes : id !== 'near' || place || originName))
   const nearName = place?.name ?? originName
   const sortName = (id: HikeSort) => `${SORT_NAMES[id]}${id === 'near' && nearName ? ` to ${nearName}` : ''}`
@@ -110,6 +131,16 @@ export function HikesPage(p: HikesPageProps) {
       </button>
     </li>
   )
+  const card = (s: Outing) => (
+    <ListedCard key={s.id} hike={s} way={ways?.stages[s.id]} done={p.done.has(s.id)} onSelect={p.onSelect} onHover={p.onHover}
+      note={place ? awayText(kmFrom(place, s.ends), place) : sort === 'near' && s.station_km !== null ? travelText(s.station_km) : s.canton && !canton ? CANTONS[s.canton] : undefined} />
+  )
+  const list = (some: Outing[]) => (cards ? <ol className="suggest-cards">{some.map(card)}</ol> : <ol className="m-list">{some.map(item)}</ol>)
+  const look = (
+    <button type="button" className="m-icon" aria-label={cards ? 'Show as a list' : 'Show as cards'} title={cards ? 'Show as a list' : 'Show as cards'} onClick={() => showCards(!cards)}>
+      {cards ? <List size={20} aria-hidden="true" /> : <LayoutGrid size={20} aria-hidden="true" />}
+    </button>
+  )
   return (
     <section ref={page} className={`m-page m-hikes${p.covered ? ' covered' : ''}`} aria-label={p.words.many}>
       <WhereOutline />
@@ -130,13 +161,14 @@ export function HikesPage(p: HikesPageProps) {
           {p.text && <PlaceResults text={p.text} places={places ?? []} onPick={p.onPlace} />}
           <div className="m-list-head">
             <h2>{results ? `${results.length.toLocaleString('de-CH')} ${results.length === 1 ? p.words.one : p.words.many}${canton ? ` in ${CANTONS[canton]}` : ''}` : p.failed ? `The ${p.words.many} couldn’t be loaded` : `Loading the ${p.words.many}…`}</h2>
+            {look}
             {wide ? (
               <select className="m-sort" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as HikeSort)}>
                 {sorts.map((id) => <option key={id} value={id}>{sortName(id)}</option>)}
               </select>
             ) : <button type="button" className="m-plain" aria-haspopup="dialog" onClick={() => setSorting(true)}>{SORT_NAMES[sort]} ▾</button>}
           </div>
-          <ol className="m-list">{sorted.slice(0, n).map(item)}</ol>
+          {list(sorted.slice(0, n))}
           {more && <div ref={end} />}
           {results?.length === 0 && (
             <>
@@ -156,12 +188,13 @@ export function HikesPage(p: HikesPageProps) {
       )}
       {view === 'saved' && (
         <>
-          <ol className="m-list">{p.saved.map(item)}</ol>
+          {p.saved.length + p.hiked.length > 0 && <div className="m-list-head"><h2>{p.saved.length} {p.saved.length === 1 ? 'favourite' : 'favourites'}</h2>{look}</div>}
+          {list(p.saved)}
           {!p.saved.length && <p className="m-empty">No favourites yet. Open one and {wide ? 'click' : 'tap'} Add to favourites or its star, and it will be here.</p>}
           {p.hiked.length > 0 && (
             <>
               <h2 className="m-group">{p.hikes ? 'Hiked' : 'Ridden'} <span className="muted">{p.hiked.length}</span></h2>
-              <ol className="m-list">{p.hiked.map(item)}</ol>
+              {list(p.hiked)}
             </>
           )}
         </>

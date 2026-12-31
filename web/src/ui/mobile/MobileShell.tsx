@@ -412,10 +412,10 @@ const putKeyboardAway = () => document.activeElement instanceof HTMLInputElement
 /** The list of an activity without SchweizMobil's hikes: the rides, the ski trails and sledge runs */
 function SportPage({ list, suggests, suggestions, weather, saved }: { list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'>; suggests: SuggestCardsProps['suggests']; suggestions: Suggestions; weather: Weather | null; saved: ReadonlySet<string> }) {
   // All of them: the filters are for the list, not for those saved or ridden
-  const { outings, failed } = useOutings({ ...suggestions, rideIds: null, suggests, hikes: null, weather })
+  const { outings, ways, failed } = useOutings({ ...suggestions, rideIds: null, suggests, hikes: null, weather })
   const { rideIds } = suggestions
   const results = suggests === 'rides' && rideIds && outings ? outings.filter((s) => rideIds.has(s.id)) : outings
-  return <HikesPage {...list} results={results} failed={failed} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} mine={null} />
+  return <HikesPage {...list} results={results} failed={failed} ways={ways} saved={outings?.filter((s) => saved.has(s.id)) ?? []} hiked={outings?.filter((s) => list.done.has(s.id)) ?? []} mine={null} />
 }
 
 /** Whether the map is turned away from north */
