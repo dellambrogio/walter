@@ -138,8 +138,15 @@ hike on the map again. 4: the map is back on the hike, the plan still open. 5: P
 1. On Map with all of Switzerland in view, open **Layers**, tap **More layers**. 2. Switch on **Drinking water** and **Slopes over 30°**, tap **‹**. 3. Switch Drinking water off and on again. 4. Close, zoom in on a
 mountain village, tap a tap's sign. 5. Open Layers, More layers, press the phone's Back twice. 6. Change the activity to Winter hiking, open More layers.
 
-**Expected:** 1: tiles, three to a row, in groups by what they're for. 2: a ring round each, and for a few seconds a note on what the last one shows and “Zoom in to see it”; then both are in the short sheet, with a note “Zoom in to see” them and the slopes' colours under the tiles. 3: its tile stays while the sheet
+**Expected:** 1: tiles, three to a row, in groups by what they're for. 2: a ring round each, and for a few seconds a note on what the last one shows and “Zoom in to see it”; then both are in the short sheet, with a note “Zoom in to see” them. 3: its tile stays while the sheet
 is open. 4: the signs and the slopes are on the map, the tap opens its card. 5: the short sheet, then the map. 6: only what goes with winter: no drinking water, picnic or guardian dogs.
+
+### WB-29 The legend
+1. On Map with all of Switzerland in view, in Hiking, open **Layers**, tap **Legend**. 2. **‹**, **More layers**, switch on **Slopes over 30°**, **Lifts** and **Drinking water**, back to Legend. 3. Close, zoom in on a mountain village, open it again. 4. Change the activity to Cycling, open it.
+5. In More layers pick **National map**, tap **‹**.
+
+**Expected:** 1: the hikes' lines and the three kinds of trail, these with “zoom in to see”, and the scale. 2: also the slopes' colours, the lifts' lines and the tap. 3: nothing says “zoom in to see”; each line and sign looks as on the map. 4: the cycling routes, paved and unpaved, no hikes.
+5: a fourth base map in the short sheet, chosen.
 
 ### WB-22 Find a hike by the weather
 Needs: a fresh forecast (`just weather`). 1. On Map with all of Switzerland in view, tap **Conditions** at the top right. 2. Switch on and off each of **Sun**, **Clouds**, **Fog**, **Snow** and **Wind**, and some together (Sun and Fog; Snow and Wind); move the hour.

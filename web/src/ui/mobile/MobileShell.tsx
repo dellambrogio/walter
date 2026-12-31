@@ -9,7 +9,7 @@ import { flushSync } from 'react-dom'
 import type { Place } from '../../data_providers/geoadmin/api'
 import type { RideKind } from '../../data_providers/openstreetmap/api'
 import { rideOf } from '../rides/rideText'
-import type { StageSummary } from '../../data_providers/swissmobility/api'
+import type { Level, StageSummary } from '../../data_providers/swissmobility/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import type { BBox } from '../../data_providers/swisstopo/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -59,6 +59,7 @@ type Props = {
   onSettings: () => void
   activity: Activity
   activities: Activity[]
+  levels: Level[] // the hikes' drawn
   onActivity: (activity: Activity) => void
   layers: LayerChoice
   onLayers: (layers: LayerChoice) => void
@@ -375,7 +376,7 @@ export function MobileShell(p: Props) {
 
       {!wide && nav}
 
-      {sheet === 'layers' && <LayersSheet activity={activity} zoom={p.zoom} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
+      {sheet === 'layers' && <LayersSheet map={map} routes={{ levels: p.levels, favourites: p.favourites.size > 0, favouriteRides: [...p.favouriteRides].flatMap((id) => rideOf(id)?.kind ?? []), myHikes: p.myHikes.length > 0 }} activity={activity} zoom={p.zoom} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
       {sheet === 'filters' && (
         <BottomSheet title="Filters" at="column" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
           foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>

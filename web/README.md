@@ -15,7 +15,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 
 ## How it behaves
 
-- It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (forest, tree types, vegetation).
+- It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (tree types, vegetation height).
   Only while one of My Hikes is drawn is its panel still a sheet as in `app/`.
 - A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
@@ -32,8 +32,9 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   the logo, with × to clear it: never narrowed without saying so.
 - **Notifications** are all one kind, in one place (`ui/notification/`): under the logo on a phone, at the bottom of the map in a wide window, one at a time. `notify()` says what just happened (a link copied, what a layer
   shows) and goes by itself; `useNotice()` says what holds for now (what narrows the hikes, the season's offer, where to tap for the Panorama) and stays until it no longer does. What's part of a page (loading, a card that can't be loaded) stays in the page.
-- **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a notification says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
-  The common ones are always there. The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
+- **Layers** is a short sheet: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; a notification says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
+  **Legend**, a page of its own beside More layers, says what the lines, areas and signs on the map now mean, and has the scale (`legendGroups.ts`: a new layer needs its entry there, a test checks it).
+  The common ones are always there (of the base maps Light, Winter and Satellite; the two national maps are in More layers). The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
   says so. The weather's layers aren't there: they have their own button.
 - **Conditions**, beside Layers, is to find where to go by the weather and the light: a panel from the bottom like the others (in a wide window under the button), but the map stays free to move and its hikes to tap. Its conditions (weather, sun, clouds,
   fog, snow, wind; fresh snow and avalanches where the activity has them), several together, the mountains' shadows with them or alone, a day, an hour (from the same ones whatever is on, so that switching a layer never moves the time; greyed out with only snow or avalanches; ▶ plays them) and what the colours are, under the title (last in a wide window), so that the tiles stay where they are when it changes; Legend, right of the title, shows or hides it. It has its own day (`mapWeather.ts`), so looking round doesn't

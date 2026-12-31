@@ -75,7 +75,7 @@ export const BASE_TEXT: Record<string, LayerText> = {
 }
 export const SHADOW_TEXT: LayerText = { about: 'What the mountains shade, at the hour picked', words: 'sun shade light' }
 export const CANTONS_TEXT: LayerText = { about: 'Where one canton ends and the next begins', words: 'boundaries cantonal swisstopo' }
-export const BUILDINGS_TEXT: LayerText = { about: 'Houses in 3D, zoomed in', words: 'swisstopo' }
+export const BUILDINGS_TEXT: LayerText = { about: 'Houses standing up, best with 3D mountains on', words: 'swisstopo' }
 
 const words = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 /** A plural finds the singular too: "huts" the hut */

@@ -212,14 +212,23 @@
 .m-station .settings-hint { font-size: 14px; color: var(--fg-2); }
 .m-feedback { display: flex; flex-direction: column; height: 100%; }
 .m-feedback .feedback-form { flex: 1; min-height: 0; }
-/* The colours of a layer that's on, under the tiles */
+/* Colours and what they mean (Conditions) */
 .m-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0; padding: 0 4px; list-style: none; font-size: 14px; color: var(--fg-2); }
 .m-key li { display: flex; align-items: center; gap: 6px; }
-.m-key .name { flex-basis: 100%; font-weight: 600; color: var(--fg); }
 .m-key span { flex: none; width: 18px; height: 12px; border-radius: 2px; }
-.m-key .line { height: 3px; }
 .m-sheet .m-more-layers { margin: 12px 0 4px; }
 .m-more-layers .m-menu { margin-bottom: 0; }
+/* The page Legend: a card per part, a group per layer */
+.m-legend { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.m-legend > div + div { margin-top: 16px; }
+.m-legend h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.m-legend h4 small { font-size: 14px; font-weight: 400; color: var(--fg-2); }
+.m-legend ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0; padding: 0; list-style: none; }
+.m-legend li { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 30px; padding: 4px 0; font-size: 14px; line-height: 1.25; }
+.m-legend li > :first-child { flex: none; }
+.m-legend i { width: 18px; height: 12px; border-radius: 2px; }
+.m-legend .sign { display: flex; justify-content: center; width: 22px; }
+.m-legend-scale .maplibregl-ctrl-scale { margin: 0; font-size: 14px; color: var(--fg); background: none; border-color: var(--fg-2); }
 /* The layers: tiles to tap, three to a row; on, a ring */
 .m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .m-shell .m-tiles button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 92px; padding: 12px 4px 8px; font: inherit; font-size: 14px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; color: var(--fg); border: none; border-radius: 14px; background: color-mix(in srgb, var(--fg) 5%, transparent); }

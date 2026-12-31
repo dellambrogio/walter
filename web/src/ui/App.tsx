@@ -793,6 +793,7 @@ function App() {
           activity={activity}
           activities={activities}
           onActivity={(m) => changeActivity(m)}
+          levels={filters.levels}
           layers={layers}
           onLayers={changeLayers}
           mapWeather={{ value: mapWeatherOn, onChange: setMapWeather, shown: mapWeather }}
