@@ -5,7 +5,9 @@ import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor } from '../../data_providers/meteoswiss/weather'
 import type { RideKind, TrailKind } from '../../data_providers/openstreetmap/api'
+import { BULLETIN_PAGE } from '../../data_providers/slf/api'
 import { CHECKED } from '../route/dayCheck'
+import { todayIso } from '../shared/dates'
 import { Sign } from '../route/DayWarning'
 import { rideOf } from '../rides/rideText'
 import { dayLine } from '../search/bestForDay'
@@ -73,11 +75,16 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
   const { views, waiting } = use3d(sheetLayout() ? null : picked, ways, SIZES.wide)
   const missing = tests.missing?.filter((m) => m !== 'snow' || picked?.some((s) => !!s.sport || !WINTER.includes(s.level))) ?? []
   const reasons = useMemo(() => (found?.bad && hikes && fits ? against(hikes, fits) : []), [found, hikes, fits])
+  const unchecked = missing.filter((m) => m !== 'avalanches')
+  const now = day === todayIso() ? 'today' : 'now' // the resorts say it only for today
   const pieces = usePieces(picked)
   const { many, one } = suggestWords(suggests, trailKinds)
 
   return (
     <>
+      {!!picked?.length && missing.includes('avalanches') && (
+        <p className="suggest-avalanche"><strong>Avalanche danger not known yet for this day.</strong> Check the <a href={BULLETIN_PAGE} target="_blank" rel="noopener noreferrer">SLF bulletin</a> before you go.</p>
+      )}
       {failed ? (
         <p className="muted">The {many} couldn’t be loaded. Try again later, or explore the map.</p>
       ) : picked ? (
@@ -105,8 +112,8 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
                       {s.what ? `${s.what} · ` : WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
                       {figures(s)}
                     </span>
-                    {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open today</span>}
-                    {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open today</span>}
+                    {status?.get(s.id) === 'open' && <span className="trail-status open"><span className="trail-status-dot" aria-hidden="true" /> Open {now}</span>}
+                    {WINTER.includes(s.level) && status?.get(s.id) !== 'open' && <span className="muted">Not known if open {now}</span>}
                     {!!fits?.get(s.id)?.warning && <span className="suggest-warned">{fits.get(s.id)?.warning === 2 ? 'Not advised' : 'Take care'}</span>}
                     <span className="muted">{dayLine(dayFor(weather, s.id, day), fits?.get(s.id))}</span>
                   </span>
@@ -122,7 +129,7 @@ export function SuggestCards({ suggests, hikes: stages, trails, trailKinds, ride
           {Array.from({ length: cards }, (_, i) => <li key={i} className="suggest-empty" />)}
         </ol>
       )}
-      {picked && missing.length > 0 && <p className="muted suggest-note">Not checked for this day: {missing.map((m) => CHECKED[m]).join(', ')}.</p>}
+      {picked && unchecked.length > 0 && <p className="muted suggest-note">Not checked for this day: {unchecked.map((m) => CHECKED[m]).join(', ')}.</p>}
     </>
   )
 }
