@@ -6,10 +6,14 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.1.0 (31 Dec 2026)
+
 - **More at a glance in the lists:** every hike, ride and ski trail shows its time, length, climb, descent, difficulty and about how long the journey from your start station takes.
 - **Suggested hikes in Plan look like those in Hikes:** a list or cards with a map, with the day's weather, lowest and highest temperature and snow.
 - **Cards with a picture in 3D:** the lists start as cards, and the map on each is replaced by a view of the hike in the mountains, where your device is quick enough for it.
 - **On a computer the list stays when you open a hike:** its details slide in below it, and you can drag the bar between them to give either more room.
+- **New visitors start in 3D:** the map tilts and the mountains rise once the welcome is closed. **3D** at the top right makes it flat again.
+- **Trail closures are easier to read on a phone:** bigger text.
 - **Huts, restaurants, hotels and other places** open in a card like the webcams', with their photos, opening hours and links.
 - **Old links with weather filters** now say that these filters are no longer there, instead of ignoring them silently.
 
