@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import type { StageWay } from '../../data_providers/ways'
 import { HikeMap } from './HikeMap'
 import type { Outing } from './outing'
+import { use3d } from './use3d'
 import { usePieces } from './useOutings'
 
 type Props = {
@@ -28,10 +29,11 @@ export function ListedCard({ hike, way, children, press }: Props) {
     return () => watch.disconnect()
   }, [hike])
   const pieces = usePieces(near)
+  const { view, waiting } = use3d(item, hike, way)
   return (
     <li ref={item}>
       <button type="button" className="m-mapped" {...press}>
-        <HikeMap hike={hike} way={way} pieces={pieces.get(hike.id)} />
+        <HikeMap hike={hike} way={way} pieces={pieces.get(hike.id)} view={view} waiting={waiting} />
         <span className="m-hike">{children}</span>
       </button>
     </li>
