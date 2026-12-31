@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { bulletinDays, commonHours, firstChoice, nearestHour, readChoice, weatherDays } from './mapWeather'
+import { bulletinDays, commonHours, firstChoice, labelText, nearestHour, readChoice, weatherDays } from './mapWeather'
 
 beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-12-31T09:20:00Z') }))
 afterEach(() => void vi.useRealTimers())
@@ -41,4 +41,15 @@ test('it opens again as it was left', () => {
   expect(readChoice(JSON.stringify({ ...left, day: '2026-12-30' }), '')).toEqual({ ...left, day: '2026-12-31', minutes: 600 }) // a day gone by
   expect(readChoice(JSON.stringify({ ...left, conditions: [], shadow: false }), '')).toEqual(firstChoice('')) // nothing picked
   for (const broken of [null, '{', '3', '{"conditions":["x"]}']) expect(readChoice(broken, '')).toEqual(firstChoice(''))
+})
+
+test('with the panel hidden, the label says what the map shows and for when', () => {
+  const text = (choice: object, shown: object) =>
+    labelText({ ...firstChoice(''), ...choice }, { overlays: [], loading: false, hour: 10, ...shown }, (id) => id, '2026-12-31')
+  expect(text({ conditions: ['fog'] }, { overlays: ['fog'] })).toBe('fog · Today, 10:00')
+  expect(text({ conditions: ['fog', 'wind'], shadow: true, day: '2027-01-01' }, { overlays: ['fog', 'wind'] })).toBe('3 conditions · Fri 1, 10:00')
+  expect(text({ conditions: ['fog', 'snow'] }, { overlays: ['snow'], hour: null })).toBe('snow · Today') // no fog that day, and the snow has no hours
+  expect(text({ conditions: ['fog'], day: '2027-01-05' }, { hour: null })).toBe('fog · Tue 5, no forecast')
+  expect(text({ conditions: ['fog'] }, { loading: true, hour: null })).toBe('fog · Today') // not known yet: not "no forecast"
+  expect(text({ conditions: [], shadow: true }, {})).toBe('Shadow · Today, 10:00')
 })

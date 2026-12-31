@@ -1,6 +1,6 @@
 # 10 The wide window
 
-From 721 px on Walter has a column on the left (the logo and the search box, the tabs Hikes and Plan) and the map beside it, with Conditions, Layers and 3D at its top right and + and − at its bottom right.
+From 721 px on Walter has a column on the left (the logo and the search box, the tabs Hikes and Plan) and the map beside it, with 3D, Layers and Conditions at its top right and + and − at its bottom right.
 
 ### WW-01 The list and the map
 **Needs:** a desktop window.

@@ -40,7 +40,7 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
   says so. The weather's layers aren't there: they have their own button.
 - **Conditions**, beside Layers, is to find where to go by the weather and the light: a panel from the bottom like the others (in a wide window under the button), but the map stays free to move and its hikes to tap. Its conditions (weather, sun, clouds,
   fog, snow, wind; fresh snow and avalanches where the activity has them), several together, the mountains' shadows with them or alone, a day, an hour (from the same ones whatever is on, so that switching a layer never moves the time; greyed out with only snow or avalanches; ▶ plays them) and what the colours are, under the title (last in a wide window), so that the tiles stay where they are when it changes; Legend, right of the title, shows or hides it. It has its own day (`mapWeather.ts`), so looking round doesn't
-  move the plan's; Plan this hike takes it over. The canton bubbles make room for it. Fresh snow is measured, the same whatever the day; the avalanche bulletin shows only for the days it's valid. On a phone a hike's card lies over it; the button brings it up again. Closed, it's all off; opened again, it's as it was left (kept in the browser).
+  move the plan's; Plan this hike takes it over. The canton bubbles make room for it. Fresh snow is measured, the same whatever the day; the avalanche bulletin shows only for the days it's valid. On a phone a hike's card lies over it; the button brings it up again. Closed, it stays on the map, with a label at the bottom (`WeatherLabel.tsx`) for what and when: a tap brings the panel back, its × or the panel's Turn off clears the map; opened again, it's as it was left (kept in the browser).
 - **My location** is switched off for now (`shared/features.ts`).
 - In a **wide window** what's opened slides in from the bottom, **under the list**, which stays, with the open one marked and in sight. The bar between them is dragged to give either more room (`mobile/SplitBar.tsx`; double click: as at first), kept in the browser. Picked on the map beside a plan, it has the whole column, over the plan.
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
@@ -73,5 +73,5 @@ From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same com
   scrolled where it was. Only the Panorama is on the map.
 - The **planned hike** stays on the map beside Plan, with its trains.
 - The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.
-- On the map: Conditions, Layers and 3D at the top right, + and − at the bottom right.
+- On the map: 3D, Layers and Conditions at the top right, + and − at the bottom right.
 - The sheets are dialogs, but the menu opens under the logo, Layers under its button, and Filters in the column, with the map free to use beside them. Sort by is a plain list.

@@ -38,6 +38,7 @@ import { LayersSheet } from './LayersSheet'
 import { conditionsOf, loadChoice, saveChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
 import { SplitBar } from './SplitBar'
+import { WeatherLabel } from './WeatherLabel'
 import { WeatherPanel } from './WeatherPanel'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
 import { hikeWay, type PlannedWay } from './plannedWay'
@@ -65,7 +66,7 @@ type Props = {
   onActivity: (activity: Activity) => void
   layers: LayerChoice
   onLayers: (layers: LayerChoice) => void
-  mapWeather: { value: MapWeatherChoice | null; onChange: (value: MapWeatherChoice | null) => void; shown: MapWeather } // null: closed
+  mapWeather: { value: MapWeatherChoice | null; onChange: (value: MapWeatherChoice | null) => void; shown: MapWeather } // null: off
   suggests: SuggestCardsProps['suggests'] | null // what the activity has to find; null: nothing
   suggestions: Suggestions
   text: string
@@ -142,6 +143,7 @@ export function MobileShell(p: Props) {
   }
   const [wasOpen, setWasOpen] = useState(p.panelOpen)
   const [weatherOver, setWeatherOver] = useState(false) // on a phone, the weather's panel over what's open: asked for there
+  const [weatherHidden, setWeatherHidden] = useState(false) // its panel closed, the weather still on the map
   if (p.panelOpen !== wasOpen) {
     setWeatherOver(false)
     setWasOpen(p.panelOpen)
@@ -231,10 +233,22 @@ export function MobileShell(p: Props) {
     if (besidePlan) onWay(besidePlan, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onWay is a new one each time
   }, [besidePlan])
-  const weatherShown = !!mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver)))
-  const closeWeather = () => {
+  const weatherShown = !!mapWeather.value && !weatherHidden && (wide || (tab === 'map' && (!p.panelOpen || weatherOver)))
+  const weatherOff = () => {
     setWeatherOver(false)
+    setWeatherHidden(false)
     mapWeather.onChange(null)
+  }
+  const closeWeather = () => {
+    if (!mapWeather.value?.conditions.length && !mapWeather.value?.shadow) return weatherOff() // nothing to leave on the map
+    setWeatherOver(false)
+    setWeatherHidden(true)
+  }
+  const openWeather = () => {
+    setWeatherOver(!wide && p.panelOpen)
+    setWeatherHidden(false)
+    if (!mapWeather.value && !wide && overview) showCountry()
+    if (!mapWeather.value) mapWeather.onChange(loadChoice(p.day))
   }
   const toTab = (to: Tab) => {
     if (!wide && to === 'map' && tab === 'map') { // Map again: what's open over it goes, the one on top first
@@ -296,14 +310,9 @@ export function MobileShell(p: Props) {
     <div className={`m-tools${wide ? ' m-map-tools' : ''}`} role="group" aria-label="Map">
       {myLocation}
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
-      <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} onClick={() => {
-        const seen = wide || !p.panelOpen || weatherOver
-        setWeatherOver(!wide && p.panelOpen && !(mapWeather.value && seen))
-        if (!mapWeather.value && !wide && overview) showCountry()
-        mapWeather.onChange(mapWeather.value && seen ? null : mapWeather.value ?? loadChoice(p.day))
-      }}><CloudSun aria-hidden="true" /></button>
-      <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
       <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={layers.terrain} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>
+      <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
+      <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} aria-expanded={weatherShown} onClick={weatherShown ? closeWeather : openWeather}><CloudSun aria-hidden="true" /></button>
     </div>
   )
   const tabs: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
@@ -353,7 +362,8 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} />}
+      {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} onOff={weatherOff} />}
+      {mapWeather.value && weatherHidden && (wide || (tab === 'map' && !p.panelOpen)) && <WeatherLabel kinds={conditionsOf(activity)} value={mapWeather.value} shown={mapWeather.shown} onOpen={openWeather} onOff={weatherOff} />}
 
       {/* they'd hide the weather, and in 3D float over the mountains */}
       {map && overview && !layers.terrain && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}

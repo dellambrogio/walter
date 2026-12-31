@@ -6,6 +6,7 @@ import {
   cloudsDay, fetchFogIndex, fetchSnowIndex, fetchWeatherPoints, fogDays, fogHour, fogHours, snowDay, windDay,
   type FogIndex, type SnowIndex, type WeatherPoints,
 } from '../../data_providers/meteoswiss/api'
+import { hhmm } from '../../data_providers/sbb/clock'
 import { fetchAvalanches } from '../../data_providers/slf/api'
 import type { SunSpots } from '../../layers/sunSpots'
 import { isOn, type Activity } from '../activities/activities'
@@ -17,6 +18,8 @@ import { sunPosition, SWISS_MIDDLE } from '../shared/sun'
 
 export const CONDITIONS = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'wind'] as const
 export type Condition = (typeof CONDITIONS)[number]
+/** Shorter than the layers' own */
+export const NAMES: Partial<Record<Condition, string>> = { sunlight: 'Sun', snow: 'Snow' }
 /** Those to choose from: fresh snow and avalanches only where the activity has them */
 export const conditionsOf = (activity: Activity): Condition[] => CONDITIONS.filter((id) => (id !== 'freshsnow' && id !== 'avalanches') || isOn(activity, id))
 /** minutes: the time picked; what's shown is the forecast's nearest */
@@ -87,6 +90,18 @@ export function commonHours(lists: number[][]): number[] {
 
 /** The hours to pick from: the forecast's, the same whatever is on, so that switching a layer never moves the time. With Play they are six, as the days under them */
 export const DAY_HOURS = [8, 10, 12, 14, 16]
+
+/** "Fri 1" */
+export const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short' }) + ` ${Number(day.slice(8))}`
+
+/** What the map shows and for when, with the panel hidden: "Fog · Fri 1, 10:00", "3 conditions · Today, 14:00", "Fog · Tue 5, no forecast" */
+export function labelText({ conditions, shadow, day }: MapWeatherChoice, { overlays, loading, hour }: Pick<MapWeather, 'overlays' | 'loading' | 'hour'>, name: (id: Condition) => string, today: string): string {
+  const drawn = conditions.filter((id) => overlays.includes(id))
+  const none = !loading && !drawn.length && !shadow // picked, but nothing of it is on the map
+  const names = [...(loading || none ? conditions : drawn).map(name), ...(shadow ? ['Shadow'] : [])]
+  const what = names.length === 1 ? names[0] : names.length ? `${names.length} conditions` : 'Conditions'
+  return `${what} · ${day === today ? 'Today' : shortDay(day)}${none ? ', no forecast' : hour === null ? '' : `, ${hhmm(hour * 60)}`}`
+}
 
 const NONE: Condition[] = []
 

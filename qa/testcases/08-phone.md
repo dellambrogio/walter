@@ -6,7 +6,7 @@ Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode 
 1. Open the site; look at Map, Hikes and Plan.
 2. Open a hike, then the whole of it. Turn the phone on its side.
 
-**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **Conditions**, **Layers** and **3D** at the right; at the bottom three tabs, **Map**, **Hikes** and **Plan**. No + and −. The page never
+**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **3D**, **Layers** and **Conditions** at the right; at the bottom three tabs, **Map**, **Hikes** and **Plan**. No + and −. The page never
 scrolls sideways or widens, nothing is cut off or overlaps, on its side too.
 
 ### PH-02 No zoom on focus, Search key

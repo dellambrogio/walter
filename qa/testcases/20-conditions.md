@@ -1,6 +1,6 @@
 # 20 Conditions: the weather, the snow and the light on the map
 
-**Conditions**, at the top right of the map (before Layers), opens a panel: the conditions as tiles (**Weather**, **Sun**, **Shadow**, **Clouds**, **Fog**, **Snow**, **Fresh snow**, **Avalanches**, **Wind**), several together if you like, five hours with **▶**, and today and the next five days.
+**Conditions**, at the top right of the map (after Layers), opens a panel: the conditions as tiles (**Weather**, **Sun**, **Shadow**, **Clouds**, **Fog**, **Snow**, **Fresh snow**, **Avalanches**, **Wind**), several together if you like, five hours with **▶**, and today and the next five days.
 More on the fog in 11, the clouds in 17, the sun in 18, the wind in 14.
 
 Needs, for all: a fresh forecast (`just weather`).
@@ -10,11 +10,21 @@ Needs, for all: a fresh forecast (`just weather`).
 2. Switch on and off each tile, and some together (Sun and Fog; Snow and Wind); move the hour.
 3. Tap **Legend** in the panel's title, then again.
 4. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**.
-5. Back on Map, tap **Conditions**, then close it (its handle dragged down, or ×).
+5. Back on Map, tap **Conditions**, then **Turn off**.
 
 **Expected:** 1: the day, the hour and the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: all those on are on the map; with only Snow, Fresh snow or Avalanches on, the hours are greyed out; with none, "Pick what the map shows". 3: the colours
 are explained under the title (the weather's symbols need none), hidden, then shown again, and the tiles don't move. 4: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. The hike's card opens with the weather still
-on the map; Plan has tomorrow as its day. 5: the panel is back over the hike's card as it was left; closed, the card, then the plain map with the bubbles once zoomed out.
+on the map; Plan has tomorrow as its day. 5: the panel is back over the hike's card as it was left; turned off, the card, then the plain map with the bubbles once zoomed out.
+
+### CO-03 The weather stays with the panel closed
+Regression: closing the panel took the weather off the map.
+1. On Map, **Conditions** → **Fog** alone, tomorrow, 10:00. Close the panel (its handle dragged down, or ×).
+2. Tap the label at the bottom of the map. Switch **Wind** on too, close the panel with the **Conditions** button.
+3. Open a hike on the map, then close it.
+4. Tap **×** on the label. Tap **Conditions**, then **Turn off**.
+5. Tap **Conditions**, switch every tile off, close the panel.
+
+**Expected:** 1: the fog stays, the button still marked; the label says "Fog", the day and 10:00, and covers no notification. 2: the panel as it was left; then the label says "2 conditions". 3: on a phone the label makes room for the card and is back after it; the weather stays. 4: nothing of it on the map and no label, both times. 5: no label.
 
 ### CO-02 What each activity has
 1. Open Conditions in Hiking, Winter hiking, Cycling and Cross-country skiing.

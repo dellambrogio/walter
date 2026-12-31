@@ -5,6 +5,7 @@
 /* :root twice: stronger than the rule above */
 :root:root:has(.m-card) { --float-b: calc(var(--m-tabs) + var(--sheet-peek, 200px) + 8px); }
 :root:root:has(.m-weather) { --float-b: calc(var(--m-tabs) + var(--m-weather-h, 260px) + 8px); }
+:root:root:has(.m-weather-label) { --float-b: calc(var(--m-tabs) + 60px); }
 .m-shell button { min-height: 44px; }
 .m-shell :is(h2, h3) { margin: 0; line-height: 1.25; }
 .m-shell h2 { font-size: 20px; }
@@ -49,6 +50,10 @@
 .m-weather > header { display: flex; align-items: center; }
 .m-weather > header h2 { flex: 1; line-height: 36px; } /* as high with the Legend button as without */
 .m-shell .m-weather > header .close.close { position: relative; float: none; width: 44px; margin: 0; }
+/* Its panel closed: what the map still shows */
+.m-weather-label { position: fixed; z-index: 4; left: 50%; bottom: calc(var(--m-tabs) + 8px); translate: -50%; display: flex; max-width: calc(100vw - 120px); border-radius: 22px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
+.m-shell .m-weather-label button { min-width: 0; margin: 0; padding: 0 4px 0 16px; overflow: hidden; font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; color: var(--fg); border: none; border-radius: 22px; background: none; box-shadow: none; }
+.m-shell .m-weather-label .off { flex: none; display: grid; place-items: center; width: 44px; padding: 0; color: var(--fg-2); }
 .m-weather-kinds { display: grid; gap: 8px 4px; margin-top: 12px; }
 .m-shell .m-weather-kinds button { display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 66px; padding: 8px 0 7px; font: inherit; font-size: 12px; line-height: 1.2; color: var(--fg); border: none; border-radius: 12px; background: none; box-shadow: none; }
 .m-weather-kinds .layer-row-icon, .m-weather-kinds .layer-row-icon > * { width: 28px; height: 28px; }
@@ -70,8 +75,9 @@
 .m-shell .m-weather-days .play { display: grid; place-items: center; color: var(--main-text, var(--main)); }
 .m-weather-key:empty { display: none; }
 .m-weather-key { box-sizing: border-box; display: grid; gap: 12px; padding: 8px 0 4px; }
-/* Shows the legend or not: right of the title */
+/* Turn off, and the legend shown or not: right of the title */
 .m-shell .m-weather-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; margin: 0; padding: 0 10px 0 14px; font: inherit; font-size: 14px; color: var(--fg-2); border: none; border-radius: 18px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.m-shell .m-weather-toggle.off { padding: 0 14px; margin-right: 8px; }
 .m-weather-key a { color: var(--main-text, var(--main)); }
 .m-weather-key p { margin: 0; font-size: 14px; color: var(--fg-2); }
 .m-weather .m-key { margin: 0; padding: 0; align-content: start; }

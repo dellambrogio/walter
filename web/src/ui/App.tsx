@@ -145,7 +145,7 @@ function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [startDue, setStartDue] = useState(false) // the Welcome is closed: the first hike is to open
   const [firstBox] = useState(startBox)
-  const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: closed
+  const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
   const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, dataFor)

@@ -1,5 +1,6 @@
 // Conditions: the weather and the light on the map, to find where to go by it: a panel at the bottom as the others, but the map above it stays free to move and its hikes to tap. The conditions, several together, with the
-// mountains' shadows or without; the day, the hour, and what the colours are. Closed, it's all off: nothing stays on the map that can't be seen from here.
+// mountains' shadows or without; the day, the hour, and what the colours are. Closed, it stays on the map, and
+// WeatherLabel.tsx says what and for when; Turn off clears it.
 
 import { ChevronDown, ChevronUp, Pause, Play } from 'lucide-react'
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -19,11 +20,8 @@ import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 import { dayName, todayIso } from '../shared/dates'
 import { sunTimes, SWISS_MIDDLE } from '../shared/sun'
-import { DAY_HOURS, nearestHour, weatherDays, type Condition, type MapWeather, type MapWeatherChoice } from './mapWeather'
+import { DAY_HOURS, NAMES, nearestHour, shortDay, weatherDays, type Condition, type MapWeather, type MapWeatherChoice } from './mapWeather'
 
-const NAMES: Partial<Record<Condition, string>> = { sunlight: 'Sun', snow: 'Snow' }
-/** "Fri 1" */
-const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short' }) + ` ${Number(day.slice(8))}`
 const rgba = (c: readonly number[], alpha: number) => `rgba(${c.join(', ')}, ${alpha})`
 // As the layer draws them (layers/clouds.ts)
 const RAIN = 'repeating-linear-gradient(100deg, transparent 0 3px, #29579e 3px 4.5px)'
@@ -35,9 +33,9 @@ const EXPLAINED = new Set<string>(['sunlight', 'clouds', 'fog', 'snow', 'freshsn
 const PLAY_MS = 1400 // an hour's time on the map
 
 /** over: on a phone, in place of what's open (a hike's card) until it's closed */
-type Props = { kinds: Condition[]; value: MapWeatherChoice; onChange: (value: MapWeatherChoice) => void; shown: MapWeather; base: string; over: boolean; onClose: () => void }
+type Props = { kinds: Condition[]; value: MapWeatherChoice; onChange: (value: MapWeatherChoice) => void; shown: MapWeather; base: string; over: boolean; onClose: () => void; onOff: () => void }
 
-export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClose }: Props) {
+export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClose, onOff }: Props) {
   const { conditions, shadow, day } = value
   const { hour, hours } = shown
   const time = hour ?? nearestHour(DAY_HOURS, value.minutes)! // nothing on that goes by the hour (the snow, the avalanches): they stay, greyed out
@@ -79,6 +77,7 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
       <header className={wide ? undefined : 'm-drag'} {...(wide ? {} : drag)}>
         {!wide && <Handle label="Close the conditions" onTap={onClose} />}
         <h2>Conditions</h2>
+        <button type="button" className="m-weather-toggle off" onClick={onOff}>Turn off</button>
         {shown.overlays.some((id) => EXPLAINED.has(id)) && (
           <button type="button" className="m-weather-toggle" aria-expanded={value.legend} aria-controls="m-legend" onClick={() => onChange({ ...value, legend: !value.legend })}>
             Legend {value.legend ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}

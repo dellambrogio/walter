@@ -7,7 +7,7 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 | Where | What |
 | --- | --- |
 | Top left | **Walter**, the logo, which is the menu, and the search's lens (on Map) or box (in Hikes) |
-| Top right, on Map | **Conditions**, **Layers**, **3D**, in this order; before them **N ↑** (North up), only while the map is turned |
+| Top right, on Map | **3D**, **Layers**, **Conditions**, in this order; before them **N ↑** (North up), only while the map is turned |
 | Bottom | the tabs **Map**, **Hikes** (named after the activity: Rides, Ski trails) and **Plan** |
 | Over the bottom, above the tabs | a card or a sheet; a notification just above it |
 

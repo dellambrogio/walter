@@ -25,5 +25,5 @@ To find where to go by the weather and the light (`mobile/WeatherPanel.tsx`, `mo
 - **What the colours mean** is in the panel, under its title; **Legend**, right of the title, shows or hides it. The tiles stay where they are.
 - The map stays free: it can be moved and a hike tapped, whose card lies over the panel.
 - It has **its own day**, and doesn't change the plan's; **Plan this hike** takes it over.
-- Closed, it's all off the map; opened again, it's as it was left.
+- **Closed, it stays on the map**: a label at the bottom says what and for when (`mobile/WeatherLabel.tsx`); a tap on it, or on the button, brings the panel back as it was left. **×** on the label or **Turn off** in the panel clears the map. On a phone a card hides the label.
 - **No forecast for that day**: it says until when it goes, and draws nothing. An avalanche bulletin shows only for the days it's valid; an old danger level must never show for a later day.

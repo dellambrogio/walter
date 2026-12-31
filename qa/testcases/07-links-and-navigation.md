@@ -38,7 +38,7 @@ Filters changed while the hike was open are kept after Back.
 3. Turn the map (right-drag or Ctrl+drag, two fingers on a touch screen), then click **N ↑** (North up).
 4. Turn it back north by hand, or reload without a turned map.
 
-**Expected:** the hike stays open throughout. At the top right are **Conditions**, **Layers** and **3D**, in this order. 2: the mountains, 3D in the accent colour while on; then flat again. 3: N ↑ is there, before the others, only while the map
+**Expected:** the hike stays open throughout. At the top right are **3D**, **Layers** and **Conditions**, in this order. 2: the mountains, 3D in the accent colour while on; then flat again. 3: N ↑ is there, before the others, only while the map
 is turned; it turns it back north. 4: no such button. A phone has no + and −. The scale is in the Legend (DL-43).
 
 ### LN-08 A filter in a link beside the layers (regression)
