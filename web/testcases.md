@@ -102,10 +102,12 @@ Needs: a phone, over https. 1. Plan a hike, go to **Ready**, tap **Share**, send
 **Expected:** 1: a picture goes with the link: the name, figures, day and overview over the steps, as on the screen.
 
 ### WB-16 The day in the other panels
-Needs: a start station. 1. Open a ride, a ski trail and one of your drawn hikes; in each, look at **Weather** and **The day there**. 2. Tap the day, pick another.
+Needs: a start station. 1. Open one of your drawn hikes, tap **Plan the day**, look at **Weather** and **The day there**; then open a ride and a ski trail whole. 2. Tap the day, pick another.
+3. In Cycling, open a route with stages, tap **See the … stages**, then one, then **All stages**. 4. On a phone, open a ski trail whole, tap **Panorama**, then the map.
+5. Open the drawn hike from **Favourites**, change its **Name**, tap **Edit**, move a point, tap **Done**, close it.
 
-**Expected:** 1: the day's weather in four figures, the day in short with its bar, a card for the way there, the outing and the way back, then the tickets and Add to calendar; nothing to fold.
-2: the weather, the trains and the date all follow.
+**Expected:** 1: the day's weather in four figures, the day in short with its bar, a card for the way there, the outing and the way back, then the tickets and Add to calendar; nothing to fold. The ride and the ski trail have no weather and no trains.
+2: the weather, the trains and the date all follow. 3: the stage in the same card, from its top; then the whole route again. 4: the card makes room for the map, then for the view. 5: the new name at the top; while drawing, the small sheet and the bar; then the card again, and closed, the list.
 
 ### WB-17 A storm in Check
 Needs: a day with gusts from 60 km/h on a hike. 1. Plan it for that day, open **Check**.
@@ -165,3 +167,10 @@ Needs: a phone. 1. In Layers switch on **Viewpoints**, zoom in and tap one near 
 
 **Expected:** 1: a webcam's card with the panorama from edge to edge, no summary to unfold; the map moves so that the viewpoint is above it. 2: the view turns, the card stays. 3: another viewpoint each time.
 4: the last one's card, the map on it. 5: closed.
+
+### WB-26 Plan a ride and a ski trail
+Needs: a start station. 1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through **Travel**, **Check** and **Ready**, tap **Show on the map**, then **Back to the plan**.
+2. Reload. 3. Tap **Change ride**, pick a day, open one of the suggested rides, plan it. 4. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, **Plan this ski trail**, all four steps. 5. Back to **Cycling**, open **Plan**. 6. Open a whole route with stages.
+
+**Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains. 2: the plan is still there, in its step. 3: straight to Travel, the day is known.
+4: Plan starts empty, not with the ride; Check says that closures are to be asked at the resort, and warns when there's hardly any snow. 5: one plan at a time: the days to pick from. 6: **See the … stages** in place of Plan this ride.

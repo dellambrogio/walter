@@ -7,11 +7,12 @@ import { isOn, type Activity, type OverlayCapability } from '../activities/activ
 export const PHONE_LAYERS = ['trails', 'closures', 'viewpoints', 'webcams', 'stops'] as const satisfies readonly OverlayCapability[]
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types) */
 export const MORE_LAYERS = [
+  { title: 'Skiing', layers: ['centres', 'skirental'] },
   { title: 'Nature', layers: ['steep', 'wildlife', 'dogs', 'parks'] },
   { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
   { title: 'To see and do', layers: ['sights', 'swimming'] },
   { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
-  { title: 'Getting around', layers: ['lifts', 'carsharing', 'bikerental', 'skirental'] },
+  { title: 'Getting around', layers: ['lifts', 'carsharing', 'bikerental'] },
 ] as const satisfies readonly { title: string; layers: readonly OverlayCapability[] }[]
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 
@@ -20,7 +21,7 @@ export const moreLayers = (activity: Activity): { title: string; layers: MoreLay
   MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id)) })).filter((g) => g.layers.length > 0)
 
 // Always as the activity has them: a sport's own routes
-const OWN = ['cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', 'centres', 'my-hikes'] as const satisfies readonly OverlayCapability[]
+const OWN = ['cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', 'my-hikes'] as const satisfies readonly OverlayCapability[]
 const DRAWN = new Set<string>([...PHONE_LAYERS, ...MORE_LAYERS.flatMap((g) => g.layers), ...OWN, CANTONS])
 
 /** Of the layers on, those it draws: one left on in the other version (the fog, the snow) has no switch to turn it off here */

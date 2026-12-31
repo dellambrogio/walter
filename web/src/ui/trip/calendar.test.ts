@@ -49,7 +49,7 @@ describe('the day in the calendar', () => {
   })
 
   it('says a ride is one', () => {
-    const notes = planNotes({ ...plan, ride: true, back: null })
+    const notes = planNotes({ ...plan, kind: 'ride', back: null })
     expect(notes).toContain('(6 h 15 riding, lunch 45 min)')
     expect(notes).toContain('No connection back after the ride')
   })

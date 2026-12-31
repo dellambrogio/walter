@@ -25,7 +25,6 @@ import { readParams, type Filters } from './search/filters'
 import { RideFilters } from './search/RideFiltersForm'
 import { useRideSearch } from './search/useRideSearch'
 const TrailPanel = lazy(() => import('./trails/TrailPanel').then((m) => ({ default: m.TrailPanel })))
-import { dayEnds } from './trails/trailText'
 import { useTrails } from './trails/useTrails'
 import { RidePanel } from './rides/RidePanel'
 import { useRide } from './rides/useRide'
@@ -77,7 +76,8 @@ import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
-import { usePlannedHike } from './mobile/usePlannedHike'
+import type { PlannedWay } from './mobile/plannedWay'
+import { usePlannedWay } from './mobile/usePlannedWay'
 import { useDraft } from './my-hikes/useDraft'
 import './App.css'
 
@@ -178,7 +178,6 @@ function App() {
   const showSunlight = layers.overlays.includes('sunlight')
   const clouds = useClouds({ layer: showClouds || showSunlight, activity: isOn(activity, 'clouds') || isOn(activity, 'sunlight'), day: filters.wxDay || todayIso(), lightTime: null })
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, onFocus: setFocus, wind: wind.dayGrids })
-  const [trailStops, setTrailStops] = useState<Connections | null>(null) // the open trail's or ride's stops, for the map
   const trailId = trails.selectedId
   const rides = useRide({ link: LINK, sports, onFocus: setFocus }) // the open cycling, mountain bike or skating route
   const rideId = rides.id
@@ -258,10 +257,10 @@ function App() {
 
   // The forecasts for the hiking day
   const pickDay = useCallback((wxDay: string) => setFilters((f) => ({ ...f, wxDay })), [])
-  const planned = usePlannedHike(todayIso(), filters.wxDay, pickDay) // the Plan's
+  const planned = usePlannedWay(todayIso(), filters.wxDay, pickDay) // the Plan's
   const [plannedTrack, setPlannedTrack] = useState<TripTrack | null>(null) // its connections, on the map with its hike
   const shownOverlays = useMemo(() => drawnOnPhone(layers.overlays), [layers.overlays])
-  const forecast = useForecast({ activity, overlays: shownOverlays, filters, lightTime: null, stageOpen: !!selected || !!draft || !!planned.stage, wind, clouds })
+  const forecast = useForecast({ activity, overlays: shownOverlays, filters, lightTime: null, stageOpen: !!selected || !!draft || !!planned.way, wind, clouds })
   const {
     weather, showWeather,
     fogIndex, fogShown, showFog,
@@ -440,19 +439,10 @@ function App() {
   const stopWalks = useMemo(() => {
     const walk = (stop: Connections['start_stop'], [lon, lat]: number[]): StopWalk[] =>
       stop?.lon != null && stop.lat != null ? [{ name: stop.name, stop: [stop.lon, stop.lat], trail: [lon, lat] }] : []
-    // The open stage's (My Hikes' panel, when open, hides the stage's)
-    if (!draft && trails.trail && trailStops) {
-      const [start, end] = dayEnds(trails.trail)
-      return [...walk(trailStops.start_stop, start), ...(trailStops.end_stop?.name === trailStops.start_stop?.name ? [] : walk(trailStops.end_stop, end))]
-    }
-    const way = (rides.stage ?? rides.ride)?.line
-    if (!draft && way?.length && trailStops) {
-      return [...walk(trailStops.start_stop, way[0]), ...(trailStops.end_stop?.name === trailStops.start_stop?.name ? [] : walk(trailStops.end_stop, way[way.length - 1]))]
-    }
     const line = draftRoute?.geometry.coordinates
     if (!planStops || !line?.length) return []
     return [...walk(planStops.start_stop, line[0]), ...walk(planStops.end_stop, line[line.length - 1])]
-  }, [planStops, draftRoute, draft, trails.trail, trailStops, rides.stage, rides.ride])
+  }, [planStops, draftRoute])
   // A stop's button in the stage panel: the map shows the stop and the trail end it serves
   const focusStop = ([slon, slat]: LonLat, [tlon, tlat]: LonLat) => {
     const pad = 0.002 // ~200 m, so the two aren't on the map's edge
@@ -496,6 +486,41 @@ function App() {
     setTripTrack(null)
     closeTrail()
   }
+  const showWay = (way: PlannedWay, fly: boolean) => {
+    if (way.kind === 'ride') {
+      rides.openId(way.id)
+      if (fly) setFocus(way.bbox)
+    } else if (way.kind !== 'hike') trails.open(way.id, fly)
+    else if (fly) selectAndFly(way.id, way.back)
+    else setSelected({ id: way.id, fly: false, back: way.back })
+  }
+  // The card of the ride or ski trail open: the shell shows it, as it leads to its Plan
+  const lineCard = !lineId || draft ? null : (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
+    <>
+      {rideId && (
+        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()}
+          favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
+      )}
+      {trailId && (
+        <Suspense fallback={null}>
+        <TrailPanel
+          key={trailId}
+          trail={trails.trail}
+          loading={trails.loading}
+          error={trails.error}
+          onClose={closeTrail}
+          onProfilePoint={setProfilePoint}
+          onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
+          panoramaOpen={panorama.active}
+          onPanorama={togglePanorama}
+          planned={plannedKey}
+          onPlan={onPlan}
+          dock={mode === 'navigation'}
+        />
+        </Suspense>
+      )}
+    </>
+  )
   const pickSuggestion = (picked: Outing, back = false) => {
     if (suggests !== 'hikes' && !leaveDraft()) return
     if (suggests === 'hikes') selectAndFly(picked.id, back)
@@ -696,7 +721,7 @@ function App() {
         unreachable={unreachable}
         onOpenMyHike={fromMap(openMyHike)}
         stopWalks={stopWalks}
-        tripTrack={selected ? (planned.stage?.id === selected.id && !!planned.stage.swapped === !!selected.back ? plannedTrack : null) : trailId || draft || centre ? tripTrack : null}
+        tripTrack={openRouteKey && planned.way?.key === openRouteKey ? plannedTrack : draft ? tripTrack : null}
         trails={trailsOnMap}
         favouriteRides={favouriteRideLines}
         ride={draft ? null : rides.onMap}
@@ -741,10 +766,12 @@ function App() {
           done={done}
           doneRides={doneRides}
           onSelect={pickSuggestion}
-          onKeep={(id, back) => setSelected({ id, fly: false, back })}
+          onWay={showWay}
+          openKey={openRouteKey}
+          lineCard={lineCard}
           onHover={setHovered}
           mapPicks={mapPicks}
-          openId={selected?.id ?? lineId}
+          openId={selected?.id ?? lineId ?? (draft ? `hike:${draft.id}` : null)}
           panelOpen={otherPanel || !!lineId}
           onClosePanel={() => {
             if (!leaveDraft()) return
@@ -819,33 +846,6 @@ function App() {
           onStop={leaveDraft}
         />
       )}
-      {rideId && !draft && (
-        <RidePanel id={rides.route!} stage={rides.stage} day={filters.wxDay || todayIso()} wxDay={filters.wxDay} onWxDay={pickWxDay} originName={origin?.name ?? null}
-          onSettings={() => setSettingsOpen(true)} onConnections={setTrailStops} onTrack={setTripTrack} favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} at={rides.line?.coordinates[0]?.[0] ?? null} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} dock={mode === 'navigation'} />
-      )}
-      {trailId && !draft && (
-        <Suspense fallback={null}>
-        <TrailPanel
-          key={trailId}
-          trail={trails.trail}
-          loading={trails.loading}
-          error={trails.error}
-          originName={origin?.name ?? null}
-          wxDay={filters.wxDay}
-          onWxDay={pickWxDay}
-          wind={(isOn(activity, 'wind') && trailId && trails.winds?.get(trailId)) || null}
-          onClose={closeTrail}
-          onSettings={() => setSettingsOpen(true)}
-          onProfilePoint={setProfilePoint}
-          onConnections={setTrailStops}
-          onTrack={setTripTrack}
-          onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
-          panoramaOpen={panorama.active}
-          onPanorama={togglePanorama}
-          dock={mode === 'navigation'}
-        />
-        </Suspense>
-      )}
       <Suspense fallback={null}>
       {webcam && !draft && !selected && !panorama.active && <WebcamPanel key={`${webcam.source}:${webcam.id}`} webcam={webcam} onFull={() => setCarousel(webcam)} onUp={(h) => showAbove(webcams && placeOf(webcams, webcam), h)} onClose={closeWebcam} />}
       {webcam && carousel === webcam && webcams && <WebcamCarousel webcam={webcam} webcams={webcams} onWebcam={carouselTo} onGo={goToWebcam} onClose={closeCarousel} />}
@@ -864,14 +864,9 @@ function App() {
           centre={centre}
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
           wxDay={filters.wxDay}
-          onWxDay={pickWxDay}
-          wind={isOn(activity, 'wind') ? wind.dayGrids : null}
-          originName={origin?.name ?? null}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}
           onClose={closeCentre}
-          onSettings={() => setSettingsOpen(true)}
-          onConnections={setTrailStops}
-          onTrack={setTripTrack}
+          dock={mode === 'navigation'}
         />
       )}
       {panorama.picking && (

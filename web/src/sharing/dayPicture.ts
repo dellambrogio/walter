@@ -13,7 +13,7 @@ import { SBB_ARROWS, SBB_RED } from '../ui/trip/sbbArrows'
 import { dayMapImage, frameLine } from './dayMap'
 import { wrap } from './shareCard'
 
-export type DayPicture = StripDay & { title: string; date: string; times: string; figures: string; from: string | null; color: string; line: [number, number][]; winter: boolean; warning: { bad: boolean; text: string } | null }
+export type DayPicture = StripDay & { title: string; date: string; times: string; figures: string; from: string | null; color: string; lines: [number, number][][]; what: string; winter: boolean; warning: { bad: boolean; text: string } | null }
 
 const WIDTH = 1200
 const EDGE = 60 // the name's, and the card's
@@ -124,7 +124,9 @@ function draw(p: DayPicture, map: HTMLImageElement | null): HTMLCanvasElement | 
   c.fillRect(0, 0, WIDTH, canvas.height)
   title.forEach((line, i) => write(line, EDGE, 118 + i * 72, '700 62px', COLOR.fg))
   if (map) {
-    const { points } = frameLine(p.line, MAP.w, MAP.h)
+    const { points } = frameLine(p.lines.flat(), MAP.w, MAP.h)
+    let from = 0
+    const pieces = p.lines.map((line) => points.slice(from, (from += line.length)))
     c.save()
     c.beginPath()
     c.roundRect(EDGE, mapAt, MAP.w, MAP.h, 36)
@@ -134,14 +136,14 @@ function draw(p: DayPicture, map: HTMLImageElement | null): HTMLCanvasElement | 
     c.lineCap = c.lineJoin = 'round'
     for (const [width, color] of [[17, '#fff'], [10, p.color]] as const) {
       c.beginPath()
-      points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+      for (const piece of pieces) piece.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
       c.lineWidth = width
       c.strokeStyle = color
       c.stroke()
     }
     const [first, last] = [points[0], points[points.length - 1]]
     const round = Math.hypot(first[0] - last[0], first[1] - last[1]) < 30 // back at the start: one mark
-    for (const [[x, y], letter] of (round ? [[first, 'S']] : [[last, 'E'], [first, 'S']]) as [[number, number], string][]) {
+    for (const [[x, y], letter] of (pieces.length > 1 ? [] : round ? [[first, 'S']] : [[last, 'E'], [first, 'S']]) as [[number, number], string][]) {
       c.beginPath()
       c.arc(x, y, 21, 0, 2 * Math.PI)
       c.fillStyle = '#0b0b0b'
@@ -264,7 +266,7 @@ function draw(p: DayPicture, map: HTMLImageElement | null): HTMLCanvasElement | 
     write(label, from + 58, legendAt + 31, '400 34px', COLOR.fg2)
     from += 58 + measure(label) + 40
   }
-  key('Hike', p.color)
+  key(p.what, p.color)
   if (lunch.minutes) key('Lunch', p.color, true)
   if (trips.length) {
     key('Journey', STRIP.ride)
@@ -300,16 +302,16 @@ function draw(p: DayPicture, map: HTMLImageElement | null): HTMLCanvasElement | 
 }
 
 /** Asks for the picture's map ahead, so that it's there when Share is tapped */
-export const readyDayMap = (line: DayPicture['line'], winter: boolean) => dayMapImage(line, MAP.w, MAP.h, winter)
+export const readyDayMap = (lines: DayPicture['lines'], winter: boolean) => dayMapImage(lines.flat(), MAP.w, MAP.h, winter)
 
 /** The picture as a file for the share sheet; null when the browser can't draw it: the link then goes without */
 export async function dayPicture(p: DayPicture): Promise<File | null> {
   try {
     // without the map when it takes too long
-    const map = await Promise.race([readyDayMap(p.line, p.winter), new Promise<null>((done) => setTimeout(() => done(null), MAP_MS))])
+    const map = await Promise.race([readyDayMap(p.lines, p.winter), new Promise<null>((done) => setTimeout(() => done(null), MAP_MS))])
     const canvas = draw(p, map)
     const blob = canvas && (await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png')))
-    return blob && new File([blob], 'walter-hike.png', { type: 'image/png' })
+    return blob && new File([blob], 'walter-day.png', { type: 'image/png' })
   } catch {
     return null
   }

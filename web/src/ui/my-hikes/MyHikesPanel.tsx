@@ -1,5 +1,4 @@
-// One of My Hikes in the panel, drawn or looked at: built from the stage panel's parts (its head, facts, stops,
-// sections), so the two look alike (route/RoutePanel.tsx).
+// One of My Hikes: looked at, in a hike's card (mobile/WayCard.tsx); while it's drawn, a sheet, small on a phone, with the map to draw on
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fetchDrawnStops, fetchLineConnections, type Connections, type Stop } from '../../data_providers/sbb/api'
@@ -9,8 +8,7 @@ import { formatHours } from '../shared/format'
 import type { LonLat, TrailRoute } from '../../data_providers/swisstopo/api'
 import { ElevationProfile } from '../sections/ElevationProfile'
 import { Section } from '../sections/Section'
-import { ShareIcon } from '../route/toolbarIcons'
-import { DoneButton, StationHint } from '../route/RoutePanel'
+import { StationHint } from '../route/RoutePanel'
 import { StopRows } from '../route/StopRows'
 import { LoadFailed } from '../trip/TimetableDown'
 import { drawnEnds, pickStop } from '../../storage/stopPicks'
@@ -21,12 +19,12 @@ import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { hikeLink } from '../shared/deeplink'
 import { isPhone } from '../shared/platform'
 import { useHours } from '../sections/useHours'
-import { hasShareSheet, openShareSheet, shareLink, type ShareInfo } from '../../sharing/share'
-import { FlyoverButton } from '../modes/flyover/FlyoverButton'
-import { ModeBar } from '../modes/ModeBar'
+import { openShareSheet } from '../../sharing/share'
+import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { shareDay } from '../../sharing/shareDay'
 import { DayWarning, DayWarningLine } from '../route/DayWarning'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
+import { Done, Share, WayCard } from '../mobile/WayCard'
 import { TripSummary } from '../trip/TripSummary'
 import { useOpenPlan } from '../trip/openPlan'
 import { useNoTransit } from '../trip/useNoTransit'
@@ -66,8 +64,10 @@ type Props = {
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // Fly along it (a saved hike, looked at); no button without it
-  dock: boolean // looking at it (not drawing), its actions in the mini dock above the layer dock: Navigation only
+  dock: boolean // the card shows: Navigation only
 }
+
+const timeNote = ({ street_km }: TrailRoute) => `${street_km ? `${street_km.toFixed(1)} km of it on streets. ` : ''}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.`
 
 export function MyHikesPanel(p: Props) {
   const { draft, route, editing } = p
@@ -77,14 +77,8 @@ export function MyHikesPanel(p: Props) {
   const plan = route && openPlan?.key === linePlanKey(route) ? openPlan.plan : null
   const link = hikeLink({ name: draft.name, waypoints: draft.waypoints })
   const [showLink, setShowLink] = useState(0) // how many times in a row the link couldn't be copied for the visitor: shown then
-  // Like a stage's: on a phone a bottom sheet, on a wider screen whole or folded to its card, at the height last
-  // picked for either; while drawing, always its card on a phone (the map to draw on) and whole on a wider screen
-  const [snap, setSnap, unfold] = useSheet(`${draft.id}:${editing}`, editing && !sheetLayout() ? 'full' : 'peek', editing ? undefined : 'stage')
-  const inDock = p.dock && !editing
-  const onCopyFailed = (failed: boolean) => {
-    setShowLink((n) => (failed ? n + 1 : 0))
-    if (failed) unfold() // folded, the panel would hide the link
-  }
+  // The sheet while drawing: its card on a phone (the map to draw on), whole on a wider screen
+  const [snap, setSnap] = useSheet(`${draft.id}:${editing}`, sheetLayout() ? 'peek' : 'full')
   // The line's forecast: the weather section's, and the small card's on a phone
   const coordinates = route?.geometry.coordinates
   const [lineWx, setLineWx] = useState<{ for: unknown; weather: LineWeather } | null>(null)
@@ -101,137 +95,140 @@ export function MyHikesPanel(p: Props) {
   const hoursFile = useHours(weather?.weather.point_key ?? null) // for the shared picture
   const hoursOn = (day: string) => (hoursFile && weather ? dayHours(hoursFile, weather.weather, day, { date: '', hour: 0 }) : [])
   const day = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day: p.wxDay, check, snowCm })
-  return (
-    <>
-      <aside className={`panel my-hikes-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={p.onClose} stays={editing} closeLabel={editing ? 'Stop drawing' : 'Close hike'} what="hike"
-          summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
-            line={route && draft.waypoints.length >= 2
-              ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
-              : editing ? (p.error ?? (draft.waypoints.length < 2 ? 'Tap the map to add points' : null)) : null}
-            extra={route && draft.waypoints.length >= 2 && <><DayWarningLine check={check} /><TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
-              const wx = weather?.weather.days[weather.dates.indexOf(day)]
-              return [wx && brief(wx)]
-            }} /></>} />} />
-        <SheetBody>
-          <p className="eyebrow">
-            <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-            {!saved ? 'New hike' : editing ? 'My Hikes · editing' : 'My Hikes'}
-            {p.dirty && saved && editing && <span className="muted">· unsaved changes</span>}
-          </p>
-          <input
-            className="my-hikes-name"
-            value={draft.name ?? p.name}
-            onChange={(e) => p.onName(e.target.value)}
-            onBlur={(e) => {
-              if (!e.target.value.trim()) p.onName(null)
-              else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-            placeholder="Name"
-            title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
-            aria-label="Name"
-          />
-          {showLink > 0 && draft.waypoints.length >= 2 && <LinkField key={showLink} link={link} />}
-
-          {editing && draft.waypoints.length < 2 && (
-            <p className="stage-text">
-              {TOUCH
-                ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
-                : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
-            </p>
-          )}
-          {p.error && <p className="err">{p.error}</p>}
-
-          {route && draft.waypoints.length >= 2 && (
+  const nameField = (
+    <input
+      className="my-hikes-name"
+      value={draft.name ?? p.name}
+      onChange={(e) => p.onName(e.target.value)}
+      onBlur={(e) => {
+        if (!e.target.value.trim()) p.onName(null)
+        else if (saved && !editing && p.dirty) p.onSave() // looking at it: a new name is saved straight away
+      }}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      placeholder="Name"
+      title={draft.name === null ? 'Named after where it starts and ends, until you change it' : 'Leave it empty to name it after where it starts and ends'}
+      aria-label="Name"
+    />
+  )
+  if (!editing) {
+    const ready = route && draft.waypoints.length >= 2
+    const edit = <button type="button" className="m-second" title="Move, add or remove its points on the map" onClick={p.onEdit}><EditIcon />Edit</button>
+    const remove = saved && <button type="button" className="m-second m-danger" onClick={p.onDelete} disabled={p.saving}><DeleteIcon />Delete</button>
+    return (
+      <div className="m-shell" hidden={!p.dock}>
+        <WayCard id={ready ? `hike:${draft.id}` : null} what="hike" className="way-card" title={p.name || (saved ? 'My hike' : 'A hike')} done={p.done ? 'Hiked' : undefined} onClose={p.onClose}
+          line={<><span className="swatch" style={{ background: MY_HIKES_COLOR }} /> My Hikes</>}
+          says={<><p className="m-empty" role="status">{p.error ?? 'Loading…'}</p>{p.error && <div className="m-grid">{edit}{remove}</div>}</>}
+          facts={ready ? [['walking', formatHours(route.time_h)], ['long', `${route.km.toFixed(1)} km`], ['up', `${route.ascent.toLocaleString('de-CH')} m`], ['down', `${route.descent.toLocaleString('de-CH')} m`]] : []}
+          note={check?.reasons.length ? <DayWarningLine check={check} /> : undefined}
+          main={{ label: 'Plan the day' }}
+          buttons={(open) => ready && (
             <>
+              {edit}
+              <Share what="hike" title={p.name || 'A hike'} url={() => link} onFailed={(failed) => setShowLink((n) => (failed ? n + 1 : 0))}
+                info={{ title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan, planKey: linePlanKey(route), at: line?.[line.length >> 1], elevations: route.profile.elevations, hoursOn, hikingDay: check?.day ?? p.wxDay }} />
+              {open && saved && <Done on={p.done} word="Hiked" onChange={p.onDone} />}
+              {open && p.onPreview && <button type="button" className="m-second" onClick={p.onPreview}><FlyoverIcon />Fly along it</button>}
+              {open && <button type="button" className="m-second" title={isPhone() ? 'Send it to the swisstopo app (or another)' : undefined} onClick={() => exportGpx(p.name, route)}><ExportIcon />Export GPX</button>}
+              {open && remove}
+              {showLink > 0 && <LinkField key={showLink} link={link} />}
+            </>
+          )}>
+          {ready && (
+            <>
+              {p.error && <p className="err">{p.error}</p>}
               <DayWarning check={check} />
-              <dl className={`stats${p.routing ? ' stale' : ''}`}>
-                <div>
-                  <dt>Length</dt>
-                  <dd>{route.km.toFixed(1)} km</dd>
-                </div>
-                <div>
-                  <dt>Time</dt>
-                  <dd>{formatHours(route.time_h)}</dd>
-                </div>
-                <div>
-                  <dt>Ascent</dt>
-                  <dd>↑{route.ascent.toLocaleString('de-CH')} m</dd>
-                </div>
-                <div>
-                  <dt>Descent</dt>
-                  <dd>↓{route.descent.toLocaleString('de-CH')} m</dd>
-                </div>
-              </dl>
-              <p className="muted my-hikes-note">
-                {!!route.street_km && `${route.street_km.toFixed(1)} km of it on streets. `}Time: DIN 33466 (4 km/h, 300 m/h up, 500 m/h down), without breaks.
-              </p>
-              <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={editing && !p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
+              <DayPlan card route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onSettings={p.onSettings}>
                 {route.profile.elevations.length > 1 && (
-                  <Section title="Elevation">
+                  <section>
+                    <h3>Profile</h3>
                     <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
-                  </Section>
+                  </section>
                 )}
               </DayPlan>
+              <section>
+                <h3>Name</h3>
+                {nameField}
+              </section>
+              <p className="muted trail-note">{timeNote(route)}</p>
             </>
           )}
-        </SheetBody>
-        <SheetFoot snap={snap} onSnap={setSnap} what="hike" />
-      </aside>
-      {inDock && (
-        <ModeBar mode="navigation" label="Hike actions">
-          {/* in a stage's order (RoutePanel): Done second, then Flyover, Share and the last one under them */}
-          <IconButton label="Edit: move, add or remove its points on the map" text="Edit" onClick={p.onEdit} icon={<EditIcon />} />
-          {saved && <DoneButton on={p.done} onChange={p.onDone} />}
-          <IconButton text="GPX" label={isPhone() ? 'Export GPX: send it to the swisstopo app (or another)' : 'Export GPX'} onClick={() => route && exportGpx(p.name, route)} disabled={!route || draft.waypoints.length < 2} icon={<ExportIcon />} />
-          {p.onPreview && <FlyoverButton onFlyover={p.onPreview} />}
-          <ShareButton
-            link={link}
-            title={p.name}
-            info={route ? { title: p.name || 'A hike', km: route.km, time_h: route.time_h, ascent: route.ascent, descent: route.descent, day, plan, planKey: linePlanKey(route), at: line?.[line.length >> 1], elevations: route.profile.elevations, hoursOn, hikingDay: check?.day ?? p.wxDay } : undefined}
-            disabled={draft.waypoints.length < 2}
-            onCopyFailed={onCopyFailed}
-          />
-          {saved && <IconButton label="Delete" text="Delete" className="danger" onClick={p.onDelete} disabled={p.saving} icon={<DeleteIcon />} />}
-        </ModeBar>
-      )}
-    </>
-  )
-}
-
-/** The hike's link, selected, to copy by hand. The panel goes to its top: the browser's own scroll to the focus would
- *  leave the field under the panel's head. */
-function LinkField({ link }: { link: string }) {
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    for (const box of ['.sheet-body', '.panel']) ref.current?.closest(box)?.scrollTo(0, 0) // a phone scrolls the whole panel
-    ref.current?.focus({ preventScroll: true })
-  }, [])
-  return <input ref={ref} className="my-hikes-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
-}
-
-/**
- * Shares the hike as a link: its points (and its name, when it was given one) are in the link itself, so it
- * opens in anyone's Walter without being stored anywhere. The phone's share sheet where there is one, else the
- * link is copied.
- */
-function ShareButton({ link, title, info, disabled, onCopyFailed }: { link: string; title: string; info?: ShareInfo; disabled: boolean; onCopyFailed: (failed: boolean) => void }) {
-  const [note, setNote] = useState<'copied' | 'failed' | null>(null)
-  useEffect(() => {
-    if (!note) return
-    const timer = window.setTimeout(() => setNote(null), 2000)
-    return () => window.clearTimeout(timer)
-  }, [note])
-  const copied = note === 'copied'
-  const share = async () => {
-    const done = await shareLink(title || 'A hike', link, info)
-    onCopyFailed(done === 'failed') // the panel then shows the link to copy by hand
-    setNote(done === 'copied' || done === 'failed' ? done : null)
+        </WayCard>
+      </div>
+    )
   }
   return (
-    <IconButton text={copied ? 'Copied' : note ? 'Copy failed' : 'Share'} label={copied ? 'Link copied' : note ? 'Copy failed: the link is in the details, to copy by hand' : hasShareSheet() ? 'Share: a link that opens this hike in Walter' : 'Copy a link that opens this hike in Walter'} onClick={share} disabled={disabled} icon={copied ? <CopiedIcon /> : <ShareIcon />} />
+    <aside className={`panel my-hikes-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
+      <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={p.onClose} stays closeLabel="Stop drawing" what="hike"
+        summary={<SheetSummary swatch={MY_HIKES_COLOR} title={p.name || (saved ? 'My hike' : 'New hike')}
+          line={route && draft.waypoints.length >= 2
+            ? `${route.km.toFixed(1)} km · ${formatHours(route.time_h)} · ↑${route.ascent.toLocaleString('de-CH')} m`
+            : p.error ?? (draft.waypoints.length < 2 ? 'Tap the map to add points' : null)}
+          extra={route && draft.waypoints.length >= 2 && <><DayWarningLine check={check} /><TripSummary planKey={linePlanKey(route)} day={p.wxDay} conditions={(day) => {
+            const wx = weather?.weather.days[weather.dates.indexOf(day)]
+            return [wx && brief(wx)]
+          }} /></>} />} />
+      <SheetBody>
+        <p className="eyebrow">
+          <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
+          {saved ? 'My Hikes · editing' : 'New hike'}
+          {p.dirty && saved && <span className="muted">· unsaved changes</span>}
+        </p>
+        {nameField}
+
+        {draft.waypoints.length < 2 && (
+          <p className="stage-text">
+            {TOUCH
+              ? 'Tap the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, tap it to remove it (Remove in its menu); drag a dot on the line to add a point there.'
+              : 'Click the map to add points: the line follows the hiking trails between them, and the streets near a point. Drag a point to move it, Alt+click or right-click it to remove it; drag a dot on the line to add a point there.'}
+          </p>
+        )}
+        {p.error && <p className="err">{p.error}</p>}
+
+        {route && draft.waypoints.length >= 2 && (
+          <>
+            <DayWarning check={check} />
+            <dl className={`stats${p.routing ? ' stale' : ''}`}>
+              <div>
+                <dt>Length</dt>
+                <dd>{route.km.toFixed(1)} km</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{formatHours(route.time_h)}</dd>
+              </div>
+              <div>
+                <dt>Ascent</dt>
+                <dd>↑{route.ascent.toLocaleString('de-CH')} m</dd>
+              </div>
+              <div>
+                <dt>Descent</dt>
+                <dd>↓{route.descent.toLocaleString('de-CH')} m</dd>
+              </div>
+            </dl>
+            <p className="muted my-hikes-note">
+              {timeNote(route)}
+            </p>
+            <DayPlan route={route} name={p.name} originName={p.originName} wxDay={p.wxDay} onWxDay={p.onWxDay} weather={weather} onConnections={p.onConnections} onTrack={p.onTrack} onStop={p.onStop} onAddStop={!p.routing ? p.onAddStop : undefined} onSettings={p.onSettings}>
+              {route.profile.elevations.length > 1 && (
+                <Section title="Elevation">
+                  <ElevationProfile stepM={route.profile.step_m} elevations={route.profile.elevations} color={MY_HIKES_COLOR} line={line} onPoint={p.onProfilePoint} />
+                </Section>
+              )}
+            </DayPlan>
+          </>
+        )}
+      </SheetBody>
+      <SheetFoot snap={snap} onSnap={setSnap} what="hike" />
+    </aside>
   )
+}
+
+/** The hike's link, selected, to copy by hand. */
+function LinkField({ link }: { link: string }) {
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => ref.current?.focus(), [])
+  return <input ref={ref} className="my-hikes-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link to this hike" />
 }
 
 type IconButtonProps = { label: string; text?: string; // beside the icon in the mini dock, when there's room
@@ -294,11 +291,6 @@ const ExportIcon = () => (
     <path d="M4 17v3h16v-3" />
   </Glyph>
 )
-const CopiedIcon = () => (
-  <Glyph>
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </Glyph>
-)
 const DeleteIcon = () => (
   <Glyph>
     <path d="M4 7h16" />
@@ -343,6 +335,7 @@ type DayPlanProps = {
   onTrack: (track: TripTrack | null) => void
   onStop: Props['onStop']
   onAddStop?: Props['onAddStop'] // only while drawing, the line there
+  card?: boolean // in the card: the profile first, then all of the day together
   children: ReactNode // the profile, between the stops and the weather
 }
 
@@ -358,7 +351,7 @@ const linePlanKey = (route: TrailRoute) => {
   return `line:${startLon},${startLat}/${endLon},${endLat}/${route.time_h}`
 }
 
-function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onAddStop, onSettings, children }: DayPlanProps) {
+function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnections, onTrack, onStop, onAddStop, onSettings, card, children }: DayPlanProps) {
   const noTransit = useNoTransit()
   const [stops, setStops] = useState<(Pick<Connections, 'start_stop' | 'end_stop'> & { for: string }) | null>(null)
   const line = route.geometry.coordinates
@@ -408,28 +401,27 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
         {end === 'start' ? 'Start from' : 'End at'} {stop.name}
       </button>
     )
-  return (
+  const stopRows = !originName && failed ? (
+      <LoadFailed
+        text="Could not load the stops."
+        onRetry={() => {
+          setFailed(false)
+          setAttempt((n) => n + 1)
+        }}
+      />
+    ) : (
+      <StopRows
+        ends={[
+          { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], picked: startPick, onPick: (id) => pickStop([keys.start], id), action: addStop('start', stops?.start_stop) },
+          { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat], picked: endPick, onPick: (id) => pickStop([keys.end], id), action: addStop('end', stops?.end_stop) },
+        ]}
+        what="hike"
+        onStop={onStop}
+      />
+    )
+  const wx = weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />
+  const day = (
     <>
-      {!originName && failed ? (
-        <LoadFailed
-          text="Could not load the stops."
-          onRetry={() => {
-            setFailed(false)
-            setAttempt((n) => n + 1)
-          }}
-        />
-      ) : (
-        <StopRows
-          ends={[
-            { label: 'Start', stop: stops ? stops.start_stop : undefined, trail: [startLon, startLat], picked: startPick, onPick: (id) => pickStop([keys.start], id), action: addStop('start', stops?.start_stop) },
-            { label: 'End', stop: stops ? stops.end_stop : undefined, trail: [endLon, endLat], picked: endPick, onPick: (id) => pickStop([keys.end], id), action: addStop('end', stops?.end_stop) },
-          ]}
-          what="hike"
-          onStop={onStop}
-        />
-      )}
-      {children}
-      {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
       {!originName && !noTransit && <StationHint onSettings={onSettings} />}
       {(originName || noTransit) && (
         <TripPlanner
@@ -447,6 +439,8 @@ function DayPlan({ route, name, originName, wxDay, onWxDay, weather, onConnectio
       )}
     </>
   )
+  if (card) return <>{children}<div className="way-day" data-main>{wx}{day}</div><section><h3>Stops</h3>{stopRows}</section></>
+  return <>{stopRows}{children}{wx}{day}</>
 }
 
 /**

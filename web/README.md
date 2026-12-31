@@ -13,8 +13,11 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 ## How it behaves
 
 - It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (forest, tree types, vegetation).
-  The panels of a ride, a ski trail and one of My Hikes are sheets as in `app/`, with their Flyover, Panorama and
-  Edit; their weather (with the choice of the day) and the day there are Plan's cards.
+  Only while one of My Hikes is drawn is its panel still a sheet as in `app/`.
+- A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
+  **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
+  One of My Hikes and a centre can't be planned there: a drawn hike's **Plan the day** goes to the weather and trains further down in its card. A route of several days has
+  **See the 8 stages**, each stage opening in the same card: a day is planned for a stage, not for the whole route.
 - On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, Conditions, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,

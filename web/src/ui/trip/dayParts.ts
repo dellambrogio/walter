@@ -1,5 +1,6 @@
 // The parts of a planned day (TripPlanner), for its cards and overview (mobile/DayCards, mobile/DayStrip)
 
+import type { DayKind } from './calendar'
 import type { HourWeather } from '../../data_providers/meteoswiss/api'
 import type { Trip } from '../../data_providers/sbb/api'
 
@@ -24,7 +25,7 @@ export type DayProps = {
   day: string
   out: TripWay
   back: TripWay
-  hike: { start: number; end: number; lunch: { start: number; minutes: number }; title: string; detail: string; color: string } // color: its line's on the map
+  hike: { start: number; end: number; lunch: { start: number; minutes: number }; title: string; detail: string; color: string; kind?: DayKind } // color: its line's on the map
   onLunch: (minutes: number) => void
   onStart?: (minutes: number) => void // to pick when the hike starts; without it, the connection there says it
   readyAt: number // at the stop after the hike, walk included

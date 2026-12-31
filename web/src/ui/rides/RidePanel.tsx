@@ -1,44 +1,26 @@
-import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
-import type { StageWeather } from '../../data_providers/meteoswiss/api'
-import { brief } from '../../data_providers/meteoswiss/weather'
-import type { TripTrack } from '../../data_providers/opentransportdata/api'
-import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
+import { useMemo, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import type { LonLat } from '../../data_providers/swisstopo/geo'
 import type { Ride, RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import type { RideAt } from '../../layers/sports'
-import { FlyoverButton } from '../modes/flyover/FlyoverButton'
-import { ModeBar } from '../modes/ModeBar'
-import { DoneButton, ShareButton, StarButton, StationHint } from '../route/RoutePanel'
+import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
+import { rideWay, type PlannedWay } from '../mobile/plannedWay'
+import { Done, Favourite, Known, Share, WayCard } from '../mobile/WayCard'
 import { ElevationProfile } from '../sections/ElevationProfile'
-import { Section } from '../sections/Section'
-import { WeatherSection } from '../sections/WeatherSection'
 import { formatHours } from '../shared/format'
 import { CheckIcon } from '../shared/CheckIcon'
 import { StarIcon } from '../shared/StarIcon'
-import { SheetBody, SheetFoot, SheetHead, SheetSummary } from '../shared/Sheet'
-import { sheetClass, sheetLayout, useSheet } from '../shared/useSheet'
-import { useOpenPlan } from '../trip/openPlan'
-import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
-import { TripSummary } from '../trip/TripSummary'
-import { useNoTransit } from '../trip/useNoTransit'
+import { siteLink } from '../shared/deeplink'
 import { RideClosures, RideClosuresLine } from './RideClosures'
 import { useRideClosures } from './closedRide'
 import { rideStrips } from '../../sharing/rideShare'
-import { shareDay } from '../../sharing/shareDay'
 import { doneWord } from './useRideMarks'
-import { useRideWeather } from './useRideWeather'
 import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
   id: string // the route's: "cycling.1"
   stage: RideStage | null // the one of its stages open; null: the whole route
   day: string // the day picked, else today, for its closures
-  wxDay: string // the day picked; '': none
-  onWxDay: (day: string) => void
-  originName: string | null
-  onSettings: () => void
-  onConnections: (data: Connections | null) => void // the stops, for the map
-  onTrack: (track: TripTrack | null) => void // the picked connections' line, for the map
   favourites: ReadonlySet<string> // the starred routes and stages
   onFavourite: (id: string, on: boolean) => void
   done: ReadonlySet<string> // those marked as ridden
@@ -52,191 +34,116 @@ type Props = {
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // fly along it; no button without it
-  dock: boolean // its mini dock (Flyover, Share): Navigation only
+  planned: string | null // the key of what's being planned
+  onPlan: (way: PlannedWay) => void
+  dock: boolean // it shows: Navigation only
 }
 
 const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(kind, facts))}`
 
-/** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, like a trail: its facts, the other routes
- *  on the road clicked, its profile, what it runs on and how busy its roads are; the whole route's stages, each opening in its place */
-export function RidePanel({ id, stage, day, wxDay, onWxDay, originName, onSettings, onConnections, onTrack, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, dock }: Props) {
-  // Phone: a bottom sheet, opened as its summary card (ui/shared/Sheet.tsx)
-  const [snap, setSnap] = useSheet(id, 'peek', 'ride') // the route's: another stage of it keeps the sheet as it is
+/** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, in a hike's card: its figures; whole, what's closed, the
+ *  whole route's stages, each opening in its place, its profile, what it runs on and how busy its roads are. No weather nor trains: those are the Plan's matter */
+export function RidePanel({ id, stage, day, favourites, onFavourite, done, onDone, ride, error, here, at, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
   const { kind, number } = rideOf(id)!
   const closures = useRideClosures(kind, stage ?? ride, day)
-  const part = stage ?? ride // what the panel is about
-  const title = ride ? `${number} ${ride.name}` : (here.find((r) => r.id === id)?.title ?? `${rideLabel(kind)} ${number}`)
-  const name = stage ? `${title}, stage ${stage.nr}: ${stage.from} → ${stage.to}` : title
+  const part = stage ?? ride // what the card is about
+  const routeName = ride ? `${number} ${ride.name}` : (here.find((r) => r.id === id)?.title ?? `${rideLabel(kind)} ${number}`)
+  const name = stage ? `${routeName}, stage ${stage.nr}: ${stage.from} → ${stage.to}` : routeName
   const stages = ride?.stages
-  // Its weather and its day there; not a whole route's with stages: it takes days
-  const dayRide = stages && !stage ? null : part
+  const way = useMemo(() => ride && rideWay(id, ride, stage), [id, ride, stage]) // to plan; not a route of several days
   const own = stage ? `${id}.${stage.nr}` : id // the stage's, or the route's
-  const planKey = `ride:${own}`
-  const openPlan = useOpenPlan()
-  const plan = dayRide && openPlan?.key === planKey ? openPlan.plan : null
-  const shareOn = plan?.day ?? day
-  const { weather, hoursOn } = useRideWeather(dayRide)
-  const dayText = shareDay({ id: 'line', weather: weather && { run: '', dates: weather.dates, stages: { line: weather.weather } }, day: shareOn, check: null, snowCm: null })
+  const word = doneWord(kind)
+  const others = here.filter((r) => r.id !== id)
+  const otherRoutes = others.length > 0 && (
+    <section>
+      <h3>Also on this road</h3>
+      <ul className="m-menu">
+        {others.map((r) => (
+          <li key={r.id}>
+            <button type="button" onClick={() => onRide(r.id)}>
+              <span className="swatch" style={{ background: rideColor(rideOf(r.id)!.kind) }} />
+              <span className="m-row-name">{r.title}</span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
   return (
-    <>
-      <aside className={`panel ride-panel desk-sheet ${sheetClass(snap)}`} aria-live="polite">
-        <SheetHead snap={snap} onSnap={setSnap} snaps={sheetLayout() ? undefined : ['peek', 'full']} onClose={onClose} closeLabel="Close details" what="route"
-          summary={<SheetSummary swatch={rideColor(kind)} title={title} line={part ? `${stage ? `Stage ${stage.nr}` : rideLabel(kind)} · ${part.km} km · ${stages && !stage ? `${stages.length} stages` : about(kind, part)} · ↑${metres(part.ascent)}` : error ? 'Could not load its details' : 'Loading…'} extra={ride && <><RideClosuresLine closures={closures} />{dayRide && <TripSummary planKey={planKey} day={wxDay} conditions={(d) => {
-            const wx = weather?.weather.days[weather.dates.indexOf(d)]
-            return [wx && brief(wx)]
-          }} />}</>} />} />
-        <SheetBody>
-          <p className="eyebrow">
-            <span className="swatch" style={{ background: rideColor(kind) }} />
-            {rideLabel(kind)}
-            <a className="link-button schweizmobil-link" href={ridePage(kind, number)} target="_blank" rel="noreferrer" title="Open on schweizmobil.ch">
-              <img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />
-              SchweizMobil ↗
-            </a>
-          </p>
-          {stages && stage && (
-            <nav className="neighbours" aria-label="Stages of the route">
-              <Neighbour stage={stages[stages.indexOf(stage) - 1]} back onStage={onStage} />
-              <button type="button" onClick={() => onStage(null)} title={`All ${stages.length} stages`}>Whole route</button>
-              <Neighbour stage={stages[stages.indexOf(stage) + 1]} onStage={onStage} />
-            </nav>
-          )}
-          <Section className="route-head" title={title}>
-            {error && <p className="err">Could not load the route's details ({error}).</p>}
-            {!ride && !error && <p className="muted">Loading…</p>}
-            {ride && part && <Facts kind={kind} ride={ride} stage={stage} />}
-            {ride && <RideClosures key={`${id}.${stage?.nr}`} closures={closures} day={day} />}
-          </Section>
-          {stages && !stage && (
-            <Section title={`${stages.length} stages`}>
-              <ul className="centre-list">
-                {stages.map((s) => (
-                  <li key={s.nr}>
-                    <button type="button" className="ride-stage" onClick={() => onStage(s.nr)}>
-                      {favourites.has(`${id}.${s.nr}`) && <i className="result-star" title="Favourite"><StarIcon filled size={13} /></i>}
-                      {done.has(`${id}.${s.nr}`) && <i className="result-star" title={doneWord(kind)}><CheckIcon filled size={13} /></i>}
-                      {s.nr}. {s.from} → {s.to}
-                      <span>{s.km} km · {about(kind, s)} · ↑{metres(s.ascent)} · ↓{metres(s.descent)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          {here.length > 1 && (
-            <Section title="Also on this road">
-              <ul className="centre-list">
-                {here.filter((r) => r.id !== id).map((r) => (
-                  <li key={r.id}>
-                    <button type="button" className="ride-other" onClick={() => onRide(r.id)}>
-                      <span className="swatch" style={{ background: rideColor(rideOf(r.id)!.kind) }} />
-                      {r.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          {part && <Along key={`${id}.${stage?.nr}`} kind={kind} ride={part} onPoint={onProfilePoint} />}
-          {weather && <WeatherSection weather={weather.weather} dates={weather.dates} highlight={wxDay} onDay={onWxDay} />}
-          {ride && dayRide && (
-            <DayOut key={planKey} planKey={planKey} kind={kind} ride={dayRide} name={stage ? undefined : title} weather={weather?.weather ?? null}
-              wxDay={wxDay} originName={originName} onSettings={onSettings} onConnections={onConnections} onTrack={onTrack} />
-          )}
-          {ride && (
+    <div className="m-shell" hidden={!dock}>
+      <WayCard id={part ? id : null} page={own} what={stage ? 'stage' : 'route'} className="way-card" done={done.has(own) ? word : undefined} onClose={onClose}
+        title={stage ? `${stage.from} → ${stage.to}` : routeName}
+        line={<><span className="swatch" style={{ background: rideColor(kind) }} /> {stage && stages ? `${routeName}, stage ${stage.nr} of ${stages.length}` : `${rideLabel(kind)}${part ? ` · ${part.from === part.to ? `round trip from ${part.from}` : `${part.from} → ${part.to}`}` : ''}`}</>}
+        says={<><p className="m-empty" role="status">{error ? `The route couldn’t be loaded (${error}).` : 'Loading…'}</p>{error && otherRoutes}</>}
+        facts={part ? [
+          stages && !stage ? ['stages', String(stages.length)] : [kind === 'skating' ? 'skating' : 'riding', about(kind, part)],
+          ['long', `${part.km} km`], ['up', metres(part.ascent)], ['down', metres(part.descent)],
+        ] : []}
+        note={<RideClosuresLine closures={closures} />}
+        main={stages && !stage ? { label: `See the ${stages.length} stages` } : way ? { label: planned === way.key ? 'Back to the plan' : 'Plan this ride', onClick: () => onPlan(way) } : undefined}
+        buttons={(open) => part && (
+          <>
+            <Favourite on={favourites.has(own)} onChange={(on) => onFavourite(own, on)} />
+            <Share key={own} what={stage ? 'stage' : 'route'} title={name} url={() => siteLink(window.location.href)}
+              info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part) }} />
+            {open && <Done on={done.has(own)} word={word} onChange={(on) => onDone(own, on)} />}
+            {open && onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon />Fly along it</button>}
+          </>
+        )}>
+        {ride && part && (
+          <>
+            {stages && stage && (
+              <nav className="way-stages" aria-label="Stages of the route">
+                <Neighbour stage={stages[stages.indexOf(stage) - 1]} back onStage={onStage} />
+                <button type="button" className="m-second" onClick={() => onStage(null)}>All stages</button>
+                <Neighbour stage={stages[stages.indexOf(stage) + 1]} onStage={onStage} />
+              </nav>
+            )}
+            <RideClosures key={`${own} closures`} closures={closures} day={day} />
+            {stages && !stage && (
+              <section data-main>
+                <h3>{stages.length} stages</h3>
+                <ul className="m-menu">
+                  {stages.map((s) => (
+                    <li key={s.nr}>
+                      <button type="button" onClick={() => onStage(s.nr)}>
+                        <span className="m-row-name">
+                          {favourites.has(`${id}.${s.nr}`) && <i className="result-star" title="Favourite"><StarIcon filled size={13} /></i>}
+                          {done.has(`${id}.${s.nr}`) && <i className="result-star" title={word}><CheckIcon filled size={13} /></i>}
+                          {s.nr}. {s.from} → {s.to}
+                          <small>{about(kind, s)} · {s.km} km · ↑ {metres(s.ascent)}</small>
+                        </span>
+                        <ChevronRight size={20} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <Along key={own} kind={kind} ride={part} onPoint={onProfilePoint} />
+            <Known rows={[...(ride.technique ? [['Technique', ride.technique] as [string, string]] : []), ['Fitness', ride.fitness], ...(ride.oneway ? [['Direction', 'one-way'] as [string, string]] : [])]} />
+            {otherRoutes}
+            <div className="m-grid m-links">
+              <a className="m-second" href={ridePage(kind, number)} target="_blank" rel="noreferrer"><img className="schweizmobil-mark" src={`${import.meta.env.BASE_URL}icons/schweizmobil.svg`} alt="" />SchweizMobil ↗</a>
+            </div>
             <p className="muted trail-note">
-              Route and closures: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo.{part?.traffic && ' Traffic: © ARE, national traffic model 2023, an average day, not a count: more on a fine weekend.'} Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
+              Route and closures: © FEDRO / SchweizMobil. Heights: swissTLM3D © swisstopo.{part.traffic && ' Traffic: © ARE, national traffic model 2023, an average day, not a count: more on a fine weekend.'} Time: our estimate without breaks, {PACE[kind].kmh} km/h on the flat plus an hour for every {PACE[kind].climb} m up.
             </p>
-          )}
-        </SheetBody>
-        <SheetFoot snap={snap} onSnap={setSnap} what="route" />
-      </aside>
-      {part && dock && (
-        <ModeBar mode="navigation" label="Route actions">
-          <StarButton on={favourites.has(own)} onChange={(on) => onFavourite(own, on)} />
-          <DoneButton on={done.has(own)} onChange={(on) => onDone(own, on)} word={doneWord(kind)} />
-          {onPreview && <FlyoverButton onFlyover={onPreview} />}
-          <ShareButton title={name} what={stage ? 'stage' : 'route'} info={{ title: name, type: rideLabel(kind), km: part.km, ...(stages && !stage ? { stages: stages.length } : { time_h: rideHours(kind, part) }), ascent: part.ascent, descent: part.descent, at, elevations: part.profile.elevations, strips: rideStrips(kind, part), day: dayText, hoursOn, hikingDay: shareOn, plan, planKey: dayRide ? planKey : undefined }} />
-        </ModeBar>
-      )}
-    </>
-  )
-}
-
-const ACTIVITY: Record<RideKind, string> = { cycling: 'Cycling', mtb: 'Mountain biking', skating: 'Skating' }
-
-type DayOutProps = Pick<Props, 'wxDay' | 'originName' | 'onSettings' | 'onConnections' | 'onTrack'> & {
-  planKey: string
-  kind: RideKind
-  ride: RideFacts & RideAlong
-  name?: string // a route without stages: its own, else from where to where
-  weather: StageWeather | null
-}
-
-/** The day there by public transport, as a hike's, at the ride's estimated time */
-function DayOut({ planKey, kind, ride, name, weather, wxDay, originName, onSettings, onConnections, onTrack }: DayOutProps) {
-  const noTransit = useNoTransit()
-  useEffect(() => () => onConnections(null), [onConnections]) // the stops leave the map with the panel
-  const changed = useCallback((data: Connections | null) => void (data && onConnections(data)), [onConnections]) // the last ones stay while another day is asked
-  const { line } = ride
-  const timeH = rideHours(kind, ride)
-  const connections = useCallback<FetchConnections>(
-    (date, pauseMin, backAfter, signal) => fetchLineConnections(line[0], line[line.length - 1], timeH, date, pauseMin, backAfter, signal),
-    [line, timeH],
-  )
-  if (!originName && !noTransit) return <StationHint onSettings={onSettings} />
-  return (
-    <>
-      <TripPlanner planKey={planKey} color={rideColor(kind)} fetchConnections={connections} date={wxDay} originName={originName} onConnections={changed} onTrack={onTrack} weather={weather}
-        hike={{ from_name: ride.from, to_name: ride.to, km: ride.km, ascent: ride.ascent, descent: ride.descent, time_h: timeH, name, activity: ACTIVITY[kind], ride: true }} />
-      {originName && !noTransit && kind !== 'skating' && <p className="muted trail-note">Taking your bike: check that the train or bus carries it, and buy its ticket too.</p>}
-    </>
+          </>
+        )}
+      </WayCard>
+    </div>
   )
 }
 
 function Neighbour({ stage, back, onStage }: { stage?: RideStage; back?: boolean; onStage: Props['onStage'] }) {
   if (!stage) return null
   return (
-    <button type="button" onClick={() => onStage(stage.nr)} title={`${stage.from} → ${stage.to}`}>
+    <button type="button" className="m-second" title={`${stage.from} → ${stage.to}`} onClick={() => onStage(stage.nr)}>
       {back ? `← Stage ${stage.nr}` : `Stage ${stage.nr} →`}
     </button>
-  )
-}
-
-function Facts({ kind, ride, stage }: { kind: RideKind; ride: Ride; stage: RideStage | null }) {
-  const part: RideFacts = stage ?? ride
-  const traits = [`Fitness: ${ride.fitness}`, ride.technique && `technique: ${ride.technique}`, ride.oneway && 'one-way'].filter(Boolean)
-  return (
-    <>
-      <p className="stage-line">{stage && <strong>Stage {stage.nr}: </strong>}{part.from === part.to ? `Round trip from ${part.from}` : `${part.from} → ${part.to}`}</p>
-      <p className="muted ride-traits">{traits.join(' · ')}</p>
-      <dl className="stats">
-        <div>
-          <dt>Length</dt>
-          <dd>{part.km} km</dd>
-        </div>
-        {ride.stages && !stage ? (
-          <div>
-            <dt>Stages</dt>
-            <dd>{ride.stages.length}</dd>
-          </div>
-        ) : (
-          <div title="Estimated, without breaks">
-            <dt>Time</dt>
-            <dd>{about(kind, part)}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Ascent</dt>
-          <dd>↑{metres(part.ascent)}</dd>
-        </div>
-        <div>
-          <dt>Descent</dt>
-          <dd>↓{metres(part.descent)}</dd>
-        </div>
-      </dl>
-    </>
   )
 }
 
@@ -246,18 +153,21 @@ function Along({ kind, ride, onPoint }: { kind: RideKind; ride: RideAlong; onPoi
   const legs = useMemo(() => rideLegs(ride), [ride])
   return (
     <>
-      <Section title="Elevation">
+      <section>
+        <h3>Profile</h3>
         <ElevationProfile stepM={ride.profile.step_m} elevations={ride.profile.elevations} color={color} line={ride.line} onPoint={onPoint} legs={legs} />
-      </Section>
-      <Section title="Surface">
+      </section>
+      <section>
+        <h3>Surface</h3>
         <Strip runs={ride.ways} parts={rideSurfaces(ride)} label={WAY_LABEL} look={(way) => wayLook(way, color)} />
-      </Section>
+      </section>
       {ride.traffic && (
-        <Section title="Traffic">
+        <section>
+          <h3>Traffic</h3>
           <Strip runs={ride.traffic.runs} parts={rideTraffic(ride.traffic)} label={TRAFFIC_LABEL} about={TRAFFIC_ABOUT} look={trafficLook}>
             {ride.traffic.busiest && <p className="muted ride-busiest">Busiest road: {busiestText(ride.traffic.busiest)}</p>}
           </Strip>
-        </Section>
+        </section>
       )}
     </>
   )

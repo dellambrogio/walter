@@ -7,7 +7,9 @@ import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import type { Place } from '../../data_providers/geoadmin/api'
-import { stageKey, swapStage, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
+import type { RideKind } from '../../data_providers/openstreetmap/api'
+import { rideOf } from '../rides/rideText'
+import type { StageSummary } from '../../data_providers/swissmobility/api'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import type { BBox } from '../../data_providers/swisstopo/api'
 import type { Weather } from '../../data_providers/meteoswiss/api'
@@ -36,7 +38,8 @@ import { conditionsOf, loadChoice, saveChoice, type MapWeather, type MapWeatherC
 import { PlanPage } from './PlanPage'
 import { WeatherPanel } from './WeatherPanel'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
-import type { PlanStep, usePlannedHike } from './usePlannedHike'
+import { hikeWay, type PlannedWay } from './plannedWay'
+import type { PlanStep, usePlannedWay } from './usePlannedWay'
 
 type Tab = 'map' | 'hikes' | 'plan'
 /** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
@@ -81,14 +84,16 @@ type Props = {
   done: ReadonlySet<string>
   doneRides: ReadonlySet<string>
   onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
-  onKeep: (id: string, back: boolean) => void // the planned hike, on the map again without moving it
+  onWay: (way: PlannedWay, fly: boolean) => void // what's planned, on the map again
+  openKey: string | null // what's open, as a plan's key
+  lineCard: ((onPlan: (way: PlannedWay) => void, planned: string | null) => ReactNode) | null // a ride's or ski trail's card; planned: the plan's key
   onHover: (id: string | null) => void // the hike the mouse is on, in the list or a card
   mapPicks: number // one more each time something is picked on the map
-  openId: string | null // the hike, trail or ride open
+  openId: string | null // the hike (one of My Hikes: "hike:5"), trail or ride open
   panelOpen: boolean // that, or another panel over the map
   onClosePanel: () => void
   card: Card | null // the hike's
-  planned: ReturnType<typeof usePlannedHike>
+  planned: ReturnType<typeof usePlannedWay>
   day: string
   onDay: (day: string) => void
   weather: Weather | null
@@ -98,7 +103,7 @@ type Props = {
 }
 
 export function MobileShell(p: Props) {
-  const { map, activity, suggests, canton, presets, place, text, planned, card, openId, layers } = p
+  const { map, activity, suggests, canton, presets, place, text, card, openId, layers } = p
   const wide = useWide()
   // In a wide window, where the map is always there, 'map' is what's opened: over the list, which shows without it
   const [tab, setTab] = useState<Tab>('map')
@@ -153,6 +158,8 @@ export function MobileShell(p: Props) {
   const myLocation = FEATURES.myLocation && 'geolocation' in navigator && <MyLocationButton {...location} />
 
   const isHikes = suggests === 'hikes'
+  // Each kind of activity's Plan has only its own
+  const planned = { ...p.planned, way: suggests && p.planned.where !== suggests ? null : p.planned.way }
   const words = suggestWords(suggests ?? 'hikes', p.suggestions.trailKinds)
   const counts = useMemo(() => cantonCounts(p.everywhere ?? []), [p.everywhere])
   const name = words.many[0].toUpperCase() + words.many.slice(1)
@@ -192,7 +199,7 @@ export function MobileShell(p: Props) {
 
   const narrowed = isHikes && (!!canton || presets.count > 0 || !!text)
   const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && (wide || tab === 'map') && !p.hidden
-  const isPlanned = !!card?.stage && !!planned.stage && stageKey(card.stage) === stageKey(planned.stage)
+  const isPlanned = !!planned.way && planned.way.key === p.openKey
   const { mapWeather } = p
   /** The whole country on the map: moved up, if it's low, to be above the panel */
   const showCountry = () => {
@@ -201,22 +208,20 @@ export function MobileShell(p: Props) {
     const by = bottom - (window.innerHeight - WEATHER_PANEL_TOP)
     if (by > 0 && top - by > 40) map.panBy([0, by])
   }
-  const plan = (stage: StageDetail) => {
+  const plan = (way: PlannedWay) => {
     if (mapWeather.value && !isPlanned) p.onDay(mapWeather.value.day) // found by that day's weather
     // Found in Plan, for a day: that day is picked already
     // Planned already, the other way round: the same day and step
-    if (!isPlanned) planned.plan(stage, planned.stage?.id === stage.id ? planned.step : opened?.from === 'plan' ? 1 : 0)
+    if (!isPlanned) planned.plan(way, planned.way?.id === way.id ? planned.step : opened?.from === 'plan' ? 1 : 0, suggests ?? 'hikes')
     setTab('plan')
   }
-  // The planned hike on the map, there and back as it's planned; in a wide window it's beside the plan as long as nothing else is open
-  const plannedOnMap = isHikes && planned.stage ? p.stages?.find((s) => s.id === planned.stage!.id) : undefined
-  const besidePlan = wide && tab === 'plan' && !p.hidden && !p.panelOpen ? plannedOnMap : undefined
-  const { onKeep } = p
-  const plannedSwapped = !!planned.stage?.swapped
+  // What's planned on the map, a hike the way round it's planned; in a wide window it's beside the plan as long as nothing else is open
+  const besidePlan = wide && tab === 'plan' && !p.hidden && !p.panelOpen ? planned.way : null
+  const { onWay } = p
   useEffect(() => {
-    if (besidePlan) onKeep(besidePlan.id, plannedSwapped)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onKeep is a new one each time
-  }, [besidePlan, plannedSwapped])
+    if (besidePlan) onWay(besidePlan, false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onWay is a new one each time
+  }, [besidePlan])
   const weatherShown = !!mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver)))
   const closeWeather = () => {
     setWeatherOver(false)
@@ -230,7 +235,7 @@ export function MobileShell(p: Props) {
       return
     }
     setOverPlan(false)
-    if (wide && to === 'plan' && plannedOnMap && !isPlanned) p.onSelect(plannedOnMap, plannedSwapped)
+    if (wide && to === 'plan' && planned.way && !isPlanned) onWay(planned.way, true)
     setTab(to)
   }
   const strip = [
@@ -250,6 +255,7 @@ export function MobileShell(p: Props) {
     myHikes: p.myHikes, done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
     onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (tab === 'map' && p.panelOpen)),
     onMyHike: (id) => {
+      setOpened({ id: `hike:${id}`, from: 'hikes' })
       setTab('map')
       p.onMyHike(id)
     },
@@ -261,7 +267,7 @@ export function MobileShell(p: Props) {
       {myLocation}
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
       {/* on a phone flat again in Layers */}
-      {(wide || (card && !layers.terrain)) && <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={wide ? layers.terrain : undefined} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>}
+      {(wide || (openId && !layers.terrain)) && <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={wide ? layers.terrain : undefined} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>}
       <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} onClick={() => {
         const seen = wide || !p.panelOpen || weatherOver
         setWeatherOver(!wide && p.panelOpen && !(mapWeather.value && seen))
@@ -280,6 +286,7 @@ export function MobileShell(p: Props) {
     </nav>
   )
   return (
+    <>
     <div className="m-shell" hidden={p.hidden}>
       {/* On a phone Plan has the logo beside its title, and nothing to search */}
       {(wide || tab !== 'plan') && <header className="m-top">
@@ -341,7 +348,7 @@ export function MobileShell(p: Props) {
         </div>
       )}
       {tab === 'map' && card && (
-        <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(card.stage)} />
+        <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
         <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
@@ -349,25 +356,28 @@ export function MobileShell(p: Props) {
         <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} saved={p.favouriteRides} />
       ))}
       <PlanPage
-        shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} stage={planned.stage} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => {
+        shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => {
           planned.plan(null)
-          if (wide && isPlanned) card?.onClose() // it was on the map for the plan
+          if (wide && isPlanned) p.onClosePanel() // it was on the map for the plan
         }}
         onSwap={() => {
-          const { stage } = planned
-          if (!stage) return
+          const swapped = planned.way?.swap?.()
+          if (!swapped) return
           // the same hike open on the map turns with it
           if (isPlanned) card?.onSwap()
-          planned.plan(swapStage(stage), planned.step)
+          planned.plan(swapped, planned.step)
         }}
         day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         onShow={() => {
-          const shown = planned.stage && p.stages?.find((s) => s.id === planned.stage!.id)
-          if (!shown) return
-          if (wide) p.onSelect(shown, plannedSwapped) // the map is beside the plan
-          else open(shown, 'plan', plannedSwapped)
+          const { way } = planned
+          if (!way) return
+          if (!wide) { // in a wide window the map is beside the plan
+            setOpened({ id: way.id, from: 'plan' })
+            setTab('map')
+          }
+          onWay(way, true)
         }}
-        savedCount={isHikes ? p.favourites.size : 0}
+        savedCount={isHikes ? p.favourites.size : suggests === 'rides' ? [...p.favouriteRides].filter((id) => p.suggestions.rideKinds.includes(rideOf(id)?.kind as RideKind)).length : 0}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
         good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
@@ -388,6 +398,8 @@ export function MobileShell(p: Props) {
         </BottomSheet>
       )}
     </div>
+    {p.lineCard?.(plan, planned.way?.key ?? null)}
+    </>
   )
 }
 

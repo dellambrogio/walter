@@ -11,10 +11,13 @@ import { isPhone } from '../shared/platform'
 /** One way's ticket links (ticketLink). Both, as the event may be made on a computer and opened on a phone */
 export type Tickets = { app: string | null; web: string | null }
 
+/** ride: by bike or on skates */
+export type DayKind = 'hike' | 'ride' | 'ski' | 'sledge'
+
 export type DayPlan = {
   day: string // "YYYY-MM-DD"
   title: string // "Hike: Weisstannen → Elm"
-  ride?: boolean // by bike or on skates, not a hike
+  kind?: DayKind // a hike unless said
   origin: string
   startStop: string
   endStop: string
@@ -27,8 +30,12 @@ export type DayPlan = {
   stops?: { start: Stop | null; end: Stop | null } // where the rides end and start, and the walks (and lifts) to the trail
 }
 
-/** What the day is planned around, in a word */
-export const dayWord = ({ ride }: { ride?: boolean }) => (ride ? 'ride' : 'hike')
+/** What the day is planned around, in words */
+const WORDS: Record<DayKind, { one: string; doing: string }> = {
+  hike: { one: 'hike', doing: 'hiking' }, ride: { one: 'ride', doing: 'riding' }, ski: { one: 'ski trail', doing: 'skiing' }, sledge: { one: 'sledge run', doing: 'sledging' },
+}
+export const dayWord = ({ kind = 'hike' }: { kind?: DayKind }) => WORDS[kind].one
+export const dayDoing = ({ kind = 'hike' }: { kind?: DayKind }) => WORDS[kind].doing
 
 const changes = (n: number) => (n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`)
 
@@ -68,7 +75,7 @@ export function planNotes(plan: DayPlan): string {
   const lunch = hike.lunch ? `, lunch ${hike.lunch} min` : ''
   return [
     ...(plan.out ? [...tripLines(plan.out, plan.origin, plan.startStop, plan.day), ...ticketLines(plan.tickets?.out), ''] : []),
-    `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} ${plan.ride ? 'riding' : 'hiking'}${lunch})`,
+    `${hhmm(hike.start)}–${hhmm(hike.end)} ${plan.title} (${formatHours(hike.time_h)} ${dayDoing(plan)}${lunch})`,
     ...(!plan.out ? [] : ['', ...(plan.back ? [...tripLines(plan.back, plan.endStop, plan.origin, plan.day), ...ticketLines(plan.tickets?.back)] : [`No connection back after the ${dayWord(plan)}`])]),
     '',
     plan.url,

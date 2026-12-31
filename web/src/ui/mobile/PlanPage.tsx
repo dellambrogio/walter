@@ -1,18 +1,14 @@
-// The phone's Plan: the day, the way there and back, what speaks against it, and the day ready to go. Four steps for a hike picked in Map or
-// Hikes; without one, the day first, then the good hikes for it.
+// The phone's Plan: the day, the way there and back, what speaks against it, and the day ready to go. Four steps for a hike, ride or ski trail picked on
+// the map or in its list, the same for each; without one, the day first, then the good ones for it.
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronRight, Map as MapIcon } from 'lucide-react'
-import { fetchLineConnections } from '../../data_providers/sbb/api'
 import { hhmm } from '../../data_providers/sbb/clock'
-import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
-import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor, icon, temp } from '../../data_providers/meteoswiss/weather'
 import { dayPicture, readyDayMap, type DayPicture } from '../../sharing/dayPicture'
 import { shareLink } from '../../sharing/share'
-import { stageEnds } from '../../storage/stopPicks'
 import { MonthCalendar } from '../dock/MonthCalendar'
 import { StationHint } from '../route/RoutePanel'
 import { DayWarning, Sign, warningText } from '../route/DayWarning'
@@ -20,12 +16,10 @@ import { ShareIcon } from '../route/toolbarIcons'
 import { useDayCheck, type DaySnow } from '../route/dayCheck'
 import { useHours } from '../sections/useHours'
 import { dayName, todayIso } from '../shared/dates'
-import { hikeLink } from './hikeLink'
 import { formatHours } from '../shared/format'
-import { levelColor, WINTER } from '../shared/levels'
 import { sunPlace } from '../shared/sun'
 import { useStopPicks } from '../shared/useStopPicks'
-import type { DayPlan } from '../trip/calendar'
+import { dayDoing, type DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
@@ -33,13 +27,15 @@ import { CountryWeather, useCountryWeather } from './CountryWeather'
 import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayWeather } from './WayWeather'
-import type { PlanStep } from './usePlannedHike'
+import type { PlannedWay } from './plannedWay'
+import type { PlanStep } from './usePlannedWay'
+import { useWayWeather } from './useWayWeather'
 
 const STEPS = ['Day', 'Travel', 'Check', 'Ready'] as const
 
 type Props = {
   shown: boolean // the Plan's tab is open; else it's only kept, with the connections picked
-  stage: StageDetail | null
+  way: PlannedWay | null
   step: PlanStep
   onStep: (step: PlanStep) => void
   onDrop: () => void
@@ -64,7 +60,7 @@ export function PlanPage(p: Props) {
   const toTop = useCallback(() => { page.current?.scrollTo(0, 0) }, [])
   return (
     <section ref={page} className="m-page m-plan" aria-label="Plan" hidden={!p.shown}>
-      {p.stage ? <Steps key={stageKey(p.stage)} {...p} stage={p.stage} /> : <Suggest {...p} toTop={toTop} />}
+      {p.way ? <Steps key={p.way.key} {...p} way={p.way} /> : <Suggest {...p} toTop={toTop} />}
     </section>
   )
 }
@@ -145,24 +141,25 @@ function Suggest({ menu, day, onDay, weather, good, onSaved, savedCount, many, t
   )
 }
 
+const PICTURE_WORD = { hike: 'Hike', ride: 'Ride', ski: 'Skiing', sledge: 'Sledging' }
+const NO_ENDS = { start: '', end: '' } // no stop is picked by hand there
+
 const clock = (iso: string) => iso.slice(11, 16)
 
-function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather, originName, onSettings, daySnow, onTrack, onShow }: Props & { stage: StageDetail }) {
+function Steps({ menu, way, step, onStep, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow }: Props & { way: PlannedWay }) {
   const noTransit = useNoTransit()
-  const key = stageKey(stage)
-  const { start, end } = useStopPicks(stageEnds(stage.id, !!stage.swapped))
-  const connections = useCallback<FetchConnections>(
-    (date, pauseMin, backAfter, signal) => fetchLineConnections(stage.start, stage.end, stage.time_h, date, pauseMin, backAfter, signal, { picks: { start, end } }),
-    [stage.start, stage.end, stage.time_h, start, end],
-  )
-  const line = useMemo(() => stage.line.map(toWgs84), [stage.line])
-  const wx = weather?.stages[stage.id]
-  const { check } = useDayCheck({ planKey: key, wxDay: day, line, elevations: stage.profile.elevations, snow: daySnow, weather: wx ?? null, onSnow: WINTER.includes(stage.route.level) })
+  const { key, name, outing } = way
+  const { start, end } = useStopPicks(way.ends ?? NO_ENDS)
+  const connections = useCallback<FetchConnections>((date, pauseMin, backAfter, signal) => way.connections(date, pauseMin, backAfter, signal, { start, end }), [way, start, end])
+  const weather = useWayWeather(way, hikesWeather)
+  const wx = weather?.stages[way.id]
+  const { check } = useDayCheck({
+    planKey: key, wxDay: day, line: way.line, elevations: way.elevations, range: way.range, snow: daySnow, weather: wx ?? null, onSnow: way.onSnow, kind: way.kind, closuresLayer: way.closures,
+  })
   const open = useOpenPlan()
   const [strip, setStrip] = useState<HTMLElement | null>(null)
   const plan = open?.key === key ? open.plan : null
-  const name = stage.from_name === stage.to_name ? stage.route.name : `${stage.from_name} → ${stage.to_name}`
-  const figures = `${formatHours(stage.time_h)} · ${stage.km} km · ↑ ${stage.ascent.toLocaleString('de-CH')} m`
+  const figures = `${way.kind === 'ride' ? '~' : ''}${formatHours(outing.time_h)} · ${outing.km} km${outing.ascent || way.elevations ? ` · ↑ ${outing.ascent.toLocaleString('de-CH')} m` : ''}`
   const date = dayName(day || todayIso())
   const dated = step > 0 || !!day
   const from = originName && !noTransit && !(plan && !plan.out) ? `from ${originName}` : null
@@ -172,18 +169,17 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
   const hours = file && wx && plan ? dayHours(file, wx, plan.day, { date: '', hour: 0 }) : [] // the whole day's, also those over
   // What's over the steps, for the picture Share sends
   const warning = check && warningText(check)
-  const winter = WINTER.includes(stage.route.level)
   const picture: DayPicture | null = plan && {
-    line: stage.line, winter, warning: warning ? { bad: check.bad, text: warning } : null,
-    title: name, date, times: times ?? '', figures, from, color: levelColor(stage.route.level),
+    lines: way.pieces, winter: way.onSnow, what: PICTURE_WORD[way.kind], warning: warning ? { bad: check.bad, text: warning } : null,
+    title: name, date, times: times ?? '', figures, from, color: way.color,
     day: plan.day, rides: [plan.out, plan.back], hours,
     hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
     place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
   }
   // its map, ahead of the tap on Share
   useEffect(() => {
-    if (step === 3) void readyDayMap(stage.line, winter)
-  }, [step, stage.line, winter])
+    if (step === 3) void readyDayMap(way.pieces, way.onSnow)
+  }, [step, way])
   const next = (label: string) => (
     <div className="m-foot">
       <button type="button" className="m-second" onClick={() => onStep((step - 1) as PlanStep)}>Back</button>
@@ -192,8 +188,8 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
   )
   return (
     <>
-      <Title menu={menu} title={name} beside={step === 1 && <SwapButton stage={stage} onSwap={onSwap} />}>
-        <button type="button" className="m-second m-plan-change" onClick={onDrop}>Change hike</button>
+      <Title menu={menu} title={name} beside={step === 1 && way.swap && <SwapButton stage={{ ...outing, swapped: way.back }} onSwap={onSwap} />}>
+        <button type="button" className="m-second m-plan-change" onClick={onDrop}>Change {way.kind === 'hike' || way.kind === 'ride' ? way.kind : 'trail'}</button>
       </Title>
       {!dated ? <p className="muted">{figures}</p> : (
         // the day in short, through all the steps once there's a day, and the picture Share sends; Travel's planner draws the overview in it (DayCards)
@@ -211,7 +207,7 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
       {step === 0 && (
         <>
           <h3>Which day?</h3>
-          <Days id={stage.id} weather={weather} day={day} onPick={(d) => { onDay(d); onStep(1) }} />
+          <Days id={way.id} weather={weather} day={day} onPick={(d) => { onDay(d); onStep(1) }} />
         </>
       )}
       {/* kept through all the steps once there's a day: it holds the connections picked, and the day they make */}
@@ -219,7 +215,7 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
         <div className="m-travel" hidden={step !== 1}>
           {!originName && !noTransit && <StationHint onSettings={onSettings} />}
           {(originName || noTransit) && (
-            <TripPlanner cards={{ strip }} planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={stage} color={levelColor(stage.route.level)} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
+            <TripPlanner cards={{ strip }} planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={outing} color={way.color} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
           )}
           {next('Next')}
         </div>
@@ -233,26 +229,27 @@ function Steps({ menu, stage, step, onStep, onDrop, onSwap, day, onDay, weather,
       )}
       {step === 3 && (
         <>
-          <Ready plan={plan} picture={picture} stage={stage} name={name} day={day || todayIso()} loading={!!open?.loading} warned={!!check?.reasons.length} onCheck={() => onStep(2)} onShow={onShow} />
+          <Ready plan={plan} picture={picture} way={way} day={day || todayIso()} loading={!!open?.loading} warned={!!check?.reasons.length} onCheck={() => onStep(2)} onShow={onShow} />
         </>
       )}
     </>
   )
 }
 
-function Ready({ plan, picture, stage, name, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: DayPicture | null; stage: StageDetail; name: string; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
+function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: DayPicture | null; way: PlannedWay; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
   const [note, setNote] = useState<string | null>(null)
   const share = async () => {
-    const done = await shareLink(`${name} · Walter`, hikeLink(stage, window.location.href, day), undefined, picture ? () => dayPicture(picture) : undefined)
+    const done = await shareLink(`${way.name} · Walter`, way.link(window.location.href, day), undefined, picture ? () => dayPicture(picture) : undefined)
     if (done === 'shared') return
     setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
     window.setTimeout(() => setNote(null), 2000)
   }
+  const onTrail = way.kind === 'ski' || way.kind === 'sledge' // named after itself, not from where to where
   const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
     ? [
         ...(plan.out ? [{ at: clock(plan.out.depart), what: `Leave ${plan.origin}`, more: `to ${plan.startStop}, ${clock(plan.out.arrive)}`, kind: 'ride' as const }] : []),
-        { at: hhmm(plan.hike.start), what: `Start in ${stage.from_name}`, more: `${formatHours(plan.hike.time_h)}${plan.hike.lunch ? `, and ${plan.hike.lunch} min for lunch` : ''}`, kind: 'hike' },
-        { at: hhmm(plan.hike.end), what: `Arrive in ${stage.to_name}`, kind: 'wait' },
+        { at: hhmm(plan.hike.start), what: onTrail ? `Start ${dayDoing(way)}` : `Start in ${way.outing.from_name}`, more: `${formatHours(plan.hike.time_h)}${plan.hike.lunch ? `, and ${plan.hike.lunch} min for lunch` : ''}`, kind: 'hike' },
+        { at: hhmm(plan.hike.end), what: onTrail ? `Finish ${dayDoing(way)}` : `Arrive in ${way.outing.to_name}`, kind: 'wait' },
         ...(plan.back ? [{ at: clock(plan.back.depart), what: 'Head back', more: `from ${plan.endStop}`, kind: 'ride' as const }, { at: clock(plan.back.arrive), what: 'Home', kind: 'wait' as const }] : []),
       ]
     : []

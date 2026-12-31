@@ -124,6 +124,7 @@
 .m-swap[aria-pressed='true'] { color: var(--fg); background: var(--hover); }
 .m-card p { margin: 4px 0; }
 .m-card-head { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: 1fr 44px; align-items: center; margin: 0 -16px; padding: 0 8px 0 16px; background: var(--surface); }
+.m-card-head p { line-height: 20px; } /* whole pixels: else a line shows under the head */
 /* The handle (shared/Handle.tsx): on a phone all that's opened is closed by it, not by a ×, which only a keyboard and a screen reader still find in a card */
 .m-drag { touch-action: none; }
 .m-grip.m-grip.m-grip { grid-column: 1 / -1; display: grid; place-items: center; width: 100%; min-height: 28px; height: 28px; margin: 0; padding: 0; border: none; background: none; box-shadow: none; cursor: grab; }
@@ -314,8 +315,8 @@
 .m-figures small { display: block; font-size: 13px; font-weight: 400; color: var(--fg-2); }
 /* Travel: the day as cards */
 .m-outing { margin-top: 12px; }
-.panel .m-outing { margin-top: 24px; }
-.panel .m-outing h3 { margin: 0 0 8px; font-size: 18px; color: var(--fg); }
+:is(.panel, .m-card) .m-outing { margin-top: 24px; }
+:is(.panel, .m-card) .m-outing h3 { margin: 0 0 8px; font-size: 18px; color: var(--fg); }
 .m-outing .m-summary { margin: 0 0 14px; }
 .m-outing .plan-note { font-size: 14px; }
 .m-dayfield { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 12px; text-align: left; color: var(--fg); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }

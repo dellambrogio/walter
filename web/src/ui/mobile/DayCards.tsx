@@ -3,7 +3,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronRight, Footprints } from 'lucide-react'
+import { Bike, ChevronRight, Footprints, Snowflake } from 'lucide-react'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { LUNCH_OPTIONS } from '../../storage/store'
@@ -20,10 +20,13 @@ import { Choice } from './MenuRows'
 const inWords = (minutes: number) => (minutes < 60 ? `${minutes} min` : formatHours(minutes / 60))
 const lunchText = (minutes: number) => (minutes ? `${minutes} min` : 'No lunch')
 
+const ICONS = { hike: Footprints, ride: Bike, ski: Snowflake, sledge: Snowflake }
+
 export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyAt, hours, place }: DayProps) {
   const glance = <DayStrip {...{ day, out, back, hike, hours, place }} />
   const [open, setOpen] = useState<'out' | 'back' | 'lunch' | 'start' | null>(null)
   const close = () => setOpen(null)
+  const Icon = ICONS[hike.kind ?? 'hike']
   const walkThere = out.selected ? hike.start - minutesOf(out.selected.arrive, day) : 0
   const walkBack = back.selected ? readyAt - hike.end : 0
   const spare = back.selected ? minutesOf(back.selected.depart, day) - readyAt : 0
@@ -42,11 +45,11 @@ export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyA
         <li className="m-daycard" style={{ borderLeftColor: hike.color }}>
           {onStart ? (
             <button type="button" className="m-daycard-main" aria-label={`${hike.title}, ${hhmm(hike.start)} to ${hhmm(hike.end)}: change the start`} onClick={() => setOpen('start')}>
-              <Head icon={<Footprints size={16} aria-hidden="true" />} name="Start" />{times}<ChevronRight size={20} aria-hidden="true" />
+              <Head icon={<Icon size={16} aria-hidden="true" />} name="Start" />{times}<ChevronRight size={20} aria-hidden="true" />
               <span>{hike.title} · {hike.detail}</span>
             </button>
           ) : (
-            <div className="m-daycard-main"><Head icon={<Footprints size={16} aria-hidden="true" />} name="On the way" />{times}<span>{hike.title} · {hike.detail}</span></div>
+            <div className="m-daycard-main"><Head icon={<Icon size={16} aria-hidden="true" />} name="On the way" />{times}<span>{hike.title} · {hike.detail}</span></div>
           )}
           <button type="button" className="m-daycard-row" onClick={() => setOpen('lunch')}>
             <span>Lunch break</span><span className="muted">{lunchText(hike.lunch.minutes)}</span><ChevronRight size={20} aria-hidden="true" />

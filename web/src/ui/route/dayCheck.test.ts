@@ -58,6 +58,9 @@ describe('what was checked', () => {
   it('tells not checked and still asked from nothing found', () => {
     expect(dayStatus({ closures: 'failed', danger: 'unrated', snowCm: 'none', onSnow: false })).toMatchObject({ found: [], unchecked: [{ what: 'closures' }, { what: 'avalanches' }, { what: 'snow' }] })
     expect(dayStatus({ closures: null, danger: null, snowCm: null, onSnow: false })).toEqual({ found: [], asking: ['closures', 'avalanches', 'snow'], unchecked: [] })
+    // a ski trail: too little snow is in the warning, and nobody reports its closures
+    expect(dayStatus({ ...fine, closures: 'unknown', snowCm: 3, onSnow: true, bare: true })).toMatchObject({ found: ['avalanche danger below level 3'], unchecked: [{ what: 'closures' }] })
+    expect(dayReasons({ snowCm: null, end: null, sunset: null, bare: 3 })).toMatchObject([{ bad: false, short: 'hardly any snow' }])
     expect(dayStatus({ ...fine, danger: 'off' })).toMatchObject({ found: ['no closures found', 'up to about 4 cm of snow'], unchecked: [] })
   })
 })

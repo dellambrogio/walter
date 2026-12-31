@@ -99,7 +99,7 @@ function Fix({ fix }: { fix: DayFix }) {
     return (
       <p className="day-warning-fix">
         No earlier connection ends it in good daylight.
-        {fix.fits !== null && ` With this one, a hike of up to ${formatHours(fix.fits / 60)} ends ${span(DAYLIGHT_CAUTION)} before sunset.`}
+        {fix.fits !== null && ` With this one, a ${fix.word ?? 'hike'} of up to ${formatHours(fix.fits / 60)} ends ${span(DAYLIGHT_CAUTION)} before sunset.`}
       </p>
     )
   }

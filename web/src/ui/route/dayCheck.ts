@@ -12,6 +12,8 @@ import { minutesOf } from '../../data_providers/sbb/clock'
 import type { Closure } from '../../data_providers/geoadmin/api'
 import { avalancheReason, heights, useDangerOnWay, type Danger, type DangerAnswer } from './avalancheOnWay'
 import { lasting, useClosuresOnWay, type OnWay } from './closedWay'
+import { LEAST_SNOW } from '../suggest/outing'
+import { dayWord, type DayKind } from '../trip/calendar'
 import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
 /** Snow on a summer trail, cm: from here on it slows and hides the way… */
@@ -28,7 +30,7 @@ export const DAYLIGHT_CAUTION = 60
 export type DayReason = { bad: boolean; text: string; short: string; closure?: Closure; avalanche?: Danger } // closure, avalanche: the details, to unfold
 /** What to do about an end too late: an earlier connection, with the daylight it leaves, or none, with the hike that
  *  would fit (minutes; null: none worth it) */
-export type DayFix = { depart: string; left: number; take: () => void } | { depart: null; fits: number | null }
+export type DayFix = { depart: string; left: number; take: () => void } | { depart: null; fits: number | null; word?: string }
 export type Checked = 'closures' | 'avalanches' | 'snow' | 'wind'
 /** In words, in the list too */
 export const CHECKED: Record<Checked, string> = { closures: 'closures', avalanches: 'avalanche danger', snow: 'snow', wind: 'wind' }
@@ -51,8 +53,9 @@ function deepPart({ deepKm, km }: { deepKm: number; km: number }): string {
 }
 
 /** What speaks against a hike; null for what isn't known. Times in minutes since midnight */
-export function dayReasons({ snowCm, gust = null, deep, end, sunset }: { snowCm: number | null; gust?: number | null; deep?: { deepKm: number; km: number } | null; end: number | null; sunset: number | null }): DayReason[] {
+export function dayReasons({ snowCm, gust = null, deep, end, sunset, bare = null }: { bare?: number | null; snowCm: number | null; gust?: number | null; deep?: { deepKm: number; km: number } | null; end: number | null; sunset: number | null }): DayReason[] {
   const reasons: DayReason[] = []
+  if (bare !== null) reasons.push({ bad: false, text: bare < 1 ? 'No snow on the trail' : `Hardly any snow on the trail: up to about ${about(bare)} cm`, short: bare < 1 ? 'no snow' : 'hardly any snow' })
   if (snowCm !== null && snowCm >= SNOW_CAUTION) {
     reasons.push({ bad: snowCm >= SNOW_BAD, text: `Up to about ${about(snowCm)} cm of snow on the way${snowCm >= SNOW_BAD && deep ? deepPart(deep) : ''}`, short: `${about(snowCm)} cm snow` })
   }
@@ -68,26 +71,28 @@ export function dayReasons({ snowCm, gust = null, deep, end, sunset }: { snowCm:
 
 /** What's closed on the way. With an official detour the hike can still be done. A winter trail often runs on a hiking trail
  *  closed for the winter: said, but no more than a caution */
-export function closureReasons(found: OnWay[], onSnow: boolean): DayReason[] {
+export function closureReasons(found: OnWay[], onSnow: boolean, way: 'Trail' | 'Route' = 'Trail'): DayReason[] {
   return found.map(({ closure: c, detour }) => {
     const why = [c.reason === 'Other' ? null : c.reason?.toLowerCase(), lasting(c)].filter(Boolean).join(', ')
-    const what = c.kind === 'detour' ? 'Detour on the way' : onSnow ? 'The hiking trail here is closed' : detour ? 'Trail closed, with a detour' : 'Trail closed'
-    return { bad: c.kind === 'closure' && !detour && !onSnow, text: `${what}: ${c.title}${why ? ` (${why})` : ''}`, short: c.kind === 'detour' || detour ? 'detour' : 'trail closed', closure: c }
+    const what = c.kind === 'detour' ? 'Detour on the way' : onSnow ? 'The hiking trail here is closed' : detour ? `${way} closed, with a detour` : `${way} closed`
+    return { bad: c.kind === 'closure' && !detour && !onSnow, text: `${what}: ${c.title}${why ? ` (${why})` : ''}`, short: c.kind === 'detour' || detour ? 'detour' : `${way.toLowerCase()} closed`, closure: c }
   })
 }
 
 type Answers = {
-  closures: OnWay[] | null | 'failed' // null, here and below: still asked
+  closures: OnWay[] | null | 'failed' | 'unknown' // null, here and below: still asked; unknown: a ski trail's, nobody reports them
   danger: DangerAnswer | null
   snowCm: number | null | 'none' // 'none': not known for the day or the place
   gust?: number | null // here null: no forecast by the hour for the day; undefined: not looked at
   onSnow: boolean
+  bare?: boolean // too little snow for a ski trail: in the warning
 }
 
 /** What the warning doesn't say: each of the four is in it, or here */
-export function dayStatus({ closures, danger, snowCm, gust, onSnow }: Answers): DayStatus {
+export function dayStatus({ closures, danger, snowCm, gust, onSnow, bare = false }: Answers): DayStatus {
   const status: DayStatus = { found: [], asking: [], unchecked: [] }
   if (closures === null) status.asking.push('closures')
+  else if (closures === 'unknown') status.unchecked.push({ what: 'closures', why: 'ask the resort whether it’s open and groomed' })
   else if (closures === 'failed') status.unchecked.push({ what: 'closures', why: 'the federal map service can’t be reached' })
   else if (!closures.length) status.found.push('no closures found')
 
@@ -98,7 +103,7 @@ export function dayStatus({ closures, danger, snowCm, gust, onSnow }: Answers): 
 
   if (snowCm === null) status.asking.push('snow')
   else if (snowCm === 'none') status.unchecked.push({ what: 'snow', why: 'no forecast for this day here' })
-  else if (onSnow || snowCm < SNOW_CAUTION) status.found.push(snowCm < 1 ? 'no snow' : `up to about ${about(snowCm)} cm of snow`)
+  else if (!bare && (onSnow || snowCm < SNOW_CAUTION)) status.found.push(snowCm < 1 ? 'no snow' : `up to about ${about(snowCm)} cm of snow`)
   if (gust === null) status.unchecked.push({ what: 'wind', why: 'no forecast by the hour for this day' })
   else if (gust !== undefined && gust < GUST_CAUTION) status.found.push(`gusts below ${GUST_CAUTION} km/h`)
   return status
@@ -114,16 +119,21 @@ type Options = {
   snow: DaySnow | 'none' | null // 'none': no forecast for the day; null: still loading
   weather: StageWeather | null // its forecast point, for the wind
   onSnow?: boolean // a snowshoe or winter hiking trail: snow is what it's for
+  kind?: DayKind // a hike unless said
+  closuresLayer?: string // the map layer with a ride's closures; the hiking trails' without it
+  range?: [low: number, top: number] // without a profile, for the avalanches
 }
 
 /** The open hike's check, with the most snow on its way that day (null: not known) */
-export function useDayCheck({ planKey, wxDay, line, elevations, snow, weather, onSnow = false }: Options): { check: DayCheck | null; snowCm: number | null } {
+export function useDayCheck({ planKey, wxDay, line, elevations, snow, weather, onSnow = false, kind = 'hike', closuresLayer, range }: Options): { check: DayCheck | null; snowCm: number | null } {
   const open = useOpenPlan()
   const plan = open?.key === planKey && (!wxDay || open.plan?.day === wxDay) ? open.plan : null
   const day = plan?.day ?? (wxDay || swissToday())
-  const closures = useClosuresOnWay(line, day)
-  const closed = useMemo(() => (Array.isArray(closures) ? closureReasons(closures, onSnow) : []), [closures, onSnow])
-  const danger = useDangerOnWay(line, elevations, day)
+  const ski = kind === 'ski' || kind === 'sledge'
+  const reported = useClosuresOnWay(ski ? null : line, day, closuresLayer)
+  const closures = ski ? 'unknown' : reported
+  const closed = useMemo(() => (Array.isArray(closures) ? closureReasons(closures, onSnow, kind === 'ride' ? 'Route' : 'Trail') : []), [closures, onSnow, kind])
+  const danger = useDangerOnWay(line, elevations ?? range ?? null, day)
   const hazards = useMemo(() => (danger && typeof danger === 'object' ? [...closed, avalancheReason(danger)] : closed), [closed, danger])
   const snowFound = useMemo(() => {
     if (snow === 'none') return 'none'
@@ -140,7 +150,8 @@ export function useDayCheck({ planKey, wxDay, line, elevations, snow, weather, o
     const gusts = file && weather ? dayHours(file, weather, day, { date: '', hour: 0 }).flatMap((h) => ((h.hour + 1) * 60 > from && h.hour * 60 < to ? (h.gust ?? []) : [])) : []
     return gusts.length ? Math.max(...gusts) : null
   }, [file, weather, day, from, to])
-  const status = useMemo(() => dayStatus({ closures, danger, snowCm: snowFound === 'none' ? 'none' : snowCm, gust, onSnow }), [closures, danger, snowFound, snowCm, gust, onSnow])
+  const bare = ski && snowCm !== null && snowCm < LEAST_SNOW ? snowCm : null
+  const status = useMemo(() => dayStatus({ closures, danger, snowCm: snowFound === 'none' ? 'none' : snowCm, gust, onSnow, bare: bare !== null }), [closures, danger, snowFound, snowCm, gust, onSnow, bare])
   const sunset = useMemo(() => {
     const place = plan && sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null)
     return place ? (sunTimes(day, place.lat, place.lon)?.set ?? null) : null
@@ -160,13 +171,13 @@ export function useDayCheck({ planKey, wxDay, line, elevations, snow, weather, o
   )
   const pickOut = open?.pickOut
   const check = useMemo((): DayCheck | null => {
-    const reasons = [...hazards, ...dayReasons({ snowCm: snowCounts, gust, deep, end: plan?.hike.end ?? null, sunset })]
+    const reasons = [...hazards, ...dayReasons({ snowCm: snowCounts, gust, deep, end: plan?.hike.end ?? null, sunset, bare })]
     if (!line || line.length < 2) return null
     const { trip } = earlier ?? {}
     const fix: DayFix | null = !earlier || !plan || !pickOut || left === null ? null
       : trip ? { depart: trip.depart.slice(11, 16), left: earlier.left, take: () => pickOut(trip) }
-      : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION) }
+      : { depart: null, fits: hikeThatFits(Math.floor(plan.hike.time_h * 60), left, DAYLIGHT_CAUTION), word: dayWord({ kind }) }
     return { day, bad: reasons.some((r) => r.bad), reasons, fix, status }
-  }, [line, plan, day, hazards, status, snowCounts, gust, deep, sunset, left, earlier, pickOut])
+  }, [line, plan, day, hazards, status, snowCounts, gust, deep, sunset, left, earlier, pickOut, bare, kind])
   return { check, snowCm }
 }

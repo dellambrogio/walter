@@ -1,0 +1,109 @@
+// What the Plan plans: a hike, a ride or a ski trail (or sledge run), each told in the same way, so that its steps are the same for all
+
+import { fetchLineConnections, type Connections } from '../../data_providers/sbb/api'
+import type { Ride, RideStage, TrailDetail } from '../../data_providers/openstreetmap/api'
+import { stageKey, swapStage, type StageDetail } from '../../data_providers/swissmobility/api'
+import { toLv95, toWgs84, type LonLat } from '../../data_providers/swisstopo/geo'
+import { RIDE_CLOSURES_LAYERS } from '../../data_providers/geoadmin/api'
+import { stageEnds, type EndKeys } from '../../storage/stopPicks'
+import { rideColor, rideHours, rideOf } from '../rides/rideText'
+import { siteLink } from '../shared/deeplink'
+import { levelColor, WINTER } from '../shared/levels'
+import { dayEnds, TRAIL_COLOR } from '../trails/trailText'
+import type { DayKind } from '../trip/calendar'
+import type { PlanHike } from '../trip/TripPlanner'
+import { hikeLink } from './hikeLink'
+
+type XY = [number, number] // LV95
+type Box = [west: number, south: number, east: number, north: number]
+type Picks = { start?: string; end?: string }
+
+export type PlannedWay = {
+  id: string
+  key: string // the planner's, and what's open on the map goes by it too
+  kind: DayKind
+  what: string // "hike", "ride", "ski trail", "sledge run"
+  name: string
+  outing: PlanHike // its names and figures, for the timetable's part
+  color: string
+  onSnow: boolean // snow is what it's for
+  pieces: XY[][] // its line, a ski network's branches
+  line: LonLat[] // the same in one, for what's on its way
+  elevations: number[] | null // its profile, at even steps along the line; null: none
+  range?: [low: number, top: number] // without a profile
+  bbox: Box
+  closures?: string // the map layer that has its closures, not the hiking trails'; hikes have none
+  ends?: EndKeys // where a stop picked in place of the nearest is kept
+  connections: (date: string, pauseMin: number, backAfter: string | null, signal: AbortSignal, picks: Picks) => Promise<Connections>
+  link: (here: string, day: string) => string
+  back: boolean
+  swap?: () => PlannedWay // the other way round; not for a round trip, nor for what has only one way
+}
+
+const boxOf = (line: LonLat[]): Box => line.reduce<Box>(([w, s, e, n], [lon, lat]) => [Math.min(w, lon), Math.min(s, lat), Math.max(e, lon), Math.max(n, lat)], [180, 90, -180, -90])
+
+/** Not the map's place, nor the filters; the activity, as its tabs are its own */
+function linkTo(param: 'ride' | 'trail', id: string, here: string, day: string): string {
+  const url = new URL(siteLink(here))
+  const activity = new URLSearchParams(new URL(here).hash.slice(1)).get('activity')
+  url.hash = new URLSearchParams({ ...(activity ? { activity } : {}), [param]: id, wxd: day }).toString()
+  return url.toString()
+}
+
+export function hikeWay(stage: StageDetail): PlannedWay {
+  const loop = stage.from_name === stage.to_name
+  return {
+    id: stage.id, key: stageKey(stage), kind: 'hike', what: 'hike', name: loop ? stage.route.name : `${stage.from_name} → ${stage.to_name}`,
+    outing: { from_name: stage.from_name, to_name: stage.to_name, km: stage.km, ascent: stage.ascent, descent: stage.descent, time_h: stage.time_h },
+    color: levelColor(stage.route.level), onSnow: WINTER.includes(stage.route.level),
+    pieces: [stage.line], line: stage.line.map(toWgs84), elevations: stage.profile.elevations, bbox: stage.bbox,
+    ends: stageEnds(stage.id, !!stage.swapped),
+    connections: (date, pause, backAfter, signal, picks) => fetchLineConnections(stage.start, stage.end, stage.time_h, date, pause, backAfter, signal, { picks }),
+    link: (here, day) => hikeLink(stage, here, day),
+    back: !!stage.swapped, swap: loop ? undefined : () => hikeWay(swapStage(stage)),
+  }
+}
+
+const SPORT = { cycling: 'Cycling', mtb: 'Mountain biking', skating: 'Skating' }
+
+/** A stage, or a route of one; null for a whole route of several days */
+export function rideWay(route: string, ride: Ride, stage: RideStage | null): PlannedWay | null {
+  const of = rideOf(route)
+  const part = stage ?? ride
+  if (!of || (!stage && ride.stages) || part.line.length < 2) return null
+  const id = stage ? `${of.route}.${stage.nr}` : of.route
+  const time_h = rideHours(of.kind, part)
+  const { line, from, to } = part
+  return {
+    id, key: `ride:${id}`, kind: 'ride', what: 'ride', name: from === to || !stage ? ride.name : `${from} → ${to}`,
+    outing: { from_name: from, to_name: to, km: part.km, ascent: part.ascent, descent: part.descent, time_h, activity: SPORT[of.kind], kind: 'ride' },
+    color: rideColor(of.kind), onSnow: false, pieces: [line.map((p) => toLv95(p))], line, elevations: part.profile.elevations, bbox: boxOf(line),
+    closures: RIDE_CLOSURES_LAYERS[of.kind],
+    connections: (date, pause, backAfter, signal) => fetchLineConnections(line[0], line[line.length - 1], time_h, date, pause, backAfter, signal),
+    link: (here, day) => linkTo('ride', id, here, day), back: false,
+  }
+}
+
+export function trailWay(trail: TrailDetail): PlannedWay {
+  const { geometry: g, low_m, top_m } = trail
+  const pieces = g.type === 'LineString' ? [g.coordinates] : g.coordinates
+  const [start, end] = dayEnds(trail)
+  const near = trail.stop ?? 'the trail'
+  const sledge = trail.kind === 'sledge'
+  return {
+    id: trail.id, key: `trail:${trail.id}`, kind: trail.kind, what: sledge ? 'sledge run' : 'ski trail', name: trail.name,
+    outing: { from_name: near, to_name: near, km: trail.km, ascent: trail.ascent ?? 0, descent: trail.descent ?? 0, time_h: trail.time_h, name: trail.name, activity: sledge ? 'Sledging' : 'Skiing', kind: trail.kind },
+    color: TRAIL_COLOR[trail.kind], onSnow: true, pieces: pieces.map((piece) => piece.map((p) => toLv95(p))), line: pieces.flat(),
+    elevations: trail.profile?.elevations ?? null, range: low_m !== undefined && top_m !== undefined ? [low_m, top_m] : undefined, bbox: trail.bbox,
+    connections: (date, pause, backAfter, signal) => fetchLineConnections(start, end, trail.time_h, date, pause, backAfter, signal),
+    link: (here, day) => linkTo('trail', trail.id, here, day), back: false,
+  }
+}
+
+/** Its line for its forecast, which goes by its place and its highest and lowest point only: the first has the one, the rest the other */
+export function weatherLine({ line, elevations, range }: Pick<PlannedWay, 'line' | 'elevations' | 'range'>): [number, number, number][] {
+  const all = elevations?.length ? elevations : (range ?? [])
+  if (!all.length) return []
+  const [low, top] = [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]
+  return line.map(([lon, lat], i) => [lon, lat, i === 0 ? top : low])
+}

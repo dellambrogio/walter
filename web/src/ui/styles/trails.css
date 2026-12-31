@@ -3,23 +3,26 @@
 .panel .star, .mode-bar .star { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--fg-2); background: none; border: none; border-radius: 50%; cursor: pointer; }
 .panel .star:hover, .mode-bar .star:hover { color: var(--fg); background: var(--hover); }
 .result-star { display: inline-flex; vertical-align: -1px; margin-right: 4px; }
-/* A trail's wind over the day (ui/trails/WindSection.tsx) */
-.wind-hours { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: var(--fs-sm); text-align: center; font-variant-numeric: tabular-nums; }
-.wind-hours th { font-weight: 500; color: var(--muted); padding-bottom: 2px; }
-.wind-hours td { padding: 2px 0; white-space: nowrap; }
-.wind-arrow { display: inline-block; margin-right: 2px; font-weight: 700; }
-.wind-gust { display: inline-block; min-width: 2.2em; padding: 0 3px; border-bottom: 3px solid; }
-.wind-top .wind-gust { font-weight: 700; }
-/* A cross-country centre's lists (ui/centres/CentrePanel.tsx) */
-.centre-list { margin: 4px 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.centre-list .link-button { margin: 0; }
-/* A cycling, mountain bike or skating route (ui/rides/RidePanel.tsx): its stages, and the others on the road clicked */
-.ride-traits { margin: 2px 0 0; }
-.ride-stage { display: block; width: 100%; padding: 6px 10px; text-align: left; }
-.ride-stage span { display: block; font-size: var(--fs-sm); color: var(--muted); }
-.ride-other { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px; text-align: left; }
+/* A ride (ui/rides/RidePanel.tsx) a ski trail (ui/trails/TrailPanel.tsx), a centre (ui/centres/) or one of My Hikes in a hike's card (ui/mobile/WayCard.tsx), under the pages as a panel is */
+.m-card.way-card { z-index: 5; }
+.way-card .m-grid > :only-child { grid-column: 1 / -1; }
+.way-card [data-main] { scroll-margin-top: 88px; } /* under the card's head */
+.way-card .m-facts + .sheet-line { display: block; margin: -2px 0 12px; }
+.way-card .way-day { min-height: 420px; } /* so there's room to go to it while the timetable is asked */
+.way-card .day-status, .way-card .day-warning { margin-top: 12px; }
+.m-shell .way-card .m-grid a { box-sizing: border-box; min-height: 44px; color: var(--fg); text-decoration: none; border: 1px solid var(--border); }
+.m-shell .way-card .m-danger { color: var(--err); }
+.way-card .my-hikes-link { box-sizing: border-box; grid-column: 1 / -1; min-height: 44px; margin: 0; font-size: 16px; }
+.way-card .my-hikes-name { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font-size: 16px; font-weight: 600; border-color: var(--border); }
+.way-card .m-known dt { flex: none; }
+.way-card .stop-button { align-items: center; }
+.way-stages { display: flex; gap: 8px; margin: 8px 0; }
+.m-shell .way-stages .m-second { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; }
+.way-card .m-menu .swatch { flex: none; }
 .ride-ways { display: block; width: calc(100% - 56px); margin: 6px 12px 6px 44px; } /* the profile's margins (ElevationProfile.tsx) */
 .ride-surfaces { margin: 4px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); }
 .ride-surfaces li { display: flex; align-items: center; gap: 8px; }
 .ride-surfaces span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ride-busiest { margin: 6px 0 0; font-size: var(--fs-sm); }
+@media (max-width: 720px) { body:has(.panorama-panel, .lookat-bar) .way-card { visibility: hidden; } } /* the map to pick the point on, then the view from it */
+@media (max-width: 720px) { .lookat-bar.lookat-bar { top: calc(var(--safe-t) + 70px); } } /* under the row at the top */
