@@ -438,10 +438,10 @@ function App() {
       setDraftRoute(null)
     }
   }
-  // A hike saved: in the list, and on the map
+  // A hike saved, or some imported: in the list, and on the map
   const myHikeSaved = () => {
     reloadMyHikes()
-    if (!layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
+    if (canMyHikes && !layers.overlays.includes('my-hikes')) changeLayers({ ...layers, overlays: [...layers.overlays, 'my-hikes'] })
   }
   const myHikeDeleted = () => {
     reloadMyHikes()
@@ -827,7 +827,7 @@ function App() {
           myHikes={canMyHikes ? myHikesListed : NO_MY_HIKES}
           onMyHike={openMyHike}
           onNewHike={canMyHikes && FEATURES.drawHike && isOn(activity, 'draw') ? newHike : undefined}
-          onMyHikesChanged={reloadMyHikes}
+          onMyHikesChanged={myHikeSaved}
           hasMyHikes={canMyHikes}
           done={done}
           doneRides={doneRides}
@@ -888,7 +888,7 @@ function App() {
       {preview && timeline && <Flyover key={preview.key} name={current ? `${current.route.name}: ${current.from_name} → ${current.to_name}` : trails.trail?.name || draft?.name || (rides.ride && [rides.ride.name, rides.stage && `${rides.stage.from} → ${rides.stage.to}`].filter(Boolean).join(': ')) || 'Flyover'} line={preview.line} timeline={timeline} map={mapInstance} onExit={stopPreview} />}
       {menuPage === 'about' && <AboutDialog {...pageProps} />}
       {menuPage === 'developer' && <DeveloperDialog {...pageProps} />}
-      {menuPage === 'data' && <DataDialog onMyHikesChanged={reloadMyHikes} {...pageProps} />}
+      {menuPage === 'data' && <DataDialog onMyHikesChanged={myHikeSaved} {...pageProps} />}
       {menuPage === 'feedback' && <FeedbackDialog activity={activity} {...pageProps} />}
       {menuPage === 'settings' && <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} {...pageProps} />}
       {settingsOpen && (

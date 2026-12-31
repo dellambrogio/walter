@@ -282,6 +282,8 @@ export function MobileShell(p: Props) {
         setTab('map')
       }),
       onImported: p.onMyHikesChanged,
+      shown: layers.overlays.includes('my-hikes'),
+      onShown: (on) => p.onLayers({ ...layers, overlays: [...layers.overlays.filter((o) => o !== 'my-hikes'), ...(on ? ['my-hikes'] : [])] }),
     } : null,
   }
 

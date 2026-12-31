@@ -18,7 +18,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - It has a **part** of what `app/` has: no Panorama, own activities or specialist layers (tree types, vegetation height).
   One of My Hikes is drawn in the same card as it's looked at, with the tools in it and **Cancel** at its top.
 - The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; the cards are Plan's suggested ones (`suggest/OutingCard.tsx`), without the day's weather. This browser keeps the choice.
-- **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them.
+- **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them. **Show on the map** there and the My Hikes tile in Layers (once there is one) are the same switch; saving or importing turns it on.
 - A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`mobile/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
   One of My Hikes is planned in the same way; a change to it changes the plan. A centre can't be planned. A route of several days has

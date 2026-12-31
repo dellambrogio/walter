@@ -8,10 +8,11 @@ import { BASE_MAPS, CANTONS as CANTON_BORDERS, CANTONS_PREVIEW } from '../../bas
 import { BUILDINGS, BUILDINGS_ID } from '../../layers/buildings'
 import { OVERLAYS, type LayerChoice } from '../../layers/overlays'
 import { isOn, type Activity } from '../activities/activities'
-import { BuildingsIcon } from '../dock/icons'
+import { BuildingsIcon, LevelLine } from '../dock/icons'
 import { BUILDINGS_TEXT, CANTONS_TEXT, LAYER_TEXT } from '../dock/layerSearch'
 import { itemTile } from '../dock/tiles'
 import { notify } from '../notification/notifications'
+import { MY_HIKES_COLOR } from '../../layers/myHikes'
 import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
@@ -71,6 +72,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   }
   const buildings: Tile = { id: BUILDINGS_ID, label: BUILDINGS.label, about: BUILDINGS_TEXT.about, icon: <BuildingsIcon />, on: value.overlays.includes(BUILDINGS_ID), far: zoom < BUILDINGS.minzoom, flip: () => toggle(BUILDINGS_ID) }
   const borders: Tile = { id: CANTON_BORDERS, label: 'Canton borders', about: CANTONS_TEXT.about, icon: <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />, on: value.overlays.includes(CANTON_BORDERS), flip: () => toggle(CANTON_BORDERS) }
+  const mine: Tile = { id: 'my-hikes', label: 'My Hikes', about: LAYER_TEXT['my-hikes'].about, icon: <LevelLine color={MY_HIKES_COLOR} dashed />, on: value.overlays.includes('my-hikes'), flip: () => toggle('my-hikes') }
   // Opened: those that are on and can't be seen from here
   const sayFar = useEffectEvent(() => {
     const far = [...PHONE_LAYERS.filter((id) => isOn(activity, id)), ...groups.flatMap((g) => g.layers)].map(tile).concat(buildings).filter((t) => t.on && t.far).map((t) => t.label)
@@ -105,8 +107,9 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
       </BottomSheet>
     )
   }
+  const hasMine = routes.myHikes && isOn(activity, 'my-hikes') // no tile before there's a hike to show
   const tiles: Tile[] = [
-    ...PHONE_LAYERS.filter((id) => isOn(activity, id)).map(tile),
+    ...PHONE_LAYERS.filter((id) => isOn(activity, id)).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
     buildings,
     ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
     ...(used.includes(CANTON_BORDERS) || value.overlays.includes(CANTON_BORDERS) ? [borders] : []),

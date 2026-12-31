@@ -190,11 +190,16 @@ Needs: Bern as the start station. 1. In **Cycling**, open route 8, stage 3 (Spie
 4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too. 6: the plan is as it was. 7: no arrows.
 
 ### WB-30 My Hikes, a list of its own
-Needs: no hikes of your own, a file exported from another browser. 1. Hikes, **My Hikes**. 2. **New hike**, add two points, **Save**, close it. 3. **New hike** again, add two points, close it (on a phone **Cancel**).
+Needs: no hikes of your own, a file exported from another browser. 1. Hikes, **My Hikes**. 2. **New hike**, add two points, **Save**, close it. 3. **New hike** again, add two points, **Cancel**.
 4. Open the saved one, mark it **Hiked**, close it. 5. Delete it, then **Import** the file. 6. Look at **Favourites**, then switch to Cycling with My Hikes picked.
 
 **Expected:** 1: it says there are none, with New hike and Import. 2: the map to draw on; then the hike's card; closed, the list with it. 3: it asks before it's lost, then the list again.
 4: it's under Hiked. 5: the file's hikes are listed at once. 6: no hikes of your own among them; Cycling has no My Hikes and shows All.
+
+### WB-32 My Hikes on the map, on or off
+Needs: no hikes of your own, a file exported from another browser. 1. In Hiking, open Layers. 2. Hikes, **My Hikes**, **Import** the file, look at the map where its hikes are. 3. In My Hikes switch **Show on the map** off, look at the map, open Layers. 4. Tap **My Hikes** there. 5. Switch it off, reload. 6. Open a hike from the list. 7. Layers in Cycling.
+
+**Expected:** 1: no My Hikes tile. 2: they're on the map, dashed. 3: gone from the map; Layers has the tile, off. 4: back on the map, and on in the list too. 5: still off. 6: the one open shows all the same. 7: no tile.
 
 ### WB-31 The hikes as cards
 1. Hikes, tap the grid button beside the sort; scroll down past 30. 2. Open a card, close it. 3. **Favourites**, with a favourite and a hiked one. 4. Reload, open Hikes. 5. Cycling and Cross-country skiing. 6. The button again.

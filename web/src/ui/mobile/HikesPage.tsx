@@ -7,6 +7,7 @@ import { WhereMap, WhereOutline } from './WhereMap'
 import type { BBox } from '../../data_providers/swisstopo/types'
 import type { MyHikeProperties } from '../../storage/myHikes'
 import { MY_HIKES_COLOR } from '../../layers/myHikes'
+import { FieldRow } from './MenuRows'
 import { useImportHikes } from '../my-hikes/useImportHikes'
 import { CANTONS } from '../search/cantons'
 import { awayText, kmFrom } from '../search/near'
@@ -49,7 +50,7 @@ export type HikesPageProps = {
   onCanton: (canton: string) => void
   saved: Outing[]
   hiked: Outing[] // marked as done, saved or not
-  mine: { hikes: PlacedMyHike[]; onOpen: (id: number) => void; onNew?: () => void; onImported: () => void } | null // My Hikes; null: the activity has none
+  mine: { hikes: PlacedMyHike[]; onOpen: (id: number) => void; onNew?: () => void; onImported: () => void; shown: boolean; onShown: (on: boolean) => void } | null // My Hikes; null: the activity has none
   done: ReadonlySet<string>
   presets: PresetControls
   onFilters: () => void
@@ -216,7 +217,7 @@ export function HikesPage(p: HikesPageProps) {
 }
 
 /** The hikes drawn by the visitor: New hike, those to do, then those done */
-function MyHikes({ hikes, onOpen, onNew, onImported }: NonNullable<HikesPageProps['mine']>) {
+function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown }: NonNullable<HikesPageProps['mine']>) {
   const importing = useImportHikes(onImported)
   const list = (some: PlacedMyHike[]) => (
     <ol className="m-list">
@@ -241,6 +242,7 @@ function MyHikes({ hikes, onOpen, onNew, onImported }: NonNullable<HikesPageProp
         {!hikes.length && <button type="button" className="m-second" title="From a file exported before" onClick={importing.pick}>Import</button>}
       </div>}
       {importing.field}
+      {hikes.length > 0 && <ul className="m-menu"><FieldRow name="Show on the map" field={<input type="checkbox" role="switch" checked={shown} onChange={(e) => onShown(e.target.checked)} />} /></ul>}
       {list(hikes.filter((h) => !h.done))}
       {hiked.length > 0 && <><h2 className="m-group">Hiked <span className="muted">{hiked.length}</span></h2>{list(hiked)}</>}
     </>
