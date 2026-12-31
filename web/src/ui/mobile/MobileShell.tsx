@@ -323,7 +323,7 @@ export function MobileShell(p: Props) {
           if (isPlanned) card?.onSwap()
           planned.plan(swapStage(stage), planned.step)
         }}
-        day={p.day} onDay={p.onDay} weather={p.weather} stages={p.stages} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
+        day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         onShow={() => {
           const shown = planned.stage && p.stages?.find((s) => s.id === planned.stage!.id)
           if (!shown) return

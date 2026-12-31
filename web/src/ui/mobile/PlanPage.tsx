@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { ChevronRight, Map as MapIcon } from 'lucide-react'
 import { fetchLineConnections } from '../../data_providers/sbb/api'
 import { hhmm } from '../../data_providers/sbb/clock'
-import { stageKey, type StageDetail, type StageSummary } from '../../data_providers/swissmobility/api'
+import { stageKey, type StageDetail } from '../../data_providers/swissmobility/api'
 import { toWgs84 } from '../../data_providers/swisstopo/geo'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
@@ -30,6 +30,7 @@ import type { DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
+import { CountryWeather, useCountryWeather } from './CountryWeather'
 import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayWeather } from './WayWeather'
@@ -47,7 +48,6 @@ type Props = {
   day: string // the hiking day; '' none
   onDay: (day: string) => void
   weather: Weather | null
-  stages: StageSummary[] | null
   originName: string | null
   onSettings: () => void
   daySnow: DaySnow | 'none' | null
@@ -74,13 +74,13 @@ const Title = ({ menu, title, children }: { menu: ReactNode; title: string; chil
 )
 
 /** The forecast's days, each with its weather at a hike; another day from the calendar */
-function Days({ id, weather, day, onPick }: { id: string | null; weather: Weather | null; day: string; onPick: (day: string) => void }) {
+function Days({ id, weather, day, onPick }: { id: string; weather: Weather | null; day: string; onPick: (day: string) => void }) {
   const days = weather?.dates.filter((d) => d >= todayIso()) ?? []
   const [other, setOther] = useState(false)
   return (
     <>
       {days.map((d) => {
-        const wx = id ? dayFor(weather, id, d) : null
+        const wx = dayFor(weather, id, d)
         return (
           <button key={d} type="button" className="m-day" aria-pressed={d === day} onClick={() => onPick(d)}>
             {wx && <span className="m-day-icon" aria-hidden="true">{icon(wx)}</span>}
@@ -93,17 +93,35 @@ function Days({ id, weather, day, onPick }: { id: string | null; weather: Weathe
   )
 }
 
+/** The forecast's days, each with a small map of the weather over Switzerland: where to go is still open */
+function CountryDays({ weather, day, onPick }: { weather: Weather | null; day: string; onPick: (day: string) => void }) {
+  const country = useCountryWeather()
+  const days = (weather ?? country)?.dates.filter((d) => d >= todayIso()) ?? []
+  const [other, setOther] = useState(false)
+  return (
+    <>
+      <div className="m-country-days">
+        {days.map((d) => (
+          <button key={d} type="button" className="m-country-day" aria-pressed={d === day} onClick={() => onPick(d)}>
+            <strong>{d === todayIso() ? 'Today' : dayName(d)}</strong>
+            <CountryWeather weather={country} day={d} />
+          </button>
+        ))}
+      </div>
+      {other || !days.length ? <MonthCalendar value={day} onChange={onPick} marked={days} /> : <button type="button" className="m-plain" onClick={() => setOther(true)}>Another day</button>}
+    </>
+  )
+}
+
 /** Without a hike yet */
-function Suggest({ menu, day, onDay, weather, stages, originName, good, onSaved, savedCount, many }: Props) {
+function Suggest({ menu, day, onDay, weather, good, onSaved, savedCount, many }: Props) {
   const [picked, setPicked] = useState(false)
-  // The weather near home, by the hike nearest to the start station
-  const near = useMemo(() => (originName && stages ? stages.reduce<StageSummary | null>((a, b) => (b.station_km !== null && (!a || b.station_km < a.station_km!) ? b : a), null) : null), [stages, originName])
   if (!picked)
     return (
       <>
         <Title menu={menu} title="When do you want to go?" />
-        <p className="muted">Pick a day, and Walter suggests {many} for it.{near && ` The weather is ${originName}’s.`}</p>
-        <Days id={near?.id ?? null} weather={weather} day={day} onPick={(d) => { onDay(d); setPicked(true) }} />
+        <p className="muted">Pick a day, and Walter suggests {many} for it. The weather is MeteoSwiss’s forecast.</p>
+        <CountryDays weather={weather} day={day} onPick={(d) => { onDay(d); setPicked(true) }} />
         {savedCount > 0 && <button type="button" className="m-plain" onClick={onSaved}>Or start from a favourite</button>}
       </>
     )

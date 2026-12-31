@@ -25,9 +25,9 @@ avalanche danger, daylight) and what wasn't checked; Ready has the day by the ho
 4: back at Ready. 5: the same hike, day and step. 6: Plan asks for a day.
 
 ### WB-04 Plan without a hike
-1. Tap **Plan**, pick a day. 2. Tap a hike, then **Plan this hike**.
+1. Tap **Plan**. 2. Pick a day. 3. Tap a hike, then **Plan this hike**.
 
-**Expected:** 1: three good hikes for that day (also when a warning says it isn't a good one). 2: straight to Travel, for that day.
+**Expected:** 1: the days, two beside each other, each with a small map of Switzerland: the weather and the highest temperature in seven places. 2: three good hikes for that day (also when a warning says it isn't a good one). 3: straight to Travel, for that day.
 
 ### WB-05 First visit, activity, season
 1. In a new browser open the app; pick **Cycling**, **Next**, a station, **Start**. 2. The logo → **Activity** → **Hiking**.

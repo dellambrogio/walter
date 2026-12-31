@@ -25,8 +25,8 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - **Layers** is a short sheet, and the legend: each row has the symbol the map draws. A layer without a row isn't drawn (`phoneLayers.ts`).
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
-- **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first, then
-  three good hikes for it.
+- **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
+  each with a small map of the weather over Switzerland (where to go is still open), then three good hikes for it.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
 
 ## In a wide window

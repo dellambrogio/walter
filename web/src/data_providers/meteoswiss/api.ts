@@ -6,7 +6,7 @@ import { toLv95, toWgs84 } from '../swisstopo/geo'
 import type { TrailRoute } from '../swisstopo/types'
 import { forecast } from './source'
 import type { LineWeather, Weather, WeatherPoints } from './types'
-import { lineWeather, stagePoints, stageWeather } from './weather'
+import { countryWeather, lineWeather, stagePoints, stageWeather } from './weather'
 
 export type * from './types'
 
@@ -41,6 +41,11 @@ export async function fetchLinesWeather(lines: ReadonlyMap<string, [number, numb
 export async function fetchWeatherPoints(signal?: AbortSignal): Promise<WeatherPoints> {
   const [file, rows] = await Promise.all([forecast(), stageRows(signal)])
   return stagePoints(file, rows, toWgs84)
+}
+
+/** The forecast in a few places all over the country, for a small map of a day's weather */
+export async function fetchCountryWeather(): Promise<WeatherPoints> {
+  return countryWeather(await forecast(), toLv95)
 }
 
 /** A stage's or line's forecast hour by hour (from the static bundle) */

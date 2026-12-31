@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toWgs84 } from '../swisstopo/geo'
-import { lineWeather, meets, sky, stagePoints, stageWeather } from './weather'
+import { toLv95, toWgs84 } from '../swisstopo/geo'
+import { countryWeather, lineWeather, meets, sky, stagePoints, stageWeather } from './weather'
 import type { ForecastDay, ForecastFile, StagePoint } from './types'
 
 // Two made-up forecast points, one made-up day (20 July 1969): [symbol, precip_mm, tmin, tmax]
@@ -24,6 +24,13 @@ describe('weather', () => {
   it('falls back to the point nearest the stage start when its point is gone', () => {
     const w = stageWeather(file, [{ ...stage, wx: { ...stage.wx, point: 999 } }]).stages['1.11']
     expect(w.point).toBe('3818 Grindelwald')
+  })
+
+  it('gives each place of the country its nearest point, under the place’s own name', () => {
+    const bern = { kind: 2, id: 300, name: '3011 Bern', height_m: 540, x: 2600000, y: 1199700, days: [[3, 0, 1, 8]] as ForecastDay[] }
+    const points = countryWeather({ ...file, points: [...file.points, bern] }, toLv95).points
+    expect(points.length).toBe(7)
+    expect(points.find((p) => p.name === 'Bern')).toMatchObject({ height_m: 540, days: [{ symbol: 3, tmax: 8 }] })
   })
 
   it('uses the point nearest to a drawn line', () => {

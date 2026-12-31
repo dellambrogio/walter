@@ -173,6 +173,17 @@
 .m-day-icon { font-size: 26px; }
 .m-day > span:last-child { display: grid; }
 .m-day strong { font-size: 16px; }
+/* Plan without a hike: the days two beside each other, each with its weather over Switzerland (CountryWeather) */
+.m-country-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 6px; }
+.m-shell .m-country-day { display: grid; gap: 4px; padding: 10px 8px 6px; text-align: center; border-radius: 14px; }
+.m-country-day[aria-pressed='true'] { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.m-country-day strong { font-size: 15px; }
+.m-country { display: block; width: 100%; }
+.m-country { --land: #4d677d; } /* the same in both looks: dark enough for the pale clouds and the white figures */
+.m-country path { fill: var(--land); }
+.m-country text { text-anchor: middle; fill: #fff; }
+.m-country-icon { font-size: 32px; }
+.m-country-temp { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--land); stroke-width: 6px; stroke-linejoin: round; }
 .m-steps { display: flex; margin: 12px 0; padding: 0; list-style: none; }
 .m-steps li { flex: 1; }
 .m-steps button { width: 100%; padding: 0; font-size: 15px; color: var(--fg-2); border: none; border-bottom: 3px solid var(--border); border-radius: 0; background: none; }

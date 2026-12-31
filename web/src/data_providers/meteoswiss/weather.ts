@@ -58,7 +58,8 @@ export function symbolSky(symbol: number): Sky | null {
 export function sky(d: DayWeather): Sky | null {
   return d.symbol === null ? null : symbolSky(d.symbol)
 }
-const EMOJI: Record<Sky, string> = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧', snow: '🌨' }
+// Each with U+FE0F, the emoji in colour: without it some systems draw the rain and the snow as black signs
+const EMOJI: Record<Sky, string> = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', snow: '🌨️' }
 export function symbolIcon(symbol: number | null): string {
   const s = symbol === null ? null : symbolSky(symbol)
   return s ? EMOJI[s] : '·'
@@ -139,6 +140,26 @@ export function stagePoints(file: ForecastFile, stages: StagePoint[], toWgs84: (
       const [lon, lat] = toWgs84([p.x, p.y])
       return { name: p.name, height_m: p.height_m, lon, lat, days: p.days.map((d) => dayWeather(d, p.height_m, p.height_m, p.height_m)) }
     })
+  return { run: file.run, dates: file.dates, points }
+}
+
+/** Places all over Switzerland, north and south of the Alps and in them, far enough apart, and from the border, for an icon each on a small map */
+const COUNTRY: { name: string; at: [lon: number, lat: number] }[] = [
+  { name: 'Lausanne', at: [6.633, 46.52] },
+  { name: 'Basel', at: [7.589, 47.56] },
+  { name: 'Bern', at: [7.447, 46.948] },
+  { name: 'Zurich', at: [8.541, 47.374] },
+  { name: 'Sion', at: [7.359, 46.233] },
+  { name: 'Bellinzona', at: [9.023, 46.193] },
+  { name: 'Davos', at: [9.836, 46.803] },
+]
+
+/** The forecast in those places, each from the point nearest to it */
+export function countryWeather(file: ForecastFile, toLv95: (at: [number, number]) => [number, number]): WeatherPoints {
+  const points = COUNTRY.flatMap(({ name, at }) => {
+    const p = nearestTo(file.points, toLv95(at))
+    return p ? [{ name, height_m: p.height_m, lon: at[0], lat: at[1], days: p.days.map((d) => dayWeather(d, p.height_m, p.height_m, p.height_m)) }] : []
+  })
   return { run: file.run, dates: file.dates, points }
 }
 
