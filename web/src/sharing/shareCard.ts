@@ -30,7 +30,7 @@ const cut = (text: string, width: number, measure: (text: string) => number): st
 /** The text in at most `max` lines no wider than `width`, the last one cut with … when there's more */
 export function wrap(text: string, width: number, max: number, measure: (text: string) => number): string[] {
   const lines: string[] = []
-  let rest = text.split(/\s+/).filter(Boolean)
+  let rest = text.split(/[^\S\u00a0]+/).filter(Boolean) // not at a no-break space
   while (rest.length && lines.length < max - 1) {
     let n = 1
     while (n < rest.length && measure(rest.slice(0, n + 1).join(' ')) <= width) n++

@@ -1,6 +1,7 @@
-// A day's weather over Switzerland at a glance: its outline with an icon and the day's highest temperature in a few places (MeteoSwiss's forecast)
+// A day's weather over Switzerland at a glance: its outline with an icon in a few places, and under it, apart, from the coldest to the warmest of their highest temperatures (MeteoSwiss's forecast)
 
 import { useEffect, useState } from 'react'
+import { Thermometer } from 'lucide-react'
 import { fetchCountryWeather, type WeatherPoints } from '../../data_providers/meteoswiss/api'
 import { icon, sky, temp, type Sky } from '../../data_providers/meteoswiss/weather'
 import { BORDER, onMinimap, SIZE } from '../panels/switzerland'
@@ -27,19 +28,23 @@ export function CountryWeather({ weather, day }: { weather: WeatherPoints | null
     const s = sky(wx)
     return [name, s && WORDS[s], wx.tmax !== null && `${temp(wx.tmax)} °C`].filter(Boolean).join(' ')
   })
+  const highs = places.flatMap(({ wx }) => (wx.tmax === null ? [] : [wx.tmax]))
+  const [low, high] = [temp(Math.min(...highs)), temp(Math.max(...highs))]
   return (
-    <svg className="m-country" viewBox={`-8 -8 ${SIZE.width + 16} ${SIZE.height + 22}`} role="img" aria-label={said.join(', ') || 'No forecast yet'}>
+    <>
+    <svg className="m-country" viewBox={`-8 -8 ${SIZE.width + 16} ${SIZE.height + 16}`} role="img" aria-label={said.join(', ') || 'No forecast yet'}>
       <path d={BORDER} />
       {places.map(({ name, lon, lat, wx }) => {
         const [x, y] = onMinimap([lon, lat])
         return (
           <g key={name} transform={`translate(${x} ${y})`}>
             <title>{name}</title>
-            {wx.tmax !== null && <text className="m-country-temp" y="27">{temp(wx.tmax)}°</text>}
-            <text className="m-country-icon" y="2">{icon(wx)}</text>
+            <text className="m-country-icon" y="13">{icon(wx)}</text>
           </g>
         )
       })}
     </svg>
+    {highs.length > 0 && <span className="m-country-temp" aria-hidden="true"><Thermometer size={16} />{low === high ? `${low}°` : `${low}° to ${high}°`}</span>}
+    </>
   )
 }

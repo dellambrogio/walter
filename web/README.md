@@ -19,7 +19,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two, but for the map's Conditions. What's closed today is on the hike's card too.
-- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: the logo is in its title's row.
+- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: **Change hike**, at the top right in every step, goes back to the days.
 - Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a note says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
@@ -37,15 +37,17 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
 - A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
-  each with a small map of the weather over Switzerland (where to go is still open), then three good hikes for it.
+  each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, each with its time, length, climb, temperature and weather in a row.
+- In **Travel** each way shows what it goes with (`ui/trip/RideIcons.tsx`): the SBB's logo for every train, PostBus's only for its own buses, a plain bus for others, a lift, a boat, a tram.
+- **Share the day** sends a picture with the link (`sharing/dayPicture.ts`): the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
 - The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
-
-## In a wide window
 
 ## To do before it goes online
 
 - **Credits** of the panorama's map (a viewpoint, the Panorama): taken off for now, as they popped up over the view. swisstopo, OpenStreetMap and Mapzen / AWS Open Data have to be named there
   again: `addCredits(m, 'top-left', '© OpenStreetMap contributors')` in `PanoramaView.tsx`, or in another form.
+
+## In a wide window
 
 From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same components, with the map always there:
 

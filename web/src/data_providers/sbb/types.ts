@@ -3,8 +3,8 @@
 
 import type { LonLat } from '../swisstopo/geo'
 
-/** How a leg is travelled (OTP's names; 'EV' is a rail replacement bus) */
-export type Mode = 'WALK' | 'RAIL' | 'BUS' | 'COACH' | 'TRAM' | 'FERRY' | 'GONDOLA' | 'CABLE_CAR' | 'FUNICULAR' | 'SUBWAY' | 'EV'
+/** How a leg is travelled (OTP's names; 'EV' is a rail replacement bus, 'LIFT' a cable car or funicular the timetable doesn't say which) */
+export type Mode = 'WALK' | 'RAIL' | 'BUS' | 'COACH' | 'TRAM' | 'FERRY' | 'GONDOLA' | 'CABLE_CAR' | 'FUNICULAR' | 'SUBWAY' | 'EV' | 'LIFT'
 
 /** One part of a trip: one vehicle, or a walk */
 export type Leg = {
@@ -19,6 +19,8 @@ export type Leg = {
   arrive: string
   /** Delay at departure in minutes, live connections only */
   delay?: number | null
+  /** The company's short name as the timetable has it: "SBB", "PAG" (PostBus), "BLS" */
+  operator?: string
 }
 
 /** A connection from one stop to another */

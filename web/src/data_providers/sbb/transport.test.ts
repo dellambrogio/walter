@@ -18,6 +18,8 @@ describe('legs', () => {
     expect(toLeg(section({ category: 'R', number: '000061' })).line).toBe('R 61')
     expect(toLeg(section({ category: 'PB', number: '' })).mode).toBe('CABLE_CAR')
     expect(toLeg(section({ category: 'EV', number: '3' })).line).toBe('Rail replacement bus')
+    const lift = toLeg(section({ category: null, number: '2577', operator: 'StSS', trip: { id: '.ojp-93-257-7.1.TA.1.j27' } }))
+    expect([lift.mode, lift.line, lift.operator]).toEqual(['LIFT', null, 'StSS'])
     expect(toLeg(section(null)).mode).toBe('WALK')
   })
 })

@@ -1,6 +1,7 @@
 // The warning at the top of a hike's panel, and its line on the folded card: why the day picked isn't a good one for
 // it (dayCheck.ts).
 
+import { CircleCheck, CircleDashed, CircleQuestionMark } from 'lucide-react'
 import { BULLETIN_PAGE } from '../../data_providers/slf/api'
 import { formatHours } from '../shared/format'
 import { CHECKED, DAYLIGHT_CAUTION, span, type DayCheck, type DayFix, type DayReason, type DayStatus } from './dayCheck'
@@ -18,8 +19,10 @@ export const Sign = () => (
   </svg>
 )
 
-export function DayWarning({ check }: { check: DayCheck | null }) {
+/** list: what was looked at as a list with checkmarks (Plan's Check), under the warning and not in it */
+export function DayWarning({ check, list = false }: { check: DayCheck | null; list?: boolean }) {
   if (!check) return null
+  if (list) return <>{check.reasons.length > 0 && <DayWarning check={{ ...check, status: NOTHING }} />}<CheckList status={check.status} /></>
   if (!check.reasons.length) return <Status status={check.status} className="day-status" day={check.day} />
   const closures = check.reasons.filter((r) => r.closure).sort((a, b) => Number(b.bad) - Number(a.bad))
   const more = closures.length - MOST
@@ -36,6 +39,20 @@ export function DayWarning({ check }: { check: DayCheck | null }) {
       <Status status={check.status} className="day-warning-note" />
       {check.fix && <Fix fix={check.fix} />}
     </div>
+  )
+}
+
+const NOTHING: DayStatus = { found: [], asking: [], unchecked: [] }
+
+/** A green checkmark only for what was looked at and speaks for the day; a grey sign for what isn't known */
+function CheckList({ status: { found, asking, unchecked } }: { status: DayStatus }) {
+  if (!found.length && !asking.length && !unchecked.length) return null
+  return (
+    <ul className="day-checks" aria-label="Looked at">
+      {found.map((text) => <li key={text} className="ok"><CircleCheck size={22} aria-hidden="true" /><span>{capital(text)}</span></li>)}
+      {asking.map((a) => <li key={a}><CircleDashed size={22} aria-hidden="true" /><span>Checking {CHECKED[a]}…</span></li>)}
+      {unchecked.map((u) => <li key={u.what}><CircleQuestionMark size={22} aria-hidden="true" /><span>{capital(CHECKED[u.what])} not checked<small>{capital(u.why)}</small></span></li>)}
+    </ul>
   )
 }
 
@@ -93,6 +110,9 @@ function Fix({ fix }: { fix: DayFix }) {
   )
 }
 
+/** The warning in one line: "Not advised: closed · snow"; null without one */
+export const warningText = (check: DayCheck) => (check.reasons.length ? `${verdict(check)}: ${[...new Set(check.reasons.map((r) => r.short))].join(' · ')}` : null)
+
 export function DayWarningLine({ check }: { check: DayCheck | null }) {
   if (!check) return null
   if (!check.reasons.length) {
@@ -101,7 +121,7 @@ export function DayWarningLine({ check }: { check: DayCheck | null }) {
   }
   return (
     <span className={`sheet-line day-warning-line${check.bad ? ' bad' : ''}`}>
-      <Sign /> {verdict(check)}: {[...new Set(check.reasons.map((r) => r.short))].join(' · ')}
+      <Sign /> {warningText(check)}
     </span>
   )
 }

@@ -209,6 +209,9 @@ export const drawnStop = (stop: Stop | null): Stop | null =>
 /** "2026-10-31T08:10:00+0100" -> "2026-10-31T08:10:00+01:00" (Swiss local time, as the service sends it). */
 export const isoTime = (stamp: string) => stamp.replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
 
+// A trip's id says what it is by its number: 91 trains, 92 and 96 buses, 93 lifts (seen on 31 Dec 2026)
+const LIFT_TRIP = /^\.ojp-93-/
+
 export function toLeg(section: Json): Leg & { platform: string | null } {
   const journey = section.journey
   const start = section.departure
@@ -218,8 +221,10 @@ export function toLeg(section: Json): Leg & { platform: string | null } {
   if (journey) {
     const category: string = journey.category ?? ''
     const number = String(journey.number ?? '').replace(/^0+/, '')
-    mode = MODES[category] ?? (category === 'EV' ? 'EV' : 'RAIL')
+    // Many lifts come without a category (Titlis, Grindelwald-First, Stoos)
+    mode = MODES[category] ?? (category === 'EV' ? 'EV' : !category && LIFT_TRIP.test(journey.trip?.id ?? '') ? 'LIFT' : 'RAIL')
     if (mode === 'EV') line = 'Rail replacement bus'
+    else if (mode === 'LIFT') line = null // its number is only the timetable's
     // Long-distance trains carry a train number, not a line: show the category only (IC, IR)
     else if (mode === 'RAIL') line = number && number.length <= 3 ? `${category} ${number}` : category
     else line = number || null
@@ -233,6 +238,7 @@ export function toLeg(section: Json): Leg & { platform: string | null } {
     arrive: end.arrival ? isoTime(end.arrival).slice(11, 16) : '',
     delay: start.delay ?? null,
     platform: start.platform ?? null,
+    ...(journey?.operator && { operator: journey.operator as string }),
   }
 }
 

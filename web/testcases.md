@@ -20,14 +20,14 @@ over the tabs. 3: the longest first. 4: the strip and the search are empty, the 
 Needs a start station and the timetable. 1. Open a hike, tap **Plan this hike**. 2. Pick a day. 3. Pick another connection, tap **Next** twice.
 4. Tap **See the hike on the map**, then **Back to the plan**. 5. Reload; tap **Plan**. 6. Tap ×.
 
-**Expected:** 1: the days, each with its weather at the hike. 2: the connections there and back. 3: Check says what speaks against the day (closures, snow,
+**Expected:** 1: the days, each with its weather at the hike. 2: the connections there and back. 3: Check has a green checkmark for each thing that's fine, a grey sign for what isn't known, and says what speaks against the day (closures, snow,
 avalanche danger, daylight) and what wasn't checked; Ready has the day by the hour, with the connection picked, Add to calendar, the tickets and Share.
 4: back at Ready. 5: the same hike, day and step. 6: Plan asks for a day.
 
 ### WB-04 Plan without a hike
 1. Tap **Plan**. 2. Pick a day. 3. Tap a hike, then **Plan this hike**.
 
-**Expected:** 1: the days, two beside each other, each with a small map of Switzerland: the weather and the highest temperature in seven places. 2: three good hikes for that day (also when a warning says it isn't a good one). 3: straight to Travel, for that day.
+**Expected:** 1: the days, two beside each other, each with a small map of Switzerland: the weather in seven places, and under it the range of the highest temperatures. 2: **Suggested hikes**, three for that day, each with its time, length, climb, temperature and weather in a row (also when a warning says it isn't a good one). 3: straight to Travel, for that day.
 
 ### WB-05 First visit, activity, season
 1. In a new browser open the app; pick **Cycling**, **Next**, a station, **Start**. 2. The logo → **Activity** → **Hiking**.
@@ -62,7 +62,7 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
 
 **Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with Conditions and Layers. 3: at the first letter the results, still typing in the
-same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo beside the title, no lens; the logo opens the menu.
+same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo where it is on Map and Hikes, the title under it, no lens; the logo opens the menu.
 
 ### WB-10 The menu
 1. Tap Walter's logo. 2. Tap beside the sheet. 3. Open it again, tap **Activity**, pick another. 4. Open it, tap **Settings**; close them.

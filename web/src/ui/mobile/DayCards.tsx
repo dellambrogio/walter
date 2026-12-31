@@ -3,13 +3,14 @@
 
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronRight, Footprints, TrainFront } from 'lucide-react'
+import { ChevronRight, Footprints } from 'lucide-react'
 import type { Trip } from '../../data_providers/sbb/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { LUNCH_OPTIONS } from '../../storage/store'
 import { dayName } from '../shared/dates'
 import { formatHours } from '../shared/format'
-import { changes, hoursBetween, time, tripKey } from '../trip/legs'
+import { changes, hoursBetween, rideKinds, time, tripKey } from '../trip/legs'
+import { RideIcons } from '../trip/RideIcons'
 import { STARTS, type DayProps, type TripWay } from '../trip/dayParts'
 import { TripLegs } from '../trip/TripLegs'
 import { BottomSheet } from './BottomSheet'
@@ -41,11 +42,11 @@ export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyA
         <li className="m-daycard" style={{ borderLeftColor: hike.color }}>
           {onStart ? (
             <button type="button" className="m-daycard-main" aria-label={`${hike.title}, ${hhmm(hike.start)} to ${hhmm(hike.end)}: change the start`} onClick={() => setOpen('start')}>
-              <Head Icon={Footprints} name="Start" />{times}<ChevronRight size={20} aria-hidden="true" />
+              <Head icon={<Footprints size={16} aria-hidden="true" />} name="Start" />{times}<ChevronRight size={20} aria-hidden="true" />
               <span>{hike.title} · {hike.detail}</span>
             </button>
           ) : (
-            <div className="m-daycard-main"><Head Icon={Footprints} name="On the way" />{times}<span>{hike.title} · {hike.detail}</span></div>
+            <div className="m-daycard-main"><Head icon={<Footprints size={16} aria-hidden="true" />} name="On the way" />{times}<span>{hike.title} · {hike.detail}</span></div>
           )}
           <button type="button" className="m-daycard-row" onClick={() => setOpen('lunch')}>
             <span>Lunch break</span><span className="muted">{lunchText(hike.lunch.minutes)}</span><ChevronRight size={20} aria-hidden="true" />
@@ -72,7 +73,7 @@ export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyA
   )
 }
 
-const Head = ({ Icon, name }: { Icon: typeof TrainFront; name: string }) => <span className="m-daycard-head"><Icon size={16} aria-hidden="true" />{name}</span>
+const Head = ({ icon, name }: { icon: ReactNode; name: string }) => <span className="m-daycard-head">{icon}{name}</span>
 
 const Between = ({ children }: { children: ReactNode }) => <li className="m-between muted">{children}</li>
 
@@ -89,8 +90,8 @@ function Ride({ name, way, onOpen }: { name: string; way: TripWay; onOpen: () =>
     )
   return trip && (
     <li className="m-daycard ride">
-      <button type="button" className="m-daycard-main" aria-label={`${name}: ${time(trip.depart)} to ${time(trip.arrive)}, ${way.label}: choose another connection`} onClick={onOpen}>
-        <Head Icon={TrainFront} name={name} />
+      <button type="button" className="m-daycard-main" aria-label={`${name}: ${time(trip.depart)} to ${time(trip.arrive)}, ${way.label}, by ${rideKinds(trip).map((k) => (k === 'SBB' ? 'train' : k)).join(', ')}: choose another connection`} onClick={onOpen}>
+        <Head icon={<RideIcons trip={trip} />} name={name} />
         <strong className="m-times">{time(trip.depart)} → {time(trip.arrive)}</strong><ChevronRight size={20} aria-hidden="true" />
         <span>{way.label}</span>
         <span className="muted">{lasts(trip)}</span>
@@ -118,6 +119,7 @@ function Connections({ title, way, onClose }: { title: string; way: TripWay; onC
               <button type="button" aria-pressed={on} onClick={() => { onClose(); if (!on) way.onPick(t) }}>
                 <strong className="m-times">{time(t.depart)} → {time(t.arrive)}</strong>
                 <span className="muted">{lasts(t)}</span>
+                <RideIcons trip={t} />
               </button>
               {on && <TripLegs trip={t} />}
             </li>
