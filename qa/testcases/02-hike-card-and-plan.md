@@ -32,11 +32,11 @@ the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and
 **Needs:** a start station and the timetable.
 1. Open a hike, tap **Plan this hike**. Pick a day.
 2. Tap the way there, pick another connection; tap **Next** twice.
-3. Tap **Show on the map**, then **Back to the plan**.
+3. Tap **Show on the map** (on a phone, then **Back to the plan**).
 4. Reload; tap **Plan**. Then tap **Change hike**.
 
 **Expected:** 1: the days, each with its weather at the hike; then Travel with the connections there and back. 2: Check has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
-Ready has the day by the hour with the connection picked, the tickets, Add to calendar, Show on the map and Share the day. 3: the hike and its trains on the map, then back at Ready. 4: the same hike, day and step; then Plan asks for a day.
+Ready has the day by the hour with the connection picked, the tickets, Add to calendar, Show on the map and Share the day. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Ready (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day and step; then Plan asks for a day.
 
 ### SP-07 The day in Travel
 **Needs:** a start station.
@@ -244,10 +244,10 @@ follows the connection. 3: no warning, but green checkmarks for what was looked 
 **Needs:** in winter; Bern as the start station.
 1. Plan a hike of 5–7 h without deep snow for tomorrow, with a connection that has it end after sunset or shortly before it; in Check tap **Leave at … instead**.
 2. Pick the later connection again in Travel.
-3. Plan a hike of over 9 h in December.
+3. Plan a hike of over 9 h in December (one without deep snow, a storm, a closure or avalanche danger already advising against it).
 
 **Expected:** 1: the plan moves to that connection, the way back too, and the line about sunset goes (or says less). 2: the
-warning and its offer are back. 3: no earlier connection, and how long a hike would fit.
+warning and its offer are back. 3: no earlier connection, and how long a hike would fit (skipped when another hazard already advises against the day).
 
 ### SP-38 Check: closed trails
 **Needs:** Bern as the start station.
@@ -324,7 +324,7 @@ without a good one the first says "Not a good day for riding" or "cross-country 
 3. Tap **Start**, pick 10:00.
 4. Tap **Back**, **No public transport**, then **Change** and a connection.
 5. **Ready**, then **Show on the map**. Reload.
-6. Open a one-way route, then a round trip.
+6. Open a route marked one-way in the data (`oneway: true`, not merely a two-way A → B stage), then a round trip.
 
 **Expected:** 1: "You’re back at Bern" after the ride, nothing in red; in Ready a ticket there, none back. 2: Bern → Spiez, up and down swapped, "You’re already at Bern", then the ride and the way back. 3: the way back is searched again for the new time.
 4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too; the plan is as it was after the reload. 6: no arrows.

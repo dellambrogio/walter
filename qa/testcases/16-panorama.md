@@ -26,7 +26,7 @@ further down than about 60° below it; the arrow keys turn by 5°, + and the whe
 and narrows or widens with it. The main map doesn't move meanwhile, nor scroll with the wheel over the panel.
 
 ### PA-03 Moving the point
-1. With the panorama open, click another point on the main map, a few km away (e.g. near Jungfraujoch).
+1. Open the panorama from a ski trail's whole card (Cross-country skiing → a ski trail, whole → **Panorama** → click a point on the map — not a viewpoint's card, which is fixed there). Click another point on the main map, a few km away (e.g. near Jungfraujoch).
 2. Drag the person marker to another point a few km away and drop it; then drag it a little and press Escape
    before dropping (or, on a touch screen, let the gesture be cancelled). Drag with the real mouse or the browser tool's own drag:
    events made in a script (`dispatchEvent`) can't start this drag; with no other way, say it couldn't be checked, not that it failed.
