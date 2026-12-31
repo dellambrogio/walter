@@ -28,6 +28,8 @@
     --s5: light-dark(#d95f90, #e24d8b);
     --s6: light-dark(#7a5cd6, #9a80ea);
     --s7: light-dark(#0f8fa6, #35b3c9);
+    --s8: light-dark(#6b8e23, #9dbb4f);
+    --s9: light-dark(#8d5a3b, #c08e6c);
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
@@ -199,6 +201,9 @@ const SCENARIO_LABEL = {
   'route-3d-animated': 'Route 3D (animated, before 1.0)',
   'sunlight-3d': 'Hiking 3D + sun',
   flyover: 'Flyover (Cesium 3D)',
+  'hikes-list': 'Hikes list',
+  'hike-card': 'Hike card',
+  plan: 'Plan',
 }
 const STATE = { done: 'Finished', running: 'Running', failed: 'Failed', interrupted: 'Stopped' }
 const metricByKey = Object.fromEntries(METRICS.map((m) => [m.key, m]))
@@ -409,7 +414,7 @@ function scenarioCards(run, before, showSpread) {
   return h('section', null,
     h('div', { class: 'section-head' },
       h('h2', null, 'By scenario'),
-      h('span', { class: 'dim small' }, 'Each test opens a fresh browser at one view')),
+      h('span', { class: 'dim small' }, 'Each test opens a fresh browser')),
     h('div', { class: 'scenario-grid' }, names.map((n) => {
       const s = run.scenarios[n]
       const bs = before?.scenarios[n]
@@ -445,6 +450,7 @@ function glossary() {
     ['Blocking / Long frames', 'Moments where the page froze for more than 50 ms while loading.'],
     ['Idle / Moving FPS', 'Frames per second (60 is silky smooth; under 30 feels choppy).'],
     ['95th percentile / Worst frame', 'How slow the occasional stutter frame got while moving.'],
+    ['Slowest answer', 'The longest a tap or a key took to show something, in the lists, the card and Plan.'],
     ['JS heap kept', 'Memory still held by the app after garbage collection (lower is leaner).'],
     ['5% noise rule', 'Small swings under 5% (or under 0.05 s / 1 unit) happen by chance and are hidden.'],
   ]

@@ -1,11 +1,18 @@
 # Walter: performance
 
 - `runner/`: `run.mjs` measures (`just perf`; what and how is at its top); `metrics.mjs` has the scenarios, the
-  numbers and how two runs compare; `store.mjs` keeps the results (SQLite, `node:sqlite`). Their tests run with
+  numbers and how two runs compare; `journeys.mjs` the taps of those that go through the page; `store.mjs` keeps the results (SQLite, `node:sqlite`). Their tests run with
   `just test`.
 - `ui/`: the results in the browser (`just perf-ui`, http://127.0.0.1:8096/, read only).
 
 It measures `web/`; the local runs up to 31 Dec 2026 measured `app/`, the version before 1.0, so don't compare across that day.
+Until that day's evening the Welcome was open over the map in the scenarios without a route: from then on it's closed.
+
+The scenarios are the map in 2D and 3D, with the weather, a route, the Flyover, and the way through the rest of the site:
+`hikes-list` (a search, a filter, the list scrolled), `hike-card` (a hike opened from it, its details scrolled) and `plan`
+(a day, its suggested hikes, one planned up to Ready, without trains, as the timetable's answers aren't ours to measure).
+In these `Moving` is the page scrolling, and `Slowest answer` how long the slowest tap or key took to show something.
+A change to a button they tap needs a change in `journeys.mjs`.
 
 The results are in `.runs/` here (gitignored): the database `perf.db`, and a folder per run with its `report.md` and
 its traces.

@@ -7,9 +7,10 @@
 //   code as it is now. live: the site, https://heywalter.ch/.
 // desktop (default): 1280 × 800. mobile: 390 × 844 at 2×, touch, the CPU slowed 4× and a 4G network (9 Mbit/s down,
 //   150 ms), roughly a mid-range phone.
-// Each scenario opens in a fresh headless Chrome (an empty cache, as a first visit) on this machine's GPU, so frame rates
+// Each scenario opens in a fresh headless Chrome (an empty cache, but the Welcome closed already) on this machine's GPU, so frame rates
 // are this machine's: compare runs on the same machine. It waits until the network is quiet, then measures the frame
-// rate idle and while the camera turns, pans and zooms. --runs: each scenario that many times, the median told.
+// rate idle and while the camera turns, pans and zooms, or, in the scenarios of the lists, the card and Plan
+// (journeys.mjs), while the page scrolls. --runs: each scenario that many times, the median told.
 // A QA run (`just qa`) on this machine slows everything down: a measurement waits for it to end (QA_WAIT_MS in all), is
 // taken again when one started meanwhile, and the report says so if some were still taken beside one.
 // --trace: each scenario once more, not counted, recorded as a trace that Perfetto (ui.perfetto.dev) or Chrome's
@@ -18,7 +19,7 @@
 // Measured: the main bundle (local: its files, raw and gzipped), the load (page ready, the largest paint, when the
 // network went quiet; kB fetched: the app's files, its data, the map's tiles and styles), the main thread's long frames
 // (over 50 ms: how many, the longest, their blocking time), the JS heap, and the frame rate (fps, the 95th percentile
-// and the worst frame, ms).
+// and the worst frame, ms), and the slowest answer to a tap or a key.
 // Results (perf/.runs/, gitignored): every measurement in the database perf.db (store.mjs; `just perf-ui` shows it), and
 // <time>-<target>-<platform>/report.md, which compares with the last run like it (metrics.mjs), with its traces.
 
@@ -29,11 +30,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { launch, sleep } from '../../media/scripts/shared/cdp.mjs'
+import { go, IN_PAGE, JOURNEYS } from './journeys.mjs'
 import { BUNDLE, change, METRICS, previousOf, SCENARIOS, show } from './metrics.mjs'
 import { openStore, runId, RUNS_DIR } from './store.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const FINDMAP = readFileSync(join(ROOT, 'media', 'scripts', 'shared', 'findmap.js'), 'utf8')
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'web', 'package.json'), 'utf8')).version
 const LIVE = 'https://heywalter.ch/'
 const PORT = 4199
 
@@ -194,6 +197,13 @@ async function measure(base, scenario, traceFile) {
     if (p.cpu) await b.send('Emulation.setCPUThrottlingRate', { rate: p.cpu })
     if (p.network) await b.send('Network.emulateNetworkConditions', { offline: false, ...p.network })
     const { conditions } = SCENARIOS[scenario]
+    const journey = JOURNEYS[SCENARIOS[scenario].journey]
+    // a visitor who has been here: else the Welcome is over the map (web/src/storage/onboarding.ts)
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.version', ${JSON.stringify(VERSION)})` })
+    if (journey) {
+      // without public transport: a plan would ask transport.opendata.ch, whose answers take as long as they take
+      await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.no-transit', 'true');${IN_PAGE}` })
+    }
     if (conditions) {
       // as left by an earlier visit (web/src/ui/mobile/mapWeather.ts); the panel is opened below, as links don't keep it
       const choice = JSON.stringify({ conditions, shadow: false, day: tomorrow, minutes: 600, legend: true })
@@ -284,6 +294,7 @@ async function measure(base, scenario, traceFile) {
       const c = map.getCenter()
       window.__idle = () => sample(() => new Promise((r) => setTimeout(r, 4000)))
       window.__flying = () => sample(() => new Promise((r) => setTimeout(r, 7500)))
+      window.__scrolling = (selector) => sample(() => window.__scroll(selector, 7500))
       window.__moving = () => sample(async () => {
         await move({ bearing: map.getBearing() + 60 })
         await move({ center: [c.lng + 0.3, c.lat - 0.15] })
@@ -298,6 +309,13 @@ async function measure(base, scenario, traceFile) {
       await press('Pause')
       await sleep(1000)
       idle = await busy(() => b.evaluate('window.__idle()'))
+    } else if (journey) {
+      await go(b, journey.before, p.mobile)
+      await sleep(1500) // what came with it is drawn
+      idle = await busy(() => b.evaluate('window.__idle()'))
+      moving = await busy(() => b.evaluate(`window.__scrolling(${JSON.stringify(journey.scroll)})`))
+      await go(b, journey.after, p.mobile)
+      load.answerMs = await b.evaluate('Math.max(16, ...window.__answers)')
     } else {
       idle = await busy(() => b.evaluate('window.__idle()'))
       moving = await busy(() => b.evaluate('window.__moving()'))

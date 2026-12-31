@@ -3,8 +3,10 @@
 
 const ROUTE = '#stage=831.00&map=12.6/47.04/8.5/0/60&base=light&ov=wildlife,dogs,trails&3d=1&activity=hiking'
 
+const MAP = '#map=8.5/46.8/8.23&base=light&activity=hiking'
+
 /** What is measured: the app as it opens from a link, in a fresh browser. `day` (YYYY-MM-DD): one the forecasts cover;
- *  `conditions`: those on in the panel Conditions, at 10:00 of that day */
+ *  `conditions`: those on in the panel Conditions, at 10:00 of that day; `journey`: what's then tapped (journeys.mjs) */
 export const SCENARIOS = {
   'hiking-2d': { about: 'Hiking, 2D, light base map', hash: () => '#map=7.3/46.8/8.23&base=light&activity=hiking' },
   'hiking-3d-weather': { about: 'Hiking, 3D, snow depth, fog and weather for tomorrow', hash: () => '#map=8.5/46.6/8.2/20/60&base=winter&ov=trails&3d=1&activity=hiking', conditions: ['snow', 'fog', 'weather'] },
@@ -13,6 +15,10 @@ export const SCENARIOS = {
   'sunlight-3d': { about: 'Hiking, 3D, sunlight and fog for tomorrow', hash: () => '#map=8.5/46.6/8.2/20/60&base=light&ov=trails&3d=1&activity=hiking', conditions: ['sunlight', 'fog'] },
   // measured in the Flyover, not on the map: `Idle` and `Busy, still` with it paused, `Moving` as it flies
   flyover: { about: 'The Flyover of that route (CesiumJS), for tomorrow: network quiet is when it was ready to fly', hash: (day) => `${ROUTE}&wxd=${day}&mode=preview`, flyover: true },
+  // measured on the page, not on the map: `Moving` is the page scrolling
+  'hikes-list': { about: 'The list of hikes: a search, a filter, then scrolled', hash: () => MAP, journey: 'list' },
+  'hike-card': { about: "A hike's card, opened from the list, with its details, scrolled", hash: () => MAP, journey: 'card' },
+  plan: { about: 'Plan: a day, its suggested hikes, scrolled, then one planned up to Ready, without trains', hash: () => MAP, journey: 'plan' },
 }
 
 /** Each number of a result. Lower is better, but for those with `higher`; `div`: shown divided by it */
@@ -28,12 +34,13 @@ export const METRICS = [
   { key: 'mapKB', label: 'Map', unit: 'kB', group: 'Fetched', about: "the map's tiles and styles, from other sites" },
   { key: 'heapMB', label: 'JS heap', unit: 'MB', group: 'Running', about: 'the most of its two readings, after loading and after moving, garbage included: it varies' },
   { key: 'keptMB', label: 'JS heap kept', unit: 'MB', group: 'Running', about: 'after moving, once the garbage is collected: what the app really holds' },
-  { key: 'busyIdle', label: 'Busy, still', unit: '%', group: 'Running', about: "the main thread's time at work with the map still" },
-  { key: 'busyMoving', label: 'Busy, moving', unit: '%', group: 'Running', about: 'the same while the camera moves' },
-  { key: 'fpsIdle', label: 'Idle', unit: 'fps', higher: true, group: 'Running', about: 'frame rate with the map still' },
-  { key: 'fps', label: 'Moving', unit: 'fps', higher: true, group: 'Running', about: 'frame rate while the camera turns, pans and zooms (7.5 s)' },
+  { key: 'busyIdle', label: 'Busy, still', unit: '%', group: 'Running', about: "the main thread's time at work with the map, or the page, still" },
+  { key: 'busyMoving', label: 'Busy, moving', unit: '%', group: 'Running', about: 'the same while the camera moves, or the page scrolls' },
+  { key: 'fpsIdle', label: 'Idle', unit: 'fps', higher: true, group: 'Running', about: 'frame rate with the map, or the page, still' },
+  { key: 'fps', label: 'Moving', unit: 'fps', higher: true, group: 'Running', about: 'frame rate while the camera turns, pans and zooms, or the page scrolls (7.5 s)' },
   { key: 'p95Ms', label: '95th percentile frame', unit: 'ms', group: 'Running', about: '95 % of the frames then took less' },
   { key: 'worstMs', label: 'Worst frame', unit: 'ms', group: 'Running', about: 'the slowest frame then' },
+  { key: 'answerMs', label: 'Slowest answer', unit: 'ms', group: 'Running', about: 'the longest a tap or a key took to show something, where the scenario has any (16 ms: that or less)' },
 ]
 export const BUNDLE = { key: 'gzipKB', label: 'Bundle', unit: 'kB', group: 'Bundle', about: 'all the built JS and CSS, gzipped' }
 

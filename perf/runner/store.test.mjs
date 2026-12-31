@@ -3,13 +3,18 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
-import { change, median, METRICS, previousOf, show } from './metrics.mjs'
+import { JOURNEYS } from './journeys.mjs'
+import { change, median, METRICS, previousOf, SCENARIOS, show } from './metrics.mjs'
 import { openStore, runId } from './store.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'walter-perf-test-'))
 after(() => rmSync(root, { recursive: true }))
 const metric = (key) => METRICS.find((m) => m.key === key)
 const RUN = { target: 'local', platform: 'desktop', url: 'http://localhost/', gpu: 'A', commit: 'abc', dirty: false, repeats: 3, planned: ['one'], at: '2026-12-20T10:00:00.000Z' }
+
+it('has the steps of every scenario that goes through the page', () => {
+  for (const { journey } of Object.values(SCENARIOS)) if (journey) assert.ok(JOURNEYS[journey], journey)
+})
 
 describe('comparing', () => {
   it('takes the middle value, missing ones aside', () => {
