@@ -131,6 +131,13 @@ trail), each in its light green box with dark
 text, upright, not one every few metres, and none small, box-less or turned along the line. In 2D at zoom 18 at
 least one shows; at 16 and 14 they keep their usual spacing.
 
+### DL-45 The map's border in 3D (regression)
+Regression: vertical stripes hung from the map's border, and a white strip ran along it.
+1. In 3D, in the dark theme, with Layers → **Imagery Base Map**, zoom out bit by bit to the end; tilt the map more, and move it to see its south, then its north border.
+2. The same with **National map**, and with the light theme.
+
+**Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it: no stripes under the south border, no white along the north one or at the sides. Zoomed in on the mountains there are no gaps in the ground.
+
 ### DL-39 Mountain restaurants
 **Needs:** the bundle's `places/restaurants.geojson` (`just export-static`, or `data/export/mountain_restaurants.py` alone).
 1. In Hiking, **More layers** → **Mountain restaurants**; zoom to Grindelwald at zoom 9, 10, then 13.

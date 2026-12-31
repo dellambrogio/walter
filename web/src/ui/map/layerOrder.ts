@@ -18,6 +18,8 @@ export const LAYER_ORDER = [
   'base-color',
   'base-color-winter',
   'base-aerial',
+  // The page's colour over the white round what they cover (basemap/mapEdge.ts)
+  'base-edge',
   // geo.admin.ch overlays
   // The forest, its tree types and the vegetation's height (layers/trails.ts): washes under the light and the shadows
   'overlay-forest',

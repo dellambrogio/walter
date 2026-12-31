@@ -11,6 +11,7 @@ import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { FogHour, FogIndex, CloudsGrid, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WindGrid } from '../../data_providers/meteoswiss/api'
 import type { XcCentre } from '../../data_providers/myswitzerland/api'
 import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
+import { addMapEdge, shortSkirts, showMapEdge } from '../../basemap/mapEdge'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
 import { ADD_CURSOR, REMOVE_CURSOR, type LayerContext } from '../../layers/common'
@@ -240,7 +241,10 @@ export function MapView(props: Props) {
         maxzoom: TERRAIN.maxzoom,
         attribution: TERRAIN.attribution,
       })
-      if (planRef.current.layers.terrain) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+      if (planRef.current.layers.terrain) {
+        map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+        shortSkirts(map)
+      }
 
       const style = map.getStyle()
       styleLayers.current = style.layers.map((l) => ({ id: l.id, label: l.type === 'symbol', type: l.type, base: LIGHT }))
@@ -288,6 +292,7 @@ export function MapView(props: Props) {
         })
         addLayer(map, { id: `base-${base.id}`, type: 'raster', source: `base-${base.id}`, layout: { visibility: 'none' } })
       }
+      addMapEdge(map)
       trackSources(map, { stages: 'Hikes', [TRAILS.id]: TRAILS.label, ...TILE_SOURCES, ...STOP_TILES })
       const ctx: LayerContext = { map, popup, busy: () => drawingRef.current || busyRef.current }
       addTileOverlays(ctx)
@@ -365,6 +370,7 @@ export function MapView(props: Props) {
     shownBase.current = layers.base
     // The vector map drawn: the chosen one, light for a raster base map or a vector style that didn't load
     for (const [id, visible] of baseVisibility(layers.base, styleLayers.current)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
+    showMapEdge(map, layers.base)
     showTileOverlays(map, layers.overlays)
     showTrails(map, layers.overlays.includes(TRAILS.id), layers.base, hikeOpen)
     setCanopy(map, layers.overlays.includes('vegetation'))
@@ -378,7 +384,10 @@ export function MapView(props: Props) {
     if (!map || !ready) return
     if (layers.terrain) {
       // Already on when the map started in 3D (style.load, above)
-      if (!map.getTerrain()) map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+      if (!map.getTerrain()) {
+        map.setTerrain({ source: 'terrain', exaggeration: TERRAIN.exaggeration })
+        shortSkirts(map)
+      }
       if (map.getPitch() < 20) map.easeTo({ pitch: TERRAIN.pitch, duration: 800 })
       declutter(map, true)
       trackUntilLoaded(map, '3D terrain') // the terrain's tiles, and the tilted view's farther ones
