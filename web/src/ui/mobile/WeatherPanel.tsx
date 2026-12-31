@@ -65,15 +65,23 @@ export function WeatherPanel({ kinds, value, onChange, shown, base, over, onClos
       root.style.removeProperty('--m-weather-h')
     }
   }, [])
+  // Escape closes it wherever the focus is (the button that opened it, the map), but while typing: heard on the document, after what's on top
+  // (sheets, dialogs: the window's capture phase) and before the card behind it (the window). Not while it's hidden, as in drawing
+  const escape = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || (e.target as Element | null)?.closest?.('input, textarea, select') || !panel.current?.checkVisibility({ visibilityProperty: true })) return
+    e.stopImmediatePropagation()
+    onClose()
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => escape(e)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
   const wide = useWide()
   const drag = useHandle({ what: '.m-weather', onDown: onClose })
   const days = weatherDays(today)
   return (
-    <section ref={panel} className={`m-weather${over ? ' over' : ''}`} aria-label="Conditions on the map" onKeyDown={(e) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      onClose()
-    }}>
+    <section ref={panel} className={`m-weather${over ? ' over' : ''}`} aria-label="Conditions on the map">
       <header className={wide ? undefined : 'm-drag'} {...(wide ? {} : drag)}>
         {!wide && <Handle label="Close the conditions" onTap={onClose} />}
         <h2>Conditions</h2>

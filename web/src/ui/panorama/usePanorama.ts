@@ -162,7 +162,7 @@ export function usePanorama(map: maplibregl.Map | null): Panorama {
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
-      e.stopPropagation()
+      e.stopImmediatePropagation() // nor Conditions, heard there too
       if (!cancelDrag.current?.()) stop()
     }
     document.addEventListener('keydown', onKey)
