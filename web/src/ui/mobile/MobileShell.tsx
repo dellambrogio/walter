@@ -210,7 +210,6 @@ export function MobileShell(p: Props) {
           ) : (
             <button type="button" className="m-icon" aria-label={`Search ${words.many} and places`} onClick={openSearch}><Search size={20} aria-hidden="true" /></button>
           )}
-          {tab === 'hikes' && myLocation}
         </div>
         {/* What changes the map, together */}
         {tab === 'map' && !searching && (
