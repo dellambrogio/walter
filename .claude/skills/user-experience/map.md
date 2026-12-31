@@ -33,6 +33,7 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 ## 3D
 
 - **3D** at the top right tilts the map and raises the mountains; again, flat. The hike stays open.
+- **A new visitor starts in 3D**: the map tilts once the Welcome is closed, by Start or Skip. Switched off, it stays off. Who was here before keeps theirs.
 - **North up** is there only while the map is turned.
 
 ## Rules

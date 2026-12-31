@@ -904,6 +904,12 @@ function App() {
           onClose={() => {
             finishOnboarding()
             setWelcomeOpen(false)
+            // From here on in 3D, in every activity, also in those already looked at in the first step
+            for (const a of activities) {
+              const kept = loadLayers(a.id)
+              if (kept) saveLayers(a.id, { ...kept, terrain: true })
+            }
+            changeLayers({ ...layers, terrain: true })
           }} />
       )}
       </Suspense>
