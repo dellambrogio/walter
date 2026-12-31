@@ -10,6 +10,7 @@ import { Handle } from '../shared/Handle'
 import { StarIcon } from '../shared/StarIcon'
 import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
+import { notify } from '../notification/notifications'
 
 type Props = {
   id: string | null // another one comes small again; null while loading
@@ -110,19 +111,16 @@ export const Done = ({ on, word, onChange }: { on: boolean; word: string; onChan
   <button type="button" className="m-second" aria-pressed={on} onClick={() => onChange(!on)}><CheckIcon filled={on} size={18} />{on ? word : `Mark as ${word.toLowerCase()}`}</button>
 )
 
-/** Its state goes with what's shared: give it a key */
 export function Share({ what, title, url, info, onFailed }: { what: string; title: string; url: () => string; info?: ShareInfo; onFailed?: (failed: boolean) => void }) {
-  const [note, setNote] = useState<string | null>(null)
   const share = async () => {
     const done = await shareLink(`${title} · Walter`, url(), info)
     onFailed?.(done === 'failed')
     if (done === 'shared') return
-    setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy')
-    window.setTimeout(() => setNote(null), 2000)
+    notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
   }
   return (
-    <button type="button" className="m-second" aria-label={note ? undefined : `Share this ${what}`} onClick={share}>
-      <ShareIcon /><span role="status">{note ?? 'Share'}</span>
+    <button type="button" className="m-second" aria-label={`Share this ${what}`} onClick={share}>
+      <ShareIcon /><span>Share</span>
     </button>
   )
 }

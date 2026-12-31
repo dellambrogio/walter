@@ -5,12 +5,10 @@
 .month-cal-bars .weather { background: var(--amber); }
 .month-cal-bars .fog { background: var(--blue); }
 .month-cal-bars .snow { background: #a274e0; }
-.month-cal-grid button.selected .month-cal-bars i[class] { box-shadow: 0 0 0 1px #fff; } /* their colours kept, ringed to show on the fill */
 .month-cal-glyph { width: 9px; height: 9px; flex: none; }
 .month-cal-glyph.weather { color: var(--amber); }
 .month-cal-glyph.fog { color: var(--blue); }
 .month-cal-glyph.snow { color: #a274e0; } /* violet, as the snow layer's deep snow, lighter to show on a dark panel */
-.month-cal-grid button.selected .month-cal-glyph { color: #fff; }
 /* Under the month, on one line: each forecast's icon in its colour and its name */
 .month-cal-legend { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding: 6px 2px 0; list-style: none; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--fg-2); }
 .month-cal-legend li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }

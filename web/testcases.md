@@ -6,15 +6,15 @@ By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide w
 1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then turn 3D off in **Layers**. 5. Drag the card's handle down.
 
 **Expected:** 0: all of Switzerland is in view, a bubble with its number of hikes on each canton that has some, none over another. 1: the map goes there, the bubbles
-give way to the hikes, a strip above the tabs says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
+give way to the hikes, a notification under the logo says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
 both are red in the row of buttons. 3: the map with the hike above its card (time, length, ascent). 4: the mountains, and flat again. 5: back to the list.
 
 ### WB-02 Search and sort
 Regression: the Sort by sheet opened under the tabs, and after picking a place the list wasn't sorted by the nearest.
-1. Search `grindelwald`; tap the first place. 2. Tap **Hikes**, then **Nearest**. 3. Pick **Longest**. 4. On Map, tap × on the strip.
+1. Search `grindelwald`; tap the first place. 2. Tap **Hikes**, then **Nearest**. 3. Pick **Longest**. 4. On Map, tap × on the notification.
 
 **Expected:** 1: places above the hikes; the map goes there, the keyboard closes. 2: the nearest first, each with its distance; the sheet is
-over the tabs. 3: the longest first. 4: the strip and the search are empty, the bubbles are back once zoomed out.
+over the tabs. 3: the longest first. 4: the notification and the search are empty, the bubbles are back once zoomed out.
 
 ### WB-03 Plan a hike
 Needs a start station and the timetable. 1. Open a hike, tap **Plan this hike**. 2. Pick a day. 3. Pick another connection, tap **Next** twice.
@@ -34,7 +34,7 @@ avalanche danger, daylight) and what wasn't checked; Ready has the day by the ho
 3. Clear `walter.mobile.season` from the local storage, and open the site in winter with Hiking on.
 
 **Expected:** 1: asked for the activity, then the station; the second tab is Rides. 2: it's Hikes again, nothing offers another
-season. 3: a strip offers winter hiking; × and it doesn't come back.
+season. 3: a notification offers winter hiking; × and it doesn't come back.
 
 ### WB-06 The other way round
 1. Open a hike that isn't a round trip; tap the button with two arrows beside its name. 2. Tap **Plan this hike**, pick a day, tap it again in Travel.
@@ -62,7 +62,7 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
 
 **Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with Conditions and Layers. 3: at the first letter the results, still typing in the
-same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo where it is on Map and Hikes, the title under it, no lens; the logo opens the menu.
+same box. 4: the lens, and “rigi” in the notification under the logo. 5: 3D is there too, nothing is cut off. 6: the logo where it is on Map and Hikes, the title under it, no lens; the logo opens the menu.
 
 ### WB-10 The menu
 1. Tap Walter's logo. 2. Tap beside the sheet. 3. Open it again, tap **Activity**, pick another. 4. Open it, tap **Settings**; close them.

@@ -39,19 +39,16 @@
   /* over the places ModeBar gives them by script, under a floating panel */
   .mode-bar.mode-bar:is(.mode-navigation, .mode-edit) { top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: var(--col) !important; max-width: none; min-height: var(--under-bar); padding: 4px 10px calc(4px + var(--safe-b)); border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; }
   .panel.panorama-panel { top: calc(var(--safe-t) + 70px); max-width: calc(100vw - var(--col) - 24px); max-height: calc(100% - 90px); }
-  .lookat-bar { top: calc(var(--safe-t) + 70px); left: auto; }
 
   /* On the map */
   .m-map-tools { position: fixed; z-index: 4; top: calc(var(--safe-t) + 12px); right: calc(12px + var(--safe-r)); }
   .m-weather-key { order: 1; } /* last: the panel hangs from the top here, and grows downwards */
   .m-weather-key.legend { order: 2; padding: 10px 0 6px; }
   .m-weather-toggle svg { rotate: 180deg; }
-  .m-weather { z-index: 4; display: flex; flex-direction: column; top: calc(var(--safe-t) + 66px); bottom: auto; left: auto; right: calc(12px + var(--safe-r)); width: 360px; box-sizing: border-box; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); animation: none; }
+  .m-weather { z-index: 4; display: flex; flex-direction: column; top: calc(var(--safe-t) + 66px); bottom: auto; left: auto; right: calc(12px + var(--safe-r)); width: 380px; box-sizing: border-box; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); animation: none; }
   .m-zoom { position: fixed; z-index: 4; right: calc(12px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); display: grid; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
   .m-zoom button { display: grid; place-items: center; width: 44px; padding: 0; border: none; border-radius: 0; background: none; }
   .m-zoom button + button { border-top: 1px solid var(--border); }
-  .m-says { top: calc(var(--safe-t) + 70px); left: auto; right: calc(12px + var(--safe-r)); max-width: 320px; }
-  .m-strip { left: calc((100vw + var(--col)) / 2); right: auto; bottom: 20px; width: max-content; max-width: calc(100vw - var(--col) - 140px); translate: -50% 0; }
 
   /* The sheets: a dialog in the middle; the menu under the logo, Layers under its button, the filters in the column, with the map beside them to see what they do */
   .m-sheet { top: 50%; left: 50%; right: auto; bottom: auto; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100% - 48px); translate: -50% -50%; border-radius: 18px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3); }
@@ -68,6 +65,6 @@
 @media (min-width: 721px) and (hover: hover) {
   .m-shell :is(.m-list button, .m-tools button, .m-zoom button, .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day, .m-country-day):hover { background: var(--hover); }
   .m-shell .m-main:hover { filter: brightness(1.12); }
-  .m-chips button[aria-pressed='true']:hover { background: var(--main); }
+  .m-shell :is(.m-chips button, .m-tools button, .m-second, .m-day, .m-country-day)[aria-pressed='true']:hover { background: var(--selected); }
   .m-hike.m-hike { padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px); border-radius: 10px; }
 }

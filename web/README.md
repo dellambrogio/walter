@@ -28,9 +28,11 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two, but for the map's Conditions. What's closed today is on the hike's card too.
 - **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: **Change hike**, at the top right in every step, goes back to the days.
-- Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
-  the tabs, with × to clear it: never narrowed without saying so.
-- **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a note says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
+- Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification under
+  the logo, with × to clear it: never narrowed without saying so.
+- **Notifications** are all one kind, in one place (`ui/notification/`): under the logo on a phone, at the bottom of the map in a wide window, one at a time. `notify()` says what just happened (a link copied, what a layer
+  shows) and goes by itself; `useNotice()` says what holds for now (what narrows the hikes, the season's offer, where to tap for the Panorama) and stays until it no longer does. What's part of a page (loading, a card that can't be loaded) stays in the page.
+- **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a notification says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
   The common ones are always there. The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
   says so. The weather's layers aren't there: they have their own button.
 - **Conditions**, beside Layers, is to find where to go by the weather and the light: a panel from the bottom like the others (in a wide window under the button), but the map stays free to move and its hikes to tap. Its conditions (weather, sun, clouds,
@@ -40,7 +42,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Closing**: on a phone what's opened (a sheet, a card, a panel, a full screen view) has no ×, but a handle at its top (`shared/Handle.tsx`): dragged down it closes, or a card that's open whole folds first (dragged past half its height
-  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Map** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a strip, the search.
+  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Map** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a notification, the search.
 - A **webcam** opens as a card too (`panels/WebcamPanel.tsx`): its picture from edge to edge and its site.
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
 - A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
@@ -48,7 +50,7 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
   each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, each with its time, length, climb, temperature and weather in a row.
 - In **Travel** each way shows what it goes with (`ui/trip/RideIcons.tsx`): the SBB's logo for every train, PostBus's only for its own buses, a plain bus for others, a lift, a boat, a tram.
 - **Share the day** sends a picture with the link (`sharing/dayPicture.ts`): the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.
-- The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a strip offers the other hiking, once.
+- The **activity** is asked once, on the first visit, and is in the menu (the logo) afterwards. When the season turns, a notification offers the other hiking, once.
 
 ## To do later
 

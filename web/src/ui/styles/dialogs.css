@@ -31,7 +31,7 @@
 .segmented { display: flex; padding: 2px; gap: 2px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 6%, var(--panel)); border: 1px solid var(--border); }
 .segmented button { flex: 1 1 0; min-width: 0; padding: 5px 0; border: none; border-radius: 6px; background: none; font: inherit; font-size: var(--fs-sm); color: var(--fg-2); }
 .segmented button:hover { background: var(--hover); color: var(--fg); }
-.segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--fg); color: var(--panel); font-weight: 700; } /* inverted: the choice stands out, in dark activity too */
+.segmented button[aria-checked='true'], .segmented button[aria-checked='true']:hover { background: var(--selected); color: var(--fg); font-weight: 700; }
 .segmented.weekdays button:first-child { flex: 0 0 auto; padding-inline: 10px; } /* None: as wide as its name */
 @media (pointer: coarse) { .segmented button { padding: 9px 0; font-size: 14px; } }
 .dialog .settings-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }

@@ -30,6 +30,7 @@ import { WayWeather } from './WayWeather'
 import type { PlannedWay } from './plannedWay'
 import type { PlanStep } from './usePlannedWay'
 import { useWayWeather } from './useWayWeather'
+import { notify } from '../notification/notifications'
 
 const STEPS = ['Day', 'Travel', 'Check', 'Ready'] as const
 
@@ -237,12 +238,10 @@ function Steps({ menu, way, step, onStep, onDrop, onSwap, day, onDay, weather: h
 }
 
 function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { plan: DayPlan | null; picture: DayPicture | null; way: PlannedWay; day: string; loading: boolean; warned: boolean; onCheck: () => void; onShow: () => void }) {
-  const [note, setNote] = useState<string | null>(null)
   const share = async () => {
     const done = await shareLink(`${way.name} · Walter`, way.link(window.location.href, day), undefined, picture ? () => dayPicture(picture) : undefined)
     if (done === 'shared') return
-    setNote(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
-    window.setTimeout(() => setNote(null), 2000)
+    notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
   }
   const onTrail = !!way.outing.name // named after itself, not from where to where
   const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
@@ -263,7 +262,7 @@ function Ready({ plan, picture, way, day, loading, warned, onCheck, onShow }: { 
       ) : <p className="muted" role="status">{loading ? 'Asking the timetable…' : 'No times yet: pick a connection in Travel.'}</p>}
       <DayButtons plan={plan}>
         <button type="button" className="m-second" onClick={onShow}><MapIcon size={18} aria-hidden="true" />Show on the map</button>
-        <button type="button" className="m-main" onClick={share}><ShareIcon />{note ?? 'Share the day'}</button>
+        <button type="button" className="m-main" onClick={share}><ShareIcon />Share the day</button>
       </DayButtons>
     </>
   )

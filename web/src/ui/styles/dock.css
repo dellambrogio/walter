@@ -21,4 +21,4 @@
 .month-cal-grid button:hover:not(:disabled) { background: var(--hover); }
 .month-cal-grid button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 .month-cal-grid button.today { box-shadow: inset 0 0 0 1px var(--fg-2); }
-.month-cal-grid button.selected { color: #fff; background: var(--accent); font-weight: 700; }
+.month-cal-grid button.selected { background: var(--selected); font-weight: 700; }

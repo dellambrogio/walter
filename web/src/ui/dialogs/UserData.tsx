@@ -5,6 +5,7 @@ import { importMyHikes } from '../../storage/myHikes'
 import { CACHE, clear, PHOTOS, MY_HIKES_STORE } from '../../storage/store'
 import type { StoredEntry, StoredStore } from '../../storage/inspect'
 import { FieldRow, Row, Rows } from '../mobile/MenuRows'
+import { notify } from '../notification/notifications'
 import { saveCopy } from '../my-hikes/saveCopy'
 import { formatBytes, indexedDbStores, webStorageEntries } from '../../storage/inspect'
 
@@ -15,7 +16,6 @@ type Props = {
 
 /** The visitor's own data, in the Data dialog: My Hikes out and in, what this browser keeps, and Reset. */
 export function UserData({ myHikes, onMyHikesChanged }: Props) {
-  const [message, setMessage] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const [stored, setStored] = useState<{ local: StoredEntry[]; stores: StoredStore[] | string } | null>(null)
 
@@ -24,10 +24,10 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
     try {
       const { hikes, done, ids } = await importMyHikes(f)
       addCopied(ids.map(String)) // the file is their copy
-      setMessage(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} hiked mark${done === 1 ? '' : 's'}` : ''}.`)
+      notify(`Imported ${hikes} hike${hikes === 1 ? '' : 's'} into My Hikes${done ? `, and ${done} hiked mark${done === 1 ? '' : 's'}` : ''}.`)
       onMyHikesChanged()
     } catch (e) {
-      setMessage((e as Error).message)
+      notify((e as Error).message)
     }
   }
   const counting = useSyncExternalStore(onCountingChange, loadCounting)
@@ -64,7 +64,6 @@ export function UserData({ myHikes, onMyHikesChanged }: Props) {
         <Row does name="Stored data" sub="What this browser keeps" now={stored ? 'Hide' : 'Show'} onClick={() => void showStored()} />
       </Rows>
       <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
-      {message && <p className="m-by" role="status">{message}</p>}
       {stored && <StoredData local={stored.local} stores={stored.stores} />}
       <Rows><Row does danger name="Reset Walter" sub="Deletes your hikes, favourites and settings here. Asks first." onClick={() => void reset()} /></Rows>
     </>

@@ -17,6 +17,7 @@ import './flyover.css'
 import type { HikeLine, Timeline } from './timeline'
 import { openScene, type Extra, type Forecast, type Scene, type Weather } from './scene'
 import { canMakeVideo, labelsAt, leftWords, videoName } from './videoPlan'
+import { notify } from '../../notification/notifications'
 
 const SPEEDS = [1, 2, 4] as const
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -29,8 +30,8 @@ const WEATHER: [keyof Weather, string, string][] = [
   ['snow', 'Snow', 'The snow lying, as forecast'],
 ]
 
-/** The video: being made (the share done, how long is left), made, or not made */
-type Video = { share: number; left: string } | { url: string; mb: string } | 'failed'
+/** The video: being made (the share done, how long is left), or made */
+type Video = { share: number; left: string } | { url: string; mb: string }
 
 type Props = {
   name: string
@@ -236,7 +237,8 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
       link.click()
     } catch (e) {
       if (!stop.signal.aborted) console.error(e)
-      setVideo(stop.signal.aborted ? null : 'failed')
+      setVideo(null)
+      if (!stop.signal.aborted) notify('The video couldn’t be made.')
     } finally {
       filming.current = null
     }
@@ -258,8 +260,7 @@ export function Flyover({ name, line, timeline, map, onExit }: Props) {
       {ready && !error && !isFilming && labels.length > 0 && <div className="flyover-labels">{labels.map((text) => <p key={text}>{text}</p>)}</div>}
       {!error && video && (
         <div className="flyover-bar flyover-video" role="group" aria-label="Video">
-          {video === 'failed' ? <span role="status">The video couldn't be made.</span>
-            : 'share' in video ? (
+          {'share' in video ? (
               <>
                 <span>Making the video… {Math.floor(video.share * 100)} %</span>
                 <progress value={video.share} aria-label="Making the video" />

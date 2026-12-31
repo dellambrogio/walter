@@ -58,6 +58,8 @@ const WebcamPanel = lazy(() => import('./panels/WebcamPanel').then((m) => ({ def
 const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => ({ default: m.PanoramaPanel })))
 import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
+import { Notifications } from './notification/Notifications'
+import { useNotice } from './notification/notifications'
 import { EditBar } from './modes/EditBar'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
@@ -146,6 +148,7 @@ function App() {
   } = useDraft({ map, onSaved: () => myHikeSaved(), onDeleted: () => myHikeDeleted() })
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null) // the map, once ready, for the hooks that need it
   const panorama = usePanorama(mapInstance) // the view from a point, in a panel of its own
+  useNotice('panorama', panorama.picking ? { text: `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the panorama looks from`, close: { label: 'Cancel', word: true, run: panorama.stop } } : null)
   // The Flyover (mode=preview; spec R8–R18): the route flown along, over the whole app, its day from the open panel's trip planner
   const [preview, setPreview] = useState<FlyoverRoute | null>(null)
   const previewing = preview !== null
@@ -887,12 +890,6 @@ function App() {
           dock={mode === 'navigation'}
         />
       )}
-      {panorama.picking && (
-        <div className="lookat-bar" role="status" aria-live="polite">
-          <span className="lookat-text">{matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} where the panorama looks from</span>
-          <button type="button" onClick={panorama.stop}>Cancel</button>
-        </div>
-      )}
       {panorama.at && mapInstance && (
         <PanoramaPanel main={mapInstance} at={panorama.at} startBearing={panorama.startBearing} sunAltitude={null} onFace={panorama.face} onClose={panorama.stop} />
       )}
@@ -913,6 +910,7 @@ function App() {
           }} />
       )}
       </Suspense>
+      <Notifications />
     </>
   )
 }

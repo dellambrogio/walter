@@ -4,6 +4,7 @@
 import { LocateFixed } from 'lucide-react'
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
+import { notify } from '../notification/notifications'
 
 type State = 'off' | 'asking' | 'on'
 const SAYS = {
@@ -57,7 +58,6 @@ function locationMarker(map: maplibregl.Map) {
  *  else hides it. onHere: each time it goes there */
 export function useMyLocation(map: maplibregl.Map | null, onHere: () => void) {
   const [state, setState] = useState<State>('off')
-  const [problem, setProblem] = useState<keyof typeof SAYS | null>(null)
   const at = useRef<[number, number] | null>(null)
   const watching = state !== 'off'
   const hereRef = useRef(onHere)
@@ -69,7 +69,7 @@ export function useMyLocation(map: maplibregl.Map | null, onHere: () => void) {
     if (!map || !watching) return
     const marker = locationMarker(map)
     const fail = (why: keyof typeof SAYS) => {
-      setProblem(why)
+      notify(SAYS[why])
       setState('off')
     }
     const watch = navigator.geolocation.watchPosition(
@@ -97,21 +97,14 @@ export function useMyLocation(map: maplibregl.Map | null, onHere: () => void) {
     }
   }, [map, watching])
 
-  useEffect(() => {
-    if (!problem) return
-    const timer = setTimeout(() => setProblem(null), 8000)
-    return () => clearTimeout(timer)
-  }, [problem])
-
   const press = () => {
     if (!map) return
-    setProblem(null)
     if (at.current && !map.getBounds().contains(at.current)) {
       goTo(map, at.current)
       onHere()
     } else setState(watching ? 'off' : 'asking')
   }
-  return { state, press, says: problem && SAYS[problem] }
+  return { state, press }
 }
 
 const goTo = (map: maplibregl.Map, center: [number, number]) => void map.flyTo({ center, zoom: Math.max(map.getZoom(), CLOSE_UP), duration: 1200 })

@@ -24,5 +24,4 @@
 .ride-surfaces li { display: flex; align-items: center; gap: 8px; }
 .ride-surfaces span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ride-busiest { margin: 6px 0 0; font-size: var(--fs-sm); }
-@media (max-width: 720px) { body:has(.panorama-panel, .lookat-bar) .way-card { visibility: hidden; } } /* the map to pick the point on, then the view from it */
-@media (max-width: 720px) { .lookat-bar.lookat-bar { top: calc(var(--safe-t) + 70px); } } /* under the row at the top */
+@media (max-width: 720px) { body:has(.panorama-panel, .lookat-picking) .way-card { visibility: hidden; } } /* the map to pick the point on, then the view from it */

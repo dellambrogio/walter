@@ -4,6 +4,7 @@ import { hasShareSheet, shareLink, type ShareInfo } from '../../sharing/share'
 import { CheckIcon } from '../shared/CheckIcon'
 import { FavouriteIcon, ShareIcon } from './toolbarIcons'
 import { fetchWinterStatus, type WinterLand, type WinterStatus } from '../../data_providers/schweizmobil/api'
+import { notify } from '../notification/notifications'
 
 
 
@@ -62,18 +63,16 @@ export function DoneButton({ on, onChange, word = 'Hiked' }: { on: boolean; onCh
 
 /** Shares the page's link (what's open, as it's seen): the phone's share sheet, else the clipboard */
 export function ShareButton({ title, what = 'hike', info }: { title: string; what?: string; info?: ShareInfo }) {
-  const [note, setNote] = useState<string | null>(null)
   const sheet = hasShareSheet()
   const share = async () => {
     const done = await shareLink(`${title} · Walter`, siteLink(window.location.href), info)
     if (done === 'shared') return
-    setNote(done === 'copied' ? 'Copied' : 'Copy failed')
-    window.setTimeout(() => setNote(null), 2000)
+    notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
   }
   return (
-    <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={(note === 'Copied' ? 'Link copied' : note) ?? (sheet ? 'Share' : 'Copy link')}>
+    <button className="share" onClick={share} title={sheet ? `Share a link to this ${what}, as you see it` : `Copy a link to this ${what}, as you see it`} aria-label={sheet ? 'Share' : 'Copy link'}>
       <ShareIcon />
-      <span className="bar-label">{note ?? 'Share'}</span>
+      <span className="bar-label">Share</span>
     </button>
   )
 }

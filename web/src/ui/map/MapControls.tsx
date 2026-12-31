@@ -25,7 +25,6 @@ export function MapButtons({ terrain, onTerrain, map, onNorth, onZoom, onHere }:
   return (
     <div className="map-buttons" role="group" aria-label="Map view">
       {'geolocation' in navigator && <MyLocationButton {...location} />}
-      <p className="map-buttons-says" role="status">{location.says}</p>
       <button type="button" className="map-button-3d" aria-label="3D terrain" aria-pressed={terrain} title={terrain ? 'Flat map' : '3D terrain'} onClick={() => onTerrain(!terrain)}>3D</button>
       <button type="button" aria-label="North up" title="North up, no tilt" onClick={onNorth}><Needle bearing={bearing} size={18} /></button>
       <button type="button" className="map-button-zoom" aria-label="Zoom in" title="Zoom in" onClick={() => onZoom(1)}><ZoomIcon delta={1} size={16} /></button>

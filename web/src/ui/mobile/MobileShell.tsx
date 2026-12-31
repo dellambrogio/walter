@@ -20,6 +20,7 @@ import { MyLocationButton, useMyLocation } from '../map/MyLocation'
 import type { DaySnow } from '../route/dayCheck'
 import { CANTONS } from '../search/cantons'
 import type { PresetControls } from '../search/presets'
+import { useNotice } from '../notification/notifications'
 import { todayIso } from '../shared/dates'
 import { FEATURES } from '../shared/features'
 import { useWide } from '../shared/useWide'
@@ -45,7 +46,7 @@ type Tab = 'map' | 'hikes' | 'plan'
 /** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
 const OVERVIEW_ZOOM = 8.7
 /** How far up the panel Conditions and the tabs go, px */
-const WEATHER_PANEL_TOP = 340
+const WEATHER_PANEL_TOP = 415
 
 type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'day' | 'onSelect' | 'onHover' | 'suggests' | 'weather'>
 type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
@@ -245,6 +246,14 @@ export function MobileShell(p: Props) {
     presets.presets.find((x) => x.id === presets.current)?.name ?? (presets.count > 0 && 'Filtered'),
     text && `“${text}”`,
   ].filter(Boolean).join(' · ')
+  // A wide window's list says itself what narrows it
+  const free = !p.hidden && (wide || (tab === 'map' && !p.panelOpen))
+  useNotice('shell', !free ? null
+    : strip && !wide ? { text: strip, action: { label: 'See list', run: () => { setView('all'); setTab('hikes') } }, close: { label: 'Clear search and filters', run: clear } }
+    : offer ? {
+        text: `${offer.id === 'winter-hiking' ? 'It’s winter' : 'The snow is going'}: see the ${offer.name.toLowerCase()}?`,
+        action: { label: 'Switch', run: () => p.onActivity(offer) }, close: { label: 'No thanks', run: () => saveTurnedDown(offer.id) },
+      } : null)
 
   const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
     words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
@@ -325,28 +334,9 @@ export function MobileShell(p: Props) {
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
       {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} />}
-      <p className="m-says" role="status">{location.says}</p>
 
       {/* they'd hide the weather */}
       {map && overview && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
-      {/* A wide window's list says itself what narrows it */}
-      {(wide ? offer : tab === 'map' && !p.panelOpen && (strip || offer)) && (
-        <div className="m-strip">
-          {strip && !wide ? (
-            <>
-              <span>{strip}</span>
-              <button type="button" className="m-plain" onClick={() => { setView('all'); setTab('hikes') }}>See list</button>
-              <button type="button" className="m-x" aria-label="Clear search and filters" onClick={clear}>×</button>
-            </>
-          ) : offer && (
-            <>
-              <span>{offer.id === 'winter-hiking' ? 'It’s winter' : 'The snow is going'}: see the {offer.name.toLowerCase()}?</span>
-              <button type="button" className="m-plain" onClick={() => p.onActivity(offer)}>Switch</button>
-              <button type="button" className="m-x" aria-label="No thanks" onClick={() => saveTurnedDown(offer.id)}>×</button>
-            </>
-          )}
-        </div>
-      )}
       {tab === 'map' && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}

@@ -11,32 +11,10 @@
 .closure-kind.closed { color: var(--err); }
 .closure-kind.detour { color: var(--warn); }
 
-/* The Panorama's pick (ui/panorama/, with ui/lookat/'s peaks): its bar on top, the person marker, a crosshair while picking */
-.lookat-bar {
-  position: absolute;
-  top: calc(var(--edge) + var(--safe-t));
-  right: calc(var(--edge) + var(--safe-r));
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
-  box-sizing: border-box;
-  padding: 6px 6px 6px 14px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  font-size: var(--fs-md);
-}
-.lookat-text { flex: 1 1 auto; min-width: 0; }
-.lookat-bar button { flex: none; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: none; cursor: pointer; }
-.lookat-bar button:hover { background: var(--hover); }
+/* The Panorama's pick (ui/panorama/, with ui/lookat/'s peaks): the person marker, a crosshair while picking */
 .lookat-picking .maplibregl-canvas { cursor: crosshair !important; }
 .lookat-marker { display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border: 2.5px solid #fff; border-radius: 50%; background: var(--my-hikes); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
 .lookat-marker svg { width: 18px; height: 18px; }
-@media (max-width: 640px) {
-  .lookat-bar { left: calc(var(--edge) + var(--safe-l)); }
-}
 .lookat-view .maplibregl-canvas { cursor: grab; touch-action: none; }
 .lookat-turning .maplibregl-canvas { cursor: grabbing; }
 .lookat-marker.draggable { cursor: grab; }
