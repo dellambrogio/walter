@@ -1,4 +1,4 @@
-// Where the notifications show (notifications.ts): once, in App, over everything. On a phone under Walter's logo, in a wide window at the bottom of the map
+// Where the notifications show (notifications.ts): once, in App, over everything. On a phone above the tabs or what's open over them, in a wide window at the bottom of the map
 
 import './notification.css'
 import { useShown } from './notifications'

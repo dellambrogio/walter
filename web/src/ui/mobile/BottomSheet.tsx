@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useSheetHistory } from './useSheetHistory'
@@ -16,6 +16,14 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
   const beside = wide && at === 'column'
   const drag = useHandle({ what: '.m-sheet', onDown: onClose })
   useSheetHistory(depth, onBack ?? onClose)
+  // How tall it is, for the notifications to be above it
+  useLayoutEffect(() => {
+    const sheet = ref.current
+    if (!sheet) return
+    const watch = new ResizeObserver(() => document.documentElement.style.setProperty('--m-sheet-h', `${sheet.offsetHeight}px`))
+    watch.observe(sheet)
+    return () => watch.disconnect()
+  }, [])
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     ref.current?.focus({ preventScroll: true })

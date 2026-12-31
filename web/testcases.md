@@ -6,7 +6,7 @@ By hand, with `just dev-web`, at 390 × 780 or on a phone; those named “wide w
 1. On Map, tap a canton's bubble. 2. Tap **See list**, then **Big day**. 3. Tap a hike. 4. Tap **3D**, then again. 5. Drag the card's handle down.
 
 **Expected:** 0: all of Switzerland is in view, a bubble with its number of hikes on each canton that has some, none over another. 1: the map goes there, the bubbles
-give way to the hikes, a notification under the logo says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
+give way to the hikes, a notification above the tabs says the canton and how many. 2: the list has only that canton's hikes, then only the long ones;
 both are red in the row of buttons. 3: the map with the hike above its card (time, length, ascent). 4: the mountains, and flat again. 5: back to the list.
 
 ### WB-02 Search and sort
@@ -62,7 +62,7 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
 
 **Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with Conditions and Layers. 3: at the first letter the results, still typing in the
-same box. 4: the lens, and “rigi” in the notification under the logo. 5: 3D is there too, nothing is cut off. 6: the logo where it is on Map and Hikes, the title under it, no lens; the logo opens the menu.
+same box. 4: the lens, and “rigi” in the notification above the tabs. 5: 3D is there too, nothing is cut off. 6: the logo where it is on Map and Hikes, the title under it, no lens; the logo opens the menu.
 
 ### WB-10 The menu
 1. Tap Walter's logo. 2. Tap beside the sheet. 3. Open it again, tap **Activity**, pick another. 4. Open it, tap **Settings**; close them.

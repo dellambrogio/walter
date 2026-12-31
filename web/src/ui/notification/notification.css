@@ -1,14 +1,18 @@
-/* The notifications: over the sheets, the dialogs and the full screen views too */
-.notifications { position: fixed; z-index: 30; top: calc(var(--safe-t) + 64px); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); display: flex; justify-content: center; pointer-events: none; }
+/* The notifications: over the sheets, the dialogs and the full screen views too. On a phone just above what's open at the bottom (a card, a panel, a sheet, the
+   drawing bar), or the tabs; a whole card leaves no room above it: over its end */
+:root { --notice-b: var(--float-b, 20px); }
+:root:where(:has(.m-card.open), :has(.m-page:not(.covered, [hidden]))) { --notice-b: calc(var(--m-tabs, 0px) + 8px); }
+:root:has(.m-sheet) { --notice-b: calc(var(--m-sheet-h, 0px) + 8px); }
+.notifications { position: fixed; z-index: 30; bottom: var(--notice-b); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); display: flex; justify-content: center; pointer-events: none; }
 .notification { flex: 1; display: flex; align-items: center; gap: 4px; min-height: 48px; box-sizing: border-box; padding: 2px 2px 2px 16px; font-size: 14px; line-height: 1.3; color: var(--fg); border-radius: 24px; background: var(--surface); box-shadow: 0 1px 8px rgba(0, 0, 0, 0.32); pointer-events: auto; animation: notification-in 0.18s ease-out; }
 .notification > span { flex: 1; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
 .notification button { flex: none; min-width: 44px; min-height: 44px; font: inherit; border: none; border-radius: 22px; background: none; cursor: pointer; }
 .notification .notification-action { padding: 0 12px; font-weight: 700; color: var(--main-text); }
 .notification .notification-close { padding: 0; font-size: 22px; color: var(--fg-2); }
-@keyframes notification-in { from { opacity: 0; translate: 0 -8px; } }
+@keyframes notification-in { from { opacity: 0; translate: 0 8px; } }
 @media (prefers-reduced-motion: reduce) { .notification { animation: none; } }
 @media (min-width: 721px) {
-  .notifications { top: auto; bottom: 20px; left: calc(var(--col, 0px) + 70px); right: 70px; }
+  .notifications { bottom: 20px; left: calc(var(--col, 0px) + 70px); right: 70px; }
   .notification { flex: 0 1 auto; max-width: 560px; }
 }
 @media (min-width: 721px) and (hover: hover) { .notification button:hover { background: var(--hover); } }
