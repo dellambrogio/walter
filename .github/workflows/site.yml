@@ -102,7 +102,8 @@ jobs:
 
       - name: Say when the new version is missing
         if: steps.next.outcome != 'success'
-        run: echo "::warning::web/ failed its tests or build: the site goes online without /next/"
+        run: |
+          echo "::warning::web/ failed its tests or build: the site goes online without /next/"
 
       - uses: actions/upload-pages-artifact@v5
         with:
