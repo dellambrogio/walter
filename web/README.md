@@ -15,16 +15,20 @@ The test cases to go through by hand are in [testcases.md](testcases.md).
 - It has a **part** of what `app/` has: no drawing, Panorama, own activities or specialist layers (forest, tree types, vegetation).
   The panels of a ride, a ski trail and one of My Hikes are sheets as in `app/`, with their Flyover, Panorama and
   Edit; their weather (with the choice of the day) and the day there are Plan's cards.
-- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, My location, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
+- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, Conditions, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
-  closures. A control about the day doesn't go in the first two. What's closed today is on the hike's card too.
+  closures. A control about the day doesn't go in the first two, but for the map's Conditions. What's closed today is on the hike's card too.
 - **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: the logo is in its title's row.
 - Zoomed out, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a strip above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Layers** is a short sheet, and the legend: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; the colours of the areas that are on are under them, and a note says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
   The common ones are always there. The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
-  says so. The weather's layers aren't there: they're about the day, so Plan's.
+  says so. The weather's layers aren't there: they have their own button.
+- **Conditions**, beside Layers, is to find where to go by the weather and the light: a panel from the bottom like the others (in a wide window under the button), but the map stays free to move and its hikes to tap. Its conditions (weather, sun, clouds,
+  fog, snow, wind; fresh snow and avalanches where the activity has them), several together, the mountains' shadows with them or alone, a day, an hour (from the same ones whatever is on, so that switching a layer never moves the time; greyed out with only snow or avalanches; ▶ plays them) and what the colours are, under the title (last in a wide window), so that the tiles stay where they are when it changes; a bar shows or hides that legend. It has its own day (`mapWeather.ts`), so looking round doesn't
+  move the plan's; Plan this hike takes it over. The canton bubbles make room for it. Fresh snow is measured, the same whatever the day; the avalanche bulletin shows only for the days it's valid. On a phone a hike's card lies over it; the button brings it up again. Closed, it's all off.
+- **My location** is switched off for now (`shared/features.ts`).
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
@@ -41,5 +45,5 @@ From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same com
   scrolled where it was. Only the Panorama is on the map.
 - The **planned hike** stays on the map beside Plan, with its trains.
 - The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.
-- On the map: My location, 3D and Layers at the top right, + and − at the bottom right.
+- On the map: 3D, Conditions and Layers at the top right, + and − at the bottom right.
 - The sheets are dialogs, but the menu opens under the logo, Layers under its button, and Filters in the column, with the map free to use beside them. Sort by is a plain list.

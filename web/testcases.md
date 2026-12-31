@@ -61,7 +61,7 @@ reload. 3: the ticks and the group are gone. 4: the ride isn't in the list, but 
 ### WB-09 The lens
 1. On Map, tap the lens. 2. Tap ×. 3. Tap it again, type `rigi`. 4. Tap **Map**. 5. Open a hike; look at the top row. 6. Tap **Plan**.
 
-**Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with My location and Layers. 3: at the first letter the results, still typing in the
+**Expected:** 1: the box has the whole row, with the keyboard up. 2: the lens again, with Conditions and Layers. 3: at the first letter the results, still typing in the
 same box. 4: the lens, and “rigi” in the strip over the tabs. 5: 3D is there too, nothing is cut off. 6: the logo beside the title, no lens; the logo opens the menu.
 
 ### WB-10 The menu
@@ -138,3 +138,11 @@ mountain village, tap a tap's sign. 5. Open Layers, More layers, press the phone
 
 **Expected:** 1: tiles, three to a row, in groups by what they're for. 2: a ring round each, and for a few seconds a note on what the last one shows and “Zoom in to see it”; then both are in the short sheet, with a note “Zoom in to see” them and the slopes' colours under the tiles. 3: its tile stays while the sheet
 is open. 4: the signs and the slopes are on the map, the tap opens its card. 5: the short sheet, then the map. 6: only what goes with winter: no drinking water, picnic or guardian dogs.
+
+### WB-22 Find a hike by the weather
+Needs: a fresh forecast (`just weather`). 1. On Map with all of Switzerland in view, tap **Conditions** at the top right. 2. Switch on and off each of **Sun**, **Clouds**, **Fog**, **Snow** and **Wind**, and some together (Sun and Fog; Snow and Wind); move the hour.
+Then **Fresh snow** and **Avalanches**, today and on a later day. 3. Set the hour to 08:00, tap **Shadow** too (the hour stays), then tap **▶** beside the hours. 4. Tap the last day. 5. Back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**. 6. Back on Map, tap **Conditions**, then close the panel with **×**.
+
+**Expected:** 1: a panel at the bottom with the day and the hour, the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: all those on are on the map, their colours explained under the panel's title (the weather's symbols need none), which the bar **Legend** hides and shows, and the tiles don't move; with only Snow, Fresh snow or Avalanches on the hour is greyed out; the avalanche danger is there today (tomorrow too once the evening's bulletin is out), on a later day the panel says there's no bulletin yet and the map shows none. 3: the
+hours go by from the one picked to the last and stop there, the mountains' shadows turning with the sun, over the conditions; ▶ again starts from the first. 4: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. 5: the hike's card opens with the weather still
+on the map; Plan has tomorrow as its day. 6: with the hike still open, the button brings the panel up over its card, and × brings the card back; the plain map, with the bubbles once zoomed out.

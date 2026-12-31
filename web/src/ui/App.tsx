@@ -74,6 +74,7 @@ import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
+import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { usePlannedHike } from './mobile/usePlannedHike'
 import { useDraft } from './my-hikes/useDraft'
 import './App.css'
@@ -123,7 +124,10 @@ function App() {
     },
   }
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
-  const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, layers.overlays)
+  const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: closed
+  const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
+  const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
+  const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, dataFor)
   const [webcam, setWebcam] = useState<Webcam | null>(null) // the one open in the webcam panel
   const [viewFull, setViewFull] = useState<PlacePick | null>(null) // the viewpoint that is full screen: the panel's
   const [carousel, setCarousel] = useState<Webcam | null>(null) // the one the carousel shows, over the whole window: the panel's
@@ -146,6 +150,7 @@ function App() {
   const openPlan = useOpenPlan()
   const mode = modeOf({ previewing, drawing })
   const allowed = allows(mode)
+  const mapWeather = useMapWeather(mode === 'navigation' ? mapWeatherOn : null, activity) // drawing a hike or in the Flyover its panel isn't there
   const [planStops, setPlanStops] = useState<Connections | null>(null) // the day plan's stops, for the map
   const [tripTrack, setTripTrack] = useState<TripTrack | null>(null) // the picked connections' line, for the map
   // What the activity allows, of what the build has
@@ -256,15 +261,16 @@ function App() {
   const shownOverlays = useMemo(() => drawnOnPhone(layers.overlays), [layers.overlays])
   const forecast = useForecast({ activity, overlays: shownOverlays, filters, lightTime: null, stageOpen: !!selected || !!draft || !!planned.stage, wind, clouds })
   const {
-    weather, weatherPoints, weatherDate, weatherModel, showWeather,
+    weather, showWeather,
     fogIndex, fogShown, showFog,
     snowIndex, snowShown, showSnow, daySnow,
-    sunSpots, unavailable,
+    unavailable,
   } = forecast
   // What the map draws: not those (the Weather layer would show another day's symbols). The layers themselves don't change (nothing of it is kept)
+  const weatherLayers = mapWeather.overlays.join()
   const mapLayers = useMemo(
-    () => ({ ...layers, overlays: shownOverlays.filter((o) => !(o in unavailable)), }),
-    [layers, shownOverlays, unavailable],
+    () => ({ ...layers, overlays: [...shownOverlays.filter((o) => !(o in unavailable)), ...(weatherLayers ? weatherLayers.split(',') : [])] }),
+    [layers, shownOverlays, unavailable, weatherLayers],
   )
   // The Flyover's day: the hike's line at the plan's times. Not those of another hike, the one in the phone's Plan
   const timeline = useMemo(
@@ -649,24 +655,16 @@ function App() {
         webcam={webcam}
         snow={snow}
         freshSnow={freshSnow}
-        snowModel={{ index: snowIndex ?? null, day: snowShown }}
         huts={huts}
         place={place}
         places={places}
         sports={rideSearch.onMap}
         winterNumbers={winterNumbers}
-        weather={weatherPoints}
-        weatherDate={weatherDate}
-        weatherModel={weatherModel}
-        fog={{ index: fogIndex ?? null, hour: fogShown }}
-        wind={wind.grid}
-        clouds={clouds.grid}
-        sunSpots={sunSpots}
+        {...mapWeather.onMap}
         centres={centres}
         centre={centre}
         onCentre={fromMap(openCentre)}
         hikingDay={filters.wxDay}
-        sun={null}
         camera={LINK_CAMERA}
         onView={(_, view) => {
           if (previewing) return // the Flyover's: not where the map is, nor for the link
@@ -716,6 +714,7 @@ function App() {
           onActivity={(m) => changeActivity(m)}
           layers={layers}
           onLayers={changeLayers}
+          mapWeather={{ value: mapWeatherOn, onChange: setMapWeather, shown: mapWeather }}
           suggests={suggests}
           suggestions={{ trails: trails.results, trailKinds: activityKinds, rideKinds: ridesOn.length ? ridesOn : activityRides, rideIds: rideSearch.ids, origin, numbers: winterNumbers }}
           text={filters.text}

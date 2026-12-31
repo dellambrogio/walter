@@ -2,7 +2,7 @@
 // Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. In a wide window the same in a column on the left, with
 // the map beside it: two tabs, Hikes and Plan, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
 
-import { Layers as LayersIcon, Search, X } from 'lucide-react'
+import { CloudSun, Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
 import { flushSync } from 'react-dom'
@@ -19,6 +19,7 @@ import type { DaySnow } from '../route/dayCheck'
 import { CANTONS } from '../search/cantons'
 import type { PresetControls } from '../search/presets'
 import { todayIso } from '../shared/dates'
+import { FEATURES } from '../shared/features'
 import { useWide } from '../shared/useWide'
 import { ZoomButtons } from './ZoomButtons'
 import { suggestWords, type Outing } from '../suggest/outing'
@@ -31,13 +32,17 @@ import { cantonBox, cantonCounts } from './cantonAreas'
 import { HikeCard } from './HikeCard'
 import { HikesPage, type HikesPageProps, type HikesView, type PlacedMyHike } from './HikesPage'
 import { LayersSheet } from './LayersSheet'
+import { conditionsOf, firstChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
+import { WeatherPanel } from './WeatherPanel'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
 import type { PlanStep, usePlannedHike } from './usePlannedHike'
 
 type Tab = 'map' | 'hikes' | 'plan'
 /** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
 const OVERVIEW_ZOOM = 8.7
+/** How far up the panel Conditions and the tabs go, px */
+const WEATHER_PANEL_TOP = 340
 
 type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'day' | 'onSelect' | 'onHover' | 'suggests' | 'weather'>
 type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
@@ -53,6 +58,7 @@ type Props = {
   onActivity: (activity: Activity) => void
   layers: LayerChoice
   onLayers: (layers: LayerChoice) => void
+  mapWeather: { value: MapWeatherChoice | null; onChange: (value: MapWeatherChoice | null) => void; shown: MapWeather } // null: closed
   suggests: SuggestCardsProps['suggests'] | null // what the activity has to find; null: nothing
   suggestions: Suggestions
   text: string
@@ -120,7 +126,9 @@ export function MobileShell(p: Props) {
     }
   }
   const [wasOpen, setWasOpen] = useState(p.panelOpen)
+  const [weatherOver, setWeatherOver] = useState(false) // on a phone, the weather's panel over what's open: asked for there
   if (p.panelOpen !== wasOpen) {
+    setWeatherOver(false)
     setWasOpen(p.panelOpen)
     if (!p.panelOpen && overPlan) {
       setOverPlan(false)
@@ -141,7 +149,7 @@ export function MobileShell(p: Props) {
     flushSync(() => setSearchOn(tab)) // an iPhone brings up the keyboard only within the tap
     searchBox.current?.focus()
   }
-  const myLocation = 'geolocation' in navigator && <MyLocationButton {...location} />
+  const myLocation = FEATURES.myLocation && 'geolocation' in navigator && <MyLocationButton {...location} />
 
   const isHikes = suggests === 'hikes'
   const words = suggestWords(suggests ?? 'hikes', p.suggestions.trailKinds)
@@ -184,7 +192,16 @@ export function MobileShell(p: Props) {
   const narrowed = isHikes && (!!canton || presets.count > 0 || !!text)
   const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && (wide || tab === 'map') && !p.hidden
   const isPlanned = !!card?.stage && !!planned.stage && stageKey(card.stage) === stageKey(planned.stage)
+  const { mapWeather } = p
+  /** The whole country on the map: moved up, if it's low, to be above the panel */
+  const showCountry = () => {
+    if (!map) return
+    const [top, bottom] = [map.project([8.2, 47.8]).y, map.project([8.2, 45.8]).y]
+    const by = bottom - (window.innerHeight - WEATHER_PANEL_TOP)
+    if (by > 0 && top - by > 40) map.panBy([0, by])
+  }
   const plan = (stage: StageDetail) => {
+    if (mapWeather.value && !isPlanned) p.onDay(mapWeather.value.day) // found by that day's weather
     // Found in Plan, for a day: that day is picked already
     // Planned already, the other way round: the same day and step
     if (!isPlanned) planned.plan(stage, planned.stage?.id === stage.id ? planned.step : opened?.from === 'plan' ? 1 : 0)
@@ -233,6 +250,12 @@ export function MobileShell(p: Props) {
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
       {/* on a phone flat again in Layers */}
       {(wide || (card && !layers.terrain)) && <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={wide ? layers.terrain : undefined} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>}
+      <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} onClick={() => {
+        const seen = wide || !p.panelOpen || weatherOver
+        setWeatherOver(!wide && p.panelOpen && !(mapWeather.value && seen))
+        if (!mapWeather.value && !wide && overview) showCountry()
+        mapWeather.onChange(mapWeather.value && seen ? null : mapWeather.value ?? firstChoice(p.day))
+      }}><CloudSun aria-hidden="true" /></button>
       <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
     </div>
   )
@@ -282,9 +305,11 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
+      {mapWeather.value && (wide || (tab === 'map' && (!p.panelOpen || weatherOver))) && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={mapWeather.onChange} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={() => { setWeatherOver(false); mapWeather.onChange(null) }} />}
       <p className="m-says" role="status">{location.says}</p>
 
-      {map && overview && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
+      {/* they'd hide the weather */}
+      {map && overview && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {/* A wide window's list says itself what narrows it */}
       {(wide ? offer : tab === 'map' && !p.panelOpen && (strip || offer)) && (
         <div className="m-strip">

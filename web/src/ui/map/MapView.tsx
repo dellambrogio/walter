@@ -1003,7 +1003,7 @@ function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): 
  *  filter chip, above the details' sheet (its summary card, or half the screen), the mini dock and the dock */
 function fitPadding(card = 72): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
-  if (window.innerWidth > 720) return { top: 74, bottom: 50, left: 50, right: 70 }
+  if (window.innerWidth > 720) return { top: 74, bottom: 50, left: 50, right: document.querySelector('.m-weather') ? 390 : 70 }
   const root = getComputedStyle(document.documentElement)
   const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
   const sheetBottom = px('--mode-bar-top', 76) + 8
@@ -1011,5 +1011,6 @@ function fitPadding(card = 72): { top: number; bottom: number; left: number; rig
   // map: room as for half, to see it once lowered.
   const opened = document.querySelector('.panel.sheet-half, .panel.sheet-full')
   const bottom = opened ? sheetBottom + (h - sheetBottom - px('--edge', 8)) / 2 + 16 : Math.min(h * 0.52, sheetBottom + px('--sheet-peek', card) + 16)
-  return { top: Math.min(78 + px('--bar-h', 32), h * 0.18), bottom, left: 30, right: 64 }
+  const weather = document.querySelector('.m-weather')?.getBoundingClientRect().top
+  return { top: Math.min(78 + px('--bar-h', 32), h * 0.18), bottom: weather ? Math.max(bottom, h - weather + 12) : bottom, left: 30, right: 64 }
 }
