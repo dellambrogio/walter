@@ -100,7 +100,7 @@ function App() {
   const [activity, setActivity] = useState<Activity>(() => activityById(LINK.get('activity') ?? LINK.get('preset') ?? LINK.get('mode'), activities) ?? loadActivity(activities))
   // The levels each activity had this visit, to go back to them
   const activityLevels = useRef<Record<string, Filters['levels']>>({})
-  const { day, selectDay, changeWeekday, hike: planned, travel } = useSelection(LINK.get('wxd') ?? '')
+  const { day, selectDay, hike: planned, travel } = useSelection(LINK)
   const [ownFilters, setFilters] = useState<Filters>(() => {
     const linked = readParams(LINK)
     const f = withoutWeather(linked) ?? linked // said below
@@ -913,9 +913,9 @@ function App() {
       {menuPage === 'developer' && <DeveloperDialog {...pageProps} />}
       {menuPage === 'data' && <DataDialog onMyHikesChanged={myHikeSaved} {...pageProps} />}
       {menuPage === 'feedback' && <FeedbackDialog activity={activity} {...pageProps} />}
-      {menuPage === 'settings' && <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} {...pageProps} />}
+      {menuPage === 'settings' && <SettingsDialog origin={origin} onOrigin={setOrigin} {...pageProps} />}
       {settingsOpen && (
-        <SettingsDialog origin={origin} onOrigin={setOrigin} onWeekday={changeWeekday} onClose={() => setSettingsOpen(false)} />
+        <SettingsDialog origin={origin} onOrigin={setOrigin} onClose={() => setSettingsOpen(false)} />
       )}
       {welcomeOpen && (
         <FirstVisit activities={activities} activity={activity} onActivity={(m) => changeActivity(m)} origin={origin} onOrigin={setOrigin}

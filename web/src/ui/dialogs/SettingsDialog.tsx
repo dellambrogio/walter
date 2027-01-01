@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import type { CalendarApp, Origin, Theme } from '../../storage/store'
-import { loadCalendar, loadLunch, loadTheme, loadWeekday, LUNCH_OPTIONS, saveCalendar, saveLunch, saveNoTransit, saveOrigin, saveTheme } from '../../storage/store'
+import { loadCalendar, loadLunch, loadTheme, LUNCH_OPTIONS, saveCalendar, saveLunch, saveNoTransit, saveOrigin, saveTheme } from '../../storage/store'
 import { BottomSheet } from '../mobile/BottomSheet'
 import { Choice, FieldRow, Row, Rows, type Option } from '../mobile/MenuRows'
-import { WEEKDAYS } from '../shared/dates'
 import { useNoTransit } from '../trip/useNoTransit'
 import { StationField } from './settingsFields'
 
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to none)
   onClose: () => void
   onBack?: () => void // to the menu, when opened from it
 }
@@ -19,7 +17,6 @@ const TRANSIT: Option<boolean>[] = [
   { value: false, label: 'Public transport', title: 'Trains and buses there and back, from your start station' },
   { value: true, label: 'No public transport', title: 'Only the hike in the plan: you choose when it starts' },
 ]
-const DAYS: Option<number | null>[] = [{ value: null, label: 'None', title: 'No day until you pick one' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name }))]
 const lunchText = (min: number) => (min ? `${min} min` : 'None')
 const LUNCH: Option<number>[] = LUNCH_OPTIONS.map((m) => ({ value: m, label: lunchText(m) }))
 const CALENDARS: Option<CalendarApp>[] = [
@@ -34,13 +31,12 @@ const THEMES: Option<Theme>[] = [
 ]
 const nameOf = <T,>(options: Option<T>[], value: T) => options.find((o) => o.value === value)?.label
 
-const PAGES = { station: 'Start station', transit: 'Getting there', day: 'Usual day', lunch: 'Lunch break', calendar: 'Calendar', theme: 'Appearance' }
+const PAGES = { station: 'Start station', transit: 'Getting there', lunch: 'Lunch break', calendar: 'Calendar', theme: 'Appearance' }
 
 /** What's set, a row each; a row opens its choice, and picking one comes back. Kept in this browser only: its export and Reset are in DataDialog */
-export function SettingsDialog({ origin, onOrigin, onWeekday, onClose, onBack }: Props) {
+export function SettingsDialog({ origin, onOrigin, onClose, onBack }: Props) {
   const [page, setPage] = useState<keyof typeof PAGES | null>(null)
   const [lunch, setLunch] = useState(loadLunch)
-  const [weekday, setWeekday] = useState(loadWeekday)
   const [calendar, setCalendar] = useState(loadCalendar)
   const [theme, setTheme] = useState(loadTheme)
   const noTransit = useNoTransit()
@@ -66,7 +62,6 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose, onBack }:
           </div>
         )}
         {page === 'transit' && <Choice label={PAGES.transit} value={noTransit} options={TRANSIT} onPick={picks(saveNoTransit)} />}
-        {page === 'day' && <Choice label={PAGES.day} value={weekday} options={DAYS} onPick={picks(setWeekday, onWeekday)} />}
         {page === 'lunch' && <Choice label={PAGES.lunch} value={lunch} options={LUNCH} onPick={picks<number>(saveLunch, setLunch)} />}
         {page === 'calendar' && <Choice label={PAGES.calendar} value={calendar} options={CALENDARS} onPick={picks<CalendarApp>(saveCalendar, setCalendar)} />}
         {page === 'theme' && <Choice label={PAGES.theme} value={theme} options={THEMES} onPick={picks(saveTheme, setTheme)} />}
@@ -83,7 +78,6 @@ export function SettingsDialog({ origin, onOrigin, onWeekday, onClose, onBack }:
         )}
       </Rows>
       <Rows title="Hiking day">
-        <Row name="Usual day" now={nameOf(DAYS, weekday)} onClick={() => setPage('day')} />
         <Row name="Lunch break" now={lunchText(lunch)} onClick={() => setPage('lunch')} />
         <Row name="Calendar" now={nameOf(CALENDARS, calendar)} onClick={() => setPage('calendar')} />
       </Rows>

@@ -1,16 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { firstDay, usualDay } from './useSelectedDay'
+import { expect, it } from 'vitest'
+import { firstDay } from './useSelectedDay'
 
-const friday = new Date('2027-01-01T12:00:00Z')
+const first = (link: string) => firstDay(new URLSearchParams(link), new Date('2027-01-01T12:00:00Z'))
 
-describe('the selected day at the start', () => {
-  it('is the link’s, today’s too', () => {
-    expect(firstDay('2027-01-05', null, friday)).toBe('2027-01-05')
-    expect(firstDay('2027-01-01', 0, friday)).toBe('2027-01-01')
-  })
-  it('is none without a link’s, or with one gone by, but for the usual weekday set in the settings', () => {
-    expect(firstDay('', 0, friday)).toBe('2027-01-03')
-    expect(firstDay('2026-12-31', null, friday)).toBe('')
-    expect(usualDay(5, friday)).toBe('2027-01-01')
-  })
+it('no day is selected at the start, but for a link’s to a hike on its day', () => {
+  expect(first('')).toBe('')
+  expect(first('activity=hiking&wxd=2027-01-05')).toBe('')
+  expect(first('stage=1.05&wxd=2026-12-31')).toBe('') // gone by
+  expect(first('stage=1.05&wxd=2027-01-05')).toBe('2027-01-05')
+  expect(first('ride=cycling.8.3&wxd=2027-01-01')).toBe('2027-01-01')
 })

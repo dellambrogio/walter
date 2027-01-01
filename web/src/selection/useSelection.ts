@@ -6,17 +6,24 @@ import { useSelectedDay } from './useSelectedDay'
 import { useSelectedHike } from './useSelectedHike'
 import { useSelectedTravel } from './useSelectedTravel'
 
-/** linkedDay: the link's, '' none */
-export function useSelection(linkedDay: string) {
-  const { day, selectDay, changeWeekday } = useSelectedDay(linkedDay)
-  const { deselect: dropHike, ...hike } = useSelectedHike(todayIso(), day, selectDay)
+/** link: what the page was opened with */
+export function useSelection(link: URLSearchParams) {
+  const { day, selectDay } = useSelectedDay(link)
+  const { select: selectHike, deselect: dropHike, ...hike } = useSelectedHike(todayIso(), day, selectDay)
   const travel = useSelectedTravel()
   const { clear } = travel
-  /** The hike and its travel; the day stays */
+  const id = hike.way?.id
+  /** Another hike in place of one starts without its day; the first one keeps a day picked before it */
+  const select = useCallback<typeof selectHike>((next, ...rest) => {
+    if (id && id !== next.id) selectDay('')
+    selectHike(next, ...rest)
+  }, [id, selectDay, selectHike])
+  /** The hike, and its day and travel with it */
   const deselect = useCallback(() => {
     dropHike()
+    selectDay('')
     clear()
-  }, [dropHike, clear])
-  return { day, selectDay, changeWeekday, hike: { ...hike, deselect }, travel }
+  }, [dropHike, selectDay, clear])
+  return { day, selectDay, hike: { ...hike, select, deselect }, travel }
 }
 export type SelectedHike = ReturnType<typeof useSelection>['hike']

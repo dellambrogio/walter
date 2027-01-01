@@ -229,18 +229,16 @@ export function MobileShell(p: Props) {
     const by = bottom - (window.innerHeight - WEATHER_TIME_TOP)
     if (by > 0 && top - by > 40) map.panBy([0, by])
   }
-  const plan = (way: PlannedWay, picked = false) => {
-    if (mapWeather.value && !isPlanned) p.onDay(mapWeather.value.day) // found by that day's weather
-    // Opened from Plan's Where, with its stages: the day may be picked already
+  const plan = (way: PlannedWay) => {
     // Planned already, the other way round: the same day and step
-    if (!isPlanned) planned.select(way, planned.way?.id === way.id ? planned.step : opened?.from === 'plan' && !picked && p.day ? 2 : 1, suggests ?? 'hikes')
+    if (!isPlanned) planned.select(way, planned.way?.id === way.id ? planned.step : 1, suggests ?? 'hikes')
     setTab('plan')
   }
   const { onWay, openWay } = p
   const planPicked = useEffectEvent((way: PlannedWay | null) => {
     setToPlan(false)
     if (!way) return setTab('map') // its card says why, or has its stages
-    if (planned.way?.id !== way.id || isPlanned) return plan(way, true)
+    if (planned.way?.id !== way.id || isPlanned) return plan(way)
     onWay(planned.way, false) // planned the other way round: as it is
     setTab('plan')
   })

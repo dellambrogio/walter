@@ -27,5 +27,5 @@ A tab of its own: the map with the weather and the light on it, to find where to
 - **Its layers** (`mobile/WeatherPanel.tsx`) are tiles to switch on and off, several at once: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them. The tiles are Map's own, with the same note when tapped.
 - **On a phone** they open as Map's Layers do: the same button, the same sheet, and **Legend**, a page of it, for what the colours mean. It covers the tabs and the day and the hour, as any sheet does.
 - **In a wide window** they're the column's page, what the colours mean under them, with no button and no ×. Picked with a hike open, they lie over its card; the tab again, or Escape, and the card is back.
-- A hike tapped opens its card. Weather has **its own day**, and doesn't change the plan's; **Plan this hike** there takes it over.
+- A hike tapped opens its card. Weather has **its own day**, and never changes the plan's, not with **Plan this hike** there either.
 - **No forecast for that day**: it says until when it goes, and draws nothing. An avalanche bulletin shows only for the days it's valid; an old danger level must never show for a later day.
