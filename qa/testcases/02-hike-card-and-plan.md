@@ -110,9 +110,9 @@ circle ringed in teal at each change, and none where you stay on board. The line
 
 ### SP-14 Close
 1. Click **×** (on a phone the card's handle). Open a hike again and press Escape.
-2. In a wide window, open a hike, open the tab **Weather** over it, press Escape twice.
+2. In a wide window, open a webcam, open the tab **Weather** over it, press Escape twice.
 
-**Expected:** 1: both close it and drop `stage=` from the URL. 2: one thing at a time: the weather's layers, then the hike.
+**Expected:** 1: both close it and drop `stage=` from the URL. 2: one thing at a time: the weather's layers, then the webcam.
 
 ### SP-15 A hike that fails to load
 1. Open `#activity=hiking&stage=999.99`, on a phone too.
@@ -334,3 +334,11 @@ ski trails, with how they're groomed.
 4. In Plan tap × beside the hike's name; open Explore and Hikes.
 
 **Expected:** 1: the hike is outlined on the map in each tab, without its card, the day is marked in Weather, and the list says "In your plan" on that hike only. 2: the other's card opens and the planned one steps back; it's still the planned one after. Tapped, its own card opens. 3: "The next days" opens, a small map of Switzerland for each day, both when the day is deselected and on coming back to Weather, with no day marked; Plan has no day. 4: the line and the mark are gone.
+
+### SP-50 No hike's card in Weather
+Regression: the card of the hike open stayed over the map in Weather.
+1. Open a hike (then a ride, a ski trail, one of My Hikes), open the tab **Weather**. Tap **Weather** again; press Escape.
+2. Tap another hike on the map there.
+3. Open **Explore** (in a wide window **Hikes**).
+
+**Expected:** 1: its card goes, the hike stays selected, marked on the map, also after the second tap and Escape. 2: that one is marked instead, no card. 3: its card is there, whole as ever.

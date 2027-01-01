@@ -146,6 +146,7 @@ function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [firstBox] = useState(startBox)
   const [mapWeatherPicked, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
+  const inWeather = !!mapWeatherPicked
   const mapWeatherOn = useMemo(() => mapWeatherPicked && onSelectedDay(mapWeatherPicked, day), [mapWeatherPicked, day])
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
   const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
@@ -712,11 +713,11 @@ function App() {
   }, [setFocus])
 
   useEffect(() => {
-    if (mode !== 'navigation') return // Escape leaves the mode instead
+    if (mode !== 'navigation' || inWeather) return // Escape leaves the mode instead; in Weather the hike has no card to close
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [close, mode])
+  }, [close, mode, inWeather])
   // Drawing: Ctrl+Z (⌘Z) undoes the last change, Ctrl+Shift+Z or Ctrl+Y redoes it; a text field keeps its own
   useEffect(() => {
     if (mode !== 'edit') return

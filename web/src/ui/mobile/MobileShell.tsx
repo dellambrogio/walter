@@ -255,6 +255,9 @@ export function MobileShell(p: Props) {
   }, [besidePlan])
   // The weather is on the map only in its own tab, each time as it was left
   const inWeather = tab === 'weather'
+  // There a hike, ride or ski trail stays selected on the map, without its card: that's in the other tabs. A webcam or a place has its own
+  const noCard = inWeather && !!openId && !p.hidden
+  const panelShown = p.panelOpen && !noCard
   useEffect(() => {
     mapWeather.onChange(inWeather ? loadChoice(p.day) : null)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on entering and leaving the tab
@@ -262,20 +265,21 @@ export function MobileShell(p: Props) {
   const weatherOn = inWeather ? mapWeather.value : null
   const weather = weatherOn && { kinds: conditionsOf(activity), value: weatherOn, shown: mapWeather.shown, base: layers.base, onChange: (next: MapWeatherChoice) => { saveChoice(next); mapWeather.onChange(next) } }
   // A wide window's column has its layers, or what's opened; a phone has them in a sheet
-  const layersShown = wide && (!p.panelOpen || weatherOver)
+  const layersShown = wide && (!panelShown || weatherOver)
   const toTab = (to: Tab) => {
     setToPlan(false)
     if (to === 'weather' && !p.day) setSheet('days') // no day selected: all of them at a glance
     else if (sheet === 'days') setSheet(null)
     if (to === 'weather' && sheet === 'days') return // the tabs are in use under it
     if (to === 'weather' && inWeather) { // Weather again: what's open goes, the one on top first
-      if (wide && p.panelOpen && weatherOver) return setWeatherOver(false)
+      if (wide && panelShown && weatherOver) return setWeatherOver(false)
+      if (!panelShown) return
       setOpened(null)
-      if (p.panelOpen) p.onClosePanel()
+      p.onClosePanel()
       return
     }
     if (to === 'weather') {
-      setWeatherOver(wide && p.panelOpen)
+      setWeatherOver(wide && p.panelOpen && !openId)
       if (!wide && country) showCountry()
     }
     if (!wide && to === 'map' && tab === 'map') { // Map again: what's open over it goes, the one on top first
@@ -295,7 +299,7 @@ export function MobileShell(p: Props) {
     text && `“${text}”`,
   ].filter(Boolean).join(' · ')
   // A wide window's list says itself what narrows it
-  const free = !p.hidden && !p.welcome && (wide || ((tab === 'map' || inWeather) && !p.panelOpen))
+  const free = !p.hidden && !p.welcome && (wide || ((tab === 'map' || inWeather) && !panelShown))
   useNotice('shell', !free ? null
     : strip && !wide ? { text: strip, action: { label: 'See list', run: () => { setView('all'); setTab('hikes') } }, close: { label: 'Clear search and filters', run: clear } }
     : offer ? {
@@ -390,13 +394,13 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {weather && layersShown && <WeatherPanel {...weather} over={weatherOver && p.panelOpen} onClose={p.panelOpen ? () => setWeatherOver(false) : null} />}
+      {weather && layersShown && <WeatherPanel {...weather} over={weatherOver && panelShown} onClose={panelShown ? () => setWeatherOver(false) : null} />}
       {weather && <WeatherTime value={weather.value} selected={p.day} onChange={weather.onChange} onDay={(day) => { p.onDay(day); if (!day) setSheet('days') }} shown={weather.shown} />}
 
       {/* in 3D they'd float over the mountains */}
       {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
-      {(tab === 'map' || inWeather || split) && !toPlan && card && (
+      {(tab === 'map' || split) && !toPlan && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
@@ -451,7 +455,7 @@ export function MobileShell(p: Props) {
         </BottomSheet>
       )}
     </div>
-    {!toPlan && p.lineCard?.(plan, planned.way?.key ?? null)}
+    {!toPlan && !noCard && p.lineCard?.(plan, planned.way?.key ?? null)}
     </>
   )
 }

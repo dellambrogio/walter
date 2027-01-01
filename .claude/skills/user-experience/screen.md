@@ -14,7 +14,7 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 
 - **Controls are only at the top and at the bottom**, never at the sides. No + and −: two fingers zoom.
 - Plan has only the logo at the top, its title at the right of it, on one line.
-- **Explore** tapped again on the map closes what's open there, the one on top first. So does **Weather**.
+- **Explore** tapped again on the map closes what's open there, the one on top first. So does **Weather**, but for a hike, which has no card there and stays selected.
 
 ## In a wide window (from 721 px)
 

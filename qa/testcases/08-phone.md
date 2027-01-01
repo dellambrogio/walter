@@ -34,7 +34,7 @@ Regression: a tap on an empty spot of the map closed the hike instead of lowerin
 2. Open a hike, drag its handle up, then down a little past the title, then again.
 3. Open it whole (**Details**) and drag the handle to the bottom of the screen. Open it whole again and tap the map above it.
 4. Open a sheet, tap its handle.
-5. Open a hike from Hikes, tap **Explore** twice; open a webcam, tap **Explore**; open a hike, the tab **Weather**, tap **Weather** again.
+5. Open a hike from Hikes, tap **Explore** twice; open a webcam, tap **Explore**; open a webcam, the tab **Weather**, tap **Weather** again.
 
 **Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once; the tap lowers it to its card, the hike still open. 4: closed. 5: closed each time, still on the map.
 
