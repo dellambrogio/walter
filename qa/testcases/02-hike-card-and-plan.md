@@ -367,3 +367,11 @@ Regression: The next days could be closed without a day, and a hike then tapped 
 4. Open **Weather**, tap a day, tap a hike on the map. Tap the selected day again.
 
 **Expected:** 1: it stays, with no handle and no ×. 2: the map moves, nothing opens and no hike is selected. 3: Explore, then the other tab. 4: the day and the hike are selected; then The next days is back, the hike still selected.
+
+### SP-54 The day is kept without a hike
+Regression: with a day picked and no hike selected, a reload lost the day.
+**Needs:** no hike selected (× in Plan).
+1. Pick a day in **Weather**. Reload, open **Weather**, then **Plan**, **Day**.
+2. Tap the day again, so that none is picked. Reload, open **Weather**.
+
+**Expected:** 1: Weather opens on that day, and it's the one picked in Plan. 2: The next days, none picked.

@@ -9,6 +9,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **One selected hike:** the hike, ride or ski trail you tap is the one in **Plan**, in every tab. Until now Plan kept the one before, until **Plan this hike**. Closing its card deselects it.
 - **Your trains are remembered:** go back to a hike you looked at before, on the same day, and the connections you picked are there again.
 - **Weather starts with the day:** without one picked, **The next days** stays until you tap a day, and then the map is yours.
+- **The day you picked is kept** when you reload or come back, also before you've chosen a hike.
 
 ## 1.7.0 (1 Jan 2027)
 
