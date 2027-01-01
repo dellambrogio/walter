@@ -35,7 +35,7 @@ the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and
 3. On a phone tap the tab **Explore**, then **Back to the plan**.
 4. Reload; tap **Plan**. Then tap **Where** and a suggested hike. Then **×** beside its name.
 
-**Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Go? has two sections, **Day plan** first, then **Check**: **Check** has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
+**Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Go? has three sections, **Day plan**, **Check** and **Weather** (a table with a row for each hour of the hike, nothing cut off at 320 px, then the sunshine, the freezing level, sunrise and sunset): **Check** has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
 **Day plan** the day by the hour with the connection picked, each ride's **Ticket ↗** at the right of its own line, **Add to calendar** at the right of the section's title; no weather again, as the overview has it. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Go? (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where; in Go? **Share the day** in Next's place.
 
 ### SP-07 The day in Travel
@@ -55,7 +55,7 @@ many changes, the picked one with its legs; Later adds the next ones; after the 
 3. Plan it for a day more than 9 days ahead (Another day).
 4. Tap **2D** on the picture, reload, tap **3D**.
 
-**Expected:** 1: a picture of the hike with its line, in 3D where the device can (flat until it's made); the day's date, from when to when and the hike's figures, nothing said twice; a strip with the weather's symbol and temperature by the hour, the rides and the hike (in its colour on the map, lunch in it) over the light and the dark, and the hours under it; nothing cut off at 360 px; the overview at most a third of the screen's height.
+**Expected:** 1: a picture of the hike with its line, in 3D where the device can (flat until it's made); the day's date, from when to when and the hike's figures, nothing said twice; a strip with the weather's symbol and temperature by the hour, the rides and the hike (in its colour on the map, lunch in it) over the sky's colour (yellow only under a sun, grey under clouds, blue under rain) and the dark, and the hours under it; nothing cut off at 360 px; the overview at most a third of the screen's height.
 2: the strip follows. 3: "No forecast for this day yet" once, the strip without weather, the rest as before. 4: the flat map and the button now says **3D**, still flat after the reload; then 3D again, and the button says **2D**.
 
 ### SP-08 A way back that's too early

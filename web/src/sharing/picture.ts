@@ -4,7 +4,7 @@
 
 import { symbolIcon, temp } from '../data_providers/meteoswiss/weather'
 import { hhmm } from '../data_providers/sbb/clock'
-import { layStrip, TWILIGHT, type StripDay } from '../ui/trip/dayStrip'
+import { layStrip, type StripDay } from '../ui/trip/dayStrip'
 import { formatHours } from '../ui/shared/format'
 import { STOP_SYMBOLS } from '../layers/stops'
 import { changes, hoursBetween, rideLines, time, type RideWith } from '../ui/trip/legs'
@@ -35,7 +35,7 @@ const MAP = { w: WIDTH - 2 * EDGE, h: 540 }
 const MAP_MS = 2500 // to wait for the map at most: browsers open the share sheet only soon after the tap
 const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif" // the app's (index.css)
 const BRAND = '"Helvetica Neue", Helvetica, Inter, Arial, sans-serif' // and its wordmark's
-const STRIP = { dark: '#3b4a6b', light: '#ffe08a', ride: '#77756f' } // the bar's, in both looks (mobile.css)
+const STRIP = { ride: '#77756f' } // in both looks (mobile.css); the bar's own colours: ui/trip/dayStrip
 
 /** The app's colours as they are now (index.css), light or dark */
 function theme() {
@@ -251,7 +251,7 @@ function draw(p: SharePicture, map: HTMLImageElement | null): HTMLCanvasElement 
   c.stroke()
 
   if (day && laid) {
-    const { trips, x, written, weather, sun } = laid
+    const { trips, x, written, weather, sun, bar: colors } = laid
     const at = (minutes: number) => PAD + x(minutes) * inner
     const box = (start: number, end: number, y: number, h: number, r: number) => {
       c.beginPath()
@@ -271,19 +271,10 @@ function draw(p: SharePicture, map: HTMLImageElement | null): HTMLCanvasElement 
     }
     c.globalAlpha = 1
 
-    // light and dark, the trains and the hike over them
+    // the sky's colour and the dark, the trains and the hike over them
     const sky = c.createLinearGradient(PAD, 0, right, 0)
-    if (sun) {
-      const shade = (m: number) => { // the colour at a minute, as a gradient's stops are only from its start to its end
-        const light = Math.min(1, Math.max(0, Math.min((m - sun.rise + TWILIGHT) / TWILIGHT, (sun.set + TWILIGHT - m) / TWILIGHT)))
-        const [a, b] = [STRIP.dark, STRIP.light].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)))
-        return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * light)).join(', ')})`
-      }
-      const [from, to] = [written[0] * 60, written[0] * 60 + 60 / (x(60) - x(0))]
-      const stops = [from, sun.rise - TWILIGHT, sun.rise, sun.set, sun.set + TWILIGHT, to].filter((m) => m >= from && m <= to)
-      for (const m of stops) sky.addColorStop(Math.min(1, Math.max(0, x(m))), shade(m))
-    }
-    c.fillStyle = sun ? sky : STRIP.light
+    for (const b of colors) sky.addColorStop(b.at, b.color)
+    c.fillStyle = sky
     c.beginPath()
     c.roundRect(PAD, bar, inner, 66, 33)
     c.fill()

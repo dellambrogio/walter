@@ -27,6 +27,7 @@ import { SbbLogo } from '../trip/SbbLogo'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
 import { CountryDays, useCountryWeather } from './CountryWeather'
+import { GoWeather } from './GoWeather'
 import { SwapButton } from './SwapButton'
 import { WayPicture } from './WayPicture'
 import type { SelectedTravel } from '../../selection/useSelectedTravel'
@@ -201,6 +202,8 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
   const times = plan && `${plan.out ? clock(plan.out.depart) : hhmm(plan.hike.start)} – ${plan.back ? clock(plan.back.arrive) : hhmm(plan.hike.end)}`
   const file = useHours(wx?.point_key ?? null)
   const hours = file && wx && plan ? dayHours(file, wx, plan.day, { date: '', hour: 0 }) : [] // the whole day's, also those over
+  const place = sunPlace(plan?.stops?.start ?? null, plan?.stops?.end ?? null)
+  const inShort = dayWeather(wx ? dayFor(weather, way.id, day || todayIso()) : null)
   // What's over the steps, for the picture Share sends
   const warning = check && warningText(check)
   const picture: SharePicture | null = plan && {
@@ -210,7 +213,7 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
       date, times: times ?? '', from,
       day: plan.day, rides: [plan.out, plan.back], hours,
       hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
-      place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
+      place,
     },
   }
   useEffect(() => {
@@ -237,7 +240,7 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
         <WayPicture key={key} way={way} />
         <div><strong>{dated ? date : 'No day yet'}</strong>{times && <strong>{times}</strong>}</div>
         {/* the strip has the weather by the hour, where there is one */}
-        <div><span>{figures}</span>{dated && !hours.length && <span>{dayWeather(wx ? dayFor(weather, way.id, day || todayIso()) : null)}</span>}</div>
+        <div><span>{figures}</span>{dated && !hours.length && <span>{inShort}</span>}</div>
         <div className={dated && !plan && (originName || noTransit) && (!open || open.loading) ? 'm-strip-slot asking' : 'm-strip-slot'} ref={setStrip} />
       </section>
       <StepTabs {...props} />
@@ -265,6 +268,7 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
               <DayWarning check={check} list />
             </section>
           )}
+          <GoWeather plan={plan} hours={hours} day={inShort} place={place} />
         </>
       )}
     </>

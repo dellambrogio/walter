@@ -369,7 +369,7 @@
 .m-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
 .m-summary > div > span { font-size: 14px; color: var(--fg-2); }
 .m-strip-slot.asking { min-height: 81px; } /* the steps under it don't jump */
-.m-strip-day { --strip-light: #ffe08a; --strip-dark: #3b4a6b; padding-top: 12px; }
+.m-strip-day { padding-top: 12px; }
 .m-strip-day p { margin: 0 0 8px; font-size: 14px; }
 .m-strip-sky { position: relative; height: 48px; }
 .m-strip-sky > span { position: absolute; top: 0; display: grid; justify-items: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -410,6 +410,17 @@
 .m-go .m-timeline { margin-bottom: 0; }
 .m-go .m-timeline li:last-child { padding-bottom: 0; }
 .m-go .day-warning + .day-checks { margin-top: 14px; }
+.m-hours { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.m-hours :is(th, td) { height: 46px; padding: 0 0 0 6px; text-align: right; white-space: nowrap; line-height: 1.25; }
+.m-hours :is(th, td):first-child { padding-left: 0; text-align: left; }
+.m-hours thead th { height: 24px; font-size: 13px; font-weight: 400; color: var(--fg-2); }
+.m-hours tbody tr { border-top: 1px solid var(--border); }
+.m-hours :is(th, td):nth-child(2) { text-align: center; }
+.m-hours td:nth-child(2) { font-size: 24px; }
+.m-hours td:nth-child(3) { font-weight: 600; }
+.m-hours small { font-size: 13px; color: var(--fg-2); }
+.m-hours td:nth-child(4) small { display: block; }
+.m-go .m-facts { grid-template-columns: repeat(2, 1fr); gap: 14px 8px; margin: 14px 0 0; }
 .m-go-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 12px; }
 .m-shell .m-go .m-go-head h3 { margin: 0; }
 .m-shell .m-go-head .calendar-button > * { box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
