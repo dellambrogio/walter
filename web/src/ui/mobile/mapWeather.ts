@@ -28,11 +28,14 @@ const DAYS = 6 // today and the forecast's five
 /** The day on the map: the selected one when the forecast can reach it, else today */
 export const onSelectedDay = (choice: MapWeatherChoice, selected: string): MapWeatherChoice => ({ ...choice, day: firstChoice(selected).day })
 
+/** On at first */
+const FIRST: Condition[] = ['weather', 'sunlight', 'clouds', 'fog']
+
 /** Where it starts: on the selected day when the forecast can reach it, else today; now, or midday on another day */
 export function firstChoice(hikingDay: string): MapWeatherChoice {
   const today = todayIso()
   const day = weatherDays(today).includes(hikingDay) ? hikingDay : today
-  return { conditions: ['weather'], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60 }
+  return { conditions: [...FIRST], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60 }
 }
 
 const KEY = 'walter.mobile.conditions'

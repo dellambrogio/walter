@@ -5,7 +5,7 @@ beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-12-31T09:20:00Z') }
 afterEach(() => void vi.useRealTimers())
 
 test('it starts now, or at midday on the hiking day when the forecast can reach it', () => {
-  expect(firstChoice('')).toMatchObject({ day: '2026-12-31', minutes: 600, conditions: ['weather'] })
+  expect(firstChoice('')).toMatchObject({ day: '2026-12-31', minutes: 600, conditions: ['weather', 'sunlight', 'clouds', 'fog'] })
   expect(firstChoice('2027-01-02')).toMatchObject({ day: '2027-01-02', minutes: 720 })
   expect(firstChoice('2027-02-02').day).toBe('2026-12-31') // too far
   expect(firstChoice('2026-12-20').day).toBe('2026-12-31') // gone by
