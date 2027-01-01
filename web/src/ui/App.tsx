@@ -59,7 +59,7 @@ const WebcamPanel = lazy(() => import('./panels/WebcamPanel').then((m) => ({ def
 const PanoramaPanel = lazy(() => import('./panorama/PanoramaPanel').then((m) => ({ default: m.PanoramaPanel })))
 import { usePanorama } from './panorama/usePanorama'
 import { allows, modeOf } from './modes/mode'
-import { Notifications } from './notification/Notifications'
+import { Notifications } from './notification/Notifications.tsx'
 import { notify, useNotice } from './notification/notifications'
 import { buildTimeline } from './modes/flyover/timeline'
 import { hikeRoute, rideRoute, stageRoute, trailRoute, type FlyoverRoute } from './modes/flyover/routeLine'
