@@ -6,7 +6,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Hide the routes on the map:** **Layers**, **More layers**, **Map details** has a switch for the activity's own routes: **Hiking routes**, **Winter trails**, **Cycling routes** or **Ski trails**. They stay in the list, and the one you pick is still drawn.
+- **Hide the routes on the map:** **Layers**, **More layers**, **Activity details** has a switch for the activity's own routes: **Hiking routes**, **Winter trails**, **Cycling routes** or **Ski trails**. They stay in the list, and the one you pick is still drawn.
 
 ## 1.5.0 (1 Jan 2027)
 

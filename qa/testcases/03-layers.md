@@ -18,7 +18,7 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
 5. Change the activity to Winter hiking, then Cycling and Cross-country skiing, and open More layers in each.
 
-**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails and Closures & detours in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Safety and rules, Food and rest, Places to sleep, To see and do, Getting around, Map details (the activity's routes, 3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
+**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails and Closures & detours in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Safety and rules, Food and rest, Places to sleep, To see and do, Getting around, Activity details (the activity's routes), Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
 sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic or
 guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental. Slopes over 30° and mountain huts are only in Hiking and Winter hiking, wildlife areas not in Cycling, car sharing in all.
 
@@ -176,9 +176,9 @@ the ones around it give way. 3: every sign shows, also where two touch.
 **Expected:** 1: the hikes' lines and the three kinds of trail, these with "zoom in to see", and the scale. 2: also the slopes' colours, the lifts' lines and the tap. 3: nothing says "zoom in to see"; each line and sign looks as on the map, the scale is the new zoom's. 4: the cycling routes, paved and unpaved, no hikes.
 
 ### DL-46 The activity's routes, hidden
-1. In Hiking, **Layers** → **More layers** → Map details: switch off **Hiking routes**.
+1. In Hiking, **Layers** → **More layers** → Activity details: switch off **Hiking routes**.
 2. Open Legend, then **Hikes**, and pick a hike.
 3. Reload, then change the activity to Winter hiking, Cycling and Cross-country skiing and do the same with **Winter trails**, **Cycling routes** and **Ski trails**.
-4. In Hiking, switch **Hiking routes** on again in the short sheet.
+4. In Hiking, go back to the short sheet, then switch **Hiking routes** on again in More layers.
 
-**Expected:** 1: the routes, their numbers and the favourites' outlines go from the map; the other layers stay. 2: no hikes in the Legend; the list is as before, and the picked hike is drawn. 3: still off in Hiking after the reload, on at first in each other activity. 4: they're back.
+**Expected:** 1: the routes, their numbers and the favourites' outlines go from the map; the other layers stay. 2: no hikes in the Legend; the list is as before, and the picked hike is drawn. 3: still off in Hiking after the reload, on at first in each other activity. 4: the short sheet has no tile for the routes; they're back.

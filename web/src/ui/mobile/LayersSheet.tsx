@@ -18,7 +18,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, phoneBases, routesName, withoutRoutes, type Base } from './phoneLayers'
+import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, phoneBases, routesName, withoutRoutes, type Base } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -73,10 +73,8 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   const buildings: Tile = { id: BUILDINGS_ID, label: BUILDINGS.label, about: BUILDINGS_TEXT.about, icon: <BuildingsIcon />, on: value.overlays.includes(BUILDINGS_ID), far: zoom < BUILDINGS.minzoom, flip: () => toggle(BUILDINGS_ID) }
   const borders: Tile = { id: CANTON_BORDERS, label: 'Canton borders', about: CANTONS_TEXT.about, icon: <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />, on: value.overlays.includes(CANTON_BORDERS), flip: () => toggle(CANTON_BORDERS) }
   const mine: Tile = { id: 'my-hikes', label: 'My Hikes', about: LAYER_TEXT['my-hikes'].about, icon: <LevelLine color={MY_HIKES_COLOR} dashed />, on: value.overlays.includes('my-hikes'), flip: () => toggle('my-hikes') }
-  const [hidRoutes, setHidRoutes] = useState(!!value.hideRoutes) // hidden at some time while it's open: the tile stays in the short sheet too
   const sport = (['xcski', 'cycling'] as const).find((id) => isOn(activity, id))
   const flipRoutes = () => {
-    setHidRoutes(true)
     const { hideRoutes, ...rest } = value
     onChange(hideRoutes ? rest : { ...rest, hideRoutes: true })
   }
@@ -109,9 +107,13 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
             <Tiles tiles={g.tiles} />
           </section>
         ))}
+        <section aria-label={ACTIVITY_DETAILS}>
+          <h3 className="m-rows-title">{ACTIVITY_DETAILS}</h3>
+          <Tiles tiles={[ownRoutes]} />
+        </section>
         <section aria-label={MAP_DETAILS}>
           <h3 className="m-rows-title">{MAP_DETAILS}</h3>
-          <Tiles tiles={[ownRoutes, buildings, borders, ...details]} />
+          <Tiles tiles={[buildings, borders, ...details]} />
         </section>
       </BottomSheet>
     )
@@ -121,7 +123,6 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     ...firstLayers(activity).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
     ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
     ...[buildings, borders].filter((t) => t.on || used.includes(t.id)),
-    ...(hidRoutes ? [ownRoutes] : []), // hidden: said here, and a tap brings them back
   ]
   return (
     <BottomSheet key="layers" title="Layers" at="tools" onClose={onClose}>

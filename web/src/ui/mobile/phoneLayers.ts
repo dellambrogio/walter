@@ -6,6 +6,8 @@ import { isOn, type Activity, type OverlayCapability } from '../activities/activ
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
 export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
+/** The group of More layers before the last: the switch for the activity's own routes (LayersSheet.tsx) */
+export const ACTIVITY_DETAILS = 'Activity details'
 /** The last group of More layers, with the 3D buildings and the canton borders too (LayersSheet.tsx) */
 export const MAP_DETAILS = 'Map details'
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
@@ -41,7 +43,7 @@ export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.f
 /** With the activity's routes hidden: the layers left on */
 export const withoutRoutes = (overlays: readonly string[]): string[] => overlays.filter((o) => !(SPORT_ROUTES as readonly string[]).includes(o))
 
-/** What the switch for the activity's own routes is called, in Map details */
+/** What the switch for the activity's own routes is called, in Activity details */
 const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter trails', cycling: 'Cycling routes', xcski: 'Ski trails' }
 export const routesName = (activity: Activity): string => ROUTE_NAMES[activity.id] ?? 'Routes'
 
