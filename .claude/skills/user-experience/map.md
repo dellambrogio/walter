@@ -47,4 +47,4 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 - **Nothing moves by itself** on the map: no vehicles, animals, rain or drifting clouds. Only Play in Weather, which the visitor starts.
 - **The trail comes first**: signs give way rather than hide it.
-- **The map isn't moved** without a reason the visitor gave: something picked, a place searched, Show on the map.
+- **The map isn't moved** without a reason the visitor gave: something picked, a place searched.

@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { LookButton } from '../suggest/OutingList'
-import { Map as MapIcon, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { hhmm } from '../../data_providers/sbb/clock'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
@@ -21,11 +21,12 @@ import { formatHours } from '../shared/format'
 import { sunPlace } from '../shared/sun'
 import { useStopPicks } from '../shared/useStopPicks'
 import { byTransit, dayDoing, type DayPlan } from '../trip/calendar'
+import { CalendarButton } from '../trip/CalendarButton'
 import { useOpenPlan } from '../trip/openPlan'
+import { SbbLogo } from '../trip/SbbLogo'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
 import { CountryDays, useCountryWeather } from './CountryWeather'
-import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayPicture } from './WayPicture'
 import type { SelectedTravel } from '../../selection/useSelectedTravel'
@@ -52,7 +53,6 @@ type Props = {
   onSettings: () => void
   daySnow: DaySnow | 'none' | null
   onTrack: (track: TripTrack | null) => void
-  onShow: () => void // the hike on the map
   onAll: () => void // to the whole list
   onSaved: () => void // to those saved
   savedCount: number
@@ -180,7 +180,7 @@ const dayWeather = (wx: ReturnType<typeof dayFor>) => (!wx ? 'No forecast for th
 const clock = (iso: string) => iso.slice(11, 16)
 
 function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void) | null> }) {
-  const { menu, way, step, travel, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow, shareRef } = props
+  const { menu, way, step, travel, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, shareRef } = props
   const noTransit = useNoTransit()
   const { key, name, outing } = way
   const { start, end } = useStopPicks(way.ends ?? NO_ENDS)
@@ -258,35 +258,43 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
       )}
       {step === LAST && (
         <>
-          <DayWarning check={check} list />
-          <Ready plan={plan} way={way} loading={!!open?.loading} onShow={onShow} />
+          <Ready plan={plan} way={way} loading={!!open?.loading} />
+          {check && (
+            <section className="m-go" aria-labelledby="go-check">
+              <h3 id="go-check">Check</h3>
+              <DayWarning check={check} list />
+            </section>
+          )}
         </>
       )}
     </>
   )
 }
 
-function Ready({ plan, way, loading, onShow }: { plan: DayPlan | null; way: PlannedWay; loading: boolean; onShow: () => void }) {
+function Ready({ plan, way, loading }: { plan: DayPlan | null; way: PlannedWay; loading: boolean }) {
   const onTrail = !!way.outing.name // named after itself, not from where to where
-  const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
+  const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait'; ticket?: { way: string; url: string | null } }[] = plan
     ? [
-        ...(plan.out ? [{ at: clock(plan.out.depart), what: `Leave ${plan.origin}`, more: `to ${plan.startStop}, ${clock(plan.out.arrive)}`, kind: 'ride' as const }] : []),
+        ...(plan.out ? [{ at: clock(plan.out.depart), what: `Leave ${plan.origin}`, more: `to ${plan.startStop}, ${clock(plan.out.arrive)}`, kind: 'ride' as const, ticket: { way: 'there', url: plan.tickets?.out.app ?? null } }] : []),
         { at: hhmm(plan.hike.start), what: onTrail ? `Start ${dayDoing(way)}` : `Start in ${way.outing.from_name}`, more: `${formatHours(plan.hike.time_h)}${plan.hike.lunch ? `, and ${plan.hike.lunch} min for lunch` : ''}`, kind: 'hike' },
         { at: hhmm(plan.hike.end), what: onTrail ? `Finish ${dayDoing(way)}` : `Arrive in ${way.outing.to_name}`, more: plan.home?.end ? `you’re back at ${plan.origin}` : undefined, kind: 'wait' },
-        ...(plan.back ? [{ at: clock(plan.back.depart), what: 'Head back', more: `from ${plan.endStop}`, kind: 'ride' as const }, { at: clock(plan.back.arrive), what: 'Home', kind: 'wait' as const }] : []),
+        ...(plan.back ? [{ at: clock(plan.back.depart), what: 'Head back', more: `from ${plan.endStop}`, kind: 'ride' as const, ticket: { way: 'back', url: plan.tickets?.back.app ?? null } }, { at: clock(plan.back.arrive), what: 'Home', kind: 'wait' as const }] : []),
       ]
     : []
   return (
-    <>
-      <h3>The day by the hour</h3>
+    <section className="m-go" aria-labelledby="go-plan">
+      <div className="m-go-head"><h3 id="go-plan">Day plan</h3><CalendarButton plan={plan} /></div>
       {plan ? (
         <ol className="m-timeline">
-          {rows.map((r) => <li key={r.what} className={r.kind}><time>{r.at}</time><span><strong>{r.what}</strong>{r.more && <span className="muted">{r.more}</span>}</span></li>)}
+          {rows.map((r) => (
+            <li key={r.what} className={r.kind}>
+              <time>{r.at}</time>
+              <span><strong>{r.what}</strong>{r.more && <span className="muted">{r.more}</span>}</span>
+              {r.ticket?.url && <a className="m-ticket" href={r.ticket.url} target="_blank" rel="noreferrer" aria-label={`Ticket ${r.ticket.way}, at the SBB`}><SbbLogo />Ticket ↗</a>}
+            </li>
+          ))}
         </ol>
       ) : <p className="muted" role="status">{loading ? 'Asking the timetable…' : 'No times yet: pick a connection in Travel.'}</p>}
-      <DayButtons plan={plan}>
-        <button type="button" className="m-second" onClick={onShow}><MapIcon size={18} aria-hidden="true" />Show on the map</button>
-      </DayButtons>
-    </>
+    </section>
   )
 }

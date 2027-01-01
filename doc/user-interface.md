@@ -62,7 +62,7 @@ What's picked on the map or in a list.
 | **Days** | Each with a map of the weather, or with the hike's. | `mobile/DayCards.tsx`, `mobile/DayButtons.tsx` |
 | **Overview** | The day's weather and light by the hour, as a bar. | `mobile/DayStrip.tsx` |
 | **Travel** | The ways there and back, with the companies' logos. | `trip/TripPlanner.tsx`, `trip/RideIcons.tsx` |
-| **Go?** | What's fine, what isn't known, what speaks against the day; the day by the hour, to share. | `route/DayWarning.tsx`, `route/dayCheck.ts` |
+| **Go?** | Two sections: **Day plan** (the day by the hour, with the tickets), to share, then **Check** (what's fine, what isn't known, what speaks against the day). | `route/DayWarning.tsx`, `route/dayCheck.ts` |
 
 ## Full screen
 

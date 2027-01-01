@@ -32,11 +32,11 @@ the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and
 **Needs:** a start station and the timetable.
 1. Open a hike, tap **Plan this hike**. Pick a day, tap **Next**.
 2. Tap the way there, pick another connection; tap **Next**. Scroll up and down in each step.
-3. Tap **Show on the map** (on a phone, then **Back to the plan**).
+3. On a phone tap the tab **Explore**, then **Back to the plan**.
 4. Reload; tap **Plan**. Then tap **Where** and a suggested hike. Then **×** beside its name.
 
-**Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Go? has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
-under them the day by the hour with the connection picked, the tickets, Add to calendar and Show on the map; no weather again, as the overview has it. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Go? (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where; in Go? **Share the day** in Next's place.
+**Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Go? has two sections, **Day plan** first, then **Check**: **Check** has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
+**Day plan** the day by the hour with the connection picked, each ride's **Ticket ↗** at the right of its own line, **Add to calendar** at the right of the section's title; no weather again, as the overview has it. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Go? (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where; in Go? **Share the day** in Next's place.
 
 ### SP-07 The day in Travel
 **Needs:** a start station.
@@ -80,7 +80,7 @@ many changes, the picked one with its legs; Later adds the next ones; after the 
 
 ### SP-11 The trains on the map
 **Needs:** a build with the OJP key; a start station.
-1. Plan a hike, pick its connections, look at the map (on a phone **Show on the map** in Go?).
+1. Plan a hike, pick its connections, look at the map (on a phone in the tab **Explore**).
 2. Pick another connection.
 3. In **Where**, pick another hike.
 
@@ -125,7 +125,7 @@ valley station, then up to the trail black and white striped, with white cabin d
 ### SP-17 The tickets (regression)
 **Needs:** a start station (e.g. Bern), on a computer and on a phone.
 1. Plan a hike and go to **Go?**.
-2. Click **Ticket there ↗**, then **Ticket back ↗**.
+2. In **Day plan** click **Ticket ↗** on the way there's line, then on the way back's.
 
 **Expected:** sbb.ch opens with From and To filled in (the start station and the stop by the hike's end, and the
 other way round), the day, the time of the picked connection's departure, there and back, and lists connections. It must not open sbb.ch's home page with an empty From/To: that was the bug with
@@ -202,7 +202,7 @@ technical error; the rest of the page stays. 2: the connections and the stations
 **Needs:** a start station.
 1. Open `#activity=hiking&stage=1.11` (Grindelwald → Lauterbrunnen); note its figures; tap the button with two arrows beside its name. Reload.
 2. **Plan this hike**, pick a day; in Travel tap the arrows beside the name.
-3. Go to Go?, tap **Show on the map**.
+3. Go to Go?, look at the map (on a phone tap **Explore**).
 4. Open another hike, then a round trip.
 
 **Expected:** 1: "Lauterbrunnen → Grindelwald"; ascent and descent trade places, the time is the one for that way, the profile is mirrored, start and end trade places on the map; the link has `rev=1`, and it's
@@ -300,7 +300,7 @@ ski trails, with how they're groomed.
 
 ### SP-47 Plan a ride and a ski trail
 **Needs:** a start station.
-1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through Travel and Go?, tap **Show on the map**, then **Back to the plan**. Reload.
+1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through Travel and Go?, tap **Explore**, then **Back to the plan**. Reload.
 2. Tap **Where**, then one of the suggested rides.
 3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, all four steps.
 4. Back to **Cycling**, open **Plan**. Open a whole route with stages.
@@ -314,7 +314,7 @@ ski trails, with how they're groomed.
 2. In Travel, tap the arrows beside the name.
 3. Tap **Start**, pick 10:00.
 4. Tap the way back, **No public transport**, then **Change** and a connection.
-5. **Go?**, then **Show on the map**. Reload.
+5. **Go?**, then **Explore**. Reload.
 6. Open a route marked one-way in the data (`oneway: true`, not merely a two-way A → B stage), then a round trip.
 
 **Expected:** 1: "You’re back at Bern" after the ride, nothing in red; in Go? a ticket there, none back. 2: Bern → Spiez, up and down swapped, "You’re already at Bern", then the ride and the way back. 3: the way back is searched again for the new time.

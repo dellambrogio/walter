@@ -18,8 +18,8 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
 - **Day**: **none is ever picked for you**, and Next waits for one. **The selected day is one for the whole app**, as the selected hike is: one tapped in Weather is picked here too, and it changes only when someone picks another or deselects it, never with the hike. Only a link to a hike on its day brings one. The one picked, tapped again, isn't any more. The days, with the weather at the hike; without a hike, each with a small map of Switzerland's weather, as where to go is still open.
 - **Travel**: there, on the way, back. Each way shows what it goes with: the SBB's logo for every train, PostBus's only for its own buses, a plain sign for the others. A tap opens its other connections. Lunch can be changed.
   **⇄** goes the other way round, where that makes sense.
-- **Go?**: a green tick for what's fine, a grey sign for what isn't known, a warning for what speaks against the day (weather, snow, avalanches, daylight, closures, wind). **Not known is never shown as fine.**
-  Under it the day ready to go: the day by the hour, the tickets, Add to calendar, Show on the map. No weather there: the overview has it, and the warning says what's against the day.
+- **Go?**, in two sections, **Day plan** and then **Check**. **Day plan**: Add to calendar at the right of its title, the day by the hour, each ride's ticket on its own line. No button to the map: on a phone it's the tab Explore, in a wide window it's beside the plan. No weather there: the overview has it, and the warning says what's against the day.
+  **Check**: a green tick for what's fine, a grey sign for what isn't known, a warning for what speaks against the day (weather, snow, avalanches, daylight, closures, wind). **Not known is never shown as fine.**
 
 ## Rules
 

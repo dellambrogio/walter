@@ -208,7 +208,7 @@ lands on a street that connects, a few dozen metres from the click.
 ### MH-33 Plan one of My Hikes
 **Needs:** a start station, a drawn hike.
 1. Open it, tap **Plan this hike**, all four steps.
-2. **Show on the map**, **Edit**, **Reverse**, **Done**, then **Back to the plan**.
+2. Tap **Explore**, **Edit**, **Reverse**, **Done**, then **Back to the plan**.
 3. Reload.
 4. Open it on the map, **Delete** it, open Plan.
 

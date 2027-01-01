@@ -422,15 +422,6 @@ export function MobileShell(p: Props) {
           planned.select(swapped, planned.step)
         }}
         travel={p.travel} day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
-        onShow={() => {
-          const { way } = planned
-          if (!way) return
-          if (!wide) { // in a wide window the map is beside the plan
-            setOpened({ id: way.id, from: 'plan' })
-            setTab('map')
-          }
-          onWay(way, true)
-        }}
         savedCount={isHikes ? p.favourites.size : suggests === 'rides' ? [...p.favouriteRides].filter((id) => p.suggestions.rideKinds.includes(rideOf(id)?.kind as RideKind)).length : 0}
         onAll={() => { setView('all'); setTab('hikes') }}
         onSaved={() => { setView('saved'); setTab('hikes') }}

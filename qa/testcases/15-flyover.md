@@ -22,14 +22,14 @@ Play starts again from the start. Buildings and trees appear and go.
 ### MD-15 The flyover follows the hike and its plan
 **Needs:** a start station.
 1. Open a hike, turn it round (the two arrows), **Fly along it**; close it.
-2. Plan this hike for another day with a connection, **Show on the map** and fly along it.
+2. Plan this hike for another day with a connection, tap **Explore** and fly along it.
 3. Open another hike and fly along that one.
 
 **Expected:** 1: the flight goes the way round it's shown; closed, the card is back. 2: it's on the planned day, from the planned start. 3: not with the planned hike's times.
 
 ### MD-11 The flyover's clock, light and shadows
 **Needs:** a start station for the planned times; a day in winter shows it best.
-1. Open `#stage=1.11&activity=hiking`, plan it for a day with a connection, **Show on the map**, then **Fly along it**. Pause, and drag the scrubber from the start to the end.
+1. Open `#stage=1.11&activity=hiking`, plan it for a day with a connection, tap **Explore**, then **Fly along it**. Pause, and drag the scrubber from the start to the end.
 2. Early or late in the day, turn **Light** off and on, then **Shadows**. Turn **Buildings** on over a village.
 3. Fly along a hike that isn't planned.
 
@@ -40,7 +40,7 @@ shaded by the sun. Buildings are never black, and cast no shadows. 3: the clock 
 
 ### MD-12 The flyover's weather
 **Needs:** today's forecast (`just weather`); a day with fog, and one without snow, if there are any.
-1. Plan for a day with fog a hike that climbs out of it (Weather tab → Fog shows where; e.g. `#stage=951.00&activity=hiking`, up the Säntis). **Show on the map**, **Fly along it**, let it play.
+1. Plan for a day with fog a hike that climbs out of it (Weather tab → Fog shows where; e.g. `#stage=951.00&activity=hiking`, up the Säntis). Tap **Explore**, **Fly along it**, let it play.
 2. Turn **Fog**, **Clouds**, **Rain & snowfall** and **Snow** off and on, one at a time, in the fog, on an overcast day, in rain or snowfall (Weather tab → Clouds shows where) and over snow.
 3. Plan it for a day past the forecast and fly along it again.
 
@@ -52,7 +52,7 @@ sea and the haze, Clouds the clouds and the grey sky, Rain & snowfall the drops 
 
 ### MD-13 A thunderstorm in the flyover
 **Needs:** a forecast with a thunderstorm (Weather tab → Clouds: its legend says "Thunderstorm"), mostly in summer; without one, block this case.
-1. Plan a hike that goes into the marked area for that day, **Show on the map**, **Fly along it** and let it play.
+1. Plan a hike that goes into the marked area for that day, tap **Explore**, **Fly along it** and let it play.
 2. In the area, turn **Clouds** off, then on.
 3. Set the system to reduced motion and open it again.
 
