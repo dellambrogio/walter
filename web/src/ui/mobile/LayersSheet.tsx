@@ -119,7 +119,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
         ))}
         <section aria-label={MAP_DETAILS}>
           <h3 className="m-rows-title">{MAP_DETAILS}</h3>
-          <Tiles tiles={[buildings, borders, ...ofGroup(MAP_DETAILS)]} />
+          <Tiles tiles={[borders, ...ofGroup(MAP_DETAILS), buildings]} />
         </section>
       </BottomSheet>
     )
