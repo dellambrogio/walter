@@ -1,6 +1,6 @@
 # 15 Flyover
 
-**Fly along it**, in the whole card of a hike, a ride's stage, a ski trail or one of My Hikes, plays its day in 3D over the whole window: **the flyover**. On a phone a handle at its top closes it, in a wide window ×.
+**Fly along it**, in the card of a hike, a ride's stage or a ski trail, or the whole card of one of My Hikes, plays its day in 3D over the whole window: **the flyover**. On a phone a handle at its top closes it, in a wide window ×.
 
 ### MD-03 Fly along a hike
 **Needs:** a window wider than 720 px (on a phone: MD-09).

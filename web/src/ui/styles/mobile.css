@@ -176,6 +176,20 @@
 .m-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
 :is(.m-shell, .m-outing) .m-grid .m-second { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; white-space: nowrap; }
 .m-grid svg { flex: none; }
+/* Fly along it: the ridge is drawn, then the plane flies in over it. Hovering plays it again: an animation of another name starts anew */
+.flyover-icon { overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .flyover-way { stroke-dasharray: 100; animation: flyover-way 0.9s ease-out backwards; }
+  .flyover-arrow { transform-box: fill-box; transform-origin: center; animation: flyover-arrow 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+  @media (hover: hover) {
+    button:hover > .flyover-icon .flyover-way { animation-name: flyover-way-again; }
+    button:hover > .flyover-icon .flyover-arrow { animation-name: flyover-arrow-again; }
+  }
+}
+@keyframes flyover-way { from { stroke-dashoffset: 100; } }
+@keyframes flyover-way-again { from { stroke-dashoffset: 100; } }
+@keyframes flyover-arrow { from { opacity: 0; transform: translate(-14px, 11px) rotate(25deg) scale(0.5); } 55% { opacity: 1; transform: translate(-5px, 1px) rotate(12deg) scale(0.9); } }
+@keyframes flyover-arrow-again { from { opacity: 0; transform: translate(-14px, 11px) rotate(25deg) scale(0.5); } 55% { opacity: 1; transform: translate(-5px, 1px) rotate(12deg) scale(0.9); } }
 .m-card section { margin-top: 22px; }
 .m-card section h3 { margin: 0 0 6px; }
 .m-known { margin: 0; }

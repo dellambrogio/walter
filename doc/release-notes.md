@@ -18,6 +18,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The 3D pictures on the winter hikes' and ski trails' cards** are on the Light map, as the map itself is at first.
 - **Layers starts with what you need most:** Public transport, Webcams, Viewpoints and Lifts come first in every activity, then its own: the slopes over 30° in Winter hiking, bike rental in Cycling, the centres and ski rental in Cross-country skiing. The hiking trails are only in Hiking and Winter hiking now. 3D buildings are in **More layers**, which has new groups, **Safety and rules** first, and only what goes with the activity: no mountain huts in Cycling, car sharing in winter too.
 - **How Walter looks, on two pages:** the menu's **Developer** has **User interface**, every card, sheet and button to try, and **Cartography**, every symbol, line and area of the map.
+- **Fly along it is closer at hand:** it's the first button on a hike's, a ride's or a ski trail's card, also on a phone's short one, and its plane takes off when the card opens. On a phone, **Add to favourites** is now under **Details**.
 
 ## 1.4.0 (1 Jan 2027)
 

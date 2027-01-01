@@ -1,12 +1,12 @@
 # 12 Favourites
 
-**Add to favourites** in a hike's or a ride's card makes it a favourite, kept in this browser: listed under Hikes → **Favourites**, on the map with a gold outline from afar and a star on its number from zoom 10; **Favourites** in the filters
+**Add to favourites** in a hike's or a ride's whole card (a phone's **Details**) makes it a favourite, kept in this browser: listed under Hikes → **Favourites**, on the map with a gold outline from afar and a star on its number from zoom 10; **Favourites** in the filters
 keeps only those. Ski trails have none.
 
 Needs, for all: a fresh profile (or Data → Your data → Reset Walter), Hiking.
 
 ### FA-01 Add a favourite
-1. Open a hike (e.g. ViaBerna 16, Grindelwald, First → Rosenlaui) on the map; tap **Add to favourites**.
+1. Open a hike (e.g. ViaBerna 16, Grindelwald, First → Rosenlaui) on the map; **Details** on a phone, tap **Add to favourites**.
 2. Close it; with a mouse, hover it on the map.
 3. Hikes → **Favourites**.
 
@@ -16,7 +16,7 @@ number instead, on every favourite in view (a snowshoe trail without a number ke
 Under Favourites it's the only one, with "1 favourite".
 
 ### FA-02 Take it away
-1. Open the favourite again; tap **Favourite**.
+1. Open the favourite again, whole; tap **Favourite**.
 
 **Expected:** the star is an outline again; the gold on the map goes, and Favourites is without it at once.
 

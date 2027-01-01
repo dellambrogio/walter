@@ -7,7 +7,7 @@ opens the page **Plan**: four steps, Where, Day, Travel and Go?, under a summary
 1. Click a hike's line on the map.
 2. Look at the whole card (on a phone tap **Details**).
 
-**Expected:** its card has the route and its stage ("Via Alpina, stage 11 of 20"), from → to, then walking, long, up and down; **Plan this hike**; Add to favourites and Share; whole also Mark as hiked, Fly along it, what's closed on
+**Expected:** its card has the route and its stage ("Via Alpina, stage 11 of 20"), from → to, then walking, long, up and down; **Plan this hike**; Fly along it and Share; whole also Mark as hiked, Add to favourites, what's closed on
 the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and SchweizMobil ↗. The hike stands out on the map. No weather and no trains in it: they're in the plan.
 
 ### SP-03 The profile follows the map

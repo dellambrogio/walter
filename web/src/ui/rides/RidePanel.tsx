@@ -90,12 +90,12 @@ export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourit
         main={stages && !stage ? { label: `See the ${stages.length} stages` } : way ? { label: planned === way.key ? 'Back to the plan' : 'Plan this ride', onClick: () => onPlan(way) } : undefined}
         buttons={(open) => part && (
           <>
-            <Favourite on={favourites.has(own)} onChange={(on) => onFavourite(own, on)} />
+            {onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon key={own} />Fly along it</button>}
             <Share key={own} what={stage ? 'stage' : 'route'} url={() => siteLink(window.location.href)}
               info={{ title: name, ...figuresOf(part) }}
               picture={() => ({ ...pictureFigures(figuresOf(part), true), title: stage ? `${stage.from} → ${stage.to}` : routeName, color: rideColor(kind), lines: [part.line.map((p) => toLv95(p))], winter: false, elevations: part.profile.elevations })} />
             {open && <Done on={done.has(own)} word={word} onChange={(on) => onDone(own, on)} />}
-            {open && onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon />Fly along it</button>}
+            {(open || !onPreview) && <Favourite on={favourites.has(own)} onChange={(on) => onFavourite(own, on)} />}
           </>
         )}>
         {ride && part && (

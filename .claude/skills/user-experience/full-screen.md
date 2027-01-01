@@ -17,7 +17,7 @@ What covers the whole window. On a phone each closes with its handle at the top 
 
 ## The Flyover
 
-- **Fly along it**, in a whole card: along the route in 3D, at the plan's times if there is one (`modes/flyover/`). In a link it's `mode=preview`.
+- **Fly along it**, in a card (My Hikes: a whole one): along the route in 3D, at the plan's times if there is one (`modes/flyover/`). In a link it's `mode=preview`.
 - Play, the speed, a slider along the way, the clock. **Layers**: light, shadows, fog, clouds, rain and snow, buildings, trees, folded away on a phone.
 - It has its own weather, moving: the only place in Walter where it does.
 - A long flight can be saved as a video in a wide window. With reduced motion there is no Play: the slider moves it.

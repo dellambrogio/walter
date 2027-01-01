@@ -44,7 +44,7 @@ export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onP
           <>
             <Share key={trail.id} what={what} url={() => siteLink(window.location.href)}
               info={{ title: trail.name, km: trail.km, time_h: trail.time_h, ascent: trail.ascent, descent: trail.descent }} picture={() => ({ ...wayPicture(trailWay(trail)), ...pictureFigures(trail) })} />
-            {onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon />Fly along it</button>}
+            {onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon key={trail.id} />Fly along it</button>}
             {(open || !onPreview) && onPanorama && <button type="button" className="m-second" aria-pressed={panoramaOpen} title="The view from a point on the map" onClick={onPanorama}><PanoramaIcon />{panoramaOpen ? 'Close panorama' : 'Panorama'}</button>}
           </>
         )}>

@@ -46,10 +46,10 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
       main={{ label: planned ? 'Back to the plan' : 'Plan this hike', onClick: onPlan }}
       buttons={(open) => stage && (
         <>
-          <Favourite on={saved} onChange={onSave} />
+          {onFlyover && <button type="button" className="m-second" onClick={onFlyover}><FlyoverIcon key={stage.id} />Fly along it</button>}
           <Share key={stage.id} what="hike" url={() => hikeLink(stage, window.location.href)} {...shared(stage, title ?? '', type)} />
           {open && <Done on={done} word="Hiked" onChange={onDone} />}
-          {open && onFlyover && <button type="button" className="m-second" onClick={onFlyover}><FlyoverIcon />Fly along it</button>}
+          {(open || !onFlyover) && <Favourite on={saved} onChange={onSave} />}
         </>
       )}>
       {stage && <More stage={stage} onProfilePoint={onProfilePoint} />}
