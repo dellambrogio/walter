@@ -357,3 +357,13 @@ Regression: with a hike planned, another one tapped was open on the map while Pl
 5. Select a hike, open a webcam, close it, open **Plan**. On a phone also: **Explore** tapped again, then **Plan**.
 
 **Expected:** 1: Plan has the other hike, at Day, with the same day. 2: the first one, with the connection picked before. 3: nothing selected: Plan is at Where, the day still picked. 4: Plan has the one tapped in Weather. 5: the hike is still selected, marked on the map, and in Plan.
+
+### SP-53 Weather waits for a day
+Regression: The next days could be closed without a day, and a hike then tapped on the map was selected without one.
+**Needs:** no day picked, no hike selected.
+1. Open **Weather**. Try to close The next days: a swipe down, a tap beside it, Escape, **Weather** again.
+2. In a wide window move the map, then click a hike, a webcam and a place on it.
+3. On a phone press Back. Open **Weather** again, tap another tab.
+4. Open **Weather**, tap a day, tap a hike on the map. Tap the selected day again.
+
+**Expected:** 1: it stays, with no handle and no ×. 2: the map moves, nothing opens and no hike is selected. 3: Explore, then the other tab. 4: the day and the hike are selected; then The next days is back, the hike still selected.

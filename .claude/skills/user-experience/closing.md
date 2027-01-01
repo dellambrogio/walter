@@ -21,5 +21,6 @@ How the visitor gets out of whatever is open.
 
 - **Nothing closes more than itself**, and what was under it is as it was: the list where it was scrolled to, the plan at the same step.
 - **Drawing is left only by Cancel**, not by a swipe.
+- **The next days**, in Weather without a day, has no handle and no ×: it goes once a day is picked, or with the tab ([layers.md](layers.md)).
 - **A hike's card closed (×, its handle, Escape, Back) deselects the hike**, as the × beside it in Plan does, where the page stays, in Where; the day is kept. **Only its card goes, the hike still selected and marked on the map,** when something else opens over it, on a tap on the map where there's nothing, with Explore tapped again, and with Back or Escape in Plan or Weather, where the card isn't seen.
 - **What asks first**: only losing work or data (an unsaved hike, deleting one, Reset). Nothing else confirms.

@@ -816,7 +816,7 @@ function App() {
         onMap={setMap}
         myHikes={showMyHikes ? myHikesOnMap : null}
         drawing={drawing}
-        busy={panorama.active || !allowed.mapClicks}
+        busy={panorama.active || !allowed.mapClicks || (inWeather && !day)} // Weather waits for a day first
         editingId={draft?.id ?? null}
         waypoints={drawing && draft ? draft.waypoints : []}
         draftLine={draft && draft.waypoints.length >= 2 ? draftRoute?.geometry ?? null : null}

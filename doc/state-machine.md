@@ -10,7 +10,7 @@ flowchart LR
   S2["S2<br>Where?<br>When✓<br>How?"]
   S4["S4<br>Where✓<br>When✓<br>How?"]
   S5["S5<br>Where✓<br>When✓<br>How✓"]
-  S1 -->|"T2<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S3
+  S1 -->|"T2<br>- Explore<br>- Hikes<br>- Plan"| S3
   S1 -->|"T1<br>- Weather<br>- Plan"| S2
   S3 -->|"T4<br>- Weather<br>- Plan"| S4
   S2 -->|"T3<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S4
@@ -37,7 +37,7 @@ flowchart LR
   S2["S2<br>Where?<br>When✓<br>How?"]
   S4["S4<br>Where✓<br>When✓<br>How?"]
   S5["S5<br>Where✓<br>When✓<br>How✓"]
-  S1 -->|"T2<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S3
+  S1 -->|"T2<br>- Explore<br>- Hikes<br>- Plan"| S3
   S1 -->|"T1<br>- Weather<br>- Plan"| S2
   S3 -->|"T4<br>- Weather<br>- Plan"| S4
   S2 -->|"T3<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S4
@@ -74,8 +74,7 @@ What the user does in each tab. "Hike" is also a ride or a ski trail, by the act
 
 ### T2: pick a hike (S1 → S3)
 
-- **T2.weather**: the user opens Weather, closes The next days without picking a day, and taps a hike on the map, which
-  then shows today's weather.
+- Not in Weather: it waits for a day first (T1), and a hike tapped there is T3.
 - **T2.explore**: the user taps a hike on the map.
 - **T2.hikes**: the user taps a hike in the list.
 - **T2.plan**: the user taps one of the suggested hikes in the step Where.

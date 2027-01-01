@@ -124,7 +124,7 @@ export function MobileShell(p: Props) {
   // In a wide window, where the map is always there, 'map' is what's opened: over the list, which shows without it
   const [tab, setTab] = useState<Tab>('map')
   const [view, setView] = useState<HikesView>('all')
-  const [sheet, setSheet] = useState<'layers' | 'weather' | 'filters' | 'days' | 'activity' | null>(null)
+  const [sheet, setSheet] = useState<'layers' | 'weather' | 'filters' | 'activity' | null>(null)
   // A hike opened from a list: closed, back to that list
   const [opened, setOpened] = useState<{ id: string; from: Tab } | null>(null)
   // Picked in the list or in Plan: to its Plan as soon as it's loaded, what it was picked in staying meanwhile
@@ -253,6 +253,8 @@ export function MobileShell(p: Props) {
   }, [besidePlan])
   // The weather is on the map only in its own tab, each time as it was left
   const inWeather = tab === 'weather'
+  // It's for a day: without one there are all of them at a glance, until one is picked or the tab is left
+  const needsDay = inWeather && !p.day
   // There a hike, ride or ski trail stays selected on the map, without its card: that's in the other tabs. A webcam or a place has its own
   const noCard = inWeather && !!openId && !p.hidden
   const panelShown = p.panelOpen && !noCard
@@ -266,9 +268,8 @@ export function MobileShell(p: Props) {
   const layersShown = wide && (!panelShown || weatherOver)
   const toTab = (to: Tab) => {
     setToPlan(false)
-    if (to === 'weather' && !p.day) setSheet('days') // no day selected: all of them at a glance
-    else if (sheet === 'days') setSheet(null)
-    if (to === 'weather' && sheet === 'days') return // the tabs are in use under it
+    if (to === 'weather' && !p.day) setSheet(null) // the days are in its place
+    if (to === 'weather' && needsDay) return // the tabs are in use under it
     if (to === 'weather' && inWeather) { // Weather again: what's open goes, the one on top first
       if (wide && panelShown && weatherOver) return setWeatherOver(false)
       if (!panelShown) return
@@ -401,7 +402,7 @@ export function MobileShell(p: Props) {
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
       {weather && layersShown && <WeatherPanel {...weather} over={weatherOver && panelShown} onClose={panelShown ? () => setWeatherOver(false) : null} />}
-      {weather && <WeatherTime value={weather.value} selected={p.day} onChange={weather.onChange} onDay={(day) => { p.onDay(day); if (!day) setSheet('days') }} shown={weather.shown} />}
+      {weather && <WeatherTime value={weather.value} selected={p.day} onChange={weather.onChange} onDay={p.onDay} shown={weather.shown} />}
 
       {/* in 3D they'd float over the mountains */}
       {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
@@ -439,7 +440,7 @@ export function MobileShell(p: Props) {
 
       {sheet === 'layers' && <LayersSheet map={map} routes={{ levels: p.levels, favourites: p.favourites.size > 0, favouriteRides: [...p.favouriteRides].flatMap((id) => rideOf(id)?.kind ?? []), myHikes: p.myHikes.length > 0 }} activity={activity} zoom={p.zoom} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
       {sheet === 'weather' && weather && !wide && <WeatherSheet {...weather} onClose={() => setSheet(null)} />}
-      {sheet === 'days' && weather && <DaysSheet day={p.day} onPick={(day) => { p.onDay(day); setSheet(null) }} onClose={() => setSheet(null)} />}
+      {needsDay && !sheet && <DaysSheet onPick={p.onDay} onLeave={() => setTab('map')} />}
       {sheet === 'filters' && (
         <BottomSheet title="Filters" at="column" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
           foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>
@@ -457,12 +458,12 @@ export function MobileShell(p: Props) {
   )
 }
 
-/** Weather's days at a glance, each a small map of Switzerland; the one picked is then on the map */
-function DaysSheet({ day, onPick, onClose }: { day: string; onPick: (day: string) => void; onClose: () => void }) {
+/** Weather's days at a glance, each a small map of Switzerland; the one picked is then on the map. Nothing else closes it */
+function DaysSheet({ onPick, onLeave }: { onPick: (day: string) => void; onLeave: () => void }) {
   const country = useCountryWeather()
   return (
-    <BottomSheet title="The next days" at="column" aboveTabs onClose={onClose}>
-      <CountryDays weather={country} days={weatherDays(todayIso())} day={day} onPick={onPick} />
+    <BottomSheet title="The next days" at="column" aboveTabs onLeave={onLeave}>
+      <CountryDays weather={country} days={weatherDays(todayIso())} day="" onPick={onPick} />
     </BottomSheet>
   )
 }
