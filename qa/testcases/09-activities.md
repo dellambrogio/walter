@@ -54,12 +54,12 @@ Hiking (`activity=hiking`); the last the season's activity. After the switch the
 **Expected:** the card and the route picked on the map go, the address has no `stage=`, `route=` or `trail=`, and the
 map stays where it is. 3: no hike in the plan, in neither activity nor after the reload: Plan is at Where. Until the reload the day is still the one picked.
 
-### MO-22 The hiking trails in every activity (regression)
+### MO-22 The hiking trails in Hiking and Winter hiking (regression)
 **Needs:** a fresh browser (or Reset Walter).
-1. Open `#activity=winter-hiking&map=13/46.62/7.95`, then switch to **Hiking**, **Cycling** and **Cross-country skiing**.
+1. Open `#activity=winter-hiking&map=13/46.62/7.95`, then switch to **Cycling**, **Cross-country skiing** and **Hiking**.
 2. In Hiking switch **Trails** off in Layers, go to Winter hiking and back.
 
-**Expected:** 1: the hiking trails are on the map in each, and Trails is on in Layers. 2: they are still off in
+**Expected:** 1: the hiking trails are on the map in Winter hiking and Hiking, and Trails is on in Layers; Cycling and Cross-country skiing have neither. 2: they are still off in
 Hiking, and on in Winter hiking.
 
 ### MO-23 A cycling, mountain bike or skating route

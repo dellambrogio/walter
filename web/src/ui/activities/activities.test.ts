@@ -25,8 +25,9 @@ describe('activities', () => {
     expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(at).every((id) => id === 'hiking')).toBe(true)
   })
 
-  it('has the hiking trails as a layer in every built-in activity', () => {
-    for (const activity of BUILT_IN) expect(activity.dock.find((s) => s.stack === 'trails')?.items).toContain('trails')
+  it('has the hiking trails as a layer where one walks, not in the sports', () => {
+    expect(BUILT_IN.filter((a) => isOn(a, 'trails')).map((a) => a.id)).toEqual(['hiking', 'winter-hiking'])
+    expect(fitToActivity(BUILT_IN.find((a) => a.id === 'cycling')!, [], ['trails', 'webcams']).overlays).toEqual(['webcams'])
   })
 
   it('turns on only known capabilities, and has each stack once', () => {

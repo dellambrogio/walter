@@ -18,9 +18,9 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
 5. Change the activity to Winter hiking, then Cycling and Cross-country skiing, and open More layers in each.
 
-**Expected:** 1: tiles in groups: Base maps, Borders, Nature, Food and rest, To see and do, Places to sleep, Getting around. 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
+**Expected:** 1: the short sheet starts with Public transport, Webcams and Viewpoints, in each activity, then Trails in Hiking and Winter hiking; More layers has tiles in groups: On the base map (3D buildings, Canton borders), Nature, Food and rest, To see and do, Places to sleep, Getting around. 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
 sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic or
-guardian dogs; Cross-country skiing has a group Skiing with its centres and ski rental.
+guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Viewpoints.
 
 ### DL-09 Switching a layer off closes what it opened
 1. Open a webcam, then switch **Webcams** off.
@@ -109,7 +109,7 @@ every zoom and on every base map, over the snow or wind washes, under the trails
 Every activity has it; it's kept per activity like the other layers, and the link (`ov=…,cantons`) brings it along. Off, no borders.
 
 ### DL-31 3D buildings
-1. **Layers** → **3D buildings**.
+1. **Layers** → **More layers** → **3D buildings**.
 2. Zoom into a town (e.g. Zürich HB) past zoom 14, then into a mountain village (e.g. Zermatt) with **3D** on and the
    map tilted; switch to Winter, then Satellite.
 3. Switch the activity to Winter hiking; reload; copy the link and open it in a new tab.

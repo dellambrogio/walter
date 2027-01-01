@@ -4,11 +4,10 @@ import { CANTONS } from '../../basemap/basemaps'
 import { BUILDINGS_ID } from '../../layers/buildings'
 import { isOn, type Activity, type OverlayCapability } from '../activities/activities'
 
-/** The common ones, always in its Layers sheet */
-export const PHONE_LAYERS = ['trails', 'closures', 'viewpoints', 'webcams', 'stops'] as const satisfies readonly OverlayCapability[]
+/** The common ones, always in its Layers sheet, in this order: those the activity has */
+export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
-  { title: 'Skiing', layers: ['centres', 'skirental'] },
   { title: 'Nature', layers: ['steep', 'wildlife', 'dogs', 'parks', 'forest'] },
   { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
   { title: 'To see and do', layers: ['sights', 'swimming'] },

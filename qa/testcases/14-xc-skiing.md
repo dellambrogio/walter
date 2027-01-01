@@ -11,7 +11,7 @@ today.
 1. Open Cross-country skiing; **Layers** → **More layers**.
 2. Open a link with `activity=xcski&base=light&ov=xcski,sledging`.
 
-**Expected:** a group Skiing with **Cross-country centres** and **Ski rental**; no sledge runs anywhere. The link shows the ski trails only.
+**Expected:** **Cross-country centres** and **Ski rental** in the short sheet, after Viewpoints; no sledge runs anywhere. The link shows the ski trails only.
 
 ### XC-02 The wind on the map
 1. Weather tab → **Wind** alone; zoom to the Goms (Oberwald – Münster), today, then tomorrow.
@@ -30,7 +30,7 @@ them) tells the wind, its direction and the gusts there. Every activity has it. 
 all of them. The link has `twind=30` and the filter comes back.
 
 ### XC-05 Centres
-1. More layers → **Cross-country centres**; zoom to the Goms; hover the skier dot at Oberwald; click it.
+1. Layers → **Cross-country centres**; zoom to the Goms; hover the skier dot at Oberwald; click it.
 2. In its card click a ski trail; then close it and open the centre again; turn the layer off.
 
 **Expected:** about 130 centres nationwide, grey-blue dots with a skier. Hover: its name, how many ski trails. The
@@ -47,7 +47,7 @@ reports it (Open / Closed / No status today, with the snow report's link), or "N
 SchweizMobil has none (in Dec 2026 its report answers 401 for every route). A trail on no route: neither line.
 
 ### XC-07 Ski rental
-1. More layers → **Ski rental**; zoom to Davos, then to the Engadin (Pontresina); hover a dot, click it.
+1. Layers → **Ski rental**; zoom to Davos, then to the Engadin (Pontresina); hover a dot, click it.
 
 **Expected:** plain grey-blue dots from zoom 11, with two upright skis and a pole from zoom 12; hover and card as other places (MP-02): its name, "Ski rental",
 "Cross-country ski rental" or "Ski shop", and its website when OpenStreetMap has it. About 60 in

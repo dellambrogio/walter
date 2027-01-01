@@ -82,16 +82,16 @@ const SUMMER_DOCK = categoryDock([
   'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
-// In every activity, in the folder Hiking trails
-const TRAILS_AND_TERRAIN: TileCapability[] = ['trails', 'steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
+// In every activity, in the folder Hiking trails. The trails themselves only where one walks
+const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'snowshoe', 'winter', ...TRAILS_AND_TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
+  'snowshoe', 'winter', 'trails', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: 'Snow trails' })
 
 // The other sports: each its routes, and what goes with it. No hikes: the list stays empty there.
 const sportDock = (label: string, items: TileCapability[]): DockLayout =>
-  categoryDock([...TRAILS_AND_TERRAIN, ...items], { sport: label })
+  categoryDock([...TERRAIN, ...items], { sport: label })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
 const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({

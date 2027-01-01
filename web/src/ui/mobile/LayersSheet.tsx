@@ -89,9 +89,9 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) }))
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
-        <section aria-label="Borders">
-          <h3 className="m-rows-title">Borders</h3>
-          <Tiles tiles={[borders]} />
+        <section aria-label="On the base map">
+          <h3 className="m-rows-title">On the base map</h3>
+          <Tiles tiles={[buildings, borders]} />
         </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>
@@ -105,9 +105,8 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   const hasMine = routes.myHikes && isOn(activity, 'my-hikes') // no tile before there's a hike to show
   const tiles: Tile[] = [
     ...PHONE_LAYERS.filter((id) => isOn(activity, id)).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
-    buildings,
     ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
-    ...(used.includes(CANTON_BORDERS) || value.overlays.includes(CANTON_BORDERS) ? [borders] : []),
+    ...[buildings, borders].filter((t) => t.on || used.includes(t.id)),
   ]
   return (
     <BottomSheet key="layers" title="Layers" at="tools" onClose={onClose}>
