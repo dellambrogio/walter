@@ -26,11 +26,12 @@ export const CLOSURES: Overlay = {
   attribution: '© FEDRO / SwitzerlandMobility',
 }
 
-/** The same, on SchweizMobil's cycling, mountain bike and skating routes */
+/** The same, on SchweizMobil's cycling and mountain bike routes (the skating routes', not drawn, are only on a route's card) */
+const RIDE_CLOSURES_DRAWN = [RIDE_CLOSURES_LAYERS.cycling, RIDE_CLOSURES_LAYERS.mtb]
 export const RIDE_CLOSURES: Overlay = {
   id: 'rideclosures',
-  label: 'Route closures',
-  tiles: wms(Object.values(RIDE_CLOSURES_LAYERS).join(',')),
+  label: 'Closures',
+  tiles: wms(RIDE_CLOSURES_DRAWN.join(',')),
   minzoom: 8,
   opacity: 1,
   attribution: '© FEDRO / SwitzerlandMobility',
@@ -131,7 +132,7 @@ export function addClosures(ctx: LayerContext, events: { onSelect: (pick: Closur
   })
 }
 
-const CLOSURE_LAYERS: Record<string, string[]> = { [CLOSURES.id]: [CLOSURES_LAYER], [RIDE_CLOSURES.id]: Object.values(RIDE_CLOSURES_LAYERS) }
+const CLOSURE_LAYERS: Record<string, string[]> = { [CLOSURES.id]: [CLOSURES_LAYER], [RIDE_CLOSURES.id]: RIDE_CLOSURES_DRAWN }
 
 const closuresShown = (map: maplibregl.Map) =>
   [CLOSURES, RIDE_CLOSURES].filter((o) => map.getLayoutProperty(`overlay-${o.id}`, 'visibility') === 'visible' && map.getZoom() >= o.minzoom).map((o) => o.id)

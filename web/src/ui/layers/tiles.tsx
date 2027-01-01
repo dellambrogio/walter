@@ -24,7 +24,7 @@ export const OVERLAY_TILES: Record<OverlayCapability, Tile> = {
   cycling: { label: 'Cycling routes', icon: <GalleryIconView icon="bike:blue" /> },
   mtb: { label: 'Mountain bike routes', icon: <GalleryIconView icon="bike:green" /> },
   skating: { label: 'Skating routes', icon: <GalleryIconView icon="wind:orange" /> },
-  rideclosures: { label: 'Route closures', icon: <ClosureIcon /> },
+  rideclosures: { label: 'Closures', icon: <ClosureIcon /> },
   xcski: { label: 'Ski trails', icon: <GalleryIconView icon="tree-pine:turquoise" /> },
   sledging: { label: 'Sledge runs', icon: <GalleryIconView icon="mountain-snow:brown" /> },
   weather: { label: 'Weather', icon: <SunIcon /> },

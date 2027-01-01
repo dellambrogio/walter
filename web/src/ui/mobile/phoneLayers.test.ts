@@ -40,9 +40,13 @@ it('a kept base map the activity has no more: the one it starts with', () => {
   expect(onOwnBase(hiking, null)).toBeNull()
 })
 
+it('the closures come first in More layers, where the activity has them', () => {
+  expect(BUILT_IN.map((a) => moreLayers(a)[0].layers[0])).toEqual(['closures', 'wildlife', 'rideclosures', 'wildlife'])
+})
+
 it('the short sheet: the same four first, then the activity’s own, none of them in More layers too', () => {
   const [hiking, winter, cycling, xcski] = BUILT_IN.map(firstLayers)
-  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures'])
+  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails'])
   expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'steep'])
   expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'bikerental'])
   expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'centres', 'skirental'])
@@ -54,5 +58,5 @@ it('the short sheet: the same four first, then the activity’s own, none of the
 
 it('the activity’s routes: a switch named after them, and hidden only the routes go', () => {
   expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter trails', 'Cycling routes', 'Ski trails'])
-  expect(withoutRoutes(['trails', 'cycling', 'mtb', 'rideclosures', 'xcski', 'stops', 'my-hikes'])).toEqual(['trails', 'stops', 'my-hikes'])
+  expect(withoutRoutes(['trails', 'cycling', 'mtb', 'rideclosures', 'xcski', 'stops', 'my-hikes'])).toEqual(['trails', 'rideclosures', 'stops', 'my-hikes']) // the closures have a switch of their own
 })

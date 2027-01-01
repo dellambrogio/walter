@@ -18,7 +18,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, phoneBases, routesName, withoutRoutes, type Base } from './phoneLayers'
+import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, ONLY_MORE, phoneBases, routesName, withoutRoutes, type Base } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -101,16 +101,16 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     const details = groups.find((g) => g.title === MAP_DETAILS)?.layers.map(tile) ?? []
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
+        <section aria-label={ACTIVITY_DETAILS}>
+          <h3 className="m-rows-title">{ACTIVITY_DETAILS}</h3>
+          <Tiles tiles={[ownRoutes]} />
+        </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>
             <h3 className="m-rows-title">{g.title}</h3>
             <Tiles tiles={g.tiles} />
           </section>
         ))}
-        <section aria-label={ACTIVITY_DETAILS}>
-          <h3 className="m-rows-title">{ACTIVITY_DETAILS}</h3>
-          <Tiles tiles={[ownRoutes]} />
-        </section>
         <section aria-label={MAP_DETAILS}>
           <h3 className="m-rows-title">{MAP_DETAILS}</h3>
           <Tiles tiles={[buildings, borders, ...details]} />
@@ -121,7 +121,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   const hasMine = routes.myHikes && isOn(activity, 'my-hikes') // no tile before there's a hike to show
   const tiles: Tile[] = [
     ...firstLayers(activity).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
-    ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
+    ...groups.flatMap((g) => g.layers).filter((id) => !ONLY_MORE.includes(id) && (used.includes(id) || value.overlays.includes(id))).map(tile),
     ...[buildings, borders].filter((t) => t.on || used.includes(t.id)),
   ]
   return (

@@ -25,7 +25,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   cycling: { about: 'Signposted cycling routes' },
   mtb: { about: 'Signposted mountain bike routes' },
   skating: { about: 'Signposted routes for inline skates' },
-  rideclosures: { about: 'Closed cycling, mountain bike and skating routes and the ways around them' },
+  rideclosures: { about: 'Closed cycling and mountain bike routes and the ways around them' },
   xcski: { about: 'Cross-country ski trails' },
   sledging: { about: 'Runs for a sledge' },
   weather: { about: 'The day’s weather and highest temperature, place by place' },
