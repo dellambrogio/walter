@@ -16,7 +16,7 @@ trails (turquoise), no sledge runs. 2: the hikes, with Hiking's own layers as th
 2. In Winter hiking pick the base map **Winter**, switch to Hiking, then back.
 3. Open a link with `activity=winter-hiking&base=aerial&ov=trails`.
 
-**Expected:** 1: Hiking and Cycling start on Satellite, the two winter ones on Light. 2: Winter is kept for Winter hiking, Satellite for Hiking. 3: the link's base map.
+**Expected:** 1: Hiking and Cycling start on Satellite, Winter hiking on Light, Cross-country skiing on Winter. 2: Winter is kept for Winter hiking, Satellite for Hiking. 3: the link's base map.
 
 ### MO-09 The activity is remembered
 1. Pick Cycling, change its layers, reload the site's plain address.

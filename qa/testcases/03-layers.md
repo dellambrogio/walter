@@ -8,7 +8,7 @@ lines, colours and signs mean. The weather, the snow and the light are in the ta
 2. **More layers**: tap **Light**, then **National map**; tap **‹**.
 3. Reload. Then open a link with `base=grey`.
 
-**Expected:** the map changes with each, one at a time with a ring round it. 2: the one picked is then a fourth in the short sheet. 3: the choice is kept. In Hiking and Cycling the short sheet has Light, National map and Satellite, in this order, and More layers has no base maps (a link with `base=winter` still shows that map, with its tile as a fourth); in Winter hiking and Cross-country skiing it has Winter, National map winter and Satellite, and More layers has Light and National map. A link with `base=grey` (removed) opens the National map.
+**Expected:** the map changes with each, one at a time with a ring round it. 2: the one picked is then a fourth in the short sheet. 3: the choice is kept. In Hiking and Cycling the short sheet has Light, National map and Satellite, in this order, and More layers has no base maps (a link with `base=winter` still shows that map, with its tile as a fourth); in Winter hiking and Cross-country skiing it has Winter, National map winter and Satellite, and More layers has National map and, in Winter hiking, Light. A link with `base=grey` (removed) opens the National map.
 On Light and Winter labels and icons stay sharp when zooming and the trails go under the labels; on Winter nothing of Light shows through.
 
 ### DL-44 More layers

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { BUILT_IN, isOn, type OverlayCapability } from '../activities/activities'
-import { ALL_BASES, drawnOnPhone, MORE_LAYERS, moreLayers, PHONE_LAYERS, phoneBases } from './phoneLayers'
+import { ALL_BASES, drawnOnPhone, MORE_LAYERS, moreLayers, onOwnBase, PHONE_LAYERS, phoneBases } from './phoneLayers'
 
 it('draws the sheet’s layers and a sport’s routes, not the weather’s', () => {
   expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'forest', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'forest', 'buildings'])
@@ -35,4 +35,12 @@ it('the base maps: each once, the winter ones only in winter', () => {
   expect(first('cycling')).toEqual(['Light', 'National map', 'Satellite'])
   expect(first('winter-hiking')).toEqual(['Winter', 'National map winter', 'Satellite'])
   expect(first('xcski')).toEqual(['Winter', 'National map winter', 'Satellite'])
+})
+
+it('a kept base map the activity has no more: the one it starts with', () => {
+  const [hiking, , , xcski] = BUILT_IN
+  expect(onOwnBase(xcski, { base: 'light' })).toEqual({ base: 'winter' })
+  expect(onOwnBase(hiking, { base: 'winter' })).toEqual({ base: 'aerial' })
+  expect(onOwnBase(hiking, { base: 'light' })).toEqual({ base: 'light' })
+  expect(onOwnBase(hiking, null)).toBeNull()
 })

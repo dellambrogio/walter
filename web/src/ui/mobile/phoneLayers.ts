@@ -38,7 +38,13 @@ export const ALL_BASES = named(['light', 'winter', 'aerial', 'color', 'color-win
 type Bases = { first: Base[]; more: Base[] }
 const SUMMER: Bases = { first: named(['light', 'color', 'aerial']), more: [] }
 const WINTER: Bases = { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) }
-const IN_SNOW = ['winter-hiking', 'xcski']
+const BASES: Record<string, Bases> = { 'winter-hiking': WINTER, xcski: { ...WINTER, more: named(['color']) } }
 
 /** The base maps, in order: the first ones, by the activity's season, always in the Layers sheet, the others in More layers (in summer none: the winter maps don't fit) */
-export const phoneBases = (activity: Activity): Bases => (IN_SNOW.includes(activity.id) ? WINTER : SUMMER)
+export const phoneBases = (activity: Activity): Bases => BASES[activity.id] ?? SUMMER
+
+/** A choice kept from when the activity had other base maps: on the one it starts with */
+export const onOwnBase = <T extends { base: string }>(activity: Activity, choice: T | null): T | null => {
+  const { first, more } = phoneBases(activity)
+  return choice && ![...first, ...more].some((b) => b.id === choice.base) ? { ...choice, base: activity.baseMap ?? first[0].id } : choice
+}

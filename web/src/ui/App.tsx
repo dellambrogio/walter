@@ -77,7 +77,7 @@ import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { regionBox } from './app/startRegion'
 import { useStartRegion } from './app/useStartRegion'
-import { drawnOnPhone } from './mobile/phoneLayers'
+import { drawnOnPhone, onOwnBase } from './mobile/phoneLayers'
 import { onSelectedDay, useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from '../selection/plannedWay'
@@ -128,7 +128,7 @@ function App() {
   const [origin, setOrigin] = useState<Origin | null>(null)
   useKeyboardInset() // a phone's keyboard: the results sheet rises above it
   const [layers, setLayers] = useState<LayerChoice>(() => {
-    const usual = loadLayers(activity.id) ?? activityDefaults(activity)
+    const usual = onOwnBase(activity, loadLayers(activity.id)) ?? activityDefaults(activity)
     const choice = readLayers(LINK, usual.base) ?? usual
     return { ...choice, terrain: choice.terrain && !PLAIN, overlays: fitToActivity(activity, [], choice.overlays).overlays }
   })
@@ -257,7 +257,7 @@ function App() {
     if (leaving === 'keep') saveLayers(activity.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setActivity(next)
     saveActivity(next)
-    const choice = loadLayers(next.id) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
+    const choice = onOwnBase(next, loadLayers(next.id)) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
     const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
     setFilters(withLevels(filters, fit.levels))
     changeLayers({ ...choice, overlays: fit.overlays }, next)
