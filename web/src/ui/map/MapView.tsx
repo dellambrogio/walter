@@ -75,6 +75,7 @@ type Props = {
   routeNr: string | null
   focus: BBox | null
   startBox?: BBox // the first view, without a link's: this, whatever the screen's size
+  region?: BBox | null // go there as the first view would be, with no card to leave room for
   profileAt: LonLat | null // the spot hovered in the elevation profile
   found: { center: LonLat; bbox: BBox | null; name: string; seq: number; pin: boolean } | null // a place picked in the search: the map shows it, a pin on a peak or village
   layers: LayerChoice // base map + overlays (layers.ts)
@@ -147,7 +148,7 @@ export type MapTrails = {
 
 
 export function MapView(props: Props) {
-  const { filter, favourites, highlightId, stage, routeNr, focus, startBox, camera, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, centre, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
+  const { filter, favourites, highlightId, stage, routeNr, focus, startBox, region, camera, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, centre, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
   const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
   const hikeOpen = !drawing && (stage !== null || draftLine !== null) // what's beside it fades; not while drawing, which goes by the trails
   const container = useRef<HTMLDivElement>(null)
@@ -208,7 +209,7 @@ export function MapView(props: Props) {
       style: SWISSTOPO_STYLE,
       center: start ? [start.lon, start.lat] : [8.23, 46.8],
       zoom: start?.zoom ?? 7.3,
-      ...(startBoxRef.current && !start && { bounds: startBoxRef.current, fitBoundsOptions: { padding: { top: 60, bottom: 110, left: 6, right: 6 } } }),
+      ...(startBoxRef.current && !start && { bounds: startBoxRef.current, fitBoundsOptions: { padding: START_PADDING } }),
       bearing: start?.bearing ?? 0,
       pitch: startsIn3d && (start?.pitch ?? 0) < 20 ? TERRAIN.pitch : (start?.pitch ?? 0),
       attributionControl: false, // ours, folding by itself: addCredits; all of them in ☰ Walter → Data (DataDialog)
@@ -916,6 +917,10 @@ export function MapView(props: Props) {
     return keepInView(map, [[w, s], [w, n], [e, s], [e, n]], true)
   }, [focus])
 
+  useEffect(() => {
+    if (region) mapRef.current?.fitBounds(region, { padding: START_PADDING, duration: 800 })
+  }, [region])
+
   // The first view, once every effect above has put its part in. Heights that come in move the camera, so it isn't
   // shown while they do
   useEffect(() => {
@@ -954,6 +959,9 @@ function endpointMarker(label: string, title: string): maplibregl.Marker {
   el.title = title
   return new maplibregl.Marker({ element: el })
 }
+
+/** Round a region: the buttons above, the tabs below */
+const START_PADDING = { top: 60, bottom: 110, left: 6, right: 6 }
 
 /** A hike's card on a phone, closed (HikeCard): the map moves to the hike before the card is there to be measured */
 const HIKE_CARD = 290

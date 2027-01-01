@@ -37,8 +37,7 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 ## The first view
 
-- **A new visitor starts on a real hike** (ride, ski trail), open on the map in 3D once the Welcome is closed, by Start or Skip (`app/firstOuting.ts`): a good one near the start station, 1½ to 4½ hours and open;
-  without a station one at a famous place. A notification says which of the two. Never all of Switzerland in 3D.
+- **A new visitor starts on their region**: once the Welcome is closed the flat map goes to the region round the start station, or stays on Switzerland without one. No hike (ride, ski trail) is opened for them.
 - **Who was here before**, without a link: the flat map round the start station, or Switzerland without one.
 - **North up** is there only while the map is turned.
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
@@ -9,8 +9,7 @@ import { type PlaceCollection, type PlacePick } from '../data_providers/openstre
 import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
 import { fetchOrigin, loadOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
-import { suggestWords, trailOuting, type Outing, type Suggests } from './suggest/outing'
-import { travelText } from './search/travel'
+import type { Outing, Suggests } from './suggest/outing'
 import { nextWeekday, todayIso, tomorrowIso } from './shared/dates'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections } from '../data_providers/sbb/api'
@@ -72,8 +71,6 @@ const CentrePanel = lazy(() => import('./centres/CentrePanel').then((m) => ({ de
 import { useKeyboardInset, useWakeLock } from './shared/phone'
 import { isPhone } from './shared/platform'
 import { LINK, LINK_CAMERA, LINK_PREVIEW, SHARED_HIKE, activityDefaults, pointsBox } from './app/link'
-import type { FirstOuting } from './app/firstOuting'
-import { useFirstOuting } from './app/useFirstOuting'
 import { useForecast } from './app/useForecast'
 import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
@@ -91,9 +88,10 @@ const SWITZERLAND: BBox = [5.95, 45.81, 10.5, 47.81]
 const NO_MY_HIKES: PlacedMyHike[] = []
 /** Opened without a link, not on a first visit: flat, round the start station if there's one */
 const PLAIN = [...LINK.keys()].length === 0 && !onboardingDue(LINK)
+const regionBox = ({ lon, lat }: Origin): BBox => [lon - 0.25, lat - 0.15, lon + 0.25, lat + 0.15]
 const startBox = (): BBox => {
   const home = PLAIN ? loadOrigin() : null
-  return home ? [home.lon - 0.25, home.lat - 0.15, home.lon + 0.25, home.lat + 0.15] : SWITZERLAND
+  return home ? regionBox(home) : SWITZERLAND
 }
 
 function App() {
@@ -144,8 +142,8 @@ function App() {
     },
   }
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
-  const [startDue, setStartDue] = useState(false) // the Welcome is closed: the first hike is to open
   const [firstBox] = useState(startBox)
+  const [region, setRegion] = useState<BBox | null>(null) // where the map goes as the Welcome closes
   const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
   const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
@@ -613,26 +611,6 @@ function App() {
     rides.openId(id)
     if (bbox) setFocus(bbox)
   }
-  // A new visitor's first view: a hike, a ride or a ski trail, open and in 3D. Nothing found, or something opened before: as it is
-  const trailOutings = useMemo(() => trails.results?.map(trailOuting) ?? null, [trails.results])
-  const listed = suggests === 'hikes' ? everywhere : suggests === 'rides' ? rideSearch.results : trailOutings
-  const first = useFirstOuting({ on: welcomeOpen || startDue, outings: listed, origin, numbers: winterNumbers })
-  if (startDue && (otherPanel || lineId)) setStartDue(false)
-  const openFirst = useEffectEvent((found: FirstOuting | null) => {
-    setStartDue(false)
-    if (!found) return
-    const { outing, km } = found
-    changeLayers({ ...layers, terrain: true })
-    if (suggests === 'hikes') setSelected({ id: outing.id, fly: false })
-    else if (suggests === 'trails') trails.open(outing.id, false)
-    else rides.openId(outing.id)
-    setFocus(outing.bbox) // now, with the tilt: one move
-    const one = suggestWords(suggests ?? 'hikes', activityKinds).one
-    notify(`${km === null || !origin ? 'One of the country’s famous places.' : `Near ${origin.name}, ${travelText(km)} away.`} More in the list.`, { title: `A ${one} to start with` })
-  })
-  useEffect(() => {
-    if (startDue && first !== undefined) openFirst(first)
-  }, [startDue, first])
   // A weather camera takes the stage panel's place
   const openWebcam = useCallback((w: Webcam) => {
     setSelected(null)
@@ -778,6 +756,7 @@ function App() {
         routeNr={current?.route.nr ?? null}
         focus={focus}
         startBox={firstBox}
+        region={region}
         layers={mapLayers}
         lifts={lifts}
         stops={stops}
@@ -941,8 +920,8 @@ function App() {
           onClose={() => {
             finishOnboarding()
             setWelcomeOpen(false)
-            // Not over a link's own view of some place
-            setStartDue(!LINK_CAMERA || LINK_CAMERA.zoom < 8.7)
+            // The region round the start station, nothing opened. Not over a link's own view of some place
+            if (origin && !otherPanel && !lineId && (!LINK_CAMERA || LINK_CAMERA.zoom < 8.7)) setRegion(regionBox(origin))
           }} />
       )}
       </Suspense>
