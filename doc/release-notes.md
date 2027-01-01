@@ -17,6 +17,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Base maps that fit the activity:** **Layers** has three: Light, the National map and Satellite. In Winter hiking and Cross-country skiing the National map has its winter colours. Their pictures all show Lungern and its lake, so you see how each map looks.
 - **The 3D pictures on the winter hikes' and ski trails' cards** are on the Light map, as the map itself is at first.
 - **Layers starts with what you need most:** Public transport, Webcams, Viewpoints and Lifts come first in every activity, then its own: the slopes over 30° in Winter hiking, bike rental in Cycling, the centres and ski rental in Cross-country skiing. The hiking trails are only in Hiking and Winter hiking now. 3D buildings are in **More layers**, which has new groups, **Safety and rules** first, and only what goes with the activity: no mountain huts in Cycling, car sharing in winter too. The layer Forest is gone: the base maps show the woods.
+- **How Walter looks, on two pages:** the menu's **Developer** has **User interface**, every card, sheet and button to try, and **Cartography**, every symbol, line and area of the map.
 
 ## 1.4.0 (1 Jan 2027)
 

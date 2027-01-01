@@ -24,13 +24,15 @@ const CodeArt = () => (
   </svg>
 )
 
-/** For who works on Walter, or is curious how it's made: its source code */
+/** For who works on Walter, or is curious how it's made: its source code, and the pages that show its elements (main.tsx), each in a new tab as the # is read only when the page loads */
 export function DeveloperDialog({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   return (
     <BottomSheet title="Developer" onClose={onClose} onBack={onBack}>
       <CodeArt />
       <p className="m-by">How Walter is made, for who works on it or is curious.</p>
       <Rows>
+        <LinkRow name="User interface" sub="Every card, sheet and button, live" url={`${import.meta.env.BASE_URL}#ui`} />
+        <LinkRow name="Cartography" sub="Every symbol, line and area on the map" url={`${import.meta.env.BASE_URL}#cartography`} />
         <LinkRow name="Source code" sub="The app and its data scripts" now="GitHub" url={REPO} />
         {BUILD_COMMIT ? <LinkRow name="Version" now={`${APP_VERSION} · ${BUILD_COMMIT}`} url={`${REPO}/commit/${BUILD_COMMIT}`} /> : <FieldRow name="Version" now={APP_VERSION} />}
       </Rows>

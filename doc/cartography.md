@@ -1,6 +1,6 @@
 # Cartography
 
-Everything Walter draws on the map, flat (2D). To see it, open the app (`just dev`, http://localhost:5180/): **Layers** → **Legend** explains what's on the map.
+Everything Walter draws on the map, flat (2D). To see it on one page, drawn by the app's own layers: the menu → **Developer** → **Cartography** (`just dev`, http://localhost:5180/#cartography; code in `web/src/developer/cartography/`, where a new layer needs a sample: a test checks it). In the app, **Layers** → **Legend** explains what's on the map.
 
 The rules for how things should look are in the cartography skill (`.claude/skills/cartography/`); the interface's elements are in [user-interface.md](user-interface.md). The paths are under `web/src/`.
 

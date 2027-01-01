@@ -1,6 +1,7 @@
 # User interface
 
-Every kind of element in Walter's interface, and where its code is. To see them, open the app: `just dev`, http://localhost:5180/. How each one behaves is in the
+Every kind of element in Walter's interface, and where its code is. To see them live on one page, as on a computer and on a phone: the menu → **Developer** → **User interface**
+(`just dev`, http://localhost:5180/#ui; code in `web/src/developer/ui/`, where a new element goes too). How each one behaves is in the
 user-experience rules (`.claude/skills/user-experience/`). The paths are under `web/src/ui/`.
 
 ## The frame

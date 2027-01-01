@@ -18,4 +18,9 @@ followTheme()
 
 const render = (page: ReactNode) => createRoot(document.getElementById('root')!).render(<StrictMode><CrashScreen>{page}</CrashScreen></StrictMode>)
 
-render(<App />)
+// #ui: the interface's elements on one page (developer/ui), for who works on it; linked from the menu's Developer. ?ui=hike: one of
+// them alone, in the page's frames
+if (window.location.hash === '#ui' || new URLSearchParams(window.location.search).has('ui')) void import('./developer/ui/Gallery.tsx').then(({ default: Gallery }) => render(<Gallery />))
+// #cartography: the same for the map, its symbols, lines and washes (developer/cartography)
+else if (window.location.hash === '#cartography') void import('./developer/cartography/Cartography.tsx').then(({ default: Cartography }) => render(<Cartography />))
+else render(<App />)
