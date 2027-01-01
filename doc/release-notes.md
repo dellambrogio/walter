@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.4.0 (1 Jan 2027)
+
 - **Weather has its own tab:** the map with the weather, sun, fog, snow and wind, in place of the **Conditions** button. The day and the hour are always in view, and the **Layers** button there has the weather's own layers. The other tabs keep the map clear.
 
 ## 1.3.4 (1 Jan 2027)
