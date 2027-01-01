@@ -61,8 +61,9 @@ export type DockLayout = DockStack[]
 
 // icon: a custom activity's, from the gallery, and the sports activities' (Hiking and Winter hiking have their glyph from activityIcon, their colour from the CSS).
 // baseMap: the base map (basemap/basemaps.ts) the activity starts with, until a choice is kept for it (layers/overlays.ts);
-// else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (the webcams, a sport's routes, Winter hiking's clouds), with those that were on
-export type Activity = { id: string; name: string; short?: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[] }
+// else the default's. short: its name where there's little room (the dock on a phone), when it's long. overlays: the ones it turns on when first chosen (the webcams, a sport's routes, Winter hiking's clouds), with those that were on.
+// offAtFirst: on in the others at first, not in this one
+export type Activity = { id: string; name: string; short?: string; capabilities: Capability[]; dock: DockLayout; custom?: true; icon?: GalleryIcon; baseMap?: string; overlays?: OverlayCapability[]; offAtFirst?: OverlayCapability[] }
 
 export const isFixed = (stack: string) => (FIXED_STACKS as readonly string[]).includes(stack)
 
@@ -119,7 +120,7 @@ export const BUILT_IN: Activity[] = [
   // Hikes and weather only at first, so the hikes stand out. Hiking starts on the aerial photos, Winter hiking on the light map
   { id: 'hiking', name: 'Hiking', dock: SUMMER_DOCK, capabilities: withDock(SUMMER_DOCK, ['copy', 'photos']), baseMap: 'aerial' },
   // Drawing and copying route on the summer hiking trails, so they are off in winter
-  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'light' },
+  { id: 'winter-hiking', name: 'Winter hiking', short: 'Winter', dock: WINTER_DOCK, capabilities: withDock(WINTER_DOCK, ['photos']), baseMap: 'light', offAtFirst: ['trails'] },
   ...SPORT_ACTIVITIES,
 ]
 export const DEFAULT_ACTIVITY = BUILT_IN[0]
@@ -148,10 +149,12 @@ export function levelsToGoWith(from: Activity, levels: Level[], before?: Level[]
   return before ?? (LEVELS.some((l) => isOn(from, l.id)) ? levels : DEFAULT_LEVELS)
 }
 
+export const offAtFirst = (activity: Activity, overlay: string) => !!activity.offAtFirst?.some((o) => o === overlay)
+
 /** The overlays to go into an activity with the first time: those on, those it turns on itself, and the `usual` ones that the
- *  activity left hasn't got: that they were off there isn't a choice (a custom activity without the trails) */
+ *  activity left hasn't got, or has off at first: that they were off there isn't a choice. Without those this one has off at first */
 export const overlaysToGoWith = (from: Activity, next: Activity, overlays: string[], usual: string[]): string[] =>
-  [...new Set([...overlays, ...usual.filter((o) => !isOn(from, o as Capability)), ...(next.overlays ?? [])])]
+  [...new Set([...overlays, ...usual.filter((o) => !isOn(from, o as Capability) || offAtFirst(from, o)), ...(next.overlays ?? [])])].filter((o) => !offAtFirst(next, o))
 
 // Remembered per browser, like the layers; a link's activity=winter-hiking (or preset= or mode=, from older links) wins
 const KEY = 'walter.activity'

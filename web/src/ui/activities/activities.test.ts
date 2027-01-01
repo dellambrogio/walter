@@ -2,17 +2,28 @@ import { describe, expect, it } from 'vitest'
 import { BUILDINGS } from '../../layers/buildings'
 import { CANTON_BORDERS, DEFAULT_LAYERS, OVERLAYS } from '../../layers/overlays'
 import {
-  BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, fitToActivity, isOn, levelsToGoWith, activityById, seasonActivity, OVERLAY_CAPABILITIES, type Activity,
+  BUILT_IN, CAPABILITIES, CATEGORIES, CATEGORY, categoryDock, fitToActivity, isOn, levelsToGoWith, offAtFirst, overlaysToGoWith, activityById, seasonActivity, OVERLAY_CAPABILITIES, type Activity,
 } from './activities'
 
 const summer = BUILT_IN.find((m) => m.id === 'hiking')!
 const winter = BUILT_IN.find((m) => m.id === 'winter-hiking')!
 
 describe('activities', () => {
+  it('the hiking trails are off at first in Winter hiking, and on in Hiking also coming from there', () => {
+    const usual = DEFAULT_LAYERS.overlays
+    const cycling = BUILT_IN.find((m) => m.id === 'cycling')!
+    expect(BUILT_IN.filter((a) => offAtFirst(a, 'trails'))).toEqual([winter])
+    expect(overlaysToGoWith(summer, winter, ['trails', 'weather', 'stops'], usual)).toEqual(['weather', 'stops'])
+    expect(overlaysToGoWith(winter, summer, ['weather'], usual)).toEqual(['weather', 'trails'])
+    expect(overlaysToGoWith(cycling, winter, ['weather'], usual)).not.toContain('trails')
+    expect(overlaysToGoWith(cycling, summer, ['weather'], usual)).toContain('trails')
+  })
+
   it('hiking starts with the hikes and the weather only, the sports with the webcams too', () => {
     for (const activity of BUILT_IN) {
-      const first = [...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])]
-      if (activity === summer || activity === winter) expect(first).toEqual(['trails', 'weather'])
+      const first = [...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])].filter((o) => !offAtFirst(activity, o))
+      if (activity === summer) expect(first).toEqual(['trails', 'weather'])
+      else if (activity === winter) expect(first).toEqual(['weather'])
       else expect(first).toContain('webcams')
       expect(isOn(activity, 'webcams')).toBe(true)
       expect([...DEFAULT_LAYERS.overlays, ...(activity.overlays ?? [])]).not.toContain('viewpoints')

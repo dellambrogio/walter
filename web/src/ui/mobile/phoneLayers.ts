@@ -42,10 +42,10 @@ export const switches = <T extends string>(activity: Activity, layers: readonly 
 export const withJoined = (activity: Activity, overlays: string[]): string[] => [...new Set(overlays.flatMap((id) => [id, ...(joinedWith(activity, id)?.layers ?? [])]))]
 
 /** Of those, the ones an activity has in the sheet too, after the common ones */
-const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['steep'] }
+const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['snowshoeroutes'] }
 
 /** Never in the sheet, also when they're on: only behind More layers */
-export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures', 'snowshoeroutes', 'skiroutes']
+export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures', 'skiroutes']
 
 /** The activity's layers always in the sheet, in order */
 export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>

@@ -57,9 +57,9 @@ map stays where it is. 3: no hike in the plan, in neither activity nor after the
 ### MO-22 The hiking trails in Hiking and Winter hiking (regression)
 **Needs:** a fresh browser (or Reset Walter).
 1. Open `#activity=winter-hiking&map=13/46.62/7.95`, then switch to **Cycling**, **Cross-country skiing** and **Hiking**.
-2. In Hiking switch **Trails** off in Layers, go to Winter hiking and back.
+2. In Winter hiking switch **Trails** on in Layers, in Hiking off; go to Winter hiking and back.
 
-**Expected:** 1: the hiking trails are on the map in Winter hiking and Hiking, and Trails is on in Layers; Cycling and Cross-country skiing have neither. 2: they are still off in
+**Expected:** 1: the hiking trails are on the map in Hiking, and Trails is on in Layers; in Winter hiking the tile is there, off; Cycling and Cross-country skiing have neither. 2: they are still off in
 Hiking, and on in Winter hiking.
 
 ### MO-23 A cycling, mountain bike or skating route

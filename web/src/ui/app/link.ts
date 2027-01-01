@@ -1,7 +1,7 @@
 // What App reads once from the link it was opened with, and its small helpers
 import type { BBox, LonLat } from '../../data_providers/swisstopo/api'
 import { DEFAULT_LAYERS, type LayerChoice } from '../../layers/overlays'
-import type { Activity } from '../activities/activities'
+import { offAtFirst, type Activity } from '../activities/activities'
 import { readCamera, readHike } from '../shared/deeplink'
 import { FEATURES } from '../shared/features'
 
@@ -19,7 +19,7 @@ export const pointsBox = (points: LonLat[]): BBox => {
   const lats = points.map((p) => p[1])
   return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
 }
-/** The overlays on, and those an activity turns on when first chosen (a sport's routes) */
-const withActivityOverlays = (activity: Activity, overlays: string[]) => [...new Set([...overlays, ...(activity.overlays ?? [])])]
+/** The overlays on, and those an activity turns on when first chosen (a sport's routes), without those it has off at first */
+const withActivityOverlays = (activity: Activity, overlays: string[]) => [...new Set([...overlays, ...(activity.overlays ?? [])])].filter((o) => !offAtFirst(activity, o))
 /** An activity's layers before any choice is kept: the default ones on its own base map, with the routes it turns on */
 export const activityDefaults = (activity: Activity): LayerChoice => ({ ...DEFAULT_LAYERS, base: activity.baseMap ?? DEFAULT_LAYERS.base, overlays: withActivityOverlays(activity, DEFAULT_LAYERS.overlays) })

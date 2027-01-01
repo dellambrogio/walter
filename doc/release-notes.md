@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Snowshoe routes at hand:** in Winter hiking they're on the first page of **Layers**. **Slopes over 30°** is now in **More layers**, **Closures and restrictions**, as in Hiking.
+- **Winter hiking starts without the hiking trails:** most of them aren't cleared in winter. **Trails** in **Layers** shows them. If you've used Winter hiking before, your layers stay as they were.
 - **Rental and sharing:** a new group in **Layers**, **More layers**, in place of Getting around, with car sharing, bike rental in Cycling and ski rental in Cross-country skiing.
 - **Fewer switches in More layers:** the groups **On the way** and **Where to stay** take the place of Food and rest and Places to sleep. **Huts** has the Swiss Alpine Club's and the others, **Hotels and guest houses** and **Picnic and shelters** are one switch each. On the map each place keeps its sign.
 - **Huts in Cycling:** in **Layers**, **More layers**, **Where to stay**.
