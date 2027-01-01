@@ -78,7 +78,7 @@ import { useStageList } from './app/useStageList'
 import { regionBox } from './app/startRegion'
 import { useStartRegion } from './app/useStartRegion'
 import { NO_STAGES } from '../layers/stages'
-import { drawnOnPhone, onOwnBase, withoutRoutes } from './mobile/phoneLayers'
+import { drawnOnPhone, onOwnBase, withJoined, withoutRoutes } from './mobile/phoneLayers'
 import { onSelectedDay, useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from '../selection/plannedWay'
@@ -131,7 +131,7 @@ function App() {
   const [layers, setLayers] = useState<LayerChoice>(() => {
     const usual = onOwnBase(activity, loadLayers(activity.id)) ?? activityDefaults(activity)
     const choice = readLayers(LINK, usual.base) ?? usual
-    return { ...choice, terrain: choice.terrain && !PLAIN, overlays: fitToActivity(activity, [], choice.overlays).overlays }
+    return { ...choice, terrain: choice.terrain && !PLAIN, overlays: withJoined(activity, fitToActivity(activity, [], choice.overlays).overlays) }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
   // The menu, and the page of it that's open. Settings are opened from elsewhere too (settingsOpen): then there's no menu to go back to
@@ -261,7 +261,7 @@ function App() {
     const choice = onOwnBase(next, loadLayers(next.id)) ?? { ...layers, hideRoutes: undefined, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
     const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
     setFilters(withLevels(filters, fit.levels))
-    changeLayers({ ...choice, overlays: fit.overlays }, next)
+    changeLayers({ ...choice, overlays: withJoined(next, fit.overlays) }, next)
   }
 
   // The custom activities changed in the Activities dialog: saved; the current one, if edited, applied at once (what it turns

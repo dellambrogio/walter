@@ -101,7 +101,7 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
   // routes and their closures on at first, on the aerial photos
   sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb', 'rideclosures'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', 'dogs', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
+    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', 'dogs', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],

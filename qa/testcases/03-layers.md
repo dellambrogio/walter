@@ -18,9 +18,9 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
 5. Change the activity to Winter hiking, then Cycling and Cross-country skiing, and open More layers in each.
 
-**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Activity details (the activity's routes), Closures and restrictions (first Closures & detours in Hiking, Closures, on, in Cycling, whose short sheet has no tile for it), Food and rest, Places to sleep, To see and do, Getting around, Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
-sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic or
-guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental. Slopes over 30° and mountain huts are only in Hiking and Winter hiking, guardian dogs in Hiking and Cycling, wildlife areas not in Cycling, car sharing in all.
+**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Activity details (the activity's routes), Closures and restrictions (first Closures & detours in Hiking, Closures, on, in Cycling, whose short sheet has no tile for it), On the way (Mountain restaurants, Picnic and shelters, Drinking water, Toilets), Where to stay (Hotels and guest houses, Huts, Camping), To see and do, Rental and sharing (Car sharing, before it Bike rental in Cycling and Ski rental in Cross-country skiing), Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
+sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic (Shelters alone in Winter hiking) or
+guardian dogs; Cross-country skiing has its centres in the short sheet, after Lifts. Slopes over 30° are only in Hiking and Winter hiking, huts not in Cross-country skiing, guardian dogs in Hiking and Cycling, wildlife areas not in Cycling, car sharing in all.
 
 ### DL-09 Switching a layer off closes what it opened
 1. Open a webcam, then switch **Webcams** off.
@@ -50,9 +50,8 @@ guardian dogs; Cross-country skiing has its centres and ski rental in the short 
 **Expected:** the alps with livestock guardian dogs show in FOEN's colours from zoom 9; the parks of national
 importance (the Swiss National Park among them) as a see-through wash, from zoom 7. Winter hiking has Swiss Parks, not the dogs (they're on the alps in summer only).
 
-### DL-18 Places to sleep, and the other signs
-1. In Hiking, **More layers**: turn on SAC huts, Mountain huts, Hotels,
-   Guest houses & B&Bs, Camping; then Swimming and Sights; zoom into Bern. In Cycling turn on **Bike rental** in Layers.
+### DL-18 Where to stay, and the other signs
+1. In Hiking, **More layers**: turn on Hotels and guest houses, Huts, Camping; then Swimming and Sights; zoom into Bern. In Cycling turn on **Bike rental** in More layers.
 2. Hover one of each (with a mouse), click a hotel.
 
 **Expected:** each kind its own dot and glyph (a bed, a house, a tent, a bike, waves, a star), from its zoom; the tip
@@ -150,7 +149,7 @@ name, "Mountain restaurant" and the height; opened, the same, the opening hours 
 **Website** where known, and it credits swisstopo and OpenStreetMap; without them, neither is there. 3: every activity has it.
 
 ### DL-41 Place names and signs (regression)
-1. In Hiking on Light, 3D off, turn on **Public transport**, **Hotels** and **Mountain restaurants**; go to Grindelwald at zoom 14.
+1. In Hiking on Light, 3D off, turn on **Public transport**, **Hotels and guest houses** and **Mountain restaurants**; go to Grindelwald at zoom 14.
 2. The same on Winter, then on Satellite.
 3. Back on Light, turn 3D on.
 4. Turn the three layers off again.
@@ -160,7 +159,7 @@ room. "Grindelwald" shows whole, no sign under it, its light outline breaking th
 given way are back.
 
 ### DL-42 Signs keep their distance (regression)
-1. In Hiking on Light, 3D off, turn on **Public transport**, **Webcams**, **Hotels** and **Toilets**; go to Grindelwald at zoom 14.
+1. In Hiking on Light, 3D off, turn on **Public transport**, **Webcams**, **Hotels and guest houses** and **Toilets**; go to Grindelwald at zoom 14.
 2. Click a hotel, then zoom out to 12.
 3. Close it and zoom in to 16.5.
 

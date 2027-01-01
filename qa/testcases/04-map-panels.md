@@ -34,7 +34,7 @@ when it was reported with a link or a file (many have neither: then no links). I
 **Expected:** the tip has its kind, name, from which height to which and its length; a click opens its website in a new tab, else its trip up on sbb.ch ("click for its timetable"); unlinked lifts (mostly ski chairlifts) do nothing.
 
 ### MP-05 SAC hut
-**Needs:** More layers → SAC huts on.
+**Needs:** More layers → Huts on.
 1. Hover a brown hut dot, then click it.
 
 **Expected:** the tip has the name, height, beds and section; a click opens the hut's website or booking

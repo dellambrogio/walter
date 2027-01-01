@@ -5,7 +5,7 @@ import { BUILDINGS_ID } from '../../layers/buildings'
 import { isOn, type Activity, type OverlayCapability } from '../activities/activities'
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
-export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
+export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'centres'] as const satisfies readonly OverlayCapability[]
 /** The first group of More layers, in every activity: with the switch for its own routes (LayersSheet.tsx) */
 export const ACTIVITY_DETAILS = 'Activity details'
 /** The last group of More layers, with the 3D buildings and the canton borders too (LayersSheet.tsx) */
@@ -14,16 +14,35 @@ export const MAP_DETAILS = 'Map details'
 export const MORE_LAYERS = [
   { title: ACTIVITY_DETAILS, layers: ['snowshoeroutes', 'skiroutes'] },
   { title: 'Closures and restrictions', layers: ['closures', 'rideclosures', 'steep', 'wildlife', 'dogs'] },
-  { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
-  { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
+  { title: 'On the way', layers: ['restaurants', 'picnic', 'shelters', 'water', 'toilets'] },
+  { title: 'Where to stay', layers: ['hotels', 'guesthouses', 'huts', 'mountainhuts', 'camping'] },
   { title: 'To see and do', layers: ['sights', 'swimming', 'parks'] },
-  { title: 'Getting around', layers: ['carsharing', 'bikerental'] },
+  { title: 'Rental and sharing', layers: ['bikerental', 'skirental', 'carsharing'] },
   { title: MAP_DETAILS, layers: ['forest'] },
 ] as const satisfies readonly { title: string; layers: readonly OverlayCapability[] }[]
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 
+/** Two layers with one switch, where the activity has both; on the map each keeps its signs. With one of them only, it's that layer's own */
+const JOINED: { layers: readonly [MoreLayer, MoreLayer]; label: string; about: string }[] = [
+  { layers: ['picnic', 'shelters'], label: 'Picnic and shelters', about: 'Picnic tables, places to grill, and a roof when it rains' },
+  { layers: ['hotels', 'guesthouses'], label: 'Hotels and guest houses', about: 'Hotels, guest houses, and bed and breakfasts' },
+  { layers: ['huts', 'mountainhuts'], label: 'Huts', about: 'Huts of the Swiss Alpine Club and others, to sleep or eat at' },
+]
+const joinedWith = (activity: Activity, id: string) => JOINED.find((j) => (j.layers as readonly string[]).includes(id) && j.layers.every((l) => isOn(activity, l)))
+
+/** The switches for these layers, in order: each with the layers it turns on and off, and its own name where it's for two */
+export const switches = <T extends string>(activity: Activity, layers: readonly T[]): { layers: T[]; label?: string; about?: string }[] =>
+  layers.flatMap((id) => {
+    const joined = joinedWith(activity, id)
+    if (!joined) return [{ layers: [id] }]
+    return id === joined.layers[0] ? [{ ...joined, layers: [...joined.layers] as string[] as T[] }] : []
+  })
+
+/** The layers on, with the other of two that have one switch: one alone is from before, a link or another activity */
+export const withJoined = (activity: Activity, overlays: string[]): string[] => [...new Set(overlays.flatMap((id) => [id, ...(joinedWith(activity, id)?.layers ?? [])]))]
+
 /** Of those, the ones an activity has in the sheet too, after the common ones */
-const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['steep'], cycling: ['bikerental'] }
+const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['steep'] }
 
 /** Never in the sheet, also when they're on: only behind More layers */
 export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures', 'snowshoeroutes', 'skiroutes']

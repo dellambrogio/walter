@@ -18,7 +18,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, ONLY_MORE, phoneBases, routesName, withoutRoutes, type Base } from './phoneLayers'
+import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, ONLY_MORE, phoneBases, routesName, switches, withoutRoutes, type Base } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -55,9 +55,10 @@ const Bases = ({ bases, value, onPick }: { bases: readonly Base[]; value: string
 export function LayersSheet({ map, routes, activity, zoom, value, onChange, onClose }: Props) {
   const [page, setPage] = useState<'more' | 'legend' | null>(null)
   const [used, setUsed] = useState(value.overlays) // on at some time while it's open: switched off, a tile stays, to switch it on again
-  const toggle = (id: string) => {
-    setUsed((ids) => (ids.includes(id) ? ids : [...ids, id]))
-    onChange({ ...value, overlays: value.overlays.includes(id) ? value.overlays.filter((o) => o !== id) : [...value.overlays, id] })
+  const toggle = (...ids: string[]) => {
+    setUsed((before) => [...new Set([...before, ...ids])])
+    const others = value.overlays.filter((o) => !ids.includes(o))
+    onChange({ ...value, overlays: others.length < value.overlays.length ? others : [...others, ...ids] })
   }
   const [usedBase, setUsedBase] = useState(value.base) // one from a link, not the activity's: its tile stays while the sheet is open
   const bases = phoneBases(activity)
@@ -66,10 +67,15 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     onChange({ ...value, base })
   }
   const groups = moreLayers(activity)
-  const tile = (id: ReturnType<typeof firstLayers>[number]): Tile => {
-    const on = value.overlays.includes(id)
-    return { id, ...itemTile(id), about: LAYER_TEXT[id].about, on, far: zoom < (OVERLAYS.find((o) => o.id === id)?.minzoom ?? 0), flip: () => toggle(id) }
-  }
+  const tilesOf = (layers: ReturnType<typeof firstLayers>): Tile[] =>
+    switches(activity, layers).map(({ layers: ids, label, about }) => {
+      const [id] = ids
+      const own = itemTile(id)
+      return {
+        id, icon: own.icon, label: label ?? own.label, about: about ?? LAYER_TEXT[id].about, on: ids.some((l) => value.overlays.includes(l)),
+        far: ids.every((l) => zoom < (OVERLAYS.find((o) => o.id === l)?.minzoom ?? 0)), flip: () => toggle(...ids),
+      }
+    })
   const buildings: Tile = { id: BUILDINGS_ID, label: BUILDINGS.label, about: BUILDINGS_TEXT.about, icon: <BuildingsIcon />, on: value.overlays.includes(BUILDINGS_ID), far: zoom < BUILDINGS.minzoom, flip: () => toggle(BUILDINGS_ID) }
   const borders: Tile = { id: CANTON_BORDERS, label: 'Canton borders', about: CANTONS_TEXT.about, icon: <span className="tile cantons" style={{ backgroundImage: `url(${CANTONS_PREVIEW})` }} />, on: value.overlays.includes(CANTON_BORDERS), flip: () => toggle(CANTON_BORDERS) }
   const mine: Tile = { id: 'my-hikes', label: 'My Hikes', about: LAYER_TEXT['my-hikes'].about, icon: <LevelLine color={MY_HIKES_COLOR} dashed />, on: value.overlays.includes('my-hikes'), flip: () => toggle('my-hikes') }
@@ -85,7 +91,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   }
   // Opened: those that are on and can't be seen from here
   const sayFar = useEffectEvent(() => {
-    const far = [...firstLayers(activity), ...groups.flatMap((g) => g.layers)].map(tile).concat(buildings).filter((t) => t.on && t.far).map((t) => t.label)
+    const far = [...tilesOf([...firstLayers(activity), ...groups.flatMap((g) => g.layers)]), buildings].filter((t) => t.on && t.far).map((t) => t.label)
     if (far.length) notify(far.join(', '), { title: 'Zoom in to see:' })
   })
   useEffect(() => sayFar(), [])
@@ -97,14 +103,13 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     )
   }
   if (page === 'more') {
-    const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) })).filter((g) => g.title !== MAP_DETAILS && g.title !== ACTIVITY_DETAILS)
-    const ofActivity = groups.find((g) => g.title === ACTIVITY_DETAILS)?.layers.map(tile) ?? []
-    const details = groups.find((g) => g.title === MAP_DETAILS)?.layers.map(tile) ?? []
+    const shown = groups.map((g) => ({ title: g.title, tiles: tilesOf(g.layers) })).filter((g) => g.title !== MAP_DETAILS && g.title !== ACTIVITY_DETAILS)
+    const ofGroup = (title: string) => tilesOf(groups.find((g) => g.title === title)?.layers ?? [])
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
         <section aria-label={ACTIVITY_DETAILS}>
           <h3 className="m-rows-title">{ACTIVITY_DETAILS}</h3>
-          <Tiles tiles={[ownRoutes, ...ofActivity]} />
+          <Tiles tiles={[ownRoutes, ...ofGroup(ACTIVITY_DETAILS)]} />
         </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>
@@ -114,15 +119,15 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
         ))}
         <section aria-label={MAP_DETAILS}>
           <h3 className="m-rows-title">{MAP_DETAILS}</h3>
-          <Tiles tiles={[buildings, borders, ...details]} />
+          <Tiles tiles={[buildings, borders, ...ofGroup(MAP_DETAILS)]} />
         </section>
       </BottomSheet>
     )
   }
   const hasMine = routes.myHikes && isOn(activity, 'my-hikes') // no tile before there's a hike to show
   const tiles: Tile[] = [
-    ...firstLayers(activity).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
-    ...groups.flatMap((g) => g.layers).filter((id) => !ONLY_MORE.includes(id) && (used.includes(id) || value.overlays.includes(id))).map(tile),
+    ...tilesOf(firstLayers(activity)).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
+    ...tilesOf(groups.flatMap((g) => g.layers).filter((id) => !ONLY_MORE.includes(id) && (used.includes(id) || value.overlays.includes(id)))),
     ...[buildings, borders].filter((t) => t.on || used.includes(t.id)),
   ]
   return (

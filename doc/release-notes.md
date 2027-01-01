@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Rental and sharing:** a new group in **Layers**, **More layers**, in place of Getting around, with car sharing, bike rental in Cycling and ski rental in Cross-country skiing.
+- **Fewer switches in More layers:** the groups **On the way** and **Where to stay** take the place of Food and rest and Places to sleep. **Huts** has the Swiss Alpine Club's and the others, **Hotels and guest houses** and **Picnic and shelters** are one switch each. On the map each place keeps its sign.
+- **Huts in Cycling:** in **Layers**, **More layers**, **Where to stay**.
 - **Guardian dogs in Cycling:** the alps where dogs guard the herds in summer, in **Layers**, **More layers**, **Closures and restrictions**.
 
 ## 1.6.0 (1 Jan 2027)
