@@ -34,8 +34,10 @@ const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ i
 
 type Bases = { first: Base[]; more: Base[] }
 const USUAL_BASES: Bases = { first: named(['light', 'winter', 'aerial']), more: named(['color', 'color-winter']) }
+const SUMMER_BASES: Bases = { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) }
 const OWN_BASES: Record<string, Bases> = {
-  hiking: { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) },
+  hiking: SUMMER_BASES,
+  cycling: SUMMER_BASES,
   'winter-hiking': { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) },
 }
 

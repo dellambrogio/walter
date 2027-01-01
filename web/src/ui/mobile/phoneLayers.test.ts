@@ -29,5 +29,6 @@ it('the base maps: each once, none left out', () => {
   }
   const first = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).first.map((b) => b.name)
   expect(first('hiking')).toEqual(['Light', 'National map', 'Satellite'])
+  expect(first('cycling')).toEqual(['Light', 'National map', 'Satellite'])
   expect(first('winter-hiking')).toEqual(['Winter', 'National map winter', 'Satellite'])
 })
