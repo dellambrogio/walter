@@ -3,7 +3,6 @@
 ## Forward
 
 ```mermaid
-%%{init: {"themeCSS": ".edgePaths path:nth-child(n+6), .edgeLabels .edgeLabel:nth-child(n+6) {visibility: hidden}"}}%%
 flowchart LR
   S1["S1<br>Where?<br>When?<br>How?"]
   S3["S3<br>Where✓<br>When?<br>How?"]
@@ -15,50 +14,27 @@ flowchart LR
   S3 -->|"T4<br>- Weather<br>- Plan"| S4
   S2 -->|"T3<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S4
   S4 -->|"T5<br>- Plan"| S5
-  S1 <-.->|"T6: × hike"| S3
-  S2 <-.->|"T7: × hike"| S4
-  S2 <-.->|"T8: × hike"| S5
-  S1 <-.->|"T9: × day"| S2
-  S3 <-.->|"T10: × day"| S4
-  S3 <-.->|"T11: × day"| S5
-  S4 <-.->|"T12: another hike or day"| S5
-  linkStyle 0,1,2,3,4 stroke:#2563eb,stroke-width:2px
-  linkStyle 5,6,7,8,9,10,11 opacity:0,stroke:transparent,color:transparent
-
+  linkStyle default stroke:#2563eb,stroke-width:2px
 ```
 
-## Forward and backward
+## Backward
 
 ```mermaid
-%%{init: {"themeCSS": ".edgePaths path:nth-child(n+6) {marker-end: none !important}"}}%%
-flowchart LR
+flowchart RL
   S1["S1<br>Where?<br>When?<br>How?"]
   S3["S3<br>Where✓<br>When?<br>How?"]
   S2["S2<br>Where?<br>When✓<br>How?"]
   S4["S4<br>Where✓<br>When✓<br>How?"]
   S5["S5<br>Where✓<br>When✓<br>How✓"]
-  S1 -->|"T2<br>- Explore<br>- Hikes<br>- Plan"| S3
-  S1 -->|"T1<br>- Weather<br>- Plan"| S2
-  S3 -->|"T4<br>- Weather<br>- Plan"| S4
-  S2 -->|"T3<br>- Weather<br>- Explore<br>- Hikes<br>- Plan"| S4
-  S4 -->|"T5<br>- Plan"| S5
-  S1 <-.->|"T6: × hike"| S3
-  S2 <-.->|"T7: × hike"| S4
-  S2 <-.->|"T8: × hike"| S5
-  S1 <-.->|"T9: × day"| S2
-  S3 <-.->|"T10: × day"| S4
-  S3 <-.->|"T11: × day"| S5
-  S4 <-.->|"T12: another hike or day"| S5
-  linkStyle 0,1,2,3,4 stroke:#2563eb,stroke-width:2px
-  linkStyle 5,6,7,8,9,10,11 stroke:#ea580c,stroke-width:2px
-
+  S3 -->|"T6<br>× hike"| S1
+  S2 -->|"T9<br>× day"| S1
+  S4 -->|"T10<br>× day"| S3
+  S4 -->|"T7<br>× hike"| S2
+  S5 -->|"T11<br>× day"| S3
+  S5 -->|"T12<br>another hike<br>or day"| S4
+  S5 -->|"T8<br>× hike"| S2
+  linkStyle default stroke:#ea580c,stroke-width:2px
 ```
-
-Blue, solid arrows go forward; orange, dotted ones back.
-
-To keep the states in the same place, both diagrams have the same arrows: the first hides the backward ones (T6 to T12). A change to
-one goes in both. The backward ones are written from left to right (`S1 <-.-> S3`), with the head at their right taken off: written the other way
-round, they'd put the states in another order.
 
 **Where✓ means that a hike is selected**: there is only one, the same in every tab, and tapping another one replaces it.
 
