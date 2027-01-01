@@ -183,7 +183,7 @@ the ones around it give way. 3: every sign shows, also where two touch.
 **Expected:** 1: the routes, their numbers and the favourites' outlines go from the map; the other layers stay. 2: no hikes in the Legend; the list is as before, and the picked hike is drawn. 3: still off in Hiking after the reload, on at first in each other activity. 4: the short sheet has no tile for the routes; they're back.
 
 ### DL-47 swisstopo's snowshoe and ski tours
-1. In Winter hiking, **Layers** → **More layers** → Activity details: switch on **Snowshoe tours (swisstopo)** and **Ski tours (swisstopo)**; go to Engelberg at zoom 11.
+1. In Winter hiking, **Layers** → **More layers** → Activity details: switch on **Snowshoe routes** and **Ski routes**; go to Engelberg at zoom 11.
 2. Open Legend.
 3. Switch off **Winter hiking and snowshoe trails**.
 4. Change the activity to Hiking, open More layers.

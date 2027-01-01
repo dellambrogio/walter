@@ -7,7 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **Closures at hand:** **Closures & detours** in Hiking and **Closures** in Cycling are on the first page of **Layers**.
-- **Clearer names in Winter hiking:** in **More layers**, **Activity details**, the routes' switch is **Winter hiking and snowshoe trails** (Winter trails until now), beside **Snowshoe tours (swisstopo)** and **Ski tours (swisstopo)** (Snowshoe routes and Ski routes until now).
+- **A clearer name in Winter hiking:** in **More layers**, **Activity details**, the routes' switch is **Winter hiking and snowshoe trails** (Winter trails until now), beside **Snowshoe routes** and **Ski routes**.
 - **Slopes over 30°** is now in **More layers** in Winter hiking too, as in Hiking.
 - **Warnings and restrictions** is the new name of Closures and restrictions in **More layers**: steep slopes, wildlife areas and guardian dogs.
 - **Fewer layers that don't help:** Swiss Parks are only in Hiking now, and wildlife areas only in Hiking and Winter hiking.

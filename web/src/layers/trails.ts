@@ -50,7 +50,7 @@ export const STEEP: Overlay = {
 export const SNOWSHOE_ROUTES_COLOR = '#008a79'
 export const SNOWSHOE_ROUTES: Overlay = {
   id: 'snowshoeroutes',
-  label: 'Snowshoe tours (swisstopo)',
+  label: 'Snowshoe routes',
   tiles: wmts('ch.swisstopo-karto.schneeschuhrouten', 'png'),
   minzoom: 8,
   opacity: 1,
@@ -59,7 +59,7 @@ export const SNOWSHOE_ROUTES: Overlay = {
 
 /** Its ski touring routes, from the same source: not ski slopes */
 export const SKI_ROUTES_COLOR = '#0033ff'
-export const SKI_ROUTES: Overlay = { ...SNOWSHOE_ROUTES, id: 'skiroutes', label: 'Ski tours (swisstopo)', tiles: wmts('ch.swisstopo-karto.skitouren', 'png') }
+export const SKI_ROUTES: Overlay = { ...SNOWSHOE_ROUTES, id: 'skiroutes', label: 'Ski routes', tiles: wmts('ch.swisstopo-karto.skitouren', 'png') }
 
 export const WILDLIFE: Overlay = {
   id: 'wildlife',
