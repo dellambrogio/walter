@@ -1,4 +1,4 @@
-// Sharing: the system's share sheet on a phone or tablet (iOS, Android), else the link copied
+// Sharing: on a phone or tablet (iOS, Android) the picture and the link, by the system's share sheet; on a computer the text and the link, copied
 
 import { formatHours } from '../ui/shared/format'
 import { isPhone } from '../ui/shared/platform'
@@ -30,6 +30,10 @@ export const formatStats = ({ type, km, time_h, stages, ascent, descent }: Share
 /** The summary before the link, where the picture can't go with it */
 export const formatShareText = (info: ShareInfo): string => `${info.title}\n${formatStats(info)}`
 
+/** The same for a planned day: when, from where, and what speaks against it, as its picture says */
+export const formatDayText = ({ title, figures, date, times, from, warning }: { title: string; figures: string; date: string; times: string | null; from: string | null; warning: string | null }): string =>
+  [title, figures, [date, times, from].filter(Boolean).join(' · '), warning].filter(Boolean).join('\n')
+
 /** What the picture says of it (picture.ts), from the same figures as the text. about: a ride's time is a guess ("~2 h 20") */
 export function pictureFigures({ type, km, time_h, stages, ascent, descent }: Omit<ShareInfo, 'title'>, about = false): Pick<SharePicture, 'figures' | 'km' | 'climbs'> {
   const long = Math.round(km * 10) / 10
@@ -47,8 +51,12 @@ function isMobileSystem(): boolean {
   return /Android|iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)
 }
 
-/** Whether Share opens the system's share sheet. Browsers have it on https (and localhost) only. */
-export const hasShareSheet = (): boolean => typeof navigator.share === 'function' && (isPhone() || isMobileSystem())
+/** A computer by its name, also one with a touch screen, which can say that's its main pointer. Not Linux: an Android tablet asking
+ *  for the desktop's pages says it's that */
+const isComputer = (): boolean => /Windows|CrOS/.test(navigator.userAgent)
+
+/** Whether Share opens the system's share sheet: never on a computer. Browsers have it on https (and localhost) only. */
+export const hasShareSheet = (): boolean => typeof navigator.share === 'function' && (isMobileSystem() || (isPhone() && !isComputer()))
 
 /** Opens the share sheet, straight from the tap (browsers refuse it later). True when it was shown, also if it was
  *  then closed; false when there's none, it can't take this, or it failed: the caller does without. */
@@ -65,11 +73,13 @@ export async function openShareSheet(data: ShareData): Promise<boolean> {
 }
 
 /** Shares a link by the share sheet, else copies it: with its picture where there's a sheet that takes it (no text then: the
- *  picture says it all), else its summary before it, when given */
-export async function shareLink(title: string, url: string, info?: ShareInfo, picture?: SharePicture | null): Promise<'shared' | 'copied' | 'failed'> {
-  const text = info && formatShareText(info)
+ *  picture says it all), else its summary before it, when given (text: a ShareInfo's, or as it is) */
+export async function shareLink(title: string, url: string, info?: ShareInfo | string, picture?: SharePicture | null): Promise<'shared' | 'copied' | 'failed'> {
+  const text = typeof info === 'string' ? info : info && formatShareText(info)
   const file = picture && hasShareSheet() ? await sharePicture(picture) : null
-  if (file && (await openShareSheet({ url, files: [file] }))) return 'shared'
+  // A planned day its picture doesn't have (no connections yet) goes in words with it: its warning is never left out
+  const words = typeof info === 'string' && !picture?.day ? { text: info } : {}
+  if (file && (await openShareSheet({ ...words, url, files: [file] }))) return 'shared'
   if (await openShareSheet(text ? { title, text, url } : { title, url })) return 'shared'
   try {
     await navigator.clipboard.writeText(text ? `${text}\n${url}` : url)

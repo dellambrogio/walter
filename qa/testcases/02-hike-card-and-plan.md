@@ -95,11 +95,12 @@ circle ringed in teal at each change, and none where you stay on board. The line
 **Expected:** a phone's share sheet, else "Link copied" ("Couldn’t copy the link" if the browser blocks it). The link opens the same hike the same way round, with no day and no filters of yours. SchweizMobil ↗ opens it on schweizmobil.ch.
 
 ### SP-45 Share the day
-**Needs:** a phone, over https; a start station.
+**Needs:** a start station; a phone over https, then a computer.
 1. Plan a hike turned round, go to **Go?**, tap **Share the day**, send it to a chat.
 2. Open the link.
+3. The same on a computer: **Share the day**, paste it into a text.
 
-**Expected:** 1: a picture goes with the link: the name, figures, day and the strip over the steps, as on the screen. 2: the hike, the way round it was planned.
+**Expected:** 1: a picture goes with the link: the name, figures, day and the strip over the steps, as on the screen. 2: the hike, the way round it was planned. 3 (regression: only the link was copied; and on a phone without a start station no picture went): "Link copied"; the name, the figures, the day with its times, the warning if Go? has one, and the link.
 
 ### SP-14 Close
 1. Click **×** (on a phone the card's handle). Open a hike again and press Escape.

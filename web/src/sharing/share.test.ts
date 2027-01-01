@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sharePicture, type SharePicture } from './picture'
-import { formatShareText, hasShareSheet, openShareSheet, pictureFigures, shareLink } from './share'
+import { formatDayText, formatShareText, hasShareSheet, openShareSheet, pictureFigures, shareLink } from './share'
 
 vi.mock('./picture', () => ({ sharePicture: vi.fn().mockResolvedValue(null) }))
 
@@ -28,6 +28,22 @@ describe('share', () => {
     expect(hasShareSheet()).toBe(true)
     device(MAC)
     expect(hasShareSheet()).toBe(false)
+  })
+
+  it('goes by the system where a touch screen is the main pointer: a tablet has the sheet, a Windows computer not', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    device('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36', { maxTouchPoints: 10 })
+    expect(hasShareSheet()).toBe(false)
+    device('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36', { maxTouchPoints: 5 }) // an Android tablet, asking for the desktop's pages
+    expect(hasShareSheet()).toBe(true)
+  })
+
+  it('copies a planned day as text and link on a computer, its warning with it', async () => {
+    const day = { title: 'Lenk → Adelboden', figures: '5 h 15 · 14 km', date: 'Sat 2 January', times: '07:04 – 17:30', from: 'from Bern', warning: 'Not advised: snow' }
+    const mac = device(MAC)
+    expect(await shareLink('A day', 'https://x/#a', formatDayText(day), { title: 'A day' } as SharePicture)).toBe('copied')
+    expect(mac.writeText).toHaveBeenCalledWith('Lenk → Adelboden\n5 h 15 · 14 km\nSat 2 January · 07:04 – 17:30 · from Bern\nNot advised: snow\nhttps://x/#a')
+    expect(formatDayText({ ...day, times: null, from: null, warning: null })).toBe('Lenk → Adelboden\n5 h 15 · 14 km\nSat 2 January')
   })
 
   it('shares the link on a phone, copies it on a computer', async () => {
@@ -78,6 +94,12 @@ describe('share', () => {
     const android = device(ANDROID, { canShare: () => true })
     expect(await shareLink('A hike', link.url, info, picture)).toBe('shared')
     expect(android.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
+    const noTimes = device(ANDROID, { canShare: () => true }) // a day its picture doesn't have: in words too
+    await shareLink('A hike', link.url, 'Not advised: snow', picture)
+    expect(noTimes.share.mock.calls).toEqual([[{ text: 'Not advised: snow', url: link.url, files: [card] }]])
+    const withTimes = device(ANDROID, { canShare: () => true })
+    await shareLink('A hike', link.url, 'Not advised: snow', { ...picture, day: {} as SharePicture['day'] })
+    expect(withTimes.share.mock.calls).toEqual([[{ url: link.url, files: [card] }]])
     const old = device(ANDROID, { canShare: () => false })
     await shareLink('A hike', link.url, info, picture)
     expect(old.share.mock.calls).toEqual([[link]])

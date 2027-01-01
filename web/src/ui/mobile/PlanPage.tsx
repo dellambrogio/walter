@@ -9,7 +9,7 @@ import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
 import { dayFor, icon, temp } from '../../data_providers/meteoswiss/weather'
 import { readyMap, type SharePicture } from '../../sharing/picture'
-import { pictureFigures, shareLink } from '../../sharing/share'
+import { formatDayText, pictureFigures, shareLink } from '../../sharing/share'
 import { MonthCalendar } from './MonthCalendar'
 import { StationHint } from '../route/RoutePanel'
 import { DayWarning, warningText } from '../route/DayWarning'
@@ -206,19 +206,19 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
   const inShort = dayWeather(wx ? dayFor(weather, way.id, day || todayIso()) : null)
   // What's over the steps, for the picture Share sends
   const warning = check && warningText(check)
-  const picture: SharePicture | null = plan && {
+  const picture: SharePicture = {
     ...wayPicture(way), ...pictureFigures({ km: outing.km, ...(outing.ascent || way.elevations ? { ascent: outing.ascent, descent: outing.descent } : {}) }), figures,
-    day: {
+    day: plan ? {
       what: PICTURE_WORD[way.kind], warning: warning ? { bad: check.bad, text: warning } : null,
       date, times: times ?? '', from,
       day: plan.day, rides: [plan.out, plan.back], hours,
       hike: { start: plan.hike.start, end: plan.hike.end, lunch: { start: plan.hike.start + Math.floor(plan.hike.time_h * 30), minutes: plan.hike.lunch } },
       place,
-    },
+    } : undefined, // without its times yet (no start station): the hike alone, the day in words beside it
   }
   useEffect(() => {
     shareRef.current = async () => {
-      const done = await shareLink(`${name} · Walter`, way.link(window.location.href, day || todayIso()), undefined, picture)
+      const done = await shareLink(`${name} · Walter`, way.link(window.location.href, day || todayIso()), formatDayText({ title: name, figures, date, times, from, warning }), picture)
       if (done === 'shared') return
       notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
     }

@@ -9,6 +9,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Snowshoe routes and Ski routes in Winter hiking:** swisstopo's and the Swiss Alpine Club's tours in the mountains, in **Layers**, **More layers**, **Activity details**.
 - **Closures and restrictions:** the new name of **Safety and rules** in **Layers**, **More layers**. Its first layers are **Closures & detours** in Hiking, and **Closures** in Cycling, for the cycling and the mountain bike routes, which you can now switch off.
 - **Hide the routes on the map:** **Layers**, **More layers**, **Activity details**, the first group, has a switch for the activity's own routes: **Hiking routes**, **Winter trails**, **Cycling routes** or **Ski trails**. They stay in the list, and the one you pick is still drawn.
+- **Share the day on a computer** copies the day in words with the link: the hike, its figures, when you leave and are back, and any warning. On a phone it's still a picture with the link.
 
 ## 1.5.0 (1 Jan 2027)
 

@@ -32,7 +32,7 @@ All in the hash:
 
 ## Sharing
 
-- **Share**, on a card: the share sheet where there is one, else the link copied ("Link copied"). One of My Hikes' link holds the hike itself; if it can't be copied it's shown, to copy by hand.
-- **One picture for all that's shared** (`web/src/sharing/picture.ts`), with the link: the name, the map, credited on it, the figures and the profile. What it runs on and its traffic stay on the card.
-- **Share the day**, in Go?: the same picture with the overview, the connections, and **what Go? warns of, never left out**. In the app's light or dark look.
+- **On a phone or tablet: the picture and the link**, by the share sheet (the text in the picture's place where it can't be sent). **On a computer, also one with a touch screen: the text and the link**, copied ("Link copied"). The same for a card's **Share** and for **Share the day**. One of My Hikes' link holds the hike itself; if it can't be copied it's shown, to copy by hand.
+- **One picture for all that's shared** (`web/src/sharing/picture.ts`): the name, the map, credited on it, the figures and the profile. What it runs on and its traffic stay on the card.
+- **Share the day**, in Go?: the same picture with the overview, the connections, and **what Go? warns of, never left out**. In the app's light or dark look. Its text says the day, the times and the warning too; without the times yet (no start station) the picture is the hike's, and that text goes with it.
 - Other ways out (their addresses are in `web/src/xlinks/`, a file per service): SchweizMobil ↗, SBB ↗, MeteoSwiss ↗ (the website: its app opens no forecast from a link), Add to calendar, Export GPX.
