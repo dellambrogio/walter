@@ -10,7 +10,7 @@ Until that day's evening the Welcome was open over the map in the scenarios with
 
 The scenarios are the map in 2D and 3D, with the weather, a route, the Flyover, and the way through the rest of the site:
 `hikes-list` (a search, a filter, the list scrolled), `hike-card` (a hike opened from it, its details scrolled) and `plan`
-(a day, its suggested hikes, one planned up to Ready, without trains, as the timetable's answers aren't ours to measure).
+(its suggested hikes, one planned for tomorrow up to Go?, without trains, as the timetable's answers aren't ours to measure).
 In these `Moving` is the page scrolling, and `Slowest answer` how long the slowest tap or key took to show something.
 A change to a button they tap needs a change in `journeys.mjs`.
 

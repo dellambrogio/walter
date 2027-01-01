@@ -205,7 +205,7 @@ async function measure(base, scenario, traceFile) {
       await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.no-transit', 'true');${IN_PAGE}` })
     }
     if (conditions) {
-      // as left by an earlier visit (web/src/ui/mobile/mapWeather.ts); the panel is opened below, as links don't keep it
+      // as left by an earlier visit (web/src/ui/mobile/mapWeather.ts); the tab Weather is opened below, and tomorrow picked there, as links don't keep them
       const choice = JSON.stringify({ conditions, shadow: false, day: tomorrow, minutes: 600, legend: true })
       await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('walter.mobile.conditions', ${JSON.stringify(choice)})` })
     }
@@ -219,11 +219,15 @@ async function measure(base, scenario, traceFile) {
     const t0 = Date.now()
     await b.send('Page.navigate', { url: base + SCENARIOS[scenario].hash(tomorrow) })
     if (conditions) {
-      const on = `document.querySelector('button[aria-label="Conditions"]')`
-      while (!(await b.evaluate(`!!${on}`)) && Date.now() - t0 < 30_000) await sleep(100)
-      await b.evaluate(`${on}.click()`)
+      const press = async (what) => {
+        while (!(await b.evaluate(`!!${what}`)) && Date.now() - t0 < 30_000) await sleep(50)
+        await b.evaluate(`${what}.click()`)
+      }
+      await press(`[...document.querySelectorAll('.m-tabs button')].find((e) => e.textContent === 'Weather')`)
+      await press(`document.querySelectorAll('[role="dialog"] .m-country-day')[1]`) // The next days: today, tomorrow
       await sleep(500)
-      const seen = await b.evaluate(`document.querySelectorAll('.m-weather-kinds [aria-pressed="true"]').length`)
+      // a phone has the layers in a sheet, closed
+      const seen = p.mobile ? conditions.length : await b.evaluate(`document.querySelectorAll('.m-weather .m-tiles [aria-checked="true"]').length`)
       if (seen !== conditions.length) throw new Error(`${seen} of ${conditions.length} conditions are on`)
     }
     // quiet: nothing in flight (a long poll aside) for 2.5 s, at most 60 s
@@ -315,7 +319,9 @@ async function measure(base, scenario, traceFile) {
       idle = await busy(() => b.evaluate('window.__idle()'))
       moving = await busy(() => b.evaluate(`window.__scrolling(${JSON.stringify(journey.scroll)})`))
       await go(b, journey.after, p.mobile)
-      load.answerMs = await b.evaluate('Math.max(16, ...window.__answers)')
+      const answers = (await b.evaluate('window.__answers')).sort((x, y) => y.ms - x.ms)
+      load.answerMs = Math.max(16, answers[0]?.ms ?? 0)
+      for (const a of answers.slice(0, 3)) console.log(`  ${a.ms} ms: ${a.what} (at ${a.at} ms, waited ${a.waited}, worked ${a.worked})`)
     } else {
       idle = await busy(() => b.evaluate('window.__idle()'))
       moving = await busy(() => b.evaluate('window.__moving()'))

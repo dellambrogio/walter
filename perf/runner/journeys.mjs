@@ -4,6 +4,11 @@
 import { sleep } from '../../media/scripts/shared/cdp.mjs'
 
 const HIKES = '.m-tabs button:has-text("Hikes")'
+// A wide window opens on Hikes. A tap that changes nothing isn't measured: Chrome counts it until the next thing that's drawn, the next step's
+const IN_HIKES = '.m-tabs [aria-current]:has-text("Hikes")'
+const EXPLORE = '.m-tabs button:has-text("Explore")'
+const DAY = '.m-steps li:nth-child(2) [aria-current="step"]'
+const NEXT = '.m-plan .m-foot .m-main:has-text("Next")'
 const ROW = '.m-hikes .m-hike'
 
 // Each step waits for what it's about; unless: not done if that's there already (a wide window's card opens with its details).
@@ -11,7 +16,7 @@ const ROW = '.m-hikes .m-hike'
 export const JOURNEYS = {
   list: {
     before: [
-      { tap: HIKES }, { see: ROW },
+      { tap: HIKES, unless: IN_HIKES }, { see: ROW },
       { type: 'rigi', in: '.m-search input' }, { see: '.place-results' }, { clear: '.m-search input' },
       { tap: '.m-chips button:has-text("Easy going")' }, { see: '.m-chips [aria-pressed="true"]' },
       { tap: '.m-chips button:has-text("Easy going")' }, { see: ROW },
@@ -20,17 +25,18 @@ export const JOURNEYS = {
     after: [],
   },
   card: {
-    before: [{ tap: HIKES }, { tap: ROW }, { see: '.m-card .m-lead' }, { tap: '.m-card button:has-text("Details")', unless: '.m-card.open' }, { see: '.m-card.open' }],
+    before: [{ tap: HIKES, unless: IN_HIKES }, { tap: ROW }, { see: DAY }, // from the list straight to its plan
+      // its card is in the tab Explore, in a wide window in Hikes
+      { tap: HIKES, unless: EXPLORE }, { tap: EXPLORE, unless: '.m-card' }, { see: '.m-card .m-lead' }, { tap: '.m-card button:has-text("Details")', unless: '.m-card.open' }, { see: '.m-card.open' }],
     scroll: '.m-card.open h3',
     after: [],
   },
   plan: {
-    before: [{ tap: '.m-tabs button:has-text("Plan")' }, { tap: '.m-country-day:nth-child(2)' }, { see: '.m-plan .m-hike' }],
+    before: [{ tap: '.m-tabs button:has-text("Plan")' }, { see: '.m-plan .m-hike' }],
     scroll: '.m-plan .m-hike',
     after: [
-      { tap: '.m-plan .m-hike' }, { tap: '.m-card button:has-text("Plan this hike")' },
-      { see: '.m-steps li:nth-child(2) [aria-current="step"]' }, { tap: '.m-travel .m-foot .m-main' },
-      { see: '.m-steps li:nth-child(3) [aria-current="step"]' }, { tap: '.m-plan .m-foot .m-main' },
+      { tap: '.m-plan .m-hike' }, { see: DAY }, { tap: '.m-plan .m-day:nth-child(2)' }, { tap: NEXT },
+      { see: '.m-steps li:nth-child(3) [aria-current="step"]' }, { tap: NEXT },
       { see: '.m-steps li:nth-child(4) [aria-current="step"]' },
     ],
   },
@@ -38,10 +44,13 @@ export const JOURNEYS = {
 
 /** In the page: window.__find, the first element shown that a selector (with :has-text("…") at its end, or not) finds;
  *  window.__scroll, which scrolls what holds it, down and up again at its ends, for `ms`; window.__answers, every tap
- *  and key that took over 16 ms to show something */
+ *  and key that took over 16 ms to show something: what it was, how long it waited for the main thread and kept it at work */
 export const IN_PAGE = `
   window.__answers = []
-  new PerformanceObserver((l) => window.__answers.push(...l.getEntries().filter((e) => e.interactionId).map((e) => e.duration))).observe({ type: 'event', durationThreshold: 16, buffered: true })
+  new PerformanceObserver((l) => window.__answers.push(...l.getEntries().filter((e) => e.interactionId).map((e) => ({
+    ms: e.duration, waited: Math.round(e.processingStart - e.startTime), worked: Math.round(e.processingEnd - e.processingStart), at: Math.round(e.startTime),
+    what: e.name + ' ' + (e.target?.getAttribute?.('aria-label') || e.target?.placeholder || e.target?.textContent || e.target?.nodeName || 'gone').trim().slice(0, 30),
+  })))).observe({ type: 'event', durationThreshold: 16, buffered: true })
   window.__find = (selector) => {
     const [, css, text] = /^(.*?)(?::has-text\\("(.*)"\\))?$/.exec(selector)
     return [...document.querySelectorAll(css)].find((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0 && !e.disabled && (!text || e.textContent.trim().startsWith(text)))

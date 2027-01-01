@@ -18,7 +18,7 @@ export const SCENARIOS = {
   // measured on the page, not on the map: `Moving` is the page scrolling
   'hikes-list': { about: 'The list of hikes: a search, a filter, then scrolled', hash: () => MAP, journey: 'list' },
   'hike-card': { about: "A hike's card, opened from the list, with its details, scrolled", hash: () => MAP, journey: 'card' },
-  plan: { about: 'Plan: a day, its suggested hikes, scrolled, then one planned up to Ready, without trains', hash: () => MAP, journey: 'plan' },
+  plan: { about: 'Plan: its suggested hikes, scrolled, then one planned for tomorrow up to Go?, without trains', hash: () => MAP, journey: 'plan' },
 }
 
 /** Each number of a result. Lower is better, but for those with `higher`; `div`: shown divided by it */
