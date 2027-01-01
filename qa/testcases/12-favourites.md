@@ -6,7 +6,7 @@ keeps only those. Ski trails have none.
 Needs, for all: a fresh profile (or Data → Your data → Reset Walter), Hiking.
 
 ### FA-01 Add a favourite
-1. Open a hike (e.g. ViaBerna 16, Grindelwald, First → Rosenlaui) from the list; tap **Add to favourites**.
+1. Open a hike (e.g. ViaBerna 16, Grindelwald, First → Rosenlaui) on the map; tap **Add to favourites**.
 2. Close it; with a mouse, hover it on the map.
 3. Hikes → **Favourites**.
 

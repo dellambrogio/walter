@@ -4,11 +4,11 @@ From 721 px on Walter has a column on the left (the logo and the search box, the
 
 ### WW-01 The list and the map
 **Needs:** a desktop window.
-1. Open the app. Scroll the list, click a hike, then another one in the list. Click **×**.
+1. Open the app. Click a hike's line on the map, then another one's. Click **×**. Scroll the list and click a hike in it.
 2. Click a hike's line on the map. Search `rigi`.
 3. Open the menu, then **Layers**, then the tab **Weather**.
 
-**Expected:** 1: the column with Hikes, Plan and Weather, the map beside it with the cantons' bubbles; the hike slides in from the bottom, under the list, which stays with that hike marked and in sight; its way in view on the map; the other hike in its place; then the whole list, where it was. 2: that hike under the list; then the list of those matching, the hike still under it.
+**Expected:** 1: the column with Hikes, Plan and Weather, the map beside it with the cantons' bubbles; the hike slides in from the bottom, under the list, which stays with that hike marked and in sight; its way in view on the map; the other hike in its place; then the whole list, where it was; the one clicked in the list opens in Plan. 2: that hike under the list; then the list of those matching, the hike still under it.
 3: the menu is under the logo, Layers under its button, each with a × and no handle; the map stays free to move beside Weather, whose layers have the whole column, with no ×, and whose day and hour are at the bottom of the map.
 
 ### WW-02 The plan beside the map
@@ -31,7 +31,7 @@ hike on the map again. 4: the map is back on the hike, the plan still open. 5: P
 
 ### WW-04 The bar between the list and the details
 **Needs:** a desktop window.
-1. Click a hike. Drag the bar between the list and the hike up, then down, each as far as it goes. Double-click it.
+1. Click a hike on the map. Drag the bar between the list and the hike up, then down, each as far as it goes. Double-click it.
 2. Put it in the middle, close the hike, open another; reload with one open.
 3. Focus the bar with Tab, press the up and down arrows. Make the window lower.
 4. The same with a ride, a ski trail, a webcam and one of My Hikes.

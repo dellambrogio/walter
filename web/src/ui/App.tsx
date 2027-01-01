@@ -78,7 +78,7 @@ import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
-import { drawnWay, type PlannedWay } from './mobile/plannedWay'
+import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './mobile/plannedWay'
 import { usePlannedWay } from './mobile/usePlannedWay'
 import { useDraft } from './my-hikes/useDraft'
 import './App.css'
@@ -506,13 +506,14 @@ function App() {
     return true
   }
   const selectAndFly = (id: string, back = false) => {
-    if (!leaveDraft()) return
+    if (!leaveDraft()) return false
     setSelected({ id, fly: true, back })
     setRouteShown(null)
     setWebcam(null)
     setPlace(null)
     setClosure(null)
     closeTrail()
+    return true
   }
   const showWay = (way: PlannedWay, fly: boolean) => {
     if (way.mine) {
@@ -528,6 +529,14 @@ function App() {
   }
   // One of My Hikes as it's looked at, to plan; what's planned goes with a change to it
   const mine = useMemo(() => (draft && !editing && draftRoute && draft.waypoints.length >= 2 ? drawnWay({ id: draft.id, name: draftName, typed: draft.name, waypoints: draft.waypoints }, draftRoute) : null), [draft, editing, draftRoute, draftName])
+  // The hike, ride or ski trail open, to plan; null: it can't be, undefined: not loaded yet
+  const { route: openedRoute, ride: openedRide, stage: rideStage, back: rideBack } = rides
+  const openWay = useMemo(() => {
+    if (current) return hikeWay(current)
+    if (trails.trail) return trailWay(trails.trail)
+    if (openedRoute && openedRide) return rideWay(openedRoute, openedRide, rideStage, rideBack)
+    return currentError || trails.error || rides.error ? null : undefined
+  }, [current, trails.trail, openedRoute, openedRide, rideStage, rideBack, currentError, trails.error, rides.error])
   const { way: plannedWay, step: plannedStep, plan: planWay } = planned
   const outdated = !!mine && !dirty && plannedWay?.key === mine.key && plannedWay !== mine
   useEffect(() => {
@@ -602,10 +611,11 @@ function App() {
     </>
   )
   const pickSuggestion = (picked: Outing, back = false) => {
-    if (suggests !== 'hikes' && !leaveDraft()) return
-    if (suggests === 'hikes') selectAndFly(picked.id, back)
-    else if (suggests === 'trails') trails.open(picked.id, true)
+    if (suggests === 'hikes') return selectAndFly(picked.id, back)
+    if (!leaveDraft()) return false
+    if (suggests === 'trails') trails.open(picked.id, true)
     else openRide(picked.id, picked.bbox)
+    return true
   }
   const openRide = (id: string, bbox?: Outing['bbox']) => {
     rides.openId(id)
@@ -855,6 +865,7 @@ function App() {
           onSelect={pickSuggestion}
           onWay={showWay}
           openKey={openRouteKey}
+          openWay={openWay}
           lineCard={lineCard}
           onHover={setHovered}
           mapPicks={mapPicks}

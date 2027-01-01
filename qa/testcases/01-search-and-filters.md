@@ -65,9 +65,9 @@ Regression: on a phone the Sort by sheet opened under the tabs, and after pickin
 ### SF-10 Hover and click a hike in the list
 **Needs:** a desktop window.
 1. Put the mouse on a hike in the list whose line is in view on the map.
-2. Click it. Click its **×**.
+2. Click it. Click the tab **Hikes**.
 
-**Expected:** 1: its line stands out on the map. 2: its card opens in the column and the map goes to it, the whole way in view beside the column; closed, the list is where it was scrolled to.
+**Expected:** 1: its line stands out on the map. 2: its plan opens in the column and the map goes to it, the whole way in view beside the column; then the list, where it was scrolled to.
 
 ### SF-12 The hikes fail to load
 1. In devtools, block the hikes' list (`stages.json`) and reload.
@@ -102,8 +102,8 @@ The landscape: all of it is in view, without a pin. The place's name stays in th
 
 ### SF-20 The search and the place stay until they're cleared
 **Needs:** the network (swisstopo's search, api3.geo.admin.ch).
-1. Search `grindelwald` and open **Eiger Trail** from the list; close it.
-2. Under **Places** pick **Grindelwald** (Municipality · BE); open the first hike of the list and close it.
+1. Search `grindelwald` and open **Eiger Trail** from the list; go back to **Hikes**.
+2. Under **Places** pick **Grindelwald** (Municipality · BE); open the first hike of the list and go back to **Hikes**.
 3. Clear the search.
 4. In Hiking draw a new hike with a point or two (My Hikes → New hike), then search `zermatt` in a wide window and pick the municipality.
 

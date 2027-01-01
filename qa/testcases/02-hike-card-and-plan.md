@@ -311,7 +311,7 @@ without a good one the first says "Not a good day for riding" or "cross-country 
 **Needs:** a start station.
 1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through Travel, Check and Ready, tap **Show on the map**, then **Back to the plan**. Reload.
 2. Tap **Change ride**, pick a day, open one of the suggested rides, plan it.
-3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, **Plan this ski trail**, all four steps.
+3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, all four steps.
 4. Back to **Cycling**, open **Plan**. Open a whole route with stages.
 
 **Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains; still there after the reload, in its step. 2: straight to Travel, the day is known.

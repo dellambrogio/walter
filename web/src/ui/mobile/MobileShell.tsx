@@ -4,7 +4,7 @@
 
 import { Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
-import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import type { Place } from '../../data_providers/geoadmin/api'
 import type { RideKind } from '../../data_providers/openstreetmap/api'
@@ -93,9 +93,10 @@ type Props = {
   hasMyHikes: boolean // the activity has them
   done: ReadonlySet<string>
   doneRides: ReadonlySet<string>
-  onSelect: (picked: Outing, back: boolean) => void // back: a hike, from its end to its start
+  onSelect: (picked: Outing, back: boolean) => boolean // back: a hike, from its end to its start; false: what's being drawn is kept
   onWay: (way: PlannedWay, fly: boolean) => void // what's planned, on the map again
   openKey: string | null // what's open, as a plan's key
+  openWay: PlannedWay | null | undefined // the hike, ride or ski trail open, to plan; null: it can't be (a route of several days, not reachable), undefined: not loaded yet
   lineCard: ((onPlan: (way: PlannedWay) => void, planned: string | null) => ReactNode) | null // a ride's, a ski trail's or one of My Hikes' card; planned: the plan's key
   onHover: (id: string | null) => void // the hike the mouse is on, in the list or a card
   mapPicks: number // one more each time something is picked on the map
@@ -121,15 +122,19 @@ export function MobileShell(p: Props) {
   const [sheet, setSheet] = useState<'layers' | 'weather' | 'filters' | 'activity' | null>(null)
   // A hike opened from a list: closed, back to that list
   const [opened, setOpened] = useState<{ id: string; from: Tab } | null>(null)
+  // Picked in the list: to its Plan as soon as it's loaded, the list staying meanwhile
+  const [toPlan, setToPlan] = useState(false)
   const [lastOpen, setLastOpen] = useState(openId)
   if (openId !== lastOpen) {
     setLastOpen(openId)
+    if (!openId) setToPlan(false)
     if (opened && opened.id !== openId) {
-      if (lastOpen === opened.id && !openId && tab === 'map') setTab(opened.from)
+      // Also from the Plan it went straight to, on a phone with Back
+      if (lastOpen === opened.id && !openId && (tab === 'map' || (!wide && tab === 'plan' && opened.from === 'hikes' && p.planned.way))) setTab(opened.from)
       // A new hike, saved: closed, back to the list too
       if (lastOpen === opened.id) setOpened(lastOpen === NEW_HIKE && openId?.startsWith('hike:') ? { ...opened, id: openId } : null)
     }
-    if (wide && openId && tab === 'hikes') setTab('map') // with the browser's Back
+    if (wide && openId && tab === 'hikes' && !toPlan) setTab('map') // with the browser's Back
   }
   const [weatherOver, setWeatherOver] = useState(false) // in a wide window, the weather's layers over what was open when its tab was picked
   // Picked on the map beside the plan or the list: it's shown over them; closed, back to the plan
@@ -137,6 +142,7 @@ export function MobileShell(p: Props) {
   const [overPlan, setOverPlan] = useState(false)
   if (picks !== p.mapPicks) {
     setPicks(p.mapPicks)
+    setToPlan(false)
     setWeatherOver(false)
     if (wide && tab !== 'weather') { // there it's shown over the weather
       if (tab !== 'map') setOverPlan(tab === 'plan')
@@ -181,10 +187,11 @@ export function MobileShell(p: Props) {
   const open = (s: Outing, from: Tab, back = false) => {
     putKeyboardAway()
     p.onHover(null)
+    if (!p.onSelect(s, back)) return
     setOverPlan(false)
     setOpened({ id: s.id, from })
-    setTab('map')
-    p.onSelect(s, back)
+    if (from === 'hikes') setToPlan(true)
+    else setTab('map')
   }
   const toCanton = (id: string) => {
     p.onCanton(id)
@@ -228,9 +235,19 @@ export function MobileShell(p: Props) {
     if (!isPlanned) planned.plan(way, planned.way?.id === way.id ? planned.step : opened?.from === 'plan' ? 1 : 0, suggests ?? 'hikes')
     setTab('plan')
   }
+  const { onWay, openWay } = p
+  const planPicked = useEffectEvent((way: PlannedWay | null) => {
+    setToPlan(false)
+    if (!way) return setTab('map') // its card says why, or has its stages
+    if (planned.way?.id !== way.id || isPlanned) return plan(way)
+    onWay(planned.way, false) // planned the other way round: as it is
+    setTab('plan')
+  })
+  useEffect(() => {
+    if (toPlan && openWay !== undefined) planPicked(openWay)
+  }, [toPlan, openWay])
   // What's planned on the map, a hike the way round it's planned; in a wide window it's beside the plan as long as nothing else is open
   const besidePlan = wide && tab === 'plan' && !p.hidden && !p.panelOpen ? planned.way : null
-  const { onWay } = p
   useEffect(() => {
     if (besidePlan) onWay(besidePlan, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onWay is a new one each time
@@ -246,6 +263,7 @@ export function MobileShell(p: Props) {
   // A wide window's column has its layers, or what's opened; a phone has them in a sheet
   const layersShown = wide && (!p.panelOpen || weatherOver)
   const toTab = (to: Tab) => {
+    setToPlan(false)
     if (to === 'weather' && inWeather) { // Weather again: what's open goes, the one on top first
       if (wide && p.panelOpen && weatherOver) return setWeatherOver(false)
       setOpened(null)
@@ -282,7 +300,7 @@ export function MobileShell(p: Props) {
       } : null)
 
   // A wide window: what's opened is under the list, in the same column; one picked beside the plan has the whole of it, over the plan
-  const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !inWeather && !overPlan
+  const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !inWeather && !overPlan && !toPlan
   const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
     words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
     onCanton: (id) => {
@@ -290,7 +308,7 @@ export function MobileShell(p: Props) {
       setView('all')
     },
     done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
-    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || inWeather || (p.panelOpen && !split)), open: split ? p.openId : null,
+    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || inWeather || (p.panelOpen && !split && !toPlan)), open: split ? p.openId : null,
     mine: p.hasMyHikes ? {
       hikes: p.myHikes,
       onOpen: (id) => {
@@ -374,7 +392,7 @@ export function MobileShell(p: Props) {
       {/* in 3D they'd float over the mountains */}
       {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
-      {(tab === 'map' || inWeather || split) && card && (
+      {(tab === 'map' || inWeather || split) && !toPlan && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
@@ -426,7 +444,7 @@ export function MobileShell(p: Props) {
         </BottomSheet>
       )}
     </div>
-    {p.lineCard?.(plan, planned.way?.key ?? null)}
+    {!toPlan && p.lineCard?.(plan, planned.way?.key ?? null)}
     </>
   )
 }

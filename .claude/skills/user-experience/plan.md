@@ -9,6 +9,8 @@ The third tab: one day out, from the weather to the train home (`mobile/PlanPage
 
 ## With a hike
 
+From **Plan this hike** on a card, or picked in [the list of Hikes](finding.md). Picked there again, what's planned is at the step it was.
+
 **Four steps**: **Day**, **Travel**, **Check**, **Ready**; once there is a day, any of them can be opened. Next and Back go through them.
 
 - **At the top of every step**: the hike's name, **Change hike** at the right (back to the days, the only way out: a plan has no ×), and once there's a day the overview: when it starts and ends, the weather and the light by the hour as a bar.
