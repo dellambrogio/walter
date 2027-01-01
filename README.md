@@ -84,8 +84,7 @@ for. Where to get and put them: [doc/api-keys.md](doc/api-keys.md).
 | Folder | What | More |
 |---|---|---|
 | `web/` | the web app (React) | [web/README.md](web/README.md) |
-| `app/` | the web app before 1.0, for reference | [app/README.md](app/README.md) |
-| `android/` | the Android app: the site's files and data in it, updated from the live site | |
+| `android/` | the Android app: the site's files and data in it, updated from the live site; built with Capacitor | |
 | `ios/` | the iPhone app: the same, for Xcode | [ios/README.md](ios/README.md) |
 | `data/` | the scripts that build the data bundle | [data/README.md](data/README.md) |
 | `doc/` | release notes, data management, data providers, cron jobs, weather, scores | [doc/data-management.md](doc/data-management.md) |

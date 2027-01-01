@@ -1,7 +1,7 @@
 # Walter, phone first
 
 Walter's app since 1.0: a static site at https://heywalter.ch/ (`.github/workflows/site.yml`), also in the Android and iPhone apps. It started as a copy of
-`app/`, the one before, with a new interface (`src/ui/mobile/`), and shares no code with it. `app/` is no longer online: it's kept for reference.
+`app/`, the one before, with a new interface (`src/ui/mobile/`); `app/` is in git's history, up to 67fbdd0.
 
 ```bash
 just dev        # http://localhost:5180/, and on the address it prints for a phone in the same Wi-Fi

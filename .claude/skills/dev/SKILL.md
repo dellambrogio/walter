@@ -45,7 +45,7 @@ One agent, one folder. A piece of work beside another agent's goes in its own gi
   it. Not Claude Code's `EnterWorktree` with a name: it makes them in `.claude/worktrees/`.
 - **Shared with the main folder** (links): `.venv`, `.secrets`, `.tmp`, `data/raw`, `qa/.runs`, `qa/BUGS.md`. If the branch
   changes `data/requirements.txt`, replace the `.venv` link with a venv of its own (`rm .venv && just venv`). Its own:
-  `web/node_modules`, `app/node_modules` and `data/processed` (a copy).
+  `web/node_modules` and `data/processed` (a copy).
 - **The app**: 5180 is the main folder's. Use another port, and give it to the QA runner, or it tests the other
   folder's app: `cd web && npx vite --port 5181 --strictPort`, then `QA_URL=http://localhost:5181/ just qa …`.
 - **Finish**: commit, `git rebase main` in the worktree, then in the main folder `git merge --ff-only <branch>` (git
@@ -109,7 +109,7 @@ The **Deploy** workflow (`deploy.yml`) has two parts that don't wait for each ot
     (`accidents.py`) and the closures on each hike (`ways.py`, for Plan's suggestions).
   - A script that fails leaves what was made last, and only warns.
 - **`site`** (`site.yml`) puts the site online in about 2 minutes, asking none of those providers:
-  1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `web/` (the secret `OJP_API_KEY` passed to the build); `app/`, the one before 1.0, is only kept for reference.
+  1. `main` as it is now: `npm ci`, `npm test`, `npm run build` in `web/` (the secret `OJP_API_KEY` passed to the build).
   2. The Release named in `data/release.txt` unpacked into `web/dist/data/` (fails if the file is missing).
   3. The weather made last over it (`add_to_site.sh`); a kind never made keeps the Release's copy (none for wind and clouds).
   4. **No personal data**: the build fails if `web/dist/data/personal` exists.

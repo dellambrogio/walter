@@ -3,7 +3,6 @@
 Everything Walter draws on the map, flat (2D). To see it, open the app (`just dev`, http://localhost:5180/): **Layers** → **Legend** explains what's on the map.
 
 The rules for how things should look are in the cartography skill (`.claude/skills/cartography/`); the interface's elements are in [user-interface.md](user-interface.md). The paths are under `web/src/`.
-A page with every symbol, line and area at zooms 8, 11 and 14 is only in `app/`, the version before 1.0 (`just dev-app`, http://localhost:5173/#cartography): most of them are still the same.
 
 ## Lines
 

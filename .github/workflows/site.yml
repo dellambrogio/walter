@@ -1,4 +1,4 @@
-# Builds the site and puts it on GitHub Pages: the app (web/; app/ is the one before 1.0, kept for reference), the static data from the Release and the weather made last. Called by
+# Builds the site and puts it on GitHub Pages: the app (web/), the static data from the Release and the weather made last. Called by
 # deploy.yml, which says when. It asks nothing of MeteoSwiss, the SLF or swisstopo: a deploy doesn't wait for them.
 #
 # Personal data (experimental/, git-ignored) never exists here; the build fails if a personal/ folder ends up in the site anyway.

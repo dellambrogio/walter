@@ -44,7 +44,6 @@ There are two ways for data to reach the browser:
 | Provider | Source | What Walter gets | How |
 |---|---|---|---|
 | [wikimedia](../web/src/data_providers/wikimedia/README.md) | Wikimedia Commons | openly licensed photos of a place | live, cached 30 days |
-| [mapillary, only in `app/`](../app/src/data_providers/mapillary/README.md) | Mapillary (Meta) | street-level photos looking along the trail | live, cached 7 days; [key](#keys) |
 | [webcams](../web/src/data_providers/webcams/README.md) | our own [crawl](../data/webcam/README.md) of OpenStreetMap, SchweizMobil's route API, the bundle's places' websites (lifts, huts, viewpoints, shelters, hotels, guesthouses, campsites, swimming spots, cross-country centres, ski and bike rentals, sights), foto-webcam.eu's and Panomax's camera lists, and `manual.csv` | webcams beyond MeteoSwiss's | bundle; images load from each camera's site |
 
 ## Not a provider
@@ -79,9 +78,8 @@ advice: the source's own terms decide.
 | OpenStreetMap | [ODbL](https://opendatacommons.org/licenses/odbl/) | © OpenStreetMap contributors |
 | Wikidata | CC0 | none needed |
 | Stage descriptions and cross-country routes (Switzerland Tourism) | CC BY-SA 4.0, under the API's [terms](https://developer.myswitzerland.io/terms-and-conditions/) | SchweizMobil, with a link to the stage |
-| Stage photos (Switzerland Tourism; in the bundle, only `app/` shows them) | each under its own copyright | the copyright holder, with the photo |
+| Stage photos (Switzerland Tourism; in the bundle, not shown) | each under its own copyright | the copyright holder, with the photo |
 | Wikimedia Commons photos | each under its own licence | author and licence, with the photo |
-| Mapillary photos (only in `app/`) | CC BY-SA 4.0, under its [terms](https://www.mapillary.com/terms) | author, licence and Mapillary's logo linked to the photo, with the photo |
 | Timetable (transport.opendata.ch, Open Journey Planner) | open data, under opentransportdata.swiss's [terms](https://opentransportdata.swiss/en/terms-of-use/) | Timetable data: opentransportdata.swiss, in the Data dialog |
 | Crawled webcams | each site's own; the images aren't copied into the bundle | the site, in the webcam's panel |
 | 3D terrain (Terrain Tiles on AWS) | [each source's own](https://registry.opendata.aws/terrain-tiles/) | Terrain © Mapzen, AWS Open Data |
@@ -100,8 +98,6 @@ What the terms of three of them add:
   [for an app's visitors](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): only the export asks them.
 - **Switzerland Tourism:** the texts and routes may be stored and republished under the same licence, with the source
   and a link back to the page; the key may not be passed on; we have to keep our copy up to date.
-- **Mapillary** (only in `app/`): its terms don't forbid a client token in a public page, and ask for its logo with a link. Its photos may not
-  be used for turn-by-turn navigation.
 
 Rules that follow from these:
 
@@ -116,4 +112,4 @@ The credits show in three places: on the map (the ©, of the layers that are on)
 ## Keys
 
 Two providers need a free key: `myswitzerland` when the bundle is built, `opentransportdata` when the
-site is (and `mapillary` in `app/`). How to get each one and where it goes: [api-keys.md](api-keys.md).
+site is. How to get each one and where it goes: [api-keys.md](api-keys.md).

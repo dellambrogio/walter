@@ -1,6 +1,6 @@
 # Walter tasks. `just` lists them.
 #
-# The app is a static site (web) on GitHub Pages; app is the one before 1.0, kept for reference. Locally: a PostGIS build database (docker compose,
+# The app is a static site (web) on GitHub Pages. Locally: a PostGIS build database (docker compose,
 # only `db`) that the data scripts load and `export-static` turns into the data bundle the app reads.
 
 compose := "docker compose -f data/infra/docker-compose.yml"
@@ -12,10 +12,6 @@ default:
 # The app with hot reload on http://localhost:5180/, and for a phone in the same Wi-Fi on the address it prints, reading data/processed (needs `just fetch-data` or `just export-static`); only says so when the forecast is old (`just weather` gets today's)
 dev: weather-check
     cd web && npm ci --no-fund --no-audit --silent && npx vite --open /
-
-# The app before 1.0 (app/, for reference, no longer online) with hot reload on http://localhost:5173/
-dev-app: weather-check
-    cd app && npm ci --no-fund --no-audit --silent && npx vite --open /
 
 # Say when the fog, snow, wind, clouds or local forecast is missing or from before today (downloads nothing)
 [private]
@@ -42,7 +38,6 @@ worktree-setup:
     done
     # a copy: the forecast scripts and exports of one worktree don't change another's
     if [ ! -e data/processed ]; then cp -r --preserve=timestamps "$main/data/processed" data/processed; fi
-    (cd app && npm ci --no-fund --no-audit --silent)
     cd web && npm ci --no-fund --no-audit --silent
 
 # The Python venv (.venv) with data/requirements.txt, made if missing with python3.14 (the deploy's; `brew install python@3.14`) or else python3 (macOS has no `python`)
@@ -124,7 +119,7 @@ weather: venv
     done
     exit $failed
 
-# Build the Android app, with the site's files and the hikes' data in it, and install it on the phone connected by USB, keeping its data: it then gets what a deploy changes by itself, so only a change to the app itself (android/, app/capacitor.config.ts) needs this
+# Build the Android app, with the site's files and the hikes' data in it, and install it on the phone connected by USB, keeping its data: it then gets what a deploy changes by itself, so only a change to the app itself (android/) needs this
 android:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -134,9 +129,9 @@ android:
     npx tsc -b
     npx vite build --logLevel warn --outDir ../android/build/web --emptyOutDir
     python3 ../android/site_files_for_app.py pack ../android/build/web ../data/processed/static ../android/build/site
-    cd ../app # Capacitor and its settings are still there
-    npx cap sync android
     cd ../android
+    npm ci --no-fund --no-audit --silent
+    npx cap sync android
     jdk=/usr/lib/jvm/java-21-openjdk-amd64 # a full JDK: the default java may be a JRE, with no compiler
     if [ -z "${JAVA_HOME:-}" ] && [ -x "$jdk/bin/javac" ]; then export JAVA_HOME="$jdk"; fi
     ./gradlew assembleDebug --console=plain --quiet

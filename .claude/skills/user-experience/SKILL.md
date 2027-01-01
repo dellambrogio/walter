@@ -28,8 +28,7 @@ Across all of them:
 | [wording.md](wording.md) | wording and accessibility |
 
 The code is in `web/src/ui/`; paths in these files are under it unless they say otherwise. A feature can be switched off in
-`shared/features.ts`: check its flag before relying on one. `app/`, the interface before 1.0, is only kept for reference: its rules are
-in git, before these.
+`shared/features.ts`: check its flag before relying on one. The interface before 1.0 and its rules are in git's history.
 
 ## The rules above the others
 

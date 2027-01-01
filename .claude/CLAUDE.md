@@ -1,6 +1,6 @@
 # Walter
 
-The site is `web/`; `app/` is the version before 1.0, only for reference: don't change it.
+The site is `web/`. The version before 1.0, `app/`, is only in git's history (up to 67fbdd0).
 
 ## Reading files (keep the context small)
 

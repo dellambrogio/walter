@@ -3,8 +3,6 @@
 Every kind of element in Walter's interface, and where its code is. To see them, open the app: `just dev`, http://localhost:5180/. How each one behaves is in the
 user-experience rules (`.claude/skills/user-experience/`). The paths are under `web/src/ui/`.
 
-There is no page with all of them, as `app/`, the interface before 1.0, has at `#ui` (`just dev-app`, http://localhost:5173/#ui): that one shows the old elements.
-
 ## The frame
 
 | Element | What it is | Code |
