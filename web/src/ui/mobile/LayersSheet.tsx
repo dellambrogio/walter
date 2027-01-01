@@ -97,13 +97,14 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     )
   }
   if (page === 'more') {
-    const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) })).filter((g) => g.title !== MAP_DETAILS)
+    const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) })).filter((g) => g.title !== MAP_DETAILS && g.title !== ACTIVITY_DETAILS)
+    const ofActivity = groups.find((g) => g.title === ACTIVITY_DETAILS)?.layers.map(tile) ?? []
     const details = groups.find((g) => g.title === MAP_DETAILS)?.layers.map(tile) ?? []
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
         <section aria-label={ACTIVITY_DETAILS}>
           <h3 className="m-rows-title">{ACTIVITY_DETAILS}</h3>
-          <Tiles tiles={[ownRoutes]} />
+          <Tiles tiles={[ownRoutes, ...ofActivity]} />
         </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>

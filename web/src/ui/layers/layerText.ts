@@ -15,6 +15,8 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   winter: { about: 'Winter hiking trails on prepared snow' },
   trails: { about: 'Every hiking, mountain and alpine trail' },
   closures: { about: 'Closed hiking trails and the ways around them' },
+  snowshoeroutes: { about: 'Snowshoe tours in the mountains, not signposted, from swisstopo and the Swiss Alpine Club' },
+  skiroutes: { about: 'Ski tours in the mountains, not ski slopes, from swisstopo and the Swiss Alpine Club' },
   steep: { about: 'Steep ground, where avalanches can start' },
   wildlife: { about: 'Rest zones for wild animals, and the paths allowed' },
   dogs: { about: 'Alps where dogs guard the herds' },

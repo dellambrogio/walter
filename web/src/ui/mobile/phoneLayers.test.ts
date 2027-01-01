@@ -41,7 +41,12 @@ it('a kept base map the activity has no more: the one it starts with', () => {
 })
 
 it('the closures come first in More layers, where the activity has them', () => {
-  expect(BUILT_IN.map((a) => moreLayers(a)[0].layers[0])).toEqual(['closures', 'wildlife', 'rideclosures', 'wildlife'])
+  expect(BUILT_IN.map((a) => moreLayers(a).find((g) => g.title === 'Closures and restrictions')!.layers[0])).toEqual(['closures', 'wildlife', 'rideclosures', 'wildlife'])
+})
+
+it('swisstopo’s snowshoe and ski routes: only in Winter hiking', () => {
+  for (const id of ['snowshoeroutes', 'skiroutes'] as const)
+    expect(BUILT_IN.filter((a) => moreLayers(a).some((g) => g.layers.includes(id))).map((a) => a.id), id).toEqual(['winter-hiking'])
 })
 
 it('the short sheet: the same four first, then the activity’s own, none of them in More layers too', () => {

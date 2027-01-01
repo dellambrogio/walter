@@ -45,6 +45,22 @@ export const STEEP: Overlay = {
   opacity: 0.5,
 }
 
+// swisstopo's snowshoe routes, made with the Swiss Alpine Club: tours in the mountains, beside SchweizMobil's signposted
+// trails (stages.ts). In the tiles' own colour
+export const SNOWSHOE_ROUTES_COLOR = '#008a79'
+export const SNOWSHOE_ROUTES: Overlay = {
+  id: 'snowshoeroutes',
+  label: 'Snowshoe routes',
+  tiles: wmts('ch.swisstopo-karto.schneeschuhrouten', 'png'),
+  minzoom: 8,
+  opacity: 1,
+  attribution: '© swisstopo / SAC',
+}
+
+/** Its ski touring routes, from the same source: not ski slopes */
+export const SKI_ROUTES_COLOR = '#0033ff'
+export const SKI_ROUTES: Overlay = { ...SNOWSHOE_ROUTES, id: 'skiroutes', label: 'Ski routes', tiles: wmts('ch.swisstopo-karto.skitouren', 'png') }
+
 export const WILDLIFE: Overlay = {
   id: 'wildlife',
   label: 'Wildlife areas',
@@ -108,7 +124,7 @@ export const VEGETATION: Overlay = {
 }
 
 /** The overlays of the Hiking trails group, in its order */
-export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
+export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, SKI_ROUTES, SNOWSHOE_ROUTES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
 
 /** overlays: the closure layers that were on */
 export type ClosurePick = { overlays: string[]; closures: Closure[]; lon: number; lat: number }

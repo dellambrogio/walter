@@ -60,6 +60,8 @@ export const LAYER_ORDER = [
   'trails-casing',
   'trails',
   'overlay-closures',
+  'overlay-skiroutes', // swisstopo's, with the next
+  'overlay-snowshoeroutes', // under SchweizMobil's
   // The other sports' routes: SchweizMobil's cycling, mountain bike and skating, then the ski trails and sledge runs (OpenStreetMap)
   'ride-favourites', // the starred ones' gold outline, under all their casings: they share roads
   'sport-cycling-casing',

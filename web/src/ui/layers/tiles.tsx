@@ -14,6 +14,8 @@ export type Tile = { label: string; icon: ReactNode }
 export const OVERLAY_TILES: Record<OverlayCapability, Tile> = {
   trails: { label: 'Trails', icon: <TrailIcon /> },
   closures: { label: 'Closures & detours', icon: <ClosureIcon /> },
+  snowshoeroutes: { label: 'Snowshoe routes', icon: <GalleryIconView icon="snowshoes:turquoise" /> },
+  skiroutes: { label: 'Ski routes', icon: <GalleryIconView icon="skier:blue" /> },
   steep: { label: 'Slopes over 30°', icon: <SlopeIcon /> },
   wildlife: { label: 'Wildlife areas', icon: <WildlifeIcon /> },
   dogs: { label: 'Guardian dogs', icon: <GalleryIconView icon="dog:amber" /> },

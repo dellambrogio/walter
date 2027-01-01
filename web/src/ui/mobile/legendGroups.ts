@@ -1,6 +1,7 @@
 // What the map's lines, colours and signs stand for, of what's on it now: the page Legend of the Layers sheet. Colours, dashes and signs are the layers' own, so
 // that it says what the map draws; those of geo.admin.ch's tiles are from its legends. The weather's are in Weather.
 
+import { SKI_ROUTES_COLOR, SNOWSHOE_ROUTES_COLOR } from '../../layers/trails'
 import { carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'
 import { LIFT_COLOR } from '../../layers/lifts'
@@ -78,6 +79,8 @@ export function legendGroups({ base, levels, overlays, zoom, favourites, favouri
   if (on('my-hikes') && myHikes) lines.push(group('my-hikes', [{ name: 'A hike of yours', color: MY_HIKES_COLOR, dash: [2, 1] }], 'My Hikes'))
   if (on('trails')) lines.push(group('trails', TRAIL_GRADES.map((g) => ({ name: g.name, color: trailStyle(base)[g.color] }))))
   for (const id of ['closures', 'rideclosures']) if (on(id)) lines.push(group(id, CLOSURES))
+  if (on('snowshoeroutes')) lines.push(group('snowshoeroutes', [{ name: 'Snowshoe tour', color: SNOWSHOE_ROUTES_COLOR }]))
+  if (on('skiroutes')) lines.push(group('skiroutes', [{ name: 'Ski tour', color: SKI_ROUTES_COLOR }]))
   if (on('wildlife')) lines.push(group('wildlife', [{ name: 'Path allowed', color: WILDLIFE_PATH }, { name: 'Path with restrictions', color: WILDLIFE_PATH, dash: [2, 1] }]))
   if (on('lifts')) lines.push(group('lifts', [{ name: 'Cable car, gondola', color: LIFT_COLOR }, { name: 'Chairlift', color: LIFT_COLOR, dash: [2, 1] }]))
 

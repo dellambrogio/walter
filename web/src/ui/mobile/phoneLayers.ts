@@ -6,12 +6,13 @@ import { isOn, type Activity, type OverlayCapability } from '../activities/activ
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
 export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
-/** The first group of More layers: the switch for the activity's own routes (LayersSheet.tsx) */
+/** The first group of More layers, in every activity: with the switch for its own routes (LayersSheet.tsx) */
 export const ACTIVITY_DETAILS = 'Activity details'
 /** The last group of More layers, with the 3D buildings and the canton borders too (LayersSheet.tsx) */
 export const MAP_DETAILS = 'Map details'
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
+  { title: ACTIVITY_DETAILS, layers: ['snowshoeroutes', 'skiroutes'] },
   { title: 'Closures and restrictions', layers: ['closures', 'rideclosures', 'steep', 'wildlife', 'dogs'] },
   { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
   { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
@@ -24,8 +25,8 @@ export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 /** Of those, the ones an activity has in the sheet too, after the common ones */
 const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['steep'], cycling: ['bikerental'] }
 
-/** On at first, so it doesn't join the sheet by being on: only behind More layers */
-export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures']
+/** Never in the sheet, also when they're on: only behind More layers */
+export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures', 'snowshoeroutes', 'skiroutes']
 
 /** The activity's layers always in the sheet, in order */
 export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>
