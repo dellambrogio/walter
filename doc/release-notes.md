@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.5.0 (1 Jan 2027)
+
 - **Explore:** the first tab on a phone, **Map** until now, has a new name.
 - **More room for the map in Weather:** the hike you picked stays marked on the map there, without its details over it. They're in **Explore**, on a computer in **Hikes**.
 - **The first visit starts on your region:** after the welcome, the map goes into 3D round your start station, without opening a hike for you. There's always at least one hike, ride or ski trail in view: with none close by, the map shows a wider area. Without a station it shows all of Switzerland.
