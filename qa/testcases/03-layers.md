@@ -18,9 +18,9 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
 5. Change the activity to Winter hiking, then Cycling and Cross-country skiing, and open More layers in each.
 
-**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails and Closures & detours in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: On the base map (3D buildings, Canton borders), Nature, Food and rest, To see and do, Places to sleep, Getting around. 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
+**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails and Closures & detours in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Safety and rules, Food and rest, Places to sleep, To see and do, Getting around, Map details (3D buildings, Canton borders). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
 sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic or
-guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental.
+guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental. Slopes over 30° and mountain huts are only in Hiking and Winter hiking, wildlife areas not in Cycling, car sharing in all.
 
 ### DL-09 Switching a layer off closes what it opened
 1. Open a webcam, then switch **Webcams** off.
@@ -52,7 +52,7 @@ importance (the Swiss National Park among them) as a see-through wash, from zoom
 
 ### DL-18 Places to sleep, and the other signs
 1. In Hiking, **More layers**: turn on SAC huts, Mountain huts, Hotels,
-   Guest houses & B&Bs, Camping; then Bike rental, Swimming and Sights; zoom into Bern.
+   Guest houses & B&Bs, Camping; then Swimming and Sights; zoom into Bern. In Cycling turn on **Bike rental** in Layers.
 2. Hover one of each (with a mouse), click a hotel.
 
 **Expected:** each kind its own dot and glyph (a bed, a house, a tent, a bike, waves, a star), from its zoom; the tip

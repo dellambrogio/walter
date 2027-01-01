@@ -78,14 +78,14 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 
 const SUMMER_DOCK = categoryDock([
   'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'trees', 'vegetation', 'draw', 'my-hikes',
-  'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
+  'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing',
   'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
-// In every activity, in the folder Hiking trails. The trails themselves only where one walks
-const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'trees', 'vegetation']
+// In every activity, in the folder Hiking trails. The trails themselves, and the steep slopes, only where one walks
+const TERRAIN: TileCapability[] = ['parks', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
-  'snowshoe', 'winter', 'trails', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
+  'snowshoe', 'winter', 'trails', 'steep', 'wildlife', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
 ], { hikes: 'Snow trails' })
 
@@ -93,7 +93,7 @@ const WINTER_DOCK = categoryDock([
 const sportDock = (label: string, items: TileCapability[]): DockLayout =>
   categoryDock([...TERRAIN, ...items], { sport: label })
 const SUMMER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'stops', 'lifts', 'carsharing', 'webcams']
-const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'webcams']
+const WINTER_SERVICES: TileCapability[] = ['weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams']
 const sportActivity = (id: string, name: string, icon: GalleryIcon, routes: OverlayCapability[], dock: DockLayout, baseMap?: string): Activity => ({
   id, name, icon, dock, capabilities: withDock(dock, []), overlays: [...routes, 'webcams'], ...(baseMap ? { baseMap } : {}),
 })
@@ -101,11 +101,11 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
   // routes and their closures on at first, on the aerial photos
   sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb', 'rideclosures'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', ...SUMMER_SERVICES, 'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
+    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
+    sportDock('Ski trails', ['xcski', 'wildlife', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */

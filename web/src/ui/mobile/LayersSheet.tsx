@@ -89,16 +89,16 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) }))
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
-        <section aria-label="On the base map">
-          <h3 className="m-rows-title">On the base map</h3>
-          <Tiles tiles={[buildings, borders]} />
-        </section>
         {shown.map((g) => (
           <section key={g.title} aria-label={g.title}>
             <h3 className="m-rows-title">{g.title}</h3>
             <Tiles tiles={g.tiles} />
           </section>
         ))}
+        <section aria-label="Map details">
+          <h3 className="m-rows-title">Map details</h3>
+          <Tiles tiles={[buildings, borders]} />
+        </section>
       </BottomSheet>
     )
   }
