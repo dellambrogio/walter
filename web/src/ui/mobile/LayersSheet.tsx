@@ -17,7 +17,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ALL_BASES, moreLayers, PHONE_LAYERS, phoneBases, type Base, type MoreLayer } from './phoneLayers'
+import { ALL_BASES, firstLayers, moreLayers, phoneBases, type Base } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -65,7 +65,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     onChange({ ...value, base })
   }
   const groups = moreLayers(activity)
-  const tile = (id: (typeof PHONE_LAYERS)[number] | MoreLayer): Tile => {
+  const tile = (id: ReturnType<typeof firstLayers>[number]): Tile => {
     const on = value.overlays.includes(id)
     return { id, ...itemTile(id), about: LAYER_TEXT[id].about, on, far: zoom < (OVERLAYS.find((o) => o.id === id)?.minzoom ?? 0), flip: () => toggle(id) }
   }
@@ -74,7 +74,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   const mine: Tile = { id: 'my-hikes', label: 'My Hikes', about: LAYER_TEXT['my-hikes'].about, icon: <LevelLine color={MY_HIKES_COLOR} dashed />, on: value.overlays.includes('my-hikes'), flip: () => toggle('my-hikes') }
   // Opened: those that are on and can't be seen from here
   const sayFar = useEffectEvent(() => {
-    const far = [...PHONE_LAYERS.filter((id) => isOn(activity, id)), ...groups.flatMap((g) => g.layers)].map(tile).concat(buildings).filter((t) => t.on && t.far).map((t) => t.label)
+    const far = [...firstLayers(activity), ...groups.flatMap((g) => g.layers)].map(tile).concat(buildings).filter((t) => t.on && t.far).map((t) => t.label)
     if (far.length) notify(far.join(', '), { title: 'Zoom in to see:' })
   })
   useEffect(() => sayFar(), [])
@@ -104,7 +104,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   }
   const hasMine = routes.myHikes && isOn(activity, 'my-hikes') // no tile before there's a hike to show
   const tiles: Tile[] = [
-    ...PHONE_LAYERS.filter((id) => isOn(activity, id)).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
+    ...firstLayers(activity).map(tile).flatMap((t) => (t.id === 'trails' && hasMine ? [t, mine] : [t])),
     ...groups.flatMap((g) => g.layers).filter((id) => used.includes(id) || value.overlays.includes(id)).map(tile),
     ...[buildings, borders].filter((t) => t.on || used.includes(t.id)),
   ]

@@ -11,7 +11,7 @@ today.
 1. Open Cross-country skiing; **Layers** → **More layers**.
 2. Open a link with `activity=xcski&base=light&ov=xcski,sledging`.
 
-**Expected:** **Cross-country centres** and **Ski rental** in the short sheet, after Viewpoints; no sledge runs anywhere. The link shows the ski trails only.
+**Expected:** **Cross-country centres**, **Ski rental** and **Lifts** in the short sheet, after Viewpoints; no sledge runs anywhere. The link shows the ski trails only.
 
 ### XC-02 The wind on the map
 1. Weather tab → **Wind** alone; zoom to the Goms (Oberwald – Münster), today, then tomorrow.

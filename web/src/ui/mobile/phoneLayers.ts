@@ -16,9 +16,16 @@ export const MORE_LAYERS = [
 ] as const satisfies readonly { title: string; layers: readonly OverlayCapability[] }[]
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 
-/** Those the activity has, a group left with none dropped */
+/** Of those, the ones an activity has in the sheet too, after the common ones */
+const ALSO_FIRST: Record<string, MoreLayer[]> = { xcski: ['lifts'] }
+
+/** The activity's layers always in the sheet, in order */
+export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>
+  [...PHONE_LAYERS, ...(ALSO_FIRST[activity.id] ?? [])].filter((id) => isOn(activity, id))
+
+/** The others the activity has, a group left with none dropped */
 export const moreLayers = (activity: Activity): { title: string; layers: MoreLayer[] }[] =>
-  MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id)) })).filter((g) => g.layers.length > 0)
+  MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id) && !ALSO_FIRST[activity.id]?.includes(id)) })).filter((g) => g.layers.length > 0)
 
 // Always as the activity has them: a sport's own routes
 const OWN = ['cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', 'my-hikes'] as const satisfies readonly OverlayCapability[]
