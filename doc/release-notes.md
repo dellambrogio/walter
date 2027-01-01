@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.7.0 (1 Jan 2027)
+
 - **A clearer name in Cross-country skiing:** the routes' switch in **More layers**, **Activity details** is **Cross-country skiing trails** (Ski trails until now).
 - **Closures at hand:** **Closures & detours** in Hiking and **Closures** in Cycling are on the first page of **Layers**.
 - **A clearer name in Winter hiking:** in **More layers**, **Activity details**, the routes' switch is **Winter hiking and snowshoe trails** (Winter trails until now), beside **Snowshoe routes** and **Ski routes**.
