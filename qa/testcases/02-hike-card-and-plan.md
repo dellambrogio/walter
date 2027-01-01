@@ -62,8 +62,9 @@ many changes, the picked one with its legs; Later adds the next ones; after the 
 **Needs:** a start station.
 1. In Travel pick a much later connection there; look at the way back.
 2. Pick another way back.
+3. With Zürich HB as the start station open `#activity=hiking&stage=74.02` for a Saturday, in Travel pick nothing.
 
-**Expected:** the ways back are searched again from the new end of the hike, so that none leaves before it. If one does, it says "The way back leaves … before the official hiking time is up."
+**Expected:** the ways back are searched again from the new end of the hike, so that none leaves before it. If one does, it says "The way back leaves … before the official hiking time is up." 3 (regression: the plan took a slower way there than the one the ways back were searched from, and a way back over an hour before the finish): there, the first of the connections to arrive; the way back leaves after the finish, or it says "No connection back after the hike."
 
 ### SP-09 Lunch and the day
 **Needs:** a start station.

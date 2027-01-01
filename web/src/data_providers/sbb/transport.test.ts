@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LonLat, TrailRoute } from '../swisstopo/types'
 import type { Connections, Stop, Trip } from './types'
 import { walkBy, type Walk } from './walk'
-import { dayConnections, drawnStop, findStations, finishTime, laterTrips, stationsNear, stopAt, stopsAt, TimetableError, toLeg, toTrip } from './transport'
+import { dayConnections, drawnStop, findStations, finishTime, firstBack, firstThere, laterTrips, stationsNear, stopAt, stopsAt, TimetableError, toLeg, toTrip } from './transport'
 
 const section = (journey: object | null, start = 'Thun', end = 'Interlaken Ost') => ({
   journey,
@@ -45,6 +45,24 @@ describe('finish time', () => {
     expect(finishTime([trip], 8.0, start, end)).toBe('18:26')
     expect(finishTime([trip], 8.0, start, end, 45)).toBe('19:11')
     expect(finishTime([], 8.0, start, end)).toBe('15:00')
+  })
+})
+
+describe('the connections taken until others are picked', () => {
+  const trip = (depart: string, arrive: string, transfers = 1): Trip => ({ depart: `2027-01-02T${depart}:00+01:00`, arrive: `2027-01-02T${arrive}:00+01:00`, transfers, legs: [] })
+  // Zürich HB to Lavertezzo, as the timetable listed them
+  const out = [trip('08:05', '12:41'), trip('08:05', '10:41', 3), trip('09:05', '11:41', 2), trip('09:33', '12:41', 2)]
+  it('there is the one the ways back are searched from', () => {
+    expect(firstThere(out)).toBe(out[1])
+    expect(finishTime([firstThere(out)!], 7, null, null)).toBe(finishTime(out, 7, null, null))
+    expect(firstThere([])).toBeNull()
+  })
+  it('there leaves as late as it can for the same arrival', () => expect(firstThere([out[0], out[3]])).toBe(out[3]))
+  it('back never leaves before the hike is over', () => {
+    const back = [trip('19:07', '21:27'), trip('21:07', '23:27')]
+    expect(firstBack(back, 18 * 60 + 44, '2027-01-02')).toBe(back[0])
+    expect(firstBack(back, 20 * 60 + 45, '2027-01-02')).toBe(back[1])
+    expect(firstBack(back, 25 * 60, '2027-01-02')).toBeNull()
   })
 })
 

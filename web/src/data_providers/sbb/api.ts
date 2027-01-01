@@ -2,13 +2,13 @@
 
 import { loadOrigin } from '../../storage/store'
 import { fetchLifts, routeTrails, type LonLat } from '../swisstopo/api'
-import { dayConnections, findStations, laterTrips, nearestStop, stationsNear, stopsAt, TimetableError, tripsArrivingBy } from './transport'
+import { dayConnections, findStations, firstBack, firstThere, laterTrips, nearestStop, stationsNear, stopsAt, TimetableError, tripsArrivingBy } from './transport'
 import { walkBy } from './walk'
 import type { StopOptions } from './transport'
 import type { Connections, Lift, Station } from './types'
 
 export type * from './types'
-export { findStations, laterTrips, nearestStop, stationsNear, TimetableError, tripsArrivingBy }
+export { findStations, firstBack, firstThere, laterTrips, nearestStop, stationsNear, TimetableError, tripsArrivingBy }
 
 const walk = walkBy(routeTrails)
 /** The stops picked at a hike's ends (storage/stopPicks.ts), by id */

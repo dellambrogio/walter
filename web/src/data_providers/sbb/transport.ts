@@ -5,7 +5,7 @@
 
 import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
 import { sbbAppLink, sbbLink, type Place } from '../../xlinks/sbb'
-import { hhmm } from './clock'
+import { hhmm, minutesOf } from './clock'
 import { track } from '../../ui/shared/loading'
 import type { LonLat } from '../swisstopo/geo'
 import { metres, WALK_M_PER_MIN, type Walk } from './walk'
@@ -260,6 +260,14 @@ async function search(from: string, to: string, date: string, at: string, signal
   // Late searches run into the night: a trip leaving after midnight is no way home from a day hike
   return { trips: trips.filter((t: Trip) => t.depart.slice(0, 10) === date), from: place(body.from), to: place(body.to) }
 }
+
+/** The way there taken until one is picked: the first to arrive, of several the last to leave, then with the fewest changes. The timetable may list a
+ *  slower one first. The ways back are searched from it (finishTime), so the plan has to take the same */
+export const firstThere = (out: Trip[]): Trip | null =>
+  [...out].sort((a, b) => a.arrive.localeCompare(b.arrive) || b.depart.localeCompare(a.depart) || a.transfers - b.transfers)[0] ?? null
+
+/** The way back taken until one is picked: the first that leaves once the hike is over, never one before. ready: minutes since midnight of `day` */
+export const firstBack = (back: Trip[], ready: number, day: string): Trip | null => back.find((t) => minutesOf(t.depart, day) >= ready) ?? null
 
 /**
  * Ready for the way back after the earliest arrival: walk to the start, hike and pause, walk to the stop.

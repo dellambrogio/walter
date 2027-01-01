@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **No more trains home before you've finished:** **Plan** could take a slow connection there and a way back that left while you were still hiking. It now takes the connection that gets you there first, and a way back after the hike.
+
 ## 1.9.0 (2 Jan 2027)
 
 - **One button to the next step:** a hike, ride or ski trail says **Choose a day**, or **Plan for Sun 3 Jan** once you've picked one, and then goes straight to the trains.

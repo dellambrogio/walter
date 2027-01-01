@@ -31,6 +31,7 @@ The third tab: one day out, from the weather to the train home (`mobile/PlanPage
 - **Starting or ending at the start station**: nothing to take there or back, and it says so.
 - **What's picked in Travel** (the connections, when to start, lunch) **is kept over a reload**, for that hike, day and start station, for the last dozen: back to a hike on the same day, its trains are there again.
 - **The connection picked is what everything shows**: the map, the overview, Go?, the calendar, the shared picture and the Flyover.
+- **Until one is picked**: there, the first to arrive; back, the first once the hike is over, never one before. With none, it says so.
 - Another connection there moves the finish, so the ways back are asked again; the last answer stays meanwhile.
 - **The timetable can't be reached**: it says so, with Try again; the rest stays. No connection says why ("No stop near the start").
 - A warning is never left out of what's shared.

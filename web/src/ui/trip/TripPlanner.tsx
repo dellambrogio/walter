@@ -5,7 +5,7 @@ import { loadLunch, onLunchChange } from '../../storage/store'
 import { siteLink } from '../shared/deeplink'
 import { formatHours } from '../shared/format'
 import { ticketLink } from '../../xlinks/sbb'
-import { laterTrips, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
+import { firstBack, firstThere, laterTrips, TimetableError, type Connections, type Stop, type Trip } from '../../data_providers/sbb/api'
 import { fetchTripTrack, hasTrackKey, type TripTrack } from '../../data_providers/opentransportdata/api'
 import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
 import { DayCards } from '../mobile/DayCards'
@@ -113,7 +113,7 @@ export function TripPlanner({ travel, planKey, stopsKey = '', hike, color, fetch
   }
   useEffect(() => onConnections?.(data), [onConnections, data])
   const none = !originName || (picked.none ?? noTransit) // without public transport: the hike alone, from the start picked, else about when hikes start
-  const out = none ? null : data?.out.find((t) => pickedOut && tripKey(t) === tripKey(pickedOut)) ?? first?.out[0] ?? null // not the earlier one, unless picked
+  const out = none ? null : data?.out.find((t) => pickedOut && tripKey(t) === tripKey(pickedOut)) ?? (first && firstThere(first.out)) // not the earlier one, unless picked
   // Same sum as the server's default (connections.finish_time): walk to the start, hike, walk to the stop
   const startWalk = data?.start_stop?.walk_min ?? 0
   const endWalk = none ? 0 : (data?.end_stop?.walk_min ?? 0)
@@ -122,7 +122,7 @@ export function TripPlanner({ travel, planKey, stopsKey = '', hike, color, fetch
   const endsHome = !none && !!data?.ends_home
   const hikeStart = none ? (picked.start ?? START) : startsHome ? (picked.start ?? minutesOf(`${day}T${data.starts_home}`, day) + startWalk) : out ? minutesOf(out.arrive, day) + startWalk : null
   const hikeEnd = hikeStart === null ? null : hikeStart + hikeMinutes + lunch
-  const back = none ? null : data?.back.find((t) => pickedBack && tripKey(t) === tripKey(pickedBack)) ?? data?.back[0] ?? null
+  const back = none ? null : data?.back.find((t) => pickedBack && tripKey(t) === tripKey(pickedBack)) ?? (data && hikeEnd !== null ? firstBack(data.back, hikeEnd + endWalk, day) ?? (current?.key === key ? null : data.back[0]) : null) ?? null // the last answer's meanwhile
 
   // Another connection there, or another lunch break, moves the finish: the ways back are searched again
   const readyAfter = useCallback((t: Trip, pause: number) => hhmm(minutesOf(t.arrive, day) + startWalk + hikeMinutes + pause + endWalk), [day, startWalk, hikeMinutes, endWalk])
