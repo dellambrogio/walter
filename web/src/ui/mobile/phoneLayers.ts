@@ -28,6 +28,16 @@ const DRAWN = new Set<string>([...PHONE_LAYERS, ...MORE_LAYERS.flatMap((g) => g.
 /** Of the layers on, those it draws: one left on in the other version (the fog, the snow) has no switch to turn it off here */
 export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.filter((o) => DRAWN.has(o))
 
-/** The base maps: the first ones always in the Layers sheet, the printed national maps in More layers */
-export const PHONE_BASES = [{ id: 'light', name: 'Light' }, { id: 'winter', name: 'Winter' }, { id: 'aerial', name: 'Satellite' }] as const
-export const MORE_BASES = [{ id: 'color', name: 'National map' }, { id: 'color-winter', name: 'National map winter' }] as const
+const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map winter' }
+export type Base = { id: string; name: string }
+const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ id, name: BASE_NAMES[id] }))
+
+type Bases = { first: Base[]; more: Base[] }
+const USUAL_BASES: Bases = { first: named(['light', 'winter', 'aerial']), more: named(['color', 'color-winter']) }
+const OWN_BASES: Record<string, Bases> = {
+  hiking: { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) },
+  'winter-hiking': { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) },
+}
+
+/** The base maps, in order: the first ones always in the Layers sheet, the others in More layers. Some activities have their own */
+export const phoneBases = (activity: Activity): Bases => OWN_BASES[activity.id] ?? USUAL_BASES

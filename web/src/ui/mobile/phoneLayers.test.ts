@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { BUILT_IN, isOn, type OverlayCapability } from '../activities/activities'
-import { drawnOnPhone, MORE_BASES, MORE_LAYERS, moreLayers, PHONE_BASES, PHONE_LAYERS } from './phoneLayers'
+import { drawnOnPhone, MORE_LAYERS, moreLayers, PHONE_LAYERS, phoneBases } from './phoneLayers'
 
 it('draws the sheet’s layers and a sport’s routes, not the weather’s', () => {
   expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'forest', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'forest', 'buildings'])
@@ -23,5 +23,11 @@ it('More layers: each once, only what the activity has, and drawn', () => {
 })
 
 it('the base maps: each once, none left out', () => {
-  expect([...PHONE_BASES, ...MORE_BASES].map((b) => b.id).sort()).toEqual(BASE_MAPS.map((b) => b.id).sort())
+  for (const activity of BUILT_IN) {
+    const { first, more } = phoneBases(activity)
+    expect([...first, ...more].map((b) => b.id).sort(), activity.id).toEqual(BASE_MAPS.map((b) => b.id).sort())
+  }
+  const first = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).first.map((b) => b.name)
+  expect(first('hiking')).toEqual(['Light', 'National map', 'Satellite'])
+  expect(first('winter-hiking')).toEqual(['Winter', 'National map winter', 'Satellite'])
 })

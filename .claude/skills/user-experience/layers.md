@@ -4,8 +4,8 @@
 
 ## Layers
 
-- A short sheet of **tiles** (`mobile/LayersSheet.tsx`): the base maps **Light**, **Winter**, **Satellite**, each with a piece of the map; then the common layers, each with the sign the map draws.
-- **More layers**: the two national maps, then the others in groups by what they're for (Skiing, Nature, Food and rest, To see and do, Places to sleep, Getting around). One switched on there joins the short sheet, and its tile stays there while the sheet is open.
+- A short sheet of **tiles** (`mobile/LayersSheet.tsx`): the base maps **Light**, **Winter**, **Satellite** (in Hiking **Light**, **National map**, **Satellite**; in Winter hiking **Winter**, **National map winter**, **Satellite**), each with a piece of the map; then the common layers, each with the sign the map draws.
+- **More layers**: the other base maps, then the others in groups by what they're for (Skiing, Nature, Food and rest, To see and do, Places to sleep, Getting around). One switched on there joins the short sheet, and its tile stays there while the sheet is open.
 - A tile tapped is on at once; a notification says for a few seconds what it shows, and "Zoom in" if it isn't in view yet.
 - **Only what goes with the activity**, and only layers with a tile are drawn (`mobile/phoneLayers.ts`): a layer without one could never be switched off.
 - Kept in this browser, for each activity.

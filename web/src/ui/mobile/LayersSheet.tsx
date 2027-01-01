@@ -1,4 +1,4 @@
-// The phone's layers: the light map, the winter one or the satellite picture, and the few layers that help to find a hike; the others on a page of
+// The phone's layers: the activity's three base maps, and the few layers that help to find a hike; the others on a page of
 // their own, More layers, from where one switched on joins the few. All are tiles to tap. Beside it another page, Legend: what the map's lines, colours and signs
 // mean. The weather's layers are in Weather.
 
@@ -17,7 +17,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { MORE_BASES, moreLayers, PHONE_BASES, PHONE_LAYERS, type MoreLayer } from './phoneLayers'
+import { moreLayers, PHONE_LAYERS, phoneBases, type Base, type MoreLayer } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -40,8 +40,6 @@ export const Tiles = ({ tiles }: { tiles: Tile[] }) => (
   </div>
 )
 
-type Base = (typeof PHONE_BASES | typeof MORE_BASES)[number]
-
 const Bases = ({ bases, value, onPick }: { bases: readonly Base[]; value: string; onPick: (base: string) => void }) => (
   <div className="m-tiles m-bases" role="radiogroup" aria-label="Base map">
     {bases.map((b) => (
@@ -61,8 +59,9 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     onChange({ ...value, overlays: value.overlays.includes(id) ? value.overlays.filter((o) => o !== id) : [...value.overlays, id] })
   }
   const [usedBase, setUsedBase] = useState(value.base) // one of More layers', chosen while it's open: stays in the short sheet, as a layer does
+  const bases = phoneBases(activity)
   const pickBase = (base: string) => {
-    if (MORE_BASES.some((b) => b.id === base)) setUsedBase(base)
+    if (bases.more.some((b) => b.id === base)) setUsedBase(base)
     onChange({ ...value, base })
   }
   const groups = moreLayers(activity)
@@ -92,7 +91,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
         <section aria-label="Base maps">
           <h3 className="m-rows-title">Base maps</h3>
-          <Bases bases={MORE_BASES} value={value.base} onPick={pickBase} />
+          <Bases bases={bases.more} value={value.base} onPick={pickBase} />
         </section>
         <section aria-label="Borders">
           <h3 className="m-rows-title">Borders</h3>
@@ -116,7 +115,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
   ]
   return (
     <BottomSheet key="layers" title="Layers" at="tools" onClose={onClose}>
-      <Bases bases={[...PHONE_BASES, ...MORE_BASES.filter((b) => b.id === value.base || b.id === usedBase)]} value={value.base} onPick={pickBase} />
+      <Bases bases={[...bases.first, ...bases.more.filter((b) => b.id === value.base || b.id === usedBase)]} value={value.base} onPick={pickBase} />
       <Tiles tiles={tiles} />
       <div className="m-more-layers">
         <Rows>
