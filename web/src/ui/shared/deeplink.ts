@@ -26,11 +26,11 @@ export function writeCamera(c: Camera, params: URLSearchParams): void {
   params.set('map', parts.join('/'))
 }
 
-/** base=light&ov=trails,lifts&3d=1; null when the link has neither a base map nor layers (then the browser's own choice applies).
+/** base=light&ov=trails,lifts&3d=1&routes=0 (the activity's routes not drawn); null when the link has neither a base map nor layers (then the browser's own choice applies).
  *  usualBase: for a link with only the layers, or with a base map there is no more */
 export function readLayers(params: URLSearchParams, usualBase: string): LayerChoice | null {
   const ov = params.get('ov')
-  const layers = { overlays: ov ? ov.split(',') : [], terrain: params.get('3d') === '1' }
+  const layers = { overlays: ov ? ov.split(',') : [], terrain: params.get('3d') === '1', ...(params.get('routes') === '0' && { hideRoutes: true as const }) }
   return cleanLayers({ ...layers, base: params.get('base') ?? undefined }) ?? (ov === null ? null : cleanLayers({ ...layers, base: usualBase }))
 }
 
@@ -38,6 +38,7 @@ export function writeLayers(l: LayerChoice, params: URLSearchParams): void {
   params.set('base', l.base)
   params.set('ov', l.overlays.join(','))
   if (l.terrain) params.set('3d', '1')
+  if (l.hideRoutes) params.set('routes', '0')
 }
 
 /** A shared hike: its waypoints (the line is routed again from them) and its name when it was given one */

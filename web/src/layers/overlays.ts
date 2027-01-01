@@ -71,7 +71,8 @@ export function showTileOverlays(map: maplibregl.Map, chosen: string[]) {
   for (const o of OVERLAYS) if (o.tiles) map.setLayoutProperty(`overlay-${o.id}`, 'visibility', chosen.includes(o.id) ? 'visible' : 'none')
 }
 
-export type LayerChoice = { base: string; overlays: string[]; terrain: boolean }
+/** hideRoutes: the activity's own routes aren't drawn (they stay in the list); left out when they are */
+export type LayerChoice = { base: string; overlays: string[]; terrain: boolean; hideRoutes?: true }
 export const DEFAULT_LAYERS: LayerChoice = { base: 'light', overlays: ['trails', 'weather'], terrain: false }
 
 // Remembered per browser (a viewer convenience, so localStorage is enough), one choice per activity (ui/activities), under
@@ -86,6 +87,7 @@ export function cleanLayers(raw: Partial<LayerChoice> | null): LayerChoice | nul
     base,
     overlays: raw.overlays.filter((o) => OVERLAYS.some((x) => x.id === o)),
     terrain: raw.terrain === true,
+    ...(raw.hideRoutes === true && { hideRoutes: true }),
   }
 }
 

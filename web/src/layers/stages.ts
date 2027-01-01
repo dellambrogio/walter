@@ -339,6 +339,9 @@ export const myHikeAt = (map: maplibregl.Map, point: PointLike) =>
 export const stageAt = (map: maplibregl.Map, point: PointLike) => topFeature(map.queryRenderedFeatures(point, { layers: [HIT] }))
 
 /** Which stages show (the route halo and the selected stage stay visible regardless), and which of them are favourites */
+/** A filter no stage passes: the routes hidden in Layers */
+export const NO_STAGES: ExpressionSpecification = ['==', ['get', 'id'], '']
+
 export function filterStages(map: maplibregl.Map, filter: ExpressionSpecification, favourites: ReadonlySet<string>) {
   const { winter = {} } = shown.get(map) ?? {}
   shown.set(map, { winter, filter, favourites })

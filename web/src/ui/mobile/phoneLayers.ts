@@ -30,12 +30,20 @@ export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] 
 export const moreLayers = (activity: Activity): { title: string; layers: MoreLayer[] }[] =>
   MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id) && !ALSO_FIRST[activity.id]?.includes(id)) })).filter((g) => g.layers.length > 0)
 
-// Always as the activity has them: a sport's own routes
-const OWN = ['cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', 'my-hikes'] as const satisfies readonly OverlayCapability[]
+// Always as the activity has them: a sport's own routes, drawn unless they're hidden (LayerChoice.hideRoutes)
+const SPORT_ROUTES = ['cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging'] as const satisfies readonly OverlayCapability[]
+const OWN = [...SPORT_ROUTES, 'my-hikes'] as const satisfies readonly OverlayCapability[]
 const DRAWN = new Set<string>([...PHONE_LAYERS, ...MORE_LAYERS.flatMap((g) => g.layers), ...OWN, CANTONS, BUILDINGS_ID])
 
 /** Of the layers on, those it draws: one left on in the other version (the fog, the snow) has no switch to turn it off here */
 export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.filter((o) => DRAWN.has(o))
+
+/** With the activity's routes hidden: the layers left on */
+export const withoutRoutes = (overlays: readonly string[]): string[] => overlays.filter((o) => !(SPORT_ROUTES as readonly string[]).includes(o))
+
+/** What the switch for the activity's own routes is called, in Map details */
+const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter trails', cycling: 'Cycling routes', xcski: 'Ski trails' }
+export const routesName = (activity: Activity): string => ROUTE_NAMES[activity.id] ?? 'Routes'
 
 const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map' }
 export type Base = { id: string; name: string }

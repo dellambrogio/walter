@@ -77,7 +77,8 @@ import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { regionBox } from './app/startRegion'
 import { useStartRegion } from './app/useStartRegion'
-import { drawnOnPhone, onOwnBase } from './mobile/phoneLayers'
+import { NO_STAGES } from '../layers/stages'
+import { drawnOnPhone, onOwnBase, withoutRoutes } from './mobile/phoneLayers'
 import { onSelectedDay, useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from '../selection/plannedWay'
@@ -257,7 +258,7 @@ function App() {
     if (leaving === 'keep') saveLayers(activity.id, layers) // as it's left, even if never changed (a link's, or the defaults)
     setActivity(next)
     saveActivity(next)
-    const choice = onOwnBase(next, loadLayers(next.id)) ?? { ...layers, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
+    const choice = onOwnBase(next, loadLayers(next.id)) ?? { ...layers, hideRoutes: undefined, base: next.baseMap ?? layers.base, overlays: overlaysToGoWith(activity, next, layers.overlays, DEFAULT_LAYERS.overlays) }
     const fit = fitToActivity(next, levelsToGoWith(activity, filters.levels, activityLevels.current[next.id]), choice.overlays)
     setFilters(withLevels(filters, fit.levels))
     changeLayers({ ...choice, overlays: fit.overlays }, next)
@@ -284,7 +285,7 @@ function App() {
   // What the map draws: not those (the Weather layer would show another day's symbols). The layers themselves don't change (nothing of it is kept)
   const weatherLayers = mapWeather.overlays.join()
   const mapLayers = useMemo(
-    () => ({ ...layers, overlays: [...shownOverlays.filter((o) => !(o in unavailable)), ...(weatherLayers ? weatherLayers.split(',') : [])] }),
+    () => ({ ...layers, overlays: [...(layers.hideRoutes ? withoutRoutes(shownOverlays) : shownOverlays).filter((o) => !(o in unavailable)), ...(weatherLayers ? weatherLayers.split(',') : [])] }),
     [layers, shownOverlays, unavailable, weatherLayers],
   )
   // The Flyover's day: the hike's line at the plan's times. Not those of another hike, the one in the phone's Plan
@@ -755,7 +756,7 @@ function App() {
   return (
     <>
       <MapView
-        filter={mapFilter}
+        filter={layers.hideRoutes ? NO_STAGES : mapFilter}
         favourites={favourites}
         done={done}
         highlightId={hovered}

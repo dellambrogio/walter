@@ -15,7 +15,7 @@ All in the hash:
 | `rev=1` | that hike or ride with its start and end swapped |
 | `hike=lon,lat/…&name=…` | a shared hike: its points and its name ([my-hikes.md](my-hikes.md)) |
 | `map=zoom/lat/lon[/bearing/pitch]` | where the map looks |
-| `base=`, `ov=`, `3d=1` | the base map, the layers on, 3D. `ov=` alone is on the usual base map |
+| `base=`, `ov=`, `3d=1`, `routes=0` | the base map, the layers on, 3D, the activity's routes hidden. `ov=` alone is on the usual base map |
 | `activity=` | the activity |
 | `mode=preview` | the Flyover |
 | `wxd=` | the hiking day |

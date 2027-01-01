@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { BUILT_IN, isOn, type OverlayCapability } from '../activities/activities'
-import { ALL_BASES, drawnOnPhone, firstLayers, MORE_LAYERS, moreLayers, onOwnBase, PHONE_LAYERS, phoneBases } from './phoneLayers'
+import { ALL_BASES, drawnOnPhone, firstLayers, MORE_LAYERS, moreLayers, onOwnBase, PHONE_LAYERS, phoneBases, routesName, withoutRoutes } from './phoneLayers'
 
 it('draws the sheet’s layers and a sport’s routes, not the weather’s', () => {
   expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'forest', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'forest', 'buildings'])
@@ -50,4 +50,9 @@ it('the short sheet: the same four first, then the activity’s own, none of the
     const more: string[] = moreLayers(activity).flatMap((g) => g.layers)
     expect(firstLayers(activity).filter((id) => more.includes(id)), activity.id).toEqual([])
   }
+})
+
+it('the activity’s routes: a switch named after them, and hidden only the routes go', () => {
+  expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter trails', 'Cycling routes', 'Ski trails'])
+  expect(withoutRoutes(['trails', 'cycling', 'mtb', 'rideclosures', 'xcski', 'stops', 'my-hikes'])).toEqual(['trails', 'stops', 'my-hikes'])
 })
