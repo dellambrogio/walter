@@ -346,9 +346,9 @@ export function MobileShell(p: Props) {
       {myLocation}
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
       <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={layers.terrain} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>
-      {/* In Weather only its own; a wide window has them in the column */}
-      {!inWeather ? <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
-        : !wide && <button type="button" aria-label="Weather layers" title="Weather layers" aria-haspopup="dialog" onClick={() => setSheet('weather')}><LayersIcon aria-hidden="true" /></button>}
+      {/* On a phone Weather has only its own; a wide window has those in the column, and the map's here as in every tab */}
+      {wide || !inWeather ? <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
+        : <button type="button" aria-label="Weather layers" title="Weather layers" aria-haspopup="dialog" onClick={() => setSheet('weather')}><LayersIcon aria-hidden="true" /></button>}
     </div>
   )
   // The same order everywhere; a wide window has the map always there, so no Explore

@@ -11,6 +11,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Explore:** the first tab on a phone, **Map** until now, has a new name.
 - **The same order on a computer as on a phone:** the tabs are now **Weather**, **Hikes** and **Plan**.
 - **More room for the map in Weather:** the hike you picked stays marked on the map there, without its details over it. They're in **Explore**, on a computer in **Hikes**.
+- **The map's layers in Weather too, on a computer:** the **Layers** button is now at the top right of the map there as well, for the base maps, public transport, webcams and the rest.
 - **The first visit starts on your region:** after the welcome, the map goes into 3D round your start station, without opening a hike for you. There's always at least one hike, ride or ski trail in view: with none close by, the map shows a wider area. Without a station it shows all of Switzerland.
 - **2D or 3D on a hike's card:** once its 3D picture is there, a button in the map's corner changes it to the flat map and back.
 - **From the list straight to the plan:** tap a hike in **Hikes** (a ride, a ski trail) and its plan opens at once. Its details are on the **Explore** tab.
