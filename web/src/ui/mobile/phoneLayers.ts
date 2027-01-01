@@ -17,7 +17,7 @@ export const MORE_LAYERS = [
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 
 /** Of those, the ones an activity has in the sheet too, after the common ones */
-const ALSO_FIRST: Record<string, MoreLayer[]> = { xcski: ['lifts'] }
+const ALSO_FIRST: Record<string, MoreLayer[]> = { cycling: ['bikerental', 'lifts'], xcski: ['lifts'] }
 
 /** The activity's layers always in the sheet, in order */
 export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>

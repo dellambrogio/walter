@@ -44,7 +44,7 @@ it('the short sheet: the same three first, then the activity’s own, none of th
   const [hiking, winter, cycling, xcski] = BUILT_IN.map(firstLayers)
   expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'trails', 'closures'])
   expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'trails'])
-  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints'])
+  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'bikerental', 'lifts'])
   expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'centres', 'skirental', 'lifts'])
   for (const activity of BUILT_IN) {
     const more: string[] = moreLayers(activity).flatMap((g) => g.layers)
