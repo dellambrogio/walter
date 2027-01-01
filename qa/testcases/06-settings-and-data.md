@@ -92,7 +92,7 @@ it's used for and its credit (© swisstopo, © OpenStreetMap contributors…). T
 4. In another, open a hike's link first (`#stage=1.02`), then Walter without one.
 
 **Expected:** 1: **Welcome to Walter** with the activities; then **Where do you leave from?** with the station and public transport or not; the page is then Rides, with the travel times. 2: Hikes again; no
-Welcome after the reload. 3: Walter in the season's activity. As the Welcome closes no hike (ride) opens and the map stays flat: in 1 it goes to the region round the station, in 3, without a station, it stays on all of Switzerland. Opened again without a link, it's the same. 4: the hike opens without the Welcome; it comes on the next plain visit.
+Welcome after the reload. 3: Walter in the season's activity. As the Welcome closes no hike (ride) opens and the map goes into 3D (**3D** is on): in 1 it goes to the region round the station, with at least one ride whole in view (wider when there's none close by, as for **Cross-country skiing** from Basel), in 3, without a station, it stays on all of Switzerland. Opened again without a link, it's the same. 4: the hike opens without the Welcome; it comes on the next plain visit.
 
 ### SD-16 The season's offer
 1. In winter with Hiking on (in summer with Winter hiking), clear `walter.mobile.season` from the local storage and open the site.

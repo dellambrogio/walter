@@ -75,6 +75,8 @@ import { useForecast } from './app/useForecast'
 import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
+import { regionBox } from './app/startRegion'
+import { useStartRegion } from './app/useStartRegion'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { onSelectedDay, useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
@@ -88,9 +90,9 @@ const SWITZERLAND: BBox = [5.95, 45.81, 10.5, 47.81]
 const NO_MY_HIKES: PlacedMyHike[] = []
 /** Opened without a link, not on a first visit: flat, round the start station if there's one */
 const PLAIN = [...LINK.keys()].length === 0 && !onboardingDue(LINK)
-const regionBox = ({ lon, lat }: Origin): BBox => [lon - 0.25, lat - 0.15, lon + 0.25, lat + 0.15]
+const startStation = () => (PLAIN ? loadOrigin() : null)
 const startBox = (): BBox => {
-  const home = PLAIN ? loadOrigin() : null
+  const home = startStation()
   return home ? regionBox(home) : SWITZERLAND
 }
 
@@ -143,7 +145,6 @@ function App() {
   }
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [firstBox] = useState(startBox)
-  const [region, setRegion] = useState<BBox | null>(null) // where the map goes as the Welcome closes
   const [mapWeatherPicked, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
   const mapWeatherOn = useMemo(() => mapWeatherPicked && onSelectedDay(mapWeatherPicked, day), [mapWeatherPicked, day])
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
@@ -349,6 +350,7 @@ function App() {
   const draftDone = !!draft && !!myHikes?.features.find((f) => f.properties.id === draft.id)?.properties.done
   const pickCanton = useCallback((canton: string) => setFilters((f) => ({ ...f, canton })), [])
   const { stages, stagesError, everywhere, results, mapFilter } = useStageList({ activity, filters, origin, forecast, favourites, done })
+  const startRegion = useStartRegion(startStation, suggests === 'rides' ? rideSearch.results : listsTrails ? trails.results : results)
 
   // The filters, for what the activity lists
   const windState = !isOn(activity, 'wind') ? 'off' : wind.index === undefined ? 'loading' : wind.dayGrids ? 'ready' : wind.index && windDay(wind.index, wind.day) ? 'loading' : 'none'
@@ -758,7 +760,7 @@ function App() {
         routeNr={current?.route.nr ?? null}
         focus={focus}
         startBox={firstBox}
-        region={region}
+        region={startRegion.region}
         layers={mapLayers}
         lifts={lifts}
         stops={stops}
@@ -926,8 +928,10 @@ function App() {
           onClose={() => {
             finishOnboarding()
             setWelcomeOpen(false)
-            // The region round the start station, nothing opened. Not over a link's own view of some place
-            if (origin && !otherPanel && !lineId && (!LINK_CAMERA || LINK_CAMERA.zoom < 8.7)) setRegion(regionBox(origin))
+            // In 3D, on the region round the start station, nothing opened. Not over a link's own view of some place
+            if (otherPanel || lineId || (LINK_CAMERA && LINK_CAMERA.zoom >= 8.7)) return
+            setLayers((l) => ({ ...l, terrain: true }))
+            if (origin) startRegion.goTo(origin)
           }} />
       )}
       </Suspense>

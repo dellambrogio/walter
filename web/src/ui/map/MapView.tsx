@@ -918,7 +918,7 @@ export function MapView(props: Props) {
     if (!map || !focus) return
     // Room for the details panel (fitPadding): on a phone a bottom sheet, at the height it's open at (.panel.sheet)
     // Going into 3D at the same time: tilted in the same move, which would otherwise end the tilt's
-    const pitch = map.getTerrain() && map.getPitch() < 20 ? TERRAIN.pitch : map.getPitch()
+    const pitch = pitchNow(map)
     map.fitBounds(focus, { padding: fitPadding(HIKE_CARD), maxZoom: 14, duration: 800, pitch })
     // Tilted, the fit is only roughly right, and a phone's sheet leaves little room: put right once there, unless the
     // visitor has taken the map meanwhile
@@ -928,7 +928,12 @@ export function MapView(props: Props) {
   }, [focus])
 
   useEffect(() => {
-    if (region) mapRef.current?.fitBounds(region, { padding: START_PADDING, duration: 800 })
+    const map = mapRef.current
+    if (!map || !region) return
+    const pitch = pitchNow(map)
+    // Tilted, what's near is larger than the fit counts with: room for it at the sides
+    const side = pitch ? window.innerWidth * 0.1 : START_PADDING.left
+    map.fitBounds(region, { padding: { ...START_PADDING, left: side, right: side }, duration: 800, pitch })
   }, [region])
 
   // The first view, once every effect above has put its part in. Heights that come in move the camera, so it isn't
@@ -969,6 +974,9 @@ function endpointMarker(label: string, title: string): maplibregl.Marker {
   el.title = title
   return new maplibregl.Marker({ element: el })
 }
+
+/** The tilt a move ends with: 3D's own, when the map is only now going into it */
+const pitchNow = (map: maplibregl.Map) => (map.getTerrain() && map.getPitch() < 20 ? TERRAIN.pitch : map.getPitch())
 
 /** Round a region: the buttons above, the tabs below */
 const START_PADDING = { top: 60, bottom: 110, left: 6, right: 6 }

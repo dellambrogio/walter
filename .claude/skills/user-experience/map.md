@@ -38,8 +38,9 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 ## The first view
 
-- **A new visitor starts on their region**: once the Welcome is closed the flat map goes to the region round the start station, or stays on Switzerland without one. No hike (ride, ski trail) is opened for them.
+- **A new visitor starts on their region**: once the Welcome is closed the map goes into 3D, to the region round the start station, or on Switzerland without one. No hike (ride, ski trail) is opened for them.
 - **Who was here before**, without a link: the flat map round the start station, or Switzerland without one.
+- **At least one hike (ride, ski trail) of the list is whole in that first region**: with none round the station, it's widened to the one that takes the least (`app/startRegion.ts`).
 - **North up** is there only while the map is turned.
 
 ## Rules
