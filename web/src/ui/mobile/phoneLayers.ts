@@ -32,10 +32,13 @@ const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', colo
 export type Base = { id: string; name: string }
 const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ id, name: BASE_NAMES[id] }))
 
+/** All of them: one from a link or kept from before has its tile too, where the activity doesn't offer it */
+export const ALL_BASES = named(['light', 'winter', 'aerial', 'color', 'color-winter'])
+
 type Bases = { first: Base[]; more: Base[] }
-const SUMMER: Bases = { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) }
+const SUMMER: Bases = { first: named(['light', 'color', 'aerial']), more: [] }
 const WINTER: Bases = { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) }
 const IN_SNOW = ['winter-hiking', 'xcski']
 
-/** The base maps, in order: the first ones, by the activity's season, always in the Layers sheet, the others in More layers */
+/** The base maps, in order: the first ones, by the activity's season, always in the Layers sheet, the others in More layers (in summer none: the winter maps don't fit) */
 export const phoneBases = (activity: Activity): Bases => (IN_SNOW.includes(activity.id) ? WINTER : SUMMER)

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { BASE_MAPS } from '../../basemap/basemaps'
 import { BUILT_IN, isOn, type OverlayCapability } from '../activities/activities'
-import { drawnOnPhone, MORE_LAYERS, moreLayers, PHONE_LAYERS, phoneBases } from './phoneLayers'
+import { ALL_BASES, drawnOnPhone, MORE_LAYERS, moreLayers, PHONE_LAYERS, phoneBases } from './phoneLayers'
 
 it('draws the sheet’s layers and a sport’s routes, not the weather’s', () => {
   expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'forest', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'forest', 'buildings'])
@@ -22,10 +22,13 @@ it('More layers: each once, only what the activity has, and drawn', () => {
   }
 })
 
-it('the base maps: each once, none left out', () => {
+it('the base maps: each once, the winter ones only in winter', () => {
+  expect(ALL_BASES.map((b) => b.id).sort()).toEqual(BASE_MAPS.map((b) => b.id).sort())
   for (const activity of BUILT_IN) {
     const { first, more } = phoneBases(activity)
-    expect([...first, ...more].map((b) => b.id).sort(), activity.id).toEqual(BASE_MAPS.map((b) => b.id).sort())
+    const ids = [...first, ...more].map((b) => b.id)
+    expect(new Set(ids).size, activity.id).toBe(ids.length)
+    expect(ids.some((id) => id.includes('winter')), activity.id).toBe(['winter-hiking', 'xcski'].includes(activity.id))
   }
   const first = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).first.map((b) => b.name)
   expect(first('hiking')).toEqual(['Light', 'National map', 'Satellite'])
