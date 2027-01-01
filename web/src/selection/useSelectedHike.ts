@@ -1,6 +1,6 @@
 // The selected hike, ride or ski trail, which Plan plans, and the step it's at: one at a time, kept in this browser, as a phone reloads a page left for a while
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchRide, fetchTrail } from '../data_providers/openstreetmap/api'
 import { fetchStage, swapStage } from '../data_providers/swissmobility/api'
 import { rideOf } from '../ui/rides/rideText'
@@ -60,12 +60,13 @@ export function useSelectedHike(kept: Kept | null, day: string) {
   const [where, setWhere] = useState<Suggests>(kept?.where ?? 'hikes')
   const [step, setStep] = useState<PlanStep>(kept?.at ?? 0)
   const [loading, setLoading] = useState(!!kept)
+  const dropped = useRef(false) // deselected before the kept one was there
   useEffect(() => {
     if (!kept) return
     const controller = new AbortController()
     fetchWay(kept, controller.signal)
       .then((found) => {
-        if (found && !controller.signal.aborted) setWay((now) => now ?? found)
+        if (found && !controller.signal.aborted && !dropped.current) setWay((now) => now ?? found)
       })
       .catch(() => {}) // gone from the bundle, or not reachable: nothing planned
       .finally(() => !controller.signal.aborted && setLoading(false))
@@ -87,6 +88,7 @@ export function useSelectedHike(kept: Kept | null, day: string) {
   }, [])
   /** None any more: back to where to go */
   const deselect = useCallback(() => {
+    dropped.current = true
     setWay(null)
     setStep(0)
   }, [])

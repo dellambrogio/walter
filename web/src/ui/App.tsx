@@ -241,12 +241,13 @@ function App() {
   }
 
   // Another activity: its own layers as last left (else these on its own base map, less what it turns off) and its levels. The
-  // route open (a stage, a trail, one of My Hikes) closes; a hike being drawn stays, as it'd be lost
+  // route open (a stage, a trail, one of My Hikes) closes, and the one planned is deselected, the day kept; a hike being drawn stays, as it'd be lost
   const changeActivity = (next: Activity, leaving: 'keep' | 'deleted' = 'keep') => {
     if (next.id === activity.id) return
     setSelected(null)
     setRouteShown(null)
     closeTrail()
+    planned.deselect()
     if (draft && !editing) {
       setDraft(null)
       setDraftRoute(null)

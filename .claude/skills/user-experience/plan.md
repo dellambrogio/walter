@@ -24,7 +24,7 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
 
 ## Rules
 
-- **The same for a hike, a ride, a ski trail and one of My Hikes** (`selection/plannedWay.ts` tells each in one form). One plan at a time; an activity's Plan shows only its own.
+- **The same for a hike, a ride, a ski trail and one of My Hikes** (`selection/plannedWay.ts` tells each in one form). One plan at a time; an activity's Plan shows only its own. **Another activity deselects it**, with its travel; the day stays.
 - **Without a start station** it asks for one, in its place; with **No public transport** the plan is the way alone, from an hour that can be picked.
 - **Starting or ending at the start station**: nothing to take there or back, and it says so.
 - **What's picked in Travel** (the connections, when to start, lunch) **is kept over a reload**, for that hike, day and start station; × takes it out with the hike.

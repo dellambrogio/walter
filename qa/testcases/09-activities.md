@@ -49,9 +49,10 @@ Hiking (`activity=hiking`); the last the season's activity. After the switch the
 ### MO-21 Switching activity closes what's open
 1. In Hiking open a hike (e.g. `#stage=1.11&activity=hiking`), then switch to **Winter hiking**.
 2. In Cross-country skiing open a ski trail, then switch to **Hiking**. In Hiking open one of My Hikes, then switch.
+3. In Hiking plan a hike for a day, switch to **Winter hiking**, look at **Plan**, then go back to **Hiking** and reload.
 
 **Expected:** the card and the route picked on the map go, the address has no `stage=`, `route=` or `trail=`, and the
-map stays where it is.
+map stays where it is. 3: no hike in the plan, in neither activity nor after the reload: Plan is at Where. Until the reload the day is still the one picked.
 
 ### MO-22 The hiking trails in every activity (regression)
 **Needs:** a fresh browser (or Reset Walter).
