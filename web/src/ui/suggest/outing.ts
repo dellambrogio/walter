@@ -15,8 +15,8 @@ import { KIND_LABEL, TRAIL_COLOR, trailTraits, type ListedTrail } from '../trail
 /** What an activity suggests */
 export type Suggests = 'hikes' | 'rides' | 'trails'
 
-/** sport: what it is when not a hike; its level then only says whether it's on snow. what: that in words, with its stage; traits: how it is; ratings: how hard, only what's known (its fitness and technique are stand-ins); gust: the day's highest, km/h */
-export type Outing = StageSummary & { sport?: RideKind | TrailKind; what?: string; traits?: string; gust?: number; ratings?: Rating[] }
+/** sport: what it is when not a hike; its level then only says whether it's on snow. what: that in words, with its stage; traits: how it is; ratings: how hard, only what's known (its fitness and technique are stand-ins); gust: the day's highest, km/h; drawn: its line and colour, when they're known already */
+export type Outing = StageSummary & { sport?: RideKind | TrailKind; what?: string; traits?: string; gust?: number; ratings?: Rating[]; drawn?: { pieces: LonLat[][]; color: string } }
 /** How hard it is, with what: technique, fitness */
 type Rating = [what: string, grade: string]
 
@@ -86,10 +86,11 @@ export function sportFit(s: Outing, fit: DayFit, snowCm: number | null | undefin
 }
 
 export const outingColor = (s: Outing) =>
-  s.sport === 'ski' || s.sport === 'sledge' ? TRAIL_COLOR[s.sport] : s.sport ? rideColor(s.sport) : levelColor(s.level)
+  s.drawn ? s.drawn.color : s.sport === 'ski' || s.sport === 'sledge' ? TRAIL_COLOR[s.sport] : s.sport ? rideColor(s.sport) : levelColor(s.level)
 
 /** Its line on the map, in pieces: a ride's without what's by bus, train or lift, a ski network's branches */
 export async function fetchPieces(s: Outing, signal?: AbortSignal): Promise<LonLat[][]> {
+  if (s.drawn) return s.drawn.pieces
   const ride = rideOf(s.id)
   if (ride) {
     const found = await fetchRide(ride.route, signal)

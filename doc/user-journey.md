@@ -41,11 +41,11 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 **Question in the user's head:** *Is this actually a good idea on this specific day?*
 
-- **Actions:** Opens the hike's **card**, then **Plan this hike** (Day, Travel, Check, Ready), and works through the evidence in descending order of deal-breakers:
+- **Actions:** Opens the hike's **card**, then **Plan this hike** (Where, Day, Travel, Check), and works through the evidence in descending order of deal-breakers:
   1. **Effort & shape:** The figures on the card, and in its Details the **elevation profile** (pointing at it shows the spot on the map).
   2. **Conditions:** **Weather** by day and hour in the plan, plus live **Webcams** and **Viewpoints** on the map, full screen with the closest ones each way.
   3. **Safety & passability:** The step **Check**: closures, snow, wind, daylight and, in winter, avalanche danger; what isn't known is said. On the map: slopes over 30°, wildlife areas, guardian dogs, avalanche accidents.
-  4. **Logistics:** The step **Travel**: public transport there and back on the day; then **Ready**, the day by the hour, with the trip on the map.
+  4. **Logistics:** The step **Travel**: public transport there and back on the day; then, in **Check**, the day by the hour, with the trip on the map.
   5. **Spatial sanity check:** The map in **3D**, the **Panorama** (the view from a point, with the peaks' names), and **Flyover** along the route.
 - **Walter's role:** Turn fragmented official data (swisstopo, SchweizMobil, MeteoSwiss, SLF, transport.opendata.ch, OJP) into a single coherent verdict — without hiding the source or pretending uncertainty doesn't exist.
 - **Key friction:** Switching between cards (hike → webcam → closure → back) losing the selected hike, or stale/unreachable live APIs breaking confidence. Every secondary inspection needs a crisp one-click return path and clear loading/error states.

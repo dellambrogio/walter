@@ -6,6 +6,8 @@
 :root:root:has(.m-card) { --float-b: calc(var(--m-foot) + var(--sheet-peek, 200px) + 8px); }
 /* The tab Weather: its day and hour are above the tabs, and what's opened above them */
 @media (max-width: 720px) { :root:root:has(.m-shell:not([hidden]) > .m-weather-time) { --m-foot: calc(var(--m-tabs) + var(--m-time-h, 110px)); } }
+/* What's told is above Plan's Back and Next */
+@media (max-width: 720px) { :root:root:root:has(.m-shell:not([hidden]) > .m-plan:not([hidden])) { --notice-b: calc(var(--m-tabs) + 80px); } }
 .m-shell button { min-height: 44px; }
 .m-shell :is(h2, h3) { margin: 0; line-height: 1.25; }
 .m-shell h2 { font-size: 20px; }
@@ -291,23 +293,22 @@
 .m-plan > * { flex: none; }
 .m-plan::before { content: none; }
 .m-plan-top { position: sticky; z-index: 2; top: 0; min-height: 48px; margin: 0; padding: calc(var(--safe-t) + 8px) 0 6px; background: var(--surface); }
-.m-plan-top h2 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 18px; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.m-plan :is(.m-plan-top, .m-plan-title) h2 { overflow: hidden; min-width: 0; margin: 0; font-size: 18px; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; } /* one line, whatever its name */
 .m-plan-top + .muted { margin-top: 4px; }
 .m-plan-bar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 8px; margin: 0 -4px; padding: calc(var(--safe-t) + 8px) 0 8px; background: var(--surface); }
 .m-plan-title { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; }
-.m-shell .m-plan-title h2 { font-size: 24px; line-height: 1.2; }
-.m-shell .m-plan-change { flex: none; margin-left: auto; }
+.m-shell .m-plan .m-plan-title h2 { font-size: 20px; }
 .m-plan-title .m-swap { margin-block: -8px; } /* no higher a row than without it */
 .m-plan-top:has(.m-swap) h2 { flex: 0 1 auto; }
 .m-plan-title + .muted { margin: -6px 0 6px; font-size: 16px; }
 .m-plan > .m-travel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
-.m-plan .m-foot { margin-top: auto; padding-top: 18px; }
-.m-plan > .m-ready { margin-top: auto; }
+.m-plan .m-foot { position: sticky; z-index: 2; bottom: -24px; margin-top: auto; margin-bottom: -24px; padding: 12px 0; background: var(--surface); } /* always in view */
+.m-plan .m-foot button:disabled { opacity: 0.45; }
+.m-lists { display: flex; gap: 10px; margin: 4px 0 14px; }
+.m-lists > button { flex: 1; }
+.m-suggested h3 { flex: 1; margin: 0; }
 .m-plan > .m-steps { margin: 6px 0 12px; }
 .m-plan > .m-steps + h3 { margin-top: 4px; }
-.m-shell .m-plan-day { display: flex; align-items: center; gap: 4px; margin-left: 0; padding: 0 10px 0 16px; }
-.m-shell .m-icon:has(+ .m-plan-day) { margin-left: auto; }
-.m-plan-bar > .m-search + button { margin-left: auto; }
 .day-checks { display: grid; gap: 10px; margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16px; }
 .day-checks li { display: flex; align-items: flex-start; gap: 10px; line-height: 22px; }
 .day-checks svg { flex: none; color: var(--muted); }
@@ -315,7 +316,6 @@
 .day-checks small { display: block; font-size: 14px; line-height: 1.35; color: var(--fg-2); }
 .m-plan .day-warning { padding: 12px 14px; font-size: 15px; border-radius: 14px; }
 @media (max-width: 720px) {
-  .m-plan .m-foot { position: sticky; z-index: 1; bottom: -24px; margin-bottom: -24px; padding: 12px 0; background: var(--surface); }
   .m-plan .suggest-warning { padding: 12px 14px; font-size: 15px; border-radius: 16px; }
 }
 /* Check: the weather in figures */
@@ -350,7 +350,11 @@
 .m-between::before { content: ''; position: absolute; top: 0; bottom: 0; left: 14px; border-left: 2px dotted var(--muted); }
 /* the day in short: when, the hike's figures, then its weather, light and dark, and what's when */
 .m-summary { margin: 6px 0 4px; padding: 14px 16px 12px; border-radius: 18px; background: var(--hover); }
-.m-summary > div:not(.m-strip-slot) { display: flex; justify-content: space-between; gap: 10px; }
+.m-way-picture { position: relative; display: block; margin: -14px -16px 12px; overflow: hidden; border-radius: 18px 18px 0 0; }
+.m-way-picture .hike-map { aspect-ratio: 5 / 2; }
+.m-shell .m-way-picture button { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font-weight: 700; background: var(--surface); }
+.m-shell .m-way-picture button[aria-pressed='true'] { background: linear-gradient(var(--selected), var(--selected)), var(--surface); } /* readable on any picture */
+.m-summary > div:not(.m-strip-slot, .m-way-picture) { display: flex; justify-content: space-between; gap: 10px; }
 .m-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
 .m-summary > div > span { font-size: 14px; color: var(--fg-2); }
 .m-strip-slot.asking { min-height: 124px; } /* the steps under it don't jump */
@@ -386,10 +390,7 @@
 .m-timeline li::before { content: ''; position: absolute; top: 5px; left: 55px; width: 11px; height: 11px; border-radius: 50%; background: var(--main); }
 .m-timeline li:not(:last-child)::after { content: ''; position: absolute; top: 16px; bottom: -5px; left: 60px; width: 2px; background: var(--border); }
 .m-timeline li.hike::after { background: var(--main); }
-.m-warned.m-warned { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 8px 0 14px; padding: 0 12px; font-size: 15px; font-weight: 600; text-align: left; border-color: #e08a00; border-radius: 14px; }
-.m-warned > span { flex: 1; }
-.m-warned > svg:first-child { flex: none; width: 20px; height: 20px; fill: none; stroke: #b86e00; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* Ready: what to do with the day, two beside each other, Share the widest */
+/* Check: what to do with the day, two beside each other, Share the widest */
 .m-ready { gap: 10px; }
 :is(.m-shell, .m-outing) .m-ready :is(.m-second, .calendar-button > *) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
 .m-shell .m-ready > .m-main { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-size: 16px; }

@@ -12,6 +12,8 @@ import { rideColor, rideHours, rideOf } from '../rides/rideText'
 import { canSwap, swapRide } from '../rides/swapRide'
 import { hikeLink as drawnLink, siteLink } from '../shared/deeplink'
 import { levelColor, WINTER } from '../shared/levels'
+import type { StageWay } from '../../data_providers/ways'
+import type { Outing } from '../suggest/outing'
 import { dayEnds, TRAIL_COLOR } from '../trails/trailText'
 import type { DayKind } from '../trip/calendar'
 import type { PlanHike } from '../trip/TripPlanner'
@@ -126,6 +128,36 @@ export function weatherLine({ line, elevations, range }: Pick<PlannedWay, 'line'
   if (!all.length) return []
   const [low, top] = [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]
   return line.map(([lon, lat], i) => [lon, lat, i === 0 ? top : low])
+}
+
+/** So many points tell which way it climbs */
+const ROUGH_POINTS = 40
+
+/** As what's in the lists, for the picture their cards have (suggest/HikeMap.tsx, use3d.ts); rough: its way with its heights, as the lists' */
+export function wayOuting(way: PlannedWay): { outing: Outing; rough: StageWay } {
+  const { outing: o, elevations } = way
+  const at = way.line.map((p) => toLv95(p))
+  const along = [0]
+  for (let i = 1; i < at.length; i++) along.push(along[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]))
+  const every = Math.max(1, Math.floor(at.length / ROUGH_POINTS))
+  let before = [0, 0]
+  const rough = at.flatMap((p, i) => {
+    if (i % every && i < at.length - 1) return []
+    const height = elevations?.length ? elevations[Math.round((along[i] / (along[at.length - 1] || 1)) * (elevations.length - 1))] : 0
+    const step = [p[0] - before[0], p[1] - before[1]]
+    before = p
+    return [...step, height, height]
+  })
+  return {
+    outing: {
+      // One of My Hikes can be drawn anew: its picture too
+      id: way.mine ? `${way.id}:${o.km}:${way.bbox.join()}` : way.id, route_nr: '', canton: null, fitness: 'medium', technique: 'medium', nr: 1, route_name: way.name,
+      level: way.onSnow ? 'winter' : 'national', from_name: o.from_name, to_name: o.to_name, km: o.km, ascent: o.ascent, descent: o.descent, time_h: o.time_h,
+      bbox: way.bbox, ends: [way.line[0]], top_m: null, station_km: null,
+      drawn: { pieces: way.pieces.map((piece) => piece.map(toWgs84)), color: way.color },
+    },
+    rough: { way: rough },
+  }
 }
 
 /** What its shared picture (sharing/picture.ts) goes by, but for the figures */

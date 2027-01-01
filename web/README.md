@@ -28,8 +28,8 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two: the map's weather has its own tab. What's closed today is on the hike's card too.
-- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: **Change hike**, at the top right in every step, goes back to the days.
 - The map starts flat on the region round the start station, on a first visit once the Welcome is closed, with nothing opened; on all of Switzerland without a station.
+- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: another hike picked in its step **Where** takes its place.
 - Zoomed out and flat, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Notifications** are all one kind, in one place (`ui/notification/`): on a phone just above the tabs or what's open over them (a card, a sheet), at the bottom of the map in a wide window, one at a time. `notify()` says what just happened (a link copied, what a layer
@@ -52,8 +52,8 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
 - A **place** (a hut, a restaurant, a fountain…) opens in the same card (`panels/PlacePanel.tsx`), with photos of it in place of the picture, if there are any.
 - A **viewpoint** opens in the same card (`panels/LookCard.tsx`, shared): the panorama from there, turned with a finger, in place of the picture; full screen has the same buttons and small map.
-- **Plan** has one hike at a time, in four steps, Day, Travel, Check, Ready, kept in the browser. Without a hike: a day first,
-  each with a small map of the weather over Switzerland (where to go is still open), then three suggested hikes for it, as the cards in Hikes, each with the day's weather and temperature on its last line.
+- **Plan** has one hike at a time, in four steps, Where, Day, Travel, Check, kept in the browser; only the tabs and **Back** and **Next**, always in view, go from one to another. At the top of each the overview: a picture of the hike, in 3D or flat, the day, its weather and its hours. **Where** has three suggested hikes for the day, as the cards in Hikes, each with the day's weather and temperature on its last line.
+  Without a hike, **Day** has a small map of the weather over Switzerland for each day (where to go is still open).
 - In **Travel** each way shows what it goes with (`ui/trip/RideIcons.tsx`): the SBB's logo for every train, PostBus's only for its own buses, a plain bus for others, a lift, a boat, a tram.
 - **Share**, on a card, sends a picture with the link (`sharing/picture.ts`): the hike, ride or ski trail on the map, its figures and its profile.
 - **Share the day** sends the same picture with the day: the hike on swisstopo's map (credited on it, as its terms ask), what Check warns of, and the overview with a key to its bar, and the connections there and back with their lines, in the app's light or dark look.

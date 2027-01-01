@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TrailRoute } from '../../data_providers/swisstopo/types'
 import type { Ride, TrailDetail } from '../../data_providers/openstreetmap/api'
-import { drawnWay, rideWay, trailWay, weatherLine } from './plannedWay'
+import { wayPoints } from '../../data_providers/ways'
+import { drawnWay, rideWay, trailWay, wayOuting, weatherLine } from './plannedWay'
 
 const facts = { from: 'Spiez', to: 'Bern', km: 50, ascent: 260, descent: 340, line: [[7.68, 46.69], [7.44, 46.95]] as [number, number][], profile: { step_m: 100, elevations: [630, 700, 540] }, surface: {}, ways: [] }
 const stage = { ...facts, nr: 3 }
@@ -23,6 +24,13 @@ describe('rideWay', () => {
     expect(back.swap!()).toMatchObject({ key: there.key, back: false, line: there.line, outing: there.outing })
     expect(rideWay('cycling.8', { ...route, oneway: true }, stage)!.swap).toBeUndefined()
     expect(rideWay('cycling.8', route, { ...stage, to: 'Spiez' })!.swap).toBeUndefined()
+  })
+  it('has its picture with its own line, and its heights to tell which way it climbs', () => {
+    const way = rideWay('cycling.8', route, stage)!
+    const { outing, rough } = wayOuting(way)
+    expect(outing).toMatchObject({ id: way.id, bbox: way.bbox, drawn: { color: way.color } })
+    expect(outing.drawn!.pieces[0][0][0]).toBeCloseTo(7.68, 3)
+    expect(wayPoints(rough).map((p) => p.top)).toEqual([630, 540])
   })
   it('links to itself on its day, in its activity', () =>
     expect(new URL(rideWay('cycling.8', route, stage)!.link(here, '2027-01-02')).hash).toBe('#activity=cycling&ride=cycling.8.3&wxd=2027-01-02'))

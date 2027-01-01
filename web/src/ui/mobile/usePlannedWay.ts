@@ -8,11 +8,11 @@ import { fetchMyHike } from '../../storage/myHikes'
 import type { Suggests } from '../suggest/outing'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
 
-/** Day, Travel, Check, Ready */
+/** Where, Day, Travel, Check */
 export type PlanStep = 0 | 1 | 2 | 3
 type Of = Suggests | 'mine'
 /** of: what it is, mine: one of My Hikes; where: the activity's list it was planned in, whose Plan it is */
-type Kept = { id: string; of: Of; where: Suggests; back: boolean; step: PlanStep; day: string }
+type Kept = { id: string; of: Of; where: Suggests; back: boolean; at: PlanStep; day: string }
 
 const KINDS: Suggests[] = ['hikes', 'rides', 'trails']
 const OF: Record<PlannedWay['kind'], Suggests> = { hike: 'hikes', ride: 'rides', ski: 'trails', sledge: 'trails' }
@@ -22,11 +22,13 @@ const KEY = 'walter.mobile.plan'
 /** What was kept, if it still makes sense: not a day that's gone by */
 export function readKept(raw: string | null, today: string): Kept | null {
   try {
-    const k = JSON.parse(raw ?? 'null') as Partial<Kept> | null
+    const k = JSON.parse(raw ?? 'null') as (Partial<Kept> & { step?: unknown }) | null
     if (!k || typeof k.id !== 'string' || typeof k.day !== 'string') return null
     const gone = k.day < today
+    // Before Where there were Day, Travel, Check and Ready, kept as step
+    const at = typeof k.step === 'number' ? Math.min(k.step + 1, 3) : k.at
     const of = k.of === 'mine' || KINDS.includes(k.of as Suggests) ? k.of! : 'hikes' // from before there were others
-    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of === 'mine' ? 'hikes' : of, back: k.back === true, step: !gone && [0, 1, 2, 3].includes(k.step as number) ? (k.step as PlanStep) : 0, day: k.day }
+    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of === 'mine' ? 'hikes' : of, back: k.back === true, at: [0, 1, 2, 3].includes(at as number) && !(gone && at! > 1) ? (at as PlanStep) : 1, day: k.day }
   } catch {
     return null
   }
@@ -55,7 +57,7 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
   const [kept] = useState(() => load(today))
   const [way, setWay] = useState<PlannedWay | null>(null)
   const [where, setWhere] = useState<Suggests>(kept?.where ?? 'hikes')
-  const [step, setStep] = useState<PlanStep>(kept?.step ?? 0)
+  const [step, setStep] = useState<PlanStep>(kept?.at ?? 0)
   const [loading, setLoading] = useState(!!kept)
   useEffect(() => {
     if (!kept) return
@@ -64,7 +66,7 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
       .then((found) => {
         if (!found || controller.signal.aborted) return
         setWay((now) => now ?? found)
-        if (kept.step > 0) onDay(kept.day)
+        if (kept.at > 1) onDay(kept.day)
       })
       .catch(() => {}) // gone from the bundle, or not reachable: nothing planned
       .finally(() => !controller.signal.aborted && setLoading(false))
@@ -75,13 +77,13 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
   useEffect(() => {
     if (loading) return
     try {
-      if (way) localStorage.setItem(KEY, JSON.stringify({ id: way.id, of: ofWay(way), where, back: way.back, step, day } satisfies Kept))
+      if (way) localStorage.setItem(KEY, JSON.stringify({ id: way.id, of: ofWay(way), where, back: way.back, at: step, day } satisfies Kept))
       else localStorage.removeItem(KEY)
     } catch {
       // storage blocked: the plan lasts for the visit
     }
   }, [loading, way, where, step, day])
-  const plan = useCallback((next: PlannedWay | null, at: PlanStep = 0, list?: Suggests) => {
+  const plan = useCallback((next: PlannedWay | null, at: PlanStep = 1, list?: Suggests) => {
     setWay(next)
     if (list) setWhere(list)
     setStep(at)

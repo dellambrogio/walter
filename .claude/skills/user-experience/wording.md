@@ -5,7 +5,7 @@
 - **For people out on their day**, not the data's: "Slopes over 30°", "No stop near the start". No layer ids, no model names in a label (the sources are in the menu → Data).
 - **Short, plain, British English**: "favourite", "colour", dates "Wed 23 December", numbers in Swiss style (`toLocaleString('de-CH')`), times 24 h ("08:15").
 - **As few as they can be**: a figure in bold and one word under it, no "about" or "from Zurich HB" where a word like "travel" says it. No hint that says what the button already does.
-- **A button says what it does**, in words beside its icon: "Plan this hike", "Mark as hiked", "Change hike".
+- **A button says what it does**, in words beside its icon: "Plan this hike", "Mark as hiked", "Share the day".
 - **The same name everywhere**: a layer's on its tile and in the legend; hike, ride and ski trail each by its own word ("Plan this ride", "Mark as ridden").
 - **The data's own credits** where its licence asks: photos, the shared picture's map, the texts ("Text: SchweizMobil").
 

@@ -58,11 +58,11 @@ What's picked on the map or in a list.
 
 | Element | What it is | Code |
 | --- | --- | --- |
-| **Plan** | The steps Day, Travel, Check, Ready. | `mobile/PlanPage.tsx` |
+| **Plan** | The steps Where, Day, Travel, Check. | `mobile/PlanPage.tsx` |
 | **Days** | Each with a map of the weather, or with the hike's. | `mobile/DayCards.tsx`, `mobile/DayButtons.tsx` |
 | **Overview** | The day's weather and light by the hour, as a bar. | `mobile/DayStrip.tsx` |
 | **Travel** | The ways there and back, with the companies' logos. | `trip/TripPlanner.tsx`, `trip/RideIcons.tsx` |
-| **Check** | What's fine, what isn't known, what speaks against the day. | `route/DayWarning.tsx`, `route/dayCheck.ts` |
+| **Check** | What's fine, what isn't known, what speaks against the day; the day by the hour, to share. | `route/DayWarning.tsx`, `route/dayCheck.ts` |
 
 ## Full screen
 

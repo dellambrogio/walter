@@ -34,5 +34,5 @@ All in the hash:
 
 - **Share**, on a card: the share sheet where there is one, else the link copied ("Link copied"). One of My Hikes' link holds the hike itself; if it can't be copied it's shown, to copy by hand.
 - **One picture for all that's shared** (`web/src/sharing/picture.ts`), with the link: the name, the map, credited on it, the figures and the profile. What it runs on and its traffic stay on the card.
-- **Share the day**, in Ready: the same picture with the overview, the connections, and **what Check warns of, never left out**. In the app's light or dark look.
+- **Share the day**, in Check: the same picture with the overview, the connections, and **what Check warns of, never left out**. In the app's light or dark look.
 - Other ways out: SchweizMobil ↗, SBB ↗, Add to calendar, Export GPX.

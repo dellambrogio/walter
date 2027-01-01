@@ -122,7 +122,7 @@ export function MobileShell(p: Props) {
   const [sheet, setSheet] = useState<'layers' | 'weather' | 'filters' | 'activity' | null>(null)
   // A hike opened from a list: closed, back to that list
   const [opened, setOpened] = useState<{ id: string; from: Tab } | null>(null)
-  // Picked in the list: to its Plan as soon as it's loaded, the list staying meanwhile
+  // Picked in the list or in Plan: to its Plan as soon as it's loaded, what it was picked in staying meanwhile
   const [toPlan, setToPlan] = useState(false)
   const [lastOpen, setLastOpen] = useState(openId)
   if (openId !== lastOpen) {
@@ -190,8 +190,7 @@ export function MobileShell(p: Props) {
     if (!p.onSelect(s, back)) return
     setOverPlan(false)
     setOpened({ id: s.id, from })
-    if (from === 'hikes') setToPlan(true)
-    else setTab('map')
+    setToPlan(true)
   }
   const toCanton = (id: string) => {
     p.onCanton(id)
@@ -228,18 +227,18 @@ export function MobileShell(p: Props) {
     const by = bottom - (window.innerHeight - WEATHER_TIME_TOP)
     if (by > 0 && top - by > 40) map.panBy([0, by])
   }
-  const plan = (way: PlannedWay) => {
+  const plan = (way: PlannedWay, picked = false) => {
     if (mapWeather.value && !isPlanned) p.onDay(mapWeather.value.day) // found by that day's weather
-    // Found in Plan, for a day: that day is picked already
+    // Picked in Plan's Where: still there, until Next. Opened from there, with its stages: the day is picked already
     // Planned already, the other way round: the same day and step
-    if (!isPlanned) planned.plan(way, planned.way?.id === way.id ? planned.step : opened?.from === 'plan' ? 1 : 0, suggests ?? 'hikes')
+    if (!isPlanned) planned.plan(way, planned.way?.id === way.id ? planned.step : opened?.from !== 'plan' ? 1 : picked ? 0 : p.day ? 2 : 1, suggests ?? 'hikes')
     setTab('plan')
   }
   const { onWay, openWay } = p
   const planPicked = useEffectEvent((way: PlannedWay | null) => {
     setToPlan(false)
     if (!way) return setTab('map') // its card says why, or has its stages
-    if (planned.way?.id !== way.id || isPlanned) return plan(way)
+    if (planned.way?.id !== way.id || isPlanned) return plan(way, true)
     onWay(planned.way, false) // planned the other way round: as it is
     setTab('plan')
   })
@@ -401,10 +400,7 @@ export function MobileShell(p: Props) {
         <SportPage key={activity.id} list={{ ...list, done: p.doneRides }} suggests={suggests} suggestions={p.suggestions} weather={p.weather} found={p.foundRides} saved={p.favouriteRides} />
       ))}
       <PlanPage
-        shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)} onDrop={() => {
-          planned.plan(null)
-          if (wide && isPlanned) p.onClosePanel() // it was on the map for the plan
-        }}
+        shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)}
         onSwap={() => {
           const swapped = planned.way?.swap?.()
           if (!swapped) return
@@ -423,6 +419,7 @@ export function MobileShell(p: Props) {
           onWay(way, true)
         }}
         savedCount={isHikes ? p.favourites.size : suggests === 'rides' ? [...p.favouriteRides].filter((id) => p.suggestions.rideKinds.includes(rideOf(id)?.kind as RideKind)).length : 0}
+        onAll={() => { setView('all'); setTab('hikes') }}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
         good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}

@@ -9,6 +9,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **The first visit starts on your region:** after the welcome, the map zooms to the area round your start station, without opening a hike for you. Without a station it shows all of Switzerland.
 - **2D or 3D on a hike's card:** once its 3D picture is there, a button in the map's corner changes it to the flat map and back.
 - **From the list straight to the plan:** tap a hike in **Hikes** (a ride, a ski trail) and its plan opens at once. Its details are on the **Map** tab.
+- **Plan starts with where to go:** its steps are now **Where**, **Day**, **Travel** and **Check**, which also has the whole day at a glance, to share. **Back** and **Next** are always in view, and a step changes only when you say so.
+- **Your hike in the plan's overview:** a picture of it in 3D, or flat with a tap on **3D**, with the day and its weather, in every step.
 
 ## 1.4.0 (1 Jan 2027)
 

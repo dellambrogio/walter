@@ -61,14 +61,14 @@ async function work() {
   busy = false
 }
 
-/** view: the card's picture, once there is one; waiting: it's being made, or next */
-export function use3d(card: RefObject<HTMLElement | null>, hike: Outing, way: StageWay | undefined): { view?: string; waiting: boolean } {
+/** view: the card's picture, once there is one; waiting: it's being made, or next; on: it's wanted */
+export function use3d(card: RefObject<HTMLElement | null>, hike: Outing, way: StageWay | undefined, on = true): { view?: string; waiting: boolean } {
   const wide = useWide()
   const [view, setView] = useState(() => made.get(hike.id))
   const [waiting, setWaiting] = useState(false)
   const known = !!way || (!!hike.sport && !rideOf(hike.id)) // which way it climbs, but for the ski trails without one
   useEffect(() => {
-    if (!known || view || !card.current) return
+    if (!on || !known || view || !card.current) return
     let rest: ReturnType<typeof setTimeout> | undefined
     let controller: AbortController | null = null
     const leave = () => {
@@ -94,6 +94,6 @@ export function use3d(card: RefObject<HTMLElement | null>, hike: Outing, way: St
     })
     watch.observe(card.current)
     return () => { watch.disconnect(); leave() }
-  }, [wide, known, view, card, hike, way])
+  }, [on, wide, known, view, card, hike, way])
   return { view, waiting: waiting && !view }
 }
