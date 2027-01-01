@@ -268,7 +268,7 @@ function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void
               <DayWarning check={check} list />
             </section>
           )}
-          <GoWeather plan={plan} hours={hours} day={inShort} place={place} />
+          <GoWeather plan={plan} hours={hours} day={inShort} place={place} page={wx?.page ?? null} />
         </>
       )}
     </>

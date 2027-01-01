@@ -26,6 +26,8 @@ export type StageWeather = {
   /** Forecast point name and height */
   point: string
   point_m: number
+  /** Its page on MeteoSwiss's site, or the nearest place's with one; missing or null: none near */
+  page?: { name: string; url: string } | null
   /** The hike's highest and lowest point, metres: what the temperatures are shifted to */
   top_m: number
   low_m: number

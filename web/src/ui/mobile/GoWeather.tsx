@@ -15,8 +15,8 @@ const degrees = ({ low, top }: HourWeather) => {
   return `${from === to ? from : `${from}…${to}`}°`
 }
 
-/** hours: the whole day's, empty without a forecast by the hour; then `day`, the day's weather in a line */
-export function GoWeather({ plan, hours, day, place }: { plan: DayPlan | null; hours: HourWeather[]; day: string; place: { lat: number; lon: number } }) {
+/** hours: the whole day's, empty without a forecast by the hour; then `day`, the day's weather in a line. page: the forecast at MeteoSwiss */
+export function GoWeather({ plan, hours, day, place, page }: { plan: DayPlan | null; hours: HourWeather[]; day: string; place: { lat: number; lon: number }; page: { name: string; url: string } | null }) {
   const rows = plan ? whileOut(hours, plan.hike) : []
   const zero = zeroLevel(rows)
   const sun = plan && sunTimes(plan.day, place.lat, place.lon)
@@ -28,7 +28,10 @@ export function GoWeather({ plan, hours, day, place }: { plan: DayPlan | null; h
   ].filter(([, value]) => value)
   return (
     <section className="m-go" aria-labelledby="go-weather">
-      <h3 id="go-weather">Weather</h3>
+      <div className="m-go-head">
+        <h3 id="go-weather">Weather</h3>
+        {page && <a className="m-forecast" href={page.url} target="_blank" rel="noopener noreferrer" title={`The forecast for ${page.name}`} aria-label={`MeteoSwiss: the forecast for ${page.name}`}>MeteoSwiss ↗</a>}
+      </div>
       {rows.length ? (
         <table className="m-hours">
           <thead>

@@ -20,7 +20,7 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
   **⇄** goes the other way round, where that makes sense.
 - **Go?**, in three sections, **Day plan**, **Check** and then **Weather**. **Day plan**: Add to calendar at the right of its title, the day by the hour, each ride's ticket on its own line. No button to the map: on a phone it's the tab Explore, in a wide window it's beside the plan. The overview has the weather at a glance, and Weather only its details.
   **Check**: a green tick for what's fine, a grey sign for what isn't known, a warning for what speaks against the day (weather, snow, avalanches, daylight, closures, wind). **Not known is never shown as fine.**
-  **Weather**: a table of the hours with some of the hike in them (sky, temperature from the lowest to the highest point, rain or snow with how likely under it, gusts; five columns at most, each number with its unit, to be read at 320 px), then the sunshine in all, the freezing level, sunrise and sunset. Without a forecast by the hour, the day's in a line; what isn't known is –.
+  **Weather**: a table of the hours with some of the hike in them (sky, temperature from the lowest to the highest point, rain or snow with how likely under it, gusts; five columns at most, each number with its unit, to be read at 320 px), then the sunshine in all, the freezing level, sunrise and sunset. **MeteoSwiss ↗** at the right of its title, as Add to calendar: the place's forecast there, or the nearest place's. Without a forecast by the hour, the day's in a line; what isn't known is –.
 
 ## Rules
 

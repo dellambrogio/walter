@@ -1,3 +1,4 @@
+import { pageNear } from './pages'
 import type { DayWeather, ForecastDay, ForecastFile, ForecastPoint, LineWeather, StagePoint, StageWeather, Weather, WeatherPoints } from './types'
 
 import { atHeight } from './height'
@@ -84,11 +85,12 @@ function dayWeather(values: ForecastDay | null, pointM: number, topM: number, lo
   return { symbol, precip_mm: rain ?? precip_mm, chance: chance ?? null, sun_min: sun_min ?? null, tmin: atHeight(tmin, pointM, topM), tmax: atHeight(tmax, pointM, lowM) }
 }
 
-function forPoint(p: ForecastPoint, topM: number, lowM: number): StageWeather {
+function forPoint(points: ForecastPoint[], p: ForecastPoint, topM: number, lowM: number): StageWeather {
   return {
     point_key: key(p.kind, p.id),
     point: p.name,
     point_m: p.height_m,
+    page: pageNear(p, points),
     top_m: Math.round(topM),
     low_m: Math.round(lowM),
     days: p.days.map((d) => dayWeather(d, p.height_m, topM, lowM)),
@@ -117,7 +119,7 @@ export function stageWeather(file: ForecastFile, stages: StagePoint[]): Weather 
   for (const s of stages) {
     // The point list can change between data exports: then the one nearest the stage start
     const p = byKey.get(key(s.wx.kind, s.wx.point)) ?? nearestTo(file.points, s.ends[0])
-    if (p) result[s.id] = forPoint(p, s.wx.top_m, s.wx.low_m)
+    if (p) result[s.id] = forPoint(file.points, p, s.wx.top_m, s.wx.low_m)
   }
   return { run: file.run, dates: file.dates, stages: result }
 }
@@ -182,5 +184,5 @@ export function lineWeather(file: ForecastFile, line: [number, number, number][]
     }
   }
   const heights = line.map((c) => c[2])
-  return { run: file.run, dates: file.dates, weather: forPoint(best, Math.max(...heights), Math.min(...heights)) }
+  return { run: file.run, dates: file.dates, weather: forPoint(file.points, best, Math.max(...heights), Math.min(...heights)) }
 }
