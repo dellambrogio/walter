@@ -4,9 +4,24 @@ import { useEffect, useState } from 'react'
 import { Thermometer } from 'lucide-react'
 import { fetchCountryWeather, type WeatherPoints } from '../../data_providers/meteoswiss/api'
 import { icon, sky, temp, type Sky } from '../../data_providers/meteoswiss/weather'
+import { dayName, todayIso } from '../shared/dates'
 import { BORDER, onMinimap, SIZE } from '../panels/switzerland'
 
 const WORDS: Record<Sky, string> = { sun: 'sunny', partly: 'partly sunny', cloud: 'cloudy', rain: 'rain', snow: 'snow' }
+
+/** Days to pick from, each with its small map: in Plan without a hike, and in Weather (its ×). day: the one picked, '' none */
+export function CountryDays({ weather, days, day, onPick }: { weather: WeatherPoints | null; days: string[]; day: string; onPick: (day: string) => void }) {
+  return (
+    <div className="m-country-days">
+      {days.map((d) => (
+        <button key={d} type="button" className="m-country-day" aria-pressed={d === day} onClick={() => onPick(d)}>
+          <strong>{d === todayIso() ? 'Today' : dayName(d)}</strong>
+          <CountryWeather weather={weather} day={d} />
+        </button>
+      ))}
+    </div>
+  )
+}
 
 /** null while loading, or without a forecast */
 export function useCountryWeather(): WeatherPoints | null {
@@ -21,7 +36,7 @@ export function useCountryWeather(): WeatherPoints | null {
   return weather
 }
 
-export function CountryWeather({ weather, day }: { weather: WeatherPoints | null; day: string }) {
+function CountryWeather({ weather, day }: { weather: WeatherPoints | null; day: string }) {
   const i = weather?.dates.indexOf(day) ?? -1
   const places = weather?.points.flatMap((p) => (p.days[i] ? [{ ...p, wx: p.days[i] }] : [])) ?? []
   const said = places.map(({ name, wx }) => {

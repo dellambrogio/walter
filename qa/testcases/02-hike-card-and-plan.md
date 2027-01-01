@@ -36,7 +36,7 @@ the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and
 4. Reload; tap **Plan**. Then tap **Where** and a suggested hike. Then **×** beside its name.
 
 **Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Check has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
-under them the weather on the way, the day by the hour with the connection picked, the tickets, Add to calendar, Show on the map and Share the day. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Check (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with no day picked; then no hike, in Where, and its line gone from the map. Back and Next are in view all the time, Back grey in Where and Next grey in Check.
+under them the weather on the way, the day by the hour with the connection picked, the tickets, Add to calendar, Show on the map and Share the day. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Back to the plan** returns to Check (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where and Next grey in Check.
 
 ### SP-07 The day in Travel
 **Needs:** a start station.
@@ -290,7 +290,7 @@ warning and its offer are back. 3: no earlier connection, and how long a hike wo
 
 **Expected:** 1: **Where** first, with three suggested hikes as cards, no weather and no warning on them, Travel and Check grey; they're near the station, in winter none high up. In Day, the days, each with a small map of Switzerland: the weather in seven places, and
 under it the range of the highest temperatures; Next is grey, as there's no hike yet; then the same suggested hikes as before. 2: a card is the same as in Hikes (SF-29). As a list the same without the map on top, still so after the
-reload, whatever Hikes shows. 3: its name and the day at the top, in Day, with the day of step 1 still picked; back in Where it's no longer among the three suggested; the other one in its place, in Day too, with no day picked; then Travel. 4: the suggestions are the same, whatever the day; then the list in Hikes.
+reload, whatever Hikes shows. 3: its name and the day at the top, in Day, with the day of step 1 still picked; back in Where it's no longer among the three suggested; the other one in its place, in Day too, with the same day; then Travel. 4: the suggestions are the same, whatever the day; then the list in Hikes.
 
 ### MP-17 Favourites come first in Where
 1. Add a hike of 1 to 6 hours far from the start station to the favourites, in winter one below 1200 m; open **Plan**.
@@ -312,7 +312,7 @@ ski trails, with how they're groomed.
 3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, all four steps.
 4. Back to **Cycling**, open **Plan**. Open a whole route with stages.
 
-**Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains; still there after the reload, in its step. 2: that ride is planned, in Day, with no day picked.
+**Expected:** 1: the same steps as for a hike, in a ride's words; Check has the closures of the cycling routes; the ride on the map, with its trains; still there after the reload, in its step. 2: that ride is planned, in Day, with the same day picked.
 3: Plan starts empty, not with the ride; Check says that closures are to be asked at the resort, and warns when there's hardly any snow. 4: one plan at a time: where to go is asked again. A whole route has **See the … stages** in place of Plan this ride.
 
 ### SP-48 A ride from home, or back home
@@ -326,3 +326,11 @@ ski trails, with how they're groomed.
 
 **Expected:** 1: "You’re back at Bern" after the ride, nothing in red; in Check a ticket there, none back. 2: Bern → Spiez, up and down swapped, "You’re already at Bern", then the ride and the way back. 3: the way back is searched again for the new time.
 4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too; the plan is as it was after the reload. 6: no arrows.
+
+### SP-49 The selected hike and day in every tab
+1. Plan a hike from Hikes and pick a day. Open Map, then Weather, then Hikes.
+2. In Map tap another hike; close its card. Tap the planned one.
+3. In Weather tap the selected day again, open Hikes, then Weather again.
+4. In Plan tap × beside the hike's name; open Map and Hikes.
+
+**Expected:** 1: the hike is outlined on the map in each tab, without its card, the day is marked in Weather, and the list says "In your plan" on that hike only. 2: the other's card opens and the planned one steps back; it's still the planned one after. Tapped, its own card opens. 3: "The next days" opens, a small map of Switzerland for each day, both when the day is deselected and on coming back to Weather, with no day marked; Plan has no day. 4: the line and the mark are gone.

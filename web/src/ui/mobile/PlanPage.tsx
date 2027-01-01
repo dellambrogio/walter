@@ -24,7 +24,7 @@ import { byTransit, dayDoing, type DayPlan } from '../trip/calendar'
 import { useOpenPlan } from '../trip/openPlan'
 import { TripPlanner, type FetchConnections } from '../trip/TripPlanner'
 import { useNoTransit } from '../trip/useNoTransit'
-import { CountryWeather, useCountryWeather } from './CountryWeather'
+import { CountryDays, useCountryWeather } from './CountryWeather'
 import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayPicture } from './WayPicture'
@@ -124,20 +124,13 @@ function Days({ id, weather, day, onPick }: { id: string; weather: Weather | nul
 }
 
 /** The forecast's days, each with a small map of the weather over Switzerland: where to go is still open */
-function CountryDays({ weather, day, onPick }: { weather: Weather | null; day: string; onPick: (day: string) => void }) {
+function AnyDay({ weather, day, onPick }: { weather: Weather | null; day: string; onPick: (day: string) => void }) {
   const country = useCountryWeather()
   const days = (weather ?? country)?.dates.filter((d) => d >= todayIso()) ?? []
   const [other, setOther] = useState(false)
   return (
     <>
-      <div className="m-country-days">
-        {days.map((d) => (
-          <button key={d} type="button" className="m-country-day" aria-pressed={d === day} onClick={() => onPick(d === day ? '' : d)}>
-            <strong>{d === todayIso() ? 'Today' : dayName(d)}</strong>
-            <CountryWeather weather={country} day={d} />
-          </button>
-        ))}
-      </div>
+      <CountryDays weather={country} days={days} day={day} onPick={(d) => onPick(d === day ? '' : d)} />
       {other || !days.length ? <MonthCalendar value={day} onChange={onPick} marked={days} /> : <button type="button" className="m-plain" onClick={() => setOther(true)}>Another day</button>}
     </>
   )
@@ -166,7 +159,7 @@ function NoWay(p: Props) {
       {p.step === 1 && (
         <>
           <p className="muted">The weather over Switzerland. Where you go, you pick in Where.</p>
-          <CountryDays weather={p.weather} day={p.day} onPick={p.onDay} />
+          <AnyDay weather={p.weather} day={p.day} onPick={p.onDay} />
         </>
       )}
     </>

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { firstDay } from './useSelectedDay'
 
-const first = (link: string) => firstDay(new URLSearchParams(link), new Date('2027-01-01T12:00:00Z'))
+const first = (link: string, kept?: string) => firstDay(new URLSearchParams(link), kept, new Date('2027-01-01T12:00:00Z'))
 
 it('no day is selected at the start, but for a link’s to a hike on its day', () => {
   expect(first('')).toBe('')
@@ -9,4 +9,9 @@ it('no day is selected at the start, but for a link’s to a hike on its day', (
   expect(first('stage=1.05&wxd=2026-12-31')).toBe('') // gone by
   expect(first('stage=1.05&wxd=2027-01-05')).toBe('2027-01-05')
   expect(first('ride=cycling.8.3&wxd=2027-01-01')).toBe('2027-01-01')
+})
+
+it('the day kept with the hike is there again, a link’s before it', () => {
+  expect(first('', '2027-01-04')).toBe('2027-01-04')
+  expect(first('stage=1.05&wxd=2027-01-05', '2027-01-04')).toBe('2027-01-05')
 })

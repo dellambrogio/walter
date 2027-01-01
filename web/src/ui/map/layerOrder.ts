@@ -97,6 +97,10 @@ export const LAYER_ORDER = [
   'stages-casing',
   'stages',
   'stages-dashed',
+  // The selected one, Plan's (layers/plannedLine.ts): over the others, under the one that's open
+  'planned-casing',
+  'planned',
+  'planned-hit',
   'selected-casing',
   'selected',
   'selected-legs', // its legs not walked (boat, cable car...), dashed white over it

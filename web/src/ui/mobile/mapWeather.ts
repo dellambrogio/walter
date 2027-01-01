@@ -1,5 +1,4 @@
-// The day's weather and light on the map (WeatherPanel.tsx, WeatherTime.tsx): the conditions picked, the mountains' shadows with them or alone, for a day and an hour of its own.
-// Plan's day stays as it is, until a hike found this way is planned.
+// The day's weather and light on the map (WeatherPanel.tsx, WeatherTime.tsx): the conditions picked, the mountains' shadows with them or alone, for the selected day, today without one, and an hour of its own.
 
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -26,7 +25,10 @@ export type MapWeatherChoice = { conditions: Condition[]; shadow: boolean; day: 
 
 const DAYS = 6 // today and the forecast's five
 
-/** Where it starts: the hiking day when the forecast can reach it, else today; now, or midday on another day */
+/** The day on the map: the selected one when the forecast can reach it, else today */
+export const onSelectedDay = (choice: MapWeatherChoice, selected: string): MapWeatherChoice => ({ ...choice, day: firstChoice(selected).day })
+
+/** Where it starts: on the selected day when the forecast can reach it, else today; now, or midday on another day */
 export function firstChoice(hikingDay: string): MapWeatherChoice {
   const today = todayIso()
   const day = weatherDays(today).includes(hikingDay) ? hikingDay : today
@@ -35,7 +37,7 @@ export function firstChoice(hikingDay: string): MapWeatherChoice {
 
 const KEY = 'walter.mobile.conditions'
 
-/** As it was left, in this browser: a day gone by is as at first, and so is all of it with nothing picked */
+/** As it was left, in this browser, but on the selected day when the forecast can reach it, else today: a day gone by is as at first, and so is all of it with nothing picked */
 export function readChoice(raw: string | null, hikingDay: string): MapWeatherChoice {
   const first = firstChoice(hikingDay)
   try {
@@ -43,7 +45,7 @@ export function readChoice(raw: string | null, hikingDay: string): MapWeatherCho
     const conditions = CONDITIONS.filter((id) => Array.isArray(kept?.conditions) && kept.conditions.includes(id))
     const shadow = kept?.shadow === true
     if (!kept || (!conditions.length && !shadow)) return first
-    const when = typeof kept.day === 'string' && weatherDays(todayIso()).includes(kept.day) && typeof kept.minutes === 'number' ? { day: kept.day, minutes: kept.minutes } : { day: first.day, minutes: first.minutes }
+    const when = typeof kept.day === 'string' && weatherDays(todayIso()).includes(kept.day) && typeof kept.minutes === 'number' ? { day: first.day, minutes: kept.minutes } : { day: first.day, minutes: first.minutes }
     return { conditions, shadow, ...when }
   } catch {
     return first

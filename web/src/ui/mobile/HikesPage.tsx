@@ -22,7 +22,7 @@ import { metres } from '../suggest/figures'
 import type { Outing } from '../suggest/outing'
 import { Figures } from '../suggest/OutingRow'
 import { useAsCards } from '../suggest/asCards'
-import { LookButton, OutingList } from '../suggest/OutingList'
+import { InPlan, LookButton, OutingList } from '../suggest/OutingList'
 import { fetchWays, type WaysFile } from '../../data_providers/ways'
 import { BottomSheet } from './BottomSheet'
 import { SORT_NAMES, sortHikes, type HikeSort } from './sortHikes'
@@ -58,6 +58,7 @@ export type HikesPageProps = {
   onSelect: (picked: Outing) => void
   onHover: (id: string | null) => void // the row the mouse is on
   covered?: boolean // a wide window: the plan, or what's opened over that, lies over it, and it's back as it was
+  planned: string | null // the selected one, Plan's
   open?: string | null // a wide window: the one whose details are under the list
 }
 
@@ -128,7 +129,7 @@ export function HikesPage(p: HikesPageProps) {
   const sortName = (id: HikeSort) => `${SORT_NAMES[id]}${id === 'near' && nearName ? ` to ${nearName}` : ''}`
   const filtered = presets.count > 0 || !!canton || !!p.text
   const list = (some: Outing[]) => (
-    <OutingList page="hikes" outings={some} ways={ways} from={originName} canton={!canton} done={p.done} open={open} onSelect={p.onSelect} onHover={p.onHover}
+    <OutingList page="hikes" outings={some} ways={ways} from={originName} canton={!canton} done={p.done} planned={p.planned} open={open} onSelect={p.onSelect} onHover={p.onHover}
       lines={(s) => place && <span className="muted">{awayText(kmFrom(place, s.ends), place)}</span>} />
   )
   const look = <LookButton page="hikes" />
@@ -190,7 +191,7 @@ export function HikesPage(p: HikesPageProps) {
           )}
         </>
       )}
-      {view === 'mine' && p.mine && <MyHikes {...p.mine} open={open} />}
+      {view === 'mine' && p.mine && <MyHikes {...p.mine} planned={p.planned} open={open} />}
       {sorting && (
         <BottomSheet title="Sort by" onClose={() => setSorting(false)}>
           <div role="radiogroup" aria-label="Sort by">
@@ -207,7 +208,7 @@ export function HikesPage(p: HikesPageProps) {
 }
 
 /** The hikes drawn by the visitor: New hike, those to do, then those done */
-function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown, open }: NonNullable<HikesPageProps['mine']> & Pick<HikesPageProps, 'open'>) {
+function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown, planned, open }: NonNullable<HikesPageProps['mine']> & Pick<HikesPageProps, 'open' | 'planned'>) {
   const importing = useImportHikes(onImported)
   const list = (some: PlacedMyHike[]) => (
     <ol className="m-list">
@@ -215,7 +216,7 @@ function MyHikes({ hikes, onOpen, onNew, onImported, shown, onShown, open }: Non
         <li key={h.id}>
           <button type="button" className="m-hike" aria-current={open === `hike:${h.id}` || undefined} onClick={() => onOpen(h.id)}>
             <span className="swatch" style={{ background: MY_HIKES_COLOR }} />
-            <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong></span>
+            <span><strong>{h.name}{h.done && <CheckIcon filled size={14} />}</strong>{planned === `hike:${h.id}` && <InPlan />}</span>
             <WhereMap bbox={h.bbox} color={MY_HIKES_COLOR} />
             <Figures of={[['time', formatHours(h.time_h)], ['long', `${h.km.toFixed(1)} km`], ['up', metres(h.ascent)], ['down', metres(h.descent)]]} />
           </button>

@@ -44,6 +44,7 @@ import { addWeather, setWeather } from '../../layers/weather'
 import type { CloudsSky } from './useCloudsSky'
 import { addFog, setFog } from '../../layers/fog'
 import { fogTone } from '../../layers/fogTones'
+import { addPlanned, setPlanned, type PlannedLine } from '../../layers/plannedLine'
 import { addTrip, setTrip } from '../../layers/trip'
 import { addSunLight, DAY_HORIZON, DAY_SKY, lightAt, setSunShade, type Sun } from '../../layers/sunLight'
 import { declutter } from '../../layers/declutter'
@@ -130,6 +131,8 @@ type Props = {
   onOpenMyHike: (id: number) => void
   stopWalks: StopWalk[] // the hike's stops, with a straight line to where the hike starts or ends
   tripTrack: TripTrack | null // the picked public transport connections, along the rails and roads
+  planned: PlannedLine | null // the selected hike, ride or ski trail; null: none, or it's open itself
+  onPlanned: () => void // a click on it
   trails: MapTrails // the listed ski trails and sledge runs (an activity that lists trails)
   favouriteRides: FavouriteRide[] // the starred ones, outlined in gold
   ride: OpenRide | null // the open cycling, mountain bike or skating route, outlined, with its rider
@@ -149,7 +152,7 @@ export type MapTrails = {
 
 export function MapView(props: Props) {
   const { filter, favourites, highlightId, stage, routeNr, focus, startBox, region, camera, profileAt, found, layers, lifts, stops, carSharing, webcams, webcam, snow, freshSnow, snowModel, wind, clouds, sunSpots, centres, centre, onCentre, huts, place, places, sports, winterNumbers, weather, weatherDate, weatherModel, fog, hikingDay, sun, onView, onSelect, onWebcam, onPlace, onClosure, onMap } = props
-  const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack } = props
+  const { myHikes, drawing, busy, editingId, waypoints, draftLine, stopWalks, tripTrack, planned } = props
   const hikeOpen = !drawing && (stage !== null || draftLine !== null) // what's beside it fades; not while drawing, which goes by the trails
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -305,6 +308,7 @@ export function MapView(props: Props) {
       addFog(ctx)
       addClosures(ctx, { onSelect: (pick) => onClosureRef.current(pick) })
       addStages(ctx, { onSelect: (id) => onSelectRef.current(id), isFavourite: (id) => favouritesRef.current.has(id), isDone: (id) => planRef.current.done.has(id) })
+      addPlanned(ctx, { onOpen: () => planRef.current.onPlanned() })
       addTrip(ctx)
       addLifts(ctx, { hikingDay: () => hikingDayRef.current })
       addStops(ctx)
@@ -458,6 +462,12 @@ export function MapView(props: Props) {
     const map = mapRef.current
     if (map && ready) setTrip(map, tripTrack)
   }, [tripTrack, ready])
+
+  const otherOpen = hikeOpen || !!props.ride || !!props.trails.outline
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && ready) setPlanned(map, planned, otherOpen)
+  }, [planned, otherOpen, ready])
 
   useEffect(() => {
     const map = mapRef.current

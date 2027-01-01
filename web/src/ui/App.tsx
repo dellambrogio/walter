@@ -76,7 +76,7 @@ import { useLinkHistory } from './app/useLinkHistory'
 import { useMapData } from './app/useMapData'
 import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
-import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
+import { onSelectedDay, useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from '../selection/plannedWay'
 import { useSelection } from '../selection/useSelection'
@@ -144,7 +144,8 @@ function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(() => onboardingDue(LINK)) // a first visit, not opened on a shared stage or hike
   const [firstBox] = useState(startBox)
   const [region, setRegion] = useState<BBox | null>(null) // where the map goes as the Welcome closes
-  const [mapWeatherOn, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
+  const [mapWeatherPicked, setMapWeather] = useState<MapWeatherChoice | null>(null) // null: off
+  const mapWeatherOn = useMemo(() => mapWeatherPicked && onSelectedDay(mapWeatherPicked, day), [mapWeatherPicked, day])
   const stationSnow = mapWeatherOn?.conditions.filter((c) => c === 'snow' || c === 'freshsnow').join() // the stations' snow
   const dataFor = useMemo(() => (stationSnow ? [...layers.overlays, ...stationSnow.split(',')] : layers.overlays), [stationSnow, layers.overlays])
   const { lifts, stops, carSharing, webcams, snow, freshSnow, huts, centres, places, sports, winterNumbers } = useMapData(activity, dataFor)
@@ -383,6 +384,7 @@ function App() {
   // The open stage's summary, for its conditions on the hiking day (fog, snow) in the phone's small card
   const currentError = error && error.id === selected?.id ? error.message : null
   // The route previewed is gone (its panel closed, another opened): so is the flyover
+  const openId = selected?.id ?? lineId ?? (draft ? `hike:${draft.id}` : null)
   const openRouteKey = current ? stageKey(current) : trailId ? `trail:${trailId}` : draft && !editing ? `hike:${draft.id ?? 'shared'}` : rideId && !draft ? `ride:${rideId}${rides.back ? ':back' : ''}` : null
   const rideFlown = useMemo(() => (rideId && rides.kind && rides.ride ? rideRoute(rideId, rides.kind, rides.ride, rides.stage, rides.back) : null), [rideId, rides.kind, rides.ride, rides.stage, rides.back])
   if (preview && openRouteKey !== preview.key) setPreview(null)
@@ -802,6 +804,8 @@ function App() {
         unreachable={unreachable}
         onOpenMyHike={fromMap(openMyHike)}
         stopWalks={stopWalks}
+        planned={mode !== 'navigation' || planned.way?.id === openId ? null : planned.way}
+        onPlanned={fromMap(() => planned.way && showWay(planned.way, false))}
         tripTrack={openRouteKey && planned.way?.key === openRouteKey ? plannedTrack : null}
         trails={trailsOnMap}
         favouriteRides={favouriteRideLines}
@@ -859,7 +863,7 @@ function App() {
           lineCard={lineCard}
           onHover={setHovered}
           mapPicks={mapPicks}
-          openId={selected?.id ?? lineId ?? (draft ? `hike:${draft.id}` : null)}
+          openId={openId}
           panelOpen={otherPanel || !!lineId}
           onClosePanel={() => {
             if (!leaveDraft()) return

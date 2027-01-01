@@ -8,9 +8,9 @@ import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 
 /** A sheet from the bottom, in the body: over the tabs too, wherever it's opened from: the layers, the filters, a choice. Its handle (a tap, or dragged down; a × in a wide window) or a tap beside it closes it;
- *  ‹ goes back to the one it was opened from. So do Escape and a phone's Back, which close one opened from none. depth: how many sheets deep it is. tall: the same height whatever is in it, for a field to stay above the keyboard.
+ *  ‹ goes back to the one it was opened from. So do Escape and a phone's Back, which close one opened from none. depth: how many sheets deep it is. aboveTabs: on a phone it stands on the tabs, which stay in use. tall: the same height whatever is in it, for a field to stay above the keyboard.
  *  In a wide window a dialog in the middle, or `at` a place of its own (wide.css): the menu under the logo (its title only read out), Layers under its button; the filters in the column, where the map stays free to use */
-export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, at, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; at?: 'menu' | 'tools' | 'column'; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, tall, at, aboveTabs, extra, foot, children }: { title: string; onClose: () => void; onBack?: () => void; depth?: number; tall?: boolean; at?: 'menu' | 'tools' | 'column'; aboveTabs?: boolean; extra?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   const wide = useWide()
   const beside = wide && at === 'column'
@@ -20,10 +20,10 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
   useLayoutEffect(() => {
     const sheet = ref.current
     if (!sheet) return
-    const watch = new ResizeObserver(() => document.documentElement.style.setProperty('--m-sheet-h', `${sheet.offsetHeight}px`))
+    const watch = new ResizeObserver(() => document.documentElement.style.setProperty('--m-sheet-h', `${sheet.offsetHeight + (aboveTabs ? document.querySelector<HTMLElement>('.m-tabs')?.offsetHeight ?? 0 : 0)}px`))
     watch.observe(sheet)
     return () => watch.disconnect()
-  }, [])
+  }, [aboveTabs])
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     ref.current?.focus({ preventScroll: true })
@@ -42,8 +42,8 @@ export function BottomSheet({ title, onClose, onBack, depth = onBack ? 2 : 1, ta
   }, [onClose, onBack])
   return createPortal(
     <div className="m-shell">
-      {!beside && <div className={`m-shade${at ? ' clear' : ''}`} aria-hidden="true" onClick={onClose} />}
-      <section className={`m-sheet${tall ? ' tall' : ''}${at ? ` at-${at}` : ''}`} role="dialog" aria-modal={!beside} aria-label={title} tabIndex={-1} ref={ref}>
+      {!beside && <div className={`m-shade${at ? ' clear' : ''}${aboveTabs ? ' above-tabs' : ''}`} aria-hidden="true" onClick={onClose} />}
+      <section className={`m-sheet${tall ? ' tall' : ''}${at ? ` at-${at}` : ''}${aboveTabs ? ' above-tabs' : ''}`} role="dialog" aria-modal={!beside && !aboveTabs} aria-label={title} tabIndex={-1} ref={ref}>
         <header className={wide ? undefined : 'm-drag'} {...(wide ? {} : drag)}>
           {!wide && <Handle label="Close" onTap={onClose} />}
           {onBack && <button type="button" className="m-back" aria-label="Back" onClick={onBack}><ChevronLeft size={24} aria-hidden="true" /></button>}

@@ -17,6 +17,9 @@ export function LookButton({ page }: { page: ListPage }) {
   return <button type="button" className="m-icon" aria-label={label} title={label} onClick={() => showAsCards(page, !cards)}><Icon size={20} aria-hidden="true" /></button>
 }
 
+/** Said of the selected one, in the lists */
+export const InPlan = () => <span className="m-in-plan">In your plan</span>
+
 type Props = {
   page: ListPage
   outings: Outing[]
@@ -27,18 +30,19 @@ type Props = {
   lines?: (s: Outing) => ReactNode // more under what it is
   foot?: (s: Outing) => ReactNode // a line under its figures
   first?: ReactNode // an item before them all
+  planned?: string | null // the selected one, Plan's: said
   open?: string | null // the one whose details are beside the list
   onSelect: (picked: Outing) => void
   onHover: (id: string | null) => void
 }
 
-export function OutingList({ page, outings, ways, from, canton, done, lines, foot, first, open, onSelect, onHover }: Props) {
+export function OutingList({ page, outings, ways, from, canton, done, lines, foot, first, planned, open, onSelect, onHover }: Props) {
   const cards = useAsCards(page)
   return (
     <ol className={cards ? 'm-list-cards' : 'm-list'}>
       {first}
       {outings.map((s) => {
-        const row = <OutingRow hike={s} done={done?.has(s.id)} canton={canton} from={from} figures={allFigures(s)} foot={foot?.(s)}>{lines?.(s)}</OutingRow>
+        const row = <OutingRow hike={s} done={done?.has(s.id)} canton={canton} from={from} figures={allFigures(s)} foot={foot?.(s)}>{planned === s.id && <InPlan />}{lines?.(s)}</OutingRow>
         const press = { 'aria-current': open === s.id || undefined, onClick: () => onSelect(s), onMouseEnter: () => onHover(s.id), onMouseLeave: () => onHover(null), onFocus: () => onHover(s.id), onBlur: () => onHover(null) }
         return cards
           ? <ListedCard key={s.id} hike={s} way={ways?.stages[s.id]} press={press}>{row}</ListedCard>

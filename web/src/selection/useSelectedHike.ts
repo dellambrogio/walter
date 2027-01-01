@@ -35,7 +35,7 @@ export function readKept(raw: string | null, today: string): Kept | null {
   }
 }
 
-function load(today: string): Kept | null {
+export function loadKept(today: string): Kept | null {
   try {
     return readKept(localStorage.getItem(KEY), today)
   } catch {
@@ -54,8 +54,8 @@ async function fetchWay({ id, of, back }: Kept, signal: AbortSignal): Promise<Pl
   return back ? (way?.swap?.() ?? way) : way
 }
 
-export function useSelectedHike(today: string, day: string, onDay: (day: string) => void) {
-  const [kept] = useState(() => load(today))
+/** kept: what was there at the start (loadKept); day: the selected one, kept with it */
+export function useSelectedHike(kept: Kept | null, day: string) {
   const [way, setWay] = useState<PlannedWay | null>(null)
   const [where, setWhere] = useState<Suggests>(kept?.where ?? 'hikes')
   const [step, setStep] = useState<PlanStep>(kept?.at ?? 0)
@@ -65,15 +65,11 @@ export function useSelectedHike(today: string, day: string, onDay: (day: string)
     const controller = new AbortController()
     fetchWay(kept, controller.signal)
       .then((found) => {
-        if (!found || controller.signal.aborted) return
-        setWay((now) => now ?? found)
-        if (kept.day) onDay(kept.day)
+        if (found && !controller.signal.aborted) setWay((now) => now ?? found)
       })
       .catch(() => {}) // gone from the bundle, or not reachable: nothing planned
       .finally(() => !controller.signal.aborted && setLoading(false))
     return () => controller.abort()
-    // once, with what was kept at the start
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kept])
   useEffect(() => {
     if (loading) return
