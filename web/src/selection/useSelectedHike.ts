@@ -1,11 +1,11 @@
-// The hike, ride or ski trail being planned: one at a time, kept in this browser, as a phone reloads a page left for a while
+// The selected hike, ride or ski trail, which Plan plans, and the step it's at: one at a time, kept in this browser, as a phone reloads a page left for a while
 
 import { useCallback, useEffect, useState } from 'react'
-import { fetchRide, fetchTrail } from '../../data_providers/openstreetmap/api'
-import { fetchStage, swapStage } from '../../data_providers/swissmobility/api'
-import { rideOf } from '../rides/rideText'
-import { fetchMyHike } from '../../storage/myHikes'
-import type { Suggests } from '../suggest/outing'
+import { fetchRide, fetchTrail } from '../data_providers/openstreetmap/api'
+import { fetchStage, swapStage } from '../data_providers/swissmobility/api'
+import { rideOf } from '../ui/rides/rideText'
+import { fetchMyHike } from '../storage/myHikes'
+import type { Suggests } from '../ui/suggest/outing'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
 
 /** Where, Day, Travel, Check */
@@ -27,8 +27,9 @@ export function readKept(raw: string | null, today: string): Kept | null {
     const gone = k.day < today
     // Before Where there were Day, Travel, Check and Ready, kept as step
     const at = typeof k.step === 'number' ? Math.min(k.step + 1, 3) : k.at
+    const day = gone || k.step === 0 ? '' : k.day // at the first step then: no day picked, tomorrow's was put there
     const of = k.of === 'mine' || KINDS.includes(k.of as Suggests) ? k.of! : 'hikes' // from before there were others
-    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of === 'mine' ? 'hikes' : of, back: k.back === true, at: [0, 1, 2, 3].includes(at as number) && !(gone && at! > 1) ? (at as PlanStep) : 1, day: k.day }
+    return { id: k.id, of, where: KINDS.includes(k.where as Suggests) ? k.where! : of === 'mine' ? 'hikes' : of, back: k.back === true, at: [0, 1, 2, 3].includes(at as number) && !(gone && at! > 1) ? (at as PlanStep) : 1, day }
   } catch {
     return null
   }
@@ -53,7 +54,7 @@ async function fetchWay({ id, of, back }: Kept, signal: AbortSignal): Promise<Pl
   return back ? (way?.swap?.() ?? way) : way
 }
 
-export function usePlannedWay(today: string, day: string, onDay: (day: string) => void) {
+export function useSelectedHike(today: string, day: string, onDay: (day: string) => void) {
   const [kept] = useState(() => load(today))
   const [way, setWay] = useState<PlannedWay | null>(null)
   const [where, setWhere] = useState<Suggests>(kept?.where ?? 'hikes')
@@ -66,7 +67,7 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
       .then((found) => {
         if (!found || controller.signal.aborted) return
         setWay((now) => now ?? found)
-        if (kept.at > 1) onDay(kept.day)
+        if (kept.day) onDay(kept.day)
       })
       .catch(() => {}) // gone from the bundle, or not reachable: nothing planned
       .finally(() => !controller.signal.aborted && setLoading(false))
@@ -83,10 +84,15 @@ export function usePlannedWay(today: string, day: string, onDay: (day: string) =
       // storage blocked: the plan lasts for the visit
     }
   }, [loading, way, where, step, day])
-  const plan = useCallback((next: PlannedWay | null, at: PlanStep = 1, list?: Suggests) => {
+  const select = useCallback((next: PlannedWay, at: PlanStep = 1, list?: Suggests) => {
     setWay(next)
     if (list) setWhere(list)
     setStep(at)
   }, [])
-  return { way, where, step, setStep, plan }
+  /** None any more: back to where to go */
+  const deselect = useCallback(() => {
+    setWay(null)
+    setStep(0)
+  }, [])
+  return { way, where, step, setStep, select, deselect }
 }

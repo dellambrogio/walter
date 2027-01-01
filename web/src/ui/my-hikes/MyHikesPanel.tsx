@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClosedToday } from '../mobile/ClosedToday'
-import { wayPicture, type PlannedWay } from '../mobile/plannedWay'
+import { wayPicture, type PlannedWay } from '../../selection/plannedWay'
 import { useClosedToday } from '../mobile/useClosedToday'
 import { fetchDrawnStops, type Connections, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'

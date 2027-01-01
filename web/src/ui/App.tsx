@@ -8,9 +8,9 @@ import { sheetLayout } from './shared/sheetLayout'
 import { type PlaceCollection, type PlacePick } from '../data_providers/openstreetmap/api'
 import type { ClosurePick } from '../layers/trails'
 import { type BBox, type LonLat } from '../data_providers/swisstopo/api'
-import { fetchOrigin, loadOrigin, loadWeekday, saveWeekday, type Origin } from '../storage/store'
+import { fetchOrigin, loadOrigin, type Origin } from '../storage/store'
 import type { Outing, Suggests } from './suggest/outing'
-import { nextWeekday, todayIso, tomorrowIso } from './shared/dates'
+import { todayIso } from './shared/dates'
 import { fetchRoute, fetchStage, stageKey, swapStage, type StageDetail } from '../data_providers/swissmobility/api'
 import type { Connections } from '../data_providers/sbb/api'
 import type { TripTrack } from '../data_providers/opentransportdata/api'
@@ -78,8 +78,8 @@ import { useStageList } from './app/useStageList'
 import { drawnOnPhone } from './mobile/phoneLayers'
 import { useMapWeather, type MapWeatherChoice } from './mobile/mapWeather'
 import { foldCard } from './mobile/wholeCard'
-import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './mobile/plannedWay'
-import { usePlannedWay } from './mobile/usePlannedWay'
+import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from '../selection/plannedWay'
+import { useSelection } from '../selection/useSelection'
 import { useDraft } from './my-hikes/useDraft'
 import './App.css'
 
@@ -100,14 +100,14 @@ function App() {
   const [activity, setActivity] = useState<Activity>(() => activityById(LINK.get('activity') ?? LINK.get('preset') ?? LINK.get('mode'), activities) ?? loadActivity(activities))
   // The levels each activity had this visit, to go back to them
   const activityLevels = useRef<Record<string, Filters['levels']>>({})
-  const [filters, setFilters] = useState<Filters>(() => {
+  const { day, selectDay, changeWeekday, hike: planned, travel } = useSelection(LINK.get('wxd') ?? '')
+  const [ownFilters, setFilters] = useState<Filters>(() => {
     const linked = readParams(LINK)
     const f = withoutWeather(linked) ?? linked // said below
-    // No hiking day ahead (none, or one gone by): the next usual weekday, if one is set in the settings, else tomorrow
-    const weekday = loadWeekday()
-    const wxDay = f.wxDay >= todayIso() ? f.wxDay : weekday !== null ? nextWeekday(weekday) : tomorrowIso()
-    return { ...f, wxDay, levels: fitToActivity(activity, f.levels, []).levels }
+    return { ...f, levels: fitToActivity(activity, f.levels, []).levels }
   })
+  // The list is filtered for the selected day; it's changed only by selectDay
+  const filters = useMemo(() => ({ ...ownFilters, wxDay: day }), [ownFilters, day])
   useEffect(() => {
     if (withoutWeather(readParams(LINK))) notify('Plan suggests hikes for the day’s weather.', { title: 'This link’s weather filters are no longer there' })
   }, [])
@@ -189,12 +189,12 @@ function App() {
   const suggests: Suggests | null = listsHikes ? 'hikes' : listsTrails ? 'trails' : activityRides.length ? 'rides' : null
   // The wind, for the hiking day and the fog's hour: on the map, in the trail panel and the Wind filter
   const showWind = layers.overlays.includes('wind')
-  const wind = useWind({ layer: showWind, activity: isOn(activity, 'wind'), day: filters.wxDay || todayIso(), lightTime: null })
+  const wind = useWind({ layer: showWind, activity: isOn(activity, 'wind'), day: day || todayIso(), lightTime: null })
   // The rain, snow, clouds and storms on the map (the Clouds layer), for the same day and hour
   const showClouds = layers.overlays.includes('clouds')
   // and the sunshine where they leave the sun through (the Sunlight layer), from the same forecast
   const showSunlight = layers.overlays.includes('sunlight')
-  const clouds = useClouds({ layer: showClouds || showSunlight, activity: isOn(activity, 'clouds') || isOn(activity, 'sunlight'), day: filters.wxDay || todayIso(), lightTime: null })
+  const clouds = useClouds({ layer: showClouds || showSunlight, activity: isOn(activity, 'clouds') || isOn(activity, 'sunlight'), day: day || todayIso(), lightTime: null })
   const trails = useTrails({ link: LINK, on: listsTrails, kinds: trailKinds, text: filters.text, origin, onFocus: setFocus, wind: wind.dayGrids })
   const trailId = trails.selectedId
   const rides = useRide({ link: LINK, sports, onFocus: setFocus }) // the open cycling, mountain bike or skating route
@@ -261,20 +261,12 @@ function App() {
 
   // The custom activities changed in the Activities dialog: saved; the current one, if edited, applied at once (what it turns
   // off dropped from the map), and if deleted, left for summer
-  // The usual hiking weekday (null: tomorrow): saved, and the hiking day moved to the next one
-  const changeWeekday = (day: number | null) => {
-    saveWeekday(day)
-    setFilters((f) => ({ ...f, wxDay: day === null ? tomorrowIso() : nextWeekday(day) }))
-  }
-
   useEffect(() => {
     fetchOrigin()
       .then(setOrigin) // optional: without it there are no station distances or connections
   }, [])
 
   // The forecasts for the hiking day
-  const pickDay = useCallback((wxDay: string) => setFilters((f) => ({ ...f, wxDay })), [])
-  const planned = usePlannedWay(todayIso(), filters.wxDay, pickDay) // the Plan's
   const dayPlan = useOpenPlan(planned.way?.key)
   const [plannedTrack, setPlannedTrack] = useState<TripTrack | null>(null) // its connections, on the map with its hike
   const shownOverlays = useMemo(() => drawnOnPhone(layers.overlays), [layers.overlays])
@@ -293,8 +285,8 @@ function App() {
   )
   // The Flyover's day: the hike's line at the plan's times. Not those of another hike, the one in the phone's Plan
   const timeline = useMemo(
-    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, pace: preview.pace, plan: openPlan?.plan ?? null, day: filters.wxDay || todayIso() }) : null),
-    [preview, openPlan, filters.wxDay],
+    () => (preview ? buildTimeline({ line: preview.line, hikeHours: preview.hikeHours, pace: preview.pace, plan: openPlan?.plan ?? null, day: day || todayIso() }) : null),
+    [preview, openPlan, day],
   )
   const canPreview = FEATURES.preview && allowed.preview
   const startPreview = (route: FlyoverRoute | null) => {
@@ -421,8 +413,6 @@ function App() {
   )
   // The mini dock's Panorama (a trail open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
-  // A forecast day clicked in a panel's Weather: the hiking day, as from the calendar
-  const pickWxDay = (wxDay: string) => setFilters((f) => ({ ...f, wxDay }))
   const newHike = () => {
     if (!leaveDraft()) return false
     selectFromMap(null)
@@ -463,7 +453,7 @@ function App() {
   }
   const myHikeDeleted = () => {
     reloadMyHikes()
-    if (planned.way && planned.way.id === `hike:${draft?.id}`) planned.plan(null)
+    if (planned.way && planned.way.id === `hike:${draft?.id}`) planned.deselect()
   }
   // A SchweizMobil stage as a hike of one's own, looked at in My Hikes once saved
   const stopWalks = useMemo(() => {
@@ -537,11 +527,11 @@ function App() {
     if (openedRoute && openedRide) return rideWay(openedRoute, openedRide, rideStage, rideBack)
     return currentError || trails.error || rides.error ? null : undefined
   }, [current, trails.trail, openedRoute, openedRide, rideStage, rideBack, currentError, trails.error, rides.error])
-  const { way: plannedWay, step: plannedStep, plan: planWay } = planned
+  const { way: plannedWay, step: plannedStep, select: selectHike } = planned
   const outdated = !!mine && !dirty && plannedWay?.key === mine.key && plannedWay !== mine
   useEffect(() => {
-    if (outdated) planWay(mine, plannedStep)
-  }, [outdated, mine, plannedStep, planWay])
+    if (outdated) selectHike(mine, plannedStep)
+  }, [outdated, mine, plannedStep, selectHike])
   // The card of the ride, ski trail or one of My Hikes open (also while it's drawn): the shell shows it, as it leads to its Plan
   const lineCard = draft ? (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
     <MyHikesPanel
@@ -587,7 +577,7 @@ function App() {
   ) : !lineId ? null : (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
     <>
       {rideId && (
-        <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={filters.wxDay || todayIso()}
+        <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={day || todayIso()}
           favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
       )}
       {trailId && (
@@ -746,7 +736,7 @@ function App() {
         originName={origin?.name ?? null} kinds={activityKinds} wind={windState} />
     ) : (
       <HikeFilters filters={filters} onChange={setFilters} originName={origin?.name ?? null}
-        weather={!showWeather ? 'off' : !weather ? 'loading' : weather.dates.includes(filters.wxDay) ? 'ready' : 'none'}
+        weather={!showWeather ? 'off' : !weather ? 'loading' : weather.dates.includes(day) ? 'ready' : 'none'}
         fog={showFog ? (fogIndex === undefined ? 'loading' : fogShown ? 'ready' : 'none') : 'off'}
         snow={showSnow ? (snowIndex === undefined ? 'loading' : snowShown ? 'ready' : 'none') : 'off'}
         anyDone={done.size > 0 || !!myHikes?.features.some((f) => f.properties.done)} />
@@ -784,7 +774,7 @@ function App() {
         centres={centres}
         centre={centre}
         onCentre={fromMap(openCentre)}
-        hikingDay={filters.wxDay}
+        hikingDay={day}
         camera={LINK_CAMERA}
         onView={(_, view) => {
           if (previewing) return // the Flyover's: not where the map is, nor for the link
@@ -838,7 +828,7 @@ function App() {
           onLayers={changeLayers}
           mapWeather={{ value: mapWeatherOn, onChange: setMapWeather, shown: mapWeather }}
           suggests={suggests}
-          suggestions={{ trails: trails.results, trailKinds: activityKinds, rideKinds: ridesOn.length ? ridesOn : activityRides, rideIds: rideSearch.ids, origin, numbers: winterNumbers }}
+          suggestions={{ trails: trails.results, trailKinds: activityKinds, rideKinds: ridesOn.length ? ridesOn : activityRides, rideIds: rideSearch.ids, origin }}
           text={filters.text}
           onText={search}
           place={foundPlace?.place ?? null}
@@ -883,8 +873,9 @@ function App() {
             onSwap: () => setSelected((s) => s && { ...s, fly: false, back: !s.back }), onProfilePoint: setProfilePoint,
           } : null}
           planned={planned}
-          day={filters.wxDay}
-          onDay={pickWxDay}
+          travel={travel}
+          day={day}
+          onDay={selectDay}
           weather={weather}
           daySnow={daySnow}
           originName={origin?.name ?? null}
@@ -908,7 +899,7 @@ function App() {
           key={centre.id}
           centre={centre}
           trailName={(id) => trails.rows?.find((r) => r.id === id)?.name}
-          wxDay={filters.wxDay}
+          wxDay={day}
           onTrail={(id) => leaveDraft() && trails.open(id, true)}
           onClose={closeCentre}
           dock={mode === 'navigation'}

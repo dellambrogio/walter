@@ -41,7 +41,7 @@ you are and how to go on; the search works. The first visit's station step has t
 1. Set **Lunch break** to 60 min and **Usual day** to a weekday; plan a hike.
 2. Reload and look at Settings.
 
-**Expected:** the plan has an hour's lunch; the usual day is the day proposed. Both are kept. A
+**Expected:** the plan has an hour's lunch; the usual day is picked already in Day; with **None** no day is. Both are kept. A
 lunch picked in a plan holds only for that plan.
 
 ### SD-06 Export My Hikes

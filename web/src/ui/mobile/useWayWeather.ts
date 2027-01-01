@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchLineWeather, type Weather } from '../../data_providers/meteoswiss/api'
-import { weatherLine, type PlannedWay } from './plannedWay'
+import { weatherLine, type PlannedWay } from '../../selection/plannedWay'
 
 /** The forecast with the planned way's own in it: a hike's is there already, another's is worked out along its line */
 export function useWayWeather(way: PlannedWay, hikes: Weather | null): Weather | null {

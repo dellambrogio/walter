@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { TrailRoute } from '../../data_providers/swisstopo/types'
-import type { Ride, TrailDetail } from '../../data_providers/openstreetmap/api'
-import { wayPoints } from '../../data_providers/ways'
+import type { TrailRoute } from '../data_providers/swisstopo/types'
+import type { Ride, TrailDetail } from '../data_providers/openstreetmap/api'
+import { wayPoints } from '../data_providers/ways'
 import { drawnWay, rideWay, trailWay, wayOuting, weatherLine } from './plannedWay'
 
 const facts = { from: 'Spiez', to: 'Bern', km: 50, ascent: 260, descent: 340, line: [[7.68, 46.69], [7.44, 46.95]] as [number, number][], profile: { step_m: 100, elevations: [630, 700, 540] }, surface: {}, ways: [] }

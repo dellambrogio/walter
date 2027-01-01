@@ -5,7 +5,7 @@ import { useWide } from '../shared/useWide'
 import { able3d } from '../suggest/able3d'
 import { HikeMap } from '../suggest/HikeMap'
 import { use3d } from '../suggest/use3d'
-import { wayOuting, type PlannedWay } from './plannedWay'
+import { wayOuting, type PlannedWay } from '../../selection/plannedWay'
 
 const KEY = 'walter.mobile.planFlat'
 const readFlat = () => {

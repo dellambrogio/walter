@@ -15,7 +15,7 @@ const LONGEST_H = 6
 const APART_M = 25_000
 const GREY = ['Wet', 'Snowfall', FOGGY]
 
-const isOuting = (s: Outing) => !isConnector(s) && s.time_h >= SHORTEST_H && s.time_h <= LONGEST_H
+export const isOuting = (s: Outing) => !isConnector(s) && s.time_h >= SHORTEST_H && s.time_h <= LONGEST_H
 const good = (s: Outing, fit: DayFit | undefined): fit is DayFit => !!fit && fit.warning === 0 && !GREY.includes(fit.sky ?? '') && isOuting(s)
 
 const middle = ({ bbox: [w, s, e, n] }: Outing) => toLv95([(w + e) / 2, (s + n) / 2])
@@ -43,7 +43,7 @@ function otherOnes(hikes: Outing[], fits: Map<string, DayFit>): { s: Outing; fit
 
 /** The first `count` of a list: no two of one route, and far apart, near ones only when there aren't enough; in the list's order.
  *  Of several lists, the next one only when those before haven't enough */
-function spread(lists: Outing[][], count: number): Outing[] {
+export function spread(lists: Outing[][], count: number): Outing[] {
   const picked = new Set<Outing>()
   for (const list of lists) {
     for (const apart of [APART_M, 0]) {

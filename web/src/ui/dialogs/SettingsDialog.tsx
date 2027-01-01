@@ -10,7 +10,7 @@ import { StationField } from './settingsFields'
 type Props = {
   origin: Origin | null
   onOrigin: (origin: Origin | null) => void
-  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to tomorrow)
+  onWeekday: (day: number | null) => void // saves the usual hiking weekday (and moves the hiking day to the next one, or to none)
   onClose: () => void
   onBack?: () => void // to the menu, when opened from it
 }
@@ -19,7 +19,7 @@ const TRANSIT: Option<boolean>[] = [
   { value: false, label: 'Public transport', title: 'Trains and buses there and back, from your start station' },
   { value: true, label: 'No public transport', title: 'Only the hike in the plan: you choose when it starts' },
 ]
-const DAYS: Option<number | null>[] = [{ value: null, label: 'None', title: 'The calendar starts on tomorrow' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name }))]
+const DAYS: Option<number | null>[] = [{ value: null, label: 'None', title: 'No day until you pick one' }, ...WEEKDAYS.map((w) => ({ value: w.day, label: w.name }))]
 const lunchText = (min: number) => (min ? `${min} min` : 'None')
 const LUNCH: Option<number>[] = LUNCH_OPTIONS.map((m) => ({ value: m, label: lunchText(m) }))
 const CALENDARS: Option<CalendarApp>[] = [

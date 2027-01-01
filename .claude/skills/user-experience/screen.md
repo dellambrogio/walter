@@ -13,7 +13,7 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 | Over the bottom, above those | a card or a sheet; a notification just above it |
 
 - **Controls are only at the top and at the bottom**, never at the sides. No + and −: two fingers zoom.
-- Plan has only the logo at the top, its title under it.
+- Plan has only the logo at the top, its title at the right of it, on one line.
 - **Map** tapped again on the map closes what's open there, the one on top first. So does **Weather**.
 
 ## In a wide window (from 721 px)

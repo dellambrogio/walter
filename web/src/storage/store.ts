@@ -110,7 +110,7 @@ export function onThemeChange(listener: () => void): () => void {
 
 const WEEKDAY_KEY = 'walter.weekday'
 
-/** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none (the hiking day starts as tomorrow) */
+/** The usual hiking weekday (0 Sunday … 6 Saturday), chosen in the settings; null for none (no day until one is picked) */
 export function loadWeekday(): number | null {
   const value = localStorage.getItem(WEEKDAY_KEY)
   const day = Number(value)

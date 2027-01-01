@@ -32,7 +32,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 **Question in the user's head:** *What fits my time, legs, and starting point?*
 
-- **Actions:** Two ways. **By the hike**, in the tab Hikes: the **search** for a place or route, a preset (Easy going, Good workout, Big day), the **Filters** (length, time, ascent, fitness, technique, distance from the start station, Favourites), a canton, or the sort (Best views, Nearest, Shortest, Longest); or on the map, by its cantons' bubbles and route numbers. **By the day**, in the tab Plan: a day, then three **suggested hikes** for it ([scores.md](scores.md)).
+- **Actions:** Two ways. **By the hike**, in the tab Hikes: the **search** for a place or route, a preset (Easy going, Good workout, Big day), the **Filters** (length, time, ascent, fitness, technique, distance from the start station, Favourites), a canton, or the sort (Best views, Nearest, Shortest, Longest); or on the map, by its cantons' bubbles and route numbers. **From a few**, in the tab Plan: three **suggested hikes**, the favourites and those near the station ([scores.md](scores.md)).
 - **Walter's role:** Keep filtering fast and reversible. Results and map stay synchronized; a **notification** on the map says what narrows the hikes, with × to clear it, so the map never feels mysteriously empty.
 - **Key friction:** Silent over-filtering (zero matches with no obvious culprit) and travel times in the lists that are only estimates, as the timetable can't be asked for every hike.
 - **Success:** A shortlist of 2–3 plausible hikes, visually anchored on the map.

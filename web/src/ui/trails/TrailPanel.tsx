@@ -8,7 +8,7 @@ import { fetchTrailRoutes, type XcRoute } from '../../data_providers/myswitzerla
 import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR } from './trailText'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { PanoramaIcon } from '../panorama/PanoramaButton'
-import { trailWay, wayPicture, type PlannedWay } from '../mobile/plannedWay'
+import { trailWay, wayPicture, type PlannedWay } from '../../selection/plannedWay'
 import { pictureFigures } from '../../sharing/share'
 import { Known, Share, WayCard } from '../mobile/WayCard'
 import { siteLink } from '../shared/deeplink'

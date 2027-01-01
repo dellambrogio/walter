@@ -1,9 +1,9 @@
 // The phone's Plan: where to, the day, the way there and back, and what speaks against it with the day ready to go. Four steps, the same for a hike, ride
-// or ski trail; only the tabs and Back and Next go from one to another, not a pick. Without a hike yet, only the first two.
+// or ski trail; only the tabs and Back and Next go from one to another, and a hike picked in Where, on to Day. Without a hike yet, only the first two.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { LookButton } from '../suggest/OutingList'
-import { Map as MapIcon } from 'lucide-react'
+import { Map as MapIcon, X } from 'lucide-react'
 import { hhmm } from '../../data_providers/sbb/clock'
 import type { TripTrack } from '../../data_providers/opentransportdata/api'
 import { dayHours, type Weather } from '../../data_providers/meteoswiss/api'
@@ -29,8 +29,9 @@ import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayPicture } from './WayPicture'
 import { WayWeather } from './WayWeather'
-import { wayPicture, type PlannedWay } from './plannedWay'
-import type { PlanStep } from './usePlannedWay'
+import type { SelectedTravel } from '../../selection/useSelectedTravel'
+import { wayPicture, type PlannedWay } from '../../selection/plannedWay'
+import type { PlanStep } from '../../selection/useSelectedHike'
 import { useWayWeather } from './useWayWeather'
 import { notify } from '../notification/notifications'
 
@@ -42,6 +43,8 @@ type Props = {
   way: PlannedWay | null
   step: PlanStep
   onStep: (step: PlanStep) => void
+  travel: SelectedTravel
+  onDrop: () => void // nothing planned any more, the day kept
   onSwap: () => void // the other way round, the same day and step
   day: string // the hiking day; '' none
   onDay: (day: string) => void
@@ -56,7 +59,7 @@ type Props = {
   savedCount: number
   many: string // hikes, rides, ski trails
   menu: ReactNode // the logo
-  good: ReactNode // the good hikes for the day
+  good: ReactNode // the suggested hikes
 }
 
 /** Travel and Check are for a hike on a day */
@@ -71,7 +74,7 @@ export function PlanPage(props: Props) {
   return (
     <section ref={page} className="m-page m-plan" aria-label="Plan" hidden={!p.shown}>
       {way ? <Steps key={way.key} {...p} way={way} /> : <NoWay {...p} />}
-      {/* only while it's seen: it asks what's open and the weather. Outside Steps, so that it stays as it is when one is picked */}
+      {/* only while it's seen: it loads the hikes' ways. Outside Steps, so that it stays as it is when one is picked */}
       {p.shown && step === 0 && <Where {...p} />}
       <div className="m-foot">
         <button type="button" className="m-second" disabled={step === 0} onClick={() => p.onStep((step - 1) as PlanStep)}>Back</button>
@@ -90,12 +93,9 @@ const StepTabs = (p: Props) => (
 )
 
 /** The title and what goes with it. On a phone the row at the top, there while the page scrolls, has Walter's logo (the menu) where Map and Hikes
-    have it; the title has a line of its own under it. beside: what's right after the title's words */
+    have it, and the title at its right. beside: what's right after the title's words */
 const Title = ({ menu, title, beside }: { menu: ReactNode; title: string; beside?: ReactNode }) => menu ? (
-  <>
-    <div className="m-plan-bar"><div className="m-search short">{menu}</div></div>
-    <div className="m-plan-title"><h2 title={title}>{title}</h2>{beside}</div>
-  </>
+  <div className="m-plan-bar"><div className="m-search short">{menu}</div><h2 title={title}>{title}</h2>{beside}</div>
 ) : <div className="m-list-head m-plan-top"><h2 title={title}>{title}</h2>{beside}</div>
 
 /** The forecast's days, each with its weather at a hike; another day from the calendar */
@@ -109,7 +109,7 @@ function Days({ id, weather, day, onPick }: { id: string; weather: Weather | nul
           const wx = dayFor(weather, id, d)
           const [weekday, ...date] = dayName(d).split(' ')
           return (
-            <button key={d} type="button" className="m-day" aria-pressed={d === day} onClick={() => onPick(d)}>
+            <button key={d} type="button" className="m-day" aria-pressed={d === day} onClick={() => onPick(d === day ? '' : d)}>
               <strong>{d === todayIso() ? 'Today' : weekday}</strong> <span>{date.join(' ')}</span>
               {wx && <span className="m-day-icon" aria-hidden="true">{icon(wx)}</span>}
               {wx && wx.tmin !== null && wx.tmax !== null && <b>{temp(wx.tmin)}…{temp(wx.tmax)}°</b>}
@@ -132,7 +132,7 @@ function CountryDays({ weather, day, onPick }: { weather: Weather | null; day: s
     <>
       <div className="m-country-days">
         {days.map((d) => (
-          <button key={d} type="button" className="m-country-day" aria-pressed={d === day} onClick={() => onPick(d)}>
+          <button key={d} type="button" className="m-country-day" aria-pressed={d === day} onClick={() => onPick(d === day ? '' : d)}>
             <strong>{d === todayIso() ? 'Today' : dayName(d)}</strong>
             <CountryWeather weather={country} day={d} />
           </button>
@@ -143,21 +143,21 @@ function CountryDays({ weather, day, onPick }: { weather: Weather | null; day: s
   )
 }
 
-/** Where to: three good ones for the day, or the whole list. One picked is what's planned; the way on is Next */
-function Where({ day, good, onAll, onSaved, savedCount, many }: Props) {
+/** Where to: three to choose from, whatever the day, or the whole list. One picked is what's planned, and Day comes next */
+function Where({ good, onAll, onSaved, savedCount, many }: Props) {
   return (
     <>
       <div className="m-lists">
         <button type="button" className="m-second" onClick={onAll}>All {many}</button>
         {savedCount > 0 && <button type="button" className="m-second" onClick={onSaved}>Favourites</button>}
       </div>
-      <div className="m-list-head m-suggested"><h3>Suggested {many} for {!day || day === todayIso() ? 'today' : dayName(day)}</h3><LookButton page="plan" /></div>
+      <div className="m-list-head m-suggested"><h3>Suggested {many}</h3><LookButton page="plan" /></div>
       {good}
     </>
   )
 }
 
-/** Without a hike yet: where to, or the day first, which the suggestions then are for */
+/** Without a hike yet: where to, or the day first */
 function NoWay(p: Props) {
   return (
     <>
@@ -165,7 +165,7 @@ function NoWay(p: Props) {
       <StepTabs {...p} />
       {p.step === 1 && (
         <>
-          <p className="muted">The {p.many} suggested in Where are for the day you pick.</p>
+          <p className="muted">The weather over Switzerland. Where you go, you pick in Where.</p>
           <CountryDays weather={p.weather} day={p.day} onPick={p.onDay} />
         </>
       )}
@@ -185,7 +185,7 @@ const dayWeather = (wx: ReturnType<typeof dayFor>) => (!wx ? 'No forecast for th
 const clock = (iso: string) => iso.slice(11, 16)
 
 function Steps(props: Props & { way: PlannedWay }) {
-  const { menu, way, step, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow } = props
+  const { menu, way, step, travel, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow } = props
   const noTransit = useNoTransit()
   const { key, name, outing } = way
   const { start, end } = useStopPicks(way.ends ?? NO_ENDS)
@@ -224,7 +224,12 @@ function Steps(props: Props & { way: PlannedWay }) {
   }, [step, way])
   return (
     <>
-      <Title menu={menu} title={name} beside={step === 2 && way.swap && <SwapButton stage={{ ...outing, swapped: way.back }} onSwap={onSwap} />} />
+      <Title menu={menu} title={name} beside={
+        <>
+          {step === 2 && way.swap && <SwapButton stage={{ ...outing, swapped: way.back }} onSwap={onSwap} />}
+          <button type="button" className="m-icon m-plan-drop" aria-label={`Remove this ${way.what} from the plan`} title={`Remove this ${way.what}`} onClick={onDrop}><X size={20} aria-hidden="true" /></button>
+        </>
+      } />
       {/* in every step: the hike, its day and that day's weather, and the picture Share sends; Travel's planner draws the day by the hour in it (DayCards) */}
       <section className="m-summary" aria-label="Overview">
         <WayPicture way={way} />
@@ -245,7 +250,7 @@ function Steps(props: Props & { way: PlannedWay }) {
         <div className="m-travel" hidden={step !== 2}>
           {!originName && !noTransit && <StationHint onSettings={onSettings} />}
           {(originName || noTransit) && (
-            <TripPlanner cards={{ strip }} planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={outing} color={way.color} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
+            <TripPlanner travel={travel} cards={{ strip }} planKey={key} stopsKey={`${start ?? ''}~${end ?? ''}`} hike={outing} color={way.color} fetchConnections={connections} date={day} originName={originName} onTrack={onTrack} weather={wx} />
           )}
         </div>
       )}

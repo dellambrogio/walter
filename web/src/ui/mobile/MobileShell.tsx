@@ -21,7 +21,6 @@ import type { DaySnow } from '../route/dayCheck'
 import { CANTONS } from '../search/cantons'
 import type { PresetControls } from '../search/presets'
 import { useNotice } from '../notification/notifications'
-import { todayIso } from '../shared/dates'
 import { FEATURES } from '../shared/features'
 import { useWide } from '../shared/useWide'
 import { ZoomButtons } from './ZoomButtons'
@@ -41,8 +40,10 @@ import { SplitBar } from './SplitBar'
 import { WeatherPanel, WeatherSheet } from './WeatherPanel'
 import { WeatherTime } from './WeatherTime'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
-import { hikeWay, type PlannedWay } from './plannedWay'
-import type { PlanStep, usePlannedWay } from './usePlannedWay'
+import { hikeWay, type PlannedWay } from '../../selection/plannedWay'
+import type { PlanStep } from '../../selection/useSelectedHike'
+import type { SelectedTravel } from '../../selection/useSelectedTravel'
+import type { SelectedHike } from '../../selection/useSelection'
 
 type Tab = 'map' | 'hikes' | 'plan' | 'weather'
 const NEW_HIKE = 'hike:null' // openId of a hike being drawn, not saved yet
@@ -51,7 +52,7 @@ const OVERVIEW_ZOOM = 8.7
 /** How far up the weather's day and hour and the tabs go, px */
 const WEATHER_TIME_TOP = 200
 
-type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'day' | 'onSelect' | 'onHover' | 'suggests' | 'weather'>
+type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'favourites' | 'planned' | 'onSelect' | 'onHover' | 'suggests'>
 type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
 
 type Props = {
@@ -104,7 +105,8 @@ type Props = {
   panelOpen: boolean // that, or another panel over the map
   onClosePanel: () => void
   card: Card | null // the hike's
-  planned: ReturnType<typeof usePlannedWay>
+  planned: SelectedHike
+  travel: SelectedTravel
   day: string
   onDay: (day: string) => void
   weather: Weather | null
@@ -229,9 +231,9 @@ export function MobileShell(p: Props) {
   }
   const plan = (way: PlannedWay, picked = false) => {
     if (mapWeather.value && !isPlanned) p.onDay(mapWeather.value.day) // found by that day's weather
-    // Picked in Plan's Where: still there, until Next. Opened from there, with its stages: the day is picked already
+    // Opened from Plan's Where, with its stages: the day may be picked already
     // Planned already, the other way round: the same day and step
-    if (!isPlanned) planned.plan(way, planned.way?.id === way.id ? planned.step : opened?.from !== 'plan' ? 1 : picked ? 0 : p.day ? 2 : 1, suggests ?? 'hikes')
+    if (!isPlanned) planned.select(way, planned.way?.id === way.id ? planned.step : opened?.from === 'plan' && !picked && p.day ? 2 : 1, suggests ?? 'hikes')
     setTab('plan')
   }
   const { onWay, openWay } = p
@@ -401,14 +403,18 @@ export function MobileShell(p: Props) {
       ))}
       <PlanPage
         shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)}
+        onDrop={() => {
+          planned.deselect()
+          if (isPlanned) p.onClosePanel() // it was on the map for the plan
+        }}
         onSwap={() => {
           const swapped = planned.way?.swap?.()
           if (!swapped) return
           // the same hike open on the map turns with it
           if (isPlanned) onWay(swapped, false)
-          planned.plan(swapped, planned.step)
+          planned.select(swapped, planned.step)
         }}
-        day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
+        travel={p.travel} day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         onShow={() => {
           const { way } = planned
           if (!way) return
@@ -422,7 +428,7 @@ export function MobileShell(p: Props) {
         onAll={() => { setView('all'); setTab('hikes') }}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
-        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} weather={p.weather} hikes={p.results} day={p.day || todayIso()} count={3} plusWarning onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
+        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} hikes={p.results} favourites={isHikes ? p.favourites : p.favouriteRides} planned={planned.way?.id ?? null} onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
       />
 
       {!wide && nav}

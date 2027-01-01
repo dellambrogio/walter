@@ -20,7 +20,7 @@ From 721 px on Walter has a column on the left (the logo and the search box, the
 5. In **Where**, click a suggested hike.
 
 **Expected:** 1: the steps are in the column, the hike and its trains on the map. 2: the hike stays, the map doesn't move. 3: the other hike over the plan, then the plan at the same step, with its own
-hike on the map again. 4: the map is back on the hike, the plan still open. 5: that hike is planned and on the map in place of the other, still in Where.
+hike on the map again. 4: the map is back on the hike, the plan still open. 5: that hike is planned and on the map in place of the other, in Day.
 
 ### WW-03 From wide to narrow and back
 **Needs:** a desktop window.
