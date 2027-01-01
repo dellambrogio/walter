@@ -47,14 +47,13 @@ it('Warnings and restrictions: only where one walks, the parks only in Hiking', 
 })
 
 it('swisstopo’s snowshoe and ski routes: only in Winter hiking', () => {
-  expect(BUILT_IN.filter((a) => firstLayers(a).includes('snowshoeroutes')).map((a) => a.id)).toEqual(['winter-hiking'])
-  expect(BUILT_IN.filter((a) => moreLayers(a).some((g) => g.layers.includes('skiroutes'))).map((a) => a.id)).toEqual(['winter-hiking'])
+  expect(BUILT_IN.map((a) => moreLayers(a).find((g) => g.title === 'Activity details')?.layers)).toEqual([undefined, ['snowshoeroutes', 'skiroutes'], undefined, undefined])
 })
 
 it('the short sheet: the same four first, then the activity’s own, none of them in More layers too', () => {
   const [hiking, winter, cycling, xcski] = BUILT_IN.map(firstLayers)
   expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures'])
-  expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'snowshoeroutes'])
+  expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails'])
   expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'rideclosures'])
   expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'centres'])
   for (const activity of BUILT_IN) {
@@ -64,7 +63,7 @@ it('the short sheet: the same four first, then the activity’s own, none of the
 })
 
 it('the activity’s routes: a switch named after them, and hidden only the routes go', () => {
-  expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter trails', 'Cycling routes', 'Ski trails'])
+  expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter hiking and snowshoe trails', 'Cycling routes', 'Ski trails'])
   expect(withoutRoutes(['trails', 'cycling', 'mtb', 'rideclosures', 'xcski', 'stops', 'my-hikes'])).toEqual(['trails', 'rideclosures', 'stops', 'my-hikes']) // the closures have a switch of their own
 })
 

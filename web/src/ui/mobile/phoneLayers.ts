@@ -41,19 +41,15 @@ export const switches = <T extends string>(activity: Activity, layers: readonly 
 /** The layers on, with the other of two that have one switch: one alone is from before, a link or another activity */
 export const withJoined = (activity: Activity, overlays: string[]): string[] => [...new Set(overlays.flatMap((id) => [id, ...(joinedWith(activity, id)?.layers ?? [])]))]
 
-/** Of those, the ones an activity has in the sheet too, after the common ones */
-const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['snowshoeroutes'] }
-
 /** Never in the sheet, also when they're on: only behind More layers */
-export const ONLY_MORE: readonly MoreLayer[] = ['skiroutes']
+export const ONLY_MORE: readonly MoreLayer[] = ['snowshoeroutes', 'skiroutes']
 
 /** The activity's layers always in the sheet, in order */
-export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>
-  [...PHONE_LAYERS, ...(ALSO_FIRST[activity.id] ?? [])].filter((id) => isOn(activity, id))
+export const firstLayers = (activity: Activity): (typeof PHONE_LAYERS)[number][] => PHONE_LAYERS.filter((id) => isOn(activity, id))
 
 /** The others the activity has, a group left with none dropped */
 export const moreLayers = (activity: Activity): { title: string; layers: MoreLayer[] }[] =>
-  MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id) && !ALSO_FIRST[activity.id]?.includes(id)) })).filter((g) => g.layers.length > 0)
+  MORE_LAYERS.map((g) => ({ title: g.title, layers: g.layers.filter((id) => isOn(activity, id)) })).filter((g) => g.layers.length > 0)
 
 // Always as the activity has them: a sport's own routes, drawn unless they're hidden (LayerChoice.hideRoutes)
 const SPORT_ROUTES = ['cycling', 'mtb', 'skating', 'xcski', 'sledging'] as const satisfies readonly OverlayCapability[]
@@ -67,7 +63,7 @@ export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.f
 export const withoutRoutes = (overlays: readonly string[]): string[] => overlays.filter((o) => !(SPORT_ROUTES as readonly string[]).includes(o))
 
 /** What the switch for the activity's own routes is called, in Activity details */
-const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter trails', cycling: 'Cycling routes', xcski: 'Ski trails' }
+const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter hiking and snowshoe trails', cycling: 'Cycling routes', xcski: 'Ski trails' }
 export const routesName = (activity: Activity): string => ROUTE_NAMES[activity.id] ?? 'Routes'
 
 const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map' }

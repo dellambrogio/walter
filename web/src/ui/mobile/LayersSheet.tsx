@@ -18,7 +18,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, ONLY_MORE, phoneBases, routesName, switches, withoutRoutes, type Base } from './phoneLayers'
+import { ACTIVITY_DETAILS, ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, ONLY_MORE, phoneBases, routesName, switches, withoutRoutes, type Base, type MoreLayer } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -67,7 +67,7 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     onChange({ ...value, base })
   }
   const groups = moreLayers(activity)
-  const tilesOf = (layers: ReturnType<typeof firstLayers>): Tile[] =>
+  const tilesOf = (layers: (ReturnType<typeof firstLayers>[number] | MoreLayer)[]): Tile[] =>
     switches(activity, layers).map(({ layers: ids, label, about }) => {
       const [id] = ids
       const own = itemTile(id)
