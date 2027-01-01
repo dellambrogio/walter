@@ -6,7 +6,7 @@ import { FAMILIES, type Glyph } from '../../layers/signs'
 
 // App-style icons: a white glyph on a coloured rounded square
 const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
-  <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+  <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
     <rect width="32" height="32" rx="8" fill={bg} />
     <g fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       {children}
@@ -16,7 +16,7 @@ const Icon = ({ bg, children }: { bg: string; children: ReactNode }) => (
 /** Fog: a sunny peak above a sea of fog, on the weather's sky blue */
 export function FogIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#2f86dc" />
       <circle cx="22" cy="9" r="3.5" fill="#ffcc33" />
       <path d="M5 21l7-10 4 5 3-3 8 8z" fill="#cfe3f7" />
@@ -28,7 +28,7 @@ export function FogIcon() {
 /** Avalanches: a snow slope breaking off under a peak, on the bulletin's orange (considerable) */
 export function AvalancheIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#ff9900" />
       <path d="M4 26 15 7l13 19z" fill="#fff" />
       <path d="M9.5 17.5 19 14l3.2 5.5-9 3.5z" fill="#ffd9a0" />
@@ -42,7 +42,7 @@ export function AvalancheIcon() {
 export function SnowIcon() {
   const blue = '#2c62b8'
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={blue} />
       <rect x="14.5" y="5" width="3" height="19" rx="0.8" fill="#fff" />
       <path d="M17.5 9h2.5M17.5 13h2.5M17.5 17h2.5" stroke="#fff" strokeWidth="1.3" />
@@ -54,7 +54,7 @@ export function SnowIcon() {
 /** Fresh snow: a snowflake falling on a drift, on a lighter blue than the snow depth's */
 export function FreshSnowIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#3a86c8" />
       <path d="M16 4v14M9.9 7.5l12.2 7M9.9 14.5l12.2-7M14 5l2 2 2-2M14 17l2-2 2 2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
       <path d="M3 27v-3c4-2.5 8-3.2 13-2.8s9 1.4 13 2.8v3z" fill="#e8f3fc" />
@@ -64,7 +64,7 @@ export function FreshSnowIcon() {
 /** Shadow: a sunlit mountain, the side away from the sun and the ground behind it in shade */
 export function ShadowIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#9ec5e8" />
       <circle cx="8" cy="8" r="3.5" fill="#ffcc33" />
       <path d="M3 26 15 10l12 16z" fill="#e9d8b4" />
@@ -76,7 +76,7 @@ export function ShadowIcon() {
 export function BuildingsIcon() {
   // two blocks standing up, lit from the left: the 3D buildings' switch
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#e8ecef" />
       <path d="M6 26V14l6-3 6 3v12z" fill="#c9c2b8" />
       <path d="M12 11l6 3v12h-6z" fill="#8f877c" />
@@ -89,7 +89,7 @@ export function BuildingsIcon() {
 export function SunIcon() {
   // a plain sky, no gradient: a gradient's url(#id) fill drew nothing in some views of the page
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#2b88dc" />
       <circle cx="13" cy="13" r="5" fill="#ffcc33" />
       <path d="M11 24h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 11 24z" fill="#fff" />
@@ -99,7 +99,7 @@ export function SunIcon() {
 /** Hiking trails: one big yellow trail sign on dark grey, after the Schweizer Wanderwege signpost. */
 export function TrailIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#4a4a48" />
       <path d="M3 9.5H22.5L29 16l-6.5 6.5H3Z" fill="#f2d21b" />
     </svg>
@@ -108,7 +108,7 @@ export function TrailIcon() {
 /** Closures & detours: a red dashed (closed) trail and an orange one around it, a no-entry sign on top. */
 export function ClosureIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#f4f3ef" />
       <path d="M4 22 C10 22 12 12 18 12 S26 10 28 8" fill="none" stroke="#f5a800" strokeWidth="3" strokeLinecap="round" />
       <path d="M4 26 C12 26 20 24 28 18" fill="none" stroke="#e30613" strokeWidth="3" strokeDasharray="4 3" />
@@ -120,7 +120,7 @@ export function ClosureIcon() {
 /** Slopes over 30°: a steep orange mountainside under a blue sky. */
 export function SlopeIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#cfe4f4" />
       <path d="M0 26 L12 8 L20 16 L24 12 L32 22 V24a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#8c8a83" />
       <path d="M12 8 L20 16 L16 24 L4 20Z" fill="#f08a24" />
@@ -141,7 +141,7 @@ export function WildlifeIcon() {
 export function BusIcon() {
   const blue = '#005ca9'
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={blue} />
       <path d="M16 3v26M3 16h26" stroke="#fff" strokeOpacity="0.35" strokeWidth="0.8" />
       <g fill="#fff">
@@ -175,13 +175,13 @@ export function BusIcon() {
 }
 /** Lifts: the cable-car logo from zebi.ch. */
 export function LiftIcon() {
-  return <img className="dock-icon" src={`${import.meta.env.BASE_URL}icons/lifts.jpg`} alt="" />
+  return <img className="layer-icon" src={`${import.meta.env.BASE_URL}icons/lifts.jpg`} alt="" />
 }
 /** Car sharing: a white car on Mobility red, the colour of the stations on the map. */
 export function CarIcon() {
   const red = '#eb0000'
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={red} />
       <path
         d="M5 21v-4.2q0-1.6 1.6-2l3.4-.8 3.2-4.2q.8-1 2-1h5.6q1.2 0 2 1l2.8 4.2 1.2.3q1.2.4 1.2 1.8V21z"
@@ -196,7 +196,7 @@ export function CarIcon() {
 /** Webcams: a white video camera on violet, as the cameras on the map (layers/webcams.ts) */
 export function WebcamIcon() {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={FAMILIES.see} />
       <rect x="5" y="9.5" width="14.5" height="13" rx="3" fill="#fff" />
       <path d="M21 14.7l6-4.2v11l-6-4.2z" fill="#fff" />
@@ -225,7 +225,7 @@ export function PinIcon() {
 export function HutIcon() {
   const brown = FAMILIES.stay
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={brown} />
       {/* snowy peaks behind, the hut in front */}
       <path d="M2 21 10 10l4 5 5-8 11 14z" fill="#fff" opacity="0.35" />
@@ -238,7 +238,7 @@ export function HutIcon() {
 /** A place's glyph in white on its colour, as on the map */
 export function GlyphIcon({ color, glyph }: { color: string; glyph: Glyph }) {
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={color} />
       <Glyphs color={color} glyph={glyph} transform="translate(4 4)" />
     </svg>

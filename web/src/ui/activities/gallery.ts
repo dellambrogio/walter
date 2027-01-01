@@ -1,4 +1,4 @@
-// The icon gallery for your own activities and folders: a glyph (from Lucide, or Walter's own: the boot, the snowshoes and the skier, drawn by dock/gallery.tsx) in white on one
+// The icon gallery for your own activities and folders: a glyph (from Lucide, or Walter's own: the boot, the snowshoes and the skier, drawn by layers/gallery.tsx) in white on one
 // of a few colours, kept as "glyph:colour" (e.g. "mountain-snow:teal"). Only ids here: activities.ts checks stored icons
 // against them without loading any icons.
 

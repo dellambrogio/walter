@@ -1,4 +1,4 @@
-.dock-icon { display: block; width: var(--dock-icon, 34px); height: var(--dock-icon, 34px); border-radius: calc(var(--dock-icon, 34px) * 0.235); }
+/* The month's calendar (ui/mobile/MonthCalendar.tsx), in Plan's Day */
 .month-cal { width: 232px; }
 .month-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-md); }
 .month-cal-head button { width: 28px; height: 28px; font-size: 18px; line-height: 1; color: var(--fg); background: none; border: none; border-radius: 6px; cursor: pointer; }

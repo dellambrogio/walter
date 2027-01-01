@@ -14,7 +14,7 @@ import { STOP_SYMBOLS, stopImage } from '../../layers/stops'
 import { TRAIL_GRADES, trailStyle } from '../../layers/trailLines'
 import { cameraImage, linkCameraImage } from '../../layers/webcams'
 import type { Level } from '../../data_providers/swissmobility/api'
-import { itemTile } from '../dock/tiles'
+import { itemTile } from '../layers/tiles'
 import type { Capability } from '../activities/activities'
 import { LEVELS } from '../shared/levels'
 

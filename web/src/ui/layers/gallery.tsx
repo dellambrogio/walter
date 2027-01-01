@@ -124,7 +124,7 @@ export function GalleryIconView({ icon }: { icon: string }) {
   if (!parsed) return null
   const Glyph = GLYPH_ICONS[parsed.glyph]
   return (
-    <svg className="dock-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <svg className="layer-icon" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill={COLORS[parsed.color]} />
       <Glyph x={6} y={6} size={20} color="#fff" strokeWidth={2.2} absoluteStrokeWidth />
     </svg>

@@ -5,7 +5,7 @@
 @import './styles/connections.css'; /* public transport in a panel */
 @import './styles/photos.css'; /* photos in a panel and on the map, the pin of a place found */
 @import './styles/activity.css'; /* the activity switch and the My Hikes list */
-@import './styles/dock.css'; /* the calendar, the layers' icons */
+@import './styles/calendar.css'; /* the month's calendar */
 @import './styles/time.css'; /* the calendar's forecasts and the Time popover */
 @import './styles/map-controls.css'; /* the map buttons, where the columns go */
 @import './styles/drawing.css'; /* drawing one of My Hikes, and its panel */
@@ -13,7 +13,7 @@
 @import './styles/activities-dialog.css'; /* controls big enough to tap */
 @import './styles/webcams.css'; /* the webcam panel and carousel */
 @import './styles/places.css'; /* a place's card, the closures, the Panorama's pick */
-@import './styles/layers.css'; /* the layers' switches */
+@import './styles/layers.css'; /* the layers' switches and icons */
 @import './styles/trails.css'; /* favourites, the wind, the cross-country centres */
 @import './styles/sheet.css'; /* a phone: what stands at the bottom, and how high */
 @import './styles/suggest.css'; /* the good hikes' panel */

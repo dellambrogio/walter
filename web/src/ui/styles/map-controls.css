@@ -53,9 +53,3 @@ body:has(.map-first:not(.shown)) .maplibregl-ctrl-attrib { display: none; } /* t
 @media (min-width: 721px) and (max-height: 500px) {
   .panel { max-height: calc(100% - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
 }
-@media (max-width: 720px) {
-  /* One row at the bottom: the dock, centred and only as wide as its icons, each 48 px to tap (less where they don't fit).
-     Centred by its margins: a transform would hold the fixed popovers in the dock */
-  :root { --dock-row: 52px; }
-  .dock-icon { width: min(34px, 100%); height: auto; aspect-ratio: 1; }
-}
