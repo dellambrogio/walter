@@ -42,7 +42,6 @@ const AREAS: Record<string, AreaEntry[]> = {
   wildlife: [area('Rest zone, binding', '#ff9b8d'), area('Rest zone, recommended', '#ffe680')],
   dogs: [area('Dogs guard the herds here in summer', '#ffb300')],
   parks: PARK_ZONES.map((name, row) => area(name, `url(${PARKS}) -5px -${5 + 17 * row}px no-repeat #fff`)),
-  forest: [area('Woods', '#1a6e11')],
 }
 /** Whether a layer has colours to look up */
 export const hasColours = (id: string) => id in AREAS

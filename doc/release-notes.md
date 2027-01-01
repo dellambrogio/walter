@@ -16,7 +16,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **Your hike in the plan's overview:** a picture of it in 3D, or flat with a tap on **2D**, with the day and its weather, in every step, in a third of the screen at most. The bar of the day has the weather's colour: yellow for sun, grey for clouds, blue for rain.
 - **Base maps that fit the activity:** **Layers** has three: Light, the National map and Satellite. In Winter hiking and Cross-country skiing the National map has its winter colours. Their pictures all show Lungern and its lake, so you see how each map looks.
 - **The 3D pictures on the winter hikes' and ski trails' cards** are on the Light map, as the map itself is at first.
-- **Layers starts with what you need most:** Public transport, Webcams, Viewpoints and Lifts come first in every activity, then its own: the slopes over 30° in Winter hiking, bike rental in Cycling, the centres and ski rental in Cross-country skiing. The hiking trails are only in Hiking and Winter hiking now. 3D buildings are in **More layers**.
+- **Layers starts with what you need most:** Public transport, Webcams, Viewpoints and Lifts come first in every activity, then its own: the slopes over 30° in Winter hiking, bike rental in Cycling, the centres and ski rental in Cross-country skiing. The hiking trails are only in Hiking and Winter hiking now. 3D buildings are in **More layers**. The layer Forest is gone: the base maps show the woods.
 
 ## 1.4.0 (1 Jan 2027)
 

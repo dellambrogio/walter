@@ -11,7 +11,7 @@ import { type GalleryIcon } from './gallery'
 
 // What an activity can turn on or off
 export const OVERLAY_CAPABILITIES = [
-  'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', // hiking trails
+  'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'trees', 'vegetation', // hiking trails
   'cycling', 'mtb', 'skating', 'rideclosures', 'xcski', 'sledging', // the other sports' routes
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'wind', 'avalanches', 'stops', 'lifts', 'carsharing', 'webcams', 'huts',
   'mountainhuts', 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', // places (OpenStreetMap)
@@ -45,7 +45,7 @@ export type TileCapability = Exclude<Capability, SwitchAction>
 export const CATEGORY: Record<TileCapability, CategoryId> = {
   national: 'hikes', regional: 'hikes', local: 'hikes', handicap: 'hikes', snowshoe: 'hikes', winter: 'hikes',
   cycling: 'sport', mtb: 'sport', skating: 'sport', rideclosures: 'sport', xcski: 'sport', sledging: 'sport',
-  trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', forest: 'trails', trees: 'trails', vegetation: 'trails',
+  trails: 'trails', closures: 'trails', steep: 'trails', wildlife: 'trails', dogs: 'trails', parks: 'trails', trees: 'trails', vegetation: 'trails',
   draw: 'mine', 'my-hikes': 'mine',
   weather: 'conditions', sunlight: 'conditions', clouds: 'conditions', fog: 'conditions', snow: 'conditions', freshsnow: 'conditions', wind: 'conditions', avalanches: 'conditions', webcams: 'conditions',
   stops: 'transport', lifts: 'transport', carsharing: 'transport', bikerental: 'transport',
@@ -77,13 +77,13 @@ export function categoryDock(items: TileCapability[], names: Partial<Record<Cate
 }
 
 const SUMMER_DOCK = categoryDock([
-  'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'forest', 'trees', 'vegetation', 'draw', 'my-hikes',
+  'national', 'regional', 'local', 'handicap', 'trails', 'closures', 'steep', 'wildlife', 'dogs', 'parks', 'trees', 'vegetation', 'draw', 'my-hikes',
   'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing', 'bikerental',
   'viewpoints', 'water', 'picnic', 'shelters', 'restaurants', 'swimming', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping',
 ])
 
 // In every activity, in the folder Hiking trails. The trails themselves only where one walks
-const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'forest', 'trees', 'vegetation']
+const TERRAIN: TileCapability[] = ['steep', 'wildlife', 'parks', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
   'snowshoe', 'winter', 'trails', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',

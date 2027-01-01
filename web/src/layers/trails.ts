@@ -2,7 +2,7 @@
 // themselves, our own lines: trailLines.ts): the closures and
 // detours the cantons report (WMS, the only one; a click asks what a closure is), slopes steeper than 30°,
 // the wildlife areas (rest zones and game reserves), the alps with livestock guardian dogs (summer) and the Swiss
-// Parks (parks of national importance and the Swiss National Park), the forest (swissTLM3D), its tree types and
+// Parks (parks of national importance and the Swiss National Park), the forest's tree types and
 // its height (FOEN's National Forest Inventory: conifers to broadleaves; how tall the trees and bushes are). The map draws them; only the closures' clicks are ours.
 
 import type * as maplibregl from 'maplibre-gl'
@@ -75,15 +75,6 @@ export const PARKS: Overlay = {
   attribution: '© FOEN',
 }
 
-// The forest as swisstopo's landscape model has it: a green wash, for where a walk goes through woods
-export const FOREST: Overlay = {
-  id: 'forest',
-  label: 'Forest',
-  tiles: wmts('ch.swisstopo.swisstlm3d-wald', 'png'),
-  minzoom: 8,
-  opacity: 0.4,
-}
-
 // The forest's mix of trees (National Forest Inventory, from aerial and satellite images): dark blue-green where it's
 // conifers, bright green where it's broadleaves, the shades between for the mix (the autumn colours, the shade)
 export const TREES: Overlay = {
@@ -107,7 +98,7 @@ export const VEGETATION: Overlay = {
 }
 
 /** The overlays of the Hiking trails group, in its order */
-export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, FOREST, TREES, VEGETATION]
+export const TRAIL_OVERLAYS = [TRAILS, CLOSURES, STEEP, WILDLIFE, DOGS, PARKS, TREES, VEGETATION]
 
 /** overlays: the closure layers that were on */
 export type ClosurePick = { overlays: string[]; closures: Closure[]; lon: number; lat: number }

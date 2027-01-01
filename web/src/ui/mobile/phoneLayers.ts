@@ -8,7 +8,7 @@ import { isOn, type Activity, type OverlayCapability } from '../activities/activ
 export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
-  { title: 'Nature', layers: ['steep', 'wildlife', 'dogs', 'parks', 'forest'] },
+  { title: 'Nature', layers: ['steep', 'wildlife', 'dogs', 'parks'] },
   { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
   { title: 'To see and do', layers: ['sights', 'swimming'] },
   { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
