@@ -8,6 +8,8 @@ The third tab: one day out, from the weather to the train home (`mobile/PlanPage
 - **Back and Next are always in view**, at the bottom of every step, in the same place; grey where there's nothing to go to. Always these two words, but in Go?, the last step, **Share the day** is in Next's place.
 - Where and Day can always be opened; Travel and Go? once there's a hike and a day.
 
+**The tab Plan, with nothing planned and a hike open** (also one only marked on the map in Weather), plans that one and opens Day. With another planned already, that one stays: only **Plan this hike** takes its place.
+
 A hike is planned from **Plan this hike** on a card, or picked in Where or in [the list of Hikes](finding.md), which opens Day. Picked there again, what's planned is at the step it was.
 
 ## The steps

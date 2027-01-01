@@ -288,6 +288,11 @@ export function MobileShell(p: Props) {
       return
     }
     setOverPlan(false)
+    // Nothing planned yet: the one open is where to go. With one planned already, only Plan this hike takes its place
+    if (to === 'plan' && !planned.way && openId) {
+      if (openWay) return plan(openWay)
+      if (openWay === undefined) return setToPlan(true) // as soon as it's loaded
+    }
     if (wide && to === 'plan' && planned.way && !isPlanned) onWay(planned.way, true)
     setTab(to)
   }

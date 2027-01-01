@@ -528,11 +528,12 @@ function App() {
   // The hike, ride or ski trail open, to plan; null: it can't be, undefined: not loaded yet
   const { route: openedRoute, ride: openedRide, stage: rideStage, back: rideBack } = rides
   const openWay = useMemo(() => {
+    if (draft) return mine
     if (current) return hikeWay(current)
     if (trails.trail) return trailWay(trails.trail)
     if (openedRoute && openedRide) return rideWay(openedRoute, openedRide, rideStage, rideBack)
     return currentError || trails.error || rides.error ? null : undefined
-  }, [current, trails.trail, openedRoute, openedRide, rideStage, rideBack, currentError, trails.error, rides.error])
+  }, [draft, mine, current, trails.trail, openedRoute, openedRide, rideStage, rideBack, currentError, trails.error, rides.error])
   const { way: plannedWay, step: plannedStep, select: selectHike } = planned
   const outdated = !!mine && !dirty && plannedWay?.key === mine.key && plannedWay !== mine
   useEffect(() => {

@@ -335,3 +335,13 @@ Regression: the card of the hike open stayed over the map in Weather.
 3. Open **Explore** (in a wide window **Hikes**).
 
 **Expected:** 1: its card goes, the hike stays selected, marked on the map, also after the second tap and Escape. 2: that one is marked instead, no card. 3: its card is there, whole as ever.
+
+### SP-51 The hike open goes to Plan with the tab
+Regression: with a hike opened in Explore and a day picked in Weather, Plan still asked where to go.
+**Needs:** nothing planned (× in Plan), no day picked.
+1. Tap a hike on the map in **Explore** (in a wide window beside the list), open **Weather**, pick a day, open **Plan**.
+2. In **Explore** tap another hike, open **Plan**.
+3. Tap × beside the hike's name.
+4. The same as 1 with a ride, a ski trail and one of My Hikes. Then with one of My Hikes still being drawn.
+
+**Expected:** 1: Plan is at Day, with that hike and the day picked; Next goes on to Travel. 2: the first hike is still the planned one. 3: back to Where, with nothing planned; the day stays. 4: the same; the one being drawn isn't planned, Plan is at Where.
