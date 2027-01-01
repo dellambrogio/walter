@@ -40,8 +40,10 @@ it('a kept base map the activity has no more: the one it starts with', () => {
   expect(onOwnBase(hiking, null)).toBeNull()
 })
 
-it('the closures come first in More layers, where the activity has them', () => {
-  expect(BUILT_IN.map((a) => moreLayers(a).find((g) => g.title === 'Closures and restrictions')!.layers[0])).toEqual(['closures', 'steep', 'rideclosures', 'wildlife'])
+it('Warnings and restrictions: only where one walks, the parks only in Hiking', () => {
+  const layers = (title: string) => BUILT_IN.map((a) => moreLayers(a).find((g) => g.title === title)?.layers)
+  expect(layers('Warnings and restrictions')).toEqual([['steep', 'wildlife', 'dogs'], ['steep', 'wildlife'], undefined, undefined])
+  expect(layers('To see and do')).toEqual([['sights', 'swimming', 'parks'], ['sights'], ['sights', 'swimming'], undefined])
 })
 
 it('swisstopo’s snowshoe and ski routes: only in Winter hiking', () => {
@@ -51,9 +53,9 @@ it('swisstopo’s snowshoe and ski routes: only in Winter hiking', () => {
 
 it('the short sheet: the same four first, then the activity’s own, none of them in More layers too', () => {
   const [hiking, winter, cycling, xcski] = BUILT_IN.map(firstLayers)
-  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails'])
+  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures'])
   expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'snowshoeroutes'])
-  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'lifts'])
+  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'rideclosures'])
   expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'centres'])
   for (const activity of BUILT_IN) {
     const more: string[] = moreLayers(activity).flatMap((g) => g.layers)

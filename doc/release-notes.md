@@ -6,12 +6,14 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
-- **Snowshoe routes at hand:** in Winter hiking they're on the first page of **Layers**. **Slopes over 30°** is now in **More layers**, **Closures and restrictions**, as in Hiking.
+- **Closures at hand:** **Closures & detours** in Hiking and **Closures** in Cycling are on the first page of **Layers**.
+- **Snowshoe tours and Ski tours** are the new names of Snowshoe routes and Ski routes in Winter hiking. **Snowshoe tours** is on the first page of **Layers**; **Slopes over 30°** is now in **More layers**, as in Hiking.
+- **Warnings and restrictions** is the new name of Closures and restrictions in **More layers**: steep slopes, wildlife areas and guardian dogs.
+- **Fewer layers that don't help:** Swiss Parks are only in Hiking now, and wildlife areas only in Hiking and Winter hiking.
 - **Winter hiking starts without the hiking trails:** most of them aren't cleared in winter. **Trails** in **Layers** shows them. If you've used Winter hiking before, your layers stay as they were.
 - **Rental and sharing:** a new group in **Layers**, **More layers**, in place of Getting around, with car sharing, bike rental in Cycling and ski rental in Cross-country skiing.
 - **Fewer switches in More layers:** the groups **On the way** and **Where to stay** take the place of Food and rest and Places to sleep. **Huts** has the Swiss Alpine Club's and the others, **Hotels and guest houses** and **Picnic and shelters** are one switch each. On the map each place keeps its sign.
 - **Huts in Cycling:** in **Layers**, **More layers**, **Where to stay**.
-- **Guardian dogs in Cycling:** the alps where dogs guard the herds in summer, in **Layers**, **More layers**, **Closures and restrictions**.
 
 ## 1.6.0 (1 Jan 2027)
 

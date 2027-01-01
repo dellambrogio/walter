@@ -18,9 +18,9 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
 5. Change the activity to Winter hiking, then Cycling and Cross-country skiing, and open More layers in each.
 
-**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails in Hiking, Trails and Snowshoe routes in Winter hiking, both off at first; More layers has tiles in groups: Activity details (the activity's routes), Closures and restrictions (first Closures & detours in Hiking, Closures, on, in Cycling, whose short sheet has no tile for it), On the way (Mountain restaurants, Picnic and shelters, Drinking water, Toilets), Where to stay (Hotels and guest houses, Huts, Camping), To see and do, Rental and sharing (Car sharing, before it Bike rental in Cycling and Ski rental in Cross-country skiing), Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
+**Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails and Closures & detours in Hiking, Trails and Snowshoe tours, both off at first, in Winter hiking, Closures, on, in Cycling, Cross-country centres in Cross-country skiing; More layers has tiles in groups: Activity details (the activity's routes), Warnings and restrictions (not in Cycling and Cross-country skiing), On the way (Mountain restaurants, Picnic and shelters, Drinking water, Toilets), Where to stay (Hotels and guest houses, Huts, Camping), To see and do (not in Cross-country skiing), Rental and sharing (Car sharing, before it Bike rental in Cycling and Ski rental in Cross-country skiing), Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
 sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic (Shelters alone in Winter hiking) or
-guardian dogs; Cross-country skiing has its centres in the short sheet, after Lifts. Slopes over 30° are only in Hiking and Winter hiking, huts not in Cross-country skiing, guardian dogs in Hiking and Cycling, wildlife areas not in Cycling, car sharing in all.
+guardian dogs; Cross-country skiing has its centres in the short sheet, after Lifts. Slopes over 30° are only in Hiking and Winter hiking, huts not in Cross-country skiing, wildlife areas too, guardian dogs and Swiss Parks only in Hiking, car sharing in all.
 
 ### DL-09 Switching a layer off closes what it opened
 1. Open a webcam, then switch **Webcams** off.
@@ -48,7 +48,7 @@ guardian dogs; Cross-country skiing has its centres in the short sheet, after Li
 2. Switch to Winter hiking.
 
 **Expected:** the alps with livestock guardian dogs show in FOEN's colours from zoom 9; the parks of national
-importance (the Swiss National Park among them) as a see-through wash, from zoom 7. Winter hiking has Swiss Parks, not the dogs (they're on the alps in summer only).
+importance (the Swiss National Park among them) as a see-through wash, from zoom 7. Winter hiking has neither, in More layers nor on the map.
 
 ### DL-18 Where to stay, and the other signs
 1. In Hiking, **More layers**: turn on Hotels and guest houses, Huts, Camping; then Swimming and Sights; zoom into Bern. In Cycling turn on **Bike rental** in More layers.
@@ -182,10 +182,10 @@ the ones around it give way. 3: every sign shows, also where two touch.
 
 **Expected:** 1: the routes, their numbers and the favourites' outlines go from the map; the other layers stay. 2: no hikes in the Legend; the list is as before, and the picked hike is drawn. 3: still off in Hiking after the reload, on at first in each other activity. 4: the short sheet has no tile for the routes; they're back.
 
-### DL-47 swisstopo's snowshoe and ski routes
-1. In Winter hiking, **Layers**: switch on **Snowshoe routes**, and in **More layers** → Activity details **Ski routes**; go to Engelberg at zoom 11.
+### DL-47 swisstopo's snowshoe and ski tours
+1. In Winter hiking, **Layers**: switch on **Snowshoe tours**, and in **More layers** → Activity details **Ski tours**; go to Engelberg at zoom 11.
 2. Open Legend.
 3. Switch off **Winter trails**.
 4. Change the activity to Hiking, open More layers.
 
-**Expected:** 1: off at first; on, teal (snowshoe) and blue (ski) lines in the mountains, under the pink trails; the short sheet has no tile for Ski routes. 2: both, in the same colours. 3: the pink trails go, the others stay. 4: neither is there, nor on the map.
+**Expected:** 1: off at first; on, teal (snowshoe) and blue (ski) lines in the mountains, under the pink trails; the short sheet has no tile for Ski tours. 2: both, in the same colours. 3: the pink trails go, the others stay. 4: neither is there, nor on the map.

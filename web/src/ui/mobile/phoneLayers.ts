@@ -5,7 +5,7 @@ import { BUILDINGS_ID } from '../../layers/buildings'
 import { isOn, type Activity, type OverlayCapability } from '../activities/activities'
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
-export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'centres'] as const satisfies readonly OverlayCapability[]
+export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures', 'rideclosures', 'centres'] as const satisfies readonly OverlayCapability[]
 /** The first group of More layers, in every activity: with the switch for its own routes (LayersSheet.tsx) */
 export const ACTIVITY_DETAILS = 'Activity details'
 /** The last group of More layers, with the 3D buildings and the canton borders too (LayersSheet.tsx) */
@@ -13,7 +13,7 @@ export const MAP_DETAILS = 'Map details'
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
   { title: ACTIVITY_DETAILS, layers: ['snowshoeroutes', 'skiroutes'] },
-  { title: 'Closures and restrictions', layers: ['closures', 'rideclosures', 'steep', 'wildlife', 'dogs'] },
+  { title: 'Warnings and restrictions', layers: ['steep', 'wildlife', 'dogs'] },
   { title: 'On the way', layers: ['restaurants', 'picnic', 'shelters', 'water', 'toilets'] },
   { title: 'Where to stay', layers: ['hotels', 'guesthouses', 'huts', 'mountainhuts', 'camping'] },
   { title: 'To see and do', layers: ['sights', 'swimming', 'parks'] },
@@ -45,7 +45,7 @@ export const withJoined = (activity: Activity, overlays: string[]): string[] => 
 const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['snowshoeroutes'] }
 
 /** Never in the sheet, also when they're on: only behind More layers */
-export const ONLY_MORE: readonly MoreLayer[] = ['rideclosures', 'skiroutes']
+export const ONLY_MORE: readonly MoreLayer[] = ['skiroutes']
 
 /** The activity's layers always in the sheet, in order */
 export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>

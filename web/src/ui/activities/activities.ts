@@ -84,7 +84,7 @@ const SUMMER_DOCK = categoryDock([
 ])
 
 // In every activity, in the folder Hiking trails. The trails themselves, and the steep slopes, only where one walks
-const TERRAIN: TileCapability[] = ['parks', 'forest', 'trees', 'vegetation']
+const TERRAIN: TileCapability[] = ['forest', 'trees', 'vegetation']
 const WINTER_DOCK = categoryDock([
   'snowshoe', 'winter', 'trails', 'snowshoeroutes', 'skiroutes', 'steep', 'wildlife', ...TERRAIN, 'my-hikes', 'weather', 'sunlight', 'clouds', 'fog', 'snow', 'freshsnow', 'avalanches', 'webcams', 'stops', 'lifts', 'carsharing',
   'viewpoints', 'shelters', 'restaurants', 'sights', 'toilets', 'huts', 'mountainhuts', 'hotels', 'guesthouses',
@@ -102,11 +102,11 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cycling, mountain bike and skating in one: their three route networks in one folder, the cycling and mountain bike
   // routes and their closures on at first, on the aerial photos
   sportActivity('cycling', 'Cycling', 'bike:blue', ['cycling', 'mtb', 'rideclosures'],
-    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', 'dogs', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
+    sportDock('Routes', ['cycling', 'mtb', 'skating', 'rideclosures', ...SUMMER_SERVICES, 'water', 'viewpoints', 'picnic', 'shelters', 'restaurants', 'huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping', 'bikerental', 'swimming', 'sights', 'toilets']), 'aerial'),
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wildlife', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */
