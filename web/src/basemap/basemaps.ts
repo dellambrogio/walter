@@ -2,7 +2,11 @@
 // and the 3D terrain they are draped on. Light and winter are vector maps (the map's own
 // style, and a second style drawn in the same map: vectorStyle.ts), the others raster tiles.
 
-import LIGHT_PREVIEW from './light-preview.webp'
+import AERIAL_PREVIEW from './previews/aerial.webp'
+import COLOR_WINTER_PREVIEW from './previews/color-winter.webp'
+import COLOR_PREVIEW from './previews/color.webp'
+import LIGHT_PREVIEW from './previews/light.webp'
+import WINTER_PREVIEW from './previews/winter.webp'
 
 // swisstopo WMTS answers 400 for tiles far outside Switzerland: sources stay within this (WGS84)
 export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.48, 48.23]
@@ -19,11 +23,8 @@ export type BaseMap = {
   style?: string
   maxzoom?: number
   keepLabels?: boolean // show the vector map's place names on top (aerial)
-  preview: string // one tile (Reichenbach im Kandertal) for the base map's icon in the layers widget
+  preview: string // its picture in Layers: for all of them Lungern with its lake (8.1625, 46.789, zoom 11.5; © swisstopo), so that only the look differs
 }
-
-const preview = (layer: string, format: 'jpeg' | 'png' = 'jpeg') =>
-  wmts(layer, format).replace('{z}/{x}/{y}', '13/4271/2893')
 
 // In the Layers drawer's order, the same in every activity, named after swisstopo's
 export const BASE_MAPS: BaseMap[] = [
@@ -33,30 +34,28 @@ export const BASE_MAPS: BaseMap[] = [
     tiles: wmts('ch.swisstopo.swissimage', 'jpeg'),
     maxzoom: 20,
     keepLabels: true,
-    preview: preview('ch.swisstopo.swissimage'),
+    preview: AERIAL_PREVIEW,
   },
-  // The light vector map has no raster tile: a picture of it, round the Niesen (© swisstopo)
   { id: 'light', label: 'Light Base Map', preview: LIGHT_PREVIEW },
   {
     id: 'winter',
     label: 'Winter Base Map',
     style: 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.basemap-winter.vt/style.json',
-    // It has no raster tile: its icon is the national winter map, lightened in CSS
-    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
+    preview: WINTER_PREVIEW,
   },
   {
     id: 'color',
     label: 'National Map',
     tiles: wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'),
     maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe'),
+    preview: COLOR_PREVIEW,
   },
   {
     id: 'color-winter',
     label: 'National Map Winter',
     tiles: wmts('ch.swisstopo.pixelkarte-farbe-winter', 'jpeg'),
     maxzoom: 19,
-    preview: preview('ch.swisstopo.pixelkarte-farbe-winter'),
+    preview: COLOR_WINTER_PREVIEW,
   },
 ]
 

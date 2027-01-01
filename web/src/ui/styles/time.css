@@ -15,4 +15,3 @@
 .month-cal-legend .month-cal-glyph { width: 11px; height: 11px; }
 /* Leave, Start, End, Home: each picks its hour */
 .tile { display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--grid) center / cover no-repeat; }
-.tile.winter { filter: brightness(1.15) contrast(0.6); } /* the national winter map's tile, washed out like the vector map */
