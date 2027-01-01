@@ -1,6 +1,6 @@
 // The frame round the map: a row at the top (search, layers), four tabs at the bottom,
 // Map, Weather (the map with the weather on it), Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. In a wide window the same in a column on the left, with
-// the map beside it: three tabs, Hikes, Plan and Weather, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
+// the map beside it: three tabs, Weather, Hikes and Plan, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
 
 import { Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
@@ -351,8 +351,9 @@ export function MobileShell(p: Props) {
         : !wide && <button type="button" aria-label="Weather layers" title="Weather layers" aria-haspopup="dialog" onClick={() => setSheet('weather')}><LayersIcon aria-hidden="true" /></button>}
     </div>
   )
-  const pages: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
-  const tabs: [Tab, string][] = wide ? [...pages, ['weather', 'Weather']] : [['map', 'Explore'], ['weather', 'Weather'], ...pages]
+  // The same order everywhere; a wide window has the map always there, so no Explore
+  const pages: [Tab, string][] = [['weather', 'Weather'], ['hikes', tabName], ['plan', 'Plan']]
+  const tabs: [Tab, string][] = wide ? pages : [['map', 'Explore'], ...pages]
   const nav = (
     <nav className="m-tabs" aria-label="Walter">
       {tabs.map(([id, label]) => (
