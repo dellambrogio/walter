@@ -1,13 +1,13 @@
 # 02 A hike's card and its Plan
 
-A hike opens in a card: at the bottom of a phone's map (its button **Details**, or its handle pulled up, shows the whole of it), in the column on the left in a wide window (whole from the start). **Plan this hike** in it
-opens the page **Plan**: four steps, Where, Day, Travel and Go?, under a summary with the day as a strip. Only the steps' tabs and **Back** and **Next**, always in view at the bottom, go from one to another, and a hike picked in Where, which goes on to Day. Rides and ski trails have the same card and the same steps.
+A hike opens in a card: at the bottom of a phone's map (its button **Details**, or its handle pulled up, shows the whole of it), in the column on the left in a wide window (whole from the start). Its button, **Choose a day**, or **Plan for** the day selected,
+opens the page **Plan**: four steps, Where, Day, Travel and Go?, under a summary with the day as a strip. Only the steps' tabs and **Back** and **Next**, always in view at the bottom, go from one to another, and a hike picked in Where, which goes on to Day, or to Travel with a day selected. Rides and ski trails have the same card and the same steps.
 
 ### SP-01 Open a hike from the map
 1. Click a hike's line on the map.
 2. Look at the whole card (on a phone tap **Details**).
 
-**Expected:** its card has the route and its stage ("Via Alpina, stage 11 of 20"), from → to, then walking, long, up and down; **Plan this hike**; Fly along it and Share; whole also Mark as hiked, Add to favourites, what's closed on
+**Expected:** its card has the route and its stage ("Via Alpina, stage 11 of 20"), from → to, then walking, long, up and down; **Choose a day** (**Plan for** the day, with one selected); Fly along it and Share; whole also Mark as hiked, Add to favourites, what's closed on
 the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and SchweizMobil ↗. The hike stands out on the map. No weather and no trains in it: they're in the plan.
 
 ### SP-03 The profile follows the map
@@ -23,20 +23,20 @@ the way today, Profile, The way, Good to know (Technique, Fitness, Closures) and
 
 ### SP-06 No start station
 **Needs:** no start station.
-1. Open a hike, **Plan this hike**, pick a day.
+1. With no day selected, open a hike, **Choose a day**, pick one.
 2. In Travel tap **Choose start station**, pick one, close the settings.
 
 **Expected:** "🚆 Public transport" with why a station is needed; the button opens the settings (without ‹). With the station the connections come by themselves.
 
 ### SP-43 Plan a hike
 **Needs:** a start station and the timetable.
-1. Open a hike, tap **Plan this hike**. Pick a day, tap **Next**.
+1. With no day selected, open a hike, tap **Choose a day**. Pick one, tap **Next**.
 2. Tap the way there, pick another connection; tap **Next**. Scroll up and down in each step.
-3. On a phone tap the tab **Explore**, then **Plan this hike**.
+3. On a phone tap the tab **Explore**, then **Plan for** that day.
 4. Reload; tap **Plan**. Then tap **Where** and a suggested hike. Then **×** beside its name.
 
 **Expected:** 1: the days, each with its weather at the hike, none of them picked, "No day yet" and Next grey; still there after the pick; with Next, Travel with the connections there and back. 2: Go? has three sections, **Day plan**, **Check** and **Weather** (a table with a row for each hour of the hike, nothing cut off at 320 px, then the sunshine, the freezing level, sunrise and sunset; **MeteoSwiss ↗** at the right of its title opens the forecast of a place near the hike, not a 404): **Check** has a green checkmark for each thing that's fine, a grey sign for what isn't known, and what speaks against the day;
-**Day plan** the day by the hour with the connection picked, each ride's **Ticket ↗** at the right of its own line, **Add to calendar** at the right of the section's title. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and **Plan this hike** returns to Go? (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where; in Go? **Share the day** in Next's place.
+**Day plan** the day by the hour with the connection picked, each ride's **Ticket ↗** at the right of its own line, **Add to calendar** at the right of the section's title. 3: the map frames the hike (with its train line drawn while Plan is open); on a phone it switches to the map and its main button returns to Go? (on a wide window the map is beside Plan, so Plan stays open). 4: the same hike, day, connection and step; then the other hike, in Day, with the same day picked; then no hike, in Where, the day kept, and its line gone from the map. Back and Next are in view all the time, Back grey in Where; in Go? **Share the day** in Next's place.
 
 ### SP-07 The day in Travel
 **Needs:** a start station.
@@ -202,7 +202,7 @@ technical error; the rest of the page stays. 2: the connections and the stations
 ### SP-30 The other way round
 **Needs:** a start station.
 1. Open `#activity=hiking&stage=1.11` (Grindelwald → Lauterbrunnen); note its figures; tap the button with two arrows beside its name. Reload.
-2. **Plan this hike**, pick a day; in Travel tap the arrows beside the name.
+2. **Choose a day**, pick one; in Travel tap the arrows beside the name.
 3. Go to Go?, look at the map (on a phone tap **Explore**).
 4. Open another hike, then a round trip.
 
@@ -284,7 +284,7 @@ warning and its offer are back. 3: no earlier connection, and how long a hike wo
 
 **Expected:** 1: **Where** first, with three suggested hikes as cards, no weather and no warning on them, Travel and Go? grey; they're near the station, in winter none high up. In Day, the days, each with a small map of Switzerland: the weather in seven places, and
 under it the range of the highest temperatures; Next is grey, as there's no hike yet; then the same suggested hikes as before. 2: a card is the same as in Hikes (SF-29). As a list the same without the map on top, still so after the
-reload, whatever Hikes shows. 3: its name and the day at the top, in Day, with the day of step 1 still picked; back in Where it's no longer among the three suggested; the other one in its place, in Day too, with the same day; then Travel. 4: the suggestions are the same, whatever the day; then the list in Hikes.
+reload, whatever Hikes shows. 3: its name and the day at the top, in Day, with the day of step 1 still picked; back in Where it's the first, marked **In your plan**, over three others; the other one in its place, in Day too, with the same day; then Travel. 4: the suggestions are the same, whatever the day; then the list in Hikes.
 
 ### MP-17 Favourites come first in Where
 1. Add a hike of 1 to 6 hours far from the start station to the favourites, in winter one below 1200 m; open **Plan**.
@@ -301,13 +301,13 @@ ski trails, with how they're groomed.
 
 ### SP-47 Plan a ride and a ski trail
 **Needs:** a start station.
-1. In **Cycling**, open a stage of a route, tap **Plan this ride**, pick a day, go through Travel and Go?, tap **Explore**, then **Plan this ride**. Reload.
+1. In **Cycling**, open a stage of a route, tap **Choose a day**, pick one, go through Travel and Go?, tap **Explore**, then **Plan for** that day. Reload.
 2. Tap **Where**, then one of the suggested rides.
 3. In **Cross-country skiing**, open **Plan**, then a ski trail from the list, all four steps.
 4. Back to **Cycling**, open **Plan**. Open a whole route with stages.
 
 **Expected:** 1: the same steps as for a hike, in a ride's words; Go? has the closures of the cycling routes; the ride on the map, with its trains; still there after the reload, in its step. 2: that ride is planned, in Day, with the same day picked.
-3: Plan starts empty, not with the ride; Go? says that closures are to be asked at the resort, and warns when there's hardly any snow. 4: one plan at a time: where to go is asked again. A whole route has **See the … stages** in place of Plan this ride.
+3: Plan starts empty, not with the ride; Go? says that closures are to be asked at the resort, and warns when there's hardly any snow. 4: one plan at a time: where to go is asked again. A whole route has **See the … stages** in place of that button.
 
 ### SP-48 A ride from home, or back home
 **Needs:** Bern as the start station.
@@ -327,7 +327,7 @@ ski trails, with how they're groomed.
 3. In Weather tap the selected day again, open Hikes, then Weather again.
 4. In Plan tap × beside the hike's name; open Explore and Hikes.
 
-**Expected:** 1: the hike is outlined on the map in each tab, without its card, the day is marked in Weather, and the list says "In your plan" on that hike only. 2: the other one is selected: its card, and Plan has it, at Day, with the same day. Then the first one again, in Plan too. 3: "The next days" opens, a small map of Switzerland for each day, both when the day is deselected and on coming back to Weather, with no day marked; Plan has no day. 4: the line and the mark are gone.
+**Expected:** 1: the hike is outlined on the map in each tab, without its card, the day is marked in Weather, and the list says "In your plan" on that hike only. 2: the other one is selected: its card, and Plan has it, at Travel, with the same day. Then the first one again, in Plan too. 3: "The next days" opens, a small map of Switzerland for each day, both when the day is deselected and on coming back to Weather, with no day marked; Plan has no day. 4: the line and the mark are gone.
 
 ### SP-50 No hike's card in Weather
 Regression: the card of the hike open stayed over the map in Weather.
@@ -335,7 +335,7 @@ Regression: the card of the hike open stayed over the map in Weather.
 2. Tap another hike on the map there.
 3. Open **Explore** (in a wide window **Hikes**).
 
-**Expected:** 1: its card goes, the hike stays selected, marked on the map, also after the second tap and Escape. 2: that one is marked instead, no card. 3: its card is there, whole as ever.
+**Expected:** 1: its card goes, the hike stays selected, marked on the map, with only its bar (SP-55), also after the second tap and Escape. 2: that one is marked and in the bar instead, no card. 3: its card is there, whole as ever.
 
 ### SP-51 The hike open goes to Plan with the tab
 Regression: with a hike opened in Explore and a day picked in Weather, Plan still asked where to go.
@@ -345,7 +345,7 @@ Regression: with a hike opened in Explore and a day picked in Weather, Plan stil
 3. Tap × beside the hike's name.
 4. The same as 1 with a ride, a ski trail and one of My Hikes. Then with one of My Hikes still being drawn.
 
-**Expected:** 1: Plan is at Day, with that hike and the day picked; Next goes on to Travel. 2: Plan has the other hike, at Day, with the same day. 3: back to Where, with nothing planned; the day stays. 4: the same; the one being drawn isn't planned, Plan is at Where.
+**Expected:** 1: Plan is at Day, with that hike and the day picked; Next goes on to Travel. 2: Plan has the other hike, at Travel, with the same day. 3: back to Where, with nothing planned; the day stays. 4: the same; the one being drawn isn't planned, Plan is at Where.
 
 ### SP-52 One selected hike
 Regression: with a hike planned, another one tapped was open on the map while Plan still had the first.
@@ -356,7 +356,7 @@ Regression: with a hike planned, another one tapped was open on the map while Pl
 4. Select a hike, open **Weather**, tap another one on the map, open **Plan**.
 5. Select a hike, open a webcam, close it, open **Plan**. On a phone also: **Explore** tapped again, then **Plan**.
 
-**Expected:** 1: Plan has the other hike, at Day, with the same day. 2: the first one, with the connection picked before. 3: nothing selected: Plan is at Where, the day still picked. 4: Plan has the one tapped in Weather. 5: the hike is still selected, marked on the map, and in Plan.
+**Expected:** 1: Plan has the other hike, at Travel, with the same day. 2: the first one, with the connection picked before. 3: nothing selected: Plan is at Where, the day still picked. 4: Plan has the one tapped in Weather. 5: the hike is still selected, marked on the map, and in Plan.
 
 ### SP-53 Weather waits for a day
 Regression: The next days could be closed without a day, and a hike then tapped on the map was selected without one.
@@ -375,3 +375,22 @@ Regression: with a day picked and no hike selected, a reload lost the day.
 2. Tap the day again, so that none is picked. Reload, open **Weather**.
 
 **Expected:** 1: Weather opens on that day, and it's the one picked in Plan. 2: The next days, none picked.
+
+### SP-55 On to the next step, from the card and from Weather
+**Needs:** a start station, no day picked, no hike selected.
+1. Tap a hike on the map, then its card's main button.
+2. Open **Weather**, pick a day 2 days ahead. Look at the bar with the hike's name, tap its button.
+3. Go on to **Go?**, open **Weather**, tap the bar's button again.
+4. Pick another hike in the list; then open its card (**Explore**, or **Hikes** in a wide window).
+5. Open **Weather**, tap a webcam or a place on the map, close it. Tap × in the bar.
+6. The same as 2 with a ride, a ski trail and one of My Hikes, and at 320 px.
+
+**Expected:** 1: the button says **Choose a day** and opens Plan at Day. 2: the hike's name, its weather that day and **Plan for** that day; it opens Plan at Travel, with the connections. 3: still at Go?. 4: its Plan opens at Travel, with the same day; the card's button says **Plan for** that day. 5: the webcam's or place's card takes the bar's place, then the bar is back (in a wide window too); × deselects the hike, the day and the tab stay. 6: the same; nothing is cut but a long name, with ….
+
+### SP-56 The selected hike in Where
+1. Select a hike, open **Plan**, **Where**. Turn it round in Travel (⇄), back to **Where**.
+2. Tap it there. Back in **Where**, tap a suggested one, then **Where** again.
+3. With a filter on that leaves the selected one out, look at **Where**. Then **×** beside its name.
+4. The same as 1 and 2 with a ride, a ski trail and one of My Hikes.
+
+**Expected:** 1: it's the first in the list, marked **In your plan**, with its figures but no picture (also with the others as cards), over three suggestions, and not among them; then the other way round. 2: on to Day, or to Travel with a day selected; the one tapped is then the first, in place of the one before. 3: still the first; then only the three suggestions. 4: the same; one of My Hikes says so and has no technique or fitness.

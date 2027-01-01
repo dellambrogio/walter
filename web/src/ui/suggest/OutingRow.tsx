@@ -15,15 +15,16 @@ export const Figures = ({ of, className = '' }: { of: Fact[]; className?: string
 /** canton: said, but for a list of one canton's; from: the start station, for about how long the way there takes; children: more lines under what it is; foot: a line under its figures */
 export function OutingRow({ hike: s, done = false, canton = true, from, figures, children, foot }: { hike: Outing; done?: boolean; canton?: boolean; from: string | null; figures: Fact[]; children?: ReactNode; foot?: ReactNode }) {
   const loop = s.from_name === s.to_name
-  const ratings: Fact[] = s.sport ? (s.ratings ?? []) : [['technique', s.technique], ['fitness', s.fitness]]
+  const told = !!s.sport || !!s.drawn // by what it is, in words: how hard is known of some only
+  const ratings: Fact[] = told ? (s.ratings ?? []) : [['technique', s.technique], ['fitness', s.fitness]]
   return (
     <>
       <span className="swatch" style={{ background: outingColor(s) }} />
       <span>
-        <strong>{s.sport || loop ? s.route_name : `${s.from_name} → ${s.to_name}`}{done && <CheckIcon filled size={14} />}</strong>
+        <strong>{told || loop ? s.route_name : `${s.from_name} → ${s.to_name}`}{done && <CheckIcon filled size={14} />}</strong>
         <span className="muted">
-          {s.sport ? s.what : WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
-          {!s.sport && (loop ? `Round trip from ${s.from_name}` : s.route_name)}
+          {told ? s.what : WINTER.includes(s.level) && `${levelLabel(s.level)} · `}
+          {!told && (loop ? `Round trip from ${s.from_name}` : s.route_name)}
           {s.canton && canton && ` · ${CANTONS[s.canton]}`}
         </span>
         {children}

@@ -71,7 +71,7 @@ Hiking, and on in Winter hiking.
 6. Open `#activity=cycling&ride=cycling.6`, **See the 7 stages**, pick stage 2, then **Stage 3 →**, then **All stages**. Reload on a stage.
 7. Close it and click the route's line near Splügen (`map=12/46.55/9.32`).
 
-**Expected:** 1: the route, or the stage clicked if it has several, is outlined and its card opens: its number and name, from → to, riding (with ~: an estimate), long, up and down, **Plan this ride**. 2: the others there are listed; the one clicked takes the
+**Expected:** 1: the route, or the stage clicked if it has several, is outlined and its card opens: its number and name, from → to, riding (with ~: an estimate), long, up and down, **Choose a day** or **Plan for** the day. 2: the others there are listed; the one clicked takes the
 card and the outline. 3: the same route is open again. 4: a mountain bike route, with its technique too; "Engadin Skate".
 5: the spot moves along the route on the map. Below the profile, Surface: a bar on the same scale, then the km and share of
 Paved, Unpaved and Single trail; then Traffic: a bar, the km and share of each kind (Small roads and paths, Quiet, Moderate, Busy…) and the busiest road's vehicles a day.

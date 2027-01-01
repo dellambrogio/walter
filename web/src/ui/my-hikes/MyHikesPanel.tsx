@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClosedToday } from '../mobile/ClosedToday'
 import { wayPicture, type PlannedWay } from '../../selection/plannedWay'
+import { nextLabel } from '../../selection/useSelectedHike'
 import { useClosedToday } from '../mobile/useClosedToday'
 import { fetchDrawnStops, type Connections, type Stop } from '../../data_providers/sbb/api'
 import { formatHours } from '../shared/format'
@@ -37,6 +38,7 @@ type Props = {
   dirty: boolean // changed since opened or saved
   saving: boolean
   way: PlannedWay | null // the same to plan, once it has its line; null while it's drawn
+  day: string // the selected one, '' without: for what the button to the Plan says
   onPlan: (way: PlannedWay) => void
   onConnections: (stops: EndStops | null) => void // the stops, for the map
   onAddStop: (end: 'start' | 'end', stop: LonLat) => void // while drawing: the hike from its stop, or to it
@@ -83,7 +85,7 @@ function Name(p: Props) {
   )
 }
 
-/** Looked at: a hike's card, with Plan this hike. Its weather and trains are the Plan's matter */
+/** Looked at: a hike's card, with the button on to its Plan. Its weather and trains are the Plan's matter */
 function Looked(p: Props) {
   const { draft, route } = p
   const saved = draft.id !== null
@@ -100,7 +102,7 @@ function Looked(p: Props) {
         line={<><span className="swatch" style={{ background: MY_HIKES_COLOR }} /> My Hikes</>}
         says={<><p className="m-empty" role="status">{p.error ?? 'Loading…'}</p>{p.error && <div className="m-grid">{edit}{remove}</div>}</>}
         facts={route && way ? factsOf(route) : []}
-        main={way ? { label: 'Plan this hike', onClick: () => p.onPlan(way) } : undefined}
+        main={way ? { label: nextLabel(p.day), onClick: () => p.onPlan(way) } : undefined}
         buttons={(open) => figures && route && way && (
           <>
             {edit}

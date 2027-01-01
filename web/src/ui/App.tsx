@@ -565,6 +565,7 @@ function App() {
     <MyHikesPanel
       draft={draft}
       way={mine}
+      day={day}
       onPlan={onPlan}
       editing={editing}
       name={draftName}
@@ -604,7 +605,7 @@ function App() {
   ) : !lineId ? null : (onPlan: (way: PlannedWay) => void) => (
     <>
       {rideId && (
-        <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={day || todayIso()}
+        <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={day || todayIso()} selectedDay={day}
           favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} onRide={rides.swap} onStage={rides.goTo} onClose={closeCard} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} onPlan={onPlan} dock={mode === 'navigation'} />
       )}
       {trailId && (
@@ -619,6 +620,7 @@ function App() {
           onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
           panoramaOpen={panorama.active}
           onPanorama={togglePanorama}
+          day={day}
           onPlan={onPlan}
           dock={mode === 'navigation'}
         />

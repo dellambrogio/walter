@@ -38,6 +38,7 @@ import { HikesPage, type HikesPageProps, type HikesView, type PlacedMyHike } fro
 import { LayersSheet } from './LayersSheet'
 import { conditionsOf, loadChoice, saveChoice, weatherDays, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
+import { SelectedBar } from './SelectedBar'
 import { SplitBar } from './SplitBar'
 import { WeatherPanel, WeatherSheet } from './WeatherPanel'
 import { WeatherTime } from './WeatherTime'
@@ -54,8 +55,8 @@ const OVERVIEW_ZOOM = 8.7
 /** How far up the weather's day and hour and the tabs go, px */
 const WEATHER_TIME_TOP = 200
 
-type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'favourites' | 'planned' | 'onSelect' | 'onHover' | 'suggests'>
-type Card = Omit<ComponentProps<typeof HikeCard>, 'onPlan'>
+type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'favourites' | 'all' | 'selected' | 'onSelected' | 'onSelect' | 'onHover' | 'suggests'>
+type Card = Omit<ComponentProps<typeof HikeCard>, 'onPlan' | 'day'>
 
 type Props = {
   hidden: boolean // drawing a hike or the Flyover has the whole screen
@@ -236,6 +237,15 @@ export function MobileShell(p: Props) {
     if (!isPlanned) planned.select(way, suggests ?? 'hikes') // selected with its card already, but a shared hike that isn't saved
     setTab('plan')
   }
+  /** The button of its card, or of its bar in Weather */
+  const goOn = (way: PlannedWay) => {
+    plan(way)
+    planned.goOn()
+  }
+  const drop = () => {
+    planned.deselect()
+    if (isPlanned) p.onClosePanel() // it was on the map for the plan
+  }
   const { onWay, openWay, onCardShown } = p
   const planPicked = useEffectEvent((way: PlannedWay | null) => {
     setToPlan(false)
@@ -255,7 +265,7 @@ export function MobileShell(p: Props) {
   const inWeather = tab === 'weather'
   // It's for a day: without one there are all of them at a glance, until one is picked or the tab is left
   const needsDay = inWeather && !p.day
-  // There a hike, ride or ski trail stays selected on the map, without its card: that's in the other tabs. A webcam or a place has its own
+  // There a hike, ride or ski trail stays selected on the map, without its card: that's in the other tabs, here there's a bar (SelectedBar.tsx). A webcam or a place has its own
   const noCard = inWeather && !!openId && !p.hidden
   const panelShown = p.panelOpen && !noCard
   useEffect(() => {
@@ -266,6 +276,7 @@ export function MobileShell(p: Props) {
   const weather = weatherOn && { kinds: conditionsOf(activity), value: weatherOn, shown: mapWeather.shown, base: layers.base, onChange: (next: MapWeatherChoice) => { saveChoice(next); mapWeather.onChange(next) } }
   // A wide window's column has its layers, or what's opened; a phone has them in a sheet
   const layersShown = wide && (!panelShown || weatherOver)
+  const selected = inWeather && p.day && planned.way && <SelectedBar key={planned.way.key} way={planned.way} day={p.day} weather={p.weather} onPlan={() => planned.way && goOn(planned.way)} onDrop={drop} wide={wide} />
   const toTab = (to: Tab) => {
     setToPlan(false)
     if (to === 'weather' && !p.day) setSheet(null) // the days are in its place
@@ -401,14 +412,15 @@ export function MobileShell(p: Props) {
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {weather && layersShown && <WeatherPanel {...weather} over={weatherOver && panelShown} onClose={panelShown ? () => setWeatherOver(false) : null} />}
+      {weather && layersShown && <WeatherPanel {...weather} selected={selected} over={weatherOver && panelShown} onClose={panelShown ? () => setWeatherOver(false) : null} />}
       {weather && <WeatherTime value={weather.value} selected={p.day} onChange={weather.onChange} onDay={p.onDay} shown={weather.shown} />}
+      {!wide && !panelShown && selected}
 
       {/* in 3D they'd float over the mountains */}
       {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
       {(tab === 'map' || split) && !toPlan && card && (
-        <HikeCard {...card} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
+        <HikeCard {...card} day={p.day} onPlan={() => card.stage && goOn(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
         <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
@@ -417,10 +429,7 @@ export function MobileShell(p: Props) {
       ))}
       <PlanPage
         shown={tab === 'plan'} menu={!wide && tab === 'plan' && menu} way={planned.way} step={planned.step} onStep={(step: PlanStep) => planned.setStep(step)}
-        onDrop={() => {
-          planned.deselect()
-          if (isPlanned) p.onClosePanel() // it was on the map for the plan
-        }}
+        onDrop={drop}
         onSwap={() => {
           const swapped = planned.way?.swap?.()
           if (!swapped) return
@@ -433,7 +442,7 @@ export function MobileShell(p: Props) {
         onAll={() => { setView('all'); setTab('hikes') }}
         onSaved={() => { setView('saved'); setTab('hikes') }}
         many={words.many}
-        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} hikes={p.results} favourites={isHikes ? p.favourites : p.favouriteRides} planned={planned.way?.id ?? null} onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
+        good={suggests && <SuggestCards key={suggests} {...p.suggestions} suggests={suggests} hikes={p.results} favourites={isHikes ? p.favourites : p.favouriteRides} all={p.stages} selected={planned.way} onSelected={() => planned.way && goOn(planned.way)} onSelect={(s) => open(s, 'plan')} onHover={p.onHover} />}
       />
 
       {!wide && nav}
@@ -453,7 +462,7 @@ export function MobileShell(p: Props) {
         </BottomSheet>
       )}
     </div>
-    {!toPlan && !noCard && p.lineCard?.(plan)}
+    {!toPlan && !noCard && p.lineCard?.(goOn)}
     </>
   )
 }

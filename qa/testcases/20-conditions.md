@@ -9,7 +9,7 @@ Needs, for all: a fresh forecast (`just weather`).
 ### CO-01 Find a hike by the weather
 1. With all of Switzerland in view, open the tab **Weather**. Move the map.
 2. On a phone tap **Layers**. Switch on and off each tile, and some together (Sun and Fog; Snow and Wind); close the sheet, move the hour.
-3. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun; open **Explore** (in a wide window **Hikes**), then **Plan this hike**.
+3. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun; open **Explore** (in a wide window **Hikes**), then **Plan for** that day.
 4. Open **Explore** (in a wide window **Hikes**), then **Weather** again.
 
 **Expected:** 1: the day, the hour, and the weather's symbols, the sun, the clouds and the fog on the map (in a browser where nothing was picked there before), no canton bubbles; the map can still be moved. 2: no base maps nor other layers of the map; the sheet covers the tabs and the day and the hour, as Explore's does. All those on are on the map, each tile tapped says what it shows, and the colours are explained in **Legend** there (in a wide window under the tiles; the weather's symbols need none); with only Snow,

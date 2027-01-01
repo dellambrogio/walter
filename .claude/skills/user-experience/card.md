@@ -6,7 +6,7 @@ What's picked opens in a card: on a phone over the bottom of the map, in a wide 
 
 A hike, a ride, a ski trail or sledge run, one of My Hikes, and a cross-country centre: all in `mobile/WayCard.tsx`.
 
-- **Short**: what it is with a dot in its colour ("Trans Swiss Trail, stage 3 of 32"), its name (start → end), up to four figures, **Plan this hike** (this ride, this ski trail), Details, Fly along it, Share (Add to favourites in place of Fly along it where there is no flyover).
+- **Short**: what it is with a dot in its colour ("Trans Swiss Trail, stage 3 of 32"), its name (start → end), up to four figures, **Choose a day**, or **Plan for Sun 3 Jan** once one is selected ([plan.md](plan.md)), Details, Fly along it, Share (Add to favourites in place of Fly along it where there is no flyover).
 - **Whole** (**Details**, or its handle pulled up): also Mark as hiked, Add to favourites, what's closed on the way today, the profile, the way in words, Good to know, SchweizMobil ↗.
 - **No weather and no trains**: they're in the plan.
 - **⇄** beside the name swaps start and end, where that makes sense: not on a round trip, a one-way route, a ski trail nor one of My Hikes.

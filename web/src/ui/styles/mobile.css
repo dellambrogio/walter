@@ -144,6 +144,13 @@
 .m-shell .m-group { margin: 26px 0 4px; }
 .m-swap[aria-pressed='true'] { color: var(--fg); background: var(--selected); }
 .m-card p { margin: 4px 0; }
+/* The selected hike in Weather (SelectedBar.tsx): on a phone a card without a handle, in a wide window the top of the column */
+.m-selected { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 0 4px; }
+.m-selected.m-card { padding-top: 10px; }
+.m-selected:not(.m-card) { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.m-selected.m-selected h2 { margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-selected p { margin: 2px 0 8px; }
+.m-selected .m-main { grid-column: 1 / -1; min-height: 48px; }
 .m-card-head { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: 1fr 44px; align-items: center; margin: 0 -16px; padding: 0 8px 0 16px; background: var(--surface); }
 .m-card-head p { line-height: 20px; } /* whole pixels: else a line shows under the head */
 /* The handle (shared/Handle.tsx): on a phone all that's opened is closed by it, not by a ×, which only a keyboard and a screen reader still find in a card */

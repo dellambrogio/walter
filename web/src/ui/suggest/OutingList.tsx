@@ -31,12 +31,13 @@ type Props = {
   foot?: (s: Outing) => ReactNode // a line under its figures
   first?: ReactNode // an item before them all
   planned?: string | null // the selected one, Plan's: said
+  bare?: string | null // one without its picture among the cards: it's over the list already
   open?: string | null // the one whose details are beside the list
   onSelect: (picked: Outing) => void
   onHover: (id: string | null) => void
 }
 
-export function OutingList({ page, outings, ways, from, canton, done, lines, foot, first, planned, open, onSelect, onHover }: Props) {
+export function OutingList({ page, outings, ways, from, canton, done, lines, foot, first, planned, bare, open, onSelect, onHover }: Props) {
   const cards = useAsCards(page)
   return (
     <ol className={cards ? 'm-list-cards' : 'm-list'}>
@@ -44,7 +45,9 @@ export function OutingList({ page, outings, ways, from, canton, done, lines, foo
       {outings.map((s) => {
         const row = <OutingRow hike={s} done={done?.has(s.id)} canton={canton} from={from} figures={allFigures(s)} foot={foot?.(s)}>{planned === s.id && <InPlan />}{lines?.(s)}</OutingRow>
         const press = { 'aria-current': open === s.id || undefined, onClick: () => onSelect(s), onMouseEnter: () => onHover(s.id), onMouseLeave: () => onHover(null), onFocus: () => onHover(s.id), onBlur: () => onHover(null) }
-        return cards
+        return cards && bare === s.id
+          ? <li key={s.id} className="m-card-item"><button type="button" className="m-mapped" {...press}><span className="m-hike">{row}</span></button></li>
+          : cards
           ? <ListedCard key={s.id} hike={s} way={ways?.stages[s.id]} press={press}>{row}</ListedCard>
           : <li key={s.id}><button type="button" className="m-hike" {...press}>{row}</button></li>
       })}

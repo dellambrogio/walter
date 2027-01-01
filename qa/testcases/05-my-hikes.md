@@ -77,7 +77,7 @@ then greyed out, as it is with fewer than two points.
 2. Close it, open another from the list of My Hikes.
 3. In a wide window open a hike of Hikes, a ride's stage and the drawn hike, one after the other.
 
-**Expected:** each opens in the same card, the map going to it: My Hikes, the name, the figures, **Plan this hike**, Edit and Share; whole also Mark as hiked, Fly along it, Export GPX, Delete, the closures, the profile, Stops and Name. Swiped down, or ×, closes it.
+**Expected:** each opens in the same card, the map going to it: My Hikes, the name, the figures, **Choose a day** or **Plan for** the day, Edit and Share; whole also Mark as hiked, Fly along it, Export GPX, Delete, the closures, the profile, Stops and Name. Swiped down, or ×, closes it.
 
 ### MH-08 The stops of a hike
 **Needs:** a start station.
@@ -207,8 +207,8 @@ lands on a street that connects, a few dozen metres from the click.
 
 ### MH-33 Plan one of My Hikes
 **Needs:** a start station, a drawn hike.
-1. Open it, tap **Plan this hike**, all four steps.
-2. Tap **Explore**, **Edit**, **Reverse**, **Done**, then **Plan this hike**.
+1. Open it, tap its main button, all four steps.
+2. Tap **Explore**, **Edit**, **Reverse**, **Done**, then its main button.
 3. Reload.
 4. Open it on the map, **Delete** it, open Plan.
 

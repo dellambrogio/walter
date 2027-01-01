@@ -12,6 +12,7 @@ import { StarIcon } from '../shared/StarIcon'
 import { useHandle } from '../shared/useHandle'
 import { useWide } from '../shared/useWide'
 import { notify } from '../notification/notifications'
+import { useSheetPeek } from './useSheetPeek'
 import { onFoldCard } from './wholeCard'
 
 type Props = {
@@ -40,18 +41,7 @@ export function WayCard({ id, page = id ?? '', what, className = '', line, title
   const ready = id !== null
   const open = ready && (wide || openFor === id)
   const ref = useRef<HTMLElement>(null)
-  // How much of the map it covers, for what the map is moved to show (MapView's fitPadding)
-  useEffect(() => {
-    const card = ref.current
-    if (!card || open || !ready) return
-    const root = document.documentElement
-    const set = () => card.offsetHeight > 0 && root.style.setProperty('--sheet-peek', `${card.offsetHeight}px`)
-    const observer = new ResizeObserver(set)
-    set()
-    observer.observe(card)
-    return () => observer.disconnect()
-  }, [open, ready])
-  useEffect(() => () => void document.documentElement.style.removeProperty('--sheet-peek'), [])
+  useSheetPeek(ref, ready && !open)
   useLayoutEffect(() => { ref.current?.scrollTo(0, 0) }, [page])
   const escape = useEffectEvent((e: KeyboardEvent) => {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement

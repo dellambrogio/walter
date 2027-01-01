@@ -6,6 +6,10 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **One button to the next step:** a hike, ride or ski trail says **Choose a day**, or **Plan for Sun 3 Jan** once you've picked one, and then goes straight to the trains.
+- **Your hike in Weather:** the one you've selected shows there with its weather that day, and a button on to its plan.
+- **Your hike in Where:** in **Plan**, **Where** has the hike you've selected first, over the suggestions.
+
 ## 1.8.0 (1 Jan 2027)
 
 - **One selected hike:** the hike, ride or ski trail you tap is the one in **Plan**, in every tab. Until now Plan kept the one before, until **Plan this hike**. Closing its card deselects it.

@@ -9,6 +9,7 @@ import { KIND_LABEL, STYLE_LABEL, TRAIL_COLOR } from './trailText'
 import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { PanoramaIcon } from '../panorama/PanoramaButton'
 import { trailWay, wayPicture, type PlannedWay } from '../../selection/plannedWay'
+import { nextLabel } from '../../selection/useSelectedHike'
 import { pictureFigures } from '../../sharing/share'
 import { Known, Share, WayCard } from '../mobile/WayCard'
 import { siteLink } from '../shared/deeplink'
@@ -22,6 +23,7 @@ type Props = {
   onPreview?: () => void // Fly along it; no button without it
   panoramaOpen?: boolean
   onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
+  day: string // the selected one, '' without: for what the button to the Plan says
   onPlan: (way: PlannedWay) => void
   dock: boolean // it shows: Navigation only
 }
@@ -29,7 +31,7 @@ type Props = {
 const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 
 /** A ski trail or sledge run, in a hike's card: its figures; whole, its status and profile. No weather nor trains: those are the Plan's matter */
-export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onPreview, panoramaOpen = false, onPanorama, onPlan, dock }: Props) {
+export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onPreview, panoramaOpen = false, onPanorama, day, onPlan, dock }: Props) {
   const what = trail?.kind === 'sledge' ? 'sledge run' : 'ski trail'
   const kind = trail && [KIND_LABEL[trail.kind], trail.shape === 'loop' ? 'a loop' : trail.shape === 'network' ? 'a network of trails' : trail.operator].filter(Boolean).join(' · ')
   return (
@@ -38,7 +40,7 @@ export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onP
         line={trail && <><span className="swatch" style={{ background: TRAIL_COLOR[trail.kind] }} /> {kind}</>}
         says={(error || loading) && <p className="m-empty" role="status">{error ? `The trail couldn’t be loaded (${error}).` : 'Loading…'}</p>}
         facts={trail ? facts(trail) : []}
-        main={trail ? { label: `Plan this ${what}`, onClick: () => onPlan(trailWay(trail)) } : undefined}
+        main={trail ? { label: nextLabel(day), onClick: () => onPlan(trailWay(trail)) } : undefined}
         buttons={(open) => trail && (
           <>
             <Share key={trail.id} what={what} url={() => siteLink(window.location.href)}

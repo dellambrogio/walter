@@ -1,5 +1,5 @@
 // The phone's Plan: where to, the day, the way there and back, and what speaks against it with the day ready to go. Four steps, the same for a hike, ride
-// or ski trail; only the tabs and Back and Next go from one to another, and a hike picked in Where, on to Day. Without a hike yet, only the first two.
+// or ski trail; only the tabs and Back and Next go from one to another, and a hike picked in Where, on to the first still to do. Without a hike yet, only the first two.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { LookButton } from '../suggest/OutingList'
@@ -33,7 +33,7 @@ import { WayPicture } from './WayPicture'
 import type { SelectedTravel } from '../../selection/useSelectedTravel'
 import { wayPicture, type PlannedWay } from '../../selection/plannedWay'
 import type { PlanStep } from '../../selection/useSelectedHike'
-import { useWayWeather } from './useWayWeather'
+import { dayWeather, useWayWeather } from './useWayWeather'
 import { notify } from '../notification/notifications'
 
 const STEPS = ['Where', 'Day', 'Travel', 'Go?'] as const
@@ -139,15 +139,15 @@ function AnyDay({ weather, day, onPick }: { weather: Weather | null; day: string
   )
 }
 
-/** Where to: three to choose from, whatever the day, or the whole list. One picked is what's planned, and Day comes next */
-function Where({ good, onAll, onSaved, savedCount, many }: Props) {
+/** Where to: the selected one and three more to choose from, whatever the day, or the whole list. One picked is what's planned, and Day comes next */
+function Where({ way, good, onAll, onSaved, savedCount, many }: Props) {
   return (
     <>
       <div className="m-lists">
         <button type="button" className="m-second" onClick={onAll}>All {many}</button>
         {savedCount > 0 && <button type="button" className="m-second" onClick={onSaved}>Favourites</button>}
       </div>
-      <div className="m-list-head m-suggested"><h3>Suggested {many}</h3><LookButton page="plan" /></div>
+      <div className="m-list-head m-suggested"><h3>{way ? 'Selected and suggested' : 'Suggested'} {many}</h3><LookButton page="plan" /></div>
       {good}
     </>
   )
@@ -171,12 +171,6 @@ function NoWay(p: Props) {
 
 const PICTURE_WORD = { hike: 'Hike', ride: 'Ride', ski: 'Skiing', sledge: 'Sledging' }
 const NO_ENDS = { start: '', end: '' } // no stop is picked by hand there
-
-/** The day's weather in a line */
-const dayWeather = (wx: ReturnType<typeof dayFor>) => (!wx ? 'No forecast for this day yet' : [
-  `${icon(wx)}${wx.tmin !== null && wx.tmax !== null ? ` ${temp(wx.tmin)}…${temp(wx.tmax)}°` : ''}`,
-  wx.precip_mm !== null && (wx.precip_mm < 0.1 ? 'dry' : `${wx.precip_mm.toFixed(1)} mm`),
-].filter(Boolean).join(' · '))
 
 const clock = (iso: string) => iso.slice(11, 16)
 

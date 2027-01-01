@@ -41,7 +41,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 **Question in the user's head:** *Is this actually a good idea on this specific day?*
 
-- **Actions:** Opens the hike's **card**, then **Plan this hike** (Where, Day, Travel, Go?), and works through the evidence in descending order of deal-breakers:
+- **Actions:** Opens the hike's **card**, then its button **Choose a day** or **Plan for** the day (Where, Day, Travel, Go?), and works through the evidence in descending order of deal-breakers:
   1. **Effort & shape:** The figures on the card, and in its Details the **elevation profile** (pointing at it shows the spot on the map).
   2. **Conditions:** **Weather** by day and hour in the plan, plus live **Webcams** and **Viewpoints** on the map, full screen with the closest ones each way.
   3. **Safety & passability:** The step **Go?**: closures, snow, wind, daylight and, in winter, avalanche danger; what isn't known is said. On the map: slopes over 30°, wildlife areas, guardian dogs, avalanche accidents.

@@ -70,6 +70,7 @@ What the user does in each tab. "Hike" is also a ride or a ski trail, by the act
 
 ### T5: set the travel (S4 → S5)
 
+- The button on the hike's card, or on its bar in Weather, leads there: **Plan for** the day.
 - **T5.plan**: nothing to do: Walter takes a connection there and back by itself. In the step Travel the user can tap
   another one, or go without public transport. Without a start station, the user sets one first, or goes without public
   transport.
@@ -82,7 +83,7 @@ The day stays.
 - **T6.hikes, T7.hikes, T8.hikes**: the same, in a wide window, where the card is under the list.
 - **T6.plan, T7.plan, T8.plan**: the user taps × beside the hike's name.
 - Another activity deselects the hike too, in any tab.
-- Not in Weather: the hike has no card there.
+- **T7.weather, T8.weather**: the user taps × in the hike's bar.
 
 ### T9, T10, T11: deselect the day (S2 → S1, S4 → S3, S5 → S3)
 

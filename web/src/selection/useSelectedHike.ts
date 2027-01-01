@@ -5,12 +5,18 @@ import { fetchRide, fetchTrail } from '../data_providers/openstreetmap/api'
 import { fetchStage, swapStage } from '../data_providers/swissmobility/api'
 import { rideOf } from '../ui/rides/rideText'
 import { fetchMyHike } from '../storage/myHikes'
+import { shortDay } from '../ui/shared/dates'
 import type { Suggests } from '../ui/suggest/outing'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
 
 /** Where, Day, Travel, Go? */
 export type PlanStep = 0 | 1 | 2 | 3
 type Of = Suggests | 'mine'
+/** The first step still to do for a hike: Day, or Travel once there's one */
+export const nextStep = (day: string): PlanStep => (day ? 2 : 1)
+/** What the button that leads there says */
+export const nextLabel = (day: string) => (day ? `Plan for ${shortDay(day)}` : 'Choose a day')
+
 /** of: what it is, mine: one of My Hikes; where: the activity's list it was planned in, whose Plan it is */
 type Kept = { id: string; of: Of; where: Suggests; back: boolean; at: PlanStep; day: string }
 
@@ -82,17 +88,19 @@ export function useSelectedHike(kept: Kept | null, day: string) {
     }
   }, [loading, way, where, step, day])
   const id = way?.id ?? (loading ? kept?.id : null)
-  /** In place of the one before: its Plan starts at Day. The same one again (also the other way round) stays at its step */
+  /** In place of the one before: its Plan starts at the first step still to do. The same one again (also the other way round) stays at its step */
   const select = useCallback((next: PlannedWay, list?: Suggests) => {
     setWay(next)
     if (list) setWhere(list)
-    if (next.id !== id) setStep(1)
-  }, [id])
+    if (next.id !== id) setStep(nextStep(day))
+  }, [id, day])
+  /** On with the plan: to the first step still to do, or the later one it's at */
+  const goOn = useCallback(() => setStep((at) => (day && at > 2 ? at : nextStep(day))), [day])
   /** None any more: its Plan is back to where to go */
   const deselect = useCallback(() => {
     dropped.current = true
     setWay(null)
     setStep(0)
   }, [])
-  return { way, where, step, setStep, select, deselect }
+  return { way, where, step, setStep, select, goOn, deselect }
 }

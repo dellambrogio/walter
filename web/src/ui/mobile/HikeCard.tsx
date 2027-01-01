@@ -1,4 +1,4 @@
-// A hike opened: on a phone a card over the map, in a wide window the whole of it in the column, with what it is, and Plan this hike. What the day brings (weather, trains, snow) is in
+// A hike opened: on a phone a card over the map, in a wide window the whole of it in the column, with what it is, and the button on to its Plan. What the day brings (weather, trains, snow) is in
 // the Plan; only what's closed is here too, today's.
 
 import { useMemo } from 'react'
@@ -14,6 +14,7 @@ import { FlyoverIcon } from '../modes/flyover/FlyoverButton'
 import { SwapButton } from './SwapButton'
 import { pictureFigures } from '../../sharing/share'
 import { hikeWay, wayPicture } from '../../selection/plannedWay'
+import { nextLabel } from '../../selection/useSelectedHike'
 import { Done, Favourite, Known, Share, WayCard } from './WayCard'
 import { formatHours } from '../shared/format'
 import { levelColor, levelLabel, WINTER } from '../shared/levels'
@@ -21,6 +22,7 @@ import { levelColor, levelLabel, WINTER } from '../shared/levels'
 type Props = {
   stage: StageDetail | null // null while loading
   error: string | null
+  day: string // the selected one, '' without: for what the button to the Plan says
   onPlan: () => void
   saved: boolean
   onSave: (on: boolean) => void
@@ -32,7 +34,7 @@ type Props = {
   onClose: () => void
 }
 
-export function HikeCard({ stage, error, onPlan, saved, onSave, done, onDone, onSwap, onFlyover, onClose, onProfilePoint }: Props) {
+export function HikeCard({ stage, error, day, onPlan, saved, onSave, done, onDone, onSwap, onFlyover, onClose, onProfilePoint }: Props) {
   const loop = !!stage && stage.from_name === stage.to_name
   const title = stage && (loop ? stage.route.name : `${stage.from_name} → ${stage.to_name}`)
   const type = stage && WINTER.includes(stage.route.level) ? levelLabel(stage.route.level) : null
@@ -42,7 +44,7 @@ export function HikeCard({ stage, error, onPlan, saved, onSave, done, onDone, on
       says={<p className="m-empty" role="status">{error ? `The hike couldn’t be loaded (${error}).` : 'Loading…'}</p>}
       beside={stage && <SwapButton stage={stage} onSwap={onSwap} />}
       facts={stage ? [['walking', formatHours(stage.time_h)], ['long', `${stage.km} km`], ['up', `${stage.ascent.toLocaleString('de-CH')} m`], ['down', `${stage.descent.toLocaleString('de-CH')} m`]] : []}
-      main={{ label: 'Plan this hike', onClick: onPlan }}
+      main={{ label: nextLabel(day), onClick: onPlan }}
       buttons={(open) => stage && (
         <>
           {onFlyover && <button type="button" className="m-second" onClick={onFlyover}><FlyoverIcon key={stage.id} />Fly along it</button>}

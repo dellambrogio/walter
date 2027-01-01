@@ -22,7 +22,7 @@ Play starts again from the start. Buildings and trees appear and go.
 ### MD-15 The flyover follows the hike and its plan
 **Needs:** a start station.
 1. Open a hike, turn it round (the two arrows), **Fly along it**; close it.
-2. Plan this hike for another day with a connection, tap **Explore** and fly along it.
+2. Plan the hike for another day with a connection, tap **Explore** and fly along it.
 3. Open another hike and fly along that one.
 
 **Expected:** 1: the flight goes the way round it's shown; closed, the card is back. 2: it's on the planned day, from the planned start. 3: not with the planned hike's times.

@@ -12,5 +12,8 @@ export function minutesOfClock(time: string): number {
   return h * 60 + m
 }
 
+/** "Wed 30 Dec", for a button */
+export const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+
 /** "Wed 30 December" */
 export const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '')

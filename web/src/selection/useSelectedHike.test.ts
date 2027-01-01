@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readKept } from './useSelectedHike'
+import { nextLabel, nextStep, readKept } from './useSelectedHike'
 
 const kept = { id: '1.05', of: 'hikes', where: 'hikes', back: true, at: 2, day: '2026-12-31' }
 
@@ -18,4 +18,9 @@ describe('readKept', () => {
     expect(readKept('{"id":5}', '2026-12-30')).toBeNull()
     expect(readKept(JSON.stringify({ ...kept, at: 9 }), '2026-12-30')?.at).toBe(1)
   })
+})
+
+describe('what comes next', () => {
+  it('is the day, without one', () => expect([nextStep(''), nextLabel('')]).toEqual([1, 'Choose a day']))
+  it('is the travel, with one', () => expect([nextStep('2027-01-03'), nextLabel('2027-01-03')]).toEqual([2, 'Plan for Sun 3 Jan']))
 })

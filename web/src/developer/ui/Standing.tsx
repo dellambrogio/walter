@@ -102,7 +102,7 @@ function Shell({ tab, step = 0, menu = false }: { tab: Tab; step?: PlanStep; men
         filterFields={<HikeFilters filters={filters} onChange={setFilters} originName={null} weather="off" fog="off" snow="off" anyDone={false} />}
         favourites={NONE} favouriteRides={NONE} myHikes={HIKES} onMyHike={none} onMyHikesChanged={none} hasMyHikes done={NONE} doneRides={NONE}
         onSelect={(picked) => { plan(picked.id); return false }} onWay={none} openKey={null} openWay={undefined} lineCard={null} onCardShown={none} onHover={none} mapPicks={0} openId={null} panelOpen={false} onClosePanel={none} card={null}
-        planned={{ way, where: 'hikes', step: at, setStep: setAt, select: (next) => { setWay(next); setAt(1) }, deselect: () => { setWay(null); setAt(0) } }}
+        planned={{ way, where: 'hikes', step: at, setStep: setAt, select: (next) => { setWay(next); setAt(1) }, goOn: () => setAt(1), deselect: () => { setWay(null); setAt(0) } }}
         travel={{ ...travel, selectTravel: (t) => setTravel((k) => withTravel(k, t)), selectLunch: (lunch) => setTravel((k) => withLunch(k, lunch)) }}
         day={day} onDay={setDay} weather={weather} daySnow={null} originName={originName} onTrack={none} />
       <Notifications />
@@ -117,7 +117,7 @@ function Hike() {
   const [done, setDone] = useState(false)
   return (
     <div className="m-shell">
-      <HikeCard stage={data && back ? swapStage(data) : data} error={error} onPlan={none} saved={saved} onSave={setSaved} done={done} onDone={setDone} onProfilePoint={none} onSwap={() => setBack(!back)} onFlyover={none} onClose={none} />
+      <HikeCard stage={data && back ? swapStage(data) : data} error={error} day="" onPlan={none} saved={saved} onSave={setSaved} done={done} onDone={setDone} onProfilePoint={none} onSwap={() => setBack(!back)} onFlyover={none} onClose={none} />
     </div>
   )
 }
@@ -131,7 +131,7 @@ function RideCard() {
   const [starred, setStarred] = useState(NONE)
   const [ridden, setRidden] = useState(NONE)
   return (
-    <RidePanel id={RIDE} ride={data} error={error} stage={data?.stages?.find((s) => s.nr === nr) ?? null} back={back} onSwap={() => setBack(!back)} day={todayIso()} here={[]} onRide={none} onStage={setNr}
+    <RidePanel id={RIDE} ride={data} error={error} stage={data?.stages?.find((s) => s.nr === nr) ?? null} back={back} onSwap={() => setBack(!back)} day={todayIso()} selectedDay="" here={[]} onRide={none} onStage={setNr}
       favourites={starred} onFavourite={(id, on) => setStarred(flip(on)(id))} done={ridden} onDone={(id, on) => setRidden(flip(on)(id))} onClose={none} onProfilePoint={none} onPreview={none} onPlan={none} dock />
   )
 }
@@ -143,7 +143,7 @@ function Trail() {
     if (!row) throw new Error('no ski trails')
     return fetchTrail(row.id)
   })
-  return <TrailPanel trail={data} loading={!data && !error} error={error} onClose={none} onProfilePoint={none} onPreview={none} onPlan={none} dock />
+  return <TrailPanel trail={data} loading={!data && !error} error={error} onClose={none} onProfilePoint={none} onPreview={none} day="" onPlan={none} dock />
 }
 
 /** A stage as if it were drawn by hand */
@@ -166,7 +166,7 @@ function MyHike({ editing }: { editing: boolean }) {
   const waypoints: LonLat[] = route?.waypoints ?? []
   const way = useMemo(() => route && !editing ? drawnWay({ id: 2, name: 'Up to the hut', typed: null, waypoints: route.waypoints }, route) : null, [route, editing])
   return (
-    <MyHikesPanel draft={{ id: 2, name, waypoints }} editing={editing} name={name ?? ''} route={route} routing={false} error={error} dirty={editing} saving={false} way={way} onPlan={none} onConnections={none}
+    <MyHikesPanel day="" draft={{ id: 2, name, waypoints }} editing={editing} name={name ?? ''} route={route} routing={false} error={error} dirty={editing} saving={false} way={way} onPlan={none} onConnections={none}
       onAddStop={none} onStop={none} onName={setName} onSave={none} onFinish={none} onCancel={none} unrouted={false} onEdit={none} done={done} onDone={setDone} onDelete={none} onClose={none} onProfilePoint={none} onPreview={none} dock
       tools={{ points: waypoints.length, canUndo: true, canRedo: false, loop: false, onUndo: none, onRedo: none, onLoop: none, onReverse: none, onClear: none }} />
   )

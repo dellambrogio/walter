@@ -1,7 +1,7 @@
 // The weather's layers in the tab Weather, to switch on and off, several together, with the mountains' shadows or without, and what their colours are.
 // On a phone a sheet, opened as Map's Layers are; in a wide window the column's page. The day and the hour are in WeatherTime.tsx.
 
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { fogLegend } from '../../data_providers/meteoswiss/api'
 import { BULLETIN_PAGE } from '../../xlinks/slf'
 import { DANGER_COLORS } from '../../layers/avalanches'
@@ -45,8 +45,8 @@ export function WeatherSheet({ onClose, ...layers }: Props & { onClose: () => vo
   )
 }
 
-/** over: in place of what's open (a hike's card) until it's closed. onClose null: nothing is under it, and it stays */
-export function WeatherPanel({ over, onClose, ...layers }: Props & { over: boolean; onClose: (() => void) | null }) {
+/** over: in place of what's open (a hike's card) until it's closed. onClose null: nothing is under it, and it stays. selected: the selected hike's bar, at its top */
+export function WeatherPanel({ over, onClose, selected, ...layers }: Props & { over: boolean; onClose: (() => void) | null; selected: ReactNode }) {
   // Escape closes it wherever the focus is (its tab, the map), but while typing: heard on the document, after what's on top
   // (sheets, dialogs: the window's capture phase) and before the card behind it (the window). Not while it's hidden, as in drawing
   const panel = useRef<HTMLElement>(null)
@@ -62,6 +62,7 @@ export function WeatherPanel({ over, onClose, ...layers }: Props & { over: boole
   }, [])
   return (
     <section ref={panel} className={`m-weather${over ? ' over' : ''}`} aria-label="Weather layers">
+      {selected}
       <h2>Weather</h2>
       <Tiles tiles={weatherTiles(layers, false)} />
       <Key day={layers.value.day} shown={layers.shown} base={layers.base} />

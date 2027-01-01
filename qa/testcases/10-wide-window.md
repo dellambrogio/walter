@@ -13,7 +13,7 @@ From 721 px on Walter has a column on the left (the logo and the search box, the
 
 ### WW-02 The plan beside the map
 **Needs:** a desktop window.
-1. With a start station, open a hike, click **Plan this hike**, pick a day.
+1. With a start station, open a hike, click **Choose a day**, pick one.
 2. Click the map where there's nothing.
 3. Click another hike on the map, then its **×**.
 4. In **Where**, click a suggested hike.
