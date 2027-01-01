@@ -10,9 +10,9 @@ Needs, for all: a fresh forecast (`just weather`).
 1. With all of Switzerland in view, open the tab **Weather**. Move the map.
 2. On a phone tap **Layers**. Switch on and off each tile, and some together (Sun and Fog; Snow and Wind); close the sheet, move the hour.
 3. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**.
-4. Open **Map** (in a wide window **Hikes**), then **Weather** again.
+4. Open **Explore** (in a wide window **Hikes**), then **Weather** again.
 
-**Expected:** 1: the day, the hour and the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: no base maps nor other layers of the map; the sheet covers the tabs and the day and the hour, as Map's does. All those on are on the map, each tile tapped says what it shows, and the colours are explained in **Legend** there (in a wide window under the tiles; the weather's symbols need none); with only Snow,
+**Expected:** 1: the day, the hour and the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: no base maps nor other layers of the map; the sheet covers the tabs and the day and the hour, as Explore's does. All those on are on the map, each tile tapped says what it shows, and the colours are explained in **Legend** there (in a wide window under the tiles; the weather's symbols need none); with only Snow,
 Fresh snow or Avalanches on, the hours are greyed out; with none, "No weather layer is on". 3: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. The hike's card opens with the weather still on the map; Plan has tomorrow as its day. 4: no weather on the map; then it's as it was left.
 
 ### CO-03 The day and the hour always in view

@@ -6,19 +6,19 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 
 | Where | What |
 | --- | --- |
-| Top left | **Walter**, the logo, which is the menu, and the search's lens (on Map and Weather) or box (in Hikes) |
-| Top right, on Map and Weather | **3D**, **Layers** (in Weather the weather's own), in this order; before them **N ↑** (North up), only while the map is turned |
-| Bottom | the tabs **Map**, **Weather**, **Hikes** (named after the activity: Rides, Ski trails) and **Plan** |
+| Top left | **Walter**, the logo, which is the menu, and the search's lens (on Explore and Weather) or box (in Hikes) |
+| Top right, on Explore and Weather | **3D**, **Layers** (in Weather the weather's own), in this order; before them **N ↑** (North up), only while the map is turned |
+| Bottom | the tabs **Explore**, **Weather**, **Hikes** (named after the activity: Rides, Ski trails) and **Plan** |
 | Above the tabs, in Weather | the day and the hour, always |
 | Over the bottom, above those | a card or a sheet; a notification just above it |
 
 - **Controls are only at the top and at the bottom**, never at the sides. No + and −: two fingers zoom.
 - Plan has only the logo at the top, its title at the right of it, on one line.
-- **Map** tapped again on the map closes what's open there, the one on top first. So does **Weather**.
+- **Explore** tapped again on the map closes what's open there, the one on top first. So does **Weather**.
 
 ## In a wide window (from 721 px)
 
-- **A column on the left** (the logo and the search box, the tabs Hikes, Plan and Weather) and **the map beside it**, always in view: no Map tab.
+- **A column on the left** (the logo and the search box, the tabs Hikes, Plan and Weather) and **the map beside it**, always in view: no Explore tab.
 - **What's opened slides in from the bottom, under the list**, which stays: the open one is marked in it and kept in sight, and another one clicked takes its place. **The bar between them is dragged** (or moved with the arrow keys) to
   give either more room, never so much that the other is lost; this browser keeps it (`mobile/SplitBar.tsx`). Over a plan a card has the whole column.
 - Layers and Legend under their button (in Weather none: its layers are in the column, the day and the hour at the bottom of the map); the menu under the logo.

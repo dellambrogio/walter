@@ -18,18 +18,18 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 - The lists in Hikes (All and Favourites) are rows or **cards**, by the button beside the sort; a card is the same row with a map on top. Plan's suggested hikes have the same list and button (`suggest/OutingList.tsx`). They're cards at first; this browser keeps the choice for each.
   The map of each card on the screen is replaced by a picture in 3D once it's made (`suggest/use3d.ts`), with a spinner until then; cards scrolled past are left out, and with data saving on none is made. A phone makes them if it's strong enough, on a quick connection and quick at it (`suggest/able3d.ts`).
 - **My Hikes** are a list of their own in Hikes (All, Cantons, Favourites, My Hikes), with **New hike** and, while it's empty, **Import**; only for the activities that have them. **Show on the map** there and the My Hikes tile in Layers (once there is one) are the same switch; saving or importing turns it on.
-- A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Map → list → Plan. Each card has
+- A **ride**, a **ski trail** (or sledge run), a **cross-country centre** (in the ski trails' **More layers**) and one of **My Hikes** open in a hike's card (`mobile/WayCard.tsx`, shared). **Hikes, rides and ski trails go the same way**: Explore → list → Plan. Each card has
   **Plan this hike / ride / ski trail**, and no weather nor trains: those are Plan's, whose four steps are the same for all (`selection/plannedWay.ts` tells each in one form). There's one plan at a time; each kind of activity's Plan shows only its own.
   One of My Hikes is planned in the same way; a change to it changes the plan. A centre can't be planned. A route of several days has
   **See the 8 stages**, each stage opening in the same card: a day is planned for a stage, not for the whole route.
   A hike and a ride can be **swapped**, start for end, in the card and in Travel; not a round trip, a one-way route, a ski trail nor one of My Hikes (**Edit** has Reverse).
 - A plan that **starts or ends at the start station** (its stop has that name, or is within 300 m) has nothing to take there or back: it says so, and from home the start can be picked.
-- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, 3D, Layers) and at the **bottom** (the tabs Map, Weather, Hikes, Plan; the third
+- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, 3D, Layers) and at the **bottom** (the tabs Explore, Weather, Hikes, Plan; the third
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
-- **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
+- **Explore and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
   closures. A control about the day doesn't go in the first two: the map's weather has its own tab. What's closed today is on the hike's card too.
 - The map starts flat on the region round the start station, on a first visit once the Welcome is closed, with nothing opened; on all of Switzerland without a station.
-- **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title at its right. The **×** beside the planned hike's name takes it out of the plan; another one picked in the step **Where** takes its place.
+- **Search** is a lens on Explore; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Explore and Hikes have it, with the title at its right. The **×** beside the planned hike's name takes it out of the plan; another one picked in the step **Where** takes its place.
 - Zoomed out and flat, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification above
   the tabs, with × to clear it: never narrowed without saying so.
 - **Notifications** are all one kind, in one place (`ui/notification/`): on a phone just above the tabs or what's open over them (a card, a sheet), at the bottom of the map in a wide window, one at a time. `notify()` says what just happened (a link copied, what a layer
@@ -47,7 +47,7 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
   Its buttons are one even grid, each with an icon and words. 3D is the map's, so it's at the top, beside Layers. Closed, it goes back to the list it came from.
 - **Closing**: on a phone what's opened (a sheet, a card, a panel, a full screen view) has no ×, but a handle at its top (`shared/Handle.tsx`): dragged down it closes, or a card that's open whole folds first (dragged past half its height
-  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Map** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a notification, the search.
+  it closes at once). A tap on it closes too, or folds and unfolds a card. In a wide window it's still a ×. So does **Explore** in the tabs, tapped again on the map (the one on top first). What isn't a panel keeps its ×: a notification, the search.
 - A **webcam** opens as a card too (`panels/WebcamPanel.tsx`): its picture from edge to edge and its site.
   Its handle closes it, without folding. A tap on the picture shows it full screen, with four buttons, up, down, left and right, to the closest one north, south, west and east, and a small map of Switzerland that says where it is (a tap on it goes to the closest one there); there a tap hides everything but the picture, and Back closes it.
 - A **place** (a hut, a restaurant, a fountain…) opens in the same card (`panels/PlacePanel.tsx`), with photos of it in place of the picture, if there are any.
@@ -69,7 +69,7 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 
 From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same components, with the map always there:
 
-- One **column** on the left has it all: the logo and the search, three tabs (Hikes, Plan, Weather; no Map), and under them the list, the plan or what's opened. The
+- One **column** on the left has it all: the logo and the search, three tabs (Hikes, Plan, Weather; no Explore), and under them the list, the plan or what's opened. The
   map starts beside it, so nothing on the map is ever under the column.
 - What's **opened**, from the list or on the map (a hike, a ride, a webcam, a place), comes up under the list, or over the plan, whole; closed, that's back as it was,
   scrolled where it was. Only the Panorama is on the map.

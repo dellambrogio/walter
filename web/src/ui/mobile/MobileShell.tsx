@@ -343,7 +343,7 @@ export function MobileShell(p: Props) {
     </div>
   )
   const pages: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
-  const tabs: [Tab, string][] = wide ? [...pages, ['weather', 'Weather']] : [['map', 'Map'], ['weather', 'Weather'], ...pages]
+  const tabs: [Tab, string][] = wide ? [...pages, ['weather', 'Weather']] : [['map', 'Explore'], ['weather', 'Weather'], ...pages]
   const nav = (
     <nav className="m-tabs" aria-label="Walter">
       {tabs.map(([id, label]) => (

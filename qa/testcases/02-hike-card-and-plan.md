@@ -328,9 +328,9 @@ ski trails, with how they're groomed.
 4: the ride alone, then with the train back again. 5: a ticket back, none there; the ride's card is Bern → Spiez too; the plan is as it was after the reload. 6: no arrows.
 
 ### SP-49 The selected hike and day in every tab
-1. Plan a hike from Hikes and pick a day. Open Map, then Weather, then Hikes.
-2. In Map tap another hike; close its card. Tap the planned one.
+1. Plan a hike from Hikes and pick a day. Open Explore, then Weather, then Hikes.
+2. In Explore tap another hike; close its card. Tap the planned one.
 3. In Weather tap the selected day again, open Hikes, then Weather again.
-4. In Plan tap × beside the hike's name; open Map and Hikes.
+4. In Plan tap × beside the hike's name; open Explore and Hikes.
 
 **Expected:** 1: the hike is outlined on the map in each tab, without its card, the day is marked in Weather, and the list says "In your plan" on that hike only. 2: the other's card opens and the planned one steps back; it's still the planned one after. Tapped, its own card opens. 3: "The next days" opens, a small map of Switzerland for each day, both when the day is deselected and on coming back to Weather, with no day marked; Plan has no day. 4: the line and the mark are gone.

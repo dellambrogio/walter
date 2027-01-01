@@ -3,10 +3,10 @@
 Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode at 360 × 740.
 
 ### PH-01 Layout
-1. Open the site; look at Map, Weather, Hikes and Plan.
+1. Open the site; look at Explore, Weather, Hikes and Plan.
 2. Open a hike, then the whole of it. Turn the phone on its side.
 
-**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **3D** and **Layers** at the right; at the bottom four tabs, **Map**, **Weather**, **Hikes** and **Plan**. No + and −. The page never
+**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **3D** and **Layers** at the right; at the bottom four tabs, **Explore**, **Weather**, **Hikes** and **Plan**. No + and −. The page never
 scrolls sideways or widens, nothing is cut off or overlaps, on its side too.
 
 ### PH-02 No zoom on focus, Search key
@@ -19,7 +19,7 @@ scrolls sideways or widens, nothing is cut off or overlaps, on its side too.
 Regression: on a real phone the first tap on a result, with the keyboard up, only put the keyboard away and landed on the map, the hike not opened. Run it on a phone.
 1. Tap the lens and type; with the keyboard still up, tap a result once.
 2. Press the phone's Back.
-3. Tap the same hike again, then the tab **Map**; close its card.
+3. Tap the same hike again, then the tab **Explore**; close its card.
 
 **Expected:** 1: one tap opens its plan, at Day, the keyboard gone. 2: back to the list, where it was. 3: the plan again; the map with the hike above its card (time, length, up and down, **Back to the plan**); then the list.
 
@@ -34,7 +34,7 @@ Regression: a tap on an empty spot of the map closed the hike instead of lowerin
 2. Open a hike, drag its handle up, then down a little past the title, then again.
 3. Open it whole (**Details**) and drag the handle to the bottom of the screen. Open it whole again and tap the map above it.
 4. Open a sheet, tap its handle.
-5. Open a hike from Hikes, tap **Map** twice; open a webcam, tap **Map**; open a hike, the tab **Weather**, tap **Weather** again.
+5. Open a hike from Hikes, tap **Explore** twice; open a webcam, tap **Explore**; open a hike, the tab **Weather**, tap **Weather** again.
 
 **Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once; the tap lowers it to its card, the hike still open. 4: closed. 5: closed each time, still on the map.
 

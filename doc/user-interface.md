@@ -11,7 +11,7 @@ There is no page with all of them, as `app/`, the interface before 1.0, has at `
 | --- | --- | --- |
 | **Splash** | Until the map is ready: the skyline turns red with each step of the start. | `shared/splash.ts`, `web/index.html` |
 | **First visit** | What you are out to do and where you leave from, asked once; then the map tilts into 3D. | `mobile/FirstVisit.tsx` |
-| **Shell** | The logo, the search, the tabs Map, Hikes and Plan; in a wide window a column on the left. | `mobile/MobileShell.tsx` |
+| **Shell** | The logo, the search, the tabs Explore, Hikes and Plan; in a wide window a column on the left. | `mobile/MobileShell.tsx` |
 | **Map buttons** | Conditions, Layers and 3D, top right; North up while the map is turned. | `mobile/MobileShell.tsx` |
 | **Zoom buttons** | + and −, in a wide window. | `mobile/ZoomButtons.tsx` |
 | **Split bar** | In a wide window, between the list and what's opened under it: dragged, it gives either more room. | `mobile/SplitBar.tsx` |

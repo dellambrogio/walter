@@ -6,7 +6,7 @@ How the visitor gets out of whatever is open.
 
 - **What's opened has a handle at its top and no ×** (`shared/Handle.tsx`, `useHandle.ts`): a sheet, a card, a closure, a full screen view. It follows the finger; let go early, it springs back.
 - **Dragged down it closes.** A card open whole folds to its short one first; dragged past half its height it closes at once. A tap on the handle closes too, or folds and unfolds a card.
-- **Map**, tapped again on the map, closes the one on top.
+- **Explore**, tapped again on the map, closes the one on top.
 - **Back** closes one thing at a time, the last one opened: a page of the menu, the menu, then the card. Walter is never left before all is closed.
 - What isn't opened over something keeps its ×: a notification, the search's text.
 

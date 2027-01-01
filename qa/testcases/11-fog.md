@@ -55,7 +55,7 @@ squares anywhere, also when the map turns.
 
 ### FG-10 The fog's and the clouds' colours on each base map
 **Needs:** a day with fog or overcast, and clouds, in the forecast.
-1. In Map (in a wide window Hikes), pick each base map in Layers in turn: Light, Winter, Satellite, National map, National map winter; each time Weather tab → **Fog**.
+1. In Explore (in a wide window Hikes), pick each base map in Layers in turn: Light, Winter, Satellite, National map, National map winter; each time Weather tab → **Fog**.
 2. The same with **Clouds** on and Fog off.
 3. Both again in **3D**.
 

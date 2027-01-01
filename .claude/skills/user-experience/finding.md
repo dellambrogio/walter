@@ -15,12 +15,12 @@ The second tab, **Hikes** (Rides, Ski trails): `mobile/HikesPage.tsx`, the list 
   device that's too weak or slow, nor with data saving on (`suggest/able3d.ts`). It's an extra: the flat map says all there is to say.
 - "travel" is the estimated time from the start station; without one it isn't there.
 - **The same list for the suggestions in Plan**: a change to one is a change to both.
-- **A hike, a ride or a ski trail picked in the list goes straight to [Plan](plan.md)**; the list stays until it's loaded. Its card is on Map. What can't be planned (a route of several days, or one that couldn't be loaded) opens its card, and so does one of My Hikes, where it's changed and shared.
+- **A hike, a ride or a ski trail picked in the list goes straight to [Plan](plan.md)**; the list stays until it's loaded. Its card is on Explore. What can't be planned (a route of several days, or one that couldn't be loaded) opens its card, and so does one of My Hikes, where it's changed and shared.
 - Closed, on the card or with the phone's Back, it goes back to the list, where it was scrolled to.
 
 ## Search
 
-- On Map a lens; tapped, a box over the whole row. In Hikes, and in a wide window, the box is always there.
+- On Explore a lens; tapped, a box over the whole row. In Hikes, and in a wide window, the box is always there.
 - By the starts of the words, accents ignored ("buss burg"). **Places** come first, then the hikes; a place picked is shown on the map with all the routes there.
 - The text and the place stay until they're cleared.
 

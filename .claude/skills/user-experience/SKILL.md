@@ -1,6 +1,6 @@
 ---
 name: user-experience
-description: "Walter's user-experience rules (web/, the site since 1.0): the journey Map → Hikes → Plan, the tab Weather, the screen on a phone and in a wide window, the list, search and filters, the map's clicks, the cards, the plan's four steps, Layers and Legend, the menu, notifications, full screen views (webcam, viewpoint, flyover), My Hikes, and the rules across them (closing, links, loading and empty states, wording and accessibility). Use before adding or changing a card, a sheet, a button or a flow, deciding what a tap on the map does, or where a control belongs, and when asked how something in the app should behave."
+description: "Walter's user-experience rules (web/, the site since 1.0): the journey Explore → Hikes → Plan, the tab Weather, the screen on a phone and in a wide window, the list, search and filters, the map's clicks, the cards, the plan's four steps, Layers and Legend, the menu, notifications, full screen views (webcam, viewpoint, flyover), My Hikes, and the rules across them (closing, links, loading and empty states, wording and accessibility). Use before adding or changing a card, a sheet, a button or a flow, deciding what a tap on the map does, or where a control belongs, and when asked how something in the app should behave."
 ---
 
 # User experience
@@ -34,8 +34,8 @@ in git, before these.
 ## The rules above the others
 
 - **Phone first.** It has to work with a thumb at 320 px; a wide window is the same, with the map beside it.
-- **One journey for everything: Map → list → Plan**, the same for hikes, rides and ski trails, with the same parts.
-- **Map and the list are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather,
+- **One journey for everything: Explore → list → Plan**, the same for hikes, rides and ski trails, with the same parts.
+- **Explore and the list are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather,
   trains, snow, closures. **Weather is for where to go by the weather and the light.** A control about the day doesn't go in the first two; what's closed today is on the card too.
 - **Simple first, more behind one tap**: the common layers, then More layers; a card, then Details.
 - **One of each kind**: one card frame, one list, one sheet, one notification, one look for "on". A new element takes the part there is.

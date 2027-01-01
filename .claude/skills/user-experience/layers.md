@@ -21,11 +21,11 @@
 A tab of its own: the map with the weather and the light on it, to find where to go by them.
 
 - **Only there**: the other tabs' map never shows the weather. Back in Weather it's as it was left, also after a reload.
-- **The map's own layers aren't changed there**: no base maps, no hikes' layers. They are as Map has them.
+- **The map's own layers aren't changed there**: no base maps, no hikes' layers. They are as Explore has them.
 - **The day and the hour are always in view** (`mobile/WeatherTime.tsx`): on a phone above the tabs, with a hike's card standing on them; in a wide window at the bottom of the map. They float on it, each a pill like the buttons at the top, with no bar behind; only under a card are they a part of it. Nothing closes them, and only a sheet covers them. What has no forecast that day is said there.
 - The **hours** and the **days** are in one grid. The hours are the same whatever is on, so **switching a layer never moves the time**; greyed out when nothing on depends on them (snow, avalanches). ▶ plays the day.
-- **Its layers** (`mobile/WeatherPanel.tsx`) are tiles to switch on and off, several at once: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them. The tiles are Map's own, with the same note when tapped.
-- **On a phone** they open as Map's Layers do: the same button, the same sheet, and **Legend**, a page of it, for what the colours mean. It covers the tabs and the day and the hour, as any sheet does.
+- **Its layers** (`mobile/WeatherPanel.tsx`) are tiles to switch on and off, several at once: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them. The tiles are Explore's own, with the same note when tapped.
+- **On a phone** they open as Explore's Layers do: the same button, the same sheet, and **Legend**, a page of it, for what the colours mean. It covers the tabs and the day and the hour, as any sheet does.
 - **In a wide window** they're the column's page, what the colours mean under them, with no button and no ×. Picked with a hike open, they lie over its card; the tab again, or Escape, and the card is back.
 - A hike tapped opens its card. **A day tapped in Weather is the selected day**, Plan's too, and Weather opens on it; tapped again, it isn't any more. **Without one, Weather shows The next days**, each time the tab is opened and as soon as the day is deselected. **Plan this hike** there keeps the selected day.
 - **× left of the days** selects none any more, as the day tapped again. **The next days** is a sheet standing on the tabs, which stay in use (in a wide window in the column): each day with a small map of Switzerland's weather, as in Plan's Day without a hike. One tapped is selected and on the map; Closed without one, the map shows today and says so, and **none is marked**; **Weather** tapped again brings them back.

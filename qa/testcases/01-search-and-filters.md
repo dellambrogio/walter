@@ -4,12 +4,12 @@ The list is on the page **Hikes** (**Rides** in Cycling, **Ski trails** in Cross
 My Hikes; then **Filters** and the presets; then how many there are, the button for cards or a list, and the sort. The search is the lens at the top on a phone, the box **Search hikes and places** in a wide window.
 
 ### SF-01 The lens and the search box
-1. On a phone, on Map, tap the lens at the top. Tap **×**.
-2. Tap it again, type `rigi`; tap **Map**.
+1. On a phone, on Explore, tap the lens at the top. Tap **×**.
+2. Tap it again, type `rigi`; tap **Explore**.
 3. Open a hike and look at the top row; then tap **Plan**.
 4. In a wide window, click into the search box and type `rigi`.
 
-**Expected:** 1: the box takes the whole row, with the keyboard up; then the lens again, with 3D and Layers. 2: at the first letter the page Hikes with the results, still typing in the same box; on Map the lens
+**Expected:** 1: the box takes the whole row, with the keyboard up; then the lens again, with 3D and Layers. 2: at the first letter the page Hikes with the results, still typing in the same box; on Explore the lens
 again, and “rigi” in the notice above the tabs. 3: nothing is cut off; on Plan there's the logo but no lens. 4: the list beside the map narrows as you type.
 
 ### SF-02 Search by word start, without accents
@@ -31,8 +31,8 @@ those, and the button over the list says **Filters · 3** in red.
 
 ### SF-04 Clear a filter, a canton, the search, or all of them
 1. Set two ranges as in SF-03; drag one back to its ends; then click **Clear** at the top of the filters.
-2. On Map with all of Switzerland in view, tap a canton's bubble; tap **×** in the notice (on a phone above the tabs).
-3. Tap a canton again, **See list**, then **Big day**; tap **Map**, then **×** in the notice (in a wide window: the × in the canton's button, then Big day again).
+2. On Explore with all of Switzerland in view, tap a canton's bubble; tap **×** in the notice (on a phone above the tabs).
+3. Tap a canton again, **See list**, then **Big day**; tap **Explore**, then **×** in the notice (in a wide window: the × in the canton's button, then Big day again).
 4. In Hikes, search `zzzz`; tap **Clear search and filters**.
 
 **Expected:** 1: the one is "any" again, then all of them. 2: the notice is gone; zoomed out, the bubbles are back. 3: the canton and the preset are both gone. 4: "No hikes match. Try another
@@ -81,7 +81,7 @@ Regression: on a phone the Sort by sheet opened under the tabs, and after pickin
 3. Clear the search. Switch to Cross-country skiing and search `davos`.
 
 **Expected:** **Places** are listed above the hikes: three, then **More places** for the others (each with its kind and its canton or municipality; no buildings, roads or rail tracks); the hikes matching the text
-still list under it. The peak: the map goes there, close up, with a red pin on the summit (on a phone the page changes to Map and the keyboard closes).
+still list under it. The peak: the map goes there, close up, with a red pin on the summit (on a phone the page changes to Explore and the keyboard closes).
 The landscape: all of it is in view, without a pin. The place's name stays in the search; cleared, the place and its pin go. Ski trails and rides have places too.
 
 ### SF-17 Picking a place shows all the routes there (regression)

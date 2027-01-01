@@ -12,7 +12,7 @@ lines, colours and signs mean. The weather, the snow and the light are in the ta
 On Light and Winter labels and icons stay sharp when zooming and the trails go under the labels; on Winter nothing of Light shows through.
 
 ### DL-44 More layers
-1. On Map with all of Switzerland in view, open **Layers**, tap **More layers**.
+1. On Explore with all of Switzerland in view, open **Layers**, tap **More layers**.
 2. Switch on **Drinking water** and **Slopes over 30°**, tap **‹**.
 3. Switch Drinking water off and on again. Close, zoom in on a mountain village, tap a tap's sign.
 4. Open Layers, More layers, press the phone's Back twice (in a wide window Escape).
@@ -135,7 +135,7 @@ least one shows; at 16 and 14 they keep their usual spacing.
 Regression: vertical stripes hung from the map's border, a white strip ran along it, and Shadow shaded mountains past it.
 1. In 3D, in the dark theme, with Layers → **Imagery Base Map**, zoom out bit by bit to the end; tilt the map more, and move it to see its south, then its north border.
 2. The same with **National map**, and with the light theme.
-3. Weather tab → **Shadow** at 16:00, and look at the borders again, also in 2D and with **Light Base Map** (picked in Map).
+3. Weather tab → **Shadow** at 16:00, and look at the borders again, also in 2D and with **Light Base Map** (picked in Explore).
 
 **Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it, up to the top of the screen: no stripes under the south border, no white along the north one or at the sides, no band of sky. Zoomed in, the sky is there and comes down to the land, without a gap. Zoomed in on the mountains there are no gaps in the ground. 3: the shading and the shadows end at the same straight border, nothing shaded beyond it.
 
@@ -168,7 +168,7 @@ given way are back.
 the ones around it give way. 3: every sign shows, also where two touch.
 
 ### DL-43 The legend
-1. On Map with all of Switzerland in view, in Hiking, open **Layers**, tap **Legend**.
+1. On Explore with all of Switzerland in view, in Hiking, open **Layers**, tap **Legend**.
 2. **‹**, **More layers**, switch on **Slopes over 30°**, **Lifts** and **Drinking water**, back to Legend.
 3. Close, zoom in on a mountain village, open it again.
 4. Change the activity to Cycling, open it.
