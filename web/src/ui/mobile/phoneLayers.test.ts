@@ -22,19 +22,14 @@ it('More layers: each once, only what the activity has, and drawn', () => {
   }
 })
 
-it('the base maps: each once, the winter ones only in winter', () => {
+it('the base maps: each activity its three, the one it starts with among them', () => {
   expect(ALL_BASES.map((b) => b.id).sort()).toEqual(BASE_MAPS.map((b) => b.id).sort())
-  for (const activity of BUILT_IN) {
-    const { first, more } = phoneBases(activity)
-    const ids = [...first, ...more].map((b) => b.id)
-    expect(new Set(ids).size, activity.id).toBe(ids.length)
-    expect(ids.some((id) => id.includes('winter')), activity.id).toBe(['winter-hiking', 'xcski'].includes(activity.id))
-  }
-  const first = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).first.map((b) => b.name)
-  expect(first('hiking')).toEqual(['Light', 'National map', 'Satellite'])
-  expect(first('cycling')).toEqual(['Light', 'National map', 'Satellite'])
-  expect(first('winter-hiking')).toEqual(['Winter', 'National map winter', 'Satellite'])
-  expect(first('xcski')).toEqual(['Winter', 'National map winter', 'Satellite'])
+  const names = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).map((b) => b.name)
+  expect(names('hiking')).toEqual(['Light', 'National map', 'Satellite'])
+  expect(names('cycling')).toEqual(['Light', 'National map', 'Satellite'])
+  expect(names('winter-hiking')).toEqual(['Light', 'National map winter', 'Satellite'])
+  expect(names('xcski')).toEqual(['Winter', 'National map winter', 'Satellite'])
+  for (const activity of BUILT_IN) expect(phoneBases(activity).map((b) => b.id), activity.id).toContain(activity.baseMap)
 })
 
 it('a kept base map the activity has no more: the one it starts with', () => {

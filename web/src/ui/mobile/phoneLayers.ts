@@ -35,16 +35,17 @@ const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ i
 /** All of them: one from a link or kept from before has its tile too, where the activity doesn't offer it */
 export const ALL_BASES = named(['light', 'winter', 'aerial', 'color', 'color-winter'])
 
-type Bases = { first: Base[]; more: Base[] }
-const SUMMER: Bases = { first: named(['light', 'color', 'aerial']), more: [] }
-const WINTER: Bases = { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) }
-const BASES: Record<string, Bases> = { 'winter-hiking': WINTER, xcski: { ...WINTER, more: named(['color']) } }
+const SUMMER = named(['light', 'color', 'aerial'])
+const BASES: Record<string, Base[]> = {
+  'winter-hiking': named(['light', 'color-winter', 'aerial']),
+  xcski: named(['winter', 'color-winter', 'aerial']),
+}
 
-/** The base maps, in order: the first ones, by the activity's season, always in the Layers sheet, the others in More layers (in summer none: the winter maps don't fit) */
-export const phoneBases = (activity: Activity): Bases => BASES[activity.id] ?? SUMMER
+/** The base maps the activity offers, in order */
+export const phoneBases = (activity: Activity): Base[] => BASES[activity.id] ?? SUMMER
 
 /** A choice kept from when the activity had other base maps: on the one it starts with */
 export const onOwnBase = <T extends { base: string }>(activity: Activity, choice: T | null): T | null => {
-  const { first, more } = phoneBases(activity)
-  return choice && ![...first, ...more].some((b) => b.id === choice.base) ? { ...choice, base: activity.baseMap ?? first[0].id } : choice
+  const bases = phoneBases(activity)
+  return choice && !bases.some((b) => b.id === choice.base) ? { ...choice, base: activity.baseMap ?? bases[0].id } : choice
 }
