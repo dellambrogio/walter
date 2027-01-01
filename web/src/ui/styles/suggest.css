@@ -11,6 +11,11 @@
 @media (prefers-reduced-motion: no-preference) { .hike-view { animation: hike-view 0.4s; } @keyframes hike-view { from { opacity: 0; } } }
 .hike-waiting { position: absolute; top: 8px; right: 8px; display: flex; padding: 6px; border-radius: 50%; background: color-mix(in srgb, var(--panel) 88%, transparent); }
 .hike-waiting .spinner { width: 18px; height: 18px; border-top-color: var(--main); }
+/* in the spinner's place once the picture is there; it answers as far out as a finger's 44 px */
+.m-card-item { position: relative; }
+.m-shell .hike-look { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; font-size: 13px; font-weight: 600; color: var(--fg); border: none; border-radius: 50%; background: color-mix(in srgb, var(--panel) 88%, transparent); }
+.m-shell .hike-look:hover { background: var(--panel); }
+.hike-look::before { content: ''; position: absolute; inset: -7px; }
 .suggest-why::first-letter { text-transform: uppercase; }
 .suggest-warning.suggest-warning { display: flex; flex-direction: column; justify-content: center; gap: 6px; margin: 0; padding: 10px 14px; border-radius: 10px; }
 .suggest-warning p { margin: 0; }

@@ -7,6 +7,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 ## Unreleased
 
 - **The first visit starts on your region:** after the welcome, the map zooms to the area round your start station, without opening a hike for you. Without a station it shows all of Switzerland.
+- **2D or 3D on a hike's card:** once its 3D picture is there, a button in the map's corner changes it to the flat map and back.
 
 ## 1.4.0 (1 Jan 2027)
 

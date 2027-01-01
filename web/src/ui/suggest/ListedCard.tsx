@@ -30,12 +30,20 @@ export function ListedCard({ hike, way, children, press }: Props) {
   }, [hike])
   const pieces = usePieces(near)
   const { view, waiting } = use3d(item, hike, way)
+  const [flat, setFlat] = useState(false)
+  const look = flat ? 'Show in 3D' : 'Show in 2D'
   return (
-    <li ref={item}>
+    <li ref={item} className="m-card-item">
       <button type="button" className="m-mapped" {...press}>
-        <HikeMap hike={hike} way={way} pieces={pieces.get(hike.id)} view={view} waiting={waiting} />
+        <HikeMap hike={hike} way={way} pieces={pieces.get(hike.id)} view={view} flat={flat} waiting={waiting} />
         <span className="m-hike">{children}</span>
       </button>
+      {/* where the spinner was; beside the card's own button, as one can't be in the other */}
+      {view && (
+        <button type="button" className="hike-look" aria-label={look} title={look} onClick={() => setFlat(!flat)} onMouseEnter={press.onMouseEnter} onMouseLeave={press.onMouseLeave}>
+          {flat ? '3D' : '2D'}
+        </button>
+      )}
     </li>
   )
 }

@@ -15,8 +15,8 @@ const LEAST_M = 3000
 const ROOM = 1.25
 const ROOM_UP = 1.8
 
-/** pieces: a ride's or ski trail's own line, once loaded (a network has several), in place of the rough way; view: its picture in 3D (use3d.ts), over the map; waiting: it's being made */
-export function HikeMap({ hike, way, pieces, view, waiting = false }: { hike: Outing; way: StageWay | undefined; pieces?: LonLat[][]; view?: string; waiting?: boolean }) {
+/** pieces: a ride's or ski trail's own line, once loaded (a network has several), in place of the rough way; view: its picture in 3D (use3d.ts), over the map; flat: the map all the same; waiting: it's being made */
+export function HikeMap({ hike, way, pieces, view, flat = false, waiting = false }: { hike: Outing; way: StageWay | undefined; pieces?: LonLat[][]; view?: string; flat?: boolean; waiting?: boolean }) {
   const lines = pieces ? pieces.map((piece) => piece.map(toLv95)) : way && (!hike.sport || rideOf(hike.id)) ? [wayPoints(way).map((p) => p.at)] : []
   const [w, s, e, n] = hike.bbox
   // a sport's by its box, so the map isn't asked for twice as its line comes
@@ -39,7 +39,8 @@ export function HikeMap({ hike, way, pieces, view, waiting = false }: { hike: Ou
         <path d={d} stroke="#fff" strokeWidth="15" />
         <path d={d} stroke={outingColor(hike)} strokeWidth="9" />
       </svg>
-      {view && <img className="hike-view" src={view} alt="" />}
+      {/* hidden, not taken out: its address may be gone by now (use3d.ts) */}
+      {view && <img className="hike-view" src={view} alt="" hidden={flat} />}
       {waiting && <span className="hike-waiting"><span className="spinner" /></span>}
     </span>
   )
