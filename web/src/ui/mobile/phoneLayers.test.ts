@@ -31,4 +31,5 @@ it('the base maps: each once, none left out', () => {
   expect(first('hiking')).toEqual(['Light', 'National map', 'Satellite'])
   expect(first('cycling')).toEqual(['Light', 'National map', 'Satellite'])
   expect(first('winter-hiking')).toEqual(['Winter', 'National map winter', 'Satellite'])
+  expect(first('xcski')).toEqual(['Winter', 'National map winter', 'Satellite'])
 })

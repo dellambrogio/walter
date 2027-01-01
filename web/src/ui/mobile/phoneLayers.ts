@@ -33,13 +33,9 @@ export type Base = { id: string; name: string }
 const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ id, name: BASE_NAMES[id] }))
 
 type Bases = { first: Base[]; more: Base[] }
-const USUAL_BASES: Bases = { first: named(['light', 'winter', 'aerial']), more: named(['color', 'color-winter']) }
-const SUMMER_BASES: Bases = { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) }
-const OWN_BASES: Record<string, Bases> = {
-  hiking: SUMMER_BASES,
-  cycling: SUMMER_BASES,
-  'winter-hiking': { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) },
-}
+const SUMMER: Bases = { first: named(['light', 'color', 'aerial']), more: named(['winter', 'color-winter']) }
+const WINTER: Bases = { first: named(['winter', 'color-winter', 'aerial']), more: named(['light', 'color']) }
+const IN_SNOW = ['winter-hiking', 'xcski']
 
-/** The base maps, in order: the first ones always in the Layers sheet, the others in More layers. Some activities have their own */
-export const phoneBases = (activity: Activity): Bases => OWN_BASES[activity.id] ?? USUAL_BASES
+/** The base maps, in order: the first ones, by the activity's season, always in the Layers sheet, the others in More layers */
+export const phoneBases = (activity: Activity): Bases => (IN_SNOW.includes(activity.id) ? WINTER : SUMMER)
