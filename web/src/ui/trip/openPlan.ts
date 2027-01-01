@@ -4,7 +4,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { Trip } from '../../data_providers/sbb/api'
-import type { DayPlan } from './calendar'
+import type { DayPlan } from './dayPlan'
 
 /** key: the planner's planKey ("stage:1.05", "trail:…", a hike's ends); plan null while the connections load
  *  (`loading`), or when there are none;

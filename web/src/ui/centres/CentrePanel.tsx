@@ -12,9 +12,9 @@ import {
 import { todayIso } from '../shared/dates'
 import { Known, WayCard } from '../mobile/WayCard'
 import { CENTRE_COLOR } from '../../layers/centres'
+import { SNOW_REPORT } from '../../xlinks/myswitzerland'
 
 const SERVICE_LABEL = { food: 'somewhere to eat', toilets: 'toilets', parking: 'parking', changing: 'showers or changing rooms' } as const
-const SNOW_REPORT = 'https://snow.myswitzerland.com/schneebericht/langlauf/'
 
 type Props = {
   centre: XcCentre

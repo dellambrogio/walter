@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { WEBCAM_COLOR, type Webcam } from '../../layers/webcams'
+import { webcamPage } from '../../xlinks/meteoswiss'
 import { LookCard } from './LookCard'
 import { useWebcamPicture, useWebcamTaken, webcamCredit } from './useWebcamPicture'
 
@@ -15,10 +16,7 @@ export function WebcamPanel({ webcam, onFull, onUp, onClose }: Props) {
   const src = useWebcamPicture(webcam)
   const taken = useWebcamTaken(webcam, src)
   const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading')
-  const about =
-    source === 'meteoswiss'
-      ? `https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${id}`
-      : page
+  const about = source === 'meteoswiss' ? webcamPage(id) : page
   const picture = (
     <>
       <div className={cam ? 'webcam-pano' : 'webcam-photo'} aria-busy={state === 'loading'}>

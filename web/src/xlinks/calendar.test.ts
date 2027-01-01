@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Trip } from '../../data_providers/sbb/api'
-import { googleCalendarLink, outlookCalendarLink, planIcs, planNotes, type DayPlan } from './calendar'
+import type { Trip } from '../data_providers/sbb/api'
+import { googleCalendarLink, outlookCalendarLink, planIcs, planNotes } from './calendar'
+import type { DayPlan } from '../ui/trip/dayPlan'
 
 const trip = (depart: string, arrive: string, from: string, to: string): Trip => ({
   depart: `2026-12-08T${depart}:00+01:00`,

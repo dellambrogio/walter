@@ -8,3 +8,16 @@ export function minutesOf(iso: string, day: string): number {
 
 export const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+/** "2026-12-08", "07:35" in Switzerland -> epoch ms, wherever the browser is */
+export function swissTime(date: string, at: string): number {
+  const [y, m, d] = date.split('-').map(Number)
+  const [h, min] = at.split(':').map(Number)
+  const asUtc = Date.UTC(y, m - 1, d, h, min)
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(new Date(asUtc))
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const swissAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'))
+  return asUtc - (swissAsUtc - asUtc) // Swiss time is UTC + that offset
+}

@@ -1,6 +1,6 @@
 // The parts of a planned day (TripPlanner), for its cards and overview (mobile/DayCards, mobile/DayStrip)
 
-import type { DayKind } from './calendar'
+import type { DayKind } from './dayPlan'
 import type { HourWeather } from '../../data_providers/meteoswiss/api'
 import type { Trip } from '../../data_providers/sbb/api'
 

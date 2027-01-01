@@ -4,7 +4,7 @@
 import { Pause, Play, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { hhmm } from '../../data_providers/sbb/clock'
-import { BULLETIN_PAGE } from '../../data_providers/slf/api'
+import { BULLETIN_PAGE } from '../../xlinks/slf'
 import { itemTile } from '../dock/tiles'
 import { dayName, todayIso } from '../shared/dates'
 import { sunTimes, SWISS_MIDDLE } from '../shared/sun'

@@ -195,13 +195,3 @@ In between:
 - `weather.ts`: the forecast per stage, per line and per point; the weather filter (`dry`, `sunny`), our own
   weather types (`Sky`: from the precipitation, else the pictogram number; MeteoSwiss's pictograms
   themselves may not be reused), text summaries
-
-## Links to their site and app
-
-`pages.ts` makes the address of a forecast point's page on www.meteoswiss.admin.ch: `local-forecasts/<name>/<postcode>.html`, a mountain's
-without a postcode. Checked in January 2027 against the site's sitemap: all 4071 postcode points but 7 and 617 of the 631 mountain points have
-one; the weather stations mostly don't (the nearest place's then). The page needs the right name: a postcode alone is a 404.
-
-There's no known deep link into the MeteoSwiss app (`ch.admin.meteoswiss`) for a place. On iOS its universal links
-(`/.well-known/apple-app-site-association`) are only the hazards page and the blog. On Android `assetlinks.json` allows the whole site, but which
-pages the app takes is in the app, not checked.

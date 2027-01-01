@@ -4,6 +4,7 @@ import type { PlacePick } from '../../data_providers/openstreetmap/api'
 import { PLACES } from '../../layers/places'
 import { PanoramaView } from '../panorama/PanoramaView'
 import { useWedge } from '../panorama/usePanorama'
+import { osmSpot } from '../../xlinks/openstreetmap'
 import { LookCard } from './LookCard'
 
 type Props = {
@@ -25,7 +26,7 @@ export function ViewpointPanel({ pick, view, onUp, onClose }: Props) {
   // "Belvedere", not "Viewpoint Belvedere": the line over it says what it is
   const own = place.name?.replace(/^viewpoint\b[\s:–-]*/i, '')
   const title = own ? own[0].toUpperCase() + own.slice(1) : 'Viewpoint'
-  const osm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
+  const osm = osmSpot(lat, lon)
   return (
     <LookCard what="viewpoint" color={COLOR} title={title} line={['Viewpoint', place.height_m != null && `${place.height_m.toLocaleString('de-CH')} m`].filter(Boolean).join(' · ')}
       onFull={view?.onFull} onUp={onUp} onClose={onClose}

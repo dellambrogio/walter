@@ -1,4 +1,4 @@
-// How one of SchweizMobil's cycling, mountain bike or skating routes is told: what it is, its page and about how long it takes.
+// How one of SchweizMobil's cycling, mountain bike or skating routes is told: what it is and about how long it takes.
 
 import type { RideAlong, RideFacts, RideKind, RideStage, RideTraffic, RideWay } from '../../data_providers/openstreetmap/api'
 import { ROUTE_LINES, WAYS } from '../../layers/sports'
@@ -30,9 +30,6 @@ export function stageNear(stages: RideStage[], [lon, lat]: [number, number]): Ri
   }
   return stages.map((stage) => ({ stage, m: away(stage) })).reduce((a, b) => (b.m < a.m ? b : a)).stage
 }
-
-const PAGES: Record<RideKind, string> = { cycling: 'cycling', mtb: 'mountainbiking', skating: 'skating' }
-export const ridePage = (kind: RideKind, number: string) => `https://schweizmobil.ch/en/${PAGES[kind]}-in-switzerland/route-${number}`
 
 /** An easy touring pace, without an electric bike: on the flat, and the climbing on top. Ours: SchweizMobil's data has no times */
 export const PACE: Record<RideKind, { kmh: number; climb: number }> = {

@@ -1,5 +1,6 @@
 import type { PlacePick } from '../../data_providers/openstreetmap/api'
 import { PLACES, placeKind } from '../../layers/places'
+import { osmSpot } from '../../xlinks/openstreetmap'
 import { LookCard } from './LookCard'
 import { usePlacePhotos, type PlacePhotos } from './usePlacePhotos'
 
@@ -17,7 +18,7 @@ export function PlacePanel({ pick, onUp, onClose }: Props) {
   const what = placeKind(type, place)
   const height = place.height_m != null ? `${place.height_m.toLocaleString('de-CH')} m` : null
   const photos = usePlacePhotos(pick)
-  const osm = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
+  const osm = osmSpot(lat, lon)
   return (
     <LookCard what="place" color={type.color} title={place.name ?? what} line={[place.name && what, height].filter(Boolean).join(' · ') || 'Place'}
       onUp={onUp} onClose={onClose} picture={(photos === null || (photos !== 'failed' && photos.length > 0)) && <Photos photos={photos} />}>

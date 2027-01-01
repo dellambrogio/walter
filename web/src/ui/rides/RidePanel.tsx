@@ -16,7 +16,8 @@ import { RideClosures, RideClosuresLine } from './RideClosures'
 import { useRideClosures } from './closedRide'
 import { pictureFigures } from '../../sharing/share'
 import { doneWord } from './useRideMarks'
-import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, type Part } from './rideText'
+import { ridePage } from '../../xlinks/swissmobility'
+import { HEAT, PACE, TRAFFIC_ABOUT, TRAFFIC_LABEL, WAY_LABEL, busiestText, rideColor, rideHours, rideLabel, rideLegs, rideOf, rideSurfaces, rideTraffic, type Part } from './rideText'
 
 type Props = {
   id: string // the route's: "cycling.1"

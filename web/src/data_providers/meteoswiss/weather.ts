@@ -1,4 +1,4 @@
-import { pageNear } from './pages'
+import { pageNear } from '../../xlinks/meteoswiss'
 import type { DayWeather, ForecastDay, ForecastFile, ForecastPoint, LineWeather, StagePoint, StageWeather, Weather, WeatherPoints } from './types'
 
 import { atHeight } from './height'

@@ -5,8 +5,9 @@
 // tooltips); a click opens the SLF's list.
 
 import type * as maplibregl from 'maplibre-gl'
-import { ATTRIBUTION, BULLETIN_PAGE, fetchAvalanches, ratingText, type DangerLevel } from '../data_providers/slf/api'
-import { ACCIDENTS_PAGE, accidentLines, fetchAccidents, type AccidentProperties } from '../data_providers/slf/accidents'
+import { ATTRIBUTION, fetchAvalanches, ratingText, type DangerLevel } from '../data_providers/slf/api'
+import { ACCIDENTS_PAGE, BULLETIN_PAGE } from '../xlinks/slf'
+import { accidentLines, fetchAccidents, type AccidentProperties } from '../data_providers/slf/accidents'
 import { EMPTY, HIDDEN, INK, hoverTooltip, setData, show, tip, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
 import { iconAt, stageAt } from './stages'

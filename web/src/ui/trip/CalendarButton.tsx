@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { loadCalendar, onCalendarChange, type CalendarApp } from '../../storage/store'
 import { CalendarPageIcon } from '../route/toolbarIcons'
-import { downloadIcs, googleCalendarLink, googleTip, icsTip, outlookCalendarLink, outlookTip, type DayPlan } from './calendar'
+import { downloadIcs, googleCalendarLink, googleTip, icsTip, outlookCalendarLink, outlookTip } from '../../xlinks/calendar'
+import type { DayPlan } from './dayPlan'
 
 /** Each calendar's name, how the day gets there (a link, or the .ics file), and its tooltip */
 const CALENDAR: Record<CalendarApp, { name: string; link?: (plan: DayPlan) => string; tip: () => string }> = {

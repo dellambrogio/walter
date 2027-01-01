@@ -4,7 +4,7 @@ import type { HourWeather } from '../../data_providers/meteoswiss/api'
 import { symbolIcon, symbolSky, temp, type Sky } from '../../data_providers/meteoswiss/weather'
 import { hhmm } from '../../data_providers/sbb/clock'
 import { sunTimes } from '../shared/sun'
-import type { DayPlan } from '../trip/calendar'
+import type { DayPlan } from '../trip/dayPlan'
 import { sunshine, whileOut, zeroLevel } from './goHours'
 
 const SAYS: Record<Sky, string> = { sun: 'Sunny', partly: 'Partly sunny', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }

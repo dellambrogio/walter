@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { busiestText, rideHours, rideLabel, rideLegs, rideOf, ridePage, rideSurfaces, rideTraffic, ridden, stageNear } from './rideText'
+import { busiestText, rideHours, rideLabel, rideLegs, rideOf, rideSurfaces, rideTraffic, ridden, stageNear } from './rideText'
 import type { RideStage } from '../../data_providers/openstreetmap/api'
 
 it('estimates the time from the length and the climb, rounded as an estimate', () => {
@@ -19,9 +19,8 @@ it("reads a route's id, and nothing else", () => {
   expect(rideOf(null)).toBeNull()
 })
 
-it('names the route and its page', () => {
+it('names the route', () => {
   expect(rideLabel('mtb')).toBe('Mountain bike route')
-  expect(ridePage('mtb', '1')).toBe('https://schweizmobil.ch/en/mountainbiking-in-switzerland/route-1')
 })
 
 it("shares the surfaces out over what's ridden, not the cable car", () => {

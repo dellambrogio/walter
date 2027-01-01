@@ -6,6 +6,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import type { CarSharingCollection, CarSharingProperties } from '../data_providers/sharedmobility/api'
 import { EMPTY, HIDDEN, hoverTooltip, setData, show, tip, type LayerContext } from './common'
+import { bookingUrl } from '../xlinks/mobility'
 import type { Overlay } from './overlays'
 import { addLayer } from '../ui/map/layerOrder'
 import { provideImage } from './lazyImages'
@@ -20,9 +21,6 @@ const LAYER = 'carsharing'
 const CAR_IMAGE = 'carsharing-car'
 const DOT_IMAGE = 'carsharing-dot'
 const ATTRIBUTION = '© sharedmobility.ch (SFOE)'
-const BOOK = 'https://mobility.ch/en/location' // Mobility's own station finder
-const RENT_FROM = 8 // on the hiking day, the car from 8:00 to 18:00 (Swiss time)
-const RENT_TO = 18
 
 export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () => string }) {
   const { map } = ctx
@@ -48,27 +46,6 @@ export function addCarSharing(ctx: LayerContext, { hikingDay }: { hikingDay: () 
     const station = e.features?.[0]?.properties as CarSharingProperties | undefined
     if (station && !ctx.busy()) window.open(bookingUrl(station, hikingDay()), '_blank', 'noopener')
   })
-}
-
-/** The station on mobility.ch: "mobility:69910" -> its finder at station 69910, for the hiking day if it's one to
- *  come ('' or a past day: Mobility's own default, from now) */
-export function bookingUrl({ id }: CarSharingProperties, day: string, now = new Date()): string {
-  const params = new URLSearchParams({ location: `s${id.replace(/^mobility:/, '')}` })
-  const start = /^\d{4}-\d{2}-\d{2}$/.test(day) ? swissTime(day, RENT_FROM) : null
-  if (start && start > now) {
-    params.set('start', start.toISOString())
-    params.set('return', swissTime(day, RENT_TO).toISOString())
-  }
-  return `${BOOK}?${params}`
-}
-
-/** That hour of that day in Switzerland, summer time or not */
-function swissTime(day: string, hour: number): Date {
-  const noon = new Date(`${day}T12:00:00Z`)
-  const zone = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Zurich', timeZoneName: 'longOffset' })
-    .formatToParts(noon)
-    .find((p) => p.type === 'timeZoneName')!.value // "GMT+01:00"
-  return new Date(`${day}T${String(hour).padStart(2, '0')}:00:00${zone.slice(3) || 'Z'}`)
 }
 
 export function setCarSharing(map: maplibregl.Map, stations: CarSharingCollection) {

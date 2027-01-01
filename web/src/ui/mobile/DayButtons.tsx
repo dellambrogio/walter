@@ -1,7 +1,7 @@
 // What to do with a planned day: its tickets and the calendar, in My Hikes' drawing sheet (Plan's Go? has them in its day plan)
 
 import { CalendarButton } from '../trip/CalendarButton'
-import type { DayPlan } from '../trip/calendar'
+import type { DayPlan } from '../trip/dayPlan'
 import { SbbLogo } from '../trip/SbbLogo'
 
 export function DayButtons({ plan }: { plan: DayPlan | null }) {

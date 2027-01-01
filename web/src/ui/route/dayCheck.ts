@@ -13,7 +13,7 @@ import type { Closure } from '../../data_providers/geoadmin/api'
 import { avalancheReason, heights, useDangerOnWay, type Danger, type DangerAnswer } from './avalancheOnWay'
 import { lasting, useClosuresOnWay, type OnWay } from './closedWay'
 import { LEAST_SNOW } from '../suggest/outing'
-import { dayWord, type DayKind } from '../trip/calendar'
+import { dayWord, type DayKind } from '../trip/dayPlan'
 import { hikeThatFits, useEarlierTrain } from './earlierTrain'
 
 /** Snow on a summer trail, cm: from here on it slows and hides the way… */

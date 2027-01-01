@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookingUrl } from './carSharing'
+import { bookingUrl } from './mobility'
 
 const station = { id: 'mobility:69910', name: 'Aadorf Bahnhof' }
 const now = new Date('2026-12-02T07:00:00Z')

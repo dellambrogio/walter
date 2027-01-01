@@ -2,7 +2,7 @@
 // it (dayCheck.ts).
 
 import { CircleCheck, CircleDashed, CircleQuestionMark } from 'lucide-react'
-import { BULLETIN_PAGE } from '../../data_providers/slf/api'
+import { BULLETIN_PAGE } from '../../xlinks/slf'
 import { formatHours } from '../shared/format'
 import { CHECKED, DAYLIGHT_CAUTION, span, type DayCheck, type DayFix, type DayReason, type DayStatus } from './dayCheck'
 

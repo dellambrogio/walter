@@ -15,7 +15,7 @@ import { levelColor, WINTER } from '../ui/shared/levels'
 import type { StageWay } from '../data_providers/ways'
 import type { Outing } from '../ui/suggest/outing'
 import { dayEnds, TRAIL_COLOR } from '../ui/trails/trailText'
-import type { DayKind } from '../ui/trip/calendar'
+import type { DayKind } from '../ui/trip/dayPlan'
 import type { PlanHike } from '../ui/trip/TripPlanner'
 import { hikeLink } from '../ui/mobile/hikeLink'
 

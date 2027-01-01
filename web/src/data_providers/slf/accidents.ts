@@ -5,9 +5,6 @@
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import { getOptionalJson } from '../bundle'
 
-/** The list on SLF's site */
-export const ACCIDENTS_PAGE = 'https://www.slf.ch/en/avalanches/avalanches-and-avalanche-accidents/all-reported-avalanche-accidents-in-current-year/'
-
 /** An accident as in the bundle; null or '': not reported */
 export type Accident = {
   date: string // YYYY-MM-DD

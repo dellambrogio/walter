@@ -5,7 +5,7 @@ from the visitor's start station (winter timetable, closed lifts and rail replac
 
 **Source:** [transport.opendata.ch](https://transport.opendata.ch), asked live by the browser. It serves the
 Swiss timetable (SBB and all other operators). Only stop names, the start station and public trail-end
-coordinates are sent. Answers are cached for 5 minutes. Each result also has a link to the same search on
+coordinates are sent. Answers are cached for 5 minutes. Each result also has a link (`xlinks/sbb.ts`) to the same search on
 sbb.ch, to buy a ticket: `https://www.sbb.ch/en?stops=Bern_I8507000~Lauterbrunnen_I8507492&day=…&time=08_00&moment=dep`,
 the form sbb.ch puts in its own address bar (the lift links use it too), each stop by name and timetable id, or by
 name alone when the id is missing. The JSON form of SBB's deep-linking guide (`stops=[{"value":…}]`) no longer

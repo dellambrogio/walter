@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { pageNear, pageOf } from './pages'
-import type { ForecastPoint } from './types'
+import { pageNear, pageOf } from './meteoswiss'
+import type { ForecastPoint } from '../data_providers/meteoswiss/types'
 
 const path = (kind: number, name: string) => pageOf({ kind, name })?.url.replace('https://www.meteoswiss.admin.ch/local-forecasts/', '') ?? null
 

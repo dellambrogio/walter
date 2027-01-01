@@ -1,9 +1,13 @@
-// A forecast point's own page on MeteoSwiss's site. Its address is the place's name and postcode (a mountain's only its name), worked out from the
-// point list and checked against the site's own list of pages (sitemap.xml, January 2027). Their app opens none of these (README)
+// Links to MeteoSwiss's site: a webcam's page, and a forecast point's own. The point's address is the place's name and postcode (a mountain's only its name), worked out from the
+// point list and checked against the site's own list of pages (sitemap.xml, January 2027). Their app opens none of these (README.md)
 
-import type { ForecastPoint } from './types'
+import type { ForecastPoint } from '../data_providers/meteoswiss/types'
 
 export type ForecastPage = { name: string; url: string }
+
+/** One of its webcams, by its station */
+export const webcamPage = (station: string) =>
+  `https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-webcams&station=${station}`
 
 const PLACE = 2
 const MOUNTAIN = 3

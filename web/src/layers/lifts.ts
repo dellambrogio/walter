@@ -8,6 +8,7 @@ import type { LiftCollection, LiftKind, LiftProperties } from '../data_providers
 import { TERRAIN } from '../basemap/basemaps'
 import { EMPTY, HIDDEN, ROUND, hoverTooltip, setData, show, alive, type LayerContext } from './common'
 import type { Overlay } from './overlays'
+import { sbbLiftLink } from '../xlinks/sbb'
 import { stageAt } from './stages'
 import { addLayer } from '../ui/map/layerOrder'
 import { clearLifts3d, setLifts3d } from './lifts3d'
@@ -69,15 +70,10 @@ export function addLifts(ctx: LayerContext, { hikingDay }: { hikingDay: () => st
 
 /** Where a click on the lift goes: its website, else its trip up on sbb.ch (on the hiking day if it's one to
  *  come, else sbb.ch's default, now); null if neither is known */
-export function liftLink({ website, sbb_stops }: LiftProperties, day: string, today = localDay(new Date())): string | null {
+export function liftLink({ website, sbb_stops }: LiftProperties, day: string, today?: string): string | null {
   if (website) return website
-  if (!sbb_stops) return null
-  const params = `stops=${encodeURIComponent(sbb_stops)}`
-  const when = /^\d{4}-\d{2}-\d{2}$/.test(day) && day > today ? `&day=${day}&time=08_00&moment=dep` : ''
-  return `https://www.sbb.ch/en?${params}${when}`
+  return sbb_stops ? sbbLiftLink(sbb_stops, day, today) : null
 }
-
-const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export function setLifts(map: maplibregl.Map, lifts: LiftCollection) {
   setData(map, SOURCE, lifts)

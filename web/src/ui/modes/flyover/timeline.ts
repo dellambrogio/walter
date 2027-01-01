@@ -1,7 +1,7 @@
 // The hike's timeline (spec R9, R14), for the Flyover's clock: the hike with its lunch at the halfway time, in minutes since
 // midnight of the day, at the plan's times; without a plan, from 09:00. Every part has a time at each point of its line.
 
-import type { DayPlan } from '../../trip/calendar'
+import type { DayPlan } from '../../trip/dayPlan'
 
 export type PartKind = 'hike' | 'lunch'
 

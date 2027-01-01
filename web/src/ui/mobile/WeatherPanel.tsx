@@ -3,7 +3,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { fogLegend } from '../../data_providers/meteoswiss/api'
-import { BULLETIN_PAGE } from '../../data_providers/slf/api'
+import { BULLETIN_PAGE } from '../../xlinks/slf'
 import { DANGER_COLORS } from '../../layers/avalanches'
 import { fogTone } from '../../layers/fogTones'
 import { SNOW_CLASSES } from '../../layers/snow'

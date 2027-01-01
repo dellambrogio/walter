@@ -29,5 +29,5 @@ places may be inaccurate and the list isn't updated daily: the legend says so. A
 
 ## Files
 
-- `accidents.ts`: `fetchAccidents`, `accidentLines` (the tooltip's), `accidentsSource` (the credit), `ACCIDENTS_PAGE`
-- `api.ts`: `fetchAvalanches`, `isCurrent` (whether the bundle's copy still holds), `region` (one feature's facts), `ratingText`, `BULLETIN_PAGE`, `WHITE_RISK_PAGE`, `REPORTED_AVALANCHES_PAGE` (the avalanches people report: only linked, as their data has no public API), `LEVEL_NAMES`, `ATTRIBUTION`
+- `accidents.ts`: `fetchAccidents`, `accidentLines` (the tooltip's), `accidentsSource` (the credit)
+- `api.ts`: `fetchAvalanches`, `isCurrent` (whether the bundle's copy still holds), `region` (one feature's facts), `ratingText`, `LEVEL_NAMES`, `ATTRIBUTION`

@@ -10,8 +10,6 @@ import type { AvalancheCollection, AvalancheRegion, BulletinFeature, BulletinFil
 export type * from './types'
 
 const URL = 'https://aws.slf.ch/api/bulletin/caaml/en/geojson'
-/** The bulletin on SLF's site, for the whole text */
-export const BULLETIN_PAGE = 'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/'
 export const ATTRIBUTION = 'Avalanche bulletin: SLF'
 
 export const LEVELS: Record<string, DangerLevel> = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 }

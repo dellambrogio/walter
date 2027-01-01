@@ -4,19 +4,13 @@
 // Only stop names, coordinates of public trail ends and the start station go to the service.
 
 import type { Connections, Leg, Lift, Mode, Station, Stop, Trip } from './types'
+import { sbbAppLink, sbbLink, type Place } from '../../xlinks/sbb'
 import { hhmm } from './clock'
 import { track } from '../../ui/shared/loading'
 import type { LonLat } from '../swisstopo/geo'
 import { metres, WALK_M_PER_MIN, type Walk } from './walk'
 
 const API = 'https://transport.opendata.ch/v1'
-// The sbb.ch timetable, in the form sbb.ch itself puts in its address bar (as the lift links do):
-// stops=Name_I<id>~Name_I<id>, day=YYYY-MM-DD, time=HH_MM, moment=dep. A stop without an id goes by name. The
-// JSON form (stops=[{"value":…,"type":"ID"}]) is no longer read: sbb.ch opens with an empty search.
-const SBB = 'https://www.sbb.ch/en'
-// The SBB Mobile app's links (the app claims app.sbbmobile.ch; without it the page offers the app). Not documented:
-// read from the Android app (6 Dec 2026). Stops by name (it doesn't look ids up), time in Unix seconds, the date in it
-const SBB_APP = 'https://app.sbbmobile.ch/timetable'
 const CACHE_MS = 5 * 60_000
 const OPTIONS = 4 // connections each way
 const LATER = 2 // and those added each time later ones are asked for
@@ -256,7 +250,6 @@ export function toTrip(connection: Json): Trip | null {
   }
 }
 
-type Place = { id: string | null; name: string }
 type Search = { trips: Trip[]; from: Place | null; to: Place | null }
 
 /** The trips, and both ends as the timetable understood them (with their ids, for the sbb.ch link) */
@@ -278,45 +271,6 @@ export function finishTime(out: Pick<Trip, 'arrive'>[], timeH: number, start: St
   const arrival = Number(first.slice(11, 13)) * 60 + Number(first.slice(14, 16))
   const walks = (start?.walk_min ?? 0) + (end?.walk_min ?? 0)
   return hhmm(arrival + walks + Math.floor(timeH * 60) + pauseMin)
-}
-
-/** The same search on sbb.ch, departing at `at`: each stop by name and timetable id, or by name alone */
-export function sbbLink(from: Place, to: Place, date: string, at: string): string {
-  const stop = (p: Place) => (p.id ? `${p.name}_I${p.id}` : p.name)
-  const params = new URLSearchParams({ stops: `${stop(from)}~${stop(to)}`, day: date, time: at.replace(':', '_'), moment: 'dep' })
-  return `${SBB}?${params}`
-}
-
-/** The same search in the SBB Mobile app, departing at `at` (Swiss time) on `date` */
-export function sbbAppLink(from: Place, to: Place, date: string, at: string): string {
-  const time = String(Math.round(swissTime(date, at) / 1000))
-  return `${SBB_APP}?${new URLSearchParams({ from: from.name, to: to.name, time, timemode: 'departure' })}`
-}
-
-/** "2026-12-08", "07:35" in Switzerland -> epoch ms, wherever the browser is */
-export function swissTime(date: string, at: string): number {
-  const [y, m, d] = date.split('-').map(Number)
-  const [h, min] = at.split(':').map(Number)
-  const asUtc = Date.UTC(y, m - 1, d, h, min)
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
-  }).formatToParts(new Date(asUtc))
-  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
-  const swissAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'))
-  return asUtc - (swissAsUtc - asUtc) // Swiss time is UTC + that offset
-}
-
-/** The Tickets link of one way, sbb.ch or (`app`) the SBB Mobile app: at the picked connection's departure, or
- *  without one at the searched time */
-export function ticketLink(c: Connections, way: 'out' | 'back', trip: Trip | null, app: boolean): string | null {
-  const stop = way === 'out' ? c.start_stop : c.end_stop
-  if (!stop) return null
-  if (!trip) return way === 'out' ? (app ? c.sbb_app_out : c.sbb_out) : app ? c.sbb_app_back : c.sbb_back
-  const origin: Place = { id: c.origin_id, name: c.origin }
-  const [from, to] = way === 'out' ? [origin, stop] : [stop, origin]
-  const date = trip.depart.slice(0, 10) // a connection after midnight leaves the next day
-  const at = trip.depart.slice(11, 16)
-  return app ? sbbAppLink(from, to, date, at) : sbbLink(from, to, date, at)
 }
 
 /** As far from the start station as another stop of the same place can be: "Bern, Bahnhof" is Bern */

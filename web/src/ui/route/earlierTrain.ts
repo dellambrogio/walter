@@ -2,8 +2,8 @@
 // panel (DayWarning.tsx), a click picks it in the Plan. Without one, how short a hike would do.
 
 import { useEffect, useState } from 'react'
-import { swissTime, tripsArrivingBy, type Trip } from '../../data_providers/sbb/api'
-import { hhmm, minutesOf } from '../../data_providers/sbb/clock'
+import { tripsArrivingBy, type Trip } from '../../data_providers/sbb/api'
+import { hhmm, minutesOf, swissTime } from '../../data_providers/sbb/clock'
 
 /** No one is sent to a train before this (minutes since midnight): also leaves out the night's */
 const FIRST_TRAIN = 5 * 60
