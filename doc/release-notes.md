@@ -11,7 +11,7 @@ About; a new version that changes what this browser keeps also brings a store mi
 - **From the list straight to the plan:** tap a hike in **Hikes** (a ride, a ski trail) and its plan opens at once. Its details are on the **Map** tab.
 - **Plan starts with where to go:** its steps are now **Where**, **Day**, **Travel** and **Check**, which also has the whole day at a glance, to share. **Back** and **Next** are always in view, and a hike picked in **Where** takes you on to **Day**. **Where** suggests your favourites, then hikes near your start station with the best views; the weather comes with the day, and no day is picked for you (**Usual day** is gone from the settings). A day you tap in **Weather** is the plan's too (tap it again, or **×** beside the days, to deselect it). With no day selected, **Weather** shows the next days at a glance, each with a small weather map of Switzerland. The connections you pick are still there after a reload.
 - **Your planned hike is always in sight:** it's outlined on the map in every tab, and marked **In your plan** in the list.
-- **Your hike in the plan's overview:** a picture of it in 3D, or flat with a tap on **3D**, with the day and its weather, in every step.
+- **Your hike in the plan's overview:** a picture of it in 3D, or flat with a tap on **2D**, with the day and its weather, in every step, in a third of the screen at most.
 
 ## 1.4.0 (1 Jan 2027)
 

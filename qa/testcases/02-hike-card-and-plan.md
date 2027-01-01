@@ -53,10 +53,10 @@ many changes, the picked one with its legs; Later adds the next ones; after the 
 1. Plan a hike near a station for tomorrow; look at the summary over the steps, in all of them.
 2. Pick a later connection there.
 3. Plan it for a day more than 9 days ahead (Another day).
-4. Tap **3D** on the picture, reload, tap it again.
+4. Tap **2D** on the picture, reload, tap **3D**.
 
-**Expected:** 1: a picture of the hike with its line, in 3D where the device can (flat until it's made); the day's date, its weather in a line, from when to when, the hike's figures and the station; a strip with the weather's symbol and temperature by the hour, the rides and the hike (in its colour on the map, lunch in it) over the light and the dark, and the hours under it; nothing cut off at 360 px.
-2: the strip follows. 3: "No weather by the hour for this day yet.", with the rest as before. 4: the flat map, still flat after the reload; then 3D again.
+**Expected:** 1: a picture of the hike with its line, in 3D where the device can (flat until it's made); the day's date, from when to when and the hike's figures, nothing said twice; a strip with the weather's symbol and temperature by the hour, the rides and the hike (in its colour on the map, lunch in it) over the light and the dark, and the hours under it; nothing cut off at 360 px; the overview at most a third of the screen's height.
+2: the strip follows. 3: "No forecast for this day yet" once, the strip without weather, the rest as before. 4: the flat map and the button now says **3D**, still flat after the reload; then 3D again, and the button says **2D**.
 
 ### SP-33 The weather in Check
 **Needs:** today's local forecast in the bundle (`just forecast`).

@@ -357,14 +357,22 @@
 .m-between::before { content: ''; position: absolute; top: 0; bottom: 0; left: 14px; border-left: 2px dotted var(--muted); }
 /* the day in short: when, the hike's figures, then its weather, light and dark, and what's when */
 .m-summary { margin: 6px 0 4px; padding: 14px 16px 12px; border-radius: 18px; background: var(--hover); }
-.m-way-picture { position: relative; display: block; margin: -14px -16px 12px; overflow: hidden; border-radius: 18px 18px 0 0; }
-.m-way-picture .hike-map { aspect-ratio: 5 / 2; }
-.m-shell .m-way-picture button { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font-weight: 700; background: var(--surface); }
-.m-shell .m-way-picture button[aria-pressed='true'] { background: linear-gradient(var(--selected), var(--selected)), var(--surface); } /* readable on any picture */
+/* Plan's overview, in every step: at most a third of the screen. The text and the strip under the picture take 136px, the picture the rest */
+.m-overview { padding: 0 14px 6px; line-height: 1.35; }
+.m-overview strong { font-size: 16px; }
+.m-overview .m-strip-day { padding-top: 6px; }
+.m-overview .m-strip-sky { height: 40px; }
+.m-overview .m-strip-sky > span { font-size: 13px; line-height: 16px; }
+.m-overview .m-strip-sky i { height: 22px; font-size: 18px; line-height: 22px; }
+.m-overview .m-strip-bar { height: 16px; }
+.m-overview .m-strip-bar > span { top: 4px; height: 8px; }
+.m-overview .m-strip-hours { margin-top: 2px; }
+.m-way-picture { position: relative; display: block; margin: 0 -14px 6px; overflow: hidden; border-radius: 18px 18px 0 0; }
+.m-way-picture .hike-map { height: clamp(51px, 33vh - 136px, 220px); aspect-ratio: auto; }
 .m-summary > div:not(.m-strip-slot, .m-way-picture) { display: flex; justify-content: space-between; gap: 10px; }
 .m-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
 .m-summary > div > span { font-size: 14px; color: var(--fg-2); }
-.m-strip-slot.asking { min-height: 124px; } /* the steps under it don't jump */
+.m-strip-slot.asking { min-height: 81px; } /* the steps under it don't jump */
 .m-strip-day { --strip-light: #ffe08a; --strip-dark: #3b4a6b; padding-top: 12px; }
 .m-strip-day p { margin: 0 0 8px; font-size: 14px; }
 .m-strip-sky { position: relative; height: 48px; }

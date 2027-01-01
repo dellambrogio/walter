@@ -23,7 +23,7 @@ const lunchText = (minutes: number) => (minutes ? `${minutes} min` : 'No lunch')
 const ICONS = { hike: Footprints, ride: Bike, ski: Snowflake, sledge: Snowflake }
 
 export function DayCards({ strip, day, out, back, hike, onLunch, onStart, readyAt, hours, place }: DayProps) {
-  const glance = <DayStrip {...{ day, out, back, hike, hours, place }} />
+  const glance = <DayStrip {...{ day, out, back, hike, hours, place }} brief={strip !== undefined} />
   const [open, setOpen] = useState<'out' | 'back' | 'lunch' | 'start' | null>(null)
   const close = () => setOpen(null)
   const Icon = ICONS[hike.kind ?? 'hike']

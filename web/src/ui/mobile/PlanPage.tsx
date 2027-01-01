@@ -224,11 +224,11 @@ function Steps(props: Props & { way: PlannedWay }) {
         </>
       } />
       {/* in every step: the hike, its day and that day's weather, and the picture Share sends; Travel's planner draws the day by the hour in it (DayCards) */}
-      <section className="m-summary" aria-label="Overview">
-        <WayPicture way={way} />
+      <section className="m-summary m-overview" aria-label="Overview">
+        <WayPicture key={key} way={way} />
         <div><strong>{dated ? date : 'No day yet'}</strong>{times && <strong>{times}</strong>}</div>
-        <div><span>{figures}</span>{from && <span>{from}</span>}</div>
-        {dated && <div><span>{dayWeather(wx ? dayFor(weather, way.id, day || todayIso()) : null)}</span></div>}
+        {/* the strip has the weather by the hour, where there is one */}
+        <div><span>{figures}</span>{dated && !hours.length && <span>{dayWeather(wx ? dayFor(weather, way.id, day || todayIso()) : null)}</span>}</div>
         <div className={dated && !plan && (originName || noTransit) && (!open || open.loading) ? 'm-strip-slot asking' : 'm-strip-slot'} ref={setStrip} />
       </section>
       <StepTabs {...props} />

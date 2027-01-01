@@ -7,7 +7,8 @@ import { hhmm } from '../../data_providers/sbb/clock'
 import { layStrip, TWILIGHT } from '../trip/dayStrip'
 import type { DayProps } from '../trip/dayParts'
 
-export function DayStrip({ day, out, back, hike, hours, place }: Pick<DayProps, 'day' | 'out' | 'back' | 'hike' | 'hours' | 'place'>) {
+/** brief: in Plan's overview, which says itself when there's no forecast; the bar alone shows the light */
+export function DayStrip({ day, out, back, hike, hours, place, brief = false }: Pick<DayProps, 'day' | 'out' | 'back' | 'hike' | 'hours' | 'place'> & { brief?: boolean }) {
   const { trips, x, written, weather, sun } = layStrip({ day, rides: [out.selected, back.selected], hike, hours, place })
   const at = (minutes: number) => `${x(minutes) * 100}%`
   const span = (start: number, end: number): CSSProperties => ({ left: at(start), width: `${(x(end) - x(start)) * 100}%` })
@@ -26,7 +27,7 @@ export function DayStrip({ day, out, back, hike, hours, place }: Pick<DayProps, 
             </span>
           ))}
         </div>
-      ) : <p className="muted">No weather by the hour for this day yet.</p>}
+      ) : !brief && <p className="muted">No weather by the hour for this day yet.</p>}
       <div className="m-strip-bar" style={{ background: sky || light }}>
         {trips.map((r) => <span key={r.start} className="ride" style={span(r.start, r.end)} />)}
         <span className="hike" style={{ ...span(hike.start, hike.end), background: hike.color }} />
@@ -35,7 +36,7 @@ export function DayStrip({ day, out, back, hike, hours, place }: Pick<DayProps, 
       <div className="m-strip-hours">
         {written.map((h) => <span key={h} style={{ left: at(h * 60) }}>{h}</span>)}
       </div>
-      {sun && <p className="m-strip-sun"><span>Sunrise {hhmm(sun.rise)}</span><span>Sunset {hhmm(sun.set)}</span></p>}
+      {sun && !brief && <p className="m-strip-sun"><span>Sunrise {hhmm(sun.rise)}</span><span>Sunset {hhmm(sun.set)}</span></p>}
     </div>
   )
 }
