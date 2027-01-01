@@ -1,6 +1,6 @@
 # 14 Cross-country skiing: wind, centres, ski rental
 
-Cross-country skiing has the wind (**Conditions** → **Wind**: MeteoSwiss ICON-CH1, 8 to 16
+Cross-country skiing has the wind (**Weather** tab → **Wind**: MeteoSwiss ICON-CH1, 8 to 16
 h, today and tomorrow; ICON-CH2 for the 3 days after), a filter by the day's gusts, cross-country centres (from SchweizMobil's routes and OpenStreetMap), ski
 rental (OpenStreetMap) and, in a trail's card, the SchweizMobil route it's on with its status.
 
@@ -14,7 +14,7 @@ today.
 **Expected:** a group Skiing with **Cross-country centres** and **Ski rental**; no sledge runs anywhere. The link shows the ski trails only.
 
 ### XC-02 The wind on the map
-1. Conditions → **Wind** alone; zoom to the Goms (Oberwald – Münster), today, then tomorrow.
+1. Weather tab → **Wind** alone; zoom to the Goms (Oberwald – Münster), today, then tomorrow.
 2. Hover the map; zoom in and out; pan. Pick the last day.
 
 **Expected:** the map is tinted by the gusts (clear under 20 km/h, then green-blue, the stronger the darker, darkest from 80 km/h)

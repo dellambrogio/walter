@@ -1,5 +1,5 @@
 // What the map's lines, colours and signs stand for, of what's on it now: the page Legend of the Layers sheet. Colours, dashes and signs are the layers' own, so
-// that it says what the map draws; those of geo.admin.ch's tiles are from its legends. The weather's are in Conditions.
+// that it says what the map draws; those of geo.admin.ch's tiles are from its legends. The weather's are in Weather.
 
 import { carImage } from '../../layers/carSharing'
 import { centreImage } from '../../layers/centres'

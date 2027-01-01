@@ -1,15 +1,15 @@
 # 10 The wide window
 
-From 721 px on Walter has a column on the left (the logo and the search box, the tabs Hikes and Plan) and the map beside it, with 3D, Layers and Conditions at its top right and + and − at its bottom right.
+From 721 px on Walter has a column on the left (the logo and the search box, the tabs Hikes, Plan and Weather) and the map beside it, with 3D and Layers at its top right and + and − at its bottom right.
 
 ### WW-01 The list and the map
 **Needs:** a desktop window.
 1. Open the app. Scroll the list, click a hike, then another one in the list. Click **×**.
 2. Click a hike's line on the map. Search `rigi`.
-3. Open the menu, then **Layers**, then **Conditions**.
+3. Open the menu, then **Layers**, then the tab **Weather**.
 
-**Expected:** 1: the column with Hikes and Plan, the map beside it with the cantons' bubbles; the hike slides in from the bottom, under the list, which stays with that hike marked and in sight; its way in view on the map; the other hike in its place; then the whole list, where it was. 2: that hike under the list; then the list of those matching, the hike still under it.
-3: the menu is under the logo, Layers under its button, each with a × and no handle; the map stays free to move under Conditions.
+**Expected:** 1: the column with Hikes, Plan and Weather, the map beside it with the cantons' bubbles; the hike slides in from the bottom, under the list, which stays with that hike marked and in sight; its way in view on the map; the other hike in its place; then the whole list, where it was. 2: that hike under the list; then the list of those matching, the hike still under it.
+3: the menu is under the logo, Layers under its button, each with a × and no handle; the map stays free to move beside Weather, whose layers have the whole column, with no ×, and whose day and hour are at the bottom of the map.
 
 ### WW-02 The plan beside the map
 **Needs:** a desktop window.

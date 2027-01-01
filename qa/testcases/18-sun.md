@@ -1,6 +1,6 @@
 # 18 Sun
 
-The sunshine on the map (**Conditions** → **Sun**, 20-conditions.md): a soft, warm, pale gold light wherever the forecast has
+The sunshine on the map (**Weather** tab → **Sun**, 20-conditions.md): a soft, warm, pale gold light wherever the forecast has
 sun at the hour shown. It's made from the clouds' forecast (MeteoSwiss ICON-CH1 and ICON-CH2: low, mid and high
 cloud cover) and the fog's top, against the ground's height, so the peaks above a sea of fog are lit and the
 valleys under it aren't. It's fainter when the sun is low, and gone after sunset. There are no rays or beams, in 2D or
@@ -10,7 +10,7 @@ Needs, for all: a fresh `just clouds` and `just fog` (`data/processed/static/clo
 dev server. Best on a day with sun in part of the country (Weather's symbols show where).
 
 ### SL-02 Sun between the clouds in 2D
-1. Conditions → **Sun** alone, a day with sun in part of Switzerland; the whole country in view,
+1. Weather tab → **Sun** alone, a day with sun in part of Switzerland; the whole country in view,
    then zoom 11 over a sunny area.
 
 **Expected:** a pale gold wash where the forecast has sun, with soft edges (no squares, no hard line at the edge of the
@@ -38,7 +38,7 @@ weaker in the early morning and the late afternoon.
 areas are where the clouds aren't.
 
 ### SL-06 The legend
-1. Conditions → **Sun** alone; then with Fog too; then pick a day past the forecast.
+1. Weather tab → **Sun** alone; then with Fog too; then pick a day past the forecast.
 
 **Expected:** a gold swatch, "Sun, between the clouds and above the fog", with others just "Sun".
 Past the forecast: "Sun: no forecast yet, until …" and nothing on the map.

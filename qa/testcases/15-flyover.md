@@ -40,18 +40,18 @@ shaded by the sun. Buildings are never black, and cast no shadows. 3: the clock 
 
 ### MD-12 The flyover's weather
 **Needs:** today's forecast (`just weather`); a day with fog, and one without snow, if there are any.
-1. Plan for a day with fog a hike that climbs out of it (Conditions → Fog shows where; e.g. `#stage=951.00&activity=hiking`, up the Säntis). **Show on the map**, **Fly along it**, let it play.
-2. Turn **Fog**, **Clouds**, **Rain & snowfall** and **Snow** off and on, one at a time, in the fog, on an overcast day, in rain or snowfall (Conditions → Clouds shows where) and over snow.
+1. Plan for a day with fog a hike that climbs out of it (Weather tab → Fog shows where; e.g. `#stage=951.00&activity=hiking`, up the Säntis). **Show on the map**, **Fly along it**, let it play.
+2. Turn **Fog**, **Clouds**, **Rain & snowfall** and **Snow** off and on, one at a time, in the fog, on an overcast day, in rain or snowfall (Weather tab → Clouds shows where) and over snow.
 3. Plan it for a day past the forecast and fly along it again.
 
 **Expected:** under the fog's top the view is hazy and the sky grey, with no shadows, the route still readable; higher up the camera
 comes out of it without a cut, into the sun, the fog a sea with the summits out of it. On an overcast day the sky is grey, with clouds in it, and the
-shadows nearly gone. Snow lies where Conditions → Snow has it, more on ridges, less on cliffs. "© MeteoSwiss" is at the bottom
+shadows nearly gone. Snow lies where Weather tab → Snow has it, more on ridges, less on cliffs. "© MeteoSwiss" is at the bottom
 right. 2: each takes away only its own: Fog the
 sea and the haze, Clouds the clouds and the grey sky, Rain & snowfall the drops and the flakes (falling while it plays, still while paused), Snow the white ground. 3: the four are greyed out, "No forecast for this day".
 
 ### MD-13 A thunderstorm in the flyover
-**Needs:** a forecast with a thunderstorm (Conditions → Clouds: its legend says "Thunderstorm"), mostly in summer; without one, block this case.
+**Needs:** a forecast with a thunderstorm (Weather tab → Clouds: its legend says "Thunderstorm"), mostly in summer; without one, block this case.
 1. Plan a hike that goes into the marked area for that day, **Show on the map**, **Fly along it** and let it play.
 2. In the area, turn **Clouds** off, then on.
 3. Set the system to reduced motion and open it again.

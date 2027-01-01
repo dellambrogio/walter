@@ -1,40 +1,35 @@
-# 20 Conditions: the weather, the snow and the light on the map
+# 20 Weather: the weather, the snow and the light on the map
 
-**Conditions**, at the top right of the map (after Layers), opens a panel: the conditions as tiles (**Weather**, **Sun**, **Shadow**, **Clouds**, **Fog**, **Snow**, **Fresh snow**, **Avalanches**, **Wind**), several together if you like, five hours with **▶**, and today and the next five days.
+The tab **Weather** is the map with the day (today and the next five) and the hour (five, with **▶**) always in view, and the weather's layers as tiles (**Weather**, **Sun**, **Shadow**, **Clouds**, **Fog**, **Snow**, **Fresh snow**, **Avalanches**, **Wind**), several together if you like: on a phone in a sheet from the **Layers** button, in a wide window in the column.
+"Weather tab → **Fog**" here and in the other files is: that tab, then that tile.
 More on the fog in 11, the clouds in 17, the sun in 18, the wind in 14.
 
 Needs, for all: a fresh forecast (`just weather`).
 
 ### CO-01 Find a hike by the weather
-1. On Map with all of Switzerland in view, tap **Conditions**. Move the map.
-2. Switch on and off each tile, and some together (Sun and Fog; Snow and Wind); move the hour.
-3. Tap **Legend** in the panel's title, then again.
-4. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**.
-5. Back on Map, tap **Conditions**, then **Turn off**.
+1. With all of Switzerland in view, open the tab **Weather**. Move the map.
+2. On a phone tap **Layers**. Switch on and off each tile, and some together (Sun and Fog; Snow and Wind); close the sheet, move the hour.
+3. Tap the last day. Then back on tomorrow, with Sun, zoom in and tap a hike in the sun, then **Plan this hike**.
+4. Open **Map** (in a wide window **Hikes**), then **Weather** again.
 
-**Expected:** 1: the day, the hour and the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: all those on are on the map; with only Snow, Fresh snow or Avalanches on, the hours are greyed out; with none, "Pick what the map shows". 3: the colours
-are explained under the title (the weather's symbols need none), hidden, then shown again, and the tiles don't move. 4: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. The hike's card opens with the weather still
-on the map; Plan has tomorrow as its day. 5: the panel is back over the hike's card as it was left; turned off, the card, then the plain map with the bubbles once zoomed out.
+**Expected:** 1: the day, the hour and the weather's symbols on the map, no canton bubbles; the map can still be moved. 2: no base maps nor other layers of the map; the sheet covers the tabs and the day and the hour, as Map's does. All those on are on the map, each tile tapped says what it shows, and the colours are explained in **Legend** there (in a wide window under the tiles; the weather's symbols need none); with only Snow,
+Fresh snow or Avalanches on, the hours are greyed out; with none, "No weather layer is on". 3: a condition without a forecast for that day says until when it goes, and nothing of it is on the map. The hike's card opens with the weather still on the map; Plan has tomorrow as its day. 4: no weather on the map; then it's as it was left.
 
-### CO-03 The weather stays with the panel closed
-Regression: closing the panel took the weather off the map.
-1. On Map, **Conditions** → **Fog** alone, tomorrow, 10:00. Close the panel (its handle dragged down, or ×).
-2. Tap the label at the bottom of the map. Switch **Wind** on too, close the panel with the **Conditions** button.
-3. Open a hike on the map, then close it.
-4. Tap **×** on the label. Tap **Conditions**, then **Turn off**.
-5. Tap **Conditions**, switch every tile off, close the panel.
+### CO-03 The day and the hour always in view
+1. Weather tab, with and without a hike open, its card short and whole (**Details**). Pick another day and hour each time.
+2. Turn the phone on its side; make a wide window narrow (760 px).
 
-**Expected:** 1: the fog stays, the button still marked; the label says "Fog", the day and 10:00, and covers no notification. 2: the panel as it was left; then the label says "2 conditions". 3: on a phone the label makes room for the card and is back after it; the weather stays. 4: nothing of it on the map and no label, both times. 5: no label.
+**Expected:** the day and the hour are always there, whole and to tap: above a phone's tabs, the card on them; at the bottom of a wide window's map, covering no notification, + and − nor the ©.
 
 ### CO-02 What each activity has
-1. Open Conditions in Hiking, Winter hiking, Cycling and Cross-country skiing.
-2. Pick Snow and Wind and another day, close it, reload and open it again.
+1. Open the tab Weather in Hiking, Winter hiking, Cycling and Cross-country skiing.
+2. Pick Snow and Wind and another day, open another tab, reload and open Weather again.
 
 **Expected:** 1: all nine tiles, but Cycling has no Fresh snow and no Avalanches. 2: as it was left, the legend too.
 
 ### DL-15 Snow depth
 **Needs:** winter (Nov-May), when the stations report snow; a fresh `just snow` (`data/processed/static/snow/`, made today).
-1. In Winter hiking, Conditions → **Snow** (Weather off); look at the whole of Switzerland, then zoom in on the Gotthard or Davos.
+1. In Winter hiking, Weather tab → **Snow** (Weather off); look at the whole of Switzerland, then zoom in on the Gotthard or Davos.
 2. With a mouse, hover a dot with a number, then a small grey one.
 3. Turn **Weather** on too.
 4. Pick tomorrow, then the last day.
@@ -47,12 +42,12 @@ is left out. Tomorrow the wash changes (the model's), the dots don't (they are m
 
 ### DL-16 Snow depth without the model's files
 **Needs:** `data/processed/static/snow/` renamed.
-1. Conditions → **Snow**.
+1. Weather tab → **Snow**.
 
 **Expected:** the panel says there's no forecast; nothing breaks, and the other conditions still work.
 
 ### DL-21 The shadows and the hours
-1. Conditions: only **Shadow** on, a day in December; zoom to the Bernese Oberland (Lauterbrunnen, zoom 11); tap 10:00, then 16:00.
+1. Weather tab: only **Shadow** on, a day in December; zoom to the Bernese Oberland (Lauterbrunnen, zoom 11); tap 10:00, then 16:00.
 2. Turn 3D on and tap a few hours.
 3. Tap **▶**; let it run; tap it again, then **❚❚** halfway, then an hour.
 4. Switch Shadow off, with Weather on.
@@ -63,13 +58,13 @@ again: an hour picked alone doesn't light it (regression).
 
 ### DL-24 The fog of the hour
 **Needs:** a day the fog forecast covers (today or tomorrow; `just fog` locally).
-1. Conditions → **Fog**; tap 08:00, then 14:00.
+1. Weather tab → **Fog**; tap 08:00, then 14:00.
 
 **Expected:** the fog on the map and the panel's "Fog up to …" follow the hour (where the forecast changes). The map isn't lit differently (Shadow off).
 
 ### DL-25 Avalanche danger
 **Needs:** internet (the bulletin is the bundle's copy, `just avalanches`, or asked from the SLF when that's old), in the season (November to May).
-1. In Winter hiking, Conditions → **Avalanches**, today; the whole of Switzerland in view.
+1. In Winter hiking, Weather tab → **Avalanches**, today; the whole of Switzerland in view.
 2. With a mouse, hover a region away from the trails (e.g. Ticino), then one on a snow trail. Click a region away from the trails.
 3. Pick a day 3 days ahead.
 
@@ -81,7 +76,7 @@ spring), the label has both, its colour is the higher one's. A click opens SLF's
 
 ### DL-38 Fresh snow
 **Needs:** winter, a day after snowfall somewhere in Switzerland; MeteoSwiss's files reachable.
-1. In Winter hiking, Conditions → **Fresh snow** alone.
+1. In Winter hiking, Weather tab → **Fresh snow** alone.
 2. Hover a badge with a number, then a small grey one.
 3. Turn **Snow** on too, hover a badge and the dot under it; turn Snow off again.
 
@@ -91,7 +86,7 @@ when it was measured. 3: the badges move above the dots, both readable, each wit
 
 ### DL-40 Avalanche accidents
 **Needs:** the season (from November), with at least one accident in the SLF's list; the bundle's `accidents/index.json` from today (`just accidents`).
-1. In Winter hiking, Conditions → **Avalanches**, today; the whole of Switzerland in view.
+1. In Winter hiking, Weather tab → **Avalanches**, today; the whole of Switzerland in view.
 2. Hover a diamond, then the region beside it. Click the diamond.
 3. Zoom to one at zoom 10, then 12; again on a phone, and tap it there.
 4. Block or remove `accidents/index.json`, reload with Avalanches on.

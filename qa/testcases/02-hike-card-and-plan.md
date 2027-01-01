@@ -109,9 +109,9 @@ circle ringed in teal at each change, and none where you stay on board. The line
 
 ### SP-14 Close
 1. Click **×** (on a phone the card's handle). Open a hike again and press Escape.
-2. Open a hike, open Conditions over it, press Escape twice.
+2. In a wide window, open a hike, open the tab **Weather** over it, press Escape twice.
 
-**Expected:** 1: both close it and drop `stage=` from the URL. 2: one thing at a time: Conditions, then the hike.
+**Expected:** 1: both close it and drop `stage=` from the URL. 2: one thing at a time: the weather's layers, then the hike.
 
 ### SP-15 A hike that fails to load
 1. Open `#activity=hiking&stage=999.99`, on a phone too.
@@ -260,7 +260,7 @@ warning and its offer are back. 3: no earlier connection, and how long a hike wo
 
 ### SP-39 Check: avalanche danger
 **Needs:** in winter, a region at avalanche danger level 3 or more.
-1. In Winter hiking plan for today a snowshoe trail in that region that goes above the height in the region's tip (Conditions → Avalanches). In Check click the avalanche line.
+1. In Winter hiking plan for today a snowshoe trail in that region that goes above the height in the region's tip (Weather tab → Avalanches). In Check click the avalanche line.
 2. Plan a low valley walk in the same region.
 3. Plan the snowshoe trail for 3 days ahead.
 
@@ -268,7 +268,7 @@ warning and its offer are back. 3: no earlier connection, and how long a hike wo
 2: nothing for the valley walk below level 5. 3: no warning for the later day, but "Avalanche danger not checked" with why.
 
 ### SP-46 Check: a storm
-**Needs:** a day with gusts from 60 km/h on a hike (Conditions → Wind shows where).
+**Needs:** a day with gusts from 60 km/h on a hike (Weather tab → Wind shows where).
 1. Plan it for that day, open **Check**.
 
 **Expected:** "Take care", from 90 km/h "Not advised", with the gusts among the reasons.

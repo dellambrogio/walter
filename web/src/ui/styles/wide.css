@@ -24,6 +24,12 @@
   .m-card { padding: 8px 16px 24px calc(16px + var(--safe-l)); }
   .m-card-head { top: -8px; }
 
+  /* Weather, the third page: its layers; the day and the hour at the bottom of the map, always there */
+  .m-weather { position: fixed; z-index: 6; top: var(--col-head); left: 0; bottom: 0; width: var(--col); box-sizing: border-box; padding: 14px 14px 24px calc(14px + var(--safe-l)); overflow-y: auto; background: var(--surface); }
+  .m-weather h2 { margin-bottom: 14px; }
+  .m-weather-time { z-index: 4; left: calc((100vw + var(--col)) / 2); right: auto; bottom: calc(16px + var(--safe-b)); width: min(440px, calc(100vw - var(--col) - 24px)); padding: 0; translate: -50%; }
+  :root:has(.m-shell:not([hidden]) > .m-weather-time) .notifications { bottom: calc(24px + var(--safe-b) + var(--m-time-h, 110px)); }
+
   /* The list and, under it, what's opened, which slides in from the bottom; between them a bar to drag (mobile/SplitBar.tsx sets --split, the list's share) */
   :root:has(.m-split) { --split-top: calc(var(--col-head) + (100vh - var(--col-head)) * var(--split, 0.42)); }
   :root:has(.m-split) .m-hikes { bottom: calc(100vh - var(--split-top)); transition: bottom 0.25s ease-out; }
@@ -45,12 +51,6 @@
 
   /* On the map */
   .m-map-tools { position: fixed; z-index: 4; top: calc(var(--safe-t) + 12px); right: calc(12px + var(--safe-r)); }
-  .m-weather-key { order: 1; } /* last: the panel hangs from the top here, and grows downwards */
-  .m-weather-key.legend { order: 2; padding: 10px 0 6px; }
-  .m-weather-toggle svg { rotate: 180deg; }
-  .m-weather { z-index: 4; display: flex; flex-direction: column; top: calc(var(--safe-t) + 66px); bottom: auto; left: auto; right: calc(12px + var(--safe-r)); width: 380px; box-sizing: border-box; border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); animation: none; }
-  .m-weather-label { left: calc((100vw + var(--col, 0px)) / 2); bottom: calc(20px + var(--safe-b)); }
-  :root:has(.m-weather-label) .notifications { bottom: 72px; }
   .m-zoom { position: fixed; z-index: 4; right: calc(12px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); display: grid; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
   .m-zoom button { display: grid; place-items: center; width: 44px; padding: 0; border: none; border-radius: 0; background: none; }
   .m-zoom button + button { border-top: 1px solid var(--border); }
@@ -66,11 +66,13 @@
 
   .m-sort { height: 44px; max-width: 50%; padding: 0 6px; font: inherit; font-weight: 600; color: var(--main-text, var(--main)); border: none; border-radius: 8px; background: var(--surface); cursor: pointer; }
 }
+/* No room for them beside the weather's day and hour: above */
+@media (min-width: 721px) and (max-width: 1040px) { :root:has(.m-shell:not([hidden]) > .m-weather-time) :is(.m-zoom, .maplibregl-ctrl-bottom-left) { bottom: calc(24px + var(--safe-b) + var(--m-time-h, 110px)); } }
 @keyframes m-split-in { from { translate: 0 calc(100vh - var(--split-top, 0px)); } }
 @media (prefers-reduced-motion: reduce) { :root:has(.m-split) :is(.m-hikes, .m-card, .panel.panel, .m-split) { animation: none; transition: none; } }
 /* What the mouse is on: the rows and cards that open something */
 @media (min-width: 721px) and (hover: hover) {
-  .m-shell :is(.m-list button, .m-mapped, .m-tools button, .m-zoom button, .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day, .m-country-day):hover { background: var(--hover); }
+  .m-shell :is(.m-list button, .m-mapped, .m-tools button, .m-zoom button, .m-weather-track button:not([aria-pressed='true'], :disabled), .play:not(:disabled), .m-menu button, .m-menu a, .m-choice, .m-plain, .m-icon, .m-second, .m-day, .m-country-day):hover { background: var(--hover); }
   .m-shell .m-main:hover { filter: brightness(1.12); }
   .m-shell :is(.m-chips button, .m-tools button, .m-second, .m-day, .m-country-day)[aria-pressed='true']:hover { background: var(--selected); }
   .m-hike.m-hike { padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px); border-radius: 10px; }

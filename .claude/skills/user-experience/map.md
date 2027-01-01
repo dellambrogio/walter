@@ -25,7 +25,7 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 ## Zooming
 
-- **Zoomed out**, on the flat map (not in 3D): a bubble per canton with its number of hikes (`mobile/CantonBubbles.tsx`), and the routes. They make room for Conditions.
+- **Zoomed out**, on the flat map (not in 3D): a bubble per canton with its number of hikes (`mobile/CantonBubbles.tsx`), and the routes. They aren't there in Weather.
 - **Signs keep their distance**: of two that would touch, the more important stays and the other shows from closer (`layers/declutter.ts`, `map/layerOrder.ts`).
 - Webcams and viewpoints: the best ones first, more of them zooming in, all from zoom 13; one that shows stays.
 - A layer that needs a closer zoom says so in a notification.
@@ -44,6 +44,6 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 ## Rules
 
-- **Nothing moves by itself** on the map: no vehicles, animals, rain or drifting clouds. Only Play in Conditions, which the visitor starts.
+- **Nothing moves by itself** on the map: no vehicles, animals, rain or drifting clouds. Only Play in Weather, which the visitor starts.
 - **The trail comes first**: signs give way rather than hide it.
 - **The map isn't moved** without a reason the visitor gave: something picked, a place searched, Show on the map.

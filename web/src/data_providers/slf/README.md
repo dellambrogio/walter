@@ -1,6 +1,6 @@
 # SLF (avalanche bulletin and accidents)
 
-Today's avalanche danger and this season's avalanche accidents, for Avalanches in Conditions.
+Today's avalanche danger and this season's avalanche accidents, for Avalanches in Weather.
 
 **Source:** the avalanche bulletin of the [SLF](https://www.slf.ch) (WSL Institute for Snow and Avalanche
 Research), `aws.slf.ch/api/bulletin/caaml/en/geojson` (CAAML v6 as GeoJSON: ~150 warning regions with their outlines,

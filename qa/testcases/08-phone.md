@@ -3,10 +3,10 @@
 Run on Android Chrome and iOS Safari (portrait, then landscape), or device mode at 360 × 740.
 
 ### PH-01 Layout
-1. Open the site; look at Map, Hikes and Plan.
+1. Open the site; look at Map, Weather, Hikes and Plan.
 2. Open a hike, then the whole of it. Turn the phone on its side.
 
-**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **3D**, **Layers** and **Conditions** at the right; at the bottom three tabs, **Map**, **Hikes** and **Plan**. No + and −. The page never
+**Expected:** the map runs edge to edge, the notch and the home bar clear of everything. On top Walter's logo and the lens at the left, **3D** and **Layers** at the right; at the bottom four tabs, **Map**, **Weather**, **Hikes** and **Plan**. No + and −. The page never
 scrolls sideways or widens, nothing is cut off or overlaps, on its side too.
 
 ### PH-02 No zoom on focus, Search key
@@ -29,13 +29,13 @@ Regression: on a real phone the first tap on a result, with the keyboard up, onl
 
 ### PH-05 The handle
 Regression: a tap on an empty spot of the map closed the hike instead of lowering it to its card.
-1. Open each of the menu, **Layers**, **Conditions**, a hike, a viewpoint and a closure on the map; drag its handle down a little and let go, then well down.
+1. Open each of the menu, **Layers**, the tab Weather's **Layers**, a hike, a viewpoint and a closure on the map; drag its handle down a little and let go, then well down.
 2. Open a hike, drag its handle up, then down a little past the title, then again.
 3. Open it whole (**Details**) and drag the handle to the bottom of the screen. Open it whole again and tap the map above it.
 4. Open a sheet, tap its handle.
-5. Open a hike from Hikes, tap **Map**; open a webcam, tap **Map**; open a hike, **Conditions** over it, tap **Map** twice.
+5. Open a hike from Hikes, tap **Map**; open a webcam, tap **Map**; open a hike, the tab **Weather**, tap **Weather** again.
 
-**Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once; the tap lowers it to its card, the hike still open. 4: closed. 5: closed each time, still on the map; Conditions first, then the hike.
+**Expected:** 1: none has a ×; it follows the finger, springs back, then closes. 2: the whole hike, its short card, closed. 3: closed at once; the tap lowers it to its card, the hike still open. 4: closed. 5: closed each time, still on the map.
 
 ### PH-06 The phone's Back
 1. Open a hike; open the menu, **Settings**, **Lunch break**.
@@ -45,7 +45,7 @@ Regression: a tap on an empty spot of the map closed the hike instead of lowerin
 **Expected:** 2: Settings, the menu, then the hike's card; then the card is closed. 3: Back does what it would have without Layers. Walter is never left before all is closed.
 
 ### PH-20 Tap targets
-1. Open the site in Hiking; look at the tabs, the map's buttons, a hike's card, Layers and Conditions.
+1. Open the site in Hiking; look at the tabs, the map's buttons, a hike's card, Layers and Weather.
 2. The same in Cross-country skiing and at 414 px.
 
 **Expected:** everything to tap is at least about 44 px high, its text whole; Layers scrolls if it's taller than the screen; nothing overlaps.
@@ -112,7 +112,7 @@ scrolled to the end; it closes.
 
 ### PH-23 The pages fit the screen (regression)
 **Needs:** a phone (or an emulated one, 390 px wide, touch).
-1. Open each page of the menu, Layers with its two pages, Filters and Conditions; scroll each to its end.
+1. Open each page of the menu, Layers with its two pages, Filters and Weather; scroll each to its end.
 2. Open Plan with a hike, all four steps.
 
 **Expected:** each fits the screen's width, nothing cut off on the right, and the page

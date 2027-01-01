@@ -1,7 +1,7 @@
 # 03 The menu and the layers
 
 Walter's logo opens the **menu** (activity, Settings, feedback, About, Data, Developer). **Layers**, at the top right of the map, opens the base maps and the layers as tiles; **More layers** in it has the rest, and **Legend** says what the
-lines, colours and signs mean. The weather, the snow and the light are in **Conditions** (20-conditions.md).
+lines, colours and signs mean. The weather, the snow and the light are in the tab **Weather** (20-conditions.md).
 
 ### DL-04 Base maps
 1. Open **Layers**; tap **Light**, **Winter**, **Satellite**.
@@ -135,7 +135,7 @@ least one shows; at 16 and 14 they keep their usual spacing.
 Regression: vertical stripes hung from the map's border, a white strip ran along it, and Shadow shaded mountains past it.
 1. In 3D, in the dark theme, with Layers → **Imagery Base Map**, zoom out bit by bit to the end; tilt the map more, and move it to see its south, then its north border.
 2. The same with **National map**, and with the light theme.
-3. Conditions → **Shadow** at 16:00, and look at the borders again, also in 2D and with **Light Base Map**.
+3. Weather tab → **Shadow** at 16:00, and look at the borders again, also in 2D and with **Light Base Map** (picked in Map).
 
 **Expected:** the map ends in a clean edge at every zoom, the page's colour beyond it, up to the top of the screen: no stripes under the south border, no white along the north one or at the sides, no band of sky. Zoomed in, the sky is there and comes down to the land, without a gap. Zoomed in on the mountains there are no gaps in the ground. 3: the shading and the shadows end at the same straight border, nothing shaded beyond it.
 

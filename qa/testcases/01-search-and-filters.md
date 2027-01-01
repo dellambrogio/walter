@@ -9,7 +9,7 @@ My Hikes; then **Filters** and the presets; then how many there are, the button 
 3. Open a hike and look at the top row; then tap **Plan**.
 4. In a wide window, click into the search box and type `rigi`.
 
-**Expected:** 1: the box takes the whole row, with the keyboard up; then the lens again, with 3D, Layers and Conditions. 2: at the first letter the page Hikes with the results, still typing in the same box; on Map the lens
+**Expected:** 1: the box takes the whole row, with the keyboard up; then the lens again, with 3D and Layers. 2: at the first letter the page Hikes with the results, still typing in the same box; on Map the lens
 again, and “rigi” in the notice above the tabs. 3: nothing is cut off; on Plan there's the logo but no lens. 4: the list beside the map narrows as you type.
 
 ### SF-02 Search by word start, without accents

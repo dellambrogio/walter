@@ -23,7 +23,7 @@ export const LAYER_ORDER = [
   'overlay-forest',
   'overlay-trees',
   'overlay-vegetation',
-  // The relief shaded from the sun at the time picked in Conditions (layers/sunLight.ts)
+  // The relief shaded from the sun at the time picked in Weather (layers/sunLight.ts)
   'sun-shade',
   // and the mountains' cast shadows (layers/shadow)
   'sun-cast',

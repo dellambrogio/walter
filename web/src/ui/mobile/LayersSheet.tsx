@@ -1,6 +1,6 @@
 // The phone's layers: the light map, the winter one or the satellite picture, and the few layers that help to find a hike; the others on a page of
 // their own, More layers, from where one switched on joins the few. All are tiles to tap. Beside it another page, Legend: what the map's lines, colours and signs
-// mean. The weather's layers are in Conditions.
+// mean. The weather's layers are in Weather.
 
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
@@ -21,15 +21,15 @@ import { MORE_BASES, moreLayers, PHONE_BASES, PHONE_LAYERS, type MoreLayer } fro
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
-type Tile = { id: string; label: string; about: string; icon: ReactNode; on: boolean; far?: boolean; flip: () => void } // far: drawn only from closer
+export type Tile = { id: string; label: string; about: string; icon: ReactNode; on: boolean; far?: boolean; colours?: boolean; flip: () => void } // far: drawn only from closer; colours: explained in Legend
 
 /** What it shows: a note for a few seconds, so it takes no room in the sheet and nothing moves under the finger */
 const tap = (t: Tile) => {
   t.flip()
-  notify([t.about, !t.on && t.far && 'Zoom in to see it', !t.on && hasColours(t.id) && 'Colours are in Legend'].filter(Boolean).join(' · '), { title: t.label })
+  notify([t.about, !t.on && t.far && 'Zoom in to see it', !t.on && (t.colours ?? hasColours(t.id)) && 'Colours are in Legend'].filter(Boolean).join(' · '), { title: t.label })
 }
 
-const Tiles = ({ tiles }: { tiles: Tile[] }) => (
+export const Tiles = ({ tiles }: { tiles: Tile[] }) => (
   <div className="m-tiles">
     {tiles.map((t) => (
       <button key={t.id} type="button" role="switch" aria-checked={t.on} onClick={() => tap(t)}>

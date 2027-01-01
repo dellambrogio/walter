@@ -24,10 +24,10 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
   **See the 8 stages**, each stage opening in the same card: a day is planned for a stage, not for the whole route.
   A hike and a ride can be **swapped**, start for end, in the card and in Travel; not a round trip, a one-way route, a ski trail nor one of My Hikes (**Edit** has Reverse).
 - A plan that **starts or ends at the start station** (its stop has that name, or is within 300 m) has nothing to take there or back: it says so, and from home the start can be picked.
-- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, Conditions, Layers) and at the **bottom** (the tabs Map, Hikes, Plan; the second
+- On a phone, controls are only at the **top** (Walter's logo, which is the menu, search, 3D, Layers) and at the **bottom** (the tabs Map, Weather, Hikes, Plan; the third
   is named after the activity), never at the sides. North up is there only while the map is turned. Buttons say what they are in words.
 - **Map and Hikes are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather, trains, snow,
-  closures. A control about the day doesn't go in the first two, but for the map's Conditions. What's closed today is on the hike's card too.
+  closures. A control about the day doesn't go in the first two: the map's weather has its own tab. What's closed today is on the hike's card too.
 - **Search** is a lens on Map; tapped, it's a box over the whole row. In Hikes the box is always there. Plan has none: only the logo, where Map and Hikes have it, with the title under it. A plan has no ×: **Change hike**, at the top right in every step, goes back to the days.
 - A new visitor starts on a hike near their station, or at a famous place, in 3D (`src/ui/app/firstOuting.ts`); later visits on the flat map round the station.
 - Zoomed out and flat, the map has a bubble per canton with its number of hikes. What narrows the hikes (canton, filters, search) is in a notification above
@@ -37,10 +37,11 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 - **Layers** is a short sheet: tiles to tap, the base maps each with a piece of the map, the others with the symbol the map draws; a notification says for a few seconds what the one just tapped shows. A layer without a tile isn't drawn (`phoneLayers.ts`).
   **Legend**, a page of its own beside More layers, says what the lines, areas and signs on the map now mean, and has the scale (`legendGroups.ts`: a new layer needs its entry there, a test checks it).
   The common ones are always there (of the base maps Light, Winter and Satellite; the two national maps are in More layers). The others are behind **More layers**, in groups by what they're for; one switched on there joins the short sheet. One that needs a closer zoom
-  says so. The weather's layers aren't there: they have their own button.
-- **Conditions**, beside Layers, is to find where to go by the weather and the light: a panel from the bottom like the others (in a wide window under the button), but the map stays free to move and its hikes to tap. Its conditions (weather, sun, clouds,
-  fog, snow, wind; fresh snow and avalanches where the activity has them), several together, the mountains' shadows with them or alone, a day, an hour (from the same ones whatever is on, so that switching a layer never moves the time; greyed out with only snow or avalanches; ▶ plays them) and what the colours are, under the title (last in a wide window), so that the tiles stay where they are when it changes; Legend, right of the title, shows or hides it. It has its own day (`mapWeather.ts`), so looking round doesn't
-  move the plan's; Plan this hike takes it over. The canton bubbles make room for it. Fresh snow is measured, the same whatever the day; the avalanche bulletin shows only for the days it's valid. On a phone a hike's card lies over it; the button brings it up again. Closed, it stays on the map, with a label at the bottom (`WeatherLabel.tsx`) for what and when: a tap brings the panel back, its × or the panel's Turn off clears the map; opened again, it's as it was left (kept in the browser).
+  says so. The weather's layers aren't there: they have their own tab.
+- **Weather**, a tab, is to find where to go by the weather and the light: the map, free to move and its hikes to tap, with the weather on it. The other tabs' map never shows it, and the map's own layers can't be changed there.
+  The **day and the hour** (`WeatherTime.tsx`) are always in view, above a phone's tabs or at the bottom of a wide window's map (the hours are the same ones whatever is on, so that switching a layer never moves the time; greyed out with only snow or avalanches; ▶ plays them). Its **layers** (`WeatherPanel.tsx`: weather, sun,
+  shadow, clouds, fog, snow, wind; fresh snow and avalanches where the activity has them), several together, with what the colours are, are in a sheet from the Layers button on a phone, in the column in a wide window. It has its own day (`mapWeather.ts`), so looking round doesn't move the plan's; Plan this hike there takes it over.
+  Fresh snow is measured, the same whatever the day; the avalanche bulletin shows only for the days it's valid. Opened again, it's as it was left (kept in the browser).
 - **My location** is switched off for now (`shared/features.ts`).
 - In a **wide window** what's opened slides in from the bottom, **under the list**, which stays, with the open one marked and in sight. The bar between them is dragged to give either more room (`mobile/SplitBar.tsx`; double click: as at first), kept in the browser. Picked on the map beside a plan, it has the whole column, over the plan.
 - A hike opens as a **card**: its route (start → end), four figures, Plan this hike, Add to favourites and Share. Details opens the rest of it.
@@ -67,11 +68,11 @@ The test cases to go through by hand are in [qa/testcases/](../qa/README.md).
 
 From 721 px (`useWide.ts`, `styles/wide.css`) it's the same app and the same components, with the map always there:
 
-- One **column** on the left has it all: the logo and the search, two tabs (Hikes, Plan; no Map), and under them the list, the plan or what's opened. The
+- One **column** on the left has it all: the logo and the search, three tabs (Hikes, Plan, Weather; no Map), and under them the list, the plan or what's opened. The
   map starts beside it, so nothing on the map is ever under the column.
 - What's **opened**, from the list or on the map (a hike, a ride, a webcam, a place), comes up under the list, or over the plan, whole; closed, that's back as it was,
   scrolled where it was. Only the Panorama is on the map.
 - The **planned hike** stays on the map beside Plan, with its trains.
 - The mouse on a row of the list, or on a good hike's card, lights up that hike on the map.
-- On the map: 3D, Layers and Conditions at the top right, + and − at the bottom right.
+- On the map: 3D and Layers at the top right, + and − at the bottom right.
 - The sheets are dialogs, but the menu opens under the logo, Layers under its button, and Filters in the column, with the map free to use beside them. Sort by is a plain list.

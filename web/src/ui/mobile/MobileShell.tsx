@@ -1,8 +1,8 @@
-// The frame round the map: a row at the top (search, layers), three tabs at the bottom,
-// Map, Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. In a wide window the same in a column on the left, with
-// the map beside it: two tabs, Hikes and Plan, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
+// The frame round the map: a row at the top (search, layers), four tabs at the bottom,
+// Map, Weather (the map with the weather on it), Hikes and Plan, and between them a page or a hike's card. Nothing at the sides. In a wide window the same in a column on the left, with
+// the map beside it: three tabs, Hikes, Plan and Weather, and what's opened over them (styles/wide.css). App has the state; here is only which tab and sheet is open.
 
-import { CloudSun, Layers as LayersIcon, Search, X } from 'lucide-react'
+import { Layers as LayersIcon, Search, X } from 'lucide-react'
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps, type ReactNode, useRef } from 'react'
 import { flushSync } from 'react-dom'
@@ -38,18 +38,18 @@ import { LayersSheet } from './LayersSheet'
 import { conditionsOf, loadChoice, saveChoice, type MapWeather, type MapWeatherChoice } from './mapWeather'
 import { PlanPage } from './PlanPage'
 import { SplitBar } from './SplitBar'
-import { WeatherLabel } from './WeatherLabel'
-import { WeatherPanel } from './WeatherPanel'
+import { WeatherPanel, WeatherSheet } from './WeatherPanel'
+import { WeatherTime } from './WeatherTime'
 import { chosen, loadTurnedDown, onTurnedDown, saveTurnedDown, seasonOffer } from './season'
 import { hikeWay, type PlannedWay } from './plannedWay'
 import type { PlanStep, usePlannedWay } from './usePlannedWay'
 
-type Tab = 'map' | 'hikes' | 'plan'
+type Tab = 'map' | 'hikes' | 'plan' | 'weather'
 const NEW_HIKE = 'hike:null' // openId of a hike being drawn, not saved yet
 /** Closer than this, the map shows the hikes themselves, no longer how many each canton has */
 const OVERVIEW_ZOOM = 8.7
-/** How far up the panel Conditions and the tabs go, px */
-const WEATHER_PANEL_TOP = 415
+/** How far up the weather's day and hour and the tabs go, px */
+const WEATHER_TIME_TOP = 200
 
 type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'day' | 'onSelect' | 'onHover' | 'suggests' | 'weather'>
 type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
@@ -67,7 +67,7 @@ type Props = {
   onActivity: (activity: Activity) => void
   layers: LayerChoice
   onLayers: (layers: LayerChoice) => void
-  mapWeather: { value: MapWeatherChoice | null; onChange: (value: MapWeatherChoice | null) => void; shown: MapWeather } // null: off
+  mapWeather: { value: MapWeatherChoice | null; onChange: (value: MapWeatherChoice | null) => void; shown: MapWeather } // null: off, in the other tabs
   suggests: SuggestCardsProps['suggests'] | null // what the activity has to find; null: nothing
   suggestions: Suggestions
   text: string
@@ -118,7 +118,7 @@ export function MobileShell(p: Props) {
   // In a wide window, where the map is always there, 'map' is what's opened: over the list, which shows without it
   const [tab, setTab] = useState<Tab>('map')
   const [view, setView] = useState<HikesView>('all')
-  const [sheet, setSheet] = useState<'layers' | 'filters' | 'activity' | null>(null)
+  const [sheet, setSheet] = useState<'layers' | 'weather' | 'filters' | 'activity' | null>(null)
   // A hike opened from a list: closed, back to that list
   const [opened, setOpened] = useState<{ id: string; from: Tab } | null>(null)
   const [lastOpen, setLastOpen] = useState(openId)
@@ -131,20 +131,20 @@ export function MobileShell(p: Props) {
     }
     if (wide && openId && tab === 'hikes') setTab('map') // with the browser's Back
   }
+  const [weatherOver, setWeatherOver] = useState(false) // in a wide window, the weather's layers over what was open when its tab was picked
   // Picked on the map beside the plan or the list: it's shown over them; closed, back to the plan
   const [picks, setPicks] = useState(p.mapPicks)
   const [overPlan, setOverPlan] = useState(false)
   if (picks !== p.mapPicks) {
     setPicks(p.mapPicks)
-    if (wide) {
+    setWeatherOver(false)
+    if (wide && tab !== 'weather') { // there it's shown over the weather
       if (tab !== 'map') setOverPlan(tab === 'plan')
       setTab('map')
       setSheet(null)
     }
   }
   const [wasOpen, setWasOpen] = useState(p.panelOpen)
-  const [weatherOver, setWeatherOver] = useState(false) // on a phone, the weather's panel over what's open: asked for there
-  const [weatherHidden, setWeatherHidden] = useState(false) // its panel closed, the weather still on the map
   if (p.panelOpen !== wasOpen) {
     setWeatherOver(false)
     setWasOpen(p.panelOpen)
@@ -156,7 +156,7 @@ export function MobileShell(p: Props) {
   const turnedDown = useSyncExternalStore(onTurnedDown, loadTurnedDown)
   const [today] = useState(() => new Date())
   const offer = seasonOffer(activity, today, turnedDown)
-  const location = useMyLocation(map, () => setTab('map'))
+  const location = useMyLocation(map, () => setTab((now) => (now === 'weather' ? now : 'map')))
   const bearing = useTurned(map)
 
   // On the map and in Plan the search is a lens, until it's tapped; in Hikes always the whole box
@@ -210,14 +210,15 @@ export function MobileShell(p: Props) {
   }
 
   const narrowed = isHikes && (!!canton || presets.count > 0 || !!text)
-  const overview = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && (wide || tab === 'map') && !p.hidden
+  const country = isHikes && !canton && !text && !place && !p.panelOpen && p.zoom < OVERVIEW_ZOOM && !p.hidden
+  const overview = country && tab !== 'weather' && (wide || tab === 'map') // the bubbles would hide the weather
   const isPlanned = !!planned.way && planned.way.key === p.openKey
   const { mapWeather } = p
-  /** The whole country on the map: moved up, if it's low, to be above the panel */
+  /** The whole country on the map: moved up, if it's low, to be above the day and hour */
   const showCountry = () => {
     if (!map) return
     const [top, bottom] = [map.project([8.2, 47.8]).y, map.project([8.2, 45.8]).y]
-    const by = bottom - (window.innerHeight - WEATHER_PANEL_TOP)
+    const by = bottom - (window.innerHeight - WEATHER_TIME_TOP)
     if (by > 0 && top - by > 40) map.panBy([0, by])
   }
   const plan = (way: PlannedWay) => {
@@ -234,26 +235,28 @@ export function MobileShell(p: Props) {
     if (besidePlan) onWay(besidePlan, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- App's onWay is a new one each time
   }, [besidePlan])
-  const weatherShown = !!mapWeather.value && !weatherHidden && (wide || (tab === 'map' && (!p.panelOpen || weatherOver)))
-  const weatherOff = () => {
-    setWeatherOver(false)
-    setWeatherHidden(false)
-    mapWeather.onChange(null)
-  }
-  const closeWeather = () => {
-    if (!mapWeather.value?.conditions.length && !mapWeather.value?.shadow) return weatherOff() // nothing to leave on the map
-    setWeatherOver(false)
-    setWeatherHidden(true)
-  }
-  const openWeather = () => {
-    setWeatherOver(!wide && p.panelOpen)
-    setWeatherHidden(false)
-    if (!mapWeather.value && !wide && overview) showCountry()
-    if (!mapWeather.value) mapWeather.onChange(loadChoice(p.day))
-  }
+  // The weather is on the map only in its own tab, each time as it was left
+  const inWeather = tab === 'weather'
+  useEffect(() => {
+    mapWeather.onChange(inWeather ? loadChoice(p.day) : null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on entering and leaving the tab
+  }, [inWeather])
+  const weatherOn = inWeather ? mapWeather.value : null
+  const weather = weatherOn && { kinds: conditionsOf(activity), value: weatherOn, shown: mapWeather.shown, base: layers.base, onChange: (next: MapWeatherChoice) => { saveChoice(next); mapWeather.onChange(next) } }
+  // A wide window's column has its layers, or what's opened; a phone has them in a sheet
+  const layersShown = wide && (!p.panelOpen || weatherOver)
   const toTab = (to: Tab) => {
+    if (to === 'weather' && inWeather) { // Weather again: what's open goes, the one on top first
+      if (wide && p.panelOpen && weatherOver) return setWeatherOver(false)
+      setOpened(null)
+      if (p.panelOpen) p.onClosePanel()
+      return
+    }
+    if (to === 'weather') {
+      setWeatherOver(wide && p.panelOpen)
+      if (!wide && country) showCountry()
+    }
     if (!wide && to === 'map' && tab === 'map') { // Map again: what's open over it goes, the one on top first
-      if (weatherShown) return closeWeather()
       setOpened(null) // it stays on the map, not back to the list
       if (p.panelOpen) p.onClosePanel()
       return
@@ -270,7 +273,7 @@ export function MobileShell(p: Props) {
     text && `“${text}”`,
   ].filter(Boolean).join(' · ')
   // A wide window's list says itself what narrows it
-  const free = !p.hidden && !p.welcome && (wide || (tab === 'map' && !p.panelOpen))
+  const free = !p.hidden && !p.welcome && (wide || ((tab === 'map' || inWeather) && !p.panelOpen))
   useNotice('shell', !free ? null
     : strip && !wide ? { text: strip, action: { label: 'See list', run: () => { setView('all'); setTab('hikes') } }, close: { label: 'Clear search and filters', run: clear } }
     : offer ? {
@@ -279,7 +282,7 @@ export function MobileShell(p: Props) {
       } : null)
 
   // A wide window: what's opened is under the list, in the same column; one picked beside the plan has the whole of it, over the plan
-  const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !overPlan
+  const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !inWeather && !overPlan
   const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
     words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
     onCanton: (id) => {
@@ -287,7 +290,7 @@ export function MobileShell(p: Props) {
       setView('all')
     },
     done: p.done, presets, onFilters: () => setSheet('filters'), onClear: clear, originName: p.originName,
-    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || (p.panelOpen && !split)), open: split ? p.openId : null,
+    onSelect: (s) => open(s, 'hikes'), onHover: p.onHover, covered: wide && (tab === 'plan' || inWeather || (p.panelOpen && !split)), open: split ? p.openId : null,
     mine: p.hasMyHikes ? {
       hikes: p.myHikes,
       onOpen: (id) => {
@@ -312,14 +315,16 @@ export function MobileShell(p: Props) {
       {myLocation}
       {bearing && <button type="button" aria-label="Turn the map north up" title="North up" onClick={() => map?.easeTo({ bearing: 0 })}>N ↑</button>}
       <button type="button" aria-label="See it in 3D" title={layers.terrain ? 'Flat map' : '3D mountains'} aria-pressed={layers.terrain} onClick={() => p.onLayers({ ...layers, terrain: !layers.terrain })}>3D</button>
-      <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
-      <button type="button" aria-label="Conditions" title="Conditions: weather and light on the map" aria-pressed={!!mapWeather.value} aria-expanded={weatherShown} onClick={weatherShown ? closeWeather : openWeather}><CloudSun aria-hidden="true" /></button>
+      {/* In Weather only its own; a wide window has them in the column */}
+      {!inWeather ? <button type="button" aria-label="Layers" title="Layers" aria-haspopup="dialog" onClick={() => setSheet('layers')}><LayersIcon aria-hidden="true" /></button>
+        : !wide && <button type="button" aria-label="Weather layers" title="Weather layers" aria-haspopup="dialog" onClick={() => setSheet('weather')}><LayersIcon aria-hidden="true" /></button>}
     </div>
   )
-  const tabs: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
+  const pages: [Tab, string][] = [['hikes', tabName], ['plan', 'Plan']]
+  const tabs: [Tab, string][] = wide ? [...pages, ['weather', 'Weather']] : [['map', 'Map'], ['weather', 'Weather'], ...pages]
   const nav = (
     <nav className="m-tabs" aria-label="Walter">
-      {(wide ? tabs : [['map', 'Map'] as [Tab, string], ...tabs]).map(([id, label]) => (
+      {tabs.map(([id, label]) => (
         <button key={id} type="button" aria-current={(wide && tab === 'map' ? 'hikes' : tab) === id ? 'page' : undefined} onClick={() => toTab(id)}>{label}</button>
       ))}
     </nav>
@@ -358,18 +363,18 @@ export function MobileShell(p: Props) {
           )}
         </div>
         {/* What changes the map, together */}
-        {!wide && tab === 'map' && !searching && tools}
+        {!wide && (tab === 'map' || inWeather) && !searching && tools}
       </header>}
       {wide && nav}
       {wide && tools}
       {wide && <ZoomButtons map={map} />}
-      {weatherShown && mapWeather.value && <WeatherPanel kinds={conditionsOf(activity)} value={mapWeather.value} onChange={(next) => { saveChoice(next); mapWeather.onChange(next) }} shown={mapWeather.shown} base={layers.base} over={weatherOver && p.panelOpen} onClose={closeWeather} onOff={weatherOff} />}
-      {mapWeather.value && weatherHidden && (wide || (tab === 'map' && !p.panelOpen)) && <WeatherLabel kinds={conditionsOf(activity)} value={mapWeather.value} shown={mapWeather.shown} onOpen={openWeather} onOff={weatherOff} />}
+      {weather && layersShown && <WeatherPanel {...weather} over={weatherOver && p.panelOpen} onClose={p.panelOpen ? () => setWeatherOver(false) : null} />}
+      {weather && <WeatherTime value={weather.value} onChange={weather.onChange} shown={weather.shown} />}
 
-      {/* they'd hide the weather, and in 3D float over the mountains */}
-      {map && overview && !layers.terrain && !mapWeather.value && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
+      {/* in 3D they'd float over the mountains */}
+      {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
-      {(tab === 'map' || split) && card && (
+      {(tab === 'map' || inWeather || split) && card && (
         <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
@@ -408,6 +413,7 @@ export function MobileShell(p: Props) {
       {!wide && nav}
 
       {sheet === 'layers' && <LayersSheet map={map} routes={{ levels: p.levels, favourites: p.favourites.size > 0, favouriteRides: [...p.favouriteRides].flatMap((id) => rideOf(id)?.kind ?? []), myHikes: p.myHikes.length > 0 }} activity={activity} zoom={p.zoom} value={layers} onChange={p.onLayers} onClose={() => setSheet(null)} />}
+      {sheet === 'weather' && weather && !wide && <WeatherSheet {...weather} onClose={() => setSheet(null)} />}
       {sheet === 'filters' && (
         <BottomSheet title="Filters" at="column" onClose={() => setSheet(null)} extra={presets.count > 0 && <button type="button" className="m-plain" onClick={presets.clear}>Clear</button>}
           foot={<button type="button" className="m-main" onClick={() => setSheet(null)}>{isHikes && p.results ? `Show ${p.results.length.toLocaleString('de-CH')} ${p.results.length === 1 ? words.one : words.many}` : 'Done'}</button>}>

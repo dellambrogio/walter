@@ -1,6 +1,6 @@
 ---
 name: user-experience
-description: "Walter's user-experience rules (web/, the site since 1.0): the journey Map → Hikes → Plan, the screen on a phone and in a wide window, the list, search and filters, the map's clicks, the cards, the plan's four steps, Layers, Legend and Conditions, the menu, notifications, full screen views (webcam, viewpoint, flyover), My Hikes, and the rules across them (closing, links, loading and empty states, wording and accessibility). Use before adding or changing a card, a sheet, a button or a flow, deciding what a tap on the map does, or where a control belongs, and when asked how something in the app should behave."
+description: "Walter's user-experience rules (web/, the site since 1.0): the journey Map → Hikes → Plan, the tab Weather, the screen on a phone and in a wide window, the list, search and filters, the map's clicks, the cards, the plan's four steps, Layers and Legend, the menu, notifications, full screen views (webcam, viewpoint, flyover), My Hikes, and the rules across them (closing, links, loading and empty states, wording and accessibility). Use before adding or changing a card, a sheet, a button or a flow, deciding what a tap on the map does, or where a control belongs, and when asked how something in the app should behave."
 ---
 
 # User experience
@@ -9,10 +9,10 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 
 | File | Topic |
 | --- | --- |
-| [screen.md](screen.md) | the frame: the three tabs, what stands where, a phone and a wide window, sheets, buttons, notifications, the menu |
+| [screen.md](screen.md) | the frame: the four tabs, what stands where, a phone and a wide window, sheets, buttons, notifications, the menu |
 | [finding.md](finding.md) | Hikes: the list as cards or rows, search, filters, cantons, favourites, the sort |
 | [map.md](map.md) | the map: what a tap opens, how what's picked shows, signs, the cantons' bubbles, drawing |
-| [layers.md](layers.md) | Layers, More layers, Legend and Conditions |
+| [layers.md](layers.md) | Layers, More layers, Legend, and the tab Weather |
 | [card.md](card.md) | the cards: a hike, a ride, a ski trail, a centre, a webcam, a viewpoint, a place, a closure |
 | [plan.md](plan.md) | Plan: the day, the suggestions, Day → Travel → Check → Ready |
 | [full-screen.md](full-screen.md) | what covers the window: a webcam, a viewpoint, the Panorama, the Flyover |
@@ -36,7 +36,7 @@ in git, before these.
 - **Phone first.** It has to work with a thumb at 320 px; a wide window is the same, with the map beside it.
 - **One journey for everything: Map → list → Plan**, the same for hikes, rides and ski trails, with the same parts.
 - **Map and the list are for finding** a hike, by what it is: canton, length, views, distance. **Plan is for the day**: weather,
-  trains, snow, closures. A control about the day doesn't go in the first two, but for the map's Conditions; what's closed today is on the card too.
+  trains, snow, closures. **Weather is for where to go by the weather and the light.** A control about the day doesn't go in the first two; what's closed today is on the card too.
 - **Simple first, more behind one tap**: the common layers, then More layers; a card, then Details.
 - **One of each kind**: one card frame, one list, one sheet, one notification, one look for "on". A new element takes the part there is.
 - **Never narrowed or hidden without saying so.**

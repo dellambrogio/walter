@@ -1,6 +1,6 @@
 # 17 Clouds
 
-The clouds on the map (**Conditions** → **Clouds**, 20-conditions.md): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days
+The clouds on the map (**Weather** tab → **Clouds**, 20-conditions.md): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days
 3-5), converted with `just clouds` into the bundle. Clouds drift as a grey wash, darker rain and snow clouds where it
 falls (bigger and darker the harder), storms flash. In 3D (tilted) the clouds float above the
 ground. (The rain and snow falling need the map's animation, which has no switch now.)
@@ -9,7 +9,7 @@ Needs, for all: a fresh `just clouds` (`data/processed/static/clouds/`, made tod
 with rain or snow in the forecast; on a dry day only RS-04 and RS-05 have something to show.
 
 ### RS-02 Rain and snow clouds in 2D
-1. Conditions → **Clouds** alone, a day and hour with rain or snow (Weather's symbols show where); the whole of
+1. Weather tab → **Clouds** alone, a day and hour with rain or snow (Weather's symbols show where); the whole of
    Switzerland in view, then zoom 11 over an area with rain.
 
 **Expected:** only clouds, nothing falling. Where it rains or snows, darker clouds with soft edges; the
@@ -42,7 +42,7 @@ fades so the map stays readable. Over a storm the wash is darker and never in sq
 and the day. A day past the forecast: "Clouds: no forecast yet, until …" and nothing on the map. Off: nothing is drawn.
 
 ### RS-06 The weather symbols of the hour
-1. Conditions → **Weather** and **Clouds**, a day with rain in the forecast (see RS-02), the whole
+1. Weather tab → **Weather** and **Clouds**, a day with rain in the forecast (see RS-02), the whole
    of Switzerland in view. Tap 08:00, then 16:00. With a mouse, hover a few symbols.
 2. Pick the last day.
 

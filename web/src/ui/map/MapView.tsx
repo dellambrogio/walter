@@ -102,7 +102,7 @@ type Props = {
   centre: XcCentre | null // the one open in its panel
   onCentre: (id: string) => void
   hikingDay: string // the chosen hiking day (YYYY-MM-DD), '' if none: car sharing books for it
-  sun: Sun | null // the sun at the time picked in Conditions: the map's light; null: plain daylight
+  sun: Sun | null // the sun at the time picked in Weather: the map's light; null: plain daylight
   camera: Camera | null // where to start (a deep link), else all of Switzerland
   onView: (bounds: BBox, camera: Camera) => void // the visible area and the view, after every move or zoom
   onSelect: (id: string | null) => void
@@ -997,7 +997,8 @@ function keepInView(map: maplibregl.Map, points: LonLat[], afterMove: boolean): 
  *  filter chip, above the details' sheet (its summary card, or half the screen), the mini dock and the dock */
 function fitPadding(card = 72): { top: number; bottom: number; left: number; right: number } {
   const h = window.innerHeight
-  if (window.innerWidth > 720) return { top: 74, bottom: 50, left: 50, right: document.querySelector('.m-weather') ? 390 : 70 }
+  const time = document.querySelector<HTMLElement>('.m-weather-time')?.offsetHeight ?? 0 // the weather's day and hour
+  if (window.innerWidth > 720) return { top: 74, bottom: 50 + time, left: 50, right: 70 }
   const root = getComputedStyle(document.documentElement)
   const px = (name: string, fallback: number) => parseFloat(root.getPropertyValue(name)) || fallback
   const sheetBottom = px('--mode-bar-top', 76) + 8
@@ -1005,6 +1006,5 @@ function fitPadding(card = 72): { top: number; bottom: number; left: number; rig
   // map: room as for half, to see it once lowered.
   const opened = document.querySelector('.panel.sheet-half, .panel.sheet-full')
   const bottom = opened ? sheetBottom + (h - sheetBottom - px('--edge', 8)) / 2 + 16 : Math.min(h * 0.52, sheetBottom + px('--sheet-peek', card) + 16)
-  const weather = document.querySelector('.m-weather')?.getBoundingClientRect().top
-  return { top: Math.min(78 + px('--bar-h', 32), h * 0.18), bottom: weather ? Math.max(bottom, h - weather + 12) : bottom, left: 30, right: 64 }
+  return { top: Math.min(78 + px('--bar-h', 32), h * 0.18), bottom: Math.min(bottom + time, h * 0.65), left: 30, right: 64 }
 }

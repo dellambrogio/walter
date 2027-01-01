@@ -1,6 +1,6 @@
-# Layers, Legend and Conditions
+# Layers, Legend and Weather
 
-Two buttons at the top right of the map. **Conditions** is what the weather and the light do on a day; **Layers** is what's always there.
+**Layers**, a button at the top right of the map, is what's always there. **Weather**, a tab, is what the weather and the light do on a day.
 
 ## Layers
 
@@ -16,14 +16,16 @@ Two buttons at the top right of the map. **Conditions** is what the weather and 
 - One that needs a closer zoom says "zoom in to see".
 - **A new layer needs its entry** in `mobile/legendGroups.ts`; a test checks it.
 
-## Conditions
+## Weather
 
-To find where to go by the weather and the light (`mobile/WeatherPanel.tsx`, `mobile/mapWeather.ts`).
+A tab of its own: the map with the weather and the light on it, to find where to go by them.
 
-- **Tiles, several at once**: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them.
-- Then the **hours** and the **days**, in one grid. The hours are the same whatever is on, so **switching a layer never moves the time**; greyed out when nothing on depends on them (snow, avalanches). ▶ plays the day.
-- **What the colours mean** is in the panel, under its title; **Legend**, right of the title, shows or hides it. The tiles stay where they are.
-- The map stays free: it can be moved and a hike tapped, whose card lies over the panel.
-- It has **its own day**, and doesn't change the plan's; **Plan this hike** takes it over.
-- **Closed, it stays on the map**: a label at the bottom says what and for when (`mobile/WeatherLabel.tsx`); a tap on it, or on the button, brings the panel back as it was left. **×** on the label or **Turn off** in the panel clears the map. On a phone a card hides the label.
+- **Only there**: the other tabs' map never shows the weather. Back in Weather it's as it was left, also after a reload.
+- **The map's own layers aren't changed there**: no base maps, no hikes' layers. They are as Map has them.
+- **The day and the hour are always in view** (`mobile/WeatherTime.tsx`): on a phone above the tabs, with a hike's card standing on them; in a wide window at the bottom of the map. They float on it, each a pill like the buttons at the top, with no bar behind; only under a card are they a part of it. Nothing closes them, and only a sheet covers them. What has no forecast that day is said there.
+- The **hours** and the **days** are in one grid. The hours are the same whatever is on, so **switching a layer never moves the time**; greyed out when nothing on depends on them (snow, avalanches). ▶ plays the day.
+- **Its layers** (`mobile/WeatherPanel.tsx`) are tiles to switch on and off, several at once: Weather, Sun, Shadow, Clouds, Fog, Snow, Fresh snow, Avalanches, Wind; the last ones only where the activity has them. The tiles are Map's own, with the same note when tapped.
+- **On a phone** they open as Map's Layers do: the same button, the same sheet, and **Legend**, a page of it, for what the colours mean. It covers the tabs and the day and the hour, as any sheet does.
+- **In a wide window** they're the column's page, what the colours mean under them, with no button and no ×. Picked with a hike open, they lie over its card; the tab again, or Escape, and the card is back.
+- A hike tapped opens its card. Weather has **its own day**, and doesn't change the plan's; **Plan this hike** there takes it over.
 - **No forecast for that day**: it says until when it goes, and draws nothing. An avalanche bulletin shows only for the days it's valid; an old danger level must never show for a later day.

@@ -1,4 +1,4 @@
-// The day's weather and light on the map (WeatherPanel.tsx): the conditions picked, the mountains' shadows with them or alone, for a day and an hour of its own.
+// The day's weather and light on the map (WeatherPanel.tsx, WeatherTime.tsx): the conditions picked, the mountains' shadows with them or alone, for a day and an hour of its own.
 // Plan's day stays as it is, until a hike found this way is planned.
 
 import { useEffect, useMemo, useState } from 'react'
@@ -6,7 +6,6 @@ import {
   cloudsDay, fetchFogIndex, fetchSnowIndex, fetchWeatherPoints, fogDays, fogHour, fogHours, snowDay, windDay,
   type FogIndex, type SnowIndex, type WeatherPoints,
 } from '../../data_providers/meteoswiss/api'
-import { hhmm } from '../../data_providers/sbb/clock'
 import { fetchAvalanches } from '../../data_providers/slf/api'
 import type { SunSpots } from '../../layers/sunSpots'
 import { isOn, type Activity } from '../activities/activities'
@@ -23,7 +22,7 @@ export const NAMES: Partial<Record<Condition, string>> = { sunlight: 'Sun', snow
 /** Those to choose from: fresh snow and avalanches only where the activity has them */
 export const conditionsOf = (activity: Activity): Condition[] => CONDITIONS.filter((id) => (id !== 'freshsnow' && id !== 'avalanches') || isOn(activity, id))
 /** minutes: the time picked; what's shown is the forecast's nearest */
-export type MapWeatherChoice = { conditions: Condition[]; shadow: boolean; day: string; minutes: number; legend: boolean } // legend: shown
+export type MapWeatherChoice = { conditions: Condition[]; shadow: boolean; day: string; minutes: number }
 
 const DAYS = 6 // today and the forecast's five
 
@@ -31,7 +30,7 @@ const DAYS = 6 // today and the forecast's five
 export function firstChoice(hikingDay: string): MapWeatherChoice {
   const today = todayIso()
   const day = weatherDays(today).includes(hikingDay) ? hikingDay : today
-  return { conditions: ['weather'], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60, legend: true }
+  return { conditions: ['weather'], shadow: false, day, minutes: day === today ? nowHour() : 12 * 60 }
 }
 
 const KEY = 'walter.mobile.conditions'
@@ -45,7 +44,7 @@ export function readChoice(raw: string | null, hikingDay: string): MapWeatherCho
     const shadow = kept?.shadow === true
     if (!kept || (!conditions.length && !shadow)) return first
     const when = typeof kept.day === 'string' && weatherDays(todayIso()).includes(kept.day) && typeof kept.minutes === 'number' ? { day: kept.day, minutes: kept.minutes } : { day: first.day, minutes: first.minutes }
-    return { conditions, shadow, ...when, legend: kept.legend !== false }
+    return { conditions, shadow, ...when }
   } catch {
     return first
   }
@@ -93,15 +92,6 @@ export const DAY_HOURS = [8, 10, 12, 14, 16]
 
 /** "Fri 1" */
 export const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short' }) + ` ${Number(day.slice(8))}`
-
-/** What the map shows and for when, with the panel hidden: "Fog · Fri 1, 10:00", "3 conditions · Today, 14:00", "Fog · Tue 5, no forecast" */
-export function labelText({ conditions, shadow, day }: MapWeatherChoice, { overlays, loading, hour }: Pick<MapWeather, 'overlays' | 'loading' | 'hour'>, name: (id: Condition) => string, today: string): string {
-  const drawn = conditions.filter((id) => overlays.includes(id))
-  const none = !loading && !drawn.length && !shadow // picked, but nothing of it is on the map
-  const names = [...(loading || none ? conditions : drawn).map(name), ...(shadow ? ['Shadow'] : [])]
-  const what = names.length === 1 ? names[0] : names.length ? `${names.length} conditions` : 'Conditions'
-  return `${what} · ${day === today ? 'Today' : shortDay(day)}${none ? ', no forecast' : hour === null ? '' : `, ${hhmm(hour * 60)}`}`
-}
 
 const NONE: Condition[] = []
 

@@ -1,11 +1,11 @@
 /* The frame (ui/mobile/): the row at the top, the tabs, the pages, the hike's card and the sheets.
    Over the map and the other panels (5), under the dialogs (20) */
 .m-shell[hidden] { display: none; }
-:root:has(.m-shell:not([hidden])) { --m-tabs: calc(56px + var(--safe-b)); --m-top: calc(var(--safe-t) + 60px); --sheet-b: calc(var(--m-tabs) + 8px); --sheet-max: calc(100% - var(--sheet-b) - var(--m-top)); --float-b: calc(var(--m-tabs) + 8px); --mode-bar-top: calc(var(--m-tabs)); }
+:root:has(.m-shell:not([hidden])) { --m-tabs: calc(56px + var(--safe-b)); --m-top: calc(var(--safe-t) + 60px); --m-foot: var(--m-tabs); --sheet-b: calc(var(--m-foot) + 8px); --sheet-max: calc(100% - var(--sheet-b) - var(--m-top)); --float-b: calc(var(--m-foot) + 8px); --mode-bar-top: calc(var(--m-tabs)); }
 /* :root twice: stronger than the rule above */
-:root:root:has(.m-card) { --float-b: calc(var(--m-tabs) + var(--sheet-peek, 200px) + 8px); }
-:root:root:has(.m-weather) { --float-b: calc(var(--m-tabs) + var(--m-weather-h, 260px) + 8px); }
-:root:root:has(.m-weather-label) { --float-b: calc(var(--m-tabs) + 60px); }
+:root:root:has(.m-card) { --float-b: calc(var(--m-foot) + var(--sheet-peek, 200px) + 8px); }
+/* The tab Weather: its day and hour are above the tabs, and what's opened above them */
+@media (max-width: 720px) { :root:root:has(.m-shell:not([hidden]) > .m-weather-time) { --m-foot: calc(var(--m-tabs) + var(--m-time-h, 110px)); } }
 .m-shell button { min-height: 44px; }
 .m-shell :is(h2, h3) { margin: 0; line-height: 1.25; }
 .m-shell h2 { font-size: 20px; }
@@ -41,46 +41,44 @@
 :is(.m-shell, .m-outing) .m-second { padding: 0 16px; font-weight: 600; border-radius: 24px; background: var(--surface); }
 :is(.m-shell, .m-outing) .m-second[aria-pressed='true'] { border-color: transparent; background: var(--selected); }
 
-/* The weather on the map: a panel over the tabs, under a hike's card. What, the day and the hour, the colours */
 .m-shell .m-tools button[aria-pressed='true']:not(.map-button-location) { color: var(--main-text, var(--main)); background: var(--selected); }
-.m-weather { position: fixed; z-index: 5; left: 0; right: 0; bottom: var(--m-tabs); padding: 6px calc(16px + var(--safe-r)) 16px calc(16px + var(--safe-l)); border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25); animation: m-weather-up 0.2s ease-out; }
-@media (max-width: 720px) { :root:has(.m-weather.over) :is(.m-card, .panel) { visibility: hidden; } }
-@keyframes m-weather-up { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { .m-weather { animation: none; } }
-.m-weather > header { display: flex; align-items: center; }
-.m-weather > header h2 { flex: 1; line-height: 44px; } /* as high with the Legend button as without */
-.m-shell .m-weather > header .close.close { position: relative; float: none; width: 44px; margin: 0; }
-/* Its panel closed: what the map still shows */
-.m-weather-label { position: fixed; z-index: 4; left: 50%; bottom: calc(var(--m-tabs) + 8px); translate: -50%; display: flex; max-width: calc(100vw - 120px); border-radius: 22px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
-.m-shell .m-weather-label button { min-width: 0; margin: 0; padding: 0 4px 0 16px; overflow: hidden; font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; color: var(--fg); border: none; border-radius: 22px; background: none; box-shadow: none; }
-.m-shell .m-weather-label .off { flex: none; display: grid; place-items: center; width: 44px; padding: 0; color: var(--fg-2); }
-.m-weather-kinds { display: grid; gap: 8px 4px; margin-top: 12px; }
-.m-shell .m-weather-kinds button { display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 66px; padding: 8px 0 7px; font: inherit; font-size: 12px; line-height: 1.2; color: var(--fg); border: none; border-radius: 12px; background: none; box-shadow: none; }
-.m-weather-kinds .layer-row-icon, .m-weather-kinds .layer-row-icon > * { width: 28px; height: 28px; }
-@media (max-width: 389px) { .m-weather { padding-left: calc(10px + var(--safe-l)); padding-right: calc(10px + var(--safe-r)); } }
-.m-shell .m-weather [aria-pressed='true'] { background: var(--selected); box-shadow: none; }
-.m-weather-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.m-shell .m-weather-days button { min-width: 0; padding: 0; font: inherit; font-size: 14px; white-space: nowrap; color: var(--fg); border: none; border-radius: 12px; background: none; }
-.m-weather-days.hours { margin-top: 18px; font-variant-numeric: tabular-nums; }
-.m-shell .m-weather-days button:not([aria-pressed='true']) { background: color-mix(in srgb, var(--fg) 5%, transparent); }
-.m-shell .m-weather-days [aria-pressed='true'] { font-weight: 600; }
-.m-weather-days.hours:has(:disabled) { opacity: 0.35; }
-@media (max-height: 700px) and (max-width: 720px) { /* a small phone: some map is left */
-  .m-weather { padding-bottom: 10px; }
-  .m-weather-kinds { gap: 4px; margin-top: 6px; }
-  .m-shell .m-weather-kinds button { gap: 4px; min-height: 56px; padding: 6px 0 5px; }
-  .m-weather-days, .m-weather-days.hours { margin-top: 8px; }
-  .m-shell .m-weather-key { gap: 8px; }
+/* The tab Weather. The day and the hour, always there: floating on the map over the tabs, the map free to move between them */
+.m-weather-time { position: fixed; z-index: 5; left: 0; right: 0; bottom: var(--m-tabs); box-sizing: border-box; padding: 8px calc(10px + var(--safe-r)) 10px calc(10px + var(--safe-l)); pointer-events: none; }
+.m-weather-time > *, .m-weather-hours > * { pointer-events: auto; }
+.m-weather-time > .m-weather-hours { pointer-events: none; }
+.m-weather-time :is(.m-weather-track, .play, .m-weather-key) { background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28); }
+.m-weather-time .m-weather-key { gap: 4px; width: fit-content; margin: 0 auto 8px; padding: 8px 16px; border-radius: 18px; }
+.m-weather-track { flex: 1; min-width: 0; display: flex; border-radius: 25px; font-variant-numeric: tabular-nums; }
+.m-shell .m-weather-track button { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; font: inherit; font-size: 14px; white-space: nowrap; color: var(--fg); border: 3px solid transparent; border-radius: 25px; background: none; background-clip: padding-box; box-shadow: none; transition: background-color 0.15s; }
+.m-shell .m-weather-track [aria-pressed='true'] { font-weight: 700; background-color: var(--selected); }
+.m-shell .m-weather-track.days button { display: grid; align-content: center; justify-items: center; min-height: 50px; font-size: 16px; font-weight: 600; line-height: 1.15; }
+.m-weather-track.days small { font-size: 12px; font-weight: 400; color: var(--fg-2); }
+.m-weather-track.days [aria-pressed='true'] small { color: inherit; }
+.m-weather-hours { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.m-weather-hours :disabled { opacity: 0.4; }
+.m-shell .m-weather-hours .play { flex: none; display: grid; place-items: center; width: 44px; margin: 0; padding: 0; color: var(--main-text, var(--main)); border: none; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .m-shell .m-weather-track button { transition: none; } }
+@media (max-width: 720px) and (max-height: 480px) { /* a phone on its side: one row */
+  .m-weather-time { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding-block: 4px 6px; }
+  .m-weather-time .m-weather-key { grid-column: 1 / -1; margin-bottom: 4px; }
+  .m-weather-hours { margin-top: 0; }
+  .m-shell .m-weather-track.days button { min-height: 44px; font-size: 14px; }
 }
-.m-shell .m-weather-days .play { display: grid; place-items: center; color: var(--main-text, var(--main)); }
+:root:has(.m-weather.over) :is(.m-card, .panel) { visibility: hidden; }
+@media (max-width: 720px) {
+  :root:has(.m-sheet) .m-weather-time { visibility: hidden; } /* a short one wouldn't cover them whole */
+  /* With a card standing on them, a part of it: no strip of map between */
+  :root:has(:is(.m-card, .panel)) .m-weather-time { pointer-events: auto; background: var(--surface); border-top: 1px solid var(--border); }
+  :root:has(:is(.m-card, .panel)) .m-weather-time :is(.m-weather-track, .play) { background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: none; }
+  :root:has(:is(.m-card, .panel)) .m-weather-time .m-weather-key { padding-block: 0; background: none; box-shadow: none; }
+}
+.m-weather-none { margin: 0 0 8px; color: var(--fg-2); }
 .m-weather-key:empty { display: none; }
-.m-weather-key { box-sizing: border-box; display: grid; gap: 12px; padding: 8px 0 4px; }
-/* Turn off, and the legend shown or not: right of the title */
-.m-shell .m-weather-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin: 0; padding: 0 10px 0 14px; font: inherit; font-size: 14px; color: var(--fg-2); border: none; border-radius: 18px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
-.m-shell .m-weather-toggle.off { padding: 0 14px; margin-right: 8px; }
+.m-weather-key { box-sizing: border-box; display: grid; gap: 12px; }
+.m-weather-key.legend { padding: 14px 4px 4px; }
 .m-weather-key a { color: var(--main-text, var(--main)); }
 .m-weather-key p { margin: 0; font-size: 14px; color: var(--fg-2); }
-.m-weather .m-key { margin: 0; padding: 0; align-content: start; }
+.m-weather-key .m-key { margin: 0; padding: 0; align-content: start; }
 .m-scale { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--fg-2); }
 .m-scale > span { flex: none; width: 70px; }
 .m-scale ol { flex: 1; display: flex; margin: 0; padding: 0; list-style: none; }
@@ -136,7 +134,7 @@
 .m-page .place-results strong { font-size: 16px; }
 .m-page .place-pin { flex: none; color: var(--main-text, var(--main)); }
 
-.m-card { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--m-tabs); box-sizing: border-box; max-height: calc(100% - var(--m-top) - var(--m-tabs)); padding: 0 16px 10px; overflow-y: auto; overscroll-behavior: contain; border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25); }
+.m-card { position: fixed; z-index: 7; left: 0; right: 0; bottom: var(--m-foot); box-sizing: border-box; max-height: calc(100% - var(--m-top) - var(--m-foot)); padding: 0 16px 10px; overflow-y: auto; overscroll-behavior: contain; border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25); }
 .m-shell .m-swap { flex: none; display: grid; place-items: center; width: 44px; padding: 0; color: var(--fg-2); border-radius: 50%; }
 .m-hike strong svg { margin-left: 6px; vertical-align: -2px; }
 .m-shell .m-group { margin: 26px 0 4px; }
@@ -149,9 +147,9 @@
 .m-grip.m-grip.m-grip { grid-column: 1 / -1; display: grid; place-items: center; width: 100%; min-height: 28px; height: 28px; margin: 0; padding: 0; border: none; background: none; box-shadow: none; cursor: grab; }
 @media (max-width: 720px) {
   .m-card-head, .m-drag { user-select: none; -webkit-user-select: none; }
-  :is(.m-sheet, .m-weather) > header.m-drag { flex-wrap: wrap; row-gap: 0; padding-top: 0; }
-  body .panel:is(.closure-panel, .panorama-panel) { bottom: var(--m-tabs); background: var(--surface); } /* above the tabs */
-  :is(.m-sheet, .m-weather) > header.m-drag > .m-grip { flex: 0 0 100%; }
+  .m-sheet > header.m-drag { flex-wrap: wrap; row-gap: 0; padding-top: 0; }
+  body .panel:is(.closure-panel, .panorama-panel) { bottom: var(--m-foot); background: var(--surface); } /* above the tabs */
+  .m-sheet > header.m-drag > .m-grip { flex: 0 0 100%; }
   :is(.m-card-head, .panel .sheet-buttons) .close.close.close.close:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
   .panel > .m-close-handle { position: sticky; z-index: 3; top: -16px; margin: -16px -18px 0; background: var(--surface); }
   .webcam-carousel > .m-close-handle { position: absolute; z-index: 3; top: var(--safe-t); left: 50%; width: 160px; translate: -50% 0; }
@@ -230,7 +228,7 @@
 .m-station .settings-hint { font-size: 14px; color: var(--fg-2); }
 .m-feedback { display: flex; flex-direction: column; height: 100%; }
 .m-feedback .feedback-form { flex: 1; min-height: 0; }
-/* Colours and what they mean (Conditions) */
+/* Colours and what they mean (Weather) */
 .m-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0; padding: 0 4px; list-style: none; font-size: 14px; color: var(--fg-2); }
 .m-key li { display: flex; align-items: center; gap: 6px; }
 .m-key span { flex: none; width: 18px; height: 12px; border-radius: 2px; }

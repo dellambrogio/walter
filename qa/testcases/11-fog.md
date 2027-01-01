@@ -1,6 +1,6 @@
 # 11 Fog
 
-The sea of fog (**Conditions** → **Fog**, 20-conditions.md): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
+The sea of fog (**Weather** tab → **Fog**, 20-conditions.md): MeteoSwiss's ICON-CH1 forecast (ICON-CH2's for days 3-5), converted with `just fog` into the
 bundle. In 2D the areas under the fog are coloured, and overcast areas a lighter cloud cover; in 3D the fog is a surface
 at its top, with the mountains coming out of it. Its colour goes with the base map: dark grey on Light and Winter, mid grey
 on National map, near white on Satellite.
@@ -9,7 +9,7 @@ Needs, for all: a fresh `just fog` (`data/processed/static/fog/`, made today) an
 under fog); on a day without one, FG-02 and FG-04 have little to show.
 
 ### FG-02 The fog in 2D
-1. Conditions → **Fog** alone, today (in the evening tomorrow), 10:00; the base map Light, the whole of Switzerland in view.
+1. Weather tab → **Fog** alone, today (in the evening tomorrow), 10:00; the base map Light, the whole of Switzerland in view.
 2. Zoom in to the Napf or the Jura foot at zoom 11-12.
 
 **Expected:** the panel's legend says "Fog up to … m" in the map's dark grey, with "Overcast" or "Overcast in places" (light grey) on such a day, "No sea of fog" without any. The
@@ -38,7 +38,7 @@ surface at that top, the summits above it coming out of it (a deck higher than t
 
 ### FG-05 No forecast at all
 **Needs:** `data/processed/static/fog/` renamed.
-1. Conditions → **Fog**.
+1. Weather tab → **Fog**.
 
 **Expected:** "Fog: no forecast for this day"; nothing else changes, nothing breaks.
 
@@ -55,7 +55,7 @@ squares anywhere, also when the map turns.
 
 ### FG-10 The fog's and the clouds' colours on each base map
 **Needs:** a day with fog or overcast, and clouds, in the forecast.
-1. With Conditions → **Fog** on, pick each base map in Layers in turn: Light, Winter, Satellite, National map, National map winter; open Conditions again each time.
+1. In Map (in a wide window Hikes), pick each base map in Layers in turn: Light, Winter, Satellite, National map, National map winter; each time Weather tab → **Fog**.
 2. The same with **Clouds** on and Fog off.
 3. Both again in **3D**.
 

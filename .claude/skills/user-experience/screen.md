@@ -6,21 +6,22 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 
 | Where | What |
 | --- | --- |
-| Top left | **Walter**, the logo, which is the menu, and the search's lens (on Map) or box (in Hikes) |
-| Top right, on Map | **3D**, **Layers**, **Conditions**, in this order; before them **N ↑** (North up), only while the map is turned |
-| Bottom | the tabs **Map**, **Hikes** (named after the activity: Rides, Ski trails) and **Plan** |
-| Over the bottom, above the tabs | a card or a sheet; a notification just above it |
+| Top left | **Walter**, the logo, which is the menu, and the search's lens (on Map and Weather) or box (in Hikes) |
+| Top right, on Map and Weather | **3D**, **Layers** (in Weather the weather's own), in this order; before them **N ↑** (North up), only while the map is turned |
+| Bottom | the tabs **Map**, **Weather**, **Hikes** (named after the activity: Rides, Ski trails) and **Plan** |
+| Above the tabs, in Weather | the day and the hour, always |
+| Over the bottom, above those | a card or a sheet; a notification just above it |
 
 - **Controls are only at the top and at the bottom**, never at the sides. No + and −: two fingers zoom.
 - Plan has only the logo at the top, its title under it.
-- **Map** tapped again on the map closes what's open there, the one on top first.
+- **Map** tapped again on the map closes what's open there, the one on top first. So does **Weather**.
 
 ## In a wide window (from 721 px)
 
-- **A column on the left** (the logo and the search box, the tabs Hikes and Plan) and **the map beside it**, always in view: no Map tab.
+- **A column on the left** (the logo and the search box, the tabs Hikes, Plan and Weather) and **the map beside it**, always in view: no Map tab.
 - **What's opened slides in from the bottom, under the list**, which stays: the open one is marked in it and kept in sight, and another one clicked takes its place. **The bar between them is dragged** (or moved with the arrow keys) to
   give either more room, never so much that the other is lost; this browser keeps it (`mobile/SplitBar.tsx`). Over a plan a card has the whole column.
-- Layers, Legend and Conditions under their buttons; the menu under the logo.
+- Layers and Legend under their button (in Weather none: its layers are in the column, the day and the hour at the bottom of the map); the menu under the logo.
 - **+** and **−** at the bottom right. A × in place of a phone's handle.
 - Going from one to the other keeps what's open.
 
@@ -30,7 +31,7 @@ The frame is `mobile/MobileShell.tsx` (`styles/mobile.css`; the wide window's in
 
 - What's opened from a button is a **sheet from the bottom** (`mobile/BottomSheet.tsx`): the menu, Layers, the filters. As tall as what's in it, then it scrolls.
 - **Its pages are inside it**: More layers, Legend, Settings open in its place, with **‹** back to the one before.
-- The map under a sheet is dimmed; under Conditions it isn't: it stays free to move and tap.
+- The map under a sheet is dimmed.
 
 ## Buttons
 

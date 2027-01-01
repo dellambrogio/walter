@@ -194,7 +194,7 @@ How to work:
   project() a coordinate to screen pixels, then click there. Layer ids: stages-hit (SchweizMobil hikes),
   my-hikes-hit, webcams, huts, lifts-hit, carsharing, place-<kind>, overlay-<id>. Wait for the map to settle
   (no isMoving(), areTilesLoaded()) before reading it.
-- Set up what "Needs" asks for through the app itself (the menu under Walter's logo, Layers, Conditions…) unless that is impossible.
+- Set up what "Needs" asks for through the app itself (the menu under Walter's logo, Layers, the tab Weather…) unless that is impossible.
 - Check every point of "Expected". Something outside the browser (another device, the home screen, a clipboard
   paste into another app) can't be checked: say so.
 - Don't change anything but this browser's page. Use only the chrome-devtools browser tools (no shell commands or file access).

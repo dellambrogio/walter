@@ -25,6 +25,6 @@ The second tab, **Hikes** (Rides, Ski trails): `mobile/HikesPage.tsx`, the list 
 
 - Chips over the list: **Filters**, then the presets **Easy going**, **Good workout**, **Big day**. A preset tapped again is off.
 - The sheet has length, time, ascent, fitness, technique, distance from the start station, Favourites, Hide hiked; its button says how many match ("Show 976 hikes").
-- **By what the hike is, not by the day**: no weather, fog or snow filter. The weather is found with [Conditions](layers.md) or in [Plan](plan.md).
+- **By what the hike is, not by the day**: no weather, fog or snow filter. The weather is found in [Weather](layers.md) or in [Plan](plan.md).
 - **They narrow the map too**, and a notification says what narrows it, with × to clear it.
 - They're in the link ([links.md](links.md)).

@@ -93,7 +93,7 @@ and its slopes share a value; the model has more snow than the stations at some 
 
 ## The wind (`wind.ts`)
 
-The mean wind and the peak gusts at 10 m, for Wind in Conditions, Plan's Check and the ski trails' gusts
+The mean wind and the peak gusts at 10 m, for Wind in Weather, Plan's Check and the ski trails' gusts
 filter. ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day): `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
 hour before). `data/weather/wind.py` (`just wind`; the deploy's regular run, beside the fog and the snow) converts the
 newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches
@@ -108,7 +108,7 @@ have its own wind;
 
 ## Clouds, rain and snow (`clouds.ts`)
 
-The rain, the snowfall, the cloud cover and the thunderstorms, for Clouds in Conditions (the weather on the map,
+The rain, the snowfall, the cloud cover and the thunderstorms, for Clouds in Weather (the weather on the map,
 `../../layers/clouds.ts`). ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day):
 `TOT_PREC` and `SNOW_GSP` (the total and the snow since the run's start, mm: an hour's rate is what fell over the 2 hours
 before it, so only the hours of the wind are needed, 6 to 16; rain is the total less the snow), `CLCT` (the total cloud
@@ -130,7 +130,7 @@ A model at ~2 km, not radar: said so in the legend.
 
 The map's weather symbols (`layers/weather.ts`) are MeteoSwiss's daily pictogram (`sky` in `weather.ts`: the
 number's meaning from MeteoSwiss's list of weather symbols, valid for the daytime; not the 00-24 h rain total, which
-counts the night). With a time picked in Conditions they come from this model instead, where it reaches the day
+counts the night). With a time picked in Weather they come from this model instead, where it reaches the day
 (`ui/map/useCloudsSky.ts`): `cloudsSky` makes a point's symbol from that hour's values, rain or snow from 0.1 mm/h,
 else sun, partly sunny or cloudy from the cloud cover, so they agree with the Clouds layer.
 
