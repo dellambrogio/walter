@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+## 1.9.0 (2 Jan 2027)
+
 - **One button to the next step:** a hike, ride or ski trail says **Choose a day**, or **Plan for Sun 3 Jan** once you've picked one, and then goes straight to the trains.
 - **Your hike in Weather:** the one you've selected shows there with its weather that day, and a button on to its plan.
 - **Your hike in Where:** in **Plan**, **Where** has the hike you've selected first, over the suggestions.
