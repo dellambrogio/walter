@@ -105,7 +105,7 @@ const SPORT_ACTIVITIES: Activity[] = [
   // Cross-country skiing: the ski trails, and what goes with a ski day. The sledge runs are in no built-in
   // activity; a custom activity can still have them.
   { ...sportActivity('xcski', 'Cross-country skiing', 'skier:turquoise', ['xcski'],
-    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'winter'), short: 'XC ski' },
+    sportDock('Ski trails', ['xcski', 'wind', ...WINTER_SERVICES, 'centres', 'skirental', 'toilets', 'mountainhuts', 'viewpoints', 'restaurants', 'hotels', 'guesthouses']), 'light'), short: 'XC ski' },
 ]
 
 /** An activity's capabilities: what its dock holds, and the actions it allows */

@@ -27,14 +27,14 @@ it('the base maps: each activity its three, the one it starts with among them', 
   const names = (id: string) => phoneBases(BUILT_IN.find((a) => a.id === id)!).map((b) => b.name)
   expect(names('hiking')).toEqual(['Light', 'National map', 'Satellite'])
   expect(names('cycling')).toEqual(['Light', 'National map', 'Satellite'])
-  expect(names('winter-hiking')).toEqual(['Light', 'National map winter', 'Satellite'])
-  expect(names('xcski')).toEqual(['Winter', 'National map winter', 'Satellite'])
+  expect(names('winter-hiking')).toEqual(['Light', 'National map', 'Satellite'])
+  expect(names('xcski')).toEqual(['Light', 'National map', 'Satellite'])
   for (const activity of BUILT_IN) expect(phoneBases(activity).map((b) => b.id), activity.id).toContain(activity.baseMap)
 })
 
 it('a kept base map the activity has no more: the one it starts with', () => {
   const [hiking, , , xcski] = BUILT_IN
-  expect(onOwnBase(xcski, { base: 'light' })).toEqual({ base: 'winter' })
+  expect(onOwnBase(xcski, { base: 'winter' })).toEqual({ base: 'light' })
   expect(onOwnBase(hiking, { base: 'winter' })).toEqual({ base: 'aerial' })
   expect(onOwnBase(hiking, { base: 'light' })).toEqual({ base: 'light' })
   expect(onOwnBase(hiking, null)).toBeNull()

@@ -10,7 +10,7 @@ The second tab, **Hikes** (Rides, Ski trails): `mobile/HikesPage.tsx`, the list 
 - **A row** has the name, what it is and its canton, a small map of Switzerland with where it is, and its **figures**, in a grid of always four
   columns: the figure in bold, its word under it (time, long, up, down, travel, technique, fitness). What isn't known is left out.
 - The selected one, Plan's, says **In your plan** under its name, in All, Favourites and My Hikes.
-- **A card is that same row with a map on top**: first flat, then a picture in 3D once it's made, with a spinner until then; in the spinner's place
+- **A card is that same row with a map on top**: first flat, then a picture in 3D once it's made, on the base map its activity starts with (Satellite, in winter Light), with a spinner until then; in the spinner's place
   a button then changes that card between **2D** and **3D**. Only for the cards on the screen; never on a
   device that's too weak or slow, nor with data saving on (`suggest/able3d.ts`). It's an extra: the flat map says all there is to say.
 - "travel" is the estimated time from the start station; without one it isn't there.

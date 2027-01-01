@@ -1,8 +1,8 @@
-// A hike's picture in 3D, for its card: a hidden map with the terrain flies to it and is photographed. One at a time (use3d.ts). On swisstopo's
-// winter map for a winter trail, on the aerial photos for the others.
+// A hike's picture in 3D, for its card: a hidden map with the terrain flies to it and is photographed. One at a time (use3d.ts). On the base map its
+// activity starts with: swisstopo's light map for a winter or ski trail, the aerial photos for the others.
 
 import * as maplibregl from 'maplibre-gl'
-import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
+import { BASE_MAPS, LIGHT_STYLE, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
 import { wayPoints, type StageWay } from '../../data_providers/ways'
 import { lightAt } from '../../layers/sunLight'
 import { WINTER } from '../shared/levels'
@@ -34,8 +34,8 @@ export function uphill(points: { at: [number, number]; low: number; top: number 
 }
 
 function styleOf(winter: boolean): string | maplibregl.StyleSpecification {
-  const base = BASE_MAPS.find((b) => b.id === (winter ? 'winter' : 'aerial'))!
-  if (base.style) return base.style
+  if (winter) return LIGHT_STYLE
+  const base = BASE_MAPS.find((b) => b.id === 'aerial')!
   return {
     version: 8,
     sources: { base: { type: 'raster', tiles: [base.tiles!], tileSize: 256, maxzoom: base.maxzoom, bounds: SWISS_BOUNDS } },

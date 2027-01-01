@@ -14,6 +14,9 @@ export const SWISS_BOUNDS: [number, number, number, number] = [5.14, 45.39, 11.4
 export const wmts = (layer: string, format: 'jpeg' | 'png') =>
   `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${format}`
 
+/** The light vector map: the map's own style */
+export const LIGHT_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
+
 export type BaseMap = {
   id: string
   label: string

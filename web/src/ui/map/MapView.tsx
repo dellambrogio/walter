@@ -10,7 +10,7 @@ import type { MyHikeCollection } from '../../storage/myHikes'
 import type { StageDetail } from '../../data_providers/swissmobility/api'
 import type { FogHour, FogIndex, CloudsGrid, SnowCollection, SnowDay, SnowIndex, WeatherPoints, WindGrid } from '../../data_providers/meteoswiss/api'
 import type { XcCentre } from '../../data_providers/myswitzerland/api'
-import { BASE_MAPS, SWISS_BOUNDS, TERRAIN } from '../../basemap/basemaps'
+import { BASE_MAPS, SWISS_BOUNDS, TERRAIN, LIGHT_STYLE } from '../../basemap/basemaps'
 import { addMapEdge, drawSky, shortSkirts, showMapEdge } from '../../basemap/mapEdge'
 import { vectorLayers } from '../../basemap/vectorStyle'
 import { baseVisibility, LIGHT, registerBaseLayers, type BaseLayer } from '../../basemap/baseLayers'
@@ -62,7 +62,6 @@ export type { StopWalk }
 // The map: the base map (../basemap) with the layers on top (../layers), each added and updated by its own
 // module. This component only creates the map and passes the app's state to the layers.
 
-const SWISSTOPO_STYLE = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 // MapLibre (6) looks for its worker next to its own file, where Vite doesn't put it (pre-bundled in dev, a chunk in
 // the build): this is where Vite serves it
 maplibregl.setWorkerUrl(workerUrl)
@@ -209,7 +208,7 @@ export function MapView(props: Props) {
     ))
     const map = new maplibregl.Map({
       container: container.current,
-      style: SWISSTOPO_STYLE,
+      style: LIGHT_STYLE,
       center: start ? [start.lon, start.lat] : [8.23, 46.8],
       zoom: start?.zoom ?? 7.3,
       ...(startBoxRef.current && !start && { bounds: startBoxRef.current, fitBoundsOptions: { padding: START_PADDING } }),

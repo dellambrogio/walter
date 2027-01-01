@@ -28,7 +28,7 @@ const DRAWN = new Set<string>([...PHONE_LAYERS, ...MORE_LAYERS.flatMap((g) => g.
 /** Of the layers on, those it draws: one left on in the other version (the fog, the snow) has no switch to turn it off here */
 export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.filter((o) => DRAWN.has(o))
 
-const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map winter' }
+const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map' }
 export type Base = { id: string; name: string }
 const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ id, name: BASE_NAMES[id] }))
 
@@ -36,13 +36,11 @@ const named = (ids: (keyof typeof BASE_NAMES)[]): Base[] => ids.map((id) => ({ i
 export const ALL_BASES = named(['light', 'winter', 'aerial', 'color', 'color-winter'])
 
 const SUMMER = named(['light', 'color', 'aerial'])
-const BASES: Record<string, Base[]> = {
-  'winter-hiking': named(['light', 'color-winter', 'aerial']),
-  xcski: named(['winter', 'color-winter', 'aerial']),
-}
+const WINTER = named(['light', 'color-winter', 'aerial'])
+const IN_SNOW = ['winter-hiking', 'xcski']
 
 /** The base maps the activity offers, in order */
-export const phoneBases = (activity: Activity): Base[] => BASES[activity.id] ?? SUMMER
+export const phoneBases = (activity: Activity): Base[] => (IN_SNOW.includes(activity.id) ? WINTER : SUMMER)
 
 /** A choice kept from when the activity had other base maps: on the one it starts with */
 export const onOwnBase = <T extends { base: string }>(activity: Activity, choice: T | null): T | null => {
