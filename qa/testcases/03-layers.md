@@ -20,7 +20,7 @@ On Light and Winter labels and icons stay sharp when zooming and the trails go u
 
 **Expected:** 1: the short sheet starts with Public transport, Webcams, Viewpoints and Lifts, in each activity, then Trails in Hiking, Trails and Slopes over 30° in Winter hiking; More layers has tiles in groups: Activity details (the activity's routes), Closures and restrictions (first Closures & detours in Hiking, Closures, on, in Cycling, whose short sheet has no tile for it), Food and rest, Places to sleep, To see and do, Getting around, Map details (3D buildings, Canton borders, Forest). 2: a ring round each, and for a few seconds a note on what the last one shows, with "Zoom in" if it isn't in view yet; both are then in the short
 sheet, with a note "Zoom in to see" them. 3: its tile stays while the sheet is open; the signs and the slopes are on the map, the tap opens its card. 4: the short sheet, then the map. 5: only what goes with the activity: in winter no drinking water, picnic or
-guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental. Slopes over 30° and mountain huts are only in Hiking and Winter hiking, wildlife areas not in Cycling, car sharing in all.
+guardian dogs; Cross-country skiing has its centres and ski rental in the short sheet, after Lifts, and Cycling bike rental. Slopes over 30° and mountain huts are only in Hiking and Winter hiking, guardian dogs in Hiking and Cycling, wildlife areas not in Cycling, car sharing in all.
 
 ### DL-09 Switching a layer off closes what it opened
 1. Open a webcam, then switch **Webcams** off.

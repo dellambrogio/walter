@@ -6,6 +6,8 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **Guardian dogs in Cycling:** the alps where dogs guard the herds in summer, in **Layers**, **More layers**, **Closures and restrictions**.
+
 ## 1.6.0 (1 Jan 2027)
 
 - **Snowshoe routes and Ski routes in Winter hiking:** swisstopo's and the Swiss Alpine Club's tours in the mountains, in **Layers**, **More layers**, **Activity details**.
