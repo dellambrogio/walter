@@ -5,19 +5,19 @@ import { BUILDINGS_ID } from '../../layers/buildings'
 import { isOn, type Activity, type OverlayCapability } from '../activities/activities'
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
-export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
+export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
   { title: 'Nature', layers: ['steep', 'wildlife', 'dogs', 'parks', 'forest'] },
   { title: 'Food and rest', layers: ['restaurants', 'water', 'picnic', 'shelters', 'toilets'] },
   { title: 'To see and do', layers: ['sights', 'swimming'] },
   { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
-  { title: 'Getting around', layers: ['lifts', 'carsharing', 'bikerental'] },
+  { title: 'Getting around', layers: ['carsharing', 'bikerental'] },
 ] as const satisfies readonly { title: string; layers: readonly OverlayCapability[] }[]
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 
 /** Of those, the ones an activity has in the sheet too, after the common ones */
-const ALSO_FIRST: Record<string, MoreLayer[]> = { cycling: ['bikerental', 'lifts'], xcski: ['lifts'] }
+const ALSO_FIRST: Record<string, MoreLayer[]> = { 'winter-hiking': ['steep'], cycling: ['bikerental'] }
 
 /** The activity's layers always in the sheet, in order */
 export const firstLayers = (activity: Activity): ((typeof PHONE_LAYERS)[number] | MoreLayer)[] =>

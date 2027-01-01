@@ -28,7 +28,7 @@ are none or Commons can't be reached), its opening hours, **Website** and **Wiki
 when it was reported with a link or a file (many have neither: then no links). It closes as any card.
 
 ### MP-04 Lift
-**Needs:** More layers → Lifts on.
+**Needs:** Layers → Lifts on.
 1. Hover a lift, then click one with a website and one without.
 
 **Expected:** the tip has its kind, name, from which height to which and its length; a click opens its website in a new tab, else its trip up on sbb.ch ("click for its timetable"); unlinked lifts (mostly ski chairlifts) do nothing.

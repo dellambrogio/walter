@@ -40,12 +40,12 @@ it('a kept base map the activity has no more: the one it starts with', () => {
   expect(onOwnBase(hiking, null)).toBeNull()
 })
 
-it('the short sheet: the same three first, then the activity’s own, none of them in More layers too', () => {
+it('the short sheet: the same four first, then the activity’s own, none of them in More layers too', () => {
   const [hiking, winter, cycling, xcski] = BUILT_IN.map(firstLayers)
-  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'trails', 'closures'])
-  expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'trails'])
-  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'bikerental', 'lifts'])
-  expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'centres', 'skirental', 'lifts'])
+  expect(hiking).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures'])
+  expect(winter).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'steep'])
+  expect(cycling).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'bikerental'])
+  expect(xcski).toEqual(['stops', 'webcams', 'viewpoints', 'lifts', 'centres', 'skirental'])
   for (const activity of BUILT_IN) {
     const more: string[] = moreLayers(activity).flatMap((g) => g.layers)
     expect(firstLayers(activity).filter((id) => more.includes(id)), activity.id).toEqual([])
